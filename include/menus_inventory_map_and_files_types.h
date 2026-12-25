@@ -46,13 +46,6 @@ typedef struct {
 } Slot3C;
 
 typedef struct {
-    u8 pad[0x33BE];
-    u8 cur;
-    u8 prev;
-    s8 unk33C0;
-} SubpageView;
-
-typedef struct {
     s16 id;
     s8 kind;
     s8 flip;
@@ -61,18 +54,6 @@ typedef struct {
     s16 w;
     s16 h;
 } UiSprite;
-
-/* The files screen state (gMapScreen): the icon texture's stride and pixels and the packet cursor. */
-typedef struct {
-    u8 pad0[0x9C];
-    s32 stride; /* 0x9C */
-    u8 padA0[4];
-    u8 *pixels; /* 0xA4 */
-    u8 padA8[0xC0 - 0xA8];
-    u32 *cursor; /* 0xC0 */
-    u8 padC4[0xD0 - 0xC4];
-    s32 ready; /* 0xD0 */
-} FileWin;
 
 /* One player's record (stride 0x10E0), seen at its flags word. */
 typedef struct {
@@ -94,15 +75,6 @@ typedef struct {
     u8 pad38[0x58 - 0x38];
     u8 ids[0x10];
 } MapViews;
-
-typedef struct {
-    u8 pad0[0x3048];
-    u8 a[12];
-    s16 b[6];
-    u8 pad3060[0x3300 - 0x3060];
-    s32 timer;
-    char text[1];
-} InvScreen;
 
 /* A record of gPositionRecords (8 bytes): its top bit marks it in use, then an id and three halfwords. */
 typedef struct {
@@ -167,14 +139,6 @@ typedef struct {
     s16 z;
 } PosRecord;
 
-/* The options screen's state at gMenu. */
-typedef struct {
-    u8 step;            /* 0x0: 0 set-up, 1 running */
-    u8 row;             /* 0x1: 0 to 7 settings, 8 reset to defaults, 9 the quit question, 10 leave, 11 closing */
-    u8 phase;           /* 0x2: 0 browsing, 1 answering the quit question, else the closing countdown */
-    u8 choice;          /* 0x3: the quit answer under the cursor, 0 leave and 1 stay */
-} OptionsMenu;
-
 typedef struct {
     u8 v;
     u8 pad[0x10DF];
@@ -192,19 +156,6 @@ typedef struct {
     s32 entries; /* 0x08 */
 } SoundTable;
 
-/* The menu's copy of the controls: the local player's buttons, the repeating buttons and the two sticks. */
-typedef struct {
-    u8 pad00[0x32C2];
-    s16 buttons; /* 0x32C2 */
-    s16 repeat; /* 0x32C4 */
-    s16 rx; /* 0x32C6 */
-    s16 lx; /* 0x32C8 */
-    s16 ry; /* 0x32CA */
-    s16 ly; /* 0x32CC */
-    s16 rmag; /* 0x32CE */
-    s16 lmag; /* 0x32D0 */
-} MenuInput;
-
 /* The item message window's background block (gFilesBackground). */
 typedef struct {
     u8 pad0[0x30];
@@ -212,25 +163,6 @@ typedef struct {
     u8 pad34[0x58 - 0x34];
     s32 slots[8];           /* 0x58 */
 } BgBlock;
-
-typedef struct {
-    s32 active;       /* 0x00 */
-    u8 pad04[0x1C];
-    u32 tagA[2];      /* 0x20 */
-    u32 *bufA[2];     /* 0x28 */
-    s32 sideA;        /* 0x30 */
-    u32 *curA;        /* 0x34 */
-    u8 pad38[0x10];
-    s32 pendingA;     /* 0x48 */
-    s32 prevPendingA; /* 0x4C */
-    u8 pad50[0x5C];
-    u32 tagB[2];      /* 0xAC */
-    u32 *bufB[2];     /* 0xB4 */
-    s32 sideB;        /* 0xBC */
-    u32 *curB;        /* 0xC0 */
-    u8 padC4[0xC];
-    s32 pendingB;     /* 0xD0 */
-} MapDraw;
 
 typedef struct {
     union {
@@ -254,12 +186,6 @@ typedef struct {
     s32 tintSteps;      /* 0x58C: how many steps the tint takes, from the virus level */
     s32 virusLevel;     /* 0x590 */
 } FileBgTint;
-
-/* The map screen state. */
-typedef struct ScreenState {
-    u8 pad0[4];
-    u8 open; /* 0x04 */
-} ScreenState;
 
 /* The item message window's work block (File 2 layout), named by offset. */
 typedef struct ItemMsgWork {
@@ -290,58 +216,6 @@ typedef struct UiPoint {
     s16 x;
     s16 y;
 } UiPoint;
-
-/* The item icon upload buffer: the icons' colour tables and two packet lists that send them to the GS. */
-typedef struct {
-    u8 pad0[4];
-    s32 unk4;
-    u8 pad8[0x14 - 8];
-    u32 clutCount;          /* 0x14: how many 256-colour tables */
-    s32 start;              /* 0x18: where the buffer begins */
-    u8 *clut;               /* 0x1C: the tables, 4 bytes per colour (alpha last) */
-    u8 *packets[2];         /* 0x20: the two upload packet lists */
-    u8 *packetEnd[2];       /* 0x28: where each list ends */
-    s32 unk30;
-    s32 unk34;
-    s32 clutBase;           /* 0x38 */
-    s32 unk3C;
-    s32 used;               /* 0x40: bytes of the buffer in use */
-    s32 unk44;
-    u8 pad48[0x50 - 0x48];
-    s32 unk50;
-    u8 pad54[4];
-    s32 unk58;
-    s32 unk5C;
-    s32 unk60;
-    s32 unk64;
-    s32 unk68;
-} ItemIconBuf;
-
-/* The map screen's image packet buffers (File 2 layout), named by offset. */
-typedef struct {
-    u8 pad0[4];
-    s32 unk4;
-    u8 pad8[0x14 - 8];
-    s32 unk14;
-    s32 unk18;
-    u8 *unk1C;
-    s32 unk20[2];
-    s32 unk28[2];
-    s32 unk30;
-    s32 unk34;
-    s32 unk38;
-    s32 unk3C;
-    s32 unk40;
-    s32 unk44;
-    u8 pad48[0x50 - 0x48];
-    s32 unk50;
-    u8 pad54[4];
-    s32 unk58;
-    s32 unk5C;
-    s32 unk60;
-    s32 unk64;
-    s32 unk68;
-} GsBuf;
 
 /* A picture: its texture (gMenu's table at 0x32D4) and where in it. */
 typedef struct {
@@ -376,34 +250,6 @@ typedef struct {
     u8 pad54[0x58 - 0x54];
     s32 y;              /* 0x58 */
 } ItemMsg;
-
-/* The menu page state at gMenu: the step number, the button words and the page turn request. */
-typedef struct {
-    u8 step;            /* 0x000 */
-    u8 pad1[0x32C0 - 1];
-    u16 pressed;        /* 0x32C0: buttons pressed this frame */
-    u16 held;           /* 0x32C2 */
-    u16 repeat;         /* 0x32C4: buttons pressed or auto-repeating */
-    u8 pad32C6[0x33C0 - 0x32C6];
-    s8 turn;            /* 0x33C0: 1 or 2 after a shoulder button */
-} FileListMenu;
-
-/* The list state of the menu that the file pages read (see UiScreen). */
-typedef struct {
-    u8 pad0[0x3074];
-    s8 unk3074;
-    s8 unk3075;
-    u8 row;             /* 0x3076: the selected row of the visible window */
-    u8 pad3077[3];
-    s16 count;          /* 0x307A: the number of entries */
-    s16 scroll;         /* 0x307C: the first entry of the visible window */
-    u8 page_count;      /* 0x307E: the pages of the open file */
-    u8 page;            /* 0x307F: the page being read */
-    u8 title[0x3100 - 0x3080]; /* 0x3080: the open file's title */
-    s32 *pages;         /* 0x3100: start offsets of the file's pages in the text bank */
-    u8 *bank_end;       /* 0x3104: end of the text bank */
-    u8 unk3108;
-} ListView;
 
 /* A saved snapshot to copy back into gMapData's table, the 0x80-byte table at D_007209A8 and the position records. */
 typedef struct {

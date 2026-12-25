@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > open source > newlib > dtoa_r.c */
 /* newlib 1.9.0 stdlib/dtoa.c, from Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp,
    used with the author's permission): src/lib/libgcc/libgcc_1220A8.c. The functions below compile to the same bytes as Outbreak's.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 typedef unsigned int size_t;

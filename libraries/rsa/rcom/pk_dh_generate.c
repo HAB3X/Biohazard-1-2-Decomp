@@ -2,10 +2,18 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > pk_dh_generate.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_dh_generate.c).
    pk_dh_sslc_generate_key: picks a private value and computes the public one.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/rcom-1.1.0/pk_dh_impl.h"
 
+/* Makes this side's Diffie-Hellman values: a random secret, and the base raised to it (remainder taken by the prime) as
+   the public value. Out: 0, or an error.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/pk_dh_generate.c pk_dh_sslc_generate_key
 int pk_dh_sslc_generate_key(PK_CTX *ctxArg, int op, void *unusedA, int flags) {
     int ret;

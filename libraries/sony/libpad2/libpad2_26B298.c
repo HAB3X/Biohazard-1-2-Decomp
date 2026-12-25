@@ -1,54 +1,59 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* BOTH GAMES | libraries > sony > libpad2 > libpad2_26B298.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libdbc/libdbc_26B298.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define D_004FBB88 pad2_info
-typedef struct { unsigned char b[16]; } N26B298;
-typedef struct { int f0; int f4; int f8; int fc; N26B298 name; } P26B298;
-typedef struct { int f0; int f4; int f8; int fc; int f10; N26B298 name; } S26B298;
-typedef struct { int used; char pad[0xC]; void* buf; char pad2[0x334 - 0x14]; } E26B298;
-extern E26B298 D_004FBB88[];
-extern int sceDbcCreateSocket(S26B298* p, void* rbuf, void* sbuf);
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
+#include "sdk/libdbc/libdbc_rpc.h"
+#include "libpad2.h"
+#include "sdk/libpad2_port.h"
 extern int scePrintf(const char* fmt, ...);
 extern void scePad2InitDmaDBuff(int i);
 
 extern char D_00223220[];
 
-/* Opens a connection to the controller in one port. The game does this once per port; afterwards it reads the
-   buttons through the connection. In: `p`, which port and kind of controller (0 for the defaults); `buf`, memory for
-   the controller's data, which must start on a 64-byte boundary. Out: the connection's number, or below 0 on error.
+/* Opens a connection to the controller in one port. The game does this once per port; after that it reads the buttons
+   through the connection.
+   In: `p`, which port and kind of controller (0 for the usual ones); `buf`, memory for the controller's data, whose
+   place in memory must be a whole multiple of 64 (the hardware copies in blocks of 64 bytes). Out: the connection's number, or a negative number on failure.
+   Called by PADPortOpen.
+   Name: from Sony's library names (Syphon Filter's decomp).
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B298.c scePad2CreateSocket
-int scePad2CreateSocket(P26B298* p, void* buf) {
-    S26B298 s;
+int scePad2CreateSocket(scePad2SocketParam *p, void *buf) {
+    DbcSocketParam s;
     int r;
+    /* Step 1. Refuse memory whose place is not a whole multiple of 64 (any of its low six bits set: 0x3F). */
     if ((int)buf & 0x3F) {
         scePrintf(D_00223220 /* "libpad2: buffer addr is not 64 byte align. %08x\n" */, buf);
         return -1;
     }
+    /* Step 2. Copy the caller's choices, the 16-letter name too, or use blanks. */
     if (p) {
-        s.f0 = p->f0;
-        s.f8 = p->f4;
-        s.fc = p->f8;
-        s.f10 = p->fc;
-        s.name = p->name;
+        s.flag = p->flag;
+        s.port = p->port;
+        s.slot = p->slot;
+        s.number = p->number;
+        s.name = *(DbcName *)p->name;
     } else {
-        s.f0 = 0;
-        s.f8 = 0;
-        s.fc = 0;
-        s.f10 = 0;
-        s.name.b[0] = 0;
+        s.flag = 0;
+        s.port = 0;
+        s.slot = 0;
+        s.number = 0;
+        s.name.c[0] = 0;
     }
-    s.f4 = 1;
-    s.f0 |= 1;
+    /* Step 3. Open the connection through the controller-port library (libdbc, which libpad2 sits on) as a
+       controller connection, with option bit 1 switched on as every libdbc caller does. The memory is split in two
+       0x80-byte halves, one for each of the two newest readings. */
+    s.type = DBC_TYPE_PAD;
+    s.flag |= 1;
     r = sceDbcCreateSocket(&s, buf, (char*)buf + 0x80);
     if (r < 0) return r;
-    D_004FBB88[r].used = 1;
-    D_004FBB88[r].buf = buf;
+    /* Step 4. Record the connection as open and clear its readings. */
+    pad2_info[r].open = 1;
+    pad2_info[r].readings = buf;
     scePad2InitDmaDBuff(r);
     return r;
 }

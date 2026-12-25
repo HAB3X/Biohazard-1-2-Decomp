@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > bsafe_am_ecb.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_am_ecb.c).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_am_ecb.c
 /*
@@ -18,12 +20,23 @@ typedef struct EcbContext {
     unsigned int len;
 } EcbContext;
 
+/* One of the routines of the "no chaining" rule (each block is scrambled on its own), which the library calls from a
+   list: says how much working memory it needs (8 bytes). Out: 0.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int ECBQuery(unsigned int *contextLen)
 {
     *contextLen = 8;
     return 0;
 }
 
+/* One of the routines of the "no chaining" rule (each block is scrambled on its own), which the library calls from a
+   list: takes memory for one block; the block's size in bytes is the first byte of the settings. Out: 0, or 16 when
+   memory runs out.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int ECBInit(EcbContext *ctx, void *unused, const unsigned char *info)
 {
     unsigned int len = *info;
@@ -50,6 +63,12 @@ static int ECBInit(EcbContext *ctx, void *unused, const unsigned char *info)
         }                                                            \
     }
 
+/* One of the routines of the "no chaining" rule (each block is scrambled on its own), which the library calls from a
+   list: scrambles every whole block of the data, each on its own. Bytes left over that make less than a block are not
+   scrambled and not counted. Out: 0.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int ECBEncryptUpdate(EcbContext *ctx, A_BlockCipherAlga *ops, void *algCtx,
                             unsigned char *output, unsigned int *outputLen,
                             const unsigned char *input, unsigned int inputLen)
@@ -75,6 +94,12 @@ static int ECBEncryptUpdate(EcbContext *ctx, A_BlockCipherAlga *ops, void *algCt
     return 0;
 }
 
+/* One of the routines of the "no chaining" rule (each block is scrambled on its own), which the library calls from a
+   list: unscrambles every whole block of the data, each on its own. Bytes left over that make less than a block are
+   skipped. Out: 0.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int ECBDecryptUpdate(EcbContext *ctx, A_BlockCipherAlga *ops, void *algCtx,
                             unsigned char *output, unsigned int *outputLen,
                             const unsigned char *input, unsigned int inputLen)
@@ -100,14 +125,21 @@ static int ECBDecryptUpdate(EcbContext *ctx, A_BlockCipherAlga *ops, void *algCt
     return 0;
 }
 
-/* Final has nothing to realign: there is no IV.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* One of the routines of the "no chaining" rule (each block is scrambled on its own), which the library calls from a
+   list: nothing to finish. Out: 0.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int ECBFinal(EcbContext *ctx)
 {
     return 0;
 }
 
+/* One of the routines of the "no chaining" rule (each block is scrambled on its own), which the library calls from a
+   list: gives the block size. Out: 0, or 11 when it has not been set.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int ECBGetBlockLen(EcbContext *ctx, unsigned int *blockLen)
 {
     unsigned int len = ctx->len;
@@ -118,12 +150,22 @@ static int ECBGetBlockLen(EcbContext *ctx, unsigned int *blockLen)
 
 static int ECBContextDestructor(EcbContext *ctx);
 
+/* One of the routines of the "no chaining" rule (each block is scrambled on its own), which the library calls from a
+   list: arranges for its block memory to be freed when its working record (the memory it keeps while it runs) is freed.
+   Out: 0.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int ECBSetContextDestructor(BsafePoolEntry *entry)
 {
     entry->destructor = (BsafeDestructorFn)ECBContextDestructor;
     return 0;
 }
 
+/* Wipes and frees the "no chaining" rule's block memory. Out: 0.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int ECBContextDestructor(EcbContext *ctx)
 {
     if (ctx == 0)
@@ -135,6 +177,12 @@ static int ECBContextDestructor(EcbContext *ctx)
     return 0;
 }
 
+/* One of the routines of the "no chaining" rule (each block is scrambled on its own), which the library calls from a
+   list: fills the list's place for "change the starting value". This rule has no starting value (no block mixed into
+   the first one), so it only answers 9 ("not supported"). RSA named it Restart.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int ECBRestart(void)
 {
     return 9;

@@ -3,10 +3,14 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    ssl3_put_cipher_by_char: writes the two wire bytes of an SSL 3 cipher; 0 for another protocol's.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCC9F8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/ssleay_091b_types.h"
 
+/* Writes an SSL 3 cipher choice's 2-byte code. Out: 2; 0 for a choice that is not SSL 3's.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCC9F8.c func_00BCC9F8
 int ssl3_put_cipher_by_char(SSL_CIPHER *c, unsigned char *p) {
     long l;

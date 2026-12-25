@@ -3,7 +3,9 @@
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/browser_error_page.c.
 
-   BsMakeErrorHtml is not in a step table: Portal_ShowErrorPage (signin_error.c) calls it. */
+   BsMakeErrorHtml is not in a step table: Portal_ShowErrorPage (signin_error.c) calls it.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 
 #include "capcom/common_9.h"
 #include "collection_f2.h"
@@ -25,11 +27,12 @@ char gErrorPageEndBack[105] =
 
 char gErrorPageCodeLabel[24] = "<br><br>\203G\203\211\201[\216\257\225\312\224\324\215\206:";
 
-/* BsHtmlMemcpy2: lobby web browser, HTML memcpy 2.
- * Copies n bytes to *cursor and moves *cursor to the copy's last byte (a
- * string's terminator, which the next piece overwrites). Returns memcpy's
- * result.
- * File 1 JP/US + File 2 only. */
+/* BsHtmlMemcpy2: adds one piece of text to a web page being written in memory (Bs: lobby web browser). In: cursor, the
+   place reached in the page, moved on to the piece's last byte (the end mark of a text, which the next piece then
+   overwrites); src and n, the piece and its length with the end mark. Out: where the piece was put.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007417E0
 // src: MH1 0x005FDA50
 void *BsHtmlMemcpy2(char **cursor, const void *src, s32 n) {
@@ -39,16 +42,23 @@ void *BsHtmlMemcpy2(char **cursor, const void *src, s32 n) {
     return copy;
 }
 
-/* BsMakeErrorHtml: lobby web browser, make error HTML.
- * Builds the error page in buf: the head, the message, the code's label,
- * the error code, and the end, with a link back to the portal's menu when
- * `back` is set. Each piece's length counts its terminator.
- * File 1 JP/US + File 2 only. */
+/* BsMakeErrorHtml: writes the lobby's error page (Bs: lobby web browser).
+
+   The lobby's screens are small web pages, so an error is shown by writing a page for it: a ready-made top (title
+   and heading, in Japanese), the message, the label "error code:", the code, and a ready-made end, which has a
+   "Back" link to the menu when asked for. In: buf, where to write the page; msg, the message; code, the error code's
+   text; back, not 0 to add the Back link.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00741830
 // src: MH1 0x005FDAA0
 void BsMakeErrorHtml(char *buf, char *msg, char *code, s32 back) {
     char *out = buf;
 
+    /* Each piece with its length in bytes: the top 332, the label 24, the end with the Back link 105, the plain end
+       50; the message and the code by their own lengths, each with its end mark. */
     BsHtmlMemcpy2(&out, gErrorPageHead, 332);
     BsHtmlMemcpy2(&out, msg, strlen(msg) + 1);
     BsHtmlMemcpy2(&out, gErrorPageCodeLabel, 24);

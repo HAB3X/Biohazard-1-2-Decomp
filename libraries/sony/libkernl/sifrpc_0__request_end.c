@@ -1,10 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > sifrpc_0__request_end.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/sifrpc.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
+   names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/sif.h"
@@ -16,7 +15,9 @@ void _request_end(sceSifRpcRendPkt *rend, sceSifRpcState *state);
 
 void _sceRpcFreePacket(sceSifRpcPktHeader *packet);
 
-/* The IOP's reply to a bind, call or other-data request.
+/* Runs when the second processor's answer to one of the game's requests arrives. This is the moment a disc read, a
+   sound command or a controller read is known to be finished.
+   In: `rend`, the answer message; `state`, the link's record.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c _request_end
@@ -24,6 +25,9 @@ void _request_end(sceSifRpcRendPkt *rend, sceSifRpcState *state)  {
     sceSifClientData *client;
     void *gp;
 
+    /* Step 1. What was answered? A request to a service: call the "finished" function the asker gave, if any, with its
+       data base register in place. A connect: store the service's details for the asker. A data fetch: nothing more to
+       do. */
     switch (rend->cid) {
     case SIF_CMD_RPC_CALL:
         client = (sceSifClientData *)rend->client;
@@ -41,10 +45,12 @@ void _request_end(sceSifRpcRendPkt *rend, sceSifRpcState *state)  {
     case 0x8000000b: /* matching construct: case sweep — an empty third case orders the switch compares */
         break;
     }
+    /* Step 2. If the asker is asleep waiting for this answer, wake it. */
     client = (sceSifClientData *)rend->client;
     if (client->rpcd.tid >= 0) {
         iSignalSema(client->rpcd.tid);
     }
+    /* Step 3. Free the request's message for reuse. */
     _sceRpcFreePacket(client->rpcd.paddr);
     client->rpcd.paddr = 0;
 }

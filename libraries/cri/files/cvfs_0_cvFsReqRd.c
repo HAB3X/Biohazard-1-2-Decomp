@@ -2,13 +2,15 @@
 /* BOTH GAMES | libraries > cri > files > cvfs_0_cvFsReqRd.c */
 /* CRI file system (CVFS): asking for data.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cvfs.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_cvfs.h"
 
 extern char cvFsReqRd_1_handle_error[];
 extern char cvFsReqRd_2_vtbl_error[];
 
-/* Starts reading nsct sectors into buf; returns how many the device took on.
+/* Starts a read on an open file and returns at once; the data arrives later. In: `hdl`, the file; `nsct`, how many
+   blocks; `buf`, where to put them. Out: how many blocks the device took on, or 0 on an error (reported).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsReqRd

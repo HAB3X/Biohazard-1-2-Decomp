@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_misc_f2.c */
 /* INSDNAS.BIN (File 2): small routines of the BSAFE object layer; the same code as netdnas's bsafe_misc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #include "http/types_5.h"
@@ -25,15 +26,23 @@ extern s32 U_MemPoolMalloc(void *pool, s32 size, void **out);
 extern void T_memset(void *p, s32 c, u32 n);
 extern void DES(void *a, void *b, void *c);
 
+/* A thin wrapper around func_006C4A20 with its last value fixed at 0. What the function underneath does has not been
+   worked out yet; this comment says only what can be seen here.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_006C4A08(void *a, void *b, s32 c) {
     return func_006C4A20(a, b, c, 0);
 }
 
+/* A thin wrapper around func_006C4A20 with its second value fixed at 0. What the function underneath does has not
+   been worked out yet; this comment says only what can be seen here.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_006C4D50(void *a, s32 b, s32 c) {
     return func_006C4A20(a, 0, b, c);
 }
 
-/* Frees every block of the pool, then the pool.
+/* Frees every block of a memory pool, then the pool itself. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 s32 U_MemPoolDestroy(Pool **pp) {
@@ -44,7 +53,7 @@ s32 U_MemPoolDestroy(Pool **pp) {
     return 0;
 }
 
-/* U_MemPoolDestroy, but wipes the blocks first.
+/* Frees a memory pool as U_MemPoolDestroy does, but wipes every block first. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_006C47E8(Pool **pp) {
@@ -55,7 +64,7 @@ s32 func_006C47E8(Pool **pp) {
     return 0;
 }
 
-/* Takes a block of `size` bytes from the pool and clears it.
+/* Takes a block from a memory pool and clears it. Out: 0, or the pool's error.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_006C4968(void *pool, s32 size, void **out) {
@@ -68,7 +77,7 @@ s32 func_006C4968(void *pool, s32 size, void **out) {
     return 0;
 }
 
-/* Three DES passes over the three key schedules at p (0x80 bytes each).
+/* Does triple DES on one 8-byte block: three DES passes, one with each of the three sets of round keys.
    Games: File 2 only.
    Versions: Japanese. */
 void DES_EDE(u8 *p, void *k, void *c) {
@@ -77,7 +86,8 @@ void DES_EDE(u8 *p, void *k, void *c) {
     DES(p + 0x100, k, k);
 }
 
-/* Runs the callback, if there is one, and returns whether it gave a value other than 0.
+/* Calls a "may I carry on" function, if one is given. Long sums call it now and then so a caller can stop them. Out:
+   1 when it asks to stop.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_006C90C8(Cb *p) {
@@ -87,7 +97,7 @@ s32 func_006C90C8(Cb *p) {
     return (*p->fn)(p->arg) != 0;
 }
 
-/* Combines eight bytes of a into b by exclusive or.
+/* Mixes 8 bytes into 8 others with "exclusive or" (each bit flips when the other is set); the chaining rules use it.
    Games: File 2 only.
    Versions: Japanese. */
 u8 *func_006D5E08(u8 *a, u8 *b) {

@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > not sorted yet > not_sorted_yet_f2.c */
-/* Not sorted yet. */
+/* GAME.BIN: File 2 gameplay pieces not yet sorted into their own files: computer characters' ways of moving, taking
+   a character out of play, step starters, effect helpers, the zone pool and camera reach tests.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -114,9 +117,11 @@ s32 Char_TakeMotionChange(DrawObjFull *o);
 s32 is_locally_controlled_actor(DrawObjFull *o);
 void request_class0_actor_sound(DrawObjFull *o, s32 a);
 
-/* Sets up a route for step 0: the usual way for variant 0, another way for variant 1. Returns its result, 0 for any
-   other step or variant. One of two identical copies.
-   File 2 only. */
+/* One of the scenario's enemy set ops (EnemySet_RunScenarioOp): for x 0 it runs the route start of kind y (0:
+   EnemySet_InitRouteWorkPhase, 1: func_006B2460) and answers its result; any other x or y answers 0. func_005454A0 is
+   the same code.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00545410(void *a, void *b, u8 x, u8 y) {
     s32 r = 0;
 
@@ -137,8 +142,9 @@ s32 func_00545410(void *a, void *b, u8 x, u8 y) {
     return r;
 }
 
-/* The same as func_00545410 (the second of two identical copies).
-   File 2 only. */
+/* The same code as func_00545410, a second copy EnemySet_RunScenarioOp also uses.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_005454A0(void *a, void *b, u8 x, u8 y) {
     s32 r = 0;
 
@@ -159,9 +165,12 @@ s32 func_005454A0(void *a, void *b, u8 x, u8 y) {
     return r;
 }
 
-/* Returns the entry for the given index of the current scenario's callback table, or NULL for a scenario without a
-   table.
-   File 2 only. */
+/* Answers entry idx of the playing scenario's table of room steps (End of the Road, Underbelly, Desperate Times,
+   Flashback, Elimination 2, Wild Things), or NULL for a scenario with none. The room scripts use it to find the step a
+   new task runs.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 void *resolve_scenario_callback_pointer(u8 idx) {
     switch (gOptions.scenario) {
     case SCENARIO_END_OF_THE_ROAD:
@@ -180,42 +189,50 @@ void *resolve_scenario_callback_pointer(u8 idx) {
     return NULL;
 }
 
-/* Releases an effect's matrix records and returns its slot to the pool. One of four identical copies that different
-   effect tables point at.
-   File 2 only. */
+/* The last step of an effect: lets go of its parts and frees its slot. One of four copies (A to D) that different
+   effect tables point at; the number handed in is the effect.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_FreePartsAndSlotAF2(s32 sound) {
     Effect_ReleaseParts(sound);
     Effect_Free(sound);
 }
 
-/* Releases an effect's matrix records and returns its slot to the pool. One of four identical copies that different
-   effect tables point at.
-   File 2 only. */
+/* The same last step as Effect_FreePartsAndSlotAF2 (copy B).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_FreePartsAndSlotBF2(s32 sound) {
     Effect_ReleaseParts(sound);
     Effect_Free(sound);
 }
 
-/* Releases an effect's matrix records and returns its slot to the pool. One of four identical copies that different
-   effect tables point at.
-   File 2 only. */
+/* The same last step as Effect_FreePartsAndSlotAF2 (copy C).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_FreePartsAndSlotCF2(s32 sound) {
     Effect_ReleaseParts(sound);
     Effect_Free(sound);
 }
 
 /* Updates the enemy's interest in the players, plays one of two motions and counts down its wait; when it picks a
-   target within range it reacts to it.
-   File 2 only. */
+   target within range it reacts to it. Runs every frame while the enemy waits: it plays wait animation 0x64 or 0x65 (by
+   act[3]) and, between loops, counts its wait down (timer0, frames, 30 a second); the target must be within 250 game
+   units (0xFA). The game runs it from an action table.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_WaitLookingForTarget(Thing *t) {
     s32 n;
 
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0xD);
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Actor_PlayOrContinueMotion(t, (t->act[3] & 1) + 0x64);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
@@ -231,8 +248,11 @@ void Enemy_WaitLookingForTarget(Thing *t) {
     }
 }
 
-/* Plays the sounds of motions 100 and 101 at their frames.
-   File 2 only. */
+/* Every frame, the wait animations' sounds: animation 0x64 plays its sound at frames 20 and 100, animation 0x65 at
+   frame 40 (Enemy_PlaySoundAtFrame).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_PlayWaitMotionSounds(Thing *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x64:
@@ -246,8 +266,10 @@ void Enemy_PlayWaitMotionSounds(Thing *t, f32 speed) {
 }
 
 /* Puts in `out` the point at distance r1 from a toward b and returns 1, unless b is further than r1 + r2 away (then
-   returns 0).
-   File 2 only. */
+   returns 0). Distances are in game units. Nothing in our C calls it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Math_PointTowardIfInReach(f32 *a, f32 *b, f32 *out, f32 r1, f32 r2) {
     Vec3 dir;
 
@@ -264,47 +286,60 @@ s32 Math_PointTowardIfInReach(f32 *a, f32 *b, f32 *out, f32 r1, f32 r2) {
     return 1;
 }
 
-/* Puts the character in action 1, step 217 and saves where it started. A File 2 copy of Char_StartStepD9.
-   File 2 only. */
+/* Puts the character in action 1, step 0xD9 and saves where it starts. File 2's copy of Char_StartStepD9. The game runs
+   it from an action table.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_StartStepD9F2(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xD9);
-    Char_SaveStart(o);
+    Char_SaveStart(o); /* remember where it stands as this begins */
 }
 
-/* Puts the character in action 1, step 219 and saves where it started. A File 2 copy of Char_StartStepDB.
-   File 2 only. */
+/* Puts the character in action 1, step 0xDB and saves where it starts. File 2's copy of Char_StartStepDB. The game runs
+   it from an action table.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_StartStepDBF2(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xDB);
-    Char_SaveStart(o);
+    Char_SaveStart(o); /* remember where it stands as this begins */
 }
 
-/* Puts the character in action 1, step 223 (variant 0), saves where it started and tells the other players. A File
-   2 copy of Char_StartStepDFSynced.
-   File 2 only. */
+/* Puts the character in action 1, step 0xDF (variant 0), saves where it starts and tells the other players' machines
+   (update kind 3). File 2's copy of Char_StartStepDFSynced. The game runs it from an action table.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_StartStepDFSyncedF2(Thing *t) {
     t->act[0] = 1;
     t->act[1] = 0xDF;
     t->act[2] = 0;
     t->act[3] = 0;
-    Char_SaveStart((DrawObjFull *)t);
+    Char_SaveStart((DrawObjFull *)t); /* remember where it stands as this begins */
     t->act[3] = 0;
     Char_SendUpdate((DrawObjFull *)t, 3);
 }
 
-/* The same as Char_StartStepDFSyncedF2 with variant 1.
-   File 2 only. */
+/* The same as Char_StartStepDFSyncedF2 with variant 1. The game runs it from an action table.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_StartStepDFSyncedVariant1(Thing *t) {
     t->act[0] = 1;
     t->act[1] = 0xDF;
     t->act[2] = 0;
     t->act[3] = 0;
-    Char_SaveStart((DrawObjFull *)t);
+    Char_SaveStart((DrawObjFull *)t); /* remember where it stands as this begins */
     t->act[3] = 1;
     Char_SendUpdate((DrawObjFull *)t, 3);
 }
 
-/* Returns the model number at index `id` of the room data's table of 16, or 0 for an index above 15.
-   File 2 only. */
+/* Answers the model number at place id of the room data's table of 16, or 0 for id 16 and up. File 2's room script ops
+   0x0B0 and 0x0B1 (func_0066FCD0, func_0066FD10) use it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 resolve_resource_byte_id_table16(u8 id) {
     if (id >= 16) {
         return 0;
@@ -313,16 +348,19 @@ s32 resolve_resource_byte_id_table16(u8 id) {
 }
 
 /* Sets the enemy's flags by its health, runs the function for its current action and tells the other players what
-   changed.
-   File 2 only. */
+   changed. Each frame of an enemy: with no health left the players' and partners' aim skips it (flags 0x201). Nothing
+   in our C names it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_RunActionTableAndTell(Thing *t) {
     t->moveFlags = 0x17;
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     t->tellOthers = 0;
     if (t->unk4 == 0) {
         t->enemyFlags &= ~0x100;
         if (t->hp <= 0) {
-            t->enemyFlags |= 0x201;
+            t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
         } else {
             t->enemyFlags &= ~0x201;
         }
@@ -331,12 +369,15 @@ void Enemy_RunActionTableAndTell(Thing *t) {
     Enemy_SendChangedMessage(t, t->tellOthers);
 }
 
-/* With no health left the enemy is made unhittable (its no-hit timer set to 255); otherwise it is hittable, runs
-   its steps and, when its health runs out, goes to action 3 with a timer and tells the other players.
-   File 2 only. */
+/* With no health left the enemy is made unhittable (its no-hit timer set to 255); otherwise it is hittable, runs its
+   steps and, when its health runs out, goes to action 3 with a timer and tells the other players. The wait before it
+   goes is 45 frames (0x2D, 1.5 seconds) divided by the frame step. The game runs it from an action table.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_StepOrDieByHealth(Thing *t) {
     if (t->hp <= 0) {
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     } else {
         t->noHitTimer = 0;
         Enemy_FireAtShotSpots(t);
@@ -352,27 +393,35 @@ void Enemy_StepOrDieByHealth(Thing *t) {
     }
 }
 
-/* Calls Shot_CreateAt.
-   File 2 only. */
+/* Only calls Shot_CreateAt. EffectJob_SpawnAtPosition uses it.
+   Games: File 2 only.
+   Versions: Japanese. */
 void f2_func_005521B0(void) {
     Shot_CreateAt();
 }
 
-/* Shows the character in the first step of its action.
-   File 2 only. */
+/* The first frame of a shot's object (Shot_Update): shows it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_ShowAtActionStart(DrawObjFull *o) {
-    /* match: a one-case switch gives the original's beq-over-jump layout; an if gives a short branch. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch gives
+       the original's beq-over-jump layout; an if gives a short branch. */
     switch (o->act[0]) {
     case 0:
         o->act[0]++;
-        o->visible = 1;
+        o->visible = 1; /* drawn */
         break;
     }
 }
 
 /* Per-frame task: copies the held item's position and matrix while the item has an object and the owner is still in
-   action 2 at the step the task started in; otherwise it ends and clears the owner's flag bit 0.
-   File 2 only. */
+   action 2 at the step the task started in; otherwise it ends and clears the owner's flag bit 0. Shot_Update uses it
+   for a shot's task that stays on the held item. It ends when its own flag at 0x13F is set, the item has no object, the
+   owner's shot touched something (contact flag 1), or the owner leaves that step.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_FollowHeldItemMuzzleF2(MirrorTask *t) {
     DrawObjFull *owner = t->owner;
     ItemObj *item;
@@ -380,7 +429,7 @@ void Effect_FollowHeldItemMuzzleF2(MirrorTask *t) {
     switch (t->state) {
     case 0:
         t->state++;
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         t->step = owner->act[1];
     case 1:
         if (FIELD(t, u8, 0x13F) != 0 || (item = gRoomItems[t->slot].obj) == NULL || (owner->contactFlags & 1) ||
@@ -397,50 +446,70 @@ void Effect_FollowHeldItemMuzzleF2(MirrorTask *t) {
     }
 }
 
-/* Puts the character in action 1, step 207, saves where it started and tells the other players.
-   File 2 only. */
+/* Puts the character in action 1, step 0xCF, saves where it starts and tells the other players' machines (update kind
+   3). The game runs it from an action table.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_StartStepCFAndTell(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xCF);
-    Char_SaveStart(o);
-    Char_SendUpdate(o, 3);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
-/* Hides the enemy, resets a byte and marks its enemy set dead.
-   File 2 only. */
+/* An enemy's last step: hides it, sets byte unk31[1] to 0xFF and marks its enemy set (the room's record of the group it
+   came from) dead, so the room does not bring it back. The game runs it from an action table.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void EnemySet_HideAndMarkDead(DrawObjFull *o) {
-    o->visible = 0;
+    o->visible = 0; /* not drawn */
     o->unk31[1] = 0xFF;
     gEnemySets[o->character].dead |= 1;
 }
 
-/* Puts the character in action 1, step 190, saves where it started and tells the other players.
-   File 2 only. */
+/* Puts the character in action 1, step 0xBE, saves where it starts and tells the other players' machines (update kind
+   3). Nothing in our C names it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_StartStepBEAndTell(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xBE);
-    Char_SaveStart(o);
-    Char_SendUpdate(o, 3);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
-/* Ends the job: a table entry that only calls Job_Clear.
-   File 2 only. */
+/* A job step that ends the job (only calls Job_Clear). The game runs it from a job table.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Job_ClearViaTableEntryF2(void *j) {
     Job_Clear(j);
 }
 
-/* Sets the step of the first matching job of kind 3 to 7.
-   File 2 only. */
+/* Sends the character's own job of kind 3 to step 7 (Job_SetStepOfOwnJob). A push step
+   (play_resource_release_descriptors2d7_26e) calls it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Job_SendOwnKind3ToStep7(void *h) {
     Job_SetStepOfOwnJob(h, 3, 7);
 }
 
-/* Sets the step of the first matching job of kind 4 to 5.
-   File 2 only. */
+/* Sends the player's own job of kind 4 to step 5. Player_DoorSlideOut and Player_LiftEnterDown call it when the player
+   goes through a sliding door or into a lift.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Job_SendOwnKind4ToStep5F2(void *h) {
     Job_SetStepOfOwnJob(h, 4, 5);
 }
 
-/* Starts an interaction job at step 1 and gives the character reaction 5.
-   File 2 only. */
+/* A job step: starts an interaction job at step 1 with its counters cleared and gives the character reaction 5. The
+   game runs it from a job table.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void InteractionJob_BeginAtStep1(Job *j, void *o) {
     j->step = 1;
     j->unk5 = 0;
@@ -451,8 +520,11 @@ void InteractionJob_BeginAtStep1(Job *j, void *o) {
     Actor_QueueReaction(o, 5);
 }
 
-/* Ends the player's job in slot 3 when it is of kind 11, with its count set so that the player is not told.
-   File 2 only. */
+/* Ends the player's job in slot 3 when it is of kind 11, with its count set so the player is not told. Offline it reads
+   the player's own job list; online the shared job D_00387890. Scenario_RunSpecialStep calls it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 void route_matching_actor_event_record(DrawObjFull *o) {
     Job *j;
 
@@ -468,9 +540,11 @@ void route_matching_actor_event_record(DrawObjFull *o) {
 }
 
 /* A computer-run character's frame: at health 0 it goes down (action 4, dropping what it holds); then it takes its
-   pending hit and runs its action, on its own for actions 3 and up and with status 0x8000000, otherwise by its way
-   of moving.
-   File 2 only. */
+   pending hit and runs its action, on its own for actions 3 and up and with status 0x8000000, otherwise by its way of
+   moving. Player_StepReduced runs it every frame for a character the console runs.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_StepComputerRun(DrawObjFull *o) {
     if (o->hp == 0) {
         switch (o->act[0]) {
@@ -481,21 +555,21 @@ void Char_StepComputerRun(DrawObjFull *o) {
         default:
             if (o->flags & 2) {
                 o->status |= 0xC0;
-                Char_DropHeldItems(o, 0);
-                o->motionKind = 0xA0;
+                Char_DropHeldItems(o, 0); /* drop what it holds */
+                o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
                 o->act[0] = 4;
                 o->act[1] = 1;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
             } else {
-                Char_DropHeldItems(o, 0);
-                o->motionKind = 0xA0;
+                Char_DropHeldItems(o, 0); /* drop what it holds */
+                o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
                 o->act[0] = 4;
                 o->act[1] = 0;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
             }
             break;
         }
@@ -523,8 +597,12 @@ void Char_StepComputerRun(DrawObjFull *o) {
     }
 }
 
-/* Way 2: turns the character toward its point, then moves to it (step 6) until it is within 20 units.
-   File 2 only. */
+/* Way 2 (a way: one of a computer character's ways of moving through a room; Npc_StepWay runs it every frame): turns
+   the character toward its point (Char_GetStepToward picks the turning step; within 0x600, about 34 degrees, counts as
+   facing it, 0x10000 being a full turn), then runs to it (step 6). Within 20 game units it clears its goal (unkFCC).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Npc_WayRunTo(DrawObjFull *o) {
     u8 before = o->act[1];
 
@@ -589,9 +667,11 @@ void Npc_WayRunTo(DrawObjFull *o) {
     }
 }
 
-/* Way 7: turns the character's back to its point, then moves to it facing away (step 9) until it is within 20
-   units.
-   File 2 only. */
+/* Way 7, every frame from Npc_StepWay: turns the character's back to its point (the turning steps of Npc_WayRunTo
+   swapped), then moves to it facing away (step 9). Within 20 game units it clears its goal.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Npc_WayBackAwayTo(DrawObjFull *o) {
     u8 before = o->act[1];
 
@@ -668,8 +748,11 @@ void Npc_WayBackAwayTo(DrawObjFull *o) {
     }
 }
 
-/* Way 13: turns the character to the facing it is given, then stands and ends the way.
-   File 2 only. */
+/* Way 13: turns the character to the facing it is given, then stands and ends the way. Npc_StepWay runs it every frame
+   for way 13. The facing is the yaw at 0x1014; within 0x400 (about 22 degrees) counts as facing it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Npc_WayTurnToFacing(DrawObjFull *o) {
     u8 before = o->act[1];
 
@@ -731,7 +814,10 @@ void Npc_WayTurnToFacing(DrawObjFull *o) {
 }
 
 /* Way 15: turns the character to the facing it is given, then moves on (step 6) while it turns toward its point.
-   File 2 only. */
+   Npc_StepWay runs it every frame for way 15. Within 0x600 (about 34 degrees) counts as facing it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Npc_WayTurnThenRun(DrawObjFull *o) {
     u8 before = o->act[1];
 
@@ -793,9 +879,11 @@ void Npc_WayTurnThenRun(DrawObjFull *o) {
     }
 }
 
-/* Gives the character a push to a point that lasts `frames` frames (at least 1), with no step or turn of its own
-   yet.
-   File 2 only. */
+/* Gives the character a push to a point that lasts `frames` frames (at least 1), with no step or turn of its own yet.
+   Frames are 30 a second. Nothing in our C calls it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_SetPushTo(DrawObjFull *o, f32 *pos, s32 frames) {
     s32 n = 1;
 
@@ -810,16 +898,21 @@ void Char_SetPushTo(DrawObjFull *o, f32 *pos, s32 frames) {
     o->pushTurn = 0;
 }
 
-/* Clears the forced room camera's timer and override kind, and one more flag byte.
-   File 2 only. */
+/* When the room's work is cleared (Room_ClearWork): ends any camera the room forced (its time), the override kind
+   (D_003AEF75) and one more byte (at 0x3B31F7, not named yet).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Camera_ClearForcedCamera(void) {
     gForcedCameraTime[0] = 0;
     D_003AEF75[0] = 0;
     *(u8 *)0x3B31F7 = 0;
 }
 
-/* Tells whether point p is in front of the plane through q with normal n.
-   File 2 only. */
+/* Answers 1 when point p is on the front side of the plane through q facing along n. Nothing in our C calls it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Plane_IsPointInFrontF2(f32 *p, f32 *q, f32 *n) {
     f32 w[4];
 
@@ -827,9 +920,12 @@ s32 Plane_IsPointInFrontF2(f32 *p, f32 *q, f32 *n) {
     return flvecInnerProduct(w, n) > 0.0f;
 }
 
-/* Tells whether a position is nearer to the camera than the distance a table gives for the range (measured from 100
-   units above the point for ranges over 0); never while the game's hold flag is set.
-   File 2 only. */
+/* Answers 1 when a point is near enough the camera to be drawn: nearer than the distance D_006D6CF0 gives for range
+   (measured from 100 game units above the point for ranges above 0). During an event scene (gGame.msgPlaying) it
+   answers 0. The draw code for enemies, room items and computer characters uses it to skip far ones.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Zone_IsNearCamera(f32 *pos, s8 range) {
     Vec3 p;
 
@@ -846,9 +942,11 @@ s32 Zone_IsNearCamera(f32 *pos, s8 range) {
     return 0;
 }
 
-/* The same test as Zone_IsNearCamera with a longer reach for some characters: range 3 counts as 4 when `alive`
-   is 0.
-   File 2 only. */
+/* The same test as Zone_IsNearCamera with a longer reach for some characters: range 3 counts as 4 when `alive` is 0.
+   Enemies_DrawAll and the shadow drawing use it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Camera_IsPointInRangeLongReach(f32 *pos, s8 range, u8 alive) {
     Vec3 p;
 
@@ -868,8 +966,11 @@ s32 Camera_IsPointInRangeLongReach(f32 *pos, s8 range, u8 alive) {
     return 0;
 }
 
-/* Clears the pool of 128 zones and lists each one as free.
-   File 2 only. */
+/* Clears the pool of 128 zones and lists each one as free. When the game clears its rooms (Game_ClearAllSubsystems,
+   Room_ClearForLeaving, Msg_ReleaseForNext).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zone_ResetPool(void) {
     u8 i;
 
@@ -882,36 +983,43 @@ void Zone_ResetPool(void) {
     }
 }
 
-/* Only passes on to Char_StepStruckF2.
-   File 2 only. */
+/* Only calls Char_StepStruckF2 (the model number is not used). Nothing in our C calls it.
+   Games: File 2 only.
+   Versions: Japanese. */
 void f2_func_0059F8D0(void *o, u8 model) {
     Char_StepStruckF2(o);
 }
 
-/* Takes a character out of play: hides it, sets its flags, empties its health and stops it; for a player it
-   announces that it left the room, and this machine's own player also sets a game flag and plays sound 0. One of
-   three identical copies.
-   File 2 only. */
+/* Takes a character out of play: hides it, sets its flags, empties its health and stops it; for a player it announces
+   that it left the room, and this machine's own player also sets a game flag and plays sound 0. One of three identical
+   copies. A character's step for leaving play, for example when it dies: on screen it vanishes, and the other players'
+   machines are told. Sound 0 is the console's own player's sound for this (request_class0_actor_sound).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_RemoveFromPlayA(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->unk31[1] = 0xFF;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->visible = 0;
-        o->motionKind = 0xA0;
+        o->act[2]++; /* on to the next piece */
+        o->visible = 0; /* not drawn */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->status |= 0x400140;
-        o->unk_D10 = 1;
-        o->hp = 0;
-        Char_SaveStart(o);
+        o->startingMotion = 1; /* 1 while a special animation is being started */
+        o->hp = 0; /* no health left */
+        Char_SaveStart(o); /* remember where it stands as this begins */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
         if (o->type == ACTOR_TYPE_PLAYER) {
-            announce_own_player_left_room(o->kind);
+            announce_own_player_left_room(o->kind); /* tell the other players' machines it has left its room */
         }
         if (is_locally_controlled_actor(o) == 1) {
             gGame.ownCharOut = 1;
@@ -923,28 +1031,33 @@ void Char_RemoveFromPlayA(DrawObjFull *o) {
     }
 }
 
-/* The same as Char_RemoveFromPlayA (the second of three identical copies).
-   File 2 only. */
+/* The same code as Char_RemoveFromPlayA, a second copy in the step tables.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_RemoveFromPlayB(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->unk31[1] = 0xFF;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->visible = 0;
-        o->motionKind = 0xA0;
+        o->act[2]++; /* on to the next piece */
+        o->visible = 0; /* not drawn */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->status |= 0x400140;
-        o->unk_D10 = 1;
-        o->hp = 0;
-        Char_SaveStart(o);
+        o->startingMotion = 1; /* 1 while a special animation is being started */
+        o->hp = 0; /* no health left */
+        Char_SaveStart(o); /* remember where it stands as this begins */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
         if (o->type == ACTOR_TYPE_PLAYER) {
-            announce_own_player_left_room(o->kind);
+            announce_own_player_left_room(o->kind); /* tell the other players' machines it has left its room */
         }
         if (is_locally_controlled_actor(o) == 1) {
             gGame.ownCharOut = 1;
@@ -956,29 +1069,34 @@ void Char_RemoveFromPlayB(DrawObjFull *o) {
     }
 }
 
-/* Takes a character with no health left out of play: hides it, flags it dead and, for a player, announces that it
-   left the room. Unlike Char_RemoveFromPlayA it sets no game flag and plays no sound.
-   File 2 only. */
+/* Takes a character with no health left out of play: hides it, flags it dead and, for a player, announces that it left
+   the room. Unlike Char_RemoveFromPlayA it sets no game flag and plays no sound. Nothing in our C names it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_RemoveFromPlayQuietly(DrawObjFull *t) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     t->moveFlags |= 0x1F;
     t->unk31[1] = 0xFF;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(t)) {
         t->act[2] = 0;
     }
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 0;
-        t->motionKind = 0xA0;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 0; /* not drawn */
+        t->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         t->status |= 0x400140;
-        t->unk_D10 = 1;
-        t->hp = 0;
-        Char_SaveStart(t);
+        t->startingMotion = 1; /* 1 while a special animation is being started */
+        t->hp = 0; /* no health left */
+        Char_SaveStart(t); /* remember where it stands as this begins */
         t->unk4E4[0] = 0;
         t->unk4E4[1] = 0;
         t->unk4E4[2] = 0;
         if (t->type == ACTOR_TYPE_PLAYER) {
-            announce_own_player_left_room(t->kind);
+            announce_own_player_left_room(t->kind); /* tell the other players' machines it has left its room */
         }
         break;
     case 1:
@@ -986,28 +1104,33 @@ void Char_RemoveFromPlayQuietly(DrawObjFull *t) {
     }
 }
 
-/* The same as Char_RemoveFromPlayA (the third of three identical copies).
-   File 2 only. */
+/* The same code as Char_RemoveFromPlayA, a third copy in the step tables.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_RemoveFromPlayC(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->unk31[1] = 0xFF;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->visible = 0;
-        o->motionKind = 0xA0;
+        o->act[2]++; /* on to the next piece */
+        o->visible = 0; /* not drawn */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->status |= 0x400140;
-        o->unk_D10 = 1;
-        o->hp = 0;
-        Char_SaveStart(o);
+        o->startingMotion = 1; /* 1 while a special animation is being started */
+        o->hp = 0; /* no health left */
+        Char_SaveStart(o); /* remember where it stands as this begins */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
         if (o->type == ACTOR_TYPE_PLAYER) {
-            announce_own_player_left_room(o->kind);
+            announce_own_player_left_room(o->kind); /* tell the other players' machines it has left its room */
         }
         if (is_locally_controlled_actor(o) == 1) {
             gGame.ownCharOut = 1;
@@ -1019,8 +1142,11 @@ void Char_RemoveFromPlayC(DrawObjFull *o) {
     }
 }
 
-/* Finds the first effect with the given kind in the list; NULL when there is none.
-   File 2 only. */
+/* Answers the first effect of kind kind in the effect list (D_0024AF94), or NULL. The sound tasks that wait for an
+   effect use it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 Obj250L *Effect_FindByKind(u8 kind) {
     Obj250L *p;
 
@@ -1032,9 +1158,11 @@ Obj250L *Effect_FindByKind(u8 kind) {
     return NULL;
 }
 
-/* Runs the collision step on the eight players' characters and every computer-run character, then puts the enemies
-   onto the floor.
-   File 2 only. */
+/* Runs the collision step on the eight players' characters and every computer-run character, then puts the enemies onto
+   the floor. Every frame of play (Game_UpdateFrame).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Characters_StepMoveAll(void) {
     DrawObjFull *n;
     u32 i;
@@ -1048,9 +1176,12 @@ void Characters_StepMoveAll(void) {
     Enemy_MoveAllOntoFloor();
 }
 
-/* Clears a character's hits for the frame and, unless it is still in its no-hit wait (255 means never), lists it
-   among the hit targets when it has a hit shape.
-   File 2 only. */
+/* Clears a character's hits for the frame and, unless it is still in its no-hit wait (255: never), lists it among the
+   hit targets when it has a hit shape. Every frame, for each enemy, computer character and player (the contacts
+   update). Up to 64 hit targets fit.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Actor_ClearContactsAndQueueShape(Thing *t) {
     u8 w;
 
@@ -1059,7 +1190,7 @@ void Actor_ClearContactsAndQueueShape(Thing *t) {
     t->hitStop = 0;
     t->hitPending = 0;
     t->touched = 0;
-    FIELD(t, u8, 0x11B) = 0;
+    t->parts[39] = 0;
     w = t->noHitTimer;
     if (w != 0) {
         if ((w & 0xFF) != 0xFF) {
@@ -1074,27 +1205,36 @@ void Actor_ClearContactsAndQueueShape(Thing *t) {
     }
 }
 
-/* Calls Effect_SpawnWithFloorMark for effects of their own size.
-   File 2 only. */
+/* Only calls Effect_SpawnWithFloorMark for effects of their own size. EffectJob_StartListedEffects uses it.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_005B14E0(Vec3 *pos, s32 turn, s32 sound) {
     Effect_SpawnWithFloorMark(&pos->x, turn, sound, 1.0f);
 }
 
-/* Spawns an effect by id with the given matrix, offset and counter.
-   File 2 only. */
+/* Makes effect id on matrix m at offset ofs that waits counter frames before it shows (Effect_SpawnWithDelay).
+   Thanatos's leap into a room and the item jobs use it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void *Effect_SpawnWithCounter(s32 id, void *m, f32 *ofs, s32 counter) {
     return Effect_SpawnWithDelay(id, m, ofs, counter);
 }
 
-/* Updates the enemy's interest in the players (reach 10), then runs the function for its current step.
-   File 2 only. */
+/* Each frame of a crow (its step table): updates its interest in the players (with 10), then runs its step from
+   D_0071A190.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_StepWithInterest10(Thing *t) {
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0xA);
     D_0071A190[t->act[1]](t);
 }
 
-/* Puts the character in action 3, step 7 when a flag is set and step 6 otherwise.
-   File 2 only. */
+/* Puts the character in action 3, step 7 when byte 0xBBD is set, step 6 otherwise. Nothing in our C names it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_StartAction3ByFlag(DrawObjFull *o) {
     o->act[0] = 3;
     o->act[2] = 0;
@@ -1106,9 +1246,12 @@ void Char_StartAction3ByFlag(DrawObjFull *o) {
     }
 }
 
-/* Updates the enemy's interest in the players (reach 4), looks for a target in steps 3 to 6, shows the enemy in
-   white at its type's scale on its first frame and runs the function for its current step.
-   File 2 only. */
+/* Updates the enemy's interest in the players (reach 4), looks for a target in steps 3 to 6, shows the enemy in white
+   at its type's scale on its first frame and runs the function for its current step. Each frame of a tentacle tip (its
+   step table).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_StepWithInterest4(Thing *t) {
     f32 f;
 
@@ -1117,7 +1260,7 @@ void Enemy_StepWithInterest4(Thing *t) {
         TentacleTip_PickTarget(t);
     }
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
         t->color[0] = 0xFF;
@@ -1127,8 +1270,11 @@ void Enemy_StepWithInterest4(Thing *t) {
     D_0071A2E0[t->act[1]](t);
 }
 
-/* Saves the enemy's action and moves it to action 1 with a random step from 0 to 2, and tells the other players.
-   File 2 only. */
+/* Saves the enemy's action and moves it to action 1 with a random step from 0 to 2, and tells the other players. The
+   tentacle tip's actions use it when it drops into the room.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_StartRandomAction1Step(Thing *t) {
     u16 r;
 
@@ -1140,20 +1286,23 @@ void Enemy_StartRandomAction1Step(Thing *t) {
     t->act[2] = 0;
     t->act[3] = 0;
     TentacleTip_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
-/* Releases an effect's matrix records and returns its slot to the pool. One of four identical copies that different
-   effect tables point at.
-   File 2 only. */
+/* The same last step as Effect_FreePartsAndSlotAF2 (copy D).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_FreePartsAndSlotDF2(s32 sound) {
     Effect_ReleaseParts(sound);
     Effect_Free(sound);
 }
 
-/* Starts an effect at the floor height under a position when that floor is of kind 0x81; an optional vector becomes
-   the effect's velocity.
-   File 2 only. */
+/* Makes a surface effect of kind kind on the floor under pos when that floor is of kind 0x81; scale, if given, becomes
+   the effect's speed. Enemies' footsteps, landings and the rusted rods use it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_SpawnSurfaceEffectOnFloor(f32 *pos, f32 *scale, s32 kind) {
     Vec3 p;
     u8 floor;
@@ -1170,9 +1319,11 @@ void Effect_SpawnSurfaceEffectOnFloor(f32 *pos, f32 *scale, s32 kind) {
     }
 }
 
-/* Creates an effect of the given kind at an offset from its owner: the effect id comes from a table by kind, the
-   matrix is the owner's and the flags are fixed.
-   File 2 only. */
+/* Creates an effect of the given kind at an offset from its owner: the effect id comes from a table by kind, the matrix
+   is the owner's and the flags are fixed. Splashes and other effects on surfaces use it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 Obj250L *Effect_SpawnSurfaceEffect(Thing *owner, s32 kind, f32 *ofs) {
     Obj250L *p;
     Mat44 *m;
@@ -1198,37 +1349,47 @@ Obj250L *Effect_SpawnSurfaceEffect(Thing *owner, s32 kind, f32 *ofs) {
     return p;
 }
 
-/* Puts the character in action 1, step 46, variant 2, and saves where it started.
-   File 2 only. */
+/* Puts the character in action 1, step 0x2E, variant 2, saves where it starts and sets unkBD0 to 1. The game runs it
+   from an action table.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_StartStep2EVariant2(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0x2E);
-    Char_SaveStart(o);
+    Char_SaveStart(o); /* remember where it stands as this begins */
     o->act[3] = 2;
     o->unkBD0 = 1;
 }
 
-/* Puts the character in action 1, step 46, variant 3, and saves where it started.
-   File 2 only. */
+/* The same as Char_StartStep2EVariant2 with variant 3. The game runs it from an action table.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_StartStep2EVariant3(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0x2E);
-    Char_SaveStart(o);
+    Char_SaveStart(o); /* remember where it stands as this begins */
     o->act[3] = 3;
     o->unkBD0 = 1;
 }
 
-/* Puts the character in action 1, step 46, variant 4, and saves where it started.
-   File 2 only. */
+/* The same as Char_StartStep2EVariant2 with variant 4. The game runs it from an action table.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_StartStep2EVariant4(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0x2E);
-    Char_SaveStart(o);
+    Char_SaveStart(o); /* remember where it stands as this begins */
     o->act[3] = 4;
     o->unkBD0 = 1;
 }
 
-/* Puts the character in action 1, step 184, saves where it started and tells the other players.
-   File 2 only. */
+/* Puts the character in action 1, step 0xB8, saves where it starts and sends its new step to the other players'
+   machines. An item step (func_0061FFC0) calls it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Actor_EnterStepB8(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xB8);
-    Char_SaveStart(o);
-    Char_SendUpdate(o, 1);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
 }

@@ -96,7 +96,7 @@ compute_shadow_normals = 0x003475C0; // type:func guess
 draw_drop_shadow = 0x00347BB0; // type:func guess
 set_model_render_defaults = 0x00344A40; // type:func guess
 // src: BEHAVIOUR code: draws the shadows of players, NPCs and enemies, sends the shadow packet, then draws the online players
-draw_online_players_and_shadows = 0x00345390; // type:func guess
+Scene_DrawPlayersAndShadows = 0x00345390; // type:func guess
 draw_character_and_held_item = 0x00345210; // type:func guess
 sqrt_abs = 0x00341890; // type:func guess
 build_zyx_rotation_matrix = 0x00340390; // type:func guess
@@ -382,3 +382,17 @@ gGameOwnCharOut = 0x0048C007;
 gGamePlayFrames = 0x0048BF78;
 // src: BEHAVIOUR the extra motion stores: the scenario's and NPCs' motion tables decode into them; zero_motion_stores_reset_id_map clears and release_extra_motion_stores frees each (read-names2)
 gMotionStores = 0x004948D0;
+// src: BEHAVIOUR the 32 records (LowZombieRec) of the low-detail zombies: low_detail_zombie_f1.c fills one per zombie, Crowd_ClearFigures empties them
+gLowZombies = 0x00386BD0;
+Shadow_LayBufferOverScreen = 0x00348880; // type:func guess
+Shadow_DrawStripVolume = 0x00347D60; // type:func guess
+Ingame_RunEmptyHook = 0x003419D0; // type:func guess
+gShadowLightPos = 0x0035C8C0; // guess
+gShadowMatrix = 0x0035C880; // guess
+gShadowPartBone = 0x0035D310; // guess
+gFixedCameraEye = 0x00358B90; // guess
+gFixedCameraTarget = 0x00358B9C; // guess
+gFixedCameraUp = 0x00358BA8; // guess
+gIdentityTextureMatrix = 0x0035C7D0; // guess
+Results_BuildGotList = 0x0034D9C0; // type:func guess
+gRoomModelFlags = 0x00470930; // guess

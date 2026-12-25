@@ -2,6 +2,9 @@
 /* BOTH GAMES | libraries > cri > adx > adxt_0_ADXT_DiscardSmpl.c */
 /* CRI ADX player: dropping samples.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); the
+   sound player (ADXT) plays one sound from its start to its end.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxrna.h"
 
@@ -15,8 +18,11 @@ extern int adxt_vsync_cnt;
 extern int adxt_time_mode;
 extern int adxt_time_unit;
 
-/* Drops samples that wait in the output of a paused player, runs the server once and counts the vertical sync time
-   on from there. Returns how many were dropped; 0 when the player is not paused.
+/* Throws away sound waiting in a paused player's output, and brings the sound player's clock up to date. Movies use
+   it to pull sound back in step with the picture. In: `adxt`; `nsmpl`, how many sound values. Out: how many were
+   dropped; 0 when the sound player is not paused.
+   The movie code calls it (SFADXT_Pause).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_DiscardSmpl

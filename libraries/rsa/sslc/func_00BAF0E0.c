@@ -4,7 +4,8 @@
    des_encrypt: one DES block in place with a key schedule, either direction, with the initial and final
    permutations; the S-boxes come from RCOM's common data.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAF0E0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/types_5.h"
 
@@ -55,6 +56,10 @@ extern const Tables *get_common_global(void);
         PERM_OP(l, r, tt, 4, 0x0f0f0f0fL);                                                         \
     }
 
+/* The heart of DES: scrambles or unscrambles one 8-byte block in 16 rounds, with the opening and closing shuffles of
+   the bits.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAF0E0.c func_00BAF0E0
 void des_encrypt(DES_LONG *data, const DES_LONG *ks, int enc) {
     register DES_LONG l, r, u, t;

@@ -4,7 +4,8 @@
    SSLCERT_normal_setup: installs SSL-C's own X.509 functions in the certificate provider's slots, the table the SSL
    library calls certificates through.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAB748.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/rcom_certificate.h"
 
@@ -125,10 +126,12 @@ extern void SSL_EVP_PKEY_reference_inc(void);
 
 extern void X509_get_version(void);
 
-/* @bug: slot 0x38 (X509_get_version) is one SSLCERT_set_field does not store, so SSLCERT_get_version never has a
+/* Fills the certificate function table with the library's own certificate functions. The game calls it once while
+   starting the secure-connection library. Out: 1.
+   @bug: slot 0x38 (X509_get_version) is one SSLCERT_set_field does not store, so SSLCERT_get_version never has a
    function.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAB748.c func_00BAB748
 s32 SSLCERT_normal_setup(void) {
     sslcert_set_clear();

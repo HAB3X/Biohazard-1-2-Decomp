@@ -2,6 +2,8 @@
 /* FILE 1 ONLY | libraries > cri > adx > ADXB_Stop_f1.c */
 /* CRI ADX decoder: stopping.
    From a matched decomp.me scratch (decomp.me/scratch/TeW2R).
+   Words used here: the decoder (unpacker) turns packed sound data back into sound values.
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
 typedef signed char Sint8;
@@ -73,7 +75,8 @@ typedef ADX_BASIC *ADXB;
 
 void ADXPD_Stop(ADXPD xpd);
 
-/* Stops the decoder and its data expander.
+/* Stops a sound unpacker and the worker that expands its data. ADXSJD_Stop runs it when a sound player stops.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME TeW2R.c ADXB_Stop

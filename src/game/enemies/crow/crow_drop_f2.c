@@ -66,7 +66,7 @@ void Crow_DropToFloorF2(Thing *t) {
         break;
     case 4:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            if (gEnemySets[t->set].staysDead == 1) {
+            if (gEnemySets[t->set].respawn == 1) {
                 Crow_StartActionF2(t, 4, 1);
             } else {
                 Crow_StartActionF2(t, 4, 0);
@@ -138,7 +138,7 @@ void Crow_DropToFloorCopyF2(Thing *t) {
         break;
     case 4:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            if (gEnemySets[t->set].staysDead == 1) {
+            if (gEnemySets[t->set].respawn == 1) {
                 Enemy_EnterActionStep(t, 4, 1);
             } else {
                 Enemy_EnterActionStep(t, 4, 0);

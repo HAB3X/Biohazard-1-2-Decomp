@@ -2,7 +2,9 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BA5F08.c */
 /* netdnas: adds one word to a big number. Adapted from SSLeay 0.9.1b, crypto/bn/bn_word.c (BN_add_word). licence:
    ssleay (see THIRD_PARTY.md)
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -66,7 +68,12 @@
 
 #include "http/bignum.h"
 
-/* likely: BN_add_word (high; same instructions as nethttp's BN_add_word; name held: already a symbol of the game) */
+/* Adds one ordinary number to a big number, carrying upwards. Out: 1, or 0 on failure. SSL-C's BN_add_word: the disc
+   check's list of names it shares with the secure web program (netdnas.lib.txt) gives BN_add_word this address. That
+   list already holds the name, so the C keeps the address name.
+   Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA5F08.c func_00BA5F08
 int func_006D68A0(BIGNUM *number, unsigned long word) {
     unsigned long sum;

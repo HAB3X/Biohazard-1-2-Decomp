@@ -1,7 +1,9 @@
 /* FILE 2 ONLY | online > lobby > network settings > network_screens_f2.c */
 /* NETWK.BIN, File 2: the network settings screens' own steps: resetting the screens and the two load_overlay_4_or_6
    calls, counting how long a button has been held, starting the screens (their work cleared, their pictures
-   loaded), and the DNAS check of the network start. */
+   loaded), and the DNAS check of the network start (DNAS: Sony's online disc check).
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "capcom/types_4.h"
 #include "common.h"
 #include "netwk_front.h"
@@ -23,8 +25,11 @@
 s32 stub_return_zero(void);
 
 /* Mode 0 resets the network screens and loads the web page program; modes 1 and 2 call the main program's
-   load_overlay_4_or_6 with 0 or 1. Always returns 1.
-   File 2 only. */
+   load_overlay_4_or_6 with 0 or 1 (1 loads the DNAS program for NetSetup_DnasF2). Answers 1. The network screens run it
+   when they start and stop their programs.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Net_ScreensStartStop(s32 mode) {
     if (stub_return_zero() == 0) {
         switch (mode) {
@@ -45,8 +50,11 @@ s32 Net_ScreensStartStop(s32 mode) {
     return 1;
 }
 
-/* Returns 1 once one button (bit 0x8000, not identified) has been held for 30 calls in a row; frames counts them.
-   File 2 only. */
+/* Answers 1 once pad bit 0x8000 has been held for 30 calls in a row (*frames counts them, back to 0 when it is let go).
+   NetSetup_DnasF2 runs it each frame of the check: a held button ends the check's wait.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 count_held_button(s16 *frames) {
     s32 r = 0;
 
@@ -61,14 +69,20 @@ s32 count_held_button(s16 *frames) {
     return r;
 }
 
-/* Always returns 0: a stand-in the game keeps.
-   File 2 only. */
+/* Always answers 0: a stand-in the game keeps. Net_ScreensStartStop asks it first.
+   Called when the network screens start or stop.
+   Name: worked out from what it does (first given by the PAL server project's labels).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 stub_return_zero(void) {
     return 0;
 }
 
-/* Clears the network screens' work and loads their pictures: File 2's start_net_screens.
-   File 2 only. */
+/* Clears the network screens' work and loads their pictures: File 2's start_net_screens. Runs when the network screens
+   open.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void start_net_screens(void) {
     NetCommonWork *w;
 
@@ -78,11 +92,13 @@ void start_net_screens(void) {
 }
 
 /* The DNAS check of the network start, one step a frame: File 2's copy of File 1's NetSetup_Dnas (Monster Hunter 2's
-   NetSetup_Dnas). It loads the DNAS program with Net_ScreensStartStop, waits 24 frames more before the connection
-   starts, gives the connection 61 frames once the button is held, and takes the error from the DNAS program. Passed,
-   it fades out and returns 1; failed, the error shows until a button or its time ends, then it returns -1. 0 while
-   it runs.
-   File 2 only. */
+   NetSetup_Dnas). It loads the DNAS program (Net_ScreensStartStop 1), waits 30 frames, fades in the check's screen and
+   progress bar, waits 10 and 24 frames more, then runs the check (InetDNAS2ConnectNetStart) every frame; holding pad
+   bit 0x8000 for 30 frames sets its time to 61, which makes the check give up. Passed, it fades out and answers 1;
+   failed, the error shows 315 frames (a button closes it after the first 105), then it answers -1. 0 while it runs.
+   Name: from Monster Hunter 2's decomp.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: MH2 0x007D51C0
 s32 NetSetup_DnasF2(void) {
     s32 result;
@@ -144,6 +160,8 @@ s32 NetSetup_DnasF2(void) {
         }
         break;
     case 5:
+        /* Step 5: the check itself, with the progress bar (timer); a failure keeps the error and shows it, a pass goes
+           on to step 11. */
         if (count_held_button(&net_common_w.unkA) != 0) {
             net_common_w.wait = 61;
         }
@@ -201,6 +219,7 @@ s32 NetSetup_DnasF2(void) {
         }
         break;
     case 100:
+        /* Step 100: the error shows until its time runs out or, after 105 frames, confirm is pressed; then fade out. */
         if (--net_common_w.timer <= 0) {
             net_common_w.step++;
         } else if (net_common_w.timer <= net_common_w.wait && is_confirm_pressed() != 0) {

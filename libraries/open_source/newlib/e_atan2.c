@@ -10,6 +10,7 @@
  * software is freely granted, provided that this notice
  * is preserved.
  * ====================================================
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "libc/math_2.h"
@@ -24,8 +25,10 @@
 #define pi 3.1415926535897931160E+00
 #define pi_lo 1.2246467991473531772E-16
 
-/* Works out the angle of the direction (x, y) in double precision, with every special case (zeros, infinities,
-   not-a-number) handled as the standard says.
+/* Works out the angle of the direction (x, y) in double precision, over the full circle, with every special case.
+   newlib's routine behind atan2. In: `y`, `x`. Out: the angle in radians, from minus half a turn to half a turn.
+   Name: newlib's own name, as Digimon World 4's decomp has it. The C library's atan2 hands its work to it; the pad
+   code uses atan2 for the direction an analog stick points.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/e_atan2.c __ieee754_atan2
@@ -36,16 +39,20 @@ double __ieee754_atan2(double y, double x)
     int k, m, hx, hy, ix, iy;
     unsigned lx, ly;
 
+    /* Step 1. Take both stored numbers apart. "Not a number" in either gives "not a number". */
     EXTRACT_WORDS(hx, lx, x);
     ix = hx & 0x7fffffff;
     EXTRACT_WORDS(hy, ly, y);
     iy = hy & 0x7fffffff;
     if (((ix | ((lx | -lx) >> 31)) > 0x7ff00000) || ((iy | ((ly | -ly) >> 31)) > 0x7ff00000))
         return x + y;
+    /* When `x` is exactly 1 the plain arc tangent of `y` is the answer. */
     if ((hx - 0x3ff00000 | lx) == 0)
         return atan(y);
+    /* Step 2. Note the two signs: together they say which quarter of the circle the direction lies in. */
     m = ((hy >> 31) & 1) | ((hx >> 30) & 2);
 
+    /* Step 3. `y` is zero: along the x axis, forwards or backwards. `x` is zero: straight up or down. */
     if ((iy | ly) == 0) {
         switch (m) {
         case 0:
@@ -59,6 +66,7 @@ double __ieee754_atan2(double y, double x)
     }
     if ((ix | lx) == 0)
         return (hy < 0) ? -pi_o_2 - tiny : pi_o_2 + tiny;
+    /* Step 4. Infinities: the diagonals when both are infinite; along an axis when one is. */
     if (ix == 0x7ff00000) {
         if (iy == 0x7ff00000) {
             switch (m) {
@@ -87,6 +95,7 @@ double __ieee754_atan2(double y, double x)
     if (iy == 0x7ff00000)
         return (hy < 0) ? -pi_o_2 - tiny : pi_o_2 + tiny;
 
+    /* Step 5. The arc tangent of the size of y / x. A ratio too huge or too tiny to divide safely gets a fixed answer. */
     k = (iy - ix) >> 20;
     if (k > 60)
         z = pi_o_2 + 0.5 * pi_lo;
@@ -94,6 +103,7 @@ double __ieee754_atan2(double y, double x)
         z = 0.0;
     else
         z = atan(fabs(y / x));
+    /* Step 6. Move the angle into the right quarter by the two signs. */
     switch (m) {
     case 0:
         return z;

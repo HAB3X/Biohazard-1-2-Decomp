@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    SSL_write: writes through the protocol's method; fails once a shutdown has been sent.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCDD40.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -23,6 +24,10 @@ typedef struct ssl_st {
     unsigned char reserved_30[152];
 } SSL;
 
+/* Writes application data to a secure connection, through its version's function. Out: the bytes written; -1 with an
+   error noted when this side has already closed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCDD40.c func_00BCDD40
 int SSL_write(SSL *s, char *buf, int num) {
     if (s->shutdown & 1) {

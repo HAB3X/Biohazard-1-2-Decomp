@@ -2,18 +2,26 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_default_cb.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_default_cb.c). OP_default_callback: the callback
    OP_decode and OP_encode install, which moves values between the current BER item and an R_EITEMS list.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/bsafe.h"
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 #include "rcom/r_eitem.h"
 #include "rcom/r_eitems.h"
 
-/* Installed by OP_decode and OP_encode with OP_CTX_set_function and called by OP_CTX_run with
- * (ctx, items, out, code, key1, key2). code < 32 is an ASN.1 tag; then '@' (0x40) exists, 'A' copy
- * with type, 'B' add from the current item, 'C' add an integer, 'D' extract the value.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* The function OP_decode and OP_encode install for the "call" step. It moves values between the script and the caller's
+   list of named values. By request number: under 32, copy a named value into the present item with that kind; 65, the
+   same keeping the value's own kind; 68, give a value's length; 66, add the present item as a named value; 67, add a
+   plain number as a named value; 64, say whether a value exists. (A script is a list of steps the library's packer runs
+   to write or read keys and certificates in their standard packed form. Registers are the script runner's numbered
+   slots for values; the present item is the packed value the script is at.) Out: 0; 1 when the named value is missing;
+   2 for an unknown request.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/op_default_cb.c OP_default_callback
 int OP_default_callback(OpCtx *ctx, void *items, long *out, long code, long key1, long key2) {
     void *eitems;

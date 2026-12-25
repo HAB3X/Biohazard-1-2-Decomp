@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA5F08.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BN_add_word: adds one unsigned word to a signed number, in place. Derived from SSLeay / OpenSSL (notice below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from SSLeay 0.9.1b, crypto/bn/bn_word.c (BN_add_word).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -68,6 +69,9 @@
 #define func_00BA6058 BN_sub_word
 #include "http/bignum.h"
 
+/* Adds one ordinary number to a big number, carrying upwards. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA5F08.c func_00BA5F08
 int BN_add_word(BIGNUM *number, unsigned long word) {
     unsigned long sum;

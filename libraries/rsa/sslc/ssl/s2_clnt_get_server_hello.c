@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_clnt.c).
    get_server_hello of the SSL 2 client: reads SERVER-HELLO, checks a resumed session, or takes the server's
    certificate and picks a shared cipher.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/s2_clnt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -82,6 +82,11 @@ int get_server_hello();
 #define n2sp(c, s)   ((s)=(((unsigned int)((c)[0]))<< 8)| \
                  ((unsigned int)((c)[1])), (c)+=2)
 
+/* SSL 2: reads the server's greeting. For a new session it takes the server's certificate and cipher list and picks
+   the first cipher both sides have; for a session being picked up it checks the server agreed. Out: 1 when done; 0
+   or less while more data is needed or on an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_clnt.c get_server_hello
 #line 256
 

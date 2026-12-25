@@ -20,7 +20,7 @@ void Actor_StepFall(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x31;
-        o->unk_D10 = 1;
+        o->startingMotion = 1;
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
         o->act[2]++;
@@ -174,7 +174,7 @@ void Char_DieFromBlowAhead(DrawObjFull *o) {
 
         o->act[2]++;
         o->motionKind = 0x90;
-        o->unk_D10 = 1;
+        o->startingMotion = 1;
         Char_SaveStart(o);
         who = Char_Get(o->hitterType, o->hitterIndex);
         if (who == NULL) {
@@ -253,7 +253,7 @@ void Char_StepCollapse(DrawObjFull *o) {
         case 0:
             o->act[2]++;
             o->motionKind = 0xA0;
-            o->unk_D10 = 1;
+            o->startingMotion = 1;
             o->status |= 0x40;
             Char_SaveStart(o);
             set_head_node_height_by_mode(o, 0);
@@ -304,7 +304,7 @@ void Char_StepCollapse(DrawObjFull *o) {
         case 10:
             o->act[2]++;
             o->motionKind = 0xA0;
-            o->unk_D10 = 1;
+            o->startingMotion = 1;
             Char_SaveStart(o);
             set_head_node_height_by_mode(o, 0);
             o->status |= 0x40;

@@ -1,9 +1,11 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | menus > inventory map and files > item_icon_uploads.c */
-/* GAME.BIN: the item message window's icon upload loop and the drawing of a floor of the map, with the file-local
-   functions they share above them (the screen offset setter, two packet setting stubs and the icon pixel address). The
-   callers keep arguments in a and t registers across the stub calls only because the stubs are static and defined
-   above. */
+/* GAME.BIN: the item message window's icon drawing and the drawing of one floor of the map, with the small file-local
+   helpers they share above them (the screen offset, the palette and colour settings, and a picture row's address). A
+   packet here is a block of drawing orders for the graphics chip. The callers keep their arguments in the same
+   registers across the helper calls only because the helpers are static and defined above (a match need).
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -16,35 +18,50 @@
 
 void *append_item_icon_sprite();
 
-/* flAdjustScreen: Capcom's low-level library, adjust screen.
-   Sets the screen position adjustment.
-   Both games. */
+/* flAdjustScreen: fl stands for Capcom's low-level library.
+   Sets the screen offset (x, y in pixels) the next sprite packets are drawn at. The map and the item message use it for
+   each piece they place.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00186D10
 static void flAdjustScreen(s32 x, s32 y) {
     gSysDispAdjX[0] = x;
     gSysDispAdjY[0] = y;
 }
 
-/* Sets the palette choice for item message packets.
-   Both games. */
+/* Sets which palette (colour set) the next map or icon packet uses: on the map, 0 a room not yet seen, 1 a room seen, 2
+   the room the player is in.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 static void set_item_icon_palette(s32 v) {
-    D_00720B04[0] = v;
+    gMapScreen.palette = v;
 }
 
-/* Sets the colour word for item message packets.
-   Both games. */
+/* Sets the colour word (red, green, blue, alpha) of the next map or icon packets: 0x80808080 is full strength,
+   0x40808080 half see-through.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 static void set_item_icon_color(s32 v) {
-    D_00720B08[0] = v;
+    gMapScreen.rgba = v;
 }
 
-/* Returns the address of row y of a texture's pixels.
-   Both games. */
+/* Answers where row y of the picture's pixels starts. append_consecutive_item_icon_uploads uses it for each icon.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 static u8 *get_item_icon_row(MapState *tex, s32 y) {
     return tex->pixels + tex->stride * y;
 }
 
-/* Adds the packets for a run of item icons to the item message, one after the other.
-   Both games. */
+/* Adds count item icons to the item message's drawing, one after another from left to right, starting at picture row
+   first, with that palette and screen offset; flag 1 draws them solid, else half see-through. Nothing while the packet
+   area is missing or the item message is not up. Runs every frame while the item message shows icons.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void append_consecutive_item_icon_uploads(s32 first, s32 palette, s32 count, s32 adjX, s32 adjY, s32 flag) {
     s32 i;
     MapState *m = &gMapScreen;
@@ -60,6 +77,7 @@ void append_consecutive_item_icon_uploads(s32 first, s32 palette, s32 count, s32
         } else {
             set_item_icon_color(0x40808080);
         }
+        /* One icon packet each, moving right by the icon's width. */
         for (i = 0; i < count; i++) {
             cur = m->cursor;
             src = get_item_icon_row(m, first);
@@ -72,7 +90,8 @@ void append_consecutive_item_icon_uploads(s32 first, s32 palette, s32 count, s32
     }
 }
 
-/* Whether the scenario's rooms are on the map.
+/* Whether the scenario's rooms are on the map: in File 2 unless scenario_silences_map_close says no; in File 1 only
+   for scenarios 0 to 2, 0x1C, 0x23 and 0x29.
    Both games. */
 #ifdef VERSION_F2
 #define HAS_ROOM_MAPS (scenario_silences_map_close() == 0)
@@ -81,11 +100,17 @@ void append_consecutive_item_icon_uploads(s32 first, s32 palette, s32 count, s32
     (gOptions.scenario == 0x1C || gOptions.scenario == 0x29 || (u32)gOptions.scenario <= 2 || gOptions.scenario == 0x23)
 #endif
 
-/* Draws floor `floor` of the map at (x, y), its rooms' sizes times `scale` (`size` is not used): the rooms seen, the
-   one we are in lit, and the others when the level is shown. Leaves in gMapDefinition the names of the floor and of
-   the room in the middle of the screen, the edges of what was drawn, and which marks, position records and other
-   players are in the rooms drawn.
-   Both games. */
+/* Draws floor `floor` of the map at (x, y) on screen, its rooms' sizes times `scale` (`size` is not used): the rooms
+   the player has seen, the room they are in lit, and the others when the level is shown. It also leaves in
+   gMapDefinition the names of the floor and of the room in the middle of the screen, the edges of what was drawn, and
+   which marks, position records and other players are in the rooms drawn. Runs every frame while the map screen is up;
+   answers 0.
+   The steps: clear what the map screen reads; count the room marks down; for each room part choose its palette (or
+   skip it), place it, widen the edges, skip it when it is off screen, take the middle room's name, note the position
+   records and players in it, and add its packet; then the area and floor names.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Map_DrawFloor(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
     MapState *map = &gMapScreen;
     s32 nparts;
@@ -109,6 +134,7 @@ s32 Map_DrawFloor(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
     s32 right;
     s32 bottom;
 
+    /* Clear what the map screen reads: names, edges, records, players. */
     gMapDefinition->areaName[0] = 0;
     gMapDefinition->roomName[0] = 0;
     gMapDefinition->right = 0;
@@ -124,12 +150,14 @@ s32 Map_DrawFloor(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
     for (i = 0; i < 4; i++) {
         gMapDefinition->playerAt[i] = 0xFF;
     }
+    /* No map picture, or the map is off (options byte 0x45): nothing to draw. */
     if (map->pixels == NULL) {
         return 0;
     }
     if (gOptions.unk45 != 1) {
         return 0;
     }
+    /* Each room mark counts down a frame; at 0 it is gone. Marks are found again below. */
     if (gMapDefinition != NULL) {
         for (k = 0; k < 4; k++) {
             if (gMapDefinition->markTime[k] != 0) {
@@ -141,6 +169,7 @@ s32 Map_DrawFloor(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
             gMapDefinition->markShown[k] = 0;
         }
     }
+    /* This floor's room parts; is its level shown (all rooms, seen or not)? */
     f = map->floors;
     f += floor;
     shown = Map_IsLevelShown(f->level);
@@ -148,7 +177,9 @@ s32 Map_DrawFloor(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
     drawn = 0;
     nparts = f->nparts;
     set_item_icon_color(0x80808080);
+    /* Each room part of the floor. */
     for (j = 0; j < nparts; part++, j++) {
+        /* Its palette: not seen (only when the level is shown), the player's room, or seen; note the marks in it. */
         if (HAS_ROOM_MAPS) {
             room = map->rooms + part->room;
             if (room->id != 0) {
@@ -178,6 +209,7 @@ s32 Map_DrawFloor(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
         } else {
             set_item_icon_palette(0);
         }
+        /* Its place on screen (File 2's level 0xFF floors sit at the floor's own place). */
         drawn++;
         room = map->rooms + part->room;
 #ifdef VERSION_F2
@@ -197,6 +229,7 @@ s32 Map_DrawFloor(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
         map->vh = room->h;
         map->spriteW = room->w * scale;
         map->spriteH = room->h * scale;
+        /* Widen the edges of what was drawn, in map units. */
         if (drawn == 1) {
             gMapDefinition->left = part->x;
             gMapDefinition->top = part->y;
@@ -216,6 +249,7 @@ s32 Map_DrawFloor(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
                 gMapDefinition->bottom = part->y + room->h;
             }
         }
+        /* Off the 640 by 448 screen: skip it. */
         right = left + map->spriteW;
         if (right < 0 || left >= 640) {
             continue;
@@ -224,6 +258,8 @@ s32 Map_DrawFloor(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
         if (bottom < 0 || top >= 448) {
             continue;
         }
+        /* The room under the middle of the screen: decode its name (each byte is stored XOR 0xFF), in Japanese or the
+           other language. */
         if (room->id != 0 && left <= 320 && right >= 320 && top <= 224 && bottom >= 224) {
             s32 c;
             s32 len;
@@ -253,6 +289,7 @@ s32 Map_DrawFloor(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
                 *to = ' ';
             }
         }
+        /* The position records in this room, added after the ones found already. */
         rec = gPositionRecords;
         found = gMapDefinition->records;
         for (i = 0; i < 64; i++, found++) {
@@ -265,6 +302,7 @@ s32 Map_DrawFloor(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
                 *found++ = i;
             }
         }
+        /* Other players in this room: 1 or 2 by their state bits. */
         for (i = 0; i < 4; i++) {
             if (i != gGame.playerNo) {
                 if ((gPlayers[i].status & VER(0x4A0, 0x70)) && room->id == gPlayers[i].room &&
@@ -276,6 +314,7 @@ s32 Map_DrawFloor(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
                 }
             }
         }
+        /* Add the room's packet. */
         next = append_map_tile_sprite_packet_from_cached_uv_and_draw_state_candidate(map, map->cursor);
         map->npackets++;
         map->cursor = next;
@@ -283,6 +322,7 @@ s32 Map_DrawFloor(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
     next = map->cursor;
     map->npackets++;
     map->cursor = next;
+    /* Decode the area's and the floor's names. */
     set_item_icon_palette(0);
     in = f->area;
     out = gMapDefinition->areaName;

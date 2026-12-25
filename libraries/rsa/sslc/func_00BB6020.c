@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    lh_new: an empty hash table of 16 buckets (8 in use), with strcmp and lh_strhash as the defaults.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB6020.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/mem.h"
 
@@ -42,6 +43,10 @@ typedef struct lhash_st {
 
 extern unsigned long lh_strhash(char *c);
 
+/* Makes an empty look-up table with the caller's two functions: one that works out a short number from an entry and
+   one that compares two entries. Out: the table, or nothing when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB6020.c func_00BB6020
 LHASH *lh_new(unsigned long (*h)(), int (*c)()) {
     LHASH *ret;

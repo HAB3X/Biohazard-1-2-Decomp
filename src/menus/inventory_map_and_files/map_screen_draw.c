@@ -1,8 +1,12 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | menus > inventory map and files > map_screen_draw.c */
-/* GAME.BIN: draws the map screen. */
+/* GAME.BIN: draws the map screen (page 2 of the in-game menu). The screen is 640 by 448 pixels; map places are turned
+   into screen places by the map's zoom (magnify) around the screen's middle (320, 224).
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
+#include "capcom/render_state.h"
 #include "ver.h"
 #include "options.h"
 #include "object.h"
@@ -20,11 +24,11 @@
 #define SET_UP_SPRITES()          \
     set_alpha_render_state_two();   \
     Loading_Request();              \
-    flSetRenderState(0xD, 0);       \
-    flSetRenderState(0x5F, 5);      \
-    flSetRenderState(0x60, 0);      \
+    flSetRenderState(RS_BLEND_OP, 0);       \
+    flSetRenderState(RS_ALPHA_TEST, 5);      \
+    flSetRenderState(RS_ALPHA_REF, 0);      \
     set_blend_mode(4, 5);           \
-    flSetRenderState(0x6C, 0)
+    flSetRenderState(RS_ZWRITE, 0)
 
 /* Makes a sprite show an icon.
    Both games. */
@@ -72,7 +76,7 @@
             icon = &gMenuIcons[gRecordIcons[rec->flags & 0x7F]];                            \
             set_blend_mode(4, 5);                                                           \
             flReloadTexture(1, &gMenu.tex[icon->page]);                                \
-            flSetRenderState(4, gMenu.tex[icon->page]);                                \
+            flSetRenderState(RS_TEXTURE, gMenu.tex[icon->page]);                                \
             SET_ICON(s, icon);                                                              \
             if (gMapDefinition->sizeStep == 2) {                                                \
                 SCALE_ICON(s, zoom);                                                        \
@@ -85,10 +89,15 @@
         }                                                                                   \
     }
 
-/* Draws the map screen, a frame: the lines through its middle, the floor shown with its doors and the icons on it, our
-   player's arrow when it is on that floor, the other players, the buttons, and the names of the floor and the room in
-   the middle.
-   Both games. */
+/* Draws the map screen, every frame while it is up: the red cross lines through its middle, the floor shown with its
+   doors, the position records' icons, the player's arrow (turned the way the character faces) when they are on that
+   floor, the other players' marks, the buttons, and the names of the area, the floor and the room in the middle.
+   Steps: the cross lines; the floor and its doors; the record icons; the player's arrow; the other players' marks;
+   the button pictures (and the floor buttons and floor name when the map has more than one floor); the record icons
+     again on top; the area and room names; the border.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Map_DrawScreen(void) {
     UiSprite ui;
     f32 at[3];
@@ -122,10 +131,12 @@ void Map_DrawScreen(void) {
 #ifdef VERSION_F2
     SET_UP_SPRITES();
 #endif
+    /* Icons grow with the zoom, never below 1. */
     zoom = gMapDefinition->magnify;
     if (zoom < 1.0f) {
         zoom = 1.0f;
     }
+    /* The cross lines through the middle of the screen (red, see-through). */
     line.x0 = 0;
     line.y0 = 224;
     line.x1 = flPs2State.width;
@@ -139,6 +150,7 @@ void Map_DrawScreen(void) {
     Sprite2D_DrawRectGame(&line);
     gMapDefinition->areaName[0] = 0;
     gMapDefinition->roomName[0] = 0;
+    /* Where the map's origin goes on screen, so the place looked at is in the middle; then the floor and its doors. */
     x = 320 - (s32)(gMapDefinition->panX * gMapDefinition->magnify) -
         (s32)(gMapDefinition->centreX * gMapDefinition->magnify);
     y = 224 - (s32)(gMapDefinition->panY * gMapDefinition->magnify) -
@@ -147,8 +159,8 @@ void Map_DrawScreen(void) {
                   gMapDefinition->floorScale * gMapDefinition->magnify);
     send_item_icon_packets();
 #ifndef VERSION_F2
-    flSetRenderState(0x63, 0x10000);
-    flSetRenderState(0x6C, 0);
+    flSetRenderState(RS_TEX_FILTER, 0x10000);
+    flSetRenderState(RS_ZWRITE, 0);
     set_blend_mode(4, 5);
 #endif
     Map_DrawDoors(gMapDefinition->floor, x, y, gMapDefinition->zoom,
@@ -156,12 +168,15 @@ void Map_DrawScreen(void) {
 #ifdef VERSION_F2
     SET_UP_SPRITES();
 #endif
+    /* The position records' icons in the rooms drawn. */
     DRAW_RECORD_ICONS(under, icon);
+    /* On the player's floor: the arrow, its two triangles turned to the character's facing (0x10000 is one full
+       turn). */
     if (gMapDefinition->floor == gMapDefinition->here) {
         sx = flPs2State.width / 640.0f;
         turn = 6.2831855f * ((gPlayers[gGame.playerNo].rot[1] + 0x4000) & 0xFFFF) / 65536.0f;
         flReloadTexture(1, &D_00723EB4[1]);
-        flSetRenderState(4, D_00723EB4[1]);
+        flSetRenderState(RS_TEXTURE, D_00723EB4[1]);
         px = x + (s32)(gMapDefinition->centreX * gMapDefinition->magnify);
         py = (s16)(y + (s32)(gMapDefinition->centreY * gMapDefinition->magnify));
         for (i = 0; i < 2; i++) {
@@ -186,6 +201,7 @@ void Map_DrawScreen(void) {
                 out[1] = py + (s16)at[1];
                 out += 2;
             }
+            /* Off screen (with a 20-pixel edge): stop. */
             if (arrow.x0 < -20 || arrow.x0 > 660 || arrow.y0 < -20 || arrow.y0 > 470) {
                 break;
             }
@@ -193,6 +209,8 @@ void Map_DrawScreen(void) {
         }
     }
     set_blend_mode(4, 5);
+    /* The four player marks: 0 a player in a room drawn, 1 another state, 2 that one blinking, 3 a blinking mark for a
+       player elsewhere (the blinking ones change picture every 4 frames). */
     e = &gMenuIcons[((gMapDefinition->blink & 0xC) >> 2) + 62];
     markTex[3] = D_00723EB4[e->page];
     SET_ICON(mark[3], e);
@@ -215,13 +233,15 @@ void Map_DrawScreen(void) {
         SCALE_ICON(mark[2], zoom);
         SCALE_ICON(mark[3], zoom);
     }
+    /* Each other player: a blinking mark when they are not in a room drawn but have a mark shown; else their mark at
+       their place. */
     for (p = 0; p < 4; p++) {
         if (p != gGame.playerNo) {
             if (gMapDefinition->playerAt[p] == 0xFF) {
                 if (gMapDefinition->markShown[p] != 0 && MapView_ProjectPlayer(gMapDefinition, p, at) == 1) {
                     PLACE_ICON(mark[3], at);
                     flReloadTexture(1, &markTex[3]);
-                    flSetRenderState(4, markTex[3]);
+                    flSetRenderState(RS_TEXTURE, markTex[3]);
                     DRAW_IF_ON_SCREEN(mark[3]);
                 }
             } else if (MapView_ProjectPlayer(gMapDefinition, p, at) == 1) {
@@ -232,7 +252,7 @@ void Map_DrawScreen(void) {
                 at[0] *= gMapDefinition->magnify;
                 at[1] *= gMapDefinition->magnify;
                 flReloadTexture(1, &markTex[k]);
-                flSetRenderState(4, markTex[k]);
+                flSetRenderState(RS_TEXTURE, markTex[k]);
                 mark[k].x = (s16)at[0] + (s16)x;
                 mark[k].y = (s16)at[1] + (s16)y;
                 mark[k].x -= (s16)(mark[k].w / 2);
@@ -241,6 +261,7 @@ void Map_DrawScreen(void) {
             }
         }
     }
+    /* The button pictures, with the button style the player chose. */
     list = gMapSprites;
     n = count_sprites(gMapSprites);
     for (i = 0; i < n; i++, list++) {
@@ -250,6 +271,8 @@ void Map_DrawScreen(void) {
         }
         draw_ui_sprites(&ui, 1, -1);
     }
+    /* More than one floor: the floor buttons and the floor's name (File 2 not while Jim is in the underbelly's room
+       4). */
     if (gMapDefinition->nused > 1) {
 #ifdef VERSION_F2
         if (is_jim_in_underbelly_room_4() == 0)
@@ -275,7 +298,9 @@ void Map_DrawScreen(void) {
             }
         }
     }
+    /* The record icons again, on top. */
     DRAW_RECORD_ICONS(over, last);
+    /* The area's name at the top, then the room's name under it, then the border. */
     set_active_font_draw_order(-2);
     set_font_square_size(24);
     set_active_font_palette_index(0);
@@ -293,6 +318,6 @@ void Map_DrawScreen(void) {
         draw_text_at_cursor((char *)gMapDefinition->roomName);
     }
     draw_menu_border();
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
     set_blend_mode(4, 5);
 }

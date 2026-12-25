@@ -1,10 +1,18 @@
 /* FILE 1 ONLY | game > enemies > zombie > step_tables_f1.c */
-/* The action byte selects a handler. Actions 1 and 5 use the next
-   byte to pick their movement or entrance step. */
+/* The zombie's action table and the step tables of actions 1 and 5, File 1. Each frame the zombie runs the function
+   of its action (act[0], gZombieActions); actions 1 and 5 then run the function of their step (act[1]) from the
+   tables below. The other actions' steps are in substeps_f1.c. Numbers in the comments are the row numbers that
+   act[0] and act[1] hold.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "zombie_steps.h"
 
-/* Actions. */
-ZombieStep D_006E49E0[12] = {
+/* The actions (act[0]). 6, 8, 9 and 11 only play a looping motion (Enemy_PlayLoopingMotion).
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieActions[12] = {
     /*  0 */ Zombie_Init,
     /*  1 */ Zombie_Move,
     /*  2 */ Zombie_RunGrab,
@@ -19,8 +27,12 @@ ZombieStep D_006E49E0[12] = {
     /* 11 */ (ZombieStep)Enemy_PlayLoopingMotion,
 };
 
-/* Movement. */
-ZombieStep jtbl_006E4A10[38] = {
+/* The steps of action 1, moving about (act[1]): idling, walking routes and slopes, chasing, patrolling, lying in
+   wait. "SlopePlus" is the step for going uphill, "SlopeMinus" downhill.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieMoveSteps[38] = {
     /*  0 */ Zombie_Idle,
     /*  1 */ Zombie_WalkRoute,
     /*  2 */ Zombie_WalkSlopePlus,
@@ -53,7 +65,7 @@ ZombieStep jtbl_006E4A10[38] = {
     /* 29 */ Zombie_GoToTargetNode,
     /* 30 */ Zombie_LieInWait,
     /* 31 */ Zombie_WalkAfterTarget,
-    /* 32 */ follow_resolved_record_destination_with_periodic_dynamic_probe_and_route_refresh,
+    /* 32 */ Zombie_WalkRouteToNextDoor,
     /* 33 */ Zombie_IdleThenHalfTurnGrab,
     /* 34 */ Zombie_LieUntilTargetNear,
     /* 35 */ Zombie_LieUntilTargetNearOtherPose,
@@ -61,8 +73,12 @@ ZombieStep jtbl_006E4A10[38] = {
     /* 37 */ Zombie_SlideBackToSavedPlace,
 };
 
-/* Waiting and entering. */
-ZombieStep D_006E4B60[55] = {
+/* The steps of action 5 (act[1]): a zombie hidden or waiting until its enemy set is released, then coming in (by a
+   door, getting up, dropping in). Rows 30, 31 and 40 to 54 end the action at once (Zombie_EndActionStep).
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieHiddenSteps[55] = {
     /*  0 */ Zombie_IdleUntilSetReleased,
     /*  1 */ Zombie_IdleUntilSetReleased,
     /*  2 */ Zombie_WaitThenEnterByDoor,
@@ -78,8 +94,8 @@ ZombieStep D_006E4B60[55] = {
     /* 12 */ Zombie_WaitForSetThenWalk,
     /* 13 */ Zombie_WaitForSetThenReach,
     /* 14 */ Zombie_AppearAfterDelay,
-    /* 15 */ replay_roster_interaction_class_into_motion_wait_or_three_clip_chain,
-    /* 16 */ delay_hidden_interaction_restore_then_replay_directional_walk_until_duration_expiry,
+    /* 15 */ Zombie_ComeOutOfDoor,
+    /* 16 */ Zombie_HideThenReturnToStandSpot,
     /* 17 */ Zombie_HideInPlace,
     /* 18 */ Zombie_HideThenWalkIn,
     /* 19 */ Zombie_HideThenShowAndChoose,

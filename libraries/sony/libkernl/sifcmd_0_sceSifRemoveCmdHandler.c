@@ -1,10 +1,10 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > sifcmd_0_sceSifRemoveCmdHandler.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/sifcmd.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
+   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
+   their code).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define _data_table D_0023D498
@@ -15,11 +15,12 @@
 
 extern sceSifCmdState _data_table;
 
-/* Removes the function registered for a command from the IOP.
+/* Removes the function registered for one kind of message from the second processor. In: `cid`, the kind.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c sceSifRemoveCmdHandler
 void sceSifRemoveCmdHandler(unsigned int cid)  {
+    /* Sony's kinds (top bit set) and the game's kinds are kept in separate tables. */
     if ((int)cid < 0) {
         _data_table.sysTable[cid & ~SIF_CMD_SYSTEM].func = 0;
         return;

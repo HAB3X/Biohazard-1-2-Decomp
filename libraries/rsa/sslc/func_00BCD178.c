@@ -4,7 +4,8 @@
    SSL_library_init: resets the feature flags, registers the algorithms and certificate provider, starts the big
    number library, makes the SHA-1 generator the default and enables time.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCD178.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -22,6 +23,10 @@ extern s32 SSL_feature_reset(void);
 
 extern void SSL_enable_time(void);
 
+/* Starts the secure-connection library: registers its scrambling and fingerprint methods and its error texts. The
+   game calls it once before its first secure connection. Out: 1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCD178.c func_00BCD178
 s32 SSL_library_init(void) {
     SSL_feature_reset();

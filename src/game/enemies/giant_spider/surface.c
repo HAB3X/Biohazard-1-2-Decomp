@@ -1,5 +1,9 @@
 /* BOTH GAMES | game > enemies > giant spider > surface.c */
-/* Giant spider and giant bee. Root motion and changes of surface. */
+/* The giant spider on walls and ceilings: dropping off, climbing onto another surface, and moving by its animation
+   along the surface it clings to.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -13,7 +17,6 @@
 #endif
 extern Vec3 D_006FD178;
 
-/* Shared movement and surface orientation. The height limits and saved motion belong to 6D. */
 typedef struct {
     u8 pad0[0xC];
     s16 turnTimer;
@@ -41,16 +44,19 @@ typedef struct {
 
 
 
-/* Both games. */
-/* Starts the fall of a drop from a surface: it is falling, so no floor holds it, and it turns to face along the
-   surface it left. unkC40 is the height it falls.
-   Both games. */
+/* Starts a drop from a wall or ceiling: no floor holds the spider now, and it turns to face along the surface it left.
+   unkC40 is the height it falls, in game units.
+   Called when a drop starts.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 static inline void prepare_drop(Enemy *t) {
     SurfaceView *v = (SurfaceView *)t;
     f32 height;
 
-    t->act[2]++;
-    t->noFloor = 1;
+    t->act[2]++; /* on to the next piece */
+    t->noFloor = 1; /* it is not put on the floor */
     height = t->pos[1] - (D_00239E58 + v->surfaceOfs);
     v->dropHeight = height;
     if (height == 0.0f) {
@@ -60,26 +66,35 @@ static inline void prepare_drop(Enemy *t) {
     Char_BounceHeadingOffWall(&t->actor, v->refVec);
 }
 
-/* The two drops start differently, but both run the falling motion until the timer expires.
-   Both games. */
+/* The fall of a drop: the falling animation runs until the timer runs out, then the landing animation (landingMotion)
+   starts. The two drops (GiantSpider_DropToFloor, GiantSpider_Drop) start differently and share this.
+   Runs every frame of a drop; you see the spider fall.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 static inline void tick_drop(Enemy *t, s32 landingMotion) {
     SurfaceView *v = (SurfaceView *)t;
 
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     v->velocity[1] -= v->gravity;
     t->pos[1] += v->velocity[1];
     if (--t->timer1 < 0) {
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->noFloor = 0;
         t->pos[1] = v->surfaceOfs;
         GiantSpider_PlayMotion(t, landingMotion, 0.0f);
     }
-    Actor_AdvanceMotionTracks(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
 }
 
-/* Both games. */
-/* The end of a drop: when the landing motion ends it goes to action 4, step 1 alive, else step 2.
-   Both games. */
+/* The end of a drop: when the landing animation ends, a living spider gets up (action 4, step 1); a dead one dies
+   (step 2).
+   Runs every frame at the end of a drop; you see it land.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 static inline void finish_drop(Enemy *t) {
     if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
         if (t->hp > 0) {
@@ -95,12 +110,17 @@ extern u16 gOptionsRoom[];
 #endif
 
 
-/* Both games. */
-/* Gets the spider back to the action it was in before a turn onto another surface: restores the saved step and the
-   motion for the new surface. File 1 also limits the timer in one scenario.
-   Both games. */
+/* Puts the spider back into the step it was in before it climbed onto another surface, with the animation for the new
+   surface.
+   Called at the end of a turn onto another surface.
+   Name: worked out from what it does.
+
+   How the games differ: File 1 also shortens the step's timer in one scenario.
+
+   Games: Both games.
+   Versions: Japanese. */
 static inline void restore_surface_action(Enemy *t) {
-    t->skipRootMotion = 1;
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
     t->act[1] = t->act[3];
@@ -115,8 +135,13 @@ static inline void restore_surface_action(Enemy *t) {
 }
 
 
-/* Turns the matrix m by the enemy's yaw and then by its alignment to the surface it holds on to.
-   Both games. */
+/* Works out how the spider is turned this frame: first by its heading, then tilted to lie flat on the surface it
+   clings to. The answer goes in m, a turn table (docs/GLOSSARY.md, "matrix").
+   Called every frame by the spider's movement.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 static inline void surface_rotation(Enemy *t, f32 *m, f32 *q) {
     SurfaceView *v = (SurfaceView *)t;
 
@@ -126,14 +151,26 @@ static inline void surface_rotation(Enemy *t, f32 *m, f32 *q) {
     flmatMul33_2(m, q);
 }
 
-/* position + *delta. match: written as a call, the Y and Z steps load the position before the displacement.
-   Both games. */
+/* Gives position plus *delta: one coordinate moved by one step.
+   Called every frame by the spider's movement.
+   Name: worked out from what it does.
+
+   Written this way so it rebuilds the original exactly; the game plays the same. match: written as a call, the Y and Z
+   steps load the position before the move.
+
+   Games: Both games.
+   Versions: Japanese. */
 static inline f32 move_axis(f32 position, const f32 *delta) {
     return position + *delta;
 }
 
-/* Moves the enemy by the root motion of its animation, turned by m and scaled as the enemy is.
-   Both games. */
+/* Moves the spider by what its animation moves it this frame (root motion), turned by m to lie along its surface and
+   scaled by its size.
+   Called every frame by the spider's movement.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 static inline void apply_root_motion(Enemy *t, f32 *m, f32 *scale) {
     SurfaceView *v = (SurfaceView *)t;
 
@@ -151,10 +188,13 @@ static inline void apply_root_motion(Enemy *t, f32 *m, f32 *scale) {
     t->pos[2] = move_axis(t->pos[2], &v->delta[2]);
 }
 
-/* Both games. */
-/* Adds the enemy's local move, turned by the matrix, and its world move to its position, clears both moves and writes
-   the position back into the matrix.
-   Both games. */
+/* Adds this frame's two moves to the spider's place (the one along its surface, turned by m, and the one in the room),
+   clears both, and puts the new place into m.
+   Called every frame by the spider's movement.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 static inline void apply_surface_deltas(Enemy *t, f32 *m, f32 *w) {
     SurfaceView *d = (SurfaceView *)t;
 
@@ -174,11 +214,14 @@ static inline void apply_surface_deltas(Enemy *t, f32 *m, f32 *w) {
 }
 
 
-/* Both games. */
-/* Puts the spider on the surface it met: turns it to face along it (turned half way round when it hangs on a ceiling
-   and the surface runs across its normal), stands it off the surface by its radius and takes the surface's normal as
-   its own.
-   Both games. */
+/* Puts the spider on the surface it met: it turns to face along it (half round when it hangs from a ceiling and the
+   surface runs across it), stands off it by its own radius, and takes the surface's facing direction (its "normal") as
+   its own up.
+   Called when the spider meets a new surface; you see it stick to it.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 static inline void turn_onto_surface(Enemy *t, const Vec3 *hit, const Vec3 *normal, const Vec3 *origin) {
     SurfaceView *v = (SurfaceView *)t;
     s32 reverse;
@@ -204,7 +247,7 @@ static inline void turn_onto_surface(Enemy *t, const Vec3 *hit, const Vec3 *norm
     } else {
         t->rot[1] = Geom_HeadingTo(&normal->x, &origin->x);
     }
-    t->moveFlags |= 1;
+    t->moveFlags |= 1; /* for this frame: walls do not stop it */
     t->pos[0] = hit->x + 131.0f * normal->x;
     t->pos[1] = hit->y + 131.0f * normal->y;
     t->pos[2] = hit->z + 131.0f * normal->z;
@@ -221,9 +264,12 @@ static inline void turn_onto_surface(Enemy *t, const Vec3 *hit, const Vec3 *norm
 
 
 
-/* Both games. */
-/* As save_surface_turn, at the given sub-step.
-   Both games. */
+/* Remembers what the spider was doing and starts the climb onto another surface (action 1, step 7) at the given piece.
+   Called when the spider finds a surface to climb onto.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 static inline void start_surface_turn(Enemy *t, s32 step) {
     SurfaceView *v = (SurfaceView *)t;
 
@@ -235,9 +281,14 @@ static inline void start_surface_turn(Enemy *t, s32 step) {
     t->act[2] = step;
 }
 
-/* Traces four horizontal axes around the spider for the nearest climbable wall (bits 0 and 20 of kind), writes the
-   wall normal and hit point when requested, and returns the heading turn to it.
-   Both games. */
+/* Looks along four level lines round the spider for the nearest wall it can climb (collision kinds with bits 0 and
+   20). When asked it gives the wall's facing direction and the point hit. It answers the turn to that wall (0x10000 is
+   a full turn).
+   Called when the spider looks for a wall to climb.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 s16 Spider_TraceNearestWall(Enemy *t, Vec3 *outNormal, Vec3 *outHit) {
     s32 kind;
     Vec3 normal;

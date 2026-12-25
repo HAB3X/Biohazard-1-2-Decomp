@@ -4,7 +4,8 @@
    SSL_free: drops a reference to a connection and, with the last, frees its BIOs, buffers, ciphers, session,
    certificates and context reference.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCD948.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/mem.h"
 #include "http/ssl_lifetime.h"
@@ -43,6 +44,10 @@ extern void EVP_MD_CTX_free(void *);
 
 extern void SSL_CTX_free(SSL_CTX *);
 
+/* Lets go of a secure connection: counts one user out and, when nobody is left, frees its channels, session, cipher
+   lists, certificates and version state.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCD948.c func_00BCD948
 void SSL_free(SSL *s) {
     STACK *methods = get_sslc_global()->connectionMethods;

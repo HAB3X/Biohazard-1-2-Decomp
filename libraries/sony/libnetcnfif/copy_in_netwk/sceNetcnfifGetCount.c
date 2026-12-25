@@ -1,31 +1,33 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libnetcnfif > copy in netwk > sceNetcnfifGetCount.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_0027C628.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define D_00504080 D_006B9780
-#define D_005040C0 buf
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 void Libc_Strcpy__as_strcpy(char *, const char *) __asm__("strcpy");
-typedef struct { char pad[0x24]; int serve; char pad2[0x18]; } RpcCd;
-typedef struct { int x0; int x4; int x8; int xC; char name[0x400]; } McArg;
-extern RpcCd D_00504080;
-extern McArg D_005040C0;
+#include "sdk/sif.h"
+extern sceSifClientData netcnfif_driver; /* the driver's connection record, filled in by sceNetcnfifSetup */
+#include "sdk/libnetcnfif.h"
+extern NetcnfifRequest buf;
 extern int sceNetcnfifInit(void);
-extern int sce_call_rpc(RpcCd *, McArg *, int);
+extern int sce_call_rpc(sceSifClientData *, NetcnfifRequest *, int);
 extern void Libc_Strcpy__as_strcpy(char *, const char *);
 
-/* Asks how many saved connection settings of one kind (internet provider or network device) there are. In: `name`,
-   the settings file; `x`, the kind. Out: the request's result; the count comes back through sceNetcnfifGetResult.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Asks how many saved connection settings of one kind there are. The settings screens use it to size their list.
+   In: `fname`, the settings file; `type`, the kind. Out: the request's result; the count itself is collected with
+   sceNetcnfifGetResult once the answer is in.
+   Called by yn_netcnf_get_num, sceNetcnfifLoadEntryAuto.
+   Name: from Monster Hunter's symbol table.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_0027C628.c sceNetcnfifGetCount
-int sceNetcnfifGetCount(const char *name, int x) {
-    McArg *p;
+int sceNetcnfifGetCount(const char *fname, int type) {
+    NetcnfifRequest *p;
+    /* Wipe the request area, fill in the file and the kind, and send it. */
     sceNetcnfifInit();
-    p = &D_005040C0;
-    Libc_Strcpy__as_strcpy(p->name, name);
-    p->x8 = x;
-    return sce_call_rpc(&D_00504080, p, 0);
+    p = &buf;
+    Libc_Strcpy__as_strcpy(p->fname, fname);
+    p->type = type;
+    return sce_call_rpc(&netcnfif_driver, p, NETCNFIF_REQ_GET_COUNT);
 }

@@ -6,64 +6,6 @@
 #include "enums/actor_type.h"
 #include "message_pictures_and_loading_f2.h"
 
-/* Loads the pictures a character needs for a message: its own ones once for a scene, and those of the scenario each
-   time.
-   File 2 only. */
-void Char_LoadFaceMotion(ActorF2 *o, u16 a, u16 b, u16 key) {
-    s32 i;
-    s32 n;
-    u8 *end;
-    u8 load = 0;
-
-    if (D_0024B174 != 0) {
-        for (i = 0; i < D_0024B174; i++) {
-            if (D_0070F770[i].who != o) {
-                load = 1;
-            } else if (key != D_0070F770[i].key) {
-                load = 1;
-            }
-        }
-    } else {
-        load = 1;
-    }
-    switch (o->type) {
-    case ACTOR_TYPE_PLAYER:
-        if (o->form != 1) {
-            return;
-        }
-        n = o->set + 1;
-        sprintf(D_0070F570, D_0070B910, o->set);
-        break;
-    case ACTOR_TYPE_NPC:
-        if (o->form != 1) {
-            return;
-        }
-        n = 0;
-        sprintf(D_0070F570, D_0070B930, o->unkBC8);
-        break;
-    default:
-        return;
-    }
-    if (load) {
-        gfx_decode_image_dispatch(D_0070F570, (s32)D_313824[0] + D_0024B174 * 0xC00, 0x20001, 0);
-        D_0070F770[D_0024B174].who = o;
-        D_0070F770[D_0024B174].key = key;
-        D_0024B174++;
-    }
-    if (D_0024B170 >= 0x20) {
-        cScriptBase_sm_printf(D_0070B950);
-    }
-    sprintf(D_0070F570, D_0070B970, gOptionsScenario[0], a, b, n);
-    end = (u8 *)gfx_decode_image_dispatch(D_0070F570, D_0070F670[D_0024B170].at, 0x20001, 0);
-    D_0070F670[D_0024B170].a = a;
-    D_0070F670[D_0024B170].b = b;
-    end += (s32)D_0070F670[D_0024B170].at;
-    D_0024B170++;
-    if (D_0024B170 < 0x20) {
-        D_0070F670[D_0024B170].at = end;
-    }
-}
-
 /* Shows a text on the loading screen: by its two numbers in one kind of pack, by one number in the other. Then it runs
    a frame.
    File 2 only. */

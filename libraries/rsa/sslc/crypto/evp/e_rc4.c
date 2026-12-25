@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > e_rc4.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (e_rc4.c).
    RC4 block processing and EVP_rc4_40, the 40 bit export method.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/evp/e_rc4.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -86,6 +87,9 @@ typedef struct {
 
 extern EVP_CIPHER r4_40_cipher;
 
+/* Scrambles or unscrambles data with RC4 (the same step does both).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_rc4.c rc4_cipher
 void rc4_cipher(ctx, out, in, inl) EVP_CIPHER_CTX *ctx;
 unsigned char *out;
@@ -97,6 +101,9 @@ unsigned int inl;
     RC4(&(k->ks), inl, in, out);
 }
 
+/* Gives the method record for RC4 with a 40-bit key, the weak strength once allowed for export.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_rc4.c EVP_rc4_40
 EVP_CIPHER *EVP_rc4_40() {
     return (&r4_40_cipher);

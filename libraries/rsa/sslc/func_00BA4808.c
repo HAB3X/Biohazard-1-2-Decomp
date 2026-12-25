@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA4808.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BN_set_word: sets a number to one unsigned word. Derived from SSLeay / OpenSSL (notice below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_lib.c (BN_set_word).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -67,6 +68,9 @@
 #define func_00BA45C8 bn_expand2
 #include "http/bignum.h"
 
+/* Sets a big number to one ordinary number. Out: 1, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4808.c func_00BA4808
 int BN_set_word(BIGNUM *number, unsigned long word) {
     int i, n;

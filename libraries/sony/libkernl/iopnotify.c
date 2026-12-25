@@ -1,10 +1,10 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > iopnotify.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/iopnotify.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
+   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
+   their code).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl/eekernel_gp.h"
@@ -31,7 +31,8 @@ extern unsigned int rebootNotifyCount;
 extern NotifyEntry rebootNotifySysTable[SYSTEM_NOTIFY_SLOTS];
 
 
-/* Clears the list of functions to call when the IOP is restarted.
+/* Empties the list of functions to call when the second processor is restarted. Runs once at start-up.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopnotify.c sceSifInitRebootNotify
@@ -42,25 +43,30 @@ void sceSifInitRebootNotify(void) {
 }
 
 
-/* Gives the library the program's table of `count` handlers; returns the table it had.
+/* Gives the library a table to hold the game's own "the second processor restarted" functions. In: `table`; `count`,
+   how many it holds. Out: the table used before.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopnotify.c sceSifSetRebootNotifyBuffer
 NotifyEntry *sceSifSetRebootNotifyBuffer(NotifyEntry *table, int count) {
     int intr;
     NotifyEntry *old;
+    /* With interruptions off, swap the table in and clear it. */
     intr = DIntr();
     old = rebootNotifyTable;
     rebootNotifyTable = table;
     rebootNotifyCount = count;
-    memset(table, 0, count << 4);
+    memset(table, 0, count << 4); /* 16 bytes for each entry ("<< 4" multiplies by 16) */
     if (intr) EIntr();
     return old;
 }
 
 
-/* Registers a function to call when the IOP is restarted, so a library can reconnect to its driver. Out: 0, or an
-   error when the slot number is out of range.
+/* Registers a function to call when the second processor is restarted. A library uses it to reconnect to its driver
+   afterwards. In: `index`, which slot (with the top bit, 0x80000000, set for Sony's own slots); `func`; `data`, a
+   value handed to it. Out: 0, or an error number for a slot out of range.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopnotify.c sceSifAddRebootNotifyHandler
@@ -68,6 +74,7 @@ int sceSifAddRebootNotifyHandler(unsigned int index, NotifyHandler func, void *d
     NotifyEntry *table;
     unsigned int count;
     int intr;
+    /* Step 1. Pick the table: Sony's own or the game's. */
     if ((int)index < 0) {
         index &= ~SCE_SIF_SYSTEM_NOTIFY;
         table = rebootNotifySysTable;
@@ -76,7 +83,12 @@ int sceSifAddRebootNotifyHandler(unsigned int index, NotifyHandler func, void *d
         table = rebootNotifyTable;
         count = rebootNotifyCount;
     }
+    /* Step 2. Refuse a slot beyond the table's end. */
+    /* A slot past the end: KE_EINVAL (the error with the top bit set; the remove call answers -SCE_EINVAL for the
+       same fault). */
     if (index >= count) return KE_EINVAL;
+    /* Step 3. With interruptions off, store the function, its value and the caller's data place ($gp, the setting
+       code uses to find its data). */
     intr = DIntr();
     table[index].func = func;
     table[index].data = data;
@@ -86,13 +98,16 @@ int sceSifAddRebootNotifyHandler(unsigned int index, NotifyHandler func, void *d
 }
 
 
-/* Removes a function registered with sceSifAddRebootNotifyHandler. Out: 0, or an error.
+/* Removes a function registered with sceSifAddRebootNotifyHandler. In: `index`, the slot. Out: 0, or an error number
+   for a slot out of range.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopnotify.c sceSifRemoveRebootNotifyHandler
 int sceSifRemoveRebootNotifyHandler(unsigned int index) {
     NotifyEntry *table;
     unsigned int count;
+    /* Pick the table: Sony's own or the game's. */
     if ((int)index < 0) {
         index &= ~SCE_SIF_SYSTEM_NOTIFY;
         table = rebootNotifySysTable;
@@ -101,13 +116,16 @@ int sceSifRemoveRebootNotifyHandler(unsigned int index) {
         table = rebootNotifyTable;
         count = rebootNotifyCount;
     }
+    /* A slot past the end: -SCE_EINVAL (the add call answers KE_EINVAL for the same fault). */
     if (index >= count) return -SCE_EINVAL;
     table[index].func = 0;
     return 0;
 }
 
 
-/* Calls every handler of the library's table (`system` set) or the program's, each with its own $gp.
+/* Calls every registered "the second processor restarted" function. In: `system`, non-zero for Sony's own table, 0 for
+   the game's; `arg`, a value handed to each function (0 before the restart, 1 after).
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopnotify.c sceSifExecNotifyHandler
@@ -116,6 +134,7 @@ void sceSifExecNotifyHandler(int system, void *arg) {
     int count;
     int i;
     void *savedGp;
+    /* Step 1. Pick the table. */
     if (system) {
         entry = rebootNotifySysTable;
         count = SYSTEM_NOTIFY_SLOTS;
@@ -123,6 +142,8 @@ void sceSifExecNotifyHandler(int system, void *arg) {
         entry = rebootNotifyTable;
         count = rebootNotifyCount;
     }
+    /* Step 2. Call each function that is set, with its own data place ($gp) in place. Put the register back at the
+       end. */
     savedGp = GetGp();
     for (i = 0; i < count; i++) {
         if (entry[i].func) {

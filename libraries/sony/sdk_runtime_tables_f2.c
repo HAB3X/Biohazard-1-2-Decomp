@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > sony > sdk_runtime_tables_f2.c */
 /* Sony PS2 SDK, newlib, and CRI ADX/Sofdec runtime globals and tables.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 // src: BEHAVIOUR Sony PS2 SDK, newlib, and CRI runtime globals
 
@@ -141,12 +142,12 @@ extern unsigned int D_001F01E0[];
 extern unsigned int D_001F01E8[];
 extern unsigned int D_001F01F0[];
 extern unsigned int D_001F01F8[];
-extern unsigned int D_001F03F0[];
+extern unsigned int _fswildcard[];
 extern unsigned int D_001F07C8[];
 extern unsigned int D_001F0898[];
 extern unsigned int D_001F09B8[];
-extern unsigned int D_001F1D18[];
-extern unsigned int D_001F1D28[];
+extern unsigned int ac3setsjifunc[];
+extern unsigned int ahxsetsjifunc[];
 extern unsigned int D_001F1F40[];
 extern unsigned int D_001F29F8[];
 extern unsigned int D_001F38D0[];
@@ -155,7 +156,7 @@ extern unsigned int D_001F6A70[];
 extern unsigned char D_00200000[];
 extern unsigned int D_00211750[];
 extern unsigned int D_00211828[];
-extern unsigned int D_00211F60[];
+extern unsigned int pad2_started[];
 extern unsigned int D_00216010[];
 extern unsigned char D_00220148[];
 extern unsigned char D_00221408[];
@@ -267,8 +268,8 @@ extern unsigned int adxt_time_mode[];
 extern unsigned int ahxsetextfunc[];
 extern unsigned int ahxtermsupplyfunc[];
 extern unsigned int cb_semid[];
-extern unsigned char copy_bytes_forward_for_original_exec_argument_service[];
-extern unsigned char copy_whole_words_for_kernel_syscall_table_discovery[];
+extern unsigned char kCopy_void_4[];
+extern unsigned char kCopy_void_2[];
 extern unsigned int cvfs_errobj[];
 extern unsigned int dat_00487080[];
 extern unsigned int dat_00487808[];
@@ -1074,7 +1075,7 @@ unsigned int _fs_iob_semid[2] = {
     0xFFFFFFFFU, 0xFFFFFFFFU,
 };
 
-unsigned int D_001F03F0[2] = {
+unsigned int _fswildcard[2] = {
     (unsigned int)D_00221408, 0x00000000U,
 };
 
@@ -1140,7 +1141,7 @@ unsigned int _SyscallEntry[2] = { 0 };
 
 unsigned int SysEntry_initsys[4] = {
     0x00000083U, (unsigned int)kFindAddress, 0x0000005AU,
-    (unsigned int)copy_whole_words_for_kernel_syscall_table_discovery,
+    (unsigned int)kCopy_void_2,
 };
 
 unsigned int __sce_sema_id[2] = { 0 };
@@ -1150,7 +1151,7 @@ unsigned int dat_00487080[6] = {
 };
 
 unsigned int SysEntry_exit[2] = {
-    0x0000005AU, (unsigned int)copy_bytes_forward_for_original_exec_argument_service,
+    0x0000005AU, (unsigned int)kCopy_void_4,
 };
 
 unsigned int dat_00487808[16] = {
@@ -1171,11 +1172,11 @@ unsigned int D_001ED980[2] = {
 
 unsigned int rebootNotifyTable[2] = { 0 };
 
-unsigned int D_001F1D18[2] = { 0 };
+unsigned int ac3setsjifunc[2] = { 0 };
 
 unsigned int ac3execfunc[2] = { 0 };
 
-unsigned int D_001F1D28[2] = { 0 };
+unsigned int ahxsetsjifunc[2] = { 0 };
 
 unsigned int ahxtermsupplyfunc[2] = { 0 };
 
@@ -1482,7 +1483,7 @@ unsigned int sfxz_work[140] = { 0 };
 
 unsigned int sud_init_cnt[2] = { 0 };
 
-unsigned int D_00211F60[4] = { 0 };
+unsigned int pad2_started[4] = { 0 };
 
 unsigned int D_00216010[2] = { 0 };
 

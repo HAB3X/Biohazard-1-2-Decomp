@@ -4,6 +4,7 @@
    0x31, 0x41 and 0xF1 with alpha; 0x101 and 0x1001) or frame format and calls it. Written from Outbreak's code, with
    the structure names of the Digimon World 4 SFX files. In its own object so File 2 can use these while it holds back
    sfxcnv_MakeTable (its code differs there).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #ifdef VERSION_F2   /* File 2's names for these messages */
 #define D_00222BD0 f2_D_002297D0
@@ -46,8 +47,8 @@ void sfxcnv_CnvYcc420mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst, int tbl
 void sfxcnv_CnvAlphFulYcc420mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst);
 void SFX_SetMaxRowToYccPln(SfxFrame *frm, int height);
 void SFX_ShiftYccPtrByLine(SfxFrame *frm, int lines);
-void CFT_Ycc420plnToA256V(CftYccPln *src, CftOutPic *out, void *table);
-void empty_original_second_partition_conversion_hook_candidate(CftYccPln *src, CftOutPic *out);
+void CFT_Ycc420plnToA256UserTable(CftYccPln *src, CftOutPic *out, void *table);
+void CFT_Ycc420plnToA256V(CftYccPln *src, CftOutPic *out);
 int sfxcnv_IsCnvUpHalf();
 void sfxcnv_CallYcc420plnToArgb8888(SfxHn *hn, SfxFrame *frm, CftYccPln *src, CftOutPic *out, void *table);
 void sfxcnv_CallYcc420plnToRgb888(SfxHn *hn, SfxFrame *frm, CftYccPln *src, CftOutPic *out, void *table);
@@ -59,10 +60,13 @@ void CFT_Ycc420mbToA256UserTable(SfxPlane *src, CftOutPic *out, void *table);
 void CFT_Ycc420mbToA256mbUserTable(SfxPlane *src, CftOutPic *out, void *table);
 void CFT_Ycc420mbToArgb8888mb(SfxPlane *src, CftOutPic *out);
 void CFT_Ycc420mbToArgb8888mbUserTable(SfxPlane *src, CftOutPic *out, void *table);
-void empty_original_split_plane_auxiliary_output_hook_candidate(CftYccPln *src, void *dst, void *cbuf, int stride,
+void CFT_Ycc420plnToY84C44(CftYccPln *src, void *dst, void *cbuf, int stride,
                                                               int height);
 
-/* Converts a frame of ARGB8888 macroblocks to ARGB8888: nothing to do for mode 0x11, the alpha merge for 0x21.
+/* Finishes a picture that the movie chip already delivered as 32-bit colour in blocks. Plain pictures need nothing;
+   with a mask in the other half, the mask is merged in. A mode with no conversion here is reported as an error.
+   Name: CRI's, from Monster Hunter's symbol list. Runs for each picture while a movie plays, through
+   sfxcnv_CnvFrmARGB8888.
    Games: Both games.
    Versions: Japanese. */
 void sfxcnv_CnvFrmArgb8888mbToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
@@ -83,8 +87,10 @@ void sfxcnv_CnvFrmArgb8888mbToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
     }
 }
 
-/* Merges the alpha into the frame's ARGB8888 macroblocks. */
-/* match: the order of the stores.
+/* Merges the see-through mask from the other half of a block-ordered 32-bit picture into the picture's see-through
+   bytes.
+   Code note: the stores are in the order that rebuilds the original program.
+   Name: CRI's, from Monster Hunter's symbol list. Runs for each masked picture while a movie plays.
    Games: Both games.
    Versions: Japanese. */
 void sfxcnv_CnvAlphFulArgb8888mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst) {
@@ -100,7 +106,10 @@ void sfxcnv_CnvAlphFulArgb8888mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst
     CFT_Argb8888mbToA256V(&src, &out);
 }
 
-/* The same for output in macroblocks.
+/* Finishes a block-ordered 32-bit picture for block-ordered output: nothing for plain pictures, the mask merged in
+   for masked ones. A mode with no conversion here is reported as an error.
+   Name: CRI's, from Monster Hunter's symbol list. Runs for each picture while a movie plays, through
+   SFX_CnvFrmARGB8888Mb.
    Games: Both games.
    Versions: Japanese. */
 void sfxcnv_CnvFrmArgb8888mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst) {
@@ -121,7 +130,11 @@ void sfxcnv_CnvFrmArgb8888mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst) {
     }
 }
 
-/* Converts a frame to ARGB8888 by its format: macroblock ARGB, planar YCC or macroblock YCC.
+/* Converts a decoded picture into 32-bit colour, by the layout it was decoded in: separate brightness and colour
+   parts, brightness-and-colour blocks, or 32-bit colour blocks. If the combining mode has not been set, it is read
+   from the movie's tagged information first. An unknown layout is reported as an error.
+   Name: CRI's, from Monster Hunter's symbol list. Runs for each picture while a movie plays: the movie player's 32-bit
+   colour copies come here.
    Games: Both games.
    Versions: Japanese. */
 void sfxcnv_CnvFrmARGB8888(SfxHn *hn, SfxFrame *frm, void *dst) {
@@ -146,7 +159,10 @@ void sfxcnv_CnvFrmARGB8888(SfxHn *hn, SfxFrame *frm, void *dst) {
     }
 }
 
-/* Converts a frame to YUV422: only the planar YCC format has a conversion.
+/* Converts a decoded picture into the half-width-colour layout. Only pictures decoded as separate brightness and
+   colour parts can be; other layouts are reported as an error.
+   Name: CRI's, from Monster Hunter's symbol list. Runs for each picture while a movie plays: the movie player's
+   half-width-colour copies come here.
    Games: Both games.
    Versions: Japanese. */
 void sfxcnv_CnvFrmYUV422(SfxHn *hn, SfxFrame *frm, void *dst) {
@@ -167,7 +183,10 @@ void sfxcnv_CnvFrmYUV422(SfxHn *hn, SfxFrame *frm, void *dst) {
     }
 }
 
-/* Converts a frame to RGB888: only the planar YCC format has a conversion.
+/* Converts a decoded picture into 24-bit colour. Only pictures decoded as separate brightness and colour parts can
+   be; other layouts are reported as an error.
+   Name: CRI's, from Monster Hunter's symbol list. Runs for each picture that is copied as 24-bit colour while a movie
+   plays.
    Games: Both games.
    Versions: Japanese. */
 void sfxcnv_CnvFrmRGB888(SfxHn *hn, SfxFrame *frm, void *dst) {
@@ -188,7 +207,9 @@ void sfxcnv_CnvFrmRGB888(SfxHn *hn, SfxFrame *frm, void *dst) {
     }
 }
 
-/* Converts planar YCC to Y84C44: only modes 0x11 and 0x101 have a conversion.
+/* Converts a picture in separate parts into 8-bit brightness plus 4-bit colour, for plain and depth movies. A mode
+   with no conversion here is reported as an error.
+   Name: CRI's, from Monster Hunter's symbol list. Runs for each picture while a movie plays, through SFX_CnvFrmY84C44.
    Games: Both games.
    Versions: Japanese. */
 void sfxcnv_CnvFrmYcc420plnToY84C44(SfxHn *hn, SfxFrame *frm, void *ybuf, void *cbuf) {
@@ -208,7 +229,10 @@ void sfxcnv_CnvFrmYcc420plnToY84C44(SfxHn *hn, SfxFrame *frm, void *ybuf, void *
     }
 }
 
-/* Converts planar YCC to RGB888 by the composition mode, making the colour table first where the mode needs one.
+/* Converts a picture in separate parts into 24-bit colour, by the combining mode, building the colour correction
+   table first when that is wanted. A mode with no conversion here is reported as an error.
+   Name: CRI's, from Monster Hunter's symbol list. Runs for each picture while a movie plays, through
+   sfxcnv_CnvFrmRGB888.
    Games: Both games.
    Versions: Japanese. */
 void sfxcnv_CnvFrmYcc420plnToRgb888(SfxHn *hn, SfxFrame *frm, void *dst) {
@@ -236,8 +260,12 @@ void sfxcnv_CnvFrmYcc420plnToRgb888(SfxHn *hn, SfxFrame *frm, void *dst) {
     }
 }
 
-/* Converts a planar YCC frame to RGB888. */
-/* match: the output buffer stored first, and typed char * in CftOutPic (cft.h), as the planes are.
+/* Sets up and calls the conversion of a picture in separate parts into 24-bit colour: the three parts' addresses and
+   line lengths, the output size (half height when the other half is a mask), and the table if one is used.
+   Code note: the output place is stored first and kept as a byte address, like the three parts' addresses, as the
+   original program does.
+   Name: CRI's, from Monster Hunter's symbol list. Runs for each picture while a movie plays, through
+   sfxcnv_CnvFrmYcc420plnToRgb888.
    Games: Both games.
    Versions: Japanese. */
 void sfxcnv_CnvYcc420plnToRgb888(SfxHn *hn, SfxFrame *frm, void *dst, int useTable) {
@@ -274,7 +302,10 @@ void sfxcnv_CnvYcc420plnToRgb888(SfxHn *hn, SfxFrame *frm, void *dst, int useTab
     }
 }
 
-/* The same for YUV422.
+/* Converts a picture in separate parts into the half-width-colour layout, by the combining mode, building the colour
+   correction table first when that is wanted. A mode with no conversion here is reported as an error.
+   Name: CRI's, from Monster Hunter's symbol list. Runs for each picture while a movie plays, through
+   sfxcnv_CnvFrmYUV422.
    Games: Both games.
    Versions: Japanese. */
 void sfxcnv_CnvFrmYcc420plnToYuv422(SfxHn *hn, SfxFrame *frm, void *dst) {
@@ -304,8 +335,12 @@ void sfxcnv_CnvFrmYcc420plnToYuv422(SfxHn *hn, SfxFrame *frm, void *dst) {
     }
 }
 
-/* Converts a planar YCC frame to YUV422. */
-/* match: the output buffer stored first, and typed char * in CftOutPic (cft.h), as the planes are.
+/* Sets up and calls the conversion of a picture in separate parts into the half-width-colour layout: the three
+   parts' addresses and line lengths, the output size, and the table if one is used.
+   Code note: the output place is stored first and kept as a byte address, like the three parts' addresses, as the
+   original program does.
+   Name: CRI's, from Monster Hunter's symbol list. Runs for each picture while a movie plays, through
+   sfxcnv_CnvFrmYcc420plnToYuv422.
    Games: Both games.
    Versions: Japanese. */
 void sfxcnv_CnvYcc420plnToYuv422(SfxHn *hn, SfxFrame *frm, void *dst, int useTable) {
@@ -347,7 +382,12 @@ void sfxcnv_CnvYcc420plnToYuv422(SfxHn *hn, SfxFrame *frm, void *dst, int useTab
     }
 }
 
-/* The same for ARGB8888, also with alpha.
+/* Converts a picture in separate parts into 32-bit colour, by the combining mode, building whichever table the mode
+   needs first. The combining modes are: 0x11 plain; 0x21 the see-through mask is in the other half of the picture;
+   0x31 see-through by brightness; 0x41 three levels of see-through; 0xF1 a second kind of full mask; 0x101 depth
+   movie; 0x1001 colour corrected. A mode with no conversion here is reported as an error.
+   Name: CRI's, from Monster Hunter's symbol list. Runs for each picture while a movie plays, through
+   sfxcnv_CnvFrmARGB8888.
    Games: Both games.
    Versions: Japanese. */
 void sfxcnv_CnvFrmYcc420plnToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
@@ -388,8 +428,12 @@ void sfxcnv_CnvFrmYcc420plnToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
     }
 }
 
-/* Converts a planar YCC frame to ARGB8888. */
-/* match: the output buffer stored first, and typed char * in CftOutPic (cft.h), as the planes are.
+/* Sets up and calls the conversion of a picture in separate parts into 32-bit colour: the three parts' addresses and
+   line lengths, the output size (half height when the other half is a mask), and the table if one is used.
+   Code note: the output place is stored first and kept as a byte address, like the three parts' addresses, as the
+   original program does.
+   Name: CRI's, from Monster Hunter's symbol list. Runs for each picture while a movie plays, through
+   sfxcnv_CnvFrmYcc420plnToArgb8888.
    Games: Both games.
    Versions: Japanese. */
 void sfxcnv_CnvYcc420plnToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst, int useTable) {
@@ -422,7 +466,10 @@ void sfxcnv_CnvYcc420plnToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst, int useT
     }
 }
 
-/* Converts the two alpha planes of a mode 241 frame with CFT's ARGB420 converter.
+/* Converts a picture of the second full-mask kind into 32-bit colour with the colour converter's own routine for
+   that layout.
+   Name: CRI's, from Monster Hunter's symbol list. Runs for each picture of that kind while a movie plays, through
+   sfxcnv_CnvFrmYcc420plnToArgb8888.
    Games: Both games.
    Versions: Japanese. */
 void sfxcnv_CnvAlpFul2Ycc420plnToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
@@ -449,7 +496,10 @@ void sfxcnv_CnvAlpFul2Ycc420plnToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
     CFT_Argb420ToArgb8(luma->addr, dst, luma->pitch, luma->height);
 }
 
-/* The same for YCC macroblocks to ARGB8888.
+/* Converts a picture in brightness-and-colour blocks into ordinary line-by-line 32-bit colour, by the combining
+   mode, building whichever table the mode needs first. A mode with no conversion here is reported as an error.
+   Name: CRI's, from Monster Hunter's symbol list. Runs for each picture while a movie plays, through
+   sfxcnv_CnvFrmARGB8888.
    Games: Both games.
    Versions: Japanese. */
 void sfxcnv_CnvFrmYcc420mbToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
@@ -486,7 +536,10 @@ void sfxcnv_CnvFrmYcc420mbToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
     }
 }
 
-/* Converts a macroblock YCC frame to linear ARGB8888.
+/* Sets up and calls the conversion of a block-ordered picture into line-by-line 32-bit colour, with the converter's
+   table or the library's own.
+   Name: CRI's, from Monster Hunter's symbol list. Runs for each picture while a movie plays, through
+   sfxcnv_CnvFrmYcc420mbToArgb8888.
    Games: Both games.
    Versions: Japanese. */
 void sfxcnv_CnvYcc420mbToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst, int useTable) {
@@ -512,8 +565,12 @@ void sfxcnv_CnvYcc420mbToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst, int useTa
     }
 }
 
-/* The macroblock frame with alpha in its lower half, to linear ARGB8888. */
-/* match: both halves set the planes in one order; CftOutPic.addr is a char pointer (cft.h).
+/* Converts a block-ordered picture whose other half is a see-through mask into line-by-line 32-bit colour: first the
+   colour from the picture half, then the see-through bytes from the mask half.
+   Code note: both halves set the three parts in the same order, and the output place is a byte address, as the original
+   program does.
+   Name: CRI's, from Monster Hunter's symbol list. Runs for each masked picture while a movie plays, through
+   sfxcnv_CnvFrmYcc420mbToArgb8888.
    Games: Both games.
    Versions: Japanese. */
 void sfxcnv_CnvAlphFulYcc420mbToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
@@ -547,7 +604,10 @@ void sfxcnv_CnvAlphFulYcc420mbToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
     CFT_Ycc420mbToA256UserTable(&src, &out, hn->tbl[0]);
 }
 
-/* The same for YCC macroblocks to ARGB8888 macroblocks.
+/* Converts a picture in brightness-and-colour blocks into 32-bit colour kept in block order, by the combining mode,
+   building whichever table the mode needs first. A mode with no conversion here is reported as an error.
+   Name: CRI's, from Monster Hunter's symbol list. Runs for each picture while a movie plays, through
+   SFX_CnvFrmARGB8888Mb.
    Games: Both games.
    Versions: Japanese. */
 void sfxcnv_CnvFrmYcc420mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst) {
@@ -585,7 +645,10 @@ void sfxcnv_CnvFrmYcc420mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst) {
     }
 }
 
-/* The same conversion with a macroblock output.
+/* Sets up and calls the conversion of a block-ordered picture into block-ordered 32-bit colour, with the converter's
+   table or the library's own.
+   Name: CRI's, from Monster Hunter's symbol list. Runs for each picture while a movie plays, through
+   sfxcnv_CnvFrmYcc420mbToArgb8888mb.
    Games: Both games.
    Versions: Japanese. */
 void sfxcnv_CnvYcc420mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst, int useTable) {
@@ -611,8 +674,12 @@ void sfxcnv_CnvYcc420mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst, int use
     }
 }
 
-/* The macroblock frame with alpha in its lower half, to macroblock ARGB8888. */
-/* match: the table read as a pointer (SfxHn.tbl, sfx_ob.h) and the output buffer as a char pointer.
+/* Converts a block-ordered picture whose other half is a see-through mask into block-ordered 32-bit colour: first
+   the colour, then the see-through bytes from the mask half.
+   Code note: the table and the output place are read as addresses (a byte address for the output), as the original
+   program does.
+   Name: CRI's, from Monster Hunter's symbol list. Runs for each masked picture while a movie plays, through
+   sfxcnv_CnvFrmYcc420mbToArgb8888mb.
    Games: Both games.
    Versions: Japanese. */
 void sfxcnv_CnvAlphFulYcc420mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst) {
@@ -636,7 +703,9 @@ void sfxcnv_CnvAlphFulYcc420mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst) 
     CFT_Ycc420mbToA256mbUserTable(&src, &out, hn->tbl[0]);
 }
 
-/* Converts a frame whose two fields are stored apart: each field is converted on its own into every second line.
+/* Converts a picture stored as two separate half-images into 32-bit colour, weaving them: each half-image is
+   converted on its own into every second line of the output.
+   Name: CRI's, from Monster Hunter's symbol list. Nothing in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 void SFX_CnvFrmARGB8888FromDivField(SfxHn *hn, SfxFrame *frm, char *buf) {
@@ -656,7 +725,9 @@ void SFX_CnvFrmARGB8888FromDivField(SfxHn *hn, SfxFrame *frm, char *buf) {
     sfxcnv_CnvFrmARGB8888(hn, frm, buf + size[0]);
 }
 
-/* The same for RGB888.
+/* Converts a picture stored as two separate half-images into 24-bit colour, weaving them: each half-image is
+   converted on its own into every second line of the output.
+   Name: CRI's, from Monster Hunter's symbol list. Nothing in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 void SFX_CnvFrmRGB888FromDivField(SfxHn *hn, SfxFrame *frm, char *buf) {
@@ -676,7 +747,9 @@ void SFX_CnvFrmRGB888FromDivField(SfxHn *hn, SfxFrame *frm, char *buf) {
     sfxcnv_CnvFrmRGB888(hn, frm, buf + size[0]);
 }
 
-/* Converts a frame to ARGB8888 macroblocks by its format.
+/* Converts a decoded picture into 32-bit colour kept in block order, by the layout it was decoded in. Pictures in
+   separate parts cannot be; that is reported as an error.
+   Name: CRI's, from Monster Hunter's symbol list. The movie player calls it through mwPlyFxCnvFrmMbARGB8888.
    Games: Both games.
    Versions: Japanese. */
 void SFX_CnvFrmARGB8888Mb(SfxHn *hn, SfxFrame *frm, void *dst) {
@@ -699,7 +772,9 @@ void SFX_CnvFrmARGB8888Mb(SfxHn *hn, SfxFrame *frm, void *dst) {
     }
 }
 
-/* Converts a frame to Y84C44: only the planar YCC format has a conversion.
+/* Converts a decoded picture into 8-bit brightness plus 4-bit colour. Only pictures decoded as separate parts can
+   be; other layouts are reported as an error.
+   Name: CRI's, from Monster Hunter's symbol list. The movie player calls it through mwPlyFxCnvFrmY84C44.
    Games: Both games.
    Versions: Japanese. */
 void SFX_CnvFrmY84C44(SfxHn *hn, SfxFrame *frm, void *ybuf, void *cbuf) {
@@ -720,7 +795,10 @@ void SFX_CnvFrmY84C44(SfxHn *hn, SfxFrame *frm, void *ybuf, void *cbuf) {
     }
 }
 
-/* Converts a frame whose lower half holds alpha: the colour from the upper half, then the alpha over it.
+/* Converts a picture in separate parts whose lower half is a see-through mask into 32-bit colour: first the colour
+   from the upper half, then the see-through bytes from the brightness of the lower half.
+   Name: CRI's, from Monster Hunter's symbol list. Runs for each masked picture while a movie plays, through
+   sfxcnv_CnvFrmYcc420plnToArgb8888.
    Games: Both games.
    Versions: Japanese. */
 void sfxcnv_CnvAlphFulYcc420plnToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
@@ -751,15 +829,16 @@ void sfxcnv_CnvAlphFulYcc420plnToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
         out.stride = hn->width;
     }
     if (SFX_GetCcirFx() == 1) {
-        CFT_Ycc420plnToA256V(&src, &out, hn->tbl[0]);
+        CFT_Ycc420plnToA256UserTable(&src, &out, hn->tbl[0]);
     } else {
-        empty_original_second_partition_conversion_hook_candidate(&src, &out);
+        CFT_Ycc420plnToA256V(&src, &out);
     }
 }
 
-/* Converts planar YCC to Y84C44: a luma buffer and a chroma buffer. The stride is the handle's width, or the luma
-   pitch when that is 0; the height the handle's, or the luma plane's when that is 0, halved for an upper-half
-   conversion.
+/* Sets up the conversion of a picture in separate parts into 8-bit brightness plus 4-bit colour. In this build the
+   conversion it calls is empty.
+   Name: CRI's, from Monster Hunter's symbol list. Runs for each picture while a movie plays, through
+   sfxcnv_CnvFrmYcc420plnToY84C44.
    Games: Both games.
    Versions: Japanese. */
 void sfxcnv_CnvOpeqYcc420plnToY84C44(SfxHn *hn, SfxFrame *frm, void *ybuf, void *cbuf) {
@@ -789,5 +868,5 @@ void sfxcnv_CnvOpeqYcc420plnToY84C44(SfxHn *hn, SfxFrame *frm, void *ybuf, void 
     if (sfxcnv_IsCnvUpHalf(hn) == 1) {
         height /= 2;
     }
-    empty_original_split_plane_auxiliary_output_hook_candidate(&src, ybuf, cbuf, stride, height);
+    CFT_Ycc420plnToY84C44(&src, ybuf, cbuf, stride, height);
 }

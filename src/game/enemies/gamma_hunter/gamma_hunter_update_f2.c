@@ -24,7 +24,7 @@ void GammaHunter_UpdateF2(ActorF2 *o) {
     who = o->target;
     if (who != NULL) {
         o->targetDist = Enemy_MeasureTargetDistance(o, who);
-        o->unkBF4 = Enemy_GetTargetAngle(o, who);
+        o->targetAngle = Enemy_GetTargetAngle(o, who);
     }
     Enemy_DecayKnockDown(o);
     if (o->timer0 > 0) {

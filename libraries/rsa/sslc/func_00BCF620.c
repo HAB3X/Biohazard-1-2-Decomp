@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    SSL_CTX_use_certificate: sets the context's default certificate.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCF620.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -21,6 +22,9 @@ extern CERT *ssl_cert_new(void);
 
 extern int ssl_set_cert(CERT *c, X509 *cert);
 
+/* Gives a settings record the certificate its connections show. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCF620.c func_00BCF620
 int SSL_CTX_use_certificate(SSL_CTX *ctx, X509 *cert) {
     CERT *c;

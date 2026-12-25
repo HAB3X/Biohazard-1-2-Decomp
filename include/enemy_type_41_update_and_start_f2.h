@@ -49,7 +49,7 @@ extern s16 D_0024B2D0;
 extern s16 D_0024B2F8;
 
 f32 Math_SafeSqrt(f32 x);
-void func_006FDE40();
+void Enemy41_Update();
 f32 Enemy_GetPlayerDistance();
 void Enemy_UpdatePlayerInterest(Thing *, f32, s32, f32, s32);
 s32 Enemy41_TakeHitB();

@@ -1,8 +1,18 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | menus > collection > lists_f2.c */
-/* DEMO.BIN, File 2 only: helpers of its list screens (from 0x551FC0 on): picked lists, unlock files, saved
-   options and music. */
+/* DEMO.BIN, File 2 only: the screens a player goes through before an offline game. In order of the file: setting up
+   the select screen's lists (which scenarios, costumes and items the save has opened), the scenario, character and
+   partner steps, the options screens (screen position, sound, controller, brightness, data, quitting, installing to
+   the hard disk), the wheel of entries, the scene music and movies, and the records screens.
+
+   Words used below. A "frame" is one picture the game draws; the step functions run once a frame. The "screen work"
+   (D_0024B080, often s or w) is the block of memory where these screens keep their notes. An "element" (UiElem) is
+   one picture on screen: its place, size and the part of a texture it shows. A "file" on the select screen is one
+   scenario (File 2 lists them as files).
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "collection.h"
 #include "demopages.h"
 #include "demoui.h"
@@ -75,9 +85,11 @@ UiDef D_00569B30[2] = {
     { 27, 4, 0, 0, 160, 76, 106, 18, 0, 226, 96, 18 },
 };
 
-/* Sets element e up from picture d, kept as its starting place too. Static in the original (its callers keep
-   registers over it); the callers still in asm reach it at its address.
-   File 2 only. */
+/* Sets one picture of the screen (element e) up from its description d: its place, size and texture area, kept as
+   its starting place too, and its colour. In: e, the element; d, the description; color, 0xAARRGGBB.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static void UiElem_InitFromDef(UiElem *e, const UiDef *d, u32 color) {
     e->page = d->page;
     e->b = d->b;
@@ -104,18 +116,21 @@ void draw_install_progress(void);
 s32 load_event_list(u8 *p);
 void load_select_pictures(s32 a, void *p, s32 n);
 
-/* Returns the masked word of bit n of a flag array: non-zero when the bit is set. Static in the original:
-   build_extra_item_lists keeps values in registers over it.
-   File 2 only. */
+/* Out: not 0 when bit n of the save's message flags (D_00311D58) is set, so that message has been found.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static u32 CollectionFlagsD_Test(s32 n) {
     u32 w = D_00311D58[n / 32];
 
     return w & (1 << (n % 32));
 }
 
-/* Makes the screen's work (0xAD00 bytes, 64-byte aligned past the loaded file), with task's pointer
-   and two saved values, and starts its textures.
-   File 2 only. */
+/* Gets the select screen ready when it opens: makes its work (0xAD00 bytes, after the loaded event list, on a
+   64-byte boundary), notes the task that opened it, starts loading its 0x23 pictures and keeps two saved settings
+   (D_0030809A, D_00308071) in the work. The background goes black.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00551840(void *task) {
     u8 *p;
 
@@ -154,40 +169,55 @@ typedef struct {
 
 extern FlagsRecordRow D_00311E20[];
 
-/* Bit `bit` of row `row` of a bit table (0x964 bytes a row). Static in the original, as the three after it: only the
-   set-up below calls them, and it keeps values in registers over the calls.
-   File 2 only. */
+/* Out: not 0 when bit `bit` of row `row` of the save's opened table (D_00312758, 0x964 bytes a row) is set. Row 1
+   lists the scenarios the player has opened.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static s32 player_entry_opened_bit(s32 row, s32 bit) {
     u32 w = ((u32 (*)[0x259])D_00312758)[row][bit >> 5];
 
     return w & (1 << (bit % 32));
 }
 
-/* Returns the masked word of bit n of a row of the third flag table: non-zero when the bit is set.
-   File 2 only. */
+/* Out: not 0 when bit n of row `row` of the save's event flags (D_00311D80) is set: event n has been found in
+   scenario `row`.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static u32 CollectionFlagsC_Test(s32 row, s32 n) {
     u32 w = D_00311D80[row][n >> 5];
 
     return w & (1 << (n & 0x1F));
 }
 
-/* Returns a halfword from a record, picked by row, block, entry and index.
-   File 2 only. */
+/* Out: value k of entry i in block `block` of record row `row` (D_00311E20): one of a scenario's saved numbers.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static s32 CollectionRecord_GetEntryValue(s32 row, s32 block, s32 i, s32 k) {
     return D_00311E20[row].block[block].e.entry[i][k];
 }
 
-/* Returns a value from a record, picked by row, block and index.
-   File 2 only. */
+/* Out: value i of block `block` of record row `row` (D_00311E20). Block i of row 1 holds scenario i's scores.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static s32 CollectionRecord_GetValue(s32 row, s32 block, s32 i) {
     return D_00311E20[row].block[block].v[i];
 }
 
-/* Sets the select screen up: clears the picks in gBootInfo, reads three unlock bits, builds the pick, costume and
-   item lists, sets the screen's elements up from their tables, and lists the twelve scenarios the save has opened
-   with their scores, items and item scroll bars. File 2's build_select_lists. It sits before the list builders it
-   calls, as in the original (it sets their argument again after each call).
-   File 2 only. */
+/* Sets the select screen up when it opens: clears the players' earlier picks in gBootInfo, reads three unlock bits,
+   builds the lists of extra characters, costumes and messages, and puts up the screen's pictures from their tables.
+   Then it lists the twelve scenarios the save has opened, each with its score (the sum of four saved values, at most
+   9999), the events found in it and the scroll bar for that list. File 2's build_select_lists.
+
+   The scroll bar: a list of more than 12 items gets a bar 200 dots long in all, a handle of 12/count of it, and a
+   step per row so that the handle reaches the bottom at the last row.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void build_select_listsF2(TitleWork *w) {
     SelectWork *s;
     BootInfo *opt;
@@ -210,6 +240,7 @@ void build_select_listsF2(TitleWork *w) {
     s32 *score;
     s32 *count;
 
+    /* Clear the earlier picks: no scenario, one player with no character, no partners. */
     gBootInfo.scenario = 0;
     opt = &gBootInfo;
     s = (SelectWork *)D_0024B080;
@@ -222,6 +253,7 @@ void build_select_listsF2(TitleWork *w) {
     opt->partnerCount = 0;
     opt->extraChoice[0] = 0;
     opt->extraChoice[1] = 0;
+    /* Note three things the save has unlocked. */
     if (Unlocks_TestBit2() != 0) {
         s->f2_unk759C = 1;
     } else {
@@ -237,9 +269,11 @@ void build_select_listsF2(TitleWork *w) {
     } else {
         s->f2_unkACF0 = 1;
     }
+    /* Build the lists of what the save has opened. */
     PickList_Rebuild((PickWork *)s);
     build_row_entry_lists(s);
     build_extra_item_lists(s);
+    /* Put up the screen's pictures from their five tables (each ends at page 0xFF). */
     e = &s->elems[35];
     d = D_00568D74;
     for (i = 12; i < 128; e++, d++, i++) {
@@ -284,13 +318,15 @@ void build_select_listsF2(TitleWork *w) {
         e->used = 1;
         UiElem_InitFromDef(e, d, -1);
     }
+    /* Empty the list of scenarios. */
     for (i = 0; i < 35; i++) {
         s->file[i] = -1;
         s->score[i] = 0;
-        s->unk1D0[i] = -1;
+        s->scenarioNo[i] = -1;
     }
     n = 0;
     m = 0;
+    /* The twelve scenarios: each one opened gets the next place in the list. */
     for (i = 0; i <= 11; i++, m++) {
         if (player_entry_opened_bit(1, i) != 0) {
             /* match: col views place n's entries as the first column of a SelectWork moved n words on (File 1's matched
@@ -298,12 +334,13 @@ void build_select_listsF2(TitleWork *w) {
             col = (SelectWork *)((s32 *)s + n);
             col->file[0] = i;
             file = &col->file[0];
-            col->unk1D0[0] = func_0034B0C0(i);
+            col->scenarioNo[0] = func_0034B0C0(i);
             col->score[0] = 0;
             score = &col->score[0];
             count = &s->itemCount[m];
             *count = 0;
             v = 0;
+            /* Its score: the sum of four saved values, at most 9999. */
             for (j = 0; j < 4; j++) {
                 v += CollectionRecord_GetValue(1, i, j);
             }
@@ -314,6 +351,7 @@ void build_select_listsF2(TitleWork *w) {
             *count = 0;
             k = 0;
             /* match: the scenario's item row reached from a pointer of its own, set in the loop's first part */
+            /* Its events found, of 64. */
             for (j = 0, list = (SelectWork *)((u8 *)s + m * 64); j < 64; j++) {
                 if (CollectionFlagsC_Test(i, j) != 0) {
                     list->items[0][k] = j;
@@ -321,6 +359,7 @@ void build_select_listsF2(TitleWork *w) {
                     (*count)++;
                 }
             }
+            /* The event list's scroll bar. */
             c = *file;
             cnt = s->itemCount[c];
             if (cnt < 13) {
@@ -341,18 +380,21 @@ void build_select_listsF2(TitleWork *w) {
             }
             n++;
         }
-        s->unk83AC[i] = func_00350CE0(i) & 0xFF;
+        /* For every scenario, opened or not: its percentage (func_00350CE0), and which of its eight records hold
+           anything. */
+        s->eventsFoundPercent[i] = func_00350CE0(i) & 0xFF;
         for (j = 0; j < 8; j++) {
             if (CollectionRecord_GetEntryValue(1, i, j, 0) != 0
                     || CollectionRecord_GetEntryValue(1, i, j, 1) != 0
                     || CollectionRecord_GetEntryValue(1, i, j, 2) != 0
                     || CollectionRecord_GetEntryValue(1, i, j, 3) != 0) {
-                s->unk8438[i][j] = 1;
+                s->costumeSlotUsed[i][j] = 1;
             } else {
-                s->unk8438[i][j] = 0;
+                s->costumeSlotUsed[i][j] = 0;
             }
         }
     }
+    /* Put up one name picture per listed scenario: the first bright, the rest grey (0xFF808080). */
     s->files = n;
     s->cur = 0;
     m = 0;
@@ -378,9 +420,10 @@ void build_select_listsF2(TitleWork *w) {
 /* The wheel screen's view of the screen work: its step direction, the ten entries' places and moves
    and each row's pick count. */
 
-/* The sum of the eight counters at 0x8B40. Static in the original (its callers keep registers over it); the
-   callers still in asm reach it at its address.
-   File 2 only. */
+/* Out: how many entries the eight pick lists hold in all.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static s32 PickList_SumCounts(u8 *w) {
     s32 sum = 0;
     s32 i;
@@ -391,8 +434,10 @@ static s32 PickList_SumCounts(u8 *w) {
     return sum;
 }
 
-/* Adds id to row's picked list unless it is there; full lists stay.
-   File 2 only. */
+/* Adds entry id to pick list `row`, unless it is already there or the list (32 places) is full.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static void PickList_Add(PickWork *w, s32 row, s32 id) {
     s32 i;
     s32 *p;
@@ -420,17 +465,21 @@ typedef struct {
     s32 open[0x80];         /* 0x75A0 */
 } UnlockWork;
 
-/* Flag n of D_00311D40. Static, as PickList_Add: PickList_Rebuild keeps values in registers over both.
-   File 2 only. */
+/* Out: not 0 when bit n of the save's unlock flags (D_00311D40) is set: extra character n is unlocked.
+   Games: File 2 only.
+   Versions: Japanese. */
 static u32 func_00552120(s32 n) {
     u32 w = D_00311D40[n >> 5];
 
     return w & (1 << (n % 32));
 }
 
-/* Empties the pick lists and, unless step 0xA with nothing, lists the opened entries. Static: rebuild_pick_lists
-   keeps its mode in t4 over it.
-   File 2 only. */
+/* Empties the eight pick lists, then puts every unlocked extra character (of 128, from the table D_0035A080) in the
+   list its entry names, noting each one in the open list too. On screen state 0xA nothing is listed until unk759C is
+   set.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static void PickList_Rebuild(PickWork *w) {
     UnlockWork *u = (UnlockWork *)w;
     s32 i;
@@ -458,10 +507,12 @@ static void PickList_Rebuild(PickWork *w) {
     }
 }
 
-/* Lists each character's costumes: 0 always, then 1 to 7 for the bits the system save's byte 8 + character has; all
-   lists are first emptied, and state 10 keeps them so until f2_unk759C is set. Static in the original: the steps
-   that call it keep a register over it.
-   File 2 only. */
+/* Lists the costumes each of the eight characters can wear: costume 0 always, then each of costumes 1 to 7 the save
+   has opened (bits of the save's byte 8 + character). On screen state 10 only costume 0 is listed until f2_unk759C
+   is set.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static void build_row_entry_lists(SelectWork *s) {
     s32 i;
     s32 k;
@@ -490,11 +541,15 @@ static void build_row_entry_lists(SelectWork *s) {
     }
 }
 
-/* Fills each file's second item list: for files 1 to 11 the opened ones of its own twenty messages (from id 0xA0),
-   then for files 1 to 5 every opened message of the first 160 that the file's table D_0056B870 names; and works
-   out that list's scroll bar (height and step) for files 1 to 5.
-   @bug: the loop that should empty the first list never moves its pointer, so only the list's first entry gets -1.
-   File 2 only. */
+/* Fills each scenario's second item list (the messages found): for scenarios 1 to 11 the found ones of its own
+   twenty messages (from id 0xA0); then for scenarios 1 to 5 every found message of the first 160 that the scenario's
+   table (D_0056B870) names. Then it works out the scroll bar of that list for scenarios 1 to 5.
+   Name: worked out from what it does.
+
+   @bug: the loop that should empty the first list never moves on, so only the list's first entry gets -1.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void build_extra_item_lists(SelectWork *s) {
     s32 *out;
     s32 file;
@@ -519,6 +574,7 @@ void build_extra_item_lists(SelectWork *s) {
     for (i = 0; i < 16; i++) {
         s->extraItemCount[i] = 0;
     }
+    /* Each scenario's own twenty messages. */
     for (file = 1; file <= 11; file++) {
         out = s->extraItems[file];
         j = (file - 1) * 20 + 0xA0;     /* match: j holds the file's first id here and counts the twenties below */
@@ -529,6 +585,7 @@ void build_extra_item_lists(SelectWork *s) {
             }
         }
     }
+    /* Scenarios 1 to 5 also list the messages of the first 160 that their table names. */
     for (file = 1; file <= 5; file++) {
         s32 *q;     /* match: this loop's own pointer; with `out` the inner locals swap registers */
 
@@ -552,6 +609,7 @@ void build_extra_item_lists(SelectWork *s) {
             }
         }
     }
+    /* The scroll bars. */
     for (file = 1; file <= 5; file++) {
         cnt = &s->extraItemCount[file];
         if (*cnt < 13) {
@@ -593,50 +651,56 @@ void func_00554870(void);
 void Title_HideArrowsAndHighlights(WheelListWork *w);
 void func_0055B3B0(WheelState *s, WheelListWork *w);
 
-/* Sends the select screen to state 8, the scenario step, at its first step. Static, as File 1's go_to_scenario_step
-   is: only this file's steps call it.
-   File 2 only. */
+/* Sends the select screen to the scenario step (state 8), at its start.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static void go_to_scenario_stepF2(SelectWork *w) {
     w->state = 8;
     w->sel = 0;
     w->sub = 0;
 }
 
-/* Sets a menu entry's step to 9 and clears its two counters.
-   File 2 only. */
+/* Sends a screen task to its step 9, with both of its counters at 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 static void func_00552B70(void *w) {
     *(s8 *)((u8 *)w + 8) = 9;
     *(s8 *)((u8 *)w + 9) = 0;
     *(s8 *)((u8 *)w + 0xA) = 0;
 }
 
-/* Sets a menu entry's step to 10 and clears its two counters.
-   File 2 only. */
+/* Sends a screen task to its step 10, with both of its counters at 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 static void func_00552B90(void *w) {
     *(s8 *)((u8 *)w + 8) = 0xA;
     *(s8 *)((u8 *)w + 9) = 0;
     *(s8 *)((u8 *)w + 0xA) = 0;
 }
 
-/* Sends the select screen to state 0xB, the mode list, at its first step. Static, as the setters beside it: only
-   this file's steps call it.
-   File 2 only. */
+/* Sends the select screen to the mode list (state 0xB), at its start.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static void go_to_mode_list_step(SelectWork *w) {
     w->state = 0xB;
     w->sel = 0;
     w->sub = 0;
 }
 
-/* Sets a menu entry's step to 12 and clears its two counters.
-   File 2 only. */
+/* Sends a screen task to its step 12, with both of its counters at 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 static void func_00552BD0(void *w) {
     *(s8 *)((u8 *)w + 8) = 0xC;
     *(s8 *)((u8 *)w + 9) = 0;
     *(s8 *)((u8 *)w + 0xA) = 0;
 }
 
-/* Puts the actor in action 13, substate 0.
-   File 2 only. */
+/* Puts a character in action 13, at its first step.
+   Games: File 2 only.
+   Versions: Japanese. */
 static void func_00552BF0(void *w) {
     Thing *t = w;
 
@@ -645,17 +709,20 @@ static void func_00552BF0(void *w) {
     t->act[2] = 0;
 }
 
-/* Sends the list screen to state 0xF, at its first step. Static in the original: the character step sets its
-   argument before the last store, not in the call's delay slot.
-   File 2 only. */
+/* Sends the select screen to state 0xF, at its start.
+   Games: File 2 only.
+   Versions: Japanese. */
 static void func_00552C60(SelectWork *w) {
     w->state = 0xF;
     w->sel = 0;
     w->sub = 0;
 }
 
-/* Which item list the scenario step shows: 1 for the first (select step 3), 2 for the second (step 6), else 0.
-   File 2 only. */
+/* Out: which list the scenario step shows: 1 the events found (step 3), 2 the messages found (step 6), 0 the
+   scenario's description.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static s32 Scenario_ItemListMode(SelectWork *w) {
     if (w->sel == 3) {
         return 1;
@@ -666,9 +733,18 @@ static s32 Scenario_ItemListMode(SelectWork *w) {
     return 0;
 }
 
-/* Draws the scenario step (a render callback): the wheel of files, and either the picked file's description or one
-   of its two item lists with their scroll bars. File 2's twin of draw_scenario_step.
-   File 2 only. */
+/* Draws the scenario step of the select screen, every frame (a render callback): the wheel of scenario names, and
+   below it either the chosen scenario's description or one of its two lists with a scroll bar. File 2's
+   draw_scenario_step.
+     - the events list (step 3): the scenario's name in its two languages, the events found (12 rows from the
+       scroll place) and its percentage, or a "none found" line
+     - the messages list (step 6): a heading and the messages found (12 rows), or a "none found" line
+     - otherwise: the scenario's description lines. Scenarios 1 to 5 use one colour; the others draw their first line
+       in a second colour (D_00569FC8).
+   The eight record marks are bright for records that hold something and dark (0xFF404040) for empty ones.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_scenario_stepF2(void) {
     UiElem tmp;
     char buf[16];
@@ -686,6 +762,7 @@ void draw_scenario_stepF2(void) {
     s16 *x;
 
     s = *(SelectWork **)&D_0024B080;
+    /* A list is shown: draw its scroll bar's handle (element 67) at the scroll place, and the eight record marks. */
     if ((mode = Scenario_ItemListMode(s)) != 0) {
         if (mode == 1) {
             s->elems[67].visible = 1;
@@ -711,7 +788,7 @@ void draw_scenario_stepF2(void) {
     bar_done:
         s->elems[67].visible = 0;
         for (e = &s->elems[90], i = 0; i < 8; i++, e++) {
-            if (s->unk8438[s->file[s->cur]][i] != 0) {
+            if (s->costumeSlotUsed[s->file[s->cur]][i] != 0) {
                 e->color = -1;
             } else {
                 e->color = 0xFF404040;
@@ -719,6 +796,8 @@ void draw_scenario_stepF2(void) {
         }
         draw_select_pictures(s, &s->elems[99], 1);
     }
+    /* The wheel: six names from two before the chosen one, going round the 35 places. Name pictures on page 0 step
+       through eight frames (a moving picture). Hidden while a list is shown. */
     t = s->cur - 2;
     if (t < 0) {
         t += 35;
@@ -741,6 +820,7 @@ void draw_scenario_stepF2(void) {
             }
         }
     }
+    /* The four pictures under the wheel; scenario 0 places them from D_00569FBE and hides those with no place. */
     if (Scenario_ItemListMode(s) == 0) {
         if (s->file[s->cur] == 0) {
             x = D_00569FBE;
@@ -763,9 +843,12 @@ void draw_scenario_stepF2(void) {
         }
     }
     draw_select_pictures(s, &s->elems[35], 0x41);
+    /* The words, for the twelve scenarios only. */
     if (s->cur < 12) {
         set_active_font_draw_order(-2);
         set_active_font_palette_index(0);
+        /* No list: the chosen scenario's description. With debug switch 0 on (never in the shipped game) also a
+           developer's line from D_00568C40. */
         set_font_square_size(0x14);
         set_active_font_packed_rgba(0x80808080);
         if (Scenario_ItemListMode(s) != 0) {
@@ -796,7 +879,7 @@ void draw_scenario_stepF2(void) {
                         draw_text_at_cursor(decode_event_list_text(file, (u8)s->items[file][i]));
                     }
                     set_active_font_cursor_xy(0x1F4, 0x6E);
-                    sprintf(buf, D_0056C368, s->unk83AC[s->file[s->cur]]);
+                    sprintf(buf, D_0056C368, s->eventsFoundPercent[s->file[s->cur]]);
                     draw_text_at_cursor(buf);
                 }
             } else {
@@ -853,10 +936,29 @@ void draw_scenario_stepF2(void) {
 
 #pragma push
 #pragma optimization_level 4
-/* The select screen's character step (state 9): turns the character wheel, picks a costume, shows the scenario's two
-   item lists, goes on with the picked character and back to the scenario step on cancel. File 2's run_character_step.
-   Built at optimization level 4.
-   File 2 only. */
+/* The character step of the select screen (state 9), one frame at a time: the player turns a wheel of the eight
+   characters with left and right, picks a costume with up and down, and confirms. Cancel goes back to the scenario
+   step. Button 0x200 opens the scenario's events list, and from there its messages list. File 2's
+   run_character_step.
+
+   The steps (s->sel):
+     0 set up: the costume and pick lists, the wheel (8 characters, plus an extra entry when a file was chosen and
+       extra characters are unlocked), its pictures; fade in
+     1 wait for the fade, then read the buttons                       -> 2 (turn), 3 (confirm), 4 (cancel), 6 (lists)
+     2 the wheel turns for 8 frames, then the cursor moves one place   -> 1
+     3 hide the wheel; after the fade, on to 5 (or 4 after cancel)
+     4 after the fade, stop the movie behind the screen                -> 5
+     5 hand over: the scenario step (after cancel), the extra characters (extra entry, state 0xF), or the chosen
+       character and costume into gBootInfo and on to the mode list (special scenarios) or the partner step
+     6 the events list: up and down scroll it                         -> 7 (messages) or 1 (cancel)
+     7 the messages list: up and down scroll it                       -> 6 (events) or 1 (cancel)
+   Character 6 also sets f2_unkACF4.
+   Name: worked out from what it does.
+
+   match: built at optimization level 4 (the pragma around it).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void run_character_stepF2(TitleWork *w, SelectWork *s) {
     s32 c;
     s32 v;
@@ -865,6 +967,7 @@ void run_character_stepF2(TitleWork *w, SelectWork *s) {
     UiDef *d;
     s32 i;
 
+    /* Every frame: count the blink timer down (round 32) and the frames up. */
     s->blink--;
     if (s->blink < 0) {
         s->blink += 0x20;
@@ -872,6 +975,7 @@ void run_character_stepF2(TitleWork *w, SelectWork *s) {
     s->frames++;
     switch (s->sel) {
     case 0:
+        /* Step 0: set the step up. */
         s->f2_unkACF4 = 0;
         build_row_entry_lists(s);
         rebuild_pick_lists((PickWork *)s, 0);
@@ -891,6 +995,7 @@ void run_character_stepF2(TitleWork *w, SelectWork *s) {
         s->unk24 = 0;
         w->cursor = 0;
         w->subSel = 0;
+        /* Back from a later step: hide the arrows and rebuild the wheel's pictures without a fade. */
         if (s->back != 0) {
             if (gBootInfo.playerModel[0] != 0) {
                 gBootInfo.playerModel[0] = 0;
@@ -916,6 +1021,7 @@ void run_character_stepF2(TitleWork *w, SelectWork *s) {
             s->frames = 0;
             s->sel++;
         } else {
+            /* First visit: build the wheel and fade in over 20 frames. */
             for (e = &s->elems[128], i = 0; i < 57; i++, e++) {
                 setup_wheel_element(e, i);
             }
@@ -932,6 +1038,7 @@ void run_character_stepF2(TitleWork *w, SelectWork *s) {
         register_unique_render_callback_up(func_00554870);
         return;
     case 1:
+        /* Step 1: after the wait, read the buttons. */
         if (s->timer2 != 0) {
             s->timer2--;
             return;
@@ -943,6 +1050,7 @@ void run_character_stepF2(TitleWork *w, SelectWork *s) {
             request_bank_twelve_sound_by_event(2);
             return;
         }
+        /* Left and right turn the wheel (round its places). */
         n = s->wheelCount;
         c = w->cursor;
         if (s->nav & 4) {
@@ -968,6 +1076,7 @@ void run_character_stepF2(TitleWork *w, SelectWork *s) {
             s->frames = 0;
             return;
         }
+        /* Up and down pick a costume, when the character has more than one. */
         if (gBootInfo.file != 0 && (s->extraEntry == -1 || w->cursor != s->extraEntry) && w->cursor != s->wheelCount) {
             v = s->costumes[w->cursor];
             if (v != 1) {
@@ -989,6 +1098,7 @@ void run_character_stepF2(TitleWork *w, SelectWork *s) {
                 }
             }
         }
+        /* Cancel: back towards the scenario step. */
         if (s->pressed & 0x10) {
             Title_HideArrowsAndHighlights((WheelListWork *)s);
             request_bank_twelve_sound_by_event(1);
@@ -998,6 +1108,7 @@ void run_character_stepF2(TitleWork *w, SelectWork *s) {
             AreaFade_Start(7);
             return;
         }
+        /* Confirm: the extra entry, or a character (each has its own voice, sound 8 + character). */
         if (s->pressed & 0x20) {
             Title_HideArrowsAndHighlights((WheelListWork *)s);
             if (s->extraEntry != -1 && w->cursor == s->extraEntry) {
@@ -1015,6 +1126,7 @@ void run_character_stepF2(TitleWork *w, SelectWork *s) {
             s->timer2 = 1;
             return;
         }
+        /* Nothing pressed: the arrows and the eight names fade in and out. */
         if (s->sel == 1) {
             CharWheel_FadeArrowF2(&s->elems[152], 0x18);
             CharWheel_FadeArrowF2(&s->elems[153], 0x19);
@@ -1029,6 +1141,7 @@ void run_character_stepF2(TitleWork *w, SelectWork *s) {
         }
         break;
     case 2: {
+        /* Step 2: the wheel turns; when its 8 frames are up, every place moves on one. */
         /* match: this step's own locals, declared in its block, and the place reached through a pointer */
         s32 *wp;
         s32 places;
@@ -1071,6 +1184,7 @@ void run_character_stepF2(TitleWork *w, SelectWork *s) {
         return;
     }
     case 3:
+        /* Step 3: hide the wheel but for elements 20 to 23 until the timer runs out. */
         if (--s->timer2 == 0) {
             if (s->unk24 == 1) {
                 s->timer2 = 0x14;
@@ -1102,6 +1216,7 @@ void run_character_stepF2(TitleWork *w, SelectWork *s) {
         }
         break;
     case 4:
+        /* Step 4: stop the movie behind the screen (unless debug switch 0xE is on). */
         if (--s->timer2 == 0) {
             if (s->unk24 == 1) {
                 s->timer2 = 1;
@@ -1116,6 +1231,7 @@ void run_character_stepF2(TitleWork *w, SelectWork *s) {
         }
         break;
     case 5:
+        /* Step 5: hand over. */
         if (--s->timer2 == 0) {
             if (s->unk24 == 1) {
                 go_to_scenario_stepF2(s);
@@ -1153,6 +1269,7 @@ void run_character_stepF2(TitleWork *w, SelectWork *s) {
         }
         return;
     case 6:
+        /* Step 6: the events list. */
         v = func_0034B0C0(s->file[s->cur]);
         if ((s->pressed & 0x200) && s->cur != 0 && Scenario_IsSpecial(v) == 0) {
             s->sel = 7;
@@ -1182,6 +1299,7 @@ void run_character_stepF2(TitleWork *w, SelectWork *s) {
         }
         break;
     case 7:
+        /* Step 7: the messages list. */
         if ((s->pressed & 0x200) && s->cur != 0) {
             s->sel = 6;
             Choice_ShowElem84(s);
@@ -1213,9 +1331,11 @@ void run_character_stepF2(TitleWork *w, SelectWork *s) {
 }
 #pragma pop
 
-/* Which item list the character and partner steps show: 1 for the first (select step 6), 2 for the second
-   (step 7), else 0. Static in the original: the draw steps keep a register over it.
-   File 2 only. */
+/* Out: which list the character and partner steps show: 1 the events found (step 6), 2 the messages found (step 7),
+   0 none.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static s32 character_item_list_mode(SelectWork *s) {
     if (s->sel == 6) {
         return 1;
@@ -1226,8 +1346,10 @@ static s32 character_item_list_mode(SelectWork *s) {
     return 0;
 }
 
-/* Runs the list screen's draw step when it is at step 9, 10 or 15; both steps take the task and the screen work.
-   File 2 only. */
+/* The select screen's drawing for the character, partner and state 15 steps (9, 10 and 15), registered as a render
+   callback: it calls the drawing of the step the screen is at.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00554870(void) {
     ScreenWork *s = D_0024B080;
     void *w = s->unk4;
@@ -1242,9 +1364,13 @@ void func_00554870(void) {
     }
 }
 
-/* Draws the character step and the partner step (select states 9 and 10): the wheel with the entry at the cursor lit,
-   that character's profile lines and costume name, or one of the scenario's two item lists.
-   File 2 only. */
+/* Draws the character step and the partner step (select states 9 and 10), every frame. Either one of the scenario's
+   two lists (as draw_scenario_stepF2 draws them), or the wheel of characters: the one at the cursor bright and the
+   others grey, its five profile lines (with a shadow), the blinking cursor, and the costume's name when the
+   character has more than one.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_character_stepF2(TitleWork *w, SelectWork *s) {
     char buf[16];
     s32 mode;
@@ -1267,6 +1393,7 @@ void draw_character_stepF2(TitleWork *w, SelectWork *s) {
     } else {
         UiElem_InitFromDef(&s->elems[151], &D_00569B74, white);
     }
+    /* A list is shown: its scroll bar, the record marks, the scenario's name, then the list itself. */
     if ((mode = character_item_list_mode(s)) != 0) {
         s->elems[190].visible = 1;
         e = &s->elems[190];
@@ -1295,7 +1422,7 @@ void draw_character_stepF2(TitleWork *w, SelectWork *s) {
         }
         /* match: the list mode's variable counts this loop (a counter of its own puts the twin's registers wrong) */
         for (e = &s->elems[213], mode = 0; mode < 8; mode++, e++) {
-            if (s->unk8438[s->cur][mode] != 0) {
+            if (s->costumeSlotUsed[s->cur][mode] != 0) {
                 e->color = -1;
             } else {
                 e->color = 0xFF404040;
@@ -1330,7 +1457,7 @@ void draw_character_stepF2(TitleWork *w, SelectWork *s) {
                     draw_text_at_cursor(decode_event_list_text(file, (u8)s->items[file][i]));
                 }
                 set_active_font_cursor_xy(0x1F4, 0x6E);
-                sprintf(buf, D_0056C368, s->unk83AC[s->file[s->cur]]);
+                sprintf(buf, D_0056C368, s->eventsFoundPercent[s->file[s->cur]]);
                 draw_text_at_cursor(buf);
             }
         } else {
@@ -1358,6 +1485,8 @@ void draw_character_stepF2(TitleWork *w, SelectWork *s) {
         }
         return;
     }
+    /* No list: place the help pictures under the wheel. Which set depends on whether a file was chosen and whether
+       there is anything else to pick (costumes or extra characters). */
     for (i = 0, many = 0; i < 8; i++) {
         if (s->costumes[i] > 1) {
             many = 1;
@@ -1387,6 +1516,7 @@ void draw_character_stepF2(TitleWork *w, SelectWork *s) {
             }
         }
     }
+    /* While the step is starting or leaving, only the frame pictures. */
     if ((s->unk24 != 1 && s->sel >= 3) || s->sel == 0) {
         e = &s->elems[147];
         if (s->f2_unkACF8 == 0) {
@@ -1398,6 +1528,7 @@ void draw_character_stepF2(TitleWork *w, SelectWork *s) {
         draw_select_pictures(s, &s->elems[151], 1);
         return;
     }
+    /* The chosen character's big picture (none for the extra entry). */
     n = s->wheelCount;
     e = &s->elems[147];
     if (w->cursor < 8) {
@@ -1422,6 +1553,7 @@ void draw_character_stepF2(TitleWork *w, SelectWork *s) {
         s32 j;
         UiElem *el;
 
+        /* The wheel's names at their places; off-screen ones hidden; the chosen one bright. */
         for (el = &s->elems[137], j = 0; j < n; j++, el++) {
             el->bx = (s16)s->cshown[j] - 0x23;
             el->visible = 1;
@@ -1462,6 +1594,8 @@ void draw_character_stepF2(TitleWork *w, SelectWork *s) {
     draw_select_pictures(s, &s->elems[128], 0x37);
     set_active_font_draw_order(-2);
     set_active_font_palette_index(0);
+    /* The chosen character's five profile lines, each drawn twice: a dark shadow 2 dots down and right, then the
+       words. */
     row = w->cursor;
     {
         char **lines;
@@ -1499,7 +1633,8 @@ void draw_character_stepF2(TitleWork *w, SelectWork *s) {
     draw_select_pictures(s, e, 1);
     s->elems[223].visible = 1;
     draw_select_pictures(s, &s->elems[223], 1);
-    flSetRenderState(0x6C, 0);
+    flSetRenderState(RS_ZWRITE, 0);
+    /* The costume's name, when the character has more than one. */
     if (s->sel != 2 && gBootInfo.file != 0) {
         /* match: the original makes the first test twice */
         if ((s->extraEntry == -1 || w->cursor < s->extraEntry) && (s->extraEntry == -1 || w->cursor < s->extraEntry)
@@ -1515,14 +1650,19 @@ void draw_character_stepF2(TitleWork *w, SelectWork *s) {
     }
 }
 
-/* Returns entry i of a row of the picked lists. Static in the original: the steps that call it keep registers over it.
-   File 2 only. */
+/* Out: entry i of pick list `row`.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static s32 get_pick_list_entry(SelectWork *s, s32 row, s32 i) {
     return s->pickList[0][row * 32 + i];    /* match: the index is formed in one piece */
 }
 
-/* Which unlock file's id is n - 1 (-1: none).
-   File 2 only. */
+/* Out: the place in the extra characters' table (D_0035A080, ending at id 999) of the one whose id is n - 1, or -1
+   for none (n 0 or not found).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 find_unlock_file_index(void *unused, s32 n) {
     UnlockFile *f;
     s32 k;
@@ -1540,9 +1680,13 @@ s32 find_unlock_file_index(void *unused, s32 n) {
     return -1;
 }
 
-/* Draws select step 15 (the extra characters): the wheel, the picked character's name over the profile lines and
-   under the wheel, or one of the scenario's two item lists. A near twin of draw_character_stepF2.
-   File 2 only. */
+/* Draws select state 15, the extra characters (the people the save has unlocked beyond the eight), every frame. A
+   near twin of draw_character_stepF2. The differences: the wheel's names are all drawn in black (none is lit), the
+   profile lines are the extra characters' (lines 50 to 54) under the chosen one's name, and the name is centred
+   under the wheel in place of a costume name.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_select_step_15F2(TitleWork *w, SelectWork *s) {
     char buf[16];
     s32 mode;
@@ -1590,7 +1734,7 @@ void draw_select_step_15F2(TitleWork *w, SelectWork *s) {
         /* match: the list mode's variable counts this loop; with a counter of its own, white and the counters
            swap registers */
         for (e = &s->elems[213], mode = 0; mode < 8; mode++, e++) {
-            if (s->unk8438[s->cur][mode] != 0) {
+            if (s->costumeSlotUsed[s->cur][mode] != 0) {
                 e->color = -1;
             } else {
                 e->color = 0xFF404040;
@@ -1625,7 +1769,7 @@ void draw_select_step_15F2(TitleWork *w, SelectWork *s) {
                     draw_text_at_cursor(decode_event_list_text(file, (u8)s->items[file][i]));
                 }
                 set_active_font_cursor_xy(0x1F4, 0x6E);
-                sprintf(buf, D_0056C368, s->unk83AC[s->file[s->cur]]);
+                sprintf(buf, D_0056C368, s->eventsFoundPercent[s->file[s->cur]]);
                 draw_text_at_cursor(buf);
             }
         } else {
@@ -1777,7 +1921,7 @@ void draw_select_step_15F2(TitleWork *w, SelectWork *s) {
     draw_select_pictures(s, e, 1);
     s->elems[223].visible = 1;
     draw_select_pictures(s, &s->elems[223], 1);
-    flSetRenderState(0x6C, 0);
+    flSetRenderState(RS_ZWRITE, 0);
     if (s->sel != 2 && gBootInfo.file != 0) {
         s32 tx;
         s32 ty;
@@ -1801,11 +1945,22 @@ void draw_select_step_15F2(TitleWork *w, SelectWork *s) {
 s32 step_wheel_off_entry(WheelState *s, WheelListWork *w);
 void ModeList_Leave(void *w);
 
-/* Runs select state 10, the partners' step: the character step's wheel again, once for the second character and once
-   for the third (gBootInfo.partnerCount counts the partners picked). It builds the wheel without the characters already
-   taken, turns it, changes costume, shows the item lists, and on a pick stores the partner and goes on; cancel goes
-   back one pick. File 2's run_partner_step.
-   File 2 only. */
+/* Select state 10, the partners' step, one frame at a time: the character step's wheel again, once for the second
+   character and once for the third (gBootInfo.partnerCount counts the partners picked so far). File 2's
+   run_partner_step.
+
+   The steps (s->sel), as in run_character_stepF2 but for these:
+     0 set up: the wheel (with one more place when f2_unk759C is set), first visit or back from a later pick (which
+       undoes that pick); the wheel skips entries that cannot be picked (step_wheel_off_entry)
+     5 hand over: after cancel, back to the character step (no partner yet) or the first partner's pick; after a pick,
+       store the partner and its costume; after the second partner, the mode list (a file was chosen) or step 10
+     10 after the fade, stop the movie behind the screen       -> 11
+     11 after 5 frames, leave the select screen (ModeList_Leave)
+   Picking character 6 sets f2_unkACF4, and undoing that pick clears it.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void run_partner_stepF2(TitleWork *w, SelectWork *s) {
     s32 c;
     s32 n;
@@ -1823,6 +1978,7 @@ void run_partner_stepF2(TitleWork *w, SelectWork *s) {
     s->frames++;
     switch (s->sel) {
     case 0:
+        /* Step 0: set the step up. */
         build_row_entry_lists(s);
         s->f2_unk873C = 0;
         if (gBootInfo.file != 0) {
@@ -1843,6 +1999,7 @@ void run_partner_stepF2(TitleWork *w, SelectWork *s) {
         s->unk24 = 0;
         w->cursor = 0;
         w->subSel = 0;
+        /* First visit to this pick: build the wheel. */
         if (s->back2 == 0 && s->back3 == 0) {
             Title_HideArrowsAndHighlights((WheelListWork *)s);
             for (e = &s->elems[137], d = D_00569354, i = 9; i <= 18; i++, e++, d++) {
@@ -1864,6 +2021,7 @@ void run_partner_stepF2(TitleWork *w, SelectWork *s) {
             flush_dma_and_frames();
             rebuild_pick_lists((PickWork *)s, gBootInfo.partnerCount + 1);
         } else {
+            /* Back from a later pick: undo it (the first or the second partner) and rebuild the wheel. */
             Title_HideArrowsAndHighlights((WheelListWork *)s);
             for (e = &s->elems[137], i = 9; i < 57; i++, e++) {
                 e->visible = 1;
@@ -1905,6 +2063,7 @@ void run_partner_stepF2(TitleWork *w, SelectWork *s) {
         register_unique_render_callback_up(func_00554870);
         return;
     case 1:
+        /* Step 1: after the wait, read the buttons (as in the character step). */
         if (s->timer2 != 0) {
             s->timer2--;
             return;
@@ -2008,6 +2167,7 @@ void run_partner_stepF2(TitleWork *w, SelectWork *s) {
         }
         break;
     case 2:
+        /* Step 2: the wheel turns. */
         n = s->wheelCount;
         if (--s->timer == 0) {
             if (s->sub == 0) {
@@ -2049,6 +2209,7 @@ void run_partner_stepF2(TitleWork *w, SelectWork *s) {
         }
         break;
     case 3:
+        /* Step 3: hide the wheel until the timer runs out. */
         if (--s->timer2 == 0) {
             if (s->unk24 == 1) {
                 s->timer2 = 0x14;
@@ -2079,6 +2240,7 @@ void run_partner_stepF2(TitleWork *w, SelectWork *s) {
         }
         break;
     case 4:
+        /* Step 4: after the fade, on to step 5. */
         if (--s->timer2 == 0) {
             if (s->unk24 == 1) {
                 s->timer2 = 1;
@@ -2093,6 +2255,7 @@ void run_partner_stepF2(TitleWork *w, SelectWork *s) {
         }
         break;
     case 5:
+        /* Step 5: hand over. */
         if (--s->timer2 == 0) {
             if (s->unk24 == 1) {
                 if (s->f2_unk873C == 1) {
@@ -2141,6 +2304,7 @@ void run_partner_stepF2(TitleWork *w, SelectWork *s) {
         }
         return;
     case 6:
+        /* Step 6: the events list. */
         v = func_0034B0C0(s->file[s->cur]);
         if ((s->pressed & 0x200) && s->cur != 0 && Scenario_IsSpecial(v) == 0) {
             s->sel = 7;
@@ -2170,6 +2334,7 @@ void run_partner_stepF2(TitleWork *w, SelectWork *s) {
         }
         break;
     case 7:
+        /* Step 7: the messages list. */
         if ((s->pressed & 0x200) && s->cur != 0) {
             s->sel = 6;
             Choice_ShowElem84(s);
@@ -2197,6 +2362,7 @@ void run_partner_stepF2(TitleWork *w, SelectWork *s) {
         }
         break;
     case 10:
+        /* Step 10: stop the movie behind the screen. */
         if (--s->timer2 == 0) {
             Movie_Destroy();
             s->timer2 = 5;
@@ -2205,6 +2371,7 @@ void run_partner_stepF2(TitleWork *w, SelectWork *s) {
         }
         break;
     case 11:
+        /* Step 11: leave the select screen. */
         if (--s->timer2 == 0) {
             ModeList_Leave(w);
         }
@@ -2216,9 +2383,13 @@ void run_partner_stepF2(TitleWork *w, SelectWork *s) {
 
 s32 Movie_GetState(void);
 
-/* Waits until the scene's music or movie has loaded and can start, by gSceneMusicState (0 or 1: until Movie_GetState
-   gives 2; 2: until the stream's start is ready, then releases the held start); 1 once it can.
-   File 2 only. */
+/* Waits until a scene's movie, or its music, has loaded and can start. Called once a frame. With gSceneMusicState 0
+   or 1 it waits for the movie to be ready (state 2), and for 1 also turns the music channel back up. With 2 it waits
+   until the music stream can start, then for the movie, then lets the held stream go. Out: 1 once it can start, else
+   0.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 wait_scene_stream_ready(void) {
     switch (gSceneMusicState) {
     case 0:
@@ -2231,6 +2402,8 @@ s32 wait_scene_stream_ready(void) {
         }
         break;
     case 2:
+        /* Music: first wait for the stream to be ready to start (step 0, D_0024B088), then for the movie (step 1).
+           Step 0 runs on into step 1. */
         switch (D_0024B088) {
         case 0:
             if (!query_stream_channel_start_ready(0)) {
@@ -2250,9 +2423,13 @@ s32 wait_scene_stream_ready(void) {
     return 0;
 }
 
-/* Saves the options for the screen (File 2's Title_RestoreDemoOptions puts them back), keeping them in range,
-   then puts them back.
-   File 2 only. */
+/* Keeps a copy of the player's options (button layout, vibration, sound, volumes, screen position, brightness,
+   language) when the options screen opens, so a cancel can put them back. Values out of range are set right in the
+   copy (for example a volume above 7 becomes 7, a brightness outside 0x38 to 0xA4 becomes 0x80), and the copy is
+   then put back into the options. File 2 only.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Title_SaveDemoOptionsF2(void) {
     gDemoWork->saved.unk2C = gOptions.buttonType;
     gDemoWork->saved.vibration = gOptions.vibration;
@@ -2286,8 +2463,11 @@ void Title_SaveDemoOptionsF2(void) {
     copy_options_from_screen();
 }
 
-/* Puts the options the screen saved back (File 2's Title_RestoreDemoOptions).
-   File 2 only. */
+/* Puts the options copy kept by Title_SaveDemoOptionsF2 back into the player's options (File 2's
+   Title_RestoreDemoOptions does the same job).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void copy_options_from_screen(void) {
     gOptions.buttonType = gDemoWork->saved.unk2C;
     gOptions.vibration = gDemoWork->saved.vibration;
@@ -2300,9 +2480,11 @@ void copy_options_from_screen(void) {
     gOptions.language = gDemoWork->saved.unk3D;
 }
 
-/* Draws the hard disk install screens: runs one of two draw steps, by the list's page, when the title screen is past
-   its first step.
-   File 2 only. */
+/* Draws the hard disk install screens every frame, once the title screen is past its first step: the progress page
+   (pages 3 to 10) or the prompt pages.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_install_overlay(void) {
     if ((s8)D_0023BE34[1] >= 2) {
         if (D_0024B090->page >= 3 && D_0024B090->page < 11) {
@@ -2360,27 +2542,31 @@ s32 SaveScreen_RunF2(void);
 void Title_SaveDemoOptionsF2(void);
 void step_options_menu(OptionTask *w, u16 pressed, u16 held);
 
-/* File 2's options screen: sets its work up from the task (keeping the option language and picking itemCount and
-   extended by flag 0x52 and D_003137B1), runs it (step_options_menu), then leaves, through Card_SetUpScreenF2 when
-      gOptionsUnsaved
-   is set; the background scrolls meanwhile.
-   File 2 only. */
+/* File 2's options screen, one frame at a time. It sets its work up (a copy of the options, its textures, the
+   language, and how many lines to show: 6 with debug switch 0x52 on, 8 when D_003137B1 is 2 or more, else 7), runs
+   the screen (step_options_menu), and when the player leaves, saves to the memory card first if an option changed
+   (gOptionsUnsaved). The background scrolls all the while.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Options_RunScreen(OptionTask *w) {
     u16 pressed = w->pressed;
     u16 held = w->held;
 
-    D_0024B098 += D_00249198;
-    if (D_0024B098 >= 512.0f) {
-        D_0024B098 -= 512.0f;
+    /* The background scrolls: two offsets move on each frame, round 512. */
+    gMenuBgScrollX += D_00249198;
+    if (gMenuBgScrollX >= 512.0f) {
+        gMenuBgScrollX -= 512.0f;
     }
-    D_0024B09C += D_002491EC;
-    if (D_0024B09C >= 512.0f) {
-        D_0024B09C -= 512.0f;
+    gMenuBgScrollY += D_002491EC;
+    if (gMenuBgScrollY >= 512.0f) {
+        gMenuBgScrollY -= 512.0f;
     }
     switch (w->sub) {
     default:
         return;
     case 0:
+        /* Step 0: set the work up. */
         gDemoWork = (DemoScreenWork *)w->menu;
         gOptionsUnsaved[0] = 0;
         memset(gDemoWork, 0, sizeof(w->menu));
@@ -2406,6 +2592,7 @@ void Options_RunScreen(OptionTask *w) {
         w->sub++;
         break;
     case 1:
+        /* Step 1: run the screen. Without debug switch 0x52 two values are kept at 0. */
         step_options_menu(w, pressed, held);
         if (disabled_feature_query_zero(0x52) == 0) {
             OPT->unk184 = 0;
@@ -2413,6 +2600,7 @@ void Options_RunScreen(OptionTask *w) {
         }
         break;
     case 2:
+        /* Step 2: leave, saving first if an option changed. */
         if (gOptionsUnsaved[0] != 0) {
             w->sub++;
             Card_SetUpScreenF2(1, 1);
@@ -2422,6 +2610,7 @@ void Options_RunScreen(OptionTask *w) {
         }
         break;
     case 3:
+        /* Step 3: run the save screen until it ends, then leave. */
         if (SaveScreen_RunF2() == 0) {
             Lists_StopAudioAndFont();
             return_to_main_menu(w);
@@ -2430,22 +2619,31 @@ void Options_RunScreen(OptionTask *w) {
     }
 }
 
-/* File 2's demo screen pages: sets its work up, runs the pages (HddInstall_RunPage) until page 100, then
-   goes back to the title; the background scrolls meanwhile.
-   File 2 only. */
+/* File 2's hard disk install screens, one frame at a time: it fades in, runs the install pages (HddInstall_RunPage)
+   until they reach page 100 (done), fades out over 10 frames, then stops all sound and goes back to the title. The
+   background scrolls all the while.
+   Name: worked out from what it does.
+
+   match: File 1 draws the page at the end once set up; File 2 draws from draw_install_overlay, and only the early
+   return is left.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void HddInstall_RunScreen(PageTask *w) {
     u16 pressed = w->pressed;
 
-    D_0024B098 += D_00249198;
-    if (D_0024B098 >= 512.0f) {
-        D_0024B098 -= 512.0f;
+    /* The background scrolls: two offsets move on each frame, round 512. */
+    gMenuBgScrollX += D_00249198;
+    if (gMenuBgScrollX >= 512.0f) {
+        gMenuBgScrollX -= 512.0f;
     }
-    D_0024B09C += D_002491EC;
-    if (D_0024B09C >= 512.0f) {
-        D_0024B09C -= 512.0f;
+    gMenuBgScrollY += D_002491EC;
+    if (gMenuBgScrollY >= 512.0f) {
+        gMenuBgScrollY -= 512.0f;
     }
     switch (w->sub) {
     case 0:
+        /* Step 0: set the work up, start drawing the background and pages, and fade in. */
         load_font_and_start_text_list(7);
         gDemoWork = (DemoScreenWork *)w->menu;
         memset(gDemoWork, 0, sizeof(PageMenu));
@@ -2463,6 +2661,7 @@ void HddInstall_RunScreen(PageTask *w) {
         w->sub++;
         break;
     case 1:
+        /* Step 1: after 10 frames, play the opening sound and clear the pages' work. */
         if (--gDemoWork->page.wait == 0) {
             func_001DAC70();
             request_bank_twelve_sound_by_event(0);
@@ -2472,6 +2671,7 @@ void HddInstall_RunScreen(PageTask *w) {
         }
         break;
     case 2:
+        /* Step 2: run the pages until page 100. */
         D_0024B090->pressed = pressed;
         HddInstall_RunPage(D_0024B090, w);
         if (D_0024B090->page == 100) {
@@ -2479,11 +2679,13 @@ void HddInstall_RunScreen(PageTask *w) {
         }
         break;
     case 3:
+        /* Step 3: fade out. */
         AreaFade_Start(9);
         gDemoWork->page.wait = 10;
         w->sub++;
         break;
     case 4:
+        /* Step 4: after 10 frames, stop the drawing and all sound and go back to the title. */
         if (--gDemoWork->page.wait == 0) {
             unregister_render_callback(draw_scrolling_menu_background);
             unregister_render_callback(draw_install_overlay);
@@ -2517,14 +2719,26 @@ void step_quit_confirm_screen(void *unused, u16 pad);
 
 #pragma push
 #pragma optimization_level 4
-/* File 2's options screen step: fades in and registers the drawing, lets the player pick a line
-   (0x20 opens the picked line, 0x10 jumps to the last line, Exit, and leaves from there, up and down move), fades
-   out, then runs the picked line's own screen.
-   File 2 only. */
+/* File 2's options menu, one frame at a time: the list of option screens. Up and down move the cursor, confirm opens
+   the screen under it, and cancel first jumps to the last line (Exit) and, pressed there, leaves.
+
+   The steps (OPT->step):
+     0 fade in over 20 frames and start drawing the menu (it skips step 1)
+     2 wait for the fade                                     -> 3
+     3 the list: read the buttons                            -> 4
+     4 fade out; on Exit, leave the options screen, else     -> 5
+     5 run the chosen screen: 0 controller, 1 sound, 2 brightness, 3 screen position, 4 data, 5 quit,
+       and on the longer list (OPT->extended) 6 one more screen (func_0055EF20); the last line is Exit
+
+   match: level 4 for the delay slots; the empty last cases make the jump tables one entry longer.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 /* match: level 4 for the delay slots; the empty last cases make the jump tables one entry longer. */
 void step_options_menu(OptionTask *w, u16 pressed, u16 held) {
     switch (OPT->step) {
     case 0:
+        /* Step 0: fade in and start drawing. */
         AreaFade_Start(8);
         OPT->timer = 20;
         OPT->step += 2;
@@ -2532,6 +2746,7 @@ void step_options_menu(OptionTask *w, u16 pressed, u16 held) {
         register_unique_render_callback_up(draw_options_menu);
         return;
     case 1:
+        /* Step 1: a second fade-in wait (step 0 skips it). */
         if (--OPT->timer == 0) {
             OPT->timer = 20;
             OPT->step++;
@@ -2539,12 +2754,14 @@ void step_options_menu(OptionTask *w, u16 pressed, u16 held) {
         AreaFade_Start(8);
         return;
     case 2:
+        /* Step 2: wait for the fade. */
         if (--OPT->timer == 0) {
             OPT->step++;
             return;
         }
         break;
     case 3:
+        /* Step 3: the list. */
         if (pressed & 0x10) {
             request_bank_twelve_sound_by_event(1);
             if (OPT->cursor != OPT->itemCount - 1) {
@@ -2557,6 +2774,7 @@ void step_options_menu(OptionTask *w, u16 pressed, u16 held) {
                 return;
             }
         }
+        /* Confirm: fade out to the chosen screen. */
         if (pressed & 0x20) {
             request_bank_twelve_sound_by_event(4);
             OPT->timer = 10;
@@ -2565,6 +2783,7 @@ void step_options_menu(OptionTask *w, u16 pressed, u16 held) {
             OPT->unk2 = 0;
             return;
         } else {
+            /* Up and down move the cursor (held keys count too). */
             s32 keys = pressed | held;
             if ((keys & 1) && OPT->cursor != 0) {
                 request_bank_twelve_sound_by_event(2);
@@ -2578,6 +2797,7 @@ void step_options_menu(OptionTask *w, u16 pressed, u16 held) {
         }
         break;
     case 4:
+        /* Step 4: after the fade, Exit leaves; any other line goes to step 5. */
         if (--OPT->timer == 0) {
             unregister_render_callback(draw_options_menu);
             if (OPT->cursor == OPT->itemCount - 1) {
@@ -2592,6 +2812,7 @@ void step_options_menu(OptionTask *w, u16 pressed, u16 held) {
         }
         break;
     case 5:
+        /* Step 5: run the chosen screen. */
         if (OPT->extended == 0) {
             switch (OPT->cursor) {
             case 0:
@@ -2680,10 +2901,15 @@ Item12 D_0056B074[] __attribute__((aligned(4))) = {
 char **get_hdd_settings_text(void);
 void stop_three_stream_channels(void);
 
-/* Clears the screen work's counters (the same function as in the shared title.c, which File 2 leaves out). It is
- * static and defined before its callers, as in the original unit: the compiler then knows it only writes v1, and
- * the callers keep v0 free of their own temporaries (a call to an unknown function would take v0 for them).
- * File 2 only. */
+/* Clears the yes/no question's notes (its answer, step and counters) before a question opens.
+   Name: worked out from what it does.
+
+   match: static and defined before its callers, as in the original: the compiler then knows it only writes v1, and
+   the callers keep v0 free of their own temporaries. The same function is in the shared title.c, which File 2 leaves
+   out.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 static void Menu_ClearSubScreen(void) {
     CW->yes = 0;
     CW->step = 0;
@@ -2731,9 +2957,14 @@ char **get_options_menu_text(void);
 
 #pragma push
 #pragma optimization_level 4
-/* Draws the options menu: its frame, then the title and under it each option's line in a box (sel's lit while
-   chosen). In the first layout the question has an extra line before it when there are no choices.
-   File 2 only. */
+/* Draws the options menu every frame: its frame, the title in bigger letters, and under it each option's name,
+   centred in a box. The box under the cursor is lit (D_002496B4) once a line is chosen; the others use D_002496B0.
+   Two layouts, for 7 and 8 lines (CHW->other).
+
+   match: level 4 for the loop bound's register order.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 /* match: level 4 for the loop bound's register order */
 void draw_options_menu(void) {
     ChoicePos *pos;
@@ -2755,6 +2986,7 @@ void draw_options_menu(void) {
     set_active_font_palette_index(0);
     set_active_font_packed_rgba(0x80808080);
     msg = get_options_menu_text();
+    /* The title (i 0), then one line per option, each in a box sized to its words. */
     for (i = 0; i < CHW->nChoices + 1; i++) {
         if (CHW->other == 0) {
             if (i == CHW->nChoices) {
@@ -2797,14 +3029,19 @@ void draw_options_menu(void) {
 void set_screen_adjust(s32 x, s32 y);
 void draw_screen_position_screen(void);
 
-/* The screen position screen: Circle (0x10) accepts, 0x4000 centres; held left and right (4, 8) move it across,
-   up and down (1, 2) down in twos; on leaving, a changed position is kept and applied.
-   File 2 only. */
+/* The screen position option, one frame at a time: the player moves the whole picture on the TV. Holding left and
+   right moves it across one step at a time (-10 to 10), up and down two steps at a time; button 0x4000 centres it.
+   The picture moves at once. The back button (0x10) leaves; a changed position is kept in the options and marked to
+   be saved.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void step_screen_position_screen(void *unused, u16 pressed, u16 held) {
     switch (AW->step) {
     default:
         return;
     case 0:
+        /* Step 0: fade in over 10 frames and start drawing the screen. */
         AW->unk164 = 0;
         AW->timer = 10;
         AreaFade_Start(10);
@@ -2812,11 +3049,13 @@ void step_screen_position_screen(void *unused, u16 pressed, u16 held) {
         AW->step++;
         break;
     case 1:
+        /* Step 1: wait for the fade. */
         if (--AW->timer == 0) {
             AW->step++;
         }
         break;
     case 2:
+        /* Step 2: read the buttons. */
         if (pressed & 0x10) {
             request_bank_twelve_sound_by_event(1);
             AW->step++;
@@ -2854,11 +3093,13 @@ void step_screen_position_screen(void *unused, u16 pressed, u16 held) {
         }
         break;
     case 3:
+        /* Step 3: fade out. */
         AW->timer = 10;
         AreaFade_Start(9);
         AW->step++;
         break;
     case 4:
+        /* Step 4: after the fade, keep a changed position. */
         if (--AW->timer == 0) {
             s8 x;
             AdjustWork *w;
@@ -2890,26 +3131,34 @@ void stop_three_stream_channels(void);
 void apply_stereo_mono_option(s32 sound);
 void func_0055DF80(void);
 
-/* The sound screen: Circle (0x10) accepts, 0x4000 restores the defaults; up and down pick output, music and
-   effect volume, left and right change them (applied at once); on leaving, changes are kept.
-   File 2 only. */
+/* The sound option, one frame at a time: up and down pick a line (output, music volume, effects volume, back), left
+   and right change it, and each change is heard at once (the effects line plays a voice to test it). Button 0x4000
+   puts back the defaults (stereo, both volumes 7). Music plays while the screen is up. The back button (0x10)
+   leaves; changes are kept in the options and marked to be saved.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void step_sound_screen(void *unused, u16 pressed, u16 held) {
     switch (SND->step) {
     case 0:
+        /* Step 0: fade in over 20 frames and start drawing the screen. */
         SND->timer = 0x14;
         AreaFade_Start(8);
         SND->step++;
         register_unique_render_callback_up(func_0055DF80);
         break;
     case 1:
+        /* Step 1: wait for the fade. */
         if (--SND->timer == 0) {
             SND->step++;
         }
         break;
     case 2:
+        /* Step 2: start the music. It runs on into step 3. */
         request_stream_or_prior_transition(0, 1, 0);
         SND->step++;
     case 3:
+        /* Step 3: read the buttons. */
         if (pressed & 0x10) {
             request_bank_twelve_sound_by_event(1);
             stop_three_stream_channels();
@@ -2961,11 +3210,13 @@ void step_sound_screen(void *unused, u16 pressed, u16 held) {
         }
         break;
     case 4:
+        /* Step 4: fade out. */
         SND->timer = 10;
         AreaFade_Start(9);
         SND->step++;
         break;
     case 5:
+        /* Step 5: after the fade, stop the music and keep any changes. */
         if (--SND->timer == 0) {
             u8 x;
             SoundWork *w;
@@ -2990,25 +3241,32 @@ void step_sound_screen(void *unused, u16 pressed, u16 held) {
 }
 
 /* step_pad_settings_screen: step controller settings screen.
-   The two-line settings screen: Circle (0x10) accepts, 0x4000 restores the defaults, up and down pick a line,
-   left and right change it (turning vibration on rumbles the pad); on leaving, changes are kept and applied.
-   File 2 only. */
+   The controller option, one frame at a time: two lines, the button layout (A to F, six layouts) and vibration (on
+   or off). Up and down pick a line, left and right change it; turning vibration on makes the controller rumble once.
+   Button 0x4000 puts back the defaults (layout A, vibration on). The back button (0x10) leaves; changes are kept in
+   the options and marked to be saved.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void step_pad_settings_screen(void *unused, u16 pressed, u16 held) {
     switch (SW_->step) {
     default:
         return;
     case 0:
+        /* Step 0: fade in over 10 frames and start drawing the screen. */
         SW_->timer = 10;
         AreaFade_Start(10);
         SW_->step++;
         register_unique_render_callback_up(draw_pad_settings_screen);
         break;
     case 1:
+        /* Step 1: wait for the fade. */
         if (--SW_->timer == 0) {
             SW_->step++;
         }
         break;
     case 2:
+        /* Step 2: read the buttons. */
         if (pressed & 0x10) {
             request_bank_twelve_sound_by_event(1);
             SW_->step++;
@@ -3044,11 +3302,13 @@ void step_pad_settings_screen(void *unused, u16 pressed, u16 held) {
         }
         break;
     case 3:
+        /* Step 3: fade out. */
         SW_->timer = 10;
         AreaFade_Start(9);
         SW_->step++;
         break;
     case 4:
+        /* Step 4: after the fade, keep any changes. */
         if (--SW_->timer == 0) {
             u8 x;
             SettingWork *w;
@@ -3107,10 +3367,15 @@ s16 D_0056AAF8[][2] = { { 242, 50 }, { 130, 414 }, { 320, 414 } };
 char **get_screen_adjust_text(void);
 
 /* draw_pad_settings_screen: draw controller settings screen.
-   Draws the controller settings screen (a render callback): its boxes (the picked line lit, the button rows in the
-   layout's colour, the vibration on or off picture), the action names, the picked layout's three button lines, and
-   the layout's letter. File 2's twin of the drawing in File 1's step_pad_settings_screen.
-   File 2 only. */
+   Draws the controller option every frame (a render callback): its boxes (the chosen line lit, the button rows in
+   the layout's colour, the vibration on or off picture), the names of the eight actions, the three button lines of
+   the chosen layout, the other labels, and the layout's letter (A to F). File 2's twin of the drawing in File 1's
+   step_pad_settings_screen.
+
+   match: the declaration order and the width temporary in the last loop give the original registers.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 /* match: the declaration order and the width temporary in the last loop give the original registers. */
 void draw_pad_settings_screen(void) {
     s32 x;
@@ -3128,6 +3393,7 @@ void draw_pad_settings_screen(void) {
     char letter[8];
     s32 size;
 
+    /* The 52 boxes; of the two vibration pictures only the one for the setting is drawn. */
     for (k = 0, t = D_0056A650; k < 52; k++, t++) {
         if (k == 0x2C || k == 0x2E || (k == 0xD && SW_->vibration == 0) || (k == 0xE && SW_->vibration == 1)) {
             continue;
@@ -3152,6 +3418,7 @@ void draw_pad_settings_screen(void) {
     set_active_font_palette_index(0);
     set_font_square_size(0x14);
     set_active_font_packed_rgba(0x80808080);
+    /* The eight action names, centred in their boxes. */
     for (i = 0; i < 8; i++) {
         s = names[i];
         x = D_0056A5D0[i].x;
@@ -3161,6 +3428,7 @@ void draw_pad_settings_screen(void) {
         set_active_font_cursor_xy(x + off, y + 2);
         draw_text_at_cursor(s);
     }
+    /* The chosen layout's three button lines. */
     buttons = layouts[SW_->unk17];
     for (; i < 11; i++) {
         x = D_0056A5D0[i].x;
@@ -3180,6 +3448,7 @@ void draw_pad_settings_screen(void) {
         set_active_font_cursor_xy(x + off, y + 2);
         draw_text_at_cursor(s);
     }
+    /* The other labels; label 0xF is the layout's letter. */
     for (; i < 21; i++) {
         s = names[i - 3];
         if (i == 0x11 && SW_->vibration == 0) {
@@ -3209,9 +3478,12 @@ void draw_pad_settings_screen(void) {
     }
 }
 
-/* The screen position screen: its boxes, a centred title and two lines, then the position across and down (down
-   shown halved).
-   File 2 only. */
+/* Draws the screen position option every frame: its boxes, a centred title and two help lines, then how far the
+   picture is moved across and down (the down value is shown halved, as it moves in twos), with a sign for left or
+   right, up or down.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_screen_position_screen(void) {
     s32 y;
     char buf[16];
@@ -3272,9 +3544,11 @@ void draw_screen_position_screen(void) {
 
 #define BW (&gDemoWork->brightness)
 
-/* One step down or up for a value off (its distance from 0x80), kept within 0x39..0xA3: below the centre a step is
-   two, above it one; at the centre down is two and up one.
-   File 2 only. */
+/* One step darker for the brightness value *v (off, its distance from the middle value 0x80): a step of 2 below the
+   middle and of 1 above it, never going under 0x39.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline void LowerBrightness(u8 *v, s32 off) {
     if (off == 0) {
         *v -= 2;
@@ -3289,8 +3563,11 @@ static inline void LowerBrightness(u8 *v, s32 off) {
     }
 }
 
-/* Raises the brightness in *v by 1, or by 2 when off is negative, never going past 0xA4 unless off is 0.
-   File 2 only. */
+/* One step brighter for the brightness value *v (off, its distance from the middle value 0x80): a step of 2 below
+   the middle and of 1 above it, never going past 0xA3.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline void RaiseBrightness(u8 *v, s32 off) {
     if (off == 0) {
         *v += 1;
@@ -3305,12 +3582,16 @@ static inline void RaiseBrightness(u8 *v, s32 off) {
     }
 }
 
-/* The brightness screen: Circle (0x10) accepts, 0x4000 centres; left and right (4, 8) move the value; on leaving,
-   a changed brightness is kept and applied.
-   File 2 only. */
+/* The brightness option, one frame at a time: left and right make the picture darker or brighter (0x39 to 0xA3, 0x80
+   the middle), and the change shows at once. Button 0x4000 puts the middle back. The back button (0x10) leaves; a
+   changed brightness is kept in the options and marked to be saved.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void step_brightness_screen(void *unused, u16 pressed, u16 held) {
     switch (BW->step) {
     case 0:
+        /* Step 0: fade in over 10 frames and start drawing the screen. */
         BW->unk164 = 0;
         BW->timer = 10;
         AreaFade_Start(10);
@@ -3318,16 +3599,19 @@ void step_brightness_screen(void *unused, u16 pressed, u16 held) {
         register_unique_render_callback_up(func_0055D0C0);
         return;
     case 1:
+        /* Step 1: wait for the fade. */
         if (--BW->timer == 0) {
             BW->step++;
         }
         break;
     case 2:
+        /* Step 2: note the brightness before any change. */
         BW->unk1E = 0;
         BW->previous = gOptions.brightness;
         BW->step++;
         break;
     case 3:
+        /* Step 3: read the buttons. */
         if (pressed & 0x10) {
             request_bank_twelve_sound_by_event(1);
             BW->step++;
@@ -3356,11 +3640,13 @@ void step_brightness_screen(void *unused, u16 pressed, u16 held) {
         }
         break;
     case 4:
+        /* Step 4: fade out. */
         BW->timer = 10;
         AreaFade_Start(9);
         BW->step++;
         break;
     case 5:
+        /* Step 5: after the fade, keep a changed brightness. */
         if (--BW->timer == 0) {
             u8 previous;
             BrightnessWork *w;
@@ -3416,15 +3702,20 @@ extern char D_0056C5B8[], D_0056C5C0[], D_0056C5C8[];
 char **get_brightness_screen_text(void);
 void draw_brightness_overlay(void);
 
-/* How far the brightness marker moves for v steps.
-   File 2 only. */
+/* Out: how far the brightness marker moves for v steps (D_00249220 dots a step).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline s32 Travel(s32 v) {
     return D_00249220 * v;
 }
 
-/* The brightness screen: its boxes (the sixth lit brighter), the marker moved by the brightness being set (shown
-   as it goes), seven lines of text (the first centred and bigger) and the value from 0x80 (halved below it).
-   File 2 only. */
+/* Draws the brightness option every frame (a render callback): its boxes, the marker on the bar moved by the value
+   (a step below the middle counts half), the colour test picture, seven lines of text (the first centred and bigger)
+   and the value against 0x80 (halved below it). It also puts the value being set into the options, so the player
+   sees the change as they make it.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0055D0C0(void) {
     LitBox *b;
     s32 i;
@@ -3503,12 +3794,21 @@ void Title_SaveDemoOptionsF2(void);
 void draw_data_screen(void);
 s32 step_dnas_data_check(s32 a, s32 b, s32 c);
 
-/* The three-line data screen: Circle (0x10) leaves; 0x20 on line 0 or 1 asks about it (Card_SetUpScreenF2), up and
-   down move, and line 2 is a switch (gAutosaveOn) that 8 and 4 turn.
-   File 2 only. */
+/* The data option, one frame at a time: save the options to the memory card (line 0), load them (line 1), and
+   autosave on or off (line 2). Confirm on line 0 or 1 opens the memory card screen; after a load the game checks the
+   network data again (step_dnas_data_check). Turning autosave on saves at once; turning it off marks the options to
+   be saved. The back button (0x10) leaves.
+
+   Found: down moves the cursor only from line 0 to line 1 (the test is line <= 0), so the autosave line cannot be
+   reached.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void step_data_screen(void *unused, u16 pressed, u16 held) {
     switch (DW->step) {
     case 0:
+        /* Step 0: fade in over 10 frames and start drawing the screen. */
         DW->unk164 = 0;
         DW->timer = 10;
         AreaFade_Start(10);
@@ -3516,11 +3816,13 @@ void step_data_screen(void *unused, u16 pressed, u16 held) {
         register_unique_render_callback_up(draw_data_screen);
         break;
     case 1:
+        /* Step 1: wait for the fade. */
         if (--DW->timer == 0) {
             DW->step++;
         }
         break;
     case 2:
+        /* Step 2: read the buttons. */
         if (pressed & 0x10) {
             request_bank_twelve_sound_by_event(1);
             DW->step = 8;
@@ -3568,24 +3870,29 @@ void step_data_screen(void *unused, u16 pressed, u16 held) {
         }
         break;
     case 3:
+        /* Step 3: save (memory card screen 1). */
         Card_SetUpScreenF2(1, 1);
         DW->step = 5;
         break;
     case 4:
+        /* Step 4: load (memory card screen 2). */
         Card_SetUpScreenF2(1, 2);
         DW->step = 7;
         break;
     case 5:
+        /* Step 5: run the memory card screen; then keep a fresh copy of the options and go back to step 2. */
         if (SaveScreen_RunF2() == 0) {
             Title_SaveDemoOptionsF2();
             DW->step = 2;
         }
         break;
     case 6:
+        /* Step 6: autosave was turned on: save at once (memory card screen 3). */
         Card_SetUpScreenF2(1, 3);
         DW->step = 5;
         break;
     case 7:
+        /* Step 7: after a load, keep the options and check the network data (step 10). */
         if (SaveScreen_RunF2() == 0) {
             Title_SaveDemoOptionsF2();
             DW->unk190 = D_003137DD[0];
@@ -3594,17 +3901,20 @@ void step_data_screen(void *unused, u16 pressed, u16 held) {
         }
         break;
     case 8:
+        /* Step 8: fade out. */
         DW->timer = 10;
         AreaFade_Start(9);
         DW->step++;
         break;
     case 9:
+        /* Step 9: after the fade, leave. */
         if (--DW->timer == 0) {
             unregister_render_callback(draw_data_screen);
             Menu_ClearSubScreen();
         }
         break;
     case 10:
+        /* Step 10: run the network data check until it ends. */
         if (step_dnas_data_check(gCurrentUpdatePatch[0], gCurrentUpdatePatchWork[0], gCurrentUpdatePatchInfo[0]) != 0) {
             DW->step = 2;
             reset_update_patch_pointers();
@@ -3613,9 +3923,11 @@ void step_data_screen(void *unused, u16 pressed, u16 held) {
     }
 }
 
-/* The sound screen: its boxes (the picked line's lit), the two volume bars (lit up to each volume), the last
-   two boxes, then the lines (mono or stereo, as sound says).
-   File 2 only. */
+/* Draws the sound option every frame (a render callback): its boxes (the chosen line lit), the two volume bars (lit
+   up to each volume, music then effects), and the words: the title centred, then "mono" or "stereo" as the setting
+   says, and the other labels.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0055DF80(void) {
     s32 x;
     s32 y;
@@ -3704,10 +4016,12 @@ void func_0055DF80(void) {
 
 char **get_save_load_settings_text(void);
 
-/* The data screen: in the menu steps its two answer boxes (the picked line's lit) and lines 0-2 and 6; in the
-   asking steps the frame and the question for the picked line. The lines 3-5 and the third box the code allows
-   for never come up.
-   File 2 only. */
+/* Draws the data option every frame. While the player picks: the frame, the two answer boxes (the chosen one lit),
+   and lines 0 to 2 and 6. While the memory card screen is up (steps 3 to 7 and 10): the frame and the question for
+   the chosen line, centred. The lines 3 to 5 and the third box the code allows for never come up.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_data_screen(void) {
     s32 size;
     s32 i;
@@ -3803,15 +4117,17 @@ void draw_data_screen(void) {
 
 void draw_file_source_prompt(void);
 
-/* The confirmation prompt: draws it (draw_file_source_prompt) once faded in, picks with left and right
-   (gFilesFromHddOption),
-   Circle (0x10) accepts; then fades out and leaves (Menu_ClearSubScreen).
-   File 2 only. */
+/* The hard disk option (on the longer options list), one frame at a time: whether the game reads its files from the
+   hard disk or from the disc. Left and right switch between the two (gFilesFromHddOption); the back button (0x10)
+   keeps the choice and leaves.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0055EF20(void *unused, u16 pressed) {
     switch (CW->step) {
     default:
         return;
     case 0:
+        /* Step 0: stop the music, fade in over 10 frames and start drawing. */
         stop_three_stream_channels();
         CW->unk164 = 0;
         CW->timer = 10;
@@ -3820,11 +4136,13 @@ void func_0055EF20(void *unused, u16 pressed) {
         register_unique_render_callback_up(draw_file_source_prompt);
         return;
     case 1:
+        /* Step 1: wait for the fade. */
         if (--CW->timer == 0) {
             CW->step++;
         }
         break;
     case 2:
+        /* Step 2: read the buttons. */
         if (pressed & 0x10) {
             request_bank_twelve_sound_by_event(1);
             switch_file_source_hdd_or_disc(gFilesFromHddOption[0]);
@@ -3842,11 +4160,13 @@ void func_0055EF20(void *unused, u16 pressed) {
         }
         break;
     case 3:
+        /* Step 3: fade out. */
         CW->timer = 10;
         AreaFade_Start(9);
         CW->step++;
         break;
     case 4:
+        /* Step 4: after the fade, leave. */
         if (--CW->timer == 0) {
             unregister_render_callback(draw_file_source_prompt);
             Menu_ClearSubScreen();
@@ -3855,8 +4175,11 @@ void func_0055EF20(void *unused, u16 pressed) {
     }
 }
 
-/* A confirmation prompt's boxes and lines (gFilesFromHddOption picks the second set).
-   File 2 only. */
+/* Draws the hard disk option every frame: its boxes, the mark on the chosen answer, and its lines (the line for the
+   other answer is left out), with the two lines that explain the chosen answer.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_file_source_prompt(void) {
     s32 i;
     char **msg;
@@ -3891,17 +4214,24 @@ void draw_file_source_prompt(void) {
     draw_text_at_cursor(msg[gFilesFromHddOption[0] * 2 + 5]);
 }
 
-/* Where msg starts to stand centred, 10 pixels a character.
-   File 2 only. */
+/* Out: where text msg starts so that it is centred on the 640-dot screen, at 10 dots a letter.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline s32 CentreX(char *msg) {
     s32 w = measure_text_width(msg);
 
     return (0x280 - w * 10) / 2;
 }
 
-/* The question screen: three title lines, the two answers (the picked one by yes) and four lines under them.
-   @bug: the answers are also formatted into line, which is never drawn.
-   File 2 only. */
+/* Draws the question "leave the game for the network settings program?" every frame: three lines of text, the two
+   answers (the chosen one in a second colour) and four lines under them.
+   Name: worked out from what it does.
+
+   @bug: the answers are also put into the text line, which is never drawn.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_quit_confirm_screen(void) {
     char line[128];
     u32 x;
@@ -3935,7 +4265,7 @@ void draw_quit_confirm_screen(void) {
     }
     draw_text_at_cursor(get_plain_yes_no_label_unchecked(0));
     set_active_font_packed_rgba(0x80808080);
-    draw_text_at_cursor(D_00560F68);
+    draw_text_at_cursor(kInstallSlash);
     if (CW->yes == 0) {
         set_active_font_packed_rgba(0x80000080);
     } else {
@@ -3952,12 +4282,16 @@ void draw_quit_confirm_screen(void) {
     }
 }
 
-/* The yes/no steps of the quit screen: fade in, choose (8 and 4 switch, 0x20 takes it), fade out, then act: Yes
-   runs yn_scecom_reboot, which leaves the game for the disc's guide program; No goes back.
-   File 2 only. */
+/* The network settings line of the options, one frame at a time: a yes/no question. Left and right switch the
+   answer, confirm takes it, and after the fade Yes leaves the game for the disc's network settings program
+   (yn_scecom_reboot) and No goes back to the options.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void step_quit_confirm_screen(void *unused, u16 pad) {
     switch (CW->step) {
     case 0:
+        /* Step 0: stop the music, fade in with the answer on No, and start drawing. */
         stop_three_stream_channels();
         CW->unk164 = 0;
         CW->timer = 10;
@@ -3967,11 +4301,13 @@ void step_quit_confirm_screen(void *unused, u16 pad) {
         register_unique_render_callback_up(draw_quit_confirm_screen);
         break;
     case 1:
+        /* Step 1: wait for the fade. */
         if (--CW->timer == 0) {
             CW->step++;
         }
         break;
     case 2:
+        /* Step 2: read the buttons. */
         if ((pad & 8) || (pad & 4)) {
             CW->yes ^= 1;
             request_bank_twelve_sound_by_event(2);
@@ -3981,11 +4317,13 @@ void step_quit_confirm_screen(void *unused, u16 pad) {
         }
         break;
     case 3:
+        /* Step 3: fade out. */
         CW->timer = 10;
         AreaFade_Start(9);
         CW->step++;
         break;
     case 4:
+        /* Step 4: after the fade, act on the answer. */
         if (--CW->timer == 0) {
             unregister_render_callback(draw_quit_confirm_screen);
             if (CW->yes == 0) {
@@ -4004,9 +4342,12 @@ s32 flPS2DmaWait(void);
 void RemoveIntcHandler(s32 ch, s32 id);
 s32 sceGsSyncVCallback(s32 fn);
 
-/* Leaves the game: shuts the machine's services down and loads another program (the disc's guide,
-   cdrom0:\NTGUI2\YN_FILEJ).
-   File 2 only. */
+/* Leaves the game for another program on the disc: the network settings program (cdrom0:\NTGUI2\YN_FILEJ.BIN).
+   Before loading it, it stops the music, waits for drawing to end, closes the memory card and controller connections
+   and takes the game's own interrupt handlers (functions the hardware calls) away.
+   Name: from Monster Hunter 1's symbols.
+   Games: File 2 only.
+   Versions: Japanese. */
 void yn_scecom_reboot(void) {
     stop_three_stream_channels();
     func_001A83F0();
@@ -4028,14 +4369,26 @@ void yn_scecom_reboot(void) {
     LoadExecPS2(D_0056C6F0, 2, &D_002496D0);
 }
 
-/* An install page's boxes (six past page 10, else fifteen) and its title (get_hdd_install_msg_group 0x10).
-   File 2 only. */
+/* draw_install_prompt: draws the frame and the title of the "install to hard disk" screens.
+
+   What the player sees: on the screens that copy the game to the PlayStation 2's hard disk, the background, the
+   title bar and the bordered box, with the screen's title centred near the top.
+   When the game runs it: once a frame while one of those screens is up.
+   How it works: the frame is a list of picture pieces at D_0056ADC0. Each piece is six numbers (the type Item12:
+   which picture, a flag, across, down, width, height). Pages up to 10 draw the first 15 pieces; later pages draw
+   only the first 6, so they have the background and title bar without the box.
+   In: nothing (D_0024B090->page is the page showing). Out: nothing.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_install_prompt(void) {
     Item12 *t = D_0056ADC0;
     char **msg;
     s32 i;
     s32 width;
 
+    /* The frame's pieces. */
     if (D_0024B090->page > 10) {
         for (i = 0; i < 6; i++, t++) {
             MenuText_DrawList(t, 1, -1);
@@ -4045,11 +4398,15 @@ void draw_install_prompt(void) {
             MenuText_DrawList(t, 1, -1);
         }
     }
+    /* The title: in front of the frame (draw order -2), letters 20 dots square, first colour set, normal
+       brightness. Its text is message group 0x10 (16) of the install screens. */
     set_active_font_draw_order(-2);
     set_font_square_size(0x14);
     set_active_font_palette_index(0);
     set_active_font_packed_rgba(0x80808080);
     msg = get_hdd_install_msg_group(0x10);
+    /* Centre it: measure_text_width counts letters and each is 10 dots wide at this size, on a screen 640 (0x280)
+       dots across. It sits 50 (0x32) dots from the top. */
     width = measure_text_width(msg[0]);
     set_active_font_cursor_xy((0x280 - width * 10) / 2, 0x32);
     draw_text_at_cursor(msg[0]);
@@ -4080,9 +4437,12 @@ Item12 D_0056AF40[4] = {
     { { 32, 0, 68, 204, 0, 8 } },
 };
 
-/* An install page: its boxes, the progress bar (page 10 has none), the two prompts and the heading (as File 1's
-   HddInstall_DrawProgress).
-   File 2 only. */
+/* Draws an install page every frame: its boxes, the progress bar (as long as the share copied; page 10 has none)
+   with the moving picture beside it and its two lines of help, and the heading centred at the top. As File 1's
+   HddInstall_DrawProgress.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_install_progress(void) {
     Item12 bar;
     Item12 *t;
@@ -4128,8 +4488,11 @@ typedef struct {
     s32 value;              /* 0x24 */
 } ValueWork;
 
-/* Draws value in digits (gCollectionLayout[22]'s picture ids from 0x15), right to left.
-   File 2 only. */
+/* Draws a number (w->value, 0 or more) in the collection's digit pictures (ids 0x15 to 0x1E), from the right: each
+   digit 16 dots left of the one after it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Shop_DrawPoints(ValueWork *w) {
     MenuText2 item = gCollectionLayout[22];
     s32 v;
@@ -4147,8 +4510,11 @@ void Shop_DrawPoints(ValueWork *w) {
     } while (v > 0);
 }
 
-/* Starts the wheel moving to the new entry.
-   File 2 only. */
+/* Starts the wheel turning towards the next entry: hides the arrows, plays the turn sound and starts every entry's
+   move (8 frames).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline void StartWheelMove(WheelState *s, WheelListWork *w) {
     Title_HideArrowsAndHighlights(w);
     request_bank_twelve_sound_by_event(5);
@@ -4158,9 +4524,11 @@ static inline void StartWheelMove(WheelState *s, WheelListWork *w) {
     w->unk7910 = 0;
 }
 
-/* When the wheel's row has no picks, steps to the next row (back: the previous one) and, if it moved,
-   switches to it: 1 then. Otherwise shows the row's count: 0.
-   File 2 only. */
+/* When the wheel stops on a row with nothing in it, turns it on to the next row (the previous one when it turns
+   back) and starts that move. Out: 1 when it moved; else 0, and the row's count is noted for the screen.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 skip_empty_wheel_row(WheelState *s, WheelListWork *w) {
     s32 n;
     s32 cur;
@@ -4192,8 +4560,10 @@ s32 skip_empty_wheel_row(WheelState *s, WheelListWork *w) {
     return 0;
 }
 
-/* Takes id out of row's picked list, closing the gap.
-   File 2 only. */
+/* Takes entry id out of pick list `row`, moving the entries after it up one place.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static void remove_picked_id(PickWork *w, s32 row, s32 unused, s32 id) {
     s32 n = w->count[row];
     s32 *p;
@@ -4219,9 +4589,14 @@ static void remove_picked_id(PickWork *w, s32 row, s32 unused, s32 id) {
 
 #pragma push
 #pragma optimization_level 4
-/* Moves each wheel entry a frame, eased by a sine: past the end it comes back round (forward at 680 to -40,
-   back the other way); entries stop on their new place.
-   File 2 only. */
+/* Moves each entry of the wheel one frame along, at a speed that rises and falls smoothly (a sine). An entry that
+   runs off one end comes back in at the other (past 680 it starts again at -40, or the other way when turning back),
+   and each entry stops on its new place.
+
+   match: level 4, or the entry's element addresses are not kept in registers.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 /* match: level 4, or the entry's element addresses are not kept in registers */
 void move_wheel_entries(WheelState *s, WheelListWork *w) {
     s32 i;
@@ -4279,9 +4654,12 @@ void move_wheel_entries(WheelState *s, WheelListWork *w) {
 }
 #pragma pop
 
-/* Sets wheel element n up (as CharScreen_PlacePictures for File 2's list screen): entries 0-8 hidden off the wheel's
-   third place, 9-0x12 hidden on their own places, and the rest of its pieces shown or sized.
-   File 2 only. */
+/* Sets picture n of the wheel screen up before the wheel is built: the names 0 to 8 hidden at the wheel's third
+   place, the places 9 to 0x12 hidden at their own spots, and the screen's other pieces shown, hidden or sized. As
+   CharScreen_PlacePictures does for File 2's list screen.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void setup_wheel_element(UiElem *e, s32 n) {
     switch (n) {
     case 0:
@@ -4370,8 +4748,12 @@ void setup_wheel_element(UiElem *e, s32 n) {
 #pragma push
 #pragma optimization_level 4
 #pragma opt_lifetimes off
-/* Puts the wheel's n entries at their places from entry 0.
-   File 2 only. */
+/* Puts the wheel's entries at their places, starting from entry 0, before the wheel first shows.
+
+   match: level 4 with lifetimes off gives the original's registers in the two loops.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 /* match: level 4 with lifetimes off gives the original's registers in the two loops */
 void place_wheel_entries(WheelState *s, WheelListWork *w) {
     s32 i;
@@ -4430,8 +4812,11 @@ SpriteBox D_0056A030[15] = {
     { 100, 340, 440, 32, 0xFFFFFFFFU, 24, 256, 16, 32 },
 };
 
-/* Sets choice element 0x5F's picture for kind k from its definition, when that element is in use.
-   File 2 only. */
+/* Sets the picture of choice element 0x5F for kind k (0 the character, 1 and 2 the partners), from its description,
+   when that element is in use.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void set_choice_picture(RankWork *w, s32 k) {
     UiDef *d;
     UiElem *e;
@@ -4477,9 +4862,15 @@ UiDef D_00568C70[13] = {
     { 0, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 },
 };
 
-/* As setup_choice_rank_elements, for the screen's own elements (from D_00568C70): hides 0x23-0x3D, 0-0xC and
-   0x24-0x3A, then sets 0x3E-0x62 and 0x63 up for the picked entry's rank.
-   File 2 only. */
+/* Gets the scenario step's pictures ready for its events list: hides the wheel and its pieces, shows the list's
+   frame and record marks for the chosen scenario's rank, and sets the scroll bar's handle for its list. As
+   setup_choice_rank_elements does for the character step.
+   Name: worked out from what it does.
+
+   match: the first loop's own counter and pointer; sharing the others' swaps their registers.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void setup_rank_elements(SelectWork *w) {
     UiElem *e;
     s32 i;
@@ -4529,9 +4920,11 @@ void setup_rank_elements(SelectWork *w) {
     w->scroll = 0;
 }
 
-/* Sets the choice screen's elements 0x39-0x5D and 0x6A up for the picked entry's rank, and hides
-   0x4E-0x52.
-   File 2 only. */
+/* Gets the character step's pictures ready for the events list: as setup_rank_elements, for the choice screen's own
+   pictures (0x39 to 0x5D and 0x6A), and hides 0x4E to 0x52.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void setup_choice_rank_elements(RankWork *w) {
     UiElem *e;
     s32 i;
@@ -4572,9 +4965,14 @@ void setup_choice_rank_elements(RankWork *w) {
 /* match: only -O4 hoists this function's constants and its last index as the original does. */
 #pragma push
 #pragma optimization_level 4
-/* Starts each wheel entry's move to the next place (back: the previous one): from and to on the wheel
-   (680 around, entries 40 apart past the end), the step per frame, and whether it's a short one.
-   File 2 only. */
+/* Starts each entry of the wheel on its way to the next place (the previous one when turning back): where it starts
+   and stops (the wheel is 680 dots round, entries 40 apart past the end), how far it moves each frame, and whether
+   it is a short move.
+
+   match: only -O4 hoists this function's constants and its last index as the original does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0055B3B0(WheelState *s, WheelListWork *w) {
     s32 next;
     s32 i;
@@ -4628,9 +5026,12 @@ void func_0055B3B0(WheelState *s, WheelListWork *w) {
 }
 #pragma pop
 
-/* Steps the wheel off an entry that shouldn't stay picked (9 never moves; 8 only with picks): off one of
-   the two entries the options name once their ids are gone, and off 6 while unkACF4 is set. 1 when it moved.
-   File 2 only. */
+/* Turns the wheel off an entry that cannot be picked now: place 9 never; place 8 (the extra characters) only when
+   some are unlocked; the entry already taken by the other partner; and character 6 while f2_unkACF4 is set. Out: 1
+   when it moved.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 step_wheel_off_entry(WheelState *s, WheelListWork *w) {
     s32 i;
     s32 n;
@@ -4677,8 +5078,11 @@ s32 step_wheel_off_entry(WheelState *s, WheelListWork *w) {
 
 s32 flReloadTexture(s32 n, s32 *handles);
 
-/* Draws D_0056A030's pieces (u1 and v1 given as sizes) with the resource cache's picture 0xC.
-   File 2 only. */
+/* Draws the memory card screen's background every frame: the moving panel and the pieces listed in D_0056A030, with
+   picture 0xC.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_screen_pieces(void) {
     s32 tex;
     SpriteBox s;
@@ -4689,13 +5093,13 @@ void draw_screen_pieces(void) {
     tex = rescache_lookup_current(0xC);
     if (tex != 0) {
         begin_render_pass_once();
-        flSetRenderState(0xD, 0);
-        flSetRenderState(0x5F, 5);
-        flSetRenderState(0x60, 0);
-        flSetRenderState(0x63, 0);
-        flSetRenderState(0x6C, 0);
+        flSetRenderState(RS_BLEND_OP, 0);
+        flSetRenderState(RS_ALPHA_TEST, 5);
+        flSetRenderState(RS_ALPHA_REF, 0);
+        flSetRenderState(RS_TEX_FILTER, 0);
+        flSetRenderState(RS_ZWRITE, 0);
         flReloadTexture(1, &tex);
-        flSetRenderState(4, tex);
+        flSetRenderState(RS_TEXTURE, tex);
         set_blend_mode(4, 5);
         for (p = D_0056A030, i = 0; i < 15; i++) {
             s = *p;
@@ -4714,9 +5118,13 @@ char D_0056C4E0[] = "demo\\s400000a.adx";
 char D_0056C500[] = "demo\\s060103a.adx";
 void ADXT_EntryAfs(void *adxt, s32 patid, s32 fid);
 
-/* Starts the music for kind (0 and 1 under the movie, 2 an ADX file picked by pick[1]'s language) and notes
-   how in gSceneMusicState (for finish_scene_when_movie_ends).
-   File 2 only. */
+/* Starts a scene from the collection's movie list and notes how in gSceneMusicState (read by wait_scene_stream_ready
+   and finish_scene_when_movie_ends). Kind 0: the opening movie with demo/opening.adx. Kind 1: an ending (pick[1] 1
+   with demo/Staffroll.adx, the staff roll). Kind 2: the opening's second form with its music file, demo\s400000a.adx
+   or demo\s060103a.adx by pick[1].
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void start_scene_music(s32 kind, s8 *pick) {
     char path[128];
     s32 id;
@@ -4760,9 +5168,11 @@ void start_scene_music(s32 kind, s8 *pick) {
 s32 SaveScreen_RunF2(void);
 void draw_screen_pieces(void);
 
-/* The pick screen's task step: fades in, runs Card_SetUpScreenF2 until SaveScreen_RunF2 is done, then leaves (or, with
-   gSaveJustLoaded set, sets D_00308092 and the task's launch flag, as the select screen does to start a game).
-   File 2 only. */
+/* The memory card load screen opened from the select screen, one frame at a time: fade in, run the memory card
+   screen (loading), fade out. After a load (gSaveJustLoaded) it tells the select screen to start a game; otherwise
+   it goes back to the main menu.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0055BC70(u8 *task) {
     ScreenWork *w = D_0024B080;
 
@@ -4814,10 +5224,13 @@ void func_0055BC70(u8 *task) {
     }
 }
 
-/* Starts a recorded scene (rec: stage, two numbers, a letter; stage -1: none, -1): early stages play their
-   music (start_scene_music), later ones show the line's message (stage 6's 9-2 and 10 add a second) and its voice
-   file.
-   File 2 only. */
+/* Starts a scene from the collection's list (rec: the scenario, two numbers and a letter; -1 for none). Scenes of
+   scenarios 0 to 5 are the opening and ending (start_scene_music). Later ones play the scenario's message movie with
+   its voice file demo\sSSNNMMx.adx (scenario, the two numbers, the letter). Two scenes of scenario 6 (9-2 and 10)
+   play a second message after the first. Out: 0 when started, -1 for none.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 start_recorded_scene(s8 *rec) {
     char path[128];
     s32 id;
@@ -4878,8 +5291,10 @@ s32 start_recorded_scene(s8 *rec) {
     return 0;
 }
 
-/* 1 once the screen's movie is over (Movie_IsRunning is 0); it stops the screen's music then.
-   File 2 only. */
+/* Out: 1 once the scene's movie is over (it stops the scene's music then), else 0.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 finish_scene_when_movie_ends(void) {
     switch (gSceneMusicState) {
     case 0:
@@ -4913,8 +5328,10 @@ typedef struct {
     s32 unkACF4;            /* 0xACF4 */
 } RowsWork;
 
-/* Eight rows, and one more for the picked entries' total when there are any.
-   File 2 only. */
+/* Counts the wheel's places: eight characters, and one more (the extra characters) when any is unlocked.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline void CountRows(PickWork *w) {
     ((RowsWork *)w)->unk790C = 8;
     if (PickList_SumCounts((u8 *)w) != 0) {
@@ -4925,9 +5342,13 @@ static inline void CountRows(PickWork *w) {
     }
 }
 
-/* Rebuilds the pick lists for mode (0 a plain count; 1-3 also take out the ids the options name, and id
-   0x5B from row 6 while unkACF4 is set), then counts the rows.
-   File 2 only. */
+/* Rebuilds the lists of extra characters for a pick (mode 0 the player, 1 the first partner, 2 and 3 the second):
+   every unlocked one, but leaving out those the earlier picks took (the options' notes D_00308080 and D_0030808C)
+   and id 0x5B while f2_unkACF4 is set. Then it counts the wheel's places (only eight when extra characters are
+   switched off, D_00308076).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void rebuild_pick_lists(PickWork *w, s32 mode) {
     RowsWork *r = (RowsWork *)w;
 
@@ -5049,15 +5470,20 @@ typedef struct {
     u32 got[8];
 } SaveBits;
 
-/* Returns bit i of a word.
-   File 2 only. */
+/* Out: bit i of word w (not 0 when it is set).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline u32 HasBit(u32 w, s32 i) {
     return w & (1 << (i % 32));
 }
 
-/* Fills the menu with the player's play time, the points held, nine shares of the counts, the distance, two values
-   the records screen keeps and five shares of the shots; how many lines.
-   File 2 only. */
+/* Fills the records screen's lines with a player's play summary: the play time, the points held, nine percentages of
+   the counts, the distance walked, two values the records screen keeps and five percentages of the shots. Out: how
+   many lines.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 fill_play_summary_menu(s32 player) {
     u8 pct[9];
     s32 line;
@@ -5083,7 +5509,7 @@ s32 fill_play_summary_menu(s32 player) {
     money = money > 999999999U ? 999999999 : money;
     sprintf(D_0056CA90[line + 5], D_0056C740, money, msg[10]);
     strcpy(D_0056CA90[line + 7], msg[3]);
-    get_count_percents(player, pct);
+    Records_GetCharacterPercents(player, pct);
     if (D_003137DD[0] == 0) {
         sprintf(D_0056CA90[line + 8], D_0056C750, pct[0], pct[1], pct[2]);
         sprintf(D_0056CA90[line + 9], D_0056C790, pct[3], pct[4], pct[5]);
@@ -5136,8 +5562,14 @@ s32 fill_play_summary_menu(s32 player) {
 /* match: the records menu functions down to the reset below are compiled at level 4 to match. */
 #pragma optimization_level 4
 
-/* Fills the menu with the player's records for character id, entry; how many lines.
-   File 2 only. */
+/* Fills the records screen's lines with a player's records for one character (id) and one of its entries. Out: how
+   many lines.
+   Name: worked out from what it does.
+
+   match: the records menu functions down to the reset below are compiled at level 4 to match.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 fill_character_records_menu(s32 id, s32 entry, s32 player) {
     char **msg;
     s32 v[9];
@@ -5184,8 +5616,11 @@ s32 fill_character_records_menu(s32 id, s32 entry, s32 player) {
 
 #pragma optimization_level reset
 
-/* Fills the menu with character id's name line and the entry titles the player has opened; how many lines.
-   File 2 only. */
+/* Fills the records screen's lines with character id's name and the titles of the entries the player has opened.
+   Out: how many lines.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 fill_character_entries_menu(s32 id, s32 player) {
     char **title;
     char *a;
@@ -5221,9 +5656,10 @@ s32 fill_character_entries_menu(s32 id, s32 player) {
     return n + 1;
 }
 
-/* Fills the menu with the opened items of character id's range and those listed under it, and picks them
-   into the work's rows; how many lines.
-   File 2 only. */
+/* Fills the records screen's lines with the opened items of character id's range and those listed under it, and puts
+   them in the screen's list. Out: how many lines.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00561E20(s32 id, s32 player) {
     s32 first;
     s32 i;
@@ -5280,8 +5716,11 @@ s32 func_00561E20(s32 id, s32 player) {
     return n;
 }
 
-/* Fills the menu with the player's record counts and the four values of Save_GetTallyPercents; how many lines.
-   File 2 only. */
+/* Fills the records screen's lines with a player's record counts and the four percentages of Save_GetTallyPercents.
+   Out: how many lines.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 fill_player_records_menu(s32 player) {
     u8 got[4];
     s32 line;
@@ -5320,8 +5759,10 @@ s32 fill_player_records_menu(s32 player) {
     return line + 15;
 }
 
-/* Lists player's opened entries (1-0xB) into the work's list; how many.
-   File 2 only. */
+/* Puts the entries 1 to 0xB a player has opened in the records screen's list. Out: how many.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 list_opened_entries(s32 player) {
     RecordBits *bits;
     s32 i;
@@ -5341,8 +5782,11 @@ s32 list_opened_entries(s32 player) {
     return RW->nList;
 }
 
-/* A scroll bar's knob (len long) and step for n entries, rows shown (most without scrolling).
-   File 2 only. */
+/* Works out a records list's scroll bar: the handle's length (len long in all) and its step for n entries, when
+   there are more than fit on screen (most).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline void SetScroll(RecordWork *w, s32 n, s32 most, s32 rows, f32 len) {
     f32 share;
 
@@ -5360,8 +5804,10 @@ static inline void SetScroll(RecordWork *w, s32 n, s32 most, s32 rows, f32 len) 
     }
 }
 
-/* Fills the picked list (kind) and sets its scroll bar.
-   File 2 only. */
+/* Fills the records list of the given kind and sets its scroll bar.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void fill_picked_list(RecordWork *w, u32 kind, s32 b) {
     s32 n;
 
@@ -5396,8 +5842,11 @@ void fill_picked_list(RecordWork *w, u32 kind, s32 b) {
     w->count = (s16)kind;
 }
 
-/* The records menu: back, or one of the two lists (0x20), picked with 1 and 2.
-   File 2 only. */
+/* The records menu, one frame at a time: up and down pick one of its two lists, confirm (0x20) opens it, the back
+   button leaves.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Records_RunScreenF2(void *p, u16 pad, u16 hold) {
     switch (RW->step) {
     case 0:
@@ -5461,10 +5910,15 @@ void Records_RunScreenF2(void *p, u16 pad, u16 hold) {
    optimiser shares it in its second pass, so it is numbered after the cases' own values and takes a2). */
 #pragma push
 #pragma optimization_level 4
-/* A records list's controls, by the page it is on (RW->unk6): pages 0 to 2 are the lists (left and right change the
-   page, up and down scroll or move the cursor, the confirm button opens the picked character's pages), pages 3 and 4
-   are a character's records and entries, page 5 the entries' own list. Cancel goes back a level.
-   File 2 only. */
+/* The records lists, one frame at a time, by the page the player is on (RW->unk6): pages 0 to 2 are the lists (left
+   and right change the page, up and down scroll or move the cursor, confirm opens the chosen character's pages),
+   pages 3 and 4 a character's records and entries, page 5 the entries' own list. Cancel goes back a level.
+
+   match: level 4, as func_0055B3B0 above. At level 3 the work pointer read for the switch takes v1 (at level 4 the
+   optimiser shares it in its second pass, so it is numbered after the cases' own values and takes a2).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00562A20(void *p, u16 pad, u16 hold, s32 how) {
     s32 *at;
     s32 cursor;
@@ -5649,8 +6103,10 @@ void func_00562A20(void *p, u16 pad, u16 hold, s32 how) {
 #pragma pop
 
 
-/* The records menu drawn: its boxes, the picked line lit, title and prompts.
-   File 2 only. */
+/* Draws the records menu every frame: its boxes, the chosen line lit, the title and the help lines.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_records_menu(void) {
     Item12 box;
     s32 i;
@@ -5687,9 +6143,10 @@ void draw_records_menu(void) {
     draw_text_at_cursor(msg[6]);
 }
 
-/* The records list's last page drawn: its boxes, the title, the two prompts, six lines of the list from the top shown,
-   the picked entry's text and the scroll knob.
-   File 2 only. */
+/* Draws the records list's last page every frame: its boxes, the title, the two help lines, six lines of the list
+   from the top shown, the chosen entry's text and the scroll bar's handle.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00563450(RecordWork *w) {
     MenuText box;
     char **msg;
@@ -5792,9 +6249,11 @@ void func_00563450(RecordWork *w) {
     }
 }
 
-/* The record lists drawn: the frame, the tabs with the picked one lit, the scroll bar, the title, the prompts for
-   the page, then the page's lines (the character list as pictures, the other pages as text) and the tabs' names.
-   File 2 only. */
+/* Draws the records lists every frame: the frame, the tabs (the chosen one lit), the scroll bar, the title, the help
+   lines for the page, then the page's lines (the character list as pictures, the other pages as text) and the tabs'
+   names.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_005638A0(void) {
     MenuText box;
     RecordWork *w;
@@ -6016,8 +6475,10 @@ void func_005638A0(void) {
 void func_00554870(void);
 void configure_stream_channel_level_ramp(s32 a, s32 b, s32 c);
 
-/* Starts the entries sliding out: the last entry first, as many as the list has.
-   File 2 only. */
+/* Starts the list's rows sliding out, the last row first.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline void LeaveList(ModeListTask *list, ModeListWork *w) {
     switch (list->count) {
     case 2:
@@ -6045,10 +6506,15 @@ static inline void LeaveList(ModeListTask *list, ModeListWork *w) {
 }
 
 /* 204 words, 18 by shape: registers only (the tmp field addresses kept in s4/s5/s7 and 1.0f in f3) */
-/* Draws the difficulty step (a render callback): its pictures opening and closing, the rows, the cursor, and the
-   difficulty names. File 2's twin of draw_difficulty_step; the third row's name skips to the fourth when only the
-   second unlock (bit 3 of D_00311D55) added it.
-   File 2 only. */
+/* Draws the difficulty step of the select screen every frame (a render callback): its pictures opening and closing,
+   the rows, the cursor and the difficulty names. File 2's twin of draw_difficulty_step. The third row shows the
+   fourth row's name when only the second unlock (bit 3 of D_00311D55) added it.
+
+   match: the copy's members are written through pointers set up once, as the original keeps their addresses in saved
+   registers; the declarations' order gives each its register.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 /* match: the copy's members are written through pointers set up once, as the original keeps their addresses in saved
    registers; the declarations' order gives each its register. */
 void func_00557110(void) {
@@ -6165,9 +6631,13 @@ void func_00557110(void) {
     }
 }
 
-/* Runs the main menu's list screen for one frame: the entries slide in one by one, up and down move the cursor,
-   and a button slides them out and picks the next screen.
-   File 2 only. */
+/* The difficulty step of the select screen (state 0xB), one frame at a time: the rows slide in one by one, up and
+   down move the cursor, confirm picks a difficulty (D_00308072) and cancel goes back to the character or partner
+   step. After a pick, the game starts (fade out, stop the movie, leave) or, when the save has them, one of the two
+   extra lists comes next (steps 12 and 13).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void step_main_menu_list(ModeListTask *list, ModeListWork *w) {
     UiElem *e;
     s32 i;
@@ -6339,9 +6809,14 @@ void step_main_menu_list(ModeListTask *list, ModeListWork *w) {
 }
 
 /* draft */
-/* Draws the partner or extra step (a render callback): like func_00557110, with the two rows' names from the text
-   table and the fading pictures' definitions picked by the select state (0xC or not).
-   File 2 only. */
+/* Draws the select screen's two-row lists every frame (a render callback): like func_00557110, with the rows' names
+   from the text table and the fading pictures picked by the select state (0xC or not).
+
+   match: the copy's members are written through pointers set up once, as the original keeps their addresses in saved
+   registers; the declarations' order gives each its register.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 /* match: the copy's members are written through pointers set up once, as the original keeps their addresses in saved
    registers; the declarations' order gives each its register. */
 void func_00557DC0(void) {
@@ -6457,10 +6932,15 @@ void func_00557DC0(void) {
     }
 }
 
-/* Runs the partner step's two-row list for one frame (with a partner or without): the rows slide in, up and down move
-   the cursor, cancel goes back to the difficulty step and a choice sets gBootInfo.extraChoice[0], then fades out to the
-   game or, when unkACF0 is set, goes on to action 13. Drawn by func_00557DC0.
-   File 2 only. */
+/* The first two-row list of the select screen (select state 12), one frame at a time: the rows slide in, up and down
+   move the cursor, cancel goes back to the difficulty step, and a choice goes to gBootInfo.extraChoice[0]. Then it
+   fades out to the game or, when unkACF0 is set, goes on to the second list. Drawn by func_00557DC0.
+
+   match: the switch ends with `default: return;`, as step_main_menu_list's does; without it the compiler fills the
+   delay slots after the count tests.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 /* match: the switch ends with `default: return;`, as step_main_menu_list's does; without it the compiler fills
    the delay slots after the count tests. */
 void func_00558430(ModeListTask *list, ModeListWork *w) {
@@ -6603,9 +7083,14 @@ void func_00558430(ModeListTask *list, ModeListWork *w) {
     }
 }
 
-/* Runs the second two-row list like func_00558430 for one frame: its choice goes to gBootInfo.extraChoice[1] and always
-   fades out to the game; cancel goes back to the difficulty step, or to step 12 when unkACEC is set.
-   File 2 only. */
+/* The second two-row list of the select screen, one frame at a time: as func_00558430, but its choice goes to
+   gBootInfo.extraChoice[1] and it always fades out to the game. Cancel goes back to the difficulty step, or to the
+   first list when unkACEC is set.
+
+   match: `default: return;`, as in func_00558430.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 /* match: `default: return;`, as in func_00558430. */
 void func_00558970(ModeListTask *list, ModeListWork *w) {
     UiElem *e;
@@ -6747,9 +7232,13 @@ void func_00558970(ModeListTask *list, ModeListWork *w) {
     }
 }
 
-/* Select step 15: the wheel of the extra entries (eight places, each with a row of opened entries): turns it, moves
-   along the row, and on confirm takes the picked entry as this pick's character, then goes on by which pick it was.
-   File 2 only. */
+/* Select state 15, the extra characters, one frame at a time: a wheel of eight places, each with a row of the
+   unlocked extra characters. Left and right turn the wheel, up and down move along the row, and confirm takes the
+   chosen one as this pick's character (the player or a partner, by f2_unk8B64) and goes on as the character or
+   partner step would. Cancel goes back to the step it came from.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void run_select_step_15F2(TitleWork *w, SelectWork *s) {
     s32 row;
     s32 v;

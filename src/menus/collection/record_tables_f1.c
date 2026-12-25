@@ -20,7 +20,7 @@ typedef struct {
     s16 line[3];
 } CollectionRecordPlace;
 
-CollectionRecordEntry D_0055BA50[59] = {
+CollectionRecordEntry gCollectionMovies[59] = {
     { -1, 0xFF, 0x0000, 500, { 0x5C, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, 0x0000, { 0x00, 0x00 } },
     { 0, 0x00, 0x005D, 500, { 0x5D, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, 0x0001, { 0x00, 0x00 } },
     { 0, 0x00, 0x005E, 500, { 0x5E, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, 0x0002, { 0x00, 0x00 } },
@@ -82,7 +82,7 @@ CollectionRecordEntry D_0055BA50[59] = {
     { 0, 0x00, 0x0099, 500, { 0x99, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, 0x003A, { 0x00, 0x00 } },
 };
 
-CollectionRecordPlace D_0055C550[59] = {
+CollectionRecordPlace gMovieGroupPlaces[59] = {
     { 0, 1, { 0, 0, 0 } },
     { 1, 2, { 1, 2, 0 } },
     { 1, 2, { 3, 4, 0 } },
@@ -1294,7 +1294,7 @@ char *D_0055F0A0[3] = {
     NULL,
 };
 
-char **D_0055F0B0[180] = {
+char **gEntryDescriptions[180] = {
     D_0055E580, D_0055E590, D_0055E5A0, D_0055E5B0,
     D_0055E5C0, D_0055E5D0, D_0055E5E0, D_0055E5F0,
     D_0055E600, D_0055E610, D_0055E620, D_0055E630,

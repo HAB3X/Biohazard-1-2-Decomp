@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    PEM_read_bio_X509_CRL: reads one PEM certificate revocation list.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBAB90.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef struct bio_st BIO;
 
@@ -13,6 +14,9 @@ extern X509 *d2i_X509_CRL(X509 **a, unsigned char **pp, long length);
 
 extern char D_0071D288[];
 
+/* Reads a text-armoured list of withdrawn certificates from a data channel. Out: the list, or nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBAB90.c func_00BBAB90
 X509 *PEM_read_bio_X509_CRL(BIO *input, X509 **x, int (*cb)()) {
     return (X509 *)PEM_ASN1_read_bio((char *(*)())d2i_X509_CRL, D_0071D288 /* "X509 CRL" */, input, (char **)x, cb);

@@ -1,7 +1,9 @@
 /* FILE 2 ONLY | game > not sorted yet > char_motion_and_held_item_f2.c */
-/* File 2's character helpers: the steps that choose no action, the end of a slot 7 job, a kill that drops the
-   items, four tracks blended, the floor's slope ahead, the forward step's limit, the item shown in the hand, a harmless
-   hit, and whether a character is still in play for an enemy. */
+/* File 2's character helpers: two step checks that never start an action, the end of the pose job in slot 7, an
+   instant kill that drops the items, the four-track motion blend, the slope ahead, the forward step's limit, the
+   item shown in the hand, the hit softened on Easy or by the charm, and whether an enemy may still pick a character.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -92,20 +94,30 @@ extern void (*gActionOneStepChecks[])(ActorD *);
 void func_00631CE0(void);
 u8 Char_IsOutOfGame(DrawObjFull *t, s32 a);
 
-/* Step 0xD9 of action 1 never chooses a new action: it always returns 0.
-   File 2 only. */
+/* A step check that never starts a new action: it always answers 0. The game runs it every frame while a character
+   is in action 1, step 0xD9 (row 217 of the step-check table gActionOneStepChecks).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Char_ChooseNoActionInStepD9(void) {
     return 0;
 }
 
-/* Step 0xDA of action 1 never chooses a new action: it always returns 0.
-   File 2 only. */
+/* A step check that never starts a new action: it always answers 0. The game runs it every frame while a character
+   is in action 1, step 0xDA (row 218 of the step-check table gActionOneStepChecks).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Char_ChooseNoActionInStepDA(void) {
     return 0;
 }
 
-/* Ends the character's kind-1 job in slot 7. Offline each character has its own jobs; online ours are the first.
-   File 2 only. */
+/* Finishes the character's pose job: when job slot 7 holds an active job of kind 1 for this character, it sets its
+   count to 1 and ends it (Job_FinishPose). Offline every character has its own job list; online the local player's
+   list (row 0) is used. Scenario_RunSpecialStep calls it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_EndSlot7Job(Thing *o) {
     Job *j;
 
@@ -120,38 +132,48 @@ void Char_EndSlot7Job(Thing *o) {
     }
 }
 
-/* Kills a character: puts it down (action 4), makes it drop what it holds and tells the other players.
-   File 2 only. */
+/* Kills a character at once: on its first frame it sets health to 0, drops everything it holds, starts action 4
+   (down) with what others see set to 0xA0 (dying), and, online, sends the change to the other players' machines. The
+   code at 0x0059CC00 runs it each frame.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_KillAndDropItems(DrawObjFull *o) {
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o) != 0) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
+    /* first frame: no health, drop the items, lie down, tell the others */
     case 0:
         o->status |= 0x210000;
-        o->hp = 0;
+        o->hp = 0; /* no health left */
         o->status |= 0x40;
-        Char_DropHeldItems(o, 0);
-        o->motionKind = 0xA0;
+        Char_DropHeldItems(o, 0); /* drop what it holds */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->act[0] = 4;
         o->act[1] = 0;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_SendUpdate(o, 1);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         break;
     }
 }
 
-/* Runs the step of a character that is hit (Char_StepStruckF2); the number is not used.
-   File 2 only. */
+/* Runs the step of a character that is hit (Char_StepStruckF2); the second number is not used. The code at
+   0x0059CC00 calls it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_ForwardSetModel(void *o, u8 model) {
     Char_StepStruckF2(o);
 }
 
-/* Runs one helper in two steps of a character: action 1 step 0xBA and action 4 step 9.
-   File 2 only. */
+/* Runs Char_PlaceOnHoldingEnemy for a character that is in action 1 step 0xBA or in action 4 step 9; nothing in any
+   other step. Players_PoseSkeletons calls it every frame for each player.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_005A39E0(Thing *t) {
     switch (t->act[0]) {
     case 1:
@@ -171,9 +193,12 @@ void func_005A39E0(Thing *t) {
     }
 }
 
-/* Makes a hit harmless when the character holds the charm, or when the difficulty is the lowest and a game option
-   is off. Six reactions are turned into the plain one.
-   File 2 only. */
+/* Softens a hit the character is about to answer: when it carries the charm, or when the difficulty is Easy and game
+   option bit 8 (gGame.unkC6) is off, six heavy reactions (0x45, 0x48, 0x4B, 0x4C, 0x51, 0x54) become the plain one
+   (0). Char_TakePendingHit calls it before the hit reaction starts.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_CancelHitReactionOnEasy(HitView *o) {
     if (Char_FindItemSlot((DrawObjFull *)o, ITEM_CHARM) != 0 ||
         (!(gGame.unkC6 & 8) && gGame.difficulty == DIFFICULTY_EASY)) {
@@ -192,9 +217,13 @@ void Char_CancelHitReactionOnEasy(HitView *o) {
     }
 }
 
-/* Moves the four motion tracks of an actor on by one step, blends them by the weight given and, for a character,
-   notes whether its motion has passed its marked frame.
-   File 2 only. */
+/* Moves a character's four motion tracks on by one frame at the given speed, blends them by weight w (w for the new
+   motion, 1 - w for the old) and, for a player, notes whether the motion has passed its marked frame (bit 0x80) and,
+   for our own player, whether a move button is held (bit 0x40). Answers what the last track step answers (2 at the
+   motion's end). Char_HeldAtBone and the code at 0x0061BC80 call it every frame.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 advance_four_tracks_then_blend(DrawObjFull *o,
         f32 speed, f32 w) {
     s32 r;
@@ -220,9 +249,12 @@ s32 advance_four_tracks_then_blend(DrawObjFull *o,
     return r;
 }
 
-/* Tells which way the floor ahead slopes against the character's heading: 0xFF when there is no suitable floor
-   ahead, otherwise 2, 0 or 1 by the turn between them.
-   File 2 only. */
+/* Tells which way the slope ahead of the character runs against its heading: 0xFF when there is no floor of kind 1
+   ahead; otherwise 2, 0 or 1 as the turn between the slope and the heading is below the first limit, below the
+   second, or above both (D_0023A8E8; 0x10000 is a full turn). Char_StartWalkMotion asks it when a walk starts.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 u8 Char_ClassifyFloorSlope(DrawObjFull *o) {
     f32 n[4];
     f32 p[4];
@@ -241,7 +273,7 @@ u8 Char_ClassifyFloorSlope(DrawObjFull *o) {
         if (n[0] == 0.0f) {
             n[0] = kTinyX;
         }
-        d = (s16)flAbs((s16)(o->unk92 - (s16)flConvertRtoS(flArcTan2(n[0], n[2])))) & 0xFFFF;
+        d = (s16)flAbs((s16)(o->rot[1] - (s16)flConvertRtoS(flArcTan2(n[0], n[2])))) & 0xFFFF;
         for (i = 0; i < 2; i++) {
             if (d < D_0023A8E8[i]) {
                 break;
@@ -262,9 +294,12 @@ u8 Char_ClassifyFloorSlope(DrawObjFull *o) {
     return r;
 }
 
-/* Limits the character's forward step to 10 units. For character 0 in motion 0x67 the root bone moves the
-   character, so the bone's travel since the last frame is added first.
-   File 2 only. */
+/* Limits a walking or running character's forward step (0x4EC, game units a frame) to 10 game units. For Kevin it
+   does this only in motion 0x67, where his root bone carries him: it first adds how far that bone moved since the
+   last frame (0 to 10) and puts the bone back. Char_StepWalk and Char_StepRun call it every frame.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_TakeStepMove(DrawObjFull *o) {
     StepView *v = (StepView *)o;
     FlBone *root = (FlBone *)o->model->unk828;
@@ -277,6 +312,7 @@ void Char_TakeStepMove(DrawObjFull *o) {
         }
         return;
     }
+    /* Kevin: in motion 0x67 the root bone carries him */
     switch (v->motion) {
     case 0x65:
         break;
@@ -287,12 +323,14 @@ void Char_TakeStepMove(DrawObjFull *o) {
         if (!(v->pos <= v->end)) {
             break;
         }
+        /* the motion's first frames: note where the bone starts */
         if (v->pos < 3.0f - (gOptions.halfRate != 0 ? 1 : 2)) {
             v->start = z;
         }
         if (v->flags & 2) {
             break;
         }
+        /* add the bone's travel to the step and put the bone back */
         z -= v->start;
         v->start = t[2];
         t[2] = 0.0f;
@@ -307,9 +345,13 @@ void Char_TakeStepMove(DrawObjFull *o) {
     }
 }
 
-/* Shows the item a character holds in its hand. It waits a few frames (3 or 6, or 13 or 26 for the second kind of
-   item), makes the item object and then keeps it on the character's hand joint every frame.
-   File 2 only. */
+/* A task that shows the item a character is putting in its hand: it finds the item's model (kind 0xC), waits 3
+   frames (0.1 seconds at 30 a second; 6 in 60ths of a second) for an item flagged 0x400, or 13 frames (about 0.43
+   seconds) for one flagged 0x800, then makes the item's model and keeps it on the hand bone (0xF) every frame. Any
+   other item ends the task at once. Task_KeepItemInHand starts it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_ShowHeldItem(OwnerItemFx *fx) {
     DrawObjFull *owner = fx->owner;
     s16 id;
@@ -317,6 +359,7 @@ void Char_ShowHeldItem(OwnerItemFx *fx) {
     s16 extra;
 
     switch (fx->step) {
+    /* first frame: find the model and how long to wait (falls through to the wait) */
     case 0:
         fx->step++;
         id = Item_FindComboByKind(&gRoomItems[owner->handItem], 0xC, &extra);
@@ -336,18 +379,23 @@ void Char_ShowHeldItem(OwnerItemFx *fx) {
             fx->step = 0xFF;
             return;
         }
+    /* wait, then make the model (falls through to keeping it on the hand) */
     case 1:
         if (--fx->delay < 0) {
             fx->step++;
             fx->obj = ItemActor_New(fx->item, 0);
+    /* every frame after: keep the item on the hand bone */
     case 2:
             Item_FollowBoneBasis(owner, fx, 0xF);
         }
     }
 }
 
-/* Runs the step check of the character's action 1 step, unless a status bit that blocks it is set.
-   File 2 only. */
+/* Runs the step check of the character's action 1 step (gActionOneStepChecks, by step number) every frame, unless
+   status bit 4 (unkBBC) holds it back. It is row 1 of the action check table D_006DEC90.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_RunActionOneChecks(ActorD *a) {
     if (!(a->unkBBC.word & 4)) {
         func_00631CE0();
@@ -355,9 +403,11 @@ void Char_RunActionOneChecks(ActorD *a) {
     }
 }
 
-/* Tells whether a character is still in play for the enemy that asks: not in status 8 or 0x400, not out of the game
-   and not in one special state. The name is a guess: the caller is not named yet.
-   File 2 only. */
+/* Tells an enemy whether a character can still be picked: 0 when the character has status bit 0x400 or 8, is out of
+   the game, or is in motion 0x41; otherwise 1. The code at 0x006B3030 asks it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 u8 Char_IsAvailableToEnemy(DrawObjFull *t) {
     if ((u32)t->status & 0x400) {
         return 0;

@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > sofdec > func_0015E610_f2.c */
 /* CRI Sofdec player library: the pause_bdr setting.
    From a matched decomp.me scratch (decomp.me/scratch/2uStw).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 typedef int Sint32;
@@ -41,7 +42,9 @@ typedef struct {
 
 MWSFD_LIBWORK* MWSFLIB_GetLibWorkPtr(void);
 
-/* Stores the library's pause_bdr setting.
+/* Stores the movie library's "pause border" setting, which mwSfdPause reads: with 1, pausing or unpausing a movie that
+   has sound first puts its decoding job to sleep. No code in File 2 calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME 2uStw.c MWSFD_SetPauseBdr

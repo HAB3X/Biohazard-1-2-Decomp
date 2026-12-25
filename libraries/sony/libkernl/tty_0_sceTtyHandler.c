@@ -1,10 +1,10 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > tty_0_sceTtyHandler.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/tty.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
+   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
+   their code).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl.h"
@@ -67,8 +67,9 @@ extern char D_0021A610[];
 
 extern char D_0021A628[];
 
-/* Handles events on the debug text channel of the developer's link: incoming text is put in the read queue, and when
-   a send finishes the next part goes out.
+/* Runs when something happens on the debug text channel of the developer's cable. A player's console has no such
+   cable, so this never runs for a player. In: `event`, what happened; `param`, how many bytes; `ti`, the channel's
+   record.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tty.c sceTtyHandler
@@ -77,6 +78,8 @@ void sceTtyHandler(int event, int param, TtyInfo *ti)  {
     TtyPacket *packet;
 
     switch (event) {
+    /* Text is arriving. While bytes keep coming, collect them. When the count is 0 the message is whole: copy its
+       text, after the header, into the waiting line for sceTtyRead. */
     case DECI2_READ:
     case DECI2_READDONE:
         if (param != 0) {
@@ -96,6 +99,7 @@ void sceTtyHandler(int event, int param, TtyInfo *ti)  {
             ti->rlen = 0;
         }
         break;
+    /* The cable is ready to take text: send the next part of what is waiting to go. */
     case DECI2_WRITE:
         if ((n = sceDeci2ExSend(ti->s, ti->wptr, ti->wlen)) < 0) {
             kprintf(D_0021A610 /* "TTY: send err %d\n" */, n);
@@ -105,6 +109,7 @@ void sceTtyHandler(int event, int param, TtyInfo *ti)  {
             ti->wlen -= n;
         }
         break;
+    /* The send is finished: the channel is free for the next sceTtyWrite. */
     case DECI2_WRITEDONE:
         if (ti->wlen != 0) {
             kprintf(D_0021A628 /* "TTY: err ti->wlen=%08x\n" */, ti->wlen);

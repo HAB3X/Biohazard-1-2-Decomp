@@ -1,28 +1,27 @@
 // cc: ee-gcc2.9-991111 -O2
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > netgui > func_002DAC08.c */
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/sdk/netcnfif/func_002DAC08.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
-#define D_005E7F50 gsd
-#define D_005E7F98 gqd
-#define func_00105170 DeleteThread
-#define func_001051B0 TerminateThread
-#define func_00109650 sceSifRemoveRpc
-#define func_001096E8 sceSifRemoveRpcQueue
-#define func_002DAC08 sce_delete_callback_thread
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "http/types_5.h"
-extern u8 D_005E7F50[];
-extern u8 D_005E7F98[];
-void func_00109650(void *, void *);
-void func_001096E8(void *);
-void func_001051B0(s32);
-void func_00105170(s32);
+extern u8 gsd[]; /* the card service's record */
+extern u8 gqd[]; /* its waiting line */
+void sceSifRemoveRpc(void *, void *);
+void sceSifRemoveRpcQueue(void *);
+void TerminateThread(s32);
+void DeleteThread(s32);
 
-/* Stops and deletes the library's worker thread and removes the service it ran. In: `a`, the thread's number.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
-// src: PES6 src/sdk/netcnfif/func_002DAC08.c func_002DAC08
-void func_002DAC08(s32 a) { func_00109650(D_005E7F50, D_005E7F98); func_001096E8(D_005E7F98); func_001051B0(a); func_00105170(a); }
+/* Removes the card service (sce_callback_function): withdraws the service the driver calls, removes its waiting line
+   for calls, then stops and deletes the job. sceNetcnfifDeleteCallbackThread calls it. In: `a`, the job's number.
+   Name: from Monster Hunter's symbol table.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+// src: PES6 src/sdk/netcnfif/sce_delete_callback_thread.c sce_delete_callback_thread
+void sce_delete_callback_thread(s32 a) {
+    sceSifRemoveRpc(gsd, gqd);   /* withdraw the service */
+    sceSifRemoveRpcQueue(gqd);   /* remove its waiting line */
+    TerminateThread(a);          /* stop the job */
+    DeleteThread(a);             /* and delete it */
+}

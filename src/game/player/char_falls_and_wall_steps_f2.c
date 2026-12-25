@@ -17,52 +17,6 @@ static inline void start_step(DrawObjFull *o, s32 action, s32 step) {
     Char_SaveStart(o);
 }
 
-/* Falls to the side the hit came from: at no health for good (a computer-run one drops what it holds), else it is
-   knocked down.
-   File 2 only. */
-void Char_KnockDownF2(DrawObjFull *o, s32 now) {
-    s16 to = Geom_HeadingTo(o->pos, &((ModelHead *)o->model)->head->pos.x);
-    s32 front = (u16)(to - o->rot[1] + 0x4000) < 0x8000;
-
-    if (o->hp == 0 && !(((ActorF2 *)o)->unkBB8 & 0x20)) {
-        if (o->type == ACTOR_TYPE_NPC) {
-            Char_DropHeldItems(o, 0);
-            o->motionKind = 0xA0;
-            o->act[0] = 4;
-            o->act[1] = 0;
-            o->act[2] = 10;
-            o->act[3] = 0;
-            Char_SaveStart(o);
-        } else {
-            Char_PickEndAction(o, 10);
-        }
-        switch (o->motion) {
-        case 0x1043:
-            Actor_AdvanceMotionTracks((ActorF2 *)o, 1.0f);
-            break;
-        case 0x1044:
-            Actor_AdvanceMotionTracks((ActorF2 *)o, 1.0f);
-            break;
-        default:
-            or_primary_motion_track_flags_82(o);
-            if (front) {
-                Char_StartMotion(o, 0x1043, 0.0f, now ? 0.0f : 10.0f);
-            } else {
-                Char_StartMotion(o, 0x1044, 0.0f, now ? 0.0f : 10.0f);
-            }
-            break;
-        }
-    } else {
-        o->act[0] = 3;
-        o->act[1] = front ? 0x11 : 0x10;
-        o->act[2] = 0;
-        o->act[3] = 0;
-        Char_SaveStart(o);
-    }
-    o->act[3] = now != 0;
-    Char_SendUpdate(o, 1);
-}
-
 /* Collapses when the virus is at its end: healed for a time in which it can only crawl, knocked down forward or back,
    or left standing. Offline it is the end.
    File 2 only. */
@@ -108,58 +62,6 @@ void Player_CollapseOfVirus(DrawObjFull *o, s32 how) {
     }
     Char_SendUpdate(o, 1);
     Char_DropHeldAndSetFlag400(o);
-}
-
-/* Motion kind 0x31: turns to the left or right along a wall; stops for a wall on that side, or goes on past the end of
-   it.
-   File 2 only. */
-void Char_EdgeSideways(DrawObjFull *o) {
-    o->moveFlags |= 0x17;
-    o->castsShadow = 0;
-    if (Char_TakeMotionChange(o) != 0) {
-        o->act[2] = 0;
-    }
-    switch (o->act[2]) {
-    case 0:
-        o->motionKind = 0x31;
-        ((ActorF2 *)o)->unkD14 = 1;
-        Char_SaveStart(o);
-        o->act[2]++;
-        o->rootMove[0] = 0.0f;
-        o->rootMove[1] = 0.0f;
-        o->rootMove[2] = 0.0f;
-    case 1:
-        o->act[2]++;
-        or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, 0.0f, 10.0f, &D_0071DD10[o->act[1] == 0x82 ? 2 : 3]);
-        Actor_SetTrackRestartMarks(o);
-        break;
-    case 2:
-        Actor_AdvanceMotionTracks((ActorF2 *)o, 1.0f);
-        switch (Char_FindSideOfRoomModel(o, o->act[1] == 0x82 ? 0xC000 : 0x4000)) {
-        case 0:
-            break;
-        case 4:
-            break;
-        case 1:
-        case 3:
-            o->rootMove[0] = 0.0f;
-            o->rootMove[1] = 0.0f;
-            o->rootMove[2] = 0.0f;
-            break;
-        case 2:
-            if (Char_LookUpMotionVariantEntry(o, 0x304) != 0 || Char_LookUpMotionVariantEntry(o, 0x311) != 0) {
-                o->rootMove[0] = 0.0f;
-                o->rootMove[1] = 0.0f;
-                o->rootMove[2] = 0.0f;
-            } else {
-                start_step(o, 1, 0x80);
-                Char_SendUpdate(o, 1);
-            }
-            break;
-        }
-        break;
-    }
 }
 
 /* Motion kind 0x33: goes to the spot of a door or thing and plays the motion of the action, the second set for a

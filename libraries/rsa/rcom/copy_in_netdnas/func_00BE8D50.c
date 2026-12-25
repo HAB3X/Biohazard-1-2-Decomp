@@ -1,10 +1,14 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BE8D50.c */
 /* netdnas: DER-encodes a 32-bit value as an unsigned INTEGER; nothing is added without a value.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/netdnas_bsafe.h"
 
+/* Packs a 32-bit number as a whole number, highest byte first. Nothing is written when no value is given.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE8D50.c func_00BE8D50
 s32 DEREncodeUint4(AsnEncodeCtx *ctx, u32 tag, u8 *tagBytes, const u32 *value) {
     ITEM buffer;

@@ -1,7 +1,8 @@
 /* FILE 1 ONLY | game > items > inventory > inventory_near_misses_f1.c */
-/* GAME.BIN: first-half functions that behave like the original but do not match yet. Each is guarded by NON_MATCHING
-   with what
-   differs; the original assembly still builds. */
+/* The junk parts combination (kinds 18 and 19).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -14,10 +15,16 @@
 #include "game_items_inventory_decls.h"
 #include "enums/item_id.h"
 
-/* Uses up one of a type 0x19A item, turning the target slot into the item given; returns 0, 1, or 2 when it was
-   used up.
-   File 1 only. */
-s32 consume_type19a_quantity(ItemSlot *it, ItemSlot *target, s16 id) {
+/* Combination kinds 18 and 19: the junk parts are used on another item, which turns into a new item; one of the junk
+   parts is spent, and the last one goes.
+
+   In: it, the item used (it must be the junk parts); target, the item that changes; id, what it becomes (below 0: no
+   change). Out: 0 nothing happened; 1 it changed; 2 it changed and the junk parts are used up.
+   Name: worked out from what it does (combination kinds 18 and 19 use the junk parts).
+
+   Games: File 1 only.
+   Versions: Japanese. */
+s32 Combine_UseJunkParts(ItemSlot *it, ItemSlot *target, s16 id) {
     s32 r = 0;
 
     if (it->itemId != ITEM_JUNK_PARTS) {

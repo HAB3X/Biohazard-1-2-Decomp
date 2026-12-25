@@ -1,9 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -DTARGET_PS2
 /* BOTH GAMES | libraries > cri > adx > adx_mps2_0_ADXM_SetupThrd.c */
-/* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/adx_mps2.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address. Everything else of the file is a
-   declaration here.
+/* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
+   src/anniversary/cri/libadxe/adx_mps2.c. The functions below compile to the same bytes as Outbreak's. Their names stay
+   in the code; the block below gives each one the Outbreak name of its address. Everything else of the file is a
+   declaration here. The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define adxm_waiting_main_th_flag adxm_vsync_waiting
@@ -46,6 +46,12 @@ void adxm_SetupMwIdleThrd();
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c ADXM_SetupThrd
 void ADXM_SetupThrd(ADXM_TPRM* tprm) __asm__("ADXPS2_SetupThrd");
 
+/* Sets up the sound library's own background jobs, so sound keeps playing smoothly whatever the game is doing. In:
+   `tprm`, the priorities to give them (on this console a lower number runs first), or nothing for the defaults. The
+   game's file set-up runs it once at start-up (ADXPS2_SetupThrd, from set_up_file_systems).
+   Name: CRI's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese. */
 void ADXM_SetupThrd(ADXM_TPRM* tprm)  {
     struct ThreadParam param;
     ADXM_TPRM_EX* tprm_ex = (ADXM_TPRM_EX*)tprm;
@@ -54,11 +60,14 @@ void ADXM_SetupThrd(ADXM_TPRM* tprm)  {
 
     adxm_waiting_main_th_flag = 0;
 
+    /* Everything below runs only for the first caller. */
     if (adxm_init_level == 0) {
+        /* Step 1. Start the round-and-lock part and give it this part's lock functions. */
         SVM_Init();
         SVM_SetCbLock(adxm_lock, NULL);
         SVM_SetCbUnlock(adxm_unlock, NULL);
 
+        /* Step 2. Note the six priorities: the defaults, or the caller's. */
         if (tprm == NULL) {
             adxm_save_tprm[5] = 24;
             adxm_save_tprm[0] = 1;
@@ -75,13 +84,16 @@ void ADXM_SetupThrd(ADXM_TPRM* tprm)  {
             adxm_save_tprm[6] = tprm_ex->prio_mwidle;
         }
 
+        /* Step 3. Remember the game's main job and its priority. */
         adxm_id_main = GetThreadId();
         ReferThreadStatus(adxm_id_main, &param);
         adxm_main_prio_def = param.currentPriority;
+        /* Step 4. Start the four jobs: the guard job, the screen-refresh job, the file job and the idle job. */
         adxm_SetupSafeThrd();
         adxm_SetupVsyncThrd();
         adxm_SetupFsThrd();
         adxm_SetupMwIdleThrd();
+        /* Step 5. Give the game's main job its new priority, and register the idle job's handover point. */
         ChangeThreadPriority(adxm_id_main, adxm_save_tprm[5]);
         SVM_SetCbBdr(6, adxm_goto_mwidle_border, 0);
     }

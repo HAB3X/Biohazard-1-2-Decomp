@@ -5,6 +5,7 @@
    its drawing in inventory_drawing_f2.c. */
 
 #include "common.h"
+#include "ctrl_bits.h"
 #include "inventory_screens_f2.h"
 #include "actord.h"
 #include "actor_f2.h"
@@ -42,12 +43,6 @@ void func_1B5090(const char *text);
 
 
 
-extern ItemMsgWork *gFilesBackground;
-extern ItemMsgPiece D_006FFAA4;
-extern ItemMsgPiece D_006FFAC8;
-extern s16 D_0023B208[];
-extern u8 D_00723F9E;
-void write_background_scroll_uv(FilesBackground *work, s64 *slot);
 
 
 
@@ -84,20 +79,26 @@ u8 *find_room_message_block(u8 id);
 void decode_ff_xor_message_string(u8 *src, s8 *dst);
 
 /* Makes the actor visible. Identical to set_actor_visible_b; no C code calls either (they sit in a table).
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void set_actor_visible_a(ActorF2 *a) {
     a->visible = 1;
 }
 
 /* Makes the actor visible. Identical to set_actor_visible_a.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void set_actor_visible_b(ActorF2 *a) {
     a->visible = 1;
 }
 
 /* Copies the first string of a message table entry into a buffer (an empty one when there is none) and returns the
    buffer.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 char *copy_file_title_text(s32 id) {
     const char *text = get_message_table_entry_text(id);
 
@@ -111,7 +112,9 @@ char *copy_file_title_text(s32 id) {
 
 /* Copies the second string of a message table entry into a buffer (an empty one when there is none) and returns the
    buffer.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 char *copy_file_description_text(s32 id) {
     const char *text = get_message_string_second(id);
 
@@ -126,7 +129,9 @@ char *copy_file_description_text(s32 id) {
 /* Returns the readable name of an item in a shared buffer (an empty string when it has none). Items numbered 10000
    and up belong to the room and take their name from the scenario's text record; the others are found by number range
    in the common item text. File 1's twin has the same name.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 *get_item_name_text(s32 itemId) {
     s32 itemNo = itemId & 0xFFFF;
     s8 *name = D_00723FA2;
@@ -140,6 +145,7 @@ s8 *get_item_name_text(s32 itemId) {
     u32 rangeBase;
 
     D_00723FA2[0] = 0;
+    /* An item of the room (10000 and up): look its name up in the scenario's text record. */
     if (itemNo >= 0x2710) {
         sceneRec = find_room_message_block((u8)gOptions.scenario);
         if (sceneRec != NULL) {
@@ -155,6 +161,7 @@ s8 *get_item_name_text(s32 itemId) {
             }
         }
     } else {
+        /* Any other item: find its number's range in the common item text, then the item in that range. */
         table = D_24B230;
         if (table != NULL) {
             for (row = 0; row < 9; row++) {
@@ -183,6 +190,7 @@ s8 *get_item_name_text(s32 itemId) {
             }
         }
     }
+    /* Decode the name (it is stored scrambled) into the shared buffer. */
     if (srcText == NULL) {
         return name;
     }
@@ -228,7 +236,9 @@ extern u32 gCharacterCount;
 /* Works out where the item cursor of a player's slot sits on the item screen: the cell for the player's place among
    the other players in the room, then the cells laid two to a row (a full-width item takes a whole row). Stores the
    cell and the item count in the cursor record chosen by `which`, and returns the count through `out`.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void place_inventory_cursor(u8 count, u8 *out, s32 who, s32 mode, s32 which) {
     InventoryCell *slots = (InventoryCell *)gUiScreen->items;
     InventoryCell *slot;
@@ -240,6 +250,7 @@ void place_inventory_cursor(u8 count, u8 *out, s32 who, s32 mode, s32 which) {
     s32 i;
     u32 player;
 
+    /* Another player: count the players before them in this room, for their column. */
     if (who != gGame.playerNo) {
         for (player = 0; player < gCharacterCount; player++) {
             if (player == gGame.playerNo) {
@@ -253,6 +264,7 @@ void place_inventory_cursor(u8 count, u8 *out, s32 who, s32 mode, s32 which) {
             }
         }
     }
+    /* Mode 0: the player's items, two to a row (52 dots a cell); with four or more, the cursor's row. */
     if (mode == 0) {
         s32 col = 0;
 
@@ -283,10 +295,12 @@ void place_inventory_cursor(u8 count, u8 *out, s32 who, s32 mode, s32 which) {
             }
         }
     } else if (mode == 1) {
+        /* Mode 1: slot 49, on the cursor's row. */
         slot = &slots[49];
         x = (s16)(D_00740A90[0] - 2) + 0x34;
         y = (s16)(D_00740A92[0] + 0x30) + (s16)((gUiScreen->itemCursor[who] >> 1) * 0x34 + 4);
     } else {
+        /* Any other mode: the items at slot 50 on, laid out the same way. */
         s32 col = 0;
 
         slot = &slots[50];
@@ -330,12 +344,28 @@ void place_inventory_cursor(u8 count, u8 *out, s32 who, s32 mode, s32 which) {
 /* match: copy propagation is off, which keeps the cursor step's values in the original's registers. */
 #pragma push
 #pragma opt_propagation off
-/* Pad control of both file pages, the list (page 1) and the open file (page 2): step 0 sets the list up, step 1 waits
-   for the entry count, step 2 moves the row
-   (six rows show) and scrolls, confirm opens the entry, step 3 moves between the open file's pages or goes back. Cancel
-   closes the menu with close_status_menu; the page buttons (pad bits 0x400 and 0x800) ask for the previous or next
-   screen.
-   File 2 only. */
+/* update_file_pages_menu: the file list and the file reader, one frame at a time.
+
+   What the player sees. The third page of the in-game menu: the list of files (the documents found in the scenario).
+   Six rows fit on screen; up and down move the highlight and scroll the list. Confirm opens the highlighted file to
+   read; left and right then turn its pages, and cancel goes back to the list.
+
+   When the game runs it. Once every frame while this page of the menu is open.
+
+   The steps (MenuListStep, kept in gMenu.step):
+     0 SET_UP   count the files found, highlight the first row          -> 1
+     1 WAIT     nothing to show until a file is found; cancel closes    -> 2
+     2 BROWSE   move the highlight, scroll, change page, open or close  -> 3
+     3 SHOWN    a file is open: turn its pages; cancel goes back        -> 2
+
+   This is File 2's version of File 1's update_file_reader_page (file_reader_page_f1.c). It does the same; it also
+   sets unk3077 at step 0 and opens the file with File 2's own function. The special item list
+   (update_special_item_list_page) is the same kind of page over the special items, without page turning.
+
+   Nothing comes out: the function changes the menu's memory and plays the menu sounds.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void update_file_pages_menu(void) {
     u8 *row;
     s16 *scroll;
@@ -344,23 +374,29 @@ void update_file_pages_menu(void) {
     UiScreen *list2;
     u8 *row2;
     UiScreen *list;
-    ItemMenuInput *menu = &gMenu;
+    Menu *menu = &gMenu;
 
+    /* The menu shuts by itself when the character whose items are shown can no longer use it. Then there is nothing
+       to do. */
     if (close_menu_if_not_usable() != 1) {
-        if (menu->step == 1 || menu->step == 2) {
-            if (menu->pressed & 0x400) {
-                menu->unk33C0 = 1;
+        /* While waiting or browsing, the two page buttons ask for the menu's next or previous page. */
+        if (menu->step == MENULIST_STEP_WAIT || menu->step == MENULIST_STEP_BROWSE) {
+            if (menu->pressed & CTRL_MENU_NEXT_PAGE) {
+                menu->changePage = MENU_PAGE_NEXT;
                 return;
             }
-            if (menu->pressed & 0x800) {
-                menu->unk33C0 = 2;
+            if (menu->pressed & CTRL_MENU_PREV_PAGE) {
+                menu->changePage = MENU_PAGE_PREVIOUS;
                 return;
             }
         }
         switch (menu->step) {
         default:
             return;
-        case 0:
+        case MENULIST_STEP_SET_UP:
+            /* Step 0: the highlight goes to the first row of an unscrolled list, and the files found are counted.
+               D_00720BA4 is a mark all three list pages set here; what reads it is not known. Nor is the use of
+               unk3074 and unk3075. unk3077 is set to 0xFF, "none"; the notice for a newly found file reads it. */
             D_00720BA4[0] = 1;
             gUiScreen->unk3074 = 0;
             gUiScreen->unk3075 = 0;
@@ -370,18 +406,24 @@ void update_file_pages_menu(void) {
             gUiScreen->scroll = 0;
             menu->step++;
             return;
-        case 1:
+        case MENULIST_STEP_WAIT:
+            /* Step 1: with a file to show, go on to browsing. With none, the close button and cancel shut the
+               menu. */
             if (gUiScreen->entryCount != 0) {
                 menu->step++;
                 break;
             }
-            if (menu->pressed & 0x8010) {
+            if (menu->pressed & (CTRL_MENU_CLOSE | CTRL_MENU_CANCEL)) {
                 close_status_menu();
             }
             break;
-        case 2:
-            repeated = menu->repeated;
-            if (repeated & 1) {
+        case MENULIST_STEP_BROWSE:
+            /* Step 2: the player is looking through the list. repeated holds the directions pressed this frame, and
+               again every so often while one is held down. */
+            repeated = menu->repeat;
+            if (repeated & CTRL_MENU_UP) {
+                /* Up: move the highlight up a row; on the top row, scroll the list up by one instead. Each plays
+                   the cursor sound. */
                 list = gUiScreen;
                 row = &list->row;
                 if (list->row != 0) {
@@ -396,10 +438,12 @@ void update_file_pages_menu(void) {
                     return;
                 }
             }
-            if (repeated & 2) {
+            if (repeated & CTRL_MENU_DOWN) {
+                /* Down: above the bottom row the highlight moves down, unless it is already on the last file. On
+                   the bottom row the list scrolls down, unless its last file is showing. */
                 list2 = gUiScreen;
                 row2 = &list2->row;
-                if (list2->row != 5) {
+                if (list2->row != MENULIST_LAST_ROW) {
                     if (list2->row != list2->entryCount - 1) {
                         *row2 = list2->row + 1;
                         request_bank_zero_sound_event_two();
@@ -407,18 +451,21 @@ void update_file_pages_menu(void) {
                     }
                 } else {
                     scroll2 = &list2->scroll;
-                    if (list2->scroll + 5 != list2->entryCount - 1) {
+                    if (list2->scroll + MENULIST_LAST_ROW != list2->entryCount - 1) {
                         *scroll2 = list2->scroll + 1;
                         request_bank_zero_sound_event_two();
                         return;
                     }
                 }
             }
-            if (menu->pressed & 0x8010) {
+            /* The close button or cancel shuts the menu. */
+            if (menu->pressed & (CTRL_MENU_CLOSE | CTRL_MENU_CANCEL)) {
                 close_status_menu();
                 return;
             }
-            if (menu->pressed & 0x20) {
+            /* Confirm opens the highlighted file at its first page (step 3), with the confirm sound. The file's
+               place in the whole list is its row on screen plus the rows scrolled past. */
+            if (menu->pressed & CTRL_CONFIRM) {
                 gUiScreen->page = 0;
                 menu->step++;
                 FoundFile_OpenF2(gUiScreen->row + gUiScreen->scroll);
@@ -426,27 +473,31 @@ void update_file_pages_menu(void) {
                 return;
             }
             break;
-        case 3:
-            if (menu->pressed & 0x8000) {
+        case MENULIST_STEP_SHOWN:
+            /* Step 3: a file is open. The close button shuts the menu; cancel goes back to the list (step 2) with
+               the "back" sound. */
+            if (menu->pressed & CTRL_MENU_CLOSE) {
                 close_status_menu();
                 return;
             }
-            if (menu->pressed & 0x10) {
+            if (menu->pressed & CTRL_MENU_CANCEL) {
                 menu->step--;
                 request_bank_zero_sound_event_one();
                 return;
             }
-            if (menu->repeated & 8) {
+            /* Right turns to the next page, unless this is the last one. Sound 10 is the page turn. */
+            if (menu->repeat & CTRL_MENU_RIGHT) {
                 if (gUiScreen->page != gUiScreen->pageCount - 1) {
                     gUiScreen->page++;
-                    play_bank_sound_default(0xA, 0);
+                    play_bank_sound_default(10, 0);
                     return;
                 }
             }
-            if (menu->repeated & 4) {
+            /* Left turns back a page, unless this is the first one. */
+            if (menu->repeat & CTRL_MENU_LEFT) {
                 if (gUiScreen->page != 0) {
                     gUiScreen->page--;
-                    play_bank_sound_default(0xA, 0);
+                    play_bank_sound_default(10, 0);
                 }
             }
             break;
@@ -457,7 +508,9 @@ void update_file_pages_menu(void) {
 
 /* Draws the item screen's action buttons: a box for each action of the item (a list ended by 0xFF), a highlight on the
    chosen one and the action's label centred in the box.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_item_action_buttons(void) {
     s16 x;
     UiRect box;
@@ -516,7 +569,9 @@ void draw_item_action_buttons(void) {
 }
 
 /* Draws a two-line question with Yes and No, the picked answer (D_00720BE1) in red.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_yes_no_question(void) {
     set_active_font_draw_order(-2);
     set_font_square_size(0x14);

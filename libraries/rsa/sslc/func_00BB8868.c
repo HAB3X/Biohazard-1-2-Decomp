@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    OBJ_create: registers a new object from its dotted identifier and names, under a new numeric identifier.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB8868.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -23,6 +24,9 @@ s32 R_malloc(s32);
 
 M2C_UNK R_free(s32);
 
+/* Adds a method name from its dotted numbers, short name and long name. Out: 1 when added, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB8868.c func_00BB8868
 s32 OBJ_create(s32 oid, s32 shortName, s32 longName) {
     s32 written;

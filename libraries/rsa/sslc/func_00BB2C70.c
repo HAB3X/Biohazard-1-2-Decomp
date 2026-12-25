@@ -3,12 +3,16 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    EVP_EncodeFinal: encodes the bytes still held, with a newline, and ends the string.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB2C70.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/ssleay_091b_types.h"
 
 extern int EVP_EncodeBlock(unsigned char *t, unsigned char *f, int dlen);
 
+/* Finishes turning bytes into base-64 text: writes out the last part line with its "=" filling.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB2C70.c func_00BB2C70
 void EVP_EncodeFinal(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl) {
     unsigned int ret = 0;

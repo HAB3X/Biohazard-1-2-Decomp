@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_lib_choose_cipher.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_lib.c).
    ssl3_choose_cipher: the first of the offered ciphers that the certificates allow and the preference list holds.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/s3_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -67,6 +67,10 @@
 #ifndef NOPROTO
 #else
 #endif
+/* Picks the cipher for a connection: the first choice in the preferred list that is also in the other list and that
+   this side has the right certificate or temporary key for. Out: the choice, or nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 467 /* the line number is part of the binary */
 #line 683 /* the line number is part of the binary */
 #line 729 /* the line number is part of the binary */

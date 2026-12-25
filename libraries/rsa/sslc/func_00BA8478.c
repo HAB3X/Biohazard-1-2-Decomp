@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    bn_mont_ctx_new_word: allocates a Montgomery method record together with its BN_MONT_CTX in one block; returns 1
    when out of memory.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BA5648 BN_MONT_CTX_init
@@ -25,6 +26,9 @@ typedef struct {
 
 extern void *memset(void *dst, int value, size_t size);
 
+/* Makes the working memory for the one-digit form of the Montgomery speed-up. Out: 0, or 1 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA8478.c func_00BA8478
 int bn_mont_ctx_new_word(int method, MontgomeryWork **out) {
     MontgomeryAllocation *allocation = R_malloc(sizeof(*allocation));

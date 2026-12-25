@@ -1,3 +1,7 @@
+/* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
+   libraries/sony shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* libmpeg (Sony runtime 2.8.0): the public stream handle and the decoder state it points at. */
 #ifndef DW4_SONY_LIBMPEG_H
 #define DW4_SONY_LIBMPEG_H
@@ -225,7 +229,8 @@ typedef struct _sceMpegDecoder {
     int mb_count;
     int ipu_cmd_pending;                   /* 2096 */
     unsigned int mc_work;                  /* 2100: scratchpad area of the motion-compensation kernels */
-    int stopped;                           /* 2104 */
+    int pictureHandedOut;                  /* 2104: 1 once _endPicture has handed a picture out; _getpic clears it and
+                                              returns when it is set (worked out: the donor called it `stopped`) */
     int pad_2108;
     long pts;                              /* 2112 */
     long dts;

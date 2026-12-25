@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_EXTENSION_set_object: replaces an extension's object with a copy.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDEC18.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -11,6 +12,9 @@ M2C_UNK ASN1_OBJECT_free(s32);
 
 s32 OBJ_dup(s32);
 
+/* Sets the name of a certificate extra. Out: 1, or 0 when either is missing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDEC18.c func_00BDEC18
 s32 X509_EXTENSION_set_object(s32 *object, s32 source) {
     if ((object == NULL) || (source == 0)) {

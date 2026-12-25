@@ -1,5 +1,13 @@
 /* BOTH GAMES | game > player > player_4.c */
-/* Player. */
+/* Room marks and claims, shared by both games: each person or monster in a room has a mark (gRoomEntityRegistry, 64
+   entries) saying which player's machine runs it; the marks' timers and routes, the claims of timed item slots, and
+   the messages that keep the other players' machines in step (switches, flags, items, NPC states). Also three scripted
+   motion steps of action 1.
+
+   Online, "the others" are the other players' machines; offline most sends do nothing. Frames: 30 a second.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -113,34 +121,47 @@ void send_descriptor_type_8_message(ActorRec *t, u8 a, u8 b);
 void route_auxiliary_descriptor_position(ActorRec *t);
 void Char_StartPush(Person *n, Vec3 *to, s32 a);
 
-/* A u8 read into a local: the call loads it before m->targetRoom (as the original does).
-   Both games. */
+/* A u8 read into a local: the call loads it before m->targetRoom (as the original does). Called by
+   EnemySetMark_UpdateRoute, NpcMark_UpdateRoute.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 static inline u32 Identity_U8(u8 v) {
     return v;
 }
 
 s32 EnemySet_RunScenarioOp(EnemySet *e, Mark *m, u8 a, s32 b);
 
-/* Plays the motion D_006D5820 of action 0x27, then puts the actor in action 1, substate 0xCD.
-   File 1 only. */
+/* Plays the motion D_006D5820 of action 0x27, then puts the actor in action 1, step 0xCD. Runs from table
+   D_006DED10[0xd6].
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Char_PlayMotion27ThenIdle(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->status |= 0x800000;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x27;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->act[2]++;
+        o->motionKind = 0x27; /* what others see it doing: number 0x27 (not named yet) */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->act[2]++; /* on to the next piece */
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D5820);
         break;
@@ -150,35 +171,45 @@ void Char_PlayMotion27ThenIdle(DrawObjFull *o) {
         }
         break;
     case 0xFF:
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         o->act[0] = 1;
         o->act[1] = 0xCD;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         break;
     }
 }
 
-/* Plays the motion D_006D5920 of action 0x2A, then puts the actor in action 1, substate 0xBA.
-   File 1 only. */
+/* Plays the motion D_006D5920 of action 0x2A, then puts the actor in action 1, step 0xBA. Runs from table
+   D_006DED10[0xb9].
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Char_PlayMotion2AThenNext(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x2A;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->act[2]++;
+        o->motionKind = 0x2A; /* what others see it doing: number 0x2A (not named yet) */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->act[2]++; /* on to the next piece */
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D5920);
         break;
@@ -188,39 +219,47 @@ void Char_PlayMotion2AThenNext(DrawObjFull *o) {
             o->act[1] = 0xBA;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
         }
         break;
     }
 }
 
-/* Plays the motion D_006DC328 of action 0x3B and holds its last frame.
-   Both games. */
+/* Plays the motion D_006DC328 of action 0x3B and holds its last frame. Runs from table D_006DED10[0xcc],
+   jtbl_006DED10[0xcc].
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void initialize_action3b_then_play(DrawObjFull *o) {
+    /* for this frame: nothing can hit it, it moves as far as its animation does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1C;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x3B;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->act[2]++;
+        o->motionKind = 0x3B; /* what others see it doing: number 0x3B (not named yet) */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->act[2]++; /* on to the next piece */
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
         break;
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC328);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 3:
@@ -228,11 +267,15 @@ void initialize_action3b_then_play(DrawObjFull *o) {
     }
 }
 
-/* Steps a scene record by its state: state 1 with operation 1 starts a countdown of delaySeconds times 30 frames,
-   state 2 sets it to 0x96 frames, state 3 runs the record's operation.
-   Both games. */
-/* match: the operation == 1 test is a one-case switch (the original branches over a jump).
-   Both games. */
+/* Sets the timers of an NPC's room mark when its state changes: state 1 with operation 1 waits delaySeconds (30 frames
+   a second); state 2 waits 150 frames (5 seconds); state 3 clears both and runs the scenario's own handler
+   (EnemySet_RunScenarioOp). initialize_scene_record_request calls it.
+   Name: worked out from what it does.
+   Code note (match): the operation == 1 test is a one-case switch (the original
+   branches over a jump).
+
+   Games: Both games.
+   Versions: Japanese. */
 void NpcMark_InitTimers(Mark *m) {
     Rec3614F0 *r = &gNpcRecords[m->id];
 
@@ -258,8 +301,11 @@ void NpcMark_InitTimers(Mark *m) {
     }
 }
 
-/* Sets the timers of a compact record by its state.
-   Both games. */
+/* Sets the timers of a compact record by its state. Called by initialize_scene_record_request.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void EnemySetMark_InitTimers(Mark *m) {
     EnemySet *r = &gEnemySets[m->id];
 
@@ -285,8 +331,11 @@ void EnemySetMark_InitTimers(Mark *m) {
     }
 }
 
-/* Runs the update for a scene record by its type.
-   Both games. */
+/* Runs the update for a scene record by its type. Called by Claim_SendChanges.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Mark_Update(Mark *m) {
     switch (m->type) {
     case 1:
@@ -301,8 +350,12 @@ void Mark_Update(Mark *m) {
     }
 }
 
-/* A thing mark's step: 1 places it after its wait, 2 moves it round 7 spots every 150 frames.
-   Both games. */
+/* A thing mark's step: 1 places it after its wait, 2 moves it round 7 spots every 150 frames (5 seconds). Called by
+   Mark_Update.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void NpcMark_UpdateRoute(Mark *m) {
     ActorRec *t = &((ActorRec *)gNpcRecords)[m->id];
     u8 r;
@@ -340,8 +393,11 @@ void NpcMark_UpdateRoute(Mark *m) {
     }
 }
 
-/* An enemy mark's step: 1 after its wait, 3 ...
-   Both games. */
+/* An enemy mark's step: 1 after its wait, 3 ... Called by Mark_Update.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void EnemySetMark_UpdateRoute(Mark *m) {
     EnemySet *e = &gEnemySets[m->id];
     u8 r;
@@ -371,8 +427,12 @@ void EnemySetMark_UpdateRoute(Mark *m) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/player/player_38_f2.c. */
-/* The scenario's own handler for a mark (by gOptions.scenario); 0 when it has none.
-   File 1 only. */
+/* The scenario's own handler for a mark (by gOptions.scenario); 0 when it has none. Called by EnemySetMark_InitTimers,
+   EnemySetMark_UpdateRoute, Identity_U8, NpcMark_InitTimers, NpcMark_UpdateRoute.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 EnemySet_RunScenarioOp(EnemySet *e, Mark *m, u8 a, s32 b) {
     s32 r = 0;
 
@@ -403,8 +463,12 @@ s32 EnemySet_RunScenarioOp(EnemySet *e, Mark *m, u8 a, s32 b) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/player/player_26_f2.c. */
-/* Sets a scenario flag's owner byte and, in an online session, sends the change to the others.
-   File 1 only. */
+/* Sets a scenario flag's owner byte and, in an online session, sends the change to the others. Called by
+   EvFlag_PutAsOurs, EvFlag_PutAsScenario, cancel_four_pending_commands.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void EventFlagOwner_Set(s32 id, u8 on, s32 player) {
     FlagMsg m;
 
@@ -425,10 +489,13 @@ void EventFlagOwner_Set(s32 id, u8 on, s32 player) {
     }
 }
 
-/* Who holds each of 8 shared things (online: told to the others). */
-
 /* Takes or releases a timed claim slot for this player and, in an online session, sends the change to the others.
-   Both games. */
+   Called by InteractionJob_Cancel, InteractionJob_WaitForClaim, Job_End, Job_OfferClaimedChoice, Job_OfferItem135Use
+   and others.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Claim_RequestOrRelease(s32 i, s32 take, s16 value) {
     LockMsg m;
 
@@ -470,8 +537,12 @@ void Claim_RequestOrRelease(s32 i, s32 take, s16 value) {
 #endif
 }
 
-/* Online: tells the others about a thing's holder.
-   Both games. */
+/* Online: tells the others about a thing's holder. Called by Net_RecvFlagMsg, Session_ReleaseGoneSlots,
+   service_disconnected_timed_claim_owners.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void route_claim_slot_owner_timer_update(u8 a, u8 b, u8 c, s16 d) {
     OwnerMsg m;
 
@@ -493,8 +564,11 @@ void route_claim_slot_owner_timer_update(u8 a, u8 b, u8 c, s16 d) {
 
 #pragma optimization_level 4
 
-/* Releases the timed claims of players who have left the session.
-   File 1 only. */
+/* Releases the timed claims of players who have left the session. Called by func_00820200.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void service_disconnected_timed_claim_owners(void) {
     s32 i;
 
@@ -532,8 +606,12 @@ void service_disconnected_timed_claim_owners(void) {
 #pragma optimization_level 4
 
 #ifdef VERSION_F1   /* File 2 has no timers in WorldState */
-/* Cancels the four pending commands of each player slot and tells the others, unless the session is idle.
-   File 1 only. */
+/* Cancels the four pending commands of each player slot and tells the others, unless the session is idle. Called by
+   service_disconnected_timed_claim_owners.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void cancel_four_pending_commands(void) {
     s32 i;
     s32 j;
@@ -559,8 +637,12 @@ void cancel_four_pending_commands(void) {
 
 #pragma pop
 
-/* Counts down the timers of claims held by other players and releases a claim when its timer runs out.
-   Both games. */
+/* Counts down the timers of claims held by other players and releases a claim when its timer runs out. Called by
+   func_00820200.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void decrement_remote_claim_timers(void) {
     s32 i;
 
@@ -580,8 +662,11 @@ void decrement_remote_claim_timers(void) {
 
 /* Once a frame: for each switch whose value (D_00470090) reached 1, lowers that room counter and, when the switch bit
    is still clear, adds the change to one message that is sent to the others. File 2 has 32 switches (at 0x4F00) and
-   sends only the entries it fills.
-   Both games. */
+   sends only the entries it fills. Called by Attacks_UpdateInProgress.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void RoomSwitches_BroadcastChanges(void) {
     s32 i;
     u32 b;
@@ -642,10 +727,13 @@ void RoomSwitches_BroadcastChanges(void) {
 }
 
 #ifdef VERSION_F1
-/* Moves a held switch's counter by value (a fifth of it for a room's column 1 bit) and tells the others as
-   message 4 when the switch is still not done. A switch already done (column 0) only has its counter and its
-   running flag cleared. Online only.
-   File 1 only. */
+/* Moves a held switch's counter by value (a fifth of it for a room's column 1 bit) and tells the others as message 4
+   when the switch is still not done. A switch already done (column 0) only has its counter and its running flag
+   cleared. Online only. Called by EnemySet_WaitAtDoor, poll_enemy_set_two_way_door.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Switch_HoldCounter(u8 room, u8 bit, s32 value) {
     u32 b;
     f32 f;
@@ -686,8 +774,11 @@ void Switch_HoldCounter(u8 room, u8 bit, s32 value) {
 #undef RoomCounter_Decrease
 #endif
 
-/* Tells the others enemy i's unk2E (v).
-   Both games. */
+/* Tells the others enemy i's unk2E (v). Called by set_first_matching_record2e, set_first_matching_record2e_and_emit.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void route_six_byte_type_six_two_argument(s8 i, s8 v) {
     struct {
         u8 type;
@@ -707,8 +798,11 @@ void route_six_byte_type_six_two_argument(s8 i, s8 v) {
     }
 }
 
-/* Tells the others three bytes (a, b, c) as message 7.
-   Both games. */
+/* Tells the others three bytes (a, b, c) as message 7. Called by Zone_OnDoorTouched, Zone_StepDoor.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void route_eight_byte_type_seven_three(s32 a, s32 b, s32 c) {
     struct {
         u8 type;
@@ -730,17 +824,23 @@ void route_eight_byte_type_seven_three(s32 a, s32 b, s32 c) {
     }
 }
 
-/* For a message about our player (its byte 3): show_item_notice_lines with its word at 4 and bytes 2
-   and 6.
-   Both games. */
+/* For a message about our player (its byte 3): show_item_notice_lines with its word at 4 and bytes 2 and 6. Called by
+   Char_ReceiveUpdate.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Item_ShowNoticeFromMessage(s32 unused, u8 *m) {
     if (m[3] == gGame.playerNo) {
         show_item_notice_lines(FIELD(m, u16, 0x4), m[2], m[6]);
     }
 }
 
-/* Tells whether the room's registry already holds an entry with the given type and id.
-   Both games. */
+/* Tells whether the room's registry already holds an entry with the given type and id. Called by Room_RegisterActor.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 static s32 test_room_actor_registry_contains_kind(u8 type, s16 id) {
     s32 i;
     Mark *m = gRoomEntityRegistry;
@@ -753,8 +853,12 @@ static s32 test_room_actor_registry_contains_kind(u8 type, s16 id) {
     return 0;
 }
 
-/* Adds a type and id to the room's registry of 64 entries, unless it is already there.
-   Both games. */
+/* Adds a type and id to the room's registry of 64 entries, unless it is already there. Called by
+   Npc_PlaceFromScenario, Npc_PlaceModel, Partner_ResetBrain, Placement_LoadEnemyList.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Room_RegisterActor(u8 type, s16 id) {
     Mark *m;
     s32 i;
@@ -777,9 +881,12 @@ void Room_RegisterActor(u8 type, s16 id) {
     }
 }
 
-/* Returns the owner of a room entity (its room's first owner plus 1), 0xFF when it has none, or 0 for unknown
-   types.
-   Both games. */
+/* Returns the owner of a room entity (its room's first owner plus 1), 0xFF when it has none, or 0 for unknown types.
+   Called by Claim_SendChanges.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 u8 derive_actor_registry_owner(Mark *m) {
     Rec3614F0 *rec;
     EnemySet *es;
@@ -818,11 +925,14 @@ u8 derive_actor_registry_owner(Mark *m) {
     }
 }
 
-/* Once a frame: sends the marks' changes (and the queued 5-byte messages) to the others.
-   Both games. */
-/* 122 words against 129: the original keeps the message and payload addresses in two registers set after the loop
-   test, and src in its own register through the first loop
-   Both games. */
+/* Once a frame: sends the room marks' changes and the queued 5-byte messages to the other players. Online, it first
+   updates the marks no one owns (Mark_Update), then sends each queued message (message 0xA), then the marks whose
+   owner changed, as pairs of (mark, owner). Called by GamePhase_PlayMessage and Game_UpdateFrame.
+   Name: worked out from what it does. Draft: 122 words against 129: the original keeps the message and payload
+   addresses in two registers set after the loop test, and src in its own register through the first loop.
+
+   Games: Both games.
+   Versions: Japanese. */
 #ifdef NON_MATCHING
 void Claim_SendChanges(void) {
     MarkQueue *q = (MarkQueue *)D_0070F8B0;
@@ -891,8 +1001,11 @@ void Claim_SendChanges(void) {
 }
 #endif
 
-/* The mark (type, id) of a player (-1: none), or -1.
-   Both games. */
+/* The mark (type, id) of a player (-1: none), or -1. Called by Room_QueueActorMessage.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 static s32 find_actor_registry_index_matching_kind(Mark *m, s32 type, s32 id, s32 player) {
     u8 p;
     s32 i;
@@ -910,8 +1023,12 @@ static s32 find_actor_registry_index_matching_kind(Mark *m, s32 type, s32 id, s3
     return -1;
 }
 
-/* Queues a 5-byte message about that mark: its index and b[0..3].
-   Both games. */
+/* Queues a 5-byte message about that mark: its index and b[0..3]. Called by Enemy_TellOthersFlag,
+   Partner_SendRoomMessage, queue_actor_message_with_zero_payload, queue_pair_actor_message.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Room_QueueActorMessage(s32 type, s32 id, u8 *b, s32 player) {
     MarkQueue *q = (MarkQueue *)D_0070F8B0;
     s32 i = find_actor_registry_index_matching_kind(gRoomEntityRegistry, type, id, player);
@@ -928,15 +1045,21 @@ void Room_QueueActorMessage(s32 type, s32 id, u8 *b, s32 player) {
     }
 }
 
-/* One mark's state from a message: kind 0 the four state bytes, kind 1 (unless is_session_up) the owner.
-   Both games. */
+/* One mark's state from a message: kind 0 the four state bytes, kind 1 (unless is_session_up) the owner. Called by
+   RoomMark_ReadMessage.
+   Name: worked out from what it does.
+   Code note (match): PAL File 2's copy moves along the message a byte at a time; the others read the four bytes by
+   place.
+
+   Games: Both games.
+   Versions: Japanese. */
 void RoomMark_ApplyUpdate(u8 id, u8 *data, u8 sender, u8 kind) {
     s32 r = is_session_up();
     Mark *m = (Mark *)((u8 *)&((Mark *)D_0070F8B0)[id & 0x3F] + 0x148);
 
     if (kind == 0) {
 #ifdef VERSION_F2_PAL
-        /* match: the PAL File 2 reader advances the pointer between the two pairs. */
+        /* the PAL File 2 release reads the four bytes one after another */
         m->state = *data++;
         m->operation = *data++;
         m->targetRoom = *data++;
@@ -952,8 +1075,12 @@ void RoomMark_ApplyUpdate(u8 id, u8 *data, u8 sender, u8 kind) {
     }
 }
 
-/* A mark-state message: kind 0 carries one mark, otherwise pairs of (id, byte) fill the rest.
-   Both games. */
+/* A mark-state message: kind 0 carries one mark, otherwise pairs of (id, byte) fill the rest. Called by
+   dispatch_received_gameplay_message, dispatch_single_gameplay_message.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void RoomMark_ReadMessage(u8 channel, void *data, s32 unused) {
     u8 *msg = (u8 *)data;
     u8 *entry = (u8 *)data + 4;
@@ -971,8 +1098,12 @@ void RoomMark_ReadMessage(u8 channel, void *data, s32 unused) {
     }
 }
 
-/* Whether (type, id) is marked by us (owner is the player number plus one).
-   Both games. */
+/* Whether (type, id) is marked by us (owner is the player number plus one). Called by Enemy_PublishNetMessage,
+   Npc_SendActionToOthers, Npc_StepBeingPushed, Npc_StopFollowing, Npc_WaitForLifeToSettle and others.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 Room_ActorIsOurs(s32 type, s32 id) {
     Mark *m;
     s32 i;
@@ -985,8 +1116,12 @@ s32 Room_ActorIsOurs(s32 type, s32 id) {
     return 0;
 }
 
-/* Player's marks lose their owner (0xFF) when it leaves.
-   Both games. */
+/* Player's marks lose their owner (0xFF) when it leaves. Called by Net_RecvFlagMsg,
+   invalidate_local_registry_ownership.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void invalidate_registry_owner(u8 player) {
     Mark *m;
     s32 i;
@@ -998,9 +1133,12 @@ void invalidate_registry_owner(u8 player) {
     }
 }
 
-/* Once a frame: when our character's items (or Yoko's extra items) differ from the copies last sent, sends update
-   0xC (or 0xF) with Char_SendUpdate and keeps the new copy.
-   Both games. */
+/* Once a frame: when our character's items (or Yoko's extra items) differ from the copies last sent, sends update 0xC
+   (or 0xF) with Char_SendUpdate and keeps the new copy. Called by Game_UpdateFrame.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Player_SendItemChanges(void) {
     DrawObjFull *p = &gPlayers[gGame.playerNo];
     u8 *a;
@@ -1013,7 +1151,7 @@ void Player_SendItemChanges(void) {
     for (a = p->items, b = D_0048BFF8, i = 0; i < 4; i++, a++, b++) {
         if (*a != *b) {
             if (FIELD(&gGame, u8, 0xA0) == 0) {
-                Char_SendUpdate(p, 0xC);
+                Char_SendUpdate(p, 0xC); /* (online) tell the other players' machines (update kind 0xC) */
                 memcpy(D_0048BFF8, p->items, 4);
             }
             break;
@@ -1023,7 +1161,7 @@ void Player_SendItemChanges(void) {
         for (b = D_0048BFFC, a = &p->extraItems[1], i = 0; i < 4; i++, a++, b++) {
             if (*a != *b) {
                 if (FIELD(&gGame, u8, 0xA0) == 0) {
-                    Char_SendUpdate(p, 0xF);
+                    Char_SendUpdate(p, 0xF); /* (online) tell the other players' machines (update kind 0xF) */
                     memcpy(D_0048BFFC, &p->extraItems[1], 4);
                 }
                 break;
@@ -1033,8 +1171,12 @@ void Player_SendItemChanges(void) {
     FIELD(&gGame, u8, 0xA0) = 0;
 }
 
-/* Whether o's enemy slot (type 2, id unkB98) has a mark of our player's (owner is the player number plus one).
-   Both games. */
+/* Whether o's enemy slot (type 2, id unkB98) has a mark of our player's (owner is the player number plus one). Called
+   by Enemy_SendScenarioMessageOnce.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 Room_EnemyIsOurs(DrawObjFull *o) {
     u8 me = gGame.playerNo;
     s32 found = 0;
@@ -1056,8 +1198,11 @@ s32 Room_EnemyIsOurs(DrawObjFull *o) {
     return found;
 }
 
-/* (Online) tells the others we are leaving the game.
-   Both games. */
+/* (Online) tells the others we are leaving the game. Called by GamePhase_Playing, Script_InvalidateRegistryOwnership.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void invalidate_local_registry_ownership(void) {
     struct {
         u8 type;
@@ -1075,9 +1220,12 @@ void invalidate_local_registry_ownership(void) {
     }
 }
 
-/* Where id is in the frame scratch's list of s16s (count at 0x820, ids from 0x824); -1 when
-   it is not there.
-   Both games. */
+/* Where id is in the frame scratch's list of s16s (count at 0x820, ids from 0x824); -1 when it is not there. Called by
+   Effect_AllocFromId, Identity_U16, Reciprocal, allocate_render_work, bind_effect_resource_id_model_index.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 s16 IdList_IndexOf(s16 id) {
     MarkIdList *w = (MarkIdList *)(gOptions.workMemory + 0x2FF000);
     s16 n = w->n;
@@ -1092,8 +1240,13 @@ s16 IdList_IndexOf(s16 id) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/other_characters/npc_send_action_f2.c. */
-/* Sends an NPC's state (kinds 0-7) to the other players, keeping its gNpcRecords record up to date.
-   File 1 only. */
+/* Sends an NPC's state (kinds 0-7) to the other players, keeping its gNpcRecords record up to date. Called by
+   Npc64_UpdateNormal, Npc65_UpdateNormal, Npc67_UpdateNormal, Npc_DispatchCommandStep, Npc_PlayQueuedTransitionMessage
+   and others.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Npc_SendActionToOthers(Npc *o, u8 kind) {
     NpcMsg msg;
     ActorRec *t;
@@ -1256,8 +1409,12 @@ void Npc_SendActionToOthers(Npc *o, u8 kind) {
     }
 }
 
-/* Receives an NPC's state message (Npc_SendActionToOthers's kinds) into its gNpcRecords record and the NPC.
-   Both games. */
+/* Receives an NPC's state message (Npc_SendActionToOthers's kinds) into its gNpcRecords record and the NPC. Called by
+   dispatch_received_gameplay_message, dispatch_single_gameplay_message, func_00821950.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
     u8 kind = msg->kind;
     s32 from = msg->from;
@@ -1308,9 +1465,9 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
             if (n == NULL) {
                 break;
             }
-            n->visible = 1;
+            n->visible = 1; /* drawn */
             if (t->room != n->room) {
-                n->visible = 0;
+                n->visible = 0; /* not drawn */
             }
             n->room = t->room;
             n->hp = t->unk16;
@@ -1341,9 +1498,9 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
             t->unk25 = *(s8 *)&b->b7;
             t->unk28 = b->u.k1.w;
             if (n != NULL) {
-                n->visible = 1;
+                n->visible = 1; /* drawn */
                 if (t->room != n->room) {
-                    n->visible = 0;
+                    n->visible = 0; /* not drawn */
                     n->pos[0] = t->pos.x;
                     n->pos[1] = t->pos.y;
                     n->pos[2] = t->pos.z;
@@ -1391,7 +1548,7 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
             n->state = 5;
             VER(n->unk1154, n->f2_doorTarget) = t->unk21;
             n->room = t->room;
-            n->visible = 0;
+            n->visible = 0; /* not drawn */
             n->scriptStep[0] = 0;
             n->scriptStep[1] = 0;
             n->scriptStep[2] = 0;
@@ -1411,9 +1568,9 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
                 break;
             }
             if (t->room != n->room) {
-                n->visible = 0;
+                n->visible = 0; /* not drawn */
             } else {
-                n->visible = 1;
+                n->visible = 1; /* drawn */
             }
             if (n->state == 5 && t->unk30 != 5) {
                 n->status &= ~VER(0x1000000, 0x4000);
@@ -1440,7 +1597,7 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
             }
             n->state = 5;
             n->room = t->room;
-            n->visible = 0;
+            n->visible = 0; /* not drawn */
             n->phase = t->unk28;
             n->scriptStep[0] = 0;
             n->scriptStep[1] = 0;
@@ -1478,9 +1635,9 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
             if (n == NULL) {
                 break;
             }
-            n->visible = 1;
+            n->visible = 1; /* drawn */
             if (t->room != n->room) {
-                n->visible = 0;
+                n->visible = 0; /* not drawn */
                 n->pos[0] = t->pos.x;
                 n->pos[1] = t->pos.y;
                 n->pos[2] = t->pos.z;
@@ -1534,8 +1691,12 @@ typedef struct {
 } DescMsg;
 
 /* Sends the descriptor's position and id with two parameter bytes as message 9 (type 8), then publishes the actor
-   transition for the gNpcRecords record carrying the same id (in File 2, also the same byte 3).
-   Both games. */
+   transition for the gNpcRecords record carrying the same id (in File 2, also the same byte 3). Called by
+   NpcMark_UpdateRoute.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void send_descriptor_type_8_message(ActorRec *d, u8 a, u8 b) {
     DescMsg m;
     s32 i;

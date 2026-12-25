@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    dsa_size_cb: the largest DER size of a signature under this key: a sequence of two integers the size of q.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB2610.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -13,6 +14,9 @@ extern int i2d_ASN1_INTEGER(ASN1_STRING *a, unsigned char **pp);
 
 extern int ASN1_object_size(int constructed, int length, int tag);
 
+/* Works out the most bytes a DSA signature by this key can take, from the length of its number q.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB2610.c func_00BB2610
 int dsa_size_cb(DSA *r) {
     int ret;

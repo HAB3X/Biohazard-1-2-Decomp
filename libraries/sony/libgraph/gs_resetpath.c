@@ -1,9 +1,9 @@
 // cc: ee-gcc2.9-991111-01+as210 -O2 -G0
 /* BOTH GAMES | libraries > sony > libgraph > gs_resetpath.c */
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/gs_resetpath.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
+   The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
    here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/eetypes_2.h"	/* u_char ... u_long, and the one 128-bit type */
@@ -13,8 +13,8 @@
 #define VIF1_FIFO	((volatile u_long128 *)0x10005000)
 #define GIF_CTRL	((volatile u_int *)0x10003000)
 
-/* Resets the route drawing data takes to the graphics chip (the VIF1 unit, the VU1 co-processor and the GIF),
-   clearing anything half-sent. The game calls it once at start-up.
+/* Resets the whole route that drawing data takes to the graphics chip, throwing away anything half-sent. The game
+   calls it once at start-up so drawing begins from a clean state.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/gs_resetpath.c sceGsResetPath
@@ -22,11 +22,14 @@ void sceGsResetPath(void) {
 	/* the game's static table: 0x01000404, 0x20000000, 0, 0x05000000, 0x06000000, 0x03000000, 0x02000000, 0x04000000 */
 	extern u_int init_vif_regs[8] __asm__("D_001EC200");
 
+	/* Step 1. Reset the first stage of the route (VIF1) and set how it treats faults. */
 	*VIF1_FBRST = 1;
 	*VIF1_ERR = 2;
 #if Z_PORT
 	z_ee_vu1_reset();	/* FBRST's bit 9 through vi28: the platform's VU1 */
 #else
+	/* Step 2. Reset the second vector unit (VU1), the co-processor that prepares shapes. This needs an instruction C
+	   cannot write. */
 	__asm__ __volatile__(
 		"sync\n"
 		"cfc2 %0, $vi28\n"
@@ -35,7 +38,9 @@ void sceGsResetPath(void) {
 		"sync.p"
 		: : "r" (0));
 #endif
+	/* Step 3. Feed the first stage a short list of start-up settings. */
 	*VIF1_FIFO = *(u_long128 *)&init_vif_regs[0];
 	*VIF1_FIFO = *(u_long128 *)&init_vif_regs[4];
+	/* Step 4. Reset the last stage (the GIF), which hands data to the chip. */
 	*GIF_CTRL = 1;
 }

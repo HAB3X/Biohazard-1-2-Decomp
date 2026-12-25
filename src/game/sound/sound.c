@@ -1,5 +1,29 @@
 /* BOTH GAMES | game > sound > sound.c */
-/* Sound. */
+/* The enemies' sounds as their animations play, and some tasks that move parts of the room.
+
+   Most functions here are "sound lists", one per kind of enemy. How to read the sound lists: each enemy's
+   animation (motion) has a number; the list is a "switch" on that number, and under each "case" are the things
+   that happen as that animation reaches set frames (a frame is one picture of the animation; 60 a second). The
+   lines read:
+        Enemy_PlaySoundAtFrame(frame, t, sound, range, speed)         at "frame", play sound number "sound" (with
+                                                                      a range above 1, one of that many sounds
+                                                                      from "sound" on, at random)
+        Enemy_PlayVariedSoundAtFrame(frame, t, sound, vary, speed)    the same; vary 1 takes turns between "sound"
+                                                                      and the next one
+        Sound_PlayFootstep(frame, t, kind, speed)                     a footstep of that kind of step
+        Enemy_SetAttackAtFrame(frame, t, mode, sound, speed)          mode 0: from here the enemy can hurt what it
+                                                                      touches (and "sound" plays); mode 2: it stops
+        Enemy_SpawnFloorEffectAtFrame(frame, t, ..., speed)           a mark or splash on the floor or water
+        Enemy_StartDoorModelAtFrame(frame, t, speed)                  a door starts to move
+   "speed" is how fast the animation plays, so a frame is not missed when it plays fast.
+
+   The room tasks (RoomPart_..., ModelSlot_...) move one part of the room's model along a recorded path ("curve":
+   a list of values, each with the frame it is reached at; between two, the value is worked out in proportion).
+
+   How the games differ: File 2 has its own copies of the type 30, crow and giant spider lists (sound_f2.c).
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -30,10 +54,24 @@ typedef struct {
 #define RPART(k) (&((SoundPoseTab *)(r + (k) * 0x40))->pose[0])
 
 #ifdef VERSION_F1
-/* Task_MoveFourRoomParts' child: slides room model `model` along Z by curve D_006DA5C0[curve] (twice a pass at half
-   rate), tells the parent, waits `wait` frames, tells it again, slides it by curve + 2, tells it a third time and
-   ends.
-   File 1 only. */
+/* A child task of Task_MoveFourRoomParts: slides one part of the room's model (a door, a panel) forwards or back
+   along a recorded path, waits, then slides it along a second path.
+
+   What the player sees: a piece of the room moves out, pauses, and moves again.
+   When the game runs it: once a frame while the task lives. At 30 frames a second it takes two steps of the path a
+   frame, so the move takes the same time as at 60.
+   In: t, the task: model, the room part; curve, its first path in D_006DA5C0 (the second is curve + 2); wait, the
+   pause in frames; parent, the task that started it. Out: nothing.
+
+   The steps, by the number in t->state:
+        0     copy the part's resting place and turn (its "pose") and make the part follow this copy
+        1, 3  move along the path one frame (two at 30 frames a second); at its end tell the parent and go on
+        2     wait; then tell the parent and start the second path (state 3)
+        4     let the part go back to its own pose and end the task
+   The parent counts the three "tells" in its byte 0x89.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void RoomPart_SlideZWithAcks(SlideTask *t) {
     s8 j;
     u8 *r;
@@ -49,36 +87,40 @@ void RoomPart_SlideZWithAcks(SlideTask *t) {
         t->frame = 0;
         t->key = 0;
         t->mtx = ((SoundPoseTab *)((u32)(t->model << 6) + (u32)r))->pose[0];
-        bind_model_slot_to_pose(t->model, &t->mtx);
+        bind_model_slot_to_pose(t->model, &t->mtx); /* the part now follows this copy */
         break;
     case 1:
     case 3:
+        /* one path step a frame, two at 30 frames a second */
         for (j = 0; j < gOptions.halfRate + 1; j++) {
             k = D_006DA5C0[t->curve] + t->key;
+            /* the path's value at this frame, in proportion between its two nearest points */
             f = (k[1].v - k[0].v) * (f32)(t->frame - k[0].t) / (f32)(k[1].t - k[0].t);
             f += k[0].v;
             t->frame++;
+            /* past the next point: move on to it */
             if (k[1].t <= t->frame) {
                 k++;
                 t->key++;
             }
+            /* a point whose frame is below 0 ends the path */
             if (k[1].t < 0) {
                 t->state++;
                 if ((parent = t->parent) != NULL) {
-                    parent[0x89]++;
+                    parent[0x89]++; /* tell the parent */
                 }
             }
             t->mtx.m[3][0] = RPART(t->model)->m[3][0];
             t->mtx.m[3][1] = RPART(t->model)->m[3][1];
             z = RPART(t->model)->m[3][2];
-            t->mtx.m[3][2] = z + f;
+            t->mtx.m[3][2] = z + f; /* its place, moved forwards or back by the path's value */
             t->mtx.m[3][3] = RPART(t->model)->m[3][3];
         }
         break;
     case 2:
         if (--t->wait <= 0) {
             if ((parent = t->parent) != NULL) {
-                parent[0x89]++;
+                parent[0x89]++; /* tell the parent */
             }
             t->state++;
             t->frame = 0;
@@ -87,16 +129,28 @@ void RoomPart_SlideZWithAcks(SlideTask *t) {
         }
         break;
     case 4:
-        Model_ClearSlotFlag(t->model);
-        Task_Free(t);
+        Model_ClearSlotFlag(t->model); /* the part follows its own pose again */
+        Task_Free(t); /* end this task */
         break;
     }
 }
 
-/* A child task that turns room model `model` around X by curve D_006DA6E0[curve] once its parent sets curve below 3
-   (3 means idle). When curve 1 ends it plays sound 0x18 and puts the matrix back and ends; any other curve starts it
-   over from the model's matrix. unkB is cleared at each curve's end.
-   File 1 only. */
+/* A child task that tilts one part of the room's model (turning it about the left-right line) along a recorded
+   path whenever its parent picks a path.
+
+   What the player sees: a piece of the room swings, and after the last swing a sound (0x18) plays.
+   When the game runs it: once a frame while the task lives (two path steps a frame at 30 frames a second).
+   In: t, the task: model, the room part; curve, set by the parent to 0, 1 or 2 to start that path of D_006DA6E0 (3:
+   nothing to do). Out: nothing.
+
+   The steps, by the number in t->state:
+        0  copy the part's pose, make the part follow the copy, and wait for a path (curve 3)
+        1  turn along the path. At its end: path 1 plays sound 0x18 and goes to step 2; any other path starts over at
+           step 0. unkB is cleared at each path's end.
+        2  keep the turned pose as the part's own and end the task
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void RoomPart_TurnXOnSignal(SlideTask *t) {
     s8 j;
     u8 *r;
@@ -112,21 +166,25 @@ void RoomPart_TurnXOnSignal(SlideTask *t) {
         t->key = 0;
         t->curve = 3;
         t->mtx = ((SoundPoseTab *)((u32)(t->model << 6) + (u32)r))->pose[0];
-        bind_model_slot_to_pose(t->model, &t->mtx);
+        bind_model_slot_to_pose(t->model, &t->mtx); /* the part now follows this copy */
         break;
     case 1:
+        /* one path step a frame, two at 30 frames a second */
         for (j = 0; j < gOptions.halfRate + 1; j++) {
             if (t->curve >= 3) {
                 continue;
             }
             k = D_006DA6E0[t->curve] + t->key;
+            /* the path's value at this frame, in proportion between its two nearest points */
             f = (k[1].v - k[0].v) * (f32)(t->frame - k[0].t) / (f32)(k[1].t - k[0].t);
             f += k[0].v;
             t->frame++;
+            /* past the next point: move on to it */
             if (k[1].t <= t->frame) {
                 k++;
                 t->key++;
             }
+            /* a point whose frame is below 0 ends the path */
             if (k[1].t < 0) {
                 if (t->curve == 1) {
                     t->state++;
@@ -137,6 +195,7 @@ void RoomPart_TurnXOnSignal(SlideTask *t) {
                 }
                 t->unkB = 0;
             }
+            /* the turn by the path's value, applied to the part's resting pose; its place stays the same */
             Mtx_SetAngles(flConvertRtoS(f) & 0xFFFF, 0, 0, &m);
             flmatInit((f32 *)&t->mtx);
             flmatMul33((f32 *)&t->mtx, (f32 *)RPART(t->model), (f32 *)&m);
@@ -147,18 +206,24 @@ void RoomPart_TurnXOnSignal(SlideTask *t) {
         }
         break;
     case 2:
-        Model_ClearSlotFlag(t->model);
+        Model_ClearSlotFlag(t->model); /* the part follows its own pose again */
         ((SoundPoseTab *)((u32)(t->model << 6) + (u32)r))->pose[0] = t->mtx;
-        Task_Free(t);
+        Task_Free(t); /* end this task */
         break;
     }
 }
 #endif
 
 
-/* Plays the sounds of six motions of a related actor as their listed frames pass.
-   File 1 only. */
-void Sound_PlayMotionCrossings(Thing *t, f32 speed) {
+/* Plays the giant caterpillar's sounds as its animations reach set frames (see "How to read the sound lists" at the
+   top of this file).
+
+   When the game runs it: every frame, from Enemy_RunMotionEvents, for each giant caterpillar.
+   In: t, the caterpillar; speed, how fast its animation plays. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+void Caterpillar_PlayMotionEvents(Thing *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x6E:
         if (gGame.playFrames & 1) {
@@ -187,11 +252,24 @@ void Sound_PlayMotionCrossings(Thing *t, f32 speed) {
 }
 
 #pragma push
-/* match: the original reads gOptions.halfRate again on every pass of the step loop instead of hoisting it. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original reads
+   gOptions.halfRate again on every pass of the step loop instead of hoisting it. */
 #pragma opt_loop_invariants off
-/* Turns a bound room model slot around Y along keyframe curve D_0023AAF0[t->curve] while awake, then restores its
-   matrix on step 2.
-   Both games. */
+/* A child task that turns one part of the room's model about the up-down line along a recorded path each time its
+   parent wakes it, then rests until woken again.
+
+   What the player sees: a piece of the room (a wheel, a door) turns round and stops.
+   When the game runs it: once a frame while the task lives (two path steps a frame at 30 frames a second).
+   Job_FollowRoomCounterWithTwoTasks starts two of them and wakes them when a room counter changes.
+   In: t, the task: model, the room part; curve, its path in D_0023AAF0; go, 1 while it should turn. Out: nothing.
+
+   The steps, by the number in t->state:
+        0  copy the part's pose and make the part follow the copy
+        1  while go is 1, turn along the path; at its end go back to 0 and rest
+        2  keep the turned pose as the part's own and end the task
+
+   Games: Both games.
+   Versions: Japanese. */
 void ModelSlot_TurnYByCurve(TurnTask *t) {
     SwitchKey *k;
     f32 f;
@@ -205,25 +283,30 @@ void ModelSlot_TurnYByCurve(TurnTask *t) {
         t->frame = 0;
         t->key = 0;
         t->mtx = ((SoundPoseTab *)((u32)(t->model << 6) + (u32)r))->pose[0];
-        bind_model_slot_to_pose(t->model, &t->mtx);
+        bind_model_slot_to_pose(t->model, &t->mtx); /* the part now follows this copy */
         break;
     case 1:
+        /* one path step a frame, two at 30 frames a second */
         for (j = 0; j < gOptions.halfRate + 1; j++) {
             if (t->go != 1) {
                 continue;
             }
             k = &D_0023AAF0[t->curve][t->key];
+            /* the path's value at this frame, in proportion between its two nearest points */
             f = (k[1].v - k[0].v) * (f32)(t->frame - k[0].t) / (f32)(k[1].t - k[0].t);
             f += k[0].v;
             t->frame++;
+            /* past the next point: move on to it */
             if (k[1].t <= t->frame) {
                 k++;
                 t->key++;
             }
+            /* a point whose frame is below 0 ends the path */
             if (k[1].t < 0) {
                 t->go = 0;
                 t->state = 0;
             }
+            /* the turn by the path's value, applied to the part's resting pose; its place stays the same */
             Mtx_SetAngles(0, flConvertRtoS(f) & 0xFFFF, 0, &m);
             flmatInit(&t->mtx);
             flmatMul33(&t->mtx, RPART(t->model), &m);
@@ -234,16 +317,21 @@ void ModelSlot_TurnYByCurve(TurnTask *t) {
         }
         break;
     case 2:
-        Model_ClearSlotFlag(t->model);
+        Model_ClearSlotFlag(t->model); /* the part follows its own pose again */
         ((SoundPoseTab *)((u32)(t->model << 6) + (u32)r))->pose[0] = t->mtx;
-        Task_Free(t);
+        Task_Free(t); /* end this task */
         break;
     }
 }
 
-/* Turns a bound room model slot around X along keyframe curve D_0023AAF8[t->curve] while awake, clearing both signal
-   halfwords when the curve finishes.
-   Both games. */
+/* The same as ModelSlot_TurnYByCurve, but it tilts the part (about the left-right line) along a path of
+   D_0023AAF8, and at the path's end it clears both of its wake-up numbers (go and unk12).
+
+   When the game runs it: once a frame while the task lives; Task_ShakeRoomPartByCounter starts it.
+   In: t, the task. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void ModelSlot_TurnXByCurve(TurnTask *t) {
     SwitchKey *k;
     f32 f;
@@ -257,26 +345,31 @@ void ModelSlot_TurnXByCurve(TurnTask *t) {
         t->frame = 0;
         t->key = 0;
         t->mtx = ((SoundPoseTab *)((u32)(t->model << 6) + (u32)r))->pose[0];
-        bind_model_slot_to_pose(t->model, &t->mtx);
+        bind_model_slot_to_pose(t->model, &t->mtx); /* the part now follows this copy */
         break;
     case 1:
+        /* one path step a frame, two at 30 frames a second */
         for (j = 0; j < gOptions.halfRate + 1; j++) {
             if (t->go != 1) {
                 continue;
             }
             k = &D_0023AAF8[t->curve][t->key];
+            /* the path's value at this frame, in proportion between its two nearest points */
             f = (k[1].v - k[0].v) * (f32)(t->frame - k[0].t) / (f32)(k[1].t - k[0].t);
             f += k[0].v;
             t->frame++;
+            /* past the next point: move on to it */
             if (k[1].t <= t->frame) {
                 k++;
                 t->key++;
             }
+            /* a point whose frame is below 0 ends the path */
             if (k[1].t < 0) {
                 t->go = 0;
                 t->unk12 = 0;
                 t->state = 0;
             }
+            /* the turn by the path's value, applied to the part's resting pose; its place stays the same */
             Mtx_SetAngles(flConvertRtoS(f) & 0xFFFF, 0, 0, &m);
             flmatInit(&t->mtx);
             flmatMul33(&t->mtx, RPART(t->model), &m);
@@ -287,17 +380,22 @@ void ModelSlot_TurnXByCurve(TurnTask *t) {
         }
         break;
     case 2:
-        Model_ClearSlotFlag(t->model);
+        Model_ClearSlotFlag(t->model); /* the part follows its own pose again */
         ((SoundPoseTab *)((u32)(t->model << 6) + (u32)r))->pose[0] = t->mtx;
-        Task_Free(t);
+        Task_Free(t); /* end this task */
         break;
     }
 }
 #pragma pop
 
-/* Turns a bound room model slot around Y along the one keyframe curve whose values are in D_0023AB00 and times in
-   D_0023AB04 while awake, then restores its matrix on step 2.
-   File 1 only. */
+/* The same as ModelSlot_TurnYByCurve, with one fixed path: its values are in D_0023AB00 and its frame numbers
+   in D_0023AB04.
+
+   When the game runs it: once a frame while the task lives; room script job 0x12 of room 1 starts it.
+   In: t, the task. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void ModelSlot_TurnYByFixedCurve(TurnTask *t) {
     s8 j;
     u8 *r;
@@ -313,26 +411,31 @@ void ModelSlot_TurnYByFixedCurve(TurnTask *t) {
         t->frame = 0;
         t->key = 0;
         t->mtx = *(Mat44 *)((u32)(t->model << 6) + (u32)r + 0xB20);
-        bind_model_slot_to_pose(t->model, &t->mtx);
+        bind_model_slot_to_pose(t->model, &t->mtx); /* the part now follows this copy */
         break;
     case 1:
+        /* one path step a frame, two at 30 frames a second */
         for (j = 0; j < gOptions.halfRate + 1; j++) {
             if (t->go != 1) {
                 continue;
             }
             k = D_0023AB00 + t->key;
+            /* the path's value at this frame, in proportion between its two nearest points */
             f = (k[1].v - k[0].v) * (f32)(t->frame - k[0].t) / (f32)(k[1].t - k[0].t);
             e = D_0023AB04 + t->key;
             f += k[0].v;
             t->frame++;
+            /* past the next point: move on to it */
             if (e[1].t <= t->frame) {
                 t->key++;
                 e++;
             }
+            /* a point whose frame is below 0 ends the path */
             if (e[1].t < 0) {
                 t->go = 0;
                 t->state = 0;
             }
+            /* the turn by the path's value, applied to the part's resting pose; its place stays the same */
             Mtx_SetAngles(0, flConvertRtoS(f) & 0xFFFF, 0, &m);
             flmatInit((f32 *)&t->mtx);
             flmatMul33((f32 *)&t->mtx, (f32 *)RPART(t->model), (f32 *)&m);
@@ -343,15 +446,22 @@ void ModelSlot_TurnYByFixedCurve(TurnTask *t) {
         }
         break;
     case 2:
-        Model_ClearSlotFlag(t->model);
+        Model_ClearSlotFlag(t->model); /* the part follows its own pose again */
         ((SoundPoseTab *)((u32)(t->model << 6) + (u32)r))->pose[0] = t->mtx;
-        Task_Free(t);
+        Task_Free(t); /* end this task */
         break;
     }
 }
 
-/* Requests the sounds and effects of the actor's motions as their listed frames pass.
-   File 1 only. */
+/* Plays the alpha hunter's sounds as its animations reach set frames, and switches its attack on and off
+   on others (see "How to read the sound lists" at the top of this file). In action 7 (entering the room) two of its
+   animations differ, and one opens a door at frame 0x28.
+
+   When the game runs it: every frame, from Enemy_RunMotionEvents, for each alpha hunter.
+   In: t, the hunter; speed, how fast its animation plays. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_PlayMotionEvents(Thing *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x66:
@@ -387,7 +497,7 @@ void AlphaHunter_PlayMotionEvents(Thing *t, f32 speed) {
     case 0x12E:
         Enemy_PlaySoundAtFrame(0x10, t, 8, 0, speed);
         Enemy_PlaySoundAtFrame(0x32, t, 0xA, 0, speed);
-        set_flag_or_sound_on_frame_crossing(0x2E, t, 0, 0x67, speed);
+        Enemy_SetAttackAtFrame(0x2E, t, 0, 0x67, speed);
         break;
     case 0x12F:
         Enemy_PlaySoundAtFrame(2, t, 2, 0, speed);
@@ -395,16 +505,16 @@ void AlphaHunter_PlayMotionEvents(Thing *t, f32 speed) {
     case 0x136:
         Enemy_PlaySoundAtFrame(8, t, 0xA, 0, speed);
         if (t->act[0] == 7) {
-            set_flag_or_sound_on_frame_crossing(0x18, t, 0, 0x86, speed);
-            set_flag_or_sound_on_frame_crossing(0x1A, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0x18, t, 0, 0x86, speed);
+            Enemy_SetAttackAtFrame(0x1A, t, 2, 0, speed);
         } else {
-            set_flag_or_sound_on_frame_crossing(6, t, 0, 0x63, speed);
+            Enemy_SetAttackAtFrame(6, t, 0, 0x63, speed);
         }
         break;
     case 0x137:
         Enemy_PlaySoundAtFrame(0x1C, t, 0xA, 0, speed);
         Enemy_PlaySoundAtFrame(0x20, t, 0x12, 0, speed);
-        set_flag_or_sound_on_frame_crossing(0x16, t, 0, 0x66, speed);
+        Enemy_SetAttackAtFrame(0x16, t, 0, 0x66, speed);
         break;
     case 0x138:
         Enemy_PlaySoundAtFrame(0x12, t, 0, 0, speed);
@@ -413,23 +523,23 @@ void AlphaHunter_PlayMotionEvents(Thing *t, f32 speed) {
         Enemy_PlaySoundAtFrame(0xC4, t, 0, 0, speed);
         Enemy_PlaySoundAtFrame(0xD6, t, 0, 0, speed);
         Enemy_PlaySoundAtFrame(0x16, t, 0x13, 0, speed);
-        set_flag_or_sound_on_frame_crossing(0x9C, t, 0, 0x65, speed);
+        Enemy_SetAttackAtFrame(0x9C, t, 0, 0x65, speed);
         break;
     case 0x139:
         Enemy_PlaySoundAtFrame(0x14, t, 0xA, 0, speed);
         Enemy_PlaySoundAtFrame(0x1C, t, 0, 0, speed);
         Enemy_PlaySoundAtFrame(0x34, t, 0, 0, speed);
-        set_flag_or_sound_on_frame_crossing(0x14, t, 0, 0x64, speed);
+        Enemy_SetAttackAtFrame(0x14, t, 0, 0x64, speed);
         break;
     case 0x13A:
         Enemy_PlaySoundAtFrame(0x1C, t, 0xA, 0, speed);
         Enemy_PlaySoundAtFrame(0x1A, t, 0, 0, speed);
-        set_flag_or_sound_on_frame_crossing(0x1A, t, 0, 0x7F, speed);
+        Enemy_SetAttackAtFrame(0x1A, t, 0, 0x7F, speed);
         break;
     case 0x190:
         Enemy_PlaySoundAtFrame(0xA, t, 6, 0, speed);
         if (t->act[0] == 7) {
-            Enemy_SelectDoorModelAtFrame(0x28, t, speed);
+            Enemy_StartDoorModelAtFrame(0x28, t, speed);
         }
         break;
     case 0x191:
@@ -472,8 +582,14 @@ void AlphaHunter_PlayMotionEvents(Thing *t, f32 speed) {
 }
 #ifndef VERSION_F2 /* File 2 has its own copy of this function */
 
-/* Plays the sounds of the 61c3e0 actor's secondary motions as their listed frames pass.
-   File 1 only. */
+/* Plays enemy type 30's sounds as its animations reach set frames: for each of eleven motions (0x6E to 0x136), the
+   sound and the frame to play it on (Enemy_PlaySoundAtFrame: frame, enemy, sound, how many to pick from).
+
+   When the game runs it: every frame, from Enemy_RunMotionEvents for an enemy of type 30. In: t, the enemy; speed,
+   its animation's speed. Out: nothing. File 2's copy is in sound_f2.c.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy30_PlayMotionEvents(Thing *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x6E:
@@ -517,8 +633,14 @@ void Enemy30_PlayMotionEvents(Thing *t, f32 speed) {
 #endif
 #ifndef VERSION_F2 /* File 2 has its own copy of this function */
 
-/* Plays the sounds of fourteen primary motions as their listed frames pass.
-   File 1 only. */
+/* Plays the crow's sounds as its fourteen animations reach set frames (see "How to read the
+   sound lists" at the top of this file). File 2's copy is in sound_f2.c.
+
+   When the game runs it: every frame, from Enemy_RunMotionEvents, for each crow.
+   In: t, the crow; speed, how fast its animation plays. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Crow_PlayMotionEvents(Thing *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x69:
@@ -573,7 +695,7 @@ void Crow_PlayMotionEvents(Thing *t, f32 speed) {
 }
 #endif
 
-/* Three floats and four halfword angles, for copying pos and rot into prevPos and prevRot. */
+/* Three numbers (a position) and four angles (a heading), so the typewriter's place can be copied in one go. */
 typedef struct {
     f32 v[3];
 } PropVec3Copy;
@@ -582,10 +704,24 @@ typedef struct {
     s16 a[4];
 } PropRot4Copy;
 
-/* Sets up a static room prop on its first frame with a 100x100x100 type-0x86 trigger zone around its position, then
-   queues the prop for frame work each tick.
-   Both games. */
-void StaticProp_InitZoneAndQueue(Thing *t) {
+/* The typewriter: sets it up on its first frame and keeps it in the list of things that can be hit.
+
+   What the player sees: the typewriter stands in the room. It makes a box-shaped zone (kind 0x86) 100 units across,
+   centred on it, that carries the typewriter's first parameter.
+   When the game runs it: once a frame, as the typewriter's update (the last row of the update-slot table).
+   In: t, the typewriter. Out: nothing.
+
+   The steps, by the number in t->act[0]:
+        0  first frame: show it, no shadow drawn under it, turn its picture to its heading; def 1 can be hit and has
+           a shadow shape, any other def cannot be hit; note where it stands; make the zone
+        1  every later frame: nothing more (step 0 does not run on into it)
+
+   How the games differ: File 2 keeps its corner and shadow tables at other addresses, and stores the parameter and
+   the typewriter itself in other places of the zone.
+
+   Games: Both games.
+   Versions: Japanese. */
+void Typewriter_Update(Thing *t) {
     s32 corners[4][2];
 #ifdef VERSION_F2
     QuadUnitCorners unit = D_0071E2E0;
@@ -595,17 +731,19 @@ void StaticProp_InitZoneAndQueue(Thing *t) {
     s32 i;
     Zone *z;
 
-    t->moveFlags = 0x13;
-    t->noHitTimer = 0xFF;
-    t->noFloor = 1;
-    t->enemyFlags |= 0x309;
+    t->moveFlags = 0x13; /* walls do not stop it, it keeps its floor, and flag 0x10 (not known yet) */
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->noFloor = 1; /* it is not put on the floor */
+    t->enemyFlags |= 0x309; /* players' and partners' aim skip it (1, 0x200), and marks 8 and 0x100 */
     switch (t->act[0]) {
     case 0:
         t->act[0]++;
-        t->visible = 1;
-        t->castsShadow = 0;
+        t->visible = 1; /* drawn */
+        t->castsShadow = 0; /* no round shadow under it */
+        /* turn its picture to its heading */
         flmatInit(t->mtx);
         Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
+        /* def 1: it can be hit and has a shadow shape; any other def cannot be hit */
         if (t->def == 1) {
             t->moveFlags &= ~4;
 #ifdef VERSION_F2
@@ -614,11 +752,13 @@ void StaticProp_InitZoneAndQueue(Thing *t) {
             t->shadowDef = D_006DC710;
 #endif
         } else {
-            t->moveFlags |= 4;
+            t->moveFlags |= 4; /* for this frame: nothing can hit it */
             t->shadowDef = NULL;
         }
+        /* note where it stands, as last frame's place too */
         *(PropVec3Copy *)t->prevPos = *(PropVec3Copy *)t->pos;
         *(PropRot4Copy *)t->prevRot = *(PropRot4Copy *)t->rot;
+        /* The zone: four corners 50 units out from it each way, from 50 below to 50 above it. */
         for (i = 0; i < 4; i++) {
             corners[i][0] = (s32)(t->pos[0] + 50.0f * unit.c[i][0]);
             corners[i][1] = (s32)(t->pos[2] + 50.0f * unit.c[i][1]);
@@ -634,13 +774,20 @@ void StaticProp_InitZoneAndQueue(Thing *t) {
     case 1:
         break;
     }
-    enqueue_work_pointer_with_tags2_7(t);
+    Enemy_AddToHittableList(t); /* every frame: keep it in the list of things that can be hit */
 }
 
-/* Plays the sounds of thirty-seven motions of the actor as their listed frames pass, and spatial sound 0x11 every 30
-   frames.
-   File 1 only. */
+/* Plays the leech man's sounds as its thirty-seven animations reach set frames, and its own sound 0x11 once a
+   second (every 30 frames; see "How to read the sound lists" at the top of this file). Most of its lines are
+   footsteps.
+
+   When the game runs it: every frame, from Enemy_RunMotionEvents, for each leech man.
+   In: t, the leech man; speed, how fast its animation plays. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Leechman_PlayMotionEvents(Thing *t, f32 speed) {
+    /* its own sound, heard from where it is, every 30 frames */
     if (gFrameCounter % 30 == 0) {
         request_spatial_actor_sound_bank12(t, 0x11, 0);
     }
@@ -834,9 +981,13 @@ void Leechman_PlayMotionEvents(Thing *t, f32 speed) {
     }
 }
 
-/* Requests the sounds of motion 0x66: one when it starts and one at its frame 12.
-   Both games. */
-void Sound_PlayMotion66(Thing *t, f32 speed) {
+/* The rat's animation events: in animation 0x66, one of three sounds at random as it starts and one of two at frame
+   12. Enemy_RunMotionEvents runs it once a frame for each rat.
+   In: t, the rat; speed, how fast its animation plays. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
+void Rat_PlayMotionEvents(Thing *t, f32 speed) {
     u16 motion = t->layers[0].motion;
 
     switch (motion) {
@@ -850,8 +1001,15 @@ void Sound_PlayMotion66(Thing *t, f32 speed) {
     }
 }
 
-/* Plays the sounds of an actor motion list as their listed frames pass; motion 0x134 depends on its health.
-   File 1 only. */
+/* Plays the giant bee's sounds as its animations reach set frames (see "How to read the sound
+   lists" at the top of this file). In animation 0x134 it plays sound 6 while it has health and sound 7 once it has
+   none.
+
+   When the game runs it: every frame, from Enemy_RunMotionEvents, for each giant bee.
+   In: t, the bee; speed, how fast its animation plays. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void GiantBee_PlayMotionEvents(Thing *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0xA0:
@@ -969,8 +1127,14 @@ void GiantBee_PlayMotionEvents(Thing *t, f32 speed) {
 }
 
 
-/* Plays the sounds, surface effects and events of the 6ce actor's motions as their listed frames pass.
-   File 1 only. */
+/* Plays Neptune's (the giant shark's) sounds, marks on the floor or water, and switches its attack on and off as its
+   animations reach set frames (see "How to read the sound lists" at the top of this file).
+
+   When the game runs it: every frame, from Enemy_RunMotionEvents, for Neptune.
+   In: t, Neptune; speed, how fast its animation plays. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Neptune_PlayMotionEvents(Thing *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x64:
@@ -982,7 +1146,7 @@ void Neptune_PlayMotionEvents(Thing *t, f32 speed) {
         Enemy_PlaySoundAtFrame(8, t, 0, 2, speed);
         break;
     case 0xC8:
-        set_flag_or_sound_on_frame_crossing(0xE, t, 0, 0x54, speed);
+        Enemy_SetAttackAtFrame(0xE, t, 0, 0x54, speed);
         break;
     case 0xC9:
         Enemy_PlaySoundAtFrame(4, t, 3, 2, speed);
@@ -992,7 +1156,7 @@ void Neptune_PlayMotionEvents(Thing *t, f32 speed) {
         Enemy_PlaySoundAtFrame(0x78, t, 4, 2, speed);
         Enemy_PlaySoundAtFrame(0xAA, t, 4, 2, speed);
         Enemy_PlaySoundAtFrame(0xD8, t, 0xB, 0, speed);
-        set_flag_or_sound_on_frame_crossing(0x60, t, 0, 0x55, speed);
+        Enemy_SetAttackAtFrame(0x60, t, 0, 0x55, speed);
         Enemy_SpawnFloorEffectAtFrame(0x6E, t, 3, 0, 4, speed);
         Enemy_SpawnFloorEffectAtFrame(0x8C, t, 3, 0, 4, speed);
         Enemy_SpawnFloorEffectAtFrame(0xB4, t, 3, 0, 4, speed);
@@ -1009,7 +1173,7 @@ void Neptune_PlayMotionEvents(Thing *t, f32 speed) {
         Enemy_PlaySoundAtFrame(0x4A, t, 0, 2, speed);
         Enemy_PlaySoundAtFrame(0x52, t, 0, 2, speed);
         Enemy_PlaySoundAtFrame(0x5C, t, 0, 2, speed);
-        set_flag_or_sound_on_frame_crossing(0x3E, t, 0, 0x6B, speed);
+        Enemy_SetAttackAtFrame(0x3E, t, 0, 0x6B, speed);
         break;
     case 0xD4:
         Enemy_PlaySoundAtFrame(0x28, t, 3, 0, speed);
@@ -1027,7 +1191,7 @@ void Neptune_PlayMotionEvents(Thing *t, f32 speed) {
     case 0xD6:
         Enemy_SpawnFloorEffectAtFrame(0x1E, t, 2, 0, 0xE, speed);
         Enemy_SpawnFloorEffectAtFrame(0x5A, t, 2, 0, 0xE, speed);
-        set_flag_or_sound_on_frame_crossing(0x58, t, 0, 0x6B, speed);
+        Enemy_SetAttackAtFrame(0x58, t, 0, 0x6B, speed);
         Enemy_PlaySoundAtFrame(0x22, t, 3, 0, speed);
         Enemy_PlaySoundAtFrame(0x30, t, 4, 2, speed);
         Enemy_PlaySoundAtFrame(0x5E, t, 0xB, 0, speed);
@@ -1057,8 +1221,14 @@ void Neptune_PlayMotionEvents(Thing *t, f32 speed) {
 }
 #ifndef VERSION_F2 /* File 2 has its own copy of this function */
 
-/* Plays the sounds of the 6d actor's primary motions as their listed frames pass.
-   File 1 only. */
+/* Plays the giant spider's sounds as its animations reach set frames (see "How to read the sound lists" at the
+   top of this file). File 2's copy is in sound_f2.c.
+
+   When the game runs it: every frame, from Enemy_RunMotionEvents, for each giant spider.
+   In: t, the spider; speed, how fast its animation plays. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void GiantSpider_PlayMotionEvents(Thing *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x64:

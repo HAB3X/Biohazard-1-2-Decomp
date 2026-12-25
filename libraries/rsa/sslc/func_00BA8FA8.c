@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BN_default_init: initialises the big number library once, guarded by a flag it clears.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA8FA8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -13,6 +14,9 @@ extern s32 D_007153D0;
 
 extern char D_0071B500[];
 
+/* Clears the big-number code's one-time set-up mark. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA8FA8.c func_00BA8FA8
 s32 BN_default_init(void) {
     if (D_007153D0 != 0) {

@@ -1,6 +1,9 @@
 /* FILE 1 ONLY | game > enemies > crowd > crowd_figures_f1.c */
-/* Flat zombies that fill out crowds (enemy type 17), File 1 only: swaying the figures (Crowd_SwayFigures) and taking a
-   free one (Crowd_TakeFigure). */
+/* The crowds of far-off zombies (enemy type 17), File 1: the flat "figures". A figure is a picture of a zombie that
+   sways from side to side. This file sways them and hands out free ones; crowd_update_f1.c places them.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "enemy_ai.h"
@@ -8,30 +11,43 @@
 #include "low_detail_zombie.h"
 
 
-/* The enemy that owns a run of figures. */
+/* The crowd enemy's own two facts: which of the 32 figures are its own. */
 typedef struct {
     u8 pad0[0xCD8];
-    s8 firstPart;           /* 0xCD8 */
-    s8 partCount;           /* 0xCD9 */
+    s8 firstPart;           /* 0xCD8 */ /* its first figure's number */
+    s8 partCount;           /* 0xCD9 */ /* how many figures it has */
 } CrowdOwner;
 
-extern s8 D_0023BF40;               /* figures used */
+extern s8 gCrowdFigureCount;               /* figures used */
 
 f32 Angle_Sin16(s16 a);
 
-/* Sways every figure of the crowd along x, by a sine of its phase.
-   File 1 only. */
+/* Sways every figure of one crowd.
+
+   What the player sees: the zombies of the far-off crowd rock gently from side to side, each in its own rhythm.
+   When the game runs it: once a frame for each crowd enemy, after its figures have been placed.
+   In: t, the crowd enemy. Out: nothing; each of its figures gets its sideways shift for this frame.
+
+   How it works: each place in the crowd has a swing size and a length of one swing in frames (the table D_006E3F30).
+   The shift is the size times the sine of how far through the swing the figure is. A length of 0 is a figure that
+   stands still.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Crowd_SwayFigures(u8 *t) {
-    CrowdOwner *owner = (CrowdOwner *)t;
-    s8 first = owner->firstPart;
-    s8 i;
-    s32 part;
+    CrowdOwner *owner = (CrowdOwner *)t; /* the same enemy, seen as its two crowd facts */
+    s8 first = owner->firstPart; /* its first figure */
+    s8 i; /* which of its figures */
+    s32 part; /* the same number, as a full-size number */
 
     for (i = 0; (part = i) < owner->partCount; i++) {
-        CrowdPart *s = &gCrowdFigures[first + part];
-        u16 period = D_006E3F30[s->type][part].period;
+        CrowdPart *s = &gCrowdFigures[first + part]; /* the figure */
+        u16 period = D_006E3F30[s->type][part].period; /* the frames one swing takes at this place */
 
         if (period != 0) {
+            /* The sine of the figure's place in its swing (a full turn, 0x10000, divided by the swing's length, times
+               the frames so far), times the swing's size. Then one frame further on; at the end of the swing, start
+               again. */
             s->sway = D_006E3F30[s->type][part].amplitude * Angle_Sin16((s16)(0x10000 / period) * s->phase);
             s->phase++;
             if (s->phase >= D_006E3F30[s->type][part].period) {
@@ -41,17 +57,23 @@ void Crowd_SwayFigures(u8 *t) {
     }
 }
 
-/* Takes the next of the 32 figures, cleared and with its type set; NULL when all are used.
-   File 1 only. */
-CrowdPart *Crowd_TakeFigure(s8 type) {
-    CrowdPart *part;
+/* Hands out the next free figure.
 
-    if (D_0023BF40 >= 32) {
+   When the game runs it: when a crowd enemy places its figures (Crowd_Update).
+   In: type, which row of the crowd table the figure belongs to.
+   Out: the figure, emptied and with its type set; or NULL (nothing) when all 32 are in use.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+CrowdPart *Crowd_TakeFigure(s8 type) {
+    CrowdPart *part; /* the figure handed out */
+
+    if (gCrowdFigureCount >= 32) {
         return NULL;
     }
-    memset(&gCrowdFigures[D_0023BF40], 0, sizeof(CrowdPart));
-    part = &gCrowdFigures[D_0023BF40];
+    memset(&gCrowdFigures[gCrowdFigureCount], 0, sizeof(CrowdPart));
+    part = &gCrowdFigures[gCrowdFigureCount];
     part->type = type;
-    D_0023BF40++;
+    gCrowdFigureCount++;
     return part;
 }

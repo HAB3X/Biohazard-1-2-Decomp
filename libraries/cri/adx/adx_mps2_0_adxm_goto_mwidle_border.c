@@ -1,10 +1,10 @@
 // cc: ee-gcc2.96 -O2 -G0 -DTARGET_PS2
 /* BOTH GAMES | libraries > cri > adx > adx_mps2_0_adxm_goto_mwidle_border.c */
-/* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/adx_mps2.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+/* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
+   src/anniversary/cri/libadxe/adx_mps2.c. The functions below compile to the same bytes as Outbreak's. They keep the
+   donor's names; where Outbreak's name differs, a #define line near the top swaps it in. The donor file's other parts
+   are only declared here (named, without their code). The words these comments use are explained in
+   libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define adxm_id_mwidle adxm_id_usridle
@@ -39,10 +39,15 @@ extern Sint32 volatile adxm_id_usridle;
 
 void adxm_goto_svr_border(Sint32 tid, Sint32 priority);
 
-// src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_goto_mwidle_border
-void adxm_goto_mwidle_border() __asm__("adxm_goto_usridle_border");
 
-void adxm_goto_mwidle_border()  {
+/* Lets the game's idle job inside the sound library (the "user idle" job) run up to its next handover point: the place
+   in its loop where it reports that it has got there (see adxm_goto_svr_border, which does the work). No function in
+   the game calls it by name.
+   Name: CRI's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese. */
+// src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_goto_mwidle_border (the same bytes as this function, under the donor's name)
+void adxm_goto_usridle_border()  {
     adxm_goto_svr_border(adxm_id_mwidle, adxm_save_tprm[6]);
 }
 

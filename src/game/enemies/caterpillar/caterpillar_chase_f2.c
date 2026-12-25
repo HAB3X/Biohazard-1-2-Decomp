@@ -1,6 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > enemies > caterpillar > caterpillar_chase_f2.c */
-/* The giant caterpillar (enemy type 10): crawling after its target. */
+/* The giant caterpillar (enemy type 10), File 2: crawling after its target.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -10,8 +13,9 @@
 #include "caterpillar_chase_f2.h"
 #include "enums/act_caterpillar.h"
 
-/* Lets it be hit and heard again.
-   File 2 only. */
+/* The caterpillar of the first variant (def 0) can be touched again and plays sound 0x92.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline void show_itself(Thing *t) {
     if (t->def == 0) {
         t->contactFlags = 0;
@@ -19,42 +23,46 @@ static inline void show_itself(Thing *t) {
     }
 }
 
-/* Starts the motion it chases with, or goes on with it.
-   File 2 only. */
+/* Starts its chase motion (motion 3), or moves it on by one frame when it is playing already.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline void start_crawl_motion(Thing *t) {
     if (gCaterpillarChaseMotion[0] != t->motionTracks[0].motion) {
         Caterpillar_SetMotion((ActorF2 *)t, 3, 0, 0.0f, 10.0f);
     } else {
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     }
 }
 
-/* Comes to rest, out of reach of hits.
-   File 2 only. */
+/* Stops the chase: piece 3 (slow down and rest), motion 4.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline void stop_crawling(Thing *t) {
     t->act[2] = 3;
     t->contactFlags |= 1;
     Caterpillar_SetMotion((ActorF2 *)t, 4, 0, 0.0f, 10.0f);
 }
 
-/* Goes on to the next node of the route to its target.
-   File 2 only. */
+/* Goes on to the next point of its route to the target, with 10 seconds (600 frames) to reach it.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline void next_route_node(Thing *t) {
     t->node = t->nextNode;
     t->nextNode = Nav_NextPointInSight((u8 *)t, t->targetIndex, t->goalPos, gCaterpillarTarget->pos, t->pos);
     t->timer1 = 600 / gFrameStep;
 }
 
-/* How far it is from the next place of its route, on the floor.
-   File 2 only. */
+/* How far the caterpillar is from its goal, measured across the floor (height left out).
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline f32 measure_goal_distance(Thing *t) {
     D_24B1EC = t->goalPos[0] - t->pos[0];
     D_24B1E8 = t->goalPos[2] - t->pos[2];
     return Math_SafeSqrt(D_24B1EC * D_24B1EC + D_24B1E8 * D_24B1E8);
 }
 
-/* When its goal is not in the half before its head, stops the chase to turn round, by the side the goal is on.
-   File 2 only. */
+/* When its goal is not ahead of its head (seen from the head bone, within 0xF1B8, about 340 degrees), it stops to
+   turn round: piece 4, motion 7 or 8 by the side the goal is on, turning 0x555 (7.5 degrees) a frame. */
 #define TURN_BACK_IF_BEHIND(bone)                                       \
     bone = *((ChaseModelBones *)t->model)->head;                        \
     from.x = bone.m[3][0];                                              \
@@ -71,11 +79,31 @@ static inline f32 measure_goal_distance(Thing *t) {
         return;                                                         \
     }
 
-/* Crawls after its target: straight at it while no wall is between them, else from node to node of the route to it.
-   Turns round when the goal gets behind it, and stops after 300 frames, or when the target is too near, out of sight or
-   not wanted any more.
-   File 2 only. */
-/* match: the matrix of the head is copied whole each time, to a place of its own. */
+/* Action 1, step 2: the caterpillar crawls after its target. It goes straight at the target while no wall stands
+   between them, else from point to point of its route. It turns round when its goal gets behind it, and stops after
+   5 seconds, or when the target is too near, out of its view, or no longer wanted.
+
+   When the game runs it: every frame of the step. In: t, the caterpillar. Out: nothing.
+
+   Step map (act[2]):
+     first  when Enemy_GetSideInView (still in asm) answers for the target (20-degree view, within 400), it attacks
+            (Caterpillar_ChooseMoveFromTable2)
+     0xFF   pick the route point toward the goal (none: pick another move), start the chase motion, turn round if
+            needed, and tell the other players (message 0x3B)
+     0      start the chase motion again after a turn, with a one-second timer
+     1      chase: stop when interest is under 250, the target is within 100, or the goal is out of its 220-degree
+            view; otherwise steer (the part after the switch)
+     2      nothing
+     3      slow its turn down and rest; then go back to action 1, step 1
+     4, 5   the turn-round motion, a 2-frame pause, then face the other way and chase again
+     12-14  the same turn from a later start, with a one-second wait
+     15     wait until it may keep its target, then chase again
+
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the head's matrix is copied
+   whole each time, to a place of its own.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Caterpillar_ChaseTarget(Thing *t) {
     ChaseState *s = (ChaseState *)t;
     Vec3 from;
@@ -86,14 +114,17 @@ void Caterpillar_ChaseTarget(Thing *t) {
     f32 left;
     s16 turn;
 
+    /* First: an attack when the target is close in front. */
     if (!(u8)Caterpillar_WaitIfNotRoomOwner(t) &&
         Enemy_GetSideInView((ActorF2 *)t, (ActorF2 *)gCaterpillarTarget, 0xE38, 0x16, 400.0f) &&
         Caterpillar_ChooseMoveFromTable2((ActorF2 *)t)) {
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         return;
     }
     switch (t->act[2]) {
     case 0xFF:
+        /* First frame: the route point, the motion, a turn if needed, a timer of 2, 3 or 5 seconds, and the
+           message. */
         t->nextNode = Nav_NeighbourToward(t->goalPos, t->pos, t->node, 0, D_24B1DC, t->rot[1]);
         if (t->nextNode == 0xFF) {
             Caterpillar_ChooseNextF2((ActorF2 *)t, 0);
@@ -110,13 +141,16 @@ void Caterpillar_ChaseTarget(Thing *t) {
         t->tellOthers = 0x3B;
         return;
     case 0:
-        t->act[2]++;
+        /* Start chasing again with a one-second timer. */
+        t->act[2]++; /* on to the next piece */
         start_crawl_motion(t);
         t->timer0 = 60 / gFrameStep;
         s->framesChasing = 0;
         show_itself(t);
         return;
     case 1:
+        /* Stop when it has lost interest, is close enough, or the goal left its view: rest when the chase motion
+           is past frame 4, else pick another move. */
         if (t->interest[0][t->targetIndex] < 250 || t->targetDist <= 100.0f ||
             (s8)Enemy_IsInView((Actor *)t, t->goalPos, 0x9C68) == 0) {
             if (gCaterpillarChaseMotion[0] == t->motionTracks[0].motion && t->motionTracks[0].frame >= 4.0f) {
@@ -134,6 +168,7 @@ void Caterpillar_ChaseTarget(Thing *t) {
     case 2:
         return;
     case 3:
+        /* Coming to rest: the turn slows to nothing; when the motion ends (or a player is near), go to step 1. */
         t->rot[1] += t->spin[1];
         t->spin[1] = t->spin[1] + s->spinSlowdown;
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) ||
@@ -145,55 +180,64 @@ void Caterpillar_ChaseTarget(Thing *t) {
         }
         return;
     case 4:
+        /* The turn-round motion plays out; then a 2-frame pause. */
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = 2 / gFrameStep;
         }
         return;
     case 5:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        /* After the pause: face the other way (half a turn) and chase from piece 0. */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer0 <= 0) {
             t->act[2] = 0;
             t->rot[1] ^= -0x8000;
             show_itself(t);
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82((DrawObjFull *)t);
             Caterpillar_SetMotion((ActorF2 *)t, 3, 0, 16.0f, 0.0f);
         }
         return;
     case 12:
+        /* The same turn round, started elsewhere: the motion, the pause, the half turn, then a one-second wait. */
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = 2 / gFrameStep;
         }
         return;
     case 13:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer0 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = 60 / gFrameStep;
             t->rot[1] ^= -0x8000;
             show_itself(t);
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82((DrawObjFull *)t);
             Caterpillar_SetMotion((ActorF2 *)t, 3, 0, 16.0f, 0.0f);
         }
         return;
     case 14:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer0 <= 0) {
             t->act[2] = 0;
         }
         return;
     case 15:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        /* Wait until it may keep its target. */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (Caterpillar_CanKeepTarget((ActorF2 *)t)) {
             t->act[2] = 0;
         }
         return;
     }
+    /* Piece 1 carries on here: steer. A switched-off feature (0x40) only lets the animation play. */
     if (disabled_feature_query_zero(0x40)) {
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         return;
     }
+    /* A wall in the way: follow the route, taking the next point within 50 of this one. No wall: steer at the
+       target itself, and rest when it should let go and the target is within 200 in its 120-degree view. */
     if (Caterpillar_IsPathBlocked(t, gCaterpillarTarget->kind)) {
         if (s->wasBlocked) {
             gCaterpillarGoalDistance = measure_goal_distance(t);
@@ -218,6 +262,8 @@ void Caterpillar_ChaseTarget(Thing *t) {
         t->goalPos[0] = gCaterpillarTarget->pos[0];
         t->goalPos[2] = gCaterpillarTarget->pos[2];
     }
+    /* Turn round if the goal is behind; else turn toward it (within 180 degrees), and keep the turn so the rest at
+       piece 3 can slow it down over 30 frames. Stop after 5 seconds of chasing. */
     TURN_BACK_IF_BEHIND(m2);
     turn = Enemy_TurnTowardPosF2(t, t->goalPos, t->turnSpeed2, 0x8000, t->unkC84);
     t->rot[1] += turn;
@@ -227,5 +273,5 @@ void Caterpillar_ChaseTarget(Thing *t) {
         stop_crawling(t);
         return;
     }
-    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
 }

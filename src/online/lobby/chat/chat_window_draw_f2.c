@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | online > lobby > chat > chat_window_draw_f2.c */
-/* NETWK.BIN, File 2: drawing the chat window's rows. */
+/* NETWK.BIN, File 2: drawing the chat window's rows. The chat log keeps its last 50 lines in a ring (after line 49
+   comes line 0 again); unkE78 is the first line shown and unkE7C the oldest line the player can scroll back to.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "netwk_front.h"
 #include "netwk_ver.h"
@@ -7,12 +10,22 @@
 
 #pragma push
 #pragma optimization_level 4
-/* Draws the chat window's rows as File 1's ChatWindow_DrawRows does. mode picks the window: 0 ten rows, 1 five rows,
-   2 eleven rows, each at its own height. The gap after the name is half of File 1's.
-   File 2 only. */
-/* match: the game's code needs the compiler's optimization level 4 for this function, and the first line and the
-   row counter set at the end of each half of the if (then the values worked out before the loop sit in a block at
-   the function's end, as the original has them) */
+/* Draws the chat window's rows every frame on the lobby screens that show it (MemberList_DrawTexts,
+   PlazaMenu_DrawPlayerCounts). While the window has the focus the player scrolls the log with the list keys; otherwise
+   the newest lines stay in view. Each row shows the sender's ID and name, then the message (at most 40 letters), each
+   in its own colour. mode picks the window: 0 ten rows from y 84, 1 five rows from y 96, 2 eleven rows from y 100
+   (pixels of the 640-wide layout; rows are 20 apart).
+   Name: worked out from what it does.
+
+   How the games differ: File 1's ChatWindow_DrawRows (chat_window_draw_f1.c) has two sizes (10 or 5 rows) and leaves a
+   gap after the name twice as wide.
+
+   match: the game's code needs the compiler's optimization level 4 for this function, and the first line and the row
+   counter set at the end of each half of the if (then the values worked out before the loop sit in a block at the
+   function's end, as the original has them)
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void ChatWindow_DrawRowsF2(s32 mode) {
     f32 x;
     f32 top;
@@ -34,6 +47,7 @@ void ChatWindow_DrawRowsF2(s32 mode) {
     ui_draw_set_size(0x10);
     width = 16.0f;
     width -= D_00239D7C;
+    /* Where the window's first row is and how many rows it has. */
     switch (mode) {
     case 0:
         top = 84.0f;
@@ -48,6 +62,8 @@ void ChatWindow_DrawRowsF2(s32 mode) {
         rows = 11;
         break;
     }
+    /* The window has the focus: up moves the first line shown back (not past the oldest), the scroll keys move it on
+       (not past the newest page). */
     if (gChatFocus[0] != 0) {
         keys = List_ReadUpKey();
         if (keys) {
@@ -80,6 +96,7 @@ void ChatWindow_DrawRowsF2(s32 mode) {
         line = log->unkE78;
         i = 0;
     } else {
+        /* No focus: show the newest lines (all of them when there are fewer than a window's worth). */
         d = log->next - log->unkE7C;
         if (d < 0) {
             d += 50;
@@ -96,6 +113,7 @@ void ChatWindow_DrawRowsF2(s32 mode) {
         line = log->unkE78;
         i = 0;
     }
+    /* Each row: the sender's ID, a space, the name, two spaces, then the message. */
     for (; i < rows; i++) {
         x = 64.0f;
         z = 0.0f;
@@ -119,6 +137,7 @@ void ChatWindow_DrawRowsF2(s32 mode) {
             ((NetFrontWork *)gNetFront)->chatRowFlag[i] = log->unkE80[line];
             x += width;
         }
+        /* The message, cut at 40 letters. */
         text = log->line[line];
         text[0x28] = 0;
         if (text != NULL) {

@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsffrm_scan2.c */
 /* CRI Sofdec player: the frame's field type, giving it back, counts, and the colour adjustment switch.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsffrm.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
@@ -10,13 +11,18 @@ extern char E301271_mwsffrm_DecideFrmType_Invalid_Pstruct[];
 extern char E1122615_mwPlyRelCurFrm_inv_hn[];
 extern char E202231_mwPlyGetNumSkipDisp_inv_hn[];
 
-/* The frame type: 2 for a frame made of two fields, 0 for a whole one.
+/* Says whether a picture is one whole image (0) or two half-images taken a moment apart and woven together (2), from
+   the decoder's layout details or from the picture's extra data. (A half-image, a "field", is every other line of a
+   picture.) An unknown layout is reported. mwPlyGetCurFrm calls it each time it hands a picture to the game.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwsffrm_DecideFrmType
 int mwsffrm_DecideFrmType(MwsfdPly *ply, SfdFrameInfo *frm) {
     int ret = 0;
 
+    /* The picture's structure: 1, the top half-image only; 2, the bottom one only; 3, a whole picture, woven unless
+       it was taken all at once (progressive_frame); 0 is not a valid value. */
     switch ((unsigned int)frm->picture_structure) {
     case 1:
     case 2:
@@ -38,11 +44,13 @@ int mwsffrm_DecideFrmType(MwsfdPly *ply, SfdFrameInfo *frm) {
     return ret;
 }
 
-/* Keeps the picture attributes of the frame handed out (its structure, chroma format, field order and chroma
-   positions) for SFX.
+/* Keeps the layout details of the picture just handed to the game: whole or halves, colour layout, whether it was
+   taken all at once, which half comes first, whether the first half is shown twice (repeat_first_field), and where
+   the colour points sit. mwPlyGetCurFrm calls it each time it hands a picture to the game.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mwsffrm.c mwply_SetPicInf, the same copy from DW4's own frame layout
+// src: DW4 src/cri/mwsffrm.c mwply_SetPicInf, the same copy from DW4's own frame layout (the same bytes as this function, under the donor's name)
 void mwsffrm_SaveFrmDetail(MwsfdPly *ply, SfdFrameInfo *frm) {
     MwsfdPicInf *pic = &ply->pic;
 
@@ -56,7 +64,8 @@ void mwsffrm_SaveFrmDetail(MwsfdPly *ply, SfdFrameInfo *frm) {
     pic->rsv = 0;
 }
 
-/* Gives the user data of the current frame.
+/* Gives the extra data of the present picture: where it is and how long, in bytes. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c MWSFD_GetPicUsrDat
@@ -68,7 +77,9 @@ void MWSFD_GetPicUsrDat(MwsfdPly *ply, char **ud, int *udsize) {
     *ud = data;
 }
 
-/* 1 when the current frame has user data.
+/* Says whether the present picture has extra data. Out: 1 when it has. mwPlyGetCurFrm's checks ask it each time a
+   picture is handed to the game.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c MWSFD_IsEnablePicUsr
@@ -76,7 +87,10 @@ int MWSFD_IsEnablePicUsr(MwsfdPly *ply) {
     return ply->ud != 0;
 }
 
-/* Gives the current frame back, if it has not been given back yet.
+/* Gives the present picture back to the decoder once the game has drawn it, so its memory can be used again. Giving
+   the same picture back twice does nothing. An invalid player is reported as an error. update_movie calls it every
+   frame (30 a second) after it has drawn the movie's picture.
+   Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwPlyRelCurFrm
@@ -100,8 +114,10 @@ void mwPlyRelCurFrm(MwsfdPly *ply) {
     }
 }
 
-/* The number of the last frame handed out: one more than the frames given back while one is out, otherwise their
-   number; 0 when the counts do not fit.
+/* Gives the number of the last picture handed to the game, from the two counts the player keeps: one more than the
+   count when the count is below the limit; the count itself when they are equal; 0 when the count is above the limit.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c MWSFD_GetLastFrmCnt
@@ -120,7 +136,11 @@ int MWSFD_GetLastFrmCnt(MwsfdPly *ply) {
     return next;
 }
 
-/* How many decoded frames were dropped instead of shown; 0 for a bad handle.
+/* Gives how many decoded pictures were never shown because they were late. 0 with an error report for an invalid
+   player. mwPlyGetNumDropFrm and mwPlyGetPlyInf call it; the game asks mwPlyGetPlyInf every frame while a movie
+   plays.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in mwsffrm_f2.c.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwPlyGetNumSkipDisp
@@ -132,7 +152,9 @@ int mwPlyGetNumSkipDisp(MwsfdPly *ply) {
     return ply->numSkipDisp;
 }
 
-/* Switches the colour adjustment off and has the movie's header read for it again.
+/* Switches a player's colour correction off and marks the movie's header as not yet checked for it. mw_sfd_start_ex
+   calls it each time a movie starts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 void MWSFFRM_ClearColAdj(MwsfdPly *ply) {
@@ -143,7 +165,9 @@ void MWSFFRM_ClearColAdj(MwsfdPly *ply) {
     MWSFSFX_SetColAdj(ply, 0);
 }
 
-/* 1 when the movie's header has been read and asks for the colour adjustment.
+/* Says whether the movie's header has been checked and asks for colour correction. Out: 1 when both. No code in
+   either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 int MWSFD_IsUseColAdj(MwsfdPly *ply) {

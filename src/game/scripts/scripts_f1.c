@@ -1,6 +1,10 @@
 /* FILE 1 ONLY | game > scripts > scripts_f1.c */
-/* File 1 room script ops: flags, map levels, session bytes, sounds, scene routines, room grid objects, item
-   flags and the scene render mask. */
+/* File 1's room script ops (instructions of the small program each room carries to run its events): flags, map
+   floors, room variants, sounds, scene effects, room objects, item places, the render mask, special enemies and
+   partners, plus three enemy steps placed here. Each op gets the numbers after its code (args[0], args[1] ...) and
+   answers 0 to go on, or 2 when an if failed and it jumped.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -77,10 +81,11 @@ void Thanatos_PickActionFromTable();
 extern u8 D_007092B0[][4];
 s8 Actor_FindPlayerBehind(Thing *t);
 
-/* script_op_set_matching_resource_triplet: room script command, set matching resource triplet.
-   Script command: finds the live kind 0x80 node with the given key and sets its mode to 1 with three values;
-   returns 0.
-   File 1 only. */
+/* Room script op 0x3E: finds the zone (kind 0x80) of the item lying in the room with key args[0] and sets its mode to 1
+   with args[1], args[2] and args[3]. Nothing happens in a room with no zones. Returns 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_set_matching_resource_triplet(u16 *args) {
     ResRecord *rec;
     u16 a;
@@ -111,10 +116,11 @@ s32 script_op_set_matching_resource_triplet(u16 *args) {
     return 0;
 }
 
-/* script_op_set_matching_resource_two: room script command, set matching resource two.
-   Script command: finds the live kind 0x80 node with the given key and sets its mode to 2 with three values;
-   returns 0.
-   File 1 only. */
+/* Room script op 0x3F: as op 0x3E, with mode 2. Nothing happens in a room with no zones. Returns 0 (the script goes
+   on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_set_matching_resource_two(u16 *args) {
     ResRecord *rec;
     u16 a;
@@ -145,18 +151,21 @@ s32 script_op_set_matching_resource_two(u16 *args) {
     return 0;
 }
 
-/* script_op_flag_value_adapter: room script command, flag value adapter.
-   Script command: sets a flag in the bounded byte bank.
-   File 1 only. */
+/* Room script op 0x44: sets flag args[0] of the flag bank (FlagBank_Set). Returns 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_flag_value_adapter(u32 *args) {
     FlagBank_Set(args[0]);
     return 0;
 }
 
-/* script_op_condition_byte_flag_bank: room script command, condition byte flag bank.
-   Script condition: skips the following block unless a bit of the byte flag bank is set (or clear, if negated);
-   returns 2 when it skips.
-   File 1 only. */
+/* Room script op 0x49, an if: passes when flag args[0] of the flag bank (D_0048AE10) is set and args[1] is not 0, or is
+   clear and args[1] is 0. When the test fails it skips to the matching else or endif and returns 2 (the script reads on
+   from there); when it passes it returns 0.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_condition_byte_flag_bank(u32 *args) {
     u32 n = args[0];
     s32 v = args[1];
@@ -176,30 +185,39 @@ s32 script_op_condition_byte_flag_bank(u32 *args) {
     return 0;
 }
 
-/* Script command: shows a map level.
-   File 1 only. */
+/* Room script op 0x4C: shows floor args[0] of the map (Map_ShowLevel). Returns 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Script_ShowMapLevel(u32 *args) {
     Map_ShowLevel(args[0]);
     return 0;
 }
 
-/* Script command: stores a byte at an index in the session byte table.
-   File 1 only. */
+/* Room script op 0x5A: sets room args[0]'s variant (which version of the room loads) to args[1]. Returns 0 (the script
+   goes on).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Script_SetRoomVariant(u32 *args) {
     gWorldState.roomVariant[args[0]] = args[1];
     return 0;
 }
 
-/* Script command: forces the player into its terminal state.
-   File 1 only. */
+/* Room script op 0x61: makes player args[0] dead (Player_ForceDead). Returns 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Script_ForcePlayerDead(u32 *args) {
     Player_ForceDead(args[0]);
     return 0;
 }
 
-/* script_op_sound_with_optional_position: room script command, sound with optional position.
-   Script command: plays a sound with no position, at a character's position or at a given position; returns 0.
-   File 1 only. */
+/* Room script op 0x73: plays sound args[0]. args[1] says where from: 0 nowhere in particular, 1 at player args[2] (4 is
+   ours), 2 at the point args[2], args[3], args[4] (game units). Returns 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_sound_with_optional_position(s32 *args) {
     Vec3 p;
     s32 who;
@@ -226,24 +244,31 @@ s32 script_op_sound_with_optional_position(s32 *args) {
     return 0;
 }
 
-/* Script command: calls a scene routine with one parameter.
-   File 1 only. */
+/* Room script op 0xA6: starts scene effect set args[0] (Room_StartEffectSet). Returns 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_call_scene_parameter_577ab0(u32 *args) {
     Room_StartEffectSet(args[0]);
     return 0;
 }
 
-/* Script command: calls a second scene routine with one parameter.
-   File 1 only. */
+/* Room script op 0xA7: ends the effects that carry the flag (Effects_EndFlaggedEffects). Returns 0 (the script goes
+   on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_call_scene_parameter_577b00(u32 *args) {
     Effects_EndFlaggedEffects(args[0]);
     return 0;
 }
 
-/* script_op_condition_strided_plus4: room script command, condition strided plus 4.
-   Script condition: skips the following block unless a bit of a table entry is set (or clear, if negated); returns
-   2 when it skips.
-   File 1 only. */
+/* Room script op 0xB7, an if: passes when bit args[1] of row args[0]'s flag word (D_0048AFB4) is set and args[2] is not
+   0, or is clear and args[2] is 0. When the test fails it skips to the matching else or endif and returns 2 (the script
+   reads on from there); when it passes it returns 0.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_condition_strided_plus4(u32 *args) {
     s32 n = args[0];
     s32 bit = args[1];
@@ -251,7 +276,8 @@ s32 script_op_condition_strided_plus4(u32 *args) {
     s32 bits;
 
     gScript.ifDepth[(u8)gScript.cur]++;
-    /* match: the flags are read into a local first, for the and's operand order. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the flags are read into
+       a local first, for the and's operand order. */
     if (v != 0) {
         bits = D_0048AFB4[n].bits;
         if ((bits & (1 << bit)) == 0) {
@@ -268,23 +294,29 @@ s32 script_op_condition_strided_plus4(u32 *args) {
     return 0;
 }
 
-/* Script command: enables a room grid object and rebuilds the room's collision.
-   File 1 only. */
+/* Room script op 0xC0: switches on room object args[0] (a thing you can push or stand on) and rebuilds the room's
+   collision. Returns 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Script_EnableGrid(s8 *args) {
     Grid_EnableById(args[0]);
     return 0;
 }
 
-/* Script command: disables a room grid object.
-   File 1 only. */
+/* Room script op 0xC1: switches off room object args[0]. Returns 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Script_DisableGrid(s8 *args) {
     Grid_Disable(args[0]);
     return 0;
 }
 
-/* script_op_clear_resource_flag10: room script command, clear resource flag 10.
-   Script command: clears flag 0x10 on the active room slot with the given id.
-   File 1 only. */
+/* Room script op 0xC6: clears flag 0x10 of the room object with id args[0] (0 to 31). Returns 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_clear_resource_flag10(u32 *args) {
     s16 i;
     ExtraSlot *s;
@@ -302,9 +334,10 @@ s32 script_op_clear_resource_flag10(u32 *args) {
     return 0;
 }
 
-/* script_op_set_resource_flag20: room script command, set resource flag 20.
-   Script command: sets flag 0x20 on the active room slot with the given id.
-   File 1 only. */
+/* Room script op 0xC7: sets flag 0x20 of the room object with id args[0] (0 to 31). Returns 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_set_resource_flag20(u32 *args) {
     s16 i;
     ExtraSlot *s;
@@ -322,29 +355,38 @@ s32 script_op_set_resource_flag20(u32 *args) {
     return 0;
 }
 
-/* Script command: clears one bit of the upper scene render mask.
-   File 1 only. */
+/* Room script op 0xF0: clears bit args[0] of the upper render mask, which picks the room parts drawn. Returns 0 (the
+   script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_word_adapter_5dcb60(u32 *args) {
     Render_ClearUpperMaskBit(args[0]);
     return 0;
 }
 
-/* Script command: sets one bit of the upper scene render mask.
-   File 1 only. */
+/* Room script op 0xF1: sets bit args[0] of the upper render mask. Returns 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_word_adapter_5dcb90(u32 *args) {
     Render_SetUpperMaskBit(args[0]);
     return 0;
 }
 
-/* Script command: stores its first argument in a global halfword; returns 0.
-   File 1 only. */
+/* Room script op 0xF7: stores args[0] in the halfword at 0x470928. Returns 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_store_global_halfword_49f788(u32 *args) {
     D_00470928[0] = args[0];
     return 0;
 }
 
-/* Script command: stores a byte in one actor's field at 0x54D.
-   File 1 only. */
+/* Room script op 0x103: sets player args[0]'s form byte (0x54D) to args[1]. Returns 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_store_actor_byte54d(u32 *args) {
     u8 v = args[1];
 
@@ -352,9 +394,11 @@ s32 script_op_store_actor_byte54d(u32 *args) {
     return 0;
 }
 
-/* script_op_set_actor_target_transform: room script command, set actor target transform.
-   Script command: stores a target position and facing in an actor (4 means the selected one).
-   File 1 only. */
+/* Room script op 0x106: sets where player args[0] (4 is ours) stands to go through a door, the point args[1], args[2],
+   args[3] (game units), and the way they face, args[4] (0x1000 is a full turn). Returns 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_set_actor_target_transform(u32 *args) {
     s32 id;
     DrawObjFull *o;
@@ -371,9 +415,11 @@ s32 script_op_set_actor_target_transform(u32 *args) {
     return 0;
 }
 
-/* script_op_set_selected_actor_flag400: room script command, set selected actor flag 400.
-   Script command: sets flag 0x400 on the selected actor and closes the gameplay interface.
-   File 1 only. */
+/* Room script op 0x108: gives our character flag 0x400, stops the map and the status screen opening (bits 1 and 2 of
+   D_0048C019) and closes the status screen. Returns 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_set_selected_actor_flag400(u32 *args) {
     gPlayers[gGamePlayerNo[0]].flags |= 0x400;
     D_0048C019[0] |= 3;
@@ -381,9 +427,10 @@ s32 script_op_set_selected_actor_flag400(u32 *args) {
     return 0;
 }
 
-/* script_op_set_bounded_actor_flag80000: room script command, set bounded actor flag 80000.
-   Script command: sets flag 0x80000 on one of the four player actors (4 means the selected one).
-   File 1 only. */
+/* Room script op 0x10B: gives player args[0] (4 is ours) flag 0x80000. Returns 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_set_bounded_actor_flag80000(u32 *args) {
     u32 n = args[0];
 
@@ -396,9 +443,12 @@ s32 script_op_set_bounded_actor_flag80000(u32 *args) {
     return 0;
 }
 
-/* script_op_condition_selected_actor: room script command, condition selected actor.
-   Script condition: skips the false branch when the selected actor has flag 0x80 set.
-   File 1 only. */
+/* Room script op 0x159, an if: with args[0] 0 it fails when our character has status bit 0x80 (in no state to act); any
+   other args[0] always passes. When the test fails it skips to the matching else or endif and returns 2 (the script
+   reads on from there); when it passes it returns 0.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_condition_selected_actor(u32 *args) {
     s32 v = args[0];
 
@@ -412,9 +462,13 @@ s32 script_op_condition_selected_actor(u32 *args) {
     return 0;
 }
 
-/* Scr_ArmType33Enemies: room script command, arm type 33 records in two pools.
-   Arms the type 0x33 enemies with this owner id in the room records and on the actors already in play.
-   File 1 only. */
+/* Room script op 0x160: sets up the enemies of type 0x33 that belong to owner args[0] and are not set up yet: health
+   args[2], radius args[3] (game units), mode args[4], value args[1]. Both the enemy set records and the enemies already
+   out get it; those out also get the radius on their first hit sphere and start action 1. Nothing happens for an owner
+   or health of 0 or less. Returns 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Scr_ArmType33Enemies(u32 *args) {
     u16 id;
     u32 value;
@@ -457,10 +511,11 @@ s32 Scr_ArmType33Enemies(u32 *args) {
     return 0;
 }
 
-/* script_op_set_armed_type33_toggle: room script command, set armed type 33 toggle.
-   Script command: switches the armed type 0x33 enemies with the given id on or off, in the room's records and in the
-   things placed from them.
-   File 1 only. */
+/* Room script op 0x162: switches the set-up type 0x33 enemies of owner args[0] on (args[1] bit 0 set) or off, in the
+   enemy set records and on those already out. Returns 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_set_armed_type33_toggle(u8 *args) {
     u8 id;
     Thing *t;
@@ -493,32 +548,40 @@ s32 script_op_set_armed_type33_toggle(u8 *args) {
     return 0;
 }
 
-/* script_op_resource_signed_byte_adapter: room script command, resource signed byte adapter.
-   Script command: sets or clears the glint on an item place.
-   File 1 only. */
+/* Room script op 0x171: the other glint switch of item place args[0] (ItemPlace_SetNoGlint, with args[1]). Returns 0
+   (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_resource_signed_byte_adapter(s16 *args) {
     ItemPlace_SetNoGlint(args[0], FIELD(args, s8, 4));
     return 0;
 }
 
-/* script_op_secondary_noop_192: room script command, secondary noop 192.
-   Returns 0.
-   File 1 only. */
+/* Room script op 0x192: does nothing. Returns 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_secondary_noop_192(void) {
     return 0;
 }
 
-/* Script command: clears the local player's ownership in the registry.
-   File 1 only. */
+/* Room script op 0x193: drops what our game owns in the registry (invalidate_local_registry_ownership). Returns 0 (the
+   script goes on).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Script_InvalidateRegistryOwnership(u32 *args) {
     invalidate_local_registry_ownership();
     return 0;
 }
 
-/* script_op_warp_partner_to_room: room script command, warp partner to room.
-   Script op 0x1A2: moves a player character to a room and place, restarts its state and binds the route to it (or
-   refreshes its room transition).
-   File 1 only. */
+/* Room script op 0x1A2: moves computer-controlled partner args[0] to room args[1], entry point args[2], starts it
+   afresh standing still, and sets it walking the way from there when one is known; then it enters or leaves the room. A
+   partner moved to a room other than ours is hidden. Returns 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_warp_partner_to_room(s32 *args) {
     DrawObjFull *o;
     s32 room;
@@ -536,19 +599,21 @@ s32 script_op_warp_partner_to_room(s32 *args) {
     copy_single_room_node_xyz(o->pos, room, place);
     Partner_SetGoal(o, 0);
     Partner_SetAction(o, 0);
+    /* Not in our room: hide it, with no fade. */
     if (o->room != gOptionsRoom[0]) {
-        o->visible = 0;
+        o->visible = 0; /* not drawn */
         o->flags &= 0xFFFF3FFF;
         o->fadeStep = 0;
         o->fadeTime = 0;
         o->fadeColor = -1;
     }
-    o->motionKind = 0;
+    o->motionKind = 0; /* what others see it doing: nothing special */
     o->act[0] = 1;
     o->act[1] = 0;
     o->act[2] = 0;
     o->act[3] = 0;
-    Char_SaveStart(o);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    /* Find the way on from this entry point and start along it. */
     move = func_00829690(room, place);
     if (move != -1) {
         o->moveWay = move;
@@ -562,10 +627,12 @@ s32 script_op_warp_partner_to_room(s32 *args) {
     return 0;
 }
 
-/* script_op_set_partner_action: room script command, set partner action.
-   Script op 0x1A3: sets a player character's scripted action and heading, restarts its state and, for another room's
-   character, plays the reaction when the action is 0x25.
-   File 1 only. */
+/* Room script op 0x1A3: gives computer-controlled partner args[0] reaction args[1] and heading args[2] (0x1000 is a
+   full turn), starting it afresh. A partner in another room is hidden, and, when it is not player 0, reaction 0x25
+   starts at once. Returns 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_set_partner_action(s32 *args) {
     DrawObjFull *o;
     s32 who = args[0];
@@ -579,20 +646,21 @@ s32 script_op_set_partner_action(s32 *args) {
     }
     o->reactionPending = 1;
     o->reaction = reaction;
-    o->unk92 = heading;
+    o->rot[1] = heading;
+    /* Not in our room: hide it, with no fade. */
     if (o->room != gOptionsRoom[0]) {
-        o->visible = 0;
+        o->visible = 0; /* not drawn */
         o->flags &= 0xFFFF3FFF;
         o->fadeStep = 0;
         o->fadeTime = 0;
         o->fadeColor = -1;
     }
-    o->motionKind = 0;
+    o->motionKind = 0; /* what others see it doing: nothing special */
     o->act[0] = 1;
     o->act[1] = 0;
     o->act[2] = 0;
     o->act[3] = 0;
-    Char_SaveStart(o);
+    Char_SaveStart(o); /* remember where it stands as this begins */
     if (who != 0) {
         if (gOptionsRoom[0] != o->room) {
             switch (reaction) {
@@ -608,8 +676,10 @@ s32 script_op_set_partner_action(s32 *args) {
 }
 
 /* Picks the actor's target and, when found, runs Thanatos_PickActionFromTable on it; otherwise sets the stop bit and
-   runs the handler for the actor's substate.
-   File 1 only. */
+   runs the handler for the actor's substate. Runs every frame while the enemy is in that action; it looks 0xFA (250)
+   game units out.
+   Games: File 1 only.
+   Versions: Japanese. */
 void func_006D1150(Thing *t) {
     if (Enemy_PickTarget(t, 0xFA) != 0) {
         Thanatos_PickActionFromTable(t);
@@ -620,8 +690,9 @@ void func_006D1150(Thing *t) {
 }
 
 /* Copies the target's position into the actor's route and runs the handler for its substate; without a target runs
-   Enemy_RecoverFromHit instead.
-   File 1 only. */
+   Enemy_RecoverFromHit instead. Runs every frame while the enemy chases.
+   Games: File 1 only.
+   Versions: Japanese. */
 void func_006D20F0(Thing *t) {
     if ((D_0023C028 = t->target) == NULL) {
         Enemy_RecoverFromHit();
@@ -631,9 +702,10 @@ void func_006D20F0(Thing *t) {
     D_0023B3A0[t->act[1]](t);
 }
 
-/* Picks a new action for the 0x6D3A80 actor from the table row the dice choose, after the actor's own set-up, and
-   arms its wait.
-   File 1 only. */
+/* Picks a new action for the 0x6D3A80 actor from the table row the dice choose, after the actor's own set-up, and arms
+   its wait. The wait is one of four from D_0023B3D0, divided by the frame step.
+   Games: File 1 only.
+   Versions: Japanese. */
 void func_006D3A80(Thing *t) {
     s32 i;
 

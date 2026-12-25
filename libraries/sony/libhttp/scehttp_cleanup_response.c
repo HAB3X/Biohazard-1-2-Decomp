@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c). HTTP client library: connections, request building and
    sending, response parsing (status line, headers, Keep-Alive, Content-Length and chunked bodies), redirects, and the
    library tables and settings.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <ctype.h>
 #include <pthread.h>
@@ -13,10 +14,12 @@
 #include <unistd.h>
 #include "http/scehttp_2.h"
 
-/* Frees the response (header list, buffers) and clears the counters; with
-   full also the thread-specific timer/abort values and sent.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Empties the reply record of a web connection: frees the headers, the status words and the body, and zeroes the
+   counts. In: `conn`. Out: 0. transaction (http_client.c) calls it before each new reply, and sceHTTPCleanUpResponse
+   when the game is done with a reply.
+   Name: Sony's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c http_cleanup_response_impl
 int cleanup_response(struct sceHTTPClient *conn) {
     conn->response.status_code = 0;

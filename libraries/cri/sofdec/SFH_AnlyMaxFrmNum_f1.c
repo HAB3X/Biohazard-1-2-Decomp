@@ -2,6 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyMaxFrmNum_f1.c */
 /* CRI Sofdec movies: the frame count in a movie header.
    From a matched decomp.me scratch (decomp.me/scratch/LfmQx).
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 #define TRUE	(1)
 
@@ -57,7 +58,11 @@ typedef struct {
     Sint32 sfm_version;
 } SfhObj;
 
-/* Reads the movie's maximum frame number. 0 when the header is not one this version reads.
+/* Reads the movie's picture count from a movie file's header (CRI's name for it: the largest picture number). Runs when
+   the movie player works out a movie's total number of pictures, which it takes this to be (mwsffrm_AnalyTotalFrm). In:
+   the header reader's record; where to put the answer. Out: 1 when read; 0 when the header is not a version this
+   library reads.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME LfmQx.c SFH_AnlyMaxFrmNum

@@ -4,7 +4,8 @@
    SSL_CTX_free: drops a reference to a context and, with the last, flushes its session cache and frees what it
    holds.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCE720.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/mem.h"
 #include "http/ssl_lifetime.h"
@@ -31,6 +32,10 @@ extern void lh_free(void *);
 
 extern void SSLCERT_STORE_free(void *);
 
+/* Lets go of a secure-connection settings record: counts one user out and, when nobody is left, frees its saved
+   sessions, certificate store, lists and keys.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCE720.c func_00BCE720
 void SSL_CTX_free(SSL_CTX *ctx) {
     STACK *methods = get_sslc_global()->contextMethods;

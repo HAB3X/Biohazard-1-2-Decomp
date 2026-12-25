@@ -1,9 +1,14 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | engine > models and animation > chunk.c */
-/* Model files: a header {flags, count, ?} and count chunks {u8 type, ..., count at 4, size at 8,
-   data at 0xC}. Type 0 holds the bone tree's roots, the others bones ({?, ?, child, sibling, ...})
-   and so on; type 9 and 10 are tables of sub-chunks. MW only knows a callee's registers when it
-   is defined before the caller, so the functions stay in address order. */
+/* Reading Capcom's model files, the same library code Monster Hunter uses ("// src:" lines give the Monster Hunter
+   function each one matches). Three file kinds come from the disc: AAN, a motion file (how a model moves); AHI, a
+   skeleton file (a model's bones and how they hang together); AMO, a model file (its shapes, materials and textures).
+   Each file is a header and then chunks, each with a type, a count and a size, so the next chunk is found by adding the
+   size. These functions find a chunk, count things and copy them into the forms the drawing code uses. Words such as
+   bone, vertex and matrix are in docs/GLOSSARY.md. The functions stay in address order: the compiler only knows which
+   registers a function uses when it was written above its caller.
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
 #include "system.h"
 #include "chunk_decls.h"
@@ -175,16 +180,18 @@ static s32 ConvertModelMeshAMO_NormalModel(MeshOut *out, WChunkFile *m);
 static s32 ConvertModelMeshAMO_WeightModel(MeshOut *out, WChunkFile *m);
 
 // src: MH1-SYM 0x0018F0B0
-/* GetFileHeadAAN: get file head AAN (motion file).
-   Returns the start of a motion (AAN) file, which is its header.
-   Both games. */
+/* GetFileHeadAAN: the start of a motion file, which is its header (AAN: motion file).
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese. */
 static Chunk *GetFileHeadAAN(void *p) {
     return p;
 }
 
-/* GetModelHeadAAN: get model head AAN (motion file).
-   Motion n's chunk.
-   Both games. */
+/* GetModelHeadAAN: finds model n's part of a motion file, by stepping over the parts before it (AAN: motion file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 MotionFileTrack *GetModelHeadAAN(void *p, s32 n) {
     s32 i;
     u8 *h = (u8 *)GetFileHeadAAN(p);
@@ -198,10 +205,12 @@ MotionFileTrack *GetModelHeadAAN(void *p, s32 n) {
     return t;
 }
 
-/* The loop time (0 and 0 when the motions don't loop). */
 // src: MH1 0x0018F180
-/* Reports whether a motion file loops and, if it does, gives its loop frame.
-   Both games. */
+/* plGetLoopInfoAan: answers 1 when a motion file loops, with its loop frame in *loop; else 0 (pl: Capcom's shared
+   library; AAN: motion file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 s32 plGetLoopInfoAan(void *p, f32 *loop) {
     MotionFile *f = (MotionFile *)GetFileHeadAAN(p);
 
@@ -217,11 +226,12 @@ s32 plGetLoopInfoAan(void *p, f32 *loop) {
     return r;
 }
 
-/* The bytes the loaded motions take. */
 // src: MH1 0x0018F1D0
-/* plGetMotionSetSizeFromAAN: Capcom's shared library, get motion set size from AAN (motion file).
-   Adds up the bytes a motion file's models need once loaded: a header per model plus its tracks.
-   Both games. */
+/* plGetMotionSetSizeFromAAN: adds up the bytes a motion file needs once loaded, a header for each model plus its tracks
+   (pl: Capcom's shared library; AAN: motion file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 s32 plGetMotionSetSizeFromAAN(void *p) {
     MotionFileTrack *m;
     s32 i;
@@ -237,9 +247,12 @@ s32 plGetMotionSetSizeFromAAN(void *p) {
     return size;
 }
 
-/* plCreateMotionSetFromAAN: Capcom's shared library, create motion set from AAN (motion file).
-   Load the file's motions to mem (MotionHdr in out).
-   Both games. */
+/* plCreateMotionSetFromAAN: loads every motion of a motion file into memory at mem, ready to play, and puts its header
+   in out (pl: Capcom's shared library; AAN: motion file). It notes each motion's first and last key time and whether it
+   loops. Its links are kept as distances from mem, so the block can be moved. Always answers 1.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 s32 plCreateMotionSetFromAAN(MotionHdr *out, u32 mem, void *p) {
     s32 i;
     f32 start;
@@ -251,6 +264,7 @@ s32 plCreateMotionSetFromAAN(MotionHdr *out, u32 mem, void *p) {
     MotionAnim **a;
     s32 n;
 
+    /* Set up the memory the motions go in, and the header. */
     gMotionLoadBase = mem;
     plFCVSetBaseAddress(mem);
     fmsInitialize(&fms, mem, size, 1);
@@ -264,6 +278,7 @@ s32 plCreateMotionSetFromAAN(MotionHdr *out, u32 mem, void *p) {
     h->size = size;
     a = (MotionAnim **)h->anims;
     start = D_00239E08;
+    /* Each model's motion, keeping the earliest start and latest end. */
     for (i = 0; i < n; i++) {
         *a = (MotionAnim *)fmsAllocMemory(&fms, 8, 0);
         plCreateMotionFromAAN(*a, p, i);
@@ -279,6 +294,7 @@ s32 plCreateMotionSetFromAAN(MotionHdr *out, u32 mem, void *p) {
     }
     h->start = start;
     h->end = end;
+    /* Whether it loops, and from which frame. */
     if (plGetLoopInfoAan(p, &loop) != 0) {
         h->flags |= 0x8000;
         h->loop = loop;
@@ -286,6 +302,7 @@ s32 plCreateMotionSetFromAAN(MotionHdr *out, u32 mem, void *p) {
         h->flags &= 0x7FFF;
         *(s32 *)&h->loop = 0;
     }
+    /* Turn the links into distances from mem. */
     for (i = 0; i < n; i++) {
         ((u32 *)h->anims)[i] -= gMotionLoadBase;
     }
@@ -295,9 +312,11 @@ s32 plCreateMotionSetFromAAN(MotionHdr *out, u32 mem, void *p) {
     return 1;
 }
 
-/* plCreateMotionFromAAN: Capcom's shared library, create motion from AAN (motion file).
-   Motion n into a.
-   Both games. */
+/* plCreateMotionFromAAN: loads motion n of a motion file into a, by the file's kind (1 or 2) (pl: Capcom's shared
+   library; AAN: motion file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 void plCreateMotionFromAAN(MotionAnim *a, void *p, s32 n) {
     MotionFileTrack *m;
     MotionFile *f;
@@ -328,8 +347,11 @@ void plCreateMotionFromAAN(MotionAnim *a, void *p, s32 n) {
     }
 }
 
-/* A motion's tracks (unused ones kind 0x20).
-   Both games. */
+/* Loads one motion's tracks (SRT: scale, rotate, translate, the three ways a bone can change). Each track used gets its
+   keys and its way of moving between keys (one of nine); tracks not used are marked kind 0x20.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 void plCreateMotionFromAANSub_SRT(void *p, MotionAnim *a, MotionFileTrack *m, s32 unused) {
     MotionTrack *tracks;
     MotionFileTrack *t;
@@ -386,11 +408,13 @@ void plCreateMotionFromAANSub_SRT(void *p, MotionAnim *a, MotionFileTrack *m, s3
     a->tracks -= gMotionLoadBase;
 }
 
-/* A track's keys, by kind. */
 // src: MH1 0x0018F9F0
-/* Copies one track's keys out of a motion file, using the copier for the track's key format (linear, hermite or
-   complex; 32-bit or 16-bit).
-   Both games. */
+/* plCreateFcurveDataAAN: copies one track's keys out of a motion file, using the copier for its key format (pl:
+   Capcom's shared library; Fcurve: a track of keys over time; AAN: motion file). The formats: straight lines, smooth
+   curves (hermite) or both (complex), in 32-bit or 16-bit numbers.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 void plCreateFcurveDataAAN(MotionFileTrack *t, MotionTrack *k) {
     switch ((t->type & 0xFF0000) >> 16) {
     case 0x21:
@@ -414,10 +438,12 @@ void plCreateFcurveDataAAN(MotionFileTrack *t, MotionTrack *k) {
     }
 }
 
-/* Keys of two floats. */
 // src: MH1 0x0018FAC0
-/* Copies a track's 32-bit linear keys (time and value) into newly allocated key memory.
-   Both games. */
+/* plCreateFcurveDataAAN_Linear: copies a track's 32-bit straight-line keys (a time and a value each) into new key
+   memory (pl: Capcom's shared library; Fcurve: a track of keys over time; AAN: motion file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 void plCreateFcurveDataAAN_Linear(MotionFileTrack *t, MotionTrack *k) {
     f32 *src = (f32 *)((u8 *)t + 0xC);
     f32 *dst;
@@ -437,10 +463,12 @@ void plCreateFcurveDataAAN_Linear(MotionFileTrack *t, MotionTrack *k) {
     k->keys -= gMotionLoadBase;
 }
 
-/* Keys of four floats. */
 // src: MH1 0x0018FB70
-/* Copies a track's 32-bit hermite keys (four floats each) into newly allocated key memory.
-   Both games. */
+/* plCreateFcurveDataAAN_Hermite: copies a track's 32-bit smooth-curve keys (four numbers each) into new key memory
+   (pl: Capcom's shared library; Fcurve: a track of keys over time; AAN: motion file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 void plCreateFcurveDataAAN_Hermite(MotionFileTrack *t, MotionTrack *k) {
     f32 *src = (f32 *)((u8 *)t + 0xC);
     f32 *dst;
@@ -462,10 +490,12 @@ void plCreateFcurveDataAAN_Hermite(MotionFileTrack *t, MotionTrack *k) {
     k->keys -= gMotionLoadBase;
 }
 
-/* Keys of a word and four floats. */
 // src: MH1 0x0018FC30
-/* Copies a track's 32-bit complex keys (five words each) into newly allocated key memory.
-   Both games. */
+/* plCreateFcurveDataAAN_Complex: copies a track's 32-bit keys of either kind (five words each) into new key memory
+   (pl: Capcom's shared library; Fcurve: a track of keys over time; AAN: motion file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 void plCreateFcurveDataAAN_Complex(MotionFileTrack *t, MotionTrack *k) {
     f32 *src = (f32 *)((u8 *)t + 0xC);
     f32 *dst;
@@ -488,10 +518,12 @@ void plCreateFcurveDataAAN_Complex(MotionFileTrack *t, MotionTrack *k) {
     k->keys -= gMotionLoadBase;
 }
 
-/* Keys of two halves. */
 // src: MH1 0x0018FD00
-/* Copies a track's 16-bit linear keys into newly allocated key memory.
-   Both games. */
+/* plCreateFcurveDataAAN_LinearShort: copies a track's 16-bit straight-line keys into new key memory (pl: Capcom's
+   shared library; Fcurve: a track of keys over time; AAN: motion file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 void plCreateFcurveDataAAN_LinearShort(MotionFileTrack *t, MotionTrack *k) {
     u16 *src = (u16 *)((u8 *)t + 0xC);
     u16 *dst;
@@ -511,10 +543,12 @@ void plCreateFcurveDataAAN_LinearShort(MotionFileTrack *t, MotionTrack *k) {
     k->keys -= gMotionLoadBase;
 }
 
-/* Keys of four halves. */
 // src: MH1 0x0018FDB0
-/* Copies a track's 16-bit hermite keys into newly allocated key memory.
-   Both games. */
+/* plCreateFcurveDataAAN_HermiteShort: copies a track's 16-bit smooth-curve keys into new key memory (pl: Capcom's
+   shared library; Fcurve: a track of keys over time; AAN: motion file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 void plCreateFcurveDataAAN_HermiteShort(MotionFileTrack *t, MotionTrack *k) {
     u16 *src = (u16 *)((u8 *)t + 0xC);
     u16 *dst;
@@ -536,10 +570,12 @@ void plCreateFcurveDataAAN_HermiteShort(MotionFileTrack *t, MotionTrack *k) {
     k->keys -= gMotionLoadBase;
 }
 
-/* Keys of a word and four halves. */
 // src: MH1 0x0018FE70
-/* Copies a track's 16-bit complex keys into newly allocated key memory.
-   Both games. */
+/* plCreateFcurveDataAAN_ComplexShort: copies a track's 16-bit keys of either kind into new key memory (pl: Capcom's
+   shared library; Fcurve: a track of keys over time; AAN: motion file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 void plCreateFcurveDataAAN_ComplexShort(MotionFileTrack *t, MotionTrack *k) {
     u16 *src = (u16 *)((u8 *)t + 0xC);
     u16 *dst;
@@ -562,11 +598,11 @@ void plCreateFcurveDataAAN_ComplexShort(MotionFileTrack *t, MotionTrack *k) {
     k->keys -= gMotionLoadBase;
 }
 
-/* The motion's last key time over its tracks. */
 // src: MH1 0x0018FF40
-/* plAANGetMotionEndTime: Capcom's shared library, AAN (motion file) get motion end time.
-   Returns the latest end time among a motion's tracks.
-   Both games. */
+/* plAANGetMotionEndTime: the latest end time among a motion's tracks (pl: Capcom's shared library; AAN: motion file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 f32 plAANGetMotionEndTime(MotionAnim *a) {
     f32 t = 0.0f;
     f32 v;
@@ -581,11 +617,12 @@ f32 plAANGetMotionEndTime(MotionAnim *a) {
     return t;
 }
 
-/* Its first key time. */
 // src: MH1 0x0018FFE0
-/* plAANGetMotionStartTime: Capcom's shared library, AAN (motion file) get motion start time.
-   Returns the earliest start time among a motion's tracks.
-   Both games. */
+/* plAANGetMotionStartTime: the earliest start time among a motion's tracks (pl: Capcom's shared library; AAN: motion
+   file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 f32 plAANGetMotionStartTime(MotionAnim *a) {
     f32 t = D_00239E08;
     f32 v;
@@ -601,18 +638,20 @@ f32 plAANGetMotionStartTime(MotionAnim *a) {
 }
 
 // src: MH1 0x00190080
-/* plAANGetModelNum: Capcom's shared library, AAN (motion file) get model count.
-   Returns how many models a motion file animates.
-   Both games. */
+/* plAANGetModelNum: how many models a motion file moves (pl: Capcom's shared library; Num: count; AAN: motion file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 s32 plAANGetModelNum(void *p) {
     return GetFileHeadAAN(p)->count;
 }
 
-/* Chunk count. */
 // src: MH1 0x001900A0
-/* plAHIGetModelNum: Capcom's shared library, AHI (skeleton file) get model count.
-   Returns how many models a skeleton (AHI) file holds, not counting its trailing marker chunk.
-   Both games. */
+/* plAHIGetModelNum: how many models (bones) a skeleton file holds, not counting its end marker (pl: Capcom's shared
+   library; Num: count; AHI: skeleton file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 s32 plAHIGetModelNum(void *p) {
     ChunkFile *f = GetFileHeadAHI(p);
     s32 n = f->count;
@@ -623,11 +662,12 @@ s32 plAHIGetModelNum(void *p) {
     return n;
 }
 
-/* Root count. */
 // src: MH1 0x001900E0
-/* plAHIGetTreeNum: Capcom's shared library, AHI (skeleton file) get tree count.
-   Returns how many bone trees a skeleton file holds.
-   Both games. */
+/* plAHIGetTreeNum: how many bone trees a skeleton file holds (pl: Capcom's shared library; Num: count; AHI: skeleton
+   file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 s32 plAHIGetTreeNum(ChunkFile *f) {
     Chunk *c = GetDataHeadAHI(f, 0);
 
@@ -637,11 +677,12 @@ s32 plAHIGetTreeNum(ChunkFile *f) {
     return 0;
 }
 
-/* Root n's bone. */
 // src: MH1 0x00190110
-/* plAHIGetTreeRootModel: Capcom's shared library, AHI (skeleton file) get tree root model.
-   Returns the model number at the root of bone tree n, or -1 when there is none.
-   Both games. */
+/* plAHIGetTreeRootModel: the bone at the root of bone tree n, or -1 when there is none (pl: Capcom's shared library;
+   AHI: skeleton file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 s32 plAHIGetTreeRootModel(ChunkFile *f, u32 n) {
     Chunk *c = GetDataHeadAHI(f, 0);
 
@@ -651,19 +692,21 @@ s32 plAHIGetTreeRootModel(ChunkFile *f, u32 n) {
     return -1;
 }
 
-/* The size of root n's tree. */
 // src: MH1 0x00190170
-/* plAHIGetTreeModelNum: Capcom's shared library, AHI (skeleton file) get tree model count.
-   Counts the models in bone tree n.
-   Both games. */
+/* plAHIGetTreeModelNum: how many bones bone tree n has (pl: Capcom's shared library; Num: count; AHI: skeleton file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 static s32 plAHIGetTreeModelNum(ChunkFile *f, u32 n) {
     return plAHIGetTreeModelNum2(f, plAHIGetTreeRootModel(f, n));
 }
 
 // src: MH1 0x001901A0
-/* plAHIGetTreeModelNum2: Capcom's shared library, AHI (skeleton file) get tree model count 2.
-   Counts the models in the tree below one bone.
-   Both games. */
+/* plAHIGetTreeModelNum2: how many bones hang below one bone, itself included (pl: Capcom's shared library; Num: count;
+   AHI: skeleton file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 static s32 plAHIGetTreeModelNum2(ChunkFile *f, s32 bone) {
     tree_model_num = 0;
     GetTreeModelNum(f, bone);
@@ -671,9 +714,11 @@ static s32 plAHIGetTreeModelNum2(ChunkFile *f, s32 bone) {
 }
 
 // src: MH1 0x001901C0
-/* GetTreeModelNum: get tree model count.
-   Adds one for this bone, then walks its child and sibling links.
-   Both games. */
+/* GetTreeModelNum: counts one for this bone, then goes on through its child and its sibling (the next bone at the same
+   level), adding to the count.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 static void GetTreeModelNum(ChunkFile *f, s32 bone) {
     s32 *b;
 
@@ -688,18 +733,20 @@ static void GetTreeModelNum(ChunkFile *f, s32 bone) {
 }
 
 // src: MH1-SYM 0x00190230
-/* GetFileHeadAHI: get file head AHI (skeleton file).
-   Returns the start of a skeleton (AHI) file, which is its header.
-   Both games. */
+/* GetFileHeadAHI: the start of a skeleton file, which is its header (AHI: skeleton file).
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese. */
 static ChunkFile *GetFileHeadAHI(void *p) {
     return p;
 }
 
-/* The first chunk of this type. */
 // src: MH1-SYM 0x00190240
-/* GetDataHeadAHI: get data head AHI (skeleton file).
-   Finds the first chunk of the given type in a skeleton file; NULL when there is none.
-   Both games. */
+/* GetDataHeadAHI: finds the first chunk of the type in a skeleton file, or NULL when there is none (AHI: skeleton
+   file).
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese. */
 Chunk *GetDataHeadAHI(ChunkFile *f, s32 type) {
     u32 i;
     u32 n = GetFileHeadAHI(f)->count;
@@ -714,11 +761,12 @@ Chunk *GetDataHeadAHI(ChunkFile *f, s32 type) {
     return NULL;
 }
 
-/* The n-th chunk that isn't a type 0 one. */
 // src: MH1-SYM 0x001902B0
-/* GetModelDataHeadAHI: get model data head AHI (skeleton file).
-   Finds model chunk n, counting only the chunks whose type is not 0.
-   Both games. */
+/* GetModelDataHeadAHI: finds bone chunk n of a skeleton file, counting only the chunks whose type is not 0 (AHI:
+   skeleton file).
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese. */
 Chunk *GetModelDataHeadAHI(ChunkFile *f, u32 n) {
     u32 k = 0;
     u32 i;
@@ -739,11 +787,11 @@ Chunk *GetModelDataHeadAHI(ChunkFile *f, u32 n) {
     return NULL;
 }
 
-/* Bone n's data. */
 // src: MH1 0x00190340
-/* GetModelDataAHI: get model data AHI (skeleton file).
-   Returns the data of model chunk n, or NULL.
-   Both games. */
+/* GetModelDataAHI: the data of bone chunk n, or NULL (AHI: skeleton file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 static void *GetModelDataAHI(ChunkFile *f, u32 n) {
     Chunk *c = GetModelDataHeadAHI(f, n);
 
@@ -753,11 +801,12 @@ static void *GetModelDataAHI(ChunkFile *f, u32 n) {
     return NULL;
 }
 
-/* The size of root's skeleton (0x10 + 0x40 per bone). */
 // src: MH1 0x00190370
-/* plGetInitMotionSetSizeFromAHI: Capcom's shared library, get set up motion set size from AHI (skeleton file).
-   Returns the bytes the initial pose of one bone tree needs: 0x40 per model plus a 0x10-byte header.
-   Both games. */
+/* plGetInitMotionSetSizeFromAHI: the bytes one bone tree's starting pose needs: 0x40 a bone and a 16-byte header
+   (pl: Capcom's shared library; AHI: skeleton file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 static s32 plGetInitMotionSetSizeFromAHI(ChunkFile *f, s32 root) {
     if (root >= plAHIGetTreeNum(f)) {
         return 0;
@@ -765,9 +814,13 @@ static s32 plGetInitMotionSetSizeFromAHI(ChunkFile *f, s32 root) {
     return (plAHIGetTreeModelNum(f, root) << 6) + 0x10;
 }
 
-/* plCreateInitMotionSetFromAHI: Capcom's shared library, create set up motion set from AHI (skeleton file).
-   Builds root's skeleton in out; hdr gets out's header with word 2 pointing at out.
-   Both games. */
+/* plCreateInitMotionSetFromAHI: builds bone tree root's starting pose (its skeleton) in out from a skeleton file: each
+   bone's number, its child and sibling (counted from the tree's first bone) and its matrix (pl: Capcom's shared
+   library; AHI: skeleton file). hdr gets out's header, with word 2 pointing at out. Answers 0 when there is no such
+   tree, else 1.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 s32 plCreateInitMotionSetFromAHI(Qword *hdr, Skeleton *out, ChunkFile *f, s32 root) {
     s32 *src;
     s32 n;
@@ -779,6 +832,7 @@ s32 plCreateInitMotionSetFromAHI(Qword *hdr, Skeleton *out, ChunkFile *f, s32 ro
     if (root >= plAHIGetTreeNum(f)) {
         return 0;
     }
+    /* The skeleton's size and bone count; every matrix starts at 0. */
     out->size = plGetInitMotionSetSizeFromAHI(f, root);
     out->n = n = plAHIGetTreeModelNum(f, root);
     b = out->bones;
@@ -791,6 +845,7 @@ s32 plCreateInitMotionSetFromAHI(Qword *hdr, Skeleton *out, ChunkFile *f, s32 ro
             b[i].m[2][k] = 0;
         }
     }
+    /* Each bone: its links and its matrix from the file. */
     first = plAHIGetTreeRootModel(f, root);
     for (i = 0; i < n; i++) {
         src = GetModelDataAHI(f, i + first);
@@ -823,10 +878,11 @@ s32 plCreateInitMotionSetFromAHI(Qword *hdr, Skeleton *out, ChunkFile *f, s32 ro
    bytes), 0x100000 its matrix list (model_2.h names them MODEL_CHUNK_*). */
 
 // src: MH1 0x00190720
-/* plAMOGetModelAttribute: Capcom's shared library, AMO (model file) get model attribute.
-   Copies a model's draw states (the 18-word block, 0x48 bytes) out of an AMO file; -1 when the model has none, -2 when
-   its version is not 1.
-   Both games. */
+/* plAMOGetModelAttribute: copies model n's draw settings (18 words, 0x48 bytes) out of a model file (pl: Capcom's
+   shared library; AMO: model file). Answers -1 when the model has none, -2 when their version is not 1.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 s32 plAMOGetModelAttribute(u32 *out, void *p, u32 n) {
     WChunk *c = plAMOGetModelHead(p, n);
     u32 *src;
@@ -864,11 +920,12 @@ s32 plAMOGetModelAttribute(u32 *out, void *p, u32 n) {
     return 0;
 }
 
-/* Mesh count. */
 // src: MH1 0x00190850
-/* plAMOGetModelNum: Capcom's shared library, AMO (model file) get model count.
-   Returns how many models an AMO file holds.
-   Both games. */
+/* plAMOGetModelNum: how many models (pl: Capcom's shared library; Num: count; meshes: shapes made of triangles) a model
+   file holds (AMO: model file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 s32 plAMOGetModelNum(void *p) {
     WChunkFile *f = GetFileHeadAMO(p);
     WChunk *c;
@@ -883,11 +940,12 @@ s32 plAMOGetModelNum(void *p) {
     return c->count;
 }
 
-/* Table 9's count. */
 // src: MH1 0x00190970
-/* plAMOGetMaterialNum: Capcom's shared library, AMO (model file) get material count.
-   Returns how many materials an AMO file holds.
-   Both games. */
+/* plAMOGetMaterialNum: how many materials (a surface's look: colour, texture, shine) a model file holds (pl: Capcom's
+   shared library; Num: count; AMO: model file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 s32 plAMOGetMaterialNum(void *p) {
     WChunkFile *f = GetFileHeadAMO(p);
     WChunk *c;
@@ -903,9 +961,11 @@ s32 plAMOGetMaterialNum(void *p) {
 }
 
 // src: PAL-SERVER 0x0019A110 GUESS (confidence: medium)
-/* plAMOGetMaterialData: Capcom's shared library, AMO (model file) get material data.
-   Returns the data of material n of an AMO file, or NULL when there is none.
-   Both games. */
+/* plAMOGetMaterialData: the data of material n of a model file, or NULL when there is none (pl: Capcom's shared
+   library; AMO: model file).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void *plAMOGetMaterialData(void *p, u32 n) {
     WChunk *c = plAMOGetMaterialHead(p, n);
 
@@ -915,10 +975,12 @@ void *plAMOGetMaterialData(void *p, u32 n) {
     return c->data;
 }
 
-/* plAMOGetTextureData: Capcom's shared library, AMO (model file) get texture data.
-   Returns the pixel data of texture n in a model file, or NULL when it is missing.
-   Both games. */
 // src: MH1-SYM 0x00190C70
+/* plAMOGetTextureData: the picture data of texture n in a model file, or NULL when it is missing (pl: Capcom's shared
+   library; AMO: model file).
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese. */
 void *plAMOGetTextureData(void *p, u32 n) {
     WChunk *c = plAMOGetTextureHead(p, n);
 
@@ -928,10 +990,12 @@ void *plAMOGetTextureData(void *p, u32 n) {
     return c->data;
 }
 
-/* plAMOGetMaterialListNum: Capcom's shared library, AMO (model file) get material list count.
-   The number of entries in mesh n's material list (chunk 0x50000); 0 when it has none.
-   Both games. */
 // src: MH1 0x00190CA0
+/* plAMOGetMaterialListNum: how many entries mesh n's material list has (chunk 0x50000); 0 when it has none (pl:
+   Capcom's shared library; Num: count; AMO: model file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 s32 plAMOGetMaterialListNum(void *p, u32 n) {
     WChunk *c = plAMOGetModelHead(p, n);
 
@@ -945,18 +1009,21 @@ s32 plAMOGetMaterialListNum(void *p, u32 n) {
     return c->count;
 }
 
-/* GetFileHeadAMO: get file head AMO (model file).
-   Returns the file header of a model file (the file itself).
-   Both games. */
 // src: MH1-SYM 0x00190E20
+/* GetFileHeadAMO: the header of a model file (the file itself) (AMO: model file).
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese. */
 static WChunkFile *GetFileHeadAMO(void *p) {
     return p;
 }
 
-/* 0 when f has a child chunk of the type, else -1.
-   Both games. */
 // src: MH2 0x002F6FA0
 // src: MH1 0x00190E30
+/* SearchDirectoryAMO: answers 0 when the chunk has a child chunk of the type, else -1 (AMO: model file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 static s32 SearchDirectoryAMO(WChunkFile *f, s32 type) {
     WChunk *c = (WChunk *)f;   /* walks the children; shares the parameter's register */
     u32 i = 0;
@@ -971,12 +1038,14 @@ static s32 SearchDirectoryAMO(WChunkFile *f, s32 type) {
     return -1;
 }
 
-/* f's n-th child chunk of the type, or its n-th child of any type for type -1; NULL when there is none.
-   Both are static: the callers below keep values in caller-saved registers across the calls (see
-   model_file.c).
-   Both games. */
 // src: MH2 0x002F7000
 // src: MH1 0x00190E90
+/* GetSubDataAMO: finds the chunk's n-th child of the type (of any type for type -1), or NULL when there is none (AMO:
+   model file). It and the functions using it are static, so the callers keep values in registers across the calls (see
+   model_file.c).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 static WChunk *GetSubDataAMO(WChunkFile *f, s32 type, s32 n) {
     s32 i;
     s32 count;
@@ -1004,10 +1073,12 @@ static WChunk *GetSubDataAMO(WChunkFile *f, s32 type, s32 n) {
     return NULL;
 }
 
-/* GetIndexListNumAMOModelMesh: get index list count AMO (model file) model mesh.
-   Strip count (-1: none).
-   Both games. */
 // src: MH1 0x00190FC0
+/* GetIndexListNumAMOModelMesh: how many strips a mesh has (a strip is a run of triangles that share edges); -1 when
+   none (Num: count; AMO: model file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 static s32 GetIndexListNumAMOModelMesh(WChunkFile *m) {
     WChunk *c = GetSubDataAMO(m, 5, 0);
 
@@ -1017,8 +1088,10 @@ static s32 GetIndexListNumAMOModelMesh(WChunkFile *m) {
     return c->count;
 }
 
-/* Strip n's type.
-   Both games. */
+/* GetIndexListDescAMOModelMesh: strip n's type (AMO: model file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 static s32 GetIndexListDescAMOModelMesh(WChunkFile *m, u32 n) {
     WChunk *c = GetSubDataAMO(m, 5, 0);
     s32 i;
@@ -1036,9 +1109,10 @@ static s32 GetIndexListDescAMOModelMesh(WChunkFile *m, u32 n) {
     return c->type;
 }
 
-/* GetPrimitiveNumAMOModelMesh: get primitive count AMO (model file) model mesh.
-   Strip n's count.
-   Both games. */
+/* GetPrimitiveNumAMOModelMesh: how many shapes (primitives) strip n holds (Num: count; AMO: model file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 static s32 GetPrimitiveNumAMOModelMesh(WChunkFile *m, u32 n) {
     WChunk *c = GetSubDataAMO(m, 5, 0);
     s32 i;
@@ -1056,9 +1130,11 @@ static s32 GetPrimitiveNumAMOModelMesh(WChunkFile *m, u32 n) {
     return c->count;
 }
 
-/* GetAllPrimitiveNumAMOModelMesh: get all primitive count AMO (model file) model mesh.
-   All strips' counts.
-   Both games. */
+/* GetAllPrimitiveNumAMOModelMesh: how many shapes (primitives) all of a mesh's strips hold (Num: count; AMO: model
+   file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 static s32 GetAllPrimitiveNumAMOModelMesh(WChunkFile *m) {
     u32 n;
     u32 i;
@@ -1073,10 +1149,11 @@ static s32 GetAllPrimitiveNumAMOModelMesh(WChunkFile *m) {
     return sum;
 }
 
-/* GetVertexNumAMOModelMesh: get vertex count AMO (model file) model mesh.
-   Vertex count (-1: none).
-   Both games. */
 // src: MH1 0x00191270
+/* GetVertexNumAMOModelMesh: how many corner points (vertices) a mesh has; -1 when none (Num: count; AMO: model file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 static s32 GetVertexNumAMOModelMesh(WChunkFile *m) {
     WChunk *c = GetSubDataAMO(m, 0x70000, 0);
 
@@ -1086,9 +1163,10 @@ static s32 GetVertexNumAMOModelMesh(WChunkFile *m) {
     return c->count;
 }
 
-/* GetMaterialIndexAMOModelMesh: get material index AMO (model file) model mesh.
-   Strip n's k-th index.
-   Both games. */
+/* GetMaterialIndexAMOModelMesh: strip n's k-th material number (AMO: model file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 static s32 GetMaterialIndexAMOModelMesh(WChunkFile *m, s32 n, s32 k) {
     WChunk *c;
     WChunk *d;
@@ -1115,8 +1193,10 @@ static s32 GetMaterialIndexAMOModelMesh(WChunkFile *m, s32 n, s32 k) {
     return ((s32 *)c->data)[sum];
 }
 
-/* Strip n's k-th primitive's length (each is {flags | length, length words}).
-   Both games. */
+/* GetPrimVertexNumAMOModelMesh: how many corner points strip n's k-th shape has (Num: count; AMO: model file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 static s32 GetPrimVertexNumAMOModelMesh(WChunkFile *m, s32 n, s32 k) {
     WChunk *c;
     u32 *p;
@@ -1142,8 +1222,11 @@ static s32 GetPrimVertexNumAMOModelMesh(WChunkFile *m, s32 n, s32 k) {
     return len;
 }
 
-/* Strip n's k-th primitive's flag (bit 31).
-   Both games. */
+/* GetPrimCullTypeAMOModelMesh: strip n's k-th shape's cull flag, bit 31 (culling: leaving out the back of a shape)
+   (AMO: model file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 static s32 GetPrimCullTypeAMOModelMesh(WChunkFile *m, s32 n, s32 k) {
     WChunk *c;
     u32 *p;
@@ -1169,8 +1252,10 @@ static s32 GetPrimCullTypeAMOModelMesh(WChunkFile *m, s32 n, s32 k) {
     return flag != 0;
 }
 
-/* Strip n's k-th primitive's j-th word.
-   Both games. */
+/* GetPrimVertexIndexAMOModelMesh: strip n's k-th shape's j-th corner point number (AMO: model file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 static s32 GetPrimVertexIndexAMOModelMesh(WChunkFile *m, s32 n, s32 k, s32 j) {
     WChunk *c;
     u32 *p;
@@ -1199,9 +1284,10 @@ static s32 GetPrimVertexIndexAMOModelMesh(WChunkFile *m, s32 n, s32 k, s32 j) {
     return q[j];
 }
 
-/* GetVertexAMOModelMesh: get vertex AMO (model file) model mesh.
-   Vertex n (3 floats).
-   Both games. */
+/* GetVertexAMOModelMesh: corner point n's place (three numbers) (AMO: model file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 static f32 *GetVertexAMOModelMesh(WChunkFile *m, s32 n) {
     WChunk *c = GetSubDataAMO(m, 0x70000, 0);
 
@@ -1211,9 +1297,10 @@ static f32 *GetVertexAMOModelMesh(WChunkFile *m, s32 n) {
     return (f32 *)c->data + n * 3;
 }
 
-/* GetNormalAMOModelMesh: get normal AMO (model file) model mesh.
-   Normal n.
-   Both games. */
+/* GetNormalAMOModelMesh: corner point n's normal: the way the surface faces there, for lighting (AMO: model file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 static f32 *GetNormalAMOModelMesh(WChunkFile *m, s32 n) {
     WChunk *c = GetSubDataAMO(m, 0x80000, 0);
 
@@ -1223,8 +1310,11 @@ static f32 *GetNormalAMOModelMesh(WChunkFile *m, s32 n) {
     return (f32 *)c->data + n * 3;
 }
 
-/* UV n.
-   Both games. */
+/* GetStAMOModelMesh: corner point n's texture place (S and T, also called U and V: where on the picture it sits) (AMO:
+   model file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 static f32 *GetStAMOModelMesh(WChunkFile *m, s32 n) {
     WChunk *c = GetSubDataAMO(m, 0xA0000, 0);
 
@@ -1234,9 +1324,10 @@ static f32 *GetStAMOModelMesh(WChunkFile *m, s32 n) {
     return (f32 *)c->data + n * 2;
 }
 
-/* GetVertexColorAMOModelMesh: get vertex color AMO (model file) model mesh.
-   Color n.
-   Both games. */
+/* GetVertexColorAMOModelMesh: corner point n's colour (AMO: model file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 static f32 *GetVertexColorAMOModelMesh(WChunkFile *m, s32 n) {
     WChunk *c = GetSubDataAMO(m, 0xB0000, 0);
 
@@ -1246,9 +1337,10 @@ static f32 *GetVertexColorAMOModelMesh(WChunkFile *m, s32 n) {
     return (f32 *)c->data + n * 4;
 }
 
-/* GetWeightNumAMOModelMesh: get weight count AMO (model file) model mesh.
-   Vertex n's weight count (each vertex: {count, count * {bone, weight}}).
-   Both games. */
+/* GetWeightNumAMOModelMesh: how many bones pull on corner point n (its weights) (Num: count; AMO: model file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 static s32 GetWeightNumAMOModelMesh(WChunkFile *m, s32 n) {
     WChunk *c = GetSubDataAMO(m, 0xC0000, 0);
     s32 *p;
@@ -1267,9 +1359,10 @@ static s32 GetWeightNumAMOModelMesh(WChunkFile *m, s32 n) {
     return *p;
 }
 
-/* GetWeightAMOModelMesh: get weight AMO (model file) model mesh.
-   Vertex n's k-th weight ({bone, weight}).
-   Both games. */
+/* GetWeightAMOModelMesh: corner point n's k-th weight: a bone and how much it pulls (AMO: model file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 static s32 *GetWeightAMOModelMesh(WChunkFile *m, s32 n, s32 k) {
     WChunk *c = GetSubDataAMO(m, 0xC0000, 0);
     s32 *p;
@@ -1293,10 +1386,12 @@ static s32 *GetWeightAMOModelMesh(WChunkFile *m, s32 n, s32 k) {
     return p;
 }
 
-/* plAMOCreateClayFromImage: Capcom's shared library, AMO (model file) create clay from image.
-   Mesh n of the file, converted (only type 4 meshes; 3, 6, 7, 8 are skipped).
-   Both games. */
 // src: PAL-SERVER 0x0019AAF0 GUESS (confidence: medium)
+/* plAMOCreateClayFromImage: converts mesh n of a model file into the form the drawing code uses ("clay"); only meshes
+   of type 4 are converted, types 3, 6, 7 and 8 are left (pl: Capcom's shared library; AMO: model file).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 plAMOCreateClayFromImage(MeshOut *out, void *p, u32 n) {
     WChunk *c;
     WChunk *m;
@@ -1325,9 +1420,11 @@ s32 plAMOCreateClayFromImage(MeshOut *out, void *p, u32 n) {
     return 0;
 }
 
-/* ConvertModelMeshAMO: convert model mesh AMO (model file).
-   Converts a model mesh to mesh output data, as a plain or a weighted (skinned) model.
-   Both games. */
+/* ConvertModelMeshAMO: converts a mesh, as a model whose corners follow bones (weights) or a plain one (AMO: model
+   file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 static s32 ConvertModelMeshAMO(MeshOut *out, WChunkFile *m) {
     if (SearchDirectoryAMO(m, 0xC0000) != 0) {
         return ConvertModelMeshAMO_NormalModel(out, m);
@@ -1335,9 +1432,11 @@ static s32 ConvertModelMeshAMO(MeshOut *out, WChunkFile *m) {
     return ConvertModelMeshAMO_WeightModel(out, m);
 }
 
-/* CheckMaterialChangeAMO: check material change AMO (model file).
-   1 when the strips' indices aren't all the same as strip 0's first.
-   Both games. */
+/* CheckMaterialChangeAMO: answers 1 when the mesh's strips use more than one material (not all the same as strip 0's
+   first), else 0 (AMO: model file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 static s32 CheckMaterialChangeAMO(WChunkFile *m) {
     s32 i;
     s32 k;
@@ -1360,15 +1459,19 @@ static s32 CheckMaterialChangeAMO(WChunkFile *m) {
 
 #pragma push
 #pragma optimization_level 4
-/* ConvertModelMeshAMO_WeightModel: convert model mesh AMO (model file), weight model.
-   Convert a mesh with vertex weights: its primitives to a u16 list, its vertices to MeshVertex
-   (colours to bytes, weights to 0-255 over at most 4 bones, the strongest last one taking what the
-   rounding left). 0 when a part is too big (over 0x40000 bytes) or there's no work memory.
-   Both games. */
-/* match: optimisation level 4 for this function and compiler 3.0b38 for the file (every function of the file
-   matches there; at 3.0b52 this one does not). One byte cursor for the strips and the vertices, the skin kind as a
-   switch (case 0x30000 first) and the locals in Monster Hunter 2's order (Mesh_BuildSkinned in mh2-decomp's
-   src/sub_main/model_file.c, CC0); the work memory read as gOptions.workMemory. */
+/* ConvertModelMeshAMO_WeightModel: converts a mesh whose corners follow bones, for a character that bends (AMO: model
+   file). The shapes go into a list of 16-bit numbers; each corner becomes a MeshVertex with its place, facing, texture
+   place, colour, and up to four bones with their pulls (0-255, the last bone used taking what rounding left). Answers 0
+   when a part is too big (over 0x40000 bytes) or there is no work memory; else 1.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+
+   match: optimisation level 4 for this function and compiler 3.0b38 for the file (every function of the file matches
+   there; at 3.0b52 this one does not). One byte cursor for the strips and the vertices, the skin kind as a switch (case
+   0x30000 first) and the locals in Monster Hunter 2's order (Mesh_BuildSkinned in mh2-decomp's
+   src/sub_main/model_file.c, CC0); the work memory read as gOptions.workMemory.
+
+   Games: Both games.
+   Versions: Japanese. */
 static s32 ConvertModelMeshAMO_WeightModel(MeshOut *out, WChunkFile *m) {
     s32 i;
     s32 k;
@@ -1389,6 +1492,7 @@ static s32 ConvertModelMeshAMO_WeightModel(MeshOut *out, WChunkFile *m) {
 
     SearchDirectoryAMO(m, 0xA0000);
     out->flags = 0x221000;
+    /* Count the strips and shapes; note whether they change material. */
     nstrips = GetIndexListNumAMOModelMesh(m);
     out->count = GetAllPrimitiveNumAMOModelMesh(m);
     if (CheckMaterialChangeAMO(m) == 1) {
@@ -1401,6 +1505,7 @@ static s32 ConvertModelMeshAMO_WeightModel(MeshOut *out, WChunkFile *m) {
             total += GetPrimVertexNumAMOModelMesh(m, i, k);
         }
     }
+    /* The shapes' list size; too big, or no work memory: give up. */
     size = (out->count + total) * 2;
     if (out->flags & 0x100000) {
         size += out->count * 2;
@@ -1417,6 +1522,7 @@ static s32 ConvertModelMeshAMO_WeightModel(MeshOut *out, WChunkFile *m) {
     if (gOptions.workMemory == 0) {
         return 0;
     }
+    /* Write each shape: its length, its back flag, then its corner numbers. */
     out->prims = (u16 *)(gOptions.workMemory + 0x200000);
     out->primSize = size;
     c = (u8 *)out->prims;
@@ -1457,6 +1563,7 @@ static s32 ConvertModelMeshAMO_WeightModel(MeshOut *out, WChunkFile *m) {
     }
     out->format = 0x35;
     out->format |= 0x100;
+    /* The corners' size; too big, or no work memory: give up. */
     out->nverts = GetVertexNumAMOModelMesh(m);
     size = out->nverts * sizeof(MeshVertex);
     if (D_0023BAC8 < size) {
@@ -1468,6 +1575,7 @@ static s32 ConvertModelMeshAMO_WeightModel(MeshOut *out, WChunkFile *m) {
     if (gOptions.workMemory == 0) {
         return 0;
     }
+    /* Each corner: place, facing, texture place, colour. */
     out->verts = (MeshVertex *)(gOptions.workMemory + 0x240000);
     out->vertSize = size;
     c = (u8 *)out->verts;
@@ -1487,6 +1595,7 @@ static s32 ConvertModelMeshAMO_WeightModel(MeshOut *out, WChunkFile *m) {
         ((MeshVertex *)c)->color = ((u32)f[3] << 24) | ((u32)f[0] << 16) | ((u32)f[1] << 8) | (u32)f[2];
         ((MeshVertex *)c)->bones = 0;
         ((MeshVertex *)c)->weights = 0;
+        /* Its bones' pulls, out of 255; the last used bone takes what rounding left; empty places close up. */
         n = GetWeightNumAMOModelMesh(m, i);
         w[0] = 0;
         w[1] = 0;
@@ -1521,14 +1630,18 @@ static s32 ConvertModelMeshAMO_WeightModel(MeshOut *out, WChunkFile *m) {
 }
 #pragma pop
 
-/* ConvertModelMeshAMO_NormalModel: convert model mesh AMO (model file), normal model.
-   Convert a mesh without vertex weights: primitives as ConvertModelMeshAMO_WeightModel's (no type), vertices of
-   position, normal, colour and (when the mesh has UVs) UV: 0x24 bytes, or 0x1C without UVs (the
-   buffer is sized for 0x24 either way).
-   Both games. */
-/* match: the vertex loop written out once for each layout (with UVs, without), the locals in Monster Hunter 2's order
+/* ConvertModelMeshAMO_NormalModel: converts a mesh whose corners do not follow bones, for a thing that does not bend
+   (AMO: model file). The shapes go into a list as ConvertModelMeshAMO_WeightModel's (without a type); each corner keeps
+   its place, facing, colour and, when the mesh has them, texture places: 0x24 bytes, or 0x1C without (the space is 0x24
+   either way). Answers 0 when a part is too big or there is no work memory; else 1.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+
+   match: the vertex loop written out once for each layout (with UVs, without), the locals in Monster Hunter 2's order
    (Mesh_BuildRigid in mh2-decomp's src/sub_main/model_file.c, CC0, the same Capcom routine), and the work memory read
-   as the options' member (gOptions.workMemory, an int: the pointer is made after the add). */
+   as the options' member (gOptions.workMemory, an int: the pointer is made after the add).
+
+   Games: Both games.
+   Versions: Japanese. */
 static s32 ConvertModelMeshAMO_NormalModel(MeshOut *out, WChunkFile *m) {
     s32 vi;
     s32 size;
@@ -1549,6 +1662,7 @@ static s32 ConvertModelMeshAMO_NormalModel(MeshOut *out, WChunkFile *m) {
         uv = 1;
     }
     out->flags = 0x21000;
+    /* Count the strips and shapes. */
     nstrips = GetIndexListNumAMOModelMesh(m);
     out->count = GetAllPrimitiveNumAMOModelMesh(m);
     if (CheckMaterialChangeAMO(m) == 1) {
@@ -1561,6 +1675,7 @@ static s32 ConvertModelMeshAMO_NormalModel(MeshOut *out, WChunkFile *m) {
             total += GetPrimVertexNumAMOModelMesh(m, i, k);
         }
     }
+    /* The shapes' list size; too big, or no work memory: give up. */
     size = (out->count + total) * 2;
     if (out->flags & 0x100000) {
         size += out->count * 2;
@@ -1574,6 +1689,7 @@ static s32 ConvertModelMeshAMO_NormalModel(MeshOut *out, WChunkFile *m) {
     if (gOptions.workMemory == 0) {
         return 0;
     }
+    /* Write each shape's length, flag and corner numbers. */
     out->prims = (u16 *)(gOptions.workMemory + 0x200000);
     out->primSize = size;
     p = out->prims;
@@ -1602,6 +1718,7 @@ static s32 ConvertModelMeshAMO_NormalModel(MeshOut *out, WChunkFile *m) {
     if (uv) {
         out->format |= 0x10;
     }
+    /* The corners, with or without texture places. */
     out->nverts = GetVertexNumAMOModelMesh(m);
     size = out->nverts * 0x24;
     if (D_0023BAC8 < size) {

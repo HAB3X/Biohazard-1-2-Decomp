@@ -69,7 +69,8 @@
     f32 walkScale;                   /* 0xBC0 / 0xBD8: times the walking speed */
     f32 damageScale;                 /* 0xBC4 / 0xBDC: times the damage it does */
     s16 aimPitch;                    /* 0xBC8 / 0xBE0: (players) the gun's elevation: -0x2000 (down) to 0x2000 (up) */
-    u8 unkBCA[4];                    /* 0xBCA / 0xBE2: [3]: 1 from when a shot's height is picked */
+    u8 unkBCA[3];                    /* 0xBCA / 0xBE2 */
+    u8 aimHeight;                    /* 0xBCD / 0xBE5: where a shot goes: 0 up, 1 level, 2 down */
     s16 stickHeading;                /* 0xBCE / 0xBE6: (players) the stick's direction in the room */
     u8 unkBD0;                       /* 0xBD0 / 0xBE8: set when scripted reaction 0x2E starts */
     u8 lookMode;                     /* 0xBD1 / 0xBE9: the head's look (Char_UpdateHeadLook) */
@@ -200,7 +201,7 @@
     u8 unkD00[0x4];
 #endif
     void *motions2[3];               /* 0xD04 / 0xD08: (as motions) */
-    u8 unk_D10;                      /* 0xD10 / 0xD14: 1 while a special motion is started */
+    u8 startingMotion;               /* 0xD10 / 0xD14: 1 while a special animation is being started */
     u8 unkD11[1];
     u16 unkD12;                      /* 0xD12 / 0xD16 */
     u16 unkD14;                      /* 0xD14 / 0xD18 */

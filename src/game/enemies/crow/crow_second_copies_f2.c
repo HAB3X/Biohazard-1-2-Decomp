@@ -1,26 +1,37 @@
 /* FILE 2 ONLY | game > enemies > crow > crow_second_copies_f2.c */
 /* File 2 keeps a second copy of the crow's steps for another enemy type, built from the same source but calling its
    own copies of the motion, action and vector routines. These are that copy's descend-and-land, dive-and-land and
-   wait-for-release steps; the originals are in perch_and_landing.c. */
+   wait-for-release steps; the originals are in perch_and_landing.c.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "crow_actions.h"
 #include "game_enemies_crow_decls.h"
 
 /* The second copy's own routines. */
-void func_006F7500(Thing *t, s32 motion, f32 start);
+void Enemy_SetMotion(Thing *t, s32 motion, f32 start);
 void Vec3_Set(Vec3 *v, f32 x, f32 y, f32 z);
-#define Crow_SetMotion func_006F7500
+#define Crow_SetMotion Enemy_SetMotion
 #define SetVector Vec3_Set
 #define Crow_StartAction Enemy_EnterActionStep
 
-/* match: the AND through a helper keeps the original's operand order.
-   File 2 only. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the AND through a helper
+   keeps the original's operand order. File 2 only.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline u32 CrowFlagBit(u32 word, u32 mask) {
     return word & mask;
 }
 
 /* The second copy of Crow_DescendAndLand.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_DescendAndLand2(Thing *t) {
     u8 kind;
     f32 floorY;
@@ -37,14 +48,14 @@ void Crow_DescendAndLand2(Thing *t) {
     t->rot[0] = 0;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         SetVector((Vec3 *)t->accel, 0.0f, -4.5f, 0.0f);
         break;
     case 1:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->pos, t->accel);
         if (22.5f + Coll_GetFloorHeight(t->pos, &kind, 0xFF) >= t->pos[1]) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Crow_SetMotion(t, 8, 0.0f);
             Actor_ClearTrackRestartMarks(&t->actor);
         }
@@ -64,21 +75,23 @@ void Crow_DescendAndLand2(Thing *t) {
 }
 
 /* The second copy of Crow_DiveAndLand.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_DiveAndLand2(Thing *t) {
     CrowWork *cw = (CrowWork *)t;
     f32 groundY;
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Crow_SetMotion(t, 0x19, 0.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (!(t->motionTracks[0].frame < 16.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             SetVector((Vec3 *)&cw->speedX, 0.0f, -8.0f, 0.0f);
             SetVector((Vec3 *)t->accel, 0.0f, kMinusOnePointEight, 0.0f);
             t->timer1 = 30 / gFrameStep;
@@ -87,9 +100,9 @@ void Crow_DiveAndLand2(Thing *t) {
     case 2:
         Vec3_Add(t->pos, t->pos, &cw->speedX);
         Vec3_Add(&cw->speedX, &cw->speedX, t->accel);
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (!(cw->groundY + 17.0f < t->pos[1])) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Crow_SetMotion(t, 0x14, 0.0f);
         } else if (--t->timer1 <= 0) {
             Crow_StartAction(t, 1, 0xB);
@@ -103,7 +116,7 @@ void Crow_DiveAndLand2(Thing *t) {
             t->pos[1] = groundY;
         }
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->noFloor = 0;
             t->pos[1] = groundY;
             Crow_SetMotion(t, 0x16, 0.0f);
@@ -112,7 +125,7 @@ void Crow_DiveAndLand2(Thing *t) {
     case 4:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Crow_SetMotion(t, 7, 20.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             Crow_StartAction(t, 1, 8);
         }
         break;
@@ -120,52 +133,54 @@ void Crow_DiveAndLand2(Thing *t) {
 }
 
 /* The second copy of Crow_WaitReleaseTakeOff.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_WaitReleaseTakeOff2(Thing *t) {
     u8 flag;
 
     t->moveFlags = 5;
-    t->noFloor = 1;
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->noHitTimer = 0xFF; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->enemyFlags |= 8;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 0;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 0; /* not drawn */
         Crow_SetMotion(t, 0, 0.0f);
         break;
     case 1:
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
 #ifdef VERSION_F2
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
 #endif
         if (gEnemySets[t->set].released != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer1 = (s16)gEnemySets[t->set].startDelay * 60 / gFrameStep;
-            t->visible = 1;
+            t->visible = 1; /* drawn */
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 2:
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         if (--t->timer1 <= 0) {
-            t->act[2]++;
-            t->visible = 1;
+            t->act[2]++; /* on to the next piece */
+            t->visible = 1; /* drawn */
             t->timer1 = 10;
             flag = t->params[5];
             if (!CrowFlagBit(gWorldState.flagBanks[6][flag >> 5], 1 << (flag & 0x1F))) {
                 EvFlag_PutAsOurs(flag, 1);
             }
             Crow_SetMotion(t, 7, 20.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             t->unkC2B = 0;
             Nav_GetNodePos(t->goalPos, (u8)flGetHierarchySI(t->pos, -1));
             Enemy_SendChangedMessage(t, 0x1E);
         }
         break;
     case 3:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             Crow_StartAction(t, 1, 8);
         }

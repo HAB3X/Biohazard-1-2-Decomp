@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > asn1 > x_crl.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x_crl.c).
    X509_REVOKED_seq_cmp: orders revoked entries by their position in the list.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/asn1/x_crl.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -75,6 +76,10 @@ int X509_REVOKED_seq_cmp();
 
 #endif
 
+/* Compares two withdrawn-certificate entries by their place in the list, for sorting them back into their first
+   order.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/x_crl.c X509_REVOKED_seq_cmp
 int X509_REVOKED_seq_cmp(a, b)
 X509_REVOKED **a, **b;

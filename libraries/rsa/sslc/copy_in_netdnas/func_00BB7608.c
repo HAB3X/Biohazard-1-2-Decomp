@@ -3,7 +3,8 @@
 /* netdnas: the one-call MD5 of a buffer; writes the digest to md, or to a static buffer when md is null, and clears the
    working state. RCOM 1.1.0, the crypto library under the overlay's SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7608.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006E6DB0 func_006D64E8
@@ -34,6 +35,10 @@ extern void func_006E7340(unsigned char *md, MD5_CTX *c); /* likely MD5_Final */
 extern void *memset(void *to, int value, size_t length);
 
 /* likely: MD5 (high; SSLeay's md5_one.c function: init, update, final into a static buffer by default) */
+/* Works out the MD5 fingerprint of a block of data in one call. Out: where the 16 bytes were put (the library's own
+   memory when none is given).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB7608.c func_00BB7608
 unsigned char *func_006E75F8(unsigned char *d, unsigned int n, unsigned char *md) {
     MD5_CTX c;

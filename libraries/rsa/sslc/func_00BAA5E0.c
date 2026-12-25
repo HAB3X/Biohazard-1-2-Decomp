@@ -4,7 +4,8 @@
    BUF_MEM_grow: changes a buffer's length, zeroing reused space and reallocating with 16 spare bytes; returns the
    new length or 0.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAA5E0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -21,6 +22,10 @@ typedef struct buf_mem_st {
     int max;
 } BUF_MEM;
 
+/* Sets the used length of a growing memory area, getting more memory when needed (with a third as much again to
+   spare). Out: the length, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAA5E0.c func_00BAA5E0
 int BUF_MEM_grow(BUF_MEM *str, int len) {
     char *ret;

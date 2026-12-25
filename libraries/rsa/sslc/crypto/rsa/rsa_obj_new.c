@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > rsa > rsa_obj_new.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rsa_obj_new.c).
    RSA_new_meth: allocates an RSA object for a method, with its value list.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <string.h>
 #include <stdio.h>
@@ -13,6 +13,10 @@
 #include "rcom/rsa_int.h"
 #include "rcom/r_rand.h"
 
+/* Makes an empty RSA key record that works through a given set of methods. Out: the record, or 0 with an error
+   noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj_new.c RSA_new_meth
 #line 15
 

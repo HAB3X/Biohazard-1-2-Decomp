@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    d2i_PrivateKey: decodes an RSA or DSA private key of the given type into an EVP key.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAE730.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -34,6 +35,10 @@ extern EVP_PKEY *EVP_PKEY_new(void);
 
 extern void EVP_PKEY_free(EVP_PKEY *pkey);
 
+/* Reads a packed private key of a stated kind (RSA or DSA) into a key record, making it if none is given. Out: the
+   record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAE730.c func_00BAE730
 EVP_PKEY *d2i_PrivateKey(int type, EVP_PKEY **a, unsigned char **pp, long length) {
     EVP_PKEY *ret;

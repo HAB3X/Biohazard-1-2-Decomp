@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > scenario_pick_f2.c */
-/* NETWK.BIN, File 2: the scenario pick list. */
+/* The list of scenarios a player can choose when making a room in the lobby. Part of NETWK.BIN, the program the disc
+   loads for the online lobby.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_f2.h"
@@ -9,8 +12,21 @@
 #include "scenario_pick_f2_decls.h"
 
 
-/* Fills the pick list with the scenarios 1 to 11 the player's records and the lobby allow, and picks the first.
-   File 2 only. */
+/* ScenarioPick_Fill: works out which scenarios (levels) the player may choose for an online game, and puts the
+   cursor on the first.
+
+   There are 11 scenarios. A scenario is offered when the player's own records say it is unlocked and the lobby
+   allows it, or when the lobby forces it on (two tables of bits, one bit a scenario). In: w, the lobby's notes:
+   pick[1..11] gets the scenario's number or -1, picks the count, picked the cursor. The loop after it looks for the
+   first offered scenario, from scenario 1 up; if none is found in 17 tries the cursor goes to 1.
+   Name: worked out from what it does.
+
+   @bug: with no scenario offered, the search runs on past scenario 11 (to place 18), reading whatever the lobby's
+   notes hold after the list, and may put the cursor there. Its wrap-round (back to 11 below 1) can never happen,
+   as the place only counts up.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void ScenarioPick_Fill(NetF2Work *w) {
     s32 mask;
     s32 i;
@@ -19,6 +35,7 @@ void ScenarioPick_Fill(NetF2Work *w) {
 
     memset(w->pick, -1, sizeof(w->pick));
     w->picks = 0;
+    /* Offered: unlocked in the player's records and allowed here, or forced on by the lobby. */
     mask = D_00312758[0] >> 1;
     mask &= PlazaTable_GetScenarioMask(ClassInfo_by39[0] - 1);
     mask |= PlazaTable_GetScenarioMask2(ClassInfo_by39[0] - 1);
@@ -28,6 +45,7 @@ void ScenarioPick_Fill(NetF2Work *w) {
             w->picks++;
         }
     }
+    /* Find the first offered scenario (see the @bug above). */
     for (j = 1, k = 0; w->pick[j] < 0; ) {
         j++;
         if (j <= 0) {

@@ -2,6 +2,9 @@
 /* BOTH GAMES | libraries > cri > adx > adxenc_0_ADXSJE_SetLpStartPos.c */
 /* CRI ADX encoder (ADXSJE): the start of the loop.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); a
+   loop is a stretch of a sound that plays again and again, as music does.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxenc.h"
 
@@ -62,7 +65,7 @@ struct AdxEnc {
     short outpan[2];        /* 0x2EA */
 }; /* size 0x2F0 */
 
-/* Sets the sample the loop starts at.
+/* Sets the sound value the loop starts at.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetLpStartPos

@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > func_00BB91F8.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
    OP_CTX_decode: parses BER input at the context's position, remembering where it was when the position moved.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/types_5.h"
 
@@ -15,6 +16,10 @@ typedef struct {
 
 extern s32 BER_parse(s32 *value, void *buffer, s32 length, s32 mode);
 
+/* Reads packed bytes into the script runner's tree of items, and notes when the tree's memory had to move. Out: 0,
+   or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB91F8.c func_00BB91F8
 s32 OP_CTX_decode(BufferOperation *op, void *buffer, s32 length, s32 mode) {
     s32 before = op->value;

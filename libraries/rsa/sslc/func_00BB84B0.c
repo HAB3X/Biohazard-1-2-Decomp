@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    OBJ_sn2nid: the numeric identifier for a short name.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB84B0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/asn1.h"
 
@@ -45,6 +46,9 @@ extern LHASH *added;
 
 extern int sn_cmp(ASN1_OBJECT **ap, ASN1_OBJECT **bp);
 
+/* Finds a method's number by its short name. Out: the number, or 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB84B0.c func_00BB84B0
 int OBJ_sn2nid(char *s) {
     ASN1_OBJECT o;

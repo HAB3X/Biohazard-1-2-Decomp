@@ -1,9 +1,14 @@
 /* BOTH GAMES | engine > starting up > boottask.c */
-/* The first task: started by the frame loop, it loads SUBMAIN.BIN and starts the game. */
+/* The boot task, the first task the frame loop starts (a task is a job the game runs once a frame): it loads
+   SUBMAIN.BIN, checks the controllers, the hard disk and the memory card, shows the three logos and starts the title
+   (the front end). Its first frame runs init_boot_task; every frame after that runs the boot sequence.
+   Games: Both games.
+   Versions: Japanese. */
 #ifdef VERSION_F2   /* File 2's names for these */
 #define run_boot_sequence Boot_RunStep
 #define load_demo_shared_textures load_init_tex_pictures
 #endif
+#include "capcom/render_state.h"
 #include "task.h"
 #include "actor_step.h"
 #include "gamedecl.h"
@@ -25,8 +30,11 @@ void reset_front_end_graphics(void);
 void init_boot_task(Task *t);
 void run_boot_step(Task *t);
 
-/* The task's function: the set-up on the first frame, then the boot sequence.
-   Both games. */
+/* The boot task's function, run once a frame by the frame loop (run_system_frame_step): the set-up on the first frame,
+   then the boot sequence.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void run_boot_task(Task *t) {
     switch (t->step) {
     case 0:
@@ -38,9 +46,14 @@ void run_boot_task(Task *t) {
     }
 }
 
-/* Loads SUBMAIN.BIN (overlay 0) and starts the memory card, the text and the common sounds; File 1 also starts the
-   vibration task.
-   Both games. */
+/* The boot task's first frame: loads SUBMAIN.BIN (overlay 0, a part of the program loaded when needed), starts the
+   memory card code, the text and the common sounds, and sets one player.
+   Name: worked out from what it does.
+
+   How the games differ: File 1 also starts the vibration task (controller rumble); File 2 sets a black background.
+
+   Games: Both games.
+   Versions: Japanese. */
 void init_boot_task(Task *t) {
     t->step++;
     t->sub = 0;
@@ -57,55 +70,77 @@ void init_boot_task(Task *t) {
     select_font6_reset_text_workspace();
     load_common_sound_bank();
 #ifdef VERSION_F2
-    flSetRenderState(0x14, 0xFF000000);
+    flSetRenderState(RS_BG_COLOR, 0xFF000000);
 #endif
 }
 
-/* Runs a step of loading the DNAS patch until it answers, and keeps the answer.
-   File 1 only. */
+/* Runs one step of loading the update patch (the fixes the game downloaded online, kept with the save) until it gives
+   an answer, and keeps the answer (gUpdatePatchResult). The boot sequence runs it each frame while the logos show.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void UpdatePatch_Poll(void) {
     if (gUpdatePatchResult == 0) {
         gUpdatePatchResult = UpdatePatch_LoadStep();
     }
 }
 
-/* Loads overlay 4 and resets the DNAS patch loading.
-   File 1 only. */
+/* Loads NETDNAS.BIN (overlay 4, the DNAS disc check's program) and starts the update patch loading from the beginning.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void load_dnas_overlay_and_reset_patch(void) {
     load_netdnas_overlay();
     PatchLoadinDNAS_Init();
 }
 
-/* Starts the front end and loads the demo's shared textures.
-   Both games. */
+/* Sets the front end's pictures up again and loads the demo's shared pictures, ready for the title. The boot sequence
+   runs it after the memory card check.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void init_transition_frontend(void) {
     reset_front_end_graphics();
     load_demo_shared_textures();
 }
 
 /* NOT USED BY FILE 2: its own is in engine/not_sorted_yet/stubs_f2.c. */
-/* The boot sequence: controllers, memory card, hard disk, then the logos, then the title (DEMO.BIN).
-   File 1 only. */
+/* File 1's boot sequence, one step a frame after the boot task's first frame: the controllers, the hard disk check, the
+   memory card check (it loads the save), then three logos of 128 frames each (about 4 seconds at 30 a second), while
+   the update patch loads, then the title (DEMO.BIN, the front end task).
+
+   Step map (t->sub): 0 find the controllers; 1 the hard disk check screen; 2 set the memory card screen up (step 3 is
+   skipped); 4 the memory card screen; 5 ready the front end and the patch; 6 the USB keyboard; 7, 8 and 9 the three
+   logos; 10 wait for the patch, then start the title.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void run_boot_sequence(Task *t) {
     switch (t->sub) {
     case 0:
+        /* Step 0: wait until the controllers are found. */
         if ((s8)poll_pad_identify() != -1) {
             t->sub++;
         }
         break;
     case 1:
+        /* Step 1: the hard disk check screen, until it ends. */
         if (run_hdd_check_screen(t) == 0) {
             t->sub++;
         }
         break;
     case 2:
+        /* Step 2: set the memory card screen up for the start-up check; on to step 4. */
         Card_SetUpScreen(0, 0);
         t->sub = 4;
         break;
     case 3:
+        /* Step 3: not reached. */
         t->sub++;
         break;
     case 4:
+        /* Step 4: the memory card screen, until it ends; then fade and start the 128-frame count. */
         if (SaveScreen_Run() == 0) {
             t->count = 0x80;
             AreaFade_Start(8);
@@ -113,6 +148,7 @@ void run_boot_sequence(Task *t) {
         }
         break;
     case 5:
+        /* Step 5: ready the front end, load the disc check program, start the patch loading. */
         init_transition_frontend();
         load_dnas_overlay_and_reset_patch();
         gUpdatePatchResult = 0;
@@ -120,16 +156,18 @@ void run_boot_sequence(Task *t) {
         AreaFade_Start(8);
         break;
     case 6:
+        /* Step 6: set up a USB keyboard, if one is there. */
         if (UsbKb_RunSetupStep() == 0) {
             t->sub++;
         }
         break;
     case 7:
+        /* Step 7: logo 3 on black for 128 frames; a fade starts 20 frames before the end. */
         if (--t->count != 0) {
             if (t->count == 20) {
                 AreaFade_Start(7);
             }
-            flSetRenderState(0x14, 0xFF000000);
+            flSetRenderState(RS_BG_COLOR, 0xFF000000);
             Logo_Draw(3);
             Backdrop_DrawBarsAndFade();
         } else {
@@ -139,52 +177,59 @@ void run_boot_sequence(Task *t) {
         }
         break;
     case 8:
+        /* Step 8: logo 1 on black, the same way; then a white background. */
         if (--t->count != 0) {
             if (t->count == 20) {
                 AreaFade_Start(7);
             }
-            flSetRenderState(0x14, 0xFF000000);
+            flSetRenderState(RS_BG_COLOR, 0xFF000000);
             Logo_Draw(1);
             Backdrop_DrawBarsAndFade();
         } else {
             t->sub++;
             t->count = 0x80;
-            flSetRenderState(0x14, -1);
+            flSetRenderState(RS_BG_COLOR, -1);
             AreaFade_Start(8);
         }
         break;
     case 9:
+        /* Step 9: logo 2 on white, the same way; then back to black. */
         if (--t->count != 0) {
             if (t->count == 20) {
                 AreaFade_Start(7);
             }
-            flSetRenderState(0x14, -1);
+            flSetRenderState(RS_BG_COLOR, -1);
             Logo_Draw(2);
             Backdrop_DrawBarsAndFade();
         } else {
-            flSetRenderState(0x14, 0xFF000000);
+            flSetRenderState(RS_BG_COLOR, 0xFF000000);
             t->sub++;
         }
         break;
     case 10:
+        /* Step 10: once the patch has loaded, start the session options and the title (the front end task); the boot
+           task ends. */
         if (gUpdatePatchResult == 0) {
             UpdatePatch_Poll();
             return;
         }
         start_session_options();
-        flSetRenderState(0x14, 0xFF000000);
+        flSetRenderState(RS_BG_COLOR, 0xFF000000);
         Fade_ResetAll();
         start_front_end_task();
         remove_resident_callback_slot(0);
         break;
     }
+    /* While the logos show, the patch loads a step a frame. */
     if (t->sub >= 7 && t->sub < 10) {
         UpdatePatch_Poll();
     }
 }
 
-/* Runs the boot sequence for the task.
-   Both games. */
+/* Each frame after the boot task's first: runs the boot sequence.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void run_boot_step(Task *t) {
     run_boot_sequence(t);
 }

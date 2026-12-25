@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    i2d_DSAparams: DER encoding of p, q and g; returns the length, and writes only when pp is given.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB5BF8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -41,6 +42,9 @@ typedef struct dsa_st {
     int references;
 } DSA;
 
+/* Packs a DSA key's three shared numbers. With no output given it only works out the length. Out: the length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB5BF8.c func_00BB5BF8
 int i2d_DSAparams(DSA *a, unsigned char **pp) {
     BIGNUM *num[3];

@@ -72,7 +72,7 @@ run_select_step_15F2 = 0x00559050; // type:func guess
 // src: BEHAVIOUR SUBMAIN's function (submain.shared.symbol_addrs.txt), called by run_select_state_machineF2
 Movie_StartSelectLoop = 0x0034DB10; // type:func
 // src: BEHAVIOUR SUBMAIN's function (submain.symbol_addrs.txt, a guess there), called by fill_play_summary_menu
-get_count_percents = 0x00350920; // type:func guess
+Records_GetCharacterPercents = 0x00350920; // type:func guess
 // src: BEHAVIOUR SUBMAIN's function (submain.symbol_addrs.txt, a guess there), called by fill_play_summary_menu
 get_shot_tally_percents = 0x00350770; // type:func guess
 // src: BEHAVIOUR plays ending movie n after starting its sound (blind reading round 3)
@@ -163,7 +163,7 @@ Cursor_MoveClamped = 0x0055D4B0; // type:func
 Title_RestartAtSub3 = 0x0054F1C0; // type:func
 // src: BEHAVIOUR File 2's Title_RestartAtSub1 (blind reading round 3)
 Title_RestartAtSub1F2 = 0x0054F1E0; // type:func
-// src: BEHAVIOUR watches the buttons for the code D_00568C10; 1 when entered (blind reading round 3)
+// src: BEHAVIOUR watches the buttons for the code gButtonCode; 1 when entered (blind reading round 3)
 Title_CheckButtonCode = 0x00550AD0; // type:func
 // src: BEHAVIOUR File 2's menu with 16 pictures, its two entries from their own sprites (blind reading round 3)
 Title_DrawPictureMenu = 0x00551070; // type:func
@@ -171,3 +171,39 @@ Title_DrawPictureMenu = 0x00551070; // type:func
 Title_DrawTwoEntryMenu = 0x005507B0; // type:func
 // src: BEHAVIOUR draw callback: Title_DrawPictureMenu while the sub-state is 1 or 2 (blind reading round 3)
 Title_DrawPictureMenuCb = 0x00551330; // type:func
+gStartChoiceTexIdA = 0x0056896A; // guess
+gStartChoiceTexIdB = 0x0056896B; // guess
+gCollectionChoiceTexIdA = 0x0056896E; // guess
+gCollectionChoiceTexIdB = 0x0056896F; // guess
+gStartChoiceSpriteA = 0x00568A38; // guess
+gStartChoiceSpriteB = 0x00568A4C; // guess
+gCollectionChoiceSpriteA = 0x00568A88; // guess
+gCollectionChoiceSpriteB = 0x00568A9C; // guess
+gButtonCode = 0x00568C10; // guess
+gLastButtons = 0x0056CA80; // guess
+kTitleMusicFileF2 = 0x0056C070; // guess
+kAttractMusicFile1F2 = 0x0056C0B0; // guess
+kAttractMusicFile2F2 = 0x0056C0D0; // guess
+kOpeningMusicFileF2 = 0x0056C110; // guess
+kShopPrompts = 0x005684BC; // guess
+kShopBuyQuestion = 0x00568498; // guess
+kShopYesNo = 0x0056848C; // guess
+kShopListPtsUnit = 0x005684B8; // guess
+kShopBuyPtsUnit = 0x005684B4; // guess
+kShopNotEnoughPoints = 0x00568484; // guess
+kShopObtained = 0x00568494; // guess
+kShopPlayKey = 0x0056849C; // guess
+kShopPlaying = 0x005684A4; // guess
+kShopStopKey = 0x005684A8; // guess
+kShopOkKey = 0x005684AC; // guess
+kShopBgmPlaying = 0x005684C8; // guess
+kShopHideWindowKey = 0x005684A0; // guess
+kShopBackKey = 0x005684B0; // guess
+kShopMovieGroupNames = 0x00568510; // guess
+gShopMovies = 0x00564FC0; // guess
+gShopMovieScenes = 0x00567F00; // guess
+Shop_GroupMovies = 0x0054C2F0; // type:func guess
+Shop_DrawList = 0x0054B2A0; // type:func guess
+Shop_DrawGrowingBox = 0x0054BC60; // type:func guess
+CollectionPicture_AddDrawPacket = 0x00546870; // type:func guess
+Viewer_SetUpLights = 0x00549650; // type:func guess

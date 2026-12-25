@@ -9,6 +9,7 @@
 #include "enemy.h"
 #include "object.h"
 #include "enemy_hit.h"
+#include "bee_tail.h"
 
 typedef struct {
     s16 x, y, z, w;
@@ -18,44 +19,23 @@ typedef struct {
     ThingVec4 *src;
 } BeePoseSource;
 
-typedef struct {
-    u8 pad0[VER(3288, 3312)];
-    u8 slots[16];            /* 0xCD8 / 0xCF0 */
-    u8 unkCE8;               /* 0xCE8 / 0xD00 */
-    u8 padCE9[19];
-    u8 unkCFC;               /* 0xCFC / 0xD14 */
-    u8 padCFD[3];
-    f32 normal[3];           /* 0xD00 / 0xD18 */
-    f32 point[3];            /* 0xD0C / 0xD24 */
-    f32 tilt[4];             /* 0xD18 / 0xD30 */
-    f32 floorY;              /* 0xD28 / 0xD40 */
-    f32 ceilingY;            /* 0xD2C / 0xD44 */
-    Vec3 swoop;              /* 0xD30 / 0xD48 */
-    f32 bobSpeed;            /* 0xD3C / 0xD54 */
-    f32 bobAccel;            /* 0xD40 / 0xD58 */
-    s16 bobTimer;            /* 0xD44 / 0xD5C */
-    u16 oldMotion;           /* 0xD46 / 0xD5E */
-    u8 padD48[16];
-    s16 swoopTimer;          /* 0xD58 / 0xD70 */
-    u8 unkD5A;               /* 0xD5A / 0xD72 */
-} GiantBeeWork;
 
 extern f32 kPointEight;
 extern f32 kTwoPi;
 extern f32 kMinusOnePointEight;
 extern f32 D_00239E5C;
 extern f32 D_00239E60;
-extern u8 D_23B058[8];
-extern u8 D_23B060[8];
+extern u8 gGiantBeeKnockPairs[8];
+extern u8 gGiantBeeWanderTurns[8];
 extern void *D_0023B090[];
 extern u8 D_0023BFA0[8];
 extern u16 gOptionsScenario[];
 extern f32 D_0047092C[];
 extern BeePoseSource *D_006F4C98[];
-extern f32 D_006FC1EC[];
-extern Vec3 D_006FC1F8;
-extern f32 D_006FC200[];
-extern void (*D_006FC210[])(Thing *t);
+extern f32 gGiantBeeHoverHeight[];
+extern Vec3 gGiantBeeForwardStep;
+extern f32 gGiantBeeTopSpeed[];
+extern void (*gGiantBeeActions[])(Thing *t);
 extern EnemySet gEnemySets[];
 
 void Actor_SetTrackRestartMarks(DrawObjFull *o);
@@ -67,9 +47,9 @@ f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 void Enemy_SendChangedMessage(Thing *t, s32 a);
 void GiantBee_CommitMovement(Thing *t);
 void Enemy_DecayKnockDown(Thing *t);
-void enqueue_work_pointer_with_tags2_7(Thing *t);
+void Enemy_AddToHittableList(Thing *t);
 void GiantBee_TurnOntoWall(Thing *t);
-s32 GiantBee_FindWall(Actor *t, Vec3 *normal, Vec3 *point);
+s32 GiantBee_FindWall(Actor *t, f32 *normal, f32 *point);
 /* match: s16 truncates summed angles to 16 bits before calling Angle_Sin16. */
 f32 Angle_Sin16(s16 angle);
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);

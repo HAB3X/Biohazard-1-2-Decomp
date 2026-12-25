@@ -2,7 +2,9 @@
 /* BOTH GAMES | libraries > sony > libvu0 > devvu1.c */
 /* Sony's device library (libdev): reading VU0's data memory.
    From Crash Bandicoot: The Wrath of Cortex's decomp (denzi-gh/crashwoc-decomp-ps2, GPL-3.0, used with the owner's
-   permission; its licence is in LICENSE beside this file): src/sdk/sce/devvu1.c. */
+   permission; its licence is in LICENSE beside this file): src/sdk/sce/devvu1.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
 #define sceVu0MemReadQ func_001023C0
 
@@ -20,8 +22,12 @@ typedef union {
 
 #define CTC2(value, reg) __asm__ volatile ("ctc2 %0, " reg : : "r" (value))
 
-/* Reads the quadword at addr through $vf1 and puts $vi1 and $vf1 back. Only VU0's own instructions reach its registers,
-   so each step is one of them.
+/* Reads 16 bytes from the memory of the first vector unit (VU0, one of the console's two maths co-processors). Only
+   VU0's own instructions reach that memory, so the read goes through two of its slots (registers: vi1, a small
+   whole-number slot, and vf1, a 16-byte one), which are saved first and put back after. The game's symbol list calls
+   it func_001023C0 (the #define above). In: `addr`, which 16-byte slot. Out: the 16 bytes.
+   The steps in order: save vi1 and vf1; put the place in vi1; vlqi loads that slot of VU0's memory into vf1; copy
+   vf1 out; put vi1 and vf1 back.
    Games: Both games.
    Versions: Japanese. */
 // src: CRASHWOC src/sdk/sce/devvu1.c sceVu0MemReadQ

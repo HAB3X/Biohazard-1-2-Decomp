@@ -1,5 +1,11 @@
 /* FILE 2 ONLY | game > enemies > zombie > zombie_motion_events_f2.c */
-/* Zombie. The sounds and shots that go with the frames of its motions. */
+/* Zombie. The sounds and shots that go with the frames of its motions.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -22,7 +28,10 @@
 
 /* Plays the zombie's sounds (steps and the like) on the frames of its motions, and starts its shots there; standing in
    water picks the other set.
-   File 2 only. */
+   Called by Enemy_RunMotionEvents.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_PlayMotionEvents(Thing *t, f32 speed) {
     s32 snd;
     s32 snd2;
@@ -147,8 +156,9 @@ void Zombie_PlayMotionEvents(Thing *t, f32 speed) {
         }
         break;
     case 0x83:
-        /* match: the bones go into snd and range, which this motion does not play from; with locals of their own the
-           first bone and act[0] swap registers */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the bones go into
+           snd and range, which this motion does not play from; with locals of their own the first bone and act[0]
+           swap registers */
         if (t->unkB9B & 1) {
             snd = 13;
             range = 11;
@@ -160,18 +170,18 @@ void Zombie_PlayMotionEvents(Thing *t, f32 speed) {
             Enemy_PlaySoundAtFrame(0x18, t, 8, 0, speed);
             Enemy_PlaySoundAtFrame(0x5E, t, 8, 0, speed);
             Enemy_PlaySoundAtFrame(0x82, t, 8, 0, speed);
-            set_flag_or_sound_on_frame_crossing(0x18, t, 0, 0x16, speed);
-            set_flag_or_sound_on_frame_crossing(0x1A, t, 2, 0, speed);
-            set_flag_or_sound_on_frame_crossing(0x5E, t, 0, 0x16, speed);
-            set_flag_or_sound_on_frame_crossing(0x60, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0x18, t, 0, 0x16, speed);
+            Enemy_SetAttackAtFrame(0x1A, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0x5E, t, 0, 0x16, speed);
+            Enemy_SetAttackAtFrame(0x60, t, 2, 0, speed);
         } else if (t->act[0] == ZOMBIE_ACT_MOVE && t->act[1] == 0x1D) {
             Enemy_PlaySoundAtFrame(0x18, t, 8, 0, speed);
             Enemy_PlaySoundAtFrame(0x5E, t, 8, 0, speed);
             Enemy_PlaySoundAtFrame(0x82, t, 8, 0, speed);
-            set_flag_or_sound_on_frame_crossing(0x18, t, 0, 0x16, speed);
-            set_flag_or_sound_on_frame_crossing(0x1A, t, 2, 0, speed);
-            set_flag_or_sound_on_frame_crossing(0x5E, t, 0, 0x16, speed);
-            set_flag_or_sound_on_frame_crossing(0x60, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0x18, t, 0, 0x16, speed);
+            Enemy_SetAttackAtFrame(0x1A, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0x5E, t, 0, 0x16, speed);
+            Enemy_SetAttackAtFrame(0x60, t, 2, 0, speed);
         } else if (t->act[0] == ZOMBIE_ACT_WAIT_TO_APPEAR && t->act[1] == 0x18) {
             Enemy_PlaySoundAtPointAtFrame(0x18, t, BONE_POS(t, snd), 0x106, 2, speed);
             Enemy_PlaySoundAtPointAtFrame(0x5E, t, BONE_POS(t, snd), 0x106, 2, speed);
@@ -191,10 +201,10 @@ void Zombie_PlayMotionEvents(Thing *t, f32 speed) {
                 break;
             }
         } else {
-            set_flag_or_sound_on_frame_crossing(0x18, t, 0, 0x16, speed);
-            set_flag_or_sound_on_frame_crossing(0x1A, t, 2, 0, speed);
-            set_flag_or_sound_on_frame_crossing(0x5E, t, 0, 0x16, speed);
-            set_flag_or_sound_on_frame_crossing(0x60, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0x18, t, 0, 0x16, speed);
+            Enemy_SetAttackAtFrame(0x1A, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0x5E, t, 0, 0x16, speed);
+            Enemy_SetAttackAtFrame(0x60, t, 2, 0, speed);
         }
         break;
     case 0x84:
@@ -208,31 +218,31 @@ void Zombie_PlayMotionEvents(Thing *t, f32 speed) {
         Enemy_PlaySoundAtFrame(0xA2, t, snd, range, speed);
         Enemy_PlaySoundAtFrame(4, t, 0x48, 0x10, speed);
         if (t->act[0] == ZOMBIE_ACT_USE_DOOR) {
-            set_flag_or_sound_on_frame_crossing(0x1C, t, 2, 0, speed);
-            set_flag_or_sound_on_frame_crossing(0x32, t, 0, 0x94, speed);
-            set_flag_or_sound_on_frame_crossing(0x38, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0x1C, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0x32, t, 0, 0x94, speed);
+            Enemy_SetAttackAtFrame(0x38, t, 2, 0, speed);
         } else if (is_session_offline() == 1) {
             if (t->unkB9B & 1) {
-                set_flag_or_sound_on_frame_crossing(0x16, t, 0, 0x77, speed);
-                set_flag_or_sound_on_frame_crossing(0x1C, t, 2, 0, speed);
-                set_flag_or_sound_on_frame_crossing(0x32, t, 0, 0x78, speed);
-                set_flag_or_sound_on_frame_crossing(0x38, t, 2, 0, speed);
+                Enemy_SetAttackAtFrame(0x16, t, 0, 0x77, speed);
+                Enemy_SetAttackAtFrame(0x1C, t, 2, 0, speed);
+                Enemy_SetAttackAtFrame(0x32, t, 0, 0x78, speed);
+                Enemy_SetAttackAtFrame(0x38, t, 2, 0, speed);
             } else {
-                set_flag_or_sound_on_frame_crossing(0x16, t, 0, 0x75, speed);
-                set_flag_or_sound_on_frame_crossing(0x1C, t, 2, 0, speed);
-                set_flag_or_sound_on_frame_crossing(0x32, t, 0, 0x76, speed);
-                set_flag_or_sound_on_frame_crossing(0x38, t, 2, 0, speed);
+                Enemy_SetAttackAtFrame(0x16, t, 0, 0x75, speed);
+                Enemy_SetAttackAtFrame(0x1C, t, 2, 0, speed);
+                Enemy_SetAttackAtFrame(0x32, t, 0, 0x76, speed);
+                Enemy_SetAttackAtFrame(0x38, t, 2, 0, speed);
             }
         } else if (t->unkB9B & 1) {
-            set_flag_or_sound_on_frame_crossing(0x16, t, 0, 0x5C, speed);
-            set_flag_or_sound_on_frame_crossing(0x1C, t, 2, 0, speed);
-            set_flag_or_sound_on_frame_crossing(0x32, t, 0, 0x5D, speed);
-            set_flag_or_sound_on_frame_crossing(0x38, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0x16, t, 0, 0x5C, speed);
+            Enemy_SetAttackAtFrame(0x1C, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0x32, t, 0, 0x5D, speed);
+            Enemy_SetAttackAtFrame(0x38, t, 2, 0, speed);
         } else {
-            set_flag_or_sound_on_frame_crossing(0x16, t, 0, 0x5A, speed);
-            set_flag_or_sound_on_frame_crossing(0x1C, t, 2, 0, speed);
-            set_flag_or_sound_on_frame_crossing(0x32, t, 0, 0x5B, speed);
-            set_flag_or_sound_on_frame_crossing(0x38, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0x16, t, 0, 0x5A, speed);
+            Enemy_SetAttackAtFrame(0x1C, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0x32, t, 0, 0x5B, speed);
+            Enemy_SetAttackAtFrame(0x38, t, 2, 0, speed);
         }
         break;
     case 0x86:
@@ -240,11 +250,11 @@ void Zombie_PlayMotionEvents(Thing *t, f32 speed) {
         Enemy_PlaySoundAtFrame(0x56, t, snd, range, speed);
         Enemy_PlaySoundAtFrame(4, t, 0x48, 0x10, speed);
         if (t->unkB9B & 1) {
-            set_flag_or_sound_on_frame_crossing(0xE, t, 0, 0x38, speed);
-            set_flag_or_sound_on_frame_crossing(0x16, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0xE, t, 0, 0x38, speed);
+            Enemy_SetAttackAtFrame(0x16, t, 2, 0, speed);
         } else {
-            set_flag_or_sound_on_frame_crossing(0xE, t, 0, 0x29, speed);
-            set_flag_or_sound_on_frame_crossing(0x16, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0xE, t, 0, 0x29, speed);
+            Enemy_SetAttackAtFrame(0x16, t, 2, 0, speed);
         }
         break;
     case 0x87:
@@ -257,7 +267,7 @@ void Zombie_PlayMotionEvents(Thing *t, f32 speed) {
         Enemy_PlaySoundAtFrame(0x10C, t, snd, range, speed);
         Enemy_PlaySoundAtFrame(0x124, t, snd, range, speed);
         Enemy_PlaySoundAtFrame(0x144, t, snd, range, speed);
-        Enemy_SelectDoorModelAtFrame(0x88, t, speed);
+        Enemy_StartDoorModelAtFrame(0x88, t, speed);
         break;
     case 0x88:
         Enemy_PlaySoundAtFrame(0x56, t, 3, 0, speed);
@@ -521,7 +531,7 @@ void Zombie_PlayMotionEvents(Thing *t, f32 speed) {
                     n = 1;
                 }
             }
-            start_bank_sound_unless_action_3_or_4(0xA, t, (u8)n, speed);
+            Enemy_PlaySoundUnlessHurtAtFrame(0xA, t, (u8)n, speed);
         }
         break;
     case 0x19F:
@@ -557,7 +567,7 @@ void Zombie_PlayMotionEvents(Thing *t, f32 speed) {
                 n = 2;
             }
         }
-        start_bank_sound_unless_action_3_or_4(0x13, t, (u8)n, speed);
+        Enemy_PlaySoundUnlessHurtAtFrame(0x13, t, (u8)n, speed);
         break;
     case 0x1A6:
         Enemy_PlaySoundAtFrame(0x3E, t, 0xC, 0, speed);
@@ -566,8 +576,8 @@ void Zombie_PlayMotionEvents(Thing *t, f32 speed) {
         Enemy_PlaySoundAtFrame(0x4C, t, snd2, 0, speed);
         break;
     case 0x1C2:
-        set_flag_or_sound_on_frame_crossing(4, t, 0, 0x28, speed);
-        set_flag_or_sound_on_frame_crossing(2, t, 2, 0, speed);
+        Enemy_SetAttackAtFrame(4, t, 0, 0x28, speed);
+        Enemy_SetAttackAtFrame(2, t, 2, 0, speed);
         break;
     case 0x1C4:
         Enemy_PlaySoundAtFrame(2, t, 0x48, 0x10, speed);
@@ -600,7 +610,10 @@ void Zombie_PlayMotionEvents(Thing *t, f32 speed) {
 }
 
 /* When the motion passes frame, a zombie of variant 0x1F or 0x20 sends out a shot of item 9 from its model's bone 21.
-   File 2 only. */
+   Called by Zombie_PlayMotionEvents.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_FireVariantShotAtFrame(s32 frame, Thing *t, f32 speed) {
     if ((t->def == 0x1F || t->def == 0x20) && Motion_PassesFrame((DrawObjFull *)t, 0, frame, speed)) {
         Shot_Create((DrawObjFull *)t, (f32 *)&t->mtx, BONE_POS(t, 21), (s16 *)t->rot, 9, 0);

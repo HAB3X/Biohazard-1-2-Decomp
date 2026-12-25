@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    OBJ_nid2obj: the object for a numeric identifier, from the built-in table or the added ones.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB8168.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/asn1.h"
@@ -21,6 +22,10 @@ typedef struct added_obj_st {
 
 extern LHASH *added;
 
+/* Finds a method-name record by its number: in the built-in table first, then among the added names. Out: the
+   record, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB8168.c func_00BB8168
 ASN1_OBJECT *OBJ_nid2obj(int n) {
     ADDED_OBJ ad;

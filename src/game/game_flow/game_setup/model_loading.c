@@ -1,5 +1,7 @@
 /* BOTH GAMES | game > game flow > game setup > model_loading.c */
-/* Loading and releasing the models of the characters, the NPCs, the enemies and the room. */
+/* Loading and releasing the models of the characters, the NPCs, the enemies and the room.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -51,9 +53,7 @@ extern u8 gCharacterMotionSets[][0x1F44];
 
 extern SlotBufView D_0047FCD8[];    /* gCharacterModelSlots[].buf (0x808) */
 
-/* The room's geometry, when it isn't the one loaded. */
-
-extern u8 D_0038E774[];
+extern u8 D_0038E774[];       /* the room's geometry, when it isn't the one loaded */
 
 extern DrawObjFull *gEnemyList;     /* the things in use */
 void release_active_model_record(u8 *held);
@@ -62,9 +62,11 @@ void release_model_parts_keep_motion(void *m);
 void release_model_and_node_ownership(void *model);
 void Npc_ModelLoadHook(u8 slot, u8 model, u8 a);
 
-/* Frees the model nodes of a character slot and its range of assets, hides the character and clears its model
-   buffer.
-   Both games. */
+/* Frees a character slot's model and its 8 asset keys (from slot * 8 + 0x1000, or + 0x1100 for the second set tex),
+   hides the character and empties its model buffer. CharModel_EnsureSlot and CharModel_ClearSlot call it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void CharModel_ReleaseSlotAssets(s32 slot, DrawObjFull *obj, s32 tex) {
     u8 **buf = &D_0047FCD8[slot].buf;
 
@@ -77,18 +79,24 @@ void CharModel_ReleaseSlotAssets(s32 slot, DrawObjFull *obj, s32 tex) {
     } else {
         release_assets_by_key_range(slot * 8 + 0x1000, 8);
     }
-    obj->visible = 0;
+    obj->visible = 0; /* not drawn */
     *buf = NULL;
 }
 
-/* Releases the motion set of one character.
-   Both games. */
+/* Frees the motion set (the character's animations) of character kind.
+   Name: worked out from what it does.
+   How the games differ: File 2's motion sets are 4 bytes longer each (0x1F48 against 0x1F44).
+   Games: Both games.
+   Versions: Japanese. */
 void CharModel_ReleaseMotionSet(s32 kind) {
     release_char_motion_record(gCharacterMotionSets[kind]);
 }
 
-/* Loads a character's model into its slot: sets the asset key, picks the texture list and prepares the model.
-   Both games. */
+/* Loads character obj's model into slot slot from single files: its asset keys from slot * 8 + 0x1000, then the
+   texture list and the model for its character and costume.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void CharModel_LoadSlot(s32 slot, DrawObjFull *obj) {
     set_current_asset_registry_key(slot * 8 + 0x1000);
     select_actor_texture_list(obj, obj->character, obj->costume);
@@ -96,17 +104,23 @@ void CharModel_LoadSlot(s32 slot, DrawObjFull *obj) {
     initialize_or_restore_actor_slot_models(obj, obj->character);
 }
 
-/* Loads a character's motion set unless a message is up.
-   Both games. */
+/* Loads the character's motion set, if it is not loaded yet, unless a message (cutscene) is playing.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void CharModel_LoadMotionsUnlessMsg(DrawObjFull *obj) {
     if (gGame.msgPlaying == 0) {
         load_character_motion_set_if_empty(obj->character);
     }
 }
 
-/* Makes sure a character slot holds the model of the character it is asked for: keeps it when the character and
-   detail match, otherwise releases the slot and loads the model again.
-   Both games. */
+/* Makes sure slot slot holds character obj's model when a scenario starts or a room reloads: keeps it when the
+   character and its form match what the slot holds, else frees the slot and loads the model again (from single
+   files, or from the archives when gOptions.useArchives is set). Motions are loaded only when no other slot holds
+   the same character.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void CharModel_EnsureSlot(s32 slot, DrawObjFull *obj) {
     LoadedChars *p;
     s32 shared;
@@ -154,9 +168,12 @@ void CharModel_EnsureSlot(s32 slot, DrawObjFull *obj) {
     flCompact();
 }
 
-/* Frees the old models and loads the room's textures, objects, effects and collision when the loaded room, or its
-   two sub-numbers, differ from the requested ones.
-   Both games. */
+/* When the room (or either of its two sub-numbers) differs from the one loaded: frees the old room models and asset
+   keys 0x1800 to 0x1FFF, then loads the room's textures, objects, effects and collision. Room_ReloadResources and
+   the message (cutscene) loader call it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Room_LoadResourcesIfChanged(u8 room, u8 a, u8 b) {
     LoadedChars *p;
 
@@ -185,8 +202,12 @@ void Room_LoadResourcesIfChanged(u8 room, u8 a, u8 b) {
     }
 }
 
-/* Releases the model and the motion set held in a character slot and marks the slot empty.
-   Both games. */
+/* Frees the model and the motion set held in a character slot and marks the slot empty. The cutscene start and end
+   code calls it. Not finished: a first draft that does not rebuild the original yet (9 words: the inner 'no form'
+   test fuses into one branch and one add has its operands swapped), so the game uses the original's code.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void CharModel_ClearSlot(s32 slot, DrawObjFull *obj) {
     u8 *base = (u8 *)&D_0070E4D0;
     u8 *high;
@@ -204,8 +225,11 @@ void CharModel_ClearSlot(s32 slot, DrawObjFull *obj) {
 
 }
 
-/* Releases the model of every enemy in the enemy list (only when called with 1 and 1 or -1), then the motion store.
-   Both games. */
+/* When the room is left: frees the model of every enemy in the enemy list (only when called with a 1 and b 1 or -1),
+   then empties the enemy pool and the motion store.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Room_ReleaseEnemyModels(s32 a, s32 b) {
     DrawObjFull *o = gEnemyList;
 
@@ -221,9 +245,11 @@ void Room_ReleaseEnemyModels(s32 a, s32 b) {
     Enemy_EmptyPool();
 }
 
-/* Releases the enemy models, then calls func_005BB110 with range 4 when `a` is 0 and 1 otherwise; what the two
-   ranges are is not known.
-   Both games. */
+/* When the room is left (Room_ClearForLeaving): frees the enemy models, then calls func_005BB110 with range 4 when a
+   is 0 and 1 otherwise (what the two ranges are is not known yet).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Room_ReleaseModelsForChange(s32 a) {
     Room_ReleaseEnemyModels(1, -1);
     if (a == 0) {
@@ -233,8 +259,11 @@ void Room_ReleaseModelsForChange(s32 a) {
     }
 }
 
-/* Loads the model of an NPC slot (its slot, model and two options) between two memory compactions.
-   Both games. */
+/* Loads the model of NPC slot slot (its model and two options), compacting memory before and after. The NPC pool
+   calls it when a computer-run character is made.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Npc_LoadModelSlot(u8 slot, u8 model, u8 a, u8 b) {
     flCompact();
     Npc_ModelLoadHook(slot, model, a);
@@ -242,9 +271,12 @@ void Npc_LoadModelSlot(u8 slot, u8 model, u8 a, u8 b) {
     flCompact();
 }
 
-/* Passes our player's pending request (mode unk37, argument unk35) to the interaction update unless a message is
-   being played: when unk64 is set it is replaced by argument 0 with mode 1; the mode is cleared afterwards.
-   Both games. */
+/* At the end of a room's loading (Room_FinishLoading): starts our player's entry into the room, the door walk-in or
+   lift start that was waiting (mode gGame.unk37 and door gGame.unk35, through Char_StartDoorOrPose), unless a
+   message is playing. With gGame.unk64 set it uses mode 1, door 0. The mode is then cleared.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Player_RunPendingInteraction(void) {
     DrawObjFull *p;
 

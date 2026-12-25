@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BD4F90.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: des_set_key.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD4F90.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/common_global.h"
 
@@ -126,6 +127,10 @@ extern int des_check_parity(des_cblock *key);
 
 extern int des_is_weak_key(des_cblock *key);
 
+/* Prepares a DES key: checks it when checking is on (-1 for bad parity, -2 for a weak key), then works out the 16
+   round keys. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD4F90.c func_00BD4F90
 int des_set_key(des_cblock *key, des_key_schedule schedule) {
     extern int D_00719300[16];

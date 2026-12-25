@@ -12,7 +12,7 @@
 #include "netwk_arealist.h"
 
 extern s8 gMemberRequestResult[];
-extern s32 D_0023C1D0, D_0023C1CC;
+extern s32 gMatchEntryStep, gMatchEntryResult;
 typedef struct { s16 a, b, c; } InetRetry; /* retry count and two cleared values */
 extern InetRetry gInetRetry;
 extern s8 D_0023C1F0;
@@ -22,8 +22,8 @@ void AccountPage_Start(void);
 extern s32 D_0023C1E4;
 extern s8 D_0062E6C8[], D_0062E6C9[], D_0062E6CA[], D_0062E6CB[];
 extern void *D_005DDD1C[];
-extern u8 D_0023C200[8], D_008B8F00[], gLobbyRecord[];
-extern s8 D_0023C1E0;
+extern u8 D_0023C200[8], gBadLobbyServers[], gLobbyRecord[];
+extern s8 gBadLobbyServerCount;
 #define NULL 0
 extern u8 D_006A7D50[], gAccountScreensState[];
 extern s8 gLobbyScreen[];
@@ -99,7 +99,8 @@ void SoftKeyboard_exit(void);
 /* Waits out the chosen room: when its scenario (attribute bits 20-23) is not ours, says so and goes back to the
    list. */
 extern u8 D_00306645[];
-extern u8 D_003065A1[];
+extern u8 gHardDiskState[]; /* not 0: a hard disk is there (the title menu adds its install entry); 2: the game
+                               runs installed on it */
 s32 wait_request_or_leave();
 void Room_RequestLeave(void (*)());
 void create_modal_for_tagged_text();
@@ -136,7 +137,7 @@ s32 FrontEnd_HandleRequests(u8 *);
 void run_member_page(u8 *);
 void service_member_lookup_modal(u8 *);
 void func_005A9930(u8 *);
-extern u8 D_005FFF52[], D_005FFF92[], D_005FFF41[];
+extern u8 D_005FFF52[], D_005FFF92[], gNetPasswordBoxOn[];
 extern NetPlazaInfo PlazaInfo[];
 void cnLBS_Read_RoomMemberList(u16, void (*)());
 void cnLBS_Read_RoomRuleAllocation(u16, void (*)());
@@ -172,21 +173,30 @@ void select_preview_icon();
 extern s8 D_006A72B0[];
 extern s16 D_005E9AD0[];
 extern s8 gMemberLineCount[];
-/* a friend screen's menu state */
+/* A lobby screen's own state (the friend, mail and member search screens): which phase it is in, the step of that
+   phase and the step within it, the cursors, and a frame counter for waits. */
 typedef struct {
-    s8 screen;                      /* 0x00 */
-    s8 step;                        /* 0x01 */
-    s8 sub;                         /* 0x02 */
-    u8 unk3[3];
+    s8 screen;                      /* 0x00: the phase (member search: 0 start, 1 menu, 2 saved names, ... 6 join) */
+    s8 step;                        /* 0x01: the phase's step */
+    s8 sub;                         /* 0x02: the step within it */
+    u8 unk3;                        /* 0x03: cleared when the member search's saved names leave for a phase */
+    s8 showNotice;                  /* 0x04: 1 when the account menu shows its notice (wait_for_account_notice) once it
+                                       is built */
+    s8 rowCount;                    /* 0x05: how many rows a list has (the member search's saved names) */
     s8 cursor;                      /* 0x06 */
-    u8 unk7[3 + BY_GAME(0, 1)];
-    s8 unkA;                        /* 0x0A: a yes/no cursor */
+    s8 row;                         /* 0x07: a list's row: the first row shown (saved names), the account (mail) */
+    s8 choice;                      /* 0x08: a second cursor (saved names: what to do with the name) */
+    u8 unk9[1 + BY_GAME(0, 1)];
+    s8 unkA;                        /* 0x0A in File 1, 0x0B in File 2: a yes/no cursor */
     u8 unkB;
     u8 unkC;
-    u8 unkD[0x18 - 0xD - BY_GAME(0, 1)];
-    s32 wait;                       /* 0x18 */
+    u8 unkD[0x14 - 0xD - BY_GAME(0, 1)];
+    s16 frames;                     /* 0x14: frames counted up by the account menu's build and list steps */
+    s16 buildWait;                  /* 0x16: frames left before the account menu's list takes the pad (21 at the
+                                       start) */
+    s32 wait;                       /* 0x18: frames to wait */
 } NetFriendMenu;
-extern s8 D_0062E673[];
+extern s8 gNetMenuPartsClose[];
 extern u8 tmp_friend_data[];
 s32 count_nonempty_names(ObSlot30 *, u8);
 void SoftKeyboard_pos_set(f32, s16);
@@ -196,13 +206,13 @@ s32 input_confirm_pressed(void);
 s32 input_cancel_pressed(void);
 extern u8 gNetUsbMods[], gNetUsbKey[], ClassInfo_by39[], gLobbyArea[], gLobbyFloor[];
 extern s8 gNetFrontAwaitedRequest[], D_0062EB02[];
-extern u8 D_0062F1D6[];
-extern u16 D_0062F1D8[], D_0062F1DA[];
+extern u8 gLobbyListOpen[];
+extern u16 gMemberFoundLevel[], gMemberFoundArea[];
 void enter_screen_mode(s32);
 void cnLBS_Get_ServerMessage(void *);
-extern u16 D_0062F1DC[];
+extern u16 gMemberFoundFloor[];
 extern s8 gNetFrontStep[], gNetFrontStep2[];
-extern u8 D_0062F1DF[], D_0062F1E0[];
+extern u8 gMemberFoundPlaceKind[], gMemberFoundMessage[];
 void init_joined_room_frontend_plain(void);
 extern s16 D_005E9C20[], D_005E9C1C[];
 /* The friend list's cursor widgets (w->unk3 0: the arrow, 1: the lit arrow, 2 and up: the row marks), while the list
@@ -263,10 +273,10 @@ typedef struct {
 } NetAccount;
 extern NetAccount D_008B8FD0[];
 extern u8 D_008B90A6[];
-/* Takes the account D_008B90A4 picks: 0 when it is unused or (with D_008B90A6) already in the list at D_008B8F00, else
-   copies it (to D_008B8EE0) and its settings (to D_008B90AC) and returns 1. */
+/* Takes the account D_008B90A4 picks: 0 when it is unused or (with D_008B90A6) already in the list at gBadLobbyServers,
+   else copies it (to gChosenAccount) and its settings (to D_008B90AC) and returns 1. */
 extern u8 gAccountCount;
-extern u8 D_008B8EE0[], D_008B90A4[];
+extern u8 gChosenAccount[], D_008B90A4[];
 extern char gAccountTexts[];
 extern u8 gAccountList[];
 s32 strncmp(const char *, const char *, u32);
@@ -292,14 +302,14 @@ u32 strlen(const char *);
 extern u8 gBrowserTopMode;
 extern s8 D_0023C1E8;
 extern struct BrowserState *gBrowserState;
-extern char D_008B5BCC[], D_005FA930[], gBrowserStartUrl[], D_008B5CCD[];
+extern char gSignInUrl[], D_005FA930[], gBrowserStartUrl[], D_008B5CCD[];
 extern s32 gOptionsWorkMemory[];
 void InetDisconnect_Start(void);
 void AccountScreens_Restart(void);
 void clear_overlay_callback_pool(void);
 char *strcpy(char *, const char *);
-extern s16 D_008B90A8[];
-extern s8 D_008B90AB[], D_008B90A7[], D_008B90AA[];
+extern s16 gMatchEntryId[];
+extern s8 gMatchRule[], gMatchEntrySub[], gMatchEntryKind[];
 extern u8 *lpSKey;
 extern char gSymbolStartText[];
 extern u8 kouhogun[];
@@ -314,7 +324,7 @@ void invoke_overlay_callbacks(void);
 extern s16 D_005E9C80[][2];
 extern s8 D_0062EBAE[];
 extern s16 D_0023C1C4;
-extern u8 *D_0023B7F8[2];
+extern u8 *kUserSearchHeaderParts[2];
 extern s16 D_005E9BE0[][2];
 s32 Menu_MoveListCursor();
 extern u8 *D_005E9F60[];

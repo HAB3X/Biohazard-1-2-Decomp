@@ -1,6 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > adx > adxenc_3_f2.c */
 /* CRI ADX encoder: its filter entries and the key text.
+   Words used here: a scrambled sound needs its key text to unpack, a guard against copying.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "cri/string_2.h"
 #include "cri/adxenc.h"
@@ -100,7 +102,9 @@ extern IirFilt adxsje_iirflt_obj[16];
 
 int ADXKEY_GenerateKey(const char *str, int len, unsigned short *k0, unsigned short *k1, unsigned short *k2);
 
-/* Clears the 16 filter entries.
+/* Clears all 16 rebuild workers.
+   No code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_init
@@ -108,7 +112,9 @@ void iirflt_init(void) {
     memset(adxsje_iirflt_obj, 0, sizeof(adxsje_iirflt_obj));
 }
 
-/* Frees a filter entry.
+/* Frees a rebuild worker by clearing it.
+   No code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_destroy
@@ -119,7 +125,9 @@ void iirflt_destroy(IirFilt *entry) {
     }
 }
 
-/* Sets the encoder's key: ADXKEY_GenerateKey turns the text into the three key values.
+/* Sets the key a packer scrambles its sound with, made from a text.
+   No code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetExtString

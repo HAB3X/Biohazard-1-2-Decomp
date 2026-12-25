@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00B9F3D0.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: asn1_Finish.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00B9F3D0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef struct asn1_ctx_st {
     unsigned char *p;
@@ -20,6 +21,10 @@ typedef struct asn1_ctx_st {
 
 extern int ASN1_check_infinite_end(unsigned char **p, long len);
 
+/* Ends the reading of a sequence: steps past the end mark of an open-ended one and checks that the stated length was
+   used up exactly. Out: 1, or 0 with the fault recorded.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9F3D0.c func_00B9F3D0
 int asn1_Finish(ASN1_CTX *c) {
     if ((c->inf == (1 | 0x20)) && (!c->eos)) {

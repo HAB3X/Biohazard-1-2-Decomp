@@ -2,6 +2,9 @@
 /* BOTH GAMES | libraries > cri > adx > adxenc_0_ADXSJE_SetHdInfoSize.c */
 /* CRI ADX encoder (ADXSJE): the header size.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Words used here: a header is the short description at the front of a sound file (its rate, channels, loop points and
+   so on).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxenc.h"
 
@@ -62,7 +65,7 @@ struct AdxEnc {
     short outpan[2];        /* 0x2EA */
 }; /* size 0x2F0 */
 
-/* Sets the size of the header in bytes.
+/* Sets the size of the header a packer writes, in bytes.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetHdInfoSize

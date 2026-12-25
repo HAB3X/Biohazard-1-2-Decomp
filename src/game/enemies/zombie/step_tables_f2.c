@@ -1,10 +1,13 @@
 /* FILE 2 ONLY | game > enemies > zombie > step_tables_f2.c */
 /* The action byte selects a handler. Actions 1 and 5 use the next
-   byte to pick their movement or entrance step. */
+   byte to pick their movement or entrance step.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "zombie_steps.h"
 
 /* Actions. */
-ZombieStep D_00726530[12] = {
+ZombieStep gZombieActions[12] = {
     /*  0 */ Zombie_Init,
     /*  1 */ (ZombieStep)Zombie_Move,
     /*  2 */ (ZombieStep)Zombie_RunGrab,

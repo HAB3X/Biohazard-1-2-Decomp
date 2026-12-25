@@ -3,6 +3,7 @@
 /* netdnas (File 2): creates an empty hash table with sixteen bucket slots, eight in use; the string hash and strcmp are
    the defaults. RCOM 1.1.0, the crypto library under the overlay's SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB6020.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "http/ssleay_091b_types.h"
 
@@ -11,7 +12,9 @@ extern unsigned long D_006D5F40(char *text); /* likely lh_strhash */
 extern void *func_006E0128(size_t size); /* likely Malloc */
 extern void func_006E0178(void *memory); /* likely Free */
 
-/* likely: lh_new (high; SSLeay's lhash.c function: every LHASH member set in order)
+/* Makes an empty look-up table of the library's general kind, with the caller's two functions: one that works out a
+   short number from an entry and one that compares two entries. Out: the table, or 0 when memory runs out.
+   likely: lh_new (high; SSLeay's lhash.c function: every LHASH member set in order)
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BB6020.c func_00BB6020

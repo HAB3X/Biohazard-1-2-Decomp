@@ -1,6 +1,13 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adx_tsvr.c */
 /* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/dol/adx/adx_tsvr.c.
+   Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a channel is one track of a sound,
+   such as the left or the right; a header is the short description at the front of a sound file (its rate, channels,
+   loop points and so on); a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free
+   room (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the decoder (unpacker) turns packed sound data back into sound
+   values; a loop is a stretch of a sound that plays again and again, as music does; the sound player (ADXT) plays one
+   sound from its start to its end.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define fn_80041410 ADXSJD_RestoreSnapshot
 #define fn_80041554 ADXSJD_GetLpEndPos
@@ -146,7 +153,18 @@ extern void fn_800416F0(void *, s32);
 
 void adxt_trap_entry(void *object);
 
-// src: FZERO src/dol/adx/adx_tsvr.c fn_8004DE70
+/* Runs when a looping sound reaches the end of its loop. It sends the decoder back to the loop's start, so the music
+   carries on without a gap. In: `object`, the sound player. No function calls it by name.
+   The fn_ and lbl_ names below are the donor's; the #define lines at the top of this file give each its Outbreak
+   name: fn_800415AC ADXSJD_GetLpStartPos, fn_80041578 ADXSJD_GetLpStartOfst, fn_80041554 ADXSJD_GetLpEndPos (the
+   loop's start in values, its start in bytes, its end); fn_800416DC ADXSJD_SetTrapNumSmpl, fn_800416D4
+   ADXSJD_SetTrapCnt, fn_800416CC ADXSJD_SetTrapDtLen, fn_800416F0 ADXSJD_SetDecPos (the decoder's stopping point,
+   its counts, and its position); fn_80041410 ADXSJD_RestoreSnapshot (restart from a saved state); fn_800474E4
+   ADXERR_CallErrFunc1 with lbl_80091104 (D_0021D340, the error's text).
+   Name: CRI's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese. */
+// src: FZERO src/dol/adx/adx_tsvr.c fn_8004DE70 (the same bytes as this function, under the donor's name)
 void adxt_trap_entry(void *object) {
     ADXTHandle *handle = (ADXTHandle *)object;
     AdxSjdHandle *decoder = handle->decoder;
@@ -157,29 +175,36 @@ void adxt_trap_entry(void *object) {
     s32 loop_end_position;
     s32 loop_sample_count;
 
+    /* Step 1. Take the loop's start and end from the sound's header. */
     loop_start_position = fn_800415AC(decoder);
     loop_start_offset = fn_80041578(decoder);
     loop_end_position = fn_80041554(decoder);
+    /* A sound that neither streams nor loops: switch the decoder's "reached this point" mark off (-1) and do no
+       more. */
     if (handle->stream == 0 && handle->stream_loop_enabled == 0) {
         fn_800416DC(handle->decoder, -1);
         return;
     }
+    /* Step 2. Throw away the data left in the pipe beyond the loop's end. */
     input->interface->get_chunk(input, 1, handle->link_data_length, &chunk);
     if (chunk.len < handle->link_data_length) {
         fn_800474E4(lbl_80091104);
     }
     input->interface->put_chunk(input, 0, &chunk);
+    /* Step 3. Tell the decoder the loop's length and where its start is. */
     fn_800416D4(decoder, 0);
     loop_sample_count = loop_end_position - loop_start_position;
     handle->loop_sample_count = loop_sample_count;
     fn_800416DC(decoder, loop_sample_count);
     fn_800416CC(decoder, loop_start_offset);
     fn_800416F0(decoder, loop_start_position);
+    /* Step 4. A sound held whole in memory is rewound to the loop's start here. */
     if (handle->stream_type == ADXT_STREAM_TYPE_MEMORY) {
         input->interface->reset(input);
         input->interface->get_chunk(input, 1, loop_start_offset, &chunk);
         input->interface->put_chunk(input, 0, &chunk);
     }
+    /* Step 5. Restart the decoder and count the loop. */
     fn_80041410(decoder);
     handle->loop_count++;
 }

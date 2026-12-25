@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfcre_scan4.c */
 /* CRI Sofdec player, creation: taking the frame buffers, and reading a movie's header.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
@@ -19,7 +20,10 @@ void *MWSFD_Malloc(MwsfdPly *ply, int size);
 int mwsfcre_DecideFtypeByHdrInf(SfdAnaInf *inf);
 int mwsfdcre_IsPlayableByHdrInf(MwsfdHdrInf *hdr);
 
-/* Takes the decoder's reference frames and its fixed work; -1 when there is no memory.
+/* Takes the memory for the picture decoder's reference pictures (the decoded pictures it keeps, because later ones
+   are stored as changes from them) and its fixed working room. Out: 0, or -1 when memory runs out. mwsfcre_CreateSfd
+   calls it when the game makes a movie player.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_MallocRfb
@@ -28,6 +32,8 @@ int mwsfcre_MallocRfb(MwsfdPly *ply, MwsfdCreInf *cprm, MwsfdFrmBufs *bufs) {
     int size[2];
     int n;
 
+    /* The decoder's fixed work: 0x840D0 = 540,880 bytes. The reference pictures: 4.5 bytes a point ("* 9 / 2": three
+       pictures at 1.5 bytes a point), plus 10,304 bytes. */
     size[1] = 0x840D0;
     n = cprm->maxWidth * cprm->maxHeight;
     size[0] = n * 9 / 2 + 10304;
@@ -39,7 +45,10 @@ int mwsfcre_MallocRfb(MwsfdPly *ply, MwsfdCreInf *cprm, MwsfdFrmBufs *bufs) {
     return ret;
 }
 
-/* Takes the buffers of the frames waiting to be shown, nfrmPoolWk of them; -1 when there is no memory.
+/* Takes the memory for each of the pictures that can wait to be shown: 1,024 bytes a 16-by-16 block in 4-byte colour
+   (layout 2), else 384, plus 64 bytes each. Out: 0, or -1 when memory runs out. mwsfcre_CreateSfd calls it when the
+   game makes a movie player.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_MallocTab
@@ -70,8 +79,11 @@ int mwsfcre_MallocTab(MwsfdPly *ply, MwsfdCreInf *cprm, void **frm) {
 
 void MWSFFRM_AnalyTotalFrmNum(char *buf, int size, MwsfdHdrInf *hdr);
 
-/* Reads type, picture size, frame rate, sound and number of frames from the start of a movie; valid is 0 when the
-   player cannot play it.
+/* Looks at the start of a movie file and reports what it is: kind, picture size, pictures a second, sound rate and
+   channels, and number of pictures. In: `buf`, `size`, the file's first bytes (`size` in bytes); `out`, where to put
+   the details. The "valid" mark is 0 when no movie is found or this player cannot play it. No code in either game
+   calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwPlyGetHdrInf
@@ -105,8 +117,11 @@ void mwPlyGetHdrInf(char *buf, int size, MwsfdHdrInf *out) {
     *out = hdr;
 }
 
-/* Whether the player can play a stream with this header: a known type, a picture no larger than 720x576 and,
-   for type 1, an audio rate it supports.
+/* Says whether this player can play a movie with the given details. It needs: a known kind (0 is unknown); a picture
+   of no more than 414,720 points in all (720 times 576; only the total is checked, so 1,000 by 400 also passes); not
+   a bare picture stream (kind 2); and, for a movie with sound (kind 1), a sound rate of 0 (no sound), 6,000, 12,000,
+   24,000 or 48,000 values a second. Out: 1 when it can play it, 0 when it cannot. mwPlyGetHdrInf asks it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfdcre_IsPlayableByHdrInf

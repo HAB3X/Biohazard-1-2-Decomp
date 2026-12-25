@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > dh > dh_meth_new.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (dh_meth_new.c).
    DH_new_meth: a Diffie-Hellman object with its PK context, value list and random generator.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <string.h>
 #include <stdio.h>
@@ -12,6 +12,10 @@
 #include "ssl/crypto/dh/dh.h"
 #include "rcom/r_rand.h"
 
+/* Makes an empty Diffie-Hellman key record that works through a given set of methods. (Diffie-Hellman is the way two
+   sides agree on a shared secret over an open line.) Out: the record, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/dh/dh_meth_new.c DH_new_meth
 #line 16
 

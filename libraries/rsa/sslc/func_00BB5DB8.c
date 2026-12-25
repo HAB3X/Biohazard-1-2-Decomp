@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    i2d_PublicKey: DER encoding of an RSA or DSA public key.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB5DB8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/stack.h"
@@ -110,6 +111,10 @@ typedef struct evp_pkey_st {
     STACK *attributes;
 } EVP_PKEY;
 
+/* Packs a public key, by the writer for its kind (RSA or DSA). Out: the length, or -1 with an error noted for
+   another kind.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB5DB8.c func_00BB5DB8
 int i2d_PublicKey(EVP_PKEY *a, unsigned char **pp) {
     switch (a->type) {

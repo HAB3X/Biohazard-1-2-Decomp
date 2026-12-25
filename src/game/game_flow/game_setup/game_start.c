@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > game flow > game setup > game_start.c */
-/* Starting a game: the players from the boot information, the session's first reset and the scenario's data files. */
+/* Starting a game: the characters from what the player chose in the menus, the session's first reset and the
+   scenario's data files.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -37,9 +40,15 @@ void Claim_ClearOwners(void);
 extern u8 D_24AF3C[3];
 #endif
 
-/* Sets up the players from the table the menus filled in: their characters, costumes and NPC models, and which are
-   NPCs.
-   Both games. */
+/* Sets up the characters of a new game from what the player chose in the menus (gBootInfo): the scenario, the
+   players' and then the computer-run partners' characters, costumes and models, the character count, the difficulty
+   and a random number 0 to 2 (gRandomByte). Game_InitSession calls it as a game starts.
+   Name: worked out from what it does.
+   How the games differ: File 2 builds the start flags (gGame.unkC6) here: offline, bit 4 for a scenario played
+   without partners (who are then dropped); online, the menus' flags; bits 1 and 8 from the two extra yes/no choices.
+   File 1 copies the menus' flags only.
+   Games: Both games.
+   Versions: Japanese. */
 void Players_SetUpFromBootInfo(void) {
     Options *opt = &gOptions;
     GameState *g = &gGame;
@@ -93,14 +102,15 @@ void Players_SetUpFromBootInfo(void) {
     gRandomByte = random_number(3) & 3;
 }
 
-/* Starts a session by clearing everything first (Game_ClearAllSubsystems), then:
-   File 1: sets up the players from the boot information (Players_SetUpFromBootInfo), sets gGame.unk36 and resets the
-   claim owner arrays.
-   File 2: sets up the players from the boot information too (Players_SetUpFromBootInfo), then Talk_ResetAll and
-   Claim_ClearOwners, clears three bytes (D_24AF3C) and writes three values at addresses that have no
-   name yet: the byte 0x4912D6 is set to 1, WorldState.speechPlayed to 0xFF, and the half-word 0x3137BA gets the byte at
-   0x308073.
-   File 2 only. */
+/* Starts a game session as a new game or a resumed one begins (GamePhase_Start, GamePhase_ScenarioIntro): clears
+   every part of the game (Game_ClearAllSubsystems), sets the players up from the menus' choices, resets the talk
+   tables and the claim owners, sets gGame.unk36 and marks no speech played yet (gWorldState.speechPlayed 0xFF).
+   Name: worked out from what it does.
+   How the games differ: File 1 also clears D_0023BD84 and D_0023BD85 (and calls is_session_submode_1_or_2, its
+   answer unused). File 2 clears the three bytes D_24AF3C and writes through raw addresses: 0x4912D6 is gGame.unk36,
+   and the half-word 0x3137BA gets the byte at 0x308073.
+   Games: File 2 only.
+   Versions: Japanese. */
 #ifdef VERSION_F2
 void Game_InitSession(void) {
     s32 i;
@@ -117,9 +127,9 @@ void Game_InitSession(void) {
     (*(u16 *)0x3137BA) = (*(u8 *)0x308073);
 }
 #else
-/* Starts a game session: clears every subsystem, resets three per-slot values and sets a few global flags. File 1
-   only.
-   File 1 only. */
+/* File 1's copy: starts a game session as the opening above says (File 1 also clears D_0023BD84 and D_0023BD85).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Game_InitSession(void) {
     Game_ClearAllSubsystems();
     Players_SetUpFromBootInfo();
@@ -133,8 +143,12 @@ void Game_InitSession(void) {
 }
 #endif
 
-/* Loads a scenario's data: sound bank, archive names, NPC set, enemy list, room script and single-player script.
-   Both games. */
+/* Loads a scenario's data as it starts or a saved game resumes (GamePhase_Start, GamePhase_ScenarioIntro): the sound
+   bank, the scenario's archives, the NPC set, the enemy list and the room script; clears the records; and loads the
+   single-player script unless the feature check 0x58 says to skip it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Scenario_LoadData(void) {
     func_001AB970(gOptions.scenario);
     load_scenario_common_sound_bank_slot1(gOptions.scenario);

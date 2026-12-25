@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > rc4 > rc4_skey.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rc4_skey.c).
    RC4_set_key and RC4_options: the key schedule and the build's options string.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/rc4/rc4_skey.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -64,14 +65,9 @@
 #include "ssl/crypto/rc4/rc4.h"
 #include "ssl/crypto/rc4/rc4_locl.h"
 
-/* RC4 as implemented from a posting from
- * Newsgroups: sci.crypt
- * From: sterndark@netcom.com (David Sterndark)
- * Subject: RC4 Algorithm revealed.
- * Message-ID: <sternCvKL4B.Hyy@netcom.com>
- * Date: Wed, 14 Sep 1994 06:35:31 GMT
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Prepares an RC4 key: shuffles the 256 numbers of its table by the key bytes.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rc4/rc4_skey.c RC4_set_key
 void RC4_set_key(key, len, data) RC4_KEY *key;
 int len;
@@ -105,6 +101,9 @@ unsigned char *data;
 /* SSL-C: a fixed options string. */
 extern char D_0071D798[];
 
+/* Gives a short text that says how this RC4 was built.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rc4/rc4_skey.c RC4_options
 char *RC4_options() {
     return (D_0071D798 /* "rc4(i f)" */);

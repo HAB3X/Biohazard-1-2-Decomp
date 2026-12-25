@@ -1,3 +1,7 @@
+/* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
+   libraries/sony shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 #ifndef LIBMC2_H
 #define LIBMC2_H
 
@@ -17,7 +21,7 @@ typedef struct DbcBlock {
 /* One Dbc socket slot of D_0027D048 (two of them, 0x24 bytes each). */
 typedef struct DbcSocket {
     s32 used;       /* 0x00: the slot is taken */
-    s32 unk4;       /* 0x04: the socket handle */
+    s32 socket;     /* 0x04: the connection's number in the controller-port layer (libdbc) */
     DbcBlock unk8;  /* 0x08 */
     s32 unk18;
     s32 unk1C;
@@ -25,6 +29,8 @@ typedef struct DbcSocket {
 } DbcSocket;
 
 extern DbcSocket D_0027D048[2];
+
+#include "sdk/mc2_socket_param.h" /* sceMc2SocketParam: what sceMc2CreateSocket is given */
 
 /* Two words, copied whole. */
 typedef struct Mc2Pair {

@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > t1_enc_enc.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (t1_enc.c).
    tls1_enc: encrypts or decrypts one TLS record, adding or checking its padding.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/t1_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -66,6 +66,11 @@
 #include "nethttp/sslc-2.1.0/crypto/hmac/hmac.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
+/* TLS: scrambles a record about to be sent (adding filling whose every byte gives the filling's length) or
+   unscrambles one just received (checking and removing the filling). Out: 1, or 0 for bad filling (an alert is
+   sent).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_enc
 #line 393
 

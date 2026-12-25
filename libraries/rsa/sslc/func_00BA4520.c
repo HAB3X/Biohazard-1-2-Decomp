@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BN_CTX_init: clears a context of scratch numbers.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA4520.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef unsigned int size_t;
 
@@ -16,6 +17,9 @@ typedef struct bignum_ctx {
     unsigned char reserved_010c[4];
 } BN_CTX;
 
+/* Clears a pool of scratch big numbers.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4520.c func_00BA4520
 void BN_CTX_init(BN_CTX *ctx) {
     memset(ctx, 0, sizeof(BN_CTX));

@@ -38,7 +38,7 @@ typedef struct {
 
 Task *Task_Alloc(s32 last);
 void Task_SoundWhenEffectDrops();
-void func_005AB190();
+void Task_SoundWhenSwingPasses();
 void Task_SoundAtEffectSize();
 void Task_SoundAtEffectStage();
 void Task_SoundWhenSizePasses();

@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | game > other characters > command steps > command_steps_f2.c */
-/* Steps of the commands of computer-run characters. */
-
+/* The update of a File 2 computer-run character (func_006A54C0), its states and its scene; and File 2's setup of
+   a giant bee.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "actord.h"
 #include "actor_f2.h"
@@ -42,8 +44,13 @@ void admit_actor_6c_command_sequence(Npc *n);
 
 void Npc_HoldCommandPhaseMove(Npc *n);
 
-/* Per-frame update of an NPC: the handler of its state, its common resources and pose, then the messages about it.
-   File 2 only. */
+/* Runs every frame for a computer-run character: File 2's NPC pool (still in assembly) gives it as the update by NPC
+   model, as File 1 does Npc26_Update. Its states: 0 reset, 1 start (func_006A55F0), 2 its scene while it lives
+   (func_006A5660), 3 hurt, 4 dead, 5 back to its saved pose, 6 walk its route to the next room, 7 a conversation
+   turn (func_006A5640). After the state it plays any queued message and sends its actions to the other players
+   online.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006A54C0(Npc *n) {
     switch (n->state) {
     case 0:
@@ -77,23 +84,27 @@ void func_006A54C0(Npc *n) {
     actor_command_post_update_original_noop(n);
 }
 
-/* Shows the actor, sets its state to 2 and steps its conversation turn.
-   File 2 only. */
+/* State 1 of func_006A54C0: goes to state 2, shows the character and steps its conversation turn.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006A55F0(Npc *n) {
     n->state = 2;
-    n->visible = 1;
+    n->visible = 1; /* drawn */
     Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
-/* Steps the NPC's conversation turn (Npc_StepConversationTurn).
-   File 2 only. */
+/* State 7 of func_006A54C0: steps the character's turn in a conversation (Npc_StepConversationTurn).
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006A5640(Npc *n) {
     Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
-/* State 2 of an NPC: runs its commands and its conversation turn while it lives; dying, it goes to state 3, dead, to
-   state 4 with no health. Either change is sent.
-   File 2 only. */
+/* State 2 of func_006A54C0, every frame: while the character lives it runs its scene
+   (admit_actor_6c_command_sequence) and its conversation turn. Hurt, it goes to state 3; dead, to state 4 with no
+   health, and the other players are told.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006A5660(Npc *n) {
     s32 life = Npc_GetLifeStatus(n);
 
@@ -106,14 +117,18 @@ void func_006A5660(Npc *n) {
         n->state = 3;
     } else {
         n->state = 4;
-        n->hp = 0;
+        n->hp = 0; /* no health left */
         queue_actor_message_with_zero_payload(n->slot);
     }
     Npc_SendActionToOthers(n, 0);
 }
 
-/* For a few scenarios, starts the actor's command phase.
-   File 2 only. */
+/* Every frame while the character lives: runs its scene (Npc_HoldCommandPhaseMove) in the scenarios that use it:
+   Outbreak (1), Hellfire (2) and The Hive (28), and in Below Freezing Point (35) only for NPC models 0x84 and 0x26.
+   func_006A5660 calls it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 void admit_actor_6c_command_sequence(Npc *n) {
     switch (*(u16 *)0x3137BA) {
     case 1:
@@ -133,9 +148,11 @@ void admit_actor_6c_command_sequence(Npc *n) {
     }
 }
 
-/* Starts command request 0x64D: the NPC takes way 8 (restarting its action when it was not on it yet) unless it is
-   in the state 0x8000000, and the request is marked as pending.
-   File 2 only. */
+/* Starts scripted request 0x64D: the character takes way 8 (its actions start again when it was on another way)
+   unless it is held (status bit 0x8000000), and the request is marked as waiting.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline void request_command_phase_move(Npc *n) {
     n->scriptRequest = 0x64D;
     *(s16 *)&n->unkFD6 = 0;
@@ -151,12 +168,16 @@ static inline void request_command_phase_move(Npc *n) {
             n->wayStep[0] = 0;
         }
         n->way = 8;
-        n->visible = 1;
+        n->visible = 1; /* drawn */
     }
 }
 
-/* Holds an NPC in its command's movement, asking for it again each time it ends, until the scenario lets it move on.
-   File 2 only. */
+/* The scene of admit_actor_6c_command_sequence, every frame: plays scripted request 0x64D, starting it again each
+   time it ends. Outside Outbreak, an NPC model 0x79 character moves on once event flag 0x28 is set (bit 8 of the
+   second event-flag word, D_0048FFF4).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Npc_HoldCommandPhaseMove(Npc *n) {
     u8 phase = n->scriptStep[2];
 
@@ -178,25 +199,33 @@ void Npc_HoldCommandPhaseMove(Npc *n) {
     }
 }
 
-/* Places the giant bee in the room: sets its collision sphere, floor and ceiling bounds, posture alignment on walls or
-   ceilings, or dead/hidden state from its enemy set, and seeds its initial action timers.
-   File 2 sets no ceiling here and starts a bee whose unk5 is set in posture 3.
-   File 2 only. */
+/* Sets up a giant bee when the room places it (the first entry of the giant bee's step table): its hit sphere and
+   collision, its floor height, its first action and timers. A bee marked in its data (unk_4 1) starts in the air
+   (action 0xD, posture 3) 400 game units above gGiantBeeHoverHeight with full health; a dead one lies on the floor
+   (or out of sight 4000 units down); one with a sub-kind (unkC2B) starts hidden in that kind's motion (action 5);
+   one on a wall or ceiling (posture 1 or 2) is turned to it, else it starts on the floor (posture 0) or in the air
+   (posture 3).
+   Name: worked out from what it does.
+   How the games differ: File 1's copy also sets the highest the bee may fly: 400 game units in scenario 0 and in
+   Decisions, Decisions room 0x46, 600 in its room 0x3F, else the room's own height; File 2 sets none here, and
+   starts a bee whose unk5 is set in posture 3.
+   Games: File 2 only.
+   Versions: Japanese. */
 void GiantBee_Init(Thing *t) {
-    GiantBeeWork *bee = (GiantBeeWork *)t;
+    BeeTail *bee = (BeeTail *)t;
     Vec3 drop;
     Vec3 zero = { 0.0f };
     u8 floorKind;
     s32 sub;
 
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
-    t->visible = 1;
+    t->visible = 1; /* drawn */
     t->moveScale = 1.0f;
     t->unkC80 = 0;
     t->motion = -1;
     t->knockDown = 0;
     t->noFloor = 0;
-    t->enemyFlags |= 0x201;
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->shadowDef = NULL;
     t->hitShape = D_0023B090[1];
     t->postureQuat = *D_006F4C98[0]->src;
@@ -209,20 +238,20 @@ void GiantBee_Init(Thing *t) {
 #ifndef VERSION_F2
     /* File 2 sets no ceiling here */
     if (gOptionsScenario[0] == 0) {
-        bee->ceilingY = 400.0f;
+        bee->upperHeight = 400.0f;
     } else if (gOptionsScenario[0] == 0x29 && gOptionsScenario[1] == 0x46) {
-        bee->ceilingY = 400.0f;
+        bee->upperHeight = 400.0f;
     } else if (gOptionsScenario[0] == 0x29 && gOptionsScenario[1] == 0x3F) {
-        bee->ceilingY = 600.0f;
+        bee->upperHeight = 600.0f;
     } else {
-        bee->ceilingY = D_0047092C[0];
+        bee->upperHeight = D_0047092C[0];
     }
 #endif
     Char_FindFloor(&t->actor, t->pos, 0xFF);
     if (t->floorKind == 1) {
         t->floorY = Coll_GetFloorHeight(t->pos, &floorKind, 1);
     }
-    bee->floorY = t->floorY;
+    bee->lowerHeight = t->floorY;
     t->lookBone = 0x18;
     t->unk551 = 0x1D;
     memset(t->prevAct, 0, 4);
@@ -241,7 +270,7 @@ void GiantBee_Init(Thing *t) {
         t->act[3] = 0;
         t->posture = 3;
         t->hp = gEnemySets[t->set].hp = t->maxHp;
-        t->pos[1] = 400.0f + D_006FC1EC[0];
+        t->pos[1] = 400.0f + gGiantBeeHoverHeight[0];
     } else if (t->hp <= 0) {
         t->act[0] = 4;
         t->act[1] = 0;
@@ -257,36 +286,37 @@ void GiantBee_Init(Thing *t) {
             t->pos[1] = -4000.0f;
         }
     } else if ((sub = t->unkC2B) != 0) {
-        /* match: testing (sub = t->unkC2B) != 0 then indexing with (u8)sub keeps andi 0xFF in the delay slot. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: testing (sub =
+           t->unkC2B) != 0 then indexing with (u8)sub keeps andi 0xFF in the delay slot. */
         GiantBee_PlayMotion(t, D_0023BFA0[(u8)sub], 0.0f);
         t->act[0] = 5;
         t->act[1] = t->unkC2B;
         t->act[2] = 0;
         t->act[3] = 0;
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         return;
     } else {
         if (t->posture == 1 || t->posture == 2) {
-            if (GiantBee_FindWall(&t->actor, (Vec3 *)bee->normal, (Vec3 *)bee->point) != 0) {
-                Quat_AlignToAxis(bee->tilt, bee->normal, (s8)t->posture);
+            if (GiantBee_FindWall(&t->actor, &bee->refVec.x, &bee->contact.x) != 0) {
+                Quat_AlignToAxis(bee->alignQuat, &bee->refVec.x, (s8)t->posture);
                 if (t->posture == 1) {
-                    Vec3_Add(t->pos, bee->point, bee->normal);
-                    t->rot[1] = Geom_HeadingTo(bee->normal, &zero.x);
+                    Vec3_Add(t->pos, &bee->contact.x, &bee->refVec.x);
+                    t->rot[1] = Geom_HeadingTo(&bee->refVec.x, &zero.x);
                 }
                 t->act[0] = 1;
                 t->act[1] = 0;
                 t->act[2] = 0;
                 t->act[3] = 0;
-                t->noFloor = 1;
+                t->noFloor = 1; /* it is not put on the floor */
                 GiantBee_PlayMotion(t, 0, 0.0f);
-                Actor_SetTrackRestartMarks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             } else {
                 t->posture = 0;
             }
         } else {
-            bee->normal[0] = 0.0f;
-            bee->normal[1] = 1.0f;
-            bee->normal[2] = 0.0f;
+            bee->refVec.x = 0.0f;
+            bee->refVec.y = 1.0f;
+            bee->refVec.z = 0.0f;
         }
         if (t->posture == 0) {
             t->act[0] = 1;
@@ -294,17 +324,17 @@ void GiantBee_Init(Thing *t) {
             t->act[2] = 0;
             t->act[3] = 0;
             GiantBee_PlayMotion(t, 0, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         } else if (t->posture == 3) {
             t->act[0] = 1;
             t->act[1] = 0xB;
             t->act[2] = 0;
             t->act[3] = 0;
-            t->noFloor = 1;
+            t->noFloor = 1; /* it is not put on the floor */
             GiantBee_PlayMotion(t, 2, 48.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
     }
     GiantBee_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }

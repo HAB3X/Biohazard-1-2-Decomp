@@ -1,7 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > http_gettime.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): the current time, from the disc drive's clock. The clock is read
-   again only once an alarm has marked the last reading as old. */
+   again only once an alarm has marked the last reading as old.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef union {
     unsigned char b[8]; /* BCD: seconds 1, minutes 2, hours 3, day 5, month 6, year 7 */
@@ -33,21 +35,23 @@ long maketime(int year, int month, int day, int hour, int min, int sec);
 
 #define BCD(x) (((x) >> 4) * 10 + ((x) & 0xf))
 
-/* Gives the current time in seconds, for the dates in web headers and cookies. Reading the console's clock is slow,
-   so it reads it once and then counts on from there with a timer; the clock is read again only when the timer says
-   the stored time is stale. Out: the time, or -1 when the clock could not be read.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Gives the current date and time in seconds, for the dates in web headers and cookies. Reading the console's clock is
+   slow, so the last reading is kept and the clock is read again at most every half second. Out: the time, or -1 when
+   the clock could not be read.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 long sceHTTPLibGetTime(void) {
     CdClock now;
     int intr, id;
 
+    /* Step 1. Is the kept reading stale? (An alarm sets the "stale" mark every half second.) */
     intr = DIntr();
     if (D_00715174) {
         D_00715174 = 0;
         if (intr) {
             EIntr();
         }
+        /* Step 2. Stale: read the clock, store the reading with interruptions off, and set the half-second alarm. */
         if (!sceCdReadClock(&now)) {
             return -1;
         }
@@ -66,6 +70,8 @@ long sceHTTPLibGetTime(void) {
             EIntr();
         }
     }
+    /* Step 3. Turn the kept reading (year, month, day, hour, minute, second, each in the clock's coded form) into
+       seconds. */
     return maketime(BCD(D_0071FC80.b[7]) + 2000, BCD(D_0071FC80.b[6]), BCD(D_0071FC80.b[5]), BCD(D_0071FC80.b[3]),
                     BCD(D_0071FC80.b[2]), BCD(D_0071FC80.b[1]));
 }

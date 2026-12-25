@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-/* DEMO.BIN's page screens: HddInstall_RunPage's work (D_0023BE44 in File 1). */
+/* DEMO.BIN's page screens: HddInstall_RunPage's work (gInstallPages in File 1). */
 typedef struct {
     s8 page;            /* 0x00: the page number; 100 ends */
     s8 unk1;

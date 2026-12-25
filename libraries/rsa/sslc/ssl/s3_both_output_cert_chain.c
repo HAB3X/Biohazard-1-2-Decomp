@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_both.c).
    ssl3_output_cert_chain: builds the CERTIFICATE message from a certificate and its chain, found in the store or
    given as extra certificates.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/s3_both.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -75,6 +75,10 @@
              (c)[2]=(((l)    )&0xff), \
              (c)+=3)
 
+/* SSL 3: builds the certificate message: this side's certificate, then each certificate above it found in the store,
+   then any extra ones set, each with a 3-byte length before it. Out: the message's length, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 80 /* the line number is part of the binary */
 #line 163 /* the line number is part of the binary */
 

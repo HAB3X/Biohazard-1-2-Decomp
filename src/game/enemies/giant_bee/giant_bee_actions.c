@@ -1,6 +1,9 @@
 /* BOTH GAMES | game > enemies > giant bee > giant_bee_actions.c */
-/* Giant bee (type 6), both games: starting motions and actions, turning, choosing a hit step and an attack,
-   flying on. */
+/* The giant bee (enemy type 6): the helpers its steps share in both games. They start its motions and actions, set a
+   step's timers, turn it, and choose its hurt step, its attack and its next flight.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -16,16 +19,21 @@
 #include "avatar_scene_f1_decls.h"
 #include "enums/act_giant_bee.h"
 
-
 s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed); /* > 0: the motion has ended */
 void GiantBee_SetStepTimers(Thing *t);
 void GiantBee_TurnBy(Thing *t, s16 a);
-#ifdef VERSION_F2
-#endif
 
-/* Starts a motion, blending into it over 10 frames (no blend in action 0, and none in action 1 after some motions
-   or into one motion); a motion that is already playing plays on.
-   Both games. */
+/* Starts one of the bee's animations (motions), blending in from the last one over 10 frames. There is no blend while
+   it is set up (action 0), nor in action 1 after motions 5, 9 or 10 or into motion 3. A motion that is already playing
+   just moves on one frame.
+
+   When the game runs it: from the bee's steps. In: t, the bee; motion, which one; start, the frame to start on.
+   Out: nothing.
+
+   How the games differ: File 2 starts it with Enemy_StartMotionLayers, File 1 with Enemy_StartMotion.
+
+   Games: Both games.
+   Versions: Japanese. */
 void GiantBee_PlayMotion(Thing *t, s32 motion, f32 start) {
     f32 blend = 10.0f;
     s16 cur = t->motion;
@@ -48,18 +56,26 @@ void GiantBee_PlayMotion(Thing *t, s32 motion, f32 start) {
         Enemy_StartMotion(t, motion, start, blend);
 #endif
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 }
 
+/* Sets the timers a step of action 1 starts with: timer1, its wait, and timer0, the flight
+   heading or side to keep. Step 0: a random wait. Step 1: 5 to 15 seconds. Step 4: half a second; its heading goes on
+   from the last flight (steps 4, 11, 15) or is its facing. Step 8: a random side, half a second or one second.
+   Step 14: 1.5 to 4 seconds. Steps 15 and 16: 10, 20 or 30 frames. Other actions set no timer.
 
-/* Sets the wait (timer1) and the heading to keep that each step of action 1 starts with. File 2's twin is in
-   giant_bee_move_f2.c.
-   Both games. */
+   When the game runs it: whenever the bee starts a step. In: t, the bee. Out: nothing.
+
+   This copy is a draft (not built): it has the same 174 instructions as the original, with the action and the
+   numbers in other registers. File 2's own copy is in giant_bee_move_f2.c.
+
+   Games: Both games.
+   Versions: Japanese. */
 #ifdef NON_MATCHING /* the same 174 instructions; the action and the constants are in other registers */
 void GiantBee_SetStepTimers(Thing *t) {
     t->timer1 = 0;
-    *(s16 *)t->unkC = 0;
+    t->timer0 = 0;
     switch (t->act[0]) {
     case GIANT_BEE_ACT_MOVE:
         switch (t->act[1]) {
@@ -71,37 +87,37 @@ void GiantBee_SetStepTimers(Thing *t) {
             break;
         case 4:
             if (t->prevAct[0] == 1 && (t->prevAct[1] == 0xB || t->prevAct[1] == 4 || t->prevAct[1] == 0xF)) {
-                *(s16 *)t->unkC = t->turnStep;
+                t->timer0 = t->turnStep;
             } else {
-                *(s16 *)t->unkC = t->rot[1];
+                t->timer0 = t->rot[1];
             }
             t->timer1 = 30;
             break;
         case 8:
-            *(s16 *)t->unkC = random_number(1) & 1;
+            t->timer0 = random_number(1) & 1;
             t->timer1 = (random_number(1) & 0xFFFF) % 2 * 30 + 30;
             break;
         case 14:
             if (t->prevAct[0] == 1 && t->prevAct[1] == 0xF) {
-                *(s16 *)t->unkC = t->turnStep;
+                t->timer0 = t->turnStep;
             } else {
-                *(s16 *)t->unkC = t->rot[1];
+                t->timer0 = t->rot[1];
             }
             t->timer1 = ((random_number(1) % 6 + 3) * 30) / gFrameStep;
             break;
         case 11:
             if (t->prevAct[0] == 1 && t->prevAct[1] == 4) {
-                *(s16 *)t->unkC = t->turnStep;
+                t->timer0 = t->turnStep;
             } else {
-                *(s16 *)t->unkC = t->rot[1];
+                t->timer0 = t->rot[1];
             }
             break;
         case 15:
-            *(s16 *)t->unkC = t->turnStep;
+            t->timer0 = t->turnStep;
             t->timer1 = (random_number(1) % 3 + 1) * 10;
             break;
         case 16:
-            *(s16 *)t->unkC = t->turnStep;
+            t->timer0 = t->turnStep;
             t->timer1 = (random_number(1) % 3 + 1) * 10;
             break;
         }
@@ -117,17 +133,23 @@ void GiantBee_SetStepTimers(Thing *t) {
 }
 #endif
 
-/* A target the bee leaves alone when it is close: File 1 by status bits 0x02000178 or action 5, File 2 by status
-   bits 0x8DC8 only. */
+/* A target the bee leaves alone when it is close: in File 1 one with status bits 0x02000178 or in its action 5, in
+   File 2 one with status bits 0x8DC8. */
 #ifdef VERSION_F2
 #define GIANT_BEE_LEAVES_ALONE(p) ((p)->status & 0x8DC8)
 #else
 #define GIANT_BEE_LEAVES_ALONE(p) (((p)->status & 0x02000178) || (p)->act[0] == 5)
 #endif
 
-/* Chooses the next action of the bee type that stays near one point: attacks a target in reach in one of two ways
-   (not a player in a state it leaves alone), otherwise hovers, or flies on one time in 4.
-   Both games. */
+/* A bee of kind 1 (the kind that stays near one point) picks its next move. With no one holding 250 of its interest
+   it hovers (action 1, step 14). Close to the target (the judging helper answers 4): a dart (action 2, step 0) or a
+   sting dive (step 1), even odds, unless the target is in a state it leaves alone: then it hovers. Otherwise it
+   hovers three times in four and swoops past (action 1, step 15) once in four. It tells the other players.
+
+   When the game runs it: through GiantBee_ChooseAttack. In: t, the bee. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void GiantBee_PickAttackNearPoint(Thing *t) {
     DrawObjFull *target;
     s32 code;
@@ -137,6 +159,7 @@ void GiantBee_PickAttackNearPoint(Thing *t) {
         return;
     }
     target = t->target;
+    /* How the target stands toward the bee (a helper still in assembly). */
     code = (s8)select_interaction_response_code_from_actor_policy_and_contact_candidate(t, 0x10000, 0x18, 400.0f);
     switch (code) {
     case 4:
@@ -166,11 +189,17 @@ void GiantBee_PickAttackNearPoint(Thing *t) {
         break;
     }
     GiantBee_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* online: send where it is and what it does */
 }
 
-/* Starts the given action at the given step and sets that step's timers.
-   Both games. */
+/* Starts an action at a step: remembers the step it was in, sets the new step's timers and tells the other players
+   (message 0x20, with its place and health, for action 10; else message 1).
+
+   When the game runs it: whenever a step moves the bee on. In: t, the bee; act, the action; step, its step.
+   Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void GiantBee_StartAction(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -180,36 +209,50 @@ void GiantBee_StartAction(Thing *t, s32 act, s32 step) {
     t->act[3] = 0;
     GiantBee_SetStepTimers(t);
     if ((u8)act == 10) {
-        t->tellOthers = 0x20;
+        t->tellOthers = 0x20; /* online: send its place, health and what it does */
     } else {
-        t->tellOthers = 1;
+        t->tellOthers = 1; /* online: send where it is and what it does */
     }
 }
 
-/* Turns the bee toward the point its type stays near (type 1) or toward its target.
-   Both games. */
+/* Turns the bee toward the point it stays near (a bee of kind 1) or toward its target (kind 0), by GiantBee_TurnBy.
+
+   When the game runs it: from its flying steps. In: t, the bee. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void GiantBee_TurnTowardTarget(Thing *t) {
     s16 a;
 
     if (t->unk4 == 1) {
-        a = Geom_HeadingTo(t->pos, D_006FC1E8) - t->rot[1];
+        a = Geom_HeadingTo(t->pos, gGiantBeeHoverPoint) - t->rot[1];
     } else {
         a = t->targetAngle;
     }
     GiantBee_TurnBy(t, a);
 }
 
-/* Turns the bee by the given angle, at most 18 degrees at a time; an angle of 5 degrees or less is left alone.
-   Both games. */
+/* Turns the bee by the given angle, at most 18 degrees (0xCCD) a frame. An angle of about 5 degrees (0x38F) or less
+   is left alone, so it does not twitch. A full turn is 0x10000.
+
+   When the game runs it: each frame it turns toward something. In: t, the bee; a, the angle. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void GiantBee_TurnBy(Thing *t, s16 a) {
     if (a >= 0x38F || a < -0x38E) {
         t->rot[1] += S16_ClampAbs(a, 0xCCD);
     }
 }
 
-/* Starts action 3 at the step that fits what the bee clings to: step 9 on the floor, 7 on a wall, 10 in the air, and
-   (an original bug) 10 on the ceiling instead of 8.
-   Both games. */
+/* Starts the hurt action (action 3) for a hit that kills the bee, at the step for where it is: step 9 (die on the
+   floor) on the floor, 7 (fall from the wall) on a wall, 10 (die in the air) in the air. On the ceiling an original
+   bug gives step 10 too, not 8 (fall from the ceiling).
+
+   When the game runs it: when a hit kills the bee. In: t, the bee. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void GiantBee_ChooseHitStep(Thing *t) {
     t->act[0] = GIANT_BEE_ACT_HURT;
     t->act[2] = 0;
@@ -230,20 +273,30 @@ void GiantBee_ChooseHitStep(Thing *t) {
     }
 }
 
-/* Picks its next action toward its target, the way its type does.
-   Both games. */
+/* Remembers the step the bee was in and picks its move toward its target, by its kind (t->unk4): kind 0 uses
+   GiantBee_PickAttackOrMove, kind 1 GiantBee_PickAttackNearPoint. With no target nothing happens.
+
+   When the game runs it: when a chase or hover runs out of time. In: t, the bee. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void GiantBee_ChooseAttack(Thing *t) {
     if (t->target != NULL) {
         t->prevAct[0] = t->act[0];
         t->prevAct[1] = t->act[1];
         t->act[2] = 0;
         t->act[3] = 0;
-        D_0023B078[t->unk4](t);
+        gGiantBeeAttackChoosers[t->unk4](t);
     }
 }
 
-/* Flies on: hovers near its point when its type is 1, otherwise chases (action 1, step 4).
-   Both games. */
+/* The bee flies on after an attack: a bee of kind 1 hovers near its point (action 1, step 14), kind 0 chases
+   (action 1, step 4).
+
+   When the game runs it: at the end of an attack. In: t, the bee. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void GiantBee_FlyOn(Thing *t) {
     if (t->unk4 == 1) {
         GiantBee_StartAction(t, 1, 0xE);

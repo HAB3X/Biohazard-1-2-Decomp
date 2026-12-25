@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BD0928.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: ssl2_do_write.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD0928.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/stack.h"
 
@@ -981,6 +982,10 @@ typedef struct ssl3_enc_method {
 
 extern int ssl2_write(SSL *s, const void *_buf, int len);
 
+/* SSL 2: sends what is left of the message being built. Out: 1 when all of it went, -1 on an error, 0 when more is
+   left.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD0928.c func_00BD0928
 int ssl2_do_write(SSL *s) {
     int ret;

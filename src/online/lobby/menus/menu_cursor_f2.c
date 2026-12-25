@@ -1,5 +1,9 @@
 /* FILE 2 ONLY | online > lobby > menus > menu_cursor_f2.c */
-/* NETWK.BIN, File 2: highlighted menu row widgets, the cursor over a row and the scrolling backdrop. */
+/* NETWK.BIN, File 2: widgets (the pictures on screen, each run by its own small task every frame) for the plaza list:
+   the cursor over the chosen area, each row's highlight, which fades in and out as the cursor moves, and the scrolling
+   backdrop. Also the two backdrop widgets of the online screens and their scrolling picture.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
@@ -31,14 +35,18 @@ extern F2RowPos D_005D41F0, D_005D4100;
 void Widget_AlphaFadeOut(F2FadeWidget *w);
 void Widget_AlphaFadeIn(F2FadeWidget *w);
 
-/* Widget task: the cursor beside the chosen row; widget 0 scrolls it.
-   File 2 only. */
+/* Each frame: the cursor over the area row the player has chosen (gLobbySelection). Widget 0 is a shine whose picture
+   slides along once every 32 frames (about 1 second); widget 1 is the cursor itself, a different picture for the left
+   and right columns (rows 0 to 4, 5 to 9). PlazaList_Build makes both.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00546CA0(NetWidget *w) {
     F2RowPos at = D_005D4100;
 
     switch (w->step) {
     case 0:
-        if (w->unk3 == 0) {
+        /* The first frame: the shine gets its picture, colour and speed. Runs on into the drawing (no break). */
+        if (w->index == 0) {
             w->flags |= 0x400;
             w->fadeSpeed = 2;
             w->colour = 0x1EC86400;
@@ -46,7 +54,8 @@ void func_00546CA0(NetWidget *w) {
         }
         w->step++;
     case 1:
-        if (w->unk3 == 0) {
+        /* The shine slides 2 steps a frame round its 64; the cursor picks its column's picture. */
+        if (w->index == 0) {
             w->unk42 = 0;
             w->unk44 = 0x40;
             w->unk46 = 0x40;
@@ -60,34 +69,41 @@ void func_00546CA0(NetWidget *w) {
             }
         }
         /* match: the row through .b, then through .m; by one expression mwcc reuses the first read */
+        /* Put it on the chosen row. */
         w->x = at.pos[gLobbySelection.b[7]][0];
         w->y = at.pos[gLobbySelection.m.unk7][1];
         break;
     }
 }
 
-/* Widget_CbRowHighlight: widget callback row highlight.
-   Widget task: a row's highlight, bright while it is the chosen row. unk5 says which way it fades.
-   File 2 only. */
+/* Widget_CbRowHighlight: Cb stands for callback.
+   Each frame: one area row's highlight in the plaza list, bright on the chosen row. The first frame places it and
+   starts it bright (the chosen row) or clear (the others); after that it fades out when the cursor leaves its row and
+   in when the cursor comes to it. PlazaList_Build makes one per row.
+   Name: worked out from what it does (first given by the PAL server project's labels).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Widget_CbRowHighlight(NetWidget *w) {
     F2RowPos at = D_005D41F0;
 
     switch (w->step) {
     case 0:
+        /* The first frame: bright on the chosen row, clear on the others, and put at its row's place. */
         w->step++;
         w->unk5[1] = 0;
         w->flags |= 0x80;
-        if (w->unk3 == gLobbySelection.m.unk7) {
+        if (w->index == gLobbySelection.m.unk7) {
             w->colour = -1;
             w->unk5[0] = 0;
         } else {
             w->colour = 0xFFFFFF;
             w->unk5[0] = 1;
         }
-        w->x = at.pos[w->unk3][0];
-        w->y = at.pos[w->unk3][1];
+        w->x = at.pos[w->index][0];
+        w->y = at.pos[w->index][1];
         break;
     case 1:
+        /* Then each frame: wait to fade out (when bright) or in (when clear). */
         if (((s8 *)w->unk5)[0] == 0) {
             Widget_AlphaFadeOut((F2FadeWidget *)w);
         } else {
@@ -97,11 +113,15 @@ void Widget_CbRowHighlight(NetWidget *w) {
     }
 }
 
-/* Once the row is left, fades the highlight out over 16 frames.
-   File 2 only. */
+/* Once the cursor leaves the highlight's row, fades it out over 16 frames (half a second), from fully seen to clear;
+   then it waits to fade in again.
+   Name: worked out from what it does (first given by the PAL server project's labels).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Widget_AlphaFadeOut(F2FadeWidget *f) {
     switch (f->sub) {
     case 0:
+        /* Wait for the cursor to leave the row. */
         if (f->unk3 != gLobbySelection.m.unk7) {
             f->sub++;
             f->alpha = 255.0f;
@@ -110,6 +130,7 @@ void Widget_AlphaFadeOut(F2FadeWidget *f) {
         }
         break;
     case 1:
+        /* Each frame, a little more see-through; at the end, clear and ready to fade in. */
         if (--f->frames <= 0) {
             f->color = 0xFFFFFF;
             f->mode = 1;
@@ -122,11 +143,15 @@ void Widget_AlphaFadeOut(F2FadeWidget *f) {
     }
 }
 
-/* Once the row is chosen, fades the highlight in over 16 frames.
-   File 2 only. */
+/* Once the cursor comes to the highlight's row, fades it in over 16 frames (half a second), from clear to fully seen;
+   then it waits to fade out again.
+   Name: worked out from what it does (first given by the PAL server project's labels).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Widget_AlphaFadeIn(F2FadeWidget *f) {
     switch (f->sub) {
     case 0:
+        /* Wait for the cursor to come to the row. */
         if (f->unk3 == gLobbySelection.m.unk7) {
             f->sub++;
             f->alpha = 0.0f;
@@ -135,6 +160,7 @@ void Widget_AlphaFadeIn(F2FadeWidget *f) {
         }
         break;
     case 1:
+        /* Each frame, a little less see-through; at the end, fully seen and ready to fade out. */
         if (--f->frames <= 0) {
             f->color = -1;
             f->mode = 0;
@@ -147,11 +173,15 @@ void Widget_AlphaFadeIn(F2FadeWidget *f) {
     }
 }
 
-/* Widget task: the backdrop, scrolled up one line every frame.
-   File 2 only. */
+/* Each frame: the plaza list's backdrop picture (512 by 352 dots, a little see-through), which scrolls up one line a
+   frame and starts again after 512 lines (about 17 seconds). PlazaList_Build makes it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Backdrop_Scroll(NetWidget *w) {
     switch (w->step) {
     case 0:
+        /* The first frame: its picture, colour and scrolling. Runs on into the scroll (no break). */
         w->step++;
         w->flags |= 0x400;
         w->flags |= 0x80;
@@ -160,6 +190,7 @@ void Backdrop_Scroll(NetWidget *w) {
         w->pic = 0x12F;
         w->colour = 0xD0FFFFFF;
     case 1:
+        /* Each frame: scroll one line, round within 512. */
         w->unk42 = 0;
         w->unk44 = 0x200;
         w->unk46 = 0x160;
@@ -172,28 +203,35 @@ void Backdrop_Scroll(NetWidget *w) {
     }
 }
 
-/* Sets up File 2's two backdrop widgets at D_006357F0.
-   File 2 only. */
+/* Clears File 2's two backdrop widgets of the online screens (D_006357F0) and gives them their numbers (0 and 1), full
+   colour and drawing depth. Runs when the online screens start or start again (FrontEnd_Setup, FrontEnd_Restart).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Menu_SetUpBackdropWidgets(void) {
     memset(D_006357F0, 0, sizeof(D_006357F0));
-    D_006357F0[0].w.unk3 = 0;
+    D_006357F0[0].w.index = 0;
     D_006357F0[0].w.unk34 = -0x4A;
     D_006357F0[1].w.unk34 = -0x4A;
     D_006357F0[0].w.colour = -1;
-    D_006357F0[1].w.unk3 = 1;
+    D_006357F0[1].w.index = 1;
     D_006357F0[1].w.colour = -1;
     D_006357F0[0].w.pic = 0;
     D_006357F0[1].w.pic = 0;
 }
 
-/* Widget task: scrolls its texture by D_0024A630 for its row each frame, back to 0 past 0x200.
-   File 2 only. */
+/* Each frame: scrolls one backdrop widget's picture by its own speed (D_0024A630, by its number), starting again after
+   512 steps. The backdrop drawing (draw_two_overlay_chains) runs it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Widget_ScrollTexture(NetWidget *w) {
     F2FadeWidget *f = (F2FadeWidget *)w;
 
     switch (w->step) {
     case 0:
-        f->step = D_0024A630[w->unk3];
+        /* The first frame: its speed and size, scrolling from 0. Runs on into the scroll (no break). */
+        f->step = D_0024A630[w->index];
         w->step++;
         f->alpha = w->fade = 0;
         w->unk42 = 0;
@@ -201,6 +239,7 @@ void Widget_ScrollTexture(NetWidget *w) {
         w->unk46 = 0x200;
         w->flags |= 0x400;
     case 1:
+        /* Each frame: scroll on by its speed; past 0x1FF back to 0. */
         f->alpha += f->step;
         w->fade = (s16)f->alpha;
         if (w->fade > 0x1FF) {

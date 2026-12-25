@@ -38,7 +38,7 @@ void Game_InitSession(void);
 void Scenario_LoadData(void);
 void Scenario_LoadAllResources(void);
 void restore_saved_players(void);
-void flSetRenderState(int state, u32 value);
+#include "capcom/render_state.h" /* flSetRenderState */
 void load_actor_weapon_sound_bank_sync(DrawObjFull *obj);
 void close_sound_bank_loader(void);
 void RoomSounds_EndAndClear(void);

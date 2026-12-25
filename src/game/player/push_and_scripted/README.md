@@ -8,66 +8,110 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [align_wait_then_move_f2.c](align_wait_then_move_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_AlignWaitThenMoveF2` | A character walks to a set spot and heading, waits there, then walks on a set distance and stands |
+
+### [char_step_being_revived_f1.c](char_step_being_revived_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_StepBeingRevived` | Normal action, steps 0xA3 to 0xAC: a character on the ground is helped up by another |
+
+### [char_step_tilt_turn_f2.c](char_step_tilt_turn_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_StepTiltTurnF2` | A character goes down flat, turns half round, and gets up |
+
+### [door_entry_and_revive.c](door_entry_and_revive.c)
+
+| Function | What it does |
+|---|---|
+| `Char_GoToDoorAndStartModelF2` | Steps 0x71 to 0x73 of action 1 (File 2's copy of Char_GoToDoorAndStartModel): the character goes to a door's spot, starts the door moving and plays the step's ... |
+| `Char_GoToSpotThenPlayMotionF2` | Step 0x7F of action 1 (File 2's copy of Char_GoToSpotThenPlayMotion): the character walks to a set spot, plays one animation there (D_0071DD10) with no shadow, ... |
+| `Char_EdgeSideways` | Steps 0x82 and 0x83 of action 1 (File 2's play_side_motion_and_classify_collision): the character moves sideways, one way or the other, with no shadow |
+| `Char_WalkToSpotThenPlayDoorEntry` | Step 0x88 of action 1: a character's work at a door begins |
+| `Char_EndInteractionAndWaitF2` | Step 0x89 of action 1 (File 2's copy of Char_EndInteractionAndWait): the character ends its work at a door and holds its waiting animation (one for door type ... |
+| `Char_EndInteractionAndHoldF2` | Steps 0x90 and 0x91 of action 1 (File 2's copy of Char_EndInteractionAndHold): the character ends its work at a door and holds one animation for a minute (3600 ... |
+| `Char_PlayAtPushBoxF2` | Step 0xAF of action 1 (File 2's copy of Char_PlayAtPushBox): at the heavy object it pushes, the character plays one animation (D_0071DE98) and keeps it ... |
+| `Char_PushBoxWithSoundF2` | Step 0xB0 of action 1 (File 2's copy of Char_PushBoxWithSound): the character shoves the object it pushes |
+| `Char_SendPushRequestAndStandF2` | Step 0xB1 of action 1 (File 2's copy of Char_SendPushRequestAndStand): the character sends "request 4" about the object it pushes, plays the animation ... |
+| `Char_EndPushF2` | Step 0xB4 of action 1 (File 2's copy of Char_EndPush): the character ends its push of a heavy object |
+
 ### [play_visual_descriptors_f1.c](play_visual_descriptors_f1.c)
 
 **File 1 only.**
 
 | Function | What it does |
 |---|---|
-| `play_visual34_descriptor16d` | Plays the motion D_006DC2C0 of action 0x34, then puts the actor back in action 1, standing (motion 0x2050) |
-| `play_visual34_descriptor16e` | As play_visual34_descriptor16d, with the motion D_006DC2C8 |
-| `initialize_visual31_and_loop` | Plays the motion D_006DC1D8 of action 0x31 and stays in it |
+| `play_visual34_descriptor16d` | Step 0x96 of action 1 (File 1): the character plays the animation D_006DC2C0, then stands |
+| `play_visual34_descriptor16e` | Step 0x97 of action 1 (File 1): as play_visual34_descriptor16d (step 0x96), with the animation D_006DC2C8 |
+| `initialize_visual31_and_loop` | Step 0x81 of action 1 (File 1): the character plays the animation D_006DC1D8, with no shadow, and keeps playing it until another step takes over |
 
 ### [push_and_scripted.c](push_and_scripted.c)
 
 | Function | What it does |
 |---|---|
-| `func_005F7770` | Returns 0 |
-| `func_005F7780` | Returns 0 |
-| `roll_gauge_boost_or_reset` | In its third step an actor either gains 15 on its gauge (up to 100) and says line 0x16, or loses the gauge and says line 0x17, on a coin flip; returns 1 when ... |
-| `check_player_zones_and_idle_005F7CA0` | A player's zone and idle checks; returns 1 when they started an action |
-| `check_player_zones_and_idle_005F7CE0` | A player's zone and idle checks; returns 1 when they started an action |
-| `check_player_zones_and_idle_005F7D20` | A player's zone and idle checks; returns 1 when they started an action |
-| `func_005F7D60` | Returns 0 |
-| `route_actor_by_stick` | Moves the character through phases 2 to 4: leaves phase 2 on button 0x80 or once the stick's y is above -0x40, ends phase 3 at frame 10 of the second motion, ... |
-| `check_player_zones_and_idle_005F7E80` | A player's zone and idle checks; returns 1 when they started an action |
-| `check_player_zones_and_idle_005F7EC0` | A player's zone and idle checks; returns 1 when they started an action |
-| `steer_actor_yaw` | In phases 0xA and 0xB turns the character by the left and right buttons (bits 8 and 4) and ends the phase when a held button is released; returns 1 when the ... |
-| `exit_phases_4_5_by_virus_gauge` | Ends a held action whose count reaches the character's limit or whose control is let go; in sub-step 5, below the limit, lets o walk off once the motion allows ... |
-| `step_held_release_to_five_or_action_2f` | When control 0x10 or 0x440 is let go, ends the held action: from sub-step 2 with its closing motion, from sub-step 3 with step 0xF |
-| `check_player_zones_and_idle_005F81F0` | A player's zone and idle checks; returns 1 when they started an action |
-| `check_player_zones_and_idle_005F8230` | A player's zone and idle checks; returns 1 when they started an action |
-| `check_player_zones_and_idle_005F82E0` | A player's zone and idle checks; returns 1 when they started an action |
-| `play_resource_flagged_descriptor2d5` | Plays motion D_006DC118 with the door's model moving along and the top flag of the item in hand's object set, then turns half round and goes on to step 0x6D. ... |
-| `play_resource_release_descriptors2d7_26e` | Plays motion D_006DC120 with the door's model moving along and the top flag of the item in hand's object cleared, turns half round with motion D_006DC140 and ... |
-| `snap_saved_target_and_loop_descriptor2d4` | Puts o at the door's spot and heading at once and holds motion D_006DC130 there |
-| `delay_resource_release` | Waits 30 frames, then plays motion D_006DC148 with the top flag of the item in hand's object cleared and a sound at frame 16, and stands |
-| `steer_states77_78_79` | Steps 0x77 to 0x79 of action 1: holds the moving motion D_006DC188 going straight on (0x77) or turning one way or the other (0x78, 0x79); interrupted, it goes ... |
-| `steer_states7a_7b_7c` | As steer_states77_78_79, for steps 0x7A to 0x7C and motion D_006DC190 |
-| `align_then_play_descriptor399` | Goes to a spot, plays motion D_006DC1D0 without a shadow and goes on to step 0x81 |
-| `play_descriptors39c_39e_clear_mask2` | Plays motions D_006DC1F0 and D_006DC200 without a shadow, then stands |
-| `play_side_motion_and_classify_collision` | Moves sideways (step 0x82 to one side, others to the other) without a shadow; what the probe to that side finds stops the movement or sends o on to step 0x80 |
-| `finish_interaction_then_loop_ab9_pair` | Ends an interaction and holds its waiting motion, one for door type 0x18 and one for the others |
-| `clear_interaction_flags_play_ab9_pair` | Leaves the zone it was using, plays the second motion of finish_interaction_then_loop_ab9_pair's two sets and stands |
-| `loop_ab9_pair_descriptor_plus_three` | Holds the third motion of the same two sets |
-| `play_ab9_pair_descriptor_plus_four` | Plays the fourth motion of the same two sets, then stands |
-| `func_005FABC0` | Plays motion D_0023AC48, then stands |
-| `Char_StepReleasePair` | Releases a paired actor: plays the release motion and clears the hold flag on both characters |
-| `Char_HoldAtGrid` | Turns o square to the grid and holds motion D_006DC360 at a room grid object; when the object is gone o stands |
-| `Char_PlayMotionAtGrid` | Plays motion D_006DC368 at a room grid object; when the object is gone o stands |
-| `Char_PushGridWithSound` | Plays the room grid object's sound and motion D_006DC370, sends request 4 about the object, then stands |
-| `Char_SendGridRequest4AndPlay` | Sends request 4 about the room grid object o uses, plays motion D_006DC378, then stands |
-| `Char_EndGridPush` | Ends o's push of a room grid object: turns o square to the grid and holds motion D_006DC388; when the object is gone o stands |
-| `play_visual36_descriptors125_126` | Plays motions D_006DC3B0 and D_006DC3B8 one after the other, then stands |
-| `hold_visual1e_secondary_descriptor` | Holds motion D_006DC410 on top of the standing one until sub-step 0xFF, then plays D_006DC418 and stands; the standing motion is the unhurt one whatever its ... |
-| `Char_PlayBlowAndFollowUp` | Plays the blow D_006DC428 and, when it hit something (0x116), the follow-up D_006DC430, then stands |
-| `Char_PlayMotionAndHoldGunLevel` | Plays motion D_006DC440, then holds D_006DC448 with the gun level until sub-step 0xFF asks for the closing motion D_006DC450, and stands |
-| `Char_PlayMotionAndUseUpItem` | Plays motion D_006DC4B0, uses up the carried item 0x198 at frame 16 and stands |
-| `Char_LevelGunAndPlayShort` | As Char_LevelGunAndPlay, with motion D_006DC4D0 and 10 frames (24 in File 2; half at double speed) |
-| `Char_LevelGunAndPlay` | Levels the gun and plays motion D_0023AC50, with 0x32 set to 60 frames (30 at double speed), then stands |
-| `play_visual_42_then_return` | Plays motion D_0023AC58, then stands |
-| `count_other_actors_in_motion_8` | Counts the other players whose action code (unk54F) is 8 and whose unkCB0 is this actor's |
-| `play_visual33_exit_descriptors` | Plays the motion that ends an interaction (steps 0x92 to 0x95, another one when in danger), then stands; the first two also make a sound (kind 0 in File 1, 3 ... |
+| `func_005F7770` | Does nothing and answers 0 ("no new action"): File 1's control check for step 0xB0 of action 1 (game_ptr_tables_f1.c) |
+| `func_005F7780` | Does nothing and answers 0 ("no new action"): File 1's control check for step 0xB1 of action 1 |
+| `roll_gauge_boost_or_reset` | File 1's control check for step 0xB6 of action 1 |
+| `check_player_zones_and_idle_005F7CA0` | File 1's control check for step 0xB7 of action 1: for a player, tries a zone action or the push start (Char_CheckZonesAndIdle) |
+| `check_player_zones_and_idle_005F7CE0` | As check_player_zones_and_idle_005F7CA0, as the control check for step 0x60 of action 1 |
+| `check_player_zones_and_idle_005F7D20` | As check_player_zones_and_idle_005F7CA0, as the control check for step 0xB8 of action 1 |
+| `func_005F7D60` | Does nothing and answers 0 ("no new action"): File 1's control check for step 0x61 of action 1 |
+| `route_actor_by_stick` | The control check for step 0x11 of action 1 (hold_visual1e_secondary_descriptor's step), in both games' check tables |
+| `check_player_zones_and_idle_005F7E80` | As check_player_zones_and_idle_005F7CA0, as the control check for step 0x3C of action 1 |
+| `Kevin_CheckSpecialAction` | Kevin's own special action (action 2, step 0x14): its control check only tries a zone action or the push start for a player (Char_CheckZonesAndIdle) |
+| `Mark_CheckSpecialAction` | Mark's own special action (action 2, step 0x15): the control check that lets the player turn while Mark holds it |
+| `Jim_CheckSpecialAction` | Jim's own special action (action 2, step 0x16 in File 1): the control check that ends it |
+| `step_held_release_to_five_or_action_2f` | George's own special action (action 2, step 0x17): the control check that ends it when the player lets go of the run or aim control |
+| `David_CheckSpecialAction` | David's own special action (action 2, step 0x18): its control check only tries a zone action or the push start |
+| `Alyssa_CheckSpecialAction` | Alyssa's own special action (action 2, step 0x19): its control check only tries a zone action or the push start |
+| `Yoko_CheckSpecialAction` | Yoko's own special action (action 2, step 0x1A in File 1): the control check that ends it |
+| `Cindy_CheckSpecialAction` | Cindy's own special action (action 2, step 0x1B): its control check only tries a zone action or the push start |
+| `align_actor_then_play_descriptor2d3` | Step 0x6B of action 1: the character walks to a door's spot and works the door, then holds the next pose (step 0x70) |
+| `play_resource_flagged_descriptor2d5` | Step 0x6C of action 1 (File 1): the character works a door with the item in hand hidden, then turns half round and goes on to step 0x6D. What the player sees: ... |
+| `play_resource_release_descriptors2d7_26e` | Step 0x6E of action 1: the character shows the item in hand again, plays the door's closing animation, turns half round and stands |
+| `snap_saved_target_and_loop_descriptor2d4` | Step 0x70 of action 1: the character stands at the door's spot, facing the door's way, and holds the pose D_006DC130 until something else changes its animation |
+| `delay_resource_release` | Step 0xE0 of action 1: the character waits half a second (30 frames at 60 a second), shows the item in hand again, plays the animation D_006DC148 and stands |
+| `Char_GoToDoorAndStartModel` | Steps 0x71 to 0x73 of action 1 (File 1): the character walks to a door's spot, starts the door moving and plays the step's animation, then stands |
+| `steer_states77_78_79` | Steps 0x77 to 0x79 of action 1 (File 1): the character holds the moving animation D_006DC188, going straight on (0x77) or turning one way (0x78) or the other ... |
+| `steer_states7a_7b_7c` | As steer_states77_78_79, for steps 0x7A to 0x7C of action 1 and the animation D_006DC190 (the turns go the other way round: 0x7B adds, 0x7C takes away) |
+| `Char_GoToSpotThenPlayMotion` | Step 0x7F of action 1 (File 1): the character walks to a spot, plays the animation D_006DC1D0 with no shadow and goes on to step 0x81, which holds the pose |
+| `play_descriptors39c_39e_clear_mask2` | Step 0x80 of action 1: the character plays two animations, D_006DC1F0 then D_006DC200, with no shadow, then stands |
+| `play_side_motion_and_classify_collision` | Steps 0x82 and 0x83 of action 1 (File 1): the character edges sideways, with no shadow, until something stops it |
+| `Char_EndInteractionAndWait` | Step 0x89 of action 1 (File 1): the character finishes its work at a door and holds a waiting pose |
+| `clear_interaction_flags_play_ab9_pair` | Step 0x8A of action 1: the character lets go of the door it used (Door_ReleaseForPlayer), plays animation 2 of its waiting set (Char_EndInteractionAndWait) and ... |
+| `loop_ab9_pair_descriptor_plus_three` | Step 0x8B of action 1: the character holds animation 3 of its waiting set (Char_EndInteractionAndWait) until something else changes its animation |
+| `play_ab9_pair_descriptor_plus_four` | Step 0x8C of action 1: the character plays animation 4 of its waiting set (Char_EndInteractionAndWait) once, then stands |
+| `func_005FABC0` | Step 0x8D of action 1: the character plays the animation D_0023AC48 once, then stands |
+| `Char_EndInteractionAndHold` | Steps 0x90 and 0x91 of action 1 (File 1): the character finishes its work at a door and holds a pose for a minute (3600 frames at 60 a second), then goes on: ... |
+| `Char_StepReleasePair` | Steps 0xA2, 0xB5 and 0xDD of action 1: the character plays the animation D_006DC2D8 once and stands |
+| `Char_HoldAtGrid` | Step 0xAE of action 1: the character leans against a heavy object it can push (a room grid object in gRoomObjects, slot unkCB0), squared to the room's four ... |
+| `Char_PlayAtPushBox` | Step 0xAF of action 1 (File 1): at the object it pushes, the character plays the animation D_006DC368 and then keeps it playing |
+| `Char_PushBoxWithSound` | Step 0xB0 of action 1 (File 1): the character shoves the object it pushes |
+| `Char_SendPushRequestAndStand` | Step 0xB1 of action 1 (File 1): as Char_PushBoxWithSound with no sound and the animation D_006DC378: it sends message 4 about the object, plays the animation ... |
+| `Char_EndPush` | Step 0xB4 of action 1 (File 1): the character ends its push of a heavy object |
+| `Char_GoToDoorAndTurnAround` | Step 0x64 of action 1: the character walks to a door's spot, plays the animation D_006DC390, turns half round with the animation D_006DC3A0 and goes on to step ... |
+| `play_visual36_descriptors125_126` | Step 0xB6 of action 1: the character plays two animations one after the other (D_006DC3B0, then D_006DC3B8) and stands |
+| `hold_visual1e_secondary_descriptor` | Step 0x11 of action 1: the character holds the pose D_006DC410 layered over the standing animation, until its control check (route_actor_by_stick) ends the ... |
+| `Char_PlayBlowAndFollowUp` | Kevin's own special action (action 2, step 0x14 in File 1): a blow, with a second move when it hits |
+| `Char_PlayMotionAndHoldGunLevel` | Mark's own special action (action 2, step 0x15 in File 1): Mark takes up a pose and holds it |
+| `Char_PlayMotionAndUseUpItem` | David's own special action (action 2, step 0x18 in File 1): David plays the animation D_006DC4B0 and stands |
+| `Char_LevelGunAndPlayShort` | Alyssa's own special action (action 2, step 0x19 in File 1): with her aim level she plays the animation D_006DC4D0 and stands |
+| `Char_LevelGunAndPlay` | Cindy's own special action (action 2, step 0x1B in File 1): with her aim level she plays the animation D_0023AC50 and stands |
+| `play_visual_42_then_return` | Step 0x3C of action 1 (File 1): the character plays the animation D_0023AC58 once at normal speed, then stands |
+| `count_other_actors_in_motion_8` | Counts the other players who push the same heavy object as this character (motion kind 8, pushing, with the same object slot unkCB0) |
+| `play_visual33_exit_descriptors` | Steps 0x92 to 0x95 of action 1: the animation that ends a character's work at a door, then it stands |
 
 ### [push_and_scripted_f1.c](push_and_scripted_f1.c)
 
@@ -75,10 +119,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Char_StartAction1Step` | Starts action 1 with the given step |
-| `Grid_SettleSharedPusher` | Settles who owns a room object several players push: an actor without an object restarts action 1 in motion 0x2050; one next to another pusher of the same ... |
-| `Char_YieldSharedGrid` | Gives up a shared room object when another player holding the same one has a lower player number: an actor without an object restarts action 1 in motion ... |
-| `Char_JoinSharedGridPush` | Joins a push of a shared room object: an actor without an object stands again in motion 0x2050, one whose flags word (0xF80) lacks bit 0 goes to step 0xB1 |
+| `Char_StartAction1Step` | Puts the character in action 1 at the given step, from its first piece, and remembers where it stands |
+| `Grid_SettleSharedPusher` | File 1's control check for step 0xAF of action 1 (the character at an object it is about to push) |
+| `Char_YieldSharedGrid` | File 1's control check for step 0xB2 of action 1 (pushing together) |
+| `Char_JoinSharedGridPush` | File 1's control check for step 0xB4 of action 1 (ending a push) |
 
 ### [push_and_scripted_f2.c](push_and_scripted_f2.c)
 
@@ -86,25 +130,25 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `func_00604230` | Returns 0 |
-| `func_00604240` | Returns 0 |
-| `Player_RollCritChance` | In step 3 a coin flip either raises the player's value at 0xBD4 by 10 (to at most 100) and shows text 0x16, or clears it and shows text 0x17 |
-| `func_00604B80` | Returns 0 |
-| `route_actor_by_stick` | Action-phase handler: phase 2 moves to phase 3 on flag 0x80 or when the stick value at 0xFB6 is above -0x40, phase 3 ends once the value at 0x204 reaches 10, ... |
-| `check_virus_gauge_full` | Action-phase handler: a player whose virus count has reached the character's limit drops what they hold and goes to action 4 step 9 (returning 1) |
-| `steer_actor_yaw` | Action-phase handler for steps 0xA and 0xB: turns the actor left or right by 364 units a frame (twice that with the option byte set) while the left or right ... |
-| `func_00605820` | Action-state handler: marks the actor busy (status flags, byte 0x54B = 0x2B), starts the motion set entry at D_0071DC78 (phase 0 sets the state up and falls ... |
-| `play_descriptor_2d6_with_task` | Plays the motion reference of descriptor 0x2D6 with the actor flags set and binds a callback task, waits for the animation and then returns to the base action ... |
-| `Char_SteerWhileTurningInPlace` | Turns the actor by its turn speed, one way in step 0x75 and the other in step 0x76, while it holds motion 0x2DE; goes to action 1 step 0x74 when the motion set ... |
-| `steer_states77_78_79` | Plays motion 0x2DE: step 0x77 without turning, steps 0x78 and 0x79 turning the actor one way or the other by its turn speed; goes to action 1 step 0x74 when ... |
-| `steer_states7a_7b_7c` | Plays motion 0x2DF: step 0x7A without turning, steps 0x7B and 0x7C turning the actor one way or the other by its turn speed; goes to action 1 step 0x74 when ... |
-| `play_descriptor_2dd_then_step_74` | Plays the motion reference of descriptor 0x2DD, waits for the animation and switches to action 1 step 0x74 |
-| `play_descriptor_2e1_then_return` | Plays the motion reference of descriptor 0x2E1, waits for the animation and then returns to the base action with motion 0x2050 |
-| `play_descriptor2e3_turn_half_circle` | Plays the motion reference of descriptor 0x2E3, then turns the actor half a circle and switches to action 1 step 0x74 |
-| `play_visual37_descriptorf6` | Plays visual 0x37 at the global animation speed: starts its motion reference, waits for the animation and then returns to the base action with motion 0x2050 |
-| `play_visual_42_then_return` | Plays visual 0x42 at unit rate: starts its motion reference, waits for the animation and then returns to the base action with motion 0x2050 |
-| `func_0060F750` | The player with status flag 0x20000000 whose byte at 0xCC0 equals the given actor's; NULL when there is none |
-| `func_0060F7C0` | Passes the pool entry of the actor's character to func_007101B0 when the entry is in use and shown |
+| `func_00604230` | Does nothing and answers 0 ("no new action"): File 2's control check for step 0xB0 of action 1 |
+| `func_00604240` | Does nothing and answers 0 ("no new action"): File 2's control check for step 0xB1 of action 1 |
+| `Player_RollCritChance` | File 2's control check for step 0xB6 of action 1 (File 1's roll_gauge_boost_or_reset) |
+| `func_00604B80` | Does nothing and answers 0 ("no new action"): File 2's control check for step 0x61 of action 1 |
+| `route_actor_by_stick` | File 2's copy of the control check for step 0x11 of action 1 (see push_and_scripted.c): it lets the player leave the held pose |
+| `check_virus_gauge_full` | File 2's control check for step 0xBA of action 1: the player must wear a count down before the virus gauge fills |
+| `Mark_CheckSpecialAction` | File 2's copy of Mark's own special action check (see push_and_scripted.c): in pieces 0xA and 0xB, left and right turn him 0x16C a frame (about 2 degrees; ... |
+| `func_00605820` | Step 0x6D of action 1 (File 2's initialize_resource_flag): with the item in hand hidden, the character holds the animation D_0071DC78 at a door |
+| `play_descriptor_2d6_with_task` | Step 0x6F of action 1: the character plays the animation D_006DC128 at a door while the door's model swings with it (door model task 3), then stands |
+| `Char_SteerWhileTurningInPlace` | Steps 0x75 and 0x76 of action 1: in the special way of moving of steps 0x74 to 0x7E (the one step 0x63 leads into after a climb; what it looks like in the game ... |
+| `steer_states77_78_79` | File 2's copy of steps 0x77 to 0x79 of action 1: in the same way of moving, the character holds the moving animation D_006DC188, going straight on (0x77) or ... |
+| `steer_states7a_7b_7c` | As steer_states77_78_79, for steps 0x7A to 0x7C and the animation D_006DC190 (0x7B turns one way, 0x7C the other) |
+| `play_descriptor_2dd_then_step_74` | Step 0x7D of action 1: the character plays the animation D_006DC198 once and goes back to the held pose of step 0x74 |
+| `play_descriptor_2e1_then_return` | Step 0x7E of action 1: the character plays the animation D_006DC1A0 once and stands: the way out of steps 0x74 to 0x7E. Name: worked out from what it does |
+| `play_descriptor2e3_turn_half_circle` | Step 0xDE of action 1: the character plays the animation D_006DC1C8, turns half round, starts the held animation D_006DC170 and goes back to step 0x74 |
+| `play_visual37_descriptorf6` | Step 0xB7 of action 1: the character plays one animation at the game's animation speed and stands |
+| `play_visual_42_then_return` | File 2's copy of step 0x3C of action 1: the character plays one animation once at normal speed, then stands |
+| `func_0060F750` | Finds the player who leads a push of the same object as this character: status bit 0x20000000 (File 2's "leads the push" bit) and the same value at byte 0xCC0 |
+| `func_0060F7C0` | Hands the character's enemy-pool entry (the slot at byte 0xB35 in gEnemySets) to func_007101B0, when the entry is in use and shown |
 
 ### [push_and_scripted_9_f2.c](push_and_scripted_9_f2.c)
 
@@ -112,17 +156,17 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `func_00604AC0` | For a player (type 0), runs the zone and idle checks; returns 1 when they start an action |
-| `func_00604B00` | For a player (type 0), runs the zone and idle checks; returns 1 when they start an action |
-| `func_00604B40` | For a player (type 0), runs the zone and idle checks; returns 1 when they start an action |
-| `func_00604CA0` | For a player (type 0), runs the zone and idle checks; returns 1 when they start an action |
-| `func_00604E00` | For a player (type 0), runs the zone and idle checks; returns 1 when they start an action |
-| `route_actor_phase2_3_request_release` | Ends a held action once button 0x10, or both buttons of 0x440, are let go: step 2 goes on to step 5 and tells the others, step 3 goes to action 2, substate 0xF |
-| `func_00605130` | For a player (type 0), runs the zone and idle checks; returns 1 when they start an action |
-| `func_00605170` | For a player (type 0), runs the zone and idle checks; returns 1 when they start an action |
-| `func_00605220` | For a player (type 0), runs the zone and idle checks; returns 1 when they start an action |
-| `Player_CheckConfirmAimRelease` | Ends a held action once button 0x20, or both buttons of 0x440, are let go: step 2 goes on to step 5 and tells the others, step 3 goes to action 2, substate 0x13 |
-| `func_00606390` | Plays the looping motion of action 0x2D and ticks its animation |
+| `func_00604AC0` | File 2's control check for step 0xB7 of action 1: for a player, tries a zone action or the push start (Char_CheckZonesAndIdle) |
+| `func_00604B00` | File 2's control check for step 0x60 of action 1: for a player, tries a zone action or the push start (Char_CheckZonesAndIdle) |
+| `func_00604B40` | File 2's control check for step 0xB8 of action 1: for a player, tries a zone action or the push start (Char_CheckZonesAndIdle) |
+| `func_00604CA0` | File 2's control check for step 0x3C of action 1: for a player, tries a zone action or the push start (Char_CheckZonesAndIdle) |
+| `func_00604E00` | Kevin's own special action check (action 2, steps 0x14 and 0x1E, called by Char_CheckAimStep): it only tries a zone action or the push start for a player |
+| `route_actor_phase2_3_request_release` | George's own special action check (action 2, steps 0x17 and 0x21, called by Char_CheckAimStep; File 2's copy of File 1's step_held_release_to_five_or_action_2f) |
+| `func_00605130` | David's own special action check (action 2, steps 0x18 and 0x22, called by Char_CheckAimStep): it only tries a zone action or the push start for a player |
+| `func_00605170` | Alyssa's own special action check (action 2, steps 0x19 and 0x23, called by Char_CheckAimStep): it only tries a zone action or the push start for a player |
+| `func_00605220` | Cindy's own special action check (action 2, steps 0x1B and 0x25, called by Char_CheckAimStep): it only tries a zone action or the push start for a player |
+| `Player_CheckConfirmAimRelease` | Yoko's own special action check for step 0x24 of action 2 (called by Char_CheckAimStep; for step 0x1A it calls Yoko_CheckSpecialAction instead) |
+| `func_00606390` | Step 0x74 of action 1 (File 2's Char_PlayAction2DMotion): the held pose of the special way of moving of steps 0x74 to 0x7E (the one step 0x63 leads into after ... |
 
 ### [push_and_scripted_action_2d_f1.c](push_and_scripted_action_2d_f1.c)
 
@@ -130,7 +174,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Char_PlayAction2DMotion` | Plays the motion D_006DC170 of action 0x2D and stays in it |
+| `Char_PlayAction2DMotion` | Plays the animation D_006DC170 and keeps the character in it: nothing can hit it meanwhile |
 
 ### [push_and_scripted_drafts_f1.c](push_and_scripted_drafts_f1.c)
 
@@ -138,7 +182,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `route_grid_slot_request_by_answer` | Decides, from the server's answer (online) or the number of other actors sharing the room object, whether the actor keeps pushing it or lets go |
+| `route_grid_slot_request_by_answer` | File 1's control check for step 0xAE of action 1 (leaning against a heavy object) |
 
 ### [push_and_scripted_paired_f1.c](push_and_scripted_paired_f1.c)
 
@@ -150,9 +194,9 @@ Drafts that do not match the game yet: `Player_StepPairedAction`.
 
 | Function | What it does |
 |---|---|
-| `Char_PlayMotionThenStep10` | Plays the motion D_006DC4A0 names and goes on to step 0x10 when it ends; entered at sub-step 5, it goes on to step 0xF at frame 40 |
-| `align_scripted_target_wait_then_move` | Walks to a spot and heading, waits there for a set number of frames, then walks on for a set distance and stands |
-| `play_visual3f_motion2034_and_emit_sound` | Plays the motion D_006E77E0 names, with sound 0x28 at the frame given for the character's motion set and condition, then stands |
+| `Char_PlayMotionThenStep10` | George's own special action in File 1 (action 2, step 0x17; File 1's table D_006DF100 holds the eight characters' special actions at steps 0x14 to 0x1B) |
+| `align_scripted_target_wait_then_move` | A character walks to a set spot and heading, waits there, then walks on a set distance and stands |
+| `play_visual3f_motion2034_and_emit_sound` | Step 0xB8 of action 1 in both games: the character plays the animation D_006E77E0 names, with a sound at a set frame, then stands |
 
 ### [push_and_scripted_play_to_end_f2.c](push_and_scripted_play_to_end_f2.c)
 
@@ -160,17 +204,17 @@ Drafts that do not match the game yet: `Player_StepPairedAction`.
 
 | Function | What it does |
 |---|---|
-| `func_0060D7E0` | Plays the motion D_0071E010 to its end and goes on to action 2, substate 0x10; from step 5 it goes to substate 0xF as soon as frame 40 is past |
-| `func_0060E340` | Plays the motion D_0071E088 to its end and goes on to action 2, substate 0x14; from step 5 it goes to substate 0x13 as soon as frame 40 is past |
+| `func_0060D7E0` | George's special action (File 2's action-2 step table f2_D_00720000, entries 0xD and 0x17): he plays the animation D_0071E010 through, and then goes on to ... |
+| `func_0060E340` | The second form of Yoko's special action (File 2's action-2 step table f2_D_00720000, entry 0x1A; the first form, entry 0x10, is Char_StepTiltTurnF2): she ... |
 
 ### [push_and_scripted_tilt_and_turn.c](push_and_scripted_tilt_and_turn.c)
 
 | Function | What it does |
 |---|---|
-| `Char_StepTilt` | Tilts the character to the ground over the length of a motion, holds the pose, then tilts it back up |
-| `Char_StepTiltTurn` | Tilts like Char_StepTilt, but turns the character half way round first and times the tilt against half the motion |
-| `Char_SteerWhileTurningInPlace` | Steers the character left or right while it plays the turn-in-place motion |
-| `align_states8e_8f` | Walks to the door spot, then plays the motion for the alignment and starts the next state |
+| `Char_StepTilt` | Jim's own special action: he lies down flat, stays down while the player holds the run control, then gets up |
+| `Char_StepTiltTurn` | Yoko's own special action in File 1: she tilts to the ground, turns half round (0x8000) and plays a second animation, then gets up |
+| `Char_SteerWhileTurningInPlace` | Steps 0x75 and 0x76 of action 1 (File 1): in the special way of moving of steps 0x74 to 0x7E (the one step 0x63 leads into after a climb; what it looks like in ... |
+| `align_states8e_8f` | Steps 0x8E and 0x8F of action 1 (File 1): the character walks to a door's spot, plays an animation there, then goes on to step 0x90 (from 0x8E) or 0x91 (from ... |
 
 ### [push_and_scripted_twins_f2.c](push_and_scripted_twins_f2.c)
 
@@ -178,7 +222,7 @@ Drafts that do not match the game yet: `Player_StepPairedAction`.
 
 | Function | What it does |
 |---|---|
-| `func_00607050` | Plays the looping motion of action 0x31 and ticks its animation |
+| `func_00607050` | Plays the looping animation D_0071DD18 and keeps the character in it: walls do not stop it, nothing can hit it, and it casts no shadow |
 
 ### [push_together_f1.c](push_together_f1.c)
 
@@ -186,18 +230,18 @@ Drafts that do not match the game yet: `Player_StepPairedAction`.
 
 | Function | What it does |
 |---|---|
-| `count_helpers` | How many others push the same object with this character |
-| `Char_PushTogether` | Pushes an object of the room, together with whoever pushes it too: more hands push faster |
+| `count_helpers` | How many other characters push the same object with this one, in the same step |
+| `Char_PushTogether` | A character pushes a heavy object in the room, together with whoever pushes it too |
 
 ### [scripted_descriptor_plays.c](scripted_descriptor_plays.c)
 
 | Function | What it does |
 |---|---|
-| `play_descriptor_2dd_then_step_74` | Plays the motion D_006DC198 of action 0x2D, then puts the actor in action 1, substate 0x74 |
-| `play_descriptor_2e1_then_return` | Plays the motion D_006DC1A0 of action 0x2D, then puts the actor back in action 1, standing (motion 0x2050) |
-| `play_descriptor2e3_turn_half_circle` | Plays the motion D_006DC1C8 of action 0x2D, then turns the actor half a circle and puts it in action 1, substate 0x74 |
-| `play_visual37_descriptorf6` | Plays the motion D_006DC3C0 of action 0x37 at speed D_00239DDC, then puts the actor back in action 1, standing (motion 0x2050); a pending motion change puts it ... |
-| `play_descriptor_2d6_with_task` | Plays the motion D_006DC128 of action 0x2B, with the task that holds the room model unkABB, then puts the actor back in action 1, standing (motion 0x2050) |
-| `initialize_resource_flag` | Clears the top flag of the object in hand, then plays the motion D_006DC138 of action 0x2B and stays in it |
+| `play_descriptor_2dd_then_step_74` | Step 0x7D of action 1 (File 1): the character plays the animation D_006DC198, then goes back to step 0x74 (the holding pose of that special way of moving) |
+| `play_descriptor_2e1_then_return` | Step 0x7E of action 1 (File 1): the character plays the animation D_006DC1A0, which ends that special way of moving, then stands in the normal action |
+| `play_descriptor2e3_turn_half_circle` | Step 0xDE of action 1 (File 1): the character plays the animation D_006DC1C8, turns half round (0x8000), and goes back to step 0x74 of that special way of ... |
+| `play_visual37_descriptorf6` | Step 0xB7 of action 1 (File 1): the character plays the animation D_006DC3C0 at the speed D_00239DDC (animation frames a game frame), then stands |
+| `play_descriptor_2d6_with_task` | Step 0x6F of action 1 (File 1): the character plays the animation D_006DC128 while a door's model (doorModel) swings with it (Player_StartYawModelTask, kind ... |
+| `initialize_resource_flag` | Step 0x6D of action 1 (File 1): the item in the character's hand is hidden, the character casts no shadow, and it plays the animation D_006DC138 and stays in ... |
 
 Made by `tools/signs.py`.

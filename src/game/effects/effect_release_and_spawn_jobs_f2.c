@@ -1,5 +1,7 @@
 /* FILE 2 ONLY | game > effects > effect_release_and_spawn_jobs_f2.c */
-/* Effects: releasing one, and the jobs that start effects at fixed places. */
+/* Effects (File 2): ending an effect, and three scenario jobs of End of the Road that start effects at fixed places.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "effect.h"
@@ -19,15 +21,23 @@ void Job_Clear(void *j);
 struct Shot *Shot_CreateAt();
 void func_005B14E0(Vec3 *pos, s32 a, s32 b);
 
-/* Releases an effect's matrix records and returns its slot to the pool.
-   File 2 only. */
+/* Ends an effect: frees its parts' records and gives its slot back to the effect pool. Many effects' end steps use
+   it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_Release(Obj250L *e) {
     Effect_ReleaseParts(e);
     Effect_Free(e);
 }
 
-/* Starts an effect for each of the job's four values from the second that is not 0xFF, then ends the job.
-   File 2 only. */
+/* Starts up to four room effects at once: for each of the job's values 1 to 4 that is not 0xFF, the effect at that
+   number of the room's effect lists (position D_0074E490, D_24A3D8, D_0074E4C0). It is a job of End of the Road's
+   scenario job table (D_006D5CD0, number 9), which a room script starts (op 0xD0); the job ends as soon as it has
+   run once.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void EffectJob_StartListedEffects(EffectJob *job) {
     s32 i;
     s32 id;
@@ -41,8 +51,12 @@ void EffectJob_StartListedEffects(EffectJob *job) {
     Job_Clear(job);
 }
 
-/* Starts effect 5 at each position of the list chosen by the job's first value, then ends the job.
-   File 2 only. */
+/* Starts effect 5 at every place of the list the job's first value picks (D_0074E570, with D_24A3E0 places). It is a
+   job of End of the Road's scenario job table (D_006D5CD0, number 11), which a room script starts (op 0xD0); the job
+   ends as soon as it has run once.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void EffectJob_SpawnEffectsAtList(EffectJob *job) {
     f32 m[16];
     Vec3 *list;
@@ -56,8 +70,12 @@ void EffectJob_SpawnEffectsAtList(EffectJob *job) {
     Job_Clear(job);
 }
 
-/* Starts effect 7 at two positions, with the job's second value as their delay, then ends the job.
-   File 2 only. */
+/* Starts effect 7 at two fixed places (D_0074E580), each waiting the job's second value in frames (30 a second)
+   before it shows. It is a job of End of the Road's scenario job table (D_006D5CD0, number 13), which a room script
+   starts (op 0xD0); the job ends as soon as it has run once.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void EffectJob_SpawnTwoDelayedEffects(EffectJob *job) {
     f32 m[16];
     s32 i;

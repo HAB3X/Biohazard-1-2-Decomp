@@ -1,6 +1,9 @@
 /* FILE 2 ONLY | game > enemies > dog > dog_hurt_steps_f2.c */
-/* Cerberus, the zombie dog (enemy type 2), File 2: going down after a hit (Dog_LieDownStepF2) and choosing what
-   follows a hit (Dog_ChooseAfterHitF2). */
+/* Cerberus, the zombie dog (enemy type 2), File 2: going down (Dog_LieDownStepF2) and choosing what follows a hit
+   (Dog_ChooseAfterHitF2).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -21,14 +24,19 @@ void Dog_StartDown(Thing *t);
 
 void Dog_StartAction(Thing *t, s32 a, s32 b);
 
-/* File 2: plays motion 0x23 with its flags set, then takes the exit that its health decides. The name is a guess.
-   File 2 only. */
+/* Action 4, step 4: the dog goes down (animation 0x23, always from its start), then lies there or, dead, fades away
+   (Dog_StartDown). Nothing can hit it or aim at it meanwhile. The name is a guess.
+   Runs every frame of the step; you see the dog drop to the ground.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Dog_LieDownStepF2(Thing *t) {
-    t->enemyFlags |= 0x201;
-    t->moveFlags |= 4;
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->motion = -1;
         Dog_ChangeMotion(t, 0x23, 0.0f);
         break;
@@ -40,16 +48,23 @@ void Dog_LieDownStepF2(Thing *t) {
     }
 }
 
-/* File 2's version of Dog_ChooseAfterHit. When its health has run out or its knock-down counter reaches 1000, it goes
-   to action 3, step 3 (from step 2) or to action 4, step 3, and health below 0 becomes 0. Otherwise, with its target
-   more than 300 units away it goes to action 1, step 4, and else it makes its usual choice.
-   File 2 only. */
+/* Decides what follows a hit. With no health left, or its knock-down count at 1000 or more, the dog goes down: after a
+   recoil (step 2) it falls (action 3, step 3), else it goes down (action 4, step 3). Otherwise it goes after its
+   target: action 1, step 4 when the target is more than 300 game units away, else the usual choice
+   (Dog_ChooseNextAction).
+   Called when a hurt animation ends. Distances are game units.
+   Name: worked out from what it does.
+
+   How the games differ: File 1's Dog_ChooseAfterHit always rushes (action 1, step 5).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Dog_ChooseAfterHitF2(Thing *t) {
     s16 hp = t->hp;
 
     if (hp <= 0 || t->knockDown >= 1000) {
         if (hp < 0) {
-            t->hp = 0;
+            t->hp = 0; /* no health left */
         }
         if (t->act[1] == 2) {
             Dog_StartAction(t, 3, 3);

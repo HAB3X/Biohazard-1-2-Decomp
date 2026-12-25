@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (ex_data.c).
    CRYPTO_get_ex_new_index and CRYPTO_set_ex_data: registering extra-data functions and storing a value in an
    object's slot.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* crypto/ex_data.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -115,6 +115,10 @@ end:
     return (ret);
 }
 
+/* Stores a value in one of a record's numbered extra-data slots, growing the list as needed. (Extra-data slots let a
+   program hang its own values on the library's records.) Out: 1, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/ex_data.c CRYPTO_set_ex_data
 #line 121
 int CRYPTO_set_ex_data(ad, idx, val)

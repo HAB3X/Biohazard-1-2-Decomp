@@ -3,11 +3,14 @@
 /* The SFX converters that turn one decoded frame into pixels. Written from Outbreak's code, with the structure
    names of the Digimon World 4 SFX files. The converters that describe the source planes and the output picture on
    the stack and hand them to a CFT colour converter matched at sfxcnv_scan3.c's flags (-O2 -G0) and moved there.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 
-/* Converts a field-divided frame to YUV422: half the output rows, then the YCC pointers move on by that many.
+/* Converts the first half-image of a picture stored as two separate half-images, then moves the picture's start places
+   (where each of its three parts begins in memory) on to the second, ready for the next call.
+   Name: CRI's, from Monster Hunter's symbol list. Nothing in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 void SFX_CnvFrmYUV420FromDivField(SfxHn *hn, SfxFrame *frm, void *dst) {

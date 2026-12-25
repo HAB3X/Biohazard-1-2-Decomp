@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > cert_SSLCERT_set_field.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (cert.c).
    SSLCERT_set_field: stores a provider function in its slot, 1 to 59.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define sslcert_methods D_00720430
@@ -74,10 +75,13 @@ typedef struct SSLCERT_METHOD_TABLE {
 
 extern SSLCERT_METHOD_TABLE sslcert_methods;
 
-/* Stores funcptr in the slot of case (1 to 59); the cases 20 and 56 to 58 fall into the default and
- * store nothing.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Installs one certificate reader function in its numbered place in the table (places 1 to 59). The table lets a
+   game leave out the readers it does not need. Out: 1, or 0 for a number with no place (0, 20 and 56 to 58 have
+   none, nor any number above 59).
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. SSLCERT_normal_setup calls it
+   for each reader, when the online code sets up its certificate readers.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_set_field
 int SSLCERT_set_field(which, fn)
 int which;

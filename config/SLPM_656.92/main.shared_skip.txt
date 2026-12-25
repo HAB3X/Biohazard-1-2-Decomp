@@ -18,7 +18,7 @@ InitSystemCallTableAddress  # link: multiple definition of `InitSystemCallTableA
 MWSFD_IsFrmDivField  # link: multiple definition of `MWSFD_IsFrmDivField'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_m
 MWSFLSC_GetStmFname  # link: multiple definition of `MWSFLSC_GetStmFname'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_dw4_
 MWSFSFX_SetColAdj  # link: first defined here
-Newlib_OpenR  # link: uses a discarded function
+_open_r  # link: uses a discarded function
 SFD_Finish  # link: uses a discarded function
 SFD_IsHnSize  # link: multiple definition of `SFD_IsHnSize'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_sfdlib_s
 SdrGetStateSend  # link: uses a discarded function
@@ -34,11 +34,12 @@ dvCiGetStat  # link: multiple definition of `dvCiGetStat'; build/SLPM_656.92/mai
 dvCiOptFn1  # link: File 2 builds its own decomp.me copy
 dvci_call_errfn  # link: multiple definition of `dvci_call_errfn'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_dvci.
 dvci_charicmp  # link: File 2 builds its own decomp.me copy
+dvci_stricmp  # link: File 2 builds its own decomp.me copy
 flAllocMemoryS  # link: multiple definition of `flAllocMemoryS'; build/SLPM_656.92/main/c/src_shared_main_memory.c.o:(.text.
 Boot_RunStep  # try.py: 194 of 2 instructions differ (194 here)
 get_fp_from_fname  # link: uses a discarded function
 htCiOptFn1  # link: File 2 builds its own decomp.me copy
-iDisableIntc  # link: undefined reference to `func_00114110'
+iDisableIntc  # link: File 2 builds its own copy (intr_f2.c)
 iEnableIntc  # link: multiple definition of `iEnableIntc'; build/SLPM_656.92/main/c/src_shared_main_lib_ico_sce_libkernl_
 m2v_GetErrInf  # link: uses a discarded function
 m2v_SetErrFunc  # link: uses a discarded function
@@ -83,3 +84,79 @@ sfvom_ChkPrepFlg  # link: uses a discarded function
 sfvom_ChkTermFlg  # link: multiple definition of `sfvom_ChkTermFlg'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_sfdo
 sfxcnv_MakeTable  # link: undefined reference to `func_0017C500'
 test_related_actor_class_specific_flag_clear_candidate  # link: undefined reference to `func_631920'
+ADXB_SetAc3InSj  # link: File 2 builds its own copy (the same function, named as in File 1)
+ADXB_GetBlkSmpl  # link: File 2 builds its own copy (the same function, named as in File 1)
+ADXB_GetSfreq  # link: File 2 builds its own copy (the same function, named as in File 1)
+ADXSJD_GetDecDtLen  # link: File 2 builds its own copy (the same function, named as in File 1)
+ADXSJD_GetDecPos  # link: File 2 builds its own copy (the same function, named as in File 1)
+ADXSTM_GetSj  # link: File 2 builds its own copy (the same function, named as in File 1)
+ADXSJD_GetFmtBps  # link: File 2 builds its own copy (the same function, named as in File 1)
+ADXPD_Finish  # link: File 2 builds its own copy (the same function, named as in File 1)
+ADXPS2_GetDvdLayer  # link: File 2 builds its own copy (the same function, named as in File 1)
+ADXPS2_SeekDvd  # link: File 2 builds its own copy (the same function, named as in File 1)
+ADXPS2_SetDvdLayer  # link: File 2 builds its own copy (the same function, named as in File 1)
+dvCiGetDvdLayer  # link: File 2 builds its own copy (the same function, named as in File 1)
+ADXPS2_IsExistFcacheHost  # link: File 2 builds its own copy (the same function, named as in File 1)
+ADXPS2_SetStmType  # link: File 2 builds its own copy (the same function, named as in File 1)
+ADXPS2_SendOutMode  # link: File 2 builds its own copy (the same function, named as in File 1)
+ADXRNA_SetStartSmpl  # link: File 2 builds its own copy (the same function, named as in File 1)
+ADXRNA_Start  # link: File 2 builds its own copy (the same function, named as in File 1)
+ADXRNA_Stop  # link: File 2 builds its own copy (the same function, named as in File 1)
+dvci_filesize_lower  # link: File 2 builds its own copy (the same function, named as in File 1)
+close  # link: File 2 builds its own copy (the same function, named as in File 1)
+mwPlyFxGetCompoMode  # link: File 2 builds its own copy (the same function, named as in File 1)
+mwPlyFxSetOutZscale  # link: File 2 builds its own copy (the same function, named as in File 1)
+mwPlyFxGetOutZscale  # link: File 2 builds its own copy (the same function, named as in File 1)
+mwPlyFxSetOutZoffset  # link: File 2 builds its own copy (the same function, named as in File 1)
+mwPlyFxGetOutZoffset  # link: File 2 builds its own copy (the same function, named as in File 1)
+mwPlyFxSetOutBufSize  # link: File 2 builds its own copy (the same function, named as in File 1)
+mwPlyFxSetOutBufPitchHeight  # link: File 2 builds its own copy (the same function, named as in File 1)
+mwPlyFxSetZclip  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFX_GetTypeDivField  # link: File 2 builds its own copy (the same function, named as in File 1)
+MWSFD_MakeTblZ16  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFHDS_Finish  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFMEM_AddRead  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFMPS_AddRead  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFMPS_Finish  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFMPV_ExecServer  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFMPV_Finish  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFMPS_ExecServer  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFMPS_GetRead  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFMPS_GetWrite  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFVOM_Pause  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFDEB_InitTst  # link: File 2 builds its own copy (the same function, named as in File 1)
+UTY_AddTsum  # link: File 2 builds its own copy (the same function, named as in File 1)
+setlocale  # link: File 2 builds its own copy (the same function, named as in File 1)
+_findenv  # link: File 2 builds its own copy (the same function, named as in File 1)
+sceDbcGetDeviceStatus  # link: File 2 builds its own copy (the same function, named as in File 1)
+sceDbcInitSocket  # link: File 2 builds its own copy (the same function, named as in File 1)
+sceDbcResetSocket  # link: File 2 builds its own copy (the same function, named as in File 1)
+iSyncDCache  # link: File 2 builds its own copy (the same function, named as in File 1)
+SetResult_SetLEDMode  # link: File 2 builds its own copy (the same function, named as in File 1)
+SetResult_SetLEDStatus  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFMPS_Pause  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFMPV_Standby  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFUO_Init  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFUO_Destroy  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFUO_Standby  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFUO_Start  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFUO_Stop  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFVOM_Init  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFVOM_Finish  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFVOM_Create  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFVOM_Destroy  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFAOAP_Init  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFAOAP_Finish  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFMEM_Init  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFMEM_Finish  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFMEM_Create  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFMPS_Standby  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFMPS_Start  # link: File 2 builds its own copy (the same function, named as in File 1)
+SFMPS_Stop  # link: File 2 builds its own copy (the same function, named as in File 1)
+MWSTM_Init  # link: File 2 builds its own copy (the same function, named as in File 1)
+ADXKEY_EntryErrFunc  # link: File 2 builds its own copy (the same function, named as in File 1)
+sceDevVu0PutDBit  # link: File 2 builds its own copy (the same function, named as in File 1)
+sceDevVu0PutTBit  # link: File 2 builds its own copy (the same function, named as in File 1)
+ADXKEY_NopFunc  # link: File 2 builds its own copy (the same function, named as in File 1)
+ADXKEY_CallErrFunc  # link: File 2 builds its own copy (the same function, named as in File 1)
+PS2RNA_ClearBuf  # link: File 2 builds its own copy (the same function, named as in File 1)

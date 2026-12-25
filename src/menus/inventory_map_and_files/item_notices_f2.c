@@ -1,6 +1,10 @@
 /* FILE 2 ONLY | menus > inventory map and files > item_notices_f2.c */
-/* The item notices (File 2): show_item_notice_lines shows the two lines of an item event, fill_item_cell_text fills
-   an item cell's name and description, and close_status_menu closes the open item, file or map page. */
+/* File 2's item notices and item texts: show_item_notice_lines shows the two-line notice of a character asking for an
+   item, fill_item_cell_text fills an item cell's name and description for the item screen, and close_status_menu closes
+   the open item or map page. Item numbers from 10,000 (0x2710) on are the scenario's own items, whose texts are in the
+   scenario's message block; the others are in the shared item text file (D_24B230), in nine number ranges.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "inventory_screens_f2.h"
@@ -31,7 +35,7 @@ void decode_ff_xor_message_string(u8 *src, u8 *dst);
 void split_text_at_tag(u8 *a, u8 *b, u8 *c);
 void Char_PlayVoiceStream(DrawObjFull *o);
 char *get_inventory_action_help_text_unchecked(s32 n);
-char *func_1C17D0(s32 kind);
+char *Character_GetName(s32 kind);
 void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 color, s32 size, u8 *text);
 char *get_alternate_character_name(s32 a);
 
@@ -53,13 +57,15 @@ typedef struct {
     u8 *entry;
 } ItemCellText;
 
-extern ScreenState gMenu[];
 extern u8 gItemModelShown[];
 
-/* Online session (mode 1) only: removes the two lines it showed before, then shows two new ones, one naming the
-   player and one naming the item, centred by the item line's width. Nothing shows when the screen mode is 5 or 6.
-   isGuest picks the other wording and skips the player's own notice refresh.
-   File 2 only. */
+/* Shows the two-line notice of a character asking for an item, centred near the bottom of the screen (y 380 and 402,
+   letter size 20, for 90 frames), after taking away the last one: with isGuest 0, "<name>'s request" and "wants <item>"
+   (help texts 25 and 23), and the character's voice; else "<name>'s instruction" and "please use <item>" (texts 26 and
+   24). Only in session mode 1, and not while Menu_GetOpenPageNumber answers 5 or 6. Runs when such a request comes in.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
     u8 labelBuf[128];
     u8 itemName[128];
@@ -81,6 +87,7 @@ void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
     if (get_session_mode_byte() != 1) {
         return;
     }
+    /* Take the last notice's two lines off the screen. */
     if (strlen((char *)D_00720890) != 0) {
         deactivate_queued_messages_by_text(D_00720890);
     }
@@ -90,6 +97,7 @@ void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
     D_00720890[0] = 0;
     D_00720910[0] = 0;
     itemNo = itemId;
+    /* The item's name: a scenario item from the scenario's block (32 rows at most) ... */
     if (itemNo >= 0x2710) {
         sceneRec = find_room_message_block((u8)gOptions.scenario);
         if (sceneRec == NULL) {
@@ -107,6 +115,7 @@ void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
         }
         srcText = sceneRec + (row << 6) + 0x84;
     } else {
+        /* ... or a shared item from its number range in the item text file. */
         if (D_24B230 == NULL) {
             return;
         }
@@ -136,9 +145,10 @@ void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
         }
         srcText = D_24B230 + (first << 6) + 0x204;
     }
+    /* Decode the name; then the character's name (a stand-in character by its model). */
     decode_ff_xor_message_string(srcText, itemName);
     if (gPlayers[slot].npcModel == 0) {
-        strcpy((char *)playerName, func_1C17D0(gPlayers[slot].character));
+        strcpy((char *)playerName, Character_GetName(gPlayers[slot].character));
     } else {
         charId = find_npc_model_name_index(gPlayers[slot].npcModel - 1);
         if (charId >= 0) {
@@ -147,6 +157,7 @@ void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
             playerName[0] = 0;
         }
     }
+    /* The request wording, with the character's voice. */
     if (isGuest == 0) {
         screenMode = Menu_GetOpenPageNumber();
         if ((u32)(screenMode - 5) > 1) {
@@ -163,6 +174,7 @@ void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
         }
         Char_PlayVoiceStream(&gPlayers[slot]);
     } else {
+        /* The instruction wording. */
         screenMode = Menu_GetOpenPageNumber();
         if (screenMode == 5 || screenMode == 6) {
             return;
@@ -180,9 +192,12 @@ void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
     }
 }
 
-/* Fills an item text record from an item entry: its id, its count or position, its name and its description. Items from
-   0x2710 on belong to the room and take their text from its scene record; an item without text gets a stand-in name.
-   File 2 only. */
+/* Fills an item cell record for the item screen from an item slot: its id, its count, its name and its description,
+   decoded from the scenario's block for a scenario item (10,000 on) or from the shared item text file; an item with no
+   text gets a stand-in name and no description. Runs when the item screen shows an item.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void fill_item_cell_text(ItemSlot *slot, ItemCellText *out) {
     u8 *scene;
     u8 *entry;
@@ -204,6 +219,7 @@ void fill_item_cell_text(ItemSlot *slot, ItemCellText *out) {
     } else {
         out->fromScene = 0;
     }
+    /* A scenario item: find its row in the scenario's message block. */
     if (out->fromScene != 0) {
         scene = find_room_message_block((u8)gOptions.scenario);
         if (scene == NULL) {
@@ -230,6 +246,7 @@ void fill_item_cell_text(ItemSlot *slot, ItemCellText *out) {
         strcpy((char *)textSrc, (char *)row + 0x884);
         out->entry = entry;
     } else {
+        /* A shared item: find its row in its number range of the item text file. */
         if (D_24B230 == NULL) {
             strcpy(out->name, D_0023B1A8[out->fromScene & 0xFF]);
             out->text[0] = 0;
@@ -267,20 +284,24 @@ void fill_item_cell_text(ItemSlot *slot, ItemCellText *out) {
         strcpy((char *)textSrc, (char *)D_24B230 + (first << 6) + 0x2204);
         out->entry = entry;
     }
+    /* Decode both texts into the record. */
     decode_ff_xor_message_string(nameSrc, (u8 *)out->name);
     decode_ff_xor_message_string(textSrc, (u8 *)out->text);
 }
 
-/* Closes the open item menu page: frees the picked-up item, clears the screen flag and resets the shared menu state.
-   Page 1 is the item screen with its file tabs; page 2 is not known (it plays a sound unless
-   scenario_silences_map_close answers).
-   Called by the item confirm screens, the file pages menu, the room change and the font code.
-   File 2 only. */
+/* Closes the open page of the in-game menu and resets the menu's state. Page 1, the item screen: an item request still
+   open is called off (kind 2), the item model and message go and the close sound plays. Page 2, the map: the close
+   sound plays unless scenario_silences_map_close answers. Runs from the item confirm screens, the file pages menu, the
+   room change and the font code.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void close_status_menu(void) {
-    ScreenState *m = gMenu;
+    Menu *m = &gMenu;
     s32 k = gGamePlayerNo[0];
 
     gPlayers[k].flags &= 0xBFFFFFFF;
+    /* Clear the player's menu bit (0x40000000), then close by page; page 0 is none. */
     switch (gOpenMenuPage[0]) {
     case 0:
         return;
@@ -300,6 +321,7 @@ void close_status_menu(void) {
         }
         break;
     }
+    /* Both pages: the menu is closed, its drawing and the virus meter go. */
     m->open = 0;
     unregister_menu_draw();
     D_0048BF7E[0] = 0;

@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_lib_io.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_io.c).
    SSL_get_default_timeout: the protocol method's session timeout.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -69,6 +70,9 @@
 #include "ssl/crypto/bio/bss_file.c"
 #endif
 
+/* Gives how long a session of this connection's version stays usable, in seconds.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_io.c SSL_get_default_timeout
 long SSL_get_default_timeout(s)
 SSL *s;

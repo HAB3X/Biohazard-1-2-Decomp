@@ -23,8 +23,7 @@ s32 Caterpillar_ShouldDropTarget();
 s8 Nav_NextPointInSight();
 s32 Enemy_GetSideInView(ActorF2 *o, ActorF2 *p, s32 angle, s32 bone, f32 range);
 void or_primary_motion_track_flags_82();
-/* match: declared here with a whole result, as the original's caller saw it. */
-s32 Caterpillar_IsGoalSavedPoint();
+/* match: Caterpillar_IsGoalSavedPoint is not declared here: its answer is read as a whole word. */
 s32 Caterpillar_IsInZBandAtHeading();
 void Caterpillar_StartMoveStep4();
 s32 Caterpillar_SlideToSpot();

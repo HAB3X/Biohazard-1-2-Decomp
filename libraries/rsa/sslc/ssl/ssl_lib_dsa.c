@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_lib_dsa.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_dsa.c).
    SSL_enable_DSA and SSL_enable_DH: install the DSA callbacks and the Diffie-Hellman method.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -67,6 +68,9 @@
 #include "ssl/ssl/ssl_locl_2.h"
 #include "rcom/pk_int.h"
 
+/* Switches DSA on: installs the DSA functions in the shared settings and sets the feature mark. Out: 1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_dsa.c SSL_enable_DSA
 int SSL_enable_DSA() {
     DSA_enable_default_method();
@@ -78,6 +82,9 @@ int SSL_enable_DSA() {
     return (1);
 }
 
+/* Switches Diffie-Hellman on: installs its standard set of methods. Out: 1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_dsa.c SSL_enable_DH
 int SSL_enable_DH() {
     DH_set_default_meth(PK_METH_dh);

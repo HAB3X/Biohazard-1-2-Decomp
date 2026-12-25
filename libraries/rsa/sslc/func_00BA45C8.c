@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    bn_expand2: moves the number's words into a new array with room for words entries; returns 0 for a static number
    or a failed allocation. Derived from SSLeay / OpenSSL (notice below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_lib.c (bn_expand2).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -78,6 +79,10 @@ extern void *memcpy(void *dest, const void *src, u32 size);
 
 extern char D_0071B448[];
 
+/* Gives a big number room for at least `words` pieces, moving its digits to new memory. Out: the number, or 0 when
+   memory runs out or the number's memory is fixed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA45C8.c func_00BA45C8
 BIGNUM *bn_expand2(BIGNUM *number, int words) {
     char stackMarker = 0;

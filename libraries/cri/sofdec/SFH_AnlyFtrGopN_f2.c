@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > sofdec > SFH_AnlyFtrGopN_f2.c */
 /* CRI Sofdec movies: the GOP N value of one video stream in a movie header.
    From a matched decomp.me scratch (decomp.me/scratch/MQxUD).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define FALSE	(0)
 #define TRUE	(1)
@@ -60,8 +61,11 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Reads N of a video stream's picture groups: -1 when it is 0x40 or more. 0 when the header has no such stream or no
-   feature data.
+/* Reads how many pictures make a group in one picture track ("N"); -1 when the header's value is 64 or more, which
+   stands for "not fixed". Runs as a movie starts, when the movie decoder reads the movie file's header
+   (SFHDS_ProcessHdr). In: the header reader's record; the track's number; where to put the answer. Out: 1 when read; 0
+   when the header has no such track or the track carries no such details.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME MQxUD.c SFH_AnlyFtrGopN

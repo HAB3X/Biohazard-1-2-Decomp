@@ -1,12 +1,16 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 2 ONLY | libraries > sony > libmc2 > mc2fat_f2.c */
-/* main: Sony and C runtime library code (mc2fat). */
+/* main: Sony and C runtime library code (mc2fat).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define _sceMcFatGetNextClust func_00182B88
 #define _sceMcFatReadFatData func_00182A70
 
 int _sceMcFatReadFatData(int idx, int n, int *err);
 
-/* Returns a cluster's FAT entry: the link to the next cluster. A free cluster (0x7FFFFFFF) is an error here.
+/* Gives the block that follows a given block in a file's chain on the card. In: `idx`, the card; `cl`, the block;
+   `err`, where to put an error code. Out: the next block. A block marked "free" should never be in a chain, so that
+   gives error 0x81019002.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _sceMcFatGetNextClust

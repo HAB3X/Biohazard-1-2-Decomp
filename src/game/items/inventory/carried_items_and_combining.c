@@ -1,8 +1,21 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | game > items > inventory > carried_items_and_combining.c */
-/* GAME.BIN: the items a character carries: taking one out of play, using it up, picking it up and showing it in hand,
-   and combining two of them (mixing): topping up or merging stacks, turning one item into another, and the herb case's
-   charges. Item_Combine is where a combination starts; Item_FindCombine says which way two items combine. */
+/* The items a character carries: taking one out of play, using it up, picking it up, showing it in the hand, and
+   combining two of them (the "combine" command on the item screen).
+
+   How to read this file. Every item in the game, lying in the room or carried, has a numbered "item slot", a record in
+   the list gRoomItems (256 records). A slot says which item it is (itemId), how many it holds (count: bullets, uses),
+   who carries it (owner: the player's number + 1; 0 when it lies in the room), and its "thing": the model drawn in the
+   room or in a hand (obj). Each kind of item also has a row of facts in gItemInfo (ItemSlot_TypeInfo finds it): the
+   largest count it can hold (max), what it turns into, and yes/no "flags" (one bit each of a number).
+
+   How combining works. Item_FindCombine looks the pair up in the combination list gItemCombos and gives a "kind" (what
+   sort of combination it is) and an "arg" (usually the item the result becomes). Item_Combine then runs the function
+   for that kind. Each kind's function answers: 0 nothing happened, 1 both items stay, 2 the first item was used up,
+   3 the second item was used up.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -24,6 +37,7 @@
 #include "enums/item_id.h"
 #include "world_state.h"
 
+/* The combination list: for each item kind, the items it combines with and how (ItemCombo rows). */
 extern u8 gItemCombos[0x300];
 
 
@@ -34,16 +48,16 @@ s32 Char_LetGoOfItem(DrawObjFull *o, u8 slot);
 void request_actor_sound_or_class1_remap(DrawObjFull *o, s32 a);
 static ItemInfo *ItemSlot_TypeInfo(ItemSlot *a);
 s32 ItemSlot_MergePair(ItemSlot *a, ItemSlot *b);
-s32 swap_pair_quantities(ItemSlot *a, ItemSlot *b);
-s32 fill_first_quantity(ItemSlot *a, ItemSlot *b);
+s32 Combine_SwapCounts(ItemSlot *a, ItemSlot *b);
+s32 Combine_FillFirst(ItemSlot *a, ItemSlot *b);
 void ItemSlot_ChangeItem(u8 slot, s32 id);
-s32 ItemSlot_ReplaceAndSplitCount(ItemSlot *a, ItemSlot *b, s32 item);
-s32 replace_target_content(ItemSlot *a, ItemSlot *b, s16 arg);
+s32 Combine_ChangeLauncherRounds(ItemSlot *a, ItemSlot *b, s32 item);
+s32 Combine_UseMedicalSet(ItemSlot *a, ItemSlot *b, s16 arg);
 s32 ItemCombine_UseVinylTape(ItemSlot *a, ItemSlot *b, s32 arg);
-s32 consume_type19a_quantity(ItemSlot *a, ItemSlot *b, s16 arg);
+s32 Combine_UseJunkParts(ItemSlot *a, ItemSlot *b, s16 arg);
 s32 ItemSlot_ChangeWithFollowUp(ItemSlot *a, ItemSlot *b, s16 arg);
-s16 Item_ClassifyBank199Recipe(ItemSlot *a, ItemSlot *b, s16 *arg);
-void record_local_actor_resource_recipe(s16 kind, s16 arg, s16 x, DrawObjFull *o);
+s16 Item_FindTapeCombine(ItemSlot *a, ItemSlot *b, s16 *arg);
+void Item_RecordCombineInFile(s16 kind, s16 arg, s16 x, DrawObjFull *o);
 s8 Item_Combine(u8 ia, u8 ib);
 void queue_actor_weapon_sound_bank(DrawObjFull *o);
 #ifdef VERSION_F2
@@ -52,16 +66,25 @@ void func_1DABC0(DrawObjFull *o);
 void ItemSlot_Remove(u8 i);
 void ItemSlot_SetItem(ItemSlot *e, s16 id);
 
-/* Removes item slot i's thing and pick-up area.
-   Both games. */
+/* Takes item slot i's model out of the room, and the area around it where a player can pick it up. The slot itself
+   stays: the item still exists.
+
+   When the game runs it: whenever an item stops being drawn where it was (picked up, used up, swapped).
+   In: i, the item slot. Out: nothing.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void ItemSlot_RemoveActor(u8 i) {
     ItemSlot *e = &gRoomItems[i];
 
     if (e->active != 0) {
+        /* Its model goes back to the pool of free item models. */
         if (e->obj != NULL) {
             ItemActor_Free(e->obj);
             e->obj = NULL;
         }
+        /* Its pick-up area goes too. */
         if (e->proxy != 0) {
             Zone_Free(e->proxy);
             e->proxy = 0;
@@ -69,8 +92,15 @@ void ItemSlot_RemoveActor(u8 i) {
     }
 }
 
-/* Takes item slot i out of play: ItemSlot_RemoveActor, and flag 0x20000 cleared.
-   Both games. */
+/* Puts a held item away: its model leaves the hand, and flag 0x20000 ("shown in the hand") goes off.
+
+   When it runs: when a character lets go of or swaps its item (Char_LetGoOfItem), when a partner changes items, and
+   when a room item's model updates.
+   In: i, the item slot. Out: nothing.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void ItemSlot_PutAway(u8 i) {
     ItemSlot *e = &gRoomItems[i];
 
@@ -81,8 +111,14 @@ void ItemSlot_PutAway(u8 i) {
 }
 s32 Item_CanTake(u16 who, u8 item);
 
-/* Combine kind: b's count tops up a's stack; 1, or 3 when b is used up (0: a is full already).
-   Both games. */
+/* Combination kind 1 (and 2, 22, 23 the other way round): b tops up a's stack, for example loose bullets into a gun.
+
+   In: a, the item topped up; b, the item poured in. Out: 0 when a is full already or b is empty; 1 when a was topped
+   up; 3 when b was emptied and used up.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 s8 Combine_TopUp(ItemSlot *a, ItemSlot *b) {
     s8 r = 0;
     s16 max;
@@ -93,6 +129,7 @@ s8 Combine_TopUp(ItemSlot *a, ItemSlot *b) {
     }
     max = ItemSlot_TypeInfo(a)->max;
     if (a->count < max) {
+        /* Pour all of b into a; whatever goes over a full stack stays in b. */
         n = a->count + b->count;
         if (max < n) {
             a->count = max;
@@ -103,6 +140,7 @@ s8 Combine_TopUp(ItemSlot *a, ItemSlot *b) {
         }
         b->count = n;
         r = 1;
+        /* An empty b is used up. */
         if (b->count <= 0) {
             ItemSlot_UseUp(b->index);
             r = 3;
@@ -111,8 +149,13 @@ s8 Combine_TopUp(ItemSlot *a, ItemSlot *b) {
     return r;
 }
 #ifdef VERSION_F2
-/* Combine kind (File 2 only): b adds 8 to a's stack, up to a full one, and is used up (3); 0 when a is full already.
-   File 2 only. */
+/* A File 2 combination kind: b adds 8 to a's count (never past a full stack), and b is used up.
+
+   In: a, the item topped up; b, the item used. Out: 3 when b was used up; 0 when a is full already.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 ItemCombine_AddEight(ItemSlot *a, ItemSlot *b) {
     s32 r = 0;
     s16 max = ItemSlot_TypeInfo(a)->max;
@@ -127,10 +170,19 @@ s32 ItemCombine_AddEight(ItemSlot *a, ItemSlot *b) {
     }
     return r;
 }
+/* Each item slot's item number, read here 30 words (one slot record) apart. */
 extern u16 gRoomItemId[];
 
-/* Takes the item in slot i out of the room when it is one of the three single-use ids (0x2CF7, 0x2B01, 0xA1).
-   File 2 only. */
+/* Takes the item in slot i out of the game when it is one of three single-use items (0x2CF7, 0x2B01, 0xA1; not named
+   yet). Any other item is left alone.
+
+   When it runs: when another machine's item operation arrives (Item_RunRemoteOperation) and when File 2 sends a room
+   item's removal (RoomItem_SendRemove).
+   In: i, the item slot. Out: nothing.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomItem_RemoveSingleUse(u16 i) {
     ItemSlot *e = &gRoomItems[i];
 
@@ -142,8 +194,14 @@ void RoomItem_RemoveSingleUse(u16 i) {
 }
 #endif
 
-/* Combine kind: a becomes item arg, b is used up (3).
-   Both games. */
+/* Combination kinds 4, 5 (and 6 the other way round): a turns into another item, and b is used up.
+
+   In: a, the item that changes; b, the item used up; arg, the item a becomes (below 0: no change). Out: 3 when it
+   happened, 0 when not.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 s8 Combine_ChangeUseUp(ItemSlot *a, ItemSlot *b, s32 arg) {
     s8 r = 0;
 
@@ -155,8 +213,15 @@ s8 Combine_ChangeUseUp(ItemSlot *a, ItemSlot *b, s32 arg) {
     return r;
 }
 
-/* Combine kind: a becomes item arg, b stays (1).
-   File 1 only. */
+/* Combination kinds 9 and 10: a turns into another item, and b stays as it is.
+
+   When it runs: when the player combines two items of these kinds on the item screen (Item_Combine).
+   In: a, the item that changes; b, the other item; arg, the item a becomes (below 0: no change). Out: 1 when it
+   happened, 0 when not.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s8 Combine_ChangeKeep(ItemSlot *a, ItemSlot *b, s32 arg) {
     s8 r = 0;
 
@@ -168,9 +233,18 @@ s8 Combine_ChangeKeep(ItemSlot *a, ItemSlot *b, s32 arg) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/items/inventory/item_combine_lookup_f2.c. */
-/* How items a and b combine (and its arg): character 4 carrying both has her own ways for some
-   (Item_ClassifyBank199Recipe); else a's entries in gItemCombos. 0: they don't.
-   File 1 only. */
+/* Says whether two items can be combined, and how.
+
+   What the player sees: when David (character 4) carries both items, some pairs (a knife, pipe, pole or stick with
+   another thing, for example) combine his own way, with his vinyl tape (Item_FindTapeCombine). Every other pair
+   is looked up in a's rows of the combination list.
+   When the game runs it: when the player picks two items to combine, and when the game checks whether two can be.
+   In: a and b, the two item slots; arg, where the answer's extra number goes (usually the item the result becomes).
+   Out: the combination kind (Item_Combine runs it), or 0 when they do not combine.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s16 Item_FindCombine(ItemSlot *a, ItemSlot *b, s16 *arg) {
     s16 kind = 0;
     s16 *info;
@@ -179,12 +253,14 @@ s16 Item_FindCombine(ItemSlot *a, ItemSlot *b, s16 *arg) {
     s32 i;
     s32 n;
 
+    /* Two items are needed, and an item cannot combine with itself. */
     if (a == NULL || b == NULL) {
         return 0;
     }
     if (a == b) {
         return 0;
     }
+    /* Both carried by player characters (owner 1-4), and both by David: some items have his own combinations. */
     if ((u16)a->owner < 5 && (u16)b->owner < 5 && gPlayers[(u16)a->owner - 1].character == 4 &&
         gPlayers[(u16)b->owner - 1].character == 4) {
         switch (a->itemId) {
@@ -196,17 +272,18 @@ s16 Item_FindCombine(ItemSlot *a, ItemSlot *b, s16 *arg) {
         case ITEM_CONCRETE_PIECE:
         case ITEM_LIGHTER:
         case ITEM_BATTERY:
-            kind = Item_ClassifyBank199Recipe(a, b, arg);
+            kind = Item_FindTapeCombine(a, b, arg);
             if (kind != 0) {
                 return kind;
             }
             break;
         }
     }
+    /* Otherwise look through a's rows of the combination list for a row naming b. */
     first = ItemSlot_TypeInfo(a)->combo;
     n = ItemSlot_TypeInfo(a)->combos;
     if (first < 0 || n <= 0) {
-        return 0;
+        return 0; /* a combines with nothing */
     }
     for (i = 0, c = (ItemCombo *)((s16 *)gItemCombos + first); i < n; i++, c++) {
         if (b->itemId == c->with) {
@@ -218,10 +295,16 @@ s16 Item_FindCombine(ItemSlot *a, ItemSlot *b, s16 *arg) {
     return kind;
 }
 
-/* Spends one charge of the vinyl tape (item 0x199, ITEM_VINYL_TAPE) the owner carries, turns a into item arg and uses
-   b up;
-   3 when it did. Item 0x1D keeps the count of whichever of the two was item 0x1C.
-   File 1 only. */
+/* Combination kind 17, David's tape: one length of the vinyl tape he carries is spent, a turns into a new item (a
+   home-made weapon) and b is used up.
+
+   In: a and b, the two items; arg, the item a becomes. Out: 3 when it happened, 0 when not (a's owner is not a player,
+   or arg is below 0).
+   The flame spray (item 0x1D, made from the pesticide spray and a lighter) keeps the count of the pesticide spray.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 ItemCombine_UseVinylTape(ItemSlot *a, ItemSlot *b, s32 arg) {
     s32 r = 0;
     s16 count = 1;
@@ -230,11 +313,12 @@ s32 ItemCombine_UseVinylTape(ItemSlot *a, ItemSlot *b, s32 arg) {
     s16 k;
 
     if (a->owner > 4) {
-        return r;
+        return r; /* only a player's character can do this */
     }
     k = arg;
     if (k >= 0) {
         o = &gPlayers[a->owner - 1];
+        /* Find his tape among his 32 extra carried items and spend one length; empty tape is let go and used up. */
         for (i = 0; i < 32; i++) {
             u8 n = o->extraItems[i];
 
@@ -251,6 +335,7 @@ s32 ItemCombine_UseVinylTape(ItemSlot *a, ItemSlot *b, s32 arg) {
                 }
             }
         }
+        /* The flame spray takes over the pesticide spray's count, whichever of the two was the spray. */
         if (k == 0x1D) {
             if (a->itemId == ITEM_PESTICIDE_SPRAY) {
                 count = a->count;
@@ -268,8 +353,14 @@ s32 ItemCombine_UseVinylTape(ItemSlot *a, ItemSlot *b, s32 arg) {
     return r;
 }
 
-/* How item slots ia and ib combine (Item_FindCombine); 0 when either is empty.
-   Both games. */
+/* Says how the items in two slots combine (Item_FindCombine), without combining them.
+
+   When the game runs it: when the item screen or a partner checks whether two items can be combined.
+   In: ia and ib, the two item slots. Out: the combination kind; 0 when they do not combine or a slot is empty.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 s16 Item_GetCombineKind(u8 ia, u8 ib) {
     ItemSlot *a = &gRoomItems[ia];
     ItemSlot *b = &gRoomItems[ib];
@@ -280,9 +371,22 @@ s16 Item_GetCombineKind(u8 ia, u8 ib) {
     }
     return Item_FindCombine(a, b, &arg);
 }
-/* Combines item slots ia and ib (both carried): Item_FindCombine says how, each way its function;
-   0 nothing, 2 ia used up, 3 ib used up (as the combining functions say it).
-   File 1 only. */
+/* Combines two carried items.
+
+   What the player sees: two items picked on the item screen become one (bullets go into a gun, herbs mix, David makes
+   a weapon, and so on).
+   When the game runs it: when the player, or a partner, combines two items.
+   In: ia and ib, the two item slots. Out: 0 nothing happened; 1 both items stay; 2 the first (ia) was used up; 3 the
+   second (ib) was used up.
+
+   Pieces: Item_FindCombine says which kind of combination it is; the switch runs that kind's function. A kind with an
+   even number is usually the same as the one before it with the two items the other way round, so its answer 3 ("the
+   item passed second was used up") becomes 2 here. Kind 21 does not exist. Last, a combination that happened is
+   recorded in the player's file (Item_RecordCombineInFile).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #ifndef VERSION_F2   /* File 2 still lacks names for three of the functions it calls */
 s8 Item_Combine(u8 ia, u8 ib) {
     s8 r = 0;
@@ -292,87 +396,89 @@ s8 Item_Combine(u8 ia, u8 ib) {
     ItemSlot *a = &gRoomItems[ia];
     ItemSlot *b = &gRoomItems[ib];
 
+    /* Both slots must hold an item (their first byte is "active"). */
     if (*(s8 *)a == 0 || *(s8 *)b == 0) {
         return 0;
     }
+    /* Both must be carried by someone. */
     if (a->owner != 0 && b->owner != 0) {
         kind = Item_FindCombine(a, b, &arg);
         switch ((u8)kind) {
-        case 1:
+        case 1: /* b tops up a */
             r = Combine_TopUp(a, b);
             break;
-        case 2:
+        case 2: /* a tops up b */
             r = Combine_TopUp(b, a);
             if (r == 3) {
                 r = 2;
             }
             break;
-        case 3:
+        case 3: /* two stacks of the same item join */
             r = ItemSlot_MergePair(a, b);
             break;
-        case 4:
+        case 4: /* a changes, b is used up */
             r = Combine_ChangeUseUp(a, b, arg);
             break;
         case 5:
             r = Combine_ChangeUseUp(a, b, arg);
             break;
-        case 6:
+        case 6: /* b changes, a is used up */
             r = Combine_ChangeUseUp(b, a, arg);
             if (r == 3) {
                 r = 2;
             }
             break;
-        case 7:
-            r = ItemSlot_ReplaceAndSplitCount(a, b, arg);
+        case 7: /* a changes and the count is split */
+            r = Combine_ChangeLauncherRounds(a, b, arg);
             break;
         case 8:
-            r = ItemSlot_ReplaceAndSplitCount(b, a, arg);
+            r = Combine_ChangeLauncherRounds(b, a, arg);
             if (r == 3) {
                 r = 2;
             }
             break;
-        case 9:
+        case 9: /* a changes, b stays */
             r = Combine_ChangeKeep(a, b, arg);
             break;
         case 10:
             r = Combine_ChangeKeep(b, a, arg);
             break;
-        case 11:
-            r = swap_pair_quantities(a, b);
+        case 11: /* the two counts change places */
+            r = Combine_SwapCounts(a, b);
             break;
         case 12:
-            r = swap_pair_quantities(b, a);
+            r = Combine_SwapCounts(b, a);
             break;
-        case 13:
-            r = fill_first_quantity(a, b);
+        case 13: /* a is filled up from b */
+            r = Combine_FillFirst(a, b);
             break;
         case 14:
-            r = fill_first_quantity(b, a);
+            r = Combine_FillFirst(b, a);
             if (r == 3) {
                 r = 2;
             }
             break;
-        case 15:
+        case 15: /* George's medicine mixing; x keeps the item that went in, for the file */
             x = b->itemId;
-            r = replace_target_content(a, b, arg);
+            r = Combine_UseMedicalSet(a, b, arg);
             break;
         case 16:
             x = a->itemId;
-            r = replace_target_content(b, a, arg);
+            r = Combine_UseMedicalSet(b, a, arg);
             break;
-        case 17:
+        case 17: /* David's tape */
             r = ItemCombine_UseVinylTape(a, b, arg);
             break;
         case 18:
-            r = consume_type19a_quantity(a, b, arg);
+            r = Combine_UseJunkParts(a, b, arg);
             break;
         case 19:
-            r = consume_type19a_quantity(b, a, arg);
+            r = Combine_UseJunkParts(b, a, arg);
             if (r == 2) {
                 r = 3;
             }
             break;
-        case 20:
+        case 20: /* a changes, then a second change follows */
             r = ItemSlot_ChangeWithFollowUp(a, b, arg);
             break;
         case 22:
@@ -385,6 +491,7 @@ s8 Item_Combine(u8 ia, u8 ib) {
             }
             break;
         }
+        /* Something happened: note it in the file of whoever still holds an item (a, else b). */
         if (r != 0) {
             DrawObjFull *o;
 
@@ -393,15 +500,20 @@ s8 Item_Combine(u8 ia, u8 ib) {
             } else {
                 o = &gPlayers[b->owner - 1];
             }
-            record_local_actor_resource_recipe(kind, arg, x, o);
+            Item_RecordCombineInFile(kind, arg, x, o);
         }
     }
     return r;
 }
 #endif
 
-/* Uses up the carried item in slot i (ItemSlot_RemoveActor, and its thing).
-   Both games. */
+/* Uses up a carried item for good: its model goes and its slot is freed. An item lying in the room is left alone.
+
+   In: i, the item slot. Out: nothing.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void ItemSlot_UseUp(u8 i) {
     ItemSlot *e = &gRoomItems[i];
 
@@ -411,8 +523,18 @@ void ItemSlot_UseUp(u8 i) {
     }
 }
 
-/* Shows the carried item in slot i in its holder's hand (its thing, flag 0x20000); the thing.
-   Both games. */
+/* Puts a carried item's model in its holder's hand.
+
+   What the player sees: the character now holds the item (a gun, a pipe) in the hand.
+   When the game runs it: when a character takes an item in hand (equips it, reloads, starts a room).
+   In: i, the item slot. Out: the new model, or NULL when the slot is empty or nobody carries the item.
+
+   Name: worked out from what it does.
+   How the games differ: for a weapon, File 1 loads the weapon's sounds with queue_actor_weapon_sound_bank; File 2
+   calls its own func_1DABC0.
+
+   Games: Both games.
+   Versions: Japanese. */
 ItemObj *ItemSlot_ShowInHand(u8 i) {
     ItemSlot *e = &gRoomItems[i];
 
@@ -420,8 +542,9 @@ ItemObj *ItemSlot_ShowInHand(u8 i) {
         return NULL;
     }
     if (!((u16)e->owner > 0)) {
-        return NULL;
+        return NULL; /* nobody carries it */
     }
+    /* Any old model goes; flag 0x20000 marks it "shown in the hand"; a new model is made for the hand. */
     ItemSlot_RemoveActor(i);
     e->flags |= 0x20000;
     e->obj = ItemActor_New(e->itemId, 0);
@@ -429,6 +552,7 @@ ItemObj *ItemSlot_ShowInHand(u8 i) {
         ((ItemObj *)e->obj)->flags = e->flags;
         ((ItemObj *)e->obj)->index = i;
     }
+    /* Item kinds with flag 1 (weapons) load their sounds for the holder, when the holder is a player. */
     if (ItemSlot_TypeInfo(e)->flags & 1) {
         if ((u16)e->owner <= gCharacterCount) {
 #ifdef VERSION_F2
@@ -441,24 +565,33 @@ ItemObj *ItemSlot_ShowInHand(u8 i) {
     return e->obj;
 }
 
-/* Player who picks up the item in slot i: 2 if Item_CanTake says no; else it's carried (its
-   thing and collision go), 1.
-   Both games. */
+/* A player picks up an item lying in the room.
+
+   What the player sees: the item vanishes from the floor and is now carried.
+   When the game runs it: when a pick-up, a take or a swap goes ahead.
+   In: i, the item slot; who, the player's number. Out: 0 the slot is empty; 2 the player cannot take it (Item_CanTake
+   says no: no room, for example); 1 the item is now carried.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 s8 ItemSlot_PickUp(u8 i, u16 who) {
     ItemSlot *e = &gRoomItems[i];
 
     if (e->active == 0) {
         return 0;
     }
-    e->flags |= 1;
+    e->flags |= 1; /* flag 1 on (what it does is not known yet) */
     if (Item_CanTake(who, i) == 0) {
         return 2;
     }
+    /* Now carried by who and no longer in the room; flag 0x800 on and 0x400 off (carried, not lying there). */
     e->owner = who + 1;
     e->inRoom = 0;
     e->flags |= 0x800;
     e->flags &= ~0x400;
     e->unk2C = ItemSlot_TypeInfo(e)->unkC + 2;
+    /* Its model on the floor and its pick-up area go. */
     if (e->obj != NULL) {
         ItemActor_Free(e->obj);
         e->obj = NULL;
@@ -470,9 +603,15 @@ s8 ItemSlot_PickUp(u8 i, u16 who) {
     return 1;
 }
 
-/* Removes item slot i: an owned one through ItemSlot_UseUp; else frees its room object and
-   unk20 and clears the slot.
-   Both games. */
+/* Takes an item out of the game, carried or not.
+
+   In: i, the item slot. Out: nothing.
+   A carried item is used up (ItemSlot_UseUp); an item in the room loses its model and pick-up area and its slot is
+   freed.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void ItemSlot_Remove(u8 i) {
     ItemSlot *e = &gRoomItems[i];
 
@@ -493,9 +632,15 @@ void ItemSlot_Remove(u8 i) {
     }
 }
 
-/* Combine kind: two stacks of one item become one (a filled first, the rest left in b); 1, or
-   2 when b is emptied and removed. 0 for different items.
-   Both games. */
+/* Joins two stacks of the same item: a is filled first, whatever does not fit stays in b.
+
+   When it runs: when two items of the same kind are combined (ItemSlot_CombinePair).
+   In: a and b, the two stacks. Out: 0 when they are different items; 1 when joined; 2 when b was emptied and
+   removed.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 s8 Combine_MergeStacks(ItemSlot *a, ItemSlot *b) {
     s8 r = 0;
     s16 n;
@@ -520,8 +665,15 @@ s8 Combine_MergeStacks(ItemSlot *a, ItemSlot *b) {
     return r;
 }
 
-/* Combine kind: a becomes item arg and b is removed (2).
-   Both games. */
+/* A combination where a turns into another item and b is removed, carried or not.
+
+   When it runs: when such a pair is combined (ItemSlot_CombinePair).
+   In: a, the item that changes; b, the item removed; arg, the item a becomes (below 0: no change). Out: 2 when it
+   happened, 0 when not.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 s8 Combine_ChangeRemove(ItemSlot *a, ItemSlot *b, s16 arg) {
     s8 r = 0;
 
@@ -538,10 +690,16 @@ void Item_SendOperation(u16 a, u8 b, u8 c);
 void ItemSlot_UseOne(DrawObjFull *o, s32 slot);
 void ItemSlot_UseUpAndCloseGap(DrawObjFull *o, u16 slot);
 
-/* Slot e's item type (the empty one, gItemInfo[0x80], for none). It is static and defined here, after every
-   function of the file that sits below it in the original, so the compiler knows which registers it leaves alone
-   in the functions below (the original keeps arguments in a2/a3 across calls to it).
-   Both games. */
+/* Finds the row of facts (gItemInfo) for the kind of item in slot e.
+
+   In: e, the item slot. Out: its row; the blank row gItemInfo[0x80] for an empty slot or a slot with no kind (0xFF).
+   It is defined here, below the functions that call it, as in the original: so the compiler knows which registers
+   (the processor's working places) it leaves alone in the functions that come after it, and those keep their
+   arguments where the original keeps them.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 static ItemInfo *ItemSlot_TypeInfo(ItemSlot *e) {
     if (e == NULL || e->active == 0) {
         return &gItemInfo[0x80];
@@ -552,8 +710,19 @@ static ItemInfo *ItemSlot_TypeInfo(ItemSlot *e) {
     return &gItemInfo[e->type];
 }
 
-/* Uses one of the item the actor holds in its four hand slots when the item can be used up, and tells the others.
-   Both games. */
+/* Uses one of an item the character holds, when a door or thing asks for it (a key, for example).
+
+   What the player sees: the item is used, and when it is the kind that gets used up, its count goes down by one.
+   When the game runs it: from the door zones, when the character uses a needed item there.
+   In: o, the character; item, the item number. Out: nothing.
+
+   Pieces: look through the four hand slots for that item with flag 0x200 (usable here). The local player's use starts
+   the scenario's event for the item. Items with flag 0x40000 (used up when used) lose one, and the other players'
+   machines are told (online).
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Char_UseItemById(DrawObjFull *o, u16 item) {
     s32 i;
     ItemSlot *it;
@@ -563,17 +732,18 @@ void Char_UseItemById(DrawObjFull *o, u16 item) {
         return;
     }
     for (i = 0; i < 4; i++) {
-        id = ((u8 *)o)[VER(0xC84, 0xC94) + i];
+        id = ((u8 *)o)[VER(0xC84, 0xC94) + i]; /* the character's item slots, one byte each */
         if (id != 0) {
             it = &gRoomItems[id];
             if (it->itemId == item && (ItemSlot_TypeInfo(it)->flags & 0x200) != 0) {
+                /* The player at this machine: the scenario reacts to the item being used. */
                 if (is_locally_controlled_actor(o) == 1) {
                     trigger_scenario_event(it->itemId);
                 }
                 if ((ItemSlot_TypeInfo(it)->flags & 0x40000) == 0) {
-                    return;
+                    return; /* this item is not used up by using it */
                 }
-                Item_SendOperation(it->index, ((u8 *)o)[3], 0);
+                Item_SendOperation(it->index, ((u8 *)o)[3], 0); /* (online) tell the others: 0, one used */
                 ItemSlot_UseOne(o, it->index);
                 break;
             }
@@ -582,8 +752,15 @@ void Char_UseItemById(DrawObjFull *o, u16 item) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/items/inventory/inventory_2_f2.c. */
-/* Takes the first copy of an item out of an actor's inventory, tells the others and frees its slot.
-   File 1 only. */
+/* Takes the first copy of an item out of a character's items, when a script takes it (a key handed over, for example).
+
+   In: o, the character; item, the item number. Out: nothing.
+   It looks in the four hand slots first, then, for Yoko (character 6), in her rucksack's slots. The other players'
+   machines are told (online), and the gap the item leaves is closed up.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Char_ConsumeItemById(DrawObjFull *o, u16 item) {
     s32 i;
     ItemSlot *it;
@@ -592,17 +769,19 @@ void Char_ConsumeItemById(DrawObjFull *o, u16 item) {
     if (o == NULL) {
         return;
     }
+    /* The four hand slots. */
     for (i = 0; i < 4; i++) {
         id = ((u8 *)o)[0xC84 + i];
         if (id != 0) {
             it = &gRoomItems[id];
             if (it->itemId == item) {
-                Item_SendOperation(it->index, ((u8 *)o)[3], 2);
+                Item_SendOperation(it->index, ((u8 *)o)[3], 2); /* (online) 2: taken out */
                 ItemSlot_UseUpAndCloseGap(o, it->index);
                 return;
             }
         }
     }
+    /* Yoko's extra slots (character 6). */
     if (((u8 *)o)[0xB98] == 6) {
         for (i = 1; i < 32; i++) {
             id = ((u8 *)o)[0xC88 + i];
@@ -618,9 +797,16 @@ void Char_ConsumeItemById(DrawObjFull *o, u16 item) {
     }
 }
 
-/* Turns an item slot into the item named in its type when its type allows it; returns 1 if it did.
-   Both games. */
-s32 transform_resource_to_template_half(DrawObjFull *o, s32 slot) {
+/* Turns a carried item into the item its row of facts names as "becomes", when the row allows it (flag 0x80000).
+
+   When the game runs it: when an item changes on use, or a timed item runs out (Char_TickTimedItems).
+   In: o, the character holding it; slot, the item slot. Out: 1 when it changed, 0 when not.
+   The player at this machine also starts the scenario's event for the item.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
+s32 ItemSlot_TurnIntoNextItem(DrawObjFull *o, s32 slot) {
     ItemSlot *it;
     s32 r = 0;
 
@@ -642,12 +828,23 @@ s32 transform_resource_to_template_half(DrawObjFull *o, s32 slot) {
 }
 
 #ifdef VERSION_F2
-#define replace_depleted_owned_resource func_00589360
+#define ItemSlot_SwapEmptyWeapon func_00589360
 #endif
 
-/* Turns a used-up item into its replacement item with a full count, plays a sound and returns 1.
-   Both games. */
-s32 replace_depleted_owned_resource(u8 slot, DrawObjFull *o) {
+/* Swaps an empty weapon for the item it turns into, with a full count.
+
+   What the player sees: a used-up weapon in the hand changes into its next form; when its model is showing, an effect
+   and sound 5 play.
+   When the game runs it: when a carried weapon (flag 1) that changes (flag 0x80000) has a count of 0 or less.
+   In: slot, the item slot; o, the character holding it. Out: 1 when it changed, 0 when not.
+
+   Name: worked out from what it does.
+   How the games differ: File 2 plays the effect only for items with flag 0x02000000, takes the lighter's (item 0x1C2)
+   model away, and loads the weapon's sounds with its own func_1DABC0.
+
+   Games: Both games.
+   Versions: Japanese. */
+s32 ItemSlot_SwapEmptyWeapon(u8 slot, DrawObjFull *o) {
     s16 alt;
     u32 fl;
     s32 r = 0;
@@ -661,6 +858,7 @@ s32 replace_depleted_owned_resource(u8 slot, DrawObjFull *o) {
         if ((fl & 1) != 0 && (fl & 0x80000) != 0) {
             alt = ItemSlot_TypeInfo(it)->becomes;
             if (it->count <= 0 && alt >= 0) {
+                /* The model is in the hand and loaded: show the change. */
                 if (it->obj != NULL) {
                     if ((s8)((ItemObj *)it->obj)->modelLoaded == 1) {
 #ifdef VERSION_F2
@@ -674,6 +872,7 @@ s32 replace_depleted_owned_resource(u8 slot, DrawObjFull *o) {
 #endif
                     }
                 }
+                /* Become the new item, full, and load its sounds. */
                 ItemSlot_SetItem(it, alt);
 #ifdef VERSION_F2
                 if (alt == 0x1C2 && it->obj != NULL) {
@@ -693,9 +892,16 @@ s32 replace_depleted_owned_resource(u8 slot, DrawObjFull *o) {
 }
 
 /* Here rather than in items.c so that the static ItemSlot_TypeInfo above is known to the compiler. */
-/* Fills size bytes at p with zero; nothing when p is null.
-   match: the zero-fill is a helper of the file's own, inlined with its null test.
-   Both games. */
+/* Sets size bytes from p to zero (nothing when p is NULL).
+
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the zero-fill is a helper of
+   the file's own, inlined with its null test.
+   When it runs: the item lists of the world state use it (Item_RemoveFromBankList and the like), and so do some effects
+   and speech curves.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 static inline void ClearBytes(u8 *p, s32 size) {
     if (p != NULL) {
         do {
@@ -704,9 +910,18 @@ static inline void ClearBytes(u8 *p, s32 size) {
     }
 }
 
-/* Takes id out of bank's list of 8 resource ids and regroups the rest by kind (4 kinds, at most 12 kept). 1 when
-   id was in the list.
-   Both games. */
+/* Takes one item out of a player's item list in the world state (gWorldState.bankIds: eight item slots per player;
+   what the game shows it as is not known yet), and sorts the rest by their kind (0-3).
+
+   When the game runs it: when an item leaves that player, for example when another player takes it.
+   In: bank, the player's number (0-3); id, the item slot. Out: 1 when the item was in the list, 0 when not.
+
+   Pieces: sort the list's other items into four piles by kind; when the item was there, write the piles back, kind 3
+   first.
+   Name: worked out from what it does (first given by a fan's label list).
+
+   Games: Both games.
+   Versions: Japanese. */
 s8 Item_RemoveFromBankList(s8 bank, u8 id) {
     u8 ids[4][8];
     s32 n[4];
@@ -715,7 +930,8 @@ s8 Item_RemoveFromBankList(s8 bank, u8 id) {
     u8 s;
     u8 kind;
 
-    ClearBytes((u8 *)n, sizeof(n));
+    ClearBytes((u8 *)n, sizeof(n)); /* every pile starts empty */
+    /* Sort the list's items, all but id, into piles by kind. */
     for (i = 0; i < 8; i++) {
         s = gWorldState.bankIds[bank][i];
         if (s != 0) {
@@ -729,8 +945,9 @@ s8 Item_RemoveFromBankList(s8 bank, u8 id) {
         }
     }
     if (found == 0) {
-        return 0;
+        return 0; /* it was not in the list: leave the list as it was */
     }
+    /* Clear the list and write the piles back, kind 3 first. */
     memset(gWorldState.bankIds[bank], 0, 8);
     for (i = 3, k = 0; i >= 0; i--) {
         for (j = 0; j < n[i]; j++) {
@@ -743,9 +960,16 @@ s8 Item_RemoveFromBankList(s8 bank, u8 id) {
     return found;
 }
 
-/* Regroups bank's 8 resource ids by kind (kinds 3 down to 0, at most 12) and returns how many there are. File 2 keeps
-   only the ids of items the bank's character owns.
-   Both games. */
+/* Sorts a player's item list in the world state (see Item_RemoveFromBankList) by kind again, kind 3 first.
+
+   When it runs: after an item leaves a player or is picked up (remove_bank_item, Item_PickUpFromRoom, take_from_owner).
+   In: bank, the player's number (0-3). Out: how many items the list now holds.
+
+   Name: worked out from what it does (first given by a fan's label list).
+   How the games differ: File 2 also drops items the player no longer carries.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 Item_RegroupBankList(s8 bank) {
     u8 ids[4][8];
     s32 n[4];
@@ -756,6 +980,7 @@ s32 Item_RegroupBankList(s8 bank) {
 
     ClearBytes((u8 *)n, sizeof(n));
     i = 0;
+    /* Sort the list's items into piles by kind. */
     for (; i < 8; i++) {
         s = gWorldState.bankIds[bank][i];
         if (s != 0) {
@@ -771,6 +996,7 @@ s32 Item_RegroupBankList(s8 bank) {
             }
         }
     }
+    /* Clear the list and write the piles back, kind 3 first. */
     memset(gWorldState.bankIds[bank], 0, 8);
     for (i = 3, k = 0; i >= 0; i--) {
         for (j = 0; j < n[i]; j++) {
@@ -786,9 +1012,20 @@ s32 Item_RegroupBankList(s8 bank) {
 #pragma push
 #pragma optimization_level 4
 #pragma optimize_for_size on
-/* Appends eligible owned item ids from extra into bank's 8-slot list and regroups them by category.
-   match: optimization_level 4 keeps the slot count check unhoisted before the store.
-   Both games. */
+/* Adds items to a player's item list in the world state (see Item_RemoveFromBankList) and sorts it by kind.
+
+   When the game runs it: when the player uses or drops items (item_actions_use_and_drop.c).
+   In: bank, the player's number (0-3); extra, a list of item slots; extraCount, how many. Out: how many were added.
+
+   Pieces: sort the list's items into piles by kind; add each item of extra the player carries that has no flag 0x40
+   (at most eight per kind; its reservation is cleared); when any were added, write the piles back, kind 3 first.
+
+   Written this way so it rebuilds the original exactly; the game plays the same. match: optimization_level 4 keeps
+   the slot count check unhoisted before the store.
+   Name: worked out from what it does (first given by a fan's label list).
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 Item_AppendOwnedToBank(s8 bank, u8 *extra, s32 extraCount) {
     u8 ids[4][8];
     s32 n[4];
@@ -799,6 +1036,7 @@ s32 Item_AppendOwnedToBank(s8 bank, u8 *extra, s32 extraCount) {
     ItemSlot *e;
 
     ClearBytes((u8 *)n, sizeof(n));
+    /* The list's own items, into piles by kind. */
     for (i = 0; i < 8; i++) {
         s = gWorldState.bankIds[bank][i];
         if (s != 0) {
@@ -810,6 +1048,7 @@ s32 Item_AppendOwnedToBank(s8 bank, u8 *extra, s32 extraCount) {
             }
         }
     }
+    /* The new items the player carries, onto the piles. */
     for (i = 0; i < extraCount; i++) {
         if (extra[i] != 0) {
             e = &gRoomItems[extra[i]];
@@ -825,8 +1064,9 @@ s32 Item_AppendOwnedToBank(s8 bank, u8 *extra, s32 extraCount) {
         }
     }
     if ((s8)added <= 0) {
-        return 0;
+        return 0; /* nothing new: leave the list as it was */
     }
+    /* Clear the list and write the piles back, kind 3 first, at most eight. */
     memset(gWorldState.bankIds[bank], 0, 8);
     for (i = 3, k = 0; i >= 0; i--) {
         for (j = 0; j < n[i]; j++) {

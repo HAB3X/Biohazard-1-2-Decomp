@@ -1,3 +1,7 @@
+/* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
+   lists that the code in libraries/cri shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* CRI SKG: the three 16-bit ADX decryption keys derived from a key string, and the SKG error callback;
  * src/cri/skg.c. */
 #ifndef DW4_CRI_SKG_H
@@ -10,13 +14,13 @@ extern "C" {
 /* The SKG table: entries 256, 512 and 768 start the three keys, entries 128 + c weigh character c. */
 #define SKG_TBL_NUM 1024
 
-typedef void (*SkgErrFunc)(void *obj, int arg);
+typedef void (*SkgErrFunc)(void *obj, const char *msg);
 
 extern const short skg_tbl[SKG_TBL_NUM];
 
 int SKG_NopFunc(void);
 int SKG_EntryErrFunc(SkgErrFunc func, void *obj);
-int SKG_CallErrFunc(int arg);
+int SKG_CallErrFunc(const char *msg);
 int SKG_Init(void);
 int SKG_Finish(void);
 int SKG_GenerateKey(const char *str, int len, unsigned short *k0, unsigned short *k1, unsigned short *k2);

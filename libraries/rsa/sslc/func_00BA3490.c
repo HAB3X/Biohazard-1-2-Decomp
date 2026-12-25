@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BN_usub: subtracts b's magnitude from a's into result and trims it; returns 0 without writing when b has more
    words than a. Derived from SSLeay / OpenSSL (notice below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_add.c (BN_usub).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -69,6 +70,9 @@
 #define func_00BA45C8 bn_expand2
 #include "http/bignum.h"
 
+/* Subtracts one big number from another, ignoring signs; the first must not be the smaller. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA3490.c func_00BA3490
 int BN_usub(BIGNUM *result, const BIGNUM *a, const BIGNUM *b) {
     int max, min, i, borrow;

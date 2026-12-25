@@ -1,5 +1,7 @@
 /* FILE 2 ONLY | online > lobby > talking to the server > lobby_callbacks_f2.c */
-/* NETWK.BIN, File 2: lobby request callbacks of its room screen (screen 0xE). */
+/* NETWK.BIN, File 2: lobby request callbacks of its room screen (screen 0xE).
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
@@ -11,9 +13,13 @@
 void cnLBS_Get_RoomMemberList(u16, char *, char *, u8 *);
 void Lobby_ReadRoomJoinedUsers(u16, u8 *);
 
-/* The answer to entering a lobby: on success the lobby screen goes on to its next part, else it closes message 0x4C
-   and returns to front-end screen 11.
-   File 2 only. */
+/* LobbyEnter_TakeAnswerF2: called when the lobby server answers "may I enter this lobby?". If the screen was waiting
+   for that answer (request 5): on yes (0) the screen goes on to its next step; on no it closes the "please wait" box
+   (number 0x4C) and goes back to lobby screen 11. Nothing happens on lobby screen 6, the connection-lost screens: an
+   answer that comes after them is too late. In: res, the server's answer.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void LobbyEnter_TakeAnswerF2(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == 5) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -28,9 +34,14 @@ void LobbyEnter_TakeAnswerF2(NetResult res) {
     }
 }
 
-/* The answer to the room's member list: clears the four member slots, then fills each with a member's id, handle and
-   details.
-   File 2 only. */
+/* RoomMembers_TakeList: called when the server answers "who is in this room?" on the room screen (0xE). It moves the
+   screen on a step, empties the four member places and, if the answer was good, fills each with a member's id, name
+   and details. The four places sit in the lobby screens' notes (gNetFront), 936 bytes (0x3A8) apart, with the id at
+   byte 0x2E6C of the first, the name at 0x2E74 and the details at 0x2E88. The test that the screen is not 6 is
+   always true once it is 14 (0xE); the original makes both.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomMembers_TakeList(NetResult res) {
     s32 i;
 
@@ -47,9 +58,13 @@ void RoomMembers_TakeList(NetResult res) {
     }
 }
 
-/* The answer to asking how many players are in a room: stores the count in that room's PlazaInfo entry, or 0 when it
-   failed.
-   File 2 only. */
+/* RoomPlayers_TakeCount: called when the server answers "how many players are in this room?" on the room screen
+   (lobby screen 14, 0xE). It moves the screen on a step and keeps the count in that room's row of the room table
+   (PlazaInfo, one row for each room, counted from 1; the room's number is kept in gLobbyFloor); a failed answer
+   counts as 0. The test that the screen is not 6 is always true once it is 14; the original makes both.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomPlayers_TakeCount(NetResult res) {
     if (gNetFront[0] != 6 && gNetFront[0] == 0xE) {
         s32 n;

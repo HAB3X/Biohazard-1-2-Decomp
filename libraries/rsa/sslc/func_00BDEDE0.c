@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    find_by_nid: the registered extension method for an identifier, or null.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDEDE0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -26,6 +27,9 @@ typedef struct x509_extension_method_st {
 
 extern STACK *extensions;
 
+/* Finds the handling record for a certificate extra by its number. Out: the record, or nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDEDE0.c func_00BDEDE0
 X509_EXTENSION_METHOD *find_by_nid(int nid) {
     X509_EXTENSION_METHOD x;

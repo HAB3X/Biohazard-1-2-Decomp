@@ -4,7 +4,8 @@
    get_server_finished: reads SSL 2's SERVER-FINISHED (or a certificate request) and records or checks the session
    identifier.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC9730.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef struct SSL SSL;
 
@@ -55,6 +56,10 @@ extern void *memcpy(void *, const void *, unsigned int);
 
 extern int memcmp_call(const void *, const void *, unsigned int);
 
+/* SSL 2: reads the server's verify message and then its closing message, which carries the session's identity
+   number. Out: 1 when done, a value of 0 or less while more data is needed or on an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC9730.c func_00BC9730
 int get_server_finished(SSL *s) {
     unsigned char *buf;

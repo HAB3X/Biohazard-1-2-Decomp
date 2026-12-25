@@ -1,10 +1,10 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2 -DTARGET_PS2
 /* BOTH GAMES | libraries > cri > adx > adx_fs.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/adx_fs.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
+   names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
+   Words used here: the error numbers and texts are CRI's (listed in libraries/README.md).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "cri/common_11.h"
@@ -51,6 +51,10 @@ void adxf_SetCmdHstry(Sint32 cmdid, Sint32 fg, intptr_t prm_0, intptr_t prm_1, i
 #else
 #endif
 
+/* Closes the file being used to load an archive's table of contents, and forgets the loading in progress.
+   Name: CRI's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_fs.c adxf_CloseLdptnwHn
 void adxf_CloseLdptnwHn()  {
     ADXF_Close(adxf_ldptnw_hn);
@@ -70,8 +74,14 @@ const char D_0021BAB8[] = "E2122501:AFS file has 128MB or more of inside file.(A
     ((((Uint8 *)adxf_ldpt_buf)[((i) * 4) + 0] << 0) | (((Uint8 *)adxf_ldpt_buf)[((i) * 4) + 1] << 8) |                 \
      (((Uint8 *)adxf_ldpt_buf)[((i) * 4) + 2] << 16) | (((Uint8 *)adxf_ldpt_buf)[((i) * 4) + 3] << 24))
 
-/* Matches only in a unit that defines adxf_CloseLdptnwHn above it (as here), and with -g2 on line 1 (without it one
-   load of adxf_ptinfo assembles differently).
+/* Carries on loading an AFS archive's table of contents, a piece at a time, without making the game wait. The game
+   calls it every frame until it answers "finished". The table says how many files the archive holds and how big each
+   is.
+   In: `ptid`, the archive's number. Out: the loading's state: reading, finished or failed; an error for a number that
+   is not the archive being loaded.
+   Code note: it rebuilds the game's exact bytes only in a file that has adxf_CloseLdptnwHn above it, as here, and
+   with the build setting on this file's first line; the game works the same either way.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DECOMPME 6aCmv.c ADXF_GetPtStatEx (decomp.me/scratch/6aCmv)
@@ -91,6 +101,7 @@ Sint32 ADXF_GetPtStatEx(Sint32 ptid)  {
     top_rev1 = NULL;
     fsizes_rev0 = NULL;
     fsizes_rev1 = NULL;
+    /* Step 1. It must be the archive now loading, and the last read must have finished. */
     if (ptid != adxf_ldptnw_ptid) {
         ADXERR_CallErrFunc1(D_0021BA08 /* "E0041303:illigal parameter 'ptid'.(ADXF_GetPtStat)" */);
         return ADXF_ERR_PRM;
@@ -99,6 +110,7 @@ Sint32 ADXF_GetPtStatEx(Sint32 ptid)  {
     if (stat != ADXF_STAT_READEND) {
         return stat;
     }
+    /* Step 2. The archive's record comes in two layouts; point at the right fields. */
     ptinfo = adxf_ptinfo[ptid];
     if (ptinfo->rev == 1) {
         top_rev1 = &ptinfo->top;
@@ -109,6 +121,8 @@ Sint32 ADXF_GetPtStatEx(Sint32 ptid)  {
     }
 
     i = 0;
+    /* Step 3. On the first piece, check the file starts with "AFS", read how many files there are (at most 65,536) and
+       where the first one starts. */
     if (ptinfo->nfile == 0) {
         if (memcmp(&adxf_ldpt_buf[i], D_0021BA40 /* "AFS" */, 3) != 0) {
             ADXERR_CallErrFunc1(D_0021BA48 /* "E0040701:Illigal format(not AFS).(ADXF_GetPtStat)" */);
@@ -143,6 +157,8 @@ Sint32 ADXF_GetPtStatEx(Sint32 ptid)  {
 
     end = adxf_ldpt_rdsct * 512;
 
+    /* Step 4. Go through the piece's entries, storing each file's size in 2,048-byte blocks. The small layout cannot
+       hold a file of 128 megabytes or more. */
     for (; i < end; i += 2) {
         if (ptinfo->rev == 1) {
             fsizes_rev1[adxf_flno++] = ADXF_CALC_BYTE2SCT(READ_BUF_INT32(i));
@@ -156,12 +172,14 @@ Sint32 ADXF_GetPtStatEx(Sint32 ptid)  {
             }
             fsizes_rev0[adxf_flno++] = nsct;
         }
+        /* All files seen: finished. */
         if (adxf_flno >= ptinfo->nfile) {
             stat = ADXF_STAT_READEND;
             adxf_CloseLdptnwHn();
             break;
         }
     }
+    /* Step 5. Piece used up: ask for the next one. */
     if (i >= end) {
         if (ADXF_ReadNw(adxf_ldptnw_hn, adxf_ldpt_rdsct, adxf_ldpt_buf) < 0) {
             stat = ADXF_STAT_ERROR;
@@ -174,6 +192,10 @@ Sint32 ADXF_GetPtStatEx(Sint32 ptid)  {
     return stat;
 }
 
+/* Carries on loading an AFS archive's table of contents and gives its state; see ADXF_GetPtStatEx.
+   Name: CRI's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_fs.c ADXF_GetPtStat
 Sint32 ADXF_GetPtStat(Sint32 ptid)  {
     return ADXF_GetPtStatEx(ptid);
@@ -193,6 +215,11 @@ ADXF adxf_AllocAdxFs();
 
 const char D_0021BB00[] = "E02111001:can't create stm handle (adxf_CreateAdxFs)";
 
+/* Makes an open-file record for the sound library with a disc reader of its own. Out: the record, stopped and empty,
+   or 0 when none is free or the reader could not be made (reported).
+   Name: CRI's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_fs.c adxf_CreateAdxFs
 ADXF adxf_CreateAdxFs()  {
     ADXF adxf;
@@ -213,7 +240,7 @@ ADXF adxf_CreateAdxFs()  {
     }
 
     adxf->stat = ADXF_STAT_STOP;
-    adxf->rqrdsct = 0x200;
+    adxf->rqrdsct = 0x200; /* read 0x200 (512) disc blocks at a time, at 2,048 bytes each */
     adxf->used = 1;
     adxf->rdstpos = 0;
     adxf->rqsct = 0;
@@ -225,6 +252,12 @@ ADXF adxf_CreateAdxFs()  {
     return adxf;
 }
 
+/* Points an open-file record at one file inside an AFS archive: works out where in the archive the file sits and ties
+   the record's reader to that stretch. In: `adxf`, the record; `ptid`, the archive; `flid`, the file's number in it.
+   Out: 0; a negative error for a bad number or when the archive cannot be opened.
+   Name: CRI's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_fs.c adxf_SetAfsFileInfo
 Sint32 adxf_SetAfsFileInfo(ADX_FS* adxf, Sint32 ptid, Sint32 flid)  {
     Char8 fname[256];
@@ -238,6 +271,8 @@ Sint32 adxf_SetAfsFileInfo(ADX_FS* adxf, Sint32 ptid, Sint32 flid)  {
 
     adxf->ofst = ofst;
     adxf->dir = dir;
+    /* Note the archive's file name (unk38), where the file starts in it (unk3C) and its size in disc blocks (unk40),
+       and hand all three to the reader. */
     adxf->unk38 = ADXF_GetFnameFromPt(ptid);
     adxf->skpos = 0;
     adxf->unk40 = fnsct;
@@ -251,10 +286,15 @@ Sint32 adxf_SetAfsFileInfo(ADX_FS* adxf, Sint32 ptid, Sint32 flid)  {
     }
 
     adxf->fnsct = fnsct;
-    adxf->fsize = fnsct << 11;
+    adxf->fsize = fnsct << 11; /* blocks to bytes: times 2,048 */
     return ADXF_ERR_OK;
 }
 
+/* Opens one file inside an AFS archive. The game calls it to get at one sound by its number. In: `ptid`, the archive;
+   `flid`, the file's number. Out: the open-file record, or 0 on failure. The call is noted before and after in the
+   library's history for developers.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_fs.c ADXF_OpenAfs
 ADXF ADXF_OpenAfs(Sint32 ptid, Sint32 flid)  {
     ADXF adxf;

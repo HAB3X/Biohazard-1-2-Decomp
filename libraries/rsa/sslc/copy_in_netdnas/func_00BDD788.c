@@ -3,7 +3,8 @@
 /* netdnas: adds a certificate to a certificate store. Returns 0, with an error reported, when memory runs out or the
    store already holds it. The source path is ./crypto/x509/x509_st.c. SSL-C 2.1.0, the overlay's SSL library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDD788.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006E3848 func_006D2F80
@@ -23,9 +24,11 @@ extern void func_0070CD30(X509_OBJECT *object); /* likely X509_OBJECT_up_ref_cou
 extern char D_00779728[];                       /* "./crypto/x509/../../crypto/x509/x509_st.c" */
 
 /* The errors are X.509 library 0xB, function 0xE8: reason 0x21 (no memory) and 0x9B (already in the store). */
-/* likely: X509_STORE_add_cert (high; lock lines 0x48 and 0x57 and both error codes as in ref/sslc-2.1.0)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Adds a certificate to a certificate store. Out: 1; 0 when memory runs out or the certificate is already there
+   (both noted as errors).
+   likely: X509_STORE_add_cert (high; lock lines 0x48 and 0x57 and both error codes as in ref/sslc-2.1.0)
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD788.c func_00BDD788
 int func_0070CE98(X509_STORE *ctx, X509 *x) {
     X509_OBJECT *obj;

@@ -1,10 +1,10 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > sifrpc_0_sceSifCallRpc.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/sifrpc.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
+   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
+   their code).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define _data_table D_0023EEC0
@@ -30,11 +30,13 @@ void *_sceRpcGetPacket(sceSifRpcState *state);
 
 void _sceRpcFreePacket(sceSifRpcPktHeader *packet);
 
-/* Sends a request to a service on the IOP and, unless told not to wait, sleeps until the answer is back. This is how
-   the game asks the second processor to do anything: read the disc, play a sound, read a controller. In: `client`,
-   the connection; `fno`, which function of the service; `mode`, wait or not; `send`, `ssize`, the data to send;
-   `receive`, `rsize`, where the answer goes; `end_function`, `end_param`, a function to call when the answer
-   arrives. Out: 0, or below 0 on failure.
+/* Sends one request to a service on the second processor. This is how the game asks for anything on that side: read
+   the disc, play a sound, read a controller, send over the network.
+   In: `client`, the connection from sceSifBindRpc; `fno`, which of the service's functions; `mode`, switches (do not
+   wait; data is already written out); `send`, `ssize`, the data to send; `receive`, `rsize`, where the answer goes;
+   `end_function`, `end_param`, a function to call when the answer arrives.
+   Out: 0, sent (and, when waiting, answered). -1, no free request message. -2, the link was full. -3, no lock could be
+   made.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifCallRpc
@@ -43,15 +45,19 @@ int sceSifCallRpc(sceSifClientData *client, unsigned int fno, unsigned int mode,
     struct SemaParam param;
     sceSifRpcPacket *packet;
 
+    /* Step 1. Take a free request message. */
     packet = _sceRpcGetPacket(&_data_table);
     if (packet == 0) {
         return -1;
     }
+    /* Step 2. Note in the connection record which message this is, the "finished" function, and the caller's data base
+       register for calling it. */
     client->rpcd.paddr = packet;
     client->rpcd.pid = packet->rpch.rpc_id;
     client->func = end_function;
     client->para = end_param;
     client->gp = GetGp();
+    /* Step 3. Fill in the message: which function, the sizes, where the answer goes, which service. */
     packet->req.call.fno = fno;
     packet->req.call.ssize = ssize;
     packet->req.call.receive = (unsigned int)receive;
@@ -59,6 +65,8 @@ int sceSifCallRpc(sceSifClientData *client, unsigned int fno, unsigned int mode,
     packet->rpch.pkt_addr = packet;
     packet->req.call.serve = client->serve;
     packet->req.call.client = client;
+    /* Step 4. Unless told not to, write the send and receive areas out of the processor's fast copy, so the link works
+       on the latest values. */
     if (!(mode & SIF_RPCM_NOWBDC)) {
         if (send == receive) {
             sceSifWriteBackDCache(send, ssize < rsize ? rsize : ssize);
@@ -71,6 +79,8 @@ int sceSifCallRpc(sceSifClientData *client, unsigned int fno, unsigned int mode,
             }
         }
     }
+    /* Step 5 (no-wait form). Ask for a reply only if there is a "finished" function, send, and return at once. If the
+       link is full, free the message and fail. */
     if (mode & SIF_RPCM_NOWAIT) {
         if (end_function == 0) {
             packet->req.call.rmode = 0;
@@ -84,6 +94,8 @@ int sceSifCallRpc(sceSifClientData *client, unsigned int fno, unsigned int mode,
         _sceRpcFreePacket(&packet->rpch);
         return -2;
     }
+    /* Step 5 (waiting form). Make a lock that starts taken, send, and sleep on it until the answer arrives. Then
+       delete the lock. */
     param.initCount = 0;
     param.maxCount = 1;
     client->rpcd.tid = CreateSema(&param);

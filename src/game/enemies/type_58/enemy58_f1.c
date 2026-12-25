@@ -1,10 +1,15 @@
 /* FILE 1 ONLY | game > enemies > type 58 > enemy58_f1.c */
-/* Enemy type 58, not identified: a thing in the room that a weapon can destroy.
- *
- * t->unk4 is its variant, 0 to 3 (the functions of 3 do nothing). t->act[0] is its action: 0 setting up
- * (Enemy58_Init), 1 whole, 2 being destroyed and 3 destroyed; each has a function per variant. t->act[2] is
- * where in the action it is.
- * Variant 1 is never visible itself: the room's object models 0 and 1 stand for it whole and destroyed. */
+/* Enemy type 58 (which thing in the game it is, is not known yet): an object in the room that the right weapon
+   destroys.
+
+   It comes in four variants (t->unk4): 0 comes back some time after it is destroyed; 1 is never drawn itself (two
+   models of the room stand for it, one whole and one broken); 2 is drawn until it is destroyed; 3 is hidden with no
+   health and does nothing. Its
+   actions (t->act[0]): 0 setting up, 1 whole, 2 being destroyed, 3 destroyed. Each action has one function per variant.
+   t->act[2] is the piece of the action it has reached.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -20,27 +25,38 @@ void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 void spawn_scaled_effect_by_table(f32 scale, Vec3 *pos, s32 a);
 void Sound_StartFromBank(Thing *t, u8 sound, s32 a);
 
-/* Its frame: runs the function of its current action and queues it for this frame's later work, unless it has no
-   shadow or no health left.
-   File 1 only. */
+/* Runs the object for one frame.
+
+   What the player sees: the object stands there, breaks or lies broken, by its action.
+   When the game runs it: once a frame for each such object in the room.
+   In: t, the object. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy58_Update(Thing *t) {
-    t->moveFlags = 0x13;
-    t->noFloor = 1;
-    D_006FE370[t->act[0]](t);
+    /* Every frame: walls do not stop it, it stays on the floor it is on, and movement flag 0x10 (not known yet). */
+    t->moveFlags = MOVE_NO_WALLS | MOVE_KEEP_FLOOR | 0x10;
+    t->noFloor = 1; /* it is not put on the floor */
+    gEnemy58Actions[t->act[0]](t); /* run the current action */
+    /* With no shadow or with no health left, nothing can hit it. */
     if (t->shadowDef == NULL) {
-        t->moveFlags |= 4;
+        t->moveFlags |= MOVE_NO_HITS; /* for this frame */
     }
     if (t->hp <= 0) {
-        t->moveFlags |= 4;
+        t->moveFlags |= MOVE_NO_HITS; /* for this frame */
     }
-    enqueue_work_pointer_with_tags2_7(t);
+    Enemy_AddToHittableList(t); /* players' shots and blows can find it this frame */
 }
 
-/* Sets variant 0 up: visible, without a shadow, and back 60, 60, 90 or 120 seconds after it is destroyed, by the
-   difficulty.
-   File 1 only. */
+/* Sets up variant 0: drawn, with no shadow, and back some time after it is destroyed.
+
+   In: t, the object. Out: nothing; params[0] holds the seconds before it comes back: 60, 60, 90 or 120, by the
+   difficulty (0 to 3).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy58_InitRespawning(Thing *t) {
-    t->visible = 1;
+    t->visible = 1; /* drawn */
     t->shadow = 0;
     switch (gGameDifficulty[0]) {
     case 0:
@@ -58,32 +74,42 @@ void Enemy58_InitRespawning(Thing *t) {
     }
 }
 
-/* Sets variant 1 up: hidden, with event flag 0x2D and its two room objects not looked up yet.
-   File 1 only. */
+/* Sets up variant 1: not drawn, with no shadow. Destroying it sets event flag 0x2D (a yes/no fact the room's script can
+   read). The two room models that stand for it are not looked up yet (0xFF).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy58_InitHidden(Thing *t) {
-    t->visible = 0;
+    t->visible = 0; /* not drawn */
     t->shadow = 0;
     t->params[9] = 0x2D;
     t->params[4] = 0xFF;
     t->params[5] = 0xFF;
 }
 
-/* Sets variant 2 up: visible, without a shadow, with event flag 0x2C.
-   File 1 only. */
+/* Sets up variant 2: drawn, with no shadow. Destroying it sets event flag 0x2C.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy58_InitShown(Thing *t) {
-    t->visible = 1;
+    t->visible = 1; /* drawn */
     t->shadow = 0;
     t->params[9] = 0x2C;
 }
 
-/* Action 1, whole: runs its variant's function, and the one for a hit when it was hit; without health left it starts
-   action 2.
-   File 1 only. */
+/* Action 1: the object is whole.
+
+   What the player sees: the object stands in the room and can be shot.
+   When the game runs it: once a frame while the object is in action 1.
+   In: t, the object. Out: nothing; with no health left it goes to action 2 (being destroyed).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy58_RunIntactAction(Thing *t) {
-    t->noHitTimer = 0;
-    D_006FE390[t->unk4](t);
+    t->noHitTimer = 0; /* it can be hit */
+    gEnemy58IntactSteps[t->unk4](t); /* the variant's own part */
     if (t->hitPending != 0) {
-        D_006FE3A0[t->unk4](t);
+        gEnemy58HitAnswers[t->unk4](t); /* it was hit this frame: the variant's answer */
     }
     if (t->hp <= 0) {
         t->act[0] = TYPE_58_ACT_RUN_DESTROY_ACTION;
@@ -93,63 +119,89 @@ void Enemy58_RunIntactAction(Thing *t) {
     }
 }
 
-/* Variant 1, whole: looks up the room's object models 0 and 1 once, then keeps the first at 1 and the second at 0 in
-   D_00470930.
-   File 1 only. */
+/* Variant 1 while whole: shows the room's "whole" model and hides the "broken" one.
+
+   When the game runs it: once a frame while a variant 1 object is in action 1.
+   In: t, the object. Out: nothing; gRoomModelFlags holds one byte per room model (1 shown, 0 hidden).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy58_ShowIntactModel(Thing *t) {
-    /* match: a one-case switch; an if gives two instructions fewer */
+    /* The first frame only: look up which of the room's models are numbers 0 (whole) and 1 (broken). */
+    /* (A choice with one case: written this way to rebuild the original exactly. match: an if gives two
+       instructions fewer.) */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->params[4] = resolve_resource_byte_id_table32(0);
         t->params[5] = resolve_resource_byte_id_table32(1);
         break;
     }
+    /* Every frame: the whole model is shown and the broken one hidden. */
     if (t->params[4] != 0xFF) {
-        D_00470930[t->params[4]] = 1;
+        gRoomModelFlags[t->params[4]] = 1;
     }
     if (t->params[5] != 0xFF) {
-        D_00470930[t->params[5]] = 0;
+        gRoomModelFlags[t->params[5]] = 0;
     }
 }
 
-/* Answers a hit: a weapon (0x142) with flag 0x10 that does any damage (0x138) destroys it, and the others are told.
-   File 1 only. */
+/* Answers a hit: only a weapon with flag 0x10 in its row of the weapon table (gWeapons; 63 rows) destroys the
+   object.
+
+   What the player sees: other weapons do nothing to it; the right one breaks it at once.
+   When the game runs it: on a frame in which the object was hit while whole.
+   In: t, the object. Out: nothing; its health may go to 0, and (online) the other players are told.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy58_TakeHit(Thing *t) {
     u8 k;
 
     if (t->damage > 0) {
         k = t->hitWeapon;
         if (k < 0x3F && (gWeapons[k][0] & 0x10)) {
-            t->hp = 0;
-            Enemy_SendChangedMessage(t, 8);
+            t->hp = 0; /* no health left */
+            Enemy_SendChangedMessage(t, 8); /* online message 8: its health */
         }
     }
 }
 
-/* Action 2, being destroyed: runs its variant's function.
-   File 1 only. */
+/* Action 2: the object is being destroyed. Nothing can hit it; the variant's own function (gEnemy58DestroySteps)
+   does the rest.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy58_RunDestroyAction(Thing *t) {
-    t->noHitTimer = 0xFF;
-    jtbl_006FE3B0[t->unk4](t);
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    gEnemy58DestroySteps[t->unk4](t);
 }
 
-/* Variant 0, being destroyed: an effect and the sound of byte 0xBAD, then action 3 once the sound's time is over
-   (half as many frames when gOptionsHalfRate is set).
-   File 1 only. */
+/* Variant 0 being destroyed: an effect and a sound, then on to action 3 (destroyed).
+
+   What the player sees: a burst at the object and the sound of it breaking.
+   When the game runs it: once a frame while a variant 0 object is in action 2.
+   In: t, the object. params[1] is the sound's number (0 for none). Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy58_DestroyStep(Thing *t) {
     Vec3 v;
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->hp = 0;
-        t->visible = 1;
-        v = D_006FE4A8;
+        /* Piece 0: start the effect 35 units below the object's centre. */
+        t->act[2]++; /* on to the next piece */
+        t->hp = 0; /* no health left */
+        t->visible = 1; /* drawn */
+        v = gEnemy58BurstOffset;
         Vec3_Add(&v.x, &v.x, (f32 *)t->pos);
         spawn_scaled_effect_by_table(1.0f, &v, 0);
+        /* With a sound: start it from sound table 1 and wait the frames that table gives for it (D_006E0751 is byte 1
+           of each 32-byte row of gSoundDefsSecond); half as many at 30 frames a second. Its body counts in hits and
+           collision while it waits. */
         if (t->params[1] > 0) {
-            t->parts[33] &= 0xFE;
+            t->contactFlags &= 0xFE; /* its body counts in hits and collision */
             Sound_StartFromBank(t, t->params[1], 1);
             t->timer1 = D_006E0751[t->params[1] << 5];
             if (gOptionsHalfRate[0] != 0) {
@@ -160,33 +212,44 @@ void Enemy58_DestroyStep(Thing *t) {
         }
         break;
     case 1:
+        /* Piece 1: when the wait is over, go to action 3. */
         if (--t->timer1 < 0) {
             t->act[0] = TYPE_58_ACT_RUN_DESTROYED_ACTION;
             t->act[3] = 0;
             t->act[2] = 0;
             t->act[1] = 0;
-            t->parts[33] |= 1;
+            t->contactFlags |= 1; /* left out of hits and collision again */
         }
         break;
     }
 }
 
-/* Action 3, destroyed: runs its variant's function.
-   File 1 only. */
+/* Action 3: the object is destroyed. Nothing can hit it; the variant's own function (gEnemy58DestroyedSteps) does
+   the rest.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy58_RunDestroyedAction(Thing *t) {
-    t->noHitTimer = 0xFF;
-    jtbl_006FE3C0[t->unk4](t);
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    gEnemy58DestroyedSteps[t->unk4](t);
 }
 
-/* Variant 0, destroyed: gets its health back after the seconds of byte 0xBAC, tells the others and goes back to
-   action 1; with 0 seconds it stays destroyed.
-   File 1 only. */
+/* Variant 0 once destroyed: waits, then comes back whole.
+
+   What the player sees: after 60 to 120 seconds (by the difficulty) the object is there again and can be destroyed
+   again.
+   When the game runs it: once a frame while a variant 0 object is in action 3.
+   In: t, the object. params[0] is the wait in seconds; 0 keeps it destroyed for good. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy58_RestoreStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 1;
-        t->hp = 0;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 1; /* drawn */
+        t->hp = 0; /* no health left */
+        /* Piece 0: start the wait, in frames (30 or 60 a second), or go to piece 2, which never ends. */
         if (t->params[0] > 0) {
             t->act[2] = 1;
             t->timer1 = t->params[0] * (gOptionsHalfRate[0] ? 30 : 60);
@@ -195,9 +258,11 @@ void Enemy58_RestoreStep(Thing *t) {
         }
         break;
     case 1:
+        /* Piece 1: when the wait is over, give it its full health back and (online) tell the other players. With health
+           (its own or sent by another player's machine), back to action 1. */
         if (--t->timer1 < 0) {
             t->hp = t->maxHp;
-            Enemy_SendChangedMessage(t, 8);
+            Enemy_SendChangedMessage(t, 8); /* online message 8: its health */
         }
         if (t->hp > 0) {
             t->act[0] = TYPE_58_ACT_RUN_INTACT_ACTION;
@@ -209,41 +274,54 @@ void Enemy58_RestoreStep(Thing *t) {
     }
 }
 
-/* Variant 1, destroyed: hidden without health; keeps the room's object model 0 at 0 and model 1 at 1 in D_00470930.
-   File 1 only. */
+/* Variant 1 once destroyed: shows the room's "broken" model and hides the "whole" one.
+
+   When the game runs it: once a frame while a variant 1 object is in action 3.
+   In: t, the object. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy58_ShowBrokenModel(Thing *t) {
-    /* match: a one-case switch; an if gives two instructions fewer */
+    /* The first frame only: not drawn, no health, and look the two room models up (0xFF: not in this room). */
+    /* (A choice with one case: written this way to rebuild the original exactly. match: an if gives two
+       instructions fewer.) */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 0;
-        t->hp = 0;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 0; /* not drawn */
+        t->hp = 0; /* no health left */
         t->params[4] = resolve_resource_byte_id_table32(0);
         t->params[5] = resolve_resource_byte_id_table32(1);
         break;
     }
+    /* Every frame: the whole model is hidden and the broken one shown. */
     if (t->params[4] != 0xFF) {
-        D_00470930[t->params[4]] = 0;
+        gRoomModelFlags[t->params[4]] = 0;
     }
     if (t->params[5] != 0xFF) {
-        D_00470930[t->params[5]] = 1;
+        gRoomModelFlags[t->params[5]] = 1;
     }
 }
 
-/* Variant 2, destroyed: hidden without health.
-   File 1 only. */
+/* Variant 2 once destroyed: not drawn, with no health. Only the first frame does anything.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy58_HideDestroyed(Thing *t) {
-    /* match: a one-case switch gives the original's branch over the return; an if does not. */
+    /* Only the first frame (piece 0) does anything. (A choice with one case: written this way to rebuild the
+       original exactly.) */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 0;
-        t->hp = 0;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 0; /* not drawn */
+        t->hp = 0; /* no health left */
         break;
     }
 }
 
-/* For the variants that have nothing to do in an action.
-   File 1 only. */
-void actor_6d75d0_variant_callback_original(Thing *t) {
+/* Does nothing: for the variants that have nothing to do in an action.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+void Enemy58_DoNothing(Thing *t) {
 }

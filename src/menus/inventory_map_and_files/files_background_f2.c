@@ -228,8 +228,8 @@ static void append_background_sprite(FileBgSprite *spr) {
     box[5] = spr->v * 16;
     box[6] = box[4] + (spr->tw - 1) * 16;
     box[7] = box[5] + spr->th * 16;
-    box[8] = spr->color;
-    box[9] = spr->depth;
+    box[8] = spr->depth;
+    box[9] = spr->color;
     if (spr->flipU != 0) {
         s32 t = box[4];
         box[4] = box[6];
@@ -371,7 +371,7 @@ void Menu_DrawVirusPicture(void) {
         switch (i) {
         case 1:
             spr = *t;
-            spr.depth = D_00740A20[bg->virusLevel];
+            spr.color = D_00740A20[bg->virusLevel];
             append_background_sprite(&spr);
             break;
         case 2:

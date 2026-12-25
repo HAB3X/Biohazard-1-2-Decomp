@@ -159,45 +159,6 @@ void Scissortail_StepComeOut(ActorF2 *o) {
     }
 }
 
-/* Picks the variant of a step it starts, mostly at random.
-   File 2 only. */
-void Scissortail_PickStepVariantF2(ActorF2 *o) {
-    if (o->act[0] == 1) {
-        switch (o->act[1]) {
-        case 0:
-            o->act[3] = random_number(1) % 3;
-            break;
-        case 3:
-            o->act[3] = random_number(1) & 1;
-            break;
-        case 4:
-            o->act[3] = random_number(1) % 3;
-            break;
-        case 5:
-            if (o->motion == 3 || o->motion == 4 || o->motion == 5) {
-                o->act[3] = random_number(1) % 3;
-            }
-            break;
-        }
-    } else if (o->act[0] == 2) {
-        if (o->act[1] == 1) {
-            if (o->targetDist > 300.0f) {
-                o->act[3] = 1;
-            } else {
-                o->act[3] = 0;
-            }
-        }
-    } else if (o->act[0] == 3 && o->act[1] == 0) {
-        if (o->motion >= 3 && o->motion <= 5) {
-            o->act[3] = (random_number(1) & 1) + 2;
-        } else {
-            o->act[3] = random_number(1) & 1;
-        }
-    } else if (o->act[0] == 4 && o->act[1] == 3) {
-        o->act[3] = random_number(1) & 7;
-    }
-}
-
 /* Breaks into a room: sets the room's flag and shakes the screen, stands for 2 seconds and goes on.
    File 2 only. */
 void Thanatos_StepBreakIn(ActorF2 *o) {

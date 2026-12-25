@@ -1,5 +1,7 @@
 /* BOTH GAMES | game > game flow > room change > results.c */
-/* Decoding the results screen's event text. */
+/* GAME.BIN: decoding the results screen's event text.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -25,9 +27,11 @@
 #include "src/game/game_flow/room_change/game_phases.h"
 extern ResultWork *gResultWork;
 
-/* Decodes one line of one page of the event text (0x1000 bytes a page, 0x40 a line, every byte inverted) into the
-   line buffer and returns it.
-   Both games. */
+/* Decodes one line of one page of the results screen's event text (0x1000 bytes a page, 0x40 a line, each byte
+   stored inverted) into the line buffer and returns it, for the results screen to show.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 u8 *ResultScreen_DecodeLine(s32 page, s32 line) {
     s8 *src = (s8 *)gResultWork->eventText;
     u8 *dst = (u8 *)gResultWork->line;

@@ -1,3 +1,7 @@
+/* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
+   lists that the code in libraries/cri shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 #ifndef DW4_CRI_M2V_H
 #define DW4_CRI_M2V_H
 /* Outbreak's layout of the MPEG-2 video decoder's types (from dw4/cri/m2v.h, offsets from Outbreak's code:
@@ -135,8 +139,8 @@ typedef struct Mpeg2Ext {
     char pad724[4];  /* +724: Outbreak's */
     double dar;  /* +728: the display aspect ratio (Outbreak's) */
     double sar;  /* +736: the sample aspect ratio (Outbreak's) */
-    double unk744;  /* +744: val_picrate[frame_rate_code], set by the sequence extension */
-    double unk752;  /* +752: that rate times (frame_rate_extension_n + 1) / (frame_rate_extension_d + 1) */
+    double frame_rate_base; /* +744: pictures a second by the header's code (val_picrate[frame_rate_code]) */
+    double frame_rate;      /* +752: that rate times (frame_rate_extension_n + 1) / (frame_rate_extension_d + 1) */
     int bit_rate;  /* +760 */
     int vbv_buffer_size;  /* +764 */
     char pad768[40];  /* +768 */

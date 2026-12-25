@@ -1,8 +1,10 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > adx > adx_xpnd_1_f2.c */
 /* CRI ADX expander (ADXPD): ending the library.
-   From fzero-gx-decomp (CC0): src/dol/adx/adx_xpnd.c. */
-#define ADXPD_Finish func_00134A78
+   From fzero-gx-decomp (CC0): src/dol/adx/adx_xpnd.c.
+   Words used here: ADX is CRI's way of packing sound to about a quarter of its size.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef struct AdxXpndParams {
     int channel_count;
@@ -31,10 +33,11 @@ extern AdxXpnd adxpd_obj[16];
 
 extern void *memset(void *destination, int value, unsigned long size);
 
-/* Ends the expander: clears its 16 handles.
+/* Shuts down the workers that expand packed ADX data: clears all 16 records.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/dol/adx/adx_xpnd.c fn_8004E4AC
+// src: FZERO src/dol/adx/adx_xpnd.c fn_8004E4AC (the same bytes as this function, under the donor's name)
 void ADXPD_Finish(void) {
     memset(adxpd_obj, 0, sizeof(adxpd_obj));
 }

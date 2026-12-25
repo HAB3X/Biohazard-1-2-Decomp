@@ -4,6 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data.
+   Words used here: a vector unit (VU0, VU1) is one of two small maths processors beside the main one; a VIF is the
+   unit in front of each that unpacks the data sent to it; its line of waiting data (FIFO) holds 16-byte pieces.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define sceDevVu1GetCnd func_001025D0
@@ -40,6 +43,7 @@ int sceVuCheckBusy(void);
 
 void sceVu0MemReadQ(void *data, u_short addr);
 
+/* Where VU1's registers show up in VU0's memory, in 16-byte places. */
 #define VU1_VF_ADDR       0x400 /* VU1 VF00..VF31 */
 #define VU1_VI_ADDR       0x420 /* VU1 VI00..VI15 */
 #define VU1_STATUS_ADDR   0x430
@@ -50,9 +54,9 @@ void sceVu0MemReadQ(void *data, u_short addr);
 #define VU1_Q_ADDR        0x436
 #define VU1_P_ADDR        0x437
 
-/* Saves everything the second vector unit (VU1, the co-processor that prepares 3D shapes for drawing) is holding:
-   its 32 number registers, 16 counter registers and status values. Debug tools use it to look at VU1 or to put it
-   back later. In: `cnd`, where to save it. Out: 1 when saved, 0 when VU1 is busy.
+/* Saves everything the second vector unit (VU1, the co-processor that prepares 3D shapes for drawing) is holding. A
+   debugger uses it to show VU1's state or to put it back later. In: `cnd`, where to save it. Out: 1 when saved, 0 when
+   a vector unit is busy.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/sdk/libdev/sceDevVu1GetCnd.c sceDevVu1GetCnd
@@ -60,13 +64,17 @@ int sceDevVu1GetCnd(sceDevVu1Cnd *cnd)  {
     Vu1RegData data[8];
     u_int i;
 
+    /* Step 1. Only while both vector units are idle. */
     if (sceVuCheckBusy()) {
         return 0;
     }
+    /* Step 2. Its 32 vector registers, each four numbers with a fraction part. */
     for (i = 0; i < 32; i++) {
         sceVu0MemReadQ(&data[0], VU1_VF_ADDR + i);
         cnd->vf[i] = data[0].qword;
     }
+    /* Step 3. Its seven single values: the status flags, the result flags of its last sum (mac), the clipping flags, the
+       random number (r), and the I, Q and P results. */
     sceVu0MemReadQ(&data[0], VU1_STATUS_ADDR);
     cnd->status = data[0].word[0];
     sceVu0MemReadQ(&data[1], VU1_MAC_ADDR);
@@ -81,6 +89,7 @@ int sceDevVu1GetCnd(sceDevVu1Cnd *cnd)  {
     cnd->q = data[5].word[0];
     sceVu0MemReadQ(&data[6], VU1_P_ADDR);
     cnd->p = data[6].word[0];
+    /* Step 4. Its 16 whole-number registers. */
     for (i = 0; i < 16; i++) {
         sceVu0MemReadQ(&data[7], VU1_VI_ADDR + i);
         cnd->vi[i] = data[7].word[0];

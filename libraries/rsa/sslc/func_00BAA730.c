@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BAA730.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BUF_MEM_consume.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAA730.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -15,6 +16,9 @@ typedef struct {
 /* match: the calls go through labels so that gcc cannot use its built-in functions */
 M2C_UNK memcpy_call(s32, s32, s32) __asm__("memcpy");
 
+/* Takes bytes off the front of a growing memory area and closes the gap. Out: the number taken.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAA730.c func_00BAA730
 s32 BUF_MEM_consume(BufMem *buf, s32 out, s32 length) {
     s32 data;

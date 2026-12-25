@@ -2,6 +2,9 @@
 /* BOTH GAMES | libraries > cri > adx > adxf_0_ADXF_ReadNw32.c */
 /* CRI ADXF: reading into a buffer.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
+   Words used here: a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
+   (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define adxf_dcache_sw adxf_ocbi_fg
 #include "cri/cri_adxf.h"
@@ -33,6 +36,8 @@ struct AdxfHandle {
 };
 
 extern int adxf_dcache_sw;
+/* Error messages: each D_ number is the place in the program's data where one message sits (no name given
+   yet); the message is written out here and quoted again where it is used. */
 const char D_0021BBF0[] = "E9040816:'adxf' is NULL.(ADXF_ReadNw32)";
 const char D_0021BC18[] = "E9040817:'nsct' is negative.(ADXF_ReadNw32)";
 const char D_0021BC48[] = "E9040818:'buf' is NULL.(ADXF_ReadNw32)";
@@ -41,8 +46,11 @@ const char D_0021BC70[] = "E9040821:'sj' must be NULL.(ADXF_ReadNw32)";
 void adxf_SetCmdHstry(int id, int kind, int prm0, int prm1, int prm2);
 int adxf_read_sj32(AdxfHandle *adxf, int nsct, SfdSj *sj);
 
-/* Starts reading nsct sectors into buf, through a ring buffer joint made over it. Returns how many sectors will
-   come, 0 while a read is running, and a negative number on an error.
+/* Starts reading blocks of an open file into memory and returns at once. A temporary ring pipe is made over the
+   memory for the disc reader to fill. In: `adxf`, the file; `nsct`, how many blocks; `buf`. Out: how many blocks
+   will come; 0 while another read is going on; a negative error.
+   ADXF_ReadNw passes its work on to it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_ReadNw32
@@ -51,6 +59,7 @@ int ADXF_ReadNw32(AdxfHandle *adxf, int nsct, void *buf) {
     int size;
     int ret;
     adxf_SetCmdHstry(4, 0, (int)adxf, nsct, (int)buf);
+    /* Step 1. Check the file, the count and the memory; refuse while a read is going on or a pipe is still attached. */
     if (adxf == 0) {
         ADXERR_CallErrFunc1(D_0021BBF0 /* "E9040816:'adxf' is NULL.(ADXF_ReadNw32)" */);
         return -3;
@@ -70,7 +79,8 @@ int ADXF_ReadNw32(AdxfHandle *adxf, int nsct, void *buf) {
         ADXERR_CallErrFunc1(D_0021BC70 /* "E9040821:'sj' must be NULL.(ADXF_ReadNw32)" */);
         return -1;
     }
-    size = nsct << 11;
+    /* Step 2. Make the pipe over the memory and note it in the file's record. */
+    size = nsct << 11; /* the blocks times 2,048, the bytes in a disc block */
     sj = SJRBF_Create(buf, size, 0);
     if (sj == 0) {
         return -2;
@@ -83,6 +93,7 @@ int ADXF_ReadNw32(AdxfHandle *adxf, int nsct, void *buf) {
         ADXF_Ocbi(buf, size);
     }
     ADXCRS_Unlock();
+    /* Step 3. Start the read. If it does not start, take the pipe away again. */
     ret = adxf_read_sj32(adxf, nsct, adxf->sj);
     if (ret <= 0) {
         ADXCRS_Lock();

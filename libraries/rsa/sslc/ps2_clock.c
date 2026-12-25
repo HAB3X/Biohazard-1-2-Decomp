@@ -1,6 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ps2_clock.c */
-/* NETHTTP.BIN: RCOM's time on the PS2: the clock of the disc drive, and the conversion to seconds since 1970. */
+/* NETHTTP.BIN: RCOM's time on the PS2: the clock of the disc drive, and the conversion to seconds since 1970.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* The members of the C library's struct tm the conversion uses. */
 struct PsTm {
@@ -16,9 +18,9 @@ struct PsTm {
 /* days before each month, [leap year][month] */
 extern const unsigned short __mon_yday[2][13];
 
-/* The days of the year before day mday (from 0) of month mon, plus mday.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Works out the day of the year (from 0) for a year, month and day, minding leap years.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int get_yday(int year, int mon, int mday) {
     return __mon_yday[year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)][mon] + mday;
 }
@@ -31,9 +33,10 @@ int sceCdReadClock(unsigned char *clock);
 
 int decode_packed_bcd_byte(unsigned char *bcd);
 
-/* The disc drive's clock as seconds since 1970, or -1.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Reads the console's clock and gives it as seconds since the start of 1970. Out: the seconds, or -1 when the clock
+   cannot be read.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 long sceGetTime(void) {
     unsigned char clock[8];
     struct PsTm tm;
@@ -53,10 +56,10 @@ long sceGetTime(void) {
 
 extern int date_timer;
 
-/* Seconds since 1970 of a broken-down UTC time, a month outside 0 to 11 carried into the year and the seconds held
-   to 0 to 59.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Turns a date and time given in parts into seconds since the start of 1970. Months outside 0 to 11 carry into the
+   year; seconds are held to 0 to 59.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 long mktime(const struct PsTm *tm) {
     struct PsTm epoch;
     int sec = tm->tm_sec;
@@ -90,12 +93,10 @@ long mktime(const struct PsTm *tm) {
     return ydhms_tm_diff(requested, yday, hour, min, sec, &epoch);
 }
 
-/* The seconds from the time *tm to the time of the given year (since 1900), day of the year, hour, minute and second;
-   1 without tm. The leap days between the two years are counted by fours, hundreds and four hundreds.
-   The computation is the one of the GNU C library's mktime.c, whose name the symbol list gives it; this C was written
-   from the disassembly.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Counts the seconds between two moments: one given as year, day of the year, hour, minute and second, the other as
+   a time record. Out: the seconds; 1 when no record is given.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 long ydhms_tm_diff(int year, int yday, int hour, int min, int sec, const struct PsTm *tm) {
     int to_fours, from_fours, to_hundreds, from_hundreds;
 
@@ -120,9 +121,9 @@ long ydhms_tm_diff(int year, int yday, int hour, int min, int sec, const struct 
     }
 }
 
-/* The alarm that ends a wait for the clock.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* The alarm that ends a wait for the clock: sets the "time is up" mark.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int handler(int id, int scheduled, int actual, int *expired) {
     *expired = 1;
     date_timer = -1;

@@ -10,7 +10,9 @@
    Both games share the functions here; the rest of the two NPCs' code is in npc_models_0x65_0x67_f1.c and
    npc_models_0x65_0x67_f2.c, because File 1 and File 2 lay out the NPC differently. Npc67_AdvancePhase (the step
    counter of the room script) is in npc_model_0x67_phase.c: it was built with another compiler. Npc67's room script,
-   when the NPC is in room 0x16: wait for event flag 0x79, walk to a fixed spot, set event flag 0x7A, then stand. */
+   when the NPC is in room 0x16: wait for event flag 0x79, walk to a fixed spot, set event flag 0x7A, then stand.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -32,15 +34,20 @@
 #include "other_characters_commands_file_types.h"
 #include "game_other_characters_commands_decls.h"
 
-void Npc67_SaveToRecord(); /* match: declared without arguments, as the original's caller saw it */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: declared without arguments, as
+   the original's caller saw it. */
+void Npc67_SaveToRecord();
 
 
 extern NpcNpcRecord gNpcRecords[];
 
 
-/* State 0 of Npc67: flags the NPC's record, clears its script bytes, puts it in action 0, goes to state 1 and,
-   unless its status says otherwise, shows it.
-   Both games. */
+/* State 0 of Npc67_Update: marks the character's saved record (bits 1 and 8), clears its script steps, action and
+   way, goes to state 1 and, unless it is held, shows it.
+   Name: worked out from what it does.
+   How the games differ: The "held" status bit is 0x80000 in File 1 and 0x8000000 in File 2.
+   Games: Both games.
+   Versions: Japanese. */
 void Npc67_Init(Npc *n) {
     NpcNpcRecord *r = &gNpcRecords[n->slot];
 
@@ -65,12 +72,15 @@ void Npc67_Init(Npc *n) {
             n->wayStep[0] = 0;
         }
         n->way = 0;
-        n->visible = 1;
+        n->visible = 1; /* drawn */
     }
 }
 
-/* State 0 of Npc65: flags the NPC's record, clears its script bytes, puts it in action 0 and goes to state 1.
-   Both games. */
+/* State 0 of Npc65_Update: marks the character's saved record (bits 1 and 8), clears its script steps, action and
+   way and goes to state 1.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Npc65_Init(Npc *n) {
     NpcNpcRecord *r = &gNpcRecords[n->slot];
 
@@ -88,9 +98,11 @@ void Npc65_Init(Npc *n) {
     n->state = 1;
 }
 
-/* Phase 2 of Npc67's room script: when its scripted action has ended (scriptKind is 0) it sets event flag 0x7A, goes
-   on to the next phase and saves where it stands.
-   Both games. */
+/* Phase 2 of NPC model 0x67's room 0x16 scene: once its scripted request has ended, sets event flag 0x7A, moves the
+   scene on and saves where it stands.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Npc67_FinishRoomScript(Npc *n) {
     if (n->scriptKind == 0) {
         EvFlag_PutAsOurs(0x7A, 1);
@@ -99,13 +111,15 @@ void Npc67_FinishRoomScript(Npc *n) {
     }
 }
 
-/* Saves the NPC's position, heading, room and phase in its record.
-   Both games. */
+/* Saves the character's place, facing, room and phase in its saved record.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Npc67_SaveToRecord(Npc *n) {
     NpcNpcRecord *r = &gNpcRecords[n->slot];
 
     r->pos = *(Vec3 *)n->pos;
-    r->yaw = n->unk92;
+    r->yaw = n->rot[1];
     r->room = n->room;
     r->phase = n->phase;
 }

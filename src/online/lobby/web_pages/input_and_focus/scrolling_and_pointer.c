@@ -1,12 +1,18 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > input and focus > scrolling_and_pointer.c */
-/* NETWK.BIN: scrolls the page, by the pad or the pointer on the scroll bars, and keeps both within the page.
+/* NETWK.BIN: the pointer's clicks on a lobby web page (on the scroll bars and on the page's objects: links, text boxes,
+   buttons, lists, radio buttons and check boxes), the page's scrolling by the pad, and keeping the view and the pointer
+   inside the page. Places are in screen pixels (the screen is 640 by 448; the page's view is PAGE_VIEW_W 584 by
+   PAGE_VIEW_H 380).
 
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
    LICENSES/borrowed-mh1.txt): src/lobby/f/lb_z61.c, src/lobby/f/lb_z54.c.
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/page_input.c.
 
-   The names are those projects'; a #define gives the one the game's symbol lists use. */
+   The names are those projects'; a #define gives the one the game's symbol lists use.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #define Page_PointerScroll Page_PointerScroll
 #define Browser_Move move_page_by_pad
 
@@ -20,8 +26,10 @@
 #include "capcom/kbd.h"
 #include "lobby_web_pages_input_and_focus_decls.h"
 
-/* Puts the pointer at (150, 100), with no drag and no dialog.
-   File 1 JP/US + File 2 only. */
+/* Puts the pointer at (150, 100) with no drag and no dialog open. Runs when a lobby web page starts. Name: from Monster
+   Hunter 1's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005F73C0
 void reset_pointer_and_dialog(void) {
     gBrowserSub->dlgStep = DLG_STEP_RUN;
@@ -32,14 +40,18 @@ void reset_pointer_and_dialog(void) {
     gBrowserSub->dragY = 0;
 }
 
-/* A click of the pointer on the page's scroll bars (no drop-down list open): an arrow scrolls by 20 and is
-   drawn pressed, the track before or after the thumb scrolls by a page (359 down, 512 across) and places the thumb
-   again.
-   File 1 JP/US + File 2 only. */
+/* A click (confirm) of the pointer on the page's scroll bars, when no drop-down list is open. Runs on the frame confirm
+   is pressed (Dialog_PageStep). An arrow scrolls 20 pixels and is drawn pressed; a click on the track before or after
+   the thumb scrolls a page (359 pixels down, 512 across) and places the thumb again. Name: from Monster Hunter 2's
+   decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Page_PointerScroll(void) {
     if (gBrowserSub->listCount != 0) {
         return;
     }
+    /* The right bar: the up arrow (top 16 pixels), the down arrow, or the track (a page up or down; the thumb moves to
+       match, over its 348-pixel track). */
     if (gBrowserSub->cursorX > gBrowserState->marginLeft + PAGE_VIEW_W &&
         640 - gBrowserState->marginRight > gBrowserSub->cursorX) {
         if (gBrowserState->pageH == 0) {
@@ -66,6 +78,8 @@ void Page_PointerScroll(void) {
             gBrowserState->vThumbY = gBrowserState->y * 348 / gBrowserState->pageH + 16;
         }
     }
+    /* The bottom bar: the left arrow, the right arrow, or the track (a page left or right; the thumb's track is 552
+       pixels). */
     if (gBrowserSub->cursorY > gBrowserState->marginTop + PAGE_VIEW_H &&
         428 - gBrowserState->marginBottom > gBrowserSub->cursorY &&
         gBrowserState->pageW != 0) {
@@ -93,9 +107,11 @@ void Page_PointerScroll(void) {
     }
 }
 
-/* Keeps the scroll position within the page (the view is PAGE_VIEW_W by PAGE_VIEW_H) and the pointer within the
-   screen's margins.
-   File 1 JP/US + File 2 only. */
+/* Keeps the view inside the page (it cannot scroll past the top, the bottom or the sides) and the pointer inside the
+   screen's margins (x to 630, y to 438). Runs every frame while a lobby web page is up. Name: from Monster Hunter 2's
+   decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0073D4D0
 void Page_Clamp(void) {
     s32 lim;
@@ -129,8 +145,10 @@ void Page_Clamp(void) {
 }
 
 
-/* Scrolls the page by (dx, dy), closing an open drop-down list.
-   File 1 JP/US + File 2 only. */
+/* Scrolls the page by (dx, dy) screen dots and closes any open drop-down list. Name: from Monster Hunter 1's decomp.
+   Called every frame the player scrolls a page.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005FD3B0
 void ScrollXY(s32 dx, s32 dy) {
     gBrowserState->x += dx;
@@ -138,8 +156,11 @@ void ScrollXY(s32 dx, s32 dy) {
     gBrowserSub->listCount = 0;
 }
 
-/* A move by the pad (BMOVE_*): scrolls the page by (dx, dy), or the open drop-down list by dy lines.
-   File 1 JP/US + File 2 only. */
+/* A move by the scroll bars' arrows (BMOVE_*): scrolls the page by (dx, dy) pixels, or an open drop-down list by dy
+   lines. The pressed arrow shows for 2 frames (pressTimer). Name: from Monster Hunter 2's decomp (Browser_Move); the
+   symbol lists call it move_page_by_pad.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void move_page_by_pad(s32 dx, s32 dy, u8 kind) {
     switch (kind) {
     case BMOVE_UP:
@@ -170,22 +191,29 @@ void move_page_by_pad(s32 dx, s32 dy, u8 kind) {
 #define PAGE_OBJ_BY_SLOT(i) \
     (*(BrowserObj **)(((i) << 2) + (u32)gBrowserWork + offsetof(NetBrowserWork, pageObj)))
 
-/* A click of the pointer on the page. With a drop-down list open it goes to the list. Otherwise the object under the
- * pointer takes it: a text or password box opens the keyboard, a link or picture map is followed, a submit or reset
- * button acts on its form, a button goes to the portal's top page or quits, a drop-down list opens or closes, a radio
- * button clears the others of its name, a check box flips. File 2 first asks whether the pointer may act, and puts the
- * pointer on the list it opens.
- * File 1 JP/US + File 2 only. */
 // src: MH2 src/lobby/page_input.c Page_Click (mh2-decomp, CC0), with Outbreak's changes
-/* A click of the pointer on the page, below the scroll bars: picks from an open drop-down list, or acts on the object
-   under the pointer (a text box opens the keyboard, a check or radio box changes, a link or image map is followed, an
-   image button sends its form).
+/* A click (confirm or Enter) of the pointer on the page itself, below the scroll bars. Runs on the frame confirm is
+   pressed while a lobby web page is up (Dialog_PageStep). Name: from Monster Hunter 2's decomp.
+     Step map:
+     1  File 2 first asks whether the pointer may act; a click below the page's view does nothing, and one outside it
+        closes any open list
+     2  find the first page object under the pointer; with a drop-down list open the click goes to the list
+     3  the sound: links with an address, text and password boxes, buttons, lists, radio buttons, check boxes, picture
+        maps and picture buttons sound the confirm
+     4  act by the object's kind: a text box opens the soft keyboard (an on-screen keyboard, in the layout the box asks
+        for); a picture map or link is followed; a submit or picture button sends its form; a reset button empties its
+        form; a button goes to the portal's top page (0) or leaves the browser (1); a list opens or closes; a radio
+        button clears the others of its name; a check box flips
+   A plain picture, a followed link and a submit button let the search go on to the objects after it.
+
    match: the object under test is read again through the address of its slot (width, height, and the radio buttons'
-   name, where the slot's address is built as index, work, offset): the original computes these addresses apart from
-   the plain pageObj[i] reads. This is integer address arithmetic (the slot's address taken as a number), the same
-   kind as Page_DrawFocus's; a plain `*(BrowserObj **)&work->pageObj[i]` is one instruction short. The second switch has
-   its own variable (obj), which gives the original's registers.
-   File 1 JP/US + File 2 only. */
+   name, where the slot's address is built as index, work, offset): the original computes these addresses apart from the
+   plain pageObj[i] reads. This is integer address arithmetic (the slot's address taken as a number), the same kind as
+   Page_DrawFocus's; a plain `*(BrowserObj **)&work->pageObj[i]` is one instruction short. The second switch has its own
+   variable (obj), which gives the original's registers.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Page_Click(void) {
     const NetBrowserWork *work;
     const BrowserState *state;
@@ -203,10 +231,12 @@ void Page_Click(void) {
     u8 *name;
 
 #ifdef VERSION_F2
+    /* File 2: the pointer may not act now. */
     if ((s8)check_pointer_move_allowed() < 0) {
         return;
     }
 #endif
+    /* Step 1: below the page's view, nothing; outside it, close any open list. */
     if (gBrowserSub->cursorY > 428 - gBrowserState->marginBottom) {
         return;
     }
@@ -218,6 +248,8 @@ void Page_Click(void) {
         gBrowserSub->listCount = 0;
         return;
     }
+    /* Step 2: each page object in turn (the list ends at an empty slot); skip those not in use or not under the pointer
+       across. */
     for (i = 0; i < PAGE_OBJ_COUNT; i++) {
         work = gBrowserWork;
         item = (BrowserObj *)work->pageObj[i];
@@ -234,17 +266,21 @@ void Page_Click(void) {
             !((f32)subState->cursorX <= (*(BrowserObj **)((u32)&work->pageObj[i]))->w + left)) {
             continue;
         }
+        /* A drop-down list is open: the click picks from it (Select_ListClick), whatever is under the pointer. */
         if (subState->activeObj != 0) {
             if (((BrowserObj *)work->pageObj[subState->activeObj])->kind == PAGE_OBJ_SELECT) {
                 gBrowserSub->activeObj = Select_ListClick(subState->activeObj);
             }
             return;
         }
+        /* Not under the pointer down: try the next. */
         top = item->y - (f32)state->y;
         if ((f32)subState->cursorY <= top ||
             !((f32)subState->cursorY < (*(BrowserObj **)((u32)&work->pageObj[i]))->h + top)) {
             continue;
         }
+        /* Step 3: the confirm sound, unless a style wait runs. A link with an address runs on into the sounding
+           kinds. */
         if (state->styleWait == 0) {
             switch (item->kind) {
             case PAGE_OBJ_LINK:
@@ -271,9 +307,12 @@ void Page_Click(void) {
                 break;
             }
         }
+        /* Step 4: act by the object's kind. */
         obj = PAGE_OBJ(i);
         switch (obj->kind) {
         case PAGE_OBJ_TEXT_INPUT:
+            /* A text or password box: open the soft keyboard on its text. Layout 1 for a text box; a login box (field
+               4) takes 2, 3 or 4 from the two digits its name starts with; a password box takes 5. */
         case PAGE_OBJ_PASSWORD:
             layout = 1;
             gBrowserWork->dlgInputState = BDLG_INPUT_OPEN;
@@ -317,6 +356,8 @@ void Page_Click(void) {
             gBrowserSub->dlgMode = BDLG_MODE_INPUT;
             return;
         case PAGE_OBJ_IMAGE:
+            /* A picture: a plain one lets the click go on; a picture map follows its link; a picture button sends its
+               form. */
             if (obj->active == PAGE_IMG_IMAGE) {
                 continue;
             }
@@ -328,6 +369,7 @@ void Page_Click(void) {
             }
             return;
         case PAGE_OBJ_LINK:
+            /* A link with an address: follow it. */
         case PAGE_OBJ_STRUCK:
         case PAGE_OBJ_UNDERLINED:
             if (*(u8 *)obj->s1 == 0) {
@@ -336,14 +378,18 @@ void Page_Click(void) {
             Link_Follow(i);
             continue;
         case PAGE_OBJ_SUBMIT:
+            /* A submit button: send its form. */
             Form_Submit(i);
             continue;
         case PAGE_OBJ_RESET:
+            /* A reset button: show it pressed for 2 frames and empty its form's boxes. */
             PAGE_OBJ(i)->sub = 1;
             gBrowserWork->pressTimer = 2;
             Form_Reset(i);
             return;
         case PAGE_OBJ_BUTTON:
+            /* A button: 0 goes to the portal's top page (a page still loading its images first waits for its requests
+               to stop); 1 leaves the browser. */
             switch (PAGE_OBJ(i)->field) {
             case 0:
                 SetNextURL(gPortalTopUrl);
@@ -363,6 +409,8 @@ void Page_Click(void) {
             }
             return;
         case PAGE_OBJ_SELECT:
+            /* A drop-down list: a click on the open one closes it; else open it, count its options and choose the first
+               row shown so the chosen option is in view. */
             if (gBrowserSub->activeObj == i) {
                 gBrowserSub->activeObj = 0;
                 gBrowserSub->dlgCursor = 0;
@@ -388,6 +436,8 @@ void Page_Click(void) {
                 } else {
                     gBrowserSub->listTop = gBrowserSub->listCount - DROPLIST_PAGE;
                 }
+/* Open it upward when it would pass the view's bottom (its 10 rows of 18 pixels). File 2 also puts the pointer on its
+   first row, and closes a list with no options. */
 #ifdef VERSION_F2
                 if (gBrowserSub->listCount < DROPLIST_ROWS) {
                     if (gBrowserSub->listCount == 0) {
@@ -429,6 +479,7 @@ void Page_Click(void) {
 #endif
             }
             item = PAGE_OBJ(i);
+            /* A click on the list's arrow (its right 16 pixels) shows it pressed for 2 frames. */
             right = item->w + (item->x - (f32)gBrowserState->x);
             if ((f32)gBrowserSub->cursorX > right - 16.0f && (f32)gBrowserSub->cursorX < right) {
                 item->active = PAGE_SELECT_PRESSED;
@@ -436,6 +487,8 @@ void Page_Click(void) {
             }
             return;
         case PAGE_OBJ_RADIO:
+            /* A radio button: clear the radio buttons of the same name in its form (after it, then before it), then set
+               this one. */
             for (k = i + 1; k < PAGE_OBJ_COUNT; k++) {
                 if (PAGE_OBJ(k) == NULL || PAGE_OBJ(k)->kind == PAGE_OBJ_FORM) {
                     break;
@@ -457,6 +510,7 @@ void Page_Click(void) {
             PAGE_OBJ(i)->sub = 1;
             return;
         case PAGE_OBJ_CHECKBOX:
+            /* A check box: flip it. */
             if (PAGE_OBJ(i)->sub == 1) {
                 PAGE_OBJ(i)->sub = 0;
             } else {
@@ -467,19 +521,23 @@ void Page_Click(void) {
             return;
         }
     }
+    /* Nothing under the pointer in a full list of objects: let go of the active one. */
     if (i == PAGE_OBJ_COUNT) {
         gBrowserSub->activeObj = 0;
     }
 }
 
-/* A form's reset button: finds the form the button belongs to and empties every text and password box of it.
-   File 1 JP/US + File 2 only. */
+/* A form's reset button: finds the form the button belongs to (the last form start before it) and empties every text
+   and password box of that form. Runs when the player clicks a reset button. Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 src/lobby/page_input.c Form_Reset (mh2-decomp, CC0)
 void Form_Reset(s32 button) {
     s32 i;
     s32 form;
     u8 *text;
 
+    /* Find the button, noting the last form start on the way. */
     for (i = 0; i < PAGE_OBJ_COUNT; i++) {
         if (PAGE_OBJ(i) == NULL || PAGE_OBJ(i)->active == 0) {
             break;
@@ -495,6 +553,7 @@ void Form_Reset(s32 button) {
             break;
         }
     }
+/* Empty each text and password box up to the next form: walk back to the start of its text and end it there. */
 found:
     for (i = form + 1; i < PAGE_OBJ_COUNT; i++) {
         if (PAGE_OBJ(i) == NULL || PAGE_OBJ(i)->active == 0) {

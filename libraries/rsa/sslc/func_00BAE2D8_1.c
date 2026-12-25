@@ -3,10 +3,14 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
    crypto_sslc_ecdh_set_info: not supported (0x2722).
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAE2D8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/types_5.h"
 
+/* Stand-in for a key-agreement method this build leaves out. Out: the "not supported" error number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAE2D8.c func_00BAE2D8
 s32 crypto_sslc_ecdh_set_info(void) {
     return 0x2722;

@@ -3,6 +3,7 @@
 /* File 2's caterpillar: how it turns round, dives and comes up, waits in hiding, and rises to lunge. */
 
 #include "common.h"
+#include "enums/act_caterpillar.h"
 #include "caterpillar_dives_f2.h"
 
 /* Turns round on the spot, to one side in step 7 and to the other in step 8.
@@ -24,7 +25,7 @@ void Caterpillar_TurnRound(ActorF2 *o) {
         }
         Caterpillar_SetMotion(o, motion, 0, 0.0f, 10.0f);
         Actor_ClearTrackRestartMarks(o);
-        *(FourFloats *)o->unkC8C = *D_007350C4[0][o->unkBD2 + 3];
+        *(FourFloats *)o->unkC8C = *D_007350C4[0][o->def + 3];
         *(FourFloats *)o->sphere = *(FourFloats *)o->unkC8C;
         *(FourFloats *)o->prevSphere = *(FourFloats *)o->sphere;
         if (o->act[2] == 0xFF) {
@@ -43,7 +44,7 @@ void Caterpillar_TurnRound(ActorF2 *o) {
             o->timer1 = 60 / gFrameStep;
             o->rot[1] ^= 0x8000;
             Caterpillar_SetMotion(o, 0, 0, 0.0f, 0.0f);
-            *(FourFloats *)o->unkC8C = *D_007350C4[0][o->unkBD2];
+            *(FourFloats *)o->unkC8C = *D_007350C4[0][o->def];
             *(FourFloats *)o->sphere = *(FourFloats *)o->unkC8C;
             *(FourFloats *)o->prevSphere = *(FourFloats *)o->sphere;
         }
@@ -105,7 +106,7 @@ void Caterpillar_DiveAndComeUp(ActorF2 *o) {
             o->unkD82 = 0;
             switch (o->unkD82) {
             case 3:
-                o->act[0] = 3;
+                o->act[0] = CATERPILLAR_ACT_RUN_HURT_ACTION;
                 o->act[1] = 3;
                 o->act[2] = 0xFF;
                 o->act[3] = 0;
@@ -113,7 +114,7 @@ void Caterpillar_DiveAndComeUp(ActorF2 *o) {
                 break;
             case 1:
                 o->noHitTimer = 0xFF;
-                o->act[0] = 4;
+                o->act[0] = CATERPILLAR_ACT_DIE;
                 o->act[1] = 0;
                 o->act[2] = 0xFF;
                 o->act[3] = 0;
@@ -121,7 +122,7 @@ void Caterpillar_DiveAndComeUp(ActorF2 *o) {
                 Player_CountHit(gCaterpillarAttacker);
                 break;
             case 2:
-                o->act[0] = 3;
+                o->act[0] = CATERPILLAR_ACT_RUN_HURT_ACTION;
                 o->act[1] = 4;
                 o->act[2] = 0xFF;
                 o->act[3] = 0;
@@ -284,7 +285,7 @@ void Caterpillar_RiseAndLunge(ActorF2 *o) {
             o->unkD82 = 0;
             switch (o->unkD82) {
             case 3:
-                o->act[0] = 3;
+                o->act[0] = CATERPILLAR_ACT_RUN_HURT_ACTION;
                 o->act[1] = 2;
                 o->act[2] = 0xFF;
                 o->act[3] = 0;
@@ -292,7 +293,7 @@ void Caterpillar_RiseAndLunge(ActorF2 *o) {
                 break;
             case 1:
                 o->noHitTimer = 0xFF;
-                o->act[0] = 4;
+                o->act[0] = CATERPILLAR_ACT_DIE;
                 o->act[1] = 0;
                 o->act[2] = 0xFF;
                 o->act[3] = 0;
@@ -300,7 +301,7 @@ void Caterpillar_RiseAndLunge(ActorF2 *o) {
                 Player_CountHit(gCaterpillarAttacker);
                 break;
             case 2:
-                o->act[0] = 3;
+                o->act[0] = CATERPILLAR_ACT_RUN_HURT_ACTION;
                 o->act[1] = 4;
                 o->act[2] = 0xFF;
                 o->act[3] = 0;
@@ -323,7 +324,7 @@ void Caterpillar_RiseAndLunge(ActorF2 *o) {
             o->timer0 = 30 / gFrameStep;
             or_primary_motion_track_flags_82(o);
             Caterpillar_SetMotion(o, 3, 0, 12.0f, 20.0f);
-            if (o->unkBD2 == 0) {
+            if (o->def == 0) {
                 o->contactFlags = 0;
                 Sound_StartFromBank(o, 0x92, 1);
             }

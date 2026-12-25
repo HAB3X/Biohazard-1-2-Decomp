@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BAE408.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C: crypto_sslc_random_set_info.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAE408.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -12,6 +13,9 @@ typedef struct {
     /* 0x14 */ s32 unk_14;
 } RandCtx;
 
+/* Changes a setting of the source of random numbers. Out: 0, or an error number for an unknown setting.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAE408.c func_00BAE408
 s32 crypto_sslc_random_set_info(void **ctx, s32 id, s32 *value) {
     s32 status;

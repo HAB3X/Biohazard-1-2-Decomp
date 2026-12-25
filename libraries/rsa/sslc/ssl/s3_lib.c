@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_lib.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_lib.c).
    Small functions of the SSL 3 method: session timeout, the base method and the cipher count.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/s3_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -82,6 +82,9 @@ extern SSL_CIPHER ssl3_ciphers[35];
 
 extern SSL_METHOD SSLv3_data;
 
+/* Gives how long an SSL 3 session stays usable: 2 hours, in seconds.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_default_timeout
 long ssl3_default_timeout() {
     /* 2 hours, the 24 hours mentioned in the SSLv3 spec
@@ -89,11 +92,17 @@ long ssl3_default_timeout() {
     return (60 * 60 * 2);
 }
 
+/* Gives the base function table for SSL 3 connections.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c sslv3_base_method
 SSL_METHOD *sslv3_base_method() {
     return (&SSLv3_data);
 }
 
+/* Gives the number of SSL 3 cipher choices the library knows.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_num_ciphers
 int ssl3_num_ciphers() {
     return (SSL3_NUM_CIPHERS);

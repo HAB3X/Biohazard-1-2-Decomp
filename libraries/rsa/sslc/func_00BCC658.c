@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    set_rsa: replaces a temporary RSA slot with a copy of the key.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCC658.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/types_5.h"
 
@@ -11,6 +12,9 @@ extern void *RSA_dup(const void *);
 
 extern void RSA_free(void *), ERR_put_error(s32, s32, s32, const char *, s32);
 
+/* Gives a slot its own copy of an RSA key; any key the slot held is freed. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCC658.c func_00BCC658
 s32 set_rsa(void **slot, const void *key) {
     void *copy = RSA_dup(key);

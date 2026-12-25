@@ -1,6 +1,13 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > menus > end_of_netwk_short.c */
-/* NETWK.BIN: short functions at the end of the overlay. */
+/* Short functions at the end of the online lobby program (NETWK.BIN): the quick entry (the lobby picks or makes a room
+   for you), the notice and match-start steps, the answers to many server requests (each named ..._OnResult or
+   ..._answer, run when the server replies), the character select screen's set-up, the opening pictures, the account and
+   friend list saves, and the lobby and plaza lists. Step functions run once a frame; the front end's work is
+   NetFrontWork (netwk_front.h).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
 #include "netwk_browser.h"
@@ -37,13 +44,15 @@ void PlazaListShort_OnResult(NetResult);
 
 /* Step 2 of the quick entry (screen 13): sends our short record, enters the chosen room (up to 0x708 frames for the
    answer in unk979), asks for Room_RequestLeave's answer and reads the plaza list again.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void QuickEntry_Enter(u8 *b) {
     NetFrontWork *w = (NetFrontWork *)b;
     NetMiniData *d;
 
     switch (w->step3) {
     case 0:
+        /* Step 0: send our short record (NetMiniData). */
         start_request_timeout();
         w->awaitedRequest = 0xC;
         d = (NetMiniData *)(b + NET_FRONT_MINI_DATA);
@@ -58,12 +67,14 @@ void QuickEntry_Enter(u8 *b) {
         w->unk456 = 0;
         break;
     case 1:
+        /* Odd steps: wait for the server's answer. */
     case 3:
     case 6:
     case 8:
         wait_request_or_leave();
         break;
     case 2:
+        /* Step 2: ask to enter the chosen room. */
         start_request_timeout();
         w->awaitedRequest = 0x10;
         w->unk979 = -1;
@@ -72,6 +83,7 @@ void QuickEntry_Enter(u8 *b) {
         w->unk974 = 0x708;
         break;
     case 4:
+        /* Step 4: in: ask for the room's lists. */
         w->unk974--;
         if (!w->unk979) {
             Room_RequestLists();
@@ -82,12 +94,14 @@ void QuickEntry_Enter(u8 *b) {
         }
         break;
     case 5:
+        /* Step 5: refused: ask to leave. */
         w->step3++;
         start_request_timeout();
         w->awaitedRequest = 0x13;
         Room_RequestLeave(RoomLeave_OnResult);
         break;
     case 7:
+        /* Step 7: read the plaza list again. */
         w->step3++;
         start_request_timeout();
         w->awaitedRequest = 8;
@@ -97,11 +111,12 @@ void QuickEntry_Enter(u8 *b) {
 }
 
 #ifdef VERSION_F2
-/* File 2 sends the attributes before it makes the room, and its short record names the picked entry. */
-/* The quick entry's own room, File 2's order: makes a room on the floor, reads the floor's room rules and copies them
+/* The quick entry's own room, File 2's order (the attributes go before the room is made, and the short record names
+   the picked entry): makes a room on the floor, reads the floor's room rules and copies them
    to the found rooms, sends our short record (with the picked entry's kind and level), sets the room's attributes
    (the disc and the mode), makes the room from the entry's name, password and picked values, and reads the room lists.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void QuickEntry_MakeRoom(u8 *b) {
     NetFrontWork *w = (NetFrontWork *)b;
     NetListView *v = (NetListView *)b;
@@ -119,6 +134,7 @@ void QuickEntry_MakeRoom(u8 *b) {
 
     switch (w->step3) {
     case 0:
+        /* Step 0: make a room on the floor. */
         w->unk456 = 0;
         w->step3++;
         start_request_timeout();
@@ -127,10 +143,12 @@ void QuickEntry_MakeRoom(u8 *b) {
         cnLBS_RoomCreate((u16)cnLbc_CheckInFloorOrder(2), func_005D3010);
         break;
     case 1:
+        /* Odd steps: wait for the server's answer. */
     case 3:
         wait_request_or_leave();
         break;
     case 2:
+        /* Step 2: read the floor's room rules. */
         floor = cnLbc_CheckInFloorOrder(2);
         start_request_timeout();
         w->awaitedRequest = 0xB;
@@ -138,12 +156,13 @@ void QuickEntry_MakeRoom(u8 *b) {
         w->step3++;
         break;
     case 4:
+        /* Step 4: copy the rules to the rooms found. */
         snapshot_area_data_block((u16)cnLbc_CheckInFloorOrder(2), &list);
         memset(gNetAreaList, 0, 0x29555);
         *(u8 *)gNetAreaList = list.data[0];
-        D_005FFF41[0] = list.data[1];
-        D_005FFF94[0] = list.data[2];
-        for (i = 0; i < D_005FFF94[0]; i++) {
+        gNetPasswordBoxOn[0] = list.data[1];
+        gNetAreaCount[0] = list.data[2];
+        for (i = 0; i < gNetAreaCount[0]; i++) {
             s = (NetSnapRoom *)&list.data[i * NET_SNAP_ROOM_SIZE];
             r = &gNetAreaList[i];
             strcpy(r->name, s->name);
@@ -178,14 +197,15 @@ void QuickEntry_MakeRoom(u8 *b) {
         w->step3++;
         break;
     case 7:
+        /* Step 7: set the room's settings. */
         start_request_timeout();
         w->awaitedRequest = 0xE;
-        attr = w->unkC | (D_003065A1[0] == 2 ? 0x20000 : 0x10000);
-        if (D_003065A1[0] == 2) {
+        attr = w->unkC | (gHardDiskState[0] == 2 ? 0x20000 : 0x10000);
+        if (gHardDiskState[0] == 2) {
             attr |= 0x20000;
         }
         attr |= D_00306645[0] << 20;
-        cnLBS_Set_RoomProperty(attr, (int)func_005D2EF0);
+        cnLBS_Set_RoomProperty(attr, (int)QuickEntry_OnRoomSettingsAnswer);
         w->step3++;
         break;
     case 9:
@@ -193,10 +213,10 @@ void QuickEntry_MakeRoom(u8 *b) {
         w->awaitedRequest = 0xC;
         strcpy(make.name, (char *)D_005FFF52);
         strcpy(make.pass, (char *)D_005FFF42);
-        for (i = 0; i < D_005FFF94[0]; i++) {
+        for (i = 0; i < gNetAreaCount[0]; i++) {
             make.pick[i] = gNetAreaList[i].cur;
         }
-        create_slot_sm_arm(&make, func_005D2EA0);
+        create_slot_sm_arm(&make, QuickEntry_OnRoomMadeAnswer);
         w->step3++;
         break;
     case 6:
@@ -205,6 +225,7 @@ void QuickEntry_MakeRoom(u8 *b) {
         wait_request_or_leave();
         break;
     case 11:
+        /* Step 11: ask for the room's lists. */
         Room_RequestLists();
         break;
     }
@@ -213,7 +234,8 @@ void QuickEntry_MakeRoom(u8 *b) {
 /* The quick entry's own room: makes a room on the floor, reads the floor's room rules and copies them to the found
    rooms, sends our short record, makes the room from the entry's name, password and picked values, sets its
    attributes (the disc and the mode), and reads the room lists.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void QuickEntry_MakeRoom(u8 *b) {
     NetFrontWork *w = (NetFrontWork *)b;
     s32 floor;
@@ -230,6 +252,7 @@ void QuickEntry_MakeRoom(u8 *b) {
 
     switch (w->step3) {
     case 0:
+        /* Step 0: make a room on the floor. */
         w->unk456 = 0;
         w->step3++;
         start_request_timeout();
@@ -238,10 +261,12 @@ void QuickEntry_MakeRoom(u8 *b) {
         cnLBS_RoomCreate((u16)cnLbc_CheckInFloorOrder(2), func_005D3010);
         break;
     case 1:
+        /* Odd steps: wait for the server's answer. */
     case 3:
         wait_request_or_leave();
         break;
     case 2:
+        /* Step 2: read the floor's room rules. */
         floor = cnLbc_CheckInFloorOrder(2);
         start_request_timeout();
         w->awaitedRequest = 0xA;
@@ -249,12 +274,13 @@ void QuickEntry_MakeRoom(u8 *b) {
         w->step3++;
         break;
     case 4:
+        /* Step 4: copy the rules to the rooms found. */
         snapshot_area_data_block((u16)cnLbc_CheckInFloorOrder(2), &list);
         memset(gNetAreaList, 0, 0x29555);
         *(u8 *)gNetAreaList = list.data[0];
-        D_005FFF41[0] = list.data[1];
-        D_005FFF94[0] = list.data[2];
-        for (i = 0; i < D_005FFF94[0]; i++) {
+        gNetPasswordBoxOn[0] = list.data[1];
+        gNetAreaCount[0] = list.data[2];
+        for (i = 0; i < gNetAreaCount[0]; i++) {
             s = (NetSnapRoom *)&list.data[i * NET_SNAP_ROOM_SIZE];
             r = &gNetAreaList[i];
             strcpy(r->name, s->name);
@@ -276,6 +302,7 @@ void QuickEntry_MakeRoom(u8 *b) {
         w->step3++;
         break;
     case 5:
+        /* Step 5: send our short record. */
         start_request_timeout();
         w->awaitedRequest = 0xC;
         d = (NetMiniData *)(b + NET_FRONT_MINI_DATA);
@@ -293,17 +320,18 @@ void QuickEntry_MakeRoom(u8 *b) {
         w->awaitedRequest = 0xB;
         strcpy(make.name, (char *)D_005FFF52);
         strcpy(make.pass, (char *)D_005FFF42);
-        for (i = 0; i < D_005FFF94[0]; i++) {
+        for (i = 0; i < gNetAreaCount[0]; i++) {
             make.pick[i] = gNetAreaList[i].cur;
         }
         create_slot_sm_arm(&make, func_005D3170);
         w->step3++;
         break;
     case 9:
+        /* Step 9: set the room's settings. */
         start_request_timeout();
         w->awaitedRequest = 0xD;
-        attr = w->unkC | (D_003065A1[0] == 2 ? 0x20000 : 0x10000);
-        if (D_003065A1[0] == 2) {
+        attr = w->unkC | (gHardDiskState[0] == 2 ? 0x20000 : 0x10000);
+        if (gHardDiskState[0] == 2) {
             attr |= 0x20000;
         }
         attr |= D_00306645[0] << 20;
@@ -316,6 +344,7 @@ void QuickEntry_MakeRoom(u8 *b) {
         wait_request_or_leave();
         break;
     case 11:
+        /* Step 11: ask for the room's lists. */
         Room_RequestLists();
         break;
     }
@@ -324,13 +353,12 @@ void QuickEntry_MakeRoom(u8 *b) {
 
 void request_modal_close_by_id_or_all_marker(s32);
 
-/* Waits for the message's sound, then up to 0x708 frames or a button, and returns to screen 11.
-   File 1 only. */
 #ifdef VERSION_F2
-/* File 2 does not wait for the message sounds. */
 /* Shows the notice step by step: closes the keyboard and opens the notice text, waits 8 frames, then up to 0x708
-   frames or a button press, then closes it and returns the front end to mode 11.
-   File 2 only. */
+   frames or a button press, then closes it and returns the front end to mode 11. Unlike File 1 it does not wait for
+   the message's sound.
+   Games: File 2 only.
+   Versions: Japanese. */
 void show_notice_then_return_to_menu(NetFrontWork *w) {
     switch (w->step3) {
     case 0:
@@ -360,9 +388,10 @@ void show_notice_then_return_to_menu(NetFrontWork *w) {
     }
 }
 #else
-/* Shows the notice step by step: closes the keyboard and opens the notice text, waits 8 frames, then up to 0x708
-   frames or a button press, then closes it and returns the front end to mode 11.
-   File 1 JP/US only. */
+/* Shows the notice step by step: closes the keyboard and opens the notice text, waits for its sound and 8 frames,
+   then up to 0x708 frames or a button press, then closes it and returns the front end to mode 11.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void show_notice_then_return_to_menu(NetFrontWork *w) {
     switch (w->step3) {
     case 0:
@@ -406,7 +435,8 @@ void on_match_entry_answer(NetResult);
 #define PLAYER_ID(i) (((NetMiniData *)((NetListedView *)w)->rec[i].info)->id)
 /* The match-start steps (unk10): fades out, asks the server, plays the floor's music, brings the other players'
    avatars into the room (activate_lobby_avatar_slot), then ours, and arms the countdown (unk95C) when waiting.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void MatchStart_Run(NetFrontWork *w) {
     s32 i;
     u16 *count;
@@ -414,6 +444,7 @@ void MatchStart_Run(NetFrontWork *w) {
 
     switch (w->step3) {
     case 0:
+        /* Step 0: fade out. */
         fade_screen_out(0, 1);
         configure_stream_channel_level_ramp(0, 0, 0x10);
         w->countdown = 0x10;
@@ -427,6 +458,7 @@ void MatchStart_Run(NetFrontWork *w) {
         }
         break;
     case 2:
+        /* Step 2: ask the server to start the match. */
         start_request_timeout();
         w->awaitedRequest = 0x16;
         Lobby_AskMatchEntry(1, on_match_entry_answer);
@@ -436,6 +468,7 @@ void MatchStart_Run(NetFrontWork *w) {
         wait_request_or_leave();
         break;
     case 4:
+        /* Step 4: the floor's camera spot; bring the other players' characters into the room. */
         /* The original passes the work's unk6 to both, which take nothing. */
         LobbyCamera_LoadSpot(w->unk6);
         create_overlay_draw_item_26(w->unk6);
@@ -455,6 +488,7 @@ void MatchStart_Run(NetFrontWork *w) {
         create_avatar_hold_task();
         /* fallthrough */
     case 5:
+        /* Step 5: fade in, then bring our own character in. */
         if (--w->countdown < 0) {
             fade_screen_in(0, 0x10);
             floor = cnLbc_CheckInFloorOrder(2) - 1;
@@ -486,7 +520,8 @@ void MatchStart_Run(NetFrontWork *w) {
 
 /* Restarts the front end on screen 13 at its first step, clearing its step counters, the background, the lobby
    area and floor and the plaza list.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void init_auto_frontend_mode13(void) {
     gNetFrontStep[0] = 0;
     gNetFrontStep2[0] = 0;
@@ -501,7 +536,8 @@ void init_auto_frontend_mode13(void) {
 
 /* Moves the front end to screen 13 at step 1 (the lobby area stays), clearing the step counters, the floor and the
    plaza list.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void enter_auto_frontend_mode13(void) {
     gNetFrontStep2[0] = 0;
     gNetFrontStep3[0] = 0;
@@ -515,7 +551,8 @@ void enter_auto_frontend_mode13(void) {
 
 /* Sets up the room exit: clears the background and the busy flag, closes the keyboard and marks state 2; with
    reopen it also sets two more flags.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void init_auto_room_exit(s8 *w, s32 reopen) {
     if (reopen == 0) {
         w[1] = 0;
@@ -542,7 +579,8 @@ void init_auto_room_exit(s8 *w, s32 reopen) {
 
 /* Answer to the lobby request awaited as 5: on success enters the automatic front-end mode 13; otherwise closes
    the modal box 0x4C and resets to front-end mode 11.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void LobbyEntry_OnResult(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == 5) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -568,7 +606,8 @@ void cnLBS_Get_ServerMessage(void *);
 /* As consume_room_browse_results, for the plaza list shown with a wait: done or failed, it goes on to the next screen
    step
    (gNetFrontStep2) with D_0062EBA0[0] at 0x708.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void PlazaList_OnResult(NetResult res) {
     s8 sub = res.unk1[0];
 
@@ -625,7 +664,8 @@ void cnLBS_Get_ServerMessage(void *);
 
 /* The answer to the short plaza-list request: on success fills PlazaInfo (each plaza's number, name and status, fewer
    fields than PlazaList_OnResult reads) and clears gNetFrontStep4 too.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void PlazaListShort_OnResult(NetResult res) {
     s8 sub = res.unk1[0];
 
@@ -680,7 +720,8 @@ void PlazaListShort_OnResult(NetResult res) {
 
 /* Answer to the player's mini-data upload: once it ends with success or -1, clears the awaited request and moves
    the lobby screen on one step.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void on_user_mini_data_answer(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0xC, 0xD)) {
         if (res.val == 0 || res.val == -1) {
@@ -694,7 +735,8 @@ void cnLBS_Get_ServerMessage(void *);
 
 /* Answer to the room-entry request: on success moves the lobby screen on one step; otherwise fetches the server's
    message, restarts step 4 and goes to step 5 to show it.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void on_room_entry_answer(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x10, 0x11)) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -710,7 +752,8 @@ void on_room_entry_answer(NetResult res) {
 
 /* Answer to the lobby request awaited as 0x13 (File 1) or 0x14 (File 2): on success restarts step 4 and goes to
    step 7; otherwise returns to screen mode 4.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void RoomLeave_OnResult(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x13, 0x14)) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -726,7 +769,8 @@ void RoomLeave_OnResult(NetResult res) {
 
 /* Answer to the lobby request awaited as 9 (File 1) or 10 (File 2): on success marks it done and moves one step
    on; on -1 fetches the server's message and goes back to step 1 of the second step counter.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void func_005D3010(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(9, 10)) {
         if (res.val == 0) {
@@ -746,7 +790,8 @@ void func_005D3010(NetResult res) {
 
 /* Answer to the lobby request awaited as 0xA (File 1) or 0xB (File 2): on success moves one step on; on -1 goes
    back to step 1 of the second step counter with a 0x708 timer.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void RoomRules_OnResult(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0xA, 0xB)) {
         if (res.val == 0) {
@@ -763,7 +808,8 @@ void RoomRules_OnResult(NetResult res) {
 }
 
 /* Answer to the lobby request awaited as 0xB: clears it and moves the lobby screen on one step.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void func_005D3170(void) {
     if ((gNetFront[0] != 6) && (gNetFrontAwaitedRequest[0] == 0xB)) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -772,7 +818,8 @@ void func_005D3170(void) {
 }
 
 /* Answer to the lobby request awaited as 0xD: clears it and moves the lobby screen on one step.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void func_005D31C0(void) {
     if ((gNetFront[0] != 6) && (gNetFrontAwaitedRequest[0] == 0xD)) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -789,7 +836,8 @@ void cnLBS_Get_RoomMemberList(u16, u8 *, u8 *, u8 *);
 
 /* Answer to the room-member request: clears the member buffer and, on success, reads the member list of each of
    the four rooms.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void RoomMembers_TakeAllRooms(NetResult res) {
     s32 i;
 
@@ -808,7 +856,8 @@ void RoomMembers_TakeAllRooms(NetResult res) {
 
 /* Answer to the room-member request: on success reads who has joined the current floor's room into the plaza list;
    otherwise clears that floor's entry.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void RoomMembers_TakeAnswer(NetResult res) {
     if (gNetFront[0] != 6) {
         s32 n = gLobbyFloor[0];
@@ -823,7 +872,8 @@ void RoomMembers_TakeAnswer(NetResult res) {
 
 /* Answer to the match-entry join request: on success reads the last received number and the joining user;
    otherwise clears both.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void MatchEntry_TakeJoinAnswer(NetResult res) {
     if (res.val == 0) {
         cnetGet_Room_LastRecvNumber((u16 *)((u8 *)&res + 6));
@@ -836,7 +886,8 @@ void MatchEntry_TakeJoinAnswer(NetResult res) {
 
 /* Answer to the match-entry request: on success moves one step on; otherwise goes back to step 0 of the third
    counter and step 3 of the second.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void on_match_entry_answer(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x16, 0x17)) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -851,7 +902,8 @@ void on_match_entry_answer(NetResult res) {
 
 /* Answer to the lobby request awaited as 0x18 (File 1) or 0x19 (File 2): on success restarts step 4 and moves one
    step on; otherwise returns to screen mode 4.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void func_005D3450(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x18, 0x19)) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -866,7 +918,8 @@ void func_005D3450(NetResult res) {
 
 /* Sets element e up from picture d, shown, with no tint; kept as its starting place too (the netwk copy of the title
    screens' element set-up, without its fourth byte).
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 static inline void UiElem_SetFromDef(UiElem *e, const UiDef *d) {
     e->used = 1;
     e->page = d->page;
@@ -890,7 +943,8 @@ static inline void UiElem_SetFromDef(UiElem *e, const UiDef *d) {
 /* Sets up the character-select screen: the start sounds, font 6 and its text list, a black background, the boot
    information's four player slots cleared (one player), the screen work cleared, its 27 pictures loaded, and its
    elements set from the character table (up to 56, to its 0xFF end) and then 4 from D_005ED250.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void CharSelect_Init(void) {
     NetSelectWork *w;
     UiElem *e;
@@ -929,7 +983,8 @@ void CharSelect_Init(void) {
 }
 
 /* Stops the three music streams, frees the character selection's textures and reloads the lobby font.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void release_char_selection_assets(void) {
     stop_three_stream_channels();
     release_selection_textures(0x1B);
@@ -941,7 +996,8 @@ s32 Sprite2D_DrawTexRectScreen(Sprite2D *s);
 void load_demo_common_textures(void *);
 
 /* Clears the 0x218-byte demo workspace, stores v in it, and loads the common demo textures when v is 0.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void DemoWork_Setup(s32 v) {
     u8 *w = (u8 *)D_003065FC[0];
 
@@ -952,9 +1008,10 @@ void DemoWork_Setup(s32 v) {
     }
 }
 
-/* The screen work at D_003065FC as func_005D4A70 reads it. */
-/* Moves to the next step, restarts the frame count and starts the area fade.
-   File 1 JP/US only. */
+/* Moves to the next step, restarts the frame count, loops the chosen scenario's movie and starts the area fade
+   (the screen work at D_003065FC, as func_005D4A70 reads it).
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 static inline void StartFadeOut(NetBootWork *w) {
     w->step++;
     w->frames = 0;
@@ -963,7 +1020,8 @@ static inline void StartFadeOut(NetBootWork *w) {
 }
 
 /* A screen's steps: waits for its menu (unless skipped) to choose 5, plays out for 0x78 frames and returns 1.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 func_005D4A70(void) {
     NetBootWork *w = (NetBootWork *)D_003065FC[0];
 
@@ -1003,17 +1061,18 @@ s32 func_005D4A70(void) {
 
 /* Draws texture tex (when it is set) on the 2D sprite s: one textured rectangle on the screen. The same code as
    draw_title_picture, with this program's addresses.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void Lobby_DrawPicture(s32 tex, Sprite2D *s) {
     if (tex != 0) {
         begin_render_pass_once();
-        flSetRenderState(0xD, 0);
-        flSetRenderState(0x5F, 5);
-        flSetRenderState(0x60, 0);
-        flSetRenderState(0x63, 0);
-        flSetRenderState(0x6C, 0);
+        flSetRenderState(RS_BLEND_OP, 0);
+        flSetRenderState(RS_ALPHA_TEST, 5);
+        flSetRenderState(RS_ALPHA_REF, 0);
+        flSetRenderState(RS_TEX_FILTER, 0);
+        flSetRenderState(RS_ZWRITE, 0);
         flReloadTexture(1, &tex);
-        flSetRenderState(4, tex);
+        flSetRenderState(RS_TEXTURE, tex);
         set_blend_mode(4, 5);
         Sprite2D_DrawTexRectScreen(s);
     }
@@ -1021,12 +1080,14 @@ void Lobby_DrawPicture(s32 tex, Sprite2D *s) {
 
 /* The opening pictures, a step a frame: sets the four pictures up, opens the frame, fades the flash out while it
    widens, lets the colours settle, waits 60 frames; then draws those that are shown.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void DemoWork_StepPictures(NetBootWork *w) {
     s32 i;
 
     switch (w->picStep) {
     case 0:
+        /* Step 0: set the four pictures up. */
         for (i = 0; i < 4; i++) {
             w->itemTex[i] = 0;
             w->visible[i] = 0;
@@ -1053,6 +1114,7 @@ void DemoWork_StepPictures(NetBootWork *w) {
         w->picStep++;
         break;
     case 1:
+        /* Step 1: open the frame. */
         w->items[1].y -= 10;
         w->items[1].h += 20;
         if (w->items[1].h >= 0xA0) {
@@ -1066,6 +1128,7 @@ void DemoWork_StepPictures(NetBootWork *w) {
         }
         break;
     case 2: {
+        /* Step 2: fade the flash out while it widens. */
         s32 a = (w->items[2].color >> 24) & 0xFF;
 
         a -= 0x10;
@@ -1088,6 +1151,7 @@ void DemoWork_StepPictures(NetBootWork *w) {
         break;
     }
     case 3: {
+        /* Step 3: let the colours settle. */
         s32 c = (u8)w->items[0].color - 0x22;
 
         if (c < 0x56) {
@@ -1108,6 +1172,7 @@ void DemoWork_StepPictures(NetBootWork *w) {
         break;
     }
     case 4:
+        /* Step 4: wait 60 frames. */
         w->frames++;
         if (w->frames >= 60) {
             w->picStep++;
@@ -1136,7 +1201,8 @@ typedef struct {
 #define ACCOUNT ((NetAccountPage *)gBrowserState)
 
 /* Sets up the new account fields from the typed ones for the page chosen (loginSave); page 0x52 clears them all.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void BsMcSetupIDPW(void) {
     switch (gBrowserWork->loginSave) {
     case 0xB:
@@ -1177,7 +1243,8 @@ void BsMcSetupIDPW(void);
 
 /* Writes the changed account into the save file (at 0x960 and 0x96B), keeping the old fields to put back if the
    save (SaveNetFileBr) fails.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Account_SaveChanged(void) {
     u8 *file = CNFile;
 
@@ -1226,7 +1293,8 @@ void Account_SaveChanged(void) {
 }
 
 /* Sets the dialog box kind to 4 and stores v in its value field.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void func_005D5B30(s32 v) {
     gBrowserWork->dlgBoxKind = 4;
     gBrowserWork->errorKind = v;
@@ -1238,7 +1306,8 @@ void FriendList_CountName(u8 *, u8 *);
 #ifdef VERSION_F2
 /* For each pending contact row, checks whether the friend list already holds it and updates it; moves on one step
    (refilling the friend timers if any was found).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 FriendList_MergeFound(u8 *w, s8 *s) {
     s32 i;
     s32 found = 0;
@@ -1262,7 +1331,8 @@ s32 FriendList_MergeFound(u8 *w, s8 *s) {
 #else
 /* For each pending contact row, checks whether the friend list already holds it and updates it; moves on one step
    (refilling the friend timers if any was found).
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 FriendList_MergeFound(u8 *w, s8 *s) {
     s32 i;
 
@@ -1285,7 +1355,8 @@ s32 find_first_name_row(void *, u8, char *);
 
 /* Takes in the four players of the match: their comment into the friend list (counting the meeting), or, for a new
    one that MatchPlayer_Get allows, a row of the new-friend list gFoundFriends.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 FriendList_ScanPlayers(void *front, NetFriendStep *s) {
     s8 a;
     s8 b;
@@ -1323,7 +1394,8 @@ s32 FriendList_ScanPlayers(void *front, NetFriendStep *s) {
 }
 
 /* Waits for SaveNetFile_ForLobby and closes the window as it answered; 1 once done.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 FriendList_SaveStep(s32 unused, s8 *state) {
     s32 result;
 
@@ -1350,7 +1422,8 @@ s32 FriendList_SaveStep(s32 unused, s8 *state) {
 }
 
 /* Shows modal message 0x7A, waits 60 frames, closes the modal (id 0x4C) and moves on to the next step.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 show_notice_one_second(s32 unused, s8 *state) {
     switch (state[1]) {
     case 0:
@@ -1381,7 +1454,8 @@ void Cnet_GetLobbyStatusAt(u16, u8 *);
 void Lobby_ReadLobbyJoinedUsers(u16, u8 *);
 void Lobby_CopyExplanation(u16, u8 *);
 /* The lobby list's reply: asks for each lobby's status, name and explanation, or shows the server's message.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void LobbyList_TakeReply(NetResult res) {
     s32 i;
     u8 *lobby;
@@ -1410,7 +1484,8 @@ void Lbs_RefreshLobbyList();
 void wait_request_or_leave();
 void PlazaList_OnResult();
 /* The lobby list screen: asks for the lobbies, waits, then enters the chosen one.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void LobbyList_Step(s8 *w) {
     Loading_DrawPicture();
     w[0x44A] = 1;
@@ -1442,7 +1517,8 @@ void LobbyList_Step(s8 *w) {
 }
 
 /* Opens the plaza list: clears the 30 entries, numbers them and asks the server for them.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void PlazaList_Request(s8 *w) {
     s32 i;
 

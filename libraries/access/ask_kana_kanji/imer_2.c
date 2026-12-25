@@ -1,36 +1,27 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > access > ask kana kanji > imer_2.c */
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): the pool of memory cells its lists are made of.
    C from Monster Hunter's decomp (mh1-xbox, MIT licence, Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imer.c; MH1's names stay; where Outbreak's symbol lists use
-   another name, a #define maps it.
+   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imer.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
-
-#define first_init_5 D_0023B7B0
-#define free_univ D_0023C180        /* the first free cell */
 
 #define CELL_SIZE 0x18
 
-typedef struct BS BS;
-typedef struct KH KH;
-typedef struct KL KL;
-
-struct KL {
-    BS *bs;         /* 0x00 */
-    u16 pri;        /* 0x04 */
-    KH *kh;         /* 0x08 */
-    KL *next;       /* 0x0C */
-};
+#include "access/ime_types.h"
 
 extern u8 mem[72000];
-extern void *free_univ;
+extern void *free_univ; /* the first free cell */
 extern int first_init_5;
 
-/* Links the pool's 3000 cells into the list of free ones.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Sets up the typing engine's own memory pool: 3,000 equal blocks (CELL_SIZE, 24 bytes each) of mem. Each free block
+   holds the place of the next free one, so the free blocks form one chain that alloc_mem takes from. It also clears
+   first_init_5 (MH1's name; nothing here reads it, so its use is not known yet). It runs when the engine starts.
+   Name: ACCESS's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002479D0
 void init_univmem(void) {
     u8 *p;
@@ -43,9 +34,11 @@ void init_univmem(void) {
     first_init_5 = 0;
 }
 
-/* Takes a cell from the pool; 0 when none is left.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Takes one block (24 bytes of memory) off the chain of free blocks in the typing engine's pool. Every record the
+   engine makes (words, clauses, candidates) is one block. Out: the block, or 0 when none is left.
+   Name: ACCESS's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247A90
 void *alloc_mem(void) {
     void *r;
@@ -58,9 +51,11 @@ void *alloc_mem(void) {
     return r;
 }
 
-/* Gives a cell back to the pool.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Gives one block (24 bytes of memory) back to the typing engine's pool, at the front of the chain of free blocks.
+   In: `p`, the block; 0 is ignored.
+   Name: ACCESS's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247AC0
 void free_mem(void *p) {
     if (p != 0) {
@@ -69,9 +64,11 @@ void free_mem(void *p) {
     }
 }
 
-/* Returns a cell for an entry of a candidate list by clause, or 0 when the memory is used up.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Takes a block (24 bytes of memory) from the engine's pool for one entry of a list of candidate lists (KL), which
+   all_kouho uses while it collects every candidate of a clause. Out: the block, or 0 when the pool is full.
+   Name: ACCESS's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247BA0
 KL *alloc_klmem(void) {
     void *r;
@@ -83,9 +80,11 @@ KL *alloc_klmem(void) {
     return 0;
 }
 
-/* Frees a list of candidate lists by clause (not the candidates).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Gives the memory of a list of candidate lists (KL) back to the pool. Only the list's own entries go back; the
+   candidates they lead to stay.
+   Name: ACCESS's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247D30
 void free_klmemlist(KL *l) {
     KL *n;

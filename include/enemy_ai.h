@@ -13,25 +13,7 @@
 #include "object.h"
 #include "capcom/objhead.h"
 #include "reloc_record.h"
-
-/* Giant bee (type 0x6C) and giant spider (0x6D): what they keep past the fields Enemy names, from 0xD00
-   (File 2: 0xD18). They cling to floors, walls and ceilings: refVec is the normal of the surface they hold on to
-   and contact where they touch it. Enemy has these bytes as unnamed fields of other types. */
-typedef struct {
-    u8 pad0[VER(0xD00, 0xD18)];
-    Vec3 refVec;            /* 0xD00: the normal of the surface it clings to */
-    Vec3 contact;           /* 0xD0C: where it touches that surface */
-    f32 alignQuat[4];       /* 0xD18: its alignment to the surface */
-    f32 lowerHeight;        /* 0xD28: the lowest point it may go to (the floor) */
-    f32 upperHeight;        /* 0xD2C: the highest point it may go to (the ceiling) */
-    Vec3 localOfs;          /* 0xD30 */
-    f32 velocity;           /* 0xD3C: its speed up and down while it bobs */
-    f32 acceleration;       /* 0xD40: how that speed changes; it reverses when bounceTimer runs out */
-    s16 bounceTimer;        /* 0xD44 */
-    s16 savedMotion;        /* 0xD46: the motion to restore after turning onto a surface */
-    u8 padD48[0x10];
-    s16 wobbleTimer;        /* 0xD58 */
-} BeeTail;
+#include "bee_tail.h"
 
 /* The giant spider's own state past what Enemy names, from 0xD00 (File 2: 0xD18): the surface it clings to, as the
    bee's, then the heights it may climb between. */
@@ -58,7 +40,7 @@ typedef struct {
     u8 effectCount;         /* 0xCF2: which of its spit effects comes next */
     s8 step3Phase;          /* 0xCF3 */
     u8 response;            /* 0xCF4: how it answers the hit it has taken */
-    u8 unkCF5;              /* 0xCF5 */
+    u8 randomAttack;        /* 0xCF5: 1 while an attack picked at random (QueenLeech_PickRandomAction) is under way */
 } LeechTail;
 
 /* The queen leech (type 0x13) */
@@ -91,10 +73,10 @@ void request_spatial_actor_sound_bank12(DrawObjFull *o, s32 se, s32 unused);
 void set_push_wall(s8 kind, DrawObjFull **actor);
 u8 Enemy_FindFirstPlayerInPlay(Thing *t);
 f32 Coll_GetFloorHeight(const f32 *pos, u8 *kind, s32 want);
-void QueenLeech_InitTailSwing(Enemy *t);
+void QueenLeech_InitJointSwings(Enemy *t);
 void Actor_StartFollowEffect(Thing *t, s8 n);
 void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
-void GMutant_MoveByMotionStep(Thing *t);
+void Enemy_MoveByMotion(Thing *t);
 void Model_SetBoneAngles(Actor *o, u8 node, s16 *ang);
 void QueenLeech_SendActionOnline(Thing *t);
 void QueenLeech_StepJointSwing(Enemy *t, u8 index);
@@ -109,7 +91,7 @@ s32 Char_ClassifyByteBCD(DrawObjFull *o);
 void *Enemy_FindAttacker(Thing *t);
 void Player_CountHit(DrawObjFull *o);
 void Player_ClearFrameCounterD2C(DrawObjFull *o);
-void QueenLeech_ClearHitKind(Thing *t);
+void QueenLeech_ShrugOffHitInPoses(Thing *t);
 s32 QueenLeech_FindPlayerWithin(Thing *t, f32 limit);
 void QueenLeech_ChooseStep(Thing *t);
 s32 QueenLeech_AnswerHit(Thing *t);
@@ -117,7 +99,7 @@ s32 QueenLeech_TryAttack(Thing *t);
 void Shot_Create(DrawObjFull *owner, f32 *matrix, f32 *pos, s16 *rot, s32 item, s32 variant);
 void Actor_SetTrackRestartMarks(DrawObjFull *o);
 
-/* The four directions the bee looks along for a wall (D_006FC250). */
+/* The four directions the bee looks along for a wall (gGiantBeeWallProbes). */
 typedef struct {
     Vec3 offsets[4];
 } WallProbes;
@@ -135,7 +117,7 @@ extern Vec3 D_006FD178;
 extern f32 D_00239E60;
 extern f32 D_00239E64;
 extern f32 D_2492C0;                /* 0.1: File 2's own address of the gamedecl.h one */
-extern WallProbes D_006FC250;
+extern WallProbes gGiantBeeWallProbes;
 extern f32 D_00239CCC;
 extern f32 D_00239E78;
 
@@ -175,7 +157,7 @@ typedef struct {
     u8 id[4];
 } RouteMotions;
 extern RouteMotions D_0023AE18;
-extern void (*D_006FFED0[])(Thing *t);    /* the severed arms' actions */
+extern void (*gSeveredArmsActions[])(Thing *t);    /* the severed arms' actions */
 
 void EvFlag_PutAsOurs(s32 id, s32 on);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
@@ -194,7 +176,7 @@ s32 Enemy_IsPointWithinRange(f32 *a, f32 *b, f32 dist);
 /* What every enemy does each frame */
 void Enemy_UpdateTargetRelation(Thing *t, ActorHead *target);
 void Enemy_DecayKnockDown(Thing *t);
-void enqueue_work_pointer_with_tags2_7(Thing *t);
+void Enemy_AddToHittableList(Thing *t);
 void Enemy_SendChangedMessage(Thing *t, s32 code);
 void Char_RotatedDisplacement(DrawObjFull *o);
 s32 SeveredArms_TakeHit(Thing *t, s32 a);
@@ -241,7 +223,7 @@ void Vec3_Sub(f32 *out, const f32 *a, const f32 *b);
 
 /* The target */
 s8 Enemy_Notices(Thing *t, void *p, s32 range, s32 mode, f32 distance);
-s8 test_actor_target_floor_bit_clear(Thing *t);
+s8 Enemy_BothOnUnmarkedFloor(Thing *t);
 s32 Enemy_IsRunByThisMachine(Thing *t);
 
 #endif

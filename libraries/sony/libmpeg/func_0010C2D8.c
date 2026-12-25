@@ -4,13 +4,18 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
+/* The uncached form of an address (top bits 0x2): writes through it go straight to memory, not into the processor's
+   cache. */
 #define UNCACHED(p) (((unsigned int)(p) & 0x0fffffff) | 0x20000000)
 
 
-/* Divides the decoder's picture memory into the three pictures it keeps while decoding (the one being made and the
-   two it refers back to), each with its brightness part and its two colour parts. In: the nine places to store the
-   addresses, the memory for each part, and the picture's width and height.
+/* Divides the decoder's picture memory among the pictures it keeps while decoding, each with a brightness part and two
+   colour parts. The first two pictures share the start of the memory; the third starts further in. In: `p0` to `p8`,
+   where to store the nine addresses (p0-p2 the first picture's brightness and two colour parts, p3-p5 the second's,
+   p6-p8 the third's); `y`, `cb`, `cr`, the memory for each part; `w`, `h`, the picture's size in dots.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libmpeg/func_0010C2D8.c _initRefImages
@@ -25,6 +30,8 @@ void _initRefImages(int *p0, int *p1, int *p2, int *p3, int *p4, int *p5,
     *p3 = UNCACHED(y);
     *p4 = UNCACHED(cb);
     *p5 = UNCACHED(cr);
+    /* The third starts half a picture in: w * h / 256 is the number of 16-by-16 blocks, so / 512 is half of them; each
+       block takes 384 bytes. */
     n = w * h / 512;
     a = n * 384; a += (int)y;
     b = n * 384; b += (int)cb;

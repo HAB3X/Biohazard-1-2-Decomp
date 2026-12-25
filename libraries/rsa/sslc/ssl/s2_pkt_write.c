@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s2_pkt_write.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_pkt.c).
    ssl2_write: sends application data as SSL 2 records, finishing the handshake first when needed.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/s2_pkt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -73,6 +73,10 @@ int do_ssl_write(SSL *s, char *buf, unsigned int len);
 int do_ssl_write();
 
 #endif
+/* SSL 2: writes application data, finishing the opening exchange first when it is still under way, then sending
+   record after record. Out: the bytes written, or the failing step's answer.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 234 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_pkt.c ssl2_write

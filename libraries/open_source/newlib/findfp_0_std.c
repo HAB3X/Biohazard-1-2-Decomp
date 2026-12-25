@@ -1,10 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -g -fno-builtin
 /* BOTH GAMES | libraries > open source > newlib > findfp_0_std.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/newlib/findfp.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
+   names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "libc/newlib_stdio.h"
@@ -14,7 +13,8 @@
 void std(FILE *, int, int, struct _reent *);
 
 /* Sets one of the C library's standard files to its starting state: empty, with the given mode and file number, and
-   the read, write, seek and close steps to use.
+   the library's own read, write, seek and close functions. In: `ptr`, the file record; `flags`, the mode; `file`, the
+   file number; `data`, the library's working record.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/findfp.c std

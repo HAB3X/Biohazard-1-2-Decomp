@@ -1,5 +1,8 @@
 /* FILE 1 ONLY | game > sound > sound_footstep_f1.c */
-/* GAME.BIN: changing an enemy's motion, with the blend time that suits the change. */
+/* An enemy's footstep sounds, File 1.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -11,18 +14,25 @@
 #include "gamedecl.h"
 #include "crow_actions.h"
 
-/* Things done on frames of a thing's motions (Motion_PassesFrame: whether this step of speed passes
-   frame of layer 0). */
+/* Motion_PassesFrame tells whether this frame's step of the animation (at the given speed) passes the given frame of
+   one layer. */
 s32 Motion_PassesFrame(Thing *t, s32 layer, f32 frame, f32 speed);
 
 void play_footstep_sound(Thing *t, s8 kind);
-/* A footstep on frame: its sound effect by kind (unless def 9), then step sound 9 (kind 4), 4
-   (kind 2) or 2-3 at random.
-   File 1 only. */
+/* Plays an enemy's footstep when its animation passes a frame: first the floor's own footstep effect for the kind of
+   step (none for an enemy of def 9; kind 4 counts as kind 2 here), then a step sound from bank 12: 9 for kind 4, 4
+   for kind 2, else 2 or 3 at random.
+
+   When the game runs it: from an enemy's motion events. In: frame; t, the enemy; kind, the kind of step; speed, the
+   animation's speed. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Sound_PlayFootstep(s32 frame, Thing *t, s32 kind, f32 speed) {
     s32 sound;
 
     if (Motion_PassesFrame(t, 0, frame, speed)) {
+        /* the floor's footstep effect */
         if (t->def != 9) {
             if (kind == 4) {
                 play_footstep_sound(t, 2);
@@ -30,6 +40,7 @@ void Sound_PlayFootstep(s32 frame, Thing *t, s32 kind, f32 speed) {
                 play_footstep_sound(t, kind);
             }
         }
+        /* the step sound */
         if (kind == 4) {
             sound = 9;
         } else if (kind == 2) {

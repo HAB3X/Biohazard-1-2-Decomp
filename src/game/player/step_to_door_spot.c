@@ -1,6 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > player > step_to_door_spot.c */
-/* Bringing a character to the spot in front of a door, and to the right heading, before the door's motion. */
+/* Bringing a character to the spot in front of a door, and to the right heading, before the door's animation.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -12,17 +15,33 @@
 #include "step_to_door_spot.h"
 #include "enums/condition.h"
 
-/* How far a character still has to turn.
-   Both games. */
+/* How far a character still has to turn to reach moveHeading (0x10000 is a full turn).
+   Games: Both games.
+   Versions: Japanese. */
 static inline s16 turn_left(DrawObjFull *o) {
     return (u16)o->moveHeading - (u16)o->rot[1];
 }
 
-/* Brings a character to the spot (moveStart) and heading (moveHeading) from which it goes through a door, a step a
-   call; `how` is 0 when it walks, 1 to slide there, and 2 or 3 with other motions. From near, it turns on the spot
-   while it is moved over (0xF2); from afar it starts to walk (0xF0) and walks the rest along a curve (0xF1). Returns 1
-   when it is there (0xF3).
-   Both games. */
+/* Brings a character to the spot (moveStart) and heading (moveHeading) from which it works a door, a little each call.
+   Within 20 game units (or for `how` 2 and 3) it turns on the spot while it is moved over evenly (at least 6
+   frames): with the walking animation (how 0), 0x2021 (how 2) or 0x1011 (how 3). Further away it first starts to walk
+   (animation 0x2001), then side-steps the rest (0x201B or 0x201C, by which side the spot is on) along a smooth curve
+   while it turns. `how` 1, or status bit 0x80 (File 2 0x20), slides there instead (Char_SlideToDoorSpot).
+   Runs every frame from the door steps (Char_StepDoor, Char_StepDoorMotion and others) until it answers 1. You see the
+   character step up to the door. In: o, the character; how. Out: 1 once it is there, else 0.
+   Name: worked out from what it does.
+
+   Pieces (act[2]): 0 chooses; 0xF0 the walk's start; 0xF1 the curve; 0xF2 the turn on the spot; 0xF3 there.
+   Frames: 30 a second, so each frame moves the walk on twice (speed 2; speed 1 only at 60 a second).
+
+   The `how` 1 cases inside the pieces are never reached: how 1 slides from the start.
+
+   How the games differ: File 2 plays the side-step with a blend of -8 (-16 in danger) over its whole length, and
+   works out the turn speed as if the stick were not used (status bit 0x800000 off); File 1 blends the side-step with
+   a second animation (start_motion_with_second_motion) and keeps 12 frames of it back.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
     Vec3 to;
     Vec3 ahead;
@@ -45,12 +64,14 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
     Vec3 way;
 
     speed = gOptions.halfRate ? 2.0f : 1.0f;
-    o->moveFlags |= 0x4000;
-    o->moveFlags &= ~2;
+    o->moveFlags |= 0x4000; /* movement bit 0x4000: what it does is not known yet */
+    o->moveFlags &= ~2;     /* it may leave its floor */
     if (how == 1 || (o->status & VER(0x80, 0x20))) {
         return Char_SlideToDoorSpot(o);
     }
     switch (o->act[2]) {
+    /* Piece 0: near (under 20 game units) or how 2, 3: turn on the spot while moving over, the turn and the move
+       shared out evenly over the frames the turn takes (at least 6). Further: start walking. */
     case 0:
         ((Vec3 *)o->rootMove)->x = 0.0f;
 ((Vec3 *)o->rootMove)->y = 0.0f;
@@ -103,7 +124,7 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
                     break;
                 }
             }
-            Actor_SetTrackRestartMarks(o);
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             ((Vec3 *)o->rootMove)->x = 0.0f;
 ((Vec3 *)o->rootMove)->y = 0.0f;
 ((Vec3 *)o->rootMove)->z = 0.0f;
@@ -127,19 +148,23 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
             Char_StartMotion(o, 0x2001, 0.0f, -20.0f);
         }
         break;
+    /* Piece 0xF0: the walk's start plays until its mark 0x10 is gone; then the side-step toward the spot, and the turn
+       per frame over its length. */
     case 0xF0:
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         if (o->motionTracks[0].event & 0x10) {
             break;
         }
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         ahead.x = Angle_Sin16(o->moveHeading);
         ahead.z = Angle_Cos16(o->moveHeading);
         ahead.y = 0.0f;
         to.x = o->moveStart[0] - o->pos[0];
         to.y = o->moveStart[1] - o->pos[1];
         to.z = o->moveStart[2] - o->pos[2];
-        ((f32 *)&to)[1] = 0.0f; /* match: and [2] below: through the array, which keeps the vector in place */
+        /* Flat: the height left out. Code note (match): this and [2] below through the array, which keeps the vector
+           in place. */
+        ((f32 *)&to)[1] = 0.0f;
         flvecNormalize(&to.x);
         heading = flConvertRtoS(flArcTan2(to.x, ((f32 *)&to)[2]));
         t = flAbs(flvecInnerProduct(&to.x, &ahead.x));
@@ -164,6 +189,8 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
         o->easeHeading = turn_left(o) / o->timer3;
         *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
         break;
+    /* Piece 0xF1: turn a little and move along a smooth (Hermite) curve from where it started to the spot; when the
+       animation ends, it is there. */
     case 0xF1:
         if (o->timer3 != 0) {
             o->timer3--;
@@ -205,9 +232,10 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
 ((Vec3 *)o->rootMove)->y = 0.0f;
 ((Vec3 *)o->rootMove)->z = 0.0f;
         break;
+    /* Piece 0xF2: turn and move by the even shares until the frames run out; then it is there. */
     case 0xF2:
         if (o->timer3-- != 0) {
-            Actor_AdvanceMotionTracks(o, 1.0f);
+            Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
             ((Vec3 *)o->rootMove)->x = 0.0f;
 ((Vec3 *)o->rootMove)->y = 0.0f;
 ((Vec3 *)o->rootMove)->z = 0.0f;
@@ -218,6 +246,7 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
             break;
         }
         /* fall through */
+    /* Piece 0xF3: put it exactly on the spot and heading. */
     case 0xF3:
         *(Vec3 *)o->pos = *(Vec3 *)o->moveStart;
         o->rot[1] = o->moveHeading;

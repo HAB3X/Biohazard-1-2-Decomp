@@ -93,3 +93,8 @@ Save_GetTallyPercents = 0x00350A70; // type:func
 Score_GetTimeFactorF2 = 0x00350DC0; // type:func
 // src: BEHAVIOUR calls release_effect_movie and returns its value (blind reading round 3)
 Effect_ReleaseMovieF2 = 0x00344AD0; // type:func
+gResultsTimeMarked = 0x0038AE26; // guess
+gResultsPointsMarked = 0x0038AE25; // guess
+gResultsRankNo = 0x0038AE27; // guess
+gResultsPointsTotal = 0x0038ADD4; // guess
+Unlocks_CheckAll = 0x003512D0; // type:func guess

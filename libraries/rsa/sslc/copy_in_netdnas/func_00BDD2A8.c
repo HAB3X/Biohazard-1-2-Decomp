@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BDD2A8.c */
 /* netdnas: sends a control command to a certificate lookup's method. Adapted from SSLeay 0.9.1b,
    crypto/x509/x509_lu.c (X509_LOOKUP_ctrl). licence: ssleay (see THIRD_PARTY.md)
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -64,6 +65,10 @@
 
 /* likely: X509_LOOKUP_ctrl (high; same instructions as nethttp's X509_LOOKUP_ctrl; name held: already a symbol of
    the game) */
+/* Sends a command to a certificate look-up, through its way's own function. Out: its answer; 1 when the way has no
+   such function; -1 when there is no way.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD2A8.c func_00BDD2A8
 int func_0070C9B8(X509_LOOKUP *ctx, int cmd, char *argc, long argl, char **ret) {
     if (ctx->method == 0) {

@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_LOOKUP_new: allocates a lookup for a method and runs the method's constructor. Derived from SSLeay / OpenSSL
    (notice below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/x509/x509_lu.c (X509_LOOKUP_new).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -66,6 +67,10 @@
 #include "nethttp/sslc/mem.h"
 #include "http/certificate_store.h"
 
+/* Makes a certificate look-up record for a given way of looking up (file or folder). Out: the record, or nothing
+   with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD190.c func_00BDD190
 X509_LOOKUP *X509_LOOKUP_new(X509_LOOKUP_METHOD *method) {
     X509_LOOKUP *lookup = R_malloc(sizeof(*lookup));

@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA2868_2.c */
 /* NETHTTP.BIN: library code: scefd_puts.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA2868.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/stack.h"
 
@@ -50,6 +51,9 @@ typedef struct bio_st {
 
 extern int scefd_write(BIO *b, char *data, int len);
 
+/* Writes a text to a channel for this console's files.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA2868.c func_00BA2868
 int scefd_puts(BIO *b, char *str) {
     return scefd_write(b, str, strlen_call(str));

@@ -10,11 +10,11 @@
    File 2 only. */
 static inline void pick_aim_height(DrawObjFull *o) {
     if (flAbs(o->aimPitch) <= 0x1555) {
-        o->unkBCA[3] = 1;
+        o->aimHeight = 1;
     } else if (o->aimPitch > 0) {
-        o->unkBCA[3] = 0;
+        o->aimHeight = 0;
     } else {
-        o->unkBCA[3] = 2;
+        o->aimHeight = 2;
     }
 }
 
@@ -43,7 +43,7 @@ void Char_StepRowOfBlows(DrawObjFull *o) {
         return;
     }
     pick_aim_height(o);
-    times = D_007293F8[o->unkBCA[3]];
+    times = D_007293F8[o->aimHeight];
     if (o->act[2] >= 2 && o->act[2] < 0x14) {
         event = o->touched;
         if (event != 0) {
@@ -71,7 +71,7 @@ void Char_StepRowOfBlows(DrawObjFull *o) {
         o->fired = 1;
     case 1:
         o->act[2]++;
-        switch (o->unkBCA[3]) {
+        switch (o->aimHeight) {
         case 1:
             Char_StartMotionRef(o, 0.0f, 10.0f, D_0071E028);
             break;
@@ -102,7 +102,7 @@ void Char_StepRowOfBlows(DrawObjFull *o) {
     case 4:
         o->act[2]++;
         o->contactFlags |= 1;
-        switch (o->unkBCA[3]) {
+        switch (o->aimHeight) {
         case 1:
             Char_StartMotionRef(o, 0.0f, 10.0f, D_0071E030);
             break;
@@ -120,7 +120,7 @@ void Char_StepRowOfBlows(DrawObjFull *o) {
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) == 1) {
             func_00557680(o);
         }
-        if (o->unkBCA[3] == 2) {
+        if (o->aimHeight == 2) {
             o->actionFlags |= 2;
             Curve_SetOwnerMatrixF2(D_003967EC[o->handItem].model, (CurveRef *)D_007327A0, ((SecondMotion *)o)->at);
         }
@@ -135,7 +135,7 @@ void Char_StepRowOfBlows(DrawObjFull *o) {
     case 7:
         o->act[2]++;
         o->contactFlags |= 1;
-        switch (o->unkBCA[3]) {
+        switch (o->aimHeight) {
         case 1:
             Char_StartMotionRef(o, 0.0f, 10.0f, D_0071E038);
             break;
@@ -174,7 +174,7 @@ void Char_StepRowOfBlows(DrawObjFull *o) {
         break;
     case 20:
         o->act[2]++;
-        Char_StartMotion(o, o->unkBCA[3] + 0x300B, 0.0f, 6.0f);
+        Char_StartMotion(o, o->aimHeight + 0x300B, 0.0f, 6.0f);
         break;
     case 21:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
@@ -213,7 +213,7 @@ void Char_StepSingleShot(DrawObjFull *o) {
     case 20:
         o->fired = 1;
         o->motionSpeed = 1.0f;
-        Char_StartMotion(o, D_006F17BA[D_006E5945[(u16)o->weaponKind].kind][o->unkBCA[3]], 0.0f, 4.0f);
+        Char_StartMotion(o, D_006F17BA[D_006E5945[(u16)o->weaponKind].kind][o->aimHeight], 0.0f, 4.0f);
         Actor_SetTrackRestartMarks(o);
         o->act[2]++;
         break;
@@ -259,7 +259,7 @@ void Char_StepSingleShot(DrawObjFull *o) {
         o->act[2]++;
         o->contactFlags |= 1;
         row = o->act[1] == 0xB ? 6 : 9;
-        Char_StartMotion(o, D_006F17C4[row][o->unkBCA[3]], 0.0f, 10.0f);
+        Char_StartMotion(o, D_006F17C4[row][o->aimHeight], 0.0f, 10.0f);
         break;
     case 23:
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
@@ -313,14 +313,14 @@ void Char_StepAimWhileWalking(DrawObjFull *o) {
     style = D_006E5945[(u16)o->weaponKind].kind;
     flags = gWeapons[(u16)o->weaponKind].flags;
     tracked = flags & 2;
-    height = o->unkBCA[3];
+    height = o->aimHeight;
     if (tracked) {
         if (o->aimPitch == 0) {
-            o->unkBCA[3] = 1;
+            o->aimHeight = 1;
         } else if (o->aimPitch > 0) {
-            o->unkBCA[3] = 0;
+            o->aimHeight = 0;
         } else {
-            o->unkBCA[3] = 2;
+            o->aimHeight = 2;
         }
     } else {
         pick_aim_height(o);
@@ -342,7 +342,7 @@ void Char_StepAimWhileWalking(DrawObjFull *o) {
                 advance_track_and_extract_motion(o, 0, 1.0f);
             }
         } else {
-            Char_StartMotion(o, D_006F17B2[style][o->unkBCA[3]], 0.0f, 10.0f);
+            Char_StartMotion(o, D_006F17B2[style][o->aimHeight], 0.0f, 10.0f);
         }
         Actor_SetTrackRestartMarks(o);
         o->act[2]++;
@@ -359,7 +359,7 @@ void Char_StepAimWhileWalking(DrawObjFull *o) {
         func_005A8320(o);
         Char_StopAtTarget(o);
         Room_ClearUnusedScratch(o);
-        if (o->unkBCA[3] != height) {
+        if (o->aimHeight != height) {
             o->act[2] = 10;
         }
         break;
@@ -377,7 +377,7 @@ void Char_StepAimWhileWalking(DrawObjFull *o) {
             }
             advance_track_and_extract_motion(o, 0, 1.0f);
         } else {
-            Char_StartMotion(o, D_006F17B2[style][o->unkBCA[3]], 0.0f, 10.0f);
+            Char_StartMotion(o, D_006F17B2[style][o->aimHeight], 0.0f, 10.0f);
         }
         o->status |= 0x80000000;
         func_00631C50(o);

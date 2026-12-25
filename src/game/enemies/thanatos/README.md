@@ -38,6 +38,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Thanatos_Hurt` | Sets bit 4 of byte 0x45 of the actor's enemy set, saves its word at 0x11C and runs the handler for its current substate |
 | `Thanatos_Flinch` | Reacts to a hit: starts a motion chosen by byte 0xB1F (turning the actor around when one motion had passed frame 40), then plays it and hands over to the next ... |
 | `Thanatos_ReactToHit` | Reacts to a hit: starts a motion chosen by byte 0xB1F (turning the actor around when one motion had passed frame 40), then plays it and hands over to the next ... |
+| `Thanatos_ShowModelParts` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Thanatos_StartAction4Or7` | Puts the actor in action 7 or 4 (0xB in File 2) by its definition |
 | `Thanatos_StaggerAndHold` | Plays stagger motions 0xC and 0x13, holds motion 0x19 for a difficulty-scaled duration, and recovers in 0x18 |
 
@@ -47,6 +48,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
+| `Identity_S16` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Thanatos_SetUp` | Action 0, setting up: runs the function of its current step |
 | `Thanatos_Hidden` | Action 10: hides it and takes it out of play |
 | `Thanatos_Roam` | Action 1, walking its route: runs the function of its current step |
@@ -54,12 +56,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Thanatos_GoToNextRoom` | Action 8, heading for the next room: runs the function of its current step |
 | `Thanatos_ComeIntoRoom` | Action 9, coming into a room: takes it out of play and runs the function of its current step |
 | `Thanatos_PlaceAtRoomEntry` | Puts it where it comes into the room: in rooms 0x51, 0x53, 0x56 and 0x5B at a fixed place and heading, returning 1 in 0x53 and 0x5B while event flag 0x3E or ... |
-| `Thanatos_BurstIntoRoom` | Action 9, step 1: comes into room 0x53 or 0x5B. From frame 26 of the motion it sets the room's event flag (0x3E or 0x6C) and shakes the camera; after the ... |
+| `Thanatos_BurstIntoRoom` | Action 9, step 1: comes into room 0x53 or 91 |
 | `turn_yaw_quarter_in_frame_window` | Between frames 240 and 770 of the motion D_0070950A[0], turns it a quarter turn and clears the turn of bone 1 |
 | `forward_actor_6f18a0_one` | Online, tells the others about this frame's event (unkC36) |
 | `Thanatos_WaitIfNotRoomOwner` | When another player's console runs this enemy, makes it wait (action 5) for a random time and returns 1; else returns 0 |
 | `func_006C4DA0` | Whether bit 0x40 of byte 0x143 is set |
+| `test_actor_6f18a0_target_class_is_one` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Thanatos_SlideToSavedSpot` | Action 4: slides to a saved place over 20 frames (position and heading in equal parts), walking when it is near and in motion 4 when it is far, then goes back ... |
+| `Thanatos_Update` | Written this way so it rebuilds the original exactly; the game plays the same |
 
 ### [thanatos_attack_f1.c](thanatos_attack_f1.c)
 
@@ -69,6 +73,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Thanatos_WaitStep` | Plays the actor's current motion, waits out its timer and the end of the animation, then branches on the result of Thanatos_CompareFloorWithDoor: starts the ... |
 | `Thanatos_Attack` | Runs the handler for the actor's sub-action and sets player flag 0x50 |
+| `Thanatos_StrikeStep` | Action 2, steps 0, 1 and 3: strikes at its target with the step's motion (D_0023B2C0), turned toward it first when it is out of view, setting its two strike ... |
 | `Thanatos_IsPathToTargetBlocked` | Tells whether something blocks the line from the actor to its current target (gThanatosTarget) |
 
 ### [thanatos_count_apart_frames.c](thanatos_count_apart_frames.c)
@@ -77,6 +82,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Thanatos_Chase` | Copies the target's position into the actor and runs the handler for its substate; calls the exit step when it has no target |
 | `Thanatos_CountTargetApartFrames` | Counts up how long the two sides have stood in different zones of the room (rooms 0x50 and 0x56 only) and clamps the count to three seconds |
+
+### [thanatos_door_breakthrough_f2.c](thanatos_door_breakthrough_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Thanatos_StepDoorBreakthroughF2` | Thanatos comes into the room |
 
 ### [thanatos_get_room_floor_band.c](thanatos_get_room_floor_band.c)
 
@@ -97,8 +110,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Thanatos_JumpInRoomStep` | A jump step (act[2] 0xFF, 0 to 5): starts motion 0xE, and in room 0x50 or 0x56 leaps forward (15 or 8 units a frame, 24 or 20 up, slowed by 4 or 3 a frame) ... |
+| `Thanatos_JumpInRoomStep` | A jump step (act[2] 0xFF, 0 to 5): starts motion 0xE, and in room 0x50 or 0x56 leaps forward (15 or 8 game units a frame, 24 or 20 up, slowed by 4 or 3 a ... |
 | `Thanatos_JumpHigherInRoomStep` | As Thanatos_JumpInRoomStep with a higher jump: 45 or 55 up at first (by the step of its route, 0xD88), falling 3 a frame, and it holds its pose as it lands |
+
+### [thanatos_leap_into_room.c](thanatos_leap_into_room.c)
+
+| Function | What it does |
+|---|---|
+| `Thanatos_LeapIntoRoom` | Thanatos leaps into the room |
 
 ### [thanatos_pick_calm_action.c](thanatos_pick_calm_action.c)
 
@@ -129,9 +148,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Thanatos_PickActionFromTable` | Picks his next action from a table, by chance, by his variant and by whether his target is within 300 units |
-| `Thanatos_StepWalkAboutB` | Walks from nav point to nav point; every 30 frames he looks for a target, and picks an action when there is one |
-| `Thanatos_StepRunAboutB` | Runs from nav point to nav point until his time is up |
-| `Thanatos_StepGoAfterTargetB` | Goes after his target, along the nav points while something is between them, and strikes in reach |
+| `Thanatos_ScriptedPatrolWalkStep` | Walks from nav point to nav point; every 30 frames he looks for a target, and picks an action when there is one |
+| `Thanatos_ScriptedRouteAheadStep` | Runs from nav point to nav point until his time is up |
+| `Thanatos_ScriptedChaseWalkStep` | Goes after his target, along the nav points while something is between them, and strikes in reach |
 | `Thanatos_StepRunAfterTargetB` | Runs after his target for 240 frames, or until he is close to it |
 
 ### [thanatos_set_motion.c](thanatos_set_motion.c)
@@ -140,14 +159,21 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Thanatos_SetMotion` | Starts motion from frame start, blending by blend, with each layer's motion bank as variation set has it |
 
+### [thanatos_should_leave_f1.c](thanatos_should_leave_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Thanatos_ShouldLeaveForTarget` | Decides whether Thanatos should jump to another level of the room |
+
 ### [thanatos_start_and_drop_in_f2.c](thanatos_start_and_drop_in_f2.c)
 
 **File 2 only.**
 
 | Function | What it does |
 |---|---|
-| `Thanatos_StartF2` | Starts him as his set says: in the room, waiting to drop in, to come in, or hidden |
-| `Thanatos_StepDropIn` | Waits, leaps down into the room, lands and begins to choose what to do; the door's flag is set as he comes |
+| `Thanatos_Init` | Starts him as his set says: in the room, waiting to drop in, to come in, or hidden |
 
 ### [thanatos_strike_and_die_f2.c](thanatos_strike_and_die_f2.c)
 
@@ -155,14 +181,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Thanatos_TryStrikePlayer` | Sometimes goes for a player at once: its target when that one stands over 100 units above or below it, else the first in its list it can go for, less often ... |
 | `Thanatos_StepDieB` | Dies: marks its set, plays its fall, turned round when it was in the middle of a turn, then its last motion; after a second and a half it sets the event flag ... |
 
-### [thanatos_strike_step.c](thanatos_strike_step.c)
+### [thanatos_strike_step_f2.c](thanatos_strike_step_f2.c)
+
+**File 2 only.**
 
 | Function | What it does |
 |---|---|
-| `Thanatos_StrikeStep` | Action 2, steps 0, 1 and 3: strikes at its target with the step's motion (D_0023B2C0), turned toward it first when it is out of view, setting its two strike ... |
+| `Thanatos_StrikeStepF2` | Action 2, steps 0, 1 and 3: Thanatos strikes at its target |
 
 ### [thanatos_turn_and_wait_f1.c](thanatos_turn_and_wait_f1.c)
 
@@ -171,7 +198,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Thanatos_TurnAndWaitStep` | Action 1, step 1: turns round with motion 7, then waits for a target (action 5) |
-| `func_006C0840` | Starts action 7 (sub-step 0xFF) at the place and heading it has saved (0xD14, 0xD4C) |
+| `func_006C0840` | Starts action 7 (piece 0xFF) at the place and heading it has saved (0xD14, 0xD4C) |
 | `Thanatos_IsRouteSetToSavedPlace` | Whether its route point (goalPos) is the place saved at 0xD14 |
 | `Thanatos_IsRouteSetToDoor` | Whether its route point (goalPos) is where to stand for the door it is heading for (0xABC) |
 | `Thanatos_Wait` | Action 5, waiting: goes for a target as soon as it has one, else runs the function of its current step |
@@ -201,7 +228,7 @@ Drafts that do not match the game yet: `Thanatos_CompareFloorWithDoor`.
 
 | Function | What it does |
 |---|---|
-| `Thanatos_UpdateB` | Runs one frame: its target and how far it is, a hit it takes, the action, its movement, its sounds and its head, and what the others are told |
+| `Thanatos_UpdateScripted` | Runs one frame: its target and how far it is, a hit it takes, the action, its movement, its sounds and its head, and what the others are told |
 
 ### [thanatos_walk_steps_f2.c](thanatos_walk_steps_f2.c)
 

@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    rc2_cbc_init_key: sets up RC2-CBC: keeps the IV and expands the key with the context's effective bit count, or the
    key length in bits. Derived from SSLeay / OpenSSL (notice below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from OpenSSL_0_9_2b, crypto/evp/e_cbc_r2.c (rc2_cbc_init_key). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -72,6 +73,10 @@ extern void *memcpy(void *dest, const void *src, u32 length);
 
 extern void RC2_set_key(u16 *schedule, s32 keyLength, const u8 *key, s32 effectiveBits);
 
+/* Sets RC2 up with a key and a starting value; the working record's spare number gives the key's effective strength
+   in bits.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB28A8.c func_00BB28A8
 void rc2_cbc_init_key(CipherState *ctx, const u8 *key, const u8 *iv, s32 encrypt) {
     u16 *schedule = ctx->algorithmData;

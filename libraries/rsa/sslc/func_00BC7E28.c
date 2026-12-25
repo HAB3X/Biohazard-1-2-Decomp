@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    ssl23_get_cipher: cipher u of the combined list, SSL 3's first.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC7E28.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -13,6 +14,9 @@ extern int ssl3_num_ciphers(void);
 
 extern SSL_CIPHER *ssl3_get_cipher(unsigned int u);
 
+/* Gives one cipher choice by its place in the joint list: SSL 3's first, then SSL 2's.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC7E28.c func_00BC7E28
 SSL_CIPHER *ssl23_get_cipher(unsigned int u) {
     unsigned int uu = ssl3_num_ciphers();

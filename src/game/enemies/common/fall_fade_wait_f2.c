@@ -1,6 +1,11 @@
 /* FILE 2 ONLY | game > enemies > common > fall_fade_wait_f2.c */
-/* GAME.BIN, File 2: action handlers of enemies that fall, fade out, wait or start an attack, between 0x654000 and
-   0x6F8000. */
+/* Three enemy actions, File 2: a fall, a fade-out, and idling with a random animation. Which enemies use them is not
+   known yet; the fade-out sits in the action table D_007201B0 of the family in enemy_action_steps_f2.c.
+
+   An action is what the enemy is doing; it runs in numbered pieces (act[2]), one piece after another.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "ver.h"
 #include "actor_f2.h"
@@ -11,29 +16,43 @@
 
 s32 Actor_AdvanceMotionTracks(ActorF2 *a, f32 speed);
 void Actor_SetTrackRestartMarks(ActorF2 *a);
-void func_006F7500(ActorF2 *a, s32 motion, f32 start);
+/* Starts animation "motion" for the enemy from frame "start", unless it already plays it (player_37_f2.c). */
+void Enemy_SetMotion(Enemy *t, s32 motion, f32 start);
 void Enemy_SendChangedMessage(ActorF2 *a, s32 cmd, s32 slot, s32 val);
 s32 Enemy_PickTarget(ActorF2 *a, s32 range);
 void Enemy_GoAfterTarget(ActorF2 *a);
 void Enemy_PickNextIdleStep(ActorF2 *a);
 
-/* Action handler of a fall: step 0 starts motion 0x1A and takes the fall's acceleration from D_249198; steps 1 and 2
-   add the fall speed (0xD1C) to the actor's height, down to the floor at 0xD28. Step 1 starts motion 7 when the
-   animation ends and step 2 goes to action 1 step 8 once the speed reaches 1.
-   File 2 only. */
+/* An enemy falls to the floor.
+
+   What the player sees: the enemy drops, ever faster, and lands.
+   When the game runs it: once a frame while the enemy is in this action.
+   In: a, the enemy. Out: nothing; at the end it goes to action 1 (moving about), step 8.
+
+   Its up-down speed (unkD1C) is added to its height each frame, and the speed itself grows by the same amount each
+   frame (unkD0, set from D_249198), so the fall speeds up. Its height never goes below the floor (unkD20[2]).
+
+   The pieces, by the number in act[2]:
+        0  start the falling animation (0x1A) and set how fast the fall speeds up
+        1  fall; when the animation ends, start animation 7
+        2  fall on; once the up-down speed has grown to 1 or more, go to action 1, step 8
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_RunFallAction(ActorF2 *a) {
     f32 lim;
 
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
-        a->unkD0 = D_249198;
+        a->act[2]++; /* on to the next piece */
+        a->unkD0 = D_249198; /* the speed-up of the fall, each frame (unkCC, unkD0, unkD4: across, up-down, along) */
         a->unkCC = 0;
         a->unkD4 = 0;
-        func_006F7500(a, 0x1A, 20.0f);
-        Actor_SetTrackRestartMarks(a);
+        Enemy_SetMotion((Enemy *)a, 0x1A, 20.0f);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
+        /* Add the fall speed to its height and the speed-up to the fall speed; stop at the floor. */
         a->pos[1] = a->pos[1] + a->unkD1C;
         a->unkD1C = a->unkD1C + a->unkD0;
         lim = a->unkD20[2];
@@ -41,12 +60,13 @@ void Enemy_RunFallAction(ActorF2 *a) {
             a->pos[1] = lim;
         }
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) == 1) {
-            a->act[2]++;
-            func_006F7500(a, 7, 20.0f);
-            Actor_SetTrackRestartMarks(a);
+            a->act[2]++; /* on to the next piece */
+            Enemy_SetMotion((Enemy *)a, 7, 20.0f);
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         }
         break;
     case 2:
+        /* The same fall as piece 1. */
         a->pos[1] = a->pos[1] + a->unkD1C;
         a->unkD1C = a->unkD1C + a->unkD0;
         lim = a->unkD20[2];
@@ -56,27 +76,40 @@ void Enemy_RunFallAction(ActorF2 *a) {
         if (!(a->unkD1C < 1.0f)) {
             Enemy_EnterActionStep(a, 1, 8);
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
 
-/* Fade-out action handler: step 0 clears the health and sets a timer of 60 ticks (over gFrameStep), step 1 fades the
-   actor's alpha while it runs and then sets its set's byte 0x2A to 4 and goes to action 5 step 3, or, unless byte 0xC55
-   is set and the variant byte at 5 is 1, to 1 and step 0.
-   File 2 only. */
+/* An enemy fades out.
+
+   What the player sees: over one second the enemy becomes see-through and is gone.
+   When the game runs it: once a frame while the enemy is in this action.
+   In: a, the enemy. Out: nothing.
+
+   At the end the enemy goes into hiding: action 5 (hidden, waiting to come back). Its "hidden step" says how far a
+   hidden enemy has got towards coming back; the enemy keeps it (unkC48), so does the room's record of it
+   (gEnemySets), and the other players are told (message 0x32: an enemy's hidden step changed). Variant 1 with unkC55
+   set (what unkC55 is is not known yet) goes to hidden step 4 and action 5, step 3 (Enemy_StepHidden). Every other
+   enemy goes to hidden step 1 and action 5, step 0 (Enemy_HiddenWaitForRespawn: it waits to come back).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_RunFadeOutAction(ActorF2 *a) {
     s16 left;
     s32 time;
     s32 slot;
 
-    a->noHitTimer = 0xFF;
-    a->moveFlags |= 4;
+    /* Every frame: nothing can hit it, and players' aim (flag 1) and partners (0x200) skip it; what flag 0x100 does is
+       not known yet. */
+    a->noHitTimer = NO_HIT_FOREVER;
+    a->moveFlags |= 4; /* movement flag 4, for this frame: nothing can hit it */
     a->enemyFlags |= 0x301;
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
-        a->hp = 0;
+        /* Piece 0: no health; one second (60 frames of game time) for the fade. */
+        a->act[2]++; /* on to the next piece */
+        a->hp = 0; /* no health left */
         time = 0x3C / gFrameStep;
         a->timer3 = time;
         a->timer1 = time;
@@ -92,7 +125,7 @@ void Enemy_RunFadeOutAction(ActorF2 *a) {
                 Enemy_SendChangedMessage(a, 0x32, slot, 4);
                 Enemy_ChangeAction(a, 5, 3);
             } else {
-                ((ActorAltF2 *)a)->unkBBB = 0;
+                ((ActorAltF2 *)a)->unkBBB = 0; /* not known yet */
                 a->unkC48 = 1;
                 slot = a->set;
                 gEnemySets[slot].hiddenStep = 1;
@@ -100,27 +133,42 @@ void Enemy_RunFadeOutAction(ActorF2 *a) {
                 Enemy_ChangeAction(a, 5, 0);
             }
         } else {
+            /* how see-through it is: from solid (255) down to 0 as the time runs out */
             a->unkCE7 = (a->timer1 * 0xFF) / a->timer3;
         }
         break;
     }
-    Actor_AdvanceMotionTracks(a, 1.0f);
+    Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
 }
 
-/* The idle steps of Crow_IdleLookout (player_9_f2.c) with motion 5 or 0x1B at random.
-   File 2 only. */
+/* An enemy stands idle, playing one of two idle animations (numbers 5 and 0x1B) picked at random, until it notices
+   someone to go after.
+
+   When the game runs it: once a frame while the enemy is in this step.
+   In: a, the enemy. Out: nothing.
+
+   The pieces, by the number in act[2]:
+        0  start the animation
+        1  play it. With timer3 set (something has already set it on a target), go after the target at once. When
+           the animation ends, pick the next idle step. When it notices a target, wait a short random time (piece 2)
+        2  after the wait: go after the target if it still notices one; else back to piece 1
+
+   Crow_IdleLookout (player_9_f2.c) has the same pieces.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_IdleRandomMotion(ActorF2 *a) {
     s16 left;
 
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         if (random_number(1) & 1) {
-            func_006F7500(a, 5, 0.0f);
+            Enemy_SetMotion((Enemy *)a, 5, 0.0f);
         } else {
-            func_006F7500(a, 0x1B, 0.0f);
+            Enemy_SetMotion((Enemy *)a, 0x1B, 0.0f);
         }
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
         if (a->timer3 != 0) {
@@ -131,9 +179,10 @@ void Enemy_IdleRandomMotion(ActorF2 *a) {
             Enemy_PickNextIdleStep(a);
             break;
         }
+        /* 0xFA (250): how much interest someone must hold to be picked (Enemy_PickTarget) */
         if (Enemy_PickTarget(a, 0xFA) != 0) {
-            a->act[2]++;
-            a->timer0 = Enemy_RollWaitFrames(a->unkCA2);
+            a->act[2]++; /* on to the next piece */
+            a->timer0 = Enemy_RollWaitFrames(a->unkCA2); /* unkCA2: which row of wait times to roll from */
         }
         break;
     case 2:
@@ -150,7 +199,7 @@ void Enemy_IdleRandomMotion(ActorF2 *a) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     }
 }

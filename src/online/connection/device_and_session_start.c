@@ -2,7 +2,9 @@
 /* Start-up of the network devices (loading the IOP modules and reading the device list, blocking), and the start of
    the peer-to-peer session of an online game (CngNetMcsP2PInit, CngSessionStart_online).
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/net/netdev12.c. */
+   contributors; LICENSES/borrowed-mh1.txt): src/main/net/netdev12.c.
+   Games: Both games.
+   Versions: Japanese. */
 #include "capcom/types_4.h"
 
 #include "cngnet.h"
@@ -13,17 +15,27 @@
 void module_load_00232F60();
 
 
-/* Sets up the network devices at start-up: resets all network settings, loads the AVE TCP module, copies Sony's
-   device list into the device table when its module is loaded, loads the USB device searcher, binds its RPC
-   server and reads the device list. Waits for each step. Returns 0.
-   Both games. */
+/* DeviceModuleInitialize_blocking: gets the network devices ready when the online side starts. The game waits while
+   it runs.
+
+   It resets the saved network settings and the device choice, loads the network program itself (AVE's TCP module),
+   notes Sony's own network adaptor in the device table if its driver is loaded, loads the small program that looks
+   for USB network devices, links to it, and reads which devices are plugged in. Out: always 0.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00233A00
 int DeviceModuleInitialize_blocking(void) {
+    /* Clear the saved settings and the device choice. */
     InetSramInitialize();
     DeviceSelectInitialize();
     Device_driver_rollbacked = 0;
     Device_get_usb_id_r_no = 0;
+    /* Load the network program, with no arguments (lit_347_0036CE08 is an empty text). */
     module_load_00232F60(INET_AVETCP_LOCATION, 1, lit_347_0036CE08, 0, 0);
+    /* lit_456_0036CE10 is "dev9", the driver of the slot Sony's network adaptor sits in: when it is loaded, the
+       adaptor goes in the device table. */
     if (0 <= sceSifSearchModuleByName(lit_456_0036CE10)) {
         DeviceWork[NET_DEV_SCE_SLOT].type = Sce_device_list[0];
         DeviceWork[NET_DEV_SCE_SLOT].driver = Sce_device_list[1];
@@ -31,16 +43,22 @@ int DeviceModuleInitialize_blocking(void) {
         DeviceWork[NET_DEV_SCE_SLOT].productId = Sce_device_list[3];
         DeviceWork[NET_DEV_SCE_SLOT].vendor = (char *)Sce_device_list[5];
         DeviceWork[NET_DEV_SCE_SLOT].product = (char *)Sce_device_list[6];
-        DeviceWork[NET_DEV_SCE_SLOT].status = 0x21;   /* meaning unknown (unknowns.tsv) */
+        DeviceWork[NET_DEV_SCE_SLOT].status = 0x21;   /* what 0x21 says is not known yet (unknowns.tsv) */
     }
+    /* Load the USB device searcher and link to it: 0x01270010 is the number it answers calls on. Then read which
+       devices are plugged in. */
     module_loadhigh(INET_USBSRCH_LOCATION, 0, 0, 0, 0);
     bind_rpc_blocking(Search_sif, 0x01270010);
     DeviceUpdateStatus();
     return 0;
 }
 
-/* Sets up the three message buffers of a peer-to-peer session (8 KiB each) and resets its state.
-   Both games. */
+/* CngNetMcsP2PInit: gets the link between the players' consoles ready for a new online game: three empty message
+   stores of 8 KB each (received, to send, and received for the game), state 0, and "which player am I" not yet known
+   (-1). In: p, the link's notes.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. File 2 first runs mcsls_preinit. */
 // src: MH1 0x0022E2D0
 void CngNetMcsP2PInit(CNGP2P *p) {
 #ifdef VERSION_F2
@@ -58,9 +76,16 @@ void CngNetMcsP2PInit(CNGP2P *p) {
 /* match: common subexpressions off: with them on, InetGame's two bytes are read once and kept in registers. */
 #pragma push
 #pragma opt_common_subs off
-/* CngSessionStart_online: in-game network library, session start online.
-   Joins the session the server set up: the members in order, ourselves, and the mcs session on its socket.
-   Both games. */
+/* CngSessionStart_online: starts the online game's session once the lobby server has put the players together (Cng:
+   in-game network library).
+
+   In: p, the link's notes. It starts the clocks, switches the online library on, notes how many players there are
+   and which one this console is (InetGame's two bytes), sets the order of play, makes this console the host if it is
+   player 0, starts the session on the game's connection and marks the link as running (state 3).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0022E350
 void CngSessionStart_online(CNGP2P *p) {
     int i;

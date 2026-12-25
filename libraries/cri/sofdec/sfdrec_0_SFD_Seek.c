@@ -2,11 +2,13 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdrec_0_SFD_Seek.c */
 /* CRI Sofdec seeking (SFSEE): starting at another time.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdrec.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Stops the movie and has its elements get ready to start at another time, with the header and the rates in the seek
-   record. Nothing without a record. An invalid handle is an error.
+/* Gets a movie ready to start from another time: stops it, switches off pictures or sound the file was found not to
+   have, notes the time wanted, and has every stage prepare for data that begins mid-file. An invalid decoder record
+   is an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c SFD_Seek

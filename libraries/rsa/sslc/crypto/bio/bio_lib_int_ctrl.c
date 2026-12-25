@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bio > bio_lib_int_ctrl.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bio_lib_int_ctrl.c).
    BIO_int_ctrl: a control call whose pointer argument is an int.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/bio/bio_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -68,6 +69,9 @@
 #include "ssl/crypto/bio/bio.h"
 #include "ssl/crypto/stack/stack_2.h"
 
+/* Sends a command to a data channel with two whole numbers as its values.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bio_lib_int_ctrl.c BIO_int_ctrl
 long BIO_int_ctrl(b, cmd, larg, iarg)
 BIO *b;

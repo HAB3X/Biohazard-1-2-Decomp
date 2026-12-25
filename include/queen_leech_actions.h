@@ -24,7 +24,7 @@ void QueenLeech_ChooseNext(Thing *t, s32 mode);
 void QueenLeech_PickRandomAction(Thing *t);
 void Actor_ClearTrackRestartMarks(Actor *t);
 s32 Enemy_PickTarget(Thing *t, s32 range);
-s32 notice_if_run_by_this_machine(
+s32 Enemy_NoticesIfRunHere(
     f32 range, Enemy *t, DrawObjFull *target, s32 b, s32 c);
 u8 Char_IsOutOfGame(DrawObjFull *p, s32 a);
 extern DrawObjFull *gQueenLeechAttacker;
@@ -34,7 +34,7 @@ s32 Char_ClassifyByteBCD(DrawObjFull *o);
 s32 Enemy_ApplyHitDamage(Thing *t, void *p, s16 lim);
 void Player_ClearFrameCounterD2C(DrawObjFull *o);
 void Player_CountHit(DrawObjFull *o);
-void QueenLeech_ClearHitKind(Thing *t);
+void QueenLeech_ShrugOffHitInPoses(Thing *t);
 s32 Enemy_AddKnockDown(Thing *t);
 extern u8 D_0023AFE8[8];
 s8 Actor_AdvanceMotionTracks(DrawObjFull *t, f32 speed);
@@ -55,7 +55,7 @@ void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
 void Enemy_DecayKnockDown(Thing *t);
 void Enemy_ApplyMotionMovement(Enemy *t);
 void request_spatial_actor_sound_bank12(DrawObjFull *t, s32 sound, s32 a);
-void enqueue_work_pointer_with_tags2_7(Thing *t);
+void Enemy_AddToHittableList(Thing *t);
 void Model_SetBoneAngles(Actor *t, u8 node, s16 *ang);
 void Enemy_RunHitReaction(Thing *t, s32 a);
 void Hive_SetRoomFlag(s32 kind, s32 flag);

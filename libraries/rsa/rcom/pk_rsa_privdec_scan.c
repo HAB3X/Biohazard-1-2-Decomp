@@ -2,15 +2,19 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > pk_rsa_privdec_scan.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_rsa_privdec.c).
    pk_rsa_public_encrypt_sslc: pads the input, raises it to the public exponent and left pads the result.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/pk_rsa_impl.h"
 #include "rcom/bn_me.h"
 
-/* opFn of the RSA method for op 3: pads the input with padMeth->padFn into outBuf, exponentiates it
- * with the public context and pads the result on the left with zeros.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Scrambles with the RSA public key: fills the data out to a block, does the power sum, and writes the answer with
+   zeros in front to the key's length. Out: 0, or an error.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/pk_rsa_privdec.c pk_rsa_public_encrypt_sslc
 int pk_rsa_public_encrypt_sslc(PK_CTX *ctxArg, int op, void *outBuf, int *outLenPtr, int bufCap, void *in, int inLen,
                                int padFlags) {

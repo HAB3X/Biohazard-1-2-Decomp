@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > stack > stack.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (stack.c).
    sk_move, sk_push and sk_unshift: moving an item to an end and inserting at either end.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/stack/stack.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -78,9 +79,9 @@
 #endif
 #include <errno.h>
 
-/* SSL-C: moves the element at loc to the end of the stack.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Moves one entry of a list to the list's end. Out: 1, or -1 for a bad place.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/stack/stack.c sk_move
 int sk_move(st, loc, to_end)
 STACK *st;
@@ -104,6 +105,9 @@ int to_end;
     return (ret);
 }
 
+/* Adds an entry at the end of a list. Out: the list's new length, or 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/stack/stack.c sk_push
 int sk_push(st, data)
 STACK *st;
@@ -112,6 +116,9 @@ char *data;
     return (sk_insert(st, data, st->num));
 }
 
+/* Adds an entry at the start of a list. Out: the list's new length, or 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/stack/stack.c sk_unshift
 int sk_unshift(st, data)
 STACK *st;

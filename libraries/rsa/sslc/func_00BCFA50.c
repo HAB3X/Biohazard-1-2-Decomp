@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    SSL_CTX_use_PrivateKey_file: loads a PEM private key from a file into the context.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCFA50.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -37,6 +38,10 @@ extern struct ssl_ctx_st {
 
 extern int SSL_CTX_use_PrivateKey(SSL_CTX *ctx, EVP_PKEY *pkey);
 
+/* Loads a settings record's private key from a file, text-armoured or plain packed. Out: 1, or 0 with an error
+   noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCFA50.c func_00BCFA50
 int SSL_CTX_use_PrivateKey_file(SSL_CTX *ctx, const char *file, int type) {
     int j;

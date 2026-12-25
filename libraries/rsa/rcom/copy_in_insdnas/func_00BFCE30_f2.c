@@ -3,6 +3,7 @@
 /* insdnas: one-shot cipher over whole blocks with one 8-byte key. Returns 0, or -1. The shape of the DNAS2 DES
    one-shots in open-bn's dnas2m11_des.c (make a cipher object, run it over the blocks, destroy it); the cipher and
    direction the maker sets up are not read here. File 2's insdnas copy of netdnas's func_0072F450.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
@@ -11,6 +12,11 @@ extern s32 func_006D42C0(const u8 key[8], DnasCipher **cipher);
 extern s32 func_006D47C0(DnasCipher *cipher, const u8 *input, u8 *output, s32 blocks);
 extern s32 func_006D4878(DnasCipher *cipher);
 
+/* Scrambles or unscrambles a number of 8-byte blocks with DES and one 8-byte key, in one call: sets a scrambler up,
+   runs the data through, and finishes. Out: 0, or -1 on failure. The game's DNAS program (the disc and network
+   check) uses it.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BFCE30.c func_00BFCE30
 s32 func_006D4960(const u8 *input, const u8 key[8], u8 *output, s32 blocks) {
     DnasCipher *cipher;

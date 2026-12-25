@@ -1,6 +1,9 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* FILE 1 ONLY | game > enemies > caterpillar > caterpillar_set_motion_f1.c */
-/* The giant caterpillar (enemy type 10): starting a motion. */
+/* The giant caterpillar (enemy type 10), File 1: starting one of its motions.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -10,12 +13,18 @@
 void start_motion_on_unmarked_tracks(Thing *t, s16 motion,
     u32 blend, f32 start);
 
-/* Starts motion from frame start, with a blend of that many frames. The empty loop only leaves the number of motion
-   layers in gCaterpillarLoop.
-   File 1 only. */
+/* Starts one of the caterpillar's motions (a row of its motion table) on every animation layer: from frame "start",
+   blending in from the old motion over "blend" frames.
+
+   When the game runs it: whenever the caterpillar starts a new motion. In: t, the caterpillar; motion, the row;
+   start and blend. Out: nothing. The empty loop does nothing but leave the number of animation layers in
+   gCaterpillarLoop.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Caterpillar_SetMotion(Thing *t, s32 motion, f32 start, f32 blend) {
     for (gCaterpillarLoop = 0; gCaterpillarLoop < t->anims->per; gCaterpillarLoop++) {
     }
     start_motion_on_unmarked_tracks(t, motion, blend, start);
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }

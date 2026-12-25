@@ -12,6 +12,6 @@ Built into NETDNAS.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 o
 |---|---|---|
 | [libc.c](libc.c) | Both games | `func_006C7B60` |
 | [libc_1.c](libc_1.c) | Both games | `func_006C7B68` |
-| [pagealloc.c](pagealloc.c) | Both games | `func_006C7B70`, `func_006C7BE8` |
+| [pagealloc.c](pagealloc.c) | Both games | `map_pages`, `malloc_pages` |
 
 Made by `tools/signs.py`.

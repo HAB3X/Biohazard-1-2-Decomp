@@ -3,7 +3,9 @@
 /* NETHTTP.BIN: Sony's file-descriptor BIO for SSL-C: its control call and reading a line. The control call is
    SSL-C's file_ctrl (bss_file.c) moved onto sceOpen and sceLseek; it keeps the open mode as text next to the
    sceOpen flags, as file_ctrl keeps the fopen mode.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
 #include <string.h>
@@ -33,16 +35,16 @@ int sceRead(int fd, void *buf, int n);
 
 int scefd_free(BIO *b);
 
+/* The text "\n" (a line end); the address name is all the tree has. */
 extern char D_0071BA30[];
 
-/* "\n" */
-
-/* The BIO's control call: seek, tell, set or get the descriptor, open a file by BIO_FP_* flags or by name and mode,
-   and the close flag. An unknown command returns 0.
-   File name and mode: the descriptor is first set from the name's first word, then replaced by sceOpen's result;
-   BIO_C_RCOM_SET_FILENAME_MODE opens with flags it never sets.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* The control routine of the library's file channel on this console: move in the file, say where it is, set or get the
+   file number, open a file by name and mode, and set whether closing the channel closes the file. Out: the command's
+   answer; 0 for an unknown command.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c file_ctrl, moved onto sceOpen (the game's strings name the flags)
 long scefd_ctrl(BIO *b, int cmd, long num, char *ptr) {
     long ret = 1;
@@ -80,7 +82,7 @@ long scefd_ctrl(BIO *b, int cmd, long num, char *ptr) {
             strcpy(p, "SCE_RDWR");
             flags = SCE_RDWR;
         } else if (num & BIO_FP_WRITE) {
-            strcpy(p, "SCE_WRONLY"); /* match: the original copies both strings, the first one overwritten */
+            strcpy(p, "SCE_WRONLY"); /* Code note: the original copies both texts; the second replaces the first. */
             strcpy(p, "SCE_CREAT | SCE_TRUNC | SCE_WRONLY");
             flags = SCE_CREAT | SCE_TRUNC | SCE_WRONLY;
         } else if (num & BIO_FP_READ) {
@@ -118,10 +120,10 @@ long scefd_ctrl(BIO *b, int cmd, long num, char *ptr) {
         fop = (struct scefd_open *)ptr;
         fo.name = fop->name;
         fo.mode = fop->mode;
-        //! @bug fo.flags is never set on this path, so sceOpen gets whatever the stack holds
+        //! @bug the open flags are never set on this path, so the file opens with whatever was left in that memory
     do_open:
         scefd_free(b);
-        b->num = *((int *)ptr); //! @bug the first bytes of the name, as for BIO_C_SET_FD; a failed open leaves them
+        b->num = *((int *)ptr); //! @bug stores the name's first 4 bytes as the file number; a failed open keeps them
         b->shutdown = (num & BIO_CLOSE) ? 1 : 0;
         fd = sceOpen(fo.name, fo.flags);
         if (fd < 0) {
@@ -148,10 +150,12 @@ long scefd_ctrl(BIO *b, int cmd, long num, char *ptr) {
     return (ret);
 }
 
-/* Reads the next line, newline included, and leaves the file position after it. Returns its length, 0 on
-   failure.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Reads the next line of a file, line end included, and leaves the file position just after it. Out: the line's length,
+   or 0 on failure.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int scefd_gets(struct ScefdBio *bio, char *buf, int size) {
     int ret = 0;
     int pos;

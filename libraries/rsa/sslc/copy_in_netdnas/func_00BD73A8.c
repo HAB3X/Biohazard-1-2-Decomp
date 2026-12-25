@@ -2,7 +2,10 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BD73A8.c */
 /* netdnas: picks the cipher and the digest for an SSL cipher suite from the bits of its algorithm word. Returns 1 when
    both are found. SSL-C 2.1.0, the overlay's SSL library.
-   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD73A8.c. */
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission):
+      src/overlays/https/func_00BD73A8.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define D_00758A80 f2_D_00744880
@@ -26,9 +29,11 @@ extern EVP_CIPHER *D_00758A60[7];       /* ciphers by index; filled in at run ti
 extern EVP_MD *D_00758A80[2];           /* digests by index; filled in at run time */
 
 /* The two range checks let one index past each table through; the switches never produce it. */
-/* likely: ssl_cipher_get_evp (high; SSLeay's ssl_ciph.c function: same algorithm masks and null-cipher case)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Finds the scrambling method and the fingerprint method that a cipher choice of a secure connection stands for.
+   Out: 1 when both are available, 0 when not.
+   likely: ssl_cipher_get_evp (high; SSLeay's ssl_ciph.c function: same algorithm masks and null-cipher case)
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD73A8.c func_00BD73A8
 int func_00706FC0(SSL_CIPHER *c, EVP_CIPHER **enc, EVP_MD **md) {
     int i;

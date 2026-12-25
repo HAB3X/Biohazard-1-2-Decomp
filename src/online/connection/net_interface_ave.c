@@ -1,8 +1,16 @@
 // cc: mwcps2-3.0b52-030722 -O3,p -sdatathreshold 0 -str readonly
 /* BOTH GAMES | online > connection > net_interface_ave.c */
-/* The network interface layer over the AVE wrapper: errors, TCP, DNS, PPP, modem, Ethernet, routes, DHCP and
-   device changes (AVE reporting a new device record; Capcom's Dg calls).
-   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/net_if.c. */
+/* The network layer's small calls (Capcom's CpInet functions) over AVE, the network adaptor's driver. AVE runs on the
+   IOP, the PS2's second processor; each call is an RPC (a request sent to the IOP and answered). The calls cover AVE's
+   errors, TCP (connections), DNS (looking a server's name up), PPP (a dial-up modem connection), NDG (the Ethernet
+   cable), routes (which machine passes the console's traffic on: the gateway), DHCP (the router handing the console an
+   address) and device changes (a cable or modem plugged in or out). Initialized_flags records which parts are started;
+   Inet_interface_status says where the connection stands (down, started, connecting, connected, closed or stopping:
+   NET_IF_*); Inet_interface_problem_status holds the first problem found while connected. The three modem scripts are
+   the lines sent to a modem to set it up ("send" a command, "wait" up to 3 seconds for "OK"). From Monster Hunter 2's
+   decomp (mh2-decomp, CC0): src/sub_main/net_if.c.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "capcom/common_9.h"
 #include "capcom/sif_2.h"
@@ -44,13 +52,11 @@ const char gModemChatDefault[33] =
 
 s32 CpInetTerminate(void);
 
-/*
- * CpInetTerminate: network layer, terminate.
- * Clears the pending network event, the connection state
- * and the error-check switch, then forgets the AVE wrapper's RPC binding
- * (Ave_SifUnBindRpc). Returns 0.
- * Both games.
- */
+/* Shuts the network layer down when the game leaves online play: clears the kept device change, marks the connection
+   down, turns problem checks back on and drops the link to AVE on the IOP. Answers 0. Name: from the game's symbols
+   (Monster Hunter 1's symbol table).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x003075C0
 s32 CpInetTerminate(void) {
     Inet_device_change_flag = 0;
@@ -61,52 +67,45 @@ s32 CpInetTerminate(void) {
     return 0;
 }
 
-/*
- * Passes an AVE result code through unchanged; the CpInet calls return their AVE
- * result through it.
- * Both games.
- */
+/* Passes AVE's answer through unchanged; the CpInet calls hand AVE's answer back through it. Name: from the game's
+   symbols (Monster Hunter 1's symbol table).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00307640
 s32 common_error(s32 result) {
     return result;
 }
 
-/*
- * Returns nonzero when the AVE wrapper has no RPC call in flight
- * (Ave_SifCallRpcEnd), taken as an s16.
- * Both games.
- */
+/* Answers nonzero when AVE has no request still running on the IOP, so CpInetInterfaceProblem never waits on a busy
+   driver. Name: from the game's symbols (Monster Hunter 1's symbol table).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00307650
 // src: MH1-SYM 0x002352F0
 s32 CpInetTcpNbCallEnd(void) {
     return (s16)Ave_SifCallRpcEnd();
 }
 
-/*
- * CpInetInterfaceProblemEnable: network layer, interface problem enable.
- * Turns CpInetInterfaceProblem's checks on (enable nonzero) or off. Returns 1 when the
- * checks are now off, else 0.
- * Both games.
- */
+/* CpInetInterfaceProblemEnable: CpInet stands for network layer.
+   Turns CpInetInterfaceProblem's checks on (enable nonzero) or off. The disc check and the web pages turn them off
+   while they hold the connection themselves. Answers 1 when the checks are now off, else 0. Name: from the game's
+   symbols (Monster Hunter 1's symbol table).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x003076B0
 // src: MH1 0x00235350
 s32 CpInetInterfaceProblemEnable(s32 enable) {
     return Inet_interface_problem_disable = !enable;
 }
 
-/*
- * CpInetInterfaceProblem: network layer, interface problem.
- * Checks the connection and returns its problem code (0 for none, else NET_IF_ERR_*). Does
- * nothing once a problem is set, while the checks are off (CpInetInterfaceProblemEnable) or while
- * the AVE wrapper is busy. devType is the device type (NET_DEV_*). For
- * Ethernet: NET_IF_ERR_QUERY when useDhcp is set and CpInetDhcpTimer
- * fails, NET_IF_ERR_LINK_LOST when a device change is waiting
- * (CpInetDevChanged). For a modem or other PPP device:
- * NET_IF_ERR_QUERY when CpInetPppGetStatus fails, NET_IF_ERR_LINK_LOST when
- * the PPP phase is not NET_PPP_PHASE_UP. The main loop calls it every 32
- * frames while connected.
- * Both games.
- */
+/* CpInetInterfaceProblem: CpInet stands for network layer.
+   Checks that the connection still works and answers its problem code (0 for none, else NET_IF_ERR_*). The main loop
+   calls it every 32 frames (about twice a second) while you are online; a problem leads to the "connection lost"
+   screens. It checks nothing once a problem is kept, while the checks are off (CpInetInterfaceProblemEnable) or while
+   AVE is busy. devType is the kind of device (NET_DEV_*); useDhcp is set when the router gives the address. Name: from
+   the game's symbols (Monster Hunter 1's symbol table).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x003076D0
 // src: MH1 0x00235370
 s32 CpInetInterfaceProblem(s32 devType, s32 useDhcp) {
@@ -124,6 +123,7 @@ s32 CpInetInterfaceProblem(s32 devType, s32 useDhcp) {
     }
     switch (devType) {
     case NET_DEV_ETHERNET:
+        /* Ethernet: the router's address service fails (CpInetDhcpTimer), or the device changed (CpInetDevChanged). */
         if (useDhcp != 0 && CpInetDhcpTimer() < 0) {
             Inet_interface_problem_status = NET_IF_ERR_QUERY;
             break;
@@ -138,6 +138,7 @@ s32 CpInetInterfaceProblem(s32 devType, s32 useDhcp) {
         break;
     case NET_DEV_MODEM:
     case NET_DEV_PPP_OTHER:
+        /* Modem or other dial-up device: the link could not be read, or is no longer up. */
         if (CpInetPppGetStatus(&info) < 0) {
             Inet_interface_problem_status = NET_IF_ERR_QUERY;
         } else if (info.phase != NET_PPP_PHASE_UP) {
@@ -148,12 +149,10 @@ s32 CpInetInterfaceProblem(s32 devType, s32 useDhcp) {
     return Inet_interface_problem_status;
 }
 
-/*
- * CpInetTcpTerminate: network layer, TCP terminate.
- * Takes the AVE interface down, clears its started flag, marks the interface down
- * (NET_IF_DOWN) and forgets any connection problem. Returns Ave_TcpTerminate's result.
- * Both games.
- */
+/* Stops AVE's network part when the game disconnects, marks it not started and the connection down, and forgets any
+   kept problem. Answers AVE's result. Name: from the game's symbols (Monster Hunter 1's symbol table).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00307910
 // src: MH1 0x002359D0
 s16 CpInetTcpTerminate(void) {
@@ -165,12 +164,13 @@ s16 CpInetTcpTerminate(void) {
     return result;
 }
 
-/*
- * CpInetTcpSend: network layer, TCP send.
- * Sends len bytes of data on sock. Returns a negative AVE error, or the
- * count sent, with AVE's 0 taken as all len bytes sent.
- * Both games.
- */
+/* CpInetTcpSend: CpInet stands for network layer.
+   Sends len bytes of data on AVE connection sock. The lobby's messages and the sockets send through it. Answers a
+   negative AVE error, or the count sent (AVE's 0 is taken as all len bytes sent). Name: from the game's symbols
+   (Monster Hunter 1's symbol table).
+   Runs each time the game sends to the lobby server.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00307C10
 // src: MH1 0x00235880
 s32 CpInetTcpSend(s32 sock, void *data, s16 len) {
@@ -186,13 +186,11 @@ s32 CpInetTcpSend(s32 sock, void *data, s16 len) {
     return result;
 }
 
-/*
- * CpInetDnsInitialize: network layer, DNS initialize.
- * Starts the resolver with the domain name and two DNS servers
- * (Ave_DnsInit) and marks DNS started. Returns AVE's result, with
- * AVE_ERR_RPC and -1 both made NET_DNS_ERROR.
- * Both games.
- */
+/* Starts AVE's name lookup with the network's domain name and two DNS servers (number addresses), and marks DNS
+   started. The game calls it when it connects, and the disc check before it starts. Answers AVE's result, with
+   AVE_ERR_RPC and -1 both made NET_DNS_ERROR. Name: from the game's symbols (Monster Hunter 1's symbol table).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00307D00
 // src: MH1 0x00235A10
 s32 CpInetDnsInitialize(char *domain, s32 primaryDns, s32 secondaryDns) {
@@ -208,12 +206,12 @@ s32 CpInetDnsInitialize(char *domain, s32 primaryDns, s32 secondaryDns) {
     return result;
 }
 
-/*
- * CpInetDnsDispose: network layer, DNS dispose.
- * Stops the resolver and clears its started flag. Returns AVE's result,
- * with AVE_ERR_RPC and -1 both made NET_DNS_ERROR.
- * Both games.
- */
+/* CpInetDnsDispose: CpInet stands for network layer.
+   Stops AVE's name lookup when the game disconnects or the disc check ends, and marks DNS not started. Answers AVE's
+   result, with AVE_ERR_RPC and -1 both made NET_DNS_ERROR. Name: from the game's symbols (Monster Hunter 1's symbol
+   table).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00307D60
 // src: MH1 0x00235A70
 s32 CpInetDnsDispose(void) {
@@ -229,14 +227,13 @@ s32 CpInetDnsDispose(void) {
     return result;
 }
 
-/*
- * CpInetDnsLookUp: network layer, DNS look up.
- * Asks for lookup id's answer; on success the address is in *addr.
- * Returns 1 with the address, NET_DNS_PENDING (-3, AVE's -2) while
- * waiting, NET_DNS_FAILED (-2, AVE's -6) or NET_DNS_ERROR (-1, AVE_ERR_RPC
- * or -1); any other AVE value is returned as it is.
- * Both games.
- */
+/* CpInetDnsLookUp: CpInet stands for network layer.
+   Asks whether lookup id has its answer yet; when it has, the address is in *addr. Answers 1 with the address,
+   NET_DNS_PENDING (-3; AVE's -2) while waiting, NET_DNS_FAILED (-2; AVE's -6) or NET_DNS_ERROR (-1; AVE_ERR_RPC or -1);
+   any other AVE answer is passed on as it is. The connection steps poll it while they find the game's servers. Name:
+   from the game's symbols (Monster Hunter 1's symbol table).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00307E60
 // src: MH1 0x00235B70
 s32 CpInetDnsLookUp(s16 id, s32 *addr) {
@@ -259,13 +256,13 @@ s32 CpInetDnsLookUp(s16 id, s32 *addr) {
     return result;
 }
 
-/*
- * CpInetPppGetDns: network layer, dial-up connection (PPP) get DNS.
- * Reads the PPP link's details (Ave_PppStatus) into out[0-5]: the
- * local address, a second address-sized word, the two DNS servers and
- * two more words. Returns AVE's result; out is untouched on an error.
- * Both games.
- */
+/* CpInetPppGetDns: CpInet stands for network layer, Ppp for dial-up connection (PPP).
+   Reads the dial-up link's details (Ave_PppStatus) into out[0] to out[5]: the console's address, a second word of the
+   same size, the two DNS servers and two more words. The connection set-up calls it to learn the DNS servers the modem
+   link gave. Answers AVE's result; out is not touched on an error. Name: from the game's symbols (Monster Hunter 1's
+   symbol table).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00307F40
 // src: MH1 0x00235C50
 s32 CpInetPppGetDns(s32 *out) {
@@ -287,16 +284,14 @@ s32 CpInetPppGetDns(s32 *out) {
     return result;
 }
 
-/*
- * CpInetPppGetATScript: network layer, dial-up connection (PPP) get at script.
- * Gives the modem chat scripts for a device: the first and second
- * scripts (the second is always empty). For a modem (NET_DEV_MODEM) the
- * first holds the script for its driver: the Conexant one for both Conexant
- * modems, the Suntac one for NET_MODEM_OSTMDM, a third for any other. Ethernet gets
- * two empty scripts; NET_DEV_PPP_OTHER leaves out untouched. unused2 and
- * unused3 are not read. Returns 0.
- * Both games.
- */
+/* CpInetPppGetATScript: CpInet stands for network layer, Ppp for dial-up connection (PPP).
+   Gives the two modem scripts for a device (the second is always empty). For a modem (NET_DEV_MODEM) the first is the
+   script for its driver: the Conexant one for both Conexant modems, the Suntac one for NET_MODEM_OSTMDM, and for any
+   other a script that sends "error!". Ethernet gets two empty scripts; NET_DEV_PPP_OTHER leaves chats untouched.
+   unused2 and unused3 are not read. The connection steps call it before they dial. Answers 0. Name: from the game's
+   symbols (Monster Hunter 1's symbol table).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00307FC0
 // src: MH1 0x00235CD0
 s32 CpInetPppGetATScript(s32 devType, s32 driver, s32 unused2, s32 unused3, char **chats) {
@@ -331,12 +326,11 @@ s32 CpInetPppGetATScript(s32 devType, s32 driver, s32 unused2, s32 unused3, char
     return 0;
 }
 
-/*
- * CpInetPppIfDown: network layer, dial-up connection (PPP) if down.
- * Clears the connected flag and marks the interface closed (NET_IF_CLOSED).
- * Returns 0.
- * Both games.
- */
+/* CpInetPppIfDown: CpInet stands for network layer, Ppp for dial-up connection (PPP).
+   Marks the dial-up connection closed when the game hangs up: clears the "connected" flag and sets the status to
+   NET_IF_CLOSED. Answers 0. Name: from the game's symbols (Monster Hunter 1's symbol table).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00308430
 // src: MH1 0x00236140
 s32 CpInetPppIfDown(s32 unused0) {
@@ -345,12 +339,12 @@ s32 CpInetPppIfDown(s32 unused0) {
     return 0;
 }
 
-/*
- * CpInetNdgStart: network layer, Ethernet (NDG) start.
- * Starts the Ethernet link in link mode phyMode and marks the
- * interface connecting (NET_IF_CONNECTING). Returns AVE's result.
- * Both games.
- */
+/* CpInetNdgStart: CpInet stands for network layer, Ndg for Ethernet (NDG).
+   Starts the Ethernet link in link mode phyMode (the cable's speed setting) and marks the connection as connecting. The
+   connection steps call it when you go online by cable. Answers AVE's result. Name: from the game's symbols (Monster
+   Hunter 1's symbol table).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00308730
 // src: MH1 0x00236440
 s32 CpInetNdgStart(s32 phyMode) {
@@ -360,12 +354,11 @@ s32 CpInetNdgStart(s32 phyMode) {
     return result;
 }
 
-/*
- * CpInetNdgIfDown: network layer, Ethernet (NDG) if down.
- * Clears the interface's address (Ave_Ifdown), clears the
- * connected flag and marks the interface closed (NET_IF_CLOSED). Returns 0.
- * Both games.
- */
+/* CpInetNdgIfDown: CpInet stands for network layer, Ndg for Ethernet (NDG).
+   Closes the Ethernet connection when the game disconnects: clears the console's address (Ave_Ifdown), clears the
+   "connected" flag and marks it closed. Answers 0. Name: from the game's symbols (Monster Hunter 1's symbol table).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x003087D0
 // src: MH1 0x002364E0
 s32 CpInetNdgIfDown(s32 unused0) {
@@ -375,13 +368,13 @@ s32 CpInetNdgIfDown(s32 unused0) {
     return 0;
 }
 
-/*
- * CpInetRouteAdd: network layer, route add.
- * Adds a route to dest through gateway (the Ethernet steps pass 0 and
- * the gateway DHCP gave) and marks the route set. Returns AVE's result, or -1 on
- * an error (the flag then stays as it was).
- * Both games.
- */
+/* CpInetRouteAdd: CpInet stands for network layer.
+   Adds a route to dest through gateway (the connection steps pass 0, every address, and the gateway the router gave)
+   and marks the route set. Answers AVE's result, or -1 on an error (the flag then stays as it was). Name: from the
+   game's symbols (Monster Hunter 1's symbol table).
+   Called while the network connection is set up (prot_01).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x003088B0
 // src: MH1 0x002365C0
 s32 CpInetRouteAdd(s32 dest, s32 gateway) {
@@ -394,12 +387,11 @@ s32 CpInetRouteAdd(s32 dest, s32 gateway) {
     return result;
 }
 
-/*
- * Deletes the route to dest through gateway and clears the route flag.
- * Returns AVE's result, or -1 on an error (the flag then stays as it
- * was).
- * Both games.
- */
+/* Deletes the route to dest through gateway when the game disconnects, and marks the route not set. Answers AVE's
+   result, or -1 on an error (the flag then stays as it was). Name: from the game's symbols (Monster Hunter 1's symbol
+   table).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00308900
 // src: MH1 0x00236610
 s32 CpInetRouteDel(s32 dest, s32 gateway) {
@@ -412,9 +404,11 @@ s32 CpInetRouteDel(s32 dest, s32 gateway) {
     return result;
 }
 
-/* CpInetDhcpDispose: network layer, automatic network address (DHCP) dispose.
-   Stops AVE's DHCP client and clears its started flag. Returns 0.
-   Both games. */
+/* CpInetDhcpDispose: CpInet stands for network layer, Dhcp for automatic network address (DHCP).
+   Stops AVE's DHCP part (the one that asks the router for an address) and marks it not started. The game calls it when
+   it disconnects or a connection try fails. Answers 0. Name: from the game's symbols (Monster Hunter 1's symbol table).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00308970
 // src: MH1 0x00236680
 s32 CpInetDhcpDispose(void) {
@@ -423,25 +417,23 @@ s32 CpInetDhcpDispose(void) {
     return 0;
 }
 
-/*
- * CpInetDhcpTimer: network layer, automatic network address (DHCP) timer.
- * Returns AVE's DHCP state: negative on a failure, 3 once an address is
- * bound (seen: the LAN steps wait for 3).
- * Both games.
- */
+/* CpInetDhcpTimer: CpInet stands for network layer, Dhcp for automatic network address (DHCP).
+   Answers AVE's DHCP state: negative on a failure, 3 once the router has given an address (the cable connection steps
+   wait for 3). Name: from the game's symbols (Monster Hunter 1's symbol table).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x003089D0
 // src: MH1-SYM 0x002366E0
 s32 CpInetDhcpTimer(void) {
     return Ave_DhcpTimer();
 }
 
-/*
- * Checks for a device change (AVE has a new device record). A change read from
- * AVE is kept until CpInetDevGetStatus takes it, and returned again meanwhile.
- * Returns 1 with AVE's record count in *out, 0 when there is none, or AVE's
- * other result.
- * Both games.
- */
+/* Checks for a device change (AVE has a new device record: a cable or adaptor plugged in or out). A change read from
+   AVE is kept, and answered again, until CpInetDevGetStatus takes it. Answers 1 with AVE's record count in *out, 0 when
+   there is none, or AVE's other result. CpInetInterfaceProblem calls it for Ethernet. Name: from the game's symbols
+   (Monster Hunter 1's symbol table).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00308AC0
 // src: MH1 0x002367D0
 s32 CpInetDevChanged(s32 *out) {
@@ -459,12 +451,12 @@ s32 CpInetDevChanged(s32 *out) {
     return result;
 }
 
-/*
- * Forgets the kept device change and reads AVE's device record (Ave_DgGetDeviceInfo):
- * the device's id into *deviceId; the other two words are dropped. query is passed to
- * AVE (seen: 0). Returns AVE's result (positive when a record was read).
- * Both games.
- */
+/* Forgets the kept device change and reads AVE's device record (Ave_DgGetDeviceInfo): the device's id goes in
+   *deviceId; the other two words are not kept. query is passed to AVE (the connection steps pass 0). Answers AVE's
+   result (above 0 when a record was read). Name: from the game's symbols (Monster Hunter 1's symbol table).
+   Called while the game checks the network device.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00308B30
 // src: MH1 0x00236840
 s32 CpInetDevGetStatus(s32 query, s32 *deviceId) {
@@ -476,32 +468,44 @@ s32 CpInetDevGetStatus(s32 query, s32 *deviceId) {
     return Ave_DgGetDeviceInfo(query, deviceId, &unk4, &unk8);
 }
 
-/* Takes the socket layer's lock (a semaphore).
-   Both games. */
+/* Takes the socket layer's lock (a semaphore: only one job at a time may hold it), waiting if another job has it. Name:
+   from the game's symbols (Monster Hunter 1's symbol table).
+   Called before each socket and name lookup job.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00308BA0
 // src: MH1-SYM 0x002368C0
 void wait_http_static_sema(void) {
     WaitSema(Inet_http_static_sema);
 }
 
-/* Releases the socket layer's lock.
-   Both games. */
+/* Gives the socket layer's lock back so a waiting job can take it. Name: from the game's symbols (Monster Hunter 1's
+   symbol table).
+   Called after each socket and name lookup job.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00308BB0
 // src: MH1-SYM 0x002368D0
 void signal_http_static_sema(void) {
     SignalSema(Inet_http_static_sema);
 }
 
-/* CpInetInterfaceGetStatus: network layer, interface get status.
-   Returns the network interface status.
-   Both games. */
+/* CpInetInterfaceGetStatus: CpInet stands for network layer.
+   Answers the connection's status (down, started, connecting, connected, closed or stopping: NET_IF_*); the connection
+   steps read it while they connect and disconnect. Name: from the game's symbols (Monster Hunter 1's symbol table).
+   Games: Both games.
+   Versions: Japanese. */
 s32 CpInetInterfaceGetStatus(void) {
     return Inet_interface_status;
 }
 
-/* CpInetGetStatus: network layer, get status.
-   Returns the network interface's problem code (0 when there is none); CpInetInterfaceGetStatus gives its status.
-   Both games. */
+/* CpInetGetStatus: CpInet stands for network layer.
+   Answers the connection's kept problem code (0 when there is none); the screens that watch the connection read it to
+   show "connection lost". CpInetInterfaceGetStatus gives the status instead. Name: from the game's symbols (Monster
+   Hunter 1's symbol table).
+   Called every frame by the screens that watch the connection.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x002354B0
 s32 CpInetGetStatus(void) {
     return Inet_interface_problem_status;

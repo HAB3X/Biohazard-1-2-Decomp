@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > cmp_mont.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_mont.c).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_mont.c
 /*
@@ -12,9 +14,12 @@
 #include "rcom/bsafe.h"
 
 
-/* out = a * R mod n, R = 2^(32 * n->length): the Montgomery form of a. a < n is checked inline.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Puts a big number into Montgomery form for a given modulus. Montgomery form is a way of writing numbers for one fixed
+   modulus (the number remainders are taken by) that lets the library multiply and take remainders without slow
+   division. Out: 0; 0x108 (too large) when the number is not smaller than the modulus.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CMP_ConvertToMont(CMPInt *a, CMPInt *n, CMPInt *out)
 {
     CMPInt t;
@@ -50,9 +55,10 @@ int CMP_ConvertToMont(CMPInt *a, CMPInt *n, CMPInt *out)
     return rc;
 }
 
-/* out = mont_in / R mod n: one CMP_MontProduct with 1.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Takes a big number out of Montgomery form (see CMP_ConvertToMont) back to ordinary form. Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CMP_ConvertFromMont(CMPInt *mont_in, CMPInt *n, unsigned long n0, CMPInt *out)
 {
     CMPInt one;
@@ -71,10 +77,12 @@ int CMP_ConvertFromMont(CMPInt *mont_in, CMPInt *n, unsigned long n0, CMPInt *ou
     return rc;
 }
 
-/* The Montgomery coefficient n0' with n * n0' == -1 mod 2^32, by bit-by-bit Hensel lifting from a
- * 2-bit guess (odd moduli only).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Works out, bit by bit, the one helper number the Montgomery speed-up needs for a modulus: multiplying by it cancels
+   the modulus's lowest piece, so remainders can be taken by moving pieces instead of dividing. The modulus must be odd.
+   Out: 0; 0x107 (bad modulus) when it is even.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CMP_ComputeMontCoeff(CMPInt *n, int *out)
 {
     unsigned long lsw = n->value[0];
@@ -102,10 +110,12 @@ int CMP_ComputeMontCoeff(CMPInt *n, int *out)
     return 0;
 }
 
-/* Montgomery square: out = a^2 * R^-1 mod n. The i < j cross products once, doubled with a one-bit
- * shift, plus the squares (CMP_AddInTrace), then the Montgomery reduction.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Squares a big number in Montgomery form. Each product of two different pieces appears twice in a square, so it is
+   worked out once and doubled; the squares of single pieces are added; then the remainder is taken the Montgomery way.
+   Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CMP_MontSquare(CMPInt *a, CMPInt *n, unsigned long n0, CMPInt *out)
 {
     int nlen = n->length;
@@ -152,11 +162,11 @@ int CMP_MontSquare(CMPInt *a, CMPInt *n, unsigned long n0, CMPInt *out)
     return 0;
 }
 
-/* The Montgomery product out = a * b * R^-1 mod n, n0 = -n^-1 mod 2^32: for each word of a, add
- * a[i] * b, then (out[i] * n0) * n, which clears out[i]; then the shift by n->length words and one
- * conditional subtraction.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Multiplies two big numbers in Montgomery form and takes the remainder by the modulus, piece by piece, without any
+   division. The power sum spends most of its time here. Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CMP_MontProduct(CMPInt *a, CMPInt *b, CMPInt *n, unsigned long n0, CMPInt *out)
 {
     int nlen = n->length;

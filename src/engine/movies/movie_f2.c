@@ -1,5 +1,10 @@
 /* FILE 2 ONLY | engine > movies > movie_f2.c */
-/* SUBMAIN.BIN, File 2: its own movie starts, as File 1's Movie_PlayGameOver (src/engine/movies/movie.c). */
+/* SUBMAIN.BIN, File 2: its own movie starts, as File 1's Movie_PlayGameOver (src/engine/movies/movie.c). Movies are
+   Sofdec files (.sfd, CRI's movie format) played by CRI's movie player (the mwPly functions) from the disc's archive;
+   the sounds are .adx files (CRI's sound format). The player is 512 by 320 pixels (512 by 448 for the endings). Nothing
+   plays when feature 0xE is switched off (disabled_feature_query_zero).
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "cri.h"
 #include "game.h"
@@ -19,8 +24,10 @@ char D_0035F8C8[] = "PS2ys.sfd";
 char D_0035F938[] = "PS2opening.sfd";
 
 
-/* Plays the game-over movie (PS2youdead.sfd) once, full screen, with its sound (Died.adx).
-   File 2 only. */
+/* Plays the game-over movie (PS2youdead.sfd) once, full screen, with its sound (Died.adx). Nothing in the C calls it
+   yet. Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void play_game_over_movie(void) {
     s32 fid;
 
@@ -48,8 +55,10 @@ void play_game_over_movie(void) {
     }
 }
 
-/* Plays the continue movie (PS2continue.sfd) once, with its sound (continue.adx).
-   File 2 only. */
+/* Plays the continue movie (PS2continue.sfd) once, with its sound (continue.adx). Nothing in the C calls it yet. Name:
+   worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void play_continue_movie(void) {
     s32 fid;
 
@@ -77,8 +86,10 @@ void play_continue_movie(void) {
     }
 }
 
-/* Plays the survivor movie (PS2ys.sfd) once, full size, with its sound (Survive.adx).
-   File 2 only. */
+/* Plays the survivor movie (PS2ys.sfd) once, full size, with its sound (Survive.adx). Nothing in the C calls it yet.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void play_survivor_movie(void) {
     s32 fid;
 
@@ -106,9 +117,10 @@ void play_survivor_movie(void) {
     }
 }
 
-/* Starts the opening movie (PS2opening.sfd) once, as the menu's movie (kind 2, a 512x368 player), with no loop:
-   File 2's title and the collection's first scene play it under their own music.
-   File 2 only. */
+/* Starts the opening movie (PS2opening.sfd) once, as the menu's movie (kind 2, a 512 by 368 player), with no loop. The
+   title screen and the Collection's movie list run it. Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Movie_StartOpeningOnce(void) {
     s32 fid;
 
@@ -134,8 +146,10 @@ void Movie_StartOpeningOnce(void) {
 
 extern char gMovieFileName[];
 
-/* Starts the title movie: PS2title1_jpn.sfd, then PS2title2_jpn.sfd five times, without looping.
-   File 2 only. */
+/* Starts the title movie: PS2title1_jpn.sfd, then PS2title2_jpn.sfd five times, one after another, without looping.
+   Nothing in the C calls it yet. Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void play_title_movie(void) {
     s32 first;
     s32 rest;
@@ -168,11 +182,14 @@ void play_title_movie(void) {
     mwPlyStartSeamless(gMovie->ply);
 }
 
-/* Replaces the shown messages before first with two headers (0x1E, then 0x16 with first's speaker) and moves
-   those after first up behind them.
+/* Puts two header messages (0x1E, then 0x16 with first's speaker) in front of the shown messages and moves those after
+   first up behind them, for scenario 6's movies. Movie_PlayMessageMoviesF2 runs it. Name: worked out from what it does.
+
    @bug: the copy loop runs one time too many, so it also copies rest[j], which nothing set (the stack's old bytes), to
    the entry after the last moved one. The count is then set to 2, so the moved messages are not counted either.
-   File 2 only. */
+
+   Games: File 2 only.
+   Versions: Japanese. */
 static void Msg_InsertTwoHeaders(s32 first, s32 n) {
     u8 rest[16][3];
     s32 i;
@@ -200,8 +217,10 @@ static void Msg_InsertTwoHeaders(s32 first, s32 n) {
     D_0024B044 = 1;
 }
 
-/* The same with a third header: 0x1E, 0x16 (first's speaker) and 0x1E.
-   File 2 only. */
+/* The same with a third header: 0x1E, 0x16 (first's speaker) and 0x1E with number 1. Movie_PlayMessageMoviesF2 runs it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static void Msg_InsertThreeHeaders(s32 first, s32 n) {
     u8 rest[16][3];
     s32 i;
@@ -234,18 +253,23 @@ static void Msg_InsertThreeHeaders(s32 first, s32 n) {
     gGame.msgCount = 3;
 }
 
-/* 1 while a game is being played (gOptions.inGame).
-   File 2 only. */
+/* Answers 1 while a game is being played (gOptions.inGame), else 0. Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline s32 IsInGame(void) {
     return gOptions.inGame != 0;
 }
 
-/* File 2's Movie_PlayMessageMovies: queues the movie of every shown message (D_0035F730 names it from the
-   message's three bytes) in the movie player and starts them; in a game, in scenario 6, a message 0x16 or 0x17
-   without a number is first replaced (Msg_InsertTwoHeaders, Msg_InsertThreeHeaders).
-   File 2 only. */
-/* match: the two replacing functions are static: only then does the compiler keep the file number in a2 from the
-   call that finds it. */
+/* File 2's Movie_PlayMessageMovies: queues the movie of every shown message (D_0035F730 names its file from the
+   message's three bytes: text, number, speaker) and starts them one after another. In a game in scenario 6, a message
+   0x16 or 0x17 without a number is first replaced (Msg_InsertTwoHeaders, Msg_InsertThreeHeaders). The Collection's
+   movie list runs it. Name: worked out from what it does.
+
+   match: the two replacing functions are static: only then does the compiler keep the file number in a2 from the call
+   that finds it.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Movie_PlayMessageMoviesF2(void) {
     u8 number;
     s32 i;
@@ -259,6 +283,7 @@ void Movie_PlayMessageMoviesF2(void) {
     if (disabled_feature_query_zero(0xE) != 0) {
         return;
     }
+    /* In a game with the menu's movie up (kind 2), only switch it back to kind 1 and leave. */
     resumed = 0;
     if (gOptions.inGame != 0 && gOptionsMovieKind[0] == 2) {
         resumed = 1;
@@ -277,6 +302,8 @@ void Movie_PlayMessageMoviesF2(void) {
     gMovie->unk91 = 1;
     queued = 0;
     replaced = 0;
+/* Each shown message: in scenario 6, replace the first 0x16 or 0x17 without a number once and start over; queue the
+   movie its name finds. */
 again:
     if (!(IsInGame() ^ 1)) {
         for (i = 0; i < gGame.msgCount; i++) {
@@ -308,6 +335,7 @@ again:
             return;
         }
     }
+    /* Start what was queued, without looping. */
     mwPlySetLpFlg(gMovie->ply, 0);
     mwPlyStartSeamless(gMovie->ply);
     mwPlyReleaseSeamless(gMovie->ply);
@@ -315,9 +343,11 @@ again:
     set_background_colour(0);
 }
 
-/* Plays an ending movie once, full size: n picks PS2end02NN.sfd by number (9 after D_0024B044 is set), 0 the
-   default PS2ending.sfd.
-   File 2 only. */
+/* Plays an ending movie once, full size (512 by 448): n picks PS2end02<n - 1>.sfd by number (9 when D_0024B044 is set,
+   which Msg_InsertTwoHeaders sets), 0 the default PS2ending.sfd. File 2's ending code runs it (helpers_own1_f2.c).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void play_ending_movie(s32 n) {
     char path[256];
     s32 fid;

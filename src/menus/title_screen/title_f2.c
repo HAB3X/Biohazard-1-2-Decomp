@@ -15,7 +15,10 @@
 
 /* File 2's Menu_StartMovieIfEnabled: starts the main menu's background movie loop (Movie_StartOptionsLoop)
    unless feature 0xE is disabled.
-   File 2 only. */
+   Runs when the main menu opens.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Menu_StartMovieIfEnabledF2(void) {
     if (disabled_feature_query_zero(0xE) == 0) {
         Movie_StartOptionsLoop();
@@ -24,7 +27,9 @@ void Menu_StartMovieIfEnabledF2(void) {
 
 /* A screen's task step: step 0 clears the effect work and sets the screen up (func_00551840), step 1 runs it every
    frame (run_select_state_machineF2). The same shape as the select screen's load_then_run_select_screen.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Title_RunSelectTask(TitleWork *w) {
     switch (w->step) {
     case 0:
@@ -40,7 +45,8 @@ void Title_RunSelectTask(TitleWork *w) {
 
 /* A task step like Title_RunSelectTask's for another screen: step 0 sets it up (Title_ClearScreenWork), step 1
    runs it every frame (func_0055BC70).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00550C90(TitleWork *w) {
     switch (w->step) {
     case 0:
@@ -57,13 +63,16 @@ void func_00550C90(TitleWork *w) {
 /* The select screen, every frame: reads the pad, goes back to the title after 9000 idle frames, runs the step the
    screen is on (set-up, the scenario, character, partner, mode and difficulty steps, leaving) and restarts the
    background movie when it has run its length.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void run_select_state_machineF2(TitleWork *w) {
     SelectWork *s = *(SelectWork **)&D_0024B080;
 
     s->held = gMenuPadHeld[0];
     s->pressed = gMenuPad.pressed;
     s->nav = (u16)gMenuPadRepeat[0] | s->pressed;
+    /* On the select steps, count frames without a button; 9000 of them leave for the title. */
     if (s->state >= 8 && s->state < 16) {
         s->idle++;
         if (s->held != 0) {
@@ -78,6 +87,7 @@ void run_select_state_machineF2(TitleWork *w) {
     }
     switch (s->state) {
     case 0:
+        /* State 0: start up; a game just loaded from the card keeps its flags. */
         Frame_RunSystemFrames(3);
         Fade_ResetAll();
         if (D_00306659[0] == 3) {
@@ -97,6 +107,7 @@ void run_select_state_machineF2(TitleWork *w) {
         }
         break;
     case 1:
+        /* States 1 to 4 (File 1's memory card states, not used here): fade out and go on to state 5. */
     case 2:
     case 3:
     case 4:
@@ -106,14 +117,16 @@ void run_select_state_machineF2(TitleWork *w) {
         s->timer = 10;
         break;
     case 5:
+        /* State 5: after the fade, state 6. */
         if (--s->timer == 0) {
             s->state = 6;
         }
         break;
     case 6:
+        /* State 6: build the lists, put back the cursor and flags. */
         build_select_listsF2(w);
-        gBootInfoTitleCursor[0] = s->unk8550;
-        gBootInfo.flags = s->unk8554;
+        gBootInfoTitleCursor[0] = s->titleCursor;
+        gBootInfo.flags = s->bootFlags;
         load_event_list_to_addr(gOptionsWorkMemory[0] + 0x33F000);
         s->state++;
         s->sel = 0;
@@ -126,6 +139,7 @@ void run_select_state_machineF2(TitleWork *w) {
         }
         break;
     case 7:
+        /* State 7: wait for the movie (or the timer), then on to the select steps. */
         s->timer--;
         if (Movie_GetState() == 2 || s->timer <= 0) {
             s->timer = 0;
@@ -135,6 +149,7 @@ void run_select_state_machineF2(TitleWork *w) {
         AreaFade_Start(8);
         break;
     case 8:
+        /* States 8 to 15: the scenario, character, partner, mode list, difficulty and the last select steps. */
         run_scenario_stepF2(w, s);
         break;
     case 9:
@@ -156,6 +171,7 @@ void run_select_state_machineF2(TitleWork *w) {
         run_select_step_15F2(w, s);
         break;
     case 20:
+        /* States 20 to 22: fade the sound and screen out, close the movie, back to the main menu. */
         s->state++;
         s->timer2 = 0x14;
         configure_stream_channel_level_ramp(0, 0, 0x14);
@@ -174,6 +190,7 @@ void run_select_state_machineF2(TitleWork *w) {
         }
         return;
     }
+    /* The background movie: when it has run its length (0x1A5E0 frames) close it and start it again 10 frames later. */
     if (w->launch != 1 && s->state >= 8 && s->state < 16 && s->moviePlaying != 0) {
         s->movieTimer++;
         switch (s->movieStep) {
@@ -197,22 +214,22 @@ void run_select_state_machineF2(TitleWork *w) {
 }
 
 /* Where the 0x23 shown entries go: x, y, width and height. */
-s16 D_005593B0[35] = {
+s16 gWheelX[35] = {
     112, 392, 554, 716, 800, 800, 800, 800, 800, 800, 800, 800,
     800, 800, 800, 800, 800, 800, 800, 800, 800, 800, 800, 800,
     800, 800, 800, 800, 800, 800, 800, 800, 800, -220, -66,
 };
-s16 D_00559400[35] = {
+s16 gWheelY[35] = {
     80, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156,
     156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156,
     156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156,
 };
-s16 D_00559450[35] = {
+s16 gWheelWidth[35] = {
     256, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154,
     154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154,
     154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154,
 };
-s16 D_005594A0[35] = {
+s16 gWheelHeight[35] = {
     192, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116,
     116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116,
     116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116,
@@ -222,7 +239,10 @@ static void Wheel_Layout(SelectWork *w);
 /* Select step 8: choose a scenario on the wheel. File 2's twin of run_scenario_step: it draws through a render
    callback (draw_scenario_stepF2) instead of after each step, and its item list has a second page (state 6) for the
    scenarios Scenario_IsSpecial does not refuse.
-   File 2 only. */
+   Runs every frame of File 2's scenario step.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
     s32 i;
     s32 k;
@@ -232,6 +252,7 @@ void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
 
     switch (s->sel) {
     case 0:
+        /* Step 0: start the wheel at s->cur, show the scenario pictures, hide the list, fade in. */
         for (i = 0; i < 35; i++) {
             s->order[i] = i;
             s->order2[i] = i;
@@ -265,6 +286,8 @@ void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
         register_unique_render_callback_up(draw_scenario_stepF2);
         break;
     case 1:
+        /* Step 1: wait for the turn, then read the buttons: button 0x200 opens the event list (not on the first entry),
+           cancel (0x10) leaves, confirm (0x20) goes on, right and left turn the wheel; the arrows hide at its ends. */
         if (s->timer2 != 0) {
             s->timer2--;
         } else if ((s->pressed & 0x200) && s->cur != 0) {
@@ -307,6 +330,7 @@ void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
         }
         break;
     case 2:
+        /* Step 2: the wheel turns; after 8 frames the new scenario is in front. */
         step_scenario_wheel_turn(s, s->sub);
         if (--s->timer2 == 0) {
             if (s->sub == 0) {
@@ -322,6 +346,8 @@ void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
         }
         break;
     case 3:
+        /* Step 3: the event list: button 0x200 opens the second list (step 6; not for a special scenario), cancel goes
+           back to the wheel, up and down scroll it, 12 lines at a time on screen. */
         v = func_0034B0C0(s->file[s->cur]);
         if ((s->pressed & 0x200) && s->cur != 0 && Scenario_IsSpecial(v) == 0) {
             s->sel = 6;
@@ -345,6 +371,7 @@ void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
         }
         break;
     case 4:
+        /* Step 4: after the fade, close the movie when leaving. */
         if (--s->timer2 == 0) {
             v = 1;
             if (s->unk24 == v) {
@@ -362,6 +389,7 @@ void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
         }
         break;
     case 5:
+        /* Step 5: leave for the main menu, or keep the chosen scenario and go to the character step. */
         if (--s->timer2 == 0) {
             unregister_render_callback(draw_scenario_stepF2);
             if (s->unk24 == 1) {
@@ -376,6 +404,7 @@ void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
         }
         return;
     case 6:
+        /* Step 6: the second list, as step 3 (button 0x200 goes back to the first list). */
         if ((s->pressed & 0x200) && s->cur != 0) {
             s->sel = 3;
             Select_ShowElem89(s);
@@ -406,9 +435,13 @@ turn:
     s->sel = 2;
 }
 
-/* Lays the wheel out from the picked entry (those off screen hidden, the picked one in its own colour), and
-   shows the entry before it when it reaches onto the screen. Static: Wheel_ShowEntries keeps w in t9 over it.
-   File 2 only. */
+/* Lays the scenario wheel's 35 entries out from the picked one (w->cur), each in its place from the gWheelX, gWheelY,
+   gWheelWidth and gWheelHeight tables: an entry wholly off the 640-pixel-wide screen is hidden, the picked one is full
+   bright (0xFFFFFFFF) and the others half (0xFF808080). The entry before the picked one shows too when it reaches onto
+   the screen. It runs when the wheel turns or opens. Static: Wheel_ShowEntries keeps w in register t9 over it. Name:
+   worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static void Wheel_Layout(SelectWork *w) {
     UiElem *e;
     s32 i;
@@ -419,10 +452,11 @@ static void Wheel_Layout(SelectWork *w) {
     s16 *ht;
 
     k = w->cur;
-    x = D_005593B0;
-    y = D_00559400;
-    wd = D_00559450;
-    ht = D_005594A0;
+    x = gWheelX;
+    y = gWheelY;
+    wd = gWheelWidth;
+    ht = gWheelHeight;
+    /* Each used entry from the picked one round the ring, in its place. */
     for (i = 0; i < 35; i++) {
         e = &w->elems[k];
         if (e->used != 0) {
@@ -449,6 +483,7 @@ static void Wheel_Layout(SelectWork *w) {
             }
         }
     }
+    /* The entry before the picked one, when it shows. */
     k = w->cur - 1;
     if (k >= 0) {
         e = &w->elems[k];
@@ -459,19 +494,24 @@ static void Wheel_Layout(SelectWork *w) {
     }
 }
 
-/* Fades element 0x24 or 0x25 (the scenario wheel's arrows) in, holds it and fades it out again, over and over; File
-   2's twin of ScenarioWheel_FadeArrow.
-   File 2 only. */
+/* Fades element 0x24 or 0x25 (the scenario wheel's arrows) in, holds it and fades it out again, over and over: the
+   alpha (see-through amount, 0 to 255) follows a sine wave, a 0x400 step a frame of a 0x10000 turn, so 16 frames in, 16
+   held, 16 out. It runs every frame for each wheel element; other elements are left alone. File 2's twin of
+   ScenarioWheel_FadeArrow. Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void ScenarioWheel_FadeArrowF2(UiElem *e, s32 n) {
     if (n == 0x24 || n == 0x25) {
         switch (e->anim) {
         case 0:
+            /* Start: shown, fully clear. */
             e->visible = 1;
             e->alpha = 0;
             e->phase = 0;
             e->anim++;
             break;
         case 1:
+            /* Fade in. */
             e->alpha = 255.0f * flSin(kWheelTwoPi * (f32)(u16)e->phase / 65536.0f);
             if (e->alpha >= 0xFF) {
                 e->alpha = 0xFF;
@@ -483,11 +523,13 @@ void ScenarioWheel_FadeArrowF2(UiElem *e, s32 n) {
             }
             break;
         case 2:
+            /* Hold 16 frames. */
             if (--e->timer == 0) {
                 e->anim++;
             }
             break;
         case 3:
+            /* Fade out, then in again. */
             e->alpha = 255.0f * flSin(kWheelTwoPi * (f32)(u16)e->phase / 65536.0f);
             if (e->alpha <= 0) {
                 e->alpha = 0;
@@ -502,9 +544,11 @@ void ScenarioWheel_FadeArrowF2(UiElem *e, s32 n) {
     }
 }
 
-/* Lays the wheel out, then shows entries 0x24 on for as many as there are, 0x23-0x3D, and hides 0x3E-0x63
-   and the two fading ones (0x24, 0x25).
-   File 2 only. */
+/* Lays the wheel out, then sets which elements show. The code's later loops overwrite its first ones, so the end is the
+   same whatever w->files holds: element 35 and 38 to 61 shown; 36 and 37 (the two arrows, which fade in by themselves)
+   and 62 to 99 hidden. It runs when the scenario wheel opens. Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Wheel_ShowEntries(SelectWork *w) {
     s32 i;
     UiElem *e;
@@ -533,19 +577,23 @@ void Wheel_ShowEntries(SelectWork *w) {
     w->elems[37].visible = 0;
 }
 
-/* Fades element 0x18 or 0x19 (the character wheel's arrows) in, holds it and fades it out again, over and over; File
-   2's twin of CharWheel_FadeArrow (whose elements are 0x17 and 0x18 in File 1).
-   File 2 only. */
+/* Fades element 0x18 or 0x19 (the character wheel's arrows) in, holds it and fades it out again, over and over, as
+   ScenarioWheel_FadeArrowF2 does (16 frames in, 16 held, 16 out). It runs every frame for each wheel element. File 2's
+   twin of CharWheel_FadeArrow (whose elements are 0x17 and 0x18 in File 1). Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CharWheel_FadeArrowF2(UiElem *e, s32 n) {
     if (n == 0x18 || n == 0x19) {
         switch (e->anim) {
         case 0:
+            /* Start: shown, fully clear. */
             e->visible = 1;
             e->alpha = 0;
             e->phase = 0;
             e->anim++;
             break;
         case 1:
+            /* Fade in. */
             e->alpha = 255.0f * flSin(kWheelTwoPi * (f32)(u16)e->phase / 65536.0f);
             if (e->alpha >= 0xFF) {
                 e->alpha = 0xFF;
@@ -557,11 +605,13 @@ void CharWheel_FadeArrowF2(UiElem *e, s32 n) {
             }
             break;
         case 2:
+            /* Hold 16 frames. */
             if (--e->timer == 0) {
                 e->anim++;
             }
             break;
         case 3:
+            /* Fade out, then in again. */
             e->alpha = 255.0f * flSin(kWheelTwoPi * (f32)(u16)e->phase / 65536.0f);
             if (e->alpha <= 0) {
                 e->alpha = 0;
@@ -579,7 +629,10 @@ void CharWheel_FadeArrowF2(UiElem *e, s32 n) {
 /* Moves cursor cur back by step on pad bit 1 and forward on bit 2, within 0 to n - 1, and sounds when it moved; the
    same code
    as File 1's Title_MoveListCursor.
-   File 2 only. */
+   Called every frame by the options screens' lists.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Title_MoveListCursorF2(u16 pad, s32 cur, s32 n, s32 step) {
     s32 old = cur;
 
@@ -597,7 +650,10 @@ s32 Title_MoveListCursorF2(u16 pad, s32 cur, s32 n, s32 step) {
 
 /* Moves cursor cur back by step on pad bit 4 and forward on bit 8, within 0 to n - 1, and sounds when it moved. File 1
    has no such function (its Title_MoveListCursorWrap wraps round at the ends).
-   File 2 only. */
+   Called every frame by the options screens' left-and-right settings.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Cursor_MoveClamped(u16 pad, s32 cur, s32 n, s32 step) {
     s32 old = cur;
 

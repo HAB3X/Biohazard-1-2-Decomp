@@ -1,3 +1,6 @@
+/* Declarations that come with the compiler: number limits and the like.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games (no C file includes it by name; kept for reference). Versions: Japanese. */
 #ifndef _LIMITS_H___
 #ifndef _MACH_MACHLIMITS_H_
 

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > files > htci_f2.c */
 /* CRI HTCI host files: taking a file handle.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "cri/cri_srd.h"
 
@@ -22,7 +23,10 @@ typedef struct HtCiFile {
 
 extern HtCiFile htg_ci_obj[13];
 
-/* A free file handle: the last free one of the 13, or 0 when all are in use.
+/* Finds a free file record (the "host" device's notes on one open file; the device reads from a developer's computer in
+   place of the disc). Out: the record, or 0 when all 13 are in use. It gives the last free one it finds. htCiOpen calls
+   it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_alloc

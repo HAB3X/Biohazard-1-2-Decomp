@@ -24,7 +24,7 @@ s32 Sprite2D_DrawTexRectScreen();
 int sprintf(char *s, const char *fmt, ...);
 void begin_render_pass_once(void);
 void set_blend_mode(s32 a, s32 b);
-void flSetRenderState(s32 cmd, u32 arg);
+#include "capcom/render_state.h" /* flSetRenderState */
 void decode_ff_xor_message_string();
 void *memcpy(void *dst, const void *src, u32 n);
 

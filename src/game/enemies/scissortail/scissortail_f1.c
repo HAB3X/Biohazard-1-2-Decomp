@@ -1,7 +1,17 @@
 /* FILE 1 ONLY | game > enemies > scissortail > scissortail_f1.c */
 /* Scissortail (type 36).
- *
- * t->unkBA3 says how it is aligned: 0 upright on the floor, 1 or 2 to the normal of the surface it clings to. */
+
+   t->unkBA3 says how it is aligned: 0 upright on the floor, 1 or 2 to the normal of the surface it clings to.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
+   the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
+   pieces are numbered from 0.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "enemy_knock.h"
@@ -65,12 +75,12 @@ s32 Grid_ShortenSegment(const f32 *from,
 void Scissortail_FadeOut(Thing *t) {
     s32 fade;
 
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
-    t->moveFlags |= 4;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer1 = *(s16 *)t->unkC = 0x3C / gFrameStep;
         request_spatial_actor_sound_bank12(t, 0x11, 0);
         break;
@@ -86,23 +96,26 @@ void Scissortail_FadeOut(Thing *t) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(t, 0.0f);
+    Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
 }
 
 /* Hides it with full health, then, once gEnemySetTimer has no entry for its set, puts it at its respawn point (number
    0xBB5) and starts the step of action 5 that point's kind asks for.
-   File 1 only. */
+   Runs every frame it is in action 5 (Scissortail_RunReturnAction), step 6.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_Respawn(Thing *t) {
     ProbeView *v = (ProbeView *)t;
     RelocDescriptor *desc;
     s8 state;
 
-    t->noFloor = 1;
-    t->skipRootMotion = 1;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 0;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 0; /* not drawn */
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
         t->color[0] = 0xFF;
@@ -132,7 +145,7 @@ void Scissortail_Respawn(Thing *t) {
                     Scissortail_SetAction(t, 5, 8);
                     break;
                 default:
-                    t->act[2]++;
+                    t->act[2]++; /* on to the next piece */
                     break;
                 }
                 if (t->act[0] == SCISSORTAIL_ACT_RUN_RETURN_ACTION) {
@@ -142,7 +155,7 @@ void Scissortail_Respawn(Thing *t) {
                     Enemy_SendChangedMessage(t, 0x32);
                 }
             } else {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
             }
         }
         break;
@@ -153,7 +166,10 @@ void Scissortail_Respawn(Thing *t) {
 
 /* Picks the next action from what it can do to its target: come closer, wait near it or attack, at random for some of
    the answers. Returns the answer, 0 with no target.
-   File 1 only. */
+   Called by Scissortail_ReactToTarget.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Scissortail_ChooseActionFromResponse(Thing *t) {
     DrawObjFull *target = t->target;
     s32 code;
@@ -200,10 +216,13 @@ s32 Scissortail_ChooseActionFromResponse(Thing *t) {
     return code;
 }
 
-/* On the floor with byte 0xC38 set, one that is ours to run sometimes goes into hiding (action 1, step 0xD,
+/* On the floor with byte 0xC38 set, one that is ours to run sometimes goes into hiding (action 1, step 13,
    Scissortail_GoIntoHiding): 4, 8, 20 or 80 times in 100, more often the less health it has left. Otherwise it picks
    what to do about its target.
-   File 1 only. */
+   Called by Scissortail_ChooseAfterReaction and Scissortail_GetUp.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_MaybeHide(Thing *t) {
     f32 ratio;
     u16 chance;
@@ -232,7 +251,10 @@ void Scissortail_MaybeHide(Thing *t) {
 
 /* Picks act[3], the variant of the current action and step: at random for most, by which side its target is on for
    action 1 step 9, by the distance to its target for action 2 step 1, and by its motion when hurt.
-   File 1 only. */
+   Called by Scissortail_SetStepTimers.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_PickVariant(Thing *t) {
     if (t->act[0] == SCISSORTAIL_ACT_RUN_MOVE_ACTION) {
         switch (t->act[1]) {
@@ -246,7 +268,8 @@ void Scissortail_PickVariant(Thing *t) {
             t->act[3] = random_number(1) % 3;
             break;
         case 5:
-            /* match: motions 3 and 4 as one range; three plain tests, or 3 to 5, compile another way. */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: motions 3 and 4
+               as one range; three plain tests, or 3 to 5, compile another way. */
             if ((u32)(t->motion - 3) <= 1 || t->motion == 5) {
                 t->act[3] = random_number(1) % 3;
             }
@@ -280,7 +303,10 @@ void Scissortail_PickVariant(Thing *t) {
 
 /* Looks for a wall a quarter turn to one side of yaw. When there is one it starts step 8 of action 1 (from steps 4 to
    8) or step 3, turning to the other side, and returns 1.
-   File 1 only. */
+   Called by Scissortail_FollowSurfaceEdge.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Scissortail_CheckSideWall(Thing *t, s16 yaw, s8 side) {
     s32 kind;
     Vec3 dir = D_006DE7B0;
@@ -294,7 +320,8 @@ s32 Scissortail_CheckSideWall(Thing *t, s16 yaw, s8 side) {
     } else {
         angle = (s16)(yaw - 0x4000);
     }
-    /* match: the angle is narrowed to 16 bits here as well, both signed and unsigned. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the angle is narrowed to
+       16 bits here as well, both signed and unsigned. */
     flvecRotY(&dir.x, kTwoPi * (f32)(s32)(u16)(s16)angle / 65536.0f);
     Vec3_Add(&dir.x, &dir.x, t->pos);
     if (Grid_ShortenSegment(t->pos, &dir.x, hit,
@@ -311,15 +338,19 @@ s32 Scissortail_CheckSideWall(Thing *t, s16 yaw, s8 side) {
     return 0;
 }
 
-/* When it has reached a probe point, starts action 1 at step 0x12 (within 100 of the point) or 0x11 and returns 1.
-   File 1 only. */
+/* When it has reached a probe point, starts action 1 at step 18 (within 100 of the point) or 17 and returns 1.
+   Called by Scissortail_StartIdle.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Scissortail_StartProbeStep(Thing *t) {
     ProbeView *v = (ProbeView *)t;
     f32 dx;
     f32 dz;
     u8 idx;
 
-    /* match: idx * 4 + idx * 2 (a probe point is six floats); idx * 6 and an array of structs multiply another way. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: idx * 4 + idx * 2 (a
+       probe point is six floats); idx * 6 and an array of structs multiply another way. */
     if (v->unkD2F != 0) {
         idx = v->unkD2E;
         dx = D_006DE6C0[idx * 4 + idx * 2] - t->pos[0];
@@ -336,7 +367,10 @@ s32 Scissortail_StartProbeStep(Thing *t) {
 
 /* Character o uses an item. Counts the use for our own player's results; a use with result 0 only sounds, and result 2
    uses the held item up, which empties the hand. Returns the result.
-   File 1 only. */
+   Called by Char_UpdateHeldItem.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 apply_item_use_result(DrawObjFull *o, s32 item) {
     s32 result;
     u8 *held = &o->handItem;
@@ -374,7 +408,10 @@ void Scissortail_BuildMatrixAndMove(Thing *t);
 
 /* Turns it to the surface it clings to (its normal at 0xD00, the quaternion at 0xD18) and rebuilds its matrix. In
    action 1 step 15 the matrix's place is set from its position first.
-   File 1 only. */
+   Called by Enemy_AlignToFloorByType.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_AlignToSurfaceAndMove(Thing *t) {
     if (t->act[0] == SCISSORTAIL_ACT_RUN_MOVE_ACTION && t->act[1] == 15) {
         t->mtx[12] = t->pos[0];

@@ -2,6 +2,9 @@
 /* BOTH GAMES | libraries > cri > adx > adxstm_scan3.c */
 /* CRI ADX file streams (ADXSTM): taking a handle on an open file, and the server step of a stream.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxstm.c.
+   Words used here: a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
+   (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the error numbers and texts are CRI's (listed in libraries/README.md).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 #include "cri/svm.h"
@@ -19,8 +22,11 @@ void adxstmf_stat_exec(AdxStmObj *stm);
 void adxstm_sj_internal_error(void);
 extern int adxstm_max_retry;
 
-/* Fills in a stream handle for the fsize bytes of fd from sector fofst, read into sj; the end is the byte count in
-   sectors, rounded up.
+/* Fills in a file reader's record: its pipe, its file and stretch, the default request size (512 blocks of 2,048 bytes,
+   1 MB, at a time), stopped, at the start. The "end" block is the stretch's size in blocks, rounded up. The pipe's
+   whole size (its free room plus its waiting data) becomes both of the reader's limits. It holds the pipes' lock
+   (ADXCRS_Lock: no other thread changes the record meanwhile). ADXSTMF_CreateCvfs and ADXSTMF_CreateCvfsRt call it.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTMF_SetupHandleMember
@@ -44,8 +50,9 @@ void ADXSTMF_SetupHandleMember(AdxStmObj *stm, CvFsHandle *fd, int fofst, int fs
         stm->eos = nsct + 1;
     }
     if (stm->sj != 0) {
-        n = sj->vtbl->getNumData(sj, 0);
-        n += sj->vtbl->getNumData(sj, 1);
+        /* The pipe's whole size: its free room (lane SJ_LIN_FREE) plus its waiting data (SJ_LIN_DATA). */
+        n = sj->vtbl->getNumData(sj, SJ_LIN_FREE);
+        n += sj->vtbl->getNumData(sj, SJ_LIN_DATA);
         stm->buflen = n;
         stm->maxrdsz = n;
         stm->minrdsz = n;
@@ -55,9 +62,12 @@ void ADXSTMF_SetupHandleMember(AdxStmObj *stm, CvFsHandle *fd, int fofst, int fs
     ADXCRS_Unlock();
 }
 
-/* Takes the first free normal stream (not a real-time one) and sets it up to read part of an open file into sj. 0
-   when none is free.
-   Games: Both games.
+/* Takes a free file reader of the ordinary kind and sets it up. The table of readers has two parts: ordinary readers
+   for reads under 256 blocks at a time, and real-time readers kept apart for reads of 256 blocks or more. In: `fd`, an
+   open file, or 0; `fofst`, `fsize`, the stretch (where it starts in the file and its length in bytes); `sj`, the pipe.
+   Out: the reader, or 0 when none is free. ADXSTM_Create calls it for small reads.
+   Name: from Digimon World 4's decomp (CRI's own name).
+   Games: Both games; File 2 also has its own copy in adxstm_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTMF_CreateCvfs
 AdxStmObj *ADXSTMF_CreateCvfs(CvFsHandle *fd, int fofst, int fsize, SfdSj *sj) {
@@ -78,7 +88,9 @@ AdxStmObj *ADXSTMF_CreateCvfs(CvFsHandle *fd, int fofst, int fsize, SfdSj *sj) {
     return stm;
 }
 
-/* As ADXSTMF_CreateCvfs, with a real-time stream.
+/* Takes a free file reader of the real-time kind (see ADXSTMF_CreateCvfs) and sets it up. In: as ADXSTMF_CreateCvfs.
+   Out: the reader, or 0 when none is free. ADXSTM_Create calls it for reads of 256 blocks or more.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTMF_CreateCvfsRt
@@ -99,9 +111,9 @@ AdxStmObj *ADXSTMF_CreateCvfsRt(CvFsHandle *fd, int fofst, int fsize, SfdSj *sj)
     return stm;
 }
 
-/* The read step of a stream being played: when the read in flight has finished, hands its sectors to the SJ (and
-   ends the stream at its last sector or its sector limit); on a read error, gives the chunk back and counts a retry;
-   with no read in flight, asks cvFs for as many sectors as the SJ has room for.
+/* Does a file reader's reading: one step of getting the next piece of the file from the disc into the pipe. In: `stm`,
+   the reader. ADXSTMF_ExecHndl runs it while the reader is reading and its file is open.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c adxstmf_stat_exec
@@ -115,16 +127,20 @@ void adxstmf_stat_exec(AdxStmObj *stm) {
     SfdSjChunk ck;
 
     sj = stm->sj;
+    /* Step 1. Ask CRI's file system (cvFsGetStat) how the read under way is doing: 1 finished, 3 failed. */
     fsstat = cvFsGetStat(stm->fd);
     SVM_Lock();
     if (stm->rdflg == 1) {
+        /* The read has finished: hand the blocks that came to the pipe as data and the rest of the room back; move
+           the position on; call the "end" function at the end block; mark the reader finished at the end of the
+           stretch or of the amount asked for. */
         if (fsstat == 1) {
             stm->rdflg = 0;
             SVM_Unlock();
-            nbyte = stm->rdsct << 11;
+            nbyte = stm->rdsct << 11; /* blocks to bytes: times 2,048 */
             SJ_SplitChunk(&stm->rdck, nbyte, &ckrd, &ck);
-            sj->vtbl->putChunk(sj, 1, &ckrd);
-            sj->vtbl->ungetChunk(sj, 0, &ck);
+            sj->vtbl->putChunk(sj, SJ_LIN_DATA, &ckrd);
+            sj->vtbl->ungetChunk(sj, SJ_LIN_FREE, &ck);
             stm->curpos += stm->rdsct;
             stm->rdbyte += nbyte;
             stm->rdck.data = 0;
@@ -141,17 +157,21 @@ void adxstmf_stat_exec(AdxStmObj *stm) {
             stm->rtrycnt = 0;
             return;
         }
+        /* The read failed: hand the room back and count a retry (step 4). */
         if (fsstat == 3) {
             stm->rdflg = 0;
             SVM_Unlock();
-            sj->vtbl->ungetChunk(sj, 0, &stm->rdck);
+            sj->vtbl->ungetChunk(sj, SJ_LIN_FREE, &stm->rdck);
             stm->rdck.data = 0;
             stm->rdck.len = 0;
             goto retry;
         }
+        /* Still reading: come back later. */
         SVM_Unlock();
         return;
     }
+    /* Step 2. No read in flight. Do not start one while paused or asked to stop, when the stretch is empty, or while
+       the pipe is still fuller than the limit allows. */
     stm->rdflg = 1;
     stm->rdck.data = 0;
     stm->rdck.len = 0;
@@ -171,11 +191,13 @@ void adxstmf_stat_exec(AdxStmObj *stm) {
         adxstm_sj_internal_error();
         return;
     }
-    if (stm->buflen - sj->vtbl->getNumData(sj, 0) >= stm->minrdsz) {
+    if (stm->buflen - sj->vtbl->getNumData(sj, SJ_LIN_FREE) >= stm->minrdsz) {
         stm->rdflg = 0;
         return;
     }
-    sj->vtbl->getChunk(sj, 0, stm->maxrdsz, &ck);
+    /* Step 3. Take free room from the pipe and ask the disc for as many blocks as fit: no more than the room, the
+       stretch's end, or the request size. */
+    sj->vtbl->getChunk(sj, SJ_LIN_FREE, stm->maxrdsz, &ck);
     nsct = ck.len / ADXSTM_SCT_LEN;
     nsct = (nsct < stm->eos - stm->curpos) ? nsct : stm->eos - stm->curpos;
     nsct = (nsct < stm->fsize / ADXSTM_SCT_LEN - stm->curpos) ? nsct : stm->fsize / ADXSTM_SCT_LEN - stm->curpos;
@@ -187,13 +209,14 @@ void adxstmf_stat_exec(AdxStmObj *stm) {
     if (stm->rdsct > 0) {
         return;
     }
-    sj->vtbl->ungetChunk(sj, 0, &stm->rdck);
+    sj->vtbl->ungetChunk(sj, SJ_LIN_FREE, &stm->rdck);
     stm->rdck.data = 0;
     stm->rdck.len = 0;
     stm->rdflg = 0;
     if (cvFsGetStat(stm->fd) != 3) {
         return;
     }
+/* Step 4. A failed read: count it, and give up with an error after the set number of retries. */
 retry:
     if (adxstm_max_retry >= 0) {
         if (stm->rtrycnt >= adxstm_max_retry) {
@@ -204,8 +227,11 @@ retry:
     }
 }
 
-/* The server's step for one stream handle: carries out the requested stop, close, open (finding the file's size
-   and clipping the range to it) and start, and reads while the handle is reading.
+/* Does one round of work for a file reader. Requests made by other threads (stop, close, open, start) are carried out
+   here, between disc reads, so they never cut a read in half. A stop is only marked when no start was asked for at the
+   same time (the start wins). In: `stm`, the reader. The file readers' server runs it for every reader in use
+   (ADXSTM_ExecServer); ADXSTM_OpenCvfs runs it to open a file at once.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTMF_ExecHndl
@@ -214,13 +240,16 @@ void ADXSTMF_ExecHndl(AdxStmObj *stm) {
     int nsct;
     int nbyte;
 
+    /* Only when no disc read is in flight: */
     if (stm->rdflg == 0) {
+        /* A stop request: mark the reader stopped. */
         if (stm->stop_req == 1) {
             stm->stop_req = 0;
             if (stm->start_req == 0) {
                 stm->stat = ADXSTM_STAT_STOP;
             }
         }
+        /* A close request: close the file. */
         if (stm->close_req == 1) {
             fd = stm->fd;
             if (fd != 0) {
@@ -231,6 +260,8 @@ void ADXSTMF_ExecHndl(AdxStmObj *stm) {
             stm->opened = 0;
         }
         SVM_Lock();
+        /* An open request: open the file by name, find its size by moving to its end, and cut the stretch down to
+           fit the file. A file that cannot be opened is an error. */
         if (stm->open_req == 1) {
             stm->opened = 1;
             SVM_Unlock();
@@ -243,6 +274,8 @@ void ADXSTMF_ExecHndl(AdxStmObj *stm) {
                     stm->open_req = 0;
                     return;
                 }
+                /* The file's size: move to its end (2: counted from the end), read the place in blocks, move back
+                   to the start (0). */
                 cvFsSeek(stm->fd, 0, 2);
                 nsct = cvFsTell(stm->fd);
                 nbyte = nsct << 11;
@@ -267,6 +300,7 @@ void ADXSTMF_ExecHndl(AdxStmObj *stm) {
             stm->start_req = 0;
         }
     }
+    /* While reading with an open file, do the reading step. */
     if (stm->stat == ADXSTM_STAT_READ && stm->opened == 1) {
         adxstmf_stat_exec(stm);
     }

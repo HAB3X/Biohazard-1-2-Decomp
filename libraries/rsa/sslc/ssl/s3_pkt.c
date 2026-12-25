@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_pkt.c).
    The SSL 3 and TLS record layer: reading, checking and decrypting records, building and sending them, applying a
    change of cipher, and sending alerts.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/s3_pkt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -84,10 +84,13 @@ int do_change_cipher_spec();
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_read_n
 #line 99
 
-/* @bug: both branches of the final test add n to packet_length, where a read that does not extend should set it;
+/* SSL 3: makes sure at least `n` bytes of the record being read are in the read area, reading more from the channel
+   as needed (up to `max` when reading ahead is on). Out: `n`; the channel's answer when they are not all in yet.
+   @bug: both branches of the final test add n to packet_length, where a read that does not extend should set it;
    harmless while the caller clears it.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+// src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_read_n
 int ssl3_read_n(s, n, max, extend)
 SSL *s;
 int n;
@@ -183,15 +186,11 @@ int extend;
     return (n);
 }
 
-/* Call this to get a new input record.
- * It will return <= 0 if more data is needed, normally due to an error
- * or non-blocking IO.
- * When it finishes, one packet has been decoded and can be found in
- * ssl->s3->rrec.type   - is the type of record
- * ssl->s3->rrec.data,  - data
- * ssl->s3->rrec.length, - number of bytes
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* SSL 3: reads one record off the line: the 5-byte head (kind, version, length), then the body; unscrambles it,
+   checks its fingerprint and strips it. Out: 1 with the record ready; 0 or less while more data is needed or on an
+   error (an alert is sent).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_get_record
 #line 190
 
@@ -393,10 +392,10 @@ err:
     return (ret);
 }
 
-/* Call this to write data
- * It will return <= 0 if not all data has been sent or non-blocking IO.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* SSL 3: writes data of a given kind as one record after another. It finishes the opening exchange first when that
+   is still under way. Out: the total written, or the failing step's answer.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_write_bytes
 #line 425
 
@@ -472,9 +471,10 @@ int len;
     }
 }
 
-/* if s->s3->wbuf.left != 0, we need to call this
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* SSL 3: sends one record: flushes any alert waiting, cuts the data to one record's size, works out the fingerprint,
+   scrambles, writes the 5-byte head and sends. Out: the bytes of the caller's data taken, or -1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_lwrite
 int ssl3_lwrite(s, type, buf, len)
 SSL *s;
@@ -567,6 +567,10 @@ err:
     return (-1);
 }
 
+/* SSL 3: goes on sending a record that could not all go last time. The caller must pass the same data again. Out:
+   the count first promised when all of it went; the channel's answer when not.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 689 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_write_pending
@@ -607,6 +611,10 @@ unsigned int len;
     }
 }
 
+/* SSL 3: acts on the other side's "from here on I use the new keys" message: switches reading to the new keys and
+   works out the fingerprint the other side's closing message must carry. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c do_change_cipher_spec
 int do_change_cipher_spec(s)
 SSL *s;
@@ -668,9 +676,11 @@ SSL *s;
     }
 }
 
-/* SSL-C: ssl3_send_alert returns an int
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* SSL 3: queues an alert (a warning or a fatal error) for the other side and sends it at once when nothing else is
+   half-written. A fatal alert also drops the session from the store. Out: the send's answer; 1 for an alert this
+   version does not send.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_send_alert
 int ssl3_send_alert(s, level, desc)
 SSL *s;
@@ -702,6 +712,10 @@ int desc;
     return (ret);
 }
 
+/* SSL 3: sends the queued alert as a record and tells the program's watcher function about it. Out: the write's
+   answer.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_dispatch_alert
 int ssl3_dispatch_alert(s)
 SSL *s;

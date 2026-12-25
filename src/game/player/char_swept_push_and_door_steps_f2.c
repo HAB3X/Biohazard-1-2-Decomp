@@ -79,89 +79,6 @@ void Char_StepSweptOff(DrawObjFull *o) {
     }
 }
 
-/* Motion kind 8: lets go of the thing of the room it pushed, and stands.
-   File 2 only. */
-void Char_SendPushRequestAndStandF2(DrawObjFull *o) {
-    o->moveFlags |= 0xD;
-    o->noHitTimer = 0xFF;
-    if (Char_TakeMotionChange(o) != 0) {
-        o->status &= ~0x20000000;
-        stand_again(o, 10.0f);
-        return;
-    }
-    switch (o->act[2]) {
-    case 0:
-        o->act[2]++;
-        printf(D_00752E40, D_004912B8[0], o->kind, (o->status & 0x20000000) ? D_00752B48 : D_00752B58);
-        clear_answer_and_send_item_message(o, 4, o->unkCB0);
-        printf(D_00752E80, D_004912B8[0], o->kind, (o->status & 0x20000000) ? D_00752B48 : D_00752B58);
-        Grid_ReleasePusher(o->unkCB0, o);
-    case 1:
-        o->motionKind = 8;
-        ((ActorF2 *)o)->unkD14 = 1;
-        Char_SaveStart(o);
-        o->act[2]++;
-        o->rootMove[0] = 0.0f;
-        o->rootMove[1] = 0.0f;
-        o->rootMove[2] = 0.0f;
-        or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, 0.0f, 10.0f, D_0071DEA8);
-        break;
-    case 2:
-        if ((s8)Actor_AdvanceMotionTracks((ActorF2 *)o, 1.0f) > 0) {
-            o->act[2] = 0xFF;
-        }
-        break;
-    case 0xFF:
-        o->status &= ~0x20000000;
-        stand_again(o, 10.0f);
-        break;
-    }
-}
-
-/* Motion kind 8: holds a thing of the room, turned to one of its four sides, while the thing is still there.
-   File 2 only. */
-void Char_EndPushF2(DrawObjFull *o) {
-    o->moveFlags |= 0xD;
-    o->noHitTimer = 0xFF;
-    if (Char_TakeMotionChange(o) != 0) {
-        o->status &= ~0x20000000;
-        stand_again(o, 10.0f);
-        return;
-    }
-    if (gRoomObjects[o->unkCB0].used == 0 || !(gRoomObjects[o->unkCB0].flags & 1) ||
-        gRoomObjects[o->unkCB0].unk2C == 0) {
-        o->status &= ~0x20000000;
-        stand_again(o, 0.0f);
-        return;
-    }
-    switch (o->act[2]) {
-    case 0:
-        o->motionKind = 8;
-        ((ActorF2 *)o)->unkD14 = 1;
-        Char_ClearStart(o);
-        o->act[2]++;
-        o->rootMove[0] = 0.0f;
-        o->rootMove[1] = 0.0f;
-        o->rootMove[2] = 0.0f;
-        printf(D_00752F60, D_004912B8[0], o->kind, (o->status & 0x20000000) ? D_00752B48 : D_00752B58);
-        Grid_ReleasePusher(o->unkCB0, o);
-    case 1:
-        o->act[2]++;
-        o->rot[1] = (o->rot[1] + 0x2000) & 0xC000;
-        or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, 0.0f, 20.0f, D_0071DEB0);
-        Actor_SetTrackRestartMarks(o);
-        break;
-    case 2:
-        Actor_AdvanceMotionTracks((ActorF2 *)o, 1.0f);
-        o->rootMove[0] = 0.0f;
-        o->rootMove[1] = 0.0f;
-        o->rootMove[2] = 0.0f;
-        break;
-    }
-}
-
 /* Motion kinds 0x38 and 0xA: goes to a door's spot and strikes the door, which then throws it back.
    File 2 only. */
 void Char_StepHitByOwnDoor(DrawObjFull *o) {
@@ -213,7 +130,7 @@ void Char_StepHitByOwnDoor(DrawObjFull *o) {
             a->hitterOwnerType = 0xFF;
             a->hitterOwnerIndex = 0xFF;
             a->damage = 0;
-            o->unk13D = 0;
+            o->hurtStep = 0;
             a->hitStrength = 1;
             a->hitMotion = 0xB;
             a->hitKind = 0;
@@ -224,7 +141,7 @@ void Char_StepHitByOwnDoor(DrawObjFull *o) {
             flvecRotY(o->hitDir, D_002491B4 * (f32)(s32)(u16)(o->rot[1] + 0x7FFF + 1) / 65536.0f);
             Player_StartVibration(o, 3);
             o->act[0] = 3;
-            o->act[1] = o->unk13D;
+            o->act[1] = o->hurtStep;
             o->act[2] = 0;
             o->act[3] = 0;
             Char_SaveStart(o);
@@ -346,17 +263,17 @@ void Char_StartWeaponKindMotion(DrawObjFull *o, s32 how) {
 
     switch ((u8)how) {
     case 0:
-        motion = D_006F17B2[(u16)motion].id[o->unkBCA[3]];
+        motion = D_006F17B2[(u16)motion].id[o->aimHeight];
         ref = *(ShortVec4 *)Char_GetMotionRef(o, motion);
         break;
     case 1:
         switch ((u16)motion) {
         case 8:
-            motion = D_007329F0[n * 3 + o->unkBCA[3]];
+            motion = D_007329F0[n * 3 + o->aimHeight];
             ref = *(ShortVec4 *)Char_GetMotionRef(o, motion);
             break;
         default:
-            motion = D_006F17BA[(u16)motion].id[o->unkBCA[3]];
+            motion = D_006F17BA[(u16)motion].id[o->aimHeight];
             ref = *(ShortVec4 *)Char_GetMotionRef(o, motion);
             break;
         }

@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > sofdec > func_0015E5C8_f2.c */
 /* CRI Sofdec player library: the switch for user data.
    From a matched decomp.me scratch (decomp.me/scratch/PEBEU).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 typedef int Sint32;
@@ -41,7 +42,9 @@ typedef struct {
 
 MWSFD_LIBWORK* MWSFLIB_GetLibWorkPtr(void);
 
-/* Switches the handling of user data in the pictures on or off, for every player.
+/* Switches on (1) or off (0), for every movie player, the reading of extra data a movie can store with each picture.
+   No code in File 2 calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME PEBEU.c MWSFD_SetUsePicUsr

@@ -24,8 +24,10 @@ s16 gBelowFreezingYawLimits[6] = { 0x2A00, 0x0D00, 0x2A00, -0x1C00, -0x2A00, -0x
 Vec3 gBelowFreezingAmbientPos = { 5527.0f, -2308.0f, 4024.0f };
 
 /* Returns v unchanged.
-   match: reads the first parameter before the small number, as the original does.
-   File 1 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: reads the first parameter
+   before the small number, as the original does. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline f32 Identity_F32(f32 v) { return v; }
 
 /* Where the model's sound comes from: its anchor matrix's position moved by the model's own position. */
@@ -58,12 +60,12 @@ s32 advance_enemy_set_route(EnemySet *rec, EnemySetRouteWork *place, ROUTE_TARGE
     }
     place->endPoint = Enemy_PickRoutePoint(pos, to, from);
     if (place->endPoint >= 0) {
-        place->nearestPoint = find_nearest_route_point_index_for_neighbor_filters_candidate(pos, to, a, from);
-        place->endPoint = sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(
+        place->nearestPoint = Route_FindNearestPoint(pos, to, a, from);
+        place->endPoint = Route_PickPointNearby(
             pos, to, a, from, (s8)place->nearestPoint);
     }
-    seed_record_route_work_timer(rec, place);
-    Npc_SendRouteArrivePacket(rec, (u8)to, edge, random_number(1) & 7);
+    EnemySet_StartRouteWait(rec, place);
+    EnemySet_ArriveInRoomAndTell(rec, (u8)to, edge, random_number(1) & 7);
     EnemySet_SetByte40AndSend(rec, rec->routeNode);
     return 1;
 }

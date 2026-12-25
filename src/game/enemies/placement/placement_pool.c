@@ -1,7 +1,9 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | game > enemies > placement > placement_pool.c */
-/* The pool the room's enemies come from: 50 enemies, a table of pointers to them and the list of those in use. */
-/* The pool the room's enemies come from: 50 things, a table of pointers to them and the list of those in use. */
+/* The pool the room's enemies come from: 50 enemies, a list of the free ones and the list of those in use.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -15,8 +17,14 @@ extern Thing *D_00386AD0[50];
 
 
 /* NOT USED BY FILE 2: its own is in game/enemies/placement/placement_frame_f2.c. */
-/* Empties the enemy pool: clears the 50 enemies, lists them all as free and leaves none in use.
-   File 1 only. */
+/* Empties the enemy pool: clears all 50 enemies, lists them all as free, and leaves none in use.
+
+   When the game runs it: when a room is set up.
+
+   How the games differ: File 2's copy is in placement_frame_f2.c.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy_EmptyPool(void) {
     u8 i;
 

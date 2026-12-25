@@ -1,6 +1,9 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > input and focus > drawing_the_focus.c */
-/* NETWK.BIN: the frame or marker round the page item that has the focus.
-   Page_DrawFocus is where to start: a button is marked by its own picture, anything else by a blinking frame. */
+/* NETWK.BIN: the marker on the web page item the player has picked (the item with the focus: the one a press of the
+   confirm button acts on). Page_DrawFocus is where to start: an image button is marked by its own skin picture (a
+   picture piece the browser keeps for each button shape), anything else by a frame that blinks.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "common.h"
 #include "web_pages.h"
 #include "capcom/browser.h"
@@ -8,10 +11,16 @@
 #include "online_lobby_web_pages_drawing_decls.h"
 
 
-/* Marks the focused item: a button gets its skin piece (by its shape, in the cursor's colour), anything else a
-   blinking frame cut off at the foot.
-   File 2 marks it only while the cursor's glow is above zero, always in the bright colour.
-   File 1 JP/US + File 2 only. */
+/* Marks the item the player has picked on a lobby web page, every frame while the pointer is drawn: an image button
+   gets its skin picture (by its shape, in the cursor's colour), anything else a frame 3 dots wide round it, cut off at
+   the page's bottom margin. Colours are 0xAARRGGBB: 0xFF808080 is bright grey, 0xFF0A0A0A almost black.
+   Name: from Monster Hunter 2's decomp.
+
+   How the games differ: File 1 swaps between the bright and the dark colour as the cursor's glow goes up and down, so
+   the marker blinks; File 2 draws it, always bright, only while the glow is above 0.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 src/lobby/browser_draw.c Page_DrawFocus (mh2-decomp, CC0): the piece's switch and the calls
 void Page_DrawFocus(BrowserObj *cursor) {
     BrowserObj *item;
@@ -23,6 +32,7 @@ void Page_DrawFocus(BrowserObj *cursor) {
     f32 top;
     f32 bottom;
 
+    /* The colour from the cursor's glow (see "How the games differ"). */
 #ifdef VERSION_F2
     if (cursor->glow <= 0) {
         return;
@@ -42,8 +52,11 @@ void Page_DrawFocus(BrowserObj *cursor) {
     idx = *(u16 *)((u32)&gBrowserWork->focus);
     idx *= 4;
     item = *(BrowserObj **)((u32)gBrowserWork->pageObj + idx);
+    /* The item with the focus (gBrowserWork->focus picks it from the page's objects). */
     switch (item->kind) {
     case PAGE_OBJ_IMAGE:
+        /* An image button, on a page without the status bar: its skin piece by the button's shape (low 4 bits of field;
+           shape 1 with bit 0x10 uses piece 3), and the page's frame again on styled pages. */
         if (!((gBrowserState->style & PAGE_STYLE_STATUS_BAR) >> 2)) {
             switch (item->field & 0xF) {
             case 1:
@@ -88,6 +101,8 @@ void Page_DrawFocus(BrowserObj *cursor) {
     case PAGE_OBJ_CHECKBOX:
     case PAGE_OBJ_LINK:
     default:
+        /* Anything else: the frame, from 1 dot above the item to 3 dots below it, cut at the bottom margin; nothing
+           when the item starts below it. */
         state = gBrowserState;
         top = item->y - state->y - 1.0f;
         limit = 448 - state->marginBottom;

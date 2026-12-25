@@ -2,11 +2,13 @@
 /* BOTH GAMES | libraries > cri > files > cvfs_0_cvFsFinish.c */
 /* CRI file system (CVFS): ending the library.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cvfs.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_cvfs.h"
 #include "cri/string_2.h"
 
-/* When the last user ends the library: closes the open files and forgets the devices and the default device.
+/* Counts one user of the file layer out. The last one closes every file still open and forgets all the devices and the
+   usual device.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsFinish

@@ -64,7 +64,7 @@ void *Effect_PlaceAtHeldMuzzle(ActorF2 *o);
 s32 Effect_SamplePartPose(Obj250L *e, void *part, s32 id);
 
 void Effect_HitOnRandomBodyPart(ActorF2 *o);
-void Effect_SpawnTableHitWithSound(DrawObjFull *o, Mat44 *m, Vec3 *ofs, s32 row);
+void Effect_SpawnTableHitWithSound();
 void Effect_UpdateStepSplashes(Obj250L *e);
 void Effect_UpdateHeldSpray(Obj250L *e);
 

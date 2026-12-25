@@ -1,6 +1,12 @@
 /* FILE 1 ONLY | game > enemies > zombie > zombie_choose_by_home_f1.c */
 /* Zombie (type 1), File 1 only: Zombie_ChooseStepByHomeDistance chooses between idling and going home by how far
-   the zombie is from home. It is a NON_MATCHING draft. */
+   the zombie is from home. It is a NON_MATCHING draft.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -21,14 +27,18 @@ typedef struct {
 } HomeView;
 
 /* Returns its argument unchanged; keeps the compiler from folding the value away.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline f32 Identity_F32(f32 x) {
     return x;
 }
 
 /* Picks its next step by how far it is from home: idling when it is within its circle, going back home when it is
    outside it.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_ChooseStepByHomeDistance(Thing *t) {
     HomeView *v = (HomeView *)t;
     u8 k = v->home;

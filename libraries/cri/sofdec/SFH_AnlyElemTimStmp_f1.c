@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyElemTimStmp_f1.c */
 /* CRI Sofdec movies: the time stamp of one stream in a movie header.
-   From a matched decomp.me scratch (decomp.me/scratch/qDzlI). */
+   From a matched decomp.me scratch (decomp.me/scratch/qDzlI).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 #define TRUE	(1)
 
 typedef unsigned char Uint8;
@@ -32,7 +34,10 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Copies the time stamp of a stream out with an ending zero byte. 0 when the header has no such stream.
+/* Copies the date-and-time text of one track out of a movie file's header, with an ending zero byte added. Nothing in
+   the game calls it. In: the header reader's record; the track's number; where to put the answer. Out: 1 when copied; 0
+   when the header has no such track.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME qDzlI.c SFH_AnlyElemTimStmp

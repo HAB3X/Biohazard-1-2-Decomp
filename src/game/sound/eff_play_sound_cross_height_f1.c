@@ -1,5 +1,8 @@
 /* FILE 1 ONLY | game > sound > eff_play_sound_cross_height_f1.c */
-/* Effects that play a sound when they pass a height (File 1). */
+/* Room sound tasks that follow a room model and play a sound by its height, File 1.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -17,12 +20,14 @@
 
 extern Obj250L *gRoomModelList;
 
-/* Lowers a bound model slot along the keyed heights while the task is awake; at the last key it raises its event flag
-   and sounds 0x82, a step later it writes the matrix back and ends. */
-/* match: the original reads the step limit again on every pass, so loop-invariant motion is off. */
-/* Follows an actor of the effect's kind and, every 30 frames while the actor is below height -199, plays one of two
-   sounds at its position; ends when no such actor exists.
-   File 1 only. */
+/* Follows a room model (the one whose id is D_23AAE8[e->unk4]) and, while it is below height -199, plays sound 0x2E
+   or 0x2F (even odds) at it every 30 frames. With no such model in the room the task ends.
+
+   When the game runs it: once a frame while the task lives. In: e, the task. Out: nothing.
+   Pieces (act[0]): 0 find the model, running on into 1; 1 follow and play; 2 end.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void emit_random_sound_below_height(Obj250L *e) {
     Obj250L *target;
     f32 at[3];
@@ -41,6 +46,7 @@ void emit_random_sound_below_height(Obj250L *e) {
         e->target = target;
         e->timer0 = 0;
         e->act[0]++;
+        /* fall through: piece 0 runs on into piece 1 in the same frame */
     case 1:
         target = e->target;
         flmatGetTrans(at, (f32 *)target->mtx);
@@ -66,12 +72,19 @@ void emit_random_sound_below_height(Obj250L *e) {
     }
 }
 
-/* Each group has a trigger height and a list of target IDs in MAIN. */
+/* Each of the three groups: the height that sets off the sound, and the list of room model ids to follow (lists in
+   the main program). */
 f32 D_007081F8[3] = { -300.0f, -290.0f, -300.0f };
 u16 *D_00708208[3] = { D_0023B340, D_0023B348, D_0023B350 };
 
-/* Tracks a target from gRoomModelList and plays sound 0x2E or 0x2F when its y crosses down past D_007081F8[group].
-   File 1 only. */
+/* Follows one room model (number idx of its group's list) and plays sound 0x2E or 0x2F (even odds) at it each time it
+   drops past its group's height (D_007081F8: -300, -290 or -300). With no such model in the room the task ends.
+
+   When the game runs it: once a frame while the task lives. In: fxIn, the task. Out: nothing.
+   Pieces (step): 0 find the model, running on into 1; 1 follow and play; 2 end.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Eff_PlaySoundCrossHeight(Obj250L *fxIn) {
     HeightCrossFx *e = (HeightCrossFx *)fxIn;
     Obj250L *target;
@@ -94,6 +107,7 @@ void Eff_PlaySoundCrossHeight(Obj250L *fxIn) {
         e->prevY = target->pos.y;
         e->step++;
         e->threshY = D_007081F8[e->group];
+        /* fall through: piece 0 runs on into piece 1 in the same frame */
     case 1:
         target = e->target;
         flmatGetTrans(at, (f32 *)target->mtx);

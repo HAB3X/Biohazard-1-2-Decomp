@@ -1,18 +1,28 @@
 /* BOTH GAMES | game > enemies > scissortail > reactions.c */
-/* Knockback, wall-launch, and falling death reactions shared by both games for the scissortail (type 36). */
+/* Knockback, wall-launch, and falling death reactions shared by both games for the scissortail (type 36).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "scissortail.h"
 
-#pragma opt_propagation off /* match: loads 20 and 7.0f in the original register order before dividing by frame rate. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: loads 20 and 7.0f in the
+   original register order before dividing by frame rate. */
+#pragma opt_propagation off
 /* Launches off its wall normal in motion 0x22, tilts downward into motion 0x23, and falls vertically onto floorY
    before entering action 4.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Scissortail_LaunchOffWall(Thing *t) {
     ScissortailWork *scis = (ScissortailWork *)t;
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(t, 0x22);
         {
             s32 frames = 20;
@@ -39,10 +49,10 @@ void Scissortail_LaunchOffWall(Thing *t) {
             Quat_AlignToAxis(scis->alignment, scis->surfaceNormal, 1);
         }
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->act[2]++;
-            t->noFloor = 1;
+            t->act[2]++; /* on to the next piece */
+            t->noFloor = 1; /* it is not put on the floor */
             Scissortail_StartMotion(t, 0x23);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             t->unkC40 = t->pos[1] - scis->floorY;
             if (t->unkC40 == 0.0f) {
                 t->unkC40 = D_00239E14;
@@ -54,22 +64,24 @@ void Scissortail_LaunchOffWall(Thing *t) {
         }
         break;
     case 2:
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         t->forward[1] -= t->accel[1];
         t->pos[1] += t->forward[1];
         if (--t->timer1 < 0) {
             t->pos[1] = scis->floorY;
             Scissortail_SetAction(t, 4, 0);
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
 #pragma opt_propagation reset
 
-/* Knocked away from t->partner in motion 0x24: steps horizontally at 10 units per frame for 9 frames, then drops
+/* Knocked away from t->partner in motion 0x24: steps horizontally at 10 game units per frame for 9 frames, then drops
    straight to floorY and enters action 4.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Scissortail_KnockbackAndFall(Thing *t) {
     ScissortailWork *scis = (ScissortailWork *)t;
     Thing *src = t->partner;
@@ -79,10 +91,10 @@ void Scissortail_KnockbackAndFall(Thing *t) {
     if (src == NULL) {
         return;
     }
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->posture = 0;
         t->rot[1] = Enemy_GetBearingToPlayer(t, (s8)src->kind);
         PointToPoint(&dir.x, t->pos, src->pos);
@@ -102,7 +114,7 @@ void Scissortail_KnockbackAndFall(Thing *t) {
         }
         Scissortail_StartJumpOrFall(t, t->unkC40, 0.0f);
         Scissortail_StartMotion(t, 0x24);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
         t->forward[1] -= t->accel[1];
@@ -115,14 +127,17 @@ void Scissortail_KnockbackAndFall(Thing *t) {
             t->pos[1] = scis->floorY;
             Scissortail_SetAction(t, 4, 0);
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
 
-/* Offsets the scissortail from t->partner along D_006DE710, travels 150 units away over its fall duration in motion
+/* Offsets the scissortail from t->partner along D_006DE710, travels 150 game units away over its fall duration in
+   motion
    0x24, and enters action 4 on landing.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Scissortail_StepBackAndFall(Thing *t) {
     ScissortailWork *scis = (ScissortailWork *)t;
     Vec3 dir;
@@ -133,11 +148,11 @@ void Scissortail_StepBackAndFall(Thing *t) {
     if (src == NULL) {
         return;
     }
-    t->noFloor = 1;
-    t->moveFlags |= 4;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->rot[1] = Enemy_GetBearingToPlayer(t, (s8)src->kind);
 #ifdef VERSION_F2
         flvecRotY(&ofs.x, D_00239D30 * (s32)(u16)t->rot[1] / 65536.0f);
@@ -162,7 +177,7 @@ void Scissortail_StepBackAndFall(Thing *t) {
             t->forward[0] = 0.0f;
         }
         Scissortail_StartMotion(t, 0x24);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
         t->forward[1] -= t->accel[1];
@@ -171,39 +186,40 @@ void Scissortail_StepBackAndFall(Thing *t) {
             t->pos[1] = scis->floorY;
             Scissortail_SetAction(t, 4, 0);
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
 
 /* Plays surface-turn or flip motions and restores the queued step and alignment quaternion.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 // src: BEHAVIOUR (surface alignment turn)
 void Scissortail_StepSurfaceTurn(Thing *t) {
     ScissortailWork *sw = (ScissortailWork *)t;
 
-    t->noFloor = 1;
-    t->moveFlags |= 5;
-    t->noHitTimer = 0xFF;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+    t->noHitTimer = 0xFF; /* nothing can hit it */
     switch (t->act[2]) {
     case 0:
         t->act[2] = 4;
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         Scissortail_StartMotion(t, 0xA);
         break;
     case 1:
         t->act[2] = 4;
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         Scissortail_StartMotion(t, 0xB);
         break;
     case 2:
         t->act[2] = 5;
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         Scissortail_StartMotion(t, 0xA);
         break;
     case 4:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->skipRootMotion = 1;
+            t->skipRootMotion = 1; /* its animation does not move it this frame */
             t->prevAct[0] = t->act[0];
             t->prevAct[1] = t->act[1];
             t->act[1] = t->act[3];
@@ -219,7 +235,7 @@ void Scissortail_StepSurfaceTurn(Thing *t) {
         break;
     case 5:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->skipRootMotion = 1;
+            t->skipRootMotion = 1; /* its animation does not move it this frame */
             t->prevAct[0] = t->act[0];
             t->prevAct[1] = t->act[1];
             t->act[1] = t->act[3];
@@ -239,32 +255,32 @@ void Scissortail_StepSurfaceTurn(Thing *t) {
         break;
     case 0xA:
         t->act[2] = 4;
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         Scissortail_StartMotion(t, 0xD);
         break;
     case 0xB:
         t->act[2] = 4;
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         Scissortail_StartMotion(t, 0xF);
         break;
     case 0xC:
         t->act[2] = 5;
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         Scissortail_StartMotion(t, 0xD);
         break;
     case 0x14:
         t->act[2] = 4;
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         Scissortail_StartMotion(t, 0xC);
         break;
     case 0x15:
         t->act[2] = 4;
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         Scissortail_StartMotion(t, 0xE);
         break;
     case 0x16:
         t->act[2] = 5;
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         Scissortail_StartMotion(t, 0xC);
         break;
     }

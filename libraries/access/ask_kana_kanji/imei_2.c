@@ -1,25 +1,15 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > access > ask kana kanji > imei_2.c */
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): deleting a word from the dictionary.
    C from Monster Hunter's decomp (mh1-xbox, MIT licence, Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imei.c; MH1's names stay; where Outbreak's symbol lists use
-   another name, a #define maps it.
+   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imei.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
-#define dic_fd D_0023B798
-#define dic_rw D_0023B79C
-
+#include "access/ime_types.h"
 /* word record handed to the dictionary (learning) */
-typedef struct WD {
-    u8 *yomi;       /* 0x00 */
-    s16 len;        /* 0x04 */
-    s8 x06;
-    u8 x07;
-    u8 x08;
-    u8 *tango;      /* 0x0C */
-} WD;
 
 #define ELEN(p) (((p)[0] + ((p)[1] << 8)) & 0xFFFF)
 
@@ -38,10 +28,12 @@ int delwd(u8 *p, WD *w);
 void setkbuf();
 int setkbuflen();
 
-/* Deletes word w from the dictionary's pages: 3 when done, 0 when it is not there, -3 when no dictionary is open, -6
-   when it was opened with mode 0x8000. An entry left without words goes too.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Removes a word from the user dictionary, when the game asks (api_touroku, request 31). In: `w`, the word and its
+   reading. Out: 3 when removed; 0 when it is not there; -3 when no dictionary is open; -6 when it was opened
+   read-only (open mode 0x8000: it can be read but not changed).
+   Name: ACCESS's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00241A80
 int dic_delete(WD *w) {
     int c;
@@ -54,12 +46,14 @@ int dic_delete(WD *w) {
     int none;
 
     none = 1;
+    /* Step 1. A dictionary must be open and writable. */
     if (dic_fd == -1) {
         return -3;
     }
     if (dic_rw == 0x8000) {
         return -6;
     }
+    /* Step 2. Load the page for the reading and walk to its entry. */
     strncpy(buf, w->yomi, w->len);
     buf[w->len] = 0;
     e = load_page(srch_page(buf));
@@ -68,7 +62,7 @@ int dic_delete(WD *w) {
         klen = e[2];
         c = ask_strncmp(e + 3, buf, klen);
         if (c == 0) {
-            if ((s16)klen == w->len) {   /* match: the cast extends klen a second time */
+            if ((s16)klen == w->len) {   /* Code note: the length is converted only to rebuild the game's exact bytes */
                 none = 0;
                 break;
             }
@@ -80,6 +74,8 @@ int dic_delete(WD *w) {
     if (none != 0) {
         return 0;
     }
+    /* Step 3. Take the word out of the entry. If it was the entry's only word, remove the whole entry; otherwise close
+       the gap the word left. */
     r = delwd(e, w);
     if (r == 0) {
         return 0;
@@ -90,16 +86,19 @@ int dic_delete(WD *w) {
     } else {
         shiftpage(e + ELEN(e) + r, end + 2, -r);
     }
+    /* Step 4. Forget remembered places of entries and mark the page as changed. */
     init_entid_tab();
     update_nowpage();
     return 3;
 }
 
-/* Takes word w out of entry p and returns the number of bytes it had: 0 when it is not there, -1 when it is the only
-   word, which stays. */
-/* match: the parameter itself walks the words; with ent as the parameter the code is one instruction shorter.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Takes one word out of a dictionary entry. In: `p`, the entry; `w`, the word. Out: how many bytes the word took; 0
+   when it is not in the entry; -1 when it is the entry's only word (the caller then removes the entry).
+   dic_delete runs it when a word is removed from the user dictionary.
+   Code note: `p` moves along the words while `ent` keeps the entry's start, only to rebuild the game's exact bytes.
+   Name: ACCESS's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int delwd(u8 *p, WD *w) {
     u8 buf[0x80];
     int len;
@@ -111,6 +110,7 @@ int delwd(u8 *p, WD *w) {
     u8 *start;
     int tot;
 
+    /* Step 1. Turn the word's text into the form the dictionary stores. */
     setkbuf(w->tango, buf);
     len = setkbuflen(w->tango);
     ent = p;
@@ -118,7 +118,11 @@ int delwd(u8 *p, WD *w) {
     tot = ELEN(ent);
     end = ent + tot;
     p = ent + ent[2] + 3;
-    while ((start = p, p < end)) {   /* match: start set in a for header or the body gives longer or other code */
+    /* Step 2. Walk the entry's words for one with the same grammar class (part of speech) and the same characters.
+       Each word is its class, its "recently used" value, a form byte when the next byte is below 0xC, then its text.
+       (The loop's test also notes where the word starts; that is written in one line only to rebuild the game's
+       exact bytes.) */
+    while ((start = p, p < end)) {
         p += 2;
         if (*p < 0xC) {
             p++;
@@ -126,11 +130,12 @@ int delwd(u8 *p, WD *w) {
         q = p;
         p = next_wd(p, end);
         cl = p - q;
-        if (*start == w->x07 && cl == len && ask_strncmp(q, buf, cl) == 0) {
+        if (*start == w->cls && cl == len && ask_strncmp(q, buf, cl) == 0) {
             break;
         }
     }
     n = p - start;
+    /* Step 3. Close the gap inside the entry and write the entry's new length. */
     if (n > 0) {
         if (start == ent + ent[2] + 3 && p == end) {
             return -1;

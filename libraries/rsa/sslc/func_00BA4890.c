@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BN_bin2bn: reads a big-endian byte string into a number, allocating one when result is null. Derived from SSLeay /
    OpenSSL (notice below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_lib.c (BN_bin2bn).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -70,6 +71,10 @@
 #define func_00BA45C8 bn_expand2
 #include "http/bignum.h"
 
+/* Reads a number stored as bytes, highest byte first, into a big number, making one if none is given. Out: the big
+   number, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4890.c func_00BA4890
 BIGNUM *BN_bin2bn(const unsigned char *source, int length, BIGNUM *result) {
     unsigned int i, offset, remaining;

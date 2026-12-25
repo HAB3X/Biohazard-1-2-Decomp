@@ -1,3 +1,6 @@
+/* Declarations for the C library: the standard names, record layouts and function lists that C programs share.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* newlib's stdio internals: libc/stdio/local.h, fvwrite.h and the __S stream flags. */
 #ifndef DW4_NEWLIB_STDIO_H
 #define DW4_NEWLIB_STDIO_H

@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BN_sub_word: subtracts one unsigned word from a signed number, in place. Derived from SSLeay / OpenSSL (notice
    below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from SSLeay 0.9.1b, crypto/bn/bn_word.c (BN_sub_word).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -69,6 +70,9 @@
 #define func_00BA5F08 BN_add_word
 #include "http/bignum.h"
 
+/* Subtracts one ordinary number from a big number, borrowing upwards. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA6058.c func_00BA6058
 int BN_sub_word(BIGNUM *number, unsigned long word) {
     unsigned long first;

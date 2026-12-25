@@ -4,7 +4,8 @@
    SSL_SESSION_list_remove: unlinks a session from the context's cache list, whose end links point at the context's
    head and tail fields.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD9518.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef struct ssl_session_st {
     unsigned char reserved_00[196];
@@ -19,6 +20,9 @@ typedef struct ssl_ctx_st {
     unsigned char reserved_30[144];
 } SSL_CTX;
 
+/* Takes a session out of the store's chain of sessions in order of age.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD9518.c func_00BD9518
 void SSL_SESSION_list_remove(SSL_CTX *ctx, SSL_SESSION *s) {
     if ((s->next == ((void *)0)) || (s->prev == ((void *)0))) {

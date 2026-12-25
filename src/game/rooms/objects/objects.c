@@ -1,7 +1,22 @@
 // cc: mwcps2-3.0b38-030307 -O4,s -str readonly
 /* BOTH GAMES | game > rooms > objects > objects.c */
-/* GAME.BIN: the room's four light sets (made lights by script ops), and the room objects' places
-   on their grid: their things, areas, collision and pushing. */
+/* GAME.BIN: room objects, the things in a room that a player can push from square to square.
+
+   Each room that has them has a grid of squares 50 game units wide (gRoomGrid: its corner, its size, and which
+   squares the room itself blocks). Up to 32 room objects (gRoomObjects) each stand on squares of it: a position
+   (x, y), a turn (one of four quarter turns), and a shape (place_shapes_f1.c) or a size of its own (flag 4). This file:
+   - places them: where an object stands (Grid_GetPos), moving its model there (Grid_UpdatePos);
+   - gives them a body: the areas a player reaches them in (Grid_MakeAreas) and the walls that stop characters
+     walking through them (Grid_AddCollision);
+   - keeps the grid of taken squares, one for each floor height (Grid_BuildBlockedGrid, Grid_BuildGrid,
+     Grid_AtCell);
+   - pushes them: whether a player stands at a side they can be pushed from (Grid_IsAtPushSide), whether the
+     squares beyond are free (Grid_IsFreeBeyondPlusX and its three twins), how a push goes (Grid_ClassifyPush), and
+     the move itself (Grid_UpdateActor).
+   File 2 has its own copies of most of these (the _f2 files of this folder).
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "options.h"
@@ -17,33 +32,25 @@
 #include "crow_actions.h"
 #include "game_rooms_objects_decls.h"
 
-/* Another room data block (kind unknown yet): a position, two 0x480-byte tables and eight
-   switchable entries. */
-
-
-typedef struct {
-    s8 shape;
-    s8 unk1;            /* 0x1: (> 0) it has side areas (Grid_GetSideAreaQuads) */
-    s8 unk2;            /* 0x2: (> 0) it has an area of its own */
-    u8 unk3[5];
-} PlaceKind;
-
+/* A point, copied as one piece. */
 typedef struct {
     f32 v[3];
 } SlotVec3;
 
+/* Four directions, one for each side of a box. */
 typedef struct {
     f32 v[4][3];
 } SlotNormals;
 
+/* Eight triangles, each as three corner numbers of a box. */
 typedef struct {
     s8 v[8][3];
 } SlotTris;
-extern PlaceKind gRoomObjTypes[];
+
 extern PlaceShape D_006EF480[];
 extern u32 D_00711080[4][96][3];   /* per floor: the grid's taken cells, 96 x 96 bits */
 extern s8 D_0023AE60[4];        /* the floors */
-extern u8 D_003967B0[8][4];
+extern u8 D_003967B0[8][4];        /* eight marked squares: in use, column, row, the object on it */
 extern s8 gRoomObjectsActive;
 extern RoomExtraSlot gRoomObjects[32];
 extern RoomExtra gRoomGrid;
@@ -51,14 +58,15 @@ extern SlotNormals D_006E58C0;  /* the sides' normals */
 extern SlotTris D_006E58F0;     /* the sides' triangles (corner numbers) */
 extern SlotNormals D_006E5910;  /* the sides' outward directions */
 
-/* A placed thing's item update: once pushed long enough it moves a cell the way it is pushed
-   and its areas follow. */
-extern u8 D_0023BF44;
+extern u8 D_0023BF44;               /* set to 1 when a room object starts moving a square */
 
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 
-/* The four corner points of slot s's own area: its size (w x h cells) turned by its heading, 10 units larger.
-   Both games. */
+/* The four corners (x, z) of the area round room object s, into out: its own size in squares, turned the way it
+   faces, 10 game units larger each way. Nothing when s is not in use.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Grid_GetFootprintCorners(RoomExtraSlot *s, s32 (*out)[2]) {
     f32 m[16];
     SlotDirs dirs = D_006E5800;
@@ -95,8 +103,12 @@ s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *
 void Grid_AddCollision(RoomExtraSlot *s);
 
 /* NOT USED BY FILE 2: its own is in game/rooms/objects/grid_load_f2.c. */
-/* With D_0023BF54: when a slot is for this room, takes d (and sets gRoomObjectsActive).
-   File 1 only. */
+/* Loads the room's object grid from room data d when the room is entered: its corner, size, the squares the room
+   itself blocks, and its eight marked squares. Only when room objects are on (D_0023BF54) and one of them is in this
+   room; then it marks the grid active and builds the grid of taken squares.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Grid_LoadGrid(RoomExtraDef *d) {
     s32 i;
     RoomExtraSlot *s;
@@ -128,18 +140,23 @@ void Grid_LoadGrid(RoomExtraDef *d) {
     }
 }
 
-/* The cells (x0, y0, x1, y1) slot s takes for its turn. (Static: its callers keep values in
-   a/t registers across it, which only a static callee gives. zombie_go_to_target_f2.c's callers, from the same
-   original file, use their own copy.)
-   File 1 only. */
+/* The squares room object s takes up for the way it faces, as four numbers measured from its own square: first
+   column, first row, end column, end row.
+   match: static, as its callers keep numbers in a/t registers across the call, which only a static callee allows
+   (zombie_go_to_target_f2.c's callers, from the same original file, use their own copy).
+   Name: from a community label (not checked against the game).
+   Games: File 1 only.
+   Versions: Japanese. */
 static s8 *Grid_ResolveRotatedCells(RoomExtraSlot *s) {
     return D_006EF480[gRoomObjTypes[s->kind].shape].rect[s->dir & 3];
 }
 
 /* NOT USED BY FILE 2: its own is in game/rooms/objects/grid_get_pos_f2.c. */
-/* Where slot s's thing stands: the room's origin plus its cells (50 units each), centred on
-   what it takes up.
-   File 1 only. */
+/* Where room object s stands, into out: the grid's corner plus its squares (50 game units each), at the middle of the
+   squares it takes up. Nothing when s or out is missing.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Grid_GetPos(f32 *out, RoomExtraSlot *s) {
     s8 *r;
 
@@ -162,8 +179,11 @@ void Grid_GetPos(f32 *out, RoomExtraSlot *s) {
     }
 }
 
-/* Puts slot s (and its thing) where it stands.
-   File 1 only. */
+/* Moves room object s, and its model, to where its squares say it stands; finds the floor under it, and moves its
+   own area along.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Grid_UpdatePos(RoomExtraSlot *s) {
     f32 p[3];
 
@@ -176,13 +196,17 @@ void Grid_UpdatePos(RoomExtraSlot *s) {
         *(SlotVec3 *)s->obj->pos = *(SlotVec3 *)p;
         Coll_GetFloorSubKind(s->pos, s->obj->unk241, 0xFF);
     }
-    if (s->unk2C != 0) {
-        Grid_GetFootprintCorners(s, (s32 (*)[2])s->unk2C);
+    if (s->area != 0) {
+        Grid_GetFootprintCorners(s, (s32 (*)[2])s->area);
     }
 }
 
-/* (Re)makes slot s's areas: its own, its sides and its top, by its kind.
-   File 1 only. */
+/* Makes the areas (zones) round room object s again, by what its kind asks for: an area round it (zone 0x81, for
+   the sides it is reached from), the two side areas (zone 0x82) and an area on top of it (zone 0x83). Old areas are
+   freed first. Nothing for shape 7, which has none.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Grid_MakeAreas(RoomExtraSlot *s) {
     s32 c[4][2];
     s32 b[4][2];
@@ -197,37 +221,42 @@ void Grid_MakeAreas(RoomExtraSlot *s) {
     if (shape == 7) {
         return;
     }
+    /* the areas reach from the object's base to its top */
     y = s->obj->pos[1];
     top = y + D_006EF480[shape].height * 50 - 1;
-    if (gRoomObjTypes[s->kind].unk2 > 0 && (s->sides & 0xF)) {
+    if (gRoomObjTypes[s->kind].fewestPushers > 0 && (s->sides & 0xF)) {
         Grid_GetFootprintCorners(s, c);
-        if (s->unk2C != 0) {
-            Zone_Free(s->unk2C);
+        if (s->area != 0) {
+            Zone_Free(s->area);
         }
-        s->unk2C = create_active_type81_proxy(s->obj, c, y, top);
+        s->area = create_active_type81_proxy(s->obj, c, y, top);
     }
-    if (gRoomObjTypes[s->kind].unk1 > 0) {
+    if (gRoomObjTypes[s->kind].mostStanding > 0) {
         Grid_GetSideAreaQuads(s, c, b);
-        if (s->unk30 != 0) {
-            Zone_Free(s->unk30);
+        if (s->sideAreaA != 0) {
+            Zone_Free(s->sideAreaA);
         }
-        if (s->unk34 != 0) {
-            Zone_Free(s->unk34);
+        if (s->sideAreaB != 0) {
+            Zone_Free(s->sideAreaB);
         }
-        s->unk30 = create_active_type82_proxy(s->obj, c, y, top, 0);
-        s->unk34 = create_active_type82_proxy(s->obj, b, y, top, 1);
+        s->sideAreaA = create_active_type82_proxy(s->obj, c, y, top, 0);
+        s->sideAreaB = create_active_type82_proxy(s->obj, b, y, top, 1);
         Grid_BuildFootprintQuad(s, c);
-        if (s->unk38 != 0) {
-            Zone_Free(s->unk38);
+        if (s->topArea != 0) {
+            Zone_Free(s->topArea);
         }
-        s->unk38 = create_active_type83_proxy(s->obj, c, top, top + 50);
+        s->topArea = create_active_type83_proxy(s->obj, c, top, top + 50);
     }
 }
 
 /* NOT USED BY FILE 2: its own is in game/rooms/objects/grid_blocked_and_collision_f2.c. */
-/* Slot s's box (its cells, at least 300 units high unless it has side areas) as collision
-   walls; a side with something within 90 units in front of it is pushed out by that much.
-   File 1 only. */
+/* Gives room object s solid walls, so characters cannot walk through it: a box over its squares, made of eight wall
+   triangles (two for each side).
+   The box is as tall as its shape (at least 300 game units for objects without side areas). A side with a room wall
+   less than 90 game units in front of it is moved out by 90, so no gap is left that a character could squeeze into.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Grid_AddCollision(RoomExtraSlot *s) {
     f32 c[3];
     f32 to[3];
@@ -263,7 +292,8 @@ void Grid_AddCollision(RoomExtraSlot *s) {
         z0 = gRoomGrid.pos[2] + 50.0f * (s->y + r[1]);
         z1 = gRoomGrid.pos[2] + 50.0f * (s->y + r[3]);
     }
-    if (gRoomObjTypes[s->kind].unk1 <= 0 && y1 - y0 < 300.0f) {
+    /* the box's corners */
+    if (gRoomObjTypes[s->kind].mostStanding <= 0 && y1 - y0 < 300.0f) {
         y1 = 300.0f + y0;
     }
     box[0][0] = box[1][0] = box[2][0] = box[3][0] = x0;
@@ -272,6 +302,7 @@ void Grid_AddCollision(RoomExtraSlot *s) {
     box[0][1] = box[2][1] = box[4][1] = box[6][1] = y1;
     box[0][2] = box[1][2] = box[6][2] = box[7][2] = z0;
     box[4][2] = box[5][2] = box[2][2] = box[3][2] = z1;
+    /* each side: look 90 game units out from its middle; on a wall, move that side's corners out */
     memset(offs, 0, sizeof(offs));
     for (i = 0; i < 8; i += 2) {
         s32 j = (i + 2) & 7;
@@ -292,14 +323,20 @@ void Grid_AddCollision(RoomExtraSlot *s) {
     for (i = 0; i < 8; i++) {
         Vec3_Add(box[i], box[i], offs[i]);
     }
+    /* the eight wall triangles */
     for (i = 0; i < 8; i++) {
         Coll_AddObjectTriangle(box[tris.v[i][0]], box[tris.v[i][1]], box[tris.v[i][2]], nrm.v[i / 2]);
     }
 }
 
 /* NOT USED BY FILE 2: its own is in game/rooms/objects/grid_blocked_and_collision_f2.c. */
-/* Once a frame: the grid the room's solid objects block, per floor.
-   File 1 only. */
+/* Builds the square grids of floors 1 to 3 (D_00711080[1] to [3]): every square starts set, then the squares of
+   the room objects in this room whose height is that floor's (D_0023AE60) and that have side areas are cleared.
+   It builds floor 0's grid first (Grid_BuildGrid) and then works out which object stands on each of the eight
+   marked squares (D_003967B0).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Grid_BuildBlockedGrid(void) {
     u32 (*grid)[3];
     s32 k;
@@ -324,7 +361,7 @@ void Grid_BuildBlockedGrid(void) {
         memset(grid, 0xFF, sizeof(D_00711080[k]));
         for (o = gRoomObjects, i = 0; i < 32; i++, o++) {
             if (o->used == 0 || !(o->flags & 1) || o->room != gOptions.room ||
-                gRoomObjTypes[o->kind].unk1 <= 0 || o->d != D_0023AE60[k]) {
+                gRoomObjTypes[o->kind].mostStanding <= 0 || o->d != D_0023AE60[k]) {
                 continue;
             }
             if (o->flags & 4) {
@@ -347,6 +384,7 @@ void Grid_BuildBlockedGrid(void) {
             }
         }
     }
+    /* which object stands on each marked square */
     for (i = 0, e = D_003967B0; i < 8; i++, e++) {
         if ((s8)(*e)[0] != 0) {
             (*e)[3] = Grid_AtCell((*e)[1], (*e)[2]);
@@ -354,8 +392,11 @@ void Grid_BuildBlockedGrid(void) {
     }
 }
 
-/* The room grid: the room's own cells (from the room data) plus what is placed.
-   File 1 only. */
+/* Builds the grid of taken squares for floor 0 (a set bit is taken): the squares the room itself blocks, plus the
+   squares of every room object in this room.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Grid_BuildGrid(void) {
     s32 i;
     RoomExtraSlot *s;
@@ -391,8 +432,11 @@ void Grid_BuildGrid(void) {
     }
 }
 
-/* The slot that takes cell (x, y) of the room grid, or -1.
-   File 1 only. */
+/* The number of the room object that takes square (x, y) of the grid; -1 when none does or the square is off the
+   grid.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s8 Grid_AtCell(s8 x, s8 y) {
     s32 i;
     RoomExtraSlot *s;
@@ -427,9 +471,11 @@ s8 Grid_AtCell(s8 x, s8 y) {
     return -1;
 }
 
-/* The room grid's cell (50 units each from its origin) under p, into cell when given: whether
-   it is inside the grid.
-   File 1 only. */
+/* Works out which grid square point p is in, into cell (column, row) when given. Out: 1 when the square is on the
+   grid, 0 when it is off it or p is missing.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Grid_GetCell(s32 *cell, const f32 *p) {
     f32 x;
     f32 z;
@@ -449,9 +495,12 @@ s32 Grid_GetCell(s32 *cell, const f32 *p) {
     return 1;
 }
 
-/* Whether o, at the point it reaches (0x1AC through its matrix), is at a side of slot item's
-   thing it faces from (by its heading, the slot's sides) and not on a cell of the slot.
-   Both games. */
+/* Whether player o is in place to push room object number item: 1 yes, 0 no.
+   The point in front of the player (its reach) must not be on the object's own squares; the way the player faces
+   must be one of the sides the object is pushed from; and the point must be within that side's length.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Grid_IsAtPushSide(Character *o, u8 item) {
     s32 c[2];
     Vec3 p;
@@ -466,6 +515,7 @@ s32 Grid_IsAtPushSide(Character *o, u8 item) {
     if (s == NULL || s->used == 0) {
         return 0;
     }
+    /* the point in front of the player; not on the object itself */
     flvecApplyMat33(&p.x, o->sphere, o->mtx);
     Vec3_Add(&p.x, &p.x, o->pos);
 #ifdef VERSION_F2
@@ -477,6 +527,7 @@ s32 Grid_IsAtPushSide(Character *o, u8 item) {
         return 0;
     }
 #endif
+    /* the way the player faces (one of four, as a bit), when the object is pushed from that side: within its length */
     switch ((1 << ((((u16)o->rot[1] + 0x2000) / 0x4000) & 3)) & s->sides & 0xFF) {
     case 2:
     case 8:
@@ -498,9 +549,12 @@ s32 Grid_IsAtPushSide(Character *o, u8 item) {
     return r;
 }
 
-/* A placed object's item update: shown unless flag 8; one with an area of its own, once pushed as
-   long as its type asks, moves a cell the way it is pushed and its areas follow.
-   File 1 only. */
+/* The every-frame update of a room object's model o. It is drawn unless flag 8 hides it. When the object has been
+   pushed for as long as its kind asks, it moves one square the way it is pushed (1 +row, 2 +column, 4 -row,
+   8 -column), its areas follow, and it is marked as moving (flag 2). While it moves, its area follows the model.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Grid_UpdateActor(ItemObj *o) {
     RoomExtraSlot *s = &gRoomObjects[o->index];
 
@@ -509,13 +563,13 @@ void Grid_UpdateActor(ItemObj *o) {
     } else {
         o->modelLoaded = 1;
     }
-    if (gRoomObjTypes[s->kind].unk2 > 0) {
+    if (gRoomObjTypes[s->kind].fewestPushers > 0) {
         if (s->flags & 2) {
-            if (s->unk2C != 0) {
-                Grid_GetFootprintCorners(s, (s32 (*)[2])s->unk2C);
+            if (s->area != 0) {
+                Grid_GetFootprintCorners(s, (s32 (*)[2])s->area);
                 *(SlotVec3 *)s->pos = *(SlotVec3 *)o->pos;
             }
-        } else if (s->push >= gRoomObjTypes[s->kind].unk2) {
+        } else if (s->push >= gRoomObjTypes[s->kind].fewestPushers) { /* pushed long enough: move one square */
             if (s->move != 0) {
                 switch (s->move) {
                 case 1:
@@ -531,12 +585,12 @@ void Grid_UpdateActor(ItemObj *o) {
                     s->x--;
                     break;
                 }
-                if (s->unk30 != 0 && s->unk34 != 0) {
-                    Grid_GetSideAreaQuads(s, (s32 (*)[2])s->unk30,
-                            (s32 (*)[2])s->unk34);
+                if (s->sideAreaA != 0 && s->sideAreaB != 0) {
+                    Grid_GetSideAreaQuads(s, (s32 (*)[2])s->sideAreaA,
+                            (s32 (*)[2])s->sideAreaB);
                 }
-                if (s->unk38 != 0) {
-                    Grid_BuildFootprintQuad(s, (s32 (*)[2])s->unk38);
+                if (s->topArea != 0) {
+                    Grid_BuildFootprintQuad(s, (s32 (*)[2])s->topArea);
                 }
                 s->flags |= 2;
                 s->move = 0;
@@ -550,9 +604,11 @@ void Grid_UpdateActor(ItemObj *o) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/rooms/objects/grid_load_f2.c. */
-/* Grid_AddCollision for every slot in use with flag 1 that belongs to the current room, after
-   func_005E8600.
-   File 1 only. */
+/* Gives every room object of the current room its walls (Grid_AddCollision), after func_005E8600 empties the old
+   object walls.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Grid_AddAllCollision(void) {
     s32 i;
     RoomExtraSlot *s;
@@ -566,8 +622,11 @@ void Grid_AddAllCollision(void) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/rooms/objects/grid_find_by_id_f2.c. */
-/* The slot whose unk2 is id; NULL when there is none (or id is negative).
-   File 1 only. */
+/* Finds the room object with number id among the 32; returns it, or NULL (none) when no object has that number or
+   id is below 0.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 RoomExtraSlot *Grid_FindById(s8 id) {
     RoomExtraSlot *s;
     s32 i;
@@ -583,13 +642,15 @@ RoomExtraSlot *Grid_FindById(s8 id) {
     return NULL;
 }
 
-/* Whether the cells just past one edge of slot s's footprint are on the grid and free. x and y are the grid's two
-   axes (gRoomGrid.unkC and unkE bound them); the footprint is (w, h) with its own size, else the cells of its
-   shape (the static resolver above, as the callers keep values in a/t registers across it). */
+/* The next four functions tell whether room object s can move one square one way: 1 when every square just beyond
+   that edge is on the grid and free (D_00710C00, a set bit is taken), 0 otherwise. The edge comes from the object's
+   own size (flag 4) or its shape's squares. */
 extern u32 D_00710C00[][3];
 
-/* Tells whether the grid cells just beyond a room object's positive x edge are inside the grid and free.
-   File 1 only. */
+/* Whether room object s can move one square towards +column.
+   Name: from a community label (not checked against the game).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Grid_IsFreeBeyondPlusX(RoomExtraSlot *s) {
     s8 *r;
     s32 x;
@@ -624,8 +685,10 @@ s32 Grid_IsFreeBeyondPlusX(RoomExtraSlot *s) {
     return 1;
 }
 
-/* Tells whether the grid cells just beyond a room object's negative x edge are inside the grid and free.
-   File 1 only. */
+/* Whether room object s can move one square towards -column (see Grid_IsFreeBeyondPlusX).
+   Name: from a community label (not checked against the game).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Grid_IsFreeBeyondMinusX(RoomExtraSlot *s) {
     s8 *r;
     s32 x;
@@ -660,8 +723,10 @@ s32 Grid_IsFreeBeyondMinusX(RoomExtraSlot *s) {
     return 1;
 }
 
-/* Tells whether the grid cells just beyond a room object's positive z edge are inside the grid and free.
-   File 1 only. */
+/* Whether room object s can move one square towards +row (see Grid_IsFreeBeyondPlusX).
+   Name: from a community label (not checked against the game).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Grid_IsFreeBeyondPlusZ(RoomExtraSlot *s) {
     s8 *r;
     s32 x;
@@ -694,8 +759,10 @@ s32 Grid_IsFreeBeyondPlusZ(RoomExtraSlot *s) {
     return 1;
 }
 
-/* Tells whether the grid cells just beyond a room object's negative z edge are inside the grid and free.
-   File 1 only. */
+/* Whether room object s can move one square towards -row (see Grid_IsFreeBeyondPlusX).
+   Name: from a community label (not checked against the game).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Grid_IsFreeBeyondMinusZ(RoomExtraSlot *s) {
     s8 *r;
     s32 x;
@@ -728,9 +795,13 @@ s32 Grid_IsFreeBeyondMinusZ(RoomExtraSlot *s) {
     return 1;
 }
 
-/* Whether a push towards dir (a way bit) is allowed: the leading edge of the object's footprint is clear.
-   match: the result is narrowed to s8 as the original does (dsll32/dsra32 into the result register).
-   File 1 only. */
+/* Whether room object number id can be pushed towards dir (1 +row, 2 +column, 4 -row, 8 -column): 1 yes, 0 no.
+   No when it is locked (flag 0x10 or byte 0x1B above 0), its kind cannot be pushed, it is not pushed from that
+   side, or the squares beyond are not free.
+   match: each answer is cut to one byte, as the original does.
+   Name: from a community label (not checked against the game).
+   Games: File 1 only.
+   Versions: Japanese. */
 static s32 Grid_IsPushAllowed(s32 id, s32 dir) {
     s32 r;
     RoomExtraSlot *s;
@@ -744,10 +815,10 @@ static s32 Grid_IsPushAllowed(s32 id, s32 dir) {
     if (s->flags & 0x10) {
         return 0;
     }
-    if (s->unk1B > 0) {
+    if (s->standing > 0) {
         return 0;
     }
-    if (gRoomObjTypes[s->kind].unk2 <= 0) {
+    if (gRoomObjTypes[s->kind].fewestPushers <= 0) {
         return 0;
     }
     Grid_RebuildOccupancy();
@@ -768,8 +839,12 @@ static s32 Grid_IsPushAllowed(s32 id, s32 dir) {
     return r;
 }
 
-/* Returns 0 to 4 for how a room object can be pushed by an actor, from the object's flags and the actor's facing.
-   File 1 only. */
+/* How a push by character t on room object number id goes, by the way t faces:
+   0 it can be pushed (and is not moving another way), 1 it cannot (not in use, locked, or blocked), 2 it is already
+   being pushed another way, 3 flag 0x20 is set, 4 it is moving now.
+   Name: from a community label (not checked against the game).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Grid_ClassifyPush(s32 id, Actor *t) {
     s32 r;
     RoomExtraSlot *s;

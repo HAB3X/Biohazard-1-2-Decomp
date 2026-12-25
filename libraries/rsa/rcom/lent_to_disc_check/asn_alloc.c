@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > asn_alloc.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (asn_alloc.c).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/asn_alloc.c
 /*
@@ -20,9 +21,9 @@ struct MemPool;
 extern AsnOutStreamVtbl asn_alloc_asn_alloc_stream_vtable;
 
 
-/* As ASN_EncodeToStream/X, but the stream is built here: an AsnAllocStream that writes into out.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Packs values by a template into freshly taken memory. Out: 0 with the bytes in `out`, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int ASN_EncodeAlloc(AsnTemplateEntry *e, unsigned int flags, void *values, ITEM *out)
 {
     AsnAllocStream stream;
@@ -45,6 +46,9 @@ int ASN_EncodeAlloc(AsnTemplateEntry *e, unsigned int flags, void *values, ITEM 
 }
 
 
+/* Packs values by a template into freshly taken memory, and on failure also gives the name of the item that failed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int ASN_EncodeAllocX(AsnTemplateEntry *e, unsigned int flags, void *values, ITEM *out,
                      char **extraOut)
 {
@@ -63,6 +67,9 @@ int ASN_EncodeAllocX(AsnTemplateEntry *e, unsigned int flags, void *values, ITEM
     return status;
 }
 
+/* Sets up an output that puts whatever is written to it into freshly taken memory.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void ASN_AllocStreamConstructor(AsnAllocStream *ctx, ITEM *out)
 {
     ctx->out = out;
@@ -71,6 +78,10 @@ void ASN_AllocStreamConstructor(AsnAllocStream *ctx, ITEM *out)
     ctx->base.vtbl = &asn_alloc_asn_alloc_stream_vtable;
 }
 
+/* The fresh-memory output's "write": takes memory and copies the data in. A second write is an error, since a
+   packing job writes everything at once.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int ASN_AllocStreamWrite(AsnAllocStream *ctx, void *data, unsigned int len)
 {
     void *p;

@@ -1,6 +1,8 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | game > scripts > scripts_10.c */
-/* A motion start for another kind of enemy, the same steps as Thanatos_SetMotion. */
+/* GAME.BIN: starting an enemy's motion with a variation set (the same steps as Thanatos_SetMotion).
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -18,11 +20,13 @@
 void func_006D3800(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 void Enemy_StartMotionsFromTable(Thing *t, s16 motion, u32 blend, f32 start);
 
-/* Starts motion `motion` from frame start, blending by blend, with each layer's motion bank as variation set has it
-   (D_007092A0[set]): Thanatos_SetMotion's steps for another kind (func_006D3800, the banks,
-   Enemy_StartMotionsFromTable and Actor_SetTrackRestartMarks). File 2 calls func_006DDD20 first instead, and when
-   the motion asked for (by D_00709504) already plays, only ticks it.
-   Both games. */
+/* Starts motion motion on enemy t from frame start, blending in over blend, with each animation layer's motion bank
+   taken from variation set set (D_007092A0[set]). The same steps as Thanatos_SetMotion for another kind of enemy.
+   Name: worked out from what it does.
+   How the games differ: File 2 calls func_006DDD20 first, and when the motion asked for (by D_00709504) already
+   plays, only moves it on by one frame.
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy_StartMotionForSet(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
 #ifdef VERSION_F2
     func_006DDD20(t);
@@ -32,9 +36,9 @@ void Enemy_StartMotionForSet(Thing *t, s32 motion, u8 set, f32 start, f32 blend)
             t->layers[D_0023C034].unk10[0xB] = D_007092A0[set][D_0023C034];
         }
         Enemy_StartMotionsFromTable(t, motion, blend, start);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 #else
     func_006D3800(t, motion, set, start, blend);
@@ -42,6 +46,6 @@ void Enemy_StartMotionForSet(Thing *t, s32 motion, u8 set, f32 start, f32 blend)
         t->layers[D_0023C034].unk10[0xB] = D_007092A0[set][D_0023C034];
     }
     Enemy_StartMotionsFromTable(t, motion, blend, start);
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 #endif
 }

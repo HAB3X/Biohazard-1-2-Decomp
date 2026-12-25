@@ -1,6 +1,9 @@
 /* BOTH GAMES | game > enemies > thanatos > hit_shapes.c */
 /* The first two capsules are identical but selected independently.
-   The last has zero radius. */
+   The last has zero radius.
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "actor_hit_sphere.h"
 #include "hit_shapes.h"
 

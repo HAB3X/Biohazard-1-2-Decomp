@@ -3,6 +3,7 @@
 /* Sony's file I/O library (fileio): the SIF command handler that takes the IOP's file replies.
    From God Hand's decomp (god-hand-decomp, MIT licence: Copyright (c) 2026 Lucas Picoli and the god-hand-decomp
    contributors; LICENSES/borrowed-godhand.txt): src/cod/003b3ab8.c, with Outbreak's names.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 /* A SIF command packet's header. */
@@ -38,18 +39,16 @@ extern volatile int _sceFs_q[32];   /* request semaphores, shared with the threa
 void *memcpy(void *, const void *, unsigned int);
 int iSignalSema(int);
 
-/* _sceFs_Rcv_Intr: the handler of SIF command 0x80000011 (sceFsInit registers it). Picks the reply buffer (the
-   packet's opt when the replies are double-buffered), copies the result to the caller when the semaphore is not
-   negative, then by command: a read copies the unaligned head and tail bytes to the cached and uncached buffers,
-   11 copies 0x144 bytes when the result is positive, 12 copies 0x40 bytes, 23/25/26 copy a length-prefixed reply
-   of at most 0x400 bytes. A negative semaphore is a request slot, freed in _sceFs_q; otherwise the semaphore is
-   signalled.
-   Both games. */
-// src: GODHAND src/cod/003b3ab8.c _sceFs_Rcv_Intr
-/* match: the reply words are copied with memcpy (the original reads each with an lwl/lwr pair), the two sizes are
-   tested before their loops as well, and _sceFs_q is volatile (the waiting threads change it).
+/* Runs when the second processor answers a file request (open, read, list a folder and so on). Copies the answer to
+   where the asker wanted it and wakes the asker. Every file the game reads through the file library finishes here.
+   In: `pkt`, the arriving message; `data` is not used.
+   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. the reply words are copied with memcpy (the original reads each with an lwl/lwr pair), the two
+   sizes are tested before their loops as well, and _sceFs_q is volatile (the waiting threads change it).
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
+// src: GODHAND src/cod/003b3ab8.c _sceFs_Rcv_Intr
 void _sceFs_Rcv_Intr(void *pkt, void *data) {
     FsCmdHdr *hdr = pkt;
     int sema;
@@ -64,16 +63,23 @@ void _sceFs_Rcv_Intr(void *pkt, void *data) {
     char *ubuf;
     int i;
 
+    /* Step 1. Find the answer area. There are two when the newer driver is loaded; the message says which. */
     ee_retbuf_sel = (_fs_rcv_bufdbl != 0) ? hdr->opt : 0;
     rcv = UNCACHED(_rcv_data_cmd[ee_retbuf_sel]);
+    /* Step 2. Read the answer's header: the asker's lock, which request it was, where the result goes and how long it
+       is. */
     __builtin_memcpy(&sema, rcv, sizeof(sema));
     __builtin_memcpy(&cmd, rcv + 4, sizeof(cmd));
     __builtin_memcpy(&result, rcv + 8, sizeof(result));
     __builtin_memcpy(&resultSize, rcv + 0xC, sizeof(resultSize));
+    /* Step 3. For an asker that is waiting, copy the result to its place. */
     if (sema >= 0) {
         memcpy(result, rcv + 0x10, resultSize);
     }
+    /* Step 4. Extra work for some requests. */
     switch (cmd) {
+    /* A read: the driver copies whole aligned blocks itself; the odd bytes at the front and end of the read come in
+       the answer and are copied into place here. */
     case SCEFS_CMD_READ:
         rd = (sceFsReadData *)(rcv + 0x14);
         if (rd->ssize > 0) {
@@ -91,17 +97,20 @@ void _sceFs_Rcv_Intr(void *pkt, void *data) {
             }
         }
         break;
+    /* A folder entry: copy the entry to the asker's area, if one was read. */
     case SCEFS_CMD_DREAD:
         if (*result > 0) {
             __builtin_memcpy(&dst, rcv + 0x14, sizeof(dst));
-            __builtin_memcpy(dst, rcv + 0x18, 0x144);
+            __builtin_memcpy(dst, rcv + 0x18, 0x144); /* 324 bytes (0x144) of the reply */
         }
         break;
+    /* A file's details: copy them to the asker's area. */
     case SCEFS_CMD_GETSTAT:
         __builtin_memcpy(&dst, rcv + 0x14, sizeof(dst));
         __builtin_memcpy(dst, rcv + 0x18, 0x40);
         break;
-    case 23:    /* the three commands with a length-prefixed reply */
+    /* Three requests whose answer starts with its length: copy that many bytes, at most 1,024. */
+    case 23:    /* the three requests whose reply starts with its own length (numbers 23, 25, 26 of the file service) */
     case 25:
     case 26:
         __builtin_memcpy(&dst, rcv + 0x14, sizeof(dst));
@@ -112,6 +121,8 @@ void _sceFs_Rcv_Intr(void *pkt, void *data) {
         memcpy(dst, rcv + 0x1C, len);
         break;
     }
+    /* Step 5. Tell the asker. A negative lock number marks a no-wait request: clear its entry in the list of open
+       no-wait requests. Otherwise free the lock, which wakes the asker. */
     if (sema < 0) {
         sema = -sema;
         for (i = 0; i < 32; i++) {

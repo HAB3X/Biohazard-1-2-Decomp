@@ -1,5 +1,7 @@
 /* BOTH GAMES | game > scripts > camera_step_sequence.c */
-/* A scripted actor's camera step sequence: three timed camera tasks in a row. */
+/* GAME.BIN: a scripted actor's camera move of three timed shots.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -19,10 +21,14 @@ typedef struct {
     s8 timer;
 } CamView;
 
-/* Camera step sequence (mode 1 to 3 at +0xD6D, countdown at +0xD6E): when the countdown ends it queues the next
-   camera task from the D_0023B3B0 table and advances the mode; mode 4 resets it. File 2 keeps the two at +0xD89
-   and +0xD8A and queues the task with its own routine, which takes one more argument (0).
-   Both games. */
+/* Runs a scripted actor's three-shot camera move, once a frame: modes 1 to 3 each wait out a countdown (frames, from
+   D_0023B3B0's table, divided by the frame step), then ask for the next kind-5 camera view and go on to the next
+   mode. Mode 4 ends the sequence; mode 0 is idle.
+   Name: worked out from what it does.
+   How the games differ: File 2 keeps the mode and countdown 0x1C bytes further on and asks for the view with its own
+   routine, which takes one more argument (0).
+   Games: Both games.
+   Versions: Japanese. */
 void Actor_StepCameraSequence(Thing *t) {
     CamView *v = (CamView *)t;
 

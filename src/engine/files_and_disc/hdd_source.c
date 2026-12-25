@@ -1,6 +1,12 @@
 /* BOTH GAMES | engine > files and disc > hdd_source.c */
-/* Disc and hard disk files: building their paths, mounting and deleting the game's partition, and switching the
-   files' source between the two. Start with switch_file_source_hdd_or_disc. */
+/* Where the game reads its files from: the disc, or the PlayStation 2's hard disk (HDD) after the player installed the
+   game to it. Building the files' paths, mounting (opening for use) and deleting the game's partition (its own part of
+   the hard disk), and switching the files' source between the two. Start with switch_file_source_hdd_or_disc.
+
+   gOptions.unk10[1] notes where the files come from: 0 no HDD, 1 no game partition on it, 2 the HDD, 3 the disc.
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
 #include "sce.h"
 #include "options.h"
@@ -42,8 +48,11 @@ s32 mount_hdd_partition_pfs0(s32 mode);
 s32 unmount_pfs0(void);
 void build_partition_name(char *dst, const char *name, s32 key);
 
-/* Deletes the game's HDD partition and forgets it: 0 done, -4 for sceRemove's -2, -1 for -0x13, else -0x63.
-   Both games. */
+/* Deletes the game's HDD partition and forgets it. Answers 0 when done, -4 when there is none (the system's -2), -1 for
+   its -0x13, else -0x63. The install code runs it when an install is given up (abort_hdd_install).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 delete_hdd_partition(void) {
     gHddPartitionState = 0;
     switch (delete_game_partition()) {
@@ -59,13 +68,17 @@ s32 delete_hdd_partition(void) {
     return 0;
 }
 
-/* Switches the files' source to the HDD (hdd 1) or back to the disc (0), when an HDD with the game's partition is
-   there: mounts or unmounts it and sets the file system up again. It notes where the files come from in the options
-   (0 no HDD, 1 no game partition, 2 the HDD, 3 the disc).
-   Both games. */
+/* Switches where the game reads its files from: the HDD (hdd 1) or the disc (0), when an HDD with the game's partition
+   is there. It mounts or unmounts the partition, sets the file system up again and reads the archive list again, then
+   notes the new source (gOptions.unk10[1]: 0 no HDD, 1 no game partition, 2 the HDD, 3 the disc). Runs from the install
+   screen and from service_resource_root_switch.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void switch_file_source_hdd_or_disc(s32 hdd) {
     if (gHddStatus == 0) {
         if (gHddPartitionState == 1) {
+            /* A change: unmount for the disc, mount for the HDD; give up when that fails. */
             if (gFilesFromHdd != hdd) {
                 if (hdd == 0) {
                     if (unmount_pfs0() < 0) {
@@ -78,6 +91,7 @@ void switch_file_source_hdd_or_disc(s32 hdd) {
                     }
                     reset_host_file_system(gBackslashText, gHostPfsPrefix);
                 }
+                /* Read the archive list from the new place and note where the files come from now. */
                 load_netbio_partitions();
                 gFilesFromHdd = hdd;
                 gFilesFromHddOption[0] = hdd;
@@ -89,17 +103,21 @@ void switch_file_source_hdd_or_disc(s32 hdd) {
                 return;
             }
         } else {
+            /* An HDD without the game's partition. */
             gOptions.unk10[1] = 1;
             gFilesFromHddOption[0] = 0;
         }
     } else {
+        /* No HDD that can be used. */
         gOptions.unk10[1] = 0;
         gFilesFromHddOption[0] = 0;
     }
 }
 
-/* Deletes the game's HDD partition.
-   Both games. */
+/* Deletes the game's HDD partition (gGamePartitionName, with its password). Answers the system's result (0 done).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 delete_game_partition(void) {
     char path[256];
 
@@ -107,8 +125,11 @@ s32 delete_game_partition(void) {
     return sceRemove(path);
 }
 
-/* Mounts the game's HDD partition as pfs0: (flag 4 added to mode).
-   Both games. */
+/* Mounts the game's HDD partition as pfs0: (the name the game's file paths use), with its password; mode plus 4.
+   Answers the system's result (below 0 failed).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 mount_hdd_partition_pfs0(s32 mode) {
     char path[256];
 
@@ -116,27 +137,38 @@ s32 mount_hdd_partition_pfs0(s32 mode) {
     return sceMount(gPfsMountPoint, path, mode | 4, NULL, 0);
 }
 
-/* Unmounts the pfs0 file system.
-   Both games. */
+/* Unmounts pfs0:, the game's HDD partition. Answers the system's result.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 unmount_pfs0(void) {
     return sceUmount(gPfsMountPoint);
 }
 
-/* "cdrom0:\NAME;1", with NAME upper-cased.
-   Both games. */
+/* Writes a file's disc path into dst: "cdrom0:\NAME;1", with NAME in capitals. The install code uses it to read each
+   file from the disc.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void build_disc_path(char *dst, const char *name) {
     sprintf(dst, gDiscPathFmt, name);
     strupr(dst + 8);
 }
 
-/* "pfs0:NAME" (HDD install).
-   Both games. */
+/* Writes a file's path on the installed game into dst: "pfs0:NAME".
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void build_hdd_file_path(char *dst, const char *name) {
     sprintf(dst, gPfsPathFmt, name);
 }
 
-/* "hdd0:<name>," and an 8-character password made from key (digits and letters).
-   Both games. */
+/* Writes the partition's full name into dst: "hdd0:" and name, a comma, then an 8-letter password made from key (each
+   letter a digit or a letter, from the same number sequence the save scrambling uses: key times 0xB0, remainder by
+   0xFF53). The game always passes key 0x1234, so the password is always the same.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void build_partition_name(char *dst, const char *name, s32 key) {
     s32 n;
     char *p;
@@ -146,6 +178,7 @@ void build_partition_name(char *dst, const char *name, s32 key) {
     sprintf(dst, gHddPathFmt, name);
     p = dst + strlen(dst);
     k = key;
+    /* Step the number on and keep its low 7 bits when they are a digit or a letter, until 8 are kept. */
     for (n = 0; n < 8;) {
         if (k == 0) {
             k = 1;
@@ -160,8 +193,12 @@ void build_partition_name(char *dst, const char *name, s32 key) {
     *p = 0;
 }
 
-/* Asks for the files' source to change (hdd 0 disc, 1 HDD); service_resource_root_switch does it.
-   Both games. */
+/* Asks for the files' source to change (hdd 0 the disc, 1 the HDD) and starts the switch from its first step;
+   service_resource_root_switch does it over the next frames. Runs when the player agrees to switch before entering an
+   area or a room that needs the other source.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void begin_resource_root_switch(s32 hdd) {
     gFileSourceWanted[0] = hdd;
     gFileSourceSwitch[0] = 0;
@@ -170,14 +207,21 @@ void begin_resource_root_switch(s32 hdd) {
     D_00306673[0] = 0;
 }
 
-/* Switches the files' source to the one asked for: 0 when there's nothing to switch or it's done, 1 while switching,
-   -1 when it failed.
-   Both games. */
+/* Runs the switch begin_resource_root_switch asked for, one step a frame. Answers 0 when there is nothing to switch or
+   it is done, 1 while it works, -1 when it failed.
+
+   Step map (state): 0 already there: done, else go on; 2 stop the music streams and any movie, wait 20 frames; 3 after
+   the wait, switch (failed: 0x63), then 20 frames more; 4 done; 0x63 failed.
+   Name: worked out from what it does (first given by a fan's label list).
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 service_resource_root_switch(void) {
     FileSourceSwitch *s = (FileSourceSwitch *)gFileSourceSwitch;
 
     switch (gFileSourceSwitch[0]) {
     case 0:
+        /* Step 0: the files already come from the place asked for: nothing to do. */
         if (gFileSourceWanted[0] == 1 && gOptions.unk10[1] == 2) {
             return 0;
         }
@@ -189,12 +233,14 @@ s32 service_resource_root_switch(void) {
     case 1:
         break;
     case 2:
+        /* Step 2: stop the streamed sound and any movie, which read from the old place, then wait 20 frames. */
         stop_three_stream_channels();
         Movie_Destroy();
         s->wait = 20;
         s->state++;
         break;
     case 3:
+        /* Step 3: after the wait, switch; when the source did not change it failed. */
         if (--s->wait == 0) {
             switch_file_source_hdd_or_disc(gFileSourceWanted[0]);
             if (gFilesFromHdd != gFileSourceWanted[0]) {

@@ -1,3 +1,7 @@
+/* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
+   libraries/sony shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 #ifndef FUNCTIONS_H
 #define FUNCTIONS_H
 
@@ -3194,10 +3198,10 @@ void sceDevVif0Reset(void);
 u32 sceDevVif0Sync(void);
 s32 sceDevVu0CheckBusy(void);
 s32 sceDevVu0Continue(void);
-void sceDevVu0Exec(s32 addr);
+void sceDevVu0Exec(u32 address);
 s32 sceDevVu0GetCnd(void *cndIn);
-s32 sceDevVu0GetDBit(void);
-s32 sceDevVu0GetTBit(void);
+u32 sceDevVu0GetDBit(void);
+u32 sceDevVu0GetTBit(void);
 u32 sceDevVu0GetTpc(void);
 s32 sceDevVu0Pause(void);
 s32 sceDevVu0PutCnd(void *cndIn);

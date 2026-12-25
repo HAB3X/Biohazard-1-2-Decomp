@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00B9F880.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: d2i_X509_NAME_ENTRY.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00B9F880.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -46,6 +47,10 @@ extern X509_NAME_ENTRY *X509_NAME_ENTRY_new();
 
 extern void X509_NAME_ENTRY_free(X509_NAME_ENTRY *a);
 
+/* Reads one packed part of a certificate name, making the record if none is given, and moves the read position past
+   it. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9F880.c func_00B9F880
 X509_NAME_ENTRY *d2i_X509_NAME_ENTRY(X509_NAME_ENTRY **a, unsigned char **pp, long length) {
     ASN1_CTX c;

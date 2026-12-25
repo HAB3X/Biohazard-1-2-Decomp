@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > sofdec > SFH_AnlyPackSiz_f2.c */
 /* CRI Sofdec movies: the pack size in a movie header.
    From a matched decomp.me scratch (decomp.me/scratch/VfYSS).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define TRUE	(1)
 
@@ -58,7 +59,11 @@ typedef struct {
     Sint32 sfm_version;
 } SfhObj;
 
-/* Reads the size of the movie's packs. 0 when the header is not one this version reads.
+/* Reads the size of one pack (the unit the movie file is cut into) from a movie file's header (most likely in bytes,
+   not proven yet). Runs as a movie starts, when the movie decoder reads the movie file's header (SFHDS_ProcessHdr). In:
+   the header reader's record; where to put the answer. Out: 1 when read; 0 when the header is not a version this
+   library reads.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME VfYSS.c SFH_AnlyPackSiz

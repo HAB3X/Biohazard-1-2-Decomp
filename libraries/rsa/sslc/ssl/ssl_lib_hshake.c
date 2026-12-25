@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_hshake.c).
    SSL_get_error: why an I/O call returned i, from the error queue, the connection's wanted direction and the BIO's
    retry flags.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -67,6 +67,12 @@
 #include "nethttp/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
+/* Explains why a read, write or opening exchange gave the answer it did. In: the connection and that answer. Out: 0
+   for no error; 1 for a protocol error; 2 or 3 when it only needs to read or write more; 4 when it waits for a
+   certificate look-up; 5 for a system error; 6 when the other side closed the connection; 7 when it waits for the
+   network connection to be made.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_hshake.c SSL_get_error
 #line 95
 

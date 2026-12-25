@@ -107,14 +107,14 @@ void Enemy_ChangeShape(ActorF2 *o, u8 shape) {
             ShapeParts parts = D_00249CF8;
 
             o->unk5 = shape;
-            o->unkBD2 = shape;
+            o->def = shape;
             D_00760633[o->set].v = shape;
             o->shadowDef = D_00720940[n];
             o->hitShape = D_007209F0[n];
             *(BodySphere *)o->unkC8C = *D_00720A40[n];
             *(BodySphere *)o->sphere = *(BodySphere *)o->unkC8C;
             *(BodySphere *)o->prevSphere = *(BodySphere *)o->sphere;
-            o->unkBD4 = D_00720210[n].crit;
+            o->chaseRange = D_00720210[n].crit;
             o->unkBD8 = D_00720210[n].walk;
             o->unkCE4 = parts.v[n * 3];
             o->unkCE5 = parts.v[n * 3 + 1];

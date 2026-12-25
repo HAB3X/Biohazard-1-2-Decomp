@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_rsa_ctx_cert_file.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_rsa_ctx_cert_file.c).
    SSL_CTX_use_certificate_file: loads a DER or PEM certificate file into the context.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/ssl_rsa.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -69,6 +69,10 @@
 #include "nethttp/sslc-2.1.0/crypto/pem/pem.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 #ifndef NO_STDIO
+/* Loads the certificate a settings record's connections show from a file, text-armoured or plain packed. Out: 1, or
+   0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 589 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_rsa_ctx_cert_file.c SSL_CTX_use_certificate_file

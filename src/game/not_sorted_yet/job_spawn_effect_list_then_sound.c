@@ -5,8 +5,11 @@
 #include "job_spawn_effect_list_then_sound_decls.h"
 
 /* Spawns an effect at a table spot for each of the job's five numbers that is set (1 based), plays sound 165 and
-   ends the job.
-   Both games. */
+   ends the job. Each effect is effect 0x5C with a burst (Effect_SpawnTurned5CAndBurst); sound 165 is bank 2. It is
+   row 18 of the job table D_00708230; it runs every frame while the job lives.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Job_SpawnEffectListThenSound(Job *j) {
     s32 i;
 

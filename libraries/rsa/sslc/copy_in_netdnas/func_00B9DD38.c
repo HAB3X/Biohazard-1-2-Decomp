@@ -2,7 +2,9 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00B9DD38.c */
 /* netdnas: decodes a DER INTEGER into an ASN1_STRING, turning a negative value into its magnitude with the negative
    type (0x102). PAL d2i_ASN1_INTEGER, adapted from SSLeay 0.9.1b, crypto/asn1/a_int.c. See THIRD_PARTY.md.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -64,8 +66,13 @@
 
 extern void *memcpy(void *dest, const void *source, size_t size);
 
-/* likely: d2i_ASN1_INTEGER (high; same instructions as nethttp's d2i_ASN1_INTEGER; name held: already a symbol of
-   the game) */
+/* Reads one packed whole number into a string record, making the record if none is given; a negative number is turned
+   into its positive form and marked. Out: the record, or 0 with an error noted. SSL-C's d2i_ASN1_INTEGER: the disc
+   check's list of names it shares with the secure web program (netdnas.lib.txt) gives d2i_ASN1_INTEGER this address.
+   That list already holds the name, so the C keeps the address name.
+   Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9DD38.c func_00B9DD38
 ASN1_STRING *func_006CE8A8(ASN1_STRING **out, unsigned char **input, long length) {
     ASN1_STRING *ret = 0;
@@ -105,8 +112,8 @@ ASN1_STRING *func_006CE8A8(ASN1_STRING **out, unsigned char **input, long length
             ++p;
             --len;
         }
-        /* @bug: each byte is negated on its own, with no carry between them, so a negative value longer than one byte
-           comes out wrong (SSLeay 0.9.1b does the same). */
+        /* @bug: each byte is turned from negative to positive on its own, with no carry from one byte to the next,
+           so a negative number longer than one byte comes out wrong (SSLeay 0.9.1b does the same). */
         for (status = (int)len; status > 0; --status) {
             *dest++ = (~*p++) + 1;
         }

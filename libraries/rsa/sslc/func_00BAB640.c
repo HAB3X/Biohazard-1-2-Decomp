@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BAB640.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: sslcert_name_entry_get_info.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAB640.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -28,6 +29,10 @@ typedef struct {
     /* 0x10 */ s32 data;
 } EntryInfo;
 
+/* Gives the two halves of one part of a certificate name: which part it is, and its text. Out: 1, or 0 when the part
+   is missing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAB640.c func_00BAB640
 s32 sslcert_name_entry_get_info(void *entry, void *objectInfo, void *valueInfo) {
     s32 found;

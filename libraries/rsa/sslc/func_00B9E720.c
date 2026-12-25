@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00B9E720.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: d2i_ASN1_OBJECT; code derived from SSLeay / OpenSSL.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* PAL d2i_ASN1_OBJECT, adapted from SSLeay 0.9.1b, crypto/asn1/a_object.c.
  * See THIRD_PARTY.md. */
@@ -73,6 +74,10 @@ extern ASN1_OBJECT *ASN1_OBJECT_new(void);
 
 extern void ASN1_OBJECT_free(ASN1_OBJECT *object);
 
+/* Reads a packed method name into a name record, making the record if none is given, and moves the read position
+   past it. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9E720.c func_00B9E720
 ASN1_OBJECT *d2i_ASN1_OBJECT(ASN1_OBJECT **out, unsigned char **input, long length) {
     ASN1_OBJECT *ret = 0;

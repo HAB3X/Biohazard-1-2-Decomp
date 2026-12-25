@@ -50,7 +50,7 @@ s32 Enemy45_TryAttack(ActorF2 *o) {
     } else if (o->act[0] == ZOMBIE_ACT_MOVE && o->act[1] == 4 && o->timer1 <= 0) {
         far = 200.0f;
         step = 3;
-    } else if (o->unkBF4 >= 0x6000 || o->unkBF4 < -0x5FFF) {
+    } else if (o->targetAngle >= 0x6000 || o->targetAngle < -0x5FFF) {
         far = 150.0f;
         step = 2;
     } else if (o->targetDist <= 150.0f) {

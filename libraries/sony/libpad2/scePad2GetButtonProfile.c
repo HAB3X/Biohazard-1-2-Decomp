@@ -1,82 +1,50 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libpad2 > scePad2GetButtonProfile.c */
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/libpad2.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here. Its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define data_001E0E58 pad2_info
-#define func_001BDBD0 scePad2LinkDriver
-#define func_001BDC90 scePad2GetSide2
-#define func_001BDD58 scePad2SetButtonOrder
+#include "sdk/libpad2_port.h"
 
 typedef unsigned char u_char;
 
-typedef struct {
-	int present;	/* 0x0 */
-	int size;	/* 0x4: 1 (a bit, active low) or 8 (a byte, an analog value) */
-	int byte;	/* 0x8 */
-	int bit;	/* 0xC */
-} PAD2BTN;
-
 extern void *memcpy(void *d, const void *s, unsigned int n);
-
-typedef struct {
-	u_char b0, b1, b2, b3;	/* 0x00 */
-	int f04;		/* 0x04 */
-	u_char pad08[0x1C - 0x08];
-	u_char f1c[32];		/* 0x1C: 0xFF when clear */
-	u_char pad3c[0x7C - 0x3C];
-	int count;		/* 0x7C: the frame it holds */
-} PAD2BUF;
-
-typedef struct {
-	int state;		/* 0x000 */
-	int open;		/* 0x004 */
-	int f008;		/* 0x008 */
-	int dep;		/* 0x00C: the socket, then its device number */
-	PAD2BUF *buf;		/* 0x010 */
-	u_char btn[40][16];	/* 0x014: PAD2BTN's, the profile's parse (0x1BDD58) */
-	u_char pad294[820 - 0x294];
-} PAD2PORT;
-
-extern PAD2PORT data_001E0E58[16];
 
 int scePad2GetState(int port);
 
-int func_001BDBD0(int port);
+int scePad2LinkDriver(int port);
 
-PAD2BUF *func_001BDC90(int port);
-
-int func_001BDD58(u_char *profile, PAD2BTN *btn);
-
-/* Asks a controller which buttons it has, and works out where each one sits in the data it sends. In: `port`, the
-   connection; `profile`, where to put the list (one bit per button). Out: the list's size in bytes, or -1 when no
-   controller is answering.
+/* Asks which buttons a controller has. The game uses the answer to tell an ordinary controller from one with extra
+   buttons. In: `port`, the connection; `profile`, where to put the list of buttons the
+   controller reports. Out: the list's size in
+   bytes, or -1 when no controller is answering.
+   Called by read_pad_socket.
+   Name: from Sony's library names (Syphon Filter's decomp).
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libpad2.c scePad2GetButtonProfile
 int scePad2GetButtonProfile(int port, u_char *profile)  {
-	PAD2BUF *b;
+	Pad2Reading *b;
 
+	/* Step 1. Refresh the connection's state, and find out the controller's kind on first use. */
 	scePad2GetState(port);
-	if (data_001E0E58[port].open == 0 && func_001BDBD0(port) < 0)
+	if (pad2_info[port].linked == 0 && scePad2LinkDriver(port) < 0)
 		return -1;
-	b = func_001BDC90(port);
-	if (b->b3 && b->f1c) {
-		memcpy(profile, b->f1c + b->b2, b->b3);
-		func_001BDD58(b->f1c + b->b2, (PAD2BTN *)data_001E0E58[port].btn);
+	/* Step 2. Pick the newer stored reading. The list of buttons follows the button data in it: copy the list out and
+	   work out where each button sits. */
+	b = scePad2GetSide2(port);
+	if (b->profileLen && b->data) {
+		memcpy(profile, b->data + b->dataLen, b->profileLen);
+		scePad2SetButtonOrder(b->data + b->dataLen, pad2_info[port].buttons);
 	}
-	if (b->f04 == 0)
+	/* Step 3. A reading not marked good counts as "no controller". */
+	if (b->good == 0)
 		return -1;
-	return b->b3;
+	return b->profileLen;
 }
 
 int scePad2GetState(int port);
 
-int func_001BDBD0(int port);
-
-PAD2BUF *func_001BDC90(int port);
-
-int func_001BDD58(u_char *profile, PAD2BTN *btn);
+int scePad2LinkDriver(int port);

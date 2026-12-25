@@ -5,16 +5,21 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "libgcc/types_7.h"
-extern int D_006B9660;
-extern int sceMc2ReadFile(int h, int a, int b, int c, int d);
+#include "sdk/libnetcnfif.h"
+extern int sceMc2ReadFile(int socket, int name, int buf, int offset, int size);
 
 
-/* Forwards to sceMc2ReadFile using the global handle D_006B9660.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* The "read from a file" step the network settings driver uses for memory cards: reads through the library's card
+   connection. In: `unused0` and `unused1`, the driver's file details, not used here; `name`, the file; `buf`,
+   where the bytes go; `offset`, where in the file to start; `size`, how many bytes. Out: the read's result.
+   No C code calls it by name: the card service runs it through its step record (sce_callback, callD).
+   Name: from Syphon Filter's decomp.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_002BCA38.c my_read
-int my_read(int unused0, int unused1, int a, int b, int c, int d) {
-    return sceMc2ReadFile(D_006B9660, a, b, c, d);
+int my_read(int unused0, int unused1, int name, int buf, int offset, int size) {
+    return sceMc2ReadFile(netcnfif_card_socket, name, buf, offset, size);
 }

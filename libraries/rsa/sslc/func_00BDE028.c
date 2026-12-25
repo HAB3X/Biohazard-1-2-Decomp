@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_STORE_set_default_paths: adds the file and directory lookups with SSLeay's default locations.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDE028.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/ssl_records.h"
 
@@ -17,6 +18,10 @@ extern X509_LOOKUP_METHOD *X509_LOOKUP_file(void);
 
 extern int X509_LOOKUP_ctrl(X509_LOOKUP *ctx, int cmd, char *argc, long argl, char **ret);
 
+/* Points a store at the standard file and the standard folder of trusted certificates. Out: 1, or 0 when a look-up
+   cannot be added.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDE028.c func_00BDE028
 int X509_STORE_set_default_paths(X509_STORE *ctx) {
     X509_LOOKUP *lookup;

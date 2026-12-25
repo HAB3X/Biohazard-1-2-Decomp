@@ -47,7 +47,7 @@ void Char_HeldByLicker(DrawObjFull *o) {
     case 0:
         o->act[2]++;
         o->motionKind = 0xB0;
-        o->unk_D10 = 1;
+        o->startingMotion = 1;
         Char_SaveStart(o);
         o->grabTimer = 0;
         o->grabSignal = 0;
@@ -192,7 +192,7 @@ void Char_HeldFacingEnemy(DrawObjFull *o) {
     case 0:
         o->act[2]++;
         o->motionKind = 0xB0;
-        o->unk_D10 = 1;
+        o->startingMotion = 1;
         Char_SaveStart(o);
         o->grabTimer = 0;
         o->grabSignal = 0;
@@ -319,7 +319,7 @@ void Char_HeldWhereItStands(DrawObjFull *o) {
     case 0:
         o->act[2]++;
         o->motionKind = 0xB0;
-        o->unk_D10 = 1;
+        o->startingMotion = 1;
         Char_SaveStart(o);
         o->grabTimer = 0;
         o->grabSignal = 0;
@@ -431,7 +431,7 @@ void Char_HeldFaceToFace(DrawObjFull *o) {
     case 0:
         o->act[2]++;
         o->motionKind = 0xB0;
-        o->unk_D10 = 1;
+        o->startingMotion = 1;
         Char_SaveStart(o);
         o->grabTimer = 0;
         o->grabSignal = 0;
@@ -559,7 +559,7 @@ void Char_HeldInWater(DrawObjFull *o) {
     case 0:
         o->act[2]++;
         o->motionKind = 0xB0;
-        o->unk_D10 = 1;
+        o->startingMotion = 1;
         Char_SaveStart(o);
         o->grabTimer = 0;
         o->grabSignal = 0;
@@ -690,7 +690,7 @@ void Char_HeldAtBoneThenThrown(DrawObjFull *o) {
     case 0:
         o->act[2]++;
         o->motionKind = 0xB0;
-        o->unk_D10 = 1;
+        o->startingMotion = 1;
         Char_SaveStart(o);
         o->grabTimer = 0;
         o->grabSignal = 0;
@@ -840,7 +840,7 @@ void Char_HeldAtSpotOfEnemy(DrawObjFull *o) {
     case 0:
         o->act[2]++;
         o->motionKind = 0xB0;
-        o->unk_D10 = 1;
+        o->startingMotion = 1;
         Char_SaveStart(o);
         o->grabTimer = 0;
         o->grabSignal = 0;
@@ -962,7 +962,7 @@ void Char_HeldThenDroppedInWater(DrawObjFull *o) {
     case 0:
         o->act[2]++;
         o->motionKind = 0xB0;
-        o->unk_D10 = 1;
+        o->startingMotion = 1;
         Char_SaveStart(o);
         o->grabTimer = 0;
         o->grabSignal = 0;

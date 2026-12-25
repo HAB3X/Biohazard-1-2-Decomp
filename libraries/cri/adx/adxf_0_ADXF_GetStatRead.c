@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxf_0_ADXF_GetStatRead.c */
 /* CRI ADXF: whether a read is running.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxf.h"
 #include "cri/adxstm.h"
@@ -29,7 +30,9 @@ struct AdxfHandle {
     int stm_nsct;
 };
 
-/* Whether the file's stream has a read running; 0 without a handle or a stream.
+/* Says whether an open file's disc reader has a read going on right now; 0 without a file or reader.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_GetStatRead

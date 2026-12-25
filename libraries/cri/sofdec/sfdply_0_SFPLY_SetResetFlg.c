@@ -1,11 +1,15 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfdply_0_SFPLY_SetResetFlg.c */
 /* CRI Sofdec handles: marking a reset.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
 extern int sfply_reset_flg;
 
-/* Marks whether a handle is being reset.
+/* Marks whether a decoder is being rebuilt for its next movie: 1 at the start of the rebuild, 0 at the end. SFPLY_Stop
+   sets it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFPLY_SetResetFlg

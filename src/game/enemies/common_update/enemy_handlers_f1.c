@@ -1,11 +1,15 @@
 /* FILE 1 ONLY | game > enemies > common update > enemy_handlers_f1.c */
-/* Each table pairs an enemy type with a handler. The cast is for handlers
-   that use a different view of the same actor. */
+/* Tables with one function per enemy type (the row number is the type, 0 to 99): the shared code calls the row of
+   the enemy's type, so each type answers in its own way. Types with nothing to do get an empty function. A cast
+   "(EnemyTest)" lets a function that takes its own record type sit in the table.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "enemy_handlers_f1.h"
 
 #define TEN(fn) fn, fn, fn, fn, fn, fn, fn, fn, fn, fn
 
-/* Checks whether an enemy can move to a saved pose. */
+/* Online: can the enemy slide to the pose another machine sent? (Enemy_CanSlideToSavedPose) */
 EnemyTest gEnemyPoseChecks[100] = {
     /*  0 */ (EnemyTest)Licker_CheckSavedPose,
     /*  1 */ (EnemyTest)update_saved_target_band,
@@ -73,14 +77,14 @@ EnemyTest gEnemyPoseChecks[100] = {
     TEN(Enemy_ZeroHandlerA),
 };
 
-/* Starts the move to a saved pose. */
+/* Online: start the slide to that pose (Enemy_StartSlideToSavedPose). */
 EnemyAction gEnemySlideStarts[100] = {
     /*  0 */ (EnemyAction)Licker_EnterStep15,
     /*  1 */ Char_StartAction1Step37,
     /*  2 */ (EnemyAction)Char_StartStepFByTable,
     /*  3 */ Enemy_EmptyHandlerA,
     /*  4 */ Enemy_EmptyHandlerA,
-    /*  5 */ (EnemyAction)Crow_EnterStepD,
+    /*  5 */ (EnemyAction)Crow_StartSlideToSavedPose,
     /*  6 */ Enemy_EmptyHandlerA,
     /*  7 */ GiantSpider_StartAction1Step8,
     /*  8 */ Enemy_EmptyHandlerA,
@@ -98,7 +102,7 @@ EnemyAction gEnemySlideStarts[100] = {
     /* 20 */ Enemy_EmptyHandlerA,
     /* 21 */ Enemy_EmptyHandlerA,
     /* 22 */ Enemy_EmptyHandlerA,
-    /* 23 */ (EnemyAction)GammaHunter_EnterStep8,
+    /* 23 */ (EnemyAction)GammaHunter_StartSlideToSavedPose,
     /* 24 */ Enemy_EmptyHandlerA,
     /* 25 */ Enemy_EmptyHandlerA,
     /* 26 */ Enemy_EmptyHandlerA,
@@ -130,7 +134,7 @@ EnemyAction gEnemySlideStarts[100] = {
     /* 52 */ Enemy_EmptyHandlerA,
     /* 53 */ Enemy_EmptyHandlerA,
     /* 54 */ Enemy_EmptyHandlerA,
-    /* 55 */ (EnemyAction)TentacleTip_EnterStep9,
+    /* 55 */ (EnemyAction)TentacleTip_StartSlideToSavedPose,
     /* 56 */ Enemy_EmptyHandlerA,
     /* 57 */ Enemy_EmptyHandlerA,
     /* 58 */ Enemy_EmptyHandlerA,

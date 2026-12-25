@@ -1,5 +1,9 @@
 /* FILE 2 ONLY | game > items > item actions > item_actions_f2.c */
-/* Giving, taking and swapping items between characters and the room. */
+/* File 2's own copies of item actions: the "cannot use" message, where a character keeps an item, the item screen's
+   "use" check, taking a used item out of the room, the downed player's item lists, and a gun breaking.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -33,8 +37,15 @@ s8 Item_RemoveFromBankList(s8 bank, s8 id);
 s32 Char_FindItemSlot(ActorD *a, u16 id);
 s8 ItemSlot_BreakGun(s32 id);
 
-/* Copies one of two language texts (by the item in the slot) into a shared buffer and returns it.
-   File 2 only. */
+/* The message that tells the player why an item cannot be used, copied into a shared text area (D_00755C40): the
+   second text for items 0x3201, 0x2B02 and 0x2CF4, the first for every other. Runs when an item used on a character
+   from the item screen fails (ItemScreen_UseOnCharacter).
+   Out: the text.
+
+   How the games differ: File 1's Item_CopyRejectionText has only item 0x3201.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 char *func_005C5A20(u32 slot) {
     strcpy(D_00755C40, get_language_text(0));
     switch (gRoomItems[(u8)slot].itemId) {
@@ -47,9 +58,14 @@ char *func_005C5A20(u32 slot) {
     return D_00755C40;
 }
 
-/* Finds an item slot in the character's hand slots (0 to 3) or its pouch (0x80 and up); returns 0xFF when it is
-   not there.
-   File 2 only. */
+/* Where character o keeps the item in slot: 0-3 one of its four slots, 0x80 + n extra place n, 0xFF when o does not
+   carry it (also for slot 0, no item). Used by Char_TakeOutItem.
+
+   How the games differ: File 1's copy (item_actions.c) has no test for slot 0.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 u8 Char_GetItemPlace(DrawObjFull *o, u8 slot) {
     u32 i;
 
@@ -69,15 +85,20 @@ u8 Char_GetItemPlace(DrawObjFull *o, u8 slot) {
     return 0xFF;
 }
 
-/* Returns 1.
-   File 2 only. */
+/* An item screen action that does nothing and is over at once: always 1.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_005C6CD0(void) {
     return 1;
 }
 
-/* 1 when blocking test 7 applies to the actor, or when the item slot holds item 0x2CF4 and the bit of the actor's room
-   (room + 0x40) is clear in gWorldState; otherwise whatever Item_UsePickedSlot says.
-   File 2 only. */
+/* The item screen's "use" check in File 2: refused (1) while character a is too busy to use an item, and for item
+   0x2CF4 while the room's flag (gWorldState bit room + 0x40) is off; else the use goes on (Item_UsePickedSlot's
+   answer).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_005C8220(ActorD *a, u8 *p) {
     s32 bit;
 
@@ -93,20 +114,29 @@ s32 func_005C8220(ActorD *a, u8 *p) {
     return Item_UsePickedSlot(a, p);
 }
 
-/* Does nothing for this kind of actor.
-   File 2 only. */
+/* An empty function (it reads the character's type and does nothing with it).
+   When it runs: once a frame for each character, from File 2's Player_Step.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_005C8A00(DrawObjFull *o) {
-    /* match: the one-case switch is what leaves the original's unused read of the kind byte. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the one-case switch is
+       what leaves the original's unused read of the kind byte. */
     switch (o->type) {
     case ACTOR_TYPE_PLAYER:
         return;
     }
 }
 
-/* Removes the object held in an item slot for an actor. Mode 0 only works for the local player's actor and mode 1 only
-   for the others (returns -1 otherwise); any other mode, or an actor of type 1, always works. Except for mode 1 the
-   slot is then recorded in the actor.
-   File 2 only. */
+/* Takes the item in slot out of the room on behalf of character a (as when a used item is gone).
+   Runs when a used item is gone, and when another player's machine reports it.
+   In: mode 0: only on a's own machine; mode 1: only on the others (copying it); any other mode always. NPCs skip the
+   mode test.
+   Out: 1, or -1 when this machine skips it. Except in mode 1, a notes the change (event 0x800) for the others.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Item_RemoveFromRoomForActor(ActorD *a, u8 mode, s32 slot) {
     if (a->type != ACTOR_TYPE_NPC) {
         switch (mode) {
@@ -131,10 +161,15 @@ s32 Item_RemoveFromRoomForActor(ActorD *a, u8 mode, s32 slot) {
     return 1;
 }
 
-/* Takes an item out of one of a player's auxiliary banks: mode 0 only works for our own player and mode 1 only for the
-   others (returns -1 otherwise). The bank is regrouped and, except for mode 1, the removal is recorded in the actor.
-   Returns the removed entry.
-   File 2 only. */
+/* Takes item id out of the list of items a downed player left (bank, counted from 1) and puts the list back in order.
+   Runs when another player's machine reports the change (Char_ReceiveUpdate).
+   In: mode 0: only on player a's own machine; mode 1: only on the others.
+   Out: Item_RemoveFromBankList's answer (1 when the id was there); -1 when a is not a player or this machine skips it.
+   Except in mode 1, a notes the change (event 0x4000) for the others.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 remove_bank_item(ActorD *a, u8 mode, s8 bank, s8 id) {
     s8 result;
     s32 index;
@@ -166,10 +201,17 @@ s8 remove_bank_item(ActorD *a, u8 mode, s8 bank, s8 id) {
     return result;
 }
 
-/* Like Item_RemoveFromRoomForActor, but remaps the active item and puts the held one away when it is the same: mode 0
-   only works for the local player's actor, mode 1 only for the others
-   (returns -1 otherwise); returns the remap result, or 0 when it was not 1.
-   File 2 only. */
+/* Character a's gun in slot id breaks (ItemSlot_BreakGun), unless a carries the lucky coin: if a held it, it is put
+   away and the hand is empty.
+   Runs from the struggle steps, and when another player's machine reports it.
+   In: mode 0: run on a's own machine only; mode 1: on the others only (NPCs skip the test). Out: 1 when it broke, 0
+   when not; -1 when this machine skips it. Except in mode 1, a notes it (event 0x8000) for the others.
+
+   How the games differ: in File 1 the lucky coin does not save the gun.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 remap_item_content(ActorD *a, s32 mode, s32 id) {
     s32 result = 0;
 
@@ -190,7 +232,8 @@ s32 remap_item_content(ActorD *a, s32 mode, s32 id) {
     if (!(Char_FindItemSlot(a, ITEM_LUCKY_COIN) & 0xFF)) {
         result = ItemSlot_BreakGun(id);
     }
-    /* match: the default case comes first, as in the original's block order. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the default case comes
+       first, as in the original's block order. */
     switch ((s8)result) {
     default:
         return 0;

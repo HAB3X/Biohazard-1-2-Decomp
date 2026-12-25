@@ -7,10 +7,10 @@
 #include "effect.h"
 #include "npc.h"
 
-void func_005A1680(Thing *o, s16 motion);
+void Model_ClearBonePartsForMotion(Thing *o, s16 motion);
 s32 advance_track_and_extract_motion(DrawObjFull *o, u16 layer, f32 speed);
 s8 Actor_AdvanceMainMotion(DrawObjFull *o, f32 speed);
-void Model_RestoreTrackIds(Thing *o);
+void Model_RestoreBoneParts(Thing *o);
 extern s16 gRoomItemCount[][0x1E];
 extern f32 D_0023AE68[];
 extern f32 D_006E6BD0[];
@@ -39,7 +39,7 @@ void initialize_scalar_frame_record_bind(f32 frame, s32 *model, void *track, u16
 void flCalcTransSI();
 u8 Item_FindPairAction(DrawObjFull *o, u8 *first, u8 *second);
 s32 Char_LetGoOfItem(DrawObjFull *o, u8 slot);
-void advance_face_motion_weights_and_apply_node_matrices_candidate(void);
+void Char_StepFaceMotions(void);
 s8 evaluate_render_effect_child_transform_scalar_tracks_and_camera_adjustment(Obj250L *e, void *part, s16 id, s16 arg);
 extern Vec3 D_006FB840;
 void Npc_WalkTo(Npc *n, f32 *pos);

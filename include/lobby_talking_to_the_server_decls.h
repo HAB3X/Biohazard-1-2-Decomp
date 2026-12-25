@@ -6,7 +6,7 @@
 #include "netwk_front.h"
 #include "lobby_talking_to_the_server_types.h"
 
-void Chat_Send(void);
+void Chat_Send(int kind, int text, int len);
 s32 Cnet_GetLobbyExplanation(s32 room, char *dst);
 s32 Cnet_GetLobbyName(s32 room, char *dst);
 s32 Cnet_GetLobbyStatus(s32 room, u8 *out);
@@ -39,7 +39,7 @@ s32 connect_ps2(u32 addr, u16 port, s32 openArg);
 void Reply_ReadIdAndValues(u16 n, u16 *id, u16 *vals);
 void Lbs_AnswerMatchRecord(void);
 void ServerNotice_GetFirst(s32 *out);
-void func_00557770(void);
+void Cnet_SendAfterEchoTest(void);
 void Request_SetResult(void *request, s8 result);
 s32 Cnet_GetPlazaCountF2(u16 *count);
 int Lbs_StartPlazaBurst(int unused, int val, int cb);
@@ -59,7 +59,7 @@ int Annex_RequestMemberList(int cb);
 int Cnet_GetAnnexMember(int idx, char *id, char *name, void *mini);
 int Mail_RequestSend(int user_id, int text, int cb);
 int UserSearch_RequestByIdF2(int user_id);
-void func_00560F80(void);
+void PageObj_DoNothing(void);
 void Lobby_PlayCancelSound(void);
 s32 ConnError_Show(void);
 void Lobby_StartOver(void);

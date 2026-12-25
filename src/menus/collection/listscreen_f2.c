@@ -1,7 +1,12 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | menus > collection > listscreen_f2.c */
-/* DEMO.BIN, File 2 only: the list screen after the Collection menu (gCollectionWork's models, gShopWork's
-   counters). */
+/* File 2's COLLECTION shop: the screen where the player spends the points earned in play on extras, shown as five lists
+   of 16 squares a page. List 2 is the movies (grouped by scenario, from the opening to the epilogue) and list 3 the
+   music; lists 0 and 1 open their own viewers (CollectionPictures_Enter, CollectionPreview_Enter), list 4 has none.
+   Each extra is either on sale (Collection flag row A) or obtained (row B). Shop_RunState runs the screen once a frame
+   and Shop_DrawScreen draws it. Leaving asks "return to the title screen?", applies what was bought and saves.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "options.h"
 #include "collection.h"
@@ -19,6 +24,7 @@
 #include "menus_collection_types.h"
 #include "engine_drawing_decls.h"
 #include "menus_collection_f2_decls.h"
+#include "ctrl_bits.h"
 
 extern u32 gShopPoints[];
 extern s32 gOptionsWorkMemory[];        /* File 2's gOptions (Options) at 0x5C; include/options.h lacks File 2's
@@ -54,29 +60,31 @@ s32 Shop_AnimateWindow(ShopWork *w, s32 closing);
 void Shop_DrawPrompts(ShopWork *w);
 void Shop_DrawLeavePrompt(ShopWork *w);
 void Shop_DrawBuyWindow(ShopWork *w);
-void func_0054BC60(ShopWork *w, s32 k);
-void Shop_PicturesStep(ShopWork *w, u16 pad);
+void Shop_DrawGrowingBox(ShopWork *w, s32 k);
+void Shop_MoviesStep(ShopWork *w, u16 pad);
 void Shop_SoundPlayerStep(ShopWork *w, u16 pad);
 void Shop_DrawSoundPlayer(ShopWork *w);
 void Shop_LeaveStep(ShopWork *w, u16 pad);
 void Shop_ApplyAndLeave(ShopWork *w, u16 pad);
-void Shop_DrawPictures(ShopWork *w);
+void Shop_DrawMovieList(ShopWork *w);
 
-/* Returns the id of entry i of a list.
-   File 2 only. */
+/* The id of entry i of a list.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline u16 ItemId(ShopItem *list, s32 i) {
     return list[i].id;
 }
 
-/* An entry of the unlockable items' list (D_00564FC0). */
+/* One movie in the shop (gShopMovies): on sale or obtained by its bit in Collection flag row 2 (list 2). */
 typedef struct {
     u16 unk0;
     u16 id;                 /* 0x2: its bit in row 2 */
     u16 unk4;
-    s16 show;               /* 0x6: its D_00567F00 entry */
+    s16 show;               /* 0x6: its gShopMovieScenes entry */
 } ShopUnlock;
 
-ShopUnlock D_00564FC0[146] = {
+ShopUnlock gShopMovies[146] = {
     { 1, 0, 0, 0 },
     { 1, 1, 1, 1 },
     { 1, 2, 2, 2 },
@@ -224,7 +232,7 @@ ShopUnlock D_00564FC0[146] = {
     { 1, 144, 144, 144 },
     { 1, 145, 145, 145 },
 };
-ShopShow D_00567F00[147] = {
+ShopShow gShopMovieScenes[147] = {
     { 0, 0, 0, 0, 0 },
     { 1, 2, 0, 0, 0 },
     { 1, 40, 1, 0, 0 },
@@ -376,18 +384,21 @@ ShopShow D_00567F00[147] = {
 extern s16 *D_00568440[];       /* per unlocked item: its settings */
 s32 SaveScreen_RunF2(void);
 void Collection_FreeModels(s32 keep);
-void func_0054C2F0(ShopWork *w);
-void Shop_ShowItem(ShopWork *w, u16 pad);
+void Shop_GroupMovies(ShopWork *w);
+void Shop_PlayMovie(ShopWork *w, u16 pad);
 
 void func_0054D140(ShopWork *w, s32 id);
-extern char *D_005684A0[];
+extern char *kShopHideWindowKey[];
 void Shop_DrawScrollBar(void *list, s16 x, s16 y, s32 rows, s32 steps, s32 pos, s32 h);
 
-extern char *D_005684B0[];
-extern char *D_00568510[];      /* the groups' names */
+extern char *kShopBackKey[];
+extern char *kShopMovieGroupNames[];      /* the groups' names */
 
-/* Loads the screen's pictures (rescache 0x2600 on) from its packed file.
-   File 2 only. */
+/* Loads the shop's pictures from PRIZE.TEX: each packed picture is unpacked and kept from picture slot 0x2600 on. Runs
+   when the screen opens.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Collection_LoadPictures(void) {
     u8 *out;
     s32 n;
@@ -409,8 +420,10 @@ void Collection_LoadPictures(void) {
     }
 }
 
-/* Frees the screen's models (those it made when keep is 0) and its textures.
-   File 2 only. */
+/* Frees the COLLECTION's 3D models and their textures (and the models' motions when keep is 0), so a movie has room.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Collection_FreeModels(s32 keep) {
     s32 i;
 
@@ -430,8 +443,10 @@ void Collection_FreeModels(s32 keep) {
     flCompact();
 }
 
-/* The view's start: the eye 550 back, looking at 105 up.
-   File 2 only. */
+/* Puts the COLLECTION's camera back where it starts: 550 units back, at the height of 105, looking just ahead.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Collection_ResetView(void) {
     gCollectionWork->eye[0] = 0.0f;
     gCollectionWork->eye[1] = 0.0f;
@@ -446,8 +461,11 @@ void Collection_ResetView(void) {
     gCollectionWork->cameraOffset[2] = 0.0f;
 }
 
-/* Starts the count from the points (at most 999999999), then runs it.
-   File 2 only. */
+/* The shop's first steps, once a frame: starts on list 0 with the player's points (at most 999,999,999), then runs the
+   screen (Shop_RunState).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Shop_CountPoints(void) {
     switch (gShopWork->step) {
     case 0:
@@ -463,13 +481,18 @@ void Shop_CountPoints(void) {
     }
 }
 
-/* The shop screen's frame: opens (its drawing turned on), waits, then runs its state.
-   File 2 only. */
+/* Runs the shop screen once a frame, by its state (next): 0 open it (its drawing turned on, the fade started); 1 wait
+   10 frames; 2 browse the lists; 3 buy; 4 the movies; 5 the music; 6 the "leave?" question; 7 leave.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Shop_RunState(ShopWork *w) {
+    /* The buttons pressed this frame, or held long enough to repeat. */
     u16 pad = gMenuPad.pressed | gMenuPad.repeat;
 
     switch (w->next) {
     case 0:
+        /* State 0: open on the current list. */
         w->next++;
         w->sub = 0;
         w->timer = 10;
@@ -495,7 +518,7 @@ void Shop_RunState(ShopWork *w) {
         Shop_BuyStep(w, pad);
         break;
     case 4:
-        Shop_PicturesStep(w, pad);
+        Shop_MoviesStep(w, pad);
         break;
     case 5:
         Shop_SoundPlayerStep(w, pad);
@@ -509,19 +532,23 @@ void Shop_RunState(ShopWork *w) {
     }
 }
 
-/* The shop screen's drawing callback: its frame, then by state the lists, the picked entry's text and
-   cost, or the windows over them.
-   File 2 only. */
+/* Draws the shop screen each frame: its title, the list and the points, then what the state shows. While browsing: the
+   prompts, and the picked extra's two lines of text, its cost and "(obtained)" when it is. When buying, in the movies,
+   the music or the "leave?" question: that window, growing open.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Shop_DrawScreen(void) {
     char buf[32];
     ShopWork *w;
     s32 x;
     s32 y;
 
+    /* Only while the shop is the COLLECTION's screen. */
     if (gCollectionWork->mode == 1 && (w = gShopWork) != NULL) {
         Shop_DrawTitle(w);
         if (w->draw != 0) {
-            func_0054B2A0(w);
+            Shop_DrawList(w);
             Shop_DrawPoints(w);
             switch (w->next) {
             case 0:
@@ -529,6 +556,7 @@ void Shop_DrawScreen(void) {
             case 7:
                 break;
             case 2:
+                /* Browsing: the prompts, the picked extra's text and its cost. */
                 Shop_DrawPrompts(w);
                 if (w->unk2B8 != 0 || w->unk2BC != 0) {
                     set_active_font_draw_order(-2);
@@ -542,6 +570,7 @@ void Shop_DrawScreen(void) {
                             set_active_font_cursor_xy(0x1C, 0x144);
                             draw_text_at_cursor(w->text[1]);
                         }
+                        /* Obtained: "(obtained)" in red, placed by the text's language (D_003137DD). */
                         if (w->unk2BC != 0) {
                             if (D_003137DD[0] == 0) {
                                 x = 0x134;
@@ -552,35 +581,36 @@ void Shop_DrawScreen(void) {
                             }
                             set_active_font_packed_rgba(0x80000080);
                             set_active_font_cursor_xy(x, y);
-                            draw_text_at_cursor(D_00568494[0]);
+                            draw_text_at_cursor(kShopObtained[0]);
                             set_active_font_packed_rgba(0x80808080);
                         }
-                        sprintf(buf, D_0056BF10, w->cost, D_005684B8[0]);
+                        sprintf(buf, D_0056BF10, w->cost, kShopListPtsUnit[0]);
                         set_active_font_cursor_xy(0x120, 0x134);
                         draw_text_at_cursor(buf);
                     }
                 }
                 break;
             case 3:
+                /* The windows, each over its growing box. */
                 if (w->sub >= 2) {
                     Shop_DrawBuyWindow(w);
-                    func_0054BC60(w, 0);
+                    Shop_DrawGrowingBox(w, 0);
                 }
                 break;
             case 4:
                 if (w->sub != 9) {
-                    Shop_DrawPictures(w);
-                    func_0054BC60(w, 3);
+                    Shop_DrawMovieList(w);
+                    Shop_DrawGrowingBox(w, 3);
                 }
                 break;
             case 5:
                 Shop_DrawSoundPlayer(w);
-                func_0054BC60(w, 4);
+                Shop_DrawGrowingBox(w, 4);
                 break;
             case 6:
                 if (w->sub != 9) {
                     Shop_DrawLeavePrompt(w);
-                    func_0054BC60(w, 1);
+                    Shop_DrawGrowingBox(w, 1);
                 }
                 break;
             }
@@ -588,8 +618,11 @@ void Shop_DrawScreen(void) {
     }
 }
 
-/* Moves to the next or previous list (five of them), keeping the picked row and its page in range.
-   File 2 only. */
+/* Turns to the next list (next 1) or the previous one, round the five, with the change sound. The picked square stays
+   in the new list's range, and the page shows it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Shop_ChangeList(ShopWork *w, s32 next) {
     s32 t;
 
@@ -605,6 +638,7 @@ void Shop_ChangeList(ShopWork *w, s32 next) {
             w->list = 0;
         }
     }
+    /* How many extras the new list has. */
     switch (w->list) {
     case 0:
         w->n = gCollectionWork->unk2254;
@@ -624,6 +658,7 @@ void Shop_ChangeList(ShopWork *w, s32 next) {
     }
     w->text[0][0] = 0;
     w->text[1][0] = 0;
+    /* Keep the pick in range and on the shown page (two rows of eight). */
     if (w->sel >= w->n) {
         w->sel = w->n - 1;
     }
@@ -640,11 +675,14 @@ void Shop_ChangeList(ShopWork *w, s32 next) {
     w->entries = D_00565520[w->list];
 }
 
-/* Reads the picked entry: its two text lines, its cost and what CollectionFlagsA_IsSetByte and
-   CollectionFlagsB_IsSetByte say
-   of it.
-   File 2 only. */
-/* match: one unsigned copy of sel per case, and a pointer per list type, give the original's registers. */
+/* While browsing, reads the picked extra: its two lines of text, its cost, its id, and whether it is on sale (row A)
+   and obtained (row B). An extra that is neither shows nothing. Each list keeps its extras in its own table.
+   Name: worked out from what it does.
+
+   match: one unsigned copy of sel per case, and a pointer per list type, give the original's registers.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Shop_ReadPickedEntry(ShopWork *w) {
     s32 id;
     s32 a;
@@ -762,15 +800,20 @@ void Shop_ReadPickedEntry(ShopWork *w) {
     }
 }
 
-/* The browsing state: the left stick's directions move the pick (4, 8 by one, 1, 2 by a row of eight),
-   0x800 and 0x400 the list, 0x20 opens the picked entry, 0x10 leaves.
-   File 2 only. */
+/* Browsing the lists, once a frame. Left and right move the pick by one, up and down by a row of eight (the page
+   scrolls with it); the page buttons turn the list. Confirm opens an obtained extra in its viewer, or starts buying one
+   on sale. Cancel asks whether to leave.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Shop_BrowseStep(ShopWork *w, u16 pad) {
     s32 i;
     u16 id;
 
+    /* Read the picked extra. */
     Shop_ReadPickedEntry(w);
-    if (pad & 4) {
+    /* Left and right: one square. */
+    if (pad & CTRL_MENU_LEFT) {
         if (--w->sel < 0) {
             w->sel = 0;
         } else {
@@ -780,7 +823,7 @@ void Shop_BrowseStep(ShopWork *w, u16 pad) {
             w->top -= 8;
         }
         return;
-    } else if (pad & 8) {
+    } else if (pad & CTRL_MENU_RIGHT) {
         if (++w->sel >= w->n) {
             w->sel = w->n - 1;
         } else {
@@ -790,7 +833,8 @@ void Shop_BrowseStep(ShopWork *w, u16 pad) {
             w->top += 8;
         }
         return;
-    } else if (pad & 1) {
+    } else if (pad & CTRL_MENU_UP) {
+        /* Up and down: one row. */
         i = w->sel - 8;
         if (i < 0) {
             i = 0;
@@ -807,7 +851,7 @@ void Shop_BrowseStep(ShopWork *w, u16 pad) {
             w->top -= 8;
         }
         return;
-    } else if (pad & 2) {
+    } else if (pad & CTRL_MENU_DOWN) {
         i = w->sel + 8;
         if (i >= w->n) {
             i = w->n - 1;
@@ -824,12 +868,14 @@ void Shop_BrowseStep(ShopWork *w, u16 pad) {
             w->top += 8;
         }
         return;
-    } else if (pad & 0x800) {
+    } else if (pad & CTRL_MENU_PREV_PAGE) {
+        /* The page buttons: the other lists. */
         Shop_ChangeList(w, 0);
-    } else if (pad & 0x400) {
+    } else if (pad & CTRL_MENU_NEXT_PAGE) {
         Shop_ChangeList(w, 1);
     } else {
-        if (pad & 0x20) {
+        /* Confirm: an obtained extra opens in its list's viewer... */
+        if (pad & CTRL_CONFIRM) {
             id = ItemId((ShopItem *)w->entries, w->sel);
             if (CollectionFlagsB_IsSetByte(w->list, id)) {
                 switch (w->list) {
@@ -853,6 +899,7 @@ void Shop_BrowseStep(ShopWork *w, u16 pad) {
                     return;
                 }
             }
+            /* ...one on sale starts buying it (state 3). */
             if (CollectionFlagsA_IsSetByte(w->list, id)) {
                 request_bank_twelve_sound_by_event(1);
                 w->next = 3;
@@ -861,7 +908,8 @@ void Shop_BrowseStep(ShopWork *w, u16 pad) {
                 return;
             }
         }
-        if (gMenuPad.pressed & 0x10) {
+        /* Cancel: "return to the title screen?" (state 6). */
+        if (gMenuPad.pressed & CTRL_MENU_CANCEL) {
             w->next = 6;
             w->sub = 0;
             request_bank_twelve_sound_by_event(7);
@@ -869,8 +917,11 @@ void Shop_BrowseStep(ShopWork *w, u16 pad) {
     }
 }
 
-/* The buying screen: opens its window, asks, counts the points down, closes.
-   File 2 only. */
+/* Buying an extra, a step a frame (sub): 0-1 wait; 2 the window grows open; 3 the "get it?" question; 4 the points
+   count down; 5 after "not enough points", ask again; 6 wait; 7 the window closes and browsing goes on.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Shop_BuyStep(ShopWork *w, u16 pad) {
     switch (w->sub) {
     case 0:
@@ -927,17 +978,19 @@ void Shop_BuyStep(ShopWork *w, u16 pad) {
     }
 }
 
-/* The yes/no prompt: buys when the points cover the cost (the count down's speed from it), else
-   says no.
-   File 2 only. */
+/* The "get it?" question: left and right move between Yes and No. Yes buys the extra when the points cover its cost
+   (the count-down speed comes from the cost), or shows "not enough points" for 30 frames. No or cancel closes it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Shop_ConfirmPurchase(ShopWork *w, u16 pad) {
     u32 v;
 
-    if (pad & 0xC) {
+    if (pad & (CTRL_MENU_LEFT | CTRL_MENU_RIGHT)) {
         w->cursor ^= 1;
         request_bank_twelve_sound_by_event(0);
     }
-    if (pad & 0x20) {
+    if (pad & CTRL_CONFIRM) {
         if (w->cursor == 0) {
             if (w->points >= w->cost) {
                 w->sub++;
@@ -964,7 +1017,7 @@ void Shop_ConfirmPurchase(ShopWork *w, u16 pad) {
         }
         return;
     }
-    if (pad & 0x10) {
+    if (pad & CTRL_MENU_CANCEL) {
         w->sub = 6;
         w->subStep = 0;
         w->timer = 5;
@@ -972,11 +1025,14 @@ void Shop_ConfirmPurchase(ShopWork *w, u16 pad) {
     }
 }
 
-/* One step of the points counting down to unk34; button 0x20 jumps there.
-   File 2 only. */
+/* Counts the points down, one step a frame, with a ticking sound; confirm jumps to the end. At the end the extra is
+   obtained and the new points are kept.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Shop_CountPointsDown(ShopWork *w, u16 pressed) {
     w->points -= w->speed;
-    if (w->points <= w->countEnd || (pressed & 0x20)) {
+    if (w->points <= w->countEnd || (pressed & CTRL_CONFIRM)) {
         w->sub = 6;
         w->timer = 10;
         gShopPoints[0] = w->countEnd;
@@ -987,11 +1043,15 @@ void Shop_CountPointsDown(ShopWork *w, u16 pressed) {
     request_bank_twelve_sound_by_event(3);
 }
 
-/* The window's opening (closing 0) or closing animation; 1 when done.
-   File 2 only. */
+/* Opens a window (closing 0) or closes it (closing 1), a step a frame: it fades and grows across, then down, or shrinks
+   and fades back. Answers 1 when done.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Shop_AnimateWindow(ShopWork *w, s32 closing) {
     s32 done = 0;
 
+    /* Closing: fade in the box, shrink it down, then across. */
     if (closing != 0) {
         switch (w->anim) {
         case 0:
@@ -1008,6 +1068,7 @@ s32 Shop_AnimateWindow(ShopWork *w, s32 closing) {
                 w->alpha = 0xFF;
                 w->unk80 = 0;
             } else {
+                /* Opening: grow it across, then down, then fade the box out. */
                 w->alpha += 0x20;
             }
             break;
@@ -1063,15 +1124,18 @@ s32 Shop_AnimateWindow(ShopWork *w, s32 closing) {
 
 #pragma push
 #pragma opt_propagation off
-/* The three prompts along the bottom.
-   File 2 only. */
-/* match: with constant propagation the original's pointer to the prompts (kept in a saved register) is
-   folded away. */
+/* Draws the three prompts along the bottom of the screen: "change list", "OK", "back".
+   Name: worked out from what it does.
+
+   match: with constant propagation the original's pointer to the prompts (kept in a saved register) is folded away.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Shop_DrawPrompts(ShopWork *w) {
     char **prompt;
 
     draw_collection_layout_spritesF2(D_00565FA4, gCollectionFonts, 3, -1);
-    prompt = D_005684BC;
+    prompt = kShopPrompts;
     set_active_font_draw_order(-2);
     set_active_font_palette_index(0);
     set_active_font_packed_rgba(0x80808080);
@@ -1085,9 +1149,11 @@ void Shop_DrawPrompts(ShopWork *w) {
 }
 #pragma pop
 
-/* A scroll bar: a knob of rows - steps blocks (at least one) at x, placed pos of the way down h from
-   y.
-   File 2 only. */
+/* Draws a scroll bar: a knob of (rows - steps) blocks of 8 pixels (at least one) at x, moved down h pixels from y in
+   steps as pos goes from 0 to steps.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Shop_DrawScrollBar(void *list, s16 x, s16 y, s32 rows, s32 steps, s32 pos, s32 h) {
     MenuText2 rec = gCollectionLayout[103];
     s32 i;
@@ -1109,10 +1175,14 @@ void Shop_DrawScrollBar(void *list, s16 x, s16 y, s32 rows, s32 steps, s32 pos, 
 #pragma push
 #pragma opt_propagation off
 #pragma opt_common_subs off
-/* The yes/no window over the list (unk80 2: with the cursor and the three prompts).
-   File 2 only. */
-/* match: without these the original's prompt pointer (kept in a saved register) is folded away, and
-   -1 is kept in one. */
+/* Draws the "return to the title screen?" window and, once it is open (unk80 2), the cursor and Yes / No.
+   kShopLeaveQuestion has one line: its [1] and [2] are kShopYesNo's two words, read past its end.
+   Name: worked out from what it does.
+
+   match: without these the original's prompt pointer (kept in a saved register) is folded away, and -1 is kept in one.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Shop_DrawLeavePrompt(ShopWork *w) {
     MenuText2 rec;
     char **msg;
@@ -1145,8 +1215,10 @@ void Shop_DrawLeavePrompt(ShopWork *w) {
 }
 #pragma pop
 
-/* The list tabs: all five dim, then the picked one's two pictures lit.
-   File 2 only. */
+/* Draws the five list tabs dim, then the picked list's tab lit.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Shop_DrawTabs(ShopWork *w) {
     s8 i;
 
@@ -1158,11 +1230,13 @@ void Shop_DrawTabs(ShopWork *w) {
     draw_collection_layout_spritesF2(&gCollectionLayout[D_00568870[1][w->list][1]], gCollectionFonts, 1, -1);
 }
 
-/* The shop's list drawn: the window, the tabs, the list's title, the scroll bar, the cursor, and the page's sixteen
-   entries in two rows of eight, each with its picture (blank until bought or opened), a mark when opened, its frame
-   and its number.
-   File 2 only. */
-void func_0054B2A0(ShopWork *w) {
+/* Draws the list: the window, the tabs, the list's title, the scroll bar and the cursor, then the page's 16 squares in
+   two rows of eight. Each square shows its extra's picture once it is on sale or obtained (else a blank), a mark when
+   obtained, its frame and its number (up to 999).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
+void Shop_DrawList(ShopWork *w) {
     MenuText2 icon;
     MenuText2 frame;
     MenuText2 digit;
@@ -1183,6 +1257,7 @@ void func_0054B2A0(ShopWork *w) {
     draw_collection_layout_spritesF2(&gCollectionLayout[9], gCollectionFonts, 4, -1);
     draw_collection_layout_spritesF2(&gCollectionLayout[w->list + 0x11], gCollectionFonts, 1, -1);
     draw_collection_layout_spritesF2(&gCollectionLayout[13], gCollectionFonts, 4, -1);
+    /* The scroll bar, by how many rows the list has. */
     if ((s16)w->n > 0) {
         s32 c = (s16)w->n;
         s32 rows = (s16)(c / 8 + !!(c % 8) - 2);
@@ -1192,6 +1267,7 @@ void func_0054B2A0(ShopWork *w) {
         }
         Shop_DrawScrollBar(w, 0x25C, 0x8E, 0xC, rows, (s16)(w->top / 8), 0x60);
     }
+    /* The cursor on the picked square. */
     if (D_00564938[w->list] > 0 && !(w->unk2C & 1)) {
         cursor = gCollectionLayout[47];
         k = w->sel - w->top;
@@ -1208,6 +1284,7 @@ void func_0054B2A0(ShopWork *w) {
     i = w->top;
     e = (ShopItem *)w->entries;
     e += i;
+    /* The 16 squares; the second row starts at the ninth. */
     for (row = 0; row < 16; row++, i++, e++) {
         if (!(i < w->n)) {
             break;
@@ -1224,6 +1301,7 @@ void func_0054B2A0(ShopWork *w) {
         }
         bought = CollectionFlagsA_IsSetByte(w->list, e->id);
         opened = CollectionFlagsB_IsSetByte(w->list, e->id);
+        /* The picture: each list's pictures start at their own number. */
         if (opened != 0 || bought != 0) {
             icon.id = e->picture;
             switch (w->list) {
@@ -1255,6 +1333,7 @@ void func_0054B2A0(ShopWork *w) {
         mark.x += 0x48;
         draw_collection_layout_spritesF2(&frame, gCollectionFonts, 1, -1);
         frame.x += 0x48;
+        /* The square's number, three digits. */
         k = i + 1;          /* match: the cursor's offset variable holds the entry's number */
         if (k >= 999) {
             k = 999;
@@ -1273,11 +1352,15 @@ void func_0054B2A0(ShopWork *w) {
 #pragma push
 #pragma opt_propagation off
 #pragma opt_common_subs off
-/* The buying window: the yes/no question over the picked entry, its two lines and the cost (state 2),
-   and the not-enough-points notice (unk84). */
-/* match: without these the prompts' pointers (kept in saved registers) are folded away. */
-/* @bug: y is set only when the first line shows (the original's delay slot sets it either way).
-   File 2 only. */
+/* Draws the buying window: once open (unk80 2), "get it?", Yes / No, the extra's two lines of text and its cost. When
+   the points fall short, "not enough points" shows over it (unk84).
+   Name: worked out from what it does.
+
+   match: without these the prompts' pointers (kept in saved registers) are folded away.
+   @bug: y is set only when the first line shows (the original's delay slot sets it either way).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Shop_DrawBuyWindow(ShopWork *w) {
     char text[256];
     char conv[256];
@@ -1302,10 +1385,10 @@ void Shop_DrawBuyWindow(ShopWork *w) {
         set_active_font_palette_index(0);
         set_active_font_packed_rgba(0x80808080);
         set_font_square_size(0x14);
-        msg = D_00568498;
+        msg = kShopBuyQuestion;
         set_active_font_cursor_xy((0x280 - measure_text_width(msg[0]) * 20 / 2) / 2, 0xE6);
         draw_text_at_cursor(msg[0]);
-        msg = D_0056848C;
+        msg = kShopYesNo;
         set_active_font_cursor_xy(0xEE, 0xFA);
         draw_text_at_cursor(msg[0]);
         set_active_font_cursor_xy(0x16E, 0xFA);
@@ -1328,7 +1411,7 @@ void Shop_DrawBuyWindow(ShopWork *w) {
         }
         set_font_square_size(0x14);
         set_active_font_cursor_xy(0x1E0, 0xA8);
-        draw_text_at_cursor(D_005684B4[0]);
+        draw_text_at_cursor(kShopBuyPtsUnit[0]);
         cost = w->cost;
         if (cost <= 0) {
             cost = 0;
@@ -1343,7 +1426,7 @@ void Shop_DrawBuyWindow(ShopWork *w) {
     if (w->unk84 != 0) {
         draw_collection_layout_spritesF2(&gCollectionLayout[57], gCollectionFonts, 6, -1);
         set_active_font_cursor_xy(0x148, 0x114);
-        draw_text_at_cursor(D_00568484[0]);
+        draw_text_at_cursor(kShopNotEnoughPoints[0]);
     }
 }
 #pragma pop
@@ -1352,10 +1435,12 @@ void Shop_DrawBuyWindow(ShopWork *w) {
    original's registers. */
 #pragma push
 #pragma optimization_level 4
-/* One of the yes/no window's boxes (D_00568890[k]) growing open: across over unk70, down over
-   unk74, faded by alpha.
-   File 2 only. */
-void func_0054BC60(ShopWork *w, s32 k) {
+/* Draws one window's box (D_00568890[k]) as it grows: unk70 (0-4) widens it, unk74 (0-3) heightens it, and alpha fades
+   it. Nothing shows at alpha 0.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
+void Shop_DrawGrowingBox(ShopWork *w, s32 k) {
     u16 cw;
     s32 m;
     u16 ch;
@@ -1391,16 +1476,20 @@ void func_0054BC60(ShopWork *w, s32 k) {
 }
 #pragma pop
 
-/* Sorts the unlocked items of D_00564FC0 into the seven groups (by D_00567F00's group), keeping
-   sel's item picked.
-   File 2 only. */
-/* match: (1) i counts the first loop and the outer loop, k the last one, and slot holds the found group and later
-   the group count: a local's second use is numbered after the compiler's own temporaries and so takes a lower
-   register (docs/MATCHING_HABITS.md, "MWCC's register rules"); (2) c points at the group's id in the group loop and
-   at its count below; (3) the group byte goes through the local grp, set after c (the table's address is then made
-   before u->show is read); (4) the count's address is indexed with (s16)j and the rows with slot: the original
-   works the group's address out twice, which the compiler does only when the two index expressions differ. */
-void func_0054C2F0(ShopWork *w) {
+/* Sorts the obtained movies (list 2) into their scenario groups (up to seven), in the order they come, keeping the
+   picked movie picked. Then it sets which groups and rows show first (four at a time).
+   Name: worked out from what it does.
+
+   match: (1) i counts the first loop and the outer loop, k the last one, and slot holds the found group and later the
+   group count: a local's second use is numbered after the compiler's own temporaries and so takes a lower register
+   (docs/MATCHING_HABITS.md, "MWCC's register rules"); (2) c points at the group's id in the group loop and at its count
+   below; (3) the group byte goes through the local grp, set after c (the table's address is then made before u->show is
+   read); (4) the count's address is indexed with (s16)j and the rows with slot: the original works the group's address
+   out twice, which the compiler does only when the two index expressions differ.
+
+   Games: File 2 only.
+   Versions: Japanese. */
+void Shop_GroupMovies(ShopWork *w) {
     ShopUnlock *u;
     u16 count;
     u16 i;
@@ -1411,6 +1500,7 @@ void func_0054C2F0(ShopWork *w) {
     s16 *c;
     s16 n;
 
+    /* Start with no groups. */
     for (i = 0; i < 7; i++) {
         w->groups[i].id = -1;
         w->groups[i].n = 0;
@@ -1419,15 +1509,16 @@ void func_0054C2F0(ShopWork *w) {
     w->row = 0;
     w->groupTop = 0;
     w->rowTop = 0;
-    u = D_00564FC0;
+    u = gShopMovies;
     count = D_0056493C[0];
+    /* Each obtained movie joins its scenario's group (a new group when it is the first). */
     for (i = 0; i < count; i++, u++) {
         if (Collection_IsFlagSet(2, u->id) != 0) {
             for (j = 0; j < 7; j++) {
                 s8 grp;
 
                 c = &w->groups[j].id;
-                grp = D_00567F00[u->show].group;
+                grp = gShopMovieScenes[u->show].group;
                 if (*c == grp || *c == -1) {
                     *c = grp;
                     break;
@@ -1446,6 +1537,7 @@ void func_0054C2F0(ShopWork *w) {
             }
         }
     }
+    /* Count the groups, and scroll so the picked group and row show. */
     g = w->groups;
     for (k = 0; k < 7; k++, g++) {
         if (g->id == -1) {
@@ -1470,9 +1562,12 @@ void func_0054C2F0(ShopWork *w) {
     }
 }
 
-/* The items' screen: opens, picks a group, then one of its rows, shows it, closes.
-   File 2 only. */
-void Shop_PicturesStep(ShopWork *w, u16 pad) {
+/* The movies' window, a step a frame (sub): 0-2 open it with the movies grouped by scenario, on the picked movie's
+   group; 8 pick a movie; 9 play it; 3 (cancel from 8) pick a scenario; 10-11 close the window and go back to browsing.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
+void Shop_MoviesStep(ShopWork *w, u16 pad) {
     switch (w->sub) {
     case 0:
         w->sub++;
@@ -1480,7 +1575,7 @@ void Shop_PicturesStep(ShopWork *w, u16 pad) {
         w->timer = 5;
         w->alpha = 0;
         w->unk7C = 0;
-        func_0054C2F0(w);
+        Shop_GroupMovies(w);
         break;
     case 1:
         if (--w->timer <= 0) {
@@ -1499,7 +1594,8 @@ void Shop_PicturesStep(ShopWork *w, u16 pad) {
         }
         break;
     case 3:
-        if (pad & 1) {
+        /* Step 3: up and down pick the scenario; confirm opens its movies; cancel closes. */
+        if (pad & CTRL_MENU_UP) {
             if (w->group > 0) {
                 w->group--;
                 request_bank_twelve_sound_by_event(0);
@@ -1511,7 +1607,7 @@ void Shop_PicturesStep(ShopWork *w, u16 pad) {
                     w->groupTop = 0;
                 }
             }
-        } else if (pad & 2) {
+        } else if (pad & CTRL_MENU_DOWN) {
             if (w->group < w->nGroups - 1) {
                 w->group++;
                 request_bank_twelve_sound_by_event(0);
@@ -1522,12 +1618,12 @@ void Shop_PicturesStep(ShopWork *w, u16 pad) {
                 w->groupTop++;
             }
         }
-        if (gMenuPad.pressed & 0x20) {
+        if (gMenuPad.pressed & CTRL_CONFIRM) {
             w->sub = 8;
             w->rowTop = 0;
             w->row = 0;
             request_bank_twelve_sound_by_event(1);
-        } else if (gMenuPad.pressed & 0x10) {
+        } else if (gMenuPad.pressed & CTRL_MENU_CANCEL) {
             request_bank_twelve_sound_by_event(7);
             w->sub = 10;
             w->subStep = 0;
@@ -1535,7 +1631,8 @@ void Shop_PicturesStep(ShopWork *w, u16 pad) {
         }
         break;
     case 8:
-        if (pad & 1) {
+        /* Step 8: up and down pick the movie; confirm plays it (the screen's drawing stops); cancel goes back. */
+        if (pad & CTRL_MENU_UP) {
             if (w->row > 0) {
                 w->row--;
                 request_bank_twelve_sound_by_event(0);
@@ -1547,7 +1644,7 @@ void Shop_PicturesStep(ShopWork *w, u16 pad) {
                     w->rowTop = 0;
                 }
             }
-        } else if (pad & 2) {
+        } else if (pad & CTRL_MENU_DOWN) {
             if (w->row < w->groups[w->group].n - 1) {
                 w->row++;
                 request_bank_twelve_sound_by_event(0);
@@ -1558,21 +1655,22 @@ void Shop_PicturesStep(ShopWork *w, u16 pad) {
                 w->rowTop++;
             }
         }
-        if (gMenuPad.pressed & 0x20) {
+        if (gMenuPad.pressed & CTRL_CONFIRM) {
             unregister_render_callback(draw_scrolling_menu_background);
             unregister_render_callback(Shop_DrawScreen);
             w->sub++;
             w->subStep = 0;
             w->unk7C = 1;
             request_bank_twelve_sound_by_event(1);
-        } else if (gMenuPad.pressed & 0x10) {
+        } else if (gMenuPad.pressed & CTRL_MENU_CANCEL) {
             w->sub = 3;
             w->subStep = 0;
             request_bank_twelve_sound_by_event(7);
         }
         break;
     case 9:
-        Shop_ShowItem(w, pad);
+        /* Step 9: play it. */
+        Shop_PlayMovie(w, pad);
         break;
     case 10:
         if (--w->timer <= 0) {
@@ -1596,15 +1694,21 @@ void Shop_PicturesStep(ShopWork *w, u16 pad) {
 
 #pragma push
 #pragma opt_propagation off
-/* Shows the picked row's item: its picture or movie (MovieSubtitles_Start, start_recorded_scene) until a button,
-   0x30 or its end; then back to the list.
-   File 2 only. */
-/* match: with constant propagation the pointer to D_00249698 becomes gp offsets. */
-void Shop_ShowItem(ShopWork *w, u16 pad) {
+/* Plays the picked movie with its subtitles, a step a frame (subStep), until it ends or the player presses confirm or
+   cancel. Then the COLLECTION's screen comes back. Movie 0 stops by itself after a set time; movie 0x89 is followed by
+   a second one (D_00249698).
+   Name: worked out from what it does.
+
+   match: with constant propagation the pointer to D_00249698 becomes gp offsets.
+
+   Games: File 2 only.
+   Versions: Japanese. */
+void Shop_PlayMovie(ShopWork *w, u16 pad) {
     ShopShow *e;
 
     switch (w->subStep) {
     case 0:
+        /* Step 0: free the models, stop the music, start the subtitles. */
         Collection_FreeModels(0);
         D_0024B07C = w->groups[w->group].rows[w->row];
         Options_SetFrameWait(1);
@@ -1614,7 +1718,7 @@ void Shop_ShowItem(ShopWork *w, u16 pad) {
         w->subStep++;
         w->timer = 10;
         gCollectionWork->unk22E0 = 0;
-        e = &D_00567F00[D_0024B07C];
+        e = &gShopMovieScenes[D_0024B07C];
         MovieSubtitles_Start(e->a, e->b, e->c, e->d);
         break;
     case 1:
@@ -1623,7 +1727,8 @@ void Shop_ShowItem(ShopWork *w, u16 pad) {
         }
         break;
     case 2:
-        if (start_recorded_scene(&D_00567F00[D_0024B07C].a) == -1) {
+        /* Step 2: start the movie; when it cannot start, go back. */
+        if (start_recorded_scene(&gShopMovieScenes[D_0024B07C].a) == -1) {
             w->subStep = 6;
         } else {
             w->subStep++;
@@ -1631,6 +1736,7 @@ void Shop_ShowItem(ShopWork *w, u16 pad) {
         }
         break;
     case 3:
+        /* Step 3: wait for it to be ready (at most 150 frames). */
         if (wait_scene_stream_ready() != 0) {
             w->subStep++;
         } else {
@@ -1643,11 +1749,13 @@ void Shop_ShowItem(ShopWork *w, u16 pad) {
         }
         break;
     case 4:
+        /* Step 4: play until it ends or a button stops it. */
         MovieSubtitles_Tick();
         if (finish_scene_when_movie_ends() != 0) {
             w->timer = 10;
             w->subStep++;
-        } else if ((D_0024B07C == 0 && gCollectionWork->unk22E0 / 60 * 30 >= 0x1848) || (gMenuPad.pressed & 0x30)) {
+        } else if ((D_0024B07C == 0 && gCollectionWork->unk22E0 / 60 * 30 >= 0x1848)
+                   || (gMenuPad.pressed & (CTRL_CONFIRM | CTRL_MENU_CANCEL))) {
             clear_message_queue();
             unregister_render_callback(draw_queued_messages);
             Lists_StopMusicAndMovie();
@@ -1656,6 +1764,7 @@ void Shop_ShowItem(ShopWork *w, u16 pad) {
         }
         break;
     case 5:
+        /* Step 5: the second movie after 0x89. */
         if (--w->timer == 0) {
             if (D_0024B07C == 0x89) {
                 e = &D_00249698;
@@ -1675,6 +1784,7 @@ void Shop_ShowItem(ShopWork *w, u16 pad) {
         }
         break;
     case 6:
+        /* Step 6: bring the COLLECTION's screen and the models back. */
         if (--w->timer == 0) {
             clear_message_queue();
             unregister_render_callback(draw_queued_messages);
@@ -1696,15 +1806,20 @@ void Shop_ShowItem(ShopWork *w, u16 pad) {
 }
 #pragma pop
 
-/* Returns halfword i of a table.
-   File 2 only. */
+/* Number i of a list of 16-bit numbers.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline s16 At16(s16 *p, s32 i) {
     return p[i];
 }
 
-/* The unlocked items' screen: picks one and its setting, and applies it (those below 6 after a
-   fade).
-   File 2 only. */
+/* The music window, a step a frame (sub): 0-2 open it with its tracks listed (UnlockList_Build); 3 pick a track and its
+   version, and play it; 4-5 close the window and go back to browsing. Tracks 0-5 are streamed music: the music playing
+   fades out first, and a button stops the track.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Shop_SoundPlayerStep(ShopWork *w, u16 pad) {
     s16 *u;
 
@@ -1735,9 +1850,10 @@ void Shop_SoundPlayerStep(ShopWork *w, u16 pad) {
         }
         break;
     case 3:
+        /* Step 3: up and down pick a track; left and right its version; confirm plays it; cancel closes. */
         switch (w->subStep) {
         case 0:
-            if (pad & 1) {
+            if (pad & CTRL_MENU_UP) {
                 if (w->pick > 0) {
                     w->pick--;
                     request_bank_twelve_sound_by_event(0);
@@ -1749,7 +1865,7 @@ void Shop_SoundPlayerStep(ShopWork *w, u16 pad) {
                         w->pickTop = 0;
                     }
                 }
-            } else if (pad & 2) {
+            } else if (pad & CTRL_MENU_DOWN) {
                 if (w->pick < w->nShown - 1) {
                     w->pick++;
                     request_bank_twelve_sound_by_event(0);
@@ -1761,18 +1877,18 @@ void Shop_SoundPlayerStep(ShopWork *w, u16 pad) {
                 }
             }
             u = D_00568440[w->shown[w->pick].id];
-            if (pad & 4) {
+            if (pad & CTRL_MENU_LEFT) {
                 request_bank_twelve_sound_by_event(2);
                 if (--w->shown[w->pick].setting < 0) {
                     w->shown[w->pick].setting = u[0] - 1;
                 }
-            } else if (pad & 8) {
+            } else if (pad & CTRL_MENU_RIGHT) {
                 request_bank_twelve_sound_by_event(2);
                 if (++w->shown[w->pick].setting >= u[0]) {
                     w->shown[w->pick].setting = 0;
                 }
             }
-            if (gMenuPad.pressed & 0x20) {
+            if (gMenuPad.pressed & CTRL_CONFIRM) {
                 request_bank_twelve_sound_by_event(1);
                 w->unk7C = 1;
                 u = D_00568440[w->shown[w->pick].id];
@@ -1784,7 +1900,7 @@ void Shop_SoundPlayerStep(ShopWork *w, u16 pad) {
                 } else {
                     play_sound_table_entry(u[1], At16(u, w->shown[w->pick].setting + 2));
                 }
-            } else if (gMenuPad.pressed & 0x10) {
+            } else if (gMenuPad.pressed & CTRL_MENU_CANCEL) {
                 request_bank_twelve_sound_by_event(7);
                 w->sub++;
                 w->subStep = 0;
@@ -1792,6 +1908,7 @@ void Shop_SoundPlayerStep(ShopWork *w, u16 pad) {
             }
             break;
         case 1:
+            /* A streamed track: after the fade, play it. */
             if (--w->timer <= 0) {
                 w->subStep++;
                 u = D_00568440[w->shown[w->pick].id];
@@ -1799,7 +1916,8 @@ void Shop_SoundPlayerStep(ShopWork *w, u16 pad) {
             }
             break;
         case 2:
-            if (gMenuPad.pressed & 0x30) {
+            /* Confirm or cancel stops it, with a fade. */
+            if (gMenuPad.pressed & (CTRL_CONFIRM | CTRL_MENU_CANCEL)) {
                 w->subStep++;
                 w->timer = 0xF;
                 configure_stream_channel_level_ramp(0, 0, 0x14);
@@ -1814,6 +1932,7 @@ void Shop_SoundPlayerStep(ShopWork *w, u16 pad) {
         }
         break;
     case 4:
+        /* Close: stop the track played. */
         if (--w->timer <= 0) {
             w->sub++;
             w->subStep = 0;
@@ -1836,10 +1955,14 @@ void Shop_SoundPlayerStep(ShopWork *w, u16 pad) {
     }
 }
 
-/* The items' screen drawn: the window, and in state 2 the four items from pickTop with their
-   settings, the cursor, scroll bar and prompts.
-   File 2 only. */
-/* match: width also holds the name's x. */
+/* Draws the music window: once open, the cursor's bar, four tracks from the first shown with their version numbers, the
+   scroll bar, and the prompts ("play", "hide the window", "BGM playing", "STOP").
+   Name: worked out from what it does.
+
+   match: width also holds the name's x.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Shop_DrawSoundPlayer(ShopWork *w) {
     char buf[256];
     MenuText2 rec;
@@ -1895,24 +2018,27 @@ void Shop_DrawSoundPlayer(ShopWork *w) {
             draw_text_at_cursor(buf);
         }
         draw_collection_layout_spritesF2(&gCollectionLayout[110], gCollectionFonts, 4, -1);
-        strcpy(buf, D_0056849C[0]);
+        strcpy(buf, kShopPlayKey[0]);
         set_active_font_cursor_xy(0xA2, 0x108);
         draw_text_at_cursor(buf);
-        strcpy(buf, D_005684A0[0]);
+        strcpy(buf, kShopHideWindowKey[0]);
         set_active_font_cursor_xy(0x128, 0x108);
         draw_text_at_cursor(buf);
-        strcpy(buf, D_005684C8[0]);
+        strcpy(buf, kShopBgmPlaying[0]);
         set_active_font_cursor_xy(0xAA, 0x118);
         draw_text_at_cursor(buf);
-        strcpy(buf, D_005684A8[0]);
+        strcpy(buf, kShopStopKey[0]);
         set_active_font_cursor_xy(0x154, 0x118);
         draw_text_at_cursor(buf);
         break;
     }
 }
 
-/* The leaving prompt: yes fades out and leaves the shop, no goes back.
-   File 2 only. */
+/* The "return to the title screen?" question, a step a frame (sub): 0-2 open it; 3 Yes or No (left and right move); Yes
+   fades the music and the screen out and leaves (state 7); No or cancel closes it (4-5).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Shop_LeaveStep(ShopWork *w, u16 pad) {
     switch (w->sub) {
     case 0:
@@ -1937,11 +2063,11 @@ void Shop_LeaveStep(ShopWork *w, u16 pad) {
         }
         break;
     case 3:
-        if (gMenuPad.pressed & 0xC) {
+        if (gMenuPad.pressed & (CTRL_MENU_LEFT | CTRL_MENU_RIGHT)) {
             w->cursor ^= 1;
             request_bank_twelve_sound_by_event(0);
         }
-        if (gMenuPad.pressed & 0x20) {
+        if (gMenuPad.pressed & CTRL_CONFIRM) {
             if (w->cursor != 0) {
                 w->sub++;
                 w->subStep = 0;
@@ -1955,7 +2081,7 @@ void Shop_LeaveStep(ShopWork *w, u16 pad) {
             configure_stream_channel_level_ramp(0, 0, 0xA);
             request_bank_twelve_sound_by_event(1);
             AreaFade_Start(7);
-        } else if (gMenuPad.pressed & 0x10) {
+        } else if (gMenuPad.pressed & CTRL_MENU_CANCEL) {
             w->sub++;
             w->subStep = 0;
             w->timer = 5;
@@ -1987,15 +2113,18 @@ void Shop_LeaveStep(ShopWork *w, u16 pad) {
     }
 }
 
-/* Leaving the shop: applies the bought items (rows 1 and 4), saves if anything changed, then fades
-   out.
-   File 2 only. */
+/* Leaves the shop. First it applies what was bought in lists 1 and 4 (pictures and files, and other extras). When
+   something was bought it saves the game to the memory card, then fades out; else it leaves at once.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Shop_ApplyAndLeave(ShopWork *w, u16 pad) {
     s32 i;
     s32 j;
 
     switch (w->sub) {
     case 0:
+        /* Step 0: unlock what was bought; save when anything was. */
         for (i = 0; i < 5; i++) {
             for (j = 0; j < 32; j++) {
                 if (Collection_IsFlagSet(1, j + i * 32)) {
@@ -2027,6 +2156,7 @@ void Shop_ApplyAndLeave(ShopWork *w, u16 pad) {
         }
         break;
     case 1:
+        /* Step 1: open the save screen. */
         if (--w->timer == 0) {
             load_font_and_start_text_list(6);
             Card_SetUpScreenF2(1, 1);
@@ -2034,6 +2164,7 @@ void Shop_ApplyAndLeave(ShopWork *w, u16 pad) {
         }
         break;
     case 2:
+        /* Step 2: save, then fade out. */
         if (SaveScreen_RunF2() == 0) {
             AreaFade_Start(7);
             w->timer = 0x14;
@@ -2041,6 +2172,7 @@ void Shop_ApplyAndLeave(ShopWork *w, u16 pad) {
         }
         break;
     case 3:
+        /* Step 3: leave the COLLECTION. */
         if (--w->timer <= 0) {
             unregister_render_callback(draw_transition_panel_10);
             Collection_RequestExit();
@@ -2051,11 +2183,15 @@ void Shop_ApplyAndLeave(ShopWork *w, u16 pad) {
 
 #pragma push
 #pragma optimization_level 4
-/* The picture list's window drawn: in state 3 or 10 the groups from unk54, in state 8 the picked group's rows from
-   unk58, each with the cursor, scroll bar and prompts.
-   File 2 only. */
-/* match: level 4 for the delay slots */
-void Shop_DrawPictures(ShopWork *w) {
+/* Draws the movies' window: once open, at step 3 (or 10) four scenario groups from the first shown, at step 8 four
+   movies of the picked group; each with the cursor's bar, the scroll bar and the prompts.
+   Name: worked out from what it does.
+
+   match: level 4 for the delay slots
+
+   Games: File 2 only.
+   Versions: Japanese. */
+void Shop_DrawMovieList(ShopWork *w) {
     char buf[256];
     MenuText2 rec;
     s32 i;
@@ -2074,6 +2210,7 @@ void Shop_DrawPictures(ShopWork *w) {
         break;
     case 2:
         draw_collection_layout_spritesF2(&gCollectionLayout[99], gCollectionFonts, 3, -1);
+        /* Picking a scenario: the groups' names. */
         if (w->sub == 3 || w->sub == 10) {
             n = w->nGroups - 4;
             if (n < 0) {
@@ -2086,7 +2223,7 @@ void Shop_DrawPictures(ShopWork *w) {
                 if (w->groups[idx].id == -1) {
                     break;
                 }
-                strcpy(buf, D_00568510[w->groups[idx].id]);
+                strcpy(buf, kShopMovieGroupNames[w->groups[idx].id]);
                 width = measure_text_width(buf);
                 if (width != 0) {
                     width = (0x280 - width * 8) / 2;
@@ -2101,13 +2238,14 @@ void Shop_DrawPictures(ShopWork *w) {
             rec.y += (s16)((w->group - w->groupTop) * 0x18);
             draw_shaded_boxes(&rec, gCollectionFonts, 1, 0xFFFF0000, 0, 0xFFFF0000, 0);
             draw_collection_layout_spritesF2(&gCollectionLayout[106], gCollectionFonts, 2, -1);
-            strcpy(buf, D_005684AC[0]);
+            strcpy(buf, kShopOkKey[0]);
             set_active_font_cursor_xy(0xA2, 0x108);
             draw_text_at_cursor(buf);
-            strcpy(buf, D_005684A0[0]);
+            strcpy(buf, kShopHideWindowKey[0]);
             set_active_font_cursor_xy(0x128, 0x108);
             draw_text_at_cursor(buf);
         } else if (w->sub == 8) {
+            /* Picking a movie: the movies' names. */
             n = w->groups[w->group].n - 4;
             if (n < 0) {
                 n = 0;
@@ -2135,16 +2273,16 @@ void Shop_DrawPictures(ShopWork *w) {
             rec.y += (s16)((w->row - w->rowTop) * 0x18);
             draw_shaded_boxes(&rec, gCollectionFonts, 1, 0xFFFF0000, 0, 0xFFFF0000, 0);
             draw_collection_layout_spritesF2(&gCollectionLayout[108], gCollectionFonts, 4, -1);
-            strcpy(buf, D_0056849C[0]);
+            strcpy(buf, kShopPlayKey[0]);
             set_active_font_cursor_xy(0xA2, 0x108);
             draw_text_at_cursor(buf);
-            strcpy(buf, D_005684B0[0]);
+            strcpy(buf, kShopBackKey[0]);
             set_active_font_cursor_xy(0x128, 0x108);
             draw_text_at_cursor(buf);
-            strcpy(buf, D_005684A4[0]);
+            strcpy(buf, kShopPlaying[0]);
             set_active_font_cursor_xy(0xE0, 0x118);
             draw_text_at_cursor(buf);
-            strcpy(buf, D_005684A8[0]);
+            strcpy(buf, kShopStopKey[0]);
             set_active_font_cursor_xy(0x154, 0x118);
             draw_text_at_cursor(buf);
         }

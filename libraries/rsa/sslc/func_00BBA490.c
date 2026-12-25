@@ -3,10 +3,15 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    EVP_PKEY_missing_parameters: true for a DSA key without all of p, q and g.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA490.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/ssleay_091b_types.h"
 
+/* Says whether a DSA key lacks any of its three shared numbers. Out: 1 when some are missing, 0 when not (or for
+   another kind of key).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBA490.c func_00BBA490
 int EVP_PKEY_missing_parameters(EVP_PKEY *pkey) {
     if (pkey->type == 116) {

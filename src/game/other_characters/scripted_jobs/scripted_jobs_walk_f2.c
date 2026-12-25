@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > other characters > scripted jobs > scripted_jobs_walk_f2.c */
-/* Scripted jobs of computer-run characters. */
+/* File 2's scripted-job character: its update (func_006F80B0) and life state, the player it follows, and a wall
+   pass.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "actor_f2.h"
@@ -53,8 +56,12 @@ void Npc_RunRoomStep();
 s32 refresh_script_target_cooldown_8(Npc *n);
 
 
-/* Per-frame update of an NPC: the handler of its state, its common resources and pose, then the messages about it.
-   File 2 only. */
+/* Runs every frame for a computer-run character: File 2's NPC pool (still in assembly) gives it as the update by NPC
+   model, as File 1 does ScriptedNpc_Update. Its states: 0 reset, 1 start, 2 its scripted job while it lives
+   (func_006F8380), 3 hurt, 4 dead, 5 back to its saved pose, 6 walk its route to the next room, 7 a conversation
+   turn. After the state it plays any queued message and sends its actions to the other players online.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006F80B0(Npc *n) {
     switch (n->state) {
     case 0:
@@ -88,9 +95,11 @@ void func_006F80B0(Npc *n) {
     actor_command_post_update_original_noop(n);
 }
 
-/* While the NPC is well, runs its own step and its conversation turn; otherwise sets its state (3 hurt, 4 dead,
-   with event flag 0x50 and its health cleared) and tells the others.
-   File 2 only. */
+/* State 2 of func_006F80B0, every frame: while the character lives it runs its job step (Npc_RunRoomStep) and its
+   conversation turn. Hurt, it goes to state 3; dead, to state 4 with no health and event flag 0x50 set, and the
+   other players are told.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006F8380(Npc *n) {
     s32 life = Npc_GetLifeStatus(n);
 
@@ -103,21 +112,25 @@ void func_006F8380(Npc *n) {
         } else {
             EvFlag_PutAsOurs(0x50, 1);
             n->state = 4;
-            n->hp = 0;
+            n->hp = 0; /* no health left */
             queue_actor_message_with_zero_payload(n->slot);
         }
         Npc_SendActionToOthers(n, 0);
     }
 }
 
-/* Sets bit 0 of the actor's flags at 0x546.
-   File 2 only. */
+/* Lets the character pass through walls for this frame (bit 0 of its move flags).
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006F8DE0(ActorF2 *a) {
-    a->moveFlags |= 1;
+    a->moveFlags |= 1; /* for this frame: walls do not stop it */
 }
 
-/* Has the NPC stop following player unk103E - 1 (state 0) once the two are in different rooms; returns 1.
-   File 2 only. */
+/* Stops the character following its player (number unk103E - 1) once the two are in different rooms: it goes back to
+   state 0 and follows no one. Always answers 1.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Npc_LetGoOfPlayerF2(ActorF2 *n) {
     DrawObjFull *o = &gPlayers[n->unk103E - 1];
 
@@ -128,8 +141,12 @@ s32 Npc_LetGoOfPlayerF2(ActorF2 *n) {
     return 1;
 }
 
-/* Looks for the player the NPC follows, at most once in eight frames after a change; returns whether it has one.
-   File 2 only. */
+/* On the machine that runs the character: looks for the player it should follow, at most once every 8 frames (about
+   a quarter of a second) after a change, and tells the other players when it changes. Elsewhere it keeps the choice
+   the owner sent. Answers 1 while it has someone to follow.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 refresh_script_target_cooldown_8(Npc *n) {
     s32 p;
 
@@ -143,7 +160,8 @@ s32 refresh_script_target_cooldown_8(Npc *n) {
             } else {
                 p = n->found->kind + 1;
             }
-            /* match: reading unk1021[1] by name here comes out 1 instruction shorter. */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: reading
+               unk1021[1] by name here comes out 1 instruction shorter. */
             if (p != *(u8 *)((s32)n + 0x103E)) {
                 n->unk1021[1] = p;
                 Npc_QueueTransitionMessage(n, 3);

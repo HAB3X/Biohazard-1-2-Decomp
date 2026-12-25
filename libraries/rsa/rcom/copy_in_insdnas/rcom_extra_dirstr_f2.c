@@ -3,6 +3,7 @@
 /* insdnas: the BER and DER handlers of the ASN.1 DirectoryString choice and the DER encoders of the BIT STRING, from
    the RSA RCOM library (the bodies are the library's own; netdnas builds the same code). The four type names the
    DirectoryString handlers copy into the error field are strings of the overlay's data, named by address.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #define BERDecodeDirectoryString func_006B8B90
@@ -29,9 +30,9 @@ typedef struct DerStringIn {
     void *data;
 } DerStringIn;
 
-/* The decoding half: from the tag, contents and byte length of the element to {tag, count, data}. 2184 for a tag
-   that is not allowed or a length that is not a multiple of the unit; the name of the type then also goes to
-   decodeFieldName.
+/* Reads a packed name text. Names in certificates can be stored in several text kinds (plain, printable, 2-byte or
+   4-byte characters); this gives the kind, the number of characters and the bytes. Out: 0; 2184 for a kind that is
+   not allowed or a length that does not fit the character size.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 BERDecodeDirectoryString
@@ -89,9 +90,8 @@ int BERDecodeDirectoryString(BER_ELEMENT *item, DerStringIn *out)
     return status;
 }
 
-/* The encoding half: nothing is emitted when `in` is 0, its tag differs or its data is 0. The length is count * 4 for
-   UniversalString (28), count * 2 for BMPString (30), count for the others. When ASN_AddElement fails, the name of the
-   type goes to encodeFieldName; the status is ASN_AddElement's.
+/* Packs a name text of one of the allowed kinds; the length in bytes is the character count times 1, 2 or 4. Nothing
+   is written when no text is given. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeDirectoryString
@@ -150,9 +150,8 @@ int DEREncodeDirectoryString(void *ctx, unsigned int tag, unsigned char *tagByte
     return status;
 }
 
-/* As DEREncodeBitString, but first trims the trailing zero bits (a named bit string drops the bits after the last 1),
-   updating the length and the unused count. An all-zero string becomes one content byte 0, without the unused-count
-   byte.
+/* Packs a string of named on-off flags, first dropping the zero bits after the last set one, as the strict packing
+   rules require. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeNamedBitString
@@ -203,8 +202,8 @@ plain_full:
     return ASN_AddElement(ctx, tag, tagBytes, in->data, len);
 }
 
-/* Encodes a BIT STRING: the unused-bit count first, then the bytes, the last one with its unused bits cleared. 2052
-   when the count is 8 or more, or is not 0 for an empty string.
+/* Packs a string of bits: a count of unused bits in the last byte, then the bytes. Out: 0; 2052 for a count of 8 or
+   more.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeBitString

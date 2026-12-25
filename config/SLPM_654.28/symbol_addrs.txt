@@ -17,6 +17,7 @@ FlushCache = 0x001145E0; // type:func
 // Sony libdev / libdma: hardware resets (VIF0/VIF1 FBRST at 0x10003810/0x10003C10, VU FBRST bits)
 sceDevVif0Reset = 0x001028A8; // type:func
 sceDevVif1Reset = 0x00102BD8; // type:func
+// src: BEHAVIOUR libdev's VU0 reset: it sets VU0's reset switch (vi28 bit 1, the PS2 manual's RS0), as sceDevVu1Reset does for VU1
 sceDevVu0Reset = 0x00101ED0; // type:func
 sceDevVu1Reset = 0x00102408; // type:func
 sceDmaReset = 0x00103140; // type:func
@@ -217,7 +218,8 @@ mwPlyStartSeamless = 0x00162310; // type:func
 mwPlySetLpFlg = 0x001623A0; // type:func
 mwPlyReleaseSeamless = 0x001624E8; // type:func
 mwPlyEntryAfs = 0x00162548; // type:func
-Math_Atan2Kernel = 0x00120220; // type:func
+// src: BEHAVIOUR (fdlibm's float arc cosine, libgcc_2.c; acosf calls it)
+__ieee754_acosf = 0x00120220; // type:func
 __ieee754_atan2f = 0x00120648; // type:func
 atanf = 0x00121E80; // type:func
 floorf = 0x00122210; // type:func
@@ -230,8 +232,8 @@ ADXT_StartAfs = 0x001331D0; // type:func
 mwPlyStartAfsLp = 0x00162608; // type:func
 // src: BEHAVIOUR the f32 2 pi (0x40C90FDB in the disc's data) the title's wheels use to turn a 16-bit phase into radians; a copy beside kTwoPi (read-names2)
 kWheelTwoPi = 0x00239CB8; // size:0x4
-D_0023A438 = 0x0023A438; // size:0x4
-D_0023A440 = 0x0023A440; // size:0x8
+gCostumeNamePlace = 0x0023A438; // size:0x4
+gPartnerChoiceNames = 0x0023A440; // size:0x8
 // Names from other decomps' C for the same code, added by a script that is not part of this repository
 // src: MH1 0x001997E8
 atoi = 0x00103820; // type:func
@@ -1693,8 +1695,8 @@ _d2b = 0x00108BE8; // type:func
 _ratio = 0x00108D70; // type:func
 // src: MH1-SYM 0x0019EE60
 _mprec_log10 = 0x00108E40; // type:func
-// MH1's table has _open_r at the paired place (0x0019EED0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
-Newlib_OpenR = 0x00108EB0; // type:func
+// src: MH1-SYM 0x0019EED0 (paired place; and newlib's _open_r shape: clears errno, calls the open routine, keeps a failure's errno; Newlib_FopenR calls it)
+_open_r = 0x00108EB0; // type:func
 // src: MH1-SYM 0x0019EF30
 _printf_r = 0x00108F10; // type:func
 // src: MH1-SYM 0x0019F000
@@ -2464,9 +2466,11 @@ sceSifExecNotifyHandler = 0x0011F510; // type:func
 // src: MH1-SYM 0x001AA538
 __ieee754_atan2 = 0x0011F5B8; // type:func
 // src: MH1-SYM 0x001AA878
-Math_AcosKernel = 0x0011F8F8; // type:func
+// src: BEHAVIOUR (newlib e_log.c's code byte for byte: the natural logarithm; log calls it)
+__ieee754_log = 0x0011F8F8; // type:func
 // src: MH1-SYM 0x001AB438
-Math_AsinfImpl = 0x0011FF00; // type:func
+// src: BEHAVIOUR (newlib e_sqrt.c's code: the square root; sqrt calls it)
+__ieee754_sqrt = 0x0011FF00; // type:func
 // src: MH1-SYM 0x001AC798
 __ieee754_rem_pio2f = 0x00120828; // type:func
 // src: MH1-SYM 0x001ACB48
@@ -2573,8 +2577,8 @@ ADXB_ExecOneAu8 = 0x00123E98; // type:func
 ADXB_ExecOneAuUlaw = 0x00124018; // type:func
 // src: MH1-SYM 0x001F5370
 ADXB_ExecOneAu = 0x001241C0; // type:func
-// MH1's table has SKG_NopFunc at the paired place (0x001F53B0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
-ADXKEY_NopFunc = 0x00124200; // type:func
+// src: MH1-SYM 0x001F53B0 (the SKG module ADXB uses; DW4's layout list has the SKG_ and ADXKEY_ modules side by side)
+SKG_NopFunc = 0x00124200; // type:func
 // src: MH1-SYM 0x001F5448
 SKG_GenerateKey = 0x00124298; // type:func
 // src: MH1-SYM 0x001F5670
@@ -4381,8 +4385,8 @@ SVM_UnlockSync = 0x001414D0; // type:func
 SVM_UnlockRsc = 0x001414E8; // type:func
 // src: MH1-SYM 0x002136B0
 SVM_UnlockThrd = 0x00141500; // type:func
-// MH1's table has SVM_UnlockEtc at the paired place (0x002136C8); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
-SVM_UnlockUsr = 0x00141518; // type:func guess
+// src: MH1-SYM 0x002136C8 (paired place; it gives back kind 1000, the kind SVM_LockEtc takes)
+SVM_UnlockEtc = 0x00141518; // type:func
 // src: MH1-SYM 0x002136E0
 SVM_GetLockType = 0x00141530; // type:func
 // src: MH1-SYM 0x002136F0
@@ -4697,27 +4701,24 @@ CFT_GetVersionStr = 0x00148F48; // type:func
 CFT_SetMaxAlpha = 0x00148F58; // type:func
 // src: MH1-SYM 0x001BDBE0
 CFT_GetMaxAlpha = 0x00148F80; // type:func
-// MH1's table has CFT_InitYcc420plnToArgb8888 at the paired place (0x001BDC00); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
-CFT_Ycc420rgbToArgb8888 = 0x00148FA0; // type:func guess
-// MH1's table has CFT_Ycc420plnToArgb8888 at the paired place (0x001BDC08); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
-CFT_Ycc420plnToYcc422pix2 = 0x00148FA8; // type:func guess
-// MH1's table has CFT_Ycc420plnToArgb8888UserTable at the paired place (0x001BDC10); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
-CFT_Ycc420plnToY84C44 = 0x00148FB0; // type:func guess
-// MH1's table has CFT_Ycc420rgbToArgb8888 at the paired place (0x001BDC18); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
-CFT_InitYcc420mbToArgb8888 = 0x00148FB8; // type:func guess
-// MH1's table has CFT_Ycc420plnToYcc422pix2 at the paired place (0x001BDC20); not shown to be ours: its code was not compared with ours.
-// MH1's table has CFT_Ycc420plnToY84C44 at the paired place (0x001BDC28); not shown to be ours: its code was not compared with ours.
-// MH1's table has CFT_InitYcc420mbToArgb8888 at the paired place (0x001BDC30); not shown to be ours: its code was not compared with ours.
-func_00148FD0 = 0x00148FD0; // type:func
+// src: MH1-SYM 0x001BDC00 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfx_InitLibWork calls it once at start-up)
+CFT_InitYcc420plnToArgb8888 = 0x00148FA0; // type:func
+// src: MH1-SYM 0x001BDC08 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfxcnv_CallYcc420plnToArgb8888 calls it when there is no table)
+CFT_Ycc420plnToArgb8888 = 0x00148FA8; // type:func
+// src: MH1-SYM 0x001BDC10 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfxcnv_CallYcc420plnToArgb8888 calls it with a table)
+CFT_Ycc420plnToArgb8888UserTable = 0x00148FB0; // type:func
+// src: MH1-SYM 0x001BDC18 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show)
+CFT_Ycc420rgbToArgb8888 = 0x00148FB8; // type:func
+// src: MH1-SYM 0x001BDC30 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show)
+CFT_InitYcc420mbToArgb8888 = 0x00148FD0; // type:func
 // src: MH1-SYM 0x001BDC38
 CFT_Ycc420mbToYcc422pix2 = 0x00148FD8; // type:func
 // src: MH1-SYM 0x001BDC40
 CFT_Argb420ToArgb8 = 0x00148FE0; // type:func
 // src: MH1-SYM 0x001BDC48
 CFT_Ycc420plnToA3V = 0x00148FE8; // type:func
-// MH1's table has CFT_Ycc420plnToA256UserTable at the paired place (0x001BDC58); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
-// src: MH1-SYM 0x001BDC50
-CFT_Ycc420plnToA256V = 0x00148FF8; // type:func guess
+// src: MH1-SYM 0x001BDC58 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfxcnv_CnvAlphFulYcc420plnToArgb8888 calls it with a table)
+CFT_Ycc420plnToA256UserTable = 0x00148FF8; // type:func
 // src: MH1-SYM 0x001BDC60
 CFT_Ycc420plnToZ16 = 0x00149000; // type:func
 // src: MH1-SYM 0x001BDC68
@@ -7399,8 +7400,8 @@ SFX_SetCnvTable = 0x0017CFC8; // type:func
 SFX_GetCnvTable = 0x0017D018; // type:func
 // src: MH1-SYM 0x001F1E50
 SFXSET_SetTblPtn = 0x0017D028; // type:func
-// src: MMX-SYM identical code (f1 main 0017D030, f2 main 0017CFB0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name SFXSET_GetTblPtn
-AHXSJD_GetTrapDtLen = 0x0017D030; // type:func
+// src: BEHAVIOUR the getter that pairs with SFXSET_SetTblPtn (it reads the tblPtn word that one stores); MMX-SYM names the identical 8 bytes AHXSJD_GetTrapDtLen, a sound decoder's function, not used (lead ruling rp-A13)
+SFXSET_GetTblPtn = 0x0017D030; // type:func
 // src: MH1-SYM 0x001F1E60
 SFX_SetTagInf = 0x0017D038; // type:func
 // src: MH1-SYM 0x001F1EF8
@@ -9490,8 +9491,8 @@ ADXSJD_Init = 0x0012C688; // type:func
 ADXSJD_GetDecPos = 0x0012D430; // type:func
 // src: DW4
 ADXSJD_SetDefExtString = 0x0012D450; // type:func
-// src: DMC3
-func_0012D7A8 = 0x0012D7A8; // type:func
+// src: DW4 src/cri/adxenc.c ADXKEY_NopFunc (the copy beside ADXKEY_Init; DMC3 has the same bytes)
+ADXKEY_NopFunc = 0x0012D7A8; // type:func
 // src: DW4
 ADXKEY_GenerateKey = 0x0012D840; // type:func
 // src: DW4
@@ -9750,7 +9751,7 @@ sfadxt_save_hn = 0x00211708;
 // src: DW4
 sfply_handles = 0x0021170C;
 // src: SYPHON
-D_00211F60 = 0x00211F60;
+pad2_started = 0x00211F60;
 // src: SYPHON
 D_00211F90 = 0x00211F90;
 // src: SYPHON
@@ -9763,20 +9764,20 @@ dat_0048BE60 = 0x00212068;
 D_002122A0 = 0x002122A0;
 // src: SYPHON
 D_002122A4 = 0x002122A4;
-// src: SYPHON
-D_002122B8 = 0x002122B8;
+// src: BEHAVIOUR (1 once sceDbcInit has started libdbc; sceDbcEnd clears it)
+dbc_started = 0x002122B8;
 // src: PES6
 D_002176D2 = 0x002176D2;
 // src: SYPHON
-D_002176D3 = 0x002176D3;
+gConfigDateNotation = 0x002176D3;
 // src: SYPHON
-D_002176D4 = 0x002176D4;
+gConfigLanguage = 0x002176D4;
 // src: PES6
 D_002176D5 = 0x002176D5;
 // src: SYPHON
-D_002176D6 = 0x002176D6;
+gConfigSummerTime = 0x002176D6;
 // src: SYPHON
-D_002176D7 = 0x002176D7;
+gConfigTimeNotation = 0x002176D7;
 // src: DW4
 empty_locale = 0x00219580;
 // src: DW4
@@ -10163,14 +10164,14 @@ D_0026DE00 = 0x0026DE00;
 D_0026FE80 = 0x0026FE80;
 // src: SYPHON
 D_0026FF00 = 0x0026FF00;
-// src: SYPHON
-D_00322784 = 0x00322784;
-// src: PES6
-D_00322818 = 0x00322818;
-// src: SYPHON
-D_00322881 = 0x00322881;
-// src: SYPHON
-D_003228C1 = 0x003228C1;
+// src: BEHAVIOUR USBKB's second word, the keyboards' records (sceUsbKbInit stores KeybdAtrb there); its own name, as the asm reads it
+USBKB_dev = 0x00322784;
+// src: BEHAVIOUR USBKB's word 0x98 bytes in: where the last request's answer goes (sceUsbKbGetInfo/Read/GetLocation store it)
+USBKB_result = 0x00322818;
+// src: BEHAVIOUR byte 1 of SDATA, the request sent to the keyboard driver (the light setting or mode)
+SDATA_byte1 = 0x00322881;
+// src: BEHAVIOUR byte 1 of RDATA, the driver's answer (the echoed light setting or mode)
+RDATA_byte1 = 0x003228C1;
 // src: DW4
 sceSifStopModule = 0x0011BE88; // type:func
 // src: DW4
@@ -10747,30 +10748,30 @@ E2011913_mwPlyFxCnvFrmZ32_inv_hn = 0x00221840;
 E2011914_mwPlyFxCnvFrmZ32_no_frm = 0x00221870;
 // src: COMMUNITY unverified community label (confirmed)
 thread_exit_syscall_with_embedded_cdvd_callback_registration_entry_candidate = 0x00100220; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-test_VU0_status_nibble_is_one = 0x00101EB8; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-conditionally_set_VU0_control_request_from_priority_status_candidate = 0x00101EE8; // type:func
+// src: BEHAVIOUR vi29's low four bits = 1: running, no D/T/force stop
+is_VU0_running = 0x00101EB8; // type:func
+// src: BEHAVIOUR libdev's sceDevVu1Pause with VU0's force-stop switch (vi28 bit 0, FB0); KFIV calls it sceDevVu0Reset
+sceDevVu0Pause = 0x00101EE8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 resume_VU0_on_status_1_to_3 = 0x00101F48; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-set_or_clear_vi28_bit2 = 0x00101F98; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-set_or_clear_vi28_bit3 = 0x00101FC8; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-read_VU_control_vi28_bit_two = 0x00101FF8; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-read_VU_control_vi28_bit_three = 0x00102008; // type:func
+// src: BEHAVIOUR libdev's sceDevVu1PutDBit with VU0's switch (vi28 bit 2, the PS2 manual's DE0)
+sceDevVu0PutDBit = 0x00101F98; // type:func
+// src: BEHAVIOUR libdev's sceDevVu1PutTBit with VU0's switch (vi28 bit 3, the PS2 manual's TE0)
+sceDevVu0PutTBit = 0x00101FC8; // type:func
+// src: BEHAVIOUR libdev's sceDevVu1GetDBit with VU0's switch (vi28 bit 2, the PS2 manual's DE0)
+sceDevVu0GetDBit = 0x00101FF8; // type:func
+// src: BEHAVIOUR libdev's sceDevVu1GetTBit with VU0's switch (vi28 bit 3, TE0)
+sceDevVu0GetTBit = 0x00102008; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 classify_VU0_status = 0x00102018; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-vcallmsr_at_address = 0x00102058; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-read_low16_VU_control_vi26 = 0x00102068; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-save_VU0_vector_and_selected_control_context_unless_running_predicate_candidate = 0x00102078; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-restore_VU0_vector_and_selected_control_context_unless_running_predicate_candidate = 0x001021E8; // type:func
+// src: BEHAVIOUR libdev's sceDevVu1Exec for VU0 (start address in vi27, then vcallmsr)
+sceDevVu0Exec = 0x00102058; // type:func
+// src: BEHAVIOUR VU0's next program place, vi26 (the PS2 manual's TPC)
+sceDevVu0GetTpc = 0x00102068; // type:func
+// src: BEHAVIOUR saves vf0-31, vi0-15 and vi16-18/20-22 unless VU0 is running
+save_VU0_state = 0x00102078; // type:func
+// src: BEHAVIOUR puts back the saved state except vi17 unless VU0 is running
+restore_VU0_state = 0x001021E8; // type:func
 // src: SOR-SYM identical code (f1 main 00102420, f2 main 00102388; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name conditionally_set_VU1_control_request_from_priority_status_candidate
 sceDevVu1Pause = 0x00102420; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -10801,42 +10802,42 @@ read_VIF1_ERR = 0x00102CC8; // type:func
 classify_VIF1_status = 0x00102CD8; // type:func
 // src: SOR-SYM identical code (f1 main 00102D28, f2 main 00102C90; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name snapshot_VIF1_registers
 sceDevVif1GetCnd = 0x00102D28; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-write_ipu_to_dma_control_under_interrupt_and_dma_enable_guard_candidate = 0x00113960; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-write_ipu_to_dma_control_for_initialization_with_interrupt_guard_candidate = 0x00113C78; // type:func
+// src: MH1-SYM main 0x001A9F70 setD4_CHCR (by place: File 1 + 0x96610, after setD3_CHCR); Sony's private copy in libipu's DMA part, suffixed because sfmpvps2.c's copy holds the plain name
+setD4_CHCR_IpuDma = 0x00113960; // type:func
+// src: MH1-SYM main 0x001AA288 setD4_CHCR (by place: File 1 + 0x96610, before sceIpuInit); Sony's private copy beside sceIpuInit, suffixed because sfmpvps2.c's copy holds the plain name
+setD4_CHCR_IpuInit = 0x00113C78; // type:func
 // src: COMMUNITY unverified community label (probable)
 interrupt_wakeup_thread_or_defer_current_thread_candidate = 0x00115210; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 enqueue_deferred_ready_queue_rotation_for_priority_below_128 = 0x001152A8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 suspend_other_thread_immediately_or_defer_current_thread_suspend = 0x00115328; // type:func
-// src: COMMUNITY unverified community label (probable)
-Copy_kernel_wrapper_candidate_0011CBE0 = 0x0011CBE0; // type:func
-// src: COMMUNITY unverified community label (probable)
-Copy_kernel_wrapper_candidate_0011D468 = 0x0011D468; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-copy_whole_words_for_kernel_syscall_table_discovery = 0x0011D478; // type:func
-// src: COMMUNITY unverified community label (probable)
-SetSyscall_kernel_wrapper_candidate_0011D638 = 0x0011D638; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-copy_whole_words_for_optional_ee_osd_compatibility_patch = 0x0011D6C0; // type:func
-// src: COMMUNITY unverified community label (probable)
-Copy_kernel_wrapper_candidate_0011D820 = 0x0011D820; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-copy_bytes_forward_for_original_exec_argument_service = 0x0011D830; // type:func
-// src: COMMUNITY unverified community label (probable)
-SetSyscall_kernel_wrapper_candidate_0011D860 = 0x0011D860; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-copy_whole_words_for_timer_mode_gated_kernel_patch_service = 0x0011DAE0; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-register_adxb_diagnostic_callback_and_cookie_pair = 0x00124208; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-invoke_registered_adxb_diagnostic_callback_with_cookie_and_input = 0x00124220; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-increment_adxb_key_module_reference_word_without_setup = 0x00124258; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-derive_default_adxb_key_triple_from_six_owned_cri_mw_bytes = 0x00124450; // type:func
+// src: CFE-SYM main 0x00112E20 Copy (by place: File 1 - 0x9DC0, before kCopy and setup); Syphon Filter's decomp calls this first copy Copy_void
+Copy = 0x0011CBE0; // type:func
+// src: SYPHON Copy_void_2 (Sony's Copy, the second private copy: CFE-SYM main 0x001136A8 Copy at the same place)
+Copy_void_2 = 0x0011D468; // type:func
+// src: SYPHON kCopy_void_2 (Sony's kCopy, the second private copy: CFE-SYM main 0x001136B8 kCopy at the same place)
+kCopy_void_2 = 0x0011D478; // type:func
+// src: SYPHON setup_void_2 (Sony's setup, the second private copy: CFE-SYM main 0x00113878 setup at the same place)
+setup_void_2 = 0x0011D638; // type:func
+// src: SYPHON kCopy_void_3 (Sony's kCopy, the third private copy: CFE-SYM main 0x00113900 kCopy at the same place)
+kCopy_void_3 = 0x0011D6C0; // type:func
+// src: SYPHON Copy_void_4 (Sony's Copy, the fourth private copy, in exit.o: CFE-SYM main 0x00113A60 Copy at the same place)
+Copy_void_4 = 0x0011D820; // type:func
+// src: SYPHON kCopy_void_4 (Sony's kCopy, the fourth private copy, in exit.o: CFE-SYM main 0x00113A70 kCopy at the same place)
+kCopy_void_4 = 0x0011D830; // type:func
+// src: SYPHON setup_void_4 (Sony's setup, the fourth private copy, in exit.o: CFE-SYM main 0x00113AA0 setup at the same place)
+setup_void_4 = 0x0011D860; // type:func
+// src: SYPHON kCopy_void_5 (Sony's kCopy, the fifth private copy: CFE-SYM main 0x00113D20 kCopy at the same place)
+kCopy_void_5 = 0x0011DAE0; // type:func
+// src: MH1-SYM 0x001F53B8
+SKG_EntryErrFunc = 0x00124208; // type:func
+// src: MH1-SYM 0x001F53D0
+SKG_CallErrFunc = 0x00124220; // type:func
+// src: MH1-SYM 0x001F5408
+SKG_Init = 0x00124258; // type:func
+// src: MH1-SYM 0x001F5600
+SKG_GetDefKey = 0x00124450; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 configure_and_request_ADXB_mono_predictor_output_window_candidate = 0x00125010; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -10845,22 +10846,22 @@ admit_ADXB_predictor_block_count_against_input_output_and_sample_budgets_candida
 collect_ADX_predictor_result_and_copy_PCM_wrap_overflow_candidate = 0x00125258; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 begin_filename_AFS_load_using_shared_aligned_scratch_mode_zero = 0x00128400; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-create_start_and_prioritize_cri_worker_12abf8_candidate = 0x0012AFA0; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-create_start_prioritize_cri_worker_12af60_return_other_worker_id_candidate = 0x0012B1D0; // type:func
+// src: DW4 src/cri/adxps2.c adxm_SetupUsrVsyncThrd
+adxm_SetupUsrVsyncThrd = 0x0012AFA0; // type:func
+// src: DW4 src/cri/adxps2.c adxm_SetupUsrIdleThrd
+adxm_SetupUsrIdleThrd = 0x0012B1D0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 expand_legacy_four_word_CRI_worker_configuration_and_initialize = 0x0012BE00; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-initialize_extended_six_worker_cri_configuration_on_first_reference_candidate = 0x0012BF10; // type:func
+// src: DW4 src/cri/adxps2.c ADXM_SetupThrdEx
+ADXM_SetupThrdEx = 0x0012BF10; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 set_htci_and_dvci_debug_level = 0x0012C1E0; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-set_optional_ADX_encoder_module_callback_and_context = 0x0012D7B0; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-invoke_optional_ADX_encoder_module_callback_with_value = 0x0012D7C8; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-derive_default_ADX_encoder_key_triple_from_six_cri_mw_bytes = 0x0012D9F8; // type:func
+// src: DW4 src/cri/adxenc.c ADXKEY_EntryErrFunc
+ADXKEY_EntryErrFunc = 0x0012D7B0; // type:func
+// src: DW4 src/cri/adxenc.c ADXKEY_CallErrFunc
+ADXKEY_CallErrFunc = 0x0012D7C8; // type:func
+// src: DW4 src/cri/adxenc.c ADXKEY_GetDefKey
+ADXKEY_GetDefKey = 0x0012D9F8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 get_CRI_file_stream_owned_open_file_flag = 0x001302F0; // type:func
 // src: MH1-SYM 0x002018C0
@@ -10875,8 +10876,8 @@ set_ADXT_seamless_next_header_scan_flag = 0x00132E88; // type:func
 configure_idle_ADX_predictor_mono_input_count_and_output_candidate = 0x00134CE0; // type:func
 // src: MH1-SYM 0x0020FDF0
 ps2rna_sndcbf = 0x0013DD40; // type:func
-// src: COMMUNITY unverified community label (probable)
-initialize_remote_PS2RNA_service_through_RPC_0c_candidate = 0x0013E2D8; // type:func
+// src: MH1-SYM 0x002103D8 (the same place in CRI's ps2_rna.c, between PS2RNA_RestoreIopSnd and PS2RNA_FinishIopSnd; it sends request 12, FinishIopSnd 13)
+PS2RNA_InitIopSnd = 0x0013E2D8; // type:func
 // src: COMMUNITY unverified community label (probable)
 set_PS2RNA_volume_clamped = 0x0013ED78; // type:func
 // src: COMMUNITY unverified community label (probable)
@@ -10887,12 +10888,12 @@ get_PS2RNA_sampling_frequency = 0x0013EE20; // type:func
 get_PS2RNA_volume = 0x0013EE28; // type:func
 // src: COMMUNITY unverified community label (probable)
 get_PS2RNA_channel_pan = 0x0013EE30; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-empty_original_three_plane_auxiliary_output_hook_candidate = 0x00148FC0; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-empty_original_split_plane_auxiliary_output_hook_candidate = 0x00148FC8; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-empty_original_second_partition_conversion_hook_candidate = 0x00148FF0; // type:func
+// src: MH1-SYM 0x001BDC20 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfxcnv_CallYcc420plnToYuv422 calls it when there is no table, the UserTable one otherwise)
+CFT_Ycc420plnToYcc422pix2 = 0x00148FC0; // type:func
+// src: MH1-SYM 0x001BDC28 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfxcnv_CnvOpeqYcc420plnToY84C44 calls it)
+CFT_Ycc420plnToY84C44 = 0x00148FC8; // type:func
+// src: MH1-SYM 0x001BDC50 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfxcnv_CnvAlphFulYcc420plnToArgb8888 calls it when there is no table)
+CFT_Ycc420plnToA256V = 0x00148FF0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 mpvhook_Init = 0x0014FFB0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -10921,28 +10922,28 @@ MPV_copy_error_record = 0x00158BF8; // type:func
 MPV_copy_pic_attributes = 0x00158F28; // type:func
 // src: DW4 src/cri/mpv.c mpv_GetLowerInf, called the same way after M2V_DecodePicAtr
 mpv_GetLowerInf = 0x0015B650; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-movie_return_only_entry_160AD8_candidate = 0x00160818; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-movie_return_only_entry_160AE0_candidate = 0x00160820; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-Mwsfd_forward_to_sfd = 0x00160828; // type:func
+// src: MH1 main_symbol_addrs.txt mwPlyAttachMpa (by place: the same three-function run, sizes 2, 2, 6)
+mwPlyAttachMpa = 0x00160818; // type:func
+// src: MH1 main_symbol_addrs.txt mwPlyDetachMpa (by place)
+mwPlyDetachMpa = 0x00160820; // type:func
+// src: MH1 main_symbol_addrs.txt MWSFD_SetElementOutSjd (by place; calls SFD_SetElementOutSj)
+MWSFD_SetElementOutSjd = 0x00160828; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 MWSFD_GetCcirFx = 0x00161EC0; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-MWSFD_set_child_ADXT_output_pan_adapter_candidate = 0x00164520; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-MWSFD_get_child_ADXT_output_pan_adapter_candidate = 0x00164540; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-MWSFD_set_child_ADXT_output_volume_adapter_candidate = 0x00164560; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-MWSFD_get_child_ADXT_output_volume_adapter_candidate = 0x00164580; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-Sofdec_audio_insert_zero_encoded_blocks_through_ADXT_child_candidate = 0x00164D08; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-Sofdec_audio_create_or_reuse_ADXT_and_install_child_interface_candidate = 0x001654B8; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-Sofdec_audio_release_or_save_ADXT_and_destroy_write_SJ_candidate = 0x001659F0; // type:func
+// src: MH1-SYM main 0x001D9278 (by place: File 1 + 0x74D58, the same order and sizes); DW4's sfadx.c has the same name and code
+SFADXT_SetOutPan = 0x00164520; // type:func
+// src: MH1-SYM main 0x001D9298 (by place: File 1 + 0x74D58); DW4's sfadx.c has the same name and code
+SFADXT_GetOutPan = 0x00164540; // type:func
+// src: MH1-SYM main 0x001D92B8 (by place: File 1 + 0x74D58); DW4's sfadx.c has the same name and code
+SFADXT_SetOutVol = 0x00164560; // type:func
+// src: MH1-SYM main 0x001D92D8 (by place: File 1 + 0x74D58); DW4's sfadx.c has the same name and code
+SFADXT_GetOutVol = 0x00164580; // type:func
+// src: MH1-SYM main 0x001D9A60 (by place: File 1 + 0x74D58); DW4's sfadx.c has the same name and code
+sfadxt_InsertSilence = 0x00164D08; // type:func
+// src: MH1-SYM main 0x001DA210 (by place: File 1 + 0x74D58); DW4's sfadx.c has the same name and code
+SFADXT_Create = 0x001654B8; // type:func
+// src: MH1-SYM main 0x001DA748 (by place: File 1 + 0x74D58); DW4's sfadx.c has the same name and code
+SFADXT_Destroy = 0x001659F0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 Sofdec_publish_audio_child_interface_pointer_under_property6_candidate = 0x00166248; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -11001,8 +11002,8 @@ Sofdec_release_video_output_picture_through_selected_input_stream_candidate = 0x
 set_libmc2_worker_thread_priority_and_discard_kernel_status = 0x00180C30; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 set_libmc2_worker_thread_priority_from_interrupt_context = 0x00180C68; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-queue_libmc2_opcode_0x64 = 0x00180EF0; // type:func
+// src: BEHAVIOUR (writes job 100 into the card job record and wakes the worker, which does nothing for it but report done)
+mc2_StartEmptyJob = 0x00180EF0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 find_char_offset_or_minus_one = 0x00181ED8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -11033,12 +11034,12 @@ test_libmc2_handle_has_device_record = 0x00187458; // type:func
 store_libmc2_device_geometry = 0x00187530; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 test_libmc2_dbc_connection_ready = 0x00188348; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-wait_libmc2_shared_work_dispatch_semaphore = 0x00188388; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-signal_shared_libmc2_work_dispatch_semaphore_candidate = 0x001883A8; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-wait_libmc2_shared_work_dispatch_semaphore_second_entry = 0x001883C8; // type:func
+// src: BEHAVIOUR (WaitSema on the job semaphore D_0026DDC4; basic_thread sleeps here until a job starter wakes it)
+mc2_WaitForJob = 0x00188388; // type:func
+// src: BEHAVIOUR (SignalSema on the job semaphore D_0026DDC4; every sceMc2*Async job starter calls it after writing its job down)
+mc2_WakeWorker = 0x001883A8; // type:func
+// src: BEHAVIOUR (a second copy of mc2_WaitForJob's code, WaitSema on D_0026DDC4; SyncDma and SyncDmaForRead call it)
+mc2_WaitForJobSignal = 0x001883C8; // type:func
 // src: MH1-SYM the Monster Hunter symbol list has this name at the same place, in the same order and size
 flPS2_Mem_move = 0x00189598; // type:func
 // src: MH1-SYM the Monster Hunter symbol list has this name at the same place, in the same order and size
@@ -11533,7 +11534,7 @@ clear_scene_resource_trackers = 0x001B1DE0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
 clear_resource_selectors_reset_ids = 0x001B1E30; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
-test_scene_record_in_active_group = 0x001B2340; // type:func guess
+EnemySet_IsInPlayersArea = 0x001B2340; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
 bind_render_resource_in_arrays = 0x001B23F0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
@@ -13270,7 +13271,7 @@ gCardColorWhite = 0x00234B40;
 gCardTagClusters = 0x00234B48;
 gCardDecimalFmt = 0x00234B50;
 gCardTagPressButton = 0x00234B58;
-D_0023AB4C = 0x0023AB4C; // size:0x4
+gAlphaHunterMidRangePicks = 0x0023AB4C; // size:0x4
 // src: BEHAVIOUR pointer to the network settings screens' work (ObYnWork, include/netwk_yn.h); run_settings_screens and the yn_ steps use it
 gNetSettingsWork = 0x0023C224;
 // src: BEHAVIOUR ConnWork+4: connect_ps2's socket for the lobby server, passed to CpInetTcpGetStatus/Abort/Delete, cnLBS_RecvData and mcsls_init
@@ -13429,7 +13430,7 @@ initialize_and_relocate_collision_grid = 0x005E4E00; // type:func
 // src: BEHAVIOUR sets up a room's floor grid (game overlay); charload.c's load_room_collision_files calls it
 initialize_and_relocate_floor_grid_b = 0x005E4F30; // type:func
 // src: BEHAVIOUR picks the room's speech variant (game overlay); scenario.c's refresh_spk_spm_resource_tables calls it
-lookup_scene_auxiliary_resource_index = 0x00685060; // type:func
+Room_GetSpeechVariant = 0x00685060; // type:func
 // src: BEHAVIOUR clears the speech work pools (game overlay); refresh_spk_spm_resource_tables calls it
 reset_scene_auxiliary_work_pools = 0x00685380; // type:func
 // src: BEHAVIOUR binds a loaded sp/spm file's tables (game overlay); refresh_spk_spm_resource_tables calls it
@@ -13633,3 +13634,206 @@ gTm2Suffix = 0x00238090;
 gNetSettingsStartMode = 0x0023C22C;
 // src: BEHAVIOUR run_soft_keyboard sets it while the on-screen keyboard is up, clear_keyboard_shown clears it, run_settings_screens draws the keyboard when it is set
 gKeyboardShown = 0x0023C228;
+// src: VALUE the float 0.9 (0x3F666666) in the main program data; Char_StepDoorHit takes that share of full health
+kNineTenths = 0x00239DD4;
+// src: BEHAVIOUR how many of gLowZombies are used: low_detail_zombie_f1.c counts it up to 32
+gLowZombieCount = 0x0023BF3C;
+// src: BEHAVIOUR how many of gCrowdFigures are used: crowd_figures_f1.c counts it up to 32
+gCrowdFigureCount = 0x0023BF40;
+gUsbKbRead = 0x003225A0; // guess
+gUsbKbLastRead = 0x003226C0; // guess
+gUsbKbKeys = 0x00322590; // guess
+gUsbKbLayout = 0x0023BCA4; // guess
+gUsbKbReadMode = 0x0023BCA0; // guess
+gLoadingSprite = 0x00216880; // guess
+gLoadingSpriteAgain = 0x002168A0; // guess
+gLogoSprites = 0x00217340; // guess
+kLogFilePath = 0x00223AC0; // guess
+kLogFileHeading = 0x00223AD0; // guess
+gLogNeedsHeading = 0x00239F04; // guess
+gBadLobbyServerCount = 0x0023C1E0; // guess
+gUrlSchemeList = 0x0023B5F8; // guess
+// src: MH1
+power = 0x0023B790;
+// src: MH1
+dic_fd = 0x0023B798;
+// src: MH1
+dic_rw = 0x0023B79C;
+// src: MH1
+entry2code = 0x0023B7A0;
+// src: MH1
+kouho_head = 0x0023B7A8;
+// src: MH1
+first_init_5 = 0x0023B7B0;
+// src: MH1
+roman_japan = 0x0023B7B4;
+// src: MH1
+kana_buf_size = 0x0023B7BC;
+// src: MH1
+lock_mode = 0x0023B7C0;
+// src: MH1
+im_state = 0x0023C0F0;
+// src: MH1
+learn_on = 0x0023C114;
+// src: MH1
+sel_job = 0x0023C118;
+// src: MH1
+cur_len = 0x0023C120;
+// src: MH1
+cur_pos = 0x0023C124;
+// src: MH1
+gaku_mode = 0x0023C128;
+// src: MH1
+suji_mode = 0x0023C12C;
+// src: MH1
+entry2upd = 0x0023C130;
+// src: MH1
+old_suji = 0x0023C134;
+// src: MH1
+old_temp = 0x0023C13C;
+// src: MH1
+page_top = 0x0023C140;
+// src: MH1
+mainlower = 0x0023C144;
+// src: MH1
+mainupper = 0x0023C148;
+// src: MH1
+temp_updated = 0x0023C14C;
+// src: MH1
+temp_end = 0x0023C150;
+// src: MH1
+temp_top = 0x0023C154;
+// src: MH1
+temp_page = 0x0023C158;
+// src: MH1
+freelist = 0x0023C15C;
+// src: MH1
+henkan_mode = 0x0023C160;
+// src: MH1
+ikkatsu_mode = 0x0023C164;
+// src: MH1
+e_khstr = 0x0023C16C;
+// src: MH1
+gun_nkh = 0x0023C170;
+// src: MH1
+gun_num = 0x0023C174;
+// src: MH1
+top_kh = 0x0023C178;
+// src: MH1
+kwin_len = 0x0023C17C;
+// src: MH1
+free_univ = 0x0023C180;
+// src: MH1
+e_ustr = 0x0023C18C;
+// src: MH1
+p_ustr = 0x0023C190;
+// src: MH1
+kana_len = 0x0023C194;
+// src: MH1
+ekana_buf = 0x0023C198;
+// src: MH1
+pkana_buf = 0x0023C19C;
+// src: MH1
+einpc_buf = 0x0023C1A0;
+// src: MH1
+cinpc_buf = 0x0023C1A4;
+// src: MH1
+qinpc_buf = 0x0023C1A8;
+// src: MH1
+pinpc_buf = 0x0023C1AC;
+// src: MH1
+func_mode = 0x0023C1B0;
+// src: BEHAVIOUR AskRom_SetDictionary stores the dictionary's address here; FAskRom_Open starts reading from it
+gAskRomDictionaryAddress = 0x0023C110;
+// src: BEHAVIOUR AskRom_SetDictionary stores the dictionary's size here; FAskRom_Open starts the bytes-left count from it
+gAskRomDictionarySize = 0x0023C10C;
+gVersionStamp = 0x002F87F0; // guess
+gScenarioNamesEnglish = 0x00216770; // guess
+gScenarioNamesEnglishPadded = 0x00216790; // guess
+gScenarioNamesJapanese = 0x002167B0; // guess
+gBrightnessMarkerStep = 0x00239CC4; // guess
+gInstallBarDotsPerPercent = 0x00239CC8; // guess
+gMenuBoxColour = 0x0023A448; // guess
+gMenuBoxLitColour = 0x0023A44C; // guess
+gInstallHelpPlaces = 0x0023A450; // guess
+gInstallTitle = 0x0023A780; // guess
+gInstallProgressTitle = 0x0023A784; // guess
+gInstallPages = 0x0023BE44; // guess
+gCollectionOnSaleBits = 0x00305DF4; // guess
+gSaveUnlockFlags = 0x00301D7F; // guess
+gGlowPass = 0x0023BCC0; // guess
+gSortedPartArea = 0x0023BCC4; // guess
+gSortedPartCount = 0x0023BCC8; // guess
+gShadowAreaTop = 0x0023BCE0; // guess
+gShadowAreaLeft = 0x0023BCE4; // guess
+gShadowAreaBottom = 0x0023BCE8; // guess
+gShadowAreaRight = 0x0023BCEC; // guess
+gShadowPacketStart = 0x0023BCF4; // guess
+gSceneShadowLightPos = 0x003062C0; // guess
+gSceneShadowAlpha = 0x003062CC; // guess
+gShadowBackFaces = 0x0023BCD8; // guess
+gShadowHeightScale = 0x0023BCDC; // guess
+kFovWhenZero = 0x00239D40; // guess
+kAspect4By3 = 0x00239D48; // guess
+gPuzzleGuideFrame = 0x0023A458; // guess
+gRustedRodsFollowSteps = 0x0023A808; // guess
+gRustedRodsFallSteps = 0x0023A80C; // guess
+gSeveredArmsIdlePieces = 0x0023B270; // guess
+gSeveredArmsWaitPieces = 0x0023B278; // guess
+gSeveredArmsAttackSteps = 0x0023B248; // guess
+gSeveredArmsHurtSteps = 0x0023B250; // guess
+gSeveredArmsDeadSteps = 0x0023B254; // guess
+gSeveredArmsPutAwaySteps = 0x0023B258; // guess
+gSeveredArmsWaitSteps = 0x0023B240; // guess
+gSeveredArmsShakes = 0x0023B260; // guess
+gSeveredArmsDeadMotions = 0x0023BFD8; // guess
+gSeveredArmsPutAwayMotions = 0x0023BFDC; // guess
+gSeveredArmsHitShape = 0x0023B268; // guess
+gEnemy60WaitSteps = 0x0023B390; // guess
+gEnemy60AppearSteps = 0x0023B394; // guess
+gEnemy60HiddenSteps = 0x0023B398; // guess
+gEnemy58Shadows = 0x0023B1A0; // guess
+gGiantBeeAttackSteps = 0x0023B050; // guess
+gGiantBeeRespawnedSteps = 0x0023B068; // guess
+gGiantBeeIdleChoosers = 0x0023B070; // guess
+gGiantBeeAttackChoosers = 0x0023B078; // guess
+gGiantBeeBobFrames = 0x0023B080; // guess
+gGiantBeeBobSpeeds = 0x0023B088; // guess
+gGiantBeeKnockPairs = 0x0023B058; // guess
+gGiantBeeWanderTurns = 0x0023B060; // guess
+gMatchEntryStep = 0x0023C1D0; // guess
+gMatchEntryResult = 0x0023C1CC; // guess
+kUserSearchHeaderParts = 0x0023B7F8; // guess
+gHardDiskState = 0x003065A1; // guess
+gHttpLobbyTransfer = 0x0023C248; // guess
+gHttpTypeHeader = 0x0023C24C; // guess
+gHttpLengthHeader = 0x0023C250; // guess
+gHttpCacheControlHeader = 0x0023C254; // guess
+gHttpPragmaHeader = 0x0023C258; // guess
+gZombieScriptStages = 0x0023AD60; // guess
+gZombieChaseSlopePlusPieces = 0x0023AD80; // guess
+gZombieChaseSlopeMinusPieces = 0x0023AD88; // guess
+gZombieGoSlopePlusPieces = 0x0023ADA0; // guess
+gZombieGoSlopeMinusPieces = 0x0023ADA8; // guess
+gZombieWalkToMarkPieces = 0x0023ADC0; // guess
+gZombieLieAfterGrabPieces = 0x0023ADE0; // guess
+gZombieLieForAWhilePieces = 0x0023ADF8; // guess
+gZombieLungePieces = 0x0023AE00; // guess
+gZombieClearDoorwayPieces = 0x0023AE28; // guess
+gZombieWalkOutOfDoorPieces = 0x0023AE30; // guess
+gZombieScriptPatterns = 0x0023AD58; // guess
+gZombieMarks = 0x0023AD68; // guess
+gZombieRushPieces = 0x0023AD70; // guess
+gZombiePausePieces = 0x0023AD78; // guess
+gZombieReachForTargetPieces = 0x0023AD90; // guess
+gZombieGoToPointPieces = 0x0023AD98; // guess
+gZombieGoAroundObstaclePieces = 0x0023ADB0; // guess
+gZombieReturnHomePieces = 0x0023ADB8; // guess
+gZombieFollowRoutePieces = 0x0023ADC8; // guess
+gZombieStandAtPlacementPieces = 0x0023ADD0; // guess
+gZombieReachChasePieces = 0x0023ADD8; // guess
+gZombieLieInWaitPieces = 0x0023ADE8; // guess
+gZombieWalkAfterTargetPieces = 0x0023ADF0; // guess
+gZombieReachGrabPieces = 0x0023AE08; // guess
+gZombieSwipePieces = 0x0023AE10; // guess
+gZombieDoorDelayPieces = 0x0023AE20; // guess

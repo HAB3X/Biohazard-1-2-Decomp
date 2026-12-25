@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BCEC48.c */
 /* netdnas: switches a connection to another protocol method, rebuilding its protocol state when the version differs.
    PAL SSL_set_ssl_method, adapted from OpenSSL 0.9.4, ssl/ssl_lib.c. See THIRD_PARTY.md.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -64,6 +65,10 @@
 
 /* likely: SSL_set_ssl_method (high; same instructions as nethttp's SSL_set_ssl_method; name held: already a symbol
    of the game) */
+/* Changes the protocol version a secure connection speaks: the same version only swaps the function table; a
+   different one shuts the old version's state down and starts the new. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCEC48.c func_00BCEC48
 int func_006FEC00(SSL *ssl, SSL_METHOD *method) {
     int result = 1;

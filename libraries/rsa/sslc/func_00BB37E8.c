@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    ERR_get_state: the calling thread's error ring, created on first use; a shared static ring when memory runs out.
    Derived from SSLeay / OpenSSL (notice below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_get_state).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -85,6 +86,10 @@ extern char *R_malloc(int bytes);
 
 extern char D_0071C1C8[];
 
+/* Gives the running job's error list, making and filing one on first use. When memory runs out it gives a shared
+   spare list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB37E8.c func_00BB37E8
 ERR_STATE *ERR_get_state(void) {
     ErrorTables *tables = get_common_global();

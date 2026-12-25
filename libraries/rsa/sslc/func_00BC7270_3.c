@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    TLSv1_client_method: the TLS 1 client method, built from the base method on first use.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC7270.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/client_method.h"
 
@@ -21,6 +22,10 @@ extern int ssl3_connect(struct ssl_st *);
 
 extern SSL_METHOD *tls1_get_client_method(int version);
 
+/* Gives the function table a connection uses to speak TLS version 1 as the client. The table is filled in on first
+   use.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC7270.c func_00BC7270
 SSL_METHOD *TLSv1_client_method(void) {
     if (D_007199B8) {

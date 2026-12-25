@@ -61,7 +61,7 @@ s32 Char2_IsInMotion41();
 void func_0057A6E0();
 void Enemy_SetAction();
 s16 heading_to_target_aligned();
-void func_0054D0E0();
+void Task_HoldPartsAtChest();
 s32 Enemy_CanSeeWithin(ActorF2 *o, ActorF2 *who, u32 view, s32 unused, f32 far);
 s32 Char_HoldingItem13();
 void request_actor_sound_or_class1_remap();
@@ -75,7 +75,7 @@ void Enemy_EnterDamageStep();
 
 s32 Crow_TakeHitF2(ActorF2 *o);
 s32 Enemy49_TakeHit(ActorF2 *o);
-void Scissortail_ChooseTargetActionF2(ActorF2 *o);
+void Scissortail_ChooseTargetActionF2();
 void Scissortail_LeanWithFloor(ActorF2 *o);
 void Enemy35_StepGrab(ActorF2 *o);
 void Enemy32_StepWaitHidden(ActorF2 *o);

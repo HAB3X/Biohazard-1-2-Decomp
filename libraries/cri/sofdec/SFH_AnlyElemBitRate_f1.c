@@ -2,6 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyElemBitRate_f1.c */
 /* CRI Sofdec movies: the bit rate of one stream in a movie header.
    From a matched decomp.me scratch (decomp.me/scratch/sGXlo).
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 #define FALSE	(0)
 #define TRUE	(1)
@@ -65,8 +66,12 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Reads the bit rate of a video stream (0 when the header holds 0xFFFF). 0 when the header has no such stream or it
-   is not video.
+/* Reads the data rate of one picture track from a movie file's header, as the header states it (its unit is not known
+   yet); 0 when the header leaves it open, which it stores as 0xFFFF, the largest two-byte number. Runs as a movie
+   starts, when the movie decoder reads the movie file's header (SFHDS_ProcessHdr). In: the header reader's record; the
+   track's number; where to put the answer. Out: 1 when read; 0 when the header has no such track or it is not a picture
+   track.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME sGXlo.c SFH_AnlyElemBitRate
@@ -78,6 +83,7 @@ Bool SFH_AnlyElemBitRate(Sfh sfh, Uint8 stream_id, Sint32* elem_bit_rate) {
             return FALSE;
         }
         bit_rate = STM_HDR_VID(stream_hdr)->bit_rate;
+        /* A stored 0xFFFF (the largest two-byte number) is the header's "left open": it gives 0. */
         *elem_bit_rate = ((bit_rate ^ 0xFFFF) == 0) ? 0 : bit_rate;
         return TRUE;
     }

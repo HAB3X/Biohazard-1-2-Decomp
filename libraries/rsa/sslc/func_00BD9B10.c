@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    sk_insert: inserts a pointer at a position (outside the stack: at the end), doubling the array when full.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD9B10.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/stack.h"
 
@@ -11,6 +12,10 @@ typedef unsigned int size_t;
 
 extern void *R_realloc(void *__r, size_t __size, size_t oldBytes);
 
+/* Puts an entry into a list at a given place, doubling the list's room when it is full. Out: the list's new length,
+   or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD9B10.c func_00BD9B10
 int sk_insert(STACK *st, char *data, int loc) {
     char **s;

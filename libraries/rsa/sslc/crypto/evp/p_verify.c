@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > p_verify.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (p_verify.c).
    EVP_VerifyFinal: checks a signature against a copy of the running digest; every failure returns -1.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/evp/p_verify.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -67,18 +67,10 @@
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/crypto/x509/x509.h"
 
-/* RCOM/SSL-C: tmp_ctx is allocated as in EVP_SignFinal
- * (EVP_MD_CTX_new/_copy/_free instead of the stock MS_STATIC EVP_MD_CTX
- * copied with memcpy). The required_pkey_type loop stays before the
- * allocation, as in stock. Every error path (type mismatch,
- * tmp_ctx == NULL, verify == NULL) goes to one shared cleanup that
- * returns -1: stock returned 0 when verify was NULL, the fork returns
- * -1 there too.
- *
- * m is EVP_MAX_MD_SIZE (32 in the fork), as in
- * EVP_SignFinal (m_len at offset 80).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Finishes checking a signature: takes the fingerprint of everything fed in and checks the signature against it with
+   the public key. Out: 1 when good, 0 when bad, -1 on an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/p_verify.c EVP_VerifyFinal
 #line 76
 

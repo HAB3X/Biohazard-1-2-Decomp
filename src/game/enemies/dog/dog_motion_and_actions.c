@@ -1,6 +1,9 @@
 /* BOTH GAMES | game > enemies > dog > dog_motion_and_actions.c */
-/* Cerberus, the zombie dog (enemy type 2): changing its motion (Dog_ChangeMotion), starting an action
-   (Dog_StartAction), going down, and turning round to its target. */
+/* Cerberus, the zombie dog (enemy type 2): starting an animation (Dog_ChangeMotion), starting an action
+   (Dog_StartAction), going down, aiming the head (File 2's copy), and starting a turn to the target.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -23,9 +26,16 @@ void Dog_StartStepTimers(Thing *t);
 void Dog_ChangeMotion(Thing *t, s32 motion, f32 start);
 
 /* NOT USED BY FILE 2: its own is in game/enemies/dog/dog_change_motion_f2.c. */
-/* Starts a motion, blending into it over 10 frames in action 1 (except from motions 0xE, 0xF and 0x1F) and from motion
-   0x1F into 0x24 in action 3; File 2's rule has more cases. A motion that is playing already plays on.
-   File 1 only. */
+/* Starts one of the dog's animations ("motions"), from the given frame. Most changes cut straight to the new one. It
+   blends over 10 frames while moving (action 1), except from the turn animations 0xE, 0xF and 0x1F, and from 0x1F into
+   0x24 while hurt. An animation that is already playing is not restarted: it moves on a frame.
+   Called whenever a step starts an animation. Frames are animation frames.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in dog_change_motion_f2.c, with more blends.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_ChangeMotion(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
     s16 cur = t->motion;
@@ -40,22 +50,32 @@ void Dog_ChangeMotion(Thing *t, s32 motion, f32 start) {
         }
         Enemy_StartMotion(t, motion, start, blend);
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 }
 
-/* Goes to action 4: step 5 when the dog is dead and its set says so, else step 1.
-   Both games. */
+/* Sends the dog down (action 4). A dead dog whose set brings it back (respawn 1) fades away (step 5); any other lies
+   down (step 1).
+   Called when the dog falls.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Dog_StartDown(Thing *t) {
-    if (t->hp <= 0 && gEnemySets[t->set].unk43[1] == 1) {
+    if (t->hp <= 0 && gEnemySets[t->set].respawn == 1) {
         Dog_StartAction(t, 4, 5);
     } else {
         Dog_StartAction(t, 4, 1);
     }
 }
 
-/* Starts an action at a step, keeping the previous pair.
-   Both games. */
+/* Starts an action at a step, from its first piece, and keeps the action and step it leaves (prevAct). It sets the new
+   step's timers and tells the other players' machines.
+   Called by every step that moves on.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Dog_StartAction(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -64,21 +84,38 @@ void Dog_StartAction(Thing *t, s32 act, s32 step) {
     t->act[2] = 0;
     t->act[3] = 0;
     Dog_StartStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
-/* Puts the dog's upper body straight by clearing its turn offsets.
-   Both games. */
+/* Puts the dog's head and neck straight at once: clears the head-track angles, their steps per frame and whether it
+   was looking at something.
+   Called at set-up and when the dog picks a new target.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Dog_StraightenUpperBody(Thing *t) {
     FIELD(t, s16, VER(0xD08, 0xD20)) = t->pushB.v = FIELD(t, s16, VER(0xD04, 0xD1C)) =
         FIELD(t, s16, VER(0xD06, 0xD1E)) = FIELD(t, u8, VER(0xD01, 0xD19)) = 0;
 }
 
 #ifdef VERSION_F2
-/* Clamps the head-track angles to about 34 degrees, steps the current angles toward them over the remaining
-   frames, then turns neck bone 16 by half of them and head bone 17 by all of them on top of their posed rotations.
-   File 2 only. */
-/* match: 2 pi as a literal here, not kTwoPi, for the original's float registers. */
+/* Turns the dog's neck and head a step toward the angles asked for.
+
+   The angles are kept within about 34 degrees (0x17FF) each way. The current angles move toward them, spread over the
+   frames left in trackTimer. The up-and-down angle is then dropped, so only the sideways turn is used. The neck (bone
+   16) turns by half the angle and the head (bone 17) by all of it, on top of the pose the animation gives them. In: t,
+   the dog; angles, the up-and-down and sideways angles wanted. Out: nothing (angles is changed).
+
+   Written this way so it rebuilds the original exactly; the game plays the same. match: 2 pi as a literal here, not
+   kTwoPi, for the original's float registers.
+   Runs every frame from Dog_UpdateHeadTrack; you see the dog's head turn. Angles: 0x10000 is a full turn.
+   Name: worked out from what it does.
+
+   How the games differ: File 1 has its own copy in dog_f1.c.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Dog_StepHeadTrack(Thing *t, s16 *angles) {
     DogTrackView *v = (DogTrackView *)t;
     FlBone **bones;
@@ -116,8 +153,15 @@ void Dog_StepHeadTrack(Thing *t, s16 *angles) {
 }
 #endif
 
-/* Starts to turn round to its target, with the motion for that side from frame 12, and keeps the angle.
-   Both games. */
+/* Starts an about-turn toward the target: the turn animation for that side (0xF for a target at a negative angle, else
+   0xE), from frame 12. The angle to turn is kept in turnStep.
+   Called when the rushing dog finds you behind it; you see it spin round.
+   Name: worked out from what it does.
+
+   How the games differ: File 2's turn animations are 0xD and 0xC.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Dog_StartTurnToTarget(Thing *t) {
     t->turnStep = t->targetAngle;
     if (t->targetAngle < 0) {
@@ -127,8 +171,15 @@ void Dog_StartTurnToTarget(Thing *t) {
     }
 }
 
-/* Starts to turn toward the side its target is on, by a set angle a game frame.
-   Both games. */
+/* Starts a turn on the move toward the side the target is on: animation 0xA and a turn of -0x139 a frame (about 1.7
+   degrees) for a target at a negative angle, else animation 9 and +0x139.
+   Called when the rushing dog finds you to its side; you see it turn. 0x139 a frame is about 1.7 degrees.
+   Name: worked out from what it does.
+
+   How the games differ: File 2's animations are 9 and 8.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Dog_StartTurnToTargetSide(Thing *t) {
     if (t->targetAngle < 0) {
         Dog_ChangeMotion(t, VER(0xA, 9), 0.0f);
@@ -137,18 +188,24 @@ void Dog_StartTurnToTargetSide(Thing *t) {
         Dog_ChangeMotion(t, VER(9, 8), 0.0f);
         t->turnStep = gFrameStep * 0x139;
     }
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/dog/dog_update_f2.c. */
-/* Starts the motion of a dog that has just been set up: lying down (from frame 102 of its lying motion) in action 4,
-   else the motion in the action's fourth number.
-   File 1 only. */
+/* Starts the first animation of a dog that has just been set up: a dog that starts down (action 4) lies still (frame
+   102 of animation 0x2B); any other starts the animation in act[3].
+   Called once, at set-up.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in dog_update_f2.c.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_StartSetupMotion(Thing *t) {
     if (t->act[0] == 4) {
         Enemy_StartMotion(t, 0x2B, 102.0f, 0.0f);
     } else {
         Enemy_StartMotion(t, (s16)(s32)t->act[3], 0.0f, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     }
 }

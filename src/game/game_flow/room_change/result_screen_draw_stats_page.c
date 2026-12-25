@@ -5,10 +5,15 @@
 
 #include "result_screen_draw_stats_page_decls.h"
 
-/* Draws the stats page: its panels, fourteen headings (the fifth and sixth only while their flag is clear), twelve
-   values (five counts func_34CE90 fills in, the virus percent and six totals) and the names of the special items found.
-   match: each loop has its own pointer and counter, which keeps the compiler's register choices.
-   Both games. */
+/* Draws the results screen's stats page once a frame while you look at it (ResultScreen_RunOnline calls it): the
+   panels, fourteen headings, twelve numbers and the names of the special items you found. Headings 5 and 6 show only
+   while their flag in D_00389694 is clear. The first six numbers are percentages (five that func_34CE90 works out
+   and the virus percent); the last six are counts ("times", from D_00389688).
+   Name: worked out from what it does.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: each loop has its own
+   pointer and counter, which keeps the compiler's register choices.
+   Games: Both games.
+   Versions: Japanese. */
 void ResultScreen_DrawStatsPage(void) {
     char text[64];
 #ifdef VERSION_F2
@@ -31,6 +36,7 @@ void ResultScreen_DrawStatsPage(void) {
     s32 k;
     s16 *p;
 
+    /* The shared frame, then this page's panels and the cursor. */
     ResultScreen_DrawFrame();
     ScreenSprites_Draw(D_006D9C50, 4, 0xFFB712FF, 0);
     ScreenSprites_Draw(D_006D9C80, 8, -1, 0);
@@ -46,6 +52,7 @@ void ResultScreen_DrawStatsPage(void) {
 #ifndef VERSION_F2
     name = D_006DA020;
 #endif
+    /* The fourteen headings, 18 pixels high (the last seven 16). */
     for (i = 0; i < 14; i++, name++) {
         set_active_font_packed_rgba(D_006D9530[0]);
         x = pos[0];
@@ -81,6 +88,7 @@ void ResultScreen_DrawStatsPage(void) {
     set_active_font_packed_rgba(gResultTextColor[0]);
     q = D_006DA060;
     v = 0;
+    /* The twelve numbers: "%3d" then "%" for the first six, "times" for the rest. */
     VER(func_34CE90, func_3504D0)(D_0023BEA8);
     for (i = 0; i < 12; i++) {
         switch (i) {
@@ -147,6 +155,7 @@ void ResultScreen_DrawStatsPage(void) {
         draw_text_at_cursor(text);
     }
     set_font_square_size(0x10);
+    /* The names of the special items you found. */
     p = D_006DA090;
 #ifdef VERSION_F2
     if (gResultWork->page >= 6 && gResultWork->page < 12) {

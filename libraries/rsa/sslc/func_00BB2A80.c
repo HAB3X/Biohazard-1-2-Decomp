@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    EVP_ENCODE_CTX_new: allocates a cleared base64 context.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB2A80.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -16,6 +17,9 @@ extern void ERR_put_error(s32, s32, s32, s32, s32);
 
 s32 *R_malloc(M2C_UNK);
 
+/* Makes an empty base-64 working record. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB2A80.c func_00BB2A80
 s32 *EVP_ENCODE_CTX_new(void) {
     s32 *ctx;

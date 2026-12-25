@@ -2,9 +2,12 @@
 /* FILE 2 ONLY | libraries > cri > adx > func_00122CB0_f2.c */
 /* CRI ADX decoder: the input of AHX data.
    From a matched decomp.me scratch (decomp.me/scratch/vJ0yf).
+   Words used here: a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
+   (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the decoder (unpacker) turns packed sound data back into sound values;
+   AHX and AC-3 are two other ways of packing sound (AHX mostly for speech, AC-3 for surround sound).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define ADXB_SetAhxInSj notify_optional_AHX_plugin_of_outer_input_stream_replacement
-#define ahxsetsjifunc D_001F1D28
 
 typedef int s32;
 typedef s32 ptrdiff_t;
@@ -98,7 +101,10 @@ typedef ADXB_OBJ* ADXB;
 
 extern void (*ahxsetsjifunc)(Sint32, SJ);
 
-/* Gives the input stream joint sj to the AHX part of the decoder (unkB0), when it has one.
+/* Tells an unpacker's AHX part (the part for AHX, CRI's packed format for speech) which pipe (CRI's queue that passes
+   data from one part to the next) its packed data comes from, when the unpacker has such a part. `unkB0` is the
+   unpacker's AHX part, 0 when it has none. ADXSJD_SetInSj calls it when a sound player's decoder gets its input.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME vJ0yf.c ADXB_SetAhxInSj

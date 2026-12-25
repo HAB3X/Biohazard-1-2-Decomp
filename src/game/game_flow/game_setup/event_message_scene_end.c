@@ -24,6 +24,7 @@
 #include "game_setup.h"
 #include "src/game/game_flow/room_change/game_phases.h"
 #include "event_message_scene_end_decls.h"
+#include "world_state.h"
 
 extern s8 D_0048C02A[];
 #ifdef VERSION_F2
@@ -88,10 +89,10 @@ void MsgPlay_End(void) {
     release_motion_family0();
     gOptionsScenario[0] = gMsgWork.room[0];
     gOptionsScenario[2] = gMsgWork.room[2];
-    if (D_0048AE90[gGamePlayerNo[0] * 3] != 0) {
+    if (gWorldState.players[gGamePlayerNo[0]].placed != 0) {
         gOptionsScenario[1] = gMsgWork.room[1];
     } else {
-        gOptionsScenario[1] = D_0048AE91[gGamePlayerNo[0] * 3];
+        gOptionsScenario[1] = gWorldState.players[gGamePlayerNo[0]].room;
 #ifdef VERSION_F2
         gOptionsScenario[4] = gOptionsScenario[1];
 #endif
@@ -171,7 +172,7 @@ void configure_scene_actor(DrawObjFull *o, SceneActorSlot *slot, s8 owner) {
     slot->reused = 1;
 placed:
     o->active = 1;
-    o->visible = 0;
+    o->visible = 0; /* not drawn */
     o->act[0] = 6;
     o->act[3] = 0;
     o->act[2] = 0;

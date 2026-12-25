@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfsst_scan.c */
 /* CRI Sofdec player: making and resetting the input stream of its own (SST).
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsst.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define SFD_SetStmObject SFD_SetElementOutSj
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
@@ -32,7 +33,11 @@ void MWSST_Init(void);
 int MWSST_CalcWorkSize(int *size0, int *size1, int *size2);
 int MWSST_CreateCoreHn(char *work, int size);
 
-/* Moves the stream joint from the video stream it feeds to video stream stmNo.
+/* Switches the add-on sound-track player (SST, a second sound player a movie can feed) to another of the movie's sound
+   tracks: the old track's pipe (CRI's holder for data passing from one part to the next) is unplugged and the new track
+   is plugged in. A movie file numbers its sound tracks from 0xC0 (192), so track `stmNo` is element 0xC0 + `stmNo`.
+   MWSST_SetStmNo calls it when the game picks a track.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSFD_SetSstCh
@@ -46,9 +51,13 @@ void MWSFD_SetSstCh(MwsfdPly *ply, int stmNo) {
     sst->stmNo = stmNo;
 }
 
-/* Makes the input stream on the work memory: first the stream's own work, then its stream joint's ring buffer, which
-   becomes video stream stmNo of the Sofdec handle. Returns the stream's handle; 0 without a table or, after an error
-   report, when a step fails.
+/* Builds a movie player's add-on sound-track player in the work memory given (`work`, `size` bytes). It checks the
+   memory is big enough, then makes the ring pipe (a loop of memory the decoder fills with the sound track `stmNo` while
+   the player empties it) at the far end, then the player's own working part at the start, and plugs the pipe into the
+   decoder. Out: the working part's number (CRI's "handle", the key the player is known by); 0 when no table of
+   sound-track functions is installed, or, after an error report, when the memory is too small or either part cannot be
+   made. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_Create
@@ -90,10 +99,12 @@ int MWSST_Create(MwsfdPly *ply, char *work, int size, int stmNo) {
     return hn;
 }
 
-/* Stops the stream, empties its stream joint and connects it to the Sofdec handle again.
+/* Puts a movie player's add-on sound-track player back to its start: stops it, empties its pipe and plugs the pipe back
+   into the decoder. Code still in the game's machine code (not yet turned into C) calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mwsfsst.c MWSST_Restart
+// src: DW4 src/cri/mwsfsst.c MWSST_Restart (the same bytes as this function, under the donor's name)
 void MWSST_Reset(MwsfdPly *ply) {
     MwsfdSst *sst = &ply->sst;
     void *sfd = ply->sfd;
@@ -116,14 +127,17 @@ void MWSST_Reset(MwsfdPly *ply) {
     SFD_SetStmObject(sfd, stmNo + 0xC0, sj, 0, 0);
 }
 
-/* The input stream's stream joint.
+/* Gives the pipe that feeds a movie player's add-on sound-track player. No code in either game calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 SfdSj *mwPlyGetSstInputSj(MwsfdPly *ply) {
     return ply->sst.sj;
 }
 
-/* The input stream's own handle.
+/* Gives the number (CRI's "handle") of a movie player's add-on sound-track player, 0 when it has none. No code in
+   either game calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 int mwPlyGetSstCoreHn(MwsfdPly *ply) {

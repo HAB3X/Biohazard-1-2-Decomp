@@ -1,9 +1,17 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > page layout > cell_contents.c */
-/* NETWK.BIN: lays out what is in a table's cells, and opens and closes the cells.
+/* NETWK.BIN: the built-in web browser's layout of what is inside a table's cells (table_tags.c has the tags
+   themselves), and the opening and closing of cells when a page leaves tags out. A cell's pen is the place where its
+   next word goes. A ROWSPAN cell reaches down over several rows, a COLSPAN cell across several columns; the cells it
+   covers are kept as a chain (spanPrev, spanNext) that carries it on. Words used: the measuring pass finds each cell's
+   least width (minW, its longest word) and widest (maxW, all on one line); the layout and drawing passes then place and
+   draw (parser.c).
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/layout_cells.c.
 
-   The names are those projects'; a #define gives the one the game's symbol lists use. */
+   The names are those projects'; a #define gives the one the game's symbol lists use.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #define Layout_RowSpanCell check_rowspan_sub
 #define Layout_OpenCell SetTableData
 #define Layout_BeforeOpen chack_TableTagClose
@@ -36,9 +44,10 @@
 
 s32 Layout_RowSpanCells(HtmlCell *prev, HtmlCell *row);
 
-/* The first cell of a ROWSPAN chain (followed up its spanPrev links); its
- * index.
- * File 1 JP/US + File 2 only. */
+/* Answers the number of the first cell of a ROWSPAN chain, found by following each cell's link to the one above.
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0074D4F0
 u8 Layout_CellChainEnd(HtmlCell *cell) {
     u16 i;
@@ -49,14 +58,17 @@ u8 Layout_CellChainEnd(HtmlCell *cell) {
     return cell->index;
 }
 
-/* A cell of a row that a cell above spans into (ROWSPAN): it takes that
- * cell's place, width and span, and is closed at once.
- * File 1 JP/US + File 2 only. */
+/* Fills a cell of a row that a cell above reaches down into (ROWSPAN): it takes that cell's place, width and span, and
+   is closed at once. Returns 0, or -1 when no table is open.
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0074D540
 s32 Layout_RowSpanCell(HtmlCell *cell, HtmlCell *row, HtmlCell *prev) {
     u8 end;
     HtmlCell *first;
 
+    /* Measuring: join the chain, one row less to go. */
     if (gHtml->measure == HTML_PASS_MEASURE) {
         cell->rowSpan = prev->rowSpan - 1;
         cell->colSpan = prev->colSpan;
@@ -75,6 +87,7 @@ s32 Layout_RowSpanCell(HtmlCell *cell, HtmlCell *row, HtmlCell *prev) {
         cell->minW = prev->minW;
         cell->sizeFlags = prev->sizeFlags;
     } else if (gHtml->measure == HTML_PASS_LAYOUT) {
+        /* Laying out: the last row of the span grows to reach the span's bottom; the row is as tall as the cell. */
         if (cell->rowSpan == 1) {
             s32 cellBottom = cell->h + (cell->padding + (row->y + row->penY));
             s32 spanBottom = gHtml->cells[end].y + cell->spanH;
@@ -94,6 +107,7 @@ s32 Layout_RowSpanCell(HtmlCell *cell, HtmlCell *row, HtmlCell *prev) {
             cell->h = row->h - cell->padding * 2;
         }
     }
+    /* Under the cell above; the row's next cell goes to the right. */
     cell->x = prev->x;
     cell->y = cell->padding + (row->y + row->penY);
     cell->penX = 0;
@@ -113,6 +127,7 @@ s32 Layout_RowSpanCell(HtmlCell *cell, HtmlCell *row, HtmlCell *prev) {
             row->cellCount++;
         }
     }
+    /* Closed at once. */
     cell->open = 0;
     if (gHtml->tableDepth != 0) {
         gHtml->tableDepth--;
@@ -122,8 +137,10 @@ s32 Layout_RowSpanCell(HtmlCell *cell, HtmlCell *row, HtmlCell *prev) {
     return 0;
 }
 
-/* After a cell with COLSPAN: the cells it covers (each continues it).
-   File 1 JP/US + File 2 only. */
+/* After a cell with COLSPAN: fills the cells it covers in its row (each carries it on). Returns 0, or -1 on an error.
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0074DC40
 s32 Layout_CellColSpan(HtmlCell *cell) {
     HtmlCell *first;
@@ -187,9 +204,11 @@ s32 Layout_CellColSpan(HtmlCell *cell) {
     return 0;
 }
 
-/* Before <TABLE>, <TR>, <TH> or <TD> (kind, HTML_CELL_*): closes what the new one
- * cannot be inside, and opens a missing <TABLE> or <TR>.
- * File 1 JP/US + File 2 only. */
+/* Runs before <TABLE>, <TR>, <TH> or <TD> (kind) to keep the table whole when a page leaves tags out: it closes what
+   the new one cannot be inside, and opens a missing <TABLE> or <TR>. Returns 0, or -1 on an error.
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0074DF60
 s32 Layout_BeforeOpen(u8 **cur, u8 *text, u8 kind) {
     HtmlCell *cell;
@@ -200,6 +219,7 @@ s32 Layout_BeforeOpen(u8 **cur, u8 *text, u8 kind) {
     cell = &gHtml->cells[i];
     switch (kind) {
     case HTML_CELL_TABLE:
+        /* A new table: close an open table or row first. */
         if (i < 2) {
             return 0;
         }
@@ -215,6 +235,7 @@ s32 Layout_BeforeOpen(u8 **cur, u8 *text, u8 kind) {
         }
         break;
     case HTML_CELL_TR:
+        /* A new row: open a table when none is open; close an open row or cell first. */
         if (i == 0) {
             Html_ClearTableAttrs();
             if (Layout_OpenCell(HTML_CELL_TABLE) < 0) {
@@ -236,6 +257,7 @@ s32 Layout_BeforeOpen(u8 **cur, u8 *text, u8 kind) {
         }
         break;
     case HTML_CELL_TH:
+        /* A new cell: open a table and a row when missing; close an open cell first. */
     case HTML_CELL_TD:
         if (i == 0) {
             Html_ClearTableAttrs();
@@ -260,9 +282,11 @@ s32 Layout_BeforeOpen(u8 **cur, u8 *text, u8 kind) {
     return 0;
 }
 
-/* Before </TABLE>, </TR>, </TH> or </TD> (kind, HTML_CELL_*): closes what is open
- * inside it, and opens a missing <TR> or <TD> (an empty table or row).
- * File 1 JP/US + File 2 only. */
+/* Runs before </TABLE>, </TR>, </TH> or </TD> (kind): closes what is still open inside it, and adds a missing <TR> or
+   <TD>, so an empty table or row still has a cell. Returns 0, or -1 on an error.
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0074E230
 s32 Layout_BeforeClose(u8 **cur, u8 *text, u8 kind) {
     HtmlCell *cell;
@@ -272,6 +296,7 @@ s32 Layout_BeforeClose(u8 **cur, u8 *text, u8 kind) {
     cell = &gHtml->cells[gHtml->curCell];
     switch (kind) {
     case HTML_CELL_TABLE:
+        /* Closing a table: add a row and a cell to an empty one, then close the cell and row. */
         if (cell->kind == HTML_CELL_TABLE && cell->first == NULL) {
             Html_ClearTrAttrs();
             if (Layout_OpenCell(HTML_CELL_TR) < 0) {
@@ -303,6 +328,7 @@ s32 Layout_BeforeClose(u8 **cur, u8 *text, u8 kind) {
         }
         break;
     case HTML_CELL_TR:
+        /* Closing a row: add a cell to an empty table, carry on cells from the row above, close the cell. */
         if (cell->kind == HTML_CELL_TABLE) {
             if (cell->first == NULL) {
                 Html_ClearTrAttrs();
@@ -328,6 +354,7 @@ s32 Layout_BeforeClose(u8 **cur, u8 *text, u8 kind) {
         }
         break;
     case HTML_CELL_TH:
+        /* Closing a cell: add a row and cell when missing. */
     case HTML_CELL_TD:
         if (cell->kind == HTML_CELL_TABLE) {
             if (cell->first == NULL) {
@@ -356,8 +383,10 @@ s32 Layout_BeforeClose(u8 **cur, u8 *text, u8 kind) {
     return 0;
 }
 
-/* Closes every open table, row and cell.
-   File 1 JP/US + File 2 only. */
+/* Closes every table, row and cell still open (at the page's end or on an error). Returns 0, or -1 on an error.
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0074E760
 s32 Html_CloseTables(u8 **cur, u8 *text) {
     u8 depth;
@@ -388,8 +417,10 @@ s32 Html_CloseTables(u8 **cur, u8 *text) {
     return 0;
 }
 
-/* Draws a cell's box and background (from the background stack).
-   File 1 JP/US + File 2 only. */
+/* Draws a cell's box and its background (the picture or colour on the stack of backgrounds).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0074F6C0
 void Layout_DrawCellBox(HtmlCell *cell) {
     HtmlCell *parent;
@@ -423,8 +454,11 @@ void Layout_DrawCellBox(HtmlCell *cell) {
     }
 }
 
-/* Skips spaces at text in a cell, but only while the cell's line is still empty and the cell is not PRE.
-   File 1 JP/US + File 2 only. */
+/* Skips the spaces at text while the cell's line is still empty and the cell is not <PRE> (text kept as typed). Returns
+   where the words start.
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0074F800
 u8 *Layout_CellSkipSpaces(u8 *text) {
     u8 byte;
@@ -437,8 +471,10 @@ u8 *Layout_CellSkipSpaces(u8 *text) {
     return text;
 }
 
-/* Layout_Rule in a cell: an <HR> (measuring: widens the cell).
-   File 1 JP/US + File 2 only. */
+/* Lays out an <HR> (a line across) in a cell; on the measuring pass it widens the cell.
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0074F890
 void Layout_CellRule(s32 center) {
     HtmlCell *cell;
@@ -489,10 +525,11 @@ void Layout_CellRule(s32 center) {
     Html_MaxU16(&cell->maxW, ind + gHtml->hrWidth);
 }
 
-/* Layout_WrapBefore in a cell: wraps before a thing of width w unless it fits
- * (or NOWRAP); moves *xPtr, *yPtr to where it goes (measuring: widens the
- * cell).
- * File 1 JP/US + File 2 only. */
+/* Before something w wide in a cell (a picture, a box): starts a new line unless it fits (or the cell is NOWRAP), and
+   moves *xPtr, *yPtr to where it goes. On the measuring pass it widens the cell.
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0074FB70
 void Layout_CellWrapBefore(u16 *xPtr, u16 *yPtr, u16 w, HtmlLine **linePtr) {
     s32 width = w;
@@ -533,8 +570,10 @@ void Layout_CellWrapBefore(u16 *xPtr, u16 *yPtr, u16 w, HtmlLine **linePtr) {
     }
 }
 
-/* Layout_SelectEnd in a cell: </SELECT>'s box (measuring: widens the cell).
-   File 1 JP/US + File 2 only. */
+/* Lays out the box of a drop-down list (</SELECT>) in a cell; on the measuring pass it widens the cell.
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0074FFA0
 void Layout_CellSelectEnd(void) {
     HtmlLine *line;
@@ -594,9 +633,10 @@ void Layout_CellSelectEnd(void) {
     }
 }
 
-/* Layout_Image in a cell: an <IMG> laid out (measuring: widens the cell)
- * and drawn.
- * File 1 JP/US + File 2 only. */
+/* Lays out an <IMG> picture in a cell and draws it; on the measuring pass it widens the cell.
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007502F0
 void Layout_CellImage(void) {
     HtmlLine *line;
@@ -652,8 +692,10 @@ void Layout_CellImage(void) {
     }
 }
 
-/* Layout_PlaceRun in a cell: lays out the run of text at the cell pen.
-   File 1 JP/US + File 2 only. */
+/* Places the run of words just laid out at the cell's pen.
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00750610
 void Layout_CellPlaceRun(HtmlLine *line) {
     HtmlCell *cell;
@@ -668,8 +710,10 @@ void Layout_CellPlaceRun(HtmlLine *line) {
     }
 }
 
-/* Layout_BreakLine in a cell.
-   File 1 JP/US + File 2 only. */
+/* Starts a new line in a cell.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007507D0
 void Layout_CellBreakLine(HtmlLine **linePtr) {
     HtmlCell *cell;
@@ -688,10 +732,12 @@ void Layout_CellBreakLine(HtmlLine **linePtr) {
     Layout_CellAlign(cell);
 }
 
-/* Lays out text in a cell (Layout_Text's cell version, from the cell's
- * pen and wrapping at the cell's width); measuring a table, only the
- * cell's least and widest widths are noted. -1: nothing to lay out.
- * File 1 JP/US + File 2 only. */
+/* Lays words out in a cell: from the cell's pen, starting a new line when the cell's width is reached. On the measuring
+   pass it only notes the cell's least and widest widths. Returns -1 when there is nothing to lay out, else 0. Two
+   spaces in a row count as one outside <PRE>.
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007508E0
 s32 Layout_CellText(u8 *text, HtmlLine **linePtr) {
     HtmlCell *cell;
@@ -703,6 +749,7 @@ s32 Layout_CellText(u8 *text, HtmlLine **linePtr) {
     pos = Layout_CellSkipSpaces(text);
     space = 0;
     indent = cell->indent;
+    /* Laying out and drawing: each letter in turn, a new line when it would not fit. */
     if (gHtml->measure != HTML_PASS_MEASURE) {
         if (*pos == 0) {
             return -1;
@@ -719,6 +766,7 @@ s32 Layout_CellText(u8 *text, HtmlLine **linePtr) {
             } else {
                 space = 0;
             }
+            /* A Japanese letter (two bytes, a whole letter wide). */
             if (gCharClass[*pos] & HTML_CHAR_SJIS_LEAD) {
                 if (cell->flags == 0 && gHtml->cellPen.wrapW < gHtml->charW + (indent + gHtml->cellPen.x)) {
                     Layout_CellBreakLine(linePtr);
@@ -726,12 +774,14 @@ s32 Layout_CellText(u8 *text, HtmlLine **linePtr) {
                 Layout_AddWideChar(&pos, &gHtml->cellPen);
                 gHtml->cellPen.lineUsed += gHtml->charW;
             } else if (*pos == HTML_CHAR_NBSP) {
+                /* A space that must not start a new line. */
                 if (gHtml->cellPen.wrapW < gHtml->halfW + (indent + gHtml->cellPen.x)) {
                     Layout_CellBreakLine(linePtr);
                 }
                 Layout_AddNbsp(&pos, &gHtml->cellPen);
                 gHtml->cellPen.lineUsed += gHtml->halfW;
             } else {
+                /* Any other letter (half as wide). */
                 if (cell->flags == 0 && gHtml->cellPen.wrapW < gHtml->halfW + (indent + gHtml->cellPen.x)) {
                     Layout_CellBreakLine(linePtr);
                     pos = Layout_CellSkipSpaces(pos);
@@ -747,6 +797,7 @@ s32 Layout_CellText(u8 *text, HtmlLine **linePtr) {
             }
         }
     } else {
+        /* Measuring: the widest letter is the least width; all of them on one line the widest. */
         for (; *pos != 0; pos++) {
             if (*pos == ' ' || *pos == '\t') {
                 if (space != 0 && !(cell->flags & HTML_FLAG_PRE)) {

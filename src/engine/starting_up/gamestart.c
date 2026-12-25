@@ -1,6 +1,9 @@
 /* BOTH GAMES | engine > starting up > gamestart.c */
-/* Game start-up, called once in the main loop's first frame (frame.c): sound driver, file
-   system and archives, ADX streams, options, the movie player, clocks and timers. */
+/* The game's start-up, run once in the main loop's first frame (run_system_frame_step, frame.c), before the player sees
+   anything: the sound driver, the file system and archives, the streamed sound, the options, the movie player, the
+   clock, the random numbers and the task list (the jobs the game runs each frame). Start with start_boot_systems.
+   Games: Both games.
+   Versions: Japanese. */
 #include "task.h"
 #include "cri.h"
 #include "sce.h"
@@ -38,8 +41,11 @@ u32 Vram_AllocBlock(u32 size);    /* GS memory block (vram.c) */
 extern u8 gFullscreenFade[0x20];
 extern u8 gAlphaFade[0x18];
 
-/* Sets up the movie player (display timing and refresh rate) and clears its work area.
-   Both games. */
+/* Gets the movie player (CRI's Sofdec) ready: clears its 0x98-byte work area and tells it the TV shows 59.94 pictures a
+   second. Runs once at start-up, from set_up_files_and_sound.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void init_movie_player(void) {
     MwsfdInitPrm prm;
 
@@ -53,13 +59,19 @@ void init_movie_player(void) {
     mwPlyInitSfdFx(&prm);
 }
 
-/* Empty function.
-   Both games. */
+/* Does nothing; the player sees nothing from it. Several screens call it while they load or fade. What it did before
+   the game was finished is not known.
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese. */
 void Loading_Request(void) {
 }
 
-/* Clears the resource table, resets the asset registry key and sets the load buffer pointers.
-   Both games. */
+/* Empties the texture cache (0x1000 bytes), sets gAssetKeyBase to -1 (none) and points the texture list at the start of
+   the work memory and the texture loading area 0x10000 bytes (64 KB) after it. Runs once at start-up.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void reset_resource_table(void) {
     memset(gTextureCache, 0, sizeof(gTextureCache));
     gAssetKeyBase = -1;
@@ -67,9 +79,11 @@ void reset_resource_table(void) {
     gTextureLoadBuffer = gOptions.workMemory + 0x10000;
 }
 
-/* clear_frame_callbacks: clear effect work.
-   Forgets the per-frame callbacks (up to eight) and clears D_0023BB2C.
-   Both games. */
+/* Forgets the jobs other code asked to run every frame (up to eight) and clears D_0023BB2C. Runs at start-up and when
+   the online screens open or close (the lobby, the collection, the lost-connection screen).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void clear_frame_callbacks(void) {
     s32 i;
 
@@ -80,8 +94,11 @@ void clear_frame_callbacks(void) {
     }
 }
 
-/* Read the clock every 20 calls.
-   Both games. */
+/* Reads the PlayStation 2's clock (date and time) once every 20 calls, counting down gCdClockCountdown. At start-up the
+   count is set to 1 first, so the clock is read at once.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void poll_cd_clock(void) {
     if (--gCdClockCountdown == 0) {
         gCdClockCountdown = 20;
@@ -89,23 +106,32 @@ void poll_cd_clock(void) {
     }
 }
 
-/* Seeds the game's and the sound's random number generators from the clock's seconds.
-   Both games. */
+/* Starts the game's and the sound's random numbers from the clock's seconds, so each start gives different ones. Runs
+   once at start-up, just after the clock is read.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void seed_random_numbers(void) {
     gRandomByte = 0;
     gRandomSeed = gCdClock.second;
     gRandomSeed2 = gCdClock.second;
 }
 
-/* Clears the task control blocks.
-   Both games. */
+/* Empties the task list (tcb_w), the jobs the game runs each frame. Runs once at start-up.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1-SYM 0x00125060
 void SchedulerInit(void) {
     memset(tcb_w, 0, sizeof(tcb_w));
 }
 
-/* Resets the game's per-start state: audio, options, per-frame callbacks, resources, timers and tasks.
-   Both games. */
+/* Puts the game in its starting state: the streamed sound, the sound volume, the saved and the session settings, the
+   texture cache, the per-frame jobs, the clock, the random numbers and the task list. Runs once at start-up, from
+   start_boot_systems.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void reset_game_start_state(void) {
     init_audio_streams();
     apply_saved_effect_gain();
@@ -114,6 +140,7 @@ void reset_game_start_state(void) {
     Loading_Request();
     reset_resource_table();
     clear_frame_callbacks();
+    /* Read the clock now (a count of 1 runs out on this call), then seed the random numbers from it. */
     gCdClockCountdown = 1;
     poll_cd_clock();
     seed_random_numbers();
@@ -121,44 +148,61 @@ void reset_game_start_state(void) {
     gRenderPassOpen = 0;
 }
 
-/* Points D_0023BB50 at the sound fall-off tables (gSoundFalloffTables).
-   Both games. */
+/* Points D_0023BB50 at the sound's fall-off tables (gSoundFalloffTables: how a sound gets quieter with distance). Runs
+   once at start-up; the value passed is not used.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Sound_SetFalloffTable(s32 unused) {
     D_0023BB50 = gSoundFalloffTables;
 }
 
-/* Reserves 0x2000 bytes of GS memory for the font's glyphs.
-   Both games. */
+/* Reserves 0x2000 bytes (8 KB) of the graphics chip's memory for the font's letters. Runs once at start-up.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void alloc_font_texture_resource(void) {
     gOptions.fontTbp = Vram_AllocBlock(0x2000);
 }
 
-/* Empty function.
-   Both games. */
+/* Does nothing. Runs once at start-up; the value passed is not used.
+   Games: Both games.
+   Versions: Japanese. */
 void func_001B28B0(s32 unused) {
 }
 
-/* Empty function.
-   Both games. */
+/* Does nothing. Runs at start-up and after every frame (service_after_frame).
+   Games: Both games.
+   Versions: Japanese. */
 void func_001B28A0(void) {
 }
 
-/* Clears the full-screen fade's state (gFullscreenFade) to zero.
-   Both games. */
+/* Clears the full-screen fade (gFullscreenFade, 0x20 bytes), so no fade to or from black is under way. The fade code
+   and the network screens run it when they stop a fade.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void clear_fullscreen_fade(void) {
     memset(gFullscreenFade, 0, sizeof(gFullscreenFade));
 }
 
-/* Clears both fades: the area fade (gAlphaFade) and the full-screen fade (clear_fullscreen_fade).
-   Both games. */
+/* Clears both fades: the fade over part of the screen (gAlphaFade) and the full-screen one. Runs at start-up and when
+   the online screens reset their fade (FrontEnd_ClearFade).
+   Name: worked out from what it does (first given by the PAL server project's labels).
+   Games: Both games.
+   Versions: Japanese. */
 // src: PAL-SERVER 0x001B3720 GUESS (confidence: low)
 void clear_fade_work(void) {
     memset(gAlphaFade, 0, sizeof(gAlphaFade));
     clear_fullscreen_fade();
 }
 
-/* Starts the game's systems at boot: audio, disc error handling, resources, fonts and the fades (clear_fade_work).
-   Both games. */
+/* Starts the game's systems at power-on: the sound and its sound banks, the files and the streamed sound, the starting
+   state (reset_game_start_state), room for the font in the graphics chip's memory, and the fades. Runs once, in the
+   main loop's first frame (run_system_frame_step), before the first picture.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void start_boot_systems(void) {
     init_engine_audio_and_banks();
     set_up_files_and_sound();
@@ -170,12 +214,17 @@ void start_boot_systems(void) {
     clear_fade_work();
 }
 
-/* Reads font file n (the top bit is dropped) into the work area, makes it the font and resets the text settings.
-   Both games. */
+/* Reads font file n (its top bit is dropped) into the work memory, 0xA0000 bytes (640 KB) in, makes it the font the
+   text is drawn with and resets the text settings. The web browser runs it when it opens and on its first page.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void load_font_file(u32 n) {
     u32 id = n & 0x7FFFFFFF;
     u8 *buf = (u8 *)(gOptions.workMemory + 0xA0000);
 
+    /* Only when the file was read: give the font 0x400 bytes of letter list and its place in the graphics chip's
+       memory. */
     if (gfx_decode_image_dispatch(D_00216C20[id], buf, 1, 0) > 0) {
         set_up_main_list_in_own_memory(id, buf, 0x400, gOptions.fontTbp);
         begin_immediate_text_list();

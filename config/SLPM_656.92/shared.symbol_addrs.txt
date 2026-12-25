@@ -31,15 +31,23 @@ sceCdGetError = 0x00101B08; // type:func
 sceCdBreak = 0x00101BA0; // type:func
 sceCdMmode = 0x00101C58; // type:func
 sceCdReadClock = 0x00101D28; // type:func
-test_VU0_status_nibble_is_one = 0x00101E20; // type:func
+// src: BEHAVIOUR vi29's low four bits = 1: running, no D/T/force stop
+is_VU0_running = 0x00101E20; // type:func
+// src: BEHAVIOUR libdev's VU0 reset: it sets VU0's reset switch (vi28 bit 1, the PS2 manual's RS0), as sceDevVu1Reset does for VU1
 sceDevVu0Reset = 0x00101E38; // type:func
-read_VU_control_vi28_bit_two = 0x00101F60; // type:func
-read_VU_control_vi28_bit_three = 0x00101F70; // type:func
+// src: BEHAVIOUR libdev's sceDevVu1GetDBit with VU0's switch (vi28 bit 2, the PS2 manual's DE0)
+sceDevVu0GetDBit = 0x00101F60; // type:func
+// src: BEHAVIOUR libdev's sceDevVu1GetTBit with VU0's switch (vi28 bit 3, TE0)
+sceDevVu0GetTBit = 0x00101F70; // type:func
 classify_VU0_status = 0x00101F80; // type:func
-vcallmsr_at_address = 0x00101FC0; // type:func
-read_low16_VU_control_vi26 = 0x00101FD0; // type:func
-save_VU0_vector_and_selected_control_context_unless_running_predicate_candidate = 0x00101FE0; // type:func
-restore_VU0_vector_and_selected_control_context_unless_running_predicate_candidate = 0x00102150; // type:func
+// src: BEHAVIOUR libdev's sceDevVu1Exec for VU0 (start address in vi27, then vcallmsr)
+sceDevVu0Exec = 0x00101FC0; // type:func
+// src: BEHAVIOUR VU0's next program place, vi26 (the PS2 manual's TPC)
+sceDevVu0GetTpc = 0x00101FD0; // type:func
+// src: BEHAVIOUR saves vf0-31, vi0-15 and vi16-18/20-22 unless VU0 is running
+save_VU0_state = 0x00101FE0; // type:func
+// src: BEHAVIOUR puts back the saved state except vi17 unless VU0 is running
+restore_VU0_state = 0x00102150; // type:func
 sceVuCheckBusy = 0x001022B8; // type:func
 sceVu0MemWriteQ = 0x001022E8; // type:func
 sceVu0MemReadQ = 0x00102328; // type:func
@@ -154,7 +162,8 @@ _b2d = 0x001089B8; // type:func
 _d2b = 0x00108B50; // type:func
 _ratio = 0x00108CD8; // type:func
 _mprec_log10 = 0x00108DA8; // type:func
-Newlib_OpenR = 0x00108E18; // type:func
+// src: MH1-SYM 0x0019EED0 (paired place; and newlib's _open_r shape: clears errno, calls the open routine, keeps a failure's errno; Newlib_FopenR calls it)
+_open_r = 0x00108E18; // type:func
 _printf_r = 0x00108E78; // type:func
 printf = 0x00108ED8; // type:func
 qsort = 0x00108F48; // type:func
@@ -263,11 +272,13 @@ sceGsSetDefLoadImage = 0x00113448; // type:func
 sceGsExecLoadImage = 0x00113630; // type:func
 sceGsSyncVCallback = 0x001137B0; // type:func
 setD3_CHCR = 0x00113850; // type:func
-write_ipu_to_dma_control_under_interrupt_and_dma_enable_guard_candidate = 0x001138C8; // type:func
+// src: MH1-SYM main 0x001A9F70 setD4_CHCR (by place: File 1 + 0x96610, after setD3_CHCR); Sony's private copy in libipu's DMA part, suffixed because sfmpvps2.c's copy holds the plain name
+setD4_CHCR_IpuDma = 0x001138C8; // type:func
 sceIpuStopDMA = 0x00113940; // type:func
 sceIpuRestartDMA = 0x00113A28; // type:func
 sceIpuSync = 0x00113B78; // type:func
-write_ipu_to_dma_control_for_initialization_with_interrupt_guard_candidate = 0x00113BE0; // type:func
+// src: MH1-SYM main 0x001AA288 setD4_CHCR (by place: File 1 + 0x96610, before sceIpuInit); Sony's private copy beside sceIpuInit, suffixed because sfmpvps2.c's copy holds the plain name
+setD4_CHCR_IpuInit = 0x00113BE0; // type:func
 sceIpuInit = 0x00113C58; // type:func
 SetGsCrt = 0x00113EE0; // type:func
 _Exit = 0x00113F00; // type:func
@@ -479,7 +490,8 @@ sceSifSyncIop = 0x0011C918; // type:func
 sceSifRebootIop = 0x0011C968; // type:func
 SetTLBHandler = 0x0011CA78; // type:func
 SetDebugHandler = 0x0011CAD8; // type:func
-Copy_kernel_wrapper_candidate_0011CBE0 = 0x0011CB60; // type:func
+// src: CFE-SYM main 0x00112E20 Copy (by place: File 1 - 0x9DC0, before kCopy and setup); Syphon Filter's decomp calls this first copy Copy_void
+Copy = 0x0011CB60; // type:func
 GetEntryAddress = 0x0011CBA8; // type:func
 setup = 0x0011CBB8; // type:func
 InitTLBFunctions = 0x0011CBC8; // type:func
@@ -493,22 +505,28 @@ D_0011D280 = 0x0011D200;
 DIntr = 0x0011D320; // type:func
 EIntr = 0x0011D378; // type:func
 supplement_crt0 = 0x0011D390; // type:func
-Copy_kernel_wrapper_candidate_0011D468 = 0x0011D3E8; // type:func
-copy_whole_words_for_kernel_syscall_table_discovery = 0x0011D3F8; // type:func
+// src: SYPHON Copy_void_2 (Sony's Copy, the second private copy: CFE-SYM main 0x001136A8 Copy at the same place)
+Copy_void_2 = 0x0011D3E8; // type:func
+// src: SYPHON kCopy_void_2 (Sony's kCopy, the second private copy: CFE-SYM main 0x001136B8 kCopy at the same place)
+kCopy_void_2 = 0x0011D3F8; // type:func
 kFindAddress = 0x0011D430; // type:func
 FindAddress = 0x0011D470; // type:func
 GetSystemCallEntry = 0x0011D480; // type:func
 InitSystemCallTableAddress = 0x0011D4B8; // type:func
-SetSyscall_kernel_wrapper_candidate_0011D638 = 0x0011D5B8; // type:func
+// src: SYPHON setup_void_2 (Sony's setup, the second private copy: CFE-SYM main 0x00113878 setup at the same place)
+setup_void_2 = 0x0011D5B8; // type:func
 _InitSys = 0x0011D5C8; // type:func
 setup_void_3 = 0x0011D620; // type:func
 Copy_void_3 = 0x0011D630; // type:func
 GetEntryAddress_void_2 = 0x0011D678; // type:func
 PatchIsNeeded = 0x0011D688; // type:func
 InitExecPS2 = 0x0011D6F0; // type:func
-Copy_kernel_wrapper_candidate_0011D820 = 0x0011D7A0; // type:func
-copy_bytes_forward_for_original_exec_argument_service = 0x0011D7B0; // type:func
-SetSyscall_kernel_wrapper_candidate_0011D860 = 0x0011D7E0; // type:func
+// src: SYPHON Copy_void_4 (Sony's Copy, the fourth private copy, in exit.o: CFE-SYM main 0x00113A60 Copy at the same place)
+Copy_void_4 = 0x0011D7A0; // type:func
+// src: SYPHON kCopy_void_4 (Sony's kCopy, the fourth private copy, in exit.o: CFE-SYM main 0x00113A70 kCopy at the same place)
+kCopy_void_4 = 0x0011D7B0; // type:func
+// src: SYPHON setup_void_4 (Sony's setup, the fourth private copy, in exit.o: CFE-SYM main 0x00113AA0 setup at the same place)
+setup_void_4 = 0x0011D7E0; // type:func
 SetArg = 0x0011D7F0; // type:func
 TerminateLibrary = 0x0011D908; // type:func
 ExecPS2 = 0x0011D910; // type:func
@@ -566,9 +584,12 @@ sceSifAddRebootNotifyHandler = 0x0011F380; // type:func
 sceSifRemoveRebootNotifyHandler = 0x0011F438; // type:func
 sceSifExecNotifyHandler = 0x0011F490; // type:func
 __ieee754_atan2 = 0x0011F538; // type:func
-Math_AcosKernel = 0x0011F878; // type:func
-Math_AsinfImpl = 0x0011FE80; // type:func
-Math_Atan2Kernel = 0x001201A0; // type:func
+// src: BEHAVIOUR (newlib e_log.c's code byte for byte: the natural logarithm; log calls it)
+__ieee754_log = 0x0011F878; // type:func
+// src: BEHAVIOUR (newlib e_sqrt.c's code: the square root; sqrt calls it)
+__ieee754_sqrt = 0x0011FE80; // type:func
+// src: BEHAVIOUR (fdlibm's float arc cosine, libgcc_2.c; acosf calls it)
+__ieee754_acosf = 0x001201A0; // type:func
 __ieee754_atan2f = 0x001205C8; // type:func
 __ieee754_rem_pio2f = 0x001207A8; // type:func
 Math_Sqrtf = 0x00120B58; // type:func
@@ -786,11 +807,13 @@ adxm_SleepThread = 0x0012AD98; // type:func
 adxm_ResumeThread = 0x0012ADB0; // type:func
 adxm_SuspendThread = 0x0012AE18; // type:func
 adxm_SetupSafeThrd = 0x0012AE78; // type:func
-create_start_and_prioritize_cri_worker_12abf8_candidate = 0x0012AF20; // type:func
+// src: DW4 src/cri/adxps2.c adxm_SetupUsrVsyncThrd
+adxm_SetupUsrVsyncThrd = 0x0012AF20; // type:func
 adxm_SetupVsyncThrd = 0x0012AFA8; // type:func
 adxm_SetupFsThrd = 0x0012B030; // type:func
 adxm_SetupMwIdleThrd = 0x0012B0B8; // type:func
-create_start_prioritize_cri_worker_12af60_return_other_worker_id_candidate = 0x0012B150; // type:func
+// src: DW4 src/cri/adxps2.c adxm_SetupUsrIdleThrd
+adxm_SetupUsrIdleThrd = 0x0012B150; // type:func
 adxm_IsSetupThrdEx = 0x0012B1F0; // type:func
 ADXM_ExecSvrAll = 0x0012B290; // type:func
 ADXM_IsSetupThrd = 0x0012B2D0; // type:func
@@ -816,7 +839,8 @@ ADXM_WaitVsync = 0x0012BD00; // type:func
 ADXPS2_ExecServerEx = 0x0012BD38; // type:func
 expand_legacy_four_word_CRI_worker_configuration_and_initialize = 0x0012BD80; // type:func
 ADXPS2_ExecServerLocked = 0x0012BDF8; // type:func
-initialize_extended_six_worker_cri_configuration_on_first_reference_candidate = 0x0012BE90; // type:func
+// src: DW4 src/cri/adxps2.c ADXM_SetupThrdEx
+ADXM_SetupThrdEx = 0x0012BE90; // type:func
 ADXM_ShutdownThrdEx = 0x0012C048; // type:func
 set_htci_and_dvci_debug_level = 0x0012C160; // type:func
 ADXPS2_SetupVoice = 0x0012C188; // type:func
@@ -1131,8 +1155,10 @@ SRD_Break = 0x00137528; // type:func
 srd_check_dvd_error = 0x00137590; // type:func
 srd_exec_dvd = 0x00137690; // type:func
 srd_exec_hst = 0x00137860; // type:func
+SRD_IsExecute = 0x00137A30; // type:func
 SRD_ExecServer = 0x00137A40; // type:func
 SRD_GetDevTypeNow = 0x00137B30; // type:func
+SRD_GetErrCode = 0x00137B40; // type:func
 SRD_WaitForExecServer = 0x00137B50; // type:func
 SRD_SetError = 0x00137C98; // type:func
 SRD_GetReadStatusDvd = 0x00137CA8; // type:func
@@ -1286,7 +1312,8 @@ ps2rna_sndcbf = 0x0013DCC0; // type:func
 PS2RNA_Init = 0x0013DF78; // type:func
 // src: CFE-SYM identical code; MH1-SYM 0x002103A8 has the same name (f1 main 0013E2A8, f2 main 0013E228; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name PS2RNA_SendOutMode
 PS2RNA_RestoreIopSnd = 0x0013E228; // type:func
-initialize_remote_PS2RNA_service_through_RPC_0c_candidate = 0x0013E258; // type:func
+// src: MH1-SYM 0x002103D8 (the same place in CRI's ps2_rna.c, between PS2RNA_RestoreIopSnd and PS2RNA_FinishIopSnd; it sends request 12, FinishIopSnd 13)
+PS2RNA_InitIopSnd = 0x0013E258; // type:func
 PS2RNA_FinishIopSnd = 0x0013E280; // type:func
 // src: CFE-SYM identical code; MH1-SYM 0x00210440 has the same name (f1 main 0013E328, f2 main 0013E2A8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name PS2RNA_StartAux
 PS2RNA_SetupDolby = 0x0013E2A8; // type:func
@@ -1542,11 +1569,15 @@ CFT_Finish = 0x00148EC0; // type:func
 CFT_GetVersionStr = 0x00148EC8; // type:func
 CFT_SetMaxAlpha = 0x00148ED8; // type:func
 CFT_GetMaxAlpha = 0x00148F00; // type:func
-CFT_Ycc420rgbToArgb8888 = 0x00148F20; // type:func
-empty_original_split_plane_auxiliary_output_hook_candidate = 0x00148F48; // type:func
+// src: MH1-SYM 0x001BDC00 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfx_InitLibWork calls it once at start-up)
+CFT_InitYcc420plnToArgb8888 = 0x00148F20; // type:func
+// src: MH1-SYM 0x001BDC28 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfxcnv_CnvOpeqYcc420plnToY84C44 calls it)
+CFT_Ycc420plnToY84C44 = 0x00148F48; // type:func
 CFT_Argb420ToArgb8 = 0x00148F60; // type:func
-empty_original_second_partition_conversion_hook_candidate = 0x00148F70; // type:func
-CFT_Ycc420plnToA256V = 0x00148F78; // type:func
+// src: MH1-SYM 0x001BDC50 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfxcnv_CnvAlphFulYcc420plnToArgb8888 calls it when there is no table)
+CFT_Ycc420plnToA256V = 0x00148F70; // type:func
+// src: MH1-SYM 0x001BDC58 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfxcnv_CnvAlphFulYcc420plnToArgb8888 calls it with a table)
+CFT_Ycc420plnToA256UserTable = 0x00148F78; // type:func
 CFT_Ycc420plnToZ16 = 0x00148F80; // type:func
 CFT_Ycc420plnToZ32 = 0x00148F88; // type:func
 CFT_Argb8888mbToZ32 = 0x00148F98; // type:func
@@ -2057,10 +2088,14 @@ MWSTM_ReqStop = 0x00164398; // type:func
 MWSTM_GetStat = 0x001643E8; // type:func
 SFADXT_IsHeader = 0x00164400; // type:func
 SFADXT_IsEndcode = 0x00164460; // type:func
-MWSFD_set_child_ADXT_output_pan_adapter_candidate = 0x001644A0; // type:func
-MWSFD_get_child_ADXT_output_pan_adapter_candidate = 0x001644C0; // type:func
-MWSFD_set_child_ADXT_output_volume_adapter_candidate = 0x001644E0; // type:func
-MWSFD_get_child_ADXT_output_volume_adapter_candidate = 0x00164500; // type:func
+// src: MH1-SYM main 0x001D9278 (by place: File 1 + 0x74D58, the same order and sizes); DW4's sfadx.c has the same name and code
+SFADXT_SetOutPan = 0x001644A0; // type:func
+// src: MH1-SYM main 0x001D9298 (by place: File 1 + 0x74D58); DW4's sfadx.c has the same name and code
+SFADXT_GetOutPan = 0x001644C0; // type:func
+// src: MH1-SYM main 0x001D92B8 (by place: File 1 + 0x74D58); DW4's sfadx.c has the same name and code
+SFADXT_SetOutVol = 0x001644E0; // type:func
+// src: MH1-SYM main 0x001D92D8 (by place: File 1 + 0x74D58); DW4's sfadx.c has the same name and code
+SFADXT_GetOutVol = 0x00164500; // type:func
 SFADXT_SetSpeed = 0x00164520; // type:func
 SFD_SetAdxtPara = 0x001645C0; // type:func
 SFADXT_Init = 0x00164618; // type:func
@@ -2073,7 +2108,8 @@ sfadxt_PutDataChunk = 0x00164860; // type:func
 sfadxt_CopyData = 0x001648E8; // type:func
 sfadxt_AdjustSync = 0x001649A0; // type:func
 sfadxt_AdjDiscard = 0x00164C00; // type:func
-Sofdec_audio_insert_zero_encoded_blocks_through_ADXT_child_candidate = 0x00164C88; // type:func
+// src: MH1-SYM main 0x001D9A60 (by place: File 1 + 0x74D58); DW4's sfadx.c has the same name and code
+sfadxt_InsertSilence = 0x00164C88; // type:func
 sfadxt_ExcludeHdr = 0x00164CA8; // type:func
 sfadxt_SearchAlign = 0x00164D60; // type:func
 sfadxt_ExcludeSilence = 0x00164E80; // type:func
@@ -2089,14 +2125,16 @@ sfadxt_SetTermDst = 0x001652D0; // type:func
 sfadxt_SetAdxtHd = 0x001652F0; // type:func
 sfadxt_IsEndDecinfo = 0x001653A8; // type:func
 sfadxt_SetSvrFreq = 0x001653D0; // type:func
-Sofdec_audio_create_or_reuse_ADXT_and_install_child_interface_candidate = 0x00165438; // type:func
+// src: MH1-SYM main 0x001DA210 (by place: File 1 + 0x74D58); DW4's sfadx.c has the same name and code
+SFADXT_Create = 0x00165438; // type:func
 sfadxt_InitInf = 0x00165590; // type:func
 sfadxt_CreateEx = 0x00165748; // type:func
 sfadxt_RestoreAdxtHn = 0x001657B8; // type:func
 sfadxt_SetTimeFn = 0x001657C8; // type:func
 sfadxt_GetTime = 0x00165808; // type:func
 sfadxt_GetTimeTst = 0x001658C8; // type:func
-Sofdec_audio_release_or_save_ADXT_and_destroy_write_SJ_candidate = 0x00165970; // type:func
+// src: MH1-SYM main 0x001DA748 (by place: File 1 + 0x74D58); DW4's sfadx.c has the same name and code
+SFADXT_Destroy = 0x00165970; // type:func
 sfadxt_DestroySub = 0x00165A40; // type:func
 sfadxt_SaveAdxtHn = 0x00165A60; // type:func
 SFADXT_Start = 0x00165A78; // type:func
@@ -5049,9 +5087,10 @@ utytmr_unit = 0x00215F80;
 D_00211F08 = 0x00215F88;
 S5432 = 0x00215FA0;
 D_00211F30 = 0x00215FB0;
-D_00211F60 = 0x00215FE0;
+pad2_started = 0x00215FE0;
 dat_0048B260 = 0x00215FF0;
-D_002122B8 = 0x00216338;
+// src: BEHAVIOUR (1 once sceDbcInit has started libdbc; sceDbcEnd clears it)
+dbc_started = 0x00216338;
 gModelPktSteps = 0x00216340;
 gVu1ProgLayouts = 0x00216360;
 D_002122E4 = 0x00216364;
@@ -5171,8 +5210,8 @@ D_002167F0 = 0x0021BF10;
 D_00216820 = 0x0021BF40;
 // src: BEHAVIOUR bootinit.c: background colour presets (r, g, b)
 gBackgroundColourPresets = 0x0021BF70;
-f2_D_0021BFA0 = 0x0021BFA0;
-D_002168A0 = 0x0021BFC0;
+gLoadingSprite = 0x0021BFA0;
+gLoadingSpriteAgain = 0x0021BFC0;
 D_002168C0 = 0x0021C160;
 D_002168C4 = 0x0021C164;
 D_002168C8 = 0x0021C168;
@@ -5211,11 +5250,11 @@ gIconLightColours2 = 0x0021D040;
 gIconAmbient2 = 0x0021D070;
 gConfig = 0x0021D090;
 D_002176D2 = 0x0021D092;
-D_002176D3 = 0x0021D093;
-D_002176D4 = 0x0021D094;
+gConfigDateNotation = 0x0021D093;
+gConfigLanguage = 0x0021D094;
 D_002176D5 = 0x0021D095;
-D_002176D6 = 0x0021D096;
-D_002176D7 = 0x0021D097;
+gConfigSummerTime = 0x0021D096;
+gConfigTimeNotation = 0x0021D097;
 gRomName = 0x0021D098;
 f2_D_0021D280 = 0x0021D280;
 f2_D_0021D2B0 = 0x0021D2B0;
@@ -6042,8 +6081,8 @@ gPaletteNotOneRowMsg = 0x0022A540;
 gPaletteBitDepthMsg = 0x0022A580;
 // src: BEHAVIOUR its text: "Not supported texture bit depth @flPS2ConvertTextureFromContext"; printed for a pixel format the function cannot convert
 gTextureBitDepthMsg = 0x0022A5C0;
-D_00223AC0 = 0x0022A600;
-D_00223AD0 = 0x0022A610;
+kLogFilePath = 0x0022A600;
+kLogFileHeading = 0x0022A610;
 D_00223AF0 = 0x0022A630;
 D_00223B30 = 0x0022A670;
 // src: STRING the string reads "This is not BMP image. @plCreateContextFromBMPImage"
@@ -7492,8 +7531,8 @@ D_00239D1C = 0x002491E4;
 D_00239CAC = 0x002491E8;
 D_00239D44 = 0x002491F0;
 D_00239DA0 = 0x002491F4;
-D_00239D40 = 0x002491F8;
-D_00239D48 = 0x002491FC;
+kFovWhenZero = 0x002491F8;
+kAspect4By3 = 0x002491FC;
 D_00239E08 = 0x00249204;
 D_00239D38 = 0x00249208;
 D_00239D24 = 0x00249210;
@@ -7535,7 +7574,7 @@ D_00239EB0 = 0x00249348;
 D_00239EB4 = 0x0024934C;
 // src: BEHAVIOUR anim.c: flSetMotionEx and bind_motion_offsets_to_nodes store the handle of the motion being set, flSetMotionExSub gives it to each node
 gCurrentMotionHandle = 0x00249380;
-D_00239F04 = 0x00249384;
+gLogNeedsHeading = 0x00249384;
 // src: BEHAVIOUR input.c: -1 opens port 1 only, 0 every port of a multitap
 gPadOpenMode = 0x00249388;
 D_00239F10 = 0x00249390;
@@ -7582,7 +7621,7 @@ D_0023A0E0 = 0x00249628;
 D_0023A0E8 = 0x00249630;
 D_0023A0F0 = 0x00249638;
 D_0023A148 = 0x00249690;
-D_0023A458 = 0x002496C0;
+gPuzzleGuideFrame = 0x002496C0;
 D_0023A45A = 0x002496C2;
 D_0023A45C = 0x002496C4;
 D_0023A45E = 0x002496C6;
@@ -7628,16 +7667,16 @@ D_0023AFF0 = 0x00249FF0;
 D_0023AFF8 = 0x00249FF8;
 D_0023B018 = 0x0024A010;
 D_0023B028 = 0x0024A020;
-D_0023B078 = 0x0024A050;
-D_0023B080 = 0x0024A058;
-D_0023B088 = 0x0024A060;
+gGiantBeeAttackChoosers = 0x0024A050;
+gGiantBeeBobFrames = 0x0024A058;
+gGiantBeeBobSpeeds = 0x0024A060;
 D_0023B1A8 = 0x0024A1B0;
 D_0023B208 = 0x0024A210;
 D_0023B218 = 0x0024A220;
 D_0023B21A = 0x0024A222;
-D_0023B248 = 0x0024A248;
-D_0023B260 = 0x0024A260;
-D_0023B268 = 0x0024A268;
+gSeveredArmsAttackSteps = 0x0024A248;
+gSeveredArmsShakes = 0x0024A260;
+gSeveredArmsHitShape = 0x0024A268;
 // src: BEHAVIOUR indexed by character number for computer partners in the weight function
 gPartnerWeights = 0x0024A280;
 D_0023B2A8 = 0x0024A2B0;
@@ -7664,25 +7703,34 @@ D_0023B5A8 = 0x0024A7E8;
 D_0023B5A9 = 0x0024A7E9;
 D_0023B5AC = 0x0024A7EC;
 D_0023B5AD = 0x0024A7ED;
-D_0023B5F8 = 0x0024A838;
+gUrlSchemeList = 0x0024A838;
 gHtmlLabelInit = 0x0024A840;
 D_0023B604 = 0x0024A844;
 D_0023B606 = 0x0024A846;
 gHeadingSizes = 0x0024A848;
 D_0023B620 = 0x0024A850;
 gCountdownDigits = 0x0024A858;
-D_0023B790 = 0x0024A9C0;
-D_0023B798 = 0x0024A9C8;
-D_0023B79C = 0x0024A9CC;
-D_0023B7A0 = 0x0024A9D0;
+// src: MH1
+power = 0x0024A9C0;
+// src: MH1
+dic_fd = 0x0024A9C8;
+// src: MH1
+dic_rw = 0x0024A9CC;
+// src: MH1
+entry2code = 0x0024A9D0;
 D_0023B7A4 = 0x0024A9D4;
-D_0023B7A8 = 0x0024A9D8;
+// src: MH1
+kouho_head = 0x0024A9D8;
 D_0023B7AA = 0x0024A9DA;
-D_0023B7B0 = 0x0024A9E0;
-D_0023B7B4 = 0x0024A9E4;
+// src: MH1
+first_init_5 = 0x0024A9E0;
+// src: MH1
+roman_japan = 0x0024A9E4;
 D_0023B7B8 = 0x0024A9E8;
-D_0023B7BC = 0x0024A9EC;
-D_0023B7C0 = 0x0024A9F0;
+// src: MH1
+kana_buf_size = 0x0024A9EC;
+// src: MH1
+lock_mode = 0x0024A9F0;
 D_0023B7C8 = 0x0024A9F8;
 D_0023B800 = 0x0024AA20;
 encrypt_str = 0x0024AA28;
@@ -7910,8 +7958,8 @@ gUsbKbLibStarted = 0x0024AED0;
 gUsbKbSetUp = 0x0024AED4;
 // src: BEHAVIOUR usbkb.c: the result of the last sceUsbKbSync
 gUsbKbLastResult = 0x0024AEDC;
-D_0023BCA0 = 0x0024AEE0;
-D_0023BCA4 = 0x0024AEE4;
+gUsbKbReadMode = 0x0024AEE0;
+gUsbKbLayout = 0x0024AEE4;
 gBrowserKeepAccount = 0x0024AEF8;
 // src: BEHAVIOUR the message backdrop's colour key now (a kind-2 message action): Backdrop_RememberColourKey sets it, Backdrop_UpdateColour reads it (read-names)
 gBackdropColourKey = 0x0024AEFC;
@@ -7982,13 +8030,13 @@ D_0023BE30 = 0x0024AFE0;
 D_0023BE31 = 0x0024AFE1;
 D_0023BCB8 = 0x0024AFE4;
 D_0023BCBC = 0x0024AFE8;
-D_0023BCC0 = 0x0024AFEC;
-D_0023BCC4 = 0x0024AFF0;
-D_0023BCC8 = 0x0024AFF4;
+gGlowPass = 0x0024AFEC;
+gSortedPartArea = 0x0024AFF0;
+gSortedPartCount = 0x0024AFF4;
 D_0023BCD0 = 0x0024AFFC;
 // src: BEHAVIOUR queue_drop_shadow adds up to 16 drop shadows; Shadow_DrawQueued draws them and clears it (read-names)
 gShadowQueueCount = 0x0024B000;
-D_0023BCD8 = 0x0024B008;
+gShadowBackFaces = 0x0024B008;
 // src: BEHAVIOUR where the next GS register goes in the shadow packet: Shadow_DrawQueued starts it in the work memory, PutGsReg writes there and moves it on (read-names)
 gShadowPacketPos = 0x0024B028;
 D_0023BD00 = 0x0024B030;
@@ -8053,8 +8101,10 @@ D_0023BF2C = 0x0024B184;
 gLoopIndex = 0x0024B188;
 D_0023BF34 = 0x0024B18C;
 D_0023BF38 = 0x0024B190;
-D_0023BF3C = 0x0024B194;
-D_0023BF40 = 0x0024B198;
+// src: BEHAVIOUR how many of gLowZombies are used: low_detail_zombie_f1.c counts it up to 32
+gLowZombieCount = 0x0024B194;
+// src: BEHAVIOUR how many of gCrowdFigures are used: crowd_figures_f1.c counts it up to 32
+gCrowdFigureCount = 0x0024B198;
 // src: BEHAVIOUR gamedecl.h comment 'objects placed'; Grid_SetUpRoom increments it and Grid_ClearAll clears it
 gRoomObjectsPlaced = 0x0024B1A4;
 // src: BEHAVIOUR objects.c comment 'objects are on'; Grid_LoadGrid sets it, Grid_ClearAll clears it, Grid_BuildBlockedGrid tests it
@@ -8087,8 +8137,8 @@ D_0023BFC8 = 0x0024B238;
 D_0023BFCC = 0x0024B23C;
 // src: BEHAVIOUR files_and_map.c comment 'the files screen's background' (FileBg *); func_006A5A30 loads it
 gFilesBackground = 0x0024B244;
-D_0023BFD8 = 0x0024B248;
-D_0023BFDC = 0x0024B24C;
+gSeveredArmsDeadMotions = 0x0024B248;
+gSeveredArmsPutAwayMotions = 0x0024B24C;
 D_0023BFE0 = 0x0024B250;
 // src: BEHAVIOUR the Thanatos files set it to Math_SafeSqrt(gThanatosDx * gThanatosDx + gThanatosDz * gThanatosDz)
 gThanatosDistance = 0x0024B254;
@@ -8152,60 +8202,96 @@ gBrowserTopMode = 0x0024B394;
 D_0023C0CC = 0x0024B398;
 gNetFadeRunning = 0x0024B39C;
 D_0023C0D8 = 0x0024B3A0;
-D_0023C0F0 = 0x0024B3A8;
+// src: MH1
+im_state = 0x0024B3A8;
 D_0023C0F4 = 0x0024B3AC;
 D_0023C0F8 = 0x0024B3B0;
 D_0023C0FC = 0x0024B3B4;
 D_0023C100 = 0x0024B3B8;
 D_0023C104 = 0x0024B3BC;
 D_0023C108 = 0x0024B3C0;
-D_0023C10C = 0x0024B3C4;
-D_0023C110 = 0x0024B3C8;
-D_0023C114 = 0x0024B3CC;
-D_0023C118 = 0x0024B3D0;
+gAskRomDictionarySize = 0x0024B3C4;
+gAskRomDictionaryAddress = 0x0024B3C8;
+// src: MH1
+learn_on = 0x0024B3CC;
+// src: MH1
+sel_job = 0x0024B3D0;
 D_0023C11C = 0x0024B3D4;
-D_0023C120 = 0x0024B3D8;
-D_0023C124 = 0x0024B3DC;
-D_0023C128 = 0x0024B3E0;
-D_0023C12C = 0x0024B3E4;
-D_0023C130 = 0x0024B3E8;
-D_0023C134 = 0x0024B3EC;
+// src: MH1
+cur_len = 0x0024B3D8;
+// src: MH1
+cur_pos = 0x0024B3DC;
+// src: MH1
+gaku_mode = 0x0024B3E0;
+// src: MH1
+suji_mode = 0x0024B3E4;
+// src: MH1
+entry2upd = 0x0024B3E8;
+// src: MH1
+old_suji = 0x0024B3EC;
 D_0023C138 = 0x0024B3F0;
-D_0023C13C = 0x0024B3F4;
-D_0023C140 = 0x0024B3F8;
-D_0023C144 = 0x0024B3FC;
-D_0023C148 = 0x0024B400;
-D_0023C14C = 0x0024B404;
-D_0023C150 = 0x0024B408;
-D_0023C154 = 0x0024B40C;
-D_0023C158 = 0x0024B410;
-D_0023C15C = 0x0024B414;
-D_0023C160 = 0x0024B418;
-D_0023C164 = 0x0024B41C;
+// src: MH1
+old_temp = 0x0024B3F4;
+// src: MH1
+page_top = 0x0024B3F8;
+// src: MH1
+mainlower = 0x0024B3FC;
+// src: MH1
+mainupper = 0x0024B400;
+// src: MH1
+temp_updated = 0x0024B404;
+// src: MH1
+temp_end = 0x0024B408;
+// src: MH1
+temp_top = 0x0024B40C;
+// src: MH1
+temp_page = 0x0024B410;
+// src: MH1
+freelist = 0x0024B414;
+// src: MH1
+henkan_mode = 0x0024B418;
+// src: MH1
+ikkatsu_mode = 0x0024B41C;
 D_0023C168 = 0x0024B420;
-D_0023C16C = 0x0024B424;
-D_0023C170 = 0x0024B428;
-D_0023C174 = 0x0024B42C;
-D_0023C178 = 0x0024B430;
-D_0023C17C = 0x0024B434;
-D_0023C180 = 0x0024B438;
+// src: MH1
+e_khstr = 0x0024B424;
+// src: MH1
+gun_nkh = 0x0024B428;
+// src: MH1
+gun_num = 0x0024B42C;
+// src: MH1
+top_kh = 0x0024B430;
+// src: MH1
+kwin_len = 0x0024B434;
+// src: MH1
+free_univ = 0x0024B438;
 D_0023C184 = 0x0024B43C;
 D_0023C188 = 0x0024B440;
-D_0023C18C = 0x0024B444;
-D_0023C190 = 0x0024B448;
-D_0023C194 = 0x0024B44C;
-D_0023C198 = 0x0024B450;
-D_0023C19C = 0x0024B454;
-D_0023C1A0 = 0x0024B458;
-D_0023C1A4 = 0x0024B45C;
-D_0023C1A8 = 0x0024B460;
-D_0023C1AC = 0x0024B464;
-D_0023C1B0 = 0x0024B468;
+// src: MH1
+e_ustr = 0x0024B444;
+// src: MH1
+p_ustr = 0x0024B448;
+// src: MH1
+kana_len = 0x0024B44C;
+// src: MH1
+ekana_buf = 0x0024B450;
+// src: MH1
+pkana_buf = 0x0024B454;
+// src: MH1
+einpc_buf = 0x0024B458;
+// src: MH1
+cinpc_buf = 0x0024B45C;
+// src: MH1
+qinpc_buf = 0x0024B460;
+// src: MH1
+pinpc_buf = 0x0024B464;
+// src: MH1
+func_mode = 0x0024B468;
 D_0023C1B4 = 0x0024B46C;
 D_0023C1B8 = 0x0024B470;
 D_0023C1C4 = 0x0024B488;
 D_0023C1C8 = 0x0024B48C;
-D_0023C1E0 = 0x0024B498;
+gBadLobbyServerCount = 0x0024B498;
 D_0023C1EC = 0x0024B4A4;
 D_0023C1F0 = 0x0024B4A8;
 // src: BEHAVIOUR lobby_server_connect.c declares it as InetRetry; func_005BBB80 clears it, func_005BBC90 counts .a, func_005BBCD0 counts .b down
@@ -8223,11 +8309,11 @@ gKeyboardShown = 0x0024B4D4;
 gNetSettingsStartMode = 0x0024B4D8;
 gNetSettingsStep = 0x0024B4DC;
 D_0023C234 = 0x0024B4E0;
-D_0023C248 = 0x0024B4F4;
-D_0023C24C = 0x0024B4F8;
-D_0023C250 = 0x0024B4FC;
-D_0023C254 = 0x0024B500;
-D_0023C258 = 0x0024B504;
+gHttpLobbyTransfer = 0x0024B4F4;
+gHttpTypeHeader = 0x0024B4F8;
+gHttpLengthHeader = 0x0024B4FC;
+gHttpCacheControlHeader = 0x0024B500;
+gHttpPragmaHeader = 0x0024B504;
 // src: BEHAVIOUR func_00820200 keeps the largest value of the frame's byte count (unk28) in it and prints it as the third number of the SIZE line
 gSingleLargestFrameSize = 0x0024B510;
 // src: BEHAVIOUR func_00820200 adds 1.0 to it each frame while the session runs and stores it in frames2
@@ -8849,7 +8935,7 @@ D_002F87D1 = 0x00307F91;
 D_002F87DC = 0x00307F9C;
 D_002F87DE = 0x00307F9E;
 D_002F87E0 = 0x00307FA0;
-D_002F87F0 = 0x00307FB0;
+gVersionStamp = 0x00307FB0;
 // src: BEHAVIOUR fade.c declares Fade; FullFade_Step steps its level and is_fullscreen_fade_advancing tests .state
 gFullscreenFade = 0x00307FC0;
 // src: BEHAVIOUR fade.c declares AlphaFade; advance_both_fades steps it and Fade_StartColour sets its .active and .target
@@ -8918,7 +9004,7 @@ D_003061A8 = 0x003133B8;
 gBackgroundColour = 0x0031348C;
 D_003062A4 = 0x003134B4;
 D_003062B0 = 0x003134C0;
-D_003062C0 = 0x003134D0;
+gSceneShadowLightPos = 0x003134D0;
 // src: BEHAVIOUR camera.h comment 'the view matrix' and model_2.h calls it gViewMatrix;; build_view_matrix builds it and the render state 0x16 and matrix inversions take it
 gViewMatrix = 0x003134F0;
 // src: BEHAVIOUR camera.h declares extern Camera at this address; camera functions move its pos, target and angles
@@ -8992,7 +9078,7 @@ D_0030659A = 0x003137AA;
 // src: BEHAVIOUR Options+0x0C: 1 halves frame counts (30 frames a second)
 gOptionsHalfRate = 0x003137AC;
 D_0030659D = 0x003137AD;
-D_003065A1 = 0x003137B1;
+gHardDiskState = 0x003137B1;
 D_003065A3 = 0x003137B3;
 D_003065A5 = 0x003137B5;
 D_003065A6 = 0x003137B6;
@@ -9257,9 +9343,9 @@ gUsbKbInfo = 0x0032FD70;
 D_00322634 = 0x0032FD74;
 D_00322638 = 0x0032FD78;
 USBKB = 0x0032FEC0;
-D_00322784 = 0x0032FEC4;
+USBKB_dev = 0x0032FEC4;
 D_00322788 = 0x0032FEC8;
-D_00322818 = 0x0032FF58;
+USBKB_result = 0x0032FF58;
 D_0032281C = 0x0032FF5C;
 cdUsbKeybd = 0x0032FF60;
 SDATA = 0x0032FFC0;
@@ -9419,7 +9505,7 @@ WAVE = 0x00222458;
 cvFsReqRd_2_vtbl_error = 0x002242A0;
 cvFsSeek_2_vtbl_error = 0x00224268;
 cvFsTell_2_vtbl_error = 0x00224230;
-increment_adxb_key_module_reference_word_without_setup = 0x001241D8;
+SKG_Init = 0x001241D8;
 htCiSetOutputDebugLevel = 0x0013C7F0;
 sfply_TrExecServer = 0x001723E0;
 sfxzmv_InitHn = 0x0017D4B0;
@@ -9457,7 +9543,7 @@ __sce_eh_sema_id_get = 0x0011D3D8; // type:func
 ADXAMP_GetStat = 0x00122600; // type:func
 ADXAMP_GetExtractNumSmpl = 0x00122AC8; // type:func
 ADXAMP_GetSfreq = 0x00122AD8; // type:func
-derive_default_adxb_key_triple_from_six_owned_cri_mw_bytes = 0x001243D0; // type:func
+SKG_GetDefKey = 0x001243D0; // type:func
 ADXB_GetAdxpd = 0x00124F88; // type:func
 ADXT_ExecFsServer = 0x00129D80; // type:func
 ADXM_ExecSvrMwIdle = 0x0012B260; // type:func
@@ -9477,7 +9563,7 @@ ADXSJD_SetDefExtString = 0x0012D3D0; // type:func
 ADXSJD_GetTrapNumSmpl = 0x0012D410; // type:func
 ADXSJD_GetAinfLen = 0x0012D5A0; // type:func
 ADXKEY_GenerateKey = 0x0012D7C0; // type:func
-derive_default_ADX_encoder_key_triple_from_six_cri_mw_bytes = 0x0012D978; // type:func
+ADXKEY_GetDefKey = 0x0012D978; // type:func
 ADXKEY_GetNextKey = 0x0012D9E8; // type:func
 ADXSJE_GetVersion = 0x0012DA08; // type:func
 ADXSJE_GetVerStr = 0x0012DA10; // type:func
@@ -9526,7 +9612,8 @@ get_PS2RNA_channel_pan = 0x0013EDB0; // type:func
 PS2RNA_Flush = 0x0013EE10; // type:func
 SJUNI_GetUuid = 0x0013FEA0; // type:func
 SJUNI_EntryErrFunc = 0x0013FEA8; // type:func
-SVM_UnlockUsr = 0x00141498; // type:func
+// src: MH1-SYM 0x002136C8 (paired place; it gives back kind 1000, the kind SVM_LockEtc takes)
+SVM_UnlockEtc = 0x00141498; // type:func
 SVM_GetLockType = 0x001414B0; // type:func
 SVM_ExecSvrVsync1 = 0x00141C98; // type:func
 SVM_DelCbTestAndSet = 0x00141EE0; // type:func
@@ -9536,11 +9623,16 @@ _sequenceScalableExtension = 0x00148DF8; // type:func
 _unknownExtension = 0x00148E08; // type:func
 _pictureSpatialScalableExtension = 0x00148E18; // type:func
 _pictureTemporalScalableExtension = 0x00148E28; // type:func
-CFT_Ycc420plnToYcc422pix2 = 0x00148F28; // type:func
-CFT_Ycc420plnToY84C44 = 0x00148F30; // type:func
-CFT_InitYcc420mbToArgb8888 = 0x00148F38; // type:func
-empty_original_three_plane_auxiliary_output_hook_candidate = 0x00148F40; // type:func
-func_00148FD0 = 0x00148F50; // type:func
+// src: MH1-SYM 0x001BDC08 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfxcnv_CallYcc420plnToArgb8888 calls it when there is no table)
+CFT_Ycc420plnToArgb8888 = 0x00148F28; // type:func
+// src: MH1-SYM 0x001BDC10 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfxcnv_CallYcc420plnToArgb8888 calls it with a table)
+CFT_Ycc420plnToArgb8888UserTable = 0x00148F30; // type:func
+// src: MH1-SYM 0x001BDC18 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show)
+CFT_Ycc420rgbToArgb8888 = 0x00148F38; // type:func
+// src: MH1-SYM 0x001BDC20 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfxcnv_CallYcc420plnToYuv422 calls it when there is no table, the UserTable one otherwise)
+CFT_Ycc420plnToYcc422pix2 = 0x00148F40; // type:func
+// src: MH1-SYM 0x001BDC30 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show)
+CFT_InitYcc420mbToArgb8888 = 0x00148F50; // type:func
 CFT_Ycc420mbToYcc422pix2 = 0x00148F58; // type:func
 CFT_Ycc420plnToA3V = 0x00148F68; // type:func
 CFT_Ycc420mbToZ32 = 0x00148F90; // type:func
@@ -9566,9 +9658,12 @@ MWSFD_GetFlowLimit = 0x0015FC18; // type:func
 MWSFD_SetRdSct = 0x0015FC30; // type:func
 MWSFD_SetTrSct = 0x0015FC48; // type:func
 MWSFD_GetSfxHn = 0x0015FCA8; // type:func
-movie_return_only_entry_160AD8_candidate = 0x00160798; // type:func
-movie_return_only_entry_160AE0_candidate = 0x001607A0; // type:func
-Mwsfd_forward_to_sfd = 0x001607A8; // type:func
+// src: MH1 main_symbol_addrs.txt mwPlyAttachMpa (by place: the same three-function run, sizes 2, 2, 6)
+mwPlyAttachMpa = 0x00160798; // type:func
+// src: MH1 main_symbol_addrs.txt mwPlyDetachMpa (by place)
+mwPlyDetachMpa = 0x001607A0; // type:func
+// src: MH1 main_symbol_addrs.txt MWSFD_SetElementOutSjd (by place; calls SFD_SetElementOutSj)
+MWSFD_SetElementOutSjd = 0x001607A8; // type:func
 MWSFD_CnvFrmInfToSfx = 0x00160860; // type:func
 MWSFD_SetSfxCnvTbl = 0x00160C18; // type:func
 MWSFD_GetSfxCnvTbl = 0x00160C30; // type:func

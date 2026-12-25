@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    SSL_EVP_PKEY_size: EVP_PKEY_size, giving 0 for a DSA key when DSA is not enabled (feature 2).
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD9698.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -11,6 +12,9 @@ s32 EVP_PKEY_size(s32 *);
 
 s32 SSL_feature_test(M2C_UNK);
 
+/* Gives the most bytes a signature by a key can take; 0 for no key, or for a DSA key when DSA is switched off.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD9698.c func_00BD9698
 s32 SSL_EVP_PKEY_size(s32 *key) {
     if (key != NULL) {

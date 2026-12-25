@@ -4,6 +4,7 @@
    it does near its target. */
 
 #include "common.h"
+#include "enums/scenario.h"
 #include "enemy_type_32_steps_f2.h"
 
 /* What is in its way within `far` units: 0 nothing, 1 a wall, 2 a wall it stands against, 3 something of the room
@@ -65,7 +66,7 @@ void Enemy32_StepChase(ActorF2 *o) {
                 o->rot[1] += S16_ClampAbs(Geom_HeadingTo(o->pos, o->unkC60) - o->rot[1], o->unkBF8);
                 Enemy32_UpdateChaseGoal((Thing *)o, 1);
             } else {
-                o->rot[1] += S16_ClampAbs(o->unkBF4, o->unkBF8);
+                o->rot[1] += S16_ClampAbs(o->targetAngle, o->unkBF8);
             }
         }
         Actor_AdvanceMotionTracks(o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
@@ -102,7 +103,7 @@ void Enemy32_StepTurnToRoute(ActorF2 *o) {
         if ((s8)Actor_AdvanceMotionTracks(o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed) > 0) {
             Enemy32_ChooseNextAction(o);
         } else {
-            o->rot[1] += S16_ClampAbs(o->unkBF4, o->unkBF6);
+            o->rot[1] += S16_ClampAbs(o->targetAngle, o->unkBF6);
         }
         break;
     }
@@ -127,7 +128,7 @@ void Enemy32_ChooseNearStep(ActorF2 *o) {
         } else {
             Actor_SetAction(o, 1, 3);
         }
-    } else if (o->unkBF4 < -0x2000 || o->unkBF4 > 0x2000) {
+    } else if (o->targetAngle < -0x2000 || o->targetAngle > 0x2000) {
         Actor_SetAction(o, 1, 7);
     } else if (o->targetDist < 600.0f) {
         Actor_SetAction(o, 1, 3);
@@ -237,8 +238,8 @@ void Enemy32_UpdateChaseGoal(Thing *t, s32 restart) {
     }
 }
 
-/* Chooses its attack on a target within reach, by how near that one is, on which side, and how much health it has left. Returns 1 when
-   it did.
+/* Chooses its attack on a target within reach, by how near that one is, on which side, and how much health it has
+   left. Returns 1 when it did.
    File 2 only. */
 s8 Enemy32_ChooseAttack(ActorF2 *o) {
     ActorF2 *who = o->target;
@@ -249,7 +250,7 @@ s8 Enemy32_ChooseAttack(ActorF2 *o) {
         return 0;
     }
     if (Npc_MayInteractWith(o, who, 0x10000, 0xE, 600.0f) != 0) {
-        if (o->unkBF4 > -0x5000 && o->unkBF4 < 0x5000) {
+        if (o->targetAngle > -0x5000 && o->targetAngle < 0x5000) {
             if (gGame.playerNo != get_first_room_owner(o->room) && o->act[0] == 2) {
                 Actor_SetAction(o, 1, 3);
                 return 1;
@@ -290,7 +291,8 @@ s8 Enemy32_ChooseAttack(ActorF2 *o) {
             }
             return 1;
         }
-    } else if (o->unk4 != 4 && !(o->targetDist <= 750) && Npc_MayInteractWith(o, who, 0x2AA8, 0xE, o->unkBD4) != 0) {
+    } else if (o->unk4 != 4 && !(o->targetDist <= 750) &&
+               Npc_MayInteractWith(o, who, 0x2AA8, 0xE, o->chaseRange) != 0) {
         if (o->unkBB2 != 0 && o->unkBBB == 0 && o->room == 4) {
             return 0;
         }
@@ -304,8 +306,8 @@ s8 Enemy32_ChooseAttack(ActorF2 *o) {
     return 0;
 }
 
-/* Chooses what it does next: goes on with an attack, steps to an edge, attacks, or a step by where it is; without a target it
-   idles.
+/* Chooses what it does next: goes on with an attack, steps to an edge, attacks, or a step by where it is; without a
+   target it idles.
    File 2 only. */
 void Enemy32_ChooseNextAction(ActorF2 *o) {
     ActorF2 *who = o->target;
@@ -331,8 +333,8 @@ void Enemy32_ChooseNextAction(ActorF2 *o) {
         }
     }
     if (o->unk4 == 3 && who->pos[1] >= 30.0f && who->pos[2] <= 1200.0f) {
-        if (Npc_MayInteractWith(o, who, 0x2AA8, 0xE, o->unkBD4) != 0 && !(o->pos[0] <= 1800.0f) && o->pos[0] < 3900 &&
-            (o->rot[1] >= 0x7800 || o->rot[1] < -0x77FF)) {
+        if (Npc_MayInteractWith(o, who, 0x2AA8, 0xE, o->chaseRange) != 0 && !(o->pos[0] <= 1800.0f) &&
+            o->pos[0] < 3900 && (o->rot[1] >= 0x7800 || o->rot[1] < -0x77FF)) {
             Actor_SetAction(o, 2, 6);
         } else {
             Enemy32_ChooseNearStep(o);
@@ -374,7 +376,7 @@ void Enemy32_StepAlongEdge(ActorF2 *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        if (o->unkBF4 > 0) {
+        if (o->targetAngle > 0) {
             Actor_ChangeMotionSlow((ActorD *)o, 6, 0.0f);
         } else {
             Actor_ChangeMotionSlow((ActorD *)o, 5, 0.0f);
@@ -421,8 +423,8 @@ void Enemy32_StepAlongEdge(ActorF2 *o) {
     }
 }
 
-/* Takes a hit: twice the damage at the open moments of its attacks, a third of it where it is hard. Returns whether it goes to
-   another action.
+/* Takes a hit: twice the damage at the open moments of its attacks, a third of it where it is hard. Returns whether it
+   goes to another action.
    File 2 only. */
 u8 Enemy32_TakeHit(ActorF2 *o) {
     s8 strong = 0;
@@ -547,7 +549,7 @@ void Enemy32_StepWalkToPerch(ActorF2 *o) {
         o->act[2]++;
         Actor_ChangeMotionSlow((ActorD *)o, 3, 0.0f);
         Actor_SetTrackRestartMarks(o);
-        if (gOptions.scenario == 0x28 && o->room != 4) {
+        if (gOptions.scenario == SCENARIO_WILD_THINGS && o->room != 4) {
             o->unkBBB = 1;
         }
         o->act[3] = func_005DA710(o, &o->unkD18);
@@ -624,7 +626,7 @@ void Enemy32_Init(ActorF2 *o) {
     o->moveScale = 1.0f;
     o->unkC9C = 0;
     o->motion = -1;
-    if (gOptions.scenario == 0x28) {
+    if (gOptions.scenario == SCENARIO_WILD_THINGS) {
         switch (gOptions.room) {
         case 4:
         case 5:
@@ -675,7 +677,7 @@ void Enemy32_Init(ActorF2 *o) {
     o->collMask2 = 0;
     o->unk54D = 14;
     o->lookBone = 14;
-    o->unkBD4 = 5000;
+    o->chaseRange = 5000;
     o->unkBD8 = 2000.0f;
     memset(&o->unkBFC, 0, 4);
     memset(&o->timer0, 0, 8);

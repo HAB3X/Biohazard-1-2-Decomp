@@ -1,5 +1,9 @@
 /* FILE 2 ONLY | game > player > player_42_f2.c */
-/* Player. */
+/* File 2: enemy type 63's per-frame update and the turning steps of two monster families (turn round, turn to face a
+   point). Angles are 0x10000 to a full turn; frames are 30 a second.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -23,12 +27,17 @@ s32 Enemy_IsInView(Actor *a, f32 *pos, s32 range);
 void Enemy_ResetShapesAndDecide(ActorF2 *a);
 void Actor_ClearTrackRestartMarks(Actor *a);
 
-/* Sets the actor's flags, runs the handler for its action, and then its next step when its flag byte is clear.
-   File 2 only. */
+/* The per-frame update of enemy type 63 (File 2's update table, update_slots_f2.c): it is never hit and never put on
+   the floor; it runs the step of its action from D_00720090, then moves by its animation's root motion unless the step
+   said not to (skipRootMotion).
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Actor_UpdateByTable(Thing *t) {
     t->moveFlags = 0x17;
-    t->noHitTimer = 0xFF;
-    t->noFloor = 1;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->noFloor = 1; /* it is not put on the floor */
     t->skipRootMotion = 0;
     D_00720090[t->act[0]](t);
     if (t->skipRootMotion == 0) {
@@ -36,21 +45,31 @@ void Actor_UpdateByTable(Thing *t) {
     }
 }
 
-/* Starts the actor's motion: motion 0x16 from frame 350 in action 4, substate 4, otherwise motion 0.
-   File 2 only. */
+/* Starts an enemy's animation again: in action 4, step 4, motion 0x16 from frame 350; else motion 0 from the start. Its
+   callers are not in C yet.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Actor_RestartMotion(Thing *t) {
     if (t->act[0] == 4 && t->act[1] == 4) {
         Enemy_StartMotionF2(t, 0x16, 350.0f, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     } else {
         Enemy_StartMotionF2(t, 0, 0.0f, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     }
 }
 
-/* The same steps as Enemy_TurnAroundAndWait for another enemy kind, with a one frame wait at the end, after which it
-   goes back to action 1.
-   File 2 only. */
+/* A monster's turn round (entry 1 of D_0074FF60, for one monster family that starts motions through
+   func_00701F10). Pieces: 0xFF or 0 start motion 8 (0xFF also sets unkC54 to 60); 1 plays it to its end; 2 waits one
+   frame, turns half round (0x8000 of a full 0x10000) and starts motion 9 from frame 4; 3 plays it to its end; 4 waits
+   one frame and goes back to moving about (action 1, step 0), starting motion 5 unless unk1F2 is 0x6E.
+   Name: worked out from what it does. How it differs from Enemy_TurnAroundAndWait: the last wait is one frame, not 1
+   second, and it ends back in action 1.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_TurnAroundAndReturn(ActorF2 *a) {
     s16 left;
 
@@ -66,7 +85,7 @@ void Enemy_TurnAroundAndReturn(ActorF2 *a) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(a, 1.0f) != 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->timer0 = 1;
         }
         break;
@@ -74,7 +93,7 @@ void Enemy_TurnAroundAndReturn(ActorF2 *a) {
         left = a->timer0 - 1;
         a->timer0 = left;
         if (left < 4) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->rot[1] ^= -0x8000;
             func_00701F10(a, 9, 0, 4.0f, 0.0f);
             Actor_ClearTrackRestartMarks(&a->actor);
@@ -82,7 +101,7 @@ void Enemy_TurnAroundAndReturn(ActorF2 *a) {
         break;
     case 3:
         if (Actor_AdvanceMotionTracks(a, 1.0f) != 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->timer0 = 1;
         }
         break;
@@ -102,9 +121,15 @@ void Enemy_TurnAroundAndReturn(ActorF2 *a) {
     }
 }
 
-/* Action handler: step 0 turns the actor toward the point at 0xC60 by the shorter way (motion 6 or 7), step 1 keeps
-   turning until the point is in view and then returns to action 1.
-   File 2 only. */
+/* A monster turns on the spot to face the point unkC60 (entry 2 of D_0074FF60). Piece 0 picks the shorter way and
+   starts the turn animation (motion 6 left, 7 right) at 2 degrees a frame (0xB6, one degree, times gFrameStep, which is
+   2 at 30 frames a second). Piece 1 keeps turning until the point is within 0x71C (10 degrees) of its view
+   (Enemy_IsInView), then goes back to moving about (action 1, step 0, piece 1), starting motion 5 unless unk1F2 is
+   0x6E.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_TurnToward(ActorF2 *a) {
     u32 target;
     u32 cur;
@@ -130,7 +155,7 @@ void Enemy_TurnToward(ActorF2 *a) {
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         a->rot[1] = a->rot[1] + a->unk9A;
         if (Enemy_IsInView(&a->actor, a->unkC60, 0x71C) != 0) {
             a->act[0] = 1;
@@ -145,9 +170,13 @@ void Enemy_TurnToward(ActorF2 *a) {
     }
 }
 
-/* Action handler of a turn round: plays motion 8, waits a frame, flips the heading and plays motion 9 from frame 4,
-   waits 60 ticks (over gFrameStep) and then calls Enemy_ResetShapesAndDecide.
-   File 2 only. */
+/* Another monster's turn round (entry 1 of D_00750140; motions through func_00708360). The same pieces as
+   Enemy_TurnAroundAndReturn up to piece 3; then it waits 1 second (60 divided by gFrameStep: 30 frames at 30 a second)
+   and hands over to Enemy_ResetShapesAndDecide.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_TurnAroundAndWait(ActorF2 *a) {
     s16 left;
 
@@ -163,7 +192,7 @@ void Enemy_TurnAroundAndWait(ActorF2 *a) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(a, 1.0f) != 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->timer0 = 1;
         }
         break;
@@ -171,7 +200,7 @@ void Enemy_TurnAroundAndWait(ActorF2 *a) {
         left = a->timer0 - 1;
         a->timer0 = left;
         if (left < 4) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->rot[1] ^= -0x8000;
             func_00708360(a, 9, 0, 4.0f, 0.0f);
             Actor_ClearTrackRestartMarks(&a->actor);
@@ -179,7 +208,7 @@ void Enemy_TurnAroundAndWait(ActorF2 *a) {
         break;
     case 3:
         if (Actor_AdvanceMotionTracks(a, 1.0f) != 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->timer0 = 0x3C / gFrameStep;
         }
         break;
@@ -193,8 +222,12 @@ void Enemy_TurnAroundAndWait(ActorF2 *a) {
     }
 }
 
-/* Same as Enemy_TurnToward for another actor kind, starting the motions through func_00708360 and ending with motion 3.
-   File 2 only. */
+/* The same turn as Enemy_TurnToward for the other monster (entry 2 of D_00750140): motions through func_00708360, and
+   it ends with motion 3 instead of 5.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_TurnTowardB(ActorF2 *a) {
     u32 target;
     u32 cur;
@@ -220,7 +253,7 @@ void Enemy_TurnTowardB(ActorF2 *a) {
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         a->rot[1] = a->rot[1] + a->unk9A;
         if (Enemy_IsInView(&a->actor, a->unkC60, 0x71C) != 0) {
             a->act[0] = 1;

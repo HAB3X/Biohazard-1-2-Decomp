@@ -167,7 +167,7 @@ KIT_RSAPublicBERMakeInfo
 KIT_RSAPublicMakeInfo
 MWo3_Init
 MotionEvents_00570310
-MotionEvents_006C5480
+Thanatos_PlayMotionEvents
 PKCSRSAFinal
 PKCSRSAInit
 PKCSRSAQuery
@@ -224,7 +224,6 @@ iFlushCache
 iReferSemaStatus
 iReferThreadStatus
 iSignalSema
-invoke_installed_M2V_default_noop_hook_or_zero_candidate
 kbd_plt1_move
 litodp
 malloc

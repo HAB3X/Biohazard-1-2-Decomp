@@ -1,5 +1,9 @@
 /* FILE 2 ONLY | online > disc check > inetdnas2_f2.c */
-/* NETDNAS.BIN (File 2): the wrapper that runs DNAS authentication for the game, one step per call. */
+/* NETDNAS.BIN (File 2): runs the DNAS check for the game, one step per call. DNAS is Sony's online disc check: before
+   the game may go online (or install to the hard disk), Sony's server checks that the disc is a real one. The caller
+   runs a step every frame and shows *progress (0 to 100 percent) while it waits.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "dnas2.h"
 #include "collection_f2.h"
 #include "online_connection_decls.h"
@@ -20,26 +24,41 @@ s32 sceDNAS2InitNoHDD(DnasInitArg *arg, s32 arg1, void *arg2, void *arg3, s32 ar
 
 s32 func_006AF0B0(s8 *step, s16 *time, s16 *progress, s32 install);
 
-/* The last error code of the authentication, 0 when there was none.
-   File 2 only. */
+/* Answers the last error code of the check, 0 when there was none (0x7F when the disc or the server took too long). Its
+   caller asks it after a failure.
+   Name: from Monster Hunter 1's symbols.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 InetDNAS2ConnectGetError(void) {
     return D_24B4F0;
 }
 
-/* Steps the authentication for going online.
-   File 2 only. */
+/* One step of the check before going online (func_006AF0B0 with install 0). Its caller runs it every frame until it
+   answers.
+   Name: from Monster Hunter 1's symbols.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 InetDNAS2ConnectNetStart(s8 *step, s16 *time, s16 *progress) {
     return func_006AF0B0(step, time, progress, 0);
 }
 
-/* Steps the authentication for an installation.
-   File 2 only. */
+/* One step of the check before an install to the hard disk (func_006AF0B0 with install 1). Its caller runs it every
+   frame until it answers.
+   Name: from Monster Hunter 1's symbols.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 InetDNAS2ConnectInstall(s8 *step, s16 *time, s16 *progress) {
     return func_006AF0B0(step, time, progress, 1);
 }
 
-/* One step of the connection: 1 when done, -1 once it has failed and cleaned up, 0 otherwise.
-   File 2 only. */
+/* One step of the DNAS check: answers 1 when it passed, -1 once it has failed and cleaned up, 0 while it goes on. *time
+   is the caller's timer: at 30 a waiting step gives up. Each step sets *progress (percent) for the screen.
+     Step map: 0 start (a special network setup, D_24B4EC, uses its own name server); 16 to 18 spin the disc up and wait
+     for it (300 tries each); 1 start the network's name lookup and web code; 2 start Sony's DNAS library; 3 set the
+     web proxy when the settings have one; 4 ask the server (online or install); 10 wait for the answer; 90 an abort;
+     99 a failure; 98 and 101 put the name servers back; 100 shut the library down after a pass; 127 done.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_006AF0B0(s8 *step, s16 *time, s16 *progress, s32 install) {
     DnasInitArg arg;
     DnasStatus status;
@@ -47,6 +66,7 @@ s32 func_006AF0B0(s8 *step, s16 *time, s16 *progress, s32 install) {
 
     switch (*step) {
     case 0:
+        /* Step 0: start; turn off the network problem checks while the check runs. */
         D_24B4F0 = 0;
         D_24B4EC = 0;
         if (*CurDevice == 2 && gPadInputPorts->unk8 == 0x4300) {
@@ -61,12 +81,14 @@ s32 func_006AF0B0(s8 *step, s16 *time, s16 *progress, s32 install) {
         D_24B4E8 = 0;
         break;
     case 15:
+        /* Step 15 (not reached from step 0): wake the disc drive. */
         sceCdDiskReady(0);
         *step = 1;
         *progress = 3;
         D_24B4E8 = 0;
         break;
     case 16:
+        /* Step 16: wait for the disc drive to stand by (300 tries); at time 30 it fails with 0x7F. */
         D_24B4E8++;
         *progress = 1;
         if (sceCdStandby() == 1 || D_24B4E8 > 300) {
@@ -84,6 +106,7 @@ s32 func_006AF0B0(s8 *step, s16 *time, s16 *progress, s32 install) {
         }
         break;
     case 17:
+        /* Step 17: wait for the drive's last command to finish. */
         D_24B4E8++;
         *progress = 2;
         if (sceCdSync(1) == 0 || D_24B4E8 > 300) {
@@ -92,6 +115,7 @@ s32 func_006AF0B0(s8 *step, s16 *time, s16 *progress, s32 install) {
         }
         break;
     case 18:
+        /* Step 18: wait for the disc to be ready; at time 30 it fails with 0x7F. */
         D_24B4E8++;
         *progress = 3;
         if (sceCdDiskReady(1) == 2 || D_24B4E8 > 300) {
@@ -109,6 +133,7 @@ s32 func_006AF0B0(s8 *step, s16 *time, s16 *progress, s32 install) {
         }
         break;
     case 1:
+        /* Step 1: the name lookup (special setup only) and, when going online, the web code. */
         if (D_24B4EC != 0) {
             CpInetDnsInitialize(MyDomain, 0x79F3D5CA, 0x59F3D5CA);
         }
@@ -120,6 +145,7 @@ s32 func_006AF0B0(s8 *step, s16 *time, s16 *progress, s32 install) {
         *progress = 5;
         break;
     case 2:
+        /* Step 2: start Sony's DNAS library with its work area (64 KiB). */
         memset(D_00750080, 0, 0x10);
         memset(&arg, 0, sizeof(arg));
         arg.unk0 = 1;
@@ -136,6 +162,7 @@ s32 func_006AF0B0(s8 *step, s16 *time, s16 *progress, s32 install) {
         *progress = 10;
         break;
     case 3:
+        /* Step 3: the proxy from the settings ("host:port"), when one is set (D_24B388 bit 2 picks which). */
         if (D_24B388 != 0) {
             /* match: the cast repeats the sign extension */
             if ((s8)(s32)D_24B388 & 2) {
@@ -163,6 +190,7 @@ s32 func_006AF0B0(s8 *step, s16 *time, s16 *progress, s32 install) {
         *progress = 20;
         break;
     case 4:
+        /* Step 4: ask Sony's server: the online check or the install check. */
         switch (install) {
         case 0:
             D_24B4F0 = sceDNAS2AuthNetStart();
@@ -182,6 +210,8 @@ s32 func_006AF0B0(s8 *step, s16 *time, s16 *progress, s32 install) {
         *progress = 30;
         break;
     case 10:
+        /* Step 10: wait for the answer: status 5 passed, 6 or 7 failed; each change moves the bar on 10 percent (80 at
+           most); at time 30 abort. */
         memset(&status, 0, sizeof(status));
         D_24B4F0 = sceDNAS2GetStatus(&status);
         if (D_24B4F0 < 0) {
@@ -192,13 +222,13 @@ s32 func_006AF0B0(s8 *step, s16 *time, s16 *progress, s32 install) {
             if (*progress < 80) {
                 *progress += 10;
             }
-            if (status.unk0 == 5) {
+            if (status.code == 5) {
                 memcpy(D_00750080, &status, sizeof(status));
                 *step = 0x64;
                 break;
             }
-            if (status.unk0 == 6 || status.unk0 == 7) {
-                D_24B4F0 = status.unk4;
+            if (status.code == 6 || status.code == 7) {
+                D_24B4F0 = status.subCode;
                 *step = 0x63;
                 break;
             }
@@ -210,14 +240,16 @@ s32 func_006AF0B0(s8 *step, s16 *time, s16 *progress, s32 install) {
         }
         break;
     case 90:
+        /* Step 90: wait for the abort to finish, then fail with 0x7F. */
         memset(&status, 0, sizeof(status));
         D_24B4F0 = sceDNAS2GetStatus(&status);
-        if (status.unk0 == 2) {
+        if (status.code == 2) {
             D_24B4F0 = 0x7F;
             *step = 0x63;
         }
         break;
     case 99:
+        /* Step 99: a failure: shut the library down and turn the problem checks back on. */
         *step = 0;
         sceDNAS2Shutdown();
         CpInetInterfaceProblemEnable(1);
@@ -233,6 +265,7 @@ s32 func_006AF0B0(s8 *step, s16 *time, s16 *progress, s32 install) {
         InetDnsSetAll();
         return -1;
     case 100:
+        /* Step 100: passed: shut the library down; 90 percent. */
         *step = 0x7F;
         D_24B4F0 = sceDNAS2Shutdown();
         CpInetInterfaceProblemEnable(1);
@@ -249,6 +282,7 @@ s32 func_006AF0B0(s8 *step, s16 *time, s16 *progress, s32 install) {
         InetDnsSetAll();
         break;
     case 127:
+        /* Step 127: done, 100 percent. */
         *step = 0;
         if (*progress < 100) {
             *progress = 100;

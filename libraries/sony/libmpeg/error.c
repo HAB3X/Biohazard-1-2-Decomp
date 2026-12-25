@@ -5,15 +5,17 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "sdk/libmpeg.h"
 #include "sdk/libkernl.h"
 #include "cri/stdio_2.h"
 
 
+/* The print pattern "[MPEG ERROR]%s\n": the tag, then the message, then a new line. */
 extern char D_0021FDB8[];
 
-/* Prints a movie decoding error to the debug console, with "[MPEG ERROR]" in front. The player never sees it.
+/* Prints a movie decoding error for developers, with "[MPEG ERROR]" in front. A player never sees it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/error.c _ErrMessage
@@ -22,9 +24,10 @@ void _ErrMessage(char *message) {
 }
 
 
-/* Reports a movie decoding error whose message has one number in it. In: `dec`, the decoder; `format`, the message
-   with a place for the number; `value`, the number.
-   Games: Both games.
+/* Reports a movie decoding error whose message has one number in it: writes the number into the message (up to 256
+   letters), then reports it as _sceMpegError does. In: `dec`, the decoder (the library's record of one playing
+   movie); `format`, the message with a place for the number; `value`, the number. Out: nothing.
+   Games: Both games; File 2 also has its own copy in _sceMpegError1_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/error.c _sceMpegError1
 void _sceMpegError1(_sceMpegDecoder *dec, char *format, int value) {
@@ -35,7 +38,9 @@ void _sceMpegError1(_sceMpegDecoder *dec, char *format, int value) {
 }
 
 
-/* An error goes to the stream's error callback when one is registered, else to the console.
+/* Reports a movie decoding error. If the game gave the library a function to call on errors (sceMpegAddCallback),
+   the message goes there; otherwise it is printed for developers. That needs all three: the decoder has its movie
+   record, the decoder itself is there, and an error function is set. In: `dec`, the decoder; `message`.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/error.c _sceMpegError

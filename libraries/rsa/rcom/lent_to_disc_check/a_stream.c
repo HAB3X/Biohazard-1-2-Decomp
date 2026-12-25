@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > a_stream.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (a_stream.c).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/a_stream.c
 /*
@@ -12,11 +13,10 @@
 
 #include "rcom/asn.h"
 
-/* Grows ctx->buffer by growAmount + 50 bytes, then, unless the stream is at its end (ctx->full),
- * reads from the source into the new space; a short read sets ctx->full. *outBuf and *outLen get the
- * buffer and its length.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Makes an unpacking job's input memory bigger and reads more input into the new room, unless the input has already
+   ended; a short read notes the end. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int _A_FlushStreamFlushExtended(AsnStream *ctx, unsigned char **outBuf, unsigned int *outLen,
                                  unsigned int growAmount)
 {

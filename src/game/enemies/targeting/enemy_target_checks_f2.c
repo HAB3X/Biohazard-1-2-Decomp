@@ -150,7 +150,7 @@ s32 Enemy18_ClaimTargetSide(ActorF2 *o) {
         return 0;
     }
     for (e = gEnemyList; e != NULL; e = e->next) {
-        if (e != o && e->active != 0 && e->visible != 0 && e->kind == 0x12 && o->unkBD2 == 0 && e->act[0] == 2 &&
+        if (e != o && e->active != 0 && e->visible != 0 && e->kind == 0x12 && o->def == 0 && e->act[0] == 2 &&
             e->act[1] == 1 && e->unkD24 - 1 == who->kind) {
             taken |= (u8)(1 << e->unkD25);
         }

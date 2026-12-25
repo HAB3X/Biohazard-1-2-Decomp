@@ -1,7 +1,11 @@
 /* FILE 1 ONLY | menus > inventory map and files > item_cursor_and_tab_strip_f1.c */
-/* File 1's drafts for the menu: the item cursor placement (place_inventory_cursor) and the tab strip
-   (draw_screen_tab_strip).
-   Each sits under NON_MATCHING with a line on what differs; the original assembly still builds. */
+/* File 1: two parts of the in-game item menu that are still drafts: where the item cursor sits on screen
+   (place_inventory_cursor) and the strip of three column backgrounds at the top (draw_screen_tab_strip). Each sits
+   under NON_MATCHING (C that does not yet rebuild the original bytes) with a note on what differs; the build uses the
+   original machine code instead.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -35,10 +39,14 @@ typedef struct {
 #define LIST_X(n) ((s16)(D_006FFC80[n][0] - 2))
 #define LIST_Y(n) ((s16)(D_006FFC80[n][1] + 0x30))
 #define ROW_STEP 0x34
-/* Works out where the item menu's cursor sits on screen for list entry `entry` of player `player` and stores it, with
-   the entry's double-width flag, in one of the menu's two cursor records (`second` picks which); `which` picks the
-   list the entry belongs to. The player's list starts lower the more other players in the room come before it.
-   File 1 only. */
+/* Works out where the item menu's cursor sits on screen, in pixels, for entry `entry` of player `player`'s list, and
+   stores it with the entry's double-width mark in one of the menu's two cursor records (`second` picks which).
+   `which` picks the list: 0 the player's own items, 1 and 2 the two extra rows. Each entry is 0x34 (52) pixels on
+   from the one before, two to a row; a double-width entry takes a whole row. The player's list sits lower the more
+   other players in the same room come before them. Runs while the item menu is open, each time the cursor moves.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 /* REG-ONLY, 221 words off, confidence high: asm read in full; the three list cases repeat the same counting loop,
    which the original writes out each time with its own s16 truncations; next: write the loops out and keep x and y as
    s16 locals
@@ -56,6 +64,7 @@ void place_inventory_cursor(u8 entry, u8 *outEntry, s32 player, s32 which, s32 s
     s32 i;
     u32 p;
 
+    /* Count the other players in this room that come before `player`: each one moves the list down a place. */
     if (player != gGame.playerNo) {
         for (p = 0; p < gCharacterCount; p++) {
             if (p == gGame.playerNo) {
@@ -72,6 +81,7 @@ void place_inventory_cursor(u8 entry, u8 *outEntry, s32 player, s32 which, s32 s
 
     menu = (ItemMenu *)gUiScreen;
     count = (u8)entry;
+    /* The player's own list: entries 4 and on sit by the item cursor; the first four are counted out row by row. */
     if (which == 0) {
         row = &menu->rows[player * 12];
         x = LIST_X(before);
@@ -101,10 +111,12 @@ void place_inventory_cursor(u8 entry, u8 *outEntry, s32 player, s32 which, s32 s
             }
         }
     } else if (which == 1) {
+        /* Extra row 1 (row 49): beside the item cursor. */
         row = &menu->rows[49];
         x = LIST_X(0) + ROW_STEP;
         y = LIST_Y(0) + (s16)((menu->itemCursor[player] >> 1) * ROW_STEP + 4);
     } else {
+        /* Extra row 2 (row 50): counted out from the first list's corner, as above. */
         row = &menu->rows[50];
         x = LIST_X(0);
         y = LIST_Y(0);
@@ -128,6 +140,8 @@ void place_inventory_cursor(u8 entry, u8 *outEntry, s32 player, s32 which, s32 s
         }
     }
 
+    /* Store the entry, its double-width mark and the place in the first or second cursor record; the second also
+       marks itself in use (byte 0x23). */
     if (second == 0) {
         D_00720B80[0xC] = entry;
         D_00720B80[0xD] = (row->flags & 0x80) ? 1 : 0;
@@ -154,9 +168,12 @@ typedef struct {
 
 extern BgBlock *gFilesBackground;
 extern u8 D_00723F9E;           /* the chosen column */
-/* Draws the item message window's three column backgrounds, then the chosen column's highlight, and updates the
-   background's scrolling picture.
-   File 1 only. */
+/* Draws the strip at the top of the item message window: the three columns' backgrounds, then the chosen column's
+   highlight over it, all 28 pixels down, and moves the background's scrolling picture on. Runs every frame while the
+   menu's background is queued for drawing (queue_menu_background).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 /* REG-ONLY, 61 words off, confidence high: asm read in full; the original copies the two sprite templates word by word
    through registers; next: copy as nine words in a loop
    File 1 only. */
@@ -166,12 +183,14 @@ void draw_screen_tab_strip(void) {
     BgSprite spr;
     s32 i;
 
+    /* The three column backgrounds, each 7 pixels right of its column's x. */
     spr = *(BgSprite *)D_006FFAA4;
     for (i = 0; i < 3; i++) {
         spr.x = D_0023B208[i] + 7;
         spr.y = 0x1C;
         append_background_sprite((FileBgSprite *)&spr);
     }
+    /* The chosen column's highlight (D_00723F9E is the chosen column), then the scrolling picture. */
     spr = *(BgSprite *)D_006FFAC8;
     spr.uvSlots = (void **)&bg->slots[0];
     spr.x = D_0023B208[D_00723F9E] + 7;

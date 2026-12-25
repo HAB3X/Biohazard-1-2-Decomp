@@ -3,12 +3,17 @@
 /* netdnas: one-shot cipher over whole blocks with an 8-byte key and initial vector. Returns 0, or -1. The shape of
    the DNAS2 DES one-shots in open-bn's dnas2m11_des.c (make a cipher object, run it over the blocks, destroy it);
    the cipher and direction the maker sets up are not read here.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/netdnas_bsafe.h"
 
 extern s32 func_0073F260(const u8 key[8], const u8 iv[8], DnasCipher **cipher);
 
+/* Unscrambles a number of 8-byte blocks with DES, a key and a starting value, in one call. Out: 0, or -1 on failure.
+   This is a second copy: the game's network programs each carry their own copy of the library.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BFCEB8.c func_00BFCEB8
 s32 func_0073FC98(const u8 *input, const u8 key[8], u8 *output, const u8 iv[8], s32 blocks) {
     DnasCipher *cipher;

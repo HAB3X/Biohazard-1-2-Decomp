@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    ssl_bytes_to_cipher_list: turns a peer's list of cipher wire bytes into a stack of the ciphers known here.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCE278.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -30,6 +31,10 @@ typedef struct ssl_st {
     unsigned char reserved_0c[188];
 } SSL;
 
+/* Turns the cipher codes received on the line into a list of the cipher choices they stand for, skipping unknown
+   codes. Out: the list, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCE278.c func_00BCE278
 STACK *ssl_bytes_to_cipher_list(SSL *s, unsigned char *p, int num, STACK **skp) {
     SSL_CIPHER *c;

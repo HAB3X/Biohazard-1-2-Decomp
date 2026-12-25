@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > cmp_shl.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_shl.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_shl.c
@@ -11,8 +12,7 @@
 #include "rcom/cmp.h"
 #include "rcom/bsafe.h"
 
-/* b -= a in place; b must be at least as long as a (0x109 otherwise). The borrow ripples word by
- * word, then the zero top words are trimmed.
+/* Subtracts the first big number from the second, in place. Out: 0; 0x109 when the answer would be negative.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_SubtractInPlace(CMPInt *a, CMPInt *b)
@@ -50,8 +50,8 @@ int CMP_SubtractInPlace(CMPInt *a, CMPInt *b)
     return 0;
 }
 
-/* Signed subtract: dst = |a - b| for operands with the signs signA and signB; *sign_out gets the sign
- * of a - b.
+/* Subtracts two big numbers that each come with a separate sign, giving the size of the answer and its sign. Out: 0,
+   or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_SubtractSigned(CMPInt *a, int signA, CMPInt *b, int signB, CMPInt *dst, int *sign_out)
@@ -71,9 +71,8 @@ int CMP_SubtractSigned(CMPInt *a, int signA, CMPInt *b, int signB, CMPInt *dst, 
     return CMP_Add(a, b, dst);
 }
 
-/* Shifts left by n whole words in place: with room, the words move up and the n low words are
- * cleared; otherwise the value is saved, the buffer reallocated without copy, and the saved value
- * copied back above the cleared words. Then the zero top words are trimmed.
+/* Moves a big number up by whole 64-bit pieces (multiplying by a power of 2 to the 64), in place. Out: 0, or an
+   error.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_ShiftLeftByCMPWords(int n, CMPInt *x)
@@ -113,8 +112,8 @@ int CMP_ShiftLeftByCMPWords(int n, CMPInt *x)
     return 0;
 }
 
-/* Shifts left by n bits in place: whole words through CMP_ShiftLeftByCMPWords, then the remaining
- * 0-63 bits, growing by one word when the top word carries out.
+/* Moves a big number up by a number of bits, in place, growing by a piece when the top carries out. Out: 0, or an
+   error.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_ShiftLeftByBits(int bits, CMPInt *x)
@@ -164,7 +163,7 @@ int CMP_ShiftLeftByBits(int bits, CMPInt *x)
     return 0;
 }
 
-/* Shifts right by n whole words in place; an emptied value becomes one zero word.
+/* Moves a big number down by whole 64-bit pieces, in place; nothing left becomes the value 0. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_ShiftRightByCMPWords(int n, CMPInt *x)
@@ -181,8 +180,7 @@ int CMP_ShiftRightByCMPWords(int n, CMPInt *x)
     return 0;
 }
 
-/* Shifts right by n bits in place: whole words through CMP_ShiftRightByCMPWords, then the remaining
- * 0-63 bits.
+/* Moves a big number down by a number of bits, in place. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_ShiftRightByBits(int bits, CMPInt *x)
@@ -228,7 +226,7 @@ int CMP_ShiftRightByBits(int bits, CMPInt *x)
     return 0;
 }
 
-/* Trims x->value from word hi down to the first nonzero word and sets the length.
+/* Sets a big number's length by trimming zero pieces from a given place downwards. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_RecomputeLength(int hi, CMPInt *x)
@@ -241,8 +239,8 @@ int CMP_RecomputeLength(int hi, CMPInt *x)
     return 0;
 }
 
-/* How many zero bits stand above the top bit of the top word, 0x20 when that word is zero. This text
- * counts in a 32-bit word; the overlay's own function tests bit 63 and gives 0x40.
+/* Counts the zero bits above the highest set bit of a big number's top piece. Long division uses it to line the
+   divisor up. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_GetOffsetOfMSB(CMPInt *x, int *out)
@@ -261,7 +259,7 @@ int CMP_GetOffsetOfMSB(CMPInt *x, int *out)
     return 0;
 }
 
-/* Shifts right by one bit in place.
+/* Halves a big number in place. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_ShiftRight1Bit(CMPInt *x)
@@ -286,7 +284,7 @@ int CMP_ShiftRight1Bit(CMPInt *x)
     return 0;
 }
 
-/* As CMP_ShiftRight1Bit, into dst instead of in place.
+/* Halves a big number into another. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_ShiftRight1BitNotInPlace(CMPInt *src, CMPInt *dst)
@@ -318,7 +316,7 @@ int CMP_ShiftRight1BitNotInPlace(CMPInt *src, CMPInt *dst)
     return 0;
 }
 
-/* 1 when the value is even.
+/* Says whether a big number is even. Out: 1 when it is.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_IsCMPEven(CMPInt *x)
@@ -326,7 +324,7 @@ int CMP_IsCMPEven(CMPInt *x)
     return (x->value[0] ^ 1) & 1;
 }
 
-/* 1 when the value is odd.
+/* Says whether a big number is odd. Out: 1 when it is.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_IsCMPOdd(CMPInt *x)

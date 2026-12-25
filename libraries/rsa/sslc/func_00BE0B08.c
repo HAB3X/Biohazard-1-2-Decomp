@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_CINF_new: allocates a certificate's signed part with its members.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE0B08.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -59,9 +60,11 @@ extern X509_PUBKEY *X509_PUBKEY_new(void);
 
 extern X509_NAME *X509_NAME_new(void);
 
-/* @bug: a failed member allocation returns null without freeing what was already allocated. SSLeay does the same.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Makes an empty record for the main body of a certificate, with its parts. Out: the record, or nothing with an
+   error noted.
+   @bug: a failed member allocation returns null without freeing what was already allocated. SSLeay does the same.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE0B08.c func_00BE0B08
 X509_CINF *X509_CINF_new() {
     X509_CINF *ret = (void *)0;

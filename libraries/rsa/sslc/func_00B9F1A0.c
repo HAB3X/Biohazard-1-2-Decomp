@@ -2,10 +2,14 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00B9F1A0.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: ASN1_put_object.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00B9F1A0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 extern void asn1_put_length(unsigned char **pp, int length);
 
+/* Writes the head of a packed item: kind number, class, whether it holds other items, and length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9F1A0.c func_00B9F1A0
 void ASN1_put_object(unsigned char **pp, int constructed, int length, int tag, int xclass) {
     unsigned char *p = *pp;

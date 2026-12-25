@@ -2,34 +2,8 @@
 /* FILE 2 ONLY | menus > inventory map and files > item_list_draw_f2.c */
 /* File 2's item screen: the column of one player's items. */
 
-#include "common.h"
-#include "inventory_screens_f2.h"
-#include "options.h"
-#include "actor_f2.h"
-#include "gamedecl.h"
-#include "game.h"
-#include "ver.h"
-#include "collection_f2.h"
-#include "engine_not_sorted_yet_decls.h"
-#include "engine_sound_decls.h"
-#include "menus_decls.h"
-#include "menus_inventory_map_and_files_types.h"
-#include "src/engine/memory_cards/save_work.h"
-#include "inventory_map_and_files_f2_decls.h"
-#include "item_msg_bg.h"
+#include "item_list_draw_f2.h"
 
-extern DrawObjFull gPlayers[];
-extern s32 D_00723EB4[];
-extern PickedCell D_0076A538;       /* the cell the cursor is on */
-extern PickedCell D_0076A544;       /* the cell picked before */
-extern u16 D_0024A228[4];           /* where each column's name goes */
-extern s16 D_0024A218[4];           /* how far down each row is */
-extern s16 D_0073FF60[];            /* and how far right each cell of a column */
-extern u8 D_00740A31[][2];          /* per character: how many items fit */
-extern u8 gItemSelecting[];
-
-void draw_local_extra_storage_icon();
-void draw_item_icon_entry(s32 unused, s32 x, s32 y, IconEntry *e, s32 unused2, s32 mode);
 
 /* Draws a player's items in a column of the item screen, under that player's name: the icons two by two, and the item
    carried apart. While the local player chooses an item for a container, that one's cells are drawn instead. Notes the
@@ -106,7 +80,7 @@ void ItemScreen_DrawPlayerItems(s32 who, s32 column) {
         set_active_font_packed_rgba(0x80508080);
         cell = gUiScreen->storage;
         cell++;
-        if (p->character != 7) {
+        if (p->character != CHARACTER_CINDY) {
             for (row = 0, n = 0; row < rows; row++) {
                 for (col = 0;; col++, cell++) {
                     chosen = 0;

@@ -115,7 +115,7 @@ void Enemy45_StepAttackFromAhead(ActorF2 *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        o->timer2 = o->unkBF4 + o->rot[1];
+        o->timer2 = o->targetAngle + o->rot[1];
         o->contactFlags &= 0xFE;
         off = ahead;
         flvecRotY(&off, D_0024928C * (f32)(s32)(u16)who->rot[1] / 65536.0f);

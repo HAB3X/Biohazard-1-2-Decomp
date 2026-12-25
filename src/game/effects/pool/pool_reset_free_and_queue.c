@@ -1,6 +1,8 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | game > effects > pool > pool_reset_free_and_queue.c */
-/* The pool of effects: emptying it, putting an effect back, and drawing its two lists. */
+/* The pool of effects: emptying it, putting an effect back, and queueing its two lists for drawing.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "options.h"
@@ -22,8 +24,12 @@ void add_matrix_translation_xyz(Mat44 *m, f32 x, f32 y, f32 z);
 s32 Camera_IsPointOnScreen(Vec3 *pos);
 void Effect_QueuePictureDraw(Obj250L *o);
 
-/* Empties the pool: links the 168 effects into the free list, clears both lists and frees the effect parts.
-   Both games. */
+/* Empties the effect pool so no effect is left on screen: links all 168 effects into the free list, clears both
+   lists and frees the effect parts. Runs when a game is set up, a room is left and a message's (cutscene's) data is
+   freed.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_ResetPool(void) {
     s32 i;
     Obj250L *p;
@@ -59,13 +65,16 @@ void Effect_ResetPool(void) {
     }
 }
 
-/* Takes an effect out of its list and puts it last in the free list; always returns 1.
-   Both games. */
+/* Takes effect p out of its list and puts it last in the free list, hidden and stopped, so it leaves the screen.
+   Every effect update calls it when its effect ends. Always returns 1.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Effect_Free(Obj250L *p) {
     Obj250L *prev;
     Obj250L *next;
 
-    p->visible = 0;
+    p->visible = 0; /* not drawn */
     p->active = 0;
     prev = p->prev;
     if (prev == NULL) {
@@ -95,8 +104,10 @@ s32 Effect_Free(Obj250L *p) {
     return 1;
 }
 
-/* Frees every effect of a list.
-   Both games. */
+/* Frees every effect of list (0 or 1) and empties it. Effect_ResetPool calls it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_FreeAllInList(u8 list) {
     Obj250L *p;
 
@@ -111,11 +122,14 @@ void Effect_FreeAllInList(u8 list) {
 #pragma push
 #pragma optimize_for_size off
 
-/* Queues the visible effects of list 0 for drawing, by their distance from the camera; one with flag 0x2000 queues its
-   parts instead, and one without flag 0x8000 is drawn its own way when it is in view. Effects whose owner is not drawn
-   are left out.
-   match: built for speed (-O4,p), so the addresses of v's elements stay in registers.
-   File 1 only. */
+/* Queues the visible effects of list 0 for drawing, once a frame (Effect_QueueBothLists), sorted by their distance
+   from the camera. One with flag 0x2000 queues its parts instead, and one without flag 0x8000 is drawn as a picture
+   when it is on screen. Effects whose owner is not drawn are left out.
+   Name: worked out from what it does.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: built for speed (-O4,p), so
+   the addresses of v's elements stay in registers.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_QueueList0(void) {
     Obj250L *o;
     f32 v[4];
@@ -156,10 +170,12 @@ void Effect_QueueList0(void) {
 
 
 /* NOT USED BY FILE 2: its own is in game/effects/pool/pool_f2.c. */
-/* Queues the visible effects of list 1 for drawing: by their distance from the camera, or in a fixed order with flag
-   0x10000.
-   match: built for speed, as above.
-   File 1 only. */
+/* Queues the visible effects of list 1 for drawing, once a frame: by their distance from the camera, or by depth
+   with flag 0x10000. Effect_QueueBothLists (and File 2's Effect_QueueBothListsF2) call it.
+   Name: worked out from what it does.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: built for speed, as above.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_QueueList1(void) {
     Obj250L *o;
     f32 v[4];
@@ -191,8 +207,10 @@ void Effect_QueueList1(void) {
 
 #pragma pop
 
-/* Queues both lists of effects for drawing.
-   File 1 only. */
+/* Queues both lists of effects for drawing, once a frame as the game draws its picture (Ingame_RenderFrame).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_QueueBothLists(void) {
     Effect_QueueList0();
     Effect_QueueList1();

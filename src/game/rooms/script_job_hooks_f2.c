@@ -6,7 +6,10 @@
    called from several screens, the release from the scripts, the job from a job table).
    - draw_choice_cursor draws the cursor of a yes-or-no choice;
    - EnemySet_SetReleased is a script command that releases a group of enemy sets;
-   - hold_flag_job_while_character_flagged is a job that goes back to its saved step while a character is flagged. */
+   - hold_flag_job_while_character_flagged is a job that goes back to its saved step while a character is flagged.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "actor_steps_f2.h"
@@ -24,7 +27,9 @@
 
 /* Draws the cursor rectangle of a two-way choice (yes or no) once, on the left or the right choice; its width comes
    from a table indexed by the byte gOptionsLanguage[0] (what that byte is is not known).
-   File 2 only. */
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_choice_cursor(void) {
     Thing *e = (Thing *)gJobHooks[1];
     s16 width;
@@ -45,7 +50,9 @@ void draw_choice_cursor(void) {
 
 /* Sets `released` (a waiting enemy may start) of the first enemy set whose scene flag is `id` and whose group number is
    `variant` to `value`.
-   File 2 only. */
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void EnemySet_SetReleased(u8 id, u8 variant, s8 value) {
     s16 i;
     EnemySet *e = gEnemySets;
@@ -61,7 +68,9 @@ void EnemySet_SetReleased(u8 id, u8 variant, s8 value) {
 /* Job: while the character has flag 0x40 set in `flags`, the global byte D_0048BF50 is 0 and (for a partner) the
    character is in the room the game goes to next, it keeps its state as its step and moves to state 3. Otherwise it
    clears its two player flags and ends. D_0048BF50 is not understood (unknowns.tsv).
-   File 2 only. */
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void hold_flag_job_while_character_flagged(Job *j, DrawObjFull *a) {
     if ((a->isNpc == 0 || a->room == gOptions.nextRoom) && (u8)D_0048BF50[0] == 0 && (a->flags & 0x40)) {
         j->step = j->unk3;

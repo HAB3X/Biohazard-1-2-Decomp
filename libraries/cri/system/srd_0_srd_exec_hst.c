@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > system > srd_0_srd_exec_hst.c */
 /* CRI sector reader (SRD): a read from the host PC.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/srd.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define SVM_LockDev SVM_LockRsc
 #define SVM_UnlockDev SVM_UnlockRsc
@@ -33,15 +34,17 @@ extern volatile int srd_debug_rdbg_cnt;
 extern volatile int srd_debug_rded_cnt;
 void srd_wait_hst(SrdObj *srd);
 
-/* One step of a read from the host: gives a read up when asked to, starts one that was asked for, or looks whether it
-   is done.
-   Games: Both games.
+/* Does one round of work on a read from a file on the developer's computer. In: `srd`, the request record.
+   Name: CRI's, from Monster Hunter's symbol list. The file reader's regular work calls it (SRD_ExecServer) while a read
+   from the developer's computer is going on.
+   Games: Both games; File 1 also has its own copy in srd_exec_hst_f1.c.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c srd_exec_hst
 void srd_exec_hst(SrdObj *srd) {
     long ret;
     int busy;
 
+    /* Step 1. Asked to give up: a read in flight is waited out; any other request is simply dropped. */
     if (srd->abort_request == 1) {
         switch (srd->stat) {
         case 2:
@@ -64,6 +67,7 @@ void srd_exec_hst(SrdObj *srd) {
         }
         srd->abort_request = 0;
     }
+    /* Step 2. A request waiting to start: move to the place in the file (blocks of 2,048 bytes) and start the read. */
     if (srd->stat == 1) {
         SRD_SetHistory(0x2000);
         ret = SRD_SceLseek(srd->fd, srd->host_sector << 11, 0);
@@ -83,6 +87,7 @@ void srd_exec_hst(SrdObj *srd) {
             srd->error = (int) ret;
         }
     }
+    /* Step 3. A read in flight: ask the file's device whether it has finished, and mark the request done or failed. */
     if (srd->stat == 2) {
         SRD_SetHistory(0x2200);
         if (SRD_SceIoctl(srd->fd, 1, &busy) < 0) {

@@ -1,8 +1,10 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > not sorted yet > effects_npc_walk_and_room_cells_f2.c */
-/* File 2 code that has no folder of its own yet. It holds effect updates and starters, the door zone's touch
- * (DoorZone_TouchPrompt), the sweep of a contact point against the actors and the room and the room's difficulty cell
- * fill. */
+/* GAME.BIN (File 2): code with no folder of its own yet: effect updates and starters, the door zone's touch, keeping
+   tall poses on the floor, an attack's hit-point sweep against characters and the room, and the room cells filled by
+   difficulty.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -90,8 +92,11 @@ void func_00548520(void *owner, void *fx, s32 a, s32 b, s32 c);
 void Actor_AddRotatedVelocity(Obj250L *t);
 void Shot_HideAndFree(void *w);
 
-/* match: Identity_U32 is an identity inline; it makes the model pointer load after the node shift.
-   File 2 only. */
+/* Gives back v unchanged. It is there only for the build: see the note below.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: Identity_U32 is an identity
+   inline; it makes the model pointer load after the node shift.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline u32 Identity_U32(u32 v) {
     return v;
 }
@@ -183,21 +188,26 @@ s32 query_grid_a_radius_contact_with_fixed_two_by_two_neighborhood_candidate(f32
 extern u8 gDoorOpen[];
 extern s16 D_004776E0[][32];
 
-/* Returns its argument unchanged; keeps the compiler from folding the value away.
-   File 2 only. */
+/* Gives back v unchanged, so the compiler keeps the order of loads the original has.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline s32 Identity_S32(s32 v) {
     return v;
 }
 
-/* Returns its argument unchanged; keeps the compiler from folding the value away.
-   File 2 only. */
+/* Gives back v unchanged, so the compiler keeps the order of loads the original has.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline f32 Identity_F32(f32 v) {
     return v;
 }
 
-/* Plays the effect's start sound once, then casts a short segment downward. On the first hit it marks the effect as
-   landed and starts a splash effect there.
-   File 2 only. */
+/* Part of an effect that falls (func_00547AA0 calls it each frame): on its first frame it plays its start sound once
+   (timer3, a bank-12 sound); until it lands it looks 30 game units below pos, and on the first floor it finds it
+   marks itself landed and starts splash effect 0x6A 3 game units above that floor.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_StartSplashOnFloorHit(Obj250L *e, f32 *pos) {
     s32 kind;
     Thing *actor = *(Thing **)e->unk28;
@@ -226,9 +236,12 @@ void Effect_StartSplashOnFloorHit(Obj250L *e, f32 *pos) {
     }
 }
 
-/* Moves a spinning particle: its rotation, its offset (turned by the spin angle) around the base position, the offset's
-   speed and its acceleration; once its delay has run out it fades out and ends.
-   File 2 only. */
+/* Moves a spinning particle one frame: it turns, its offset from its base point turns with the spin angle, moves by
+   its speed and speeds up. When its time (frames, 30 a second) runs out it fades a little each frame and ends once
+   it has faded away. It is step 1 of its effect's step table (jtbl_006D53C8).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_UpdateSpinParticle(SpinFx *e) {
     f32 m[16];
     f32 rotated[3];
@@ -257,14 +270,18 @@ void Effect_UpdateSpinParticle(SpinFx *e) {
         if (e->opacity < 0.0f) {
             e->opacity = 0.0f;
             e->state = 2;
-            e->visible = 0;
+            e->visible = 0; /* not drawn */
         }
     }
 }
 
-/* Updates an effect that has several parts: the first frame takes the owner's value; each frame it samples every
-   part, pushes the ones that were sampled toward the camera, and frees the effect when its lifetime runs out.
-   File 2 only. */
+/* The every-frame update of an effect whose parts lean toward the camera: on its first frame it shows at its offset;
+   each frame it places its parts from their tracks and moves each placed part 15 game units toward the camera; it
+   ends when its time (60ths of a second, 2 off each frame) runs out. Effect starters such as
+   Effect_StartAtTargetBone set it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 void update_camera_adjusted_effect(Obj250L *e) {
     PartList *list;
     s32 i;
@@ -272,7 +289,7 @@ void update_camera_adjusted_effect(Obj250L *e) {
     switch (e->act[0]) {
     case 0:
         e->act[0]++;
-        e->visible = 1;
+        e->visible = 1; /* drawn */
         e->flags |= 0x8000;
         e->unk1F8 = *(s32 *)((u8 *)e->unk1F4 + 0x18);
         e->pos.x = e->ofs[0];
@@ -305,13 +322,15 @@ void update_camera_adjusted_effect(Obj250L *e) {
     }
 }
 
-/* Keeps the enemy from being hit and counts its timer down. When the timer has passed zero it raises event flag
-   0x2C as ours, unless that flag is up already.
-   File 2 only. */
+/* An enemy step (row 3 of D_007173F0) run every frame: nothing can hit the enemy, and its timer counts down (frames,
+   30 a second); once it has passed 0 it sets event flag 0x2C as ours, unless that flag is already set.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_RaiseEventFlagWhenTimeUp(Thing *t) {
     s32 left;
 
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     left = t->timer2;
     left--;
     t->timer2 = left;
@@ -320,8 +339,11 @@ void Enemy_RaiseEventFlagWhenTimeUp(Thing *t) {
     }
 }
 
-/* Resets the delay of every active enemy of type 0xB or 0xE in the room's pool to one second.
-   File 2 only. */
+/* Gives every enemy of type 0xB or 0xE in the room's pool (50 places) a delay of one second (60 divided by the frame
+   step). Enemy_TakeHitAndMarkDead calls it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_ResetKindBAndEDelays(void) {
     s32 i;
     DelaySlot *t = gEnemyPool;
@@ -333,9 +355,13 @@ void Enemy_ResetKindBAndEDelays(void) {
     }
 }
 
-/* An effect that is thrown in an arc toward the chosen target. Once it reaches the floor it plays a sound, makes
-   four shots and ends.
-   File 2 only. */
+/* An effect thrown in an arc at the target D_00476E08 (Shot_Update runs it each frame): on its first frame it faces
+   the target, starts upward at 15 game units a frame, plays sound 0x1B and starts two trails (func_00548520). It
+   then flies and falls; when it reaches the floor it plays a bank-12 sound, makes four shots there (kind 3) and
+   ends.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Pose_LaunchArc(PoseFx *e) {
     u8 kind;
     s16 angle[4];
@@ -344,6 +370,7 @@ void Pose_LaunchArc(PoseFx *e) {
 
     flmatInit(m);
     switch (e->state) {
+    /* first frame: aim at the target and throw */
     case 0:
         e->state++;
         e->vel[0] = 0;
@@ -360,6 +387,7 @@ void Pose_LaunchArc(PoseFx *e) {
         func_00548520(e->owner, e, 0, 0, 0);
         func_00548520(e->owner, e, 1, 0, 0);
         break;
+    /* flying: fall until the floor, then burst into four shots */
     case 1:
         Actor_AddRotatedVelocity((Obj250L *)e);
         e->vel[1] += e->acc[1];
@@ -383,13 +411,15 @@ void Pose_LaunchArc(PoseFx *e) {
     }
 }
 
-/* A task that waits a number of frames and then ends as soon as its event flag is set.
-   File 2 only. */
+/* A shot step (Shot_Update runs it each frame) that waits: after its wait (frames, 30 a second) it ends as soon as
+   flag index of gWorldState.flags is set.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_005542A0(FlagFx *e) {
     switch (e->state) {
     case 0:
         e->state++;
-        e->visible = 1;
+        e->visible = 1; /* drawn */
         break;
     default:
         break;
@@ -404,9 +434,12 @@ void func_005542A0(FlagFx *e) {
     }
 }
 
-/* Tells whether an enemy type may appear: its bit is set in the allowed table. In the three showdown scenarios only
-   types 0x29 and 0x2B count.
-   File 2 only. */
+/* Whether enemy type id may appear in this scenario: its bit in D_00718200. In the three showdown scenarios (from
+   SCENARIO_SHOWDOWN_1 up to 0x17) only types 0x29 and 0x2B may. Answers 1 or 0. Placing a room's enemies asks it
+   (Placement_CreateRoomEnemies).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 Enemy_IsTypeAllowed(s32 id) {
     if (gOptions.scenario >= SCENARIO_SHOWDOWN_1 && gOptions.scenario < 0x18) {
         if (id == 0x29 || id == 0x2B) {
@@ -417,10 +450,14 @@ s8 Enemy_IsTypeAllowed(s32 id) {
     return ((1 << (id & 0x1F)) & D_00718200[id >> 5]) != 0;
 }
 
-/* A character stands on a door's zone. By its type the character gets the door's prompt (message, heading and walk-
-   on distance); for the player we control the zone also starts the room change and marks the door as seen. A door
-   with a call flag reports it once to the session.
-   File 2 only. */
+/* Runs when a character touches a door's zone (kind 4 of the zone table D_006D6D40). Our player gets the door's
+   prompt (its action, standing 140 game units off) and, when this machine controls them, the next room and the
+   door's switch are set and the door is marked as seen; an enemy gets door action 7, 168 game units off; an NPC
+   nothing. Each faces away from the door. A door with a call flag reports it once to the session
+   (set_missing_session_flag).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 void DoorZone_TouchPrompt(DoorTouch *z) {
     DoorEntry *door = z->door;
     DrawObjFull *who = z->who;
@@ -461,9 +498,13 @@ void DoorZone_TouchPrompt(DoorTouch *z) {
     }
 }
 
-/* While the head bone is higher above the feet than a limit, lowers the model's root bone by the excess, scaled by
-   the character's size, so that tall poses stay on the floor.
-   File 2 only. */
+/* Keeps tall poses on the floor: when a character's head bone is higher above their feet than a limit (D_00239E8C),
+   it lowers the model's root bone by the excess, scaled by the character's size. It does nothing during a message
+   (cutscene) for a character flagged unkB40. The skeleton posers call it every frame (Character_PoseSkeleton,
+   Enemies_PoseSkeletons).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Model_AdjustRootY(DrawObjFull *o) {
     ModelBones *b;
     f32 h;
@@ -498,8 +539,10 @@ void Model_AdjustRootY(DrawObjFull *o) {
     FIELD(b->unk4, f32, 0x74) = v;
 }
 
-/* Clears a 12-byte local buffer that nothing reads afterwards, so it does nothing the game can see.
-   File 2 only. */
+/* Clears 12 bytes of its own that nothing reads, so it changes nothing in the game. Char_StepAimWhileWalking calls it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Room_ClearUnusedScratch(void) {
     u8 buf[12];
     u8 *p = buf;
@@ -514,9 +557,11 @@ void Room_ClearUnusedScratch(void) {
     }
 }
 
-/* Fills the 128 by 32 cells of the room work area with the value the difficulty table gives for the current
-   difficulty.
-   File 2 only. */
+/* Fills the 128 by 32 cells of the room work area (D_00470090.cell) with the value the difficulty table D_007253B0
+   gives for the current difficulty. The code at 0x0066B720 calls it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Room_FillCellsByDifficulty(void) {
     s32 i;
     s32 j;
@@ -530,8 +575,11 @@ void Room_FillCellsByDifficulty(void) {
 
 /* Sweeps a point on an actor's skeleton from where the contact record last saw it to where it is now, against the
    other actors and then the room. A hit is stored in the record; a hit on a type 9 actor tells it the position and
-   normal. Returns 1 or 2 for hits on actors that the caller reacts to, otherwise 0.
-   File 2 only. */
+   normal. Returns 1 or 2 for hits on actors that the caller reacts to, otherwise 0. An attack in progress runs it
+   every frame for each of its hit points (Attacks_UpdateInProgress).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
         SweepRef *ref, u32 *out, s32 *hit) {
     u8 kind;
@@ -642,10 +690,13 @@ s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
     return ret;
 }
 
-/* Spawns the surface effect of an actor at a bone of its model, if the floor under that point is of kind 0x81 (or
-   any kind in mode 1). A matrix, when given, turns the bone's offset first, and the scale is copied into the
-   effect's speed.
-   File 2 only. */
+/* Starts surface effect kind on the floor under bone node of a character's model: mode 0 only on a floor of
+   collision kind 0x81, mode 1 on any floor. mat, when given, turns the bone's offset first; scale, when given,
+   becomes the effect's size (flag 4). An enemy's animation event calls it (Enemy_SpawnFloorEffectAtFrame).
+   @bug: the spawn gives NULL when the effect pool is full, and the size write does not test for it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_SpawnSurfaceEffectAtBone(Actor *t, s32 node, f32 *mat, f32 *scale, s32 kind, s32 mode) {
     Vec3 pos;
     Vec3 rot;

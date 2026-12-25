@@ -1,6 +1,10 @@
 /* FILE 2 ONLY | menus > inventory map and files > file_screen_pages_f2.c */
-/* The file pages (File 2): draw_file_reader_page, draw_special_item_list_page and the virus percentage. */
+/* File 2's file pages of the in-game menu: the file reader page (the documents found in the scenario), the file list
+   page, and the virus percentage drawn with them. Places are screen pixels (640 by 448).
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "inventory_screens_f2.h"
 #include "ver.h"
 #include "object.h"
@@ -18,7 +22,6 @@
 #include "capcom/lobby_a.h"
 
 
-extern u8 gMenu[];
 extern u8 *D_0023BFB4;
 s32 count_sprites(UiSprite *s);
 void draw_ui_sprites(UiSprite *s, s32 n, u32 color);
@@ -27,10 +30,12 @@ void set_active_font_packed_rgba(u32 rgba);
 s32 fptodp(f32 v);
 s32 strlen(void *s);
 
-/* Draws the file reader page: the frame, then the open file's icon and text (page 3), or else up to six file titles
-   taken from the scenario's document pack (the text bank D_0023BFB4) with the selection bars on the chosen row and
-   the scroll arrows.
-   File 2 only. */
+/* Draws the file reader page, every frame while it is up: the frame, then the open file's icon and text (page step 3),
+   or else up to six file titles taken from the scenario's document pack (the text bank D_0023BFB4), only the ones found
+   (flag bank), with the selection bars on the chosen row and the scroll arrows.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_file_reader_page(void) {
     UiSprite s;
     u8 text[256];
@@ -47,6 +52,7 @@ void draw_file_reader_page(void) {
 
     set_font_square_size(0x14);
     set_active_font_packed_rgba(0x80808080);
+    /* The frame (its last piece moved to x D_24A214) and the page's pictures. */
     q = D_006FEAD0;
     i = count_sprites(q) - 1;
     draw_ui_sprites(q, i, -1);
@@ -55,7 +61,8 @@ void draw_file_reader_page(void) {
     s.x = D_24A214;
     draw_ui_sprites(&s, 1, -1);
     draw_ui_sprites(D_0073FE70, count_sprites(D_0073FE70), -1);
-    if (gMenu[0] == 3) {
+    /* A file is open: its icon and text, and nothing else. */
+    if (gMenu.step == 3) {
         append_file_icon_sprite(gUiScreen->unk3108);
         enqueue_file_icon_packet();
         FileReader_DrawTextPageF2();
@@ -72,6 +79,7 @@ void draw_file_reader_page(void) {
             i = 0;
             py = &s.y;
             p++;
+            /* Each document found (all of them with the feature switch 0x5B), from the scroll place, six at most. */
             for (; i < count; i++) {
                 size = *p;
                 if (disabled_feature_query_zero(0x5B) != 0 || FlagBank_Test(i) != 0) {
@@ -94,6 +102,7 @@ void draw_file_reader_page(void) {
                 }
                 p = (s32 *)(base + size);
             }
+            /* The up arrow when scrolled down; the down arrow when more follow. */
             if (gUiScreen->scroll != 0) {
                 draw_ui_sprites(D_0073FF80, 1, -1);
             }
@@ -105,9 +114,13 @@ void draw_file_reader_page(void) {
 }
 
 
-/* Draws the item message background (unless gMenuDrawRegistered is set), then the local player's virus percentage as
-   sprite digits, unless the player's flag 0x1000 is set or one of the four textures is missing.
-   File 2 only. */
+/* Draws the item screen's background (unless gMenuDrawRegistered is set), then the local player's virus percentage as
+   digit pictures, right-aligned to end near x 616, with the "%" picture after it. Nothing while D_00491364 is set or
+   the player's flag 0x1000 is set, or when one of the four menu textures (0x2600 to 0x2603) is missing. Runs every
+   frame while the item screen is up.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Inventory_DrawVirusPercent(void) {
     UiSprite s;
     u8 text[32];
@@ -124,12 +137,13 @@ void Inventory_DrawVirusPercent(void) {
     s8 c;
 
     if (D_00491364[0] == 0 && !(gPlayers[gGamePlayerNo[0]].flags & 0x1000)) {
-        flSetRenderState(0x6C, 1);
+        flSetRenderState(RS_ZWRITE, 1);
         if (gMenuDrawRegistered[0] == 0) {
             queue_menu_background(1);
         }
-        flSetRenderState(0x6C, 0);
+        flSetRenderState(RS_ZWRITE, 0);
         set_blend_mode(4, 5);
+        /* The four menu textures; stop if one is missing. */
         D_00723EB4[0] = rescache_lookup_current(0x2600);
         D_00723EB8[0] = rescache_lookup_current(0x2601);
         D_00723EBC[0] = rescache_lookup_current(0x2602);
@@ -153,6 +167,7 @@ void Inventory_DrawVirusPercent(void) {
         pw = &s.w;
         ph = &s.h;
         py = &s.y;
+        /* Each digit 14 by 24 pixels at y 400; after the decimal point the digits are 10 by 16 at y 408. */
         for (; i < len; i++) {
             c = text[i];
             if (c == 0x2E) {
@@ -182,14 +197,17 @@ void Inventory_DrawVirusPercent(void) {
         s.id = 0x31;
         *px = x;
         draw_ui_sprites(&s, 1, -1);
-        flSetRenderState(0x6C, 1);
+        flSetRenderState(RS_ZWRITE, 1);
     }
 }
 
-/* Draws the file list page: the frame, then either the chosen entry's name and description or up to six names of the
-   list from the scroll position, with the selection bars and the scroll arrows. Unlike the reader page it takes the
-   names and descriptions from the message table (copy_file_title_text, copy_file_description_text).
-   File 2 only. */
+/* Draws the file list page, every frame while it is up: the frame, then either the chosen entry's name and description
+   (page step 3) or up to six names of the list from the scroll place, with the selection bars and the scroll arrows.
+   Unlike the reader page it takes the names and descriptions from the message table (copy_file_title_text,
+   copy_file_description_text).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_special_item_list_page(void) {
     UiSprite s;
     UiSprite *q;
@@ -211,7 +229,8 @@ void draw_special_item_list_page(void) {
     s.x = D_24A212;
     draw_ui_sprites(&s, 1, -1);
     draw_ui_sprites(D_0073FE70, count_sprites(D_0073FE70), -1);
-    if (gMenu[0] == 3) {
+    /* An entry is open: its name at (140, 108) and its description under it. */
+    if (gMenu.step == 3) {
         id = gUiScreen->row + gUiScreen->scroll;
         if (disabled_feature_query_zero(0x5B) == 0) {
             id = D_00491166[id];
@@ -223,6 +242,7 @@ void draw_special_item_list_page(void) {
         set_active_font_cursor_xy(0x8C, 0x94);
         draw_text_at_cursor((char *)copy_file_description_text(id));
     } else {
+        /* The list: six names from the scroll place, the bars on the chosen row. */
         if (gUiScreen->entryCount == 0) {
             return;
         }
@@ -257,7 +277,8 @@ void draw_special_item_list_page(void) {
             draw_ui_sprites(D_0073FF8C, 1, -1);
         }
     }
+    /* The border. */
     draw_menu_border();
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
     set_blend_mode(4, 5);
 }

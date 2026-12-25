@@ -157,7 +157,7 @@ void Enemy44_StartTrackMotion(DrawObjFull *o, s32 motion, u16 track, f32 start) 
 /* How far o has to turn to look at another: the turn it has noted when there is no other.
    File 2 only. */
 s16 Enemy44_GetTurnTo(ActorF2 *o, ActorF2 *to) {
-    s16 turn = o->unkBF4; /* @bug: reads o before it looks whether there is one */
+    s16 turn = o->targetAngle; /* @bug: reads o before it looks whether there is one */
 
     if (o == NULL || to == NULL) {
         return turn;

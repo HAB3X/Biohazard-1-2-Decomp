@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: the SHA-1 random generator (R_rand_meth_sha1), its output and
    seeding. Two 24-byte seeds and a counter are hashed, and each digest is mixed back into both seeds at places the
    counter picks. Written from the original code.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "http/byte_generator.h"
 #include "http/hmac_state.h"
 
@@ -15,10 +16,11 @@ void EVP_DigestUpdate(RcomEvpDigest *ctx, const void *data, unsigned int n);
 void EVP_DigestFinal(RcomEvpDigest *ctx, unsigned char *out, unsigned int *size);
 int md_seed(HttpsByteSource *source, const void *buf, int n);
 
-/* Fills out with n random bytes, first seeding the generator with what out holds. Returns n, or 0 without a digest
-   context.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Fills memory with random bytes from the fingerprint-based source: stirs in what the memory held, then hands out
+   fingerprint output half at a time while turning the hidden state over. Out: the count, or 0 when the source is not
+   set up.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int md_bytes(HttpsByteSource *source, unsigned char *out, int n) {
     PalRandomState *state = source->state;
     RcomEvpDigest *ctx = state->digest;
@@ -70,9 +72,10 @@ int md_bytes(HttpsByteSource *source, unsigned char *out, int n) {
     return n;
 }
 
-/* Mixes n bytes of buf into the generator's seeds. Returns n, or 0 without a digest context.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Stirs bytes into the hidden state of the fingerprint-based random source. Out: the count, or 0 when the source is
+   not set up.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int md_seed(HttpsByteSource *source, const void *buf, int n) {
     PalRandomState *state = source->state;
     RcomEvpDigest *ctx = state->digest;

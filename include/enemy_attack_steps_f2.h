@@ -81,7 +81,7 @@ f32 Enemy32_SteerAlongNav(ActorF2 *o, f32 *to, s32 going);
 s32 Enemy41_PickCloseAttack(ActorF2 *o);
 void Enemy45_StepGoToTargetNode(ActorF2 *o);
 void Dog_StepLeap(ActorF2 *o);
-void Zombie_HoldSetOffsetF2(ActorF2 *o);
+void Zombie_HoldSetOffsetF2();
 void Zombie_ChooseHomeActionF2(ActorF2 *o);
 
 #endif

@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA1F50.c */
 /* NETHTTP.BIN: library code: buffer_read.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA1F50.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 extern void BIO_clear_retry_flags(struct bio_st *);
 
@@ -30,6 +31,11 @@ extern int BIO_read(BIO *b, char *data, int len);
 
 extern void BIO_copy_next_retry(BIO *b);
 
+/* Reads through a holding channel: hands out what is held first; a big request then goes straight to the channel
+   behind, a small one refills the holding area. Out: the bytes read, or the channel behind's answer when nothing was
+   read.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA1F50.c func_00BA1F50
 int buffer_read(BIO *b, char *out, int outl) {
     int i;

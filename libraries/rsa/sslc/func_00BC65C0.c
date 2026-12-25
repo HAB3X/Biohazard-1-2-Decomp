@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    SSL_enable_RSA: installs SSL's RSA signing and verification functions in the RSA layer.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC65C0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/signature_methods.h"
 
@@ -23,6 +24,9 @@ extern s32 rsa_verify_ASN1_OCTET_STRING_cb(s32, const u8 *, u32, const u8 *, u32
 
 extern void RSA_set_ASN1_OCTET_verify_cb(PalVerifyMethod);
 
+/* Installs the RSA signing and checking functions, so secure connections can use RSA. Out: 1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC65C0.c func_00BC65C0
 s32 SSL_enable_RSA(void) {
     RSA_set_sign_cb(rsa_sign_cb);

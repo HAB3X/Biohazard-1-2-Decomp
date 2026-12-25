@@ -1,7 +1,14 @@
 /* FILE 2 ONLY | online > lobby > menus > front_end_setup_f2.c */
-/* NETWK.BIN, File 2: setting the online front end up and taking it down: its work, sound, palette and pictures, the
-   connecting state, the way into the game start screen and the image heap. */
+/* NETWK.BIN, File 2 (the online part of the game): setting the online front end up and taking it down. The front end is
+   the lobby's screens, before a game starts. Here: its work block cleared, its sound, colours, pictures, font and
+   Japanese typing dictionary loaded, the "connecting" screen, the way into the game start screen, and the image heap
+   (the memory the lobby's web pictures are loaded into). gNetFront is the front end's work block; gLobbyScreen and
+   gLobbyScreenStep (bytes 0x41A and 0x41B of it) say which lobby screen is up and which step of it runs. Frames are 30
+   a second.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "netwk_f2.h"
 #include "netwk_widget.h"
 #include "capcom/lbnet_proto.h"
@@ -30,27 +37,38 @@ s32 FrontEnd_RunFrame();
 s32 get_boot_state(void);
 s32 Widget_ScrollTexture(s32 *);
 
-/* Resets the screen's graphics and turns the font back on.
-   File 2 only. */
+/* Closes the lobby's web page view and turns the lobby's font back on (the eighth font, loaded into its own memory).
+   The account and lobby page screens call it when they leave a web page.
+   Name: worked out from what it does (first given by the PAL server project's labels).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Screen_GfxReset(void) {
     close_browser_and_restore_font();
     load_eighth_font_into_own_block();
     set_active_font_render_flag(1);
 }
 
-/* Runs the connecting screen.
-   File 2 only. */
+/* The "connecting" screen, one step a frame: step 0 starts the connection to the lobby server, step 1 waits for it.
+   When it fails the lobby goes to its error screen (arm_screen_state1_mode7); once connected, gLobbyScreen,
+   gLobbyScreenStep and the two bytes after them go back to 0 (the front end starts again from its first screen).
+   Lobby_RunFrame runs it every frame while this screen is up.
+   Name: worked out from what it does (first given by the PAL server project's labels).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Menu_State3Step(void) {
     s8 *w = (s8 *)gNetFront;
     s32 r;
 
+    /* A lobby byte not named yet (f2_D_0062E23E), set every frame of this screen. */
     f2_D_0062E23E[0] = 1;
     switch (gLobbyScreenStep[0]) {
     case 0:
+        /* Step 0: start the connection, then go to step 1. */
         LobbyConnect_Reset();
         w[0x41B]++;
         break;
     case 1:
+        /* Step 1: ask how it went: below 0 failed, 0 still working, above 0 connected. */
         r = poll_lobby_connect();
         if (r < 0) {
             clear_overlay_callback_pool();
@@ -64,47 +82,66 @@ void Menu_State3Step(void) {
         }
         break;
     case 2:
+        /* Step 2: nothing. */
         break;
     }
+    /* Every frame: run the boxes drawn over the screen. */
     invoke_overlay_callbacks();
 }
 
-/* Clears the online front end's two state flags.
-   File 2 only. */
+/* Sets gLobbyScreen and gLobbyScreenStep to 0, so the lobby starts from its first screen. Lobby_RunFrame uses it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void FrontEnd_ClearFlags(void) {
     gLobbyScreen[0] = 0;
     gLobbyScreenStep[0] = 0;
 }
 
-/* Sets the online front end up from scratch: clears its work, sets up sound, palette, avatars and overlay callbacks,
-   and installs draw_overlay_pool_and_avatars as the render callback.
-   File 2 only. */
+/* Sets the online front end up from scratch when you go online: clears its work (0x79F4 bytes), fades the screen to
+   black, loads the backdrop, the font and dictionary and the keyboard, clears the friend list and its timers, reads the
+   connection's data (cpn_GetCNData) and opens the account screens. BootTask_Connect and CnfWork_RunLobby run it once,
+   when the lobby starts.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void FrontEnd_Setup(void) {
+    /* gOptions.inGame (the byte at 0x3137A0): 0 while you are in the lobby, not in a game. */
     *(s8 *)0x3137A0 = 0;
+    /* Clear the front end's work and fade to black. */
     memset(gNetFront, 0, 0x79F4);
     FrontEnd_ClearFade();
     fade_screen_out(0, 1);
     set_background_colour(0);
+    /* The avatars (the lobby's player figures), the boxes drawn over the screen and the backdrop. */
     D_0062E237[0] = 1;
     init_lobby_avatar_workspace();
     clear_overlay_callback_pool();
     Menu_SetUpBackdropWidgets();
     Loading_DrawPictureThrice();
+    /* The font and the Japanese typing dictionary, then the session's state. */
     Lobby_LoadFontAndDictionary();
     reset_net_session_state();
     clear_frame_callbacks();
+    /* Draw the boxes and avatars every frame from now on. */
     register_unique_render_callback_up(draw_overlay_pool_and_avatars);
+    /* The keyboard and typing, the friend list and its timers, then the account screens. */
     Lobby_InitKeyboard();
-    func_0059A980();
+    reset_typing_engine();
     FriendBuffer_Clear();
     cpn_GetCNData();
     FriendTimers_Fill();
     AccountScreens_Restart();
 }
 
-/* Sets the online front end up again without reloading the lobby connection's data.
-   File 2 only. */
+/* Sets the online front end up again when the lobby page is reloaded (LobbyPage_Reload): the same as FrontEnd_Setup,
+   but first it clears the lobby's records (LobbyRecord_Clear), and it keeps the friend list and the connection's data.
+   Runs when the lobby page is reloaded.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void FrontEnd_Restart(void) {
+    /* The lobby's records first; then the same steps as FrontEnd_Setup, without the friend list and connection data. */
     LobbyRecord_Clear();
     *(s8 *)0x3137A0 = 0;
     memset(gNetFront, 0, 0x79F4);
@@ -121,24 +158,31 @@ void FrontEnd_Restart(void) {
     clear_frame_callbacks();
     register_unique_render_callback_up(draw_overlay_pool_and_avatars);
     Lobby_InitKeyboard();
-    func_0059A980();
+    reset_typing_engine();
     AccountScreens_Restart();
 }
 
-/* Loads the front end's picture, font and conversion dictionary, a step a frame.
-   File 2 only. */
+/* Loads the front end's font and Japanese typing dictionary, one step a frame, with the loading picture drawn each
+   frame. Step 0 loads the font; step 1 loads the dictionary (none: typing works without it), then goes to the first
+   lobby screen and starts the two timers: the server silence limit at 0xE10 frames (2 minutes) and the idle limit
+   (Lobby_GetTimeLimit). Lobby_RunFrame runs it while the lobby starts.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void FrontEnd_LoadAssets(void) {
     u8 *w = (u8 *)gNetFront;
     s32 assets;
 
     switch (gLobbyScreenStep[0]) {
     case 0:
+        /* Step 0: the font. */
         Loading_DrawPictureThrice();
         load_eighth_font_into_own_block();
         set_active_font_render_flag(1);
         ((s8 *)w)[0x41B]++;
         break;
     case 1:
+        /* Step 1: the dictionary, then screen 1 and the timers. */
         Loading_DrawPictureThrice();
         assets = load_lobby_dictionary_into_workspace();
         if (assets != 0) {
@@ -146,63 +190,83 @@ void FrontEnd_LoadAssets(void) {
         } else {
             AskRom_SetDictionary(0, 0);
         }
+        /* Lobby screen 1, its first step; the silence timer (2 minutes) and the idle limit. */
         w[0x41A] = 1;
         w[0x41B] = 0;
         *(s32 *)(w + 0x550) = 0xE10;
         Lobby_GetTimeLimit(w + 0x554);
+        /* gBrowserLeaving: no web page is closing. */
         D_0024B38C = 0;
         break;
     }
 }
 
-/* Runs one frame of the lobby front end.
-   File 2 only. */
+/* Runs one frame of the lobby's screens (FrontEnd_RunFrame). Lobby_RunFrame calls it every frame while you are in the
+   lobby. Answers what FrontEnd_RunFrame answers.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Lobby_RunFrontEnd(void) {
     return FrontEnd_RunFrame();
 }
 
-/* Frees the lobby's pictures and effects and goes to the game start screen.
-   File 2 only. */
+/* Leaves the lobby for the game start screen (lobby screen 5, at its first step): frees the lobby's web pictures,
+   models and the boxes drawn over the screen, and resets the connection's retry count. Lobby_RunFrame calls it when a
+   game is about to start.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void FrontEnd_OpenGameStart(void) {
+    /* Free what the lobby's screens used. */
     free_image_buffer();
     release_models_and_motion_caches();
     clear_overlay_callback_pool();
     clear_frame_callbacks();
     LobbyConnect_ResetRetries();
+    /* On to the game start screen. */
     gLobbyScreenStep[0] = 0;
     gLobbyScreen[0] = 5;
+    /* A word at 0x86BD9C, not named yet, back to 0. */
     *(s32 *)0x86BD9C = 0;
 }
 
-/* Returns the low byte of the main program's boot state.
-   File 2 only. */
+/* Answers the low byte of the main program's start-up state (get_boot_state). The login and connection-lost screens ask
+   it.
+   Called by the login and connection-lost screens.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 read_boot_state_byte(void) {
     return get_boot_state() & 0xFF;
 }
 
-/* SoftkeyTextureSet: soft key texture set.
-   Makes the on-screen keyboard's texture (resource 0x4100) the current render texture, if it is loaded. Name:
-   Capcom's; Monster Hunter's DispSoftkeyboard calls it at the same place.
-   File 2 only. */
+/* Makes the on-screen keyboard's picture (resource 0x4100) the texture to draw with, when it is loaded.
+   DispSoftkeyboard calls it before it draws the keyboard.
+   Name: from Monster Hunter 1's symbols.
+   Games: File 2 only.
+   Versions: Japanese. */
 void SoftkeyTextureSet(void) {
     s32 tex;
 
     tex = rescache_lookup_current(0x4100);
     if (tex != 0) {
         flReloadTexture(1, &tex);
-        flSetRenderState(4, tex);
+        flSetRenderState(RS_TEXTURE, tex);
     }
 }
 
-/* SetBlendingMode: set blending mode.
-   Does nothing in Outbreak; the keyboard's drawing still calls it as Monster Hunter's does (Capcom's name, from
-   Monster Hunter's DispSoftkeyboard).
-   File 2 only. */
+/* Does nothing in Outbreak; the keyboard's drawing (DispSoftkeyboard) still calls it, as Monster Hunter's does.
+   Name: from Monster Hunter 1's symbols.
+   Games: File 2 only.
+   Versions: Japanese. */
 void SetBlendingMode(s32 mode) {
 }
 
-/* Updates and draws the two overlay chains.
-   File 2 only. */
+/* Moves the pictures of the lobby's two overlay chains (D_006357F0 and D_00635844: lists of boxes drawn over the
+   screen) and draws them. draw_overlay_pool_and_avatars runs it every frame.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_two_overlay_chains(void) {
     Widget_ScrollTexture(D_006357F0);
     Widget_ScrollTexture(D_00635844);
@@ -210,33 +274,46 @@ void draw_two_overlay_chains(void) {
     draw_overlay_rectangles(D_00635844);
 }
 
-/* Returns the main program's boot state.
-   File 2 only. */
+/* Answers the main program's start-up state (func_1BBD90). read_boot_state_byte uses it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 get_boot_state(void) {
     return func_1BBD90();
 }
 
-/* Clears the frame callbacks (clear_frame_callbacks): File 2's Lobby_ClearFrameCallbacks.
-   File 2 only. */
+/* Clears the list of functions the game runs every frame (clear_frame_callbacks): File 2's Lobby_ClearFrameCallbacks.
+   The online start (BootTask_Connect) uses it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Lobby_ClearFrameCallbacksF2(void) {
     clear_frame_callbacks();
 }
 
-/* Goes to the screen that reloads the lobby page, at its first step.
-   File 2 only. */
+/* Goes to lobby screen 10, which reloads the lobby page, at its first step (the screen's 12 bytes of state at
+   D_00696DD0 cleared). The account screens and the connection error steps use it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void LobbyPage_RequestReload(void) {
     gLobbyScreen[0] = 10;
     memset(D_00696DD0, 0, 0xC);
 }
 
-/* Initializes the image heap.
-   File 2 only. */
+/* Sets up the image heap (Img_InitHeap), the memory the lobby's web pictures load into. The picture loaders use it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void ImageHeap_Init(void) {
     Img_InitHeap();
 }
 
-/* Frees a texture: both its halves when it has two.
-   File 2 only. */
+/* Frees a texture in the graphics chip's memory: the low half of handle is the picture, the high half its palette (the
+   colour table, 0 when it has none). The picture loaders (load_png_texture, load_bmp_texture) use it.
+   Name: worked out from what it does (first given by the PAL server project's labels).
+   Games: File 2 only.
+   Versions: Japanese. */
 void gs_free_texture_handle(s32 handle) {
     u32 high;
 

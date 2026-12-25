@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BN_MONT_CTX_new: allocates and initialises a Montgomery context.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA5600.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/mem.h"
 #include "http/ssleay_091b_types.h"
@@ -20,6 +21,10 @@ typedef struct bn_mont_ctx_st {
 
 extern void BN_MONT_CTX_init(BN_MONT_CTX *ctx);
 
+/* Makes an empty record for the Montgomery speed-up (a way of doing many multiply-and-take-remainder steps quickly).
+   Out: the record, or nothing when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA5600.c func_00BA5600
 BN_MONT_CTX *BN_MONT_CTX_new() {
     BN_MONT_CTX *ret;

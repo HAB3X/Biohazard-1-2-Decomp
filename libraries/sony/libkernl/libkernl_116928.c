@@ -1,10 +1,9 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > libkernl_116928.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libkernl/libkernl_116928.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
+   names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 typedef struct { int a; int b; } Pair6928;
@@ -85,7 +84,8 @@ extern void Copy_void_5(unsigned int, void *, int);
 
 extern void FlushCache(int);
 
-/* On consoles whose kernel needs it, installs the fixed alarm (timed wake-up) routines into kernel memory.
+/* On consoles whose built-in program has not been repaired yet (a mark in a hardware setting says so), installs
+   repaired versions of the built-in alarm routines. Runs once at start-up; the player sees nothing.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_116928.c InitAlarm
@@ -93,11 +93,14 @@ void InitAlarm(void)  {
     Pair6928 *p;
     unsigned int i;
     if (!(*(volatile unsigned int *)0x10001810 & 0x100)) {
+        /* Step 1. Install the routine that lets this code write into the built-in program's memory. */
         setup_void_5(((Pair6928*)dat_00487808)[0].a, ((Pair6928*)dat_00487808)[0].b);
+        /* Step 2. Copy the repaired code to its two places there and empty the processor's fast copies. */
         Copy_void_5(0x80076000, ((char*)dat_004870A0), 0x740);
         Copy_void_5(0x82000, ((char*)dat_004877E0), 0x28);
         FlushCache(0);
         FlushCache(2);
+        /* Step 3. Point the six built-in alarm requests at the repaired code. */
         setup_void_5(((Pair6928*)dat_00487808)[1].a, ((Pair6928*)dat_00487808)[1].b);
         p = &((Pair6928*)dat_00487808)[2];
         for (i = 2; i < 8; i++, p++) {

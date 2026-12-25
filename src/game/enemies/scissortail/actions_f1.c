@@ -1,27 +1,40 @@
 /* FILE 1 ONLY | game > enemies > scissortail > actions_f1.c */
-/* Route patrol, turn-away, probe-point approach, and ceiling drop-in actions for the File 1 scissortail (type 36). */
+/* Route patrol, turn-away, probe-point approach, and ceiling drop-in actions for the File 1 scissortail (type 36).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
+   the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
+   pieces are numbered from 0.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "scissortail.h"
 #include "enums/act_scissortail.h"
 
 /* Plays motion 6, then turns away from its target in motion 0x10 or 0x11 until its timer ends or it faces within 0x1000
-   of the opposite direction, before entering action 1, step 10 or 11.
-   File 1 only. */
+   of the opposite direction, before entering action 1 step 10 (retreat_with_motion8_opposite_target) or 11.
+   Runs every frame it is in action 1 (Scissortail_RunMoveAction), step 9.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_TurnAway(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(t, 6);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             if (t->act[3] != 0) {
                 Scissortail_StartMotion(t, 0x11);
             } else {
                 Scissortail_StartMotion(t, 0x10);
             }
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             t->spin[1] = gFrameStep * 0xB6;
         }
         break;
@@ -33,10 +46,11 @@ void Scissortail_TurnAway(Thing *t) {
                 Scissortail_SetAction(t, 1, 0xB);
             }
         } else {
-            /* match: casting to u16 before S16_ClampAbs keeps the 16-bit mask after adding 0x8000. */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: casting to u16
+               before S16_ClampAbs keeps the 16-bit mask after adding 0x8000. */
             t->rot[1] += S16_ClampAbs((u16)(t->targetAngle + 0x8000), t->spin[1]);
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 0xA:
         t->act[2] = 0;
@@ -45,8 +59,11 @@ void Scissortail_TurnAway(Thing *t) {
 }
 
 /* Walks in motion 8 toward the probe point in D_006DE6C0 selected by its step and probeIndex, then picks its target
-   response once within 100 units.
-   File 1 only. */
+   response once within 100 game units.
+   Runs every frame it is in action 1 (Scissortail_RunMoveAction), steps 17 and 18.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_GoToProbePoint(Thing *t) {
     ScissortailWork *scis = (ScissortailWork *)t;
     u8 idx;
@@ -54,15 +71,15 @@ void Scissortail_GoToProbePoint(Thing *t) {
     f32 dz;
 
     if (t->act[1] == 0x12) {
-        t->moveFlags |= 5;
-        t->enemyFlags |= 0x201;
-        t->noHitTimer = 0xFF;
+        t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+        t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
+        t->noHitTimer = 0xFF; /* nothing can hit it */
     }
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(t, 8);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         idx = ((t->act[1] - 0x11) + (scis->probeIndex << 1)) & 3;
         t->goalPosVec = D_006DE6C0[idx];
         break;
@@ -75,6 +92,7 @@ void Scissortail_GoToProbePoint(Thing *t) {
         if (Math_SafeSqrt(dx * dx + dz * dz) < 100.0f) {
             Scissortail_ReactToTarget(t);
         }
+        /* move the animation on by one frame */
         Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][0]);
         break;
     }
@@ -82,26 +100,29 @@ void Scissortail_GoToProbePoint(Thing *t) {
 
 /* Waits hidden until this machine owns the room and selects a target, then drops to the floor in motion 0x2C, plays
    landing motion 0x15, and chooses its next action.
-   File 1 only. */
+   Runs every frame it is in action 5 (Scissortail_RunReturnAction), step 4.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_DropInOnTarget(Thing *t) {
     ScissortailWork *scis = (ScissortailWork *)t;
 
-    t->noFloor = 1;
-    t->moveFlags |= 8;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->moveFlags |= 8; /* for this frame: it moves as far as its animation does */
     switch (t->act[2]) {
     case 0:
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         if (Scissortail_FindTarget(t) != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Enemy_ForgetTargets(t);
             t->tellOthers = 7;
         }
         break;
     case 1:
-        t->act[2]++;
-        t->visible = 1;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 1; /* drawn */
         Scissortail_StartMotion(t, 0x2C);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         t->unkC40 = t->pos[1] - (64.0f + scis->floorY);
         if (t->unkC40 == 0.0f) {
             t->unkC40 = D_00239E14;
@@ -115,11 +136,11 @@ void Scissortail_DropInOnTarget(Thing *t) {
         t->forward[1] -= t->accel[1];
         t->pos[1] += t->forward[1];
         if (--t->timer1 < 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->pos[1] = scis->floorY;
             Scissortail_StartMotion(t, 0x15);
         } else {
-            Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+            Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         }
         break;
     case 3:
@@ -134,18 +155,23 @@ void Scissortail_DropInOnTarget(Thing *t) {
     }
 }
 
-#pragma opt_propagation off /* match: loads 21.875f into $f1 before the u32-to-f32 conversion. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: loads 21.875f into $f1 before
+   the u32-to-f32 conversion. */
+#pragma opt_propagation off
 /* Enters at full health in motion 0x14 while advancing forward, snaps to floorY for landing motion 0x15, clears its
    set's respawn byte, and picks a target response.
-   File 1 only. */
+   Runs every frame it is in action 5 (Scissortail_RunReturnAction), step 7.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_LeapInAndLand(Thing *t) {
     ScissortailWork *scis = (ScissortailWork *)t;
 
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 1;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 1; /* drawn */
         Scissortail_StartMotion(t, 0x14);
         {
             Vec3 step = {0.0f, 0.0f, 0.0f};
@@ -163,11 +189,11 @@ void Scissortail_LeapInAndLand(Thing *t) {
         t->pos[0] += t->forward[0];
         t->pos[2] += t->forward[2];
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->pos[1] = scis->floorY;
         Scissortail_StartMotion(t, 0x15);
         break;
@@ -183,9 +209,12 @@ void Scissortail_LeapInAndLand(Thing *t) {
 }
 #pragma opt_propagation reset
 
-/* In action 5, step 0, probes forward for a climbable wall (flag 0x100001), aligns the scissortail's pose and
-   quaternion to that surface, caches the hit point and normal, and returns 1.
-   File 1 only. */
+/* In action 5 step 0 (Scissortail_WaitToPounce), probes forward for a climbable wall (flag 0x100001), aligns the
+   scissortail's pose and quaternion to that surface, caches the hit point and normal, and returns 1.
+   Called by Scissortail_WaitToPounce.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Scissortail_ClingToWall(Thing *t) {
     ScissortailWork *scis = (ScissortailWork *)t;
     s32 kind;
@@ -224,14 +253,18 @@ s32 Scissortail_ClingToWall(Thing *t) {
     return ok;
 }
 
-/* match: inline bit helper preserves word load and bit mask evaluation order.
-   File 1 only. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: inline bit helper preserves
+   word load and bit mask evaluation order. File 1 only.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline u32 Scissortail_BitSet(u32 word, s32 bit) {
     return word & (1 << bit);
 }
 
 /* Probes forward type-C triggers in scenario 1, room 0x12 and latches probeActive from gWorldState.flagBanks[6].
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: BEHAVIOUR (scenario 1 room 0x12 gate check)
 void Scissortail_CheckRoom12Gate(Thing *t) {
     ScissortailWork *sw = (ScissortailWork *)t;
@@ -275,7 +308,8 @@ void Scissortail_CheckRoom12Gate(Thing *t) {
 }
 
 /* Pitches rot[0] to match the floor slope ahead while walking on the ground.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: BEHAVIOUR (ground slope pitch)
 void Scissortail_PitchToSlope(Thing *t) {
     Vec3 base;
@@ -336,7 +370,8 @@ void Scissortail_PitchToSlope(Thing *t) {
 }
 
 /* Chooses floor or wall attack/approach step from target range and bearing.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: BEHAVIOUR (target distance and bearing choice)
 void Scissortail_ChooseTargetAction(Thing *t) {
     ScissortailWork *sw = (ScissortailWork *)t;

@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > enemies > common update > enemy_packed_place_messages_f2.c */
-/* File 2's online messages that carry an enemy's position packed into bits: messages 34, 50, 53, 78 and 79. */
+/* File 2's online messages that carry an enemy's position packed into bits: messages 34, 50, 53, 78 and 79.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -16,7 +19,10 @@ u8 *decode_int_xyz(s32 *out, u8 *src, s32 mode, u8 *flag);
 u8 *Enemy_FindActiveOfSet(u8 *a);
 
 /* Message 34, write: puts the enemy's four action numbers, heading and packed position in the message.
-   File 2 only. */
+   Runs online on the machine that runs the enemy, when it changes.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_WriteActionPlaceMsg34(ActorF2 *a) {
     u16 i;
     s8 end;
@@ -29,9 +35,12 @@ void Enemy_WriteActionPlaceMsg34(ActorF2 *a) {
     encode_float_xyz(a->pos, D_00760610, 0, &end);
 }
 
-/* Message 50, apply: copies the byte of the message into the set and into the enemy found for it. Returns the enemy or
+/* Message 50, apply: copies the byte of the message into the set and into the enemy found for it. Answers the enemy, or
    NULL.
-   File 2 only. */
+   Runs online when the message arrives; the enemy on your screen changes to match.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 u8 *Enemy_ApplyNumberByteMsg50(u8 *a, u8 *b) {
     u8 *r;
 
@@ -45,7 +54,10 @@ u8 *Enemy_ApplyNumberByteMsg50(u8 *a, u8 *b) {
 }
 
 /* Message 53, write: puts the enemy's position in its set and the packed position in the message.
-   File 2 only. */
+   Runs online on the machine that runs the enemy, when it changes.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_WritePlaceMsg53(ActorF2 *a, NetRecord *rec) {
     s8 end;
 
@@ -57,7 +69,10 @@ void Enemy_WritePlaceMsg53(ActorF2 *a, NetRecord *rec) {
 }
 
 /* Message 78, apply: gives a set the packed position, health and two bytes of the message.
-   File 2 only. */
+   Runs online when the message arrives; the enemy on your screen changes to match.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 ActorF2 *Enemy_ApplySetHealthMsg78(NetRecord *rec, u8 *src) {
     s32 pos[3];
     u8 flag = 0;
@@ -73,7 +88,10 @@ ActorF2 *Enemy_ApplySetHealthMsg78(NetRecord *rec, u8 *src) {
 }
 
 /* Message 79, apply: gives a set the packed position and two bytes of the message.
-   File 2 only. */
+   Runs online when the message arrives; the enemy on your screen changes to match.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 ActorF2 *Enemy_ApplySetBytesMsg79(NetRecord *rec, u8 *src) {
     s32 pos[3];
     u8 flag = 0;

@@ -1,6 +1,12 @@
 /* BOTH GAMES | game > enemies > alpha hunter > alpha_hunter_door_and_stagger.c */
 /* The alpha hunter, MA-124 (enemy type 22), both games: appearing at its stored place (entrance action) and
-   staggering from a hit (hurt step 1). */
+   staggering from a hit (hurt step 1).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -31,26 +37,28 @@ void Licker_SetMotion(Thing *t, s32 motion, f32 start);
 void Licker_ChangeAction(Thing *t, s32 act, s32 step);
 
 /* Appears at its stored place and heading, plays motion 1 for 30 frames, then idles or roams.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void AlphaHunter_AppearAtStoredPlace(Thing *t) {
     t->moveFlags = 0xF;
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->noFloor = 0;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 1;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 1; /* drawn */
         Char_StartDoorOrPose(
             2, (u8)(gEnemySets[t->set].unk23[1] - 0x10), (DrawObjFull *)t);
         t->rot[1] = t->standHeading;
         *(Vec3 *)t->pos = FIELD(t, Vec3, 0xABC);
         t->timer1 = 0x1E;
         AlphaHunter_ChangeMotionNoBlend(t, 1);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             AlphaHunter_StartIdleOrRoam(t);
         }
@@ -60,7 +68,9 @@ void AlphaHunter_AppearAtStoredPlace(Thing *t) {
 
 /* Staggers back or forward from a hit (motion 0xB or 0xA), noting whether a wall is within 150 that way, then picks
    the next action.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void AlphaHunter_StaggerFromHit(Thing *t) {
     f32 normal[3];
     f32 hit[3];
@@ -68,7 +78,7 @@ void AlphaHunter_StaggerFromHit(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->hitWhere != 0) {
             motion = 0xB;
             if (AlphaHunter_ProbeForWall((DrawObjFull *)t, normal, hit, 0, 150.0f)) {
@@ -100,10 +110,13 @@ void AlphaHunter_StaggerFromHit(Thing *t) {
 
 #ifdef VERSION_F2
 /* Step 3 of the hurt action: turns to face whoever hit it (partner), or away from them when the hit landed behind
-   (hitWhere), and hops away from them at 5 units a frame, backward or forward, with an upward speed of 12 (motion
+   (hitWhere), and hops away from them at 5 game units a frame, backward or forward, with an upward speed of 12 (motion
    0x1A or 0x1B). It
-   lands on the floor with motion 5 (File 2: with no blend) and then picks a target and its next action, or idles.
-   File 2 only. */
+   lands on the floor with motion 5 (File 2: with no blend (straight into the new pose)) and then picks a target and
+   its next action, or idles. File 2 only.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_HopFromHit(Thing *t) {
     Thing *target = t->partner;
     s16 yaw;
@@ -116,7 +129,7 @@ void AlphaHunter_HopFromHit(Thing *t) {
         t->postureQuat = *gHunterPoseSources[0]->pose;
         *(ThingVec4 *)t->sphere = t->postureQuat;
         *(ThingVec4 *)t->prevSphere = *(ThingVec4 *)t->sphere;
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         yaw = Enemy_BearingFromTarget(t, target);
         if (t->hitWhere != 0) {
             t->rot[1] = yaw ^ 0x8000;
@@ -138,12 +151,12 @@ void AlphaHunter_HopFromHit(Thing *t) {
         t->postureQuat = *gHunterPoseSources[0]->pose;
         *(ThingVec4 *)t->sphere = t->postureQuat;
         *(ThingVec4 *)t->prevSphere = *(ThingVec4 *)t->sphere;
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->pos, &t->unkCC);
         t->unkD0 += D_00239E3C;
         floorY = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
         if (!(floorY < t->pos[1])) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->noFloor = 0;
             t->pos[1] = floorY;
             *(s16 *)t->unk10 = 1;

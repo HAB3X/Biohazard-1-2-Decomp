@@ -290,7 +290,7 @@ void Msg_BeginNext(void) {
     gMsgWork.n = 0;
     for (i = 0, n = 0; i < cnt; i++) {
         o = &gPlayers[i];
-        o->visible = 0;
+        o->visible = 0; /* not drawn */
         st = o->status;
         if (st & VER(0x5E0, 0x1F0)) {
             continue;

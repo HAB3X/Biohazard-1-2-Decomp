@@ -1,52 +1,73 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > items > inventory > item_pair_action.c */
-/* GAME.BIN: what comes of combining two items, when it takes an action of the character's to do it. */
+/* File 1's check for loading a weapon: when the player combines two items on the item screen, this answers whether
+   the character must play a loading action (putting rounds in a gun, or filling a loader) and which one.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
 #include "item.h"
 #include "item_pair_action.h"
+#include "enums/item_id.h"
 
-/* What an item is, when two are combined. */
+/* What each of the two items is, for loading. */
 enum {
-    PAIR_NEITHER,
-    PAIR_WEAPON,
-    PAIR_KIND_3 = 3,
-    PAIR_KIND_4,
-    PAIR_KIND_5
+    PAIR_NEITHER,           /* 0: none of these: nothing to load */
+    PAIR_WEAPON,            /* 1: a weapon that takes rounds (its row's loadKind is 2 or 6) */
+    PAIR_LOADER_A = 3,      /* 3: an item with flag 0x400: a loader for weapons with weapon flag 0x20 */
+    PAIR_LOADER_B,          /* 4: an item with flag 0x800: a loader for weapons with weapon flag 0x40 */
+    PAIR_FILLER             /* 5: an item with flag 2, or the Daylight: what fills a weapon or a loader */
 };
 
-/* Sets kind to what an item is, when two are combined (PAIR_), by way of k.
-   Both games. */
+/* Sets kind to what the item in slot item is (a PAIR_ value). k is a spare variable it works in; a later test wins
+   over an earlier one. */
 #define FIND_KIND(kind, item, k)                                                              \
     k = ItemSlot_GetInfo(item)->loadKind == 2 || ItemSlot_GetInfo(item)->loadKind == 6;           \
-    k = ItemSlot_TestFlags(item, 2) ? PAIR_KIND_5 : k;                                        \
-    k = ItemSlot_TestFlags(item, 0x400) ? PAIR_KIND_3 : k;                                    \
-    k = ItemSlot_TestFlags(item, 0x800) ? PAIR_KIND_4 : k;                                    \
-    kind = gRoomItems[item].itemId == 0x138 ? PAIR_KIND_5 : k
+    k = ItemSlot_TestFlags(item, 2) ? PAIR_FILLER : k;                                        \
+    k = ItemSlot_TestFlags(item, 0x400) ? PAIR_LOADER_A : k;                                  \
+    k = ItemSlot_TestFlags(item, 0x800) ? PAIR_LOADER_B : k;                                  \
+    kind = gRoomItems[item].itemId == ITEM_DAYLIGHT ? PAIR_FILLER : k
 
-/* Fills item `to` up from another of which there are `more`: the action for it, or 0xFF when it is full or there is
-   nothing to fill it with.
-   Both games. */
+/* The answer for filling item `to` (holding `has`) from an item holding `more`: action, or 0xFF when `to` is already
+   full or the other is empty. */
 #define FILL(to, has, more, action) \
     (((has) < ItemSlot_GetInfo(to)->max) ? ((more) ? (action) : 0xFF) : 0xFF)
 
-/* Trades the two slots.
-   Both games. */
+/* Swaps the two slot numbers, so the item that gets filled comes first. */
 #define SWAP_ITEMS()     \
     t = *first;          \
     *first = *second;    \
     *second = t
 
-/* What comes of combining the items in two slots, when it takes an action of the character's: 0 nothing, 0xFF it can't
-   be done now (the item to fill is full, nothing is left to fill it with, or the character is busy), 1 and 3 one
-   weapon item taking the other's count, 5 to 9 loading a weapon (by its kind), 10 and 11 filling a loader. Puts the
-   item that is filled first.
-   Both games. */
+/* Works out which loading action two combined items need.
+
+   What the player sees: on the item screen the player combines, say, a handgun with its rounds; the character then
+   plays a short loading animation. This function picks that animation, or says no loading applies.
+   When the game runs it: from combine_items (player_f1.c), after the plain combinations (kinds 7, 8, 0x16 and
+   0x17) have been ruled out.
+   In: o, the character; first and second, the two item slot numbers (0xFF: an empty slot). Out: the loading action,
+   and the two slot numbers put in order so that the item being filled comes first:
+   - 0: no loading applies (combine_items then does nothing);
+   - 0xFF: not now: the character is busy, the item to fill is already full, or the other item is empty;
+   - 1 and 3: a weapon takes a loader's rounds (1 for weapons with weapon flag 0x20, 3 for flag 0x40);
+   - 5 to 9: a weapon is filled from loose rounds; the number is the weapon's loading style (weapon flags 0x20, 0x40,
+     0x80, 0x100, 0x200; the last one set wins);
+   - 10 and 11: a loader (A or B) is filled from loose rounds.
+
+   Pieces: sort each item into a PAIR_ kind; check the character is free; pick the answer from the two kinds; check
+   the weapon really takes that loader, or pick its loading style.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 u8 Item_FindPairAction(DrawObjFull *o, u8 *first, u8 *second) {
     u8 r;
     u8 kindFirst;
-    u8 kindSecond = 0;      /* match: set here though both uses set it first */
+    /* Set to 0 here though FIND_KIND always sets it first: written this way so it rebuilds the original exactly; the
+       game plays the same. */
+    u8 kindSecond = 0;
     u8 countFirst;
     u8 countSecond;
     u8 weaponFirst;
@@ -54,9 +75,11 @@ u8 Item_FindPairAction(DrawObjFull *o, u8 *first, u8 *second) {
     u8 t;
 
     r = 0;
+    /* An empty slot: nothing to load. */
     if (*first == 0xFF || *second == 0xFF) {
         return 0;
     }
+    /* Sort both items, and note how many rounds each holds. */
     FIND_KIND(kindFirst, *first, kindSecond);
     FIND_KIND(kindSecond, *second, kindSecond);
     countFirst = gRoomItems[*first].count;
@@ -64,35 +87,38 @@ u8 Item_FindPairAction(DrawObjFull *o, u8 *first, u8 *second) {
     if (kindFirst == PAIR_NEITHER) {
         return 0;
     }
+    /* The character is busy with something that rules out a loading action. */
     if (Char_ItemActionBlocked(o, 3)) {
         return 0xFF;
     }
+    /* The answer by the two kinds. A loader passes its rounds on only when it holds more than the weapon. */
     switch (kindFirst) {
     case PAIR_WEAPON:
         switch (kindSecond) {
         case PAIR_WEAPON:
             return 0;
-        case PAIR_KIND_3:
+        case PAIR_LOADER_A:
             r = VER(countFirst < countSecond ? 1 : 0xFF, 1);
             break;
-        case PAIR_KIND_4:
+        case PAIR_LOADER_B:
             r = VER(countFirst < countSecond ? 3 : 0xFF, 3);
             break;
-        case PAIR_KIND_5:
+        case PAIR_FILLER:
             r = FILL(*first, countFirst, countSecond, 5);
             break;
         }
         break;
-    case PAIR_KIND_3:
+    case PAIR_LOADER_A:
+        /* The loader came first: the same answers as above, then swap so the weapon comes first. */
         switch (kindSecond) {
         case PAIR_WEAPON:
             r = VER(countSecond < countFirst ? 1 : 0xFF, 1);
             break;
-        case PAIR_KIND_3:
+        case PAIR_LOADER_A:
             return 0;
-        case PAIR_KIND_4:
+        case PAIR_LOADER_B:
             return 0;
-        case PAIR_KIND_5:
+        case PAIR_FILLER:
 #ifdef VERSION_F2
             return 0;
 #else
@@ -106,16 +132,16 @@ u8 Item_FindPairAction(DrawObjFull *o, u8 *first, u8 *second) {
             break;
         }
         break;
-    case PAIR_KIND_4:
+    case PAIR_LOADER_B:
         switch (kindSecond) {
         case PAIR_WEAPON:
             r = VER(countSecond < countFirst ? 3 : 0xFF, 3);
             break;
-        case PAIR_KIND_3:
+        case PAIR_LOADER_A:
             return 0;
-        case PAIR_KIND_4:
+        case PAIR_LOADER_B:
             return 0;
-        case PAIR_KIND_5:
+        case PAIR_FILLER:
 #ifdef VERSION_F2
             return 0;
 #else
@@ -129,26 +155,27 @@ u8 Item_FindPairAction(DrawObjFull *o, u8 *first, u8 *second) {
             break;
         }
         break;
-    case PAIR_KIND_5:
+    case PAIR_FILLER:
+        /* The loose rounds came first: fill the other item, then swap so it comes first. */
         switch (kindSecond) {
         case PAIR_WEAPON:
             r = FILL(*second, countSecond, countFirst, 5);
             break;
-        case PAIR_KIND_3:
+        case PAIR_LOADER_A:
 #ifdef VERSION_F2
             return 0;
 #else
             r = FILL(*second, countSecond, countFirst, 10);
             break;
 #endif
-        case PAIR_KIND_4:
+        case PAIR_LOADER_B:
 #ifdef VERSION_F2
             return 0;
 #else
             r = FILL(*second, countSecond, countFirst, 11);
             break;
 #endif
-        case PAIR_KIND_5:
+        case PAIR_FILLER:
             return 0;
         }
         switch (r) {
@@ -160,8 +187,11 @@ u8 Item_FindPairAction(DrawObjFull *o, u8 *first, u8 *second) {
         }
         break;
     }
+    /* Each item's weapon row (gWeapons), for its loading flags. */
     weaponFirst = ItemSlot_GetWeapon(gRoomItems[*first].index);
     weaponSecond = ItemSlot_GetWeapon(gRoomItems[*second].index);
+    /* A loader fits only weapons with the matching flag (0x20 for loader A, 0x40 for loader B); loose rounds pick the
+       weapon's loading style. Answers 2 and 4 never come from the steps above. */
     switch (r) {
     case 1:
         if (!(gWeapons[weaponFirst].flags & 0x20)) {

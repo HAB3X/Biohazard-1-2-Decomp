@@ -4,6 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #define lseek func_001149D8
@@ -16,7 +17,11 @@ typedef long off_t;
 
 extern off_t lseek(int fd, off_t pos, int whence);
 
-/* Moves a file's position for newlib and stores the error code, if any, in its reentrancy data.
+/* Moves the position in a file for the C library, and stores the system's error number in the library's working record
+   if it failed. In: `ptr`, the working record; `fd`, the file; `pos`, the distance in bytes; `whence`, what it
+   counts from (0 the start, 1 the present position, 2 the end). Out: the new position, or -1.
+   Name: newlib's own name, as SOCOM II's decomp has it. The C library's file reading and writing (__sseek, __swrite)
+   call it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/libc/lseekr.c _lseek_r

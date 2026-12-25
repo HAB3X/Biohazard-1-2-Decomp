@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    des_encrypt2: DES rounds without the initial and final permutations, for triple DES.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAFBF0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/types_5.h"
 
@@ -32,6 +33,9 @@ extern const Tables *get_common_global(void);
               tables->sbox[5][(t >> 18L) & 0x3f] ^ tables->sbox[7][(t >> 26L) & 0x3f];             \
     }
 
+/* The 16 rounds of DES on one block without the opening and closing shuffles, for use inside triple DES.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAFBF0.c func_00BAFBF0
 void des_encrypt2(DES_LONG *data, const DES_LONG *ks, int enc) {
     register DES_LONG l, r, u, t;

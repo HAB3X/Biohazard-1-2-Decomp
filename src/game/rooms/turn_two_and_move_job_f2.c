@@ -57,7 +57,7 @@ void Job_ShowModelsTurnAndMove(Job *j) {
         if (--w->left == 0) {
             j->step++;
             if (!(gEventFlags[3] & 0x400000)) {
-                if ((task = create_callback_task(j, animate_y_translation_child_second_copy)) != NULL) {
+                if ((task = create_callback_task(j, ModelTask_MoveByKeys)) != NULL) {
                     task->slot = resolve_resource_byte_id_table32(0);
                 }
             }

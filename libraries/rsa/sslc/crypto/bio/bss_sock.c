@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bio > bss_sock.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_sock.c).
    The socket BIO's control call; non-blocking mode goes through SSL-C's SIO layer.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/bio/bss_sock.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -85,6 +86,9 @@ int sock_free();
 
 #endif
 
+/* Sets a new channel for this console's files up as not yet open.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_sock.c sock_new
 int scefd_new(bi)
 
@@ -99,9 +103,10 @@ BIO *bi;
 
 int sock_free();
 
-/* fork RCOM: BIO_C_SET_NBIO goes through the SIO_* layer (rcom/sio.h)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* The network channel's control function: attach or give the connection number, set whether closing the channel
+   closes the connection, and switch waiting on or off. Out: the command's answer.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_sock.c sock_ctrl
 long sock_ctrl(b, cmd, num, ptr)
 

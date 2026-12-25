@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB29D0.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: rc4_init_key.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB29D0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -21,6 +22,9 @@ extern s32 EVP_CIPHER_CTX_key_length(void *);
 
 extern void RC4_set_key(void *, s32, s32);
 
+/* Sets RC4 up with a key.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB29D0.c func_00BB29D0
 void rc4_init_key(s32 ctx, s32 key) {
     void *cipherData;

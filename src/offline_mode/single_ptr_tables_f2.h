@@ -38,7 +38,7 @@ extern u8 D_008043E0[];
 extern u8 D_008055A0[];
 void advance_off_room_waypoint_timer();
 void dispatch_single_waypoint_action();
-void func_007DA6E0();
+void Partner_DoNothingF2();
 void func_007DB970();
 s32 func_00823FF0();
 void goal5_target_policy_adapter();

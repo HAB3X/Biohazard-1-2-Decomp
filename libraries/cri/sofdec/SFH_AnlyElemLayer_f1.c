@@ -2,6 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyElemLayer_f1.c */
 /* CRI Sofdec movies: the audio layer of one stream in a movie header.
    From a matched decomp.me scratch (decomp.me/scratch/uDhpv).
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 #define FALSE	(0)
 #define TRUE	(1)
@@ -53,7 +54,12 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Reads the layer of an audio stream whose codec is 1. 0 when the header has no such stream or it is not audio.
+/* Reads the MPEG layer of one sound track from a movie file's header (MPEG sound comes in three layers, 1 to 3, each a
+   different way of packing the sound). Runs as a movie starts, when the movie decoder reads the movie file's header
+   (SFHDS_ProcessHdr). In: the header reader's record; the track's number; where to put the answer. Out: 1 when read; 0
+   when the header has no such track or it is not a sound track, or its packing is not kind 1 (MPEG sound), the only
+   kind that has layers.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME uDhpv.c SFH_AnlyElemLayer

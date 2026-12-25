@@ -77,7 +77,7 @@ void Dog_RunHiddenActionF2(ActorD *a);
 void Dog_SearchIdleStepF2(Thing *t);
 void Dog_RoamStepF2();
 void Dog_ChaseStepF2();
-void Dog_StepRunToTarget(Thing *t);
+void Dog_StepRunToTarget();
 void Dog_IdleWaitStepF2(Thing *t);
 void Dog_StepTurnRound();
 

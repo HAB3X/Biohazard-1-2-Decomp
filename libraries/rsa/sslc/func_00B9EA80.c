@@ -2,8 +2,13 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00B9EA80.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: ASN1_PRINTABLE_type.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00B9EA80.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
+/* Picks the narrowest text kind that can hold a text: 19 ("printable") for plain letters, digits and a few signs; 22
+   for other 7-bit characters; 20 when any character uses the top bit.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9EA80.c func_00B9EA80
 int ASN1_PRINTABLE_type(unsigned char *s, int len) {
     int c;

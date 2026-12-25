@@ -1,10 +1,10 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > tty_0_sceTtyWrite.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/tty.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
+   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
+   their code).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl.h"
@@ -54,8 +54,8 @@ extern TtyInfo tinfo;
 
 extern u_char wbuf[TTY_BUFSZ];
 
-/* Sends text to the developer's debug console, in packets. Out: how many characters went, or -1 when a send is
-   already under way.
+/* Sends text to the developer's debug screen. In: `buf`, `n`, the text. Out: how many characters went, or -1 when a
+   send is already under way or the cable refused.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tty.c sceTtyWrite
@@ -66,14 +66,18 @@ int sceTtyWrite(char *buf, int n)  {
     TtyPacket *packet;
     char *data;
 
+    /* Step 1. One send at a time. */
     if (tinfo.writing) {
         return -1;
     }
+    /* Step 2. With interruptions off, mark the channel busy and start a new message. */
     intr = DIntr();
     tinfo.writing = 1;
     tinfo.wptr = UNCACHED(wbuf);
     packet = (TtyPacket *)tinfo.wptr;
     data = packet->data;
+    /* Step 3. Copy the text into the message, putting a "return" before each "new line", until the text or the
+       message's room runs out. */
     while (n--) {
         if (*buf == '\n') {
             *data++ = '\r';
@@ -89,6 +93,7 @@ int sceTtyWrite(char *buf, int n)  {
             break;
         }
     }
+    /* Step 4. Fill in the message's length and ask the cable for leave to send. Refused: free the channel and give up. */
     tinfo.wlen = sizeof(sceDeci2Hdr) + sizeof(u_int) + datalen;
     packet->hdr.len = tinfo.wlen;
     if (sceDeci2ReqSend(tinfo.s, packet->hdr.destination) < 0) {
@@ -98,9 +103,11 @@ int sceTtyWrite(char *buf, int n)  {
         }
         return -1;
     }
+    /* Step 5. Keep the cable working until sceTtyHandler says the send is finished. */
     while (tinfo.writing) {
         sceDeci2Poll(tinfo.s);
     }
+    /* Step 6. Allow interruptions again, if they were allowed when we came in. */
     if (intr) {
         EIntr();
     }

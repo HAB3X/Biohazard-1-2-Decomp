@@ -1,7 +1,10 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > drawing > page_objects_and_small_menu.c */
-/* NETWK.BIN: two of the browser's draw tasks (BrowserObj.draw): the page's objects and a three-line menu.
-   DlgPage_Draw draws the page: every item's background from the last to the first, then each item, shading the
-   chosen one. DlgMenu_Draw draws the menu window. */
+/* NETWK.BIN: two of the lobby web browser's draw jobs (each page object, a thing the browser keeps and draws, has one
+   in BrowserObj.draw). DlgPage_Draw draws the page: every item's background from the last to the first, then each item,
+   shading the chosen one. DlgMenu_Draw draws the small three-line menu window over the page. Both run every frame; an
+   object's state 0 is hidden, 1 drawn, 99 finished (the object is given back).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "common.h"
 #include "capcom/browser.h"
 #include "netwk_browser.h"
@@ -14,13 +17,18 @@
 /* match: the game's code for the functions below comes out at optimisation level 4 only. */
 #pragma optimization_level 4
 
-/* The page's draw task: draws the items' backgrounds from the last one, then the items in order, shading the chosen
-   one.
-   File 1 JP/US + File 2 only. */
+/* Draws the web page the player is looking at, every frame: first every item's background (from item 499 down to 1, so
+   the first items' backgrounds end on top), then the items themselves in order, with a see-through shade (colour
+   0x400000FF) over the one the cursor has chosen, then any open drop-down list. Nothing is drawn on the portal's first
+   two plain pages (gBrowserState->plain). State 0 draws nothing; 99 gives the object back.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void DlgPage_Draw(BrowserObj *obj) {
     u16 i;
     BrowserObj *item;
 
+    /* The object's state: 0 hidden, 1 drawn, 99 finished (give the object back and count it). */
     switch (obj->state) {
     case 0:
         return;
@@ -34,12 +42,15 @@ void DlgPage_Draw(BrowserObj *obj) {
     if (gBrowserState->plain != 0) {
         return;
     }
+    /* The backgrounds, last item first (item 0 is the page itself). */
     for (i = 499; i > 0; i--) {
         item = (BrowserObj *)gBrowserWork->pageObj[i];
         if (item != NULL && item->active != 0) {
             Page_DrawObjBack(item);
         }
     }
+    /* The items in order, up to the first empty slot; the chosen one gets the shade, 1 dot inside its edges and shifted
+       by the page's scroll. */
     for (i = 1; i < 500; i++) {
         item = (BrowserObj *)gBrowserWork->pageObj[i];
         if (item == NULL || item->active == 0) {
@@ -55,12 +66,18 @@ void DlgPage_Draw(BrowserObj *obj) {
                              ((BrowserObj *)gBrowserWork->pageObj[i])->h + (y - 1.0f));
         }
     }
+    /* An open drop-down list goes on top of everything. */
     Page_DrawDropList(gBrowserSub->activeObj);
     Font_DoNothing();
 }
 
-/* The menu window's draw task: its frame, its three lines and a box around the chosen one.
-   File 1 JP/US + File 2 only. */
+/* Draws the lobby web browser's small menu: a window 200 dots wide and 110 high with three choices (back to the page,
+   leave, close; lines 0 to 2 of the browser's text table 3), and a thin box round the choice under the cursor. Runs
+   every frame while the menu is open (the player opened it over a page). State 0 draws only the page's frame and fade
+   behind it; 99 gives the object back.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void DlgMenu_Draw(BrowserObj *obj) {
     u8 i;
     f32 y;
@@ -68,24 +85,30 @@ void DlgMenu_Draw(BrowserObj *obj) {
     switch (obj->state) {
     case 0:
     case 1:
+        /* Draw the page's frame and its fade behind the window. In state 0 that is all. */
         draw_page_frame_and_fade();
         if (obj->state == 0) {
             return;
         }
         break;
     case 99:
+        /* The window is done: give its object back and count it as freed. */
         PageObj_Free(obj);
         gBrowserWork->freedObjs++;
         return;
     }
+    /* The window's size, and its frame (which starts 20 dots above the first line). */
     obj->w = 200.0f;
     obj->h = 110.0f;
     drawDialogMenu(obj->x, obj->y - 20.0f, obj->x + obj->w, obj->y + obj->h);
+    /* The three choices, 20 dots apart. Their words are lines 0 to 2 of the browser's text table 3. */
     for (i = 0; i < 3; i++) {
         y = 20.0f + obj->y + (s32)i * 20;
-        Page_DrawTextLine(0, -1, 0, 0x14, 40.0f + obj->x, y, BsStrtblGet(3, i));
+        Page_DrawTextLine(0, -1, 0, 20, 40.0f + obj->x, y, BsStrtblGet(3, i));
     }
     Font_DoNothing();
+    /* The thin box around the choice the cursor is on (dlgCursor counts the choices from 1: the box sits one line
+       lower for each). */
     y = obj->y + (gBrowserSub->dlgCursor * 20);
     Page_DrawThinFrame(-1, 40.0f + obj->x - 2.0f, y - 2.0f, 2.0f + (160.0f + obj->x), 2.0f + (20.0f + y));
 }

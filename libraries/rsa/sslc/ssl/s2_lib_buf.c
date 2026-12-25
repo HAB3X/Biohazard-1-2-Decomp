@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_lib_buf.c).
    ssl2_setup_buffers and ssl2_alloc_read_buf: the SSL 2 read and write buffers, sized by the connection's settings,
    which SSL-C allocates on demand.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/s2_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -67,6 +67,9 @@
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
+/* SSL 2: gets a connection its read area and write area when it has none. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib_buf.c ssl2_setup_buffers
 #line 69
 
@@ -100,6 +103,9 @@ err:
     return (0);
 }
 
+/* SSL 2: makes the read area at least `len` bytes, moving what it holds. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib_buf.c ssl2_alloc_read_buf
 #line 99
 

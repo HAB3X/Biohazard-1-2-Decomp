@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    ERR_add_error_data: concatenates count strings and attaches the result to the newest error. Derived from SSLeay /
    OpenSSL (notice below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_add_error_data).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -86,6 +87,9 @@ extern unsigned int strlen(const char *text);
 
 extern char *strcat(char *destination, const char *source);
 
+/* Joins several texts into one and attaches it to the newest error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB3A18.c func_00BB3A18
 void ERR_add_error_data(int count, ...) {
     va_list args;

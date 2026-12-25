@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > game flow > game setup > event_messages_f2.c */
-/* File 2's versions of the message queue clear, the two sound stream channel 0 helpers and two empty functions. */
+/* File 2's own copies of the message queue clear and two sound stream channel 0 helpers, two empty functions and
+   File 2's item-use busy check.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "effect.h"
@@ -17,20 +20,28 @@
 
 extern u8 D_00755BA0[0x80];
 
-/* Restores the level of sound stream channel 0 and resumes it.
-   File 2 only. */
+/* Turns sound stream channel 0 back to its level and resumes it. Nothing in the C calls it by name.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void StreamChannel0_Resume(void) {
     restore_channel_level_and_unpause(0);
 }
 
-/* Stops sound stream channel 0.
-   File 2 only. */
+/* Stops sound stream channel 0. Nothing in the C calls it by name.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void StreamChannel0_Stop(void) {
     Stream_StopChannel(0);
 }
 
-/* Empties the message queue, clears the message work and the players' acknowledgement bits.
-   File 2 only. */
+/* Empties the event message queue, clears the message work and the 128 bytes of D_00755BA0 (the online lookup table
+   Msg_LoadAckFlags reads) when a game is set up (Game_ClearAllSubsystems).
+   Name: worked out from what it does.
+   How the games differ: File 1's copy (event_messages.c) has no D_00755BA0 to clear.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Msg_ClearQueue(void) {
     gMsgQueueWritePos = 0;
     gMsgQueueReadPos = 0;
@@ -39,20 +50,26 @@ void Msg_ClearQueue(void) {
     memset(D_00755BA0, 0, sizeof(D_00755BA0));
 }
 
-/* Empty function.
-   File 2 only. */
+/* Does nothing; it fills slots 10 to 14 of File 2's per-frame message step table D_0071AC20 (File 1's
+   Msg_RunEmptySlot).
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_005C25E0(void) {
 }
 
-/* Empty function.
-   File 2 only. */
+/* Does nothing. Nothing in the C calls it by name.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_005C5670(void) {
 }
 
-/* Tells whether a character is too busy to use an item: not in action 1, or in one of ten steps; a partner in an
-   offline game is free in steps 0 to 11.
-   File 2 also counts step 0xBA as busy. Its callers also pass what is being used, which it does not read.
-   File 2 only. */
+/* Says whether character o is too busy to use an item now: 1 busy, 0 free. Busy when it is not in action 1 (moving
+   about normally) or is in one of eleven steps of it (0x1A ... 0xCD, and 0xBA). A partner run by the computer in an
+   offline game is free only in steps 0 to 11. Char_ItemActionBlocked calls it when an item is used.
+   The second argument (what is used) is not read.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Char_IsBusyForItem(DrawObjFull *o, u8 unused) {
     if (o->act[0] != 1) {
         return 1;

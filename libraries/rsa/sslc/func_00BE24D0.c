@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_PUBKEY_set: builds a public key info record from a key, with DSA parameters when they are to be saved.
    Derived from SSLeay / OpenSSL (notice below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* PAL X509_PUBKEY_set, adapted from SSLeay 0.9.1b, crypto/asn1/x_pubkey.c.
  * See THIRD_PARTY.md. */
@@ -93,6 +94,10 @@ extern int R_locked_add(int *reference, int amount, int lock, char *file, int li
 
 extern char D_0071FAC0[];
 
+/* Builds a certificate's public-key part from a key record: names the method, adds a DSA key's shared numbers when
+   they are to be written, and packs the key bits. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE24D0.c func_00BE24D0
 int X509_PUBKEY_set(X509_PUBKEY **out, EVP_PKEY *key) {
     int ok = 0;

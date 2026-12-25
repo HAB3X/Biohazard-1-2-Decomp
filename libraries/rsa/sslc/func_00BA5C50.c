@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    bn_sqr_normal: squares n words: the cross products once, doubled, plus the squares.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA5C50.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 extern unsigned long bn_mul_add_words(unsigned long *rp, unsigned long *ap, int num, unsigned long w);
 
@@ -13,6 +14,9 @@ extern void bn_sqr_words(unsigned long *rp, unsigned long *ap, int num);
 
 extern unsigned long bn_add_words(unsigned long *rp, unsigned long *ap, unsigned long *bp, int num);
 
+/* Squares a row of digits the schoolbook way, doing each cross product once and doubling.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA5C50.c func_00BA5C50
 void bn_sqr_normal(unsigned long *r, unsigned long *a, int n, unsigned long *tmp) {
     int i;

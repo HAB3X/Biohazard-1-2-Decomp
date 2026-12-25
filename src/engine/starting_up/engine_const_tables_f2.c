@@ -47,7 +47,7 @@ PadMap gDigitalPadMap[16] = {
     { 0x200, 0 },
 };
 
-Sprite2D D_002168A0 = { 368, 320, 256, 128, 0xFFFFFFFFU, 0, 0, 255, 127 };
+Sprite2D gLoadingSpriteAgain = { 368, 320, 256, 128, 0xFFFFFFFFU, 0, 0, 255, 127 };
 
 char D_00216C40[16] = "\241\324\325\240\244";
 
@@ -138,9 +138,9 @@ char E02080843_ADXT_GetErrCode_parameter_error[48] = "E02080843 ADXT_GetErrCode:
 
 char E02080844_ADXT_ClearErrCode_parameter_error[48] = "E02080844 ADXT_ClearErrCode: parameter error";
 
-char D_00223C40[48] = "E02080829 ADXT_GetLpCnt: parameter error";
+char E02080829_ADXT_GetLpCnt_parameter_error[48] = "E02080829 ADXT_GetLpCnt: parameter error";
 
-char D_00223C70[48] = "E02080828 ADXT_SetLpFlg: parameter error";
+char E02080828_ADXT_SetLpFlg_parameter_error[48] = "E02080828 ADXT_SetLpFlg: parameter error";
 
 char E02080833_ADXT_GetInputSj_parameter_error[48] = "E02080833 ADXT_GetInputSj: parameter error";
 
@@ -436,9 +436,9 @@ char lit_401_0035BEB0[64] = "Not supported width...%d @flPS2GetTextureInfoFromCo
 
 char lit_402_0035BEF0[64] = "Not supported height...%d @flPS2GetTextureInfoFromContext";
 
-char D_00223AC0[16] = "acrout.txt";
+char kLogFilePath[16] = "acrout.txt";
 
-char D_00223AD0[32] = "Debug Message Output for PS2\r\n";
+char kLogFileHeading[32] = "Debug Message Output for PS2\r\n";
 
 char D_0023DB30[48] = "../data/rom/sound/ps2/snd/%s.snd";
 

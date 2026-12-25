@@ -4,7 +4,9 @@
    otherwise the dotted numbers. Returns the length of the text. RCOM 1.1.0, the crypto library under the overlay's
    SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00B9E310.c.
-   Games: File 1 only (its Japanese and US discs). Versions: Japanese. */
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese; the USA release also has it. */
 #include "http/ssleay_091b_types.h"
 
 extern int sprintf(char *to, const char *format, ...);
@@ -16,10 +18,13 @@ extern int func_006E8388(ASN1_OBJECT *o);                                    /* 
 extern char D_007753B8[];                                                    /* "%d.%ld" */
 extern char D_007753C0[];                                                    /* ".%ld" */
 
-/* likely: i2t_ASN1_OBJECT (high; SSLeay's a_object.c function: long name, else short name, else the base-128 arcs as
-   dotted text)
-   Games: File 1 only (its Japanese and US discs).
-   Versions: Japanese. */
+/* Writes a packed method name out as text: for a known name, its long or short name text (such as "sha1"); for any
+   other, its dotted numbers (such as "1.2.840.113549"). Out: the number of characters, or 0 on failure. Most likely
+   SSL-C's i2t_ASN1_OBJECT: it does what SSLeay's a_object.c function does (long name, else short name, else dotted
+   numbers).
+   Runs during the DNAS check.
+   Games: File 1 only.
+   Versions: Japanese; the USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9E310.c func_00B9E310
 int func_006CEE80(char *buf, int buf_len, ASN1_OBJECT *a) {
     int i;

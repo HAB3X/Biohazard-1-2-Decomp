@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/libmpeg.h"
@@ -13,13 +14,14 @@
 #define B_TYPE 3
 
 
-/* Decodes the picture into its frame or field slot and marks the slot's picture decoded. */
+/* The two error texts _decPicture reports: "odd number of field pictures" and "unknown picture sutructure" (Sony's
+   spelling). */
 extern char D_0021FC00[];
 extern char D_0021FC20[];
 
-/* Decodes one picture, or skips it when the game asked to skip pictures of its kind. It picks the picture slot for a
-   whole frame or for the top or bottom interlaced half, decodes the body, and afterwards rotates the reference
-   pictures. Out: whether a picture was decoded.
+/* Decodes one movie picture into the right picture slot: the whole-frame slot, or the slot for the top or the bottom
+   half of an interlaced frame (each frame sent as two half-pictures). In: `dec`, the decoder. Out: 1 when decoded, 0
+   when the picture was given up.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/picture.c _decPicture
@@ -27,10 +29,12 @@ int _decPicture(_sceMpegDecoder *dec) {
     _sceMpegPicture *picture;
     int decoded;
 
+    /* A whole-frame picture arriving where a second half was expected is damage: report it. */
     if (dec->picture_structure == MPEG_FRAME_PICTURE && dec->second_field) {
         _sceMpegError(dec, D_0021FC00 /* "odd number of field pictures" */);
         dec->second_field = 0;
     }
+    /* Pick the slot: whole frame, top half or bottom half. */
     switch (dec->picture_structure) {
     case MPEG_FRAME_PICTURE:
         picture = dec->slots[0].decode;
@@ -46,6 +50,7 @@ int _decPicture(_sceMpegDecoder *dec) {
         _sceMpegError(dec, D_0021FC20 /* "unknown picture sutructure" */);
         break;
     }
+    /* Decode, and mark the slot's picture as holding a real picture. */
     decoded = _pictureData(dec);
     if (decoded) {
         picture->decoded = 1;
@@ -54,7 +59,10 @@ int _decPicture(_sceMpegDecoder *dec) {
 }
 
 
-/* Outputs the picture now due: a B picture at once, otherwise the previous reference picture.
+/* Hands out whichever picture is now due to be shown. A B picture is shown at once. I and P pictures are held one
+   step, so that B pictures that belong before them can go first; when a new one arrives, the one before it is shown.
+   In: `dec`, the decoder; `count`, the number of the frame now being decoded (the one shown is the frame before it,
+   so count - 1 is passed on); `output`, 0 when there is nothing to show yet.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/picture.c _sceMpegOutputFrame
@@ -76,14 +84,19 @@ void _sceMpegOutputFrame(_sceMpegDecoder *dec, int count, int output) {
             _outputFieldPair(dec, top, bottom, count - 1);
         }
     }
+    /* A time stamp the game gave with _sceMpegSetPtm (state 1, "given") has now been used for a shown picture
+       (state 2). */
     if (dec->ptm_state == 1) {
         dec->ptm_state = 2;
     }
 }
 
 
-/* Rotates the reference pictures for the picture about to be decoded and picks the slot's picture it fills.
- * Returns 1 when the references it needs are decoded (or no reference is needed).
+/* Gets the picture slots ready for the picture about to be decoded, and says whether it can be decoded at all. A P
+   picture is built on the picture before it and a B picture on the ones before and after, so those must really be
+   there.
+   In: `dec`, the decoder; `second`, 1 for the second half of an interlaced frame. Out: 1 when the pictures it builds
+   on are there, 0 when not (the picture is then passed over).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/picture.c _updateRefImage
@@ -91,12 +104,18 @@ int _updateRefImage(_sceMpegDecoder *dec, int second) {
     _sceMpegPicture *selected;
     _sceMpegPicture *picture = 0;
     int ready = 0;
+    /* How many I and P pictures must have come since a jump before the jump stops mattering: 2 frames, or 4 halves
+       of interlaced frames. */
     int refs_needed = dec->picture_structure == MPEG_FRAME_PICTURE ? 2 : 4;
 
+    /* Step 1. A B picture goes into the spare slot. After a jump in the movie (a "broken link") the picture before is
+       not to be trusted: mark it empty. It can be decoded when both the picture before and the picture after are
+       there. */
     if (dec->picture_coding_type == B_TYPE) {
         dec->slots[0].decode = dec->slots[0].image;
         dec->slots[1].decode = dec->slots[1].image;
         dec->slots[2].decode = dec->slots[2].image;
+        /* Enough I and P pictures have come since the jump: forget it. */
         if (dec->count_i + dec->count_p >= refs_needed) {
             dec->set_broken_link = 0;
             dec->broken_link = 0;
@@ -109,6 +128,8 @@ int _updateRefImage(_sceMpegDecoder *dec, int second) {
         }
         dec->set_broken_link = 0;
         dec->broken_link = 0;
+        /* Ready when the picture after (prev_image) is there and so is the picture before (ref_image). A "closed"
+           group (closed_gop: its B pictures use nothing from the group before) needs no picture before. */
         if (dec->picture_structure == MPEG_FRAME_PICTURE) {
             if (dec->slots[0].ref_image->decoded == 1 || dec->closed_gop) {
                 if (dec->slots[0].prev_image->decoded == 1) {
@@ -122,6 +143,8 @@ int _updateRefImage(_sceMpegDecoder *dec, int second) {
                 }
             }
         }
+    /* Step 1, for an I or P picture: the newest kept picture becomes "the one before", and the new picture takes the
+       freed slot. An I picture needs nothing; a P picture needs the one before. */
     } else {
         if (!second) {
             _sceMpegPicture *tmp;
@@ -151,6 +174,8 @@ int _updateRefImage(_sceMpegDecoder *dec, int second) {
             }
         }
     }
+    /* Step 2. Stamp the chosen picture record with this picture's details: time stamps, kind, field order, screen
+       shifts and display size. */
     switch (dec->picture_structure) {
     case MPEG_FRAME_PICTURE:
         picture = dec->slots[0].decode;

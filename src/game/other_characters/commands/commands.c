@@ -1,6 +1,8 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | game > other characters > commands > commands.c */
-/* The room's things: the enemies (and such) its enemy sets place, from the pool gEnemyPool. */
+/* A scene's phase step and the first phase of a scene, shared by both games.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -12,8 +14,11 @@
 #include "object.h"
 #include "gamedecl.h"
 
-/* Clears o's unkFD0, unkFD2 and unkFD3 and counts unk1150 up.
-   Both games. */
+/* Moves a character's scripted scene on to its next phase and clears the phase's steps.
+   Name: worked out from what it does (first given by a fan's label list).
+   How the games differ: The bytes sit at other places in File 2 (0xFEC to 0xFEF, phase at 0x1168).
+   Games: Both games.
+   Versions: Japanese. */
 static void Npc_AdvanceScriptPhase(void *o) {
     FIELD(o, u8, VER(0xFD0, 0xFEC)) = 0;
     FIELD(o, s32, VER(0x1150, 0x1168))++;
@@ -26,10 +31,14 @@ typedef struct {
     u8 phase;           /* 0 and 1 are handled here */
 } ScenView;
 
-/* match: unkFB7 is read through FIELD and cleared through an integer address; the phase as a view member. */
-/* Phase 0 of the scenario 29 actor: when unkBA0 does not say otherwise, drops what it held (its action, unkFB7 and
-   unkFB8) and shows it; then, as phase 1, advances the room route script.
-   Both games. */
+/* Phase 0 of a scene (Decisions, Decisions room 0x50, and File 2's func_006A4720): the character stands, and the
+   scene moves on at once.
+   Name: worked out from what it does (first given by a fan's label list).
+   How the games differ: File 2 keeps the bytes at other places and its "held" bit is 0x8000000.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: unkFB7 is read through FIELD
+   and cleared through an integer address; the phase as a view member.
+   Games: Both games.
+   Versions: Japanese. */
 void idle_then_advance_script_phase(Actor *t) {
     ScenView *v = (ScenView *)t;
     switch (FIELD(t, u8, VER(0xFD2, 0xFEE))) {
@@ -43,7 +52,7 @@ void idle_then_advance_script_phase(Actor *t) {
                 FIELD(t, u8, VER(0xFB8, 0xFD4)) = 0;
             }
             *(u8 *)((s32)t + VER(0xFB7, 0xFD3)) = 0;
-            t->visible = 1;
+            t->visible = 1; /* drawn */
         }
         v->phase++;
     case 1:

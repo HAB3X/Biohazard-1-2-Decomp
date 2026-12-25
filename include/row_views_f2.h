@@ -232,4 +232,12 @@ typedef struct {
     f32 end;            /* 0x20C */
 } SecondMotion;
 
+/* A place where one comes back to the room. */
+typedef struct {
+    u8 kind;            /* 0x00 */
+    u8 variant;         /* 0x01 */
+    u16 yaw;            /* 0x02 */
+    s32 pos[3];         /* 0x04 */
+} RespawnSpot;
+
 #endif

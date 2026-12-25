@@ -1,5 +1,11 @@
 /* FILE 1 JP/US ONLY | online > lobby > rooms and floors > joined_room_screens_f1.c */
-/* NETWK.BIN, File 1: the joined room's hand-over screens, its summary and its detail page. */
+/* NETWK.BIN, File 1: the screens of a room the player has joined in the online lobby: the room's menu (join the game,
+   turn between the member view and the detail view, back), the hand-over screen between the lobby and the start of a
+   game, and the room's summary and detail pages. A widget is one thing on a lobby screen (a box, a line of text, a
+   mark) with its own small task, run each frame in steps. Pad bits: 0x20 confirm, 0x10 cancel. Sounds (bank 12): 0 the
+   cursor moved, 1 confirm, 2 cancel, 5 a refusal.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release (it has no online play). */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "capcom/sk_g.h"
@@ -11,18 +17,23 @@
 #include "joined_room_screens_decls.h"
 #include "online_game_session_decls.h"
 
-/* The room list's menu (4 entries when the room list has a fourth, else 3): joining checks the room has a free place,
-   "turn" swaps the member and detail views and the cancel button jumps to the back entry.
-   File 1 JP/US only. */
+/* The joined room's menu. Runs every frame while the room's page is up. Name: worked out from what it does. With four
+   entries (w->unk94E set): 0 join the game, 1 nothing, 2 the next screen, 3 turn between the member and detail views.
+   With three: 0 refused, 1 the next screen, 2 turn the view. Join first checks the room has room for the player
+   (D_0062960A, by the floor's order); a full room gets the refusal sound. Cancel moves the cursor to the back entry.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void RoomListMenu_Run(NetFrontWork *w) {
     NetListedView *l = (NetListedView *)w;
     s32 n;
 
+    /* The four-entry menu. */
     if (w->unk94E != 0) {
         cursor_nav_byte(&l->choice, 3, 3);
         if (input_pressed(0x20) != 0) {
             switch (l->choice) {
             case 0:
+                /* Join: refused when the room has no free place; else go to step 4. */
                 n = cnLbc_CheckInFloorOrder(2) - 1;
                 if (w->unk452 < D_0062960A[n].v) {
                     request_bank12_sound_by_event(5);
@@ -42,6 +53,7 @@ void RoomListMenu_Run(NetFrontWork *w) {
             case 1:
                 return;
             case 3:
+                /* Turn the view, and keep the shown member's details for the other view. */
                 w->step3 = 0;
                 w->step4 ^= 1;
                 l->unk8D8 = l->choice;
@@ -53,11 +65,13 @@ void RoomListMenu_Run(NetFrontWork *w) {
             request_bank12_sound_by_event(1);
             w->countdown = 1;
         } else if (input_pressed(0x10) != 0 && l->choice != 2) {
+            /* Cancel: the cursor to the back entry. */
             request_bank12_sound_by_event(2);
             l->choice = 2;
             w->unk962 = 0;
         }
     } else {
+        /* The three-entry menu (no join). */
         cursor_nav_byte(&l->choice, 2, 3);
         if (input_pressed(0x20) != 0) {
             switch (l->choice) {
@@ -87,8 +101,10 @@ void RoomListMenu_Run(NetFrontWork *w) {
     }
 }
 
-/* Starts front end screen 4: clears its steps, resets the member list and the cursors.
-   File 1 JP/US only. */
+/* Opens front end screen 4 (the joined room's screen): clears its steps, the member list and the cursors. Runs once
+   when the player enters a room. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void init_joined_room_frontend_plain(void) {
     D_0062E231[0] = 0;
     gNetFrontStep[0] = 0;
@@ -107,9 +123,11 @@ void init_joined_room_frontend_plain(void) {
 
 void dispatch_handoff_phases(u8 *);
 
-/* Runs the hand-over screen the front end's second byte names: 0 its phases, 1 the member page, 2 the user search; then
-   Room_SendMatchData when its timer is set. Does nothing while FrontEnd_HandleRequests says so.
-   File 1 JP/US only. */
+/* Runs the hand-over screen each frame: the screen the front end's second byte names (0 its phases, 1 the member page,
+   2 the user search), then sends the match data when its timer (byte 0x43A) is set. Does nothing while
+   FrontEnd_HandleRequests is busy with the server. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void dispatch_handoff_frontend(u8 *w) {
     if (FrontEnd_HandleRequests(w) == 0) {
         switch (*(s8 *)(w + 1)) {
@@ -131,12 +149,20 @@ void dispatch_handoff_frontend(u8 *w) {
 
 void Annex_RequestLists();
 
-/* Runs the hand-over phase the front end's step byte names: 0 Room_RequestTiming, 1 Annex_RequestLists,
-2 Room_FillOwnRecord,
-   3 Handoff_RunMemberScreen, 4 func_005B3B30.
-   File 1 JP/US only. */
+/* The screen between the online lobby and the start of a game, one frame at a time. Runs every frame while that screen
+   is up: after everyone in a room is ready, the players' records are fetched and shown on a page with a small menu,
+   then a short message, then the game starts. Name: worked out from what it does.
+     Steps (o->step), each its own function, which moves the step on itself:
+     0  Room_RequestTiming       ask the server for its timing value and clear the player records
+     1  Annex_RequestLists       ask the server for the member list and the player count
+     2  Room_FillOwnRecord       find ourselves among the four members; fill in our name and match data
+     3  Handoff_RunMemberScreen  the page that shows a member's record, with its menu
+     4  func_005B3B30            show the closing message (number 0x14) for 76 frames, then leave the room
+   In: o, the lobby front end's work.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void dispatch_handoff_phases(u8 *o) {
-    switch (*(s8 *)(o + 0xe)) {
+    switch (((struct NetFrontWork *)o)->step) {
     case 0:
         Room_RequestTiming(o);
         break;
@@ -158,35 +184,42 @@ void dispatch_handoff_phases(u8 *o) {
 void Annex_RequestMemberList(void (*)());
 void Annex_RequestPlayerCount(void (*)());
 
-/* Asks the server for two lists (Annex_RequestMemberList and Annex_RequestPlayerCount), waits for the answers and
-   moves on.
-   File 1 JP/US only. */
+/* Asks the server for the room's member list and player count, waits for both answers and moves the hand-over screen
+   on. Runs every frame of the hand-over screen's step 1. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void Annex_RequestLists(s8 *w) {
     switch (w[0xF]) {
     case 0:
+        /* Sub-step 0: start the answer's time limit and send both requests. */
         start_request_timeout();
         Annex_RequestMemberList(handle_room_member_names_answer);
         Annex_RequestPlayerCount(AnnexCount_OnResult);
         w[0xF]++;
         break;
     case 1:
+        /* Sub-step 1: wait (or leave when the time runs out). */
         wait_request_or_leave();
         break;
     case 2:
+        /* Sub-step 2: both answers came: on to the next step. */
         w[0xE]++;
         w[0xF] = 0;
         break;
     }
 }
 
-/* Steps the shown member with the page buttons through the listed members; returns 1 when the member shown changed or
-   is not the one picked.
-   File 1 JP/US only. */
+/* Moves the shown member with the page buttons (0x800 to the next listed member, 0x400 to the one before) on the room's
+   pages. Runs every frame while a member's page is up. Out: 1 when the member shown changed or is not the one last
+   picked, so the page is drawn again; else 0. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 MemberView_Step(NetListedView *w) {
     s32 moved = 0;
     s8 cur;
     s32 i;
 
+    /* 0x800: the next listed member (with the cursor sound); an empty or changed entry also counts as a change. */
     if (input_pressed(0x800) != 0) {
         cur = w->cur;
         i = (u8)RoomSlot_FindNextListed(cur, 0);
@@ -201,6 +234,7 @@ s32 MemberView_Step(NetListedView *w) {
             moved = 1;
         }
     } else if (input_pressed(0x400) != 0) {
+        /* 0x400: the member before. */
         cur = w->cur;
         i = (u8)RoomSlot_FindNextListed(cur, 1);
         if ((u8)cur != i) {
@@ -214,6 +248,7 @@ s32 MemberView_Step(NetListedView *w) {
             moved = 1;
         }
     }
+    /* No member picked yet: take the first listed one. */
     if (w->picked.name[0] == 0) {
         w->cur = RoomSlot_FindNextListed(w->cur, 0);
     }
@@ -221,8 +256,11 @@ s32 MemberView_Step(NetListedView *w) {
     return moved;
 }
 
-/* The room menu (member view): its text, the 4 or 3 entry menu and the cursors.
-   File 1 JP/US only. */
+/* Builds the joined room's page in its member view: the member list's text, the menu (four entries when the player can
+   join, else three) with its caption, the chosen member's picture, the room's time left and the chat row marks. Runs
+   when the room's page opens or turns to this view. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void build_joined_room_summary(NetFrontWork *w) {
     NetListedView *l = (NetListedView *)w;
     NetWidget *o;
@@ -230,6 +268,7 @@ void build_joined_room_summary(NetFrontWork *w) {
 
     w->unk43D = -1;
     l->choice = l->unk8D8;
+    /* Remove the last screen's widgets, then add each new one. */
     clear_overlay_callback_pool();
     o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
@@ -242,11 +281,13 @@ void build_joined_room_summary(NetFrontWork *w) {
     o->channel = 0;
     o->task = (void *)MemberList_DrawTexts;
     func_005AB360();
+    /* The menu's frame and caption: picture 0x51 for four entries, 0x52 for three. */
     if ((menu = (NetWidget *)allocate_first_free_overlay_callback()) == NULL) {
         return;
     }
     menu->inUse = 1;
     menu->drawn = 1;
+    /* The menu's entries; the cursor starts on the second entry of four, or the first of three. */
     if (w->unk94E != 0) {
         menu->pic = 0x51;
         Caption_Spawn(9, 2, &l->choice);
@@ -272,7 +313,7 @@ void build_joined_room_summary(NetFrontWork *w) {
     o->unk30 = 0;
     o->unk34 = -0x1A;
     o->task = (void *)Widget_PickPicture;
-    o->unk3 = 0;
+    o->index = 0;
     o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
@@ -285,8 +326,11 @@ void build_joined_room_summary(NetFrontWork *w) {
 
 void MemberMark_Place();
 
-/* The room menu (detail view): as build_joined_room_summary with the two detail pages.
-   File 1 JP/US only. */
+/* Builds the joined room's page in its detail view: as build_joined_room_summary, with the member list's second text
+   (channel 1), the two marks beside the detail panels and the detail view's menu. Runs when the page turns to this
+   view. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void build_joined_room_detail_panels_and_menu(NetFrontWork *w) {
     NetListedView *l = (NetListedView *)w;
     NetWidget *o;
@@ -294,6 +338,7 @@ void build_joined_room_detail_panels_and_menu(NetFrontWork *w) {
 
     w->unk43D = -1;
     l->choice = l->unk8D8;
+    /* Remove the last screen's widgets, then add each new one. */
     clear_overlay_callback_pool();
     o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
@@ -326,6 +371,7 @@ void build_joined_room_detail_panels_and_menu(NetFrontWork *w) {
     o->unk30 = 1;
     o->channel = 1;
     o->task = (void *)MemberMark_Place;
+    /* The menu's frame and caption (four or three entries). */
     if ((menu = (NetWidget *)allocate_first_free_overlay_callback()) == NULL) {
         return;
     }
@@ -364,8 +410,10 @@ void build_joined_room_detail_panels_and_menu(NetFrontWork *w) {
     enable_special_black_overlay_pass();
 }
 
-/* The match details page: its text, the two panels and the 3 entry menu.
-   File 1 JP/US only. */
+/* Builds the match details page of the hand-over screen: the member list's text, the two panels' marks and the
+   three-entry menu. Runs when that page opens. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void MatchDetails_Build(NetFrontWork *w) {
     NetListedView *l = (NetListedView *)w;
     NetWidget *o;
@@ -426,9 +474,13 @@ void MatchDetails_Build(NetFrontWork *w) {
     enable_special_black_overlay_pass();
 }
 
-/* Shows the picture of the character the shown member picked, at a place that depends on the character, at the bottom
-   of the room detail page.
-   File 1 JP/US only. */
+/* A widget task: shows the picture for the room's entry at the bottom of the room's detail page. Runs every frame
+   while that page is up. When the entry is a scenario (info->kind 0: RoomDetail_DrawText then shows info->id as the
+   scenario and info->sub as its level), the scenario and level pick the picture (D_005E9AD0) and its x place (in
+   pixels; y is 229); otherwise picture 0xB8 at x 49. The widget's bytes: w[4] its step, w[1] drawn, w + 0x22 the
+   picture, + 0x26 x, + 0x28 y. The local "width" holds the picture's number. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void select_preview_icon(s8 *w) {
     NetMiniData *info = (NetMiniData *)(gScreenWorkMem[0] + BY_GAME(0xDD6C0, 0xC9180));
     s32 kind;
@@ -438,10 +490,12 @@ void select_preview_icon(s8 *w) {
 
     switch (w[4]) {
     case 0:
+        /* Step 0: show it; runs on into step 1. */
         w[4]++;
         w[1] = 1;
         w[3] = 0;
     case 1:
+        /* Step 1: each frame, the picture and place for the room's entry. */
         if (info->kind == 0) {
             kind = info->id;
             side = info->sub;
@@ -482,8 +536,11 @@ void select_preview_icon(s8 *w) {
     }
 }
 
-/* Sets the front end's second byte to 2 and clears its four step bytes.
-   File 1 JP/US only. */
+/* Switches the front end to its second screen 2 (the user search) and clears its four step bytes. Name: worked out from
+   what it does.
+   Runs when the player picks the user search on the pop-up menu.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void reset_frontend_phases_and_set_mode_two(u8 *o) {
     o[1] = 2;
     o[0xE] = 0;
@@ -492,8 +549,11 @@ void reset_frontend_phases_and_set_mode_two(u8 *o) {
     o[0x11] = 0;
 }
 
-/* Sets the front end's second byte to 1 and clears its four step bytes.
-   File 1 JP/US only. */
+/* Switches the front end to its second screen 1 (the member page) and clears its four step bytes. Name: worked out from
+   what it does.
+   Runs when the player picks the member page on the pop-up menu.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void set_screen_page_1(u8 *o) {
     o[1] = 1;
     o[0xE] = 0;
@@ -502,8 +562,13 @@ void set_screen_page_1(u8 *o) {
     o[0x11] = 0;
 }
 
-/* Places a mark beside slot w[2], and for slot 1 sizes its scroll bar, nine entries to a page.
-   File 1 JP/US only. */
+/* A widget task: places the mark beside panel w[2] of the room's detail page (D_0023B7E8 gives each place, in screen
+   dots). For panel 1 it is also the member list's scroll bar: 160 pixels tall in all, the thumb as long as the share of
+   members shown (nine at a time, at least 2 pixels), placed by how far the list has scrolled. Name: worked out from
+   what it does.
+   Runs every frame while the room's detail page is up.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void MemberMark_Place(u8 *w) {
     s32 count;
     s32 over;
@@ -512,6 +577,7 @@ void MemberMark_Place(u8 *w) {
 
     *(s16 *)(w + 0x26) = D_0023B7E8[w[2]][0];
     *(s16 *)(w + 0x28) = D_0023B7E8[w[2]][1];
+    /* Panel 1: the scroll bar's thumb, its length and its place (from y 144). */
     if (w[2] != 0) {
         *(u16 *)(w + 0x24) |= 0x200;
         *(s16 *)(w + 0x3C) = D_0023B7F0;
@@ -531,10 +597,12 @@ void MemberMark_Place(u8 *w) {
     }
 }
 
-/* The room detail page's text: the page title with the room's number, the heading, the two name lines with the
-   names beside them, the entry line with the scenario and level (or the character's other name), and up to five
-   lines of the shown member's results. File 2's RoomDetail_DrawText is its twin (in menu_screens_f2.c).
-   File 1 JP/US only. */
+/* A widget task: draws the text of the room's detail page each frame: the title with the room's player count, the
+   heading, the two name lines with the names beside them, the entry line with the scenario and level (or the
+   character's other name), up to five lines of the shown member's results, and the chat rows. Places are in pixels.
+   Name: worked out from what it does (File 2's RoomDetail_DrawText in menu_screens_f2.c is its twin).
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void RoomDetail_DrawText(NetWidget *o) {
     char buf[128];
     NetListLine *line;
@@ -547,9 +615,11 @@ void RoomDetail_DrawText(NetWidget *o) {
 
     switch (o->step) {
     case 0:
+        /* Step 0: start (drawn off); runs on into step 1. */
         o->step++;
         o->drawn = 0;
     case 1:
+        /* Step 1: draw the page's text. */
         line = D_005DDFCC[0];
         ui_draw_set_size(line[0].size);
         ui_draw_set_color((s8)line[0].unk2);
@@ -567,6 +637,7 @@ void RoomDetail_DrawText(NetWidget *o) {
         draw_lobby_text(0xC4, 0xC8, 0, *D_005DE24C[0]);
         ui_draw_set_color(0x11);
         draw_lobby_text(0xEC, 0xC8, 0, D_00631CFC);
+        /* The entry line: a scenario and its level, or the name of the character the member picked. */
         info = (NetMiniData *)(gScreenWorkMem[0] + NET_MEM_SHOWN_INFO);
         ui_draw_set_color(0);
         sprintf(buf, D_005FA630, *D_005DE260[0]);
@@ -584,6 +655,7 @@ void RoomDetail_DrawText(NetWidget *o) {
             }
         }
         ui_draw_set_size(0x10);
+        /* Up to five lines of the member's results, 20 pixels apart. */
         rec = (NetPlayerRec *)(gScreenWorkMem[0] + NET_MEM_SHOWN_REC);
         if (rec->unk3 != 0) {
             for (i = 0; i < 5; i++) {
@@ -596,6 +668,7 @@ void RoomDetail_DrawText(NetWidget *o) {
         ChatWindow_DrawRows(1);
         break;
     case 2:
+        /* Step 2: free the widget. */
         release_overlay_callback_record(o);
         break;
     }

@@ -76,7 +76,7 @@ extern f32 gSinCosPi;              /* pi */
 extern Vec3 D_006D7C60[];
 extern s16 D_006D7CF0[];
 
-void flSetRenderState(s32 cmd, u32 arg);
+#include "capcom/render_state.h" /* flSetRenderState */
 void SetFilterMode(int mode);
 void Hud_DrawTimerDigit(s8 col, s8 pic);
 void Switch_PlaceById(u8 a, s32 b);
@@ -191,7 +191,6 @@ void EnemySet_ArriveInRoomAndTell(void *rec, s32 node, s32 place, s32 aux);
 void Eff_StepParentDelayedUvGrid(Obj250L *p);
 void Eff_StepSpinShrinkFade(Obj250L *p);
 void Shot_StepDropBelowFloor(LaunchPoseWork *e);
-void Door_ChooseSlotProgram(u8 slot);
 
 void Effect_RunSparkStep(Thing *e);
 #endif

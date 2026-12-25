@@ -1,3 +1,7 @@
+/* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
+   lists that the code in libraries/cri shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* CRI CFT: the colour-format conversions SFX builds its tables and Z conversions on. */
 #ifndef DW4_CRI_CFT_H
 #define DW4_CRI_CFT_H
@@ -64,7 +68,7 @@ void CFT_Init(void);
 void CFT_Finish(void);
 void CFT_SetMaxAlpha(int max);
 int CFT_GetMaxAlpha(void);
-void CFT_Ycc420rgbToArgb8888(void);
+void CFT_InitYcc420plnToArgb8888(void);
 void CFT_Ycc420plnToZ16(CftYccPln *src, CftImage *img, int *table);
 void CFT_Ycc420plnToZ32(CftYccPln *src, CftImage *img, int *table);
 void CFT_Argb8888mbToZ32(unsigned char **src, CftImage *img, int *table);

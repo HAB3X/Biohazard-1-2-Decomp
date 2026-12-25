@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (pem_lib.c).
    PEM decryption: parsing the Proc-Type and DEK-Info header lines into a cipher and IV, and decrypting the data with
    a key derived from the passphrase.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/pem/pem_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -154,6 +154,11 @@ extern char D_0071D390[];
 
 extern char D_0071D3A0[];
 
+/* Reads the heading lines of a text-armoured file that say its contents are scrambled, and sets an unscrambling
+   record up from them (the method and the starting value). Out: 1 (also when the file is not scrambled), or 0 with
+   an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/pem/pem_lib.c PEM_get_EVP_CIPHER_CTX
 #line 140
 

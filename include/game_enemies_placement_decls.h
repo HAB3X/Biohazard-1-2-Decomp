@@ -45,7 +45,7 @@ extern s16 D_006F4F40[][4][8];
 extern u8 D_0023AFD0[];
 extern s8 D_0048C01E[];
 
-void set_bit_in_719628(s32 n);
-void clear_bit_in_719628(s32 n);
+void TimerRunningBit_Set(s32 n);
+void TimerRunningBit_Clear(s32 n);
 
 #endif

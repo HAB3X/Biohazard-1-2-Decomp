@@ -1,7 +1,12 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxenc_0_iirflt_create.c */
 /* CRI ADX encoder: taking a decoding filter.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); a
+   channel is one track of a sound, such as the left or the right; the sound player (ADXT) plays one sound from its
+   start to its end.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
 typedef struct IirFilt {
     signed char used;   /* 0x00 */
@@ -15,7 +20,10 @@ typedef struct IirFilt {
 
 IirFilt adxsje_iirflt_obj[16] = {0};
 
-/* The first free filter entry of 16, or 0.
+/* Finds a free "rebuild" worker among 16. (It rebuilds each sound value the way the sound player will, so the packer
+   can check its work.) Out: the worker, or 0.
+   pflt_create calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_create

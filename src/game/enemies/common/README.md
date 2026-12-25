@@ -8,14 +8,18 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
-### [action_dispatch_f1.c](action_dispatch_f1.c)
+### [actor_motion_by_layout_f2.c](actor_motion_by_layout_f2.c)
 
-**File 1 only.**
+**File 2 only.**
 
 | Function | What it does |
 |---|---|
-| `SlidingModel_Run` | Keeps the sliding model's last position and runs the handler for its action |
-| `SlidingModel_Init` | First set up the actor at home |
+| `Motion_IsLayoutCompatible` | Whether motion n is made for the smaller skeleton of a character's or an npc's model (or there is none) |
+| `Model_ClearBonePartsForMotion` | Takes the track number from each part of t's model that motion n lists |
+| `Model_RestoreBoneParts` | Gives each part of t's model its track number again |
+| `advance_motion_with_temp_track_ids` | Advances the actor's motion by tick frames on every track |
+| `find_motion` | The id of a motion in a set; bit 0x8000 asks for the first track of a set of whole motions |
+| `Motion_StartWithLayout` | Starts a motion on every track of the actor, blended in over blend frames, and notes where each one loops |
 
 ### [animation_speeds.c](animation_speeds.c)
 
@@ -23,23 +27,23 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_GetPlayerDistance` | How far player p is from t |
-| `Enemy_MeasurePlayerDistance` | How far player p is from t: measured afresh when t's flag 0x40 is set and the player is not at t's height, else from the relation table |
-| `Enemy_GetBearingToPlayer` | Which way player p lies from t, as a world direction (the table's angle turned half a circle) |
-| `Enemy_GetPlayerAngleFromFacing` | Which way player p is from t, relative to its heading |
-| `Enemy_GetRawPlayerAngle` | The raw angle in the relation table for player p and t: it points from player p to t, the opposite of Enemy_GetBearingToPlayer |
-| `Enemy_IsPlayerHidden` | Whether player p is hidden from t |
-| `Enemy_GetNpcDistance` | How far NPC n is from t |
-| `Enemy_MeasureNpcDistance` | The same for NPC n |
-| `Enemy_GetNpcAngleFromFacing` | Which way NPC n is from t, relative to its heading |
-| `Enemy_GetAngleToPlayerOrOverride` | Returns the direction of player k from the thing, relative to its heading and turned half a circle, from the table of directions; its own target direction ... |
-| `Enemy_UpdateTargetRelation` | Updates t's distance (keeping last frame's) and direction to target |
-| `Enemy_MeasureTargetDistance` | t's distance to target, measured (Enemy_MeasurePlayerDistance / Enemy_MeasureNpcDistance); keeps last frame's |
-| `Enemy_GetTargetAngle` | target's direction relative to t's heading |
-| `Enemy_TakeCandidateTarget` | Takes t's candidate target when it is a player or an NPC; otherwise clears its answer |
-| `test_actor_target_floor_bit_clear` | Whether t and its target both stand on floors whose id has bit 0 clear; File 2 also wants the target's status bit 0x2000 clear |
-| `GammaHunter_Update` | Runs a gamma hunter (type 23) for one frame: refreshes target distance and angle, reacts to hits, steps its action, applies root movement, queues it for ... |
-| `GammaHunter_Init` | Sets up a gamma hunter's collision spheres, shadow, turn speeds and initial or dead pose |
+| `Enemy_GetPlayerDistance` | Returns how far a player is from an enemy, from the table |
+| `Enemy_MeasurePlayerDistance` | Returns how far a player is from an enemy, on the flat |
+| `Enemy_GetBearingToPlayer` | Returns the direction from an enemy to a player, as a direction in the room |
+| `Enemy_GetPlayerAngleFromFacing` | Returns the direction from an enemy to a player, counted from the way the enemy faces (0: straight ahead) |
+| `Enemy_GetAngleFromPlayer` | Returns the direction from a player to an enemy, as the table keeps it: the opposite of Enemy_GetBearingToPlayer |
+| `Enemy_IsPlayerHidden` | Returns 1 when something hides a player from an enemy (no line of sight, or too far), 0 when not, from the table |
+| `Enemy_GetNpcDistance` | Returns how far a partner (NPC) is from an enemy, from the partners' table (gNpcRelations) |
+| `Enemy_MeasureNpcDistance` | Returns how far a partner (NPC) is from an enemy: from the partners' table, or, for an enemy that flies or climbs (enemy flag 0x40) and is not at the partner's ... |
+| `Enemy_GetNpcAngleFromFacing` | Returns the direction from an enemy to a partner (NPC), counted from the way the enemy faces |
+| `Enemy_GetNpcAngleOrKept` | Returns the direction from an enemy to a partner (NPC), counted from the way the enemy faces; an enemy with enemy flag 0x80 (what sets it is not known yet) ... |
+| `Enemy_UpdateTargetRelation` | Brings an enemy's distance and direction to its target up to date, from the tables |
+| `Enemy_MeasureTargetDistance` | Returns an enemy's distance to its target, measured with Enemy_MeasurePlayerDistance or Enemy_MeasureNpcDistance |
+| `Enemy_GetTargetAngle` | Returns the direction from an enemy to its target, counted from the way the enemy faces |
+| `Enemy_TakeTouchedAsTarget` | Makes whoever an enemy has just touched its target, if that is a player or a partner |
+| `Enemy_BothOnUnmarkedFloor` | Tells whether an enemy and its target both stand on unmarked floor: each floor of a room has a number (floorId), and an odd number marks the floor (what such a ... |
+| `GammaHunter_Update` | Runs a gamma hunter (enemy type 23) for one frame |
+| `GammaHunter_Init` | Action 0: sets a gamma hunter up |
 
 ### [common_f2.c](common_f2.c)
 
@@ -47,8 +51,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_RunMotionEvents` | Runs the callback for a visible object's kind, if the kind has one |
-| `Enemy_PlayLoopingMotion` | Starts motion 0x64 on all tracks in its first phase and steps the animation in its second |
+| `Enemy_RunMotionEvents` | Runs the "animation events" of one enemy: the sounds and effects tied to frames of its animations (a footstep, a growl) |
+| `Enemy_PlayLoopingMotion` | Plays animation 0x64 (probably the enemy's first: enemy animation numbers start at 0x64) over and over |
 
 ### [draw_values_f1.c](draw_values_f1.c)
 
@@ -64,10 +68,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_GoToNearestItem` | Sends an enemy of variant 0 after the nearest item lying on the floor: to action 1 step 7 when the item is more than 200 units away, step 8 when more than 50, ... |
-| `Enemy_RunAction` | The enemy's main step each frame: marks it unhittable (noHitTimer 0xFF) and without a floor, and runs the handler for its step (act[1]) from D_007201D0 |
-| `Enemy_PickActionByTarget` | Picks the enemy's next action |
-| `Enemy_WakeHiddenEnemy` | Called for an enemy of variant 2: finds the first live enemy of kind 0x12 that has unkBD2 equal to 1 and waits in action state 4 while its enemy set's timer is ... |
+| `Enemy_GoToNearestItem` | Sends an enemy to the nearest item lying on the floor, to eat it |
+| `Enemy_RunAction` | Runs action 5, the enemy hidden and waiting to come back, for one frame |
+| `Enemy_PickActionByTarget` | Chooses the enemy's next action from where its target is: attack when it can reach, else turn, wait or chase |
+| `Enemy_WakeHiddenEnemy` | A variant 2 enemy wakes a hidden one |
 
 ### [enemy_fall_and_reappear_f2.c](enemy_fall_and_reappear_f2.c)
 
@@ -75,9 +79,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Zombie_PauseTickEndAtZero` | The same as Zombie_PauseTick, but the second timer ends at zero instead of below it |
-| `Enemy_FallToFloorAction` | Action handler for an enemy that drops in: step 0 starts motion 1, step 1 plays it until frame 16 and step 2 lowers the enemy by 5 a frame until it reaches the ... |
-| `Enemy_ReappearAction` | Action handler that brings an enemy back: steps 0 and 1 play motion 2, step 2 fades it out by 8 a frame, and step 3 puts it at a fixed spot with full health, ... |
+| `Zombie_PauseTickEndAtZero` | A zombie's pause: it stands and plays its animation until the pause is over |
+| `Enemy_FallToFloorAction` | An enemy drops down to the floor |
+| `Enemy_ReappearAction` | An enemy that was killed comes back |
 
 ### [fall_fade_wait_f2.c](fall_fade_wait_f2.c)
 
@@ -85,34 +89,34 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_RunFallAction` | Action handler of a fall: step 0 starts motion 0x1A and takes the fall's acceleration from D_249198; steps 1 and 2 add the fall speed (0xD1C) to the actor's ... |
-| `Enemy_RunFadeOutAction` | Fade-out action handler: step 0 clears the health and sets a timer of 60 ticks (over gFrameStep), step 1 fades the actor's alpha while it runs and then sets ... |
-| `Enemy_IdleRandomMotion` | The idle steps of Crow_IdleLookout (player_9_f2.c) with motion 5 or 0x1B at random |
+| `Enemy_RunFallAction` | An enemy falls to the floor |
+| `Enemy_RunFadeOutAction` | An enemy fades out |
+| `Enemy_IdleRandomMotion` | An enemy stands idle, playing one of two idle animations (numbers 5 and 0x1B) picked at random, until it notices someone to go after |
 
 ### [motion_change.c](motion_change.c)
 
 | Function | What it does |
 |---|---|
-| `Actor_CountDownMoveDistance` | Counts t's distance left down by its speed (unk4E4); at 0 the speed is cleared and act[2] becomes step |
-| `Model_RestoreTrackIds` | Gives each part of t's model (0x24, or 0x49 with unk54D at 1) its word from D_006D7330 |
-| `func_005A1680` | Clears the word at 0xC6 of the model parts that motion n (set n / 100, number n % 100 of t's motion file) lists |
-| `Actor_KeepMotion` | Keeps t in motion: starts it (blend 10, the old one noted in unk520) when layer 0 holds another, else advances the motion a frame |
-| `RustedRods_GetOwnerMotionCode` | A number for the motion gRustedRodsOwner's first layer holds: 3, 4, 2 (0xD2 to 0xD4), 5 (0xCA), else 0 |
+| `Actor_CountDownMoveDistance` | Counts down the distance an enemy has left to move, by how far its animation moved it this frame |
+| `Model_RestoreBoneParts` | Gives each bone of an enemy's model back the number of the model part it belongs to, from the table gBonePartNumbers (36 bones, or 73 when the enemy's form is ... |
+| `Model_ClearBonePartsForMotion` | Clears the part number (EmBone.id, at 0xC6) of each bone of the model that one animation moves, so those bones are no longer tied to their model part ... |
+| `Actor_KeepMotion` | Keeps an enemy playing one animation: starts it (fading over 10 frames from the old one) if another is playing, otherwise moves it on by one frame |
+| `RustedRods_GetOwnerMotionCode` | Returns a code for the animation the Queen Leech is playing, for the rusted rods to copy: 3 for 0xD2, 4 for 0xD3, 2 for 0xD4, 5 for 0xCA, 0 for any other |
 
 ### [motion_events.c](motion_events.c)
 
 | Function | What it does |
 |---|---|
-| `Enemy_RunMotionEvents` | Does what the enemy's type has for the frames its motion passes in this step of speed; nothing while it is hidden |
-| `Enemy_PlaySoundAtFrame` | Plays sound, or one of the range sounds from it on at random, when the motion passes frame |
-| `Enemy_PlayVariedSoundAtFrame` | Plays sound or a variation of it when the motion passes frame: vary 1 takes turns between two by the frame count, more picks one of vary at random |
-| `Enemy_SpawnFloorEffectAtFrame` | Makes a splash or another floor effect under part of the enemy's model, by kind, when the motion passes frame |
-| `Enemy_PlayEitherSoundAtFrame` | Plays one of two sounds when the motion passes frame: sound2 when test_actor_sound_selector_not_one says so, else sound |
-| `Enemy_FireShotAtFrame` | Fires a shot (Shot_Create) at a fixed point of the enemy's own space when the motion passes frame |
-| `set_flag_or_sound_on_frame_crossing` | When the motion passes frame: mode 2 sets its contact flag; mode 0 clears it, attaches contact descriptor `sound` to the enemy and returns 1 |
-| `Enemy_SelectDoorModelAtFrame` | Passes the enemy's door model number to the scene function when the motion passes frame |
-| `start_bank_sound_unless_action_3_or_4` | Attaches contact descriptor `sound` to the enemy when the motion passes frame, unless it is hurt or down (action 3 or 4) |
-| `Enemy_PlaySoundAtPointAtFrame` | Plays sound at pos, or one of the range sounds from it on at random, when the motion passes frame |
+| `Enemy_RunMotionEvents` | Runs the animation events of one enemy, by its type |
+| `Enemy_PlaySoundAtFrame` | Plays a sound from the enemy when its animation passes a frame (a footstep, a growl) |
+| `Enemy_PlayVariedSoundAtFrame` | Plays a sound from the enemy, or a variation of it, when its animation passes a frame |
+| `Enemy_SpawnFloorEffectAtFrame` | Makes a mark on the floor (a splash or dust) under one part of the enemy's body when its animation passes a frame |
+| `Enemy_PlayEitherSoundAtFrame` | Plays one of two sounds from the enemy, picked by the floor it stands on, when its animation passes a frame (a footstep that sounds different on some floors) |
+| `Enemy_FireShotAtFrame` | Fires a shot from the enemy when its animation passes a frame |
+| `Enemy_SetAttackAtFrame` | Switches an enemy's attack on or off when its animation passes a frame, so that a swing hurts only during the frames the animation list sets |
+| `Enemy_StartDoorModelAtFrame` | Makes a door move when the enemy's animation passes a frame (for an enemy that opens a door) |
+| `Enemy_PlaySoundUnlessHurtAtFrame` | Plays a sound from the enemy ("sound", a row of sound table 1) when its animation passes a frame, unless the enemy is hurt (action 3) or down (action 4) |
+| `Enemy_PlaySoundAtPointAtFrame` | Plays a sound at a place in the room when the enemy's animation passes a frame |
 
 ### [motion_events_f2.c](motion_events_f2.c)
 
@@ -124,35 +128,38 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy32_PlayMotionEvents` | Plays the sounds, attacks and camera shakes of enemy type 32's motions as the listed frames of each pass |
+| `Enemy32_PlayMotionEvents` | Plays the sounds, camera shakes and attacks of enemy type 32's animations |
 
 ### [player_bearings.c](player_bearings.c)
 
 | Function | What it does |
 |---|---|
-| `Enemy_GetPlayerAngleOrOverride` | The direction from thing o to player k relative to its heading, or to its own target angle when its override flag is set |
-| `Enemy_IsHiddenFromPlayer` | Whether thing o is hidden from player k; 0 for no thing or one with flag 0x10 |
-| `Enemy_PlayLoopingMotion` | Starts motion 0x64 and keeps it running |
+| `Enemy_GetPlayerAngleOrOverride` | Returns the direction of a player from an enemy, counted from the way the enemy faces |
+| `Enemy_IsHiddenFromPlayer` | Returns 1 when an enemy is hidden from a player (something stands between them), 0 when not |
+| `Enemy_PlayLoopingMotion` | Plays animation 0x64 (probably the enemy's first: enemy animation numbers start at 0x64) over and over |
 
 ### [saved_pose_checks.c](saved_pose_checks.c)
 
 | Function | What it does |
 |---|---|
-| `Crow_CheckSavedPose` | Crow, table slot 5: whether the saved pose is less than 500 units away and the saved step is 8, 9, 12 or 13 |
-| `GammaHunter_CheckSavedPose` | Gamma hunter (ENEMY_GAMMA_HUNTER), table slot 23: whether the saved action is 1 with one of steps 0 to 6 and the saved pose is between 10 and 500 units away |
-| `Enemy16_CheckSavedPose` | Enemy type 16 (not named yet), table slot 16: the same check as GammaHunter_CheckSavedPose |
-| `Enemy32_CheckSavedPose` | Enemy type 32 (not named yet), table slot 32: like GammaHunter_CheckSavedPose, but for steps 0 to 7, 9, 11 to 14 and 17, and it does not note whether the place ... |
-| `Dog_CheckSavedPose` | The dog (ENEMY_DOG, table slot 2; slot 65 uses it too): like GammaHunter_CheckSavedPose, for steps 0 to 7 |
-| `Enemy30_CheckSavedPose` | Enemy type 30 (src/game/enemies/type_30), table slot 30: the same check as Dog_CheckSavedPose |
-| `GammaHunter_EnterStep8` | Gamma hunter, table slot 23 of gEnemySlideStarts: enters action 1, step 8 |
-| `Crow_EnterStepD` | Crow, table slot 5 of gEnemySlideStarts: enters action 1, step 0xD |
-| `TentacleTip_CheckSavedPose` | Tentacle tip (ENEMY_TENTACLE_TIP), table slot 55: like GammaHunter_CheckSavedPose, for steps 0 to 8 |
-| `TentacleTip_EnterStep9` | Tentacle tip, table slot 55 of gEnemySlideStarts: enters action 1, step 9 |
+| `Crow_CheckSavedPose` | The crow's saved-pose check (type 5): whether the crow can slide to its saved pose |
+| `GammaHunter_CheckSavedPose` | The gamma hunter's saved-pose check (type 23): whether the hunter can slide to its saved pose |
+| `Enemy16_CheckSavedPose` | The saved-pose check of enemy type 16 (not identified yet): whether it can slide to its saved pose |
+| `Enemy32_CheckSavedPose` | The saved-pose check of enemy type 32 (not identified yet): whether it can slide to its saved pose |
+| `Dog_CheckSavedPose` | The dog's saved-pose check (type 2; type 65 uses it too): whether the dog can slide to its saved pose |
+| `Enemy30_CheckSavedPose` | The saved-pose check of enemy type 30 (not identified yet; its code is in src/game/enemies/type_30): whether it can slide to its saved pose |
+| `GammaHunter_StartSlideToSavedPose` | The gamma hunter starts sliding to its saved pose: it goes to step 8 of action 1, its slide step |
+| `Crow_StartSlideToSavedPose` | The crow starts sliding to its saved pose: it goes to step 13 of action 1, its slide step |
+| `TentacleTip_CheckSavedPose` | The saved-pose check of the severed tentacle tip (type 55, an enemy of its own): whether it can slide to its saved pose |
+| `TentacleTip_StartSlideToSavedPose` | The tentacle tip starts sliding to its saved pose: it goes to step 9 of action 1, its slide step |
 
-### [set_route_start.c](set_route_start.c)
+### [sliding_model_f1.c](sliding_model_f1.c)
+
+**File 1 only.**
 
 | Function | What it does |
 |---|---|
-| `Enemy_RunActionByParity` | Saves the actor's previous position and facing, runs the handler for its action (by parity), and builds its displacement |
+| `SlidingModel_Run` | Runs the sliding model for one frame: it cannot be hit, then its current action runs (gSlidingModelActions) |
+| `SlidingModel_Init` | Action 0: sets the sliding model up, over two frames |
 
 Made by `tools/signs.py`.

@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxenc_0_pflt_set_delay.c */
 /* CRI ADX encoder: the history of the prediction filter.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
 typedef struct IirFilt IirFilt;
 
@@ -28,7 +30,9 @@ typedef struct PredictFilt {
     char pad140[4];
 } PredictFilt;
 
-/* Sets the last two samples, the newest first.
+/* Sets a guess-and-difference worker's last two values, the newest first.
+   adxsje_calc_rsig calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c pflt_set_delay

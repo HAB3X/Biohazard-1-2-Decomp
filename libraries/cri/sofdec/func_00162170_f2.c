@@ -1,8 +1,9 @@
 // cc: ee-gcc2.96 -O2
 /* FILE 2 ONLY | libraries > cri > sofdec > func_00162170_f2.c */
 /* CRI Sofdec effects: the largest alpha value.
-   From a matched decomp.me scratch (decomp.me/scratch/WNSmi). */
-#define MWSFD_GetMaxAlpha func_00162170
+   From a matched decomp.me scratch (decomp.me/scratch/WNSmi).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef int Sint32;
 typedef Sint32 Bool;
@@ -16,10 +17,12 @@ void MWSFSVM_Error(const char *msg);
 SFX MWSFSFX_GetSfxHn(MWPLY mwply);
 Sint32 SFX_GetMaxAlpha(SFX sfx);
 
-/* The largest alpha value a movie's frames get. 0, after an error report, when the player handle is not valid.
+/* Gives the largest see-through value a movie's pictures are given (0 is clear, 128 fully solid). 0 with an error
+   report for an invalid player. No code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
-// src: DECOMPME WNSmi.c mwPlyFxGetOutZoffset
+// src: DECOMPME WNSmi.c mwPlyFxGetOutZoffset (the same bytes as this function, under the donor's name)
 Sint32 MWSFD_GetMaxAlpha(MWPLY mwply) {
     SFX sfx;
 

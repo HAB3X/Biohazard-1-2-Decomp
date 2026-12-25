@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (dsa_sign_cb.c). dsa_sign_cb and dsa_sign_setup_cb: DSA_sign and
    DSA_sign_setup of SSLeay (crypto/dsa/dsa_sign.c) with BIGNUMs on the stack, the Montgomery context cached and BN_rand
    with a random object.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -15,9 +15,12 @@
 // src: OPENBN ref/sslc-2.1.0/crypto/dsa/dsa_sign_cb.c dsa_sign_setup_cb
 #line 109
 
-/* @bug: when BN_CTX_new fails, the cleanup wipes k before BN_init has set it up.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Prepares a DSA signature ahead of time: picks a fresh secret random number and works out the two values the
+   signature needs from it. Out: 1, or 0 with an error noted.
+   @bug: when BN_CTX_new fails, the cleanup wipes k before BN_init has set it up.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+// src: OPENBN ref/sslc-2.1.0/crypto/dsa/dsa_sign_cb.c dsa_sign_setup_cb
 int dsa_sign_setup_cb(dsa, ctx_in, kinvp, rp)
 DSA *dsa;
 BN_CTX *ctx_in;

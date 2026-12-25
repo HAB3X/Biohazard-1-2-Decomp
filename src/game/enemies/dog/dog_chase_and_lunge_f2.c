@@ -35,8 +35,8 @@ void Dog_ChaseStepF2(ActorF2 *o) {
     case 1:
         if (--o->timer1 < 0) {
             Dog_ChooseNextAction(o);
-        } else if (Enemy_IsPlayerHidden((Thing *)o, who->kind) == 0 && o->unkBF4 < 0x2000 && o->unkBF4 > -0x2000 &&
-                   o->targetDist < 200.0f) {
+        } else if (Enemy_IsPlayerHidden((Thing *)o, who->kind) == 0 && o->targetAngle < 0x2000 &&
+                   o->targetAngle > -0x2000 && o->targetDist < 200.0f) {
             Dog_ChooseNextAction(o);
         } else if (o->targetDist > 500.0f) {
             Dog_ChooseNextAction(o);
@@ -44,7 +44,7 @@ void Dog_ChaseStepF2(ActorF2 *o) {
             o->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(o->pos, o->unkC60) - o->rot[1], 0x16C);
             Enemy_UpdateChaseGoal(o, 1);
         } else {
-            o->rot[1] += S16_ClampAbs(o->unkBF4, 0x16C);
+            o->rot[1] += S16_ClampAbs(o->targetAngle, 0x16C);
         }
         Actor_AdvanceMotionTracks(o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
         break;
@@ -60,7 +60,7 @@ void Dog_StepTurnRound(ActorF2 *o) {
     case 0:
         o->act[2]++;
         Dog_ChangeMotion((Thing *)o, 0xF, 0.0f);
-        o->unk9A = o->unkBF4 / 23 * gFrameStep;
+        o->unk9A = o->targetAngle / 23 * gFrameStep;
         break;
     case 1:
         Actor_AdvanceMotionTracks(o, 1.0f);
@@ -73,7 +73,7 @@ void Dog_StepTurnRound(ActorF2 *o) {
     case 10:
         o->act[2]++;
         Dog_ChangeMotion((Thing *)o, 0xF, 0.0f);
-        o->unk9A = o->unkBF4 / 23 * gFrameStep;
+        o->unk9A = o->targetAngle / 23 * gFrameStep;
         break;
     case 11:
         Actor_AdvanceMotionTracks(o, 1.0f);
@@ -99,14 +99,14 @@ void Dog_StepTurnAndLunge(ActorF2 *o) {
         if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->act[2]++;
         }
-        o->rot[1] += S16_ClampAbs(o->unkBF4, 0x71C);
+        o->rot[1] += S16_ClampAbs(o->targetAngle, 0x71C);
         break;
     case 2:
         o->act[2]++;
         o->contactFlags &= 0xFE;
         Sound_StartFromBank(o, 0x12, 1);
         Dog_ChangeMotion((Thing *)o, 0x13, 0.0f);
-        o->rot[1] += S16_ClampAbs(o->unkBF4, 0x71C);
+        o->rot[1] += S16_ClampAbs(o->targetAngle, 0x71C);
         break;
     case 3:
         if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
@@ -116,7 +116,7 @@ void Dog_StepTurnAndLunge(ActorF2 *o) {
             o->enemyFlags |= 0x2000;
             Dog_StartAction(o, 2, 2);
         } else if (o->motionTracks < 12.0f) {
-            o->rot[1] += S16_ClampAbs(o->unkBF4, 0x71C);
+            o->rot[1] += S16_ClampAbs(o->targetAngle, 0x71C);
         }
         break;
     }
@@ -134,7 +134,7 @@ void Dog_ChooseNextAction(ActorF2 *o) {
     o->unkBFD = o->act[1];
     o->act[2] = 0;
     o->act[3] = 0;
-    if (o->unkBFC == 2 && o->targetDist < 200.0f && o->unkBF4 <= 0x1FFF && o->unkBF4 > -0x2000) {
+    if (o->unkBFC == 2 && o->targetDist < 200.0f && o->targetAngle <= 0x1FFF && o->targetAngle > -0x2000) {
         o->act[0] = DOG_ACT_RUN_MOVE_ACTION_F2;
         o->act[1] = 6;
         o->act[3] = random_number(1) & 1;
@@ -146,7 +146,7 @@ void Dog_ChooseNextAction(ActorF2 *o) {
             o->act[0] = DOG_ACT_RUN_MOVE_ACTION_F2;
             o->act[1] = 5;
         } else if (!(o->act[0] == DOG_ACT_RUN_MOVE_ACTION_F2 && o->act[1] == 7) &&
-                   (o->unkBF4 > 0x2000 || o->unkBF4 <= -0x2001)) {
+                   (o->targetAngle > 0x2000 || o->targetAngle <= -0x2001)) {
             if (o->act[0] == 2) {
                 o->act[2] = 10;
             } else {
@@ -341,11 +341,11 @@ void Dog_StepRunToTarget(ActorF2 *o) {
         blocked = Coll_IsBlockedOnGrid0(o->pos, who->pos, 0x24FFFF, 0, &hit);
         if (--o->timer1 < 0) {
             Dog_ChooseNextAction(o);
-        } else if (blocked == 0 && o->unkBF4 < 0x2000 && o->unkBF4 > -0x2000 && o->targetDist < 300.0f) {
+        } else if (blocked == 0 && o->targetAngle < 0x2000 && o->targetAngle > -0x2000 && o->targetDist < 300.0f) {
             Dog_ChooseNextAction(o);
-        } else if (blocked == 0 && flAbs(o->pos[1] - who->pos[1]) < 100.0f && (o->unkBF4 > 0x4000 || o->unkBF4 < -0x4000) &&
-                   o->targetDist > 300.0f) {
-            if (o->unkBF4 > 0x6000 || o->unkBF4 < -0x6000) {
+        } else if (blocked == 0 && flAbs(o->pos[1] - who->pos[1]) < 100.0f &&
+                   (o->targetAngle > 0x4000 || o->targetAngle < -0x4000) && o->targetDist > 300.0f) {
+            if (o->targetAngle > 0x6000 || o->targetAngle < -0x6000) {
                 o->act[2] = 4;
                 Dog_StartTurnToTarget(o);
             } else {
@@ -356,12 +356,12 @@ void Dog_StepRunToTarget(ActorF2 *o) {
             o->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(o->pos, o->unkC60) - o->rot[1], o->unkBF8);
             Enemy_UpdateChaseGoal(o, 1);
         } else {
-            o->rot[1] += S16_ClampAbs(o->unkBF4, o->unkBF8);
+            o->rot[1] += S16_ClampAbs(o->targetAngle, o->unkBF8);
         }
         break;
     case 3:
         o->rot[1] += o->unk9A;
-        if (o->unkBF4 < 0x2000 && o->unkBF4 > -0x2000) {
+        if (o->targetAngle < 0x2000 && o->targetAngle > -0x2000) {
             o->act[2] = 1;
             Dog_ChangeMotion((Thing *)o, 7, ((DogRun *)o)->runFrame);
             Actor_SetTrackRestartMarks(o);

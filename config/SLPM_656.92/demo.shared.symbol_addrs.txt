@@ -91,26 +91,26 @@ f2_D_00564880 = 0x00564880;
 gTitleTexIds = 0x00568960;
 D_00558071 = 0x00568961;
 D_00558072 = 0x00568962;
-D_00558073 = 0x00568963;
-D_0055807D = 0x0056896D;
+gTitleLogoTexId = 0x00568963;
+gPressStartTexId = 0x0056896D;
 // src: BEHAVIOUR title.c comment: the menu pictures, 0 the logo and 13 'PRESS START'; Sprite2D[14] drawn with DrawPicAt
 gTitleSprites = 0x00568970;
 D_00558094 = 0x00568984;
 D_005580A8 = 0x00568998;
 D_005580BC = 0x005689AC;
 D_00558184 = 0x00568A74;
-D_005593B0 = 0x00569E30;
-D_00559400 = 0x00569E80;
-D_00559450 = 0x00569ED0;
-D_005594A0 = 0x00569F20;
-D_00559640 = 0x00569FE0;
-D_0055A400 = 0x0056AF70;
-D_0055B210 = 0x0056B890;
+gWheelX = 0x00569E30;
+gWheelY = 0x00569E80;
+gWheelWidth = 0x00569ED0;
+gWheelHeight = 0x00569F20;
+gTexRectPacketHead = 0x00569FE0;
+gPuzzleFrameItems = 0x0056AF70;
+gColourGridColours = 0x0056B890;
 jtbl_0055FC30 = 0x0056B9B0;
 jtbl_0055FCB0 = 0x0056C150;
-D_00560F68 = 0x0056C6C8;
-D_00560F70 = 0x0056C710;
-D_00560F80 = 0x0056C720;
+kInstallSlash = 0x0056C6C8;
+kInstallTimeLeftFormat = 0x0056C710;
+kInstallPercentFormat = 0x0056C720;
 f2_D_00580000 = 0x00580000;
 f2_D_00580010 = 0x00580010;
 f2_D_00580098 = 0x00580098;
@@ -333,9 +333,9 @@ Shop_DrawTabs = 0x0054B150; // type:func
 // src: BEHAVIOUR body: yes/no question over the picked entry, its two lines and the cost, and the not-enough-points notice
 Shop_DrawBuyWindow = 0x0054B990; // type:func
 // src: BEHAVIOUR body: opens, picks a group, then a row, shows it, closes
-Shop_PicturesStep = 0x0054C590; // type:func
+Shop_MoviesStep = 0x0054C590; // type:func
 // src: BEHAVIOUR body: shows the picked row's picture or movie until a button or its end, then returns to the list
-Shop_ShowItem = 0x0054C930; // type:func
+Shop_PlayMovie = 0x0054C930; // type:func
 // src: BEHAVIOUR body: lists the unlocked sounds, left and right pick a version, confirm plays it (play_sound_table_entry); nothing is applied
 Shop_SoundPlayerStep = 0x0054CCB0; // type:func
 // src: BEHAVIOUR body: draws that sound list and the picked sound
@@ -345,7 +345,7 @@ Shop_LeaveStep = 0x0054D550; // type:func
 // src: BEHAVIOUR body: applies the bought items of rows 1 and 4, saves if anything changed and fades out
 Shop_ApplyAndLeave = 0x0054DA50; // type:func
 // src: BEHAVIOUR body: draws the groups or the picked group's rows with cursor, scroll bar and prompts
-Shop_DrawPictures = 0x0054DCE0; // type:func
+Shop_DrawMovieList = 0x0054DCE0; // type:func
 // src: BEHAVIOUR body: sets bit n of a row of the flag table when on is 1, else clears it; sibling of Collection_IsFlagSet
 Collection_SetFlag = 0x00549B70; // type:func
 // src: BEHAVIOUR body: filled rectangle packet at depth z, as the textured rectangle function without a texture

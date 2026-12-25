@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB1C98.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: DH_generate_key.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB1C98.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -20,6 +21,9 @@ M2C_UNK PK_CTX_set(s32, s32, s32, M2C_UNK, M2C_UNK);
 
 s32 PK_phase1(s32, M2C_UNK);
 
+/* Makes this side's secret number and public number for a Diffie-Hellman agreement. Out: 1 when it worked.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB1C98.c func_00BB1C98
 s32 DH_generate_key(DhKey *dh) {
     s32 flags;

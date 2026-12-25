@@ -1,3 +1,7 @@
+/* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
+   lists that the code in libraries/cri shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* CRI SJ (stream joint): the chunk interface every SJ implements, and the SJ modules: the memory
  * (SJMEM), ring-buffer (SJRBF) and chunk-list (SJUNI) joints, their IOP-side counterparts (SJRMT), the
  * EE-IOP join (SJX), the critical section (SJCRS), the error report (SJERR) and the tag utilities. */

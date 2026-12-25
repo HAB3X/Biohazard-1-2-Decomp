@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    obj_name_cmp: orders two names by type, then by the type's compare function.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7858.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/object_names.h"
 
@@ -11,6 +12,9 @@ extern int strcmp(const char *, const char *);
 
 extern STACK *names_cmp;
 
+/* Compares two entries of the table of named methods: by kind, then by name with the kind's comparing function.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB7858.c func_00BB7858
 int obj_name_cmp(OBJ_NAME *a, OBJ_NAME *b) {
     int ret;

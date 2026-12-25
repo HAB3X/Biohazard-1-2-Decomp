@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > adx > func_00130B18_f2.c */
 /* CRI ADXSTM streams: the state of a stream's file.
    From a matched decomp.me scratch (decomp.me/scratch/1JC65).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 typedef signed char Sint8;
@@ -53,7 +54,9 @@ typedef ADXSTM_FILE *ADXSTMF;
 
 CVE_FS_ST cvFsGetStat(CVFS cvfs);
 
-/* Stores the state of the stream's file, one of CVE_FS_ST.
+/* Gives the state of a file reader's open file as the file layer (CRI's file system part, cvFs, which reads from the
+   disc) reports it. No code in File 2 calls it.
+   Name: from a Capcom game's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME 1JC65.c ADXSTM_GetCvdfsStat

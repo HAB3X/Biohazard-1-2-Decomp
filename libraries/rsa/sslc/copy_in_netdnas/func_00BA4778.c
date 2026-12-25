@@ -2,7 +2,9 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BA4778.c */
 /* netdnas: returns a big number's value as one word, or all ones when it needs more. Adapted from OpenSSL 0.9.4,
    crypto/bn/bn_lib.c (BN_get_word). licence: ssleay (see THIRD_PARTY.md)
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -65,7 +67,12 @@
 
 #include "http/bignum.h"
 
-/* likely: BN_get_word (high; same instructions as nethttp's BN_get_word; name held: already a symbol of the game) */
+/* Gives a big number as an ordinary number when it fits; when it does not, the largest possible number (every bit 1).
+   SSL-C's BN_get_word: the disc check's list of names it shares with the secure web program (netdnas.lib.txt) gives
+   BN_get_word this address. That list already holds the name, so the C keeps the address name.
+   Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4778.c func_00BA4778
 unsigned long func_006D5110(const BIGNUM *number) {
     unsigned long result = 0;

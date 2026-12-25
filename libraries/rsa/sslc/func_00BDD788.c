@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_STORE_add_cert: adds a certificate to the store's table; fails when an equal one is already there.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDD788.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -46,6 +47,10 @@ extern void X509_OBJECT_up_ref_count(X509_OBJECT *a);
 
 extern void X509_OBJECT_free_contents(X509_OBJECT *a);
 
+/* Adds a certificate to a store. Out: 1; 0 when memory runs out or the certificate is already there (both noted as
+   errors).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD788.c func_00BDD788
 int X509_STORE_add_cert(X509_STORE *ctx, X509 *x) {
     X509_OBJECT *obj;

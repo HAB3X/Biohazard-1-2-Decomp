@@ -1,10 +1,13 @@
 /* FILE 1 ONLY | game > enemies > crow > step_tables_f1.c */
-/* The first table selects an action. The following tables select a step within that action. */
+/* The first table selects an action. The following tables select a step within that action.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "crow_steps.h"
 
 /* Actions. */
 EnemyStep D_006D7F90[6] = {
-    initialize_variant_e_actor_motion_flags_and_surface_state_candidate,
+    Crow_Init,
     Crow_RunMoveAction,
     Crow_Attack,
     Crow_RunHurtAction,
@@ -22,11 +25,11 @@ EnemyStep D_006D7FB0[14] = {
     Crow_IdlePeckOrLook,
     Crow_MoveStep6,
     Crow_TakeOffStep,
-    func_005B0F00,
+    Crow_ChaseFlyStep,
     Crow_DescendAndLand,
     Crow_ClimbAwayStep,
     Crow_DropAndTakeOff,
-    func_005B1900,
+    Crow_RoamFlyStep,
     Crow_GlideToSentPose,
 };
 

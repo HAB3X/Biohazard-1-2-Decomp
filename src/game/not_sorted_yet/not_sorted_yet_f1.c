@@ -1,6 +1,10 @@
 /* FILE 1 ONLY | game > not sorted yet > not_sorted_yet_f1.c */
-/* GAME.BIN (File 1): guarded drafts, second set. Each sits under NON_MATCHING with one line on what differs; the
-   original assembly still builds. */
+/* GAME.BIN: File 1 pieces not yet sorted into their own files: the door walk start, the ready-weapon step, hit
+   damage, a shot kind, door zones, enemy set room changes sent online, room-part turn and lift tasks, the code
+   locks' digit entry, the dial lock and the second light puzzle. Several are first drafts under NON_MATCHING (the
+   original's code builds in their place).
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -77,7 +81,7 @@ typedef struct {
 extern WeaponInfo gWeapons[];
 void Char_SaveStart(DrawObjFull *o);
 s32 Char_StartOwnSpecialStep(DrawObjFull *o);
-s32 Item_SelectUseAction(ReadyActor *o);
+s32 Item_SelectUseAction(DrawObjFull *o);
 
 #define START_ACTION(o, step) \
     do { \
@@ -87,11 +91,14 @@ s32 Item_SelectUseAction(ReadyActor *o);
         (o)->act[3] = 0; \
         Char_SaveStart(o); \
     } while (0)
-/* The standing ready-weapon action of a player: takes the weapon out, starts the aim, the fire or the reload from
-   the buttons, and counts down the repeat delay. Returns 1 when it started another action.
-   A draft: 16 more instructions in the original (a nop after the step test and an explicit branch after the
-   character test).
-   File 1 only. */
+/* A player's ready-weapon step, every frame while they stand with a weapon: takes the weapon out, then starts the
+   aim, the shot or the reload from the buttons, and counts down the delay before the next shot. Answers 1 when it
+   started another action. The aim check and the break-off steps call it (Char_StepAimCheck, Npc_BreakOffAction4).
+   Not finished: a first draft that does not rebuild the original yet (the original has 16 more instructions), so
+   the game uses the original's code.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 /* the first 0x16c bytes match; after that the original has 16 more words: a nop in the delay slot after the act[1]
    test and an explicit branch after the character == 0 test, which ours folds away
    File 1 only. */
@@ -115,7 +122,7 @@ s32 Char_StepReadyWeapon(ReadyActor *o) {
     }
     o->weapon = Char_GetHeldWeaponKind((Character *)o);
     if ((o->ctrl.pressed & CTRL_CONFIRM)
-            && Item_SelectUseAction(o) != 0) {
+            && Item_SelectUseAction((DrawObjFull *)o) != 0) {
         return 1;
     }
     if ((o->ctrl.pressed & CTRL_RUN) && Char_StartOwnSpecialStep((Character *)o) != 0) {
@@ -211,8 +218,12 @@ extern u8 D_00470090[];
 void bind_model_slot_to_pose(s32 slot, void *pose);
 void Model_ClearSlotFlag(u8 n);
 
-/* match: a helper, not a plain sum: it gives the original's operand order
-   File 1 only. */
+/* Adds two numbers; the light puzzle and the door slide add through it so the code rebuilds the same.
+   Name: worked out from what it does.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: a helper, not a plain sum:
+   it gives the original's operand order
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline f32 Offset(f32 base, f32 by) {
     return base + by;
 }
@@ -220,8 +231,10 @@ static inline f32 Offset(f32 base, f32 by) {
 extern s16 D_00700090[];        /* per hit code: its base percentage */
 
 /* Works out the damage of a hit `rec` from `attacker` on `victim` (scaled by `scale`) and the class of reaction it
-   asks for (0 to 2, written to `reactionOut`).
-   File 1 only. */
+   asks for (0 to 2, written to `reactionOut`). Called by the hit sweeps (combat/hit_sweeps_f1.c) when a hit lands.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Hit_ComputeDamage(ContactActor *attacker, ContactActor *victim,
                                                                 ContactRecord *rec, u8 *reactionOut, f32 scale) {
     f32 dist;
@@ -291,8 +304,11 @@ s32 Hit_ComputeDamage(ContactActor *attacker, ContactActor *victim,
 }
 
 /* As Hit_ComputeDamage, for the attackers whose table is the flat D_007074B0 (by hit code and distance band, no
-   per-kind table). A record from 200 on gives its own power unscaled.
-   File 1 only. */
+   per-kind table). A record from 200 on gives its own power unscaled. Called by the hit sweeps
+   (combat/hit_sweeps_f1.c) when a hit lands.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Hit_ComputeDamageFromFlatTable(ContactActor *attacker, ContactActor *victim,
                                                                 ContactRecord *rec, u8 *reactionOut, f32 scale) {
     f32 dist;
@@ -389,10 +405,14 @@ extern ShotReplacement D_006D5610[6];
 void route_packed_sound_byte(DrawObjFull *o, u8 sound);
 void Sound_StartFromBank(PoseShot *o, s32 descriptor, s32 mode);
 void Shot_HideAndFree(u8 *o);
-/* Flies a thrown pose effect forward 50 units a frame; when its time runs out or it hits, it is replaced by the
-   effect a table names (a white flash for 0x6B) or is released.
-   A draft: 123 of the original's instructions differ (the loop's early exit and the vector zeroing).
-   File 1 only. */
+/* Shot kind 15, every frame while it flies (from Shot_Update): moves the shot forward 50 game units a frame along
+   its matrix for up to 2 seconds (60 frames at 30 a second); when that time runs out or it hits something, it is
+   replaced by the effect a table names (a white flash for 0x6B) or freed.
+   Not finished: a first draft that does not rebuild the original yet (123 instructions differ), so the game uses
+   the original's code.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 /* REG-ONLY, 123 words off, confidence high: asm read in full; the loop's early exit and the vector zeroing are laid
    out differently; next: try a pointer walk over the replacement table
    File 1 only. */
@@ -509,10 +529,14 @@ typedef struct {
 extern u8 D_006D6D70[];         /* per zone kind: its motion */
 s32 is_locally_controlled_actor(void *o);
 void set_missing_session_flag(s32 kind, s32 number);
-/* Hands the character standing in a door's zone its door: the door's id, motion, facing and where to start; for
-   this machine's own character it also notes the room it goes to, and raises the zone's flag once.
-   A draft: 42 of the original's instructions differ (the order of the door stores per case).
-   File 1 only. */
+/* Zone type 1, run when a character stands in a door's zone (trigger_zones.c): hands it its door: the door's id,
+   motion, facing and where to start; for our own character it also notes the room it goes to, and raises the
+   zone's flag once.
+   Not finished: a first draft that does not rebuild the original yet (42 instructions differ, the order of the
+   stores), so the game uses the original's code.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 /* REG-ONLY, 42 words off, confidence high: asm and jump table read in full; the original writes the repeated door-
    actor stores per case in a different order; next: reorder the four stores of the first switch
    File 1 only. */
@@ -639,9 +663,12 @@ typedef struct {
     s32 shape;                  /* 0x54: its entry in D_0023A8F0 */
 } DoorProxyZone;
 
-/* Hands the character standing in a door's trigger zone the door's motion and facing; this machine's own character
-   also marks the door as seen and notes the room it is going to. Other types do nothing.
-   File 1 only. */
+/* Runs when a character touches a door's trigger zone (zone type 0x84, from trigger_zones.c): hands it the door's
+   motion and facing; our own character also marks the door as seen and notes the room it is going to. Other
+   character types do nothing.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void DoorZone_TouchPrompt(DoorProxyZone *z) {
     DoorDef *door = z->door;
     DoorZoneActor *a = z->who;
@@ -686,9 +713,12 @@ extern u8 gNetMsg[];
 void encode_float_xyz(f32 *xyz, u8 *out, s32 a, u8 *b);
 void Enemy_PublishNetMessage();
 
-/* Records a change to an enemy's set entry (its new room, and for event 0x33 the position it was last at) in the
-   shared message and tells the other players; only in an online game when the enemy is not scripted.
-   File 1 only. */
+/* Online only, for an enemy that is not scripted: records the enemy's new room in its set entry (for event 0x33 also
+   the place it was last at) and sends the change to the other players. Leechman_LeaveRoomStep calls it when a
+   Leechman leaves the room.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void EnemySet_RecordRoomChangeAndTell(Thing *t, s32 room, s8 kind) {
     EnemySet *rec;
     f32 pos[3];
@@ -742,10 +772,15 @@ typedef struct PieceScalePart PieceScalePart;
 void Eff_SamplePieceChannels(Obj250L *e, PieceScalePart *st);
 void Effect_SampleTextureOffsets(JointProgram *p, EffectPiece *piece, u16 group, s32 index);
 void Effect_PushPartTowardCamera(JointProgram *p, EffectPiece *piece, f32 distance);
-/* Fills a piece of a joint effect from the effect's scene track at `index` (counted from 1): its position (with the
-   effect's own offset), colour, angles and scale, shifted to face the camera unless the piece follows its own angles.
-   Returns 1 when it filled the piece.
-   File 1 only. */
+/* Fills a piece of a joint effect from the effect's scene track at index (counted from 1): its position (with the
+   effect's own offset), colour, angles and scale, turned to face the camera unless the piece follows its own
+   angles. Answers 1 when it filled the piece. The effect steps call it each frame for each piece (func_005426E0
+   and Effect_TurnParts in not_sorted_yet.c).
+   Not finished: a first draft that does not rebuild the original yet (109 words differ), so the game uses the
+   original's code.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 /* REG-ONLY, 109 words off, confidence high: asm read in full; the original keeps the piece and program pointers in
    saved registers and copies the vector as a doubleword and a word; next: copy the offset with a struct assignment
    File 1 only. */
@@ -830,9 +865,13 @@ typedef struct {
 
 /* A 4x4 matrix copied as one block. */
 
-/* Degrees to the 16-bit turn units, rounded.
-   File 1 only. */
-/* match: the constant in a local and the count in a second one give the original's order and registers. */
+/* Turns deg degrees into the game's angle units (0x10000 a full turn), rounded. The dial lock and the turn task use
+   it.
+   Name: worked out from what it does.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the constant in a local and
+   the count in a second one give the original's order and registers.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline s16 Turn16(u32 deg) {
     f32 turn = 65536.0f;
     u32 count = deg;
@@ -842,10 +881,15 @@ static inline s16 Turn16(u32 deg) {
 
 #pragma push
 #pragma opt_loop_invariants off
-/* Turns a bound room model about its vertical axis (10 degrees less each frame, starting from -12) and writes the
-   matrix back to the model when the task is released.
-   File 1 only. */
-/* match: the original reads the step limit again on every pass, so loop-invariant motion is off. */
+/* A task that spins a room part (a model slot) about its up axis while it lives: from -12 degrees it turns 10
+   degrees further each sixtieth of a second (2 steps each frame at 30 a second, 1 in the 60-a-second branch). Its
+   owner sets step 2 to stop it; it then writes the matrix back to the part and frees itself. Job_RunThreePieces
+   starts it.
+   Name: worked out from what it does.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the original reads the step
+   limit again on every pass, so loop-invariant motion is off.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Task_TurnRoomModelAboutY(SlotTask *t) {
     f32 rot[16];
     s8 i;
@@ -880,18 +924,26 @@ void Task_TurnRoomModelAboutY(SlotTask *t) {
 }
 #pragma pop
 
-/* match: the sum as a call keeps the matrix height as the first operand.
-   File 1 only. */
+/* Adds rise to height; the lift task adds the curve's height to the part through it so the code rebuilds the same.
+   Name: worked out from what it does.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the sum as a call keeps the
+   matrix height as the first operand.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline f32 Raised(f32 height, f32 rise) {
     return height + rise;
 }
 
 #pragma push
 #pragma opt_loop_invariants off
-/* Lifts a bound room model along a curve of key frames picked by the task (up and down), ends the task at the last
-   key and releases the model.
-   File 1 only. */
-/* match: the original reads the step limit again on every pass, so loop-invariant motion is off. */
+/* A task that lifts a room part (a model slot) up and down along a curve of keys picked by the task (D_0023B328); It
+   steps 2 key frames each game frame (keys are in 60ths of a second; 1 in the 60-a-second branch). At the last key
+   it frees the part and ends. Job_RunThreePieces starts it.
+   Name: worked out from what it does.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the original reads the step
+   limit again on every pass, so loop-invariant motion is off.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Task_LiftRoomModelByCurve(SlotTask *t) {
     u8 *base = D_00470090;
     MoveKey *key;
@@ -956,11 +1008,15 @@ void CodeEntry_RedrawLine(DigitEntry *j);
    where this compiles a branch-on-greater-than with an empty delay slot (2 extra nops), and the digit address adds its
    operands in the other order (3 words) */
 #ifdef NON_MATCHING
-/* Reads the pad for a four-digit entry (up and down change the digit under the cursor, left and right move it, one
-   button confirms and another cancels to step `cancelStep`), then redraws the digits with `redraw` and shows the
-   message.
-   A draft: 2 more instructions in the original (the digit-down and cursor-left tests).
-   File 1 only. */
+/* The code locks' digit entry, one frame: up and down change the digit under the cursor (0 to max), left and right
+   move the cursor, confirm goes to the check step and cancel to cancelStep; then it redraws the digits with redraw
+   and shows message msg. The game has it written out twice instead (CodeEntry_EditDigitsAndRedrawLine,
+   CodeEntry_EditDigitsAndWriteGlyphs); nothing calls this shared form.
+   Not finished: a first draft that does not rebuild the original yet (2 instructions more in the original), so the
+   game uses the original's code.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 static void CodeEntry_EditDigitsWithRedraw(DigitEntry *j, s32 max, s32 cancelStep, s32 msg,
                                            void (*redraw)(DigitEntry *)) {
     s16 *digit;
@@ -990,8 +1046,13 @@ static void CodeEntry_EditDigitsWithRedraw(DigitEntry *j, s32 max, s32 cancelSte
     Prompt_DrawLines(D_0070E2A4, 1, 1, 0x50, 0x198);
 }
 
-/* The same as CodeEntry_EditDigitsWithRedraw, redrawing with CodeEntry_RedrawLine.
-   File 1 only. */
+/* Each frame of the code lock's digit step (Task_RunCodeEntry): CodeEntry_EditDigitsWithRedraw written out, with
+   CodeEntry_RedrawLine as the redraw: up/down change the digit under the cursor (0 to max), left/right move the
+   cursor, confirm goes to the check step, cancel to cancelStep, then the message shows. Not finished: a first draft
+   in the same unfinished block as CodeEntry_EditDigitsWithRedraw, so the game uses the original's code.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void CodeEntry_EditDigitsAndRedrawLine(DigitEntry *j, s32 max, s32 cancelStep, s32 msg) {
     if (gMenuPadRepeat[0] & 0xF) {
         play_bank_sound_default(0xB, 0);
@@ -1016,8 +1077,12 @@ void CodeEntry_EditDigitsAndRedrawLine(DigitEntry *j, s32 max, s32 cancelStep, s
     Prompt_DrawLines(D_0070E2A4, 1, 1, 0x50, 0x198);
 }
 
-/* The same as CodeEntry_EditDigitsWithRedraw, redrawing with CodeEntry_WriteGlyphs.
-   File 1 only. */
+/* The same as CodeEntry_EditDigitsAndRedrawLine, redrawing with CodeEntry_WriteGlyphs (the other code menus' digit
+   row). Nothing in our C calls it. Not finished: a first draft in the same unfinished block as
+   CodeEntry_EditDigitsWithRedraw, so the game uses the original's code.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void CodeEntry_EditDigitsAndWriteGlyphs(DigitEntry *j, s32 max, s32 cancelStep, s32 msg) {
     s16 *digit;
 
@@ -1052,10 +1117,15 @@ s32 Geom_HeadingTo(const f32 *a, const f32 *b);
 
 #pragma push
 #pragma opt_loop_invariants off
-/* Turns a bound room model about its vertical axis along a curve of key angles (in radians); at the start it sets
-   event flag 134 and sounds 167, at the end it writes the matrix back to the model and releases the task.
-   File 1 only. */
-/* match: the original reads the step limit again on every pass, so loop-invariant motion is off. */
+/* A task that turns a room part (a model slot) about its up axis along a curve of key angles in radians (D_0023B334,
+   turned into 0x10000 a turn). At the start it sets event flag 0x86 (134) and plays sound 0xA7 (167); It steps 2 key
+   frames each game frame (keys are in 60ths of a second; 1 in the 60-a-second branch). At the end it writes the
+   matrix back to the part and frees itself. Job_RunDialPuzzle starts it.
+   Name: worked out from what it does.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the original reads the step
+   limit again on every pass, so loop-invariant motion is off.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Task_TurnRoomModelByCurve(SlotTask *t) {
     f32 rot[16];
     MoveKey *key;
@@ -1109,9 +1179,12 @@ extern u8 gEnemyPool[][0xD90];
 s8 Enemy_PickRoutePoint(f32 *out, s8 node, s8 scen);
 void EnemySet_ApplyToEnemy(Thing *entity, EnemySet *rec);
 
-/* Moves an enemy's set entry to a room and tells the other players where it is (event 0x33); then refreshes the
-   enemy the entry is linked to. Only in an online game when the enemy is not scripted.
-   File 1 only. */
+/* Online only, for an enemy that is not scripted: moves its set entry to room, picks a route point there, sends it
+   to the other players (event 0x33) and refreshes the enemy the entry is linked to (EnemySet_ApplyToEnemy). The
+   enemy set route updates call it when an enemy follows you to another room.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void EnemySet_MoveToRoomOnline(EnemySet *rec, s32 room, s32 kind) {
     f32 pos[3];
     u8 spare;
@@ -1181,9 +1254,19 @@ void Job_Clear(void *j);
     j->slot = resolve_resource_byte_id_table32(id); \
     m[0x8A0 + j->slot] &= 0x7F;
 
-/* The three-digit dial lock: picks one of eight codes, turns the dial on the model as the player steps through the
-   digits against a time limit (9000 frames), and routes the job on success, failure or cancel.
-   File 1 only. */
+/* The three-digit dial lock: once world flag 0x40 of gWorldState.flags[2] is set, you turn a dial on the room part
+   left and right (36 degrees a digit, 10 digits a turn) and confirm each digit; three right digits open it within 5
+   minutes (9000 frames at 30 a second). The code is one of 327, 980, 104 and 665, picked by world flags 1, 2, 4 and
+   8 of gWorldState.flags[1]. Opening sets event flag 0x1EE and player flag 0x6E; a wrong code shows message 0x21;
+   cancel asks first. Our player hit or busy ends the try. A room script starts it as one of room 1's jobs (kind 21
+   of the job table D_006D5CD0); it then runs every frame until it ends.
+   Steps: 0 fill the code table; 1 wait for the world flag; 3 pick the code and take hold of the dial part;
+   4 turn the dial (left/right), confirm a digit (into 8) or cancel (into 5); 5 the quit question;
+   6 reset to step 0 (a fail or quit; player flags 0x46/0x47); 7 opened: 2 seconds, then the flags; 8 a digit's
+   light blinks for 40 frames; 9 end.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_RunDialLock(RotaryJob *job) {
     RotaryState *j = &job->st;
     u8 *m = D_00470090;
@@ -1413,10 +1496,19 @@ void set_remapped_model_slot_style_word(u8 slot, s32 word);
 void Room_ResetModelStyles(void);
 
 void Job_RunLightPuzzleB(GridJob *job);
-/* The 4 by 4 light puzzle of Job_RunLightPuzzle with other start patterns, other toggle masks and other event
-   flags (0x1EF and 0x11C when solved). Pad presses move a cursor and flip the lights around it; all 16 lit solves
-   it.
-   File 1 only. */
+/* The second 4 by 4 light puzzle (as Job_RunLightPuzzle, with other start patterns, other masks and other event
+   flags): once world flag 0x4000 of gWorldState.flags[2] is set, a start pattern (two per difficulty) flashes, then
+   you move a cursor with the pad and each press flips the lights around it; all 16 lit within 30 seconds (900
+   frames) solves it and sets event flags 0x1EF and 0x11C after 2 seconds. Time out shows message 0x20 and starts
+   again; cancel asks first. When it was solved before (world flag 0x8000 of gWorldState.flags[0x6F]) it shows the
+   solved lights and ends. A room script starts it as one of room 1's jobs (kind 17 of the job table D_006D5CD0); it
+   then runs every frame until it ends.
+   Steps: 0 to 2 set up and wait for the world flag; 3 flash the start pattern (15 frames); 4 start the try;
+   5 play (move, flip, time); 6 the quit question; 7 reset to step 0; 8 solved: 2 seconds, then the flags;
+   9 the flip animation (8 frames); 10 end; 11 time out: 2 seconds, then reset; 12 solved before: show it; 13 into 7.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_RunLightPuzzleB(GridJob *job) {
     GridState *j = &job->st;
     u8 *m = D_00470090;
@@ -1647,7 +1739,8 @@ void Job_RunLightPuzzleB(GridJob *job) {
         break;
     case 9:
         if (++job->tick < 8) {
-            /* match: copies of their own, as wide as the original keeps them in this step */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: copies of their
+               own, as wide as the original keeps them in this step */
             s32 bits;
             s32 before;
             a = j->lights;
@@ -1701,12 +1794,15 @@ void Job_RunLightPuzzleB(GridJob *job) {
 
 extern u16 gOptionsRoom[];
 /* Loads an enemy set entry's state into its enemy when the entry is in the current room (health, posture and the
-   action its type starts in); otherwise hides the enemy and sets its reset code.
-   File 1 only. */
+   action its type starts in); otherwise hides the enemy and sets its reset code. The enemy set route code calls it
+   when an enemy set entry moves room (EnemySet_MoveToRoomOnline, EnemySet_MoveToRoomAndTell).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void EnemySet_ApplyToEnemy(Thing *t, EnemySet *rec) {
     if (t != NULL) {
         if (rec->room == gOptionsRoom[0]) {
-            t->visible = 0;
+            t->visible = 0; /* not drawn */
             t->hp = rec->hp;
             t->posture = rec->posture;
             memset(&t->act[0], 0, 4);

@@ -4,7 +4,8 @@
    SSL_use_PrivateKey: sets this connection's private key, giving it its own certificate set first if it shares the
    context's.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCF568.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 #include "http/ssl_lifetime.h"
@@ -17,6 +18,9 @@ extern void ssl_cert_free(Cert *);
 
 extern int ssl_set_pkey(Cert *, CertInput *);
 
+/* Gives a connection the private key that goes with its certificate. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCF568.c func_00BCF568
 int SSL_use_PrivateKey(SSL *ssl, CertInput *pkey) {
     Cert *c;

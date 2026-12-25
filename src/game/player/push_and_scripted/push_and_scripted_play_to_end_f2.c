@@ -1,5 +1,11 @@
 /* FILE 2 ONLY | game > player > push and scripted > push_and_scripted_play_to_end_f2.c */
-/* Plays a set motion to its end, then goes on to action 2, step 0x10 (File 2). */
+/* File 2's own copies of two of the characters' special actions: George's, and the second form of Yoko's. Each plays
+   one set animation to its end and then hands the character on to another step of action 2 (aiming and the special
+   actions). File 2's action-2 step table f2_D_00720000 holds the eight characters' specials twice, Kevin to Cindy at
+   entries 0xA to 0x11 and again at 0x14 to 0x1B.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "object.h"
 #include "alpha_hunter_actions.h"
@@ -11,19 +17,36 @@
 
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
-/* Plays the motion D_0071E010 to its end and goes on to action 2, substate 0x10; from step 5 it goes to substate 0xF as
-   soon as frame 40 is past. Counts the action in D_00389660 for our own character.
-   File 2 only. */
+/* George's special action (File 2's action-2 step table f2_D_00720000, entries 0xD and 0x17): he plays the animation
+   D_0071E010 through, and then goes on to action 2, step 0x10.
+   When the game runs it: once a frame while he is in that step.
+   In: o, the character. Out: nothing. Pieces, by act[2]:
+     0  set up: motion kind 0x41, its start saved, no root motion this frame, aim level; our own player's count of
+        these actions (D_00389660) goes up by 1
+     1  nothing can hit him; start the animation, blended in over 10 frames
+     2  play to frame 40
+     3  play to the end
+     4  go on to action 2, step 0x10
+     5  (entered from elsewhere) play to frame 40, then go on to action 2, step 0xF
+   A change of animation asked from outside starts the step again from piece 0.
+   Code note: piece 0 runs on into piece 1.
+
+   How the games differ: File 1's George step is Char_PlayMotionThenStep10 (push_and_scripted_play_motion.c).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0060D7E0(DrawObjFull *o) {
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x41;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->act[2]++;
+        o->motionKind = 0x41; /* what others see it doing: number 0x41 (not named yet) */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->act[2]++; /* on to the next piece */
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
@@ -31,23 +54,25 @@ void func_0060D7E0(DrawObjFull *o) {
         if (is_locally_controlled_actor(o) == 1) {
             D_00389660[0]++;
         }
+        /* runs on into piece 1 */
     case 1:
-        o->act[2]++;
-        o->noHitTimer = 0xFF;
+        o->act[2]++; /* on to the next piece */
+        o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_0071E010);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 2:
-        o->noHitTimer = 0xFF;
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         if (!(o->motionTracks[0].frame < 40.0f)) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 3:
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 4:
@@ -55,35 +80,43 @@ void func_0060D7E0(DrawObjFull *o) {
         o->act[1] = 0x10;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         break;
     case 5:
-        o->noHitTimer = 0xFF;
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         if (!(o->motionTracks[0].frame < 40.0f)) {
             o->act[0] = 2;
             o->act[1] = 0xF;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
         }
         break;
     }
 }
 
-/* Plays the motion D_0071E088 to its end and goes on to action 2, substate 0x14; from step 5 it goes to substate 0x13
-   as soon as frame 40 is past. Counts the action in D_00389660 for our own character.
-   File 2 only. */
+/* The second form of Yoko's special action (File 2's action-2 step table f2_D_00720000, entry 0x1A; the first form,
+   entry 0x10, is Char_StepTiltTurnF2): she plays the animation D_0071E088 through, and then goes on to action 2, step
+   0x14. The pieces are func_0060D7E0's, with step 0x13 after piece 5.
+   When the game runs it: once a frame while she is in that step.
+   In: o, the character. Out: nothing.
+   Code note: piece 0 runs on into piece 1.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0060E340(DrawObjFull *o) {
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x41;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->act[2]++;
+        o->motionKind = 0x41; /* what others see it doing: number 0x41 (not named yet) */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->act[2]++; /* on to the next piece */
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
@@ -91,23 +124,25 @@ void func_0060E340(DrawObjFull *o) {
         if (is_locally_controlled_actor(o) == 1) {
             D_00389660[0]++;
         }
+        /* runs on into piece 1 */
     case 1:
-        o->act[2]++;
-        o->noHitTimer = 0xFF;
+        o->act[2]++; /* on to the next piece */
+        o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_0071E088);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 2:
-        o->noHitTimer = 0xFF;
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         if (!(o->motionTracks[0].frame < 40.0f)) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 3:
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 4:
@@ -115,17 +150,17 @@ void func_0060E340(DrawObjFull *o) {
         o->act[1] = 0x14;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         break;
     case 5:
-        o->noHitTimer = 0xFF;
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         if (!(o->motionTracks[0].frame < 40.0f)) {
             o->act[0] = 2;
             o->act[1] = 0x13;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
         }
         break;
     }

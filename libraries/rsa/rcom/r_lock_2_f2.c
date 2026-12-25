@@ -3,6 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_lock.c). The locks and thread ids of RCOM (R_lock_*,
    R_thread_*, R_locked_add, R_lockid_new, R_lockids_free): the names of the 27 static locks and of the ones the
    application adds, and the callbacks an application installs.
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
    Games: File 2 only. Versions: Japanese. */
 
 #define R_LOCK_FILE "./os/lock/../../os/lock/r_lock.c"
@@ -11,7 +12,9 @@
 
 extern STACK *app_locks;
 
-/* Frees the names of the locks that the application added.
+/* Frees the list of extra lock names, with the library's own lock held. Nothing in the tree calls it.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs when the game opens a secure connection
+   online, and during the DNAS check.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/r_lock.c R_lockids_free

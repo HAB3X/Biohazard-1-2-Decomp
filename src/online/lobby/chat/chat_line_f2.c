@@ -1,6 +1,9 @@
 /* FILE 2 ONLY | online > lobby > chat > chat_line_f2.c */
-/* NETWK.BIN, File 2: the chat line of the lobby and the chat log's line widgets (File 1's
-   run_chat_line in the shared online_results_and_rankings_short.c keeps its text and flags elsewhere). */
+/* NETWK.BIN, File 2: the lobby's chat line (typing a chat message with the on-screen keyboard and sending it, and
+   showing or hiding the chat window) and the chat log's row widgets. File 1's run_chat_line, in the shared
+   online_results_and_rankings_short.c, keeps its text and flags elsewhere.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
@@ -16,32 +19,41 @@
 
 void Chat_Send(u8, char *, s32);
 
-/* Sends the typed line as a chat message; the first byte of the lobby's work says where to.
-   File 2 only. */
+/* Sends the typed line as a chat message, to where the first byte of the lobby's work (gNetFront) says.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline void SendChat(void) {
     Chat_Send(gNetFront[0], gChatText, (u16)strlen(gChatText));
 }
 
-/* Runs the lobby's chat line each frame. While the on-screen keyboard is open it returns 1: when the keyboard
-   returns 0 with a line typed, the line is sent and the keyboard closes; when it returns 1 (entered), the line is
-   first passed through the banned-word mask and sent unless it is blank; a cancel just closes the keyboard.
-   Otherwise one button shows or hides the chat window and cancel hides it; it returns 1 when cancel hid the window,
-   else whether the window is shown.
-   File 2 only. */
+/* Runs the lobby's chat line every frame on the lobby's screens (the plaza menu, a room's member list, the member
+   screen). Typing a key opens the on-screen keyboard (softkbd_try_open sets D_0062DE03); while it is open this returns
+   1 (the screen ignores the pad). Otherwise one button shows or hides the chat window and cancel hides it; it then
+   returns 1 when cancel hid the window, else 1 while the window is shown and 0 when it is not.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 run_chat_line(void) {
+    /* The keyboard is open (D_0062DE03 is 1; D_0062DE04 is its step: 0 not yet set up). */
     if (D_0062DE03[0] != 0) {
         if (D_0062DE04[0] == 0) {
+            /* First frame: an empty line (128 bytes), the keyboard placed at x 76, y 280 on screen, at most 33 letters,
+               and its opening sound. */
             D_0062DE04[0]++;
             memset(gChatText, 0, 0x80);
             SoftKeyboard_pos_set(76.0f, 0x118);
             SoftKeyboard_set(0, 0, 0x21, gChatText);
             request_bank1_sound_no_owner(0, 0x42);
         } else {
+            /* The keyboard has gone: mark it closed. */
             if (!SoftKeyboard_alive_check()) {
                 D_0062DE03[0] = 0;
                 D_0062DE04[0] = 0;
                 return 1;
             }
+            /* Run the keyboard. 0: Enter on a chat line; send what was typed, if anything, and close. 1: entered; send
+               it unless it is blank (Chat_CanSend also masks banned words), then close. -1: cancelled; just close. */
             switch ((s8)SoftKeyboard_move(gChatText, gNetPad[0], gNetPadPressed[0] | gNetPadRepeat[0])) {
             case 0:
                 if (strlen(gChatText) != 0) {
@@ -58,6 +70,7 @@ s32 run_chat_line(void) {
                 }
                 D_0062DE03[0] = 0;
                 D_0062DE04[0] = 0;
+                /* Case 1 runs on into case -1 to close the keyboard. */
                 /* fallthrough */
             case -1:
                 SoftKeyboard_exit();
@@ -66,6 +79,8 @@ s32 run_chat_line(void) {
         }
         return 1;
     }
+    /* No keyboard: pad bit 0x100 shows or hides the chat window (with the confirm or cancel sound); with the window
+       shown, the cancel bit 0x10 hides it. */
     if (input_pressed(0x100) != 0) {
         gChatFocus[0] ^= 1;
         if (gChatFocus[0] == 0) {
@@ -81,8 +96,12 @@ s32 run_chat_line(void) {
     return gChatFocus[0];
 }
 
-/* Makes the chat log's line widgets: 10, 5 or 11 by side.
-   File 2 only. */
+/* Makes the chat log's row widgets (small objects that each draw one row's button picture, update_chat_row_markers)
+   when a room's detail screen is built (RoomDetail_Build). side picks how many rows: 0 ten, 1 five, 2 eleven. It stops
+   early when no widget slot is free.
+   Name: worked out from what it does (first given by the PAL server project's labels).
+   Games: File 2 only.
+   Versions: Japanese. */
 void ChatLog_SpawnLineObjs(s32 side) {
     NetWidget *w;
     s32 i;
@@ -107,7 +126,7 @@ void ChatLog_SpawnLineObjs(s32 side) {
         w->inUse = 1;
         w->drawn = 0;
         w->channel = side;
-        w->unk3 = i;
+        w->index = i;
         w->task = update_chat_row_markers;
     }
 }

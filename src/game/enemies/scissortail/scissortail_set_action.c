@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > scissortail > scissortail_set_action.c */
-/* Scissortail (type 36). */
+/* Scissortail (type 36).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -24,7 +30,9 @@ void Scissortail_StartIdle(Thing *t);
 
 /* Starts action act at step step, keeping the old pair in unkBE8, with that step's timers, and tells the others (unkC36
    7).
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Scissortail_SetAction(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -44,12 +52,15 @@ void Scissortail_SetAction(Thing *t, s32 act, s32 step) {
    frame's pushes: 0xD8 in its own frame, 0xE4 in the world's. Both are used up. */
 #pragma push
 
-/* match: common-subexpression removal off, so field addresses are not kept in saved registers. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: common-subexpression removal
+   off, so field addresses are not kept in saved registers. */
 #pragma opt_common_subs off
 
 /* Builds the actor's matrix from its rotation (and posture quaternion), adds the local push turned by that matrix
    plus the world push to its position, then clears the pushes.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Scissortail_BuildMatrixAndMove(Thing *t) {
     f32 *m = t->mtx;
     f32 v[4];
@@ -83,7 +94,9 @@ void Scissortail_BuildMatrixAndMove(Thing *t) {
 
 /* Mot_ChangeBlend: motion change blend.
    The frames to blend into motion over, from the motion being left (blend when none applies).
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 static inline f32 Mot_ChangeBlend(Thing *t, s32 motion, s32 cur, f32 blend) {
     if (t->prevAct[0] == 0) {
         return blend;
@@ -106,7 +119,9 @@ static inline f32 Mot_ChangeBlend(Thing *t, s32 motion, s32 cur, f32 blend) {
 }
 
 /* Starts motion with the blend and start frame that suit the change; the same motion just runs on.
-   Both games. */
+   Name: from a community label, not checked against the game.
+   Games: Both games.
+   Versions: Japanese. */
 void Scissortail_StartMotion(Thing *t, s32 motion) {
     f32 start;
     f32 blend;
@@ -128,16 +143,18 @@ void Scissortail_StartMotion(Thing *t, s32 motion) {
         Enemy_StartMotion(t, motion, start, blend);
 #endif
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 }
 
-/* Sub-steps 10 and 11: motion 6 to its end, then back to sub-step 0.
-   Both games. */
+/* Pieces 10 and 11: motion 6 to its end, then back to piece 0.
+   Name: from a community label, not checked against the game.
+   Games: Both games.
+   Versions: Japanese. */
 void Scissortail_PlayMotion6(Thing *t) {
     switch (t->act[2]) {
     case 10:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(t, 6);
         break;
     case 11:
@@ -154,8 +171,13 @@ void Scissortail_PlayMotion6(Thing *t) {
 /* NOT USED BY FILE 2: its own is in game/player/player_interaction_checks_f2.c. */
 /* Picks what to do about its target. Without one it goes on as it was; when it knows the target too little (unkBF8
    under 250) it idles. Otherwise Scissortail_ChooseActionFromResponse picks; after that it runs (action 1 step 5)
-   before an attack, turns (step 8) when the target is well off to the side, and ends the run with sub-step 10.
-   File 1 only. */
+   before an attack, turns (step 8) when the target is well off to the side, and ends the run with piece 10.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in player_interaction_checks_f2.c.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_ReactToTarget(Thing *t) {
     if (t->target == NULL) {
         return;
@@ -191,8 +213,10 @@ void Scissortail_ReactToTarget(Thing *t) {
 }
 
 /* Idles: action 1 at step 0 or, when it was already idling, at random step 0, 1, 3 or (mostly) 2; coming from a run
-   (step 5) it starts at sub-step 10. In room 0x12 of scenario 1 a probe point it has reached comes first.
-   File 1 only. */
+   (step 5) it starts at piece 10. In room 0x12 of scenario 1 a probe point it has reached comes first.
+   Name: from a community label, not checked against the game.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_StartIdle(Thing *t) {
     if (gOptions.scenario == SCENARIO_OUTBREAK && gOptions.room == 0x12 && (s8)Scissortail_StartProbeStep(t)) {
         return;
@@ -230,7 +254,9 @@ void Scissortail_StartIdle(Thing *t) {
 
 /* Starts a jump or fall: from its upward speed v (0xAC), the height h to fall and the gravity step, works out how many
    frames it takes (unkE).
-   Both games. */
+   Name: from a community label, not checked against the game.
+   Games: Both games.
+   Versions: Japanese. */
 void Scissortail_StartJumpOrFall(Thing *t, f32 h, f32 v) {
     f32 step = gFrameStep;
 
@@ -241,7 +267,12 @@ void Scissortail_StartJumpOrFall(Thing *t, f32 h, f32 v) {
 
 /* NOT USED BY FILE 2: its own is in game/player/player_28_f2.c. */
 /* Starts motion 8 (k 2, 6, 10 or 0x10), 9 (k 7 or 0xB) or 0 from its beginning.
-   File 1 only. */
+   Name: from a community label, not checked against the game.
+
+   How the games differ: File 2 has its own, in player_28_f2.c.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_StartMotion8Or9(Thing *t, s8 k) {
     switch (k) {
     case 2:
@@ -258,5 +289,5 @@ void Scissortail_StartMotion8Or9(Thing *t, s8 k) {
         Scissortail_StartMotion(t, 0);
         break;
     }
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }

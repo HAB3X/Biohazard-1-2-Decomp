@@ -3,7 +3,9 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_lock.c). The locks and thread ids of RCOM (R_lock_*,
    R_thread_*, R_locked_add, R_lockid_new, R_lockids_free): the names of the 27 static locks and of the ones the
    application adds, and the callbacks an application installs.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define g_lock_cb D_00718600
@@ -26,9 +28,15 @@ extern char *lock_names[27];
 
 extern STACK *app_locks;
 
-/* The two error cases return the empty string. */
+/* The empty text both error cases give; the address name is all the tree has. */
 extern char D_0071D590[];
 
+/* Gives the name of a lock by its number, without taking the library's own lock first. (A lock stops two running jobs
+   from changing the same data at once.) Out: the name; an empty text for a number out of range. R_lockid_new uses it.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_lock.c lock_name_raw
 char *r_lock_get_name_unsafe(int type) {
     char *ret;
@@ -46,8 +54,15 @@ char *r_lock_get_name_unsafe(int type) {
     return ret;
 }
 
+/* The text "ERROR"; the address name is all the tree has. */
 extern char D_0071D5C0[];
 
+/* Gives the name of a lock by its number. (A lock stops two running jobs from changing the same data at once.) Out: the
+   name; "ERROR" for a number out of range. Nothing in the tree calls it.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_lock.c R_lock_get_name
 char *R_lock_get_name(int type) {
     char *ret = 0;
@@ -82,6 +97,12 @@ end:
     return ret;
 }
 
+/* Takes or gives back one of the library's locks, through the game's stored lock routine. (A lock stops two running
+   jobs from changing the same data at once.) Out: its answer, or 1 when none is stored.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_lock.c R_lock_ctrl
 int R_lock_ctrl(int mode, int type, char *file, int line) {
     int ret = 1;
@@ -92,6 +113,11 @@ int R_lock_ctrl(int mode, int type, char *file, int line) {
     return ret;
 }
 
+/* Gives the stored "which job is running" routine. Nothing in the tree calls it.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_lock.c R_thread_get_id_cb
 R_ThreadIdCb R_thread_get_id_cb(void) {
     return g_thread_id_cb;

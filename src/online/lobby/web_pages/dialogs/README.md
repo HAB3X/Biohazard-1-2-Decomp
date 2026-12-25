@@ -12,41 +12,41 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Dialog_PageStep` | No dialog: the page has the pad |
-| `Dialog_ChoiceStep` | The message boxes' choices (BDLG_MODE_CHOICE): the kept login's question (dialog kind 4), yes or no (kind 5) and keep or clear the kept login (kind 6) |
-| `Dialog_InputStep` | Puts the soft keyboard in state 1 |
-| `Dialog_CloseMenu` | Closes the menu of three choices: back to dialog step 0 with the pointer in state 1 |
-| `Dialog_ResetBoxState` | Closes the account dialog: back to dialog step 0 with the box and the pointer in state 1 |
-| `Dialog_SaveLogin` | Dialog step: saves the changed account |
-| `BsCsMove05_CapRegist` | Dialog step with two choices: 1 leaves the browser (a page still loading is stopped first), 2 and cancel close it |
-| `Dialog_Ok` | Dialog step with nothing to choose: confirm and cancel both close it |
-| `QuitPage_Run` | Quit page: on the quit request, plays the sound, then leaves or waits for the open requests to stop |
-| `Dialog_NoStep` | Empty |
-| `Browser_ClearKeepAccount` | Clears gBrowserKeepAccount |
-| `To_NetErrorDialog` | Puts up the network error dialog (dialog step 7) |
-| `Dialog_RunStep` | Runs the current dialog step through its table, indexed by BrowserSub.dlgMode |
+| `Dialog_PageStep` | No dialog is open: the page itself takes the pad and keys |
+| `Dialog_ChoiceStep` | A box with choices on a line each (BDLG_MODE_CHOICE) |
+| `Dialog_InputStep` | Keeps the soft keyboard open (its state BDLG_INPUT_OPEN) while the player types in a page's text box |
+| `Dialog_CloseMenu` | Closes the page's menu of three: the page gets the pad again and the pointer shows |
+| `Dialog_ResetBoxState` | Closes a box: no box kind, the pointer shows and the page gets the pad again |
+| `Dialog_SaveLogin` | Saves the changed login (Account_SaveChanged), a step a frame, after the player answered the login question |
+| `BsCsMove05_CapRegist` | A box with two choices at the end of registration |
+| `Dialog_Ok` | A box with nothing to choose: confirm or cancel closes it |
+| `QuitPage_Run` | The leave dialog (box kind 11) |
+| `Dialog_NoStep` | The step for dialog mode 8: does nothing |
+| `Browser_ClearKeepAccount` | Clears gBrowserKeepAccount, so the account pages' texts are not kept |
+| `To_NetErrorDialog` | Puts up the network error box (the leave dialog, mode 7) |
+| `Dialog_RunStep` | Runs the step of the dialog now open, from its table by BrowserSub.dlgMode |
 
 ### [error_page.c](error_page.c)
 
 | Function | What it does |
 |---|---|
-| `BsHtmlMemcpy2` | Copies n bytes to \*cursor and moves \*cursor to the copy's last byte (a string's terminator, which the next piece overwrites) |
-| `BsMakeErrorHtml` | Builds the error page in buf: the head, the message, the code's label, the error code, and the end, with a link back to the portal's menu when `back` is set |
+| `BsHtmlMemcpy2` | BsHtmlMemcpy2: adds one piece of text to a web page being written in memory (Bs: lobby web browser) |
+| `BsMakeErrorHtml` | BsMakeErrorHtml: writes the lobby's error page (Bs: lobby web browser) |
 
 ### [opening_and_running.c](opening_and_running.c)
 
 | Function | What it does |
 |---|---|
-| `BsCsMain` | Runs the dialogs' step (BrowserSub.dlgStep, DLG_STEP_\*) |
-| `Dialog_Close` | Closes the dialog with the sound of its answer (1 yes, 0 no) and gives the pad back to the page |
-| `Form_SetLoginId` | Keeps the login id a sign-up page gives in its comment (MH2's Form_SetLoginId, without the second copy) |
-| `Browser_OpenDialog` | Opens the dialog box of a kind (BDLG_KIND_\*) with the choice cursor on choice number cursor (MH2's Browser_OpenDialog) |
-| `Page_SetKind` | Keeps what the page is to the game and opens the dialog it asks for (MH2's Page_SetKind): on the menu reached from the top page with another login id than the ... |
+| `BsCsMain` | Runs the dialogs' current step (gBrowserSub->dlgStep, from the table above) |
+| `Dialog_Close` | Closes the dialog box with the sound of the player's answer (1 yes: the confirm sound; 0 no: the cancel sound) and gives the controller back to the page |
+| `Form_SetLoginId` | Keeps the login ID a sign-up page gives in its comment (MH2's Form_SetLoginId, without the second copy) |
+| `Browser_OpenDialog` | Opens the dialog box of a kind (BDLG_KIND_\*) with the choice cursor on choice cursor, and hides the pointer (MH2's Browser_OpenDialog) |
+| `Page_SetKind` | Keeps what the page is to the game (a page of the online service's account pages says it in its text) and opens the dialog it asks for |
 
 ### [signin_error.c](signin_error.c)
 
 | Function | What it does |
 |---|---|
-| `Portal_ShowErrorPage` | Turns the sign-in error code into an error page and makes it the next page: returns 1 when it did, 0 when the page is a session or account data page (it leaves ... |
+| `Portal_ShowErrorPage` | Portal_ShowErrorPage: shows an error page when the game's online service turns the player's sign-in down |
 
 Made by `tools/signs.py`.

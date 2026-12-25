@@ -2,7 +2,9 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BB3280.c */
 /* netdnas: frees a thread's error state and the message strings it owns. Adapted from SSLeay 0.9.0b,
    crypto/err/err.c (ERR_STATE_free). licence: ssleay (see THIRD_PARTY.md)
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -65,8 +67,12 @@
 
 #include "http/error_state.h"
 
-/* likely: ERR_STATE_free (high; same instructions as nethttp's ERR_STATE_free; name held: already a symbol of the
-   game) */
+/* Frees one job's error list: the extra texts kept with its errors (those it owns), then the list record itself.
+   SSL-C's ERR_STATE_free: the disc check's list of names it shares with the secure web program (netdnas.lib.txt) gives
+   ERR_STATE_free this address. That list already holds the name, so the C keeps the address name.
+   Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB3280.c func_00BB3280
 void func_006E3748(ERR_STATE *state) {
     int i;

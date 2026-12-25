@@ -3,6 +3,7 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdainf.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block below gives each
    one the Outbreak name of its address.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define sfuo_ChkPrepFlg Sofdec_latch_component_eight_word_zero_from_input_flag1148_candidate
@@ -20,7 +21,10 @@
 
 int sfuo_IsPrepEnd(SfdPly *hn);
 
-/* Marks the user output (slot 8) as prepared once its input buffer is and sfuo_IsPrepEnd agrees.
+/* Marks the extra-output stage (stage 8) as ready, once its input area is ready and the stage itself has nothing to
+   wait for (sfuo_IsPrepEnd). A stage already marked is left alone. SFUO_ExecServer runs it at the end of each of the
+   stage's rounds.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdainf.c sfuo_ChkPrepFlg

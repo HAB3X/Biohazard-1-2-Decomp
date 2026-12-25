@@ -9,22 +9,21 @@
 #include "game_enemies_dog_file_types.h"
 #include "thing.h"
 
-extern DogScaleRow gDogDropInReach;
-extern void (*D_006DA8C0[])(Thing *t); /* the steps of action 1 */
-extern void (*jtbl_006DA910[])(Thing *t);
-extern void (*jtbl_006DA930[])(Thing *t);
-extern void (*jtbl_006DA950[])(Thing *t);
-extern void (*jtbl_006DA900[])(Thing *t);
+extern DogScaleRow gDogDropInReach; /* how far a dropping-in dog is carried */
+extern void (*gDogActions[])(Thing *t); /* its actions */
+extern void (*gDogMoveSteps[])(Thing *t); /* the steps of action 1 */
+extern void (*gDogAttackSteps[])(Thing *t);
+extern void (*gDogHurtSteps[])(Thing *t);
+extern void (*gDogDownSteps[])(Thing *t);
+extern void (*gDogHiddenSteps[])(Thing *t);
+extern void (*gDogHurtStepsF2[])(ActorD *a); /* File 2's tables, typed by its own record */
+extern void (*gDogDownStepsF2[])(ActorD *a);
+extern void (*gDogHiddenStepsF2[])(ActorD *a);
 extern void *D_0023AC98[];
 extern void *D_0023AC9C[];
 extern Vec4f *D_0023ACA0[];
-extern Vec3 D_006DA9B0;
-extern void (*jtbl_0071C5D0[])(ActorD *a);
-extern void (*jtbl_0071C5F0[])(ActorD *a);
-extern void (*jtbl_0071C610[])(ActorD *a);
+extern Vec3 gDogSlopeProbe;
 void Dog_PickIdleStepF2();
-extern void (*gDogActions[])(Thing *t); /* its actions */
-extern void (*D_0071C590[])(Thing *t); /* the steps of action 1 */
 
 s32 Enemy16_TakeHit();
 void Enemy16_StayAtWaterSurface();

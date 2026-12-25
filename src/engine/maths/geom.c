@@ -1,7 +1,20 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | engine > maths > geom.c */
-/* Geometry helpers: angles between points and bones, eighth-turn sines, and the pitch and heading towards a point. */
+/* Geometry helpers the whole game uses: which way one point is from another, turning a character a little each frame
+   towards a direction, whether a point is inside a floor zone, points on curves, and small sums on 3D points. Words
+   used here:
+     - a game angle runs from 0 to 0x10000 for a full turn (0x4000 is a quarter turn).
+     - the heading is the direction to face across the floor (the x-z plane: x and z run across the floor, y is up);
+       the pitch is how far up or down.
+     - a vector is a point or direction as three numbers (x, y, z). A normal is the direction straight out of a
+       flat surface; a unit vector is one 1 long.
+     - a matrix is the 4 by 4 table of numbers that turns and places a model.
+     - a polygon is a flat shape with straight sides (a zone's outline); its points go round it one way, clockwise
+       or anticlockwise ("winding").
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "object.h"
 #include "model.h"
 #include "vu0.h"
@@ -11,8 +24,12 @@
 
 extern f32 kTinyX;      /* (a tiny x, so the heading of straight up/down is defined) */
 
-/* The heading (0x10000 a turn) from a to b, in the x-z plane.
-   Both games. */
+/* Answers the heading from a to b across the floor (a game angle: 0x10000 is a full turn).
+   The game uses it to turn enemies and characters towards a point, for example a zombie turning to the player who
+   hit it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s16 Geom_HeadingTo(const f32 *a, const f32 *b) {
     f32 d[3];
     u8 k = 2;
@@ -31,8 +48,11 @@ f32 flSin(f32 x);   /* sin */
 extern f32 D_00239CEC;      /* pi / 4: one unit is an eighth of a turn */
 
 #ifndef VERSION_F2
-/* sin of an angle in eighths of a turn (a * pi / 4 radians).
-   File 1 only. */
+/* Answers the sine of an angle given in eighths of a turn (a times pi / 4 radians; pi radians is half a turn).
+   The game uses it to make a room light flicker (Task_FlickerThenFadeLight).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 f32 Angle_SinEighthTurns(u8 a) {
     return flSin(D_00239CEC * (f32)(u32)a);
 }
@@ -47,10 +67,16 @@ typedef struct {
     s16 w;
 } Ang;
 
-/* The pitch (x) and heading (y) from a point to another, z 0.
-   Both games. */
-/* match: the differences are stored through a Vec3's members and read back through its float view; with one
-   view for both, the compiler keeps the addresses of y and z from the top. */
+/* Gives the pitch (ang[0]) and heading (ang[1]) from one point to another, with ang[2] 0; ang[3] is left alone.
+   Name: worked out from what it does.
+
+   match: the differences are stored through a Vec3's members and read back through its float view; with one view for
+   both, the compiler keeps the addresses of y and z from the top.
+
+   The game uses it to aim heads and bodies at a target: a character's head turning to look, a crow diving, a dog
+   tracking you.
+   Games: Both games.
+   Versions: Japanese. */
 void Geom_PitchAndHeadingTo(s16 *ang, const f32 *from, const f32 *to) {
     Vec3 d;
     Ang a;
@@ -72,8 +98,11 @@ void Geom_PitchAndHeadingTo(s16 *ang, const f32 *from, const f32 *to) {
     *(Ang *)ang = a;
 }
 
-/* The angles from one character to another.
-   File 1 only. */
+/* Gives the pitch and heading from one character to another.
+   The game uses it to tell whether one character is in front of another, for example before using an item on them.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void get_angles_between_characters(DrawObjFull *o, DrawObjFull *p, s16 *ang) {
     Ang a;
 
@@ -82,8 +111,11 @@ void get_angles_between_characters(DrawObjFull *o, DrawObjFull *p, s16 *ang) {
 }
 
 #ifndef VERSION_F2
-/* The angles from one character's bone to another's (their positions while they have no bones).
-   File 1 only. */
+/* Gives the pitch and heading from a bone of one character to a bone of another (their own places while they have no
+   bones).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void get_angles_between_bones(DrawObjFull *o, u16 bone, DrawObjFull *p, u16 pbone, s16 *ang) {
     Ang a;
     const f32 *from;
@@ -104,17 +136,24 @@ void get_angles_between_bones(DrawObjFull *o, u16 bone, DrawObjFull *p, u16 pbon
 }
 #endif
 
-/* Which way is shorter from heading a to heading b: 1 or -1.
-   Both games. */
+/* Answers which way is the shorter turn from heading a to heading b: 1 or -1.
+   The game uses it when a character starts pushing something (Char_ChoosePushStep).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s16 get_shorter_turn_direction(s16 a, s16 b) {
     return ((b - a) & 0x8000) ? -1 : 1;
 }
 
-/* Turns *cur by step towards to: 1 once it is there.
-   Both games. */
+/* Turns the angle *cur by step towards to, the short way round, as a character turns to face something a little each
+   frame. Answers 1 once it gets there (it then sits exactly on to), 0 while still turning.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Angle_TurnToward(s16 *cur, s16 to, s16 step) {
     s16 d = to - *cur;
 
+    /* The short way is backwards: turn back, and stop on `to` when it would pass it. */
     if ((u16)d > 0x8000) {
         *cur -= step;
         if (d + step >= 0) {
@@ -122,6 +161,7 @@ s32 Angle_TurnToward(s16 *cur, s16 to, s16 step) {
             return 1;
         }
     } else {
+        /* Else turn forwards, the same way. */
         *cur += step;
         if (d - step <= 0) {
             *cur = to;
@@ -131,10 +171,13 @@ s32 Angle_TurnToward(s16 *cur, s16 to, s16 step) {
     return 0;
 }
 
-/* The heading from a to b, atan2(dx, dz), as Geom_HeadingTo gives it. Only the guard differs: this one swaps a zero dz
-   for kTinyX (0.0001), that one a zero dx. The difference shows only when that coordinate is exactly zero, and then by
-   about 0.0001 radians (one unit of the 65,536 to a turn), so it is not a bug.
-   Both games. */
+/* Answers the heading from a to b, as Geom_HeadingTo does. Only the guard differs: this one swaps a zero z distance for
+   kTinyX (0.0001), that one a zero x distance. The two differ only when that distance is exactly zero, and then by one
+   unit of the 65,536 to a turn, so it is not a bug.
+   The game uses it for the camera's scrolling backgrounds, effects, a partner's heading and shiny surfaces.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 u16 get_yaw_between_points(const f32 *a, const f32 *b) {
     f32 x = b[0] - a[0];
     f32 z = b[2] - a[2];
@@ -147,8 +190,12 @@ u16 get_yaw_between_points(const f32 *a, const f32 *b) {
 
 f32 sqrt_abs(f32 x);
 
-/* The pitch from a to b: atan2(dy, the flat distance).
-   Both games. */
+/* Answers the pitch from a to b: how far up or down b is, against the distance across the floor (a game angle; 0x10000
+   is a full turn).
+   The game uses it for the camera's scrolling backgrounds, effects and shiny surfaces.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 u16 get_pitch_between_points(const f32 *a, const f32 *b) {
     f32 d[3];
     f32 h;
@@ -173,8 +220,11 @@ typedef struct {
 
 extern EffectModels D_00389750;
 
-/* Which loaded effect model id is (-1: none).
-   Both games. */
+/* Answers which of the loaded effect models has number id (-1: none).
+   Called when an effect starts (a blob shadow under a character, sparks, blood).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s16 Effect_FindModelIndex(s16 id) {
     s32 i;
 
@@ -191,8 +241,11 @@ s16 Effect_FindModelIndex(s16 id) {
 
 extern RoomObjModel D_0039A3D0;
 
-/* Which of the room's object models is id (-1: none).
-   File 1 only. */
+/* Answers which of the room's object models has number id (-1: none).
+   Called when a room's items and objects are loaded or an item is shown.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s16 RoomModel_FindRoot(s16 id) {
     s32 i;
 
@@ -214,9 +267,12 @@ s16 RoomModel_FindRoot(s16 id) {
 #include "engine_drawing_decls.h"
 #include "geom_decls.h"
 
-/* Asks for effect movie id (0x80 instead in scenario 0, room 1) and lets go of the one playing; it starts on the next
-   frame.
-   Both games. */
+/* Asks for effect film id (0x80 instead in scenario 0, room 1) and lets go of the one playing; the new one starts on
+   the next frame.
+   Runs when a room starts its moving textures (Room_StartTextureEffects).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void EffectMovie_Request(s32 id) {
     release_effect_movie();
     if (gOptions.scenario == 0 && gOptions.room == 1) {
@@ -227,8 +283,10 @@ void EffectMovie_Request(s32 id) {
     D_00320A42[0] = 1;
 }
 
-/* Starts the movie asked for, once.
-   Both games. */
+/* Starts the film asked for, once.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void EffectMovie_StartRequested(void) {
     if (D_00320A42[0] == 1) {
         load_effect_movie(D_00320A44[0]);
@@ -238,32 +296,42 @@ void EffectMovie_StartRequested(void) {
 
 void draw_message_screen(void);
 
-/* The per-frame work while a message is up (installed by MessageScreen_Start/MessageScreen_StartForMessage).
-   Both games. */
+/* The work each frame while a message is up (MessageScreen_Start sets it to run).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void draw_message_screen(void) {
     begin_render_pass_once();
     DrawCb_RunFrame();
     Backdrop_DrawBarsAndFade();
 }
 
-/* Starts the message screen: clears the effects and installs draw_message_screen as its per-frame render callback.
-   File 1 only. */
+/* Starts the message screen: clears the effects and sets draw_message_screen to run each frame.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void MessageScreen_Start(void) {
     clear_frame_callbacks();
     register_unique_render_callback_up(draw_message_screen);
     start_message_queue();
 }
 
-/* The same, when a message comes up (compiles to the same code as MessageScreen_Start).
-   File 1 only. */
+/* The same as MessageScreen_Start, when a message comes up (it compiles to the same code).
+   Runs when a message comes up on screen.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void MessageScreen_StartForMessage(void) {
     clear_frame_callbacks();
     register_unique_render_callback_up(draw_message_screen);
     start_message_queue();
 }
 
-/* out = p + s * the direction of dir.
-   Both games. */
+/* Gives out: the point p moved s game units along the direction dir.
+   The game uses it in the collision tests and to place effect pictures.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Vec3_AddScaledDirection(f32 s, const f32 *dir, const f32 *p, f32 *out) {
     f32 d[4];
 
@@ -275,20 +343,29 @@ void Vec3_AddScaledDirection(f32 s, const f32 *dir, const f32 *p, f32 *out) {
 }
 
 
-/* The sine of a game angle (0x10000 a turn).
-   File 1 only. */
+/* Answers the sine of a game angle (0x10000 is a full turn).
+   The game uses it everywhere something moves along its heading, for example an enemy hopping forward.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 f32 Angle_Sin16(s16 a) {
     return flSin(kAngleToRadians * (u32)(u16)a);
 }
 
-/* The cosine of a 16-bit angle.
-   File 1 only. */
+/* Answers the cosine of a game angle (0x10000 is a full turn).
+   The game uses it everywhere something moves along its heading.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 f32 Angle_Cos16(s16 a) {
     return flCos(kAngleToRadians * (u32)(u16)a);
 }
 
-/* The point on the line through a and b nearest p.
-   Both games. */
+/* Gives the point on the straight line through a and b nearest to p.
+   The game uses it in hit tests and to build the room camera's zones.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void find_nearest_point_on_line_3d(const f32 *a, const f32 *b, const f32 *p, f32 *out) {
     f32 dx = b[0] - a[0];
     f32 dy = b[1] - a[1];
@@ -302,8 +379,11 @@ void find_nearest_point_on_line_3d(const f32 *a, const f32 *b, const f32 *p, f32
     out[2] = a[2] + dz * t;
 }
 
-/* The point on the line through a and b nearest p (x, z pairs).
-   Both games. */
+/* Gives the point on the straight line through a and b nearest to p, across the floor only (x, z pairs).
+   Called by Polygon_IsPointInsideOrNear, for the zones on the floor.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void find_nearest_point_on_line(const f32 *a, const f32 *b, const f32 *p, f32 *out) {
     f32 dx = b[0] - a[0];
     f32 dz = b[1] - a[1];
@@ -316,37 +396,47 @@ void find_nearest_point_on_line(const f32 *a, const f32 *b, const f32 *p, f32 *o
 
 void PointToPoint(f32 *out, const f32 *a, const f32 *b);
 
-/* Whether the segment a-b passes within r of p. Its one caller (Coll_NearestTriangleHitWithRadius) also passes a
-   fifth pointer, which it does not use.
-   Both games. */
+/* Answers 1 when the stretch of line from a to b passes within r (game units) of p, 0 when not. Its one caller
+   (Coll_NearestTriangleHitWithRadius) also passes a fifth pointer, which it does not use.
+   The game uses it in the collision tests and to find which side of a zone's box the player faces.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Segment_IsNearPoint(f32 r, const f32 *a, const f32 *b, const f32 *p, f32 *unused) {
     f32 u[4];
     f32 w[4];
     f32 q[4];
 
+    /* The line's nearest point to p; too far from p: no. */
     find_nearest_point_on_line_3d(a, b, p, q);
     if (flvecCalcDistance(q, p) > r) {
         return 0;
     }
+    /* That point lies between a and b: yes. */
     PointToPoint(u, a, q);
     PointToPoint(w, b, q);
     if (flvecInnerProduct(u, w) < 0.0f) {
         return 1;
     }
+    /* Else yes only when one of the ends is near p. */
     if (flvecCalcDistance(a, p) < r) {
         return 1;
     }
     return flvecCalcDistance(b, p) < r;
 }
 
-/* Moves b towards a until neither its x nor its z is below 0 (then clamps them).
-   Both games. */
+/* Moves b along the line towards a until neither its x nor its z is below 0, then sets any still below 0 to 0.
+   The game uses it when it sweeps a character's movement against the walls.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void pull_point_into_positive_xz(const f32 *a, f32 *b) {
     f32 t;
     f32 d;
     f32 u;
 
     if (b[0] < 0.0f || b[2] < 0.0f) {
+        /* How far along towards a b must go for x, and for z; the larger wins. */
         t = 0.0f;
         if (b[0] < t) {
             d = a[0] - b[0];
@@ -363,6 +453,7 @@ void pull_point_into_positive_xz(const f32 *a, f32 *b) {
                 }
             }
         }
+        /* Move b that far, then clip anything still below 0. */
         b[0] = b[0] + t * (a[0] - b[0]);
         b[1] = b[1] + t * (a[1] - b[1]);
         b[2] = b[2] + t * (a[2] - b[2]);
@@ -375,8 +466,12 @@ void pull_point_into_positive_xz(const f32 *a, f32 *b) {
     }
 }
 
-/* A matrix whose y axis is up and z axis points from to towards from (x = z across y).
-   Both games. */
+/* Makes a matrix that turns a model to face from `to` towards `from`: its y axis is `up`, its z axis points from to
+   towards from, and its x axis is square to both.
+   The game uses it while it finds the floor under a character (Coll_FindFloor).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Mtx_MakeFacing(const f32 *up, const f32 *from, const f32 *to, f32 *m) {
     f32 z[4];
     f32 x[4];
@@ -388,6 +483,7 @@ void Mtx_MakeFacing(const f32 *up, const f32 *from, const f32 *to, f32 *m) {
     m[13] = 0.0f;
     m[14] = 0.0f;
     m[15] = 0.0f;
+    /* The z axis: from `to` to `from`, made 1 long. */
     z[0] = from[0] - to[0];
     z[1] = from[1] - to[1];
     z[2] = from[2] - to[2];
@@ -398,6 +494,7 @@ void Mtx_MakeFacing(const f32 *up, const f32 *from, const f32 *to, f32 *m) {
     m[8] = z[0];
     m[9] = z[1];
     m[10] = z[2];
+    /* The x axis: square to z and up. */
     flvecOuterProduct(x, z, up);
     m[0] = x[0];
     m[1] = x[1];
@@ -407,8 +504,12 @@ void Mtx_MakeFacing(const f32 *up, const f32 *from, const f32 *to, f32 *m) {
 void bezier_point_xz(f32 t, const f32 *a, const f32 *b, const f32 *c, f32 *out);
 void sub_xz(f32 *out, const f32 *a, const f32 *b);
 
-/* Eases from a to b: y at t along the curve (0, 0) (1 - h, h) (1, 1), h = (1 + k) / 2.
-   Both games. */
+/* Eases from a to b: answers the value at t (0 to 1) along the curve (0, 0) (1 - h, h) (1, 1), h = (1 + k) / 2. k 0
+   gives a straight line; above 0 it rises fast first and slows near b, below 0 the other way round.
+   The game uses it for the camera moves of message scenes (MsgCam_UpdateKeys).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 f32 Math_EaseBetween(f32 a, f32 b, f32 t, f32 k) {
     f32 p0[2];
     f32 p1[2];
@@ -424,8 +525,11 @@ f32 Math_EaseBetween(f32 a, f32 b, f32 t, f32 k) {
     return a + out[1] * (b - a);
 }
 
-/* The point at t on the quadratic Bezier curve a b c (out).
-   Both games. */
+/* Gives the point at t (0 to 1) on the smooth curve from a to c that bends towards b (a quadratic Bezier curve).
+   The game uses it for smooth camera and light paths.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void bezier_point_xyz(f32 t, const f32 *a, const f32 *b, const f32 *c, f32 *out) {
     f32 d[4];
     f32 p[4];
@@ -445,8 +549,11 @@ void bezier_point_xyz(f32 t, const f32 *a, const f32 *b, const f32 *c, f32 *out)
     out[2] = p[2] + d[2] * t;
 }
 
-/* The same in two dimensions.
-   Both games. */
+/* The same as bezier_point_xyz, across the floor only (x, z).
+   Called by Math_EaseBetween and Mtx_MakeFacing.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void bezier_point_xz(f32 t, const f32 *a, const f32 *b, const f32 *c, f32 *out) {
     f32 d[2];
     f32 p[2];
@@ -463,9 +570,14 @@ void bezier_point_xz(f32 t, const f32 *a, const f32 *b, const f32 *c, f32 *out) 
     out[1] = p[1] + d[1] * t;
 }
 
-/* out = a - b (all three parts)
-   Both games. */
-/* match: VU0 (coprocessor 2) vector instructions, which the compiler does not emit from C, so inline asm. */
+/* Gives out = a - b (all three parts).
+   Name: worked out from what it does.
+
+   match: VU0 (coprocessor 2) vector instructions, which the compiler does not emit from C, so inline asm.
+
+   The game uses it all over the collision code and turning steps.
+   Games: Both games.
+   Versions: Japanese. */
 void PointToPoint(f32 *out, const f32 *a, const f32 *b) {
     f32 vb[4];
     f32 va[4];
@@ -484,9 +596,14 @@ void PointToPoint(f32 *out, const f32 *a, const f32 *b) {
 }
 
 void sub_xz(f32 *out, const f32 *a, const f32 *b);
-/* out = a - b (x, z).
-   Both games. */
-/* match: VU0 (coprocessor 2) vector instructions, which the compiler does not emit from C, so inline asm. */
+/* Gives out = a - b (x and z only).
+   Name: worked out from what it does.
+
+   match: VU0 (coprocessor 2) vector instructions, which the compiler does not emit from C, so inline asm.
+
+   The game uses it in the floor and zone tests.
+   Games: Both games.
+   Versions: Japanese. */
 void sub_xz(f32 *out, const f32 *a, const f32 *b) {
     f32 vb[4];
     f32 va[4];
@@ -505,9 +622,14 @@ void sub_xz(f32 *out, const f32 *a, const f32 *b) {
     out[1] = vb[1];
 }
 
-/* out = a + b
-   Both games. */
-/* match: VU0 (coprocessor 2) vector instructions, which the compiler does not emit from C, so inline asm. */
+/* Gives out = a + b.
+   Name: worked out from what it does.
+
+   match: VU0 (coprocessor 2) vector instructions, which the compiler does not emit from C, so inline asm.
+
+   The game uses it all over, wherever a position moves.
+   Games: Both games.
+   Versions: Japanese. */
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b) {
     f32 va[4];
     f32 vb[4];
@@ -525,9 +647,14 @@ void Vec3_Add(f32 *out, const f32 *a, const f32 *b) {
     *(Vec3 *)out = *(Vec3 *)va;
 }
 
-/* out = a - b
-   Both games. */
-/* match: VU0 (coprocessor 2) vector instructions, which the compiler does not emit from C, so inline asm. */
+/* Gives out = a - b.
+   Name: worked out from what it does.
+
+   match: VU0 (coprocessor 2) vector instructions, which the compiler does not emit from C, so inline asm.
+
+   The game uses it all over, to measure from one point to another.
+   Games: Both games.
+   Versions: Japanese. */
 void Vec3_Sub(f32 *out, const f32 *a, const f32 *b) {
     f32 va[4];
     f32 vb[4];
@@ -545,9 +672,14 @@ void Vec3_Sub(f32 *out, const f32 *a, const f32 *b) {
     *(Vec3 *)out = *(Vec3 *)va;
 }
 
-/* out = v * s
-   Both games. */
-/* match: VU0 (coprocessor 2) vector instructions, which the compiler does not emit from C, so inline asm. */
+/* Gives out = v times s.
+   Name: worked out from what it does.
+
+   match: VU0 (coprocessor 2) vector instructions, which the compiler does not emit from C, so inline asm.
+
+   The game uses it all over, for example to start a slide.
+   Games: Both games.
+   Versions: Japanese. */
 void Vec3_Scale(f32 *out, const f32 *v, f32 s) {
     f32 vv[4];
     f32 *pv = vv;
@@ -565,15 +697,21 @@ void Vec3_Scale(f32 *out, const f32 *v, f32 s) {
 
 /* Point-in-polygon tests in the x-z plane (points are (x, z) pairs). */
 
-/* Twice the signed area of the triangle a, b, c.
-   Both games. */
+/* Answers twice the area of the triangle a, b, c, with a sign for which way round its points go.
+   Called by the point-in-triangle tests.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 f32 get_triangle_area_x2(const f32 *a, const f32 *b, const f32 *c) {
     return (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
 }
 
-/* Whether p is in the triangle a, b, c: 1 when it is and the triangle turns clockwise, 2 when
-   it is and it turns the other way, 0 when not (or it is flat).
-   Both games. */
+/* Answers whether p is in the triangle a, b, c: 1 when it is and the triangle's points go clockwise, 2 when it is and
+   they go the other way, 0 when not (or the triangle is flat).
+   The game uses it to keep moths out of walls and to find the floor.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00120A00
 u8 NormalClipCheckF3(const f32 *a, const f32 *b, const f32 *c, const f32 *p) {
     f32 t = get_triangle_area_x2(a, b, c);
@@ -602,10 +740,12 @@ u8 NormalClipCheckF3(const f32 *a, const f32 *b, const f32 *c, const f32 *p) {
     return 2;
 }
 
-/* Whether p is inside the n-sided polygon poly: fans it into triangles from the first point and counts the ones p is
-   in,
-   by their winding against the polygon's.
-   Both games. */
+/* Answers 1 when p is inside the n-sided polygon poly, 0 when not. It cuts the polygon into triangles fanning out from
+   its first point and counts the ones p is in, by their winding against the polygon's.
+   The game uses it to find the floor under a character (Coll_FindFloor).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Polygon_ContainsPoint(const f32 (*poly)[2], const f32 *p, s32 n) {
     s32 area = 0;
     s32 i;
@@ -614,11 +754,13 @@ s32 Polygon_ContainsPoint(const f32 (*poly)[2], const f32 *p, s32 n) {
     s32 j;
     u8 side;
 
+    /* Which way round the polygon goes: the sign of its area. */
     for (i = 0; i < n - 2; i++) {
         area += (s32)get_triangle_area_x2(poly[i], poly[i + 1], poly[i + 2]);
     }
     clockwise = area <= 0;
     score = 0;
+    /* Each triangle p is in counts 1 when it winds the same way, -1 when not; more than 0 is inside. */
     for (i = 0, j = 1; i < n - 2; i++, j++) {
         side = NormalClipCheckF3(poly[0], poly[j], poly[j + 1], p);
         if (side != 0) {
@@ -642,8 +784,11 @@ s32 Polygon_ContainsPoint(const f32 (*poly)[2], const f32 *p, s32 n) {
 
 /* Point-in-polygon tests on x-z integer points (a zone's corners). */
 
-/* The cross product of b - a and c - a: > 0 when c is to the left of a to b.
-   Both games. */
+/* Answers which side of the line a to b the point c is on: above 0 when it is to the left (its cross product).
+   Called by the zone tests.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 get_turn_side(const s32 *a, const s32 *b, const s32 *c) {
     s32 az = a[1];
     s32 ax = a[0];
@@ -655,9 +800,12 @@ s32 get_turn_side(const s32 *a, const s32 *b, const s32 *c) {
     return (bx - ax) * (cz - az) - (cx - ax) * (bz - az);
 }
 
-/* Whether p is in the triangle a b c: 1 inside a clockwise one, 2 an anticlockwise one, 0 not
-   (or a degenerate one).
-   Both games. */
+/* Answers whether p is in the triangle a, b, c: 1 inside a clockwise one, 2 inside an anticlockwise one, 0 not (or the
+   triangle is flat). Whole numbers (a zone's corners).
+   Called by Polygon_ContainsPointInt.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 test_point_in_triangle(const s32 *a, const s32 *b, const s32 *c, const s32 *p) {
     s32 s = get_turn_side(a, b, c);
 
@@ -688,9 +836,13 @@ s32 test_point_in_triangle(const s32 *a, const s32 *b, const s32 *c, const s32 *
     return 2;
 }
 
-/* Whether p is in the polygon of n points pts (x, z pairs): fans it into triangles from the
-   first point and counts the ones p is in, by their winding against the polygon's.
-   Both games. */
+/* Answers 1 when p is inside the polygon of n points pts (whole x, z numbers: a zone's corners), 0 when not. It cuts
+   the polygon into triangles fanning out from its first point and counts the ones p is in, by their winding against the
+   polygon's.
+   The game uses it for the room's zones: the floor switches, a zone's triggers, whether you stand in one.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Polygon_ContainsPointInt(s32 (*pts)[2], const s32 *p, s32 n) {
     s32 j = 0;
     s32 i;
@@ -723,14 +875,23 @@ s32 Polygon_ContainsPointInt(s32 (*pts)[2], const s32 *p, s32 n) {
 }
 
 s32 Polygon_IsPointInsideOrNear(s32 (*pts)[2], const s32 *p, f32 r, s32 n);
-/* match: p[i] - v as a helper: it fixes the order the original loads the two operands in.
-   Both games. */
+/* Answers p[i] - v.
+   Name: worked out from what it does.
+
+   match: p[i] - v as a helper: it fixes the order the original loads the two operands in.
+
+   Called by Polygon_IsPointInsideOrNear.
+   Games: Both games.
+   Versions: Japanese. */
 static inline f32 coord_minus(f32 *p, s32 i, f32 v) {
     return p[i] - v;
 }
 
-/* Whether p is in the 4-point polygon pts or within r of one of its edges.
-   Both games. */
+/* Answers 1 when p is inside the polygon pts or within r (game units) of one of its four sides, 0 when not.
+   The game uses it for a zone's triggers.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Polygon_IsPointInsideOrNear(s32 (*pts)[2], const s32 *p, f32 r, s32 n) {
     f32 pf[2];
     f32 a[2];
@@ -740,12 +901,14 @@ s32 Polygon_IsPointInsideOrNear(s32 (*pts)[2], const s32 *p, f32 r, s32 n) {
     f32 w[2];
     s32 i;
 
+    /* Inside: yes. */
     if (Polygon_ContainsPointInt(pts, p, n) == 1) {
         return 1;
     }
     r = r * r;
     pf[0] = p[0];
     pf[1] = p[1];
+    /* Each of the four sides: the point on it nearest p. */
     for (i = 0; i < 4; i++) {
         a[0] = pts[i][0];
         a[1] = pts[i][1];
@@ -756,6 +919,7 @@ s32 Polygon_IsPointInsideOrNear(s32 (*pts)[2], const s32 *p, f32 r, s32 n) {
                 + coord_minus(c, 1, pf[1]) * coord_minus(c, 1, pf[1]) <= r) {
             sub_xz(u, a, c);
             sub_xz(w, b, c);
+            /* Near the side and between its ends, or near one of its ends: yes. */
             if (u[0] * w[0] + u[1] * w[1] < 0.0f) {
                 return 1;
             }
@@ -772,16 +936,21 @@ s32 Polygon_IsPointInsideOrNear(s32 (*pts)[2], const s32 *p, f32 r, s32 n) {
     return 0;
 }
 
-/* The per-frame turn from heading from to heading to over n frames (the short way round).
-   Both games. */
+/* Answers how far to turn each frame to go from heading from to heading to in n frames, the short way round.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s16 Angle_GetTurnStep(u16 from, u16 to, s16 n) {
     return (s16)(to - from) / n;
 }
 
 void PointToPoint(f32 *out, const f32 *a, const f32 *b);
 
-/* The unit normal of triangle b a p (p - b across a - b) into out; 0 when it is flat.
-   Both games. */
+/* Gives the direction straight out of the triangle b, a, p, 1 long, into out; answers 0 when the triangle is flat.
+   The game uses it for the room camera's zones (RoomCam_IsPlayerInside).
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1-SYM 0x001208D0
 s32 UnitNormalVectorCCW(const f32 *a, const f32 *b, const f32 *p, f32 *out) {
     f32 u[4];
@@ -794,8 +963,11 @@ s32 UnitNormalVectorCCW(const f32 *a, const f32 *b, const f32 *p, f32 *out) {
     return flvecCalcLength(out) != 0.0f;
 }
 
-/* The unit normal of triangle a b c ((b - c) across (a - c)) into out; 0 when it is flat.
-   File 1 only. */
+/* Gives the direction straight out of the triangle a, b, c, 1 long, into out; answers 0 when the triangle is flat.
+   The game uses it to keep moths out of walls.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 get_triangle_normal(const f32 *a, const f32 *b, const f32 *c, f32 *out) {
     f32 u[4];
     f32 w[4];
@@ -807,16 +979,23 @@ s32 get_triangle_normal(const f32 *a, const f32 *b, const f32 *c, f32 *out) {
     return flvecCalcLength(out) != 0.0f;
 }
 
-/* x with its fraction dropped (towards 0).
-   Both games. */
+/* Answers x with its fraction dropped (towards 0).
+   The game uses it when it draws effect pictures and turns room models.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 f32 truncate_float(f32 x) {
     return (s32)x;
 }
 
 void Movie_UseTexture(void);
 
-/* The angle between the x axis and where the matrix m turns it.
-   Both games. */
+/* Answers the heading a matrix turns things to: the angle between the x axis and where the matrix turns it (0x10000 is
+   a full turn).
+   The game uses it when it draws models and shiny surfaces.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 u16 get_matrix_yaw(const f32 *m) {
     f32 out[3];
     f32 axis[3];
@@ -834,8 +1013,11 @@ u16 get_matrix_yaw(const f32 *m) {
     return flConvertRtoS(flArcTan2(sqrt_abs(one - c * c), c));
 }
 
-/* Passes on to Movie_UseTexture, which sets render state 4 from D_00320A34.
-   Both games. */
+/* Passes on to Movie_UseTexture, which draws with the film's picture (render state 4 from D_00320A34).
+   Called when a picture is drawn with a film on it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Geom_UseMovieTexture(void) {
     Movie_UseTexture();
 }
@@ -846,15 +1028,20 @@ s32 Camera_IsPointOnScreen(const f32 *pos);
 /* match: without constant propagation at level 4 each failed test fills its branch with a move of 0; plain
    -O3 leaves those delay slots empty. */
 #pragma optimization_level 4
-/* Whether pos is on the screen (640 x 448, depth 0-1).
-   Both games. */
+/* Answers 1 when the point pos shows on the screen (640 by 448 dots, and not behind the camera or too far), 0 when not.
+   The game uses it to skip effects that are off the screen.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Camera_IsPointOnScreen(const f32 *pos) {
     Mat44 m;
     f32 v[4];
 
+    /* Project the point onto the screen with the camera's view. */
     flmatInit(&m);
-    flSetRenderState(0x1A, (u32)&m);
+    flSetRenderState(RS_MTX_SLOT(0), (u32)&m);
     flvecrRotTransPers(v, pos);
+    /* Off the screen's sides, top or bottom, or out of the depth range: no. */
     if (v[0] < 0.0f || v[0] > 640.0f) {
         return 0;
     }

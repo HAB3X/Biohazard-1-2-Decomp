@@ -12,28 +12,28 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Job_AdvanceNpcStep` | Starts NPC n's next step: unkFD0 cleared, the step count up |
-| `Npc_IsNearSpot` | Whether the NPC is within 170 of spot i |
-| `refresh_script_target_cooldown_8` | Whether it has a player to follow: online only for its owner (Room_ActorIsOurs), it looks (Npc_FindWantedTarget) every 8 frames and takes the one found |
-| `Npc_GetFollowedPlayer` | The player it follows (0x1020, 1-based; 0 none): while held (0xBA0 & 0x80000) the one holding it (0xC66), else it lets go of one that's down (0xBA0 & 0x1E0) ... |
-| `Npc_LetGoOfPlayer` | Lets go of its player once they're in different rooms; always 1 |
-| `motion_kind_bit_29_clear` | Always 1 (a byte tested against 0x20000000) |
-| `Npc_StopFollowing` | Stops following (telling the others if it's ours) and isn't held any more |
-| `Npc_WalkToPlayer` | Walking up to player p: aims at where they stand (or, past a wall or with the 0x78th part flag, Nav_NextPoint's way round), and stops within 100 or blocked |
-| `Npc_WalkTo` | Walking to `to`: as Npc_WalkToPlayer, stopping within 50 |
-| `Npc_FollowThroughDoor` | Follows the tracked player into a door or room transition, or walks to the nearer side of the doorway |
-| `Npc_FollowPlayer` | Following its player (0x1020): stays put near (100), walks up (Npc_WalkToPlayer) further away, and gives up past 300 |
-| `Npc_StepScriptedJob` | An NPC's scripted job (0x1150): each step calls Job_AdvanceNpcStep once it's done |
-| `ScriptedNpc_Update` | The per-frame update of a scripted NPC: the step of its current state (0 to 7), then its reduced player step, its queued message and what it tells the other ... |
-| `reset_command_steps_and_mark_record` | State 0: its record marked, everything reset, then state 1 (shown unless it is gone) |
-| `Npc_RecordAllowsStep` | Whether the NPC's record lets it go on in the network modes: File 2 waits until the record's byte 3 is clear |
-| `reset_command_steps_to_two_and_send` | State 1: on to state 2 (in the network modes once Room_ActorIsOurs allows it) |
-| `set_no_hit_timer_and_restore_saved_pose` | Sets the NPC's no-hit timer to 0xFF, then restores its saved pose step by step |
-| `Npc_StepRoomTransfer` | Runs the NPC's route-endpoint and room-transfer sequence |
-| `step_wait_for_life_to_settle` | Waits for the NPC's life to settle |
-| `step_conversation_turn_with_cycle` | Turns the NPC through its conversation cycle stored at offset 0x10A4 |
-| `Npc_StepDead` | State 4, which step_command_by_life_status picks for a dead NPC: does nothing |
-| `step_command_by_life_status` | State 2: alive (Npc_GetLifeStatus 0), or on to state 3 (1) or 4 (dead) |
+| `Job_AdvanceNpcStep` | Moves a scripted non-player character on to the next phase of its scripted job (Npc_StepScriptedJob) and clears the phase's own step counters |
+| `Npc_IsNearSpot` | Answers 1 when the non-player character is within 170 game units of spot i of its job (D_006FB650) |
+| `refresh_script_target_cooldown_8` | Answers 1 when the non-player character has a player to follow |
+| `Npc_GetFollowedPlayer` | Answers the player (1 to 8; 0 none) the non-player character follows |
+| `Npc_LetGoOfPlayer` | Lets go of the followed player once the two are in different rooms |
+| `motion_kind_bit_29_clear` | Answers whether bit 0x20000000 of player p's motion kind is clear; motionKind is one byte, so it always answers 1 |
+| `Npc_StopFollowing` | Stops the non-player character following its player (telling the other players when it runs on this machine) and clears its "held" status bit |
+| `Npc_WalkToPlayer` | One frame of a non-player character walking up to player p: it heads for where p stands, or, when a wall is in the way (or its part flag 1 at 0x16C is set), ... |
+| `Npc_WalkTo` | One frame of a non-player character walking to point to: as Npc_WalkToPlayer, stopping within 50 game units |
+| `Npc_FollowThroughDoor` | When the followed player goes through a door, makes the non-player character follow: to another room (when its model is loaded there and the rooms are ... |
+| `Npc_FollowPlayer` | Every frame a non-player character follows its player: more than 300 game units away it stops following; at a door it follows through; more than 100 away it ... |
+| `Npc_StepScriptedJob` | Every frame of a scripted non-player character that is alive (from step_command_by_life_status): runs the phase of its job, a fixed list of 16; each phase ... |
+| `ScriptedNpc_Update` | Every frame of a scripted non-player character (Npc_PlaceFromScenario sets it as its update): runs the step for its state (0 reset, 1 start, 2 alive, 3 dying, ... |
+| `reset_command_steps_and_mark_record` | State 0: marks the character's record (flag 1), resets all its steps and actions, shows it (unless held), starts phase 0 and goes on to state 1 |
+| `Npc_RecordAllowsStep` | Answers whether the character's record lets it start in the network modes |
+| `reset_command_steps_to_two_and_send` | State 1: resets the character's steps and goes on to state 2, shown; in the network modes only on the machine that runs it (Room_ActorIsOurs), which tells the ... |
+| `set_no_hit_timer_and_restore_saved_pose` | State 5: makes the character impossible to hit (no-hit timer 0xFF) and restores its saved pose step by step |
+| `Npc_StepRoomTransfer` | State 6: walks the character along its route into the next room (Npc_WalkRouteToNextRoom) |
+| `step_wait_for_life_to_settle` | State 3: waits for the character's life to settle (Npc_WaitForLifeToSettle) |
+| `step_conversation_turn_with_cycle` | State 7: runs the character's conversation turn with its cycle at 0x10A4 |
+| `Npc_StepDead` | State 4, a dead character: does nothing |
+| `step_command_by_life_status` | State 2: while the character is alive (Npc_GetLifeStatus 0) it runs its scripted job and conversation turn; status 1 moves it to state 3, anything else to ... |
 
 ### [scripted_jobs_f1.c](scripted_jobs_f1.c)
 
@@ -41,15 +41,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `SetActorMode` | Unless the actor is held, moves it to a mode (restarting its actions if the mode changes) and shows it |
-| `test_character_one_present_in_room` | Tells whether an active player of kind 1 is in the same room as the actor and has none of the flags 0x1F0 |
-| `test_near_position_or_event_flag8` | 1 when the script position test passes, or when bit 3 of gWorldState.flagBanks[6] is set and bit 17 is clear |
-| `test_actor_signed_fcc_equals_zero` | Tells whether the NPC's byte at 0xFCC is zero |
-| `test_near_script_position` | Tells whether the actor is within 100 units of the fixed script position or script flag bit 3 is clear |
-| `Npc_WalkToScriptPosition` | Walks the actor to the idx-th of three fixed script positions (D_006FB690), kept as its goal at 0x1124; unless flag 0x80000 is set it also shows the actor and, ... |
-| `start_scripted_motion` | Starts an actor's scripted motion: turns it as the kind says, puts it in mode 0xD and queues the publication; once the publication is done it puts the actor ... |
-| `finish_near_point_or_send_to_others` | Within 250 units of the fixed script position: queues the publication mode and finishes; otherwise, unless bit 3 of D_0048AFEC is set, publishes the actor ... |
-| `Npc_StepFollowPlayer` | Calls Npc_FollowPlayer with its arguments |
+| `SetActorMode` | Unless the character is held (status bit 0x80000), puts it on way mode (its actions start again when the way changes) and shows it |
+| `test_character_one_present_in_room` | Answers 1 when Mark is in the game, in the same room as the character and free (none of status bits 0x1F0) |
+| `test_near_position_or_event_flag8` | Answers 1 when test_near_script_position passes, or when event flag 3 is set and event flag 0x11 is clear |
+| `test_actor_signed_fcc_equals_zero` | Answers 1 when the character's scripted request has ended (scriptKind is 0) |
+| `test_near_script_position` | Answers 1 when the character is within 100 game units of a fixed place (D_006FB678), or when bit 3 of D_0048AFEC is clear |
+| `Npc_WalkToScriptPosition` | Walks the character towards the idx-th of three fixed places (D_006FB690), kept as its goal, on way 1 (unless it is held, status bit 0x80000) |
+| `start_scripted_motion` | Turns the character to face kind's way (0: 0, 1: 0x4000, a quarter turn; 2: 0x9000, of the 0x10000-a-turn angle), plays way 0xD and tells the other players; ... |
+| `finish_near_point_or_send_to_others` | Answers 1 when the step is done: within 250 game units of a fixed place (D_006FB6B8) it queues the character's message; else, while bit 3 of D_0048AFEC is ... |
+| `Npc_StepFollowPlayer` | Makes the character follow a player (Npc_FollowPlayer) |
 
 ### [scripted_jobs_f2.c](scripted_jobs_f2.c)
 
@@ -57,22 +57,22 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `func_006F8330` | Sets unk32 to 0xFF and steps its saved-position restore sequence |
-| `func_006F8340` | State 6 of an NPC: steps its walk to the end of its route and into the next room |
-| `func_006F8350` | State 3 of an NPC (dying): looks for a change of its command |
-| `func_006F8360` | Steps the NPC's conversation turn (Npc_StepConversationTurn) |
-| `func_006F8370` | Empty function |
-| `func_006F8730` | Clears the actor's transition bytes and counts one more transition |
-| `func_006F8750` | In states 0x3F and 0x41 the actor starts a new transition and sends it; state 0x41 also sets flag 0x4000 |
-| `func_006F8AF0` | Within 20 units of its goal the actor sends a new transition (state 0xD when it is in state 0x41), or sends the exit transition 0xA while state 0x3F and global ... |
-| `func_006F8C00` | Once the actor's first pose has finished it returns to state 0 and sends a new transition |
-| `func_006F8C80` | Counts the timer down; when it runs out, sets event flag 0x5D, starts pose 0x65C in state 8 and sends a new transition |
-| `func_006F8D40` | Starts pose 0x654 in state 8 at a fixed spot while the first pose is not running |
+| `func_006F8330` | State 5 (File 1's set_no_hit_timer_and_restore_saved_pose): makes the character impossible to hit (no-hit timer 0xFF) and restores its saved pose step by step |
+| `func_006F8340` | State 6 (File 1's Npc_StepRoomTransfer): walks the character along its route into the next room |
+| `func_006F8350` | State 3 (File 1's step_wait_for_life_to_settle): waits for the character's life to settle |
+| `func_006F8360` | State 7 (File 1's step_conversation_turn_with_cycle): runs the character's conversation turn |
+| `func_006F8370` | State 4 (File 1's Npc_StepDead), a dead character: does nothing |
+| `func_006F8730` | File 2's Job_AdvanceNpcStep: moves a scripted character on to the next phase of its job (unk1168) and clears the phase's step counters |
+| `func_006F8750` | One phase of a File 2 scripted character's job (room 0x3F or 0x41, 63 or 65); nothing in our C names it yet (its phase table is still assembly) |
+| `func_006F8AF0` | One phase of a File 2 scripted character's job (room 0x3F or 0x41, 63 or 65); nothing in our C names it yet (its phase table is still assembly) |
+| `func_006F8C00` | One phase of a File 2 scripted character's job (room 0x3F or 0x41, 63 or 65); nothing in our C names it yet (its phase table is still assembly) |
+| `func_006F8C80` | One phase of a File 2 scripted character's job (room 0x3F or 0x41, 63 or 65); nothing in our C names it yet (its phase table is still assembly) |
+| `func_006F8D40` | One phase of a File 2 scripted character's job (room 0x3F or 0x41, 63 or 65); nothing in our C names it yet (its phase table is still assembly) |
 | `Npc_WalkFixedRoute` | Until the global flag 0x10 is set, walks the actor along six fixed points, to the nearest one when its way is blocked, and on to action 0xD at the end; with ... |
-| `func_006F91F0` | Waits for the global flag 0x10 (set once the actor passes z 6300), then plays its scripted step 0xAD and sends a new transition 0xA |
-| `func_006F92F0` | The same wait for global flag 0x10 without the transition: it returns the actor to state 0 |
-| `func_006F93C0` | Starts a fresh transition and sends it when the actor is more than 40 units from the point it saved |
-| `func_006F9940` | Returns 1 |
+| `func_006F91F0` | One phase of a File 2 scripted character's job (room 0x3F or 0x41, 63 or 65); nothing in our C names it yet (its phase table is still assembly) |
+| `func_006F92F0` | One phase of a File 2 scripted character's job (room 0x3F or 0x41, 63 or 65); nothing in our C names it yet (its phase table is still assembly) |
+| `func_006F93C0` | One phase of a File 2 scripted character's job (room 0x3F or 0x41, 63 or 65); nothing in our C names it yet (its phase table is still assembly) |
+| `func_006F9940` | Answers whether bit 0x800 of the character's byte at 0x54B (its motion kind) is clear |
 
 Drafts that do not match the game yet: `func_006F89F0`.
 
@@ -82,8 +82,8 @@ Drafts that do not match the game yet: `func_006F89F0`.
 
 | Function | What it does |
 |---|---|
-| `Npc_IsAtScriptGoal` | Tells whether the actor is within 20 units of its script goal (0x1124) |
-| `Npc_AtGoalOrFlag20000` | Tells whether the actor has reached its script position or global flag 0x20000 is set |
+| `Npc_IsAtScriptGoal` | Answers 1 when the character is within 20 game units of its script goal |
+| `Npc_AtGoalOrFlag20000` | Answers 1 when test_near_script_position passes or event flag 0x11 is set |
 
 ### [scripted_jobs_walk_f2.c](scripted_jobs_walk_f2.c)
 
@@ -91,10 +91,10 @@ Drafts that do not match the game yet: `func_006F89F0`.
 
 | Function | What it does |
 |---|---|
-| `func_006F80B0` | Per-frame update of an NPC: the handler of its state, its common resources and pose, then the messages about it |
-| `func_006F8380` | While the NPC is well, runs its own step and its conversation turn; otherwise sets its state (3 hurt, 4 dead, with event flag 0x50 and its health cleared) and ... |
-| `func_006F8DE0` | Sets bit 0 of the actor's flags at 0x546 |
-| `Npc_LetGoOfPlayerF2` | Has the NPC stop following player unk103E - 1 (state 0) once the two are in different rooms; returns 1 |
-| `refresh_script_target_cooldown_8` | Looks for the player the NPC follows, at most once in eight frames after a change; returns whether it has one |
+| `func_006F80B0` | Runs every frame for a computer-run character: File 2's NPC pool (still in assembly) gives it as the update by NPC model, as File 1 does ScriptedNpc_Update |
+| `func_006F8380` | State 2 of func_006F80B0, every frame: while the character lives it runs its job step (Npc_RunRoomStep) and its conversation turn |
+| `func_006F8DE0` | Lets the character pass through walls for this frame (bit 0 of its move flags) |
+| `Npc_LetGoOfPlayerF2` | Stops the character following its player (number unk103E - 1) once the two are in different rooms: it goes back to state 0 and follows no one |
+| `refresh_script_target_cooldown_8` | On the machine that runs the character: looks for the player it should follow, at most once every 8 frames (about a quarter of a second) after a change, and ... |
 
 Made by `tools/signs.py`.

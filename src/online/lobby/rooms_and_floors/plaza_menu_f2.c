@@ -1,6 +1,10 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > plaza_menu_f2.c */
-/* NETWK.BIN, File 2: the menu shown inside a plaza: one row for each lobby to enter, then the received mail, friends,
-   players, user search, shared menu and personal data pages (PlazaMenu_TakeChoice), and its widgets. */
+/* NETWK.BIN, File 2: the menu shown inside a plaza: one row for each lobby to enter (six at most), then the received
+   mail, friends, players, user search, the menu screen and personal data (PlazaMenu_TakeChoice), its widgets, and the
+   friend marks. A widget is a record in the lobby's pool of on-screen helpers; its task runs every frame while it is
+   up.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
@@ -19,10 +23,12 @@ s32 find_first_name_row(NetF2Friend *, s32, F2Mark *);
 s32 FriendTimers_Find(F2Mark *, NetF2Friend *);
 void PlazaMenu_DrawPlayerCounts(NetWidget *w);
 
-/* Takes the menu choice: row 0 asks the server to enter the first lobby; the other lobby rows go to
-   LobbyListScreen_Open; the rows after them open the mailbox, the friends page, the players page, the user search,
-   the menu screen or the personal data.
-   File 2 only. */
+/* Acts on the plaza menu's choice: row 0 asks the server to enter the first lobby (step 4); the other lobby rows open
+   that lobby's list (LobbyListScreen_Open); the six rows after them open the mailbox, the friends page, the players
+   page, the user search, the menu screen or the personal data. Runs when the player confirms a row.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void PlazaMenu_TakeChoice(NetF2Work *w) {
     s32 n;
 
@@ -32,6 +38,7 @@ void PlazaMenu_TakeChoice(NetF2Work *w) {
         w->step3 = 0;
         return;
     }
+    /* How many lobby rows there are (six at most). */
     n = gLobbyCount[0];
     if (n > 6) {
         n = 6;
@@ -42,6 +49,7 @@ void PlazaMenu_TakeChoice(NetF2Work *w) {
         LobbyListScreen_Open(w);
     } else {
         w->unk1046 = w->menuCursor;
+        /* The rows after the lobbies. */
         switch (w->menuCursor - n) {
         case 0:
             Mailbox_Open(w);
@@ -65,8 +73,11 @@ void PlazaMenu_TakeChoice(NetF2Work *w) {
     }
 }
 
-/* Builds the floor menu's widgets.
-   File 2 only. */
+/* Makes the plaza menu's widgets: three for the player counts, the menu rows' cursor, two panels, two list cursors, the
+   twelve tabs, the heading (5), the clock and the dark backing. Runs when the plaza menu opens.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void PlazaMenu_Build(NetF2Work *w) {
     s32 i;
     NetWidget *t;
@@ -92,14 +103,14 @@ void PlazaMenu_Build(NetF2Work *w) {
         }
         t->inUse = 1;
         t->task = Panel_Setup;
-        t->unk3 = i;
+        t->index = i;
     }
     t = allocate_first_free_overlay_callback();
     if (t == NULL) {
         return;
     }
     t->inUse = 1;
-    t->unk3 = 1;
+    t->index = 1;
     t->task = LobbyList_DrawCursor;
     t = allocate_first_free_overlay_callback();
     if (t == NULL) {
@@ -114,15 +125,18 @@ void PlazaMenu_Build(NetF2Work *w) {
         }
         t->inUse = 1;
         t->task = PlazaMenu_DrawLobbyTab;
-        t->unk3 = i;
+        t->index = i;
     }
     spawn_room_header_widget(5);
     spawn_clock_widget();
     enable_special_black_overlay_pass();
 }
 
-/* Widget task: the first widget prints the plaza's two player counts, the second is shown on screens 2 and 14.
-   File 2 only. */
+/* Widget task: widget 0 draws the plaza's two player counts and the chat rows; widget 1 shows picture 0x37 on screens 2
+   and 14 while the chat line does not have the focus. Runs every frame while the plaza menu is up; step 2 removes it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void PlazaMenu_DrawPlayerCounts(NetWidget *w) {
     char buf[92];
     s32 k;
@@ -130,6 +144,7 @@ void PlazaMenu_DrawPlayerCounts(NetWidget *w) {
 
     switch (w->step) {
     case 0:
+        /* Step 0 runs on into step 1, every frame. */
         w->step++;
     case 1:
         k = w->channel;
@@ -157,10 +172,13 @@ void PlazaMenu_DrawPlayerCounts(NetWidget *w) {
     }
 }
 
-/* Widget task of the menu's tabs. Tabs 0 to 5 are the lobby rows: tab 0 shows the first lobby's player count, tabs 1
-   to 5 the row's scenario name or ???. Once a room number is set, the picked lobby's tab gets another picture and no
-   text. Tab 6 shows whether there is received mail; tabs 7 to 11 are only drawn.
-   File 2 only. */
+/* Widget task of the menu's twelve tabs. Tabs 0 to 5 are the lobby rows: tab 0 shows the first lobby's player count,
+   tabs 1 to 5 the row's scenario name or ???. Once a room number is set, the chosen lobby's tab moves and gets another
+   picture. Tab 6 shows whether there is unread mail (picture 0x10A, else 0x109); tabs 7 to 11 are only drawn. Runs
+   every frame while the plaza menu is up.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void PlazaMenu_DrawLobbyTab(NetWidget *w) {
     char buf[64];
     s32 i;
@@ -168,14 +186,16 @@ void PlazaMenu_DrawLobbyTab(NetWidget *w) {
 
     switch (w->step) {
     case 0:
+        /* Step 0: its place and picture; runs on into step 1. */
         w->step++;
         w->inUse = 1;
         w->drawn = 1;
-        w->x = f2_D_005E8170[w->unk3][0];
-        w->y = f2_D_005E8172[w->unk3][0];
-        w->pic = D_005E81D0[w->unk3];
+        w->x = f2_D_005E8170[w->index][0];
+        w->y = f2_D_005E8172[w->index][0];
+        w->pic = D_005E81D0[w->index];
     case 1:
-        if (w->unk3 == 6) {
+        /* The mail tab: lit while a mail is unread. */
+        if (w->index == 6) {
             for (i = 0, n = 0; i < D_0062EBB0[0]; i++) {
                 if ((u8)((NetF2Work *)gNetFront)->line[i].unread != 0) {
                     n++;
@@ -187,17 +207,18 @@ void PlazaMenu_DrawLobbyTab(NetWidget *w) {
                 w->pic = 0x109;
             }
         }
-        if (w->unk3 < 6) {
-            if (gLobbyRowScenarios[w->unk3] != 0xFF && gLobbyRowScenarios[w->unk3] != 0) {
-                if (gLobbyFloor[0] != 0 && gLobbyArea[0] - 1 == w->unk3) {
-                    w->x = D_005E8208[w->unk3] + 6;
+        /* A lobby tab: open (with a scenario), chosen, or closed. */
+        if (w->index < 6) {
+            if (gLobbyRowScenarios[w->index] != 0xFF && gLobbyRowScenarios[w->index] != 0) {
+                if (gLobbyFloor[0] != 0 && gLobbyArea[0] - 1 == w->index) {
+                    w->x = D_005E8208[w->index] + 6;
                     w->y = 0x146;
-                    w->pic = D_005E81F8[w->unk3];
+                    w->pic = D_005E81F8[w->index];
                 } else {
-                    w->x = f2_D_005E8170[w->unk3][0];
-                    w->y = f2_D_005E8172[w->unk3][0];
-                    w->pic = D_005E81D0[w->unk3];
-                    if (w->unk3 == 0) {
+                    w->x = f2_D_005E8170[w->index][0];
+                    w->y = f2_D_005E8172[w->index][0];
+                    w->pic = D_005E81D0[w->index];
+                    if (w->index == 0) {
                         /* match: the floor read again through a pointer; a plain gLobbyFloor[0] reuses the first load
                            */
                         if (*(u8 *)&gLobbyFloor[0] != 0) {
@@ -207,26 +228,27 @@ void PlazaMenu_DrawLobbyTab(NetWidget *w) {
                             ui_draw_set_size(0x12);
                             ui_draw_set_color(0);
                             sprintf(buf, f2_D_005F8E08, D_0062B672[0]);
-                            draw_lobby_text(D_005E8218[w->unk3], 0x172, 0, buf);
+                            draw_lobby_text(D_005E8218[w->index], 0x172, 0, buf);
                         }
                     } else {
                         ui_draw_set_size(0x12);
                         ui_draw_set_color(0);
-                        if (gLobbyArea[0] - 1 != w->unk3) {
-                            draw_lobby_text(D_005E8218[w->unk3], 0x172, 0, func_001C1EC0(gLobbyRowScenarios[w->unk3]));
+                        if (gLobbyArea[0] - 1 != w->index) {
+                            draw_lobby_text(D_005E8218[w->index], 0x172, 0,
+                                            func_001C1EC0(gLobbyRowScenarios[w->index]));
                         } else {
-                            draw_lobby_text(D_005E8218[w->unk3], 0x172, 0, f2_D_005F8E10);
+                            draw_lobby_text(D_005E8218[w->index], 0x172, 0, f2_D_005F8E10);
                         }
                     }
                 }
             } else {
-                w->x = D_005E8208[w->unk3];
+                w->x = D_005E8208[w->index];
                 w->y = 0x145;
-                w->pic = D_005E81E8[w->unk3];
-                if (w->unk3 != 0) {
+                w->pic = D_005E81E8[w->index];
+                if (w->index != 0) {
                     ui_draw_set_size(0x12);
                     ui_draw_set_color(0);
-                    draw_lobby_text(D_005E8218[w->unk3], 0x172, 0, f2_D_005F8E10);
+                    draw_lobby_text(D_005E8218[w->index], 0x172, 0, f2_D_005F8E10);
                 }
             }
         }
@@ -234,30 +256,37 @@ void PlazaMenu_DrawLobbyTab(NetWidget *w) {
     }
 }
 
-/* Moves the friend marks to their friend's new place in the list and gives new friends a mark.
+/* Moves the friend marks (50, each with its own frame count) to their friend's new place in the friend list, drops the
+   marks of friends no longer there, and gives each new friend a mark. Runs when the friend list changes (after a save).
+   Name: worked out from what it does.
+
    @bug: spins for ever when a new friend's place already holds a mark.
-   File 2 only. */
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void FriendMarks_Update(NetF2Friend *list) {
     s32 i;
     s32 j;
     NetF2Friend *f;
 
+    /* Move or drop each mark. */
     for (i = 0; i < 50; i++) {
-        F2Mark *t = &f2_D_006AE420[i];
+        F2Mark *t = &gFriendTimers[i];
 
         if (t->on != 0) {
             j = find_first_name_row(list, 50, t);
             if (j == -1) {
                 memset(t, 0, sizeof(F2Mark));
             } else if (i != j) {
-                memcpy(&f2_D_006AE420[j], t, sizeof(F2Mark));
+                memcpy(&gFriendTimers[j], t, sizeof(F2Mark));
                 memset(t, 0, sizeof(F2Mark));
             }
         }
     }
+    /* A mark for each friend that has none. */
     for (i = 0, f = list; i < 50; i++, f++) {
-        if (f->id[0] != 0 && FriendTimers_Find(f2_D_006AE420, f) == -1) {
-            F2Mark *t = &f2_D_006AE420[i];
+        if (f->id[0] != 0 && FriendTimers_Find(gFriendTimers, f) == -1) {
+            F2Mark *t = &gFriendTimers[i];
             s8 *on = &t->on;
 
             if (*on != 0) {

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > dnas > dnas_glue.c */
 /* Source: decompiled for this project from the game's code; no donor.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* netdnas: small pieces around the DNAS library's socket and IOP code. */
 
 #ifdef VERSION_F2
@@ -33,21 +34,21 @@ extern s32 sceNetGlueAbortResolver(s32 id);
 extern s32 sceNetGlueShutdown(s32 fd, s32 how);
 extern s32 sceSifRebootIop(const char *img);
 extern s32 func_006C9628(s32 a);
-extern s32 func_006CA340(void);
-extern void func_006CA3B8(void);
+extern s32 dnasnet_StartTimeout(void);
+extern void dnasnet_StopTimeout(void);
 extern void func_006FD900(s32 a);
 extern void func_006FDD58(s32 a);
 extern s32 func_007338B0(s32 a);
 
-/* Empty.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Does nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void func_006CD690(void) {
 }
 
-/* Gives up one use of the semaphore D_0078BB18 and deletes it after the last.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Counts one user fewer of a shared lock in the disc check library, and deletes the lock when the last user is gone.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void func_006C9900(void) {
     D_00754870--;
     if (D_00754870 == 0) {
@@ -55,9 +56,10 @@ void func_006C9900(void) {
     }
 }
 
-/* Aborts what the connection is doing: the socket's call, or the resolver's when D_00754900 can be taken.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Breaks off what the disc check's network connection is doing: a server-name lookup if one is running, otherwise the
+   send or receive. Out: the network layer's result.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006CB818(void) {
     s32 r;
 
@@ -69,11 +71,12 @@ s32 func_006CB818(void) {
     return r;
 }
 
-/* Closes the connection, its SSL channel first, with the stall timer running.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Closes the disc check's connection to Sony's server: the secure (SSL) layer first, then the network socket. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006CB5F8(void) {
-    s32 timer = func_006CA340();
+    /* A time limit runs while it closes, and is cancelled at the end. */
+    s32 timer = dnasnet_StartTimeout();
 
     if (D_00754908 != 0) {
         if (D_00754910 != 0) {
@@ -88,14 +91,15 @@ s32 func_006CB5F8(void) {
     }
     D_007548F8 = 0;
     if (timer >= 0) {
-        func_006CA3B8();
+        dnasnet_StopTimeout();
     }
     return 0;
 }
 
-/* Reboots the IOP with the image img when func_007338B0 answers 1 for it; returns the reboot's result, else 0.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Restarts the second processor from a given file of system programs, if func_007338B0 accepts the file. In: `img`,
+   the file. Out: the restart's result, or 0 when it was not done.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_00732FA8(const char *img) {
     s32 r = 0;
 
@@ -108,9 +112,9 @@ s32 func_00732FA8(const char *img) {
     return r;
 }
 
-/* Sets the word at 0x28 of a to 1.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Sets one switch in a record to 1 (the eleventh number). What the switch does is not shown here.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void func_00713388(s32 *a) {
     a[10] = 1;
 }

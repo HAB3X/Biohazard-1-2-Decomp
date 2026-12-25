@@ -2,6 +2,9 @@
 /* BOTH GAMES | libraries > cri > adx > adxf_0_adxf_CloseSjStm.c */
 /* CRI ADXF: freeing the stream joint of a read.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
+   Words used here: a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
+   (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define adxf_dcache_sw adxf_ocbi_fg
 #include "cri/cri_adxf.h"
@@ -32,7 +35,9 @@ struct AdxfHandle {
 
 extern int adxf_dcache_sw;
 
-/* Frees the stream joint ADXF_ReadNw32 made; a joint of the caller's stays.
+/* Frees the temporary pipe a memory read made. A pipe the caller supplied is left alone.
+   ADXF_Stop and adxf_ExecOne call it when a read ends.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c adxf_CloseSjStm

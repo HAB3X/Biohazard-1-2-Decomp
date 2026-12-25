@@ -20,7 +20,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [fp_bit.c](fp_bit.c) | Both games | `__pack_f` |
 | [libgcc.c](libgcc.c) | Both games | `SoftFloat_UnpackFloat`, `SoftFloat_UnpackDouble` |
 | [libgcc_f2.c](libgcc_f2.c) | File 2 only | `sdfUnpackFloat`, `sdfUnpackDouble` |
-| [libgcc_2.c](libgcc_2.c) | Both games | `SoftFloat_IntToDouble`, `Math_AcosKernel`, `Math_Atan2Kernel` |
+| [libgcc_2.c](libgcc_2.c) | Both games | `SoftFloat_IntToDouble`, `__ieee754_acosf`, `__ieee754_atan2f` |
 | [libgcc_11ACF8.c](libgcc_11ACF8.c) | Both games |  |
 | [libgcc_11ACF8_port.c](libgcc_11ACF8_port.c) | Both games | `Libgcc_Floatdidf` |
 | [libgcc_11B888.c](libgcc_11B888.c) | Both games | `SoftFloat_S64ToFloat`, `__fixunsdfdi` |
@@ -28,7 +28,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [libgcc_11E950_1.c](libgcc_11E950_1.c) | Both games | `Math_RemPio2` |
 | [libgcc_11FBF8.c](libgcc_11FBF8.c) | Both games | `Math_CosKernel`, `Math_SinKernel` |
 | [libgcc_119F58.c](libgcc_119F58.c) | Both games | `__muldi3` |
-| [libgcc_port.c](libgcc_port.c) | Both games | `func_0011BA88` |
+| [libgcc_port.c](libgcc_port.c) | Both games | `__fixdfdi` |
 | [moddi3.c](moddi3.c) | Both games | `__moddi3` |
 | [run6_donor_fixunssfdi.c](run6_donor_fixunssfdi.c) | Both games | `__fixunssfdi` |
 

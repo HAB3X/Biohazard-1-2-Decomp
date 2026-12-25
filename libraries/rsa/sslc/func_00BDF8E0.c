@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_NAME_get_entry: the name entry at an index, or null.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDF8E0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/stack.h"
 #include "nethttp/sslc/asn1.h"
@@ -21,6 +22,9 @@ typedef struct X509_name_st {
     unsigned char reserved_0008[16];
 } X509_NAME;
 
+/* Gives the part of a certificate name at a given place. Out: the part, or nothing for a bad place.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDF8E0.c func_00BDF8E0
 X509_NAME_ENTRY *X509_NAME_get_entry(X509_NAME *name, int loc) {
     if (((name == ((void *)0)) || (name->entries->num <= loc)) || (loc < 0)) {

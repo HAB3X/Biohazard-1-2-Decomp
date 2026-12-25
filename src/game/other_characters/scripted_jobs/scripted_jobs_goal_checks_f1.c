@@ -1,5 +1,7 @@
 /* FILE 1 ONLY | game > other characters > scripted jobs > scripted_jobs_goal_checks_f1.c */
-/* GAME.BIN (File 1 only): small functions of the actors, rooms and scripts. */
+/* Two tests of a scripted job: is the character at its goal, or near its place.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -13,14 +15,20 @@ f32 Char_GetDistance(u8 *o, f32 *pos);
 
 
 
-/* Tells whether the actor is within 20 units of its script goal (0x1124).
-   File 1 only. */
+/* Answers 1 when the character is within 20 game units of its script goal. Npc_StepScriptedJob (scripted_jobs.c)
+   calls it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Npc_IsAtScriptGoal(u8 *o) {
     return Char_GetDistance(o, (f32 *)(o + 0x1124)) < 20.0f;
 }
 
-/* Tells whether the actor has reached its script position or global flag 0x20000 is set.
-   File 1 only. */
+/* Answers 1 when test_near_script_position passes or event flag 0x11 is set. Npc_StepScriptedJob (scripted_jobs.c)
+   calls it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Npc_AtGoalOrFlag20000(void *o) {
     if (test_near_script_position(o)) {
         return 1;

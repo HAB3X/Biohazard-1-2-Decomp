@@ -1,14 +1,17 @@
 // cc: ee-gcc2.96 -O1 -G0
 /* FILE 2 ONLY | libraries > cri > not identified > obj_0015ACA0.gcc_o1_3_f2.c */
 /* File 2's memory card library (libmc2): reading a cluster through the cache.
-   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/cvfs/obj_0015ACA0.gcc_o1.c. */
+   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/cvfs/obj_0015ACA0.gcc_o1.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 int func_00187250(int port, char *buf, int cluster);
 
-/* Reads one cluster of the card's file area into buf, from the cluster cache when it is there.
+/* Reads one block of a memory card's file area, by passing straight on to func_00187250. In: `port`, the slot; `buf`;
+   `cluster`, the block.
    Games: File 2 only.
    Versions: Japanese. */
-// src: DMC3 src/lib/cri/cvfs/obj_0015ACA0.gcc_o1.c func_0015ACD0
+// src: DMC3 src/lib/cri/cvfs/obj_0015ACA0.gcc_o1.c func_0015ACD0 (the same bytes as this function, under the donor's name)
 int func_00187390(int port, char *buf, int cluster) {
     int result;
     result = func_00187250(port, buf, cluster);

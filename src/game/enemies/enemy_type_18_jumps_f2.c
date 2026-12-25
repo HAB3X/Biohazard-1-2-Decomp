@@ -35,7 +35,7 @@ void Enemy18_StepJump(ActorF2 *o) {
         o->noFloor = 1;
         Vec3_Add(o->pos, o->pos, &o->unkD18);
         Actor_AdvanceMotionTracks((ActorF2 *)o, o->unkC5C);
-        if ((s8)func_0065B0A0(o) != 0 && o->motionTracks >= o->unk1EC) {
+        if ((s8)Enemy18_FallAndLand(o) != 0 && o->motionTracks >= o->unk1EC) {
             o->act[2]++;
         }
         break;
@@ -78,7 +78,7 @@ void Enemy18_StepJumpAtTarget(ActorF2 *o) {
         o->noFloor = 1;
         Vec3_Add(o->pos, o->pos, &o->unkD18);
         Actor_AdvanceMotionTracks((ActorF2 *)o, o->unkC5C);
-        if ((s8)func_0065B0A0(o) != 0 && o->motionTracks >= o->unk1EC) {
+        if ((s8)Enemy18_FallAndLand(o) != 0 && o->motionTracks >= o->unk1EC) {
             o->act[2]++;
         } else if ((s8)Enemy_HasTouchedCharacter(o) != 0 && (s8)Enemy18_ClaimTargetSide(o) != 0) {
             o->contactFlags |= 1;
@@ -180,11 +180,11 @@ void Enemy18_StepJumpToSide(ActorF2 *o) {
         o->noFloor = 1;
         Vec3_Add(o->pos, o->pos, &o->unkD18);
         Actor_AdvanceMotionTracks((ActorF2 *)o, o->unkC5C);
-        if ((s8)func_0065B0A0(o) != 0 && o->motionTracks >= o->unk1EC) {
+        if ((s8)Enemy18_FallAndLand(o) != 0 && o->motionTracks >= o->unk1EC) {
             o->act[2]++;
         } else if (--o->timer0 >= 0) {
             ClearBytes(&next, 12);
-            o->rot[1] += S16_ClampAbs(o->unkBF4, 0x889);
+            o->rot[1] += S16_ClampAbs(o->targetAngle, 0x889);
             if (o->unk5 == 0) {
                 frames = o->unk1EC;
             } else {

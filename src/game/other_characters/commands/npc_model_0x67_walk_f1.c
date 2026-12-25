@@ -1,6 +1,8 @@
 /* FILE 1 ONLY | game > other characters > commands > npc_model_0x67_walk_f1.c */
 /* A draft of Npc67_WalkToSpot (File 1), the walk phase of NPC model 0x67's room script (npc_models_0x65_0x67.c). It
-   is under NON_MATCHING with the line on what differs; the original assembly still builds. */
+   is under NON_MATCHING with the line on what differs; the original assembly still builds.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "savedtarget.h"
@@ -31,13 +33,14 @@
 
 extern RouteSpot D_006FD8E0;    /* the fixed scenario position it walks to */
 void Npc67_AdvancePhase(Npc *n);
-/* Walks the character to a fixed position of the scenario; within 20 units it turns, starts motion 0xD and advances its
-   scenario sequence.
-   File 1 only. */
-/* REG-ONLY, 18 words off, confidence high: asm read in full; 71 against 70 instructions, the original keeps the
-   character in a saved register across the motion switch; next: write the motion switch as a static function shared
-   with 0x690380
-   File 1 only. */
+/* Phase 1 of NPC model 0x67's room 0x16 scene, every frame: the character walks to a fixed place (D_006FD8E0);
+   within 20 game units it turns to 0x5780 (about 123 degrees; 0x10000 is a full turn), plays way 0xD and the scene
+   moves on. Not finished: a first draft that does not rebuild the original yet (71 instructions for 70: the original
+   keeps the character in a saved register across the way change; next: share the way change with 0x690380 as a
+   static function), so the game uses the original's code.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 #ifdef NON_MATCHING
 void Npc67_WalkToSpot(RouteNpc *n) {
     RouteSpot goal = D_006FD8E0;

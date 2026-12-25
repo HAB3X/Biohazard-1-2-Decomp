@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > items > item actions > item_actions_4.c */
-/* Giving, taking and swapping items between characters and the room. */
+/* Using an item on a character from the item screen, and taking an item into the hand.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -28,10 +31,20 @@ char *Item_CopyRejectionText(s32 slot);
 s32 Char_ItemActionBlocked(DrawObjFull *o, u8 what);
 s32 ItemSlot_LacksFlag1(DrawObjFull *o, u8 slot);
 
-/* Uses item slot of o on p from the item screen, remembers it, and shows the message that tells whether it worked.
-   Returns the effect's result. In File 2 three items (0x3201, 0x2B02, 0x2CF4) that it cannot use take the "used" mark
-   off again.
-   Both games. */
+/* The item screen's "use" on a character: character o uses the item in slot on character p (itself or a partner),
+   notes the use for the other players' machines (event 0x10) and shows a message for 120 frames (4 seconds at 30
+   a second).
+
+   In: slot, the item; o, the user; p, the one it is used on. Out: Item_UseOnCharacter's answer: 0 it could not be used
+   (the message says why), 1 or 2 it worked (the message names the item, except for action 7 of the item's list).
+
+   How the games differ: in File 2, three items that cannot be used this way (kinds 0x3201, 0x2B02, 0x2CF4) take the
+   "used" note off again, and the reason comes from File 2's own text function.
+   Runs when the player uses an item on a character from the item screen.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 s8 ItemScreen_UseOnCharacter(s32 slot, DrawObjFull *o, DrawObjFull *p) {
     s8 r = Item_UseOnCharacter(slot, p);
 
@@ -75,8 +88,18 @@ s8 ItemScreen_UseOnCharacter(s32 slot, DrawObjFull *o, DrawObjFull *p) {
     return r;
 }
 
-/* Starts action 1 step 0x2F with the chosen item when the item's type and o's state allow it. Always returns 1.
-   Both games. */
+/* The item screen's "equip" action: character o takes the chosen item into its hand (action 1, step 0x2F,
+   Char_StepTakeInHand in File 2's step table) and plays the draw sound when the item was not already in hand. Nothing
+   happens when o is busy, when the item cannot be held (it has flag 1), when o's status forbids it, or when o is
+   already taking an item.
+   Out: always 1 (the item screen action is over).
+
+   How the games differ: the status bits that forbid it differ (0x1B8 in File 1, 0x168 in File 2).
+   Runs when the player picks "equip" on the item screen (from the action table).
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 Char_StartItemStep2F(DrawObjFull *o, u8 *m) {
     if (Char_ItemActionBlocked(o, 1)) {
         return 1;
@@ -90,8 +113,8 @@ s32 Char_StartItemStep2F(DrawObjFull *o, u8 *m) {
             o->act[1] = 0x2F;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_SendUpdate(o, 1);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
             if (o->handItem != o->useItem) {
                 play_bank_sound_default(6, 0);
             }

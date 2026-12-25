@@ -1,14 +1,11 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing
 /* BOTH GAMES | libraries > cri > not identified > func_0016B8C8.c */
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/middleware/cri/cri_cvfs/func_0016B8C8.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
+   The functions below compile to the same bytes as Outbreak's. The code uses Outbreak's names for them.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define D_0050E580 cvfs_devices
-#define func_0016B8C8 cvFsGetNumFiles
-#define sfmpv_IsVbvEnough isNeedDevName
 extern enum CvFsOptCode {
     CVFS_OPT_SET_CUR_VOLUME = 1,
     CVFS_OPT_ADD_VOLUME = 2,
@@ -75,29 +72,40 @@ typedef struct CvFsDevice {
 typedef struct CvFsOptPrm {
     void *prm[5];
 } CvFsOptPrm;
-extern CvFsDevice D_0050E580[32];
+extern CvFsDevice cvfs_devices[32];
 typedef unsigned int size_t;
 int func_001C83D8__as_strncmp(const char *, const char *, size_t) __asm__("strncmp");
 size_t func_001C80F0__as_strlen(const char *) __asm__("strlen");
 extern size_t func_001C80F0__as_strlen(const char *);
 extern int func_001C83D8__as_strncmp(const char *, const char *, size_t);
-extern int sfmpv_IsVbvEnough(const char *devname);
+extern int isNeedDevName(const char *devname);
 
-// src: PES6 src/middleware/cri/cri_cvfs/func_0016B8C8.c func_0016B8C8
-int func_0016B8C8(const char *devname) {
+/* Asks a device (a place files come from: the disc, or the developer's computer) how many files it holds. Nothing in
+   the game calls it. In: `devname`, the device's name. Out: the count, 0 when the device is unknown or cannot say. When
+   the name carries a device part (isNeedDevName says so), the device is asked through its general request function
+   (request 4, "how many files"); otherwise through its own file-count function.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   Games: Both games.
+   Versions: Japanese. */
+// src: PES6 src/middleware/cri/cri_cvfs/func_0016B8C8.c func_0016B8C8 (the same bytes as this function, under the donor's name)
+int cvFsGetNumFiles(const char *devname) {
     CvFsOptPrm arg;
     CvFsVtbl *vtbl;
     unsigned int len;
     int nfile;
     int i;
+    /* Look through the 32 devices for one whose name starts with the name given (only as many letters as the given
+       name has are compared). func_001C80F0__as_strlen and func_001C83D8__as_strncmp are the C library's strlen
+       ("how long is this text") and strncmp ("do these texts start alike"), named after Pro Evolution Soccer 6's
+       addresses for them. */
     nfile = 0;
     len = func_001C80F0__as_strlen(devname);
     for (i = 0; i < 32; i++) {
-        if (func_001C83D8__as_strncmp(devname, D_0050E580[i].name, len) != 0) {
+        if (func_001C83D8__as_strncmp(devname, cvfs_devices[i].name, len) != 0) {
             continue;
         }
-        vtbl = D_0050E580[i].vtbl;
-        if (sfmpv_IsVbvEnough(devname) != 0) {
+        vtbl = cvfs_devices[i].vtbl;
+        if (isNeedDevName(devname) != 0) {
             if ((vtbl != 0) && (vtbl->opt_fn1 != 0)) {
                 arg.prm[1] = (void *)devname;
                 nfile = vtbl->opt_fn1(&arg, CVFS_OPT_GET_NUM_FILES, 0, 0);

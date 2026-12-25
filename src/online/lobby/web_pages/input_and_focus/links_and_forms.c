@@ -1,15 +1,20 @@
 // cc: mwcps2-3.0b38-030307 -O4,s -str readonly
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > input and focus > links_and_forms.c */
-/* NETWK.BIN: what a click on the page does once Page_Click has found the item: choosing from an open list, following a
-   link, sending a form, and acting on the reply of a data page.
+/* NETWK.BIN: what happens when the player clicks something on a lobby web page, once Page_Click has found what is under
+   the pointer: choosing from an open drop-down list, following a link, sending a form (the boxes and buttons the player
+   fills in), and acting on the answer of a data page.
 
    Select_ListClick is a click on an open drop-down list. Link_Follow follows a link, the portal's own mmbb:// commands
-   first. Form_Submit sends the form a button belongs to, as a GET address or a POST. Portal_HandleData acts on a data
-   page's reply. Page_Click and Form_Reset, which belong with them, are in scrolling_and_pointer.c.
+   first (the portal is Capcom's sign-up and log-in site; its pages hand the game data, the "MMBB data"). Form_Submit
+   sends the form a button belongs to. Portal_HandleData acts on a data page's answer. Page_Click and Form_Reset, which
+   belong with them, are in scrolling_and_pointer.c.
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/page_input.c, with Outbreak's differences.
 
-   The names are that project's; a #define gives the one the game's symbol lists use. */
+   The names are that project's; a #define gives the one the game's symbol lists use.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #define Browser_Move move_page_by_pad
 
 #include "capcom/common_9.h"
@@ -31,11 +36,18 @@
 
 /* The two games' copies of Select_ListClick differ all through, so each has its own. */
 #ifdef VERSION_F2
-/* A click while drop-down list i is open. A click on the list's scroll bar (its arrows, its track or its thumb) keeps
-   the list open and returns i, and places the thumb again after a page move. A click on an option chooses it: its text
-   and index go to the list's field, the pointer goes back to the field, the list closes and 0 is returned. A click
-   outside the list closes it (0).
-   File 2 only. */
+/* A click while drop-down list i is open. A click on the list's scroll bar (its arrows, the track either side of the
+   thumb, or the thumb, the part you drag) keeps the list open, scrolls it and returns i. A click on an option chooses
+   it: its text and number go to the list's field, the pointer goes back to the field, the list closes and 0 is
+   returned. A click outside the list closes it (0). The list opens upwards when there is no room below its field.
+   Name: from Monster Hunter 2's decomp.
+
+   How the games differ: File 2's copy is this one. It shows the scroll bar only when the list has more options than
+   fit, places the thumb again after a page move, counts the edges of each part as inside it, and brings the pointer
+   back to the field after a choice.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: MH2 Select_ListClick (mh2-decomp, CC0): src/lobby/page_input.c
 s32 Select_ListClick(s32 i) {
     BrowserObj *select;
@@ -52,12 +64,16 @@ s32 Select_ListClick(s32 i) {
     fieldTop = select->y - (f32)gBrowserState->y;
     right = left + select->w;
     pointerX = (f32)gBrowserSub->cursorX;
+    /* Left or right of the list: close it. */
     if (pointerX <= left || pointerX >= right) {
         gBrowserSub->listCount = 0;
         return 0;
     }
+    /* The scroll bar (the 16 pixels on the right), when the list is longer than fits: */
     if (gBrowserSub->listCount > DROPLIST_ROWS && pointerX > right - 16.0f && pointerX < right) {
+        /* A list that opens upwards; its parts from the top down follow. */
         if (gBrowserSub->listUp != 0) {
+            /* The up arrow: one option up. */
             if ((f32)gBrowserSub->cursorY < fieldTop - 162.0f && (f32)gBrowserSub->cursorY > fieldTop - 180.0f) {
                 if (gBrowserSub->listTop > 1) {
                     Browser_Move(0, -1, BMOVE_LIST_UP);
@@ -66,6 +82,7 @@ s32 Select_ListClick(s32 i) {
                 }
                 return i;
             }
+            /* The track above the thumb: one page up, and place the thumb again. */
             if ((f32)gBrowserSub->cursorY >= fieldTop - 162.0f &&
                 (f32)gBrowserSub->cursorY <= fieldTop + gBrowserSub->thumbTop - 180.0f) {
                 if (gBrowserSub->listTop - DROPLIST_PAGE <= 0) {
@@ -80,10 +97,12 @@ s32 Select_ListClick(s32 i) {
                 gBrowserSub->dragOfs = gBrowserSub->cursorY - gBrowserSub->thumbTop;
                 return i;
             }
+            /* The thumb: nothing more. */
             if ((f32)gBrowserSub->cursorY > fieldTop + gBrowserSub->thumbTop - 180.0f &&
                 (f32)gBrowserSub->cursorY < fieldTop + gBrowserSub->thumbBottom - 180.0f) {
                 return i;
             }
+            /* The track below the thumb: one page down. */
             if ((f32)gBrowserSub->cursorY >= fieldTop + gBrowserSub->thumbBottom - 180.0f &&
                 (f32)gBrowserSub->cursorY <= fieldTop - 20.0f) {
                 gBrowserSub->listTop += DROPLIST_PAGE;
@@ -97,6 +116,7 @@ s32 Select_ListClick(s32 i) {
                 gBrowserSub->dragOfs = gBrowserSub->cursorY - gBrowserSub->thumbTop;
                 return i;
             }
+            /* The down arrow: one option down. */
             if ((f32)gBrowserSub->cursorY < fieldTop - 1.0f && (f32)gBrowserSub->cursorY > fieldTop - 20.0f) {
                 if (gBrowserSub->listCount - gBrowserSub->listTop >= DROPLIST_ROWS) {
                     Browser_Move(0, 1, BMOVE_LIST_DOWN);
@@ -106,6 +126,7 @@ s32 Select_ListClick(s32 i) {
                 return i;
             }
         } else {
+            /* A list that opens downwards: the same parts, from just under its field. */
             rowsTop = 20.0f + fieldTop;
             if ((f32)gBrowserSub->cursorY > rowsTop && (f32)gBrowserSub->cursorY < 20.0f + rowsTop) {
                 if (gBrowserSub->listTop > 1) {
@@ -156,7 +177,9 @@ s32 Select_ListClick(s32 i) {
             }
         }
     }
+    /* Not the scroll bar: find the option under the pointer (rows are 18 pixels high). */
     if (gBrowserSub->listUp != 0) {
+        /* An upward list counts its rows from the bottom; a short list has no scrolling. */
         if (gBrowserSub->listCount < DROPLIST_ROWS) {
             for (row = 0; row <= gBrowserSub->listCount; row++) {
                 if ((f32)gBrowserSub->cursorY < 20.0f + fieldTop - row * 18 &&
@@ -185,12 +208,14 @@ s32 Select_ListClick(s32 i) {
             }
             option = DROPLIST_ROWS - row;
         }
+        /* Choose it: confirm sound, its text and number into the field, the pointer back on the field. */
         play_confirm_sound();
         gBrowserSub->dlgCursor = i + gBrowserSub->listTop + option;
         PAGE_OBJ(i)->s1 = PAGE_OBJ(i + gBrowserSub->listTop + option)->s1;
         PAGE_OBJ(i)->sub = PAGE_OBJ(i + gBrowserSub->listTop + option)->tex;
         gBrowserSub->cursorY = 10.0f + (PAGE_OBJ(gBrowserSub->activeObj)->y - (f32)gBrowserState->y);
     } else {
+        /* A downward list counts its rows from the top. */
         if (gBrowserSub->listCount < DROPLIST_ROWS) {
             for (option = 0; option <= gBrowserSub->listCount; option++) {
                 if ((f32)gBrowserSub->cursorY >= 20.0f + fieldTop + option * 18 &&
@@ -216,19 +241,26 @@ s32 Select_ListClick(s32 i) {
                 return 0;
             }
         }
+        /* Choose it, as above. */
         play_confirm_sound();
         gBrowserSub->dlgCursor = i + gBrowserSub->listTop + option;
         PAGE_OBJ(i)->s1 = PAGE_OBJ(i + gBrowserSub->listTop + option)->s1;
         PAGE_OBJ(i)->sub = PAGE_OBJ(i + gBrowserSub->listTop + option)->tex;
         gBrowserSub->cursorY = 10.0f + (PAGE_OBJ(gBrowserSub->activeObj)->y - (f32)gBrowserState->y);
     }
+    /* Close the list. */
     gBrowserSub->listCount = 0;
     return 0;
 }
 #else
-/* A click while drop-down list i is open, as File 2's above, but the thumb stays where it was after a page move, the
-   edges of a part do not count as inside it, and the pointer stays where it is after a choice.
-   File 1 JP/US only. */
+/* A click while drop-down list i is open, as File 2's copy above (see there for the parts of the list).
+   Name: from Monster Hunter 2's decomp.
+
+   How the games differ: File 1's copy always has the scroll bar, leaves the thumb where it was after a page move, does
+   not count the edges of a part as inside it, and leaves the pointer where it is after a choice.
+
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 // src: MH2 Select_ListClick (mh2-decomp, CC0): src/lobby/page_input.c, with File 1's differences
 s32 Select_ListClick(s32 i) {
     BrowserObj *select;
@@ -245,12 +277,16 @@ s32 Select_ListClick(s32 i) {
     fieldTop = select->y - (f32)gBrowserState->y;
     right = left + select->w;
     pointerX = (f32)gBrowserSub->cursorX;
+    /* Left or right of the list: close it. */
     if (pointerX <= left || pointerX >= right) {
         gBrowserSub->listCount = 0;
         return 0;
     }
+    /* The scroll bar (the 16 pixels on the right): */
     if (pointerX > right - 16.0f && pointerX < right) {
+        /* A list that opens upwards; its parts from the top down follow. */
         if (gBrowserSub->listUp != 0) {
+            /* The up arrow: one option up. */
             if ((f32)gBrowserSub->cursorY < fieldTop - 162.0f && (f32)gBrowserSub->cursorY > fieldTop - 180.0f) {
                 if (gBrowserSub->listTop > 1) {
                     Browser_Move(0, -1, BMOVE_LIST_UP);
@@ -259,6 +295,7 @@ s32 Select_ListClick(s32 i) {
                 }
                 return i;
             }
+            /* The track above the thumb: one page up. */
             if ((f32)gBrowserSub->cursorY > fieldTop - 162.0f &&
                 (f32)gBrowserSub->cursorY < fieldTop + gBrowserSub->thumbTop - 180.0f) {
                 if (gBrowserSub->listTop - DROPLIST_PAGE <= 0) {
@@ -268,10 +305,12 @@ s32 Select_ListClick(s32 i) {
                 }
                 return i;
             }
+            /* The thumb: nothing more. */
             if ((f32)gBrowserSub->cursorY > fieldTop + gBrowserSub->thumbTop - 180.0f &&
                 (f32)gBrowserSub->cursorY < fieldTop + gBrowserSub->thumbBottom - 180.0f) {
                 return i;
             }
+            /* The track below the thumb: one page down. */
             if ((f32)gBrowserSub->cursorY > fieldTop + gBrowserSub->thumbBottom - 180.0f &&
                 (f32)gBrowserSub->cursorY < fieldTop - 20.0f) {
                 gBrowserSub->listTop += DROPLIST_PAGE;
@@ -280,6 +319,7 @@ s32 Select_ListClick(s32 i) {
                 }
                 return i;
             }
+            /* The down arrow: one option down. */
             if ((f32)gBrowserSub->cursorY < fieldTop - 1.0f && (f32)gBrowserSub->cursorY > fieldTop - 20.0f) {
                 if (gBrowserSub->listCount - gBrowserSub->listTop >= DROPLIST_ROWS) {
                     Browser_Move(0, 1, BMOVE_LIST_DOWN);
@@ -289,6 +329,7 @@ s32 Select_ListClick(s32 i) {
                 return i;
             }
         } else {
+            /* A list that opens downwards: the same parts, from just under its field. */
             rowsTop = 20.0f + fieldTop;
             if ((f32)gBrowserSub->cursorY > rowsTop && (f32)gBrowserSub->cursorY < 20.0f + rowsTop) {
                 if (gBrowserSub->listTop > 1) {
@@ -329,7 +370,9 @@ s32 Select_ListClick(s32 i) {
             }
         }
     }
+    /* Not the scroll bar: find the option under the pointer (rows are 18 pixels high). */
     if (gBrowserSub->listUp != 0) {
+        /* An upward list counts its rows from the bottom; a short list has no scrolling. */
         if (gBrowserSub->listCount < DROPLIST_ROWS) {
             for (row = 0; row <= gBrowserSub->listCount; row++) {
                 if ((f32)gBrowserSub->cursorY < 20.0f + fieldTop - row * 18 &&
@@ -357,11 +400,13 @@ s32 Select_ListClick(s32 i) {
             }
             option = DROPLIST_ROWS - row;
         }
+        /* Choose it: confirm sound, its text and number into the field. */
         play_confirm_sound();
         gBrowserSub->dlgCursor = i + gBrowserSub->listTop + option;
         PAGE_OBJ(i)->s1 = PAGE_OBJ(i + gBrowserSub->listTop + option)->s1;
         PAGE_OBJ(i)->sub = PAGE_OBJ(i + gBrowserSub->listTop + option)->tex;
     } else {
+        /* A downward list counts its rows from the top. */
         if (gBrowserSub->listCount < DROPLIST_ROWS) {
             for (option = 0; option <= gBrowserSub->listCount; option++) {
                 if ((f32)gBrowserSub->cursorY > 20.0f + fieldTop + option * 18 &&
@@ -387,24 +432,36 @@ s32 Select_ListClick(s32 i) {
                 return 0;
             }
         }
+        /* Choose it, as above. */
         play_confirm_sound();
         gBrowserSub->dlgCursor = i + gBrowserSub->listTop + option;
         PAGE_OBJ(i)->s1 = PAGE_OBJ(i + gBrowserSub->listTop + option)->s1;
         PAGE_OBJ(i)->sub = PAGE_OBJ(i + gBrowserSub->listTop + option)->tex;
     }
+    /* Close the list. */
     gBrowserSub->listCount = 0;
     return 0;
 }
 #endif
 
-/* Follows the link of object i (its s1). The portal's own commands come first: mmbb://EXIT; (the link becomes the part
-   after the exitArgs-th ';'), BB_DOD_KIYAKU (the terms page on the disc), REGIST_CHECK? (asks whether to register, or
-   says which fields are still empty), NEW_REGU_OK and NEW_REGU_NG (their two dialogs), GAME_MENU_n (leaves for the
-   game's menu n), BUTTON_OK (keeps the registration record and leaves), the cancel link (puts the record back and
-   leaves cancelled) and BACK_TO_MENU (posts the session's ids to the MMBB data's next address). Then #name scrolls to
-   the anchor of that name, and any other link is opened. While the page's pictures still load, the page step acts once
-   they are in.
-   File 1 JP/US + File 2 only. */
+/* Follows the link the player clicked (page object i; its address is in s1). The portal's own commands come first:
+     - mmbb://EXIT; : the link becomes the part after the exitArgs-th ';'.
+     - BB_DOD_KIYAKU: opens the terms page on the disc.
+     - REGIST_CHECK?: asks whether to sign up, or says which boxes are still empty.
+     - NEW_REGU_OK and NEW_REGU_NG: show their two messages.
+     - GAME_MENU_n: leaves the browser for the game's menu n.
+     - BUTTON_OK: keeps the sign-up details typed and leaves.
+     - the cancel link: puts the details back as they were and leaves.
+     - BACK_TO_MENU: sends the session's ids to the MMBB data's next address.
+   Then #name scrolls the page to the mark of that name, and any other link opens its page. While the page's pictures
+   still load, the request waits until they are in.
+   Name: from Monster Hunter 2's decomp.
+
+   How the games differ: on BACK_TO_MENU File 2 clears the browser's mode (File 1 keeps the account), and File 2 notes
+   that it waits for an answer.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 Link_Follow (mh2-decomp, CC0): src/lobby/page_input.c, with Outbreak's differences
 void Link_Follow(s32 i) {
     s32 tens;
@@ -417,12 +474,14 @@ void Link_Follow(s32 i) {
     u8 letter;
     s32 digit;
 
+    /* Nothing while the page is still being laid out, or for an empty link. */
     if (gBrowserState->styleWait != 0) {
         return;
     }
     if (strlen(PAGE_OBJ(i)->s1) == 0) {
         return;
     }
+    /* mmbb://EXIT;: skip exitArgs parts (each ends at ';'); the next part is the link. */
     if (memcmp(PAGE_OBJ(i)->s1, gLinkExit, strlen(gLinkExit)) == 0) {
         if (gBrowserState->page == PAGE_LOAD_IMAGES) {
             return;
@@ -447,6 +506,7 @@ void Link_Follow(s32 i) {
         }
         PAGE_OBJ(i)->s1[j] = 0;
     }
+    /* The commands, one by one. */
 next:
     if (memcmp(PAGE_OBJ(i)->s1, gLinkTerms, strlen(gLinkTerms)) == 0) {
         if (gBrowserState->page != PAGE_LOAD_IMAGES) {
@@ -454,6 +514,7 @@ next:
             Browser_ResetToModeOne();
         }
     } else if (memcmp(PAGE_OBJ(i)->s1, gLinkRegistCheck, strlen(gLinkRegistCheck)) == 0) {
+        /* REGIST_CHECK?: an empty box shows message 8, else message 7 asks to sign up. */
         if (gBrowserState->page == PAGE_LOAD_DONE) {
             if (gPersonalDataEdit->box01[0] == 0 || gPersonalDataEdit->box02 == 0 || gPersonalDataEdit->box03[0] == 0 ||
                 gPersonalDataEdit->box05[0] == 0 || gPersonalDataEdit->box00[0] == 0 ||
@@ -468,6 +529,7 @@ next:
             gBrowserSub->dlgCursor = 1;
         }
     } else if (memcmp(PAGE_OBJ(i)->s1, gLinkNewReguOk, strlen(gLinkNewReguOk)) == 0) {
+        /* NEW_REGU_OK and NEW_REGU_NG: messages 9 and 10. */
         if (gBrowserState->page == PAGE_LOAD_DONE) {
             gBrowserWork->dlgBoxKind = 9;
             gBrowserSub->dlgMode = 8;
@@ -482,6 +544,7 @@ next:
             gBrowserSub->dlgCursor = 1;
         }
     } else if (memcmp(PAGE_OBJ(i)->s1, gLinkGameMenu, strlen(gLinkGameMenu)) == 0) {
+        /* GAME_MENU_n: read the number n and leave the browser. */
         if (gBrowserState->page != PAGE_LOAD_IMAGES) {
             for (k = strlen(gLinkGameMenu); (digit = (u8)PAGE_OBJ(i)->s1[k]) >= '0' && digit <= '9'; k++) {
                 tens = gBrowserWork->gameMenuNo * 10;
@@ -491,6 +554,7 @@ next:
             To_QuitMain_Init(0);
         }
     } else if (memcmp(PAGE_OBJ(i)->s1, gLinkButtonOk, strlen(gLinkButtonOk)) == 0) {
+        /* BUTTON_OK: keep the details and leave (once the pictures are in). */
         memcpy(&gPersonalData, gPersonalDataEdit, sizeof(gPersonalData));
         if (gBrowserState->page == PAGE_LOAD_IMAGES) {
             To_ReqCancelWait(0xB);
@@ -499,6 +563,7 @@ next:
         bs_end_type = 1;
         To_QuitMain_Init(0);
     } else if (memcmp(PAGE_OBJ(i)->s1, gPageCancelLink, strlen(gPageCancelLink)) == 0) {
+        /* Cancel: put the details back and leave cancelled. */
         memcpy(gPersonalDataEdit, &gPersonalData, sizeof(gPersonalData));
         if (gBrowserState->page == PAGE_LOAD_IMAGES) {
             To_ReqCancelWait(0xC);
@@ -507,6 +572,7 @@ next:
         bs_end_type = 2;
         To_QuitMain_Init(0);
     } else if (memcmp(PAGE_OBJ(i)->s1, gLinkBackToMenu, strlen(gLinkBackToMenu)) == 0) {
+        /* BACK_TO_MENU: send the user id (the one typed, when it differs) and connection id. */
         gBrowserSub->activeObj = 0;
         if ((u8)gMmbbData->nextUrl[0] != 0 && (u8)gMmbbData->connectionId[0] != 0) {
             SetNextURL(gMmbbData->nextUrl);
@@ -537,6 +603,7 @@ next:
             To_BodyMain_RcvSrc();
         }
     } else if ((u8)PAGE_OBJ(i)->s1[0] == '#') {
+        /* #name: find the mark and scroll so it shows near the top left, kept on the page. */
         for (k = 0; k < PAGE_OBJ_COUNT; k++) {
             if (PAGE_OBJ(k) == NULL) {
                 return;
@@ -565,6 +632,7 @@ next:
             }
         }
     } else {
+        /* Any other link: open it (an address with # keeps the mark to scroll to once loaded). */
         gBrowserWork->texFailOnce = 1;
         if ((sep = strstr(PAGE_OBJ(i)->s1, gAnchorMark)) != NULL) {
             memset(gBrowserState->url, 0, BROWSER_URL_LEN);
@@ -588,12 +656,20 @@ next:
     }
 }
 
-/* Sends the form that holds the button, object number button. A form without an action is left alone, unless the page
-   is one of the fixed index pages: then the form's first text field holds the address to go to. GET (the form's sub
-   0): the address is the action, "?" and name=value pairs joined by "&", 255 bytes at most; a last "&" is cut, and a
-   last "?" too when the page and the action are one a file:// address and the other an http(s):// one. POST: the pairs
-   go to BrowserForm_Add and the action is posted. Login fields 1 to 3 are kept in gBrowserState.
-   File 1 JP/US + File 2 only. */
+/* Sends the form that holds the button the player pressed (page object number button). A form with no address to send
+   to is left alone, unless the page is one of the fixed index pages: then the form's first text box holds the address
+   to go to. A form is sent one of two ways:
+     - GET: the answer is fetched from one address made of the form's address, "?" and the name=value pairs joined by
+       "&" (255 letters at most). A last "&" is cut, and a last "?" too when one of the page and the address is a
+       file:// address and the other a web one.
+     - POST: the pairs go into the form's text (BrowserForm_Add) and are sent to the form's address.
+   The log-in boxes (fields 1 to 3) are also kept in gBrowserState.
+   Name: from Monster Hunter 2's decomp.
+
+   How the games differ: File 2 notes that it waits for an answer after a POST.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 Form_Submit (mh2-decomp, CC0): src/lobby/page_input.c, with Outbreak's differences
 void Form_Submit(s32 button) {
     char query[BROWSER_URL_LEN];
@@ -612,6 +688,7 @@ void Form_Submit(s32 button) {
     if (gBrowserState->styleWait != 0) {
         return;
     }
+    /* Find the form the button is in: the nearest form object above it. */
     for (i = button; i > 0; i--) {
         if (PAGE_OBJ(i)->kind == PAGE_OBJ_FORM) {
             if ((u8)PAGE_OBJ(i)->s1[0] == 0 && gBrowserWork->fixedRoute == 0) {
@@ -626,6 +703,7 @@ void Form_Submit(s32 button) {
     if (found == 0) {
         return;
     }
+    /* A fixed index page: go to the address in the form's first text box. */
     if (gBrowserWork->fixedRoute != 0) {
         for (i = form; i < PAGE_OBJ_COUNT; i++) {
             if (PAGE_OBJ(i)->kind == PAGE_OBJ_TEXT_INPUT) {
@@ -638,6 +716,7 @@ void Form_Submit(s32 button) {
             }
         }
     }
+    /* Show a send or clear button pressed for two frames. */
     switch (PAGE_OBJ(button)->kind) {
     case PAGE_OBJ_SUBMIT:
     case PAGE_OBJ_RESET:
@@ -645,6 +724,7 @@ void Form_Submit(s32 button) {
         gBrowserWork->pressTimer = 2;
         break;
     }
+    /* GET: start the address with the form's address and "?". */
     if (method == 0) { /* GET */
         memset(query, 0, sizeof(query));
         room = BROWSER_URL_LEN - 1;
@@ -659,12 +739,14 @@ void Form_Submit(s32 button) {
             room--;
         }
         memset(last, 0, sizeof(last));
+        /* Each box of the form, up to the next form: */
         for (i = form + 1; i < PAGE_OBJ_COUNT; i++) {
             if (PAGE_OBJ(i) == NULL || PAGE_OBJ(i)->active == 0) {
                 break;
             }
             switch (PAGE_OBJ(i)->kind) {
             case PAGE_OBJ_SELECT:
+                /* A drop-down list: its name and the chosen option's value (each name once). */
                 if (PAGE_OBJ(i)->tex != 0) {
                     continue;
                 }
@@ -686,6 +768,7 @@ void Form_Submit(s32 button) {
                     room--;
                 }
                 break;
+            /* Text, password and hidden boxes, and ticked tick boxes and option buttons. */
             case PAGE_OBJ_TEXT_INPUT:
             case PAGE_OBJ_PASSWORD:
             case PAGE_OBJ_HIDDEN:
@@ -708,6 +791,7 @@ void Form_Submit(s32 button) {
                 room -= pairLen;
                 memset(last, 0, sizeof(last));
                 strcpy(last, PAGE_OBJ(i)->s1);
+                /* Keep the log-in boxes too. */
                 switch (PAGE_OBJ(i)->field) {
                 case 1:
                     strcpy(gBrowserState->formLoginId, PAGE_OBJ(i)->s2);
@@ -734,6 +818,7 @@ void Form_Submit(s32 button) {
                 goto query_done; /* the next form: out of the loop */
             }
         }
+    /* Cut a last "&", and a last "?" between a disc page and a web page. */
     query_done:
         for (cursor = (u8 *)query; *cursor != 0; cursor++) {
             if (*cursor == '&' && cursor[1] == 0) {
@@ -763,6 +848,7 @@ void Form_Submit(s32 button) {
                 }
             }
         }
+        /* Open the address (once the pictures are in). */
         SetNextURL(query);
         gBrowserState->histDir = BHIST_NONE;
         gBrowserSub->activeObj = 0;
@@ -772,6 +858,7 @@ void Form_Submit(s32 button) {
         }
         Browser_ResetToModeOne();
     } else {
+        /* POST: add each box's name=value to the form's text (each name once). */
         clear_form_query();
         memset(last, 0, sizeof(last));
         method = 0;
@@ -846,6 +933,7 @@ void Form_Submit(s32 button) {
                 return;
             }
         }
+    /* Send it to the form's address (once the pictures are in) and wait for the answer. */
     post_done:
         gBrowserSub->activeObj = 0;
         gBrowserState->histDir = BHIST_NONE;
@@ -862,16 +950,23 @@ void Form_Submit(s32 button) {
     }
 }
 
-/* Acts on a data page's reply by its kind (BrowserState.pageMode) once its result is "OK". A session reply (1, 2)
-   posts the connection id and the user id to the session address and returns 1; the server list or a result (4, 5)
-   keeps the id typed and ends the portal, 0; the menu and the portal's page (6, 7) return 2. -1: the result is not
-   "OK"; -2: an id could not be added; -9: any other kind.
-   File 1 JP/US + File 2 only. */
+/* Acts on the answer of a portal data page, by its kind (BrowserState.pageMode), once its result is "OK":
+     - a session answer (1, 2) sends the connection id and the user id to the session address; returns 1.
+     - the server list or a result (4, 5) keeps the id typed and ends the portal; returns 0.
+     - the menu and the portal's page (6, 7) return 2.
+   Returns -1 when the result is not "OK", -2 when an id did not fit in the form, -9 for any other kind.
+   Name: from Monster Hunter 2's decomp.
+
+   How the games differ: File 2 notes that it waits for an answer after sending.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 Portal_HandleData (mh2-decomp, CC0): src/lobby/page_input.c, with Outbreak's second session kind
 s8 Portal_HandleData(void) {
     s8 i;
     s32 added;
 
+    /* Kinds 1, 2 and 4 need the result "OK" (kind 5 tests it and goes on anyway). */
     switch (gBrowserState->pageMode) {
     case 1:
     case 2:
@@ -887,6 +982,7 @@ s8 Portal_HandleData(void) {
     switch (gBrowserState->pageMode) {
     case 1:
     case 2:
+        /* Session answer: send the connection id and the user id (kind 1 uses the one typed when it differs). */
         clear_form_query();
         if (BrowserForm_Add(gConnectionIdField, gMmbbData->connectionId) < 0) {
             return -2;
@@ -909,6 +1005,7 @@ s8 Portal_HandleData(void) {
             }
             break;
         }
+        /* Send them, count the send, and wait for the answer on a black page. */
         SetNextURL(gMmbbData->sessionUrl);
         BrowserReq_Post((char **)gBrowserWork->urlWork);
 #ifdef VERSION_F2
@@ -918,6 +1015,7 @@ s8 Portal_HandleData(void) {
         To_BodyMain_RcvSrc();
         gBrowserState->bgColor = 0xFF000000;
         return 1;
+    /* Server list or result: keep the id typed, count the servers and end the portal. */
     case 4:
     case 5:
         if ((u8)gBrowserState->formLoginId[0] != 0 &&

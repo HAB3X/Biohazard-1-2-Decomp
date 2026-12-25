@@ -1,17 +1,11 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > newlib > mallocr_2.c */
 /* From Kingdom Hearts' decomp (ShayVD/kh1-decomp, MIT; its licence is in the LICENSE of this library's folder): src/sdk/libc/mallocr.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here. Its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define D_0046A9D0 __malloc_av_
-#define D_0046ADE0 __malloc_top_pad
-#define D_0046ADE8 __malloc_sbrk_base
-#define D_0046ADF0 __malloc_max_sbrked_mem
-#define D_0046ADF8 __malloc_max_total_mem
-#define D_0046AE00 __malloc_current_mallinfo
 #include "libc/reent_3.h"
 #define INTERNAL_SIZE_T size_t
 #define Void_t void
@@ -51,15 +45,15 @@ typedef struct malloc_chunk *mchunkptr;
 
 typedef struct malloc_chunk *mbinptr;
 
-extern mbinptr D_0046A9D0[NAV * 2 + 2];
+extern mbinptr __malloc_av_[NAV * 2 + 2];
 
-extern unsigned long D_0046ADE0;
+extern unsigned long __malloc_top_pad;
 
-extern char *D_0046ADE8;
+extern char *__malloc_sbrk_base;
 
-extern unsigned long D_0046ADF0;
+extern unsigned long __malloc_max_sbrked_mem;
 
-extern unsigned long D_0046ADF8;
+extern unsigned long __malloc_max_total_mem;
 
 extern struct mallinfo {
     int arena;     
@@ -74,64 +68,71 @@ extern struct mallinfo {
     int keepcost;  
 };
 
-extern struct mallinfo D_0046AE00;
+extern struct mallinfo __malloc_current_mallinfo;
 
-#define av_ D_0046A9D0
-#define top_pad D_0046ADE0
-#define sbrk_base D_0046ADE8
-#define max_sbrked_mem D_0046ADF0
-#define max_total_mem D_0046ADF8
-#define current_mallinfo D_0046AE00
+#define av_ __malloc_av_
+#define top_pad __malloc_top_pad
+#define sbrk_base __malloc_sbrk_base
+#define max_sbrked_mem __malloc_max_sbrked_mem
+#define max_total_mem __malloc_max_total_mem
+#define current_mallinfo __malloc_current_mallinfo
 #define sbrked_mem current_mallinfo.arena
 #define bin_at(i) ((mbinptr) ((char *) &(av_[2 * (i) + 2]) - 2 * SIZE_SZ))
 #define top (bin_at(0)->fd)            /* The topmost chunk */
 #define initial_top ((mchunkptr) (bin_at(0)))
 
-/* Asks the system for more memory to add to the top of the heap when no free block is big enough.
+/* Asks the system for more memory to add to the unused top of the C library's pool, when no free block is big enough
+   for a request. In: the library's working record; `nb`, the size needed. Nothing is returned; the caller looks at the
+   top again.
+   Name: newlib's own name, as Kingdom Hearts' decomp has it. _malloc_r calls it when the pool has no free block big
+   enough.
    Games: Both games.
    Versions: Japanese. */
 // src: KH1 src/sdk/libc/mallocr.c malloc_extend_top
 void malloc_extend_top(RARG INTERNAL_SIZE_T nb)  {
-    char *brk;                      /* return value from sbrk */
-    INTERNAL_SIZE_T front_misalign; /* unusable bytes at front of sbrked space */
-    INTERNAL_SIZE_T correction;     /* bytes for 2nd sbrk call */
-    char *new_brk;                  /* return of 2nd sbrk call */
-    INTERNAL_SIZE_T top_size;       /* new size of top chunk */
+    /* sbrk is the system call that hands the pool more memory at the end of what it already has. */
+    char *brk;                      /* where the new memory starts */
+    INTERNAL_SIZE_T front_misalign; /* bytes at its start before the first 16-byte line */
+    INTERNAL_SIZE_T correction;     /* bytes asked for in the second call */
+    char *new_brk;                  /* where that second piece starts */
+    INTERNAL_SIZE_T top_size;       /* the top block's new size in bytes */
 
-    mchunkptr old_top = top; /* Record state of old top */
+    mchunkptr old_top = top; /* the top block as it was */
     INTERNAL_SIZE_T old_top_size = chunksize(old_top);
     char *old_end = (char *) (chunk_at_offset(old_top, old_top_size));
 
-    /* Pad request with top_pad plus minimal overhead */
 
+    /* Step 1. Ask for the size needed plus some spare, rounded up to whole pages (except the first time, which is
+       corrected in step 4). */
     INTERNAL_SIZE_T sbrk_size = nb + top_pad + MINSIZE;
     unsigned long pagesz = malloc_getpagesize;
-
-    /* If not the first time through, round to preserve page boundary */
-    /* Otherwise, we need to correct to a page size below anyway. */
-    /* (We also correct below if an intervening foreign sbrk call.) */
 
     if (sbrk_base != (char *) (-1))
         sbrk_size = (sbrk_size + (pagesz - 1)) & ~(pagesz - 1);
 
     brk = (char *) (MORECORE(sbrk_size));
 
-    /* Fail if sbrk failed or if a foreign sbrk call killed our space */
+    /* Step 2. The system refused, or the memory is not where it should be: give up. */
     if (brk == (char *) (MORECORE_FAILURE) || (brk < old_end && old_top != initial_top))
         return;
 
     sbrked_mem += sbrk_size;
 
-    if (brk == old_end) { /* can just add bytes to current top */
+    /* Step 3. The new memory follows straight on from the old top: just make the top bigger. */
+    if (brk == old_end) {
         top_size = sbrk_size + old_top_size;
         set_head(top, top_size | PREV_INUSE);
+    /* Step 4. Otherwise the new memory starts a new top. Line its start up, ask for a little more so that it ends on a
+       page boundary, and set its size. Lining up: every block must start on a 16-byte line (MALLOC_ALIGNMENT). */
     } else {
-        if (sbrk_base == (char *) (-1)) /* First time through. Record base */
+        /* The first time: note where the pool starts. Otherwise some other code took memory in between: count
+           those bytes as taken too. */
+        if (sbrk_base == (char *) (-1))
             sbrk_base = brk;
-        else /* Someone else called sbrk().  Count those bytes as sbrked_mem. */
+        else
             sbrked_mem += brk - (char *) old_end;
 
-        /* Guarantee alignment of first new chunk made from this space */
+        /* Move the start up to the next 16-byte line (MALLOC_ALIGNMENT), as every block must start on one. */
         front_misalign = (unsigned long) chunk2mem(brk) & MALLOC_ALIGN_MASK;
         if (front_misalign > 0) {
             correction = (MALLOC_ALIGNMENT) - front_misalign;
@@ -139,10 +140,9 @@ void malloc_extend_top(RARG INTERNAL_SIZE_T nb)  {
         } else
             correction = 0;
 
-        /* Guarantee the next brk will be at a page boundary */
+        /* Ask for enough more that the end lands on a page boundary (a page is 4,096 bytes). */
         correction += pagesz - ((unsigned long) (brk + sbrk_size) & (pagesz - 1));
 
-        /* Allocate correction */
         new_brk = (char *) (MORECORE(correction));
         if (new_brk == (char *) (MORECORE_FAILURE))
             return;
@@ -153,27 +153,27 @@ void malloc_extend_top(RARG INTERNAL_SIZE_T nb)  {
         top_size = new_brk - brk + correction;
         set_head(top, top_size | PREV_INUSE);
 
+        /* Step 5. The old top is now cut off from the new one. Put two small marker blocks at its end, so that it is
+           never joined across the gap, and free what is left of it. */
         if (old_top != initial_top) {
-            /* There must have been an intervening foreign sbrk call. */
-            /* A double fence post is necessary to prevent consolidation */
-
-            /* If not enough space to do this, then user did something very wrong */
+            /* No room for the markers: mark the new top empty, so the request fails. */
             if (old_top_size < MINSIZE) {
-                set_head(top, PREV_INUSE); /* will force null return from malloc */
+                set_head(top, PREV_INUSE);
                 return;
             }
 
-            /* Also keep size a multiple of MALLOC_ALIGNMENT */
+            /* Shrink the old top to a whole number of 16-byte steps, leaving room for the two markers. */
             old_top_size = (old_top_size - 3 * SIZE_SZ) & ~MALLOC_ALIGN_MASK;
             set_head_size(old_top, old_top_size);
             chunk_at_offset(old_top, old_top_size)->size = SIZE_SZ | PREV_INUSE;
             chunk_at_offset(old_top, old_top_size + SIZE_SZ)->size = SIZE_SZ | PREV_INUSE;
-            /* If possible, release the rest. */
+            /* Free what is left of it, when it is big enough to be a block. */
             if (old_top_size >= MINSIZE)
                 fREe(chunk2mem(old_top));
         }
     }
 
+    /* Step 6. Keep the records of the most memory ever taken. */
     if ((unsigned long) sbrked_mem > (unsigned long) max_sbrked_mem)
         max_sbrked_mem = sbrked_mem;
     if ((unsigned long) (sbrked_mem) > (unsigned long) max_total_mem)

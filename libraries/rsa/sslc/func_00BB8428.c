@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    OBJ_ln2nid: the numeric identifier for a long name.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB8428.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/asn1.h"
 
@@ -51,6 +52,9 @@ extern LHASH *added;
 
 extern int ln_cmp(ASN1_OBJECT **ap, ASN1_OBJECT **bp);
 
+/* Finds a method's number by its long name. Out: the number, or 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB8428.c func_00BB8428
 int OBJ_ln2nid(char *s) {
     ASN1_OBJECT o;

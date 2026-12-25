@@ -4,28 +4,31 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data.
+   Words used here: a vector unit (VU0, VU1) is one of two small maths processors beside the main one; a VIF is the
+   unit in front of each that unpacks the data sent to it; its line of waiting data (FIFO) holds 16-byte pieces.
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 #define sceDevVif0GetStat classify_VIF0_status
 #include "sdk/libdev/libdev_internal.h"
 
-/* Halts VIF0: mode 0 is a forced break (FBRST bit 1), mode 1 a stop (bit 2). Returns 0 in states 0 and 1, where
-   nothing is done.
+/* Halts VIF0, the unit that unpacks data for the first vector unit. A debugging aid. In: `mode`, 0 to halt at once, 1
+   to halt after the current piece. Out: 1 when halted, 0 when it was already idle or stopped.
    Games: File 1 only.
    Versions: Japanese. */
 // src: KFIV src/game/libdev/sceDevVif0Pause.c sceDevVif0Pause
 int sceDevVif0Pause(int mode) {
     int status = sceDevVif0GetStat();
 
-    if (status == 0) {
+    if (status == 0) {      /* idle */
         return 0;
     }
-    if (status == 1) {
+    if (status == 1) {      /* stopped already */
         return 0;
     }
     if (mode == 0) {
-        LIBDEV_REG32(VIF0_FBRST) = 2;
+        LIBDEV_REG32(VIF0_FBRST) = VIF_FBRST_FORCE_BREAK;
     } else if (mode == 1) {
-        LIBDEV_REG32(VIF0_FBRST) = 4;
+        LIBDEV_REG32(VIF0_FBRST) = VIF_FBRST_STOP;
     }
     return 1;
 }

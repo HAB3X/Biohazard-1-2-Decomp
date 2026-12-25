@@ -1,5 +1,13 @@
 /* FILE 2 ONLY | game > rooms > objects > grid_placements_f2.c */
-/* Objects in the room, the grid they stand on, and pushing them. */
+/* GAME.BIN (File 2 only): setting up the room objects players push or climb (boxes, cabinets) from the scenario's
+   placement file, making each one's model, and three counts of the players at an object.
+
+   File 2 keeps in each object's record what File 1 reads from the object's kind: byte 0x24 the most players who may
+   stand on it, 0x25 how much pushing it needs (Mark counts as two players), 0x26 the most players who may push it.
+   Bytes 0x19 and 0x27 have one bit for each player standing on it and pushing it.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "actord.h"
@@ -21,9 +29,10 @@
 
 extern s8 gRoomObjectsActive;
 extern RoomObjRec gRoomObjects[0x10];
-extern u8 gRoomGrid[0x930];
+extern u8 gRoomGrid[0x930]; /* the room's grid of squares (File 2's layout, 0x930 bytes) */
 
-/* One placement of the room's .sto file (File 2: 20 bytes). */
+/* One room object in the scenario's placement file (r%03d.sto, 20 bytes each). The bytes keep offset names where only
+   the copy below shows where they go. */
 typedef struct {
     u8 room;        /* 0x00 */
     u8 unk1;        /* 0x01 */
@@ -42,7 +51,7 @@ typedef struct {
     u32 flags;      /* 0x10 */
 } StoSpotF2;
 
-/* The room object record as the placements fill it in. */
+/* The room object record (RoomExtraSlot in File 2's layout) as Grid_LoadPlacementsF2 fills it in. */
 typedef struct {
     u8 pad0[4];
     u8 unk4;        /* 0x04 */
@@ -64,11 +73,11 @@ typedef struct {
     s8 unk2A;       /* 0x2A */
 } RoomGridView;
 
-char D_00753B68[] = "r%03d.sto";
+char D_00753B68[] = "r%03d.sto"; /* the scenario's placement file: r and its 3-digit scenario number */
 void RoomObjects_Reset(void);
 RoomGridView *Grid_Alloc(u8 room, u8 unk2);
 
-/* A room object as File 2 lays it out. */
+/* The room object record as Grid_MakeActor reads it. */
 typedef struct RoomGridF2 {
     u8 pad00[3];
     u8 unk3; /* 0x03 */
@@ -83,10 +92,13 @@ typedef struct RoomGridF2 {
     void *thing; /* 0x2C */
 } RoomGridF2;
 void bind_model_slot_to_pose(u8 k, void *m);
-void func_00688950(RoomGridF2 *r);
+void func_00688950(RoomGridF2 *r); /* moves an object's model to where it stands (File 1's Grid_UpdatePos) */
 
-/* Clears the room object records, the room's grid data (gRoomGrid) and the five counters that go with them.
-   File 2 only. */
+/* Empties every room object record (16) and the room's grid, and clears the five bytes that go with them (objects on,
+   placed, and three counts). Runs before a scenario's placements load.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomObjects_Reset(void) {
     memset(gRoomObjects, 0, sizeof(gRoomObjects));
     memset(gRoomGrid, 0, sizeof(gRoomGrid));
@@ -97,10 +109,12 @@ void RoomObjects_Reset(void) {
     D_0024B19C = 0;
 }
 
-/* Loads the room's placements (r%03d.sto, format 3: {3, n, n spots of 0x14 bytes}) and makes a room object of each, up
-   to
-   the 15 the table holds.
-   File 2 only. */
+/* Loads the scenario's room objects from its placement file and fills in one record for each, until the 16 records
+   are used up. Runs when a scenario starts.
+   The file starts with the number 3 (its format), then n, then n placements of 20 bytes. It is read from a folder of
+   loose files (data/rom/scene/obj_set) or, when the game reads archives, as r%03d.sto from the scenario's archive.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Grid_LoadPlacementsF2(void) {
     char name[64];
     s32 *buf;
@@ -110,13 +124,15 @@ void Grid_LoadPlacementsF2(void) {
     StoSpotF2 *spot;
 
     RoomObjects_Reset();
+    /* Raw File 2 addresses (named in File 1 only): 0x3137FC is gOptionsWorkMemory (the load buffer), 0x3137B7
+       gOptionsUseArchives, 0x3137BA gOptionsScenario. */
     buf = *(s32 **)0x3137FC;
-    if (*(s8 *)0x3137B7 == 0) {
+    if (*(s8 *)0x3137B7 == 0) { /* loose files */
         sprintf(name, D_00753B38, D_00753B50, *(u16 *)0x3137BA);
         if (gfx_decode_image_dispatch(name, buf, 1, 0) <= 0) {
             return;
         }
-    } else {
+    } else { /* from the archive */
         sprintf(name, D_00753B68, gOptionsScenario[0]);
         if (read_room_file(name, buf) == 0) {
             return;
@@ -124,14 +140,19 @@ void Grid_LoadPlacementsF2(void) {
     }
     n = buf[1];
     spot = (StoSpotF2 *)(buf + 2);
-    if (buf[0] != 3 || (i = 0, n == 0)) { /* match: i is cleared between the two tests */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: i is cleared between the
+       two tests. */
+    if (buf[0] != 3 || (i = 0, n == 0)) { /* not format 3, or no objects */
         return;
     }
     for (i = 0; i < n; i++, spot++) {
-        r = Grid_Alloc(spot->room, spot->unk1);
+        r = Grid_Alloc(spot->room, spot->unk1); /* a free record, for its room */
         if (r == NULL) {
             return;
         }
+        /* copy the placement in: its kind bytes (4, 5: its push sound, 6: its model), its square twice (the start
+           kept at 0x29), its quarter turns, the sides it is reached from, its flags (1: placed), the three player
+           limits and its size */
         r->unk4 = spot->unkD;
         r->unk5 = spot->unkE;
         r->unk6 = spot->unkF;
@@ -147,13 +168,17 @@ void Grid_LoadPlacementsF2(void) {
         r->size[1] = spot->size[1];
         r->size[2] = spot->size[2];
         if (r->unk6 != 0xFF) {
-            r->flags |= 8;
+            r->flags |= 8; /* it has a model of its own */
         }
     }
 }
 
-/* Makes room object r's thing, turned and set up.
-   File 2 only. */
+/* Makes room object r's model in the room, turned the way it faces, and puts it where it stands. Out: the model, or
+   NULL when the object has its own size (flag 4: no model) or none could be made.
+   Grid_EnableById calls it when a room script puts an object back.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 ItemObj *Grid_MakeActor(RoomGridF2 *r) {
     ItemObj *o;
     u8 k;
@@ -166,9 +191,10 @@ ItemObj *Grid_MakeActor(RoomGridF2 *r) {
         return NULL;
     }
     r->thing = o;
-    o->rot[1] = r->unk14 << 14;
+    o->rot[1] = r->unk14 << 14; /* its quarter turns; << 14 makes 0x4000 (a quarter of 0x10000) each */
     o->flags = r->flags;
     o->index = r->unk3;
+    /* a model of its own: mark its model slot used and give the slot the object's pose */
     if ((o->flags & 8) && o->model != 0xFF) {
         o->modelLoaded = 0;
         k = resolve_resource_byte_id_table32(o->model);
@@ -182,9 +208,11 @@ ItemObj *Grid_MakeActor(RoomGridF2 *r) {
     return o;
 }
 
-/* Whether the players pushing the room object (its mask at 0x27 plus the given player), character 1 counting as two,
-   are at least as many as it needs (0x25).
-   File 2 only. */
+/* Is there enough pushing on room object rec when player slot joins in? The players pushing it (bits of byte 0x27,
+   plus slot) are added up, Mark counting as two; out: 1 when that reaches the object's need (byte 0x25), else 0.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Grid_EnoughPushersWeighted(RoomObjRec *rec, s32 slot) {
     s32 i;
     s32 total = 0;
@@ -196,15 +224,17 @@ s32 Grid_EnoughPushersWeighted(RoomObjRec *rec, s32 slot) {
     mask = rec->unk27 | (1 << (s8)slot);
     for (i = 0; i < (s32)gCharacterCount; i++) {
         if (mask & (1 << i)) {
-            total += (gPlayers[i].character == 1) ? 2 : 1;
+            total += (gPlayers[i].character == 1) ? 2 : 1; /* character 1 is Mark */
         }
     }
     return total >= rec->unk25;
 }
 
-/* Whether the room object has room for the players pushing it (its mask at 0x27 plus the given player, at most
-   0x26).
-   File 2 only. */
+/* Is there room for player slot to help push room object rec? Out: 1 when the players pushing it (bits of byte 0x27,
+   plus slot) are no more than byte 0x26 allows, else 0.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Grid_PusherCountWithinMax(RoomObjRec *rec, s32 slot) {
     s32 i;
     s32 count = 0;
@@ -222,8 +252,11 @@ s32 Grid_PusherCountWithinMax(RoomObjRec *rec, s32 slot) {
     return rec->unk26 >= count;
 }
 
-/* Counts the players on the room object (its mask at 0x19 plus the given player).
-   File 2 only. */
+/* How many players stand on room object rec, counting player slot too (bits of byte 0x19). Grid_CanStartPush compares
+   it with byte 0x24.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Grid_CountStandingPlayers(RoomObjRec *rec, s32 slot) {
     s32 i;
     s32 count = 0;

@@ -1,5 +1,9 @@
 /* FILE 2 ONLY | game > player > commands > commands_f2.c */
-/* Starting, refusing and cancelling a character's actions. */
+/* File 2's own copies of four NPC and player pieces from commands_npc_conversation.c and player_cancel_for_reaction.c.
+   File 2's NPC data differs from File 1's (ActorSaved here), so the shared C does not rebuild File 2.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -29,7 +33,8 @@ f32 Char_GetFloorDistance(ActorSaved *a, f32 *to);
 
 /* While flag 0x08000000 is clear, marks the actor as resting in the given mode: its action bytes are cleared when the
    mode changes. */
-/* match: a macro, as the original writes it out in each of its places. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: a macro, as the original
+   writes it out in each of its places. */
 #define SET_RESTING_MODE(a, mode) \
     do { \
         if (!((a)->flags & 0x08000000)) { \
@@ -45,9 +50,14 @@ f32 Char_GetFloorDistance(ActorSaved *a, f32 *to);
         } \
     } while (0)
 
-/* Whether a target is fit for the NPC: 2 when it is gone, hidden or has a flag of 0x1E0, 1 when the NPC is frozen,
-   else 0.
-   File 2 only. */
+/* Whether player p can be what the NPC looks for: 2 no (not there, not shown, or status bits 0x1E0 set), 1 the NPC is
+   held in a pair (status bit 0x8000000), 0 yes. Name: worked out from what it does.
+
+   When it runs: when an NPC looks for the player it wants (Npc_FindWantedTarget).
+   How the games differ: File 1's pair bit is 0x80000.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 static s32 Npc_ClassifyTarget(Npc *n, DrawObjFull *p) {
     if (p->active && p->visible) {
         if (n->status & 0x8000000) {
@@ -199,8 +209,14 @@ void Npc_FindWantedTarget(Npc *n) {
     n->found = best;
 }
 
-/* Returns 2 when the NPC is dead (flag 0x40), 1 when it is knocked down in a late action, and 0 otherwise.
-   File 2 only. */
+/* Says whether an NPC lives: 2 dead (status bit 0x40), 1 hurt (status bit 0x400, in action 3 or later; it also clears
+   unkFCC), else 0. Name: worked out from what it does.
+
+   When it runs: once a frame from File 2's NPC commands and jobs (run_npc_commands_while_alive and others).
+   How the games differ: File 1 tests bits 0x20 and 0x200.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Npc_GetLifeStatus(DrawObjFull *n) {
     s32 f = n->status;
 
@@ -217,16 +233,25 @@ s32 Npc_GetLifeStatus(DrawObjFull *n) {
     return 0;
 }
 
-/* Restore sequence of an actor that goes back to its saved pose: puts it at the saved position and yaw, waits five
-   frames, then waits until the floor under it is within 20 units (or the 0x08000000 flag is set), and ends by clearing
-   its work bytes.
-   File 2 only. */
+/* State 5 of an NPC: put it back at its saved place and walk it onto the floor there. Pieces, by step:
+     0   hide it, set it at its saved place and heading, and tell the others
+     1-2 wait 5 frames, then show it walking
+     3   walk until it is within 20 game units of the place (or held in a pair); tell the others
+     4   done: back to state 2
+     10  done at once: state 2, shown
+   Runs once a frame in state 5. Name: worked out from what it does.
+   Code note: pieces 1, 2 and 3 run on into the next, as in the original.
+
+   How the games differ: File 1's copy is in commands_npc_conversation.c.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Npc_StepRestoreSavedPose(ActorSaved *a) {
     f32 distance;
 
     switch (a->step) {
     case 0:
-        a->visible = 0;
+        a->visible = 0; /* not drawn */
         a->step++;
         a->unk1048 = 0;
         a->flags |= 0x4000;
@@ -251,7 +276,7 @@ void Npc_StepRestoreSavedPose(ActorSaved *a) {
         }
         a->step++;
         SET_RESTING_MODE(a, 1);
-        a->visible = 1;
+        a->visible = 1; /* drawn */
     case 3:
         distance = Char_GetFloorDistance(a, a->restorePos);
         if (a->flags & 0x08000000) {
@@ -277,7 +302,7 @@ void Npc_StepRestoreSavedPose(ActorSaved *a) {
         break;
     case 10:
         a->unkFEB = 2;
-        a->visible = 1;
+        a->visible = 1; /* drawn */
         Npc_SendActionToOthers(a, 1);
         a->unkFEF = 0;
         a->unkFEE = 0;
@@ -288,8 +313,14 @@ void Npc_StepRestoreSavedPose(ActorSaved *a) {
     }
 }
 
-/* Clears the actor's transient command flag and resets its pad state so that no button reads as pressed.
-   File 2 only. */
+/* Drops what a character was doing so a reaction can start: no command is pending, status bit 0x1000 is cleared, and
+   when a script held its controls (unkBD0) the buttons are let go. Runs from Char_StartReaction and reaction 0.
+   Name: worked out from what it does.
+
+   How the games differ: File 1 clears status bit 0x200000.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Player_CancelForReaction(DrawObjFull *o) {
     gWorldState.commandPending = 0;
     o->status &= ~0x1000;

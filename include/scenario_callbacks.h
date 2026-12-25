@@ -26,7 +26,7 @@ void Task_PlaySoundAtFollowedPart(ActorTask *task);
 #else
 #include "actor_steps_f2.h"
 
-void Task_FadeKindEffects(void *task);
+void Task_FadeKindEffects();
 void ModelTask_MoveByCurvesHere();
 void func_006F7F80(void *task);
 void Task_StartRoomSoundA(void *task);

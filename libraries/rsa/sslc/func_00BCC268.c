@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BCC268.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: ssl3_free.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCC268.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 #include "http/ssl_lifetime.h"
@@ -17,6 +18,9 @@ M2C_UNK EVP_MD_CTX_free(s32);
 
 M2C_UNK R_free(s32 *);
 
+/* Frees a connection's SSL 3 state: its read and write areas, temporary keys, fingerprints and the state record.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCC268.c func_00BCC268
 void ssl3_free(SSL *ssl) {
     s32 *bufferC8;

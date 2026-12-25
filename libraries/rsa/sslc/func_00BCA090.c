@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    ssl2_get_cipher: entry u of the SSL 2 cipher table (8 entries of 0x28 bytes, stored in reverse order), or null.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCA090.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -27,6 +28,9 @@ SslCipherEntry D_00718A20[8] = {
     { 1, "EXP-RC4-64-MD5", 0x2080080UL, 0x01521021UL, 0x408UL, 0x0037FFFFUL },
 };
 
+/* Gives one of SSL 2's 8 cipher choices by its place.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCA090.c func_00BCA090
 void *ssl2_get_cipher(u32 index) {
     if (index < 8U) {

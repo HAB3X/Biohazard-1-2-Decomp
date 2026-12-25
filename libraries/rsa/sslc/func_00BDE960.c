@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509v3_add_ext: inserts a copy of an extension into a list, creating the list when *x is null.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDE960.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/stack.h"
@@ -27,9 +28,11 @@ extern X509_EXTENSION *X509_EXTENSION_dup(X509_EXTENSION *ex);
 
 extern void X509_EXTENSION_free(X509_EXTENSION *a);
 
-/* @bug: a failure frees the whole list, including one the caller already owned. SSLeay does the same.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Puts a copy of a certificate extra into a list at a given place, making the list when there is none. Out: the
+   list, or nothing with an error noted.
+   @bug: a failure frees the whole list, including one the caller already owned. SSLeay does the same.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDE960.c func_00BDE960
 STACK *X509v3_add_ext(STACK **x, X509_EXTENSION *ex, int loc) {
     X509_EXTENSION *new_ex = (void *)0;

@@ -1,27 +1,26 @@
 // cc: mwcps2-3.0b52-030722 -O3 -str readonly
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > netgui > func_002DA938.c */
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/sdk/netcnfif/func_002DA938.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
-#define D_005E5F00 D_006B9780
-#define D_005E5F40 buf
-#define func_002D9D28 sceNetcnfifInit
-#define func_002DB028 sce_call_rpc
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "http/m2c.h"
-M2C_UNK func_002D9D28();
-M2C_UNK func_002DB028(M2C_UNK *, M2C_UNK *, M2C_UNK);
-extern char D_005E5F00[];
-extern char D_005E5F40[];
+M2C_UNK sceNetcnfifInit();
+#include "sdk/libnetcnfif.h"
+#include "sdk/sif.h"
+extern sceSifClientData netcnfif_driver; /* the driver's connection record, filled in by sceNetcnfifSetup */
+M2C_UNK sce_call_rpc(sceSifClientData *, M2C_UNK *, M2C_UNK);
+extern char buf[];        /* the request area (NetcnfifRequest) */
 
 
-/* Tells the driver to let go of the memory it was given to work in.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Tells the network settings driver to let go of the memory it was given to work in (sceNetcnfifAllocWorkarea).
+   Called by sceNetcnfifTerm.
+   Name: from Monster Hunter's symbol table.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/func_002DA938.c func_002DA938
 void sceNetcnfifFreeWorkarea(void) {
-    func_002D9D28();
-    func_002DB028(((void *)D_005E5F00), ((void *)D_005E5F40), 0x66);
+    sceNetcnfifInit();
+    sce_call_rpc(&netcnfif_driver, ((void *)buf), NETCNFIF_REQ_FREE_WORKAREA);
 }

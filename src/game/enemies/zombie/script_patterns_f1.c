@@ -1,5 +1,8 @@
 /* FILE 1 ONLY | game > enemies > zombie > script_patterns_f1.c */
-/* File 1 scripted zombies choose a command stream by scenario and session mode. */
+/* File 1 scripted zombies choose a command stream by scenario and session mode.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "zombie_script_f1.h"
 
 /* Each line is one command, including its arguments. The wait command
@@ -70,11 +73,11 @@ s16 D_006E5140[] = {
 };
 
 /* Pattern 1 lives in MAIN along with the scenario and mark pointers. */
-s16 *D_006E5160[6] = {
+s16 *gZombieScriptsOnline[6] = {
     D_006E5070, D_0023AD50, D_006E5090, D_006E50F0, D_006E5120, D_006E5140,
 };
 
-s16 *D_006E5180[6] = {
+s16 *gZombieScriptsOffline[6] = {
     D_006E5070, D_0023AD50, D_006E50C0, D_006E50F0, D_006E5120, D_006E5140,
 };
 

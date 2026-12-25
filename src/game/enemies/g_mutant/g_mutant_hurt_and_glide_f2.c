@@ -1,6 +1,10 @@
 /* FILE 2 ONLY | game > enemies > g mutant > g_mutant_hurt_and_glide_f2.c */
-/* The G-Mutant, File 2 only: its hurt steps (GMutant_Flinch, GMutant_HurtHard), dying (GMutant_DieBySide,
-   GMutant_Die), choosing a following step, and the glide to a stored pose. */
+/* The G mutant (enemy type 29), File 2: its hurt steps, its two deaths, starting its follow pattern, and the glide to a
+   place another machine sent. File 1 has the same steps in g_mutant_hurt_and_glide_f1.c, actions_f1.c and
+   g_mutant_stagger_and_follow_f1.c.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -46,14 +50,21 @@ s32 Actor_AdvanceMotionTracks(Thing *t, f32 speed); /* > 0: the motion has ended
 
 /* Returns its argument; it exists only so the compiler reads the divisor first, as the original does.
    File 2 only. */
-/* match: reads the divisor first, as the original does */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: reads the divisor first, as
+   the original does
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline s16 Identity_S16(s16 v) {
     return v;
 }
 
-/* Action 3, step 0: flinches from a hit with one of eight motions, taken in turn from the table for the side it was
-   hit on, then picks the next action.
-   File 2 only. */
+/* Action 3, step 0: the G mutant flinches from a hit with one of eight animations, taken in turn from the list for the
+   side it was hit on, then chooses its next action.
+
+   When the game runs it: once a frame in that step. In: t, the G mutant. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void GMutant_Flinch(Thing *t) {
     HurtGlideGMutant *g = (HurtGlideGMutant *)t;
     s32 motion;
@@ -85,8 +96,13 @@ void GMutant_Flinch(Thing *t) {
     }
 }
 
-/* Action 3, step 1: a harder hit: plays motion 0xF or 0x10, by the side it was hit on, then picks the next action.
-   File 2 only. */
+/* Action 3, step 1: a harder hit. The G mutant plays animation 0xF or 0x10, by the side it was hit on, then chooses its
+   next action.
+
+   When the game runs it: once a frame in that step. In: t, the G mutant. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void GMutant_HurtHard(Thing *t) {
     HurtGlideGMutant *g = (HurtGlideGMutant *)t;
 
@@ -117,9 +133,13 @@ void GMutant_HurtHard(Thing *t) {
     }
 }
 
-/* Action 4, all steps but 1: dies. Counts the kill for the attacker, takes its health and its set's away and falls
-   with motion 0x20 or 0x21, by the side it was hit on. Then stays there.
-   File 2 only. */
+/* Action 4, every step but 1: the G mutant dies. The player who killed it gets the kill counted, its health goes (here
+   and in its enemy set), and it falls with animation 0x20 or 0x21, by the side it was hit on; then it lies there.
+
+   When the game runs it: once a frame while it is dying. In: t, the G mutant. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void GMutant_DieBySide(Thing *t) {
     HurtGlideGMutant *g = (HurtGlideGMutant *)t;
 
@@ -146,14 +166,18 @@ void GMutant_DieBySide(Thing *t) {
         Actor_ClearTrackRestartMarks(t);
         break;
     case 1:
-        t->moveFlags |= 5;
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
 
-/* Action 4, step 1: dies as in GMutant_DieBySide, with motion 0x13.
-   File 2 only. */
+/* Action 4, step 1: the G mutant dies. As GMutant_DieBySide, but with the one death animation 0x13.
+
+   When the game runs it: once a frame in that step. In: t, the G mutant. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void GMutant_Die(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:
@@ -172,15 +196,22 @@ void GMutant_Die(Thing *t) {
         GMutant_SetMotion(t, 0x13, 0, 0.0f, 7.0f);
         break;
     default:
-        t->moveFlags |= 5;
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
 
-/* Starts action 5 at the next step of its pattern (a new random pattern after the 0xFF that ends one), with a random
-   wait and the next route point in the direction it faces.
-   File 2 only. */
+/* Starts action 5, following its target, at the next move of its follow pattern (D_006E0730). At the end of a pattern
+   (0xFF) one of four is picked at random. It also gets a random wait of 3 to 10 seconds and the next route point the
+   way it faces.
+
+   @bug (in the original game): the test is the wrong way round, so the pattern goes back to its first move every time.
+
+   When the game runs it: when it sees a target, and when a follow move ends. In: t, the G mutant. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void GMutant_StartFollowPattern(Thing *t) {
     HurtGlideGMutant *g = (HurtGlideGMutant *)t;
 
@@ -202,18 +233,22 @@ void GMutant_StartFollowPattern(Thing *t) {
     t->nextNode = Nav_NeighbourToward(g->route, t->pos, (s8)t->node, 0, (s8)t->unkB9D, t->rot[1]);
 }
 
-/* Action 6: glides over 20 frames to the pose that was stored for it (motion 3 from far away, else motion 2), then
-   goes back to what it was doing.
-   File 2 only. */
+/* Action 6: the G mutant glides for 20 frames to the place and heading another player's machine sent (animation 3 when
+   it is far, else animation 2), then goes back to the step and timers it had.
+
+   When the game runs it: once a frame while act[0] is 6. In: t, the G mutant. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void GMutant_GlideToSentPose(Thing *t) {
     HurtGlideGMutant *g = (HurtGlideGMutant *)t;
     s16 n;
 
     t->moveFlags = 5;
-    t->skipRootMotion = 1;
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         g->glideFrames = 20;
         g->glide[0] = g->glide[0] / (f32)g->glideFrames;
         g->glide[1] = g->glide[1] / (f32)g->glideFrames;
@@ -221,14 +256,14 @@ void GMutant_GlideToSentPose(Thing *t) {
         g->glideYaw = g->glideYaw / Identity_S16(g->glideFrames);
         if (g->far != 0) {
             GMutant_SetMotion(t, 3, 0, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         } else {
             GMutant_SetMotion(t, 2, 0, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, g->glide, t->pos);
         t->rot[1] = t->rot[1] + g->glideYaw;
         n = g->glideFrames - 1;

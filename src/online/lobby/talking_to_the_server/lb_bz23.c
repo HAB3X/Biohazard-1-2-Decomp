@@ -2,7 +2,9 @@
 /* NETWK.BIN: the lobby servers already tried, and the restart of the lobby's screens.
  *
  * From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
- * contributors; LICENSES/borrowed-mh1.txt): src/lobby/b/lb_bz23.c. */
+ * contributors; LICENSES/borrowed-mh1.txt): src/lobby/b/lb_bz23.c.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 #include "capcom/lobby_f.h"
 #include "netwk_ver.h"
 #include "lobby_accounts_and_records_decls.h"
@@ -10,20 +12,30 @@
 #include "lb_bz23_decls.h"
 
 
-/* Notes the server of this connection as tried, so it is not chosen again; at most 10 are kept.
-   File 1 JP/US + File 2 only. */
+/* cnLbc_Set_NgServerId: notes that the lobby server just tried did not work, so it is not tried again ("Ng" is "no
+   good"; the name is Monster Hunter's). It adds the first 20 bytes of the chosen account's record (gChosenAccount:
+   the account screens copy the picked account there, its name first) to the list of ones that failed
+   (gBadLobbyServers; gBadLobbyServerCount counts them). The list holds 10; later ones are not kept.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005B5D70
 void cnLbc_Set_NgServerId(void) {
-    if (D_0023C1E0 < 0xA) {
-        memcpy(D_008B8F00[D_0023C1E0], D_008B8EE0, 0x14);
-        D_0023C1E0++;
+    /* Room in the list (10 at most): add this one. */
+    if (gBadLobbyServerCount < 0xA) {
+        memcpy(gBadLobbyServers[gBadLobbyServerCount], gChosenAccount, 0x14);
+        gBadLobbyServerCount++;
     }
 }
 
-/* Starts the lobby over: clears the lobby's work and goes to lobby screen 3, the screen that connects to the lobby
-   server again (LobbyServer_ConnectStep in File 1, Menu_State3Step in File 2). The mail screens, the results and
-   rankings screens and AccountScreens_RunMenu call it.
-   File 1 JP/US + File 2 only. */
+/* Lobby_StartOver: takes the player back to the start of the online lobby after the link to the lobby server is lost
+   or dropped on purpose. It resets the connection, stops the lobby's per-frame jobs, wipes the lobby screens' notes
+   (0xB8B4 bytes in File 1, 0x79F4 in File 2), goes to lobby screen 3, the screen that connects to the lobby
+   server again, and clears any fade of the screen (FrontEnd_ClearFade). The mail screens, the results and rankings
+   screens and the account screens call it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Lobby_StartOver(void) {
     LobbyConnect_Reset();
     clear_overlay_callback_pool();

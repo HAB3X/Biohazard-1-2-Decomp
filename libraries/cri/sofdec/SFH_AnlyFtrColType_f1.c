@@ -2,6 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyFtrColType_f1.c */
 /* CRI Sofdec movies: the colour type of one video stream in a movie header.
    From a matched decomp.me scratch (decomp.me/scratch/LhNMb).
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 #define FALSE	(0)
 #define TRUE	(1)
@@ -60,7 +61,11 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Reads the colour type of a video stream's feature data. 0 when the header has no such stream or no feature data.
+/* Reads the colour type of one picture track from a movie file's header: a number for how the movie's colours are
+   stored (what each number stands for is not known yet). Runs when the movie player checks whether a movie's colours
+   need adjusting (mwsffrm_SfhColAdj). In: the header reader's record; the track's number; where to put the answer. Out:
+   1 when read; 0 when the header has no such track or the track carries no such details.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME LhNMb.c SFH_AnlyFtrColType

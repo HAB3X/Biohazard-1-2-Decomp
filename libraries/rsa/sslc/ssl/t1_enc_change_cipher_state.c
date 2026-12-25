@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (t1_enc.c).
    tls1_change_cipher_state: takes the new keys, MAC secret and IV for one direction from the key block (deriving the
    export versions with the pseudo-random function) and starts that cipher.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/t1_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -69,6 +69,11 @@
 
 int tls1_PRF();
 
+/* TLS: switches one direction (reading or writing) to the new keys: cuts the check key, the scrambling key and the
+   starting value for it out of the key block, with the extra stretching step for export ciphers. Out: 1, or 0 with
+   an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_change_cipher_state
 #line 177
 

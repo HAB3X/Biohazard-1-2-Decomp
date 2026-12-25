@@ -3,18 +3,12 @@
 #define ENEMY_TYPE_18_HIT_AND_COME_BACK_F2_H
 
 #include "common.h"
+#include "row_views_f2.h"
 #include "enemy_type_16_and_18_steps_f2.h"
 
-typedef struct {
+typedef struct TintQ {
     f32 v[4];
-} __attribute__((aligned(16))) TintQ;
-
-/* A spot where one comes back: where it comes in and where it lands. */
-typedef struct {
-    u16 unk0;
-    u16 yaw;            /* 0x02 */
-    s32 at[3];          /* 0x04 */
-} RespawnSpot;
+} TintQ __attribute__((aligned(16)));
 
 extern u8 gFrameStep;
 extern f32 D_0024928C;

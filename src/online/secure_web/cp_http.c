@@ -1,9 +1,19 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 JP/US + FILE 2 ONLY | online > secure web > cp_http.c */
-/* NETHTTP.BIN: Capcom's HTTP client over Sony's libhttp: the slots of a transfer, its state handlers and what they
-   clean up. http_test_proc dispatches on `state` through the table at jtbl_00719EF0; a handler that fails sets the
-   error and its stage and goes to a state that cleans up. The names HttpTask* and http_test_* are Monster Hunter's,
-   whose table holds the same handlers at the same places. */
+/* NETHTTP.BIN, the part of the online lobby's web browser that fetches pages: Capcom's HTTP client over Sony's libhttp
+   (the library that talks to web servers; HTTPS is the same with the line locked against eavesdropping). Words: a
+   "transfer" is one page being fetched; it lives in a slot (CpHttp, one slot in all) and runs as a list of states, one
+   handler per state, called once a frame by http_test_proc through the table jtbl_00719EF0. A "header" is a named line
+   sent with a request (Content-Type, Referer, Cache-Control). A failing handler sets the error, how far the transfer
+   had got (error_stage) and the next state with CP_HTTP_END; state 11 then frees what was set up.
+
+   The states: 0 picks the source by the address's start; 3 sets the request up; 4 opens the connection; 5 sends the
+   request; 7 reads the answer's status; 8 answers a password challenge; 9 frees everything; 10 and 12 end the transfer;
+   11 cleans up after an error; 13 to 17 fetch through the lobby server instead; 18 reads a room file. The names
+   HttpTask* and http_test_* are Monster Hunter's, whose table holds the same handlers at the same places.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #include "nethttp/cp_http.h"
 #include "collection_f2.h"
 #include "engine_files_and_disc_decls.h"
@@ -36,10 +46,11 @@ typedef struct {
     int size;
 } CaData;
 
-extern struct sceHTTPHeaderList *D_0023C24C;
-extern struct sceHTTPHeaderList *D_0023C250;
-extern struct sceHTTPHeaderList *D_0023C254;
-extern struct sceHTTPHeaderList *D_0023C258;
+/* The extra header lines a request sends (state 3); each is freed when the transfer ends. */
+extern struct sceHTTPHeaderList *gHttpTypeHeader;         /* "Content-Type: application/x-www-form-urlencoded" */
+extern struct sceHTTPHeaderList *gHttpLengthHeader;       /* "Content-Length: 0", for a POST with no data */
+extern struct sceHTTPHeaderList *gHttpCacheControlHeader; /* "Cache-Control: no-cache" */
+extern struct sceHTTPHeaderList *gHttpPragmaHeader;       /* "Pragma: no-cache" */
 const char D_00719AF0[1024] = {
     0x2D, 0x2D, 0x2D, 0x2D, 0x2D, 0x42, 0x45, 0x47, 0x49, 0x4E, 0x20, 0x43, 0x45, 0x52, 0x54, 0x49,
     0x46, 0x49, 0x43, 0x41, 0x54, 0x45, 0x2D, 0x2D, 0x2D, 0x2D, 0x2D, 0x0D, 0x0A, 0x4D, 0x49, 0x49,
@@ -152,32 +163,41 @@ int sceHTTPSetBasicAuth(struct sceHTTPClient *client, char *user, char *password
 int sceHTTPSetDigestAuth(struct sceHTTPClient *client, CpDigest *digest, int proxy);
 
 
-/* Clears the header lists and the first transfer slot, starts libhttp with the browser's allocator and loads the one CA
-   certificate for libhttps. Returns 0, or -1 when either fails.
-   File 1 JP/US + File 2 only. */
+/* Starts the browser's fetching when the browser opens: clears the header lists and the transfer slot, starts libhttp
+   with the browser's own memory functions and loads the one certificate HTTPS checks servers against. Out: 0, or -1
+   when libhttp or the certificate fails.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 int HttpTaskInitialize(void) {
     CaData ca;
 
-    D_0023C258 = 0;
-    D_0023C254 = 0;
-    D_0023C24C = 0;
-    D_0023C250 = 0;
+    /* No headers yet, an empty slot. */
+    gHttpPragmaHeader = 0;
+    gHttpCacheControlHeader = 0;
+    gHttpTypeHeader = 0;
+    gHttpLengthHeader = 0;
     memset(&gBrowserWork->http[0], 0, sizeof(CpHttp));
     CpInetHttpInitialize();
     Browser_InitHeap();
+    /* libhttp takes its memory from the browser's heap. */
     sceHTTPSetMallocFunction(func_00574C70);
     sceHTTPSetReallocFunction(func_00574DB0);
     sceHTTPSetFreeFunction(func_00574D40);
     if (sceHTTPInit() < 0) {
         return -1;
     }
+    /* The certificate (the text above) for HTTPS. */
     ca.data = D_00719AF0;
     ca.size = get_CA_size();
     return -(sceHTTPSInitCertFromMemory(0, 1, &ca, 0, 0) < 0);
 }
 
-/* Hands out a free transfer slot (there is one), cleared and set to run the state table; 0 when none is free.
-   File 1 JP/US + File 2 only. */
+/* Hands out the free transfer slot, cleared and set to run the states from state 0. Out: the slot, or 0 when it is in
+   use.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 CpHttp *HttpTaskPull(void) {
     unsigned int i;
     CpHttp *http;
@@ -194,8 +214,10 @@ CpHttp *HttpTaskPull(void) {
     return 0;
 }
 
-/* Returns 1 when a transfer slot is free.
-   File 1 JP/US + File 2 only. */
+/* Says whether the transfer slot is free (1) or in use (0).
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 int HttpTaskPullCheck(void) {
     unsigned int i;
     CpHttp *http;
@@ -208,27 +230,37 @@ int HttpTaskPullCheck(void) {
     return 0;
 }
 
-/* A transfer's `run`: calls the handler of its state.
-   File 1 JP/US + File 2 only. */
+/* Runs a transfer for one frame: calls the handler of its state.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void http_test_proc(CpHttp *http) {
     jtbl_00719EF0[http->state](http);
 }
 
-/* Stores value at dst.
-   File 1 JP/US + File 2 only. */
+/* One of the two functions libhttp calls with an answer (set as option 0x17 in state 3): stores the answer (0 done, 1
+   waiting, -1 failed) in the given byte, the transfer's result.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Http_StoreOptionResult(int unused, unsigned char value, unsigned char *dst) {
     *dst = value;
 }
 
-/* Stores value at dst.
-   File 1 JP/US + File 2 only. */
+/* The other function libhttp calls with an answer (option 0xA in state 3): stores the answer (0 done, 1 waiting, -1
+   failed) in the given byte, the transfer's result.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void func_00712A90(int unused, unsigned char value, unsigned char *dst) {
     *dst = value;
 }
 
-/* is_sjis: is Shift-JIS text.
-   Sets and returns whether the first n bytes of the text contain a Shift-JIS lead byte (0x81-0x8D or 0x8F-0xA0).
-   File 1 JP/US + File 2 only. */
+/* Checks whether a page is already in Shift-JIS (the Japanese text form the game draws) rather than EUC (another form
+   servers send): looks for a byte that starts a Shift-JIS character (0x81-0x8D or 0x8F-0xA0) in the first n bytes. Out:
+   1 when it finds one, else 0; the answer is also kept in the transfer.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 int is_sjis(CpHttp *http, unsigned char *s, int n) {
     while (n > 0) {
         if ((*s >= 0x81 && *s <= 0x8D) || (*s >= 0x8F && *s <= 0xA0)) {
@@ -242,8 +274,11 @@ int is_sjis(CpHttp *http, unsigned char *s, int n) {
     return 0;
 }
 
-/* State 9: frees what the request made, the libhttp client and the URLs, and steps on.
-   File 1 JP/US + File 2 only. */
+/* State 9, after a page arrives: frees the password lists, the headers, the libhttp client and the parsed addresses,
+   then goes to state 10.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void http_test_09(CpHttp *http) {
     if (http->auth_list != 0) {
         sceHTTPFreeAuthList(http->auth_list);
@@ -253,26 +288,28 @@ void http_test_09(CpHttp *http) {
     }
     http->auth_list = 0;
     http->auth_info = 0;
-    if (D_0023C258 != 0) {
-        sceHTTPFreeHeaderList(D_0023C258);
+    /* The four extra headers. */
+    if (gHttpPragmaHeader != 0) {
+        sceHTTPFreeHeaderList(gHttpPragmaHeader);
     }
-    if (D_0023C254 != 0) {
-        sceHTTPFreeHeaderList(D_0023C254);
+    if (gHttpCacheControlHeader != 0) {
+        sceHTTPFreeHeaderList(gHttpCacheControlHeader);
     }
-    if (D_0023C24C != 0) {
-        sceHTTPFreeHeaderList(D_0023C24C);
+    if (gHttpTypeHeader != 0) {
+        sceHTTPFreeHeaderList(gHttpTypeHeader);
     }
-    if (D_0023C250 != 0) {
-        sceHTTPFreeHeaderList(D_0023C250);
+    if (gHttpLengthHeader != 0) {
+        sceHTTPFreeHeaderList(gHttpLengthHeader);
     }
-    D_0023C258 = 0;
-    D_0023C254 = 0;
-    D_0023C24C = 0;
-    D_0023C250 = 0;
+    gHttpPragmaHeader = 0;
+    gHttpCacheControlHeader = 0;
+    gHttpTypeHeader = 0;
+    gHttpLengthHeader = 0;
     if (http->headers != 0) {
         sceHTTPFreeHeaderList(http->headers);
     }
     http->headers = 0;
+    /* The client and the three addresses (the page's and the two proxies'). */
     sceHTTPDestroy(http->client);
     http->client = 0;
     if (http->uri_78 != 0) {
@@ -290,42 +327,57 @@ void http_test_09(CpHttp *http) {
     http->state++;
 }
 
-/* State 18: has read_room_file_by_number fill the buffer for the number at url + 9, and steps on.
-   File 1 JP/US + File 2 only. */
+/* State 18: reads a room file named by its number (the address from its 10th character) into the page buffer, then goes
+   on.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void http_test_18(CpHttp *http) {
     http->len = read_room_file_by_number(atoi(http->url + 9), http->buf);
     http->state++;
 }
 
-/* States 10 and 12: the transfer is over; turns the interface-problem checks back on.
-   File 1 JP/US + File 2 only. */
+/* State 10: the transfer finished. Marks the slot done (2) and turns the network-problem checks back on.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void http_test_10(CpHttp *http) {
     http->used = 2;
     CpInetInterfaceProblemEnable(1);
 }
 
-/* Marks the HTTP task as in use (2) and turns on the network interface problem check.
-   File 1 JP/US + File 2 only. */
+/* State 12: the transfer failed. Marks the slot done (2) and turns the network-problem checks back on.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void http_test_12(CpHttp *http) {
     http->used = 2;
     CpInetInterfaceProblemEnable(1);
 }
 
-/* States 15 and 17: the transfer is over.
-   File 1 JP/US + File 2 only. */
+/* State 15: a transfer through the lobby server finished. Marks the slot done (2).
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void http_test_15(CpHttp *http) {
     http->used = 2;
 }
 
-/* Marks the request as used with value 2.
-   File 1 JP/US + File 2 only. */
+/* State 17: a transfer through the lobby server failed. Marks the slot done (2).
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void http_test_17(CpHttp *http) {
     http->used = 2;
 }
 
-/* State 11, after an error: releases as much as error_stage says was set up (each case falls into the next), turns
-   libhttp's error into the number left in error_stage (1 to 8), and goes to state 12.
-   File 1 JP/US + File 2 only. */
+/* State 11, after an error: frees what the transfer had set up, as far as error_stage says it got (each stage runs on
+   into the one below), turns libhttp's error into the browser's error number (1 to 8), and goes to state 12.
+     error_stage 4: the request was being sent: stop it. 3: close the connection. 2: free the password lists, read
+     libhttp's error, free the headers and the client. 1: free the addresses.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void http_test_11(CpHttp *http) {
     int code;
 
@@ -334,8 +386,10 @@ void http_test_11(CpHttp *http) {
     case 4:
         sceHTTPAbort(http->client);
     case 3:
+        /* Runs on from stage 4. */
         sceHTTPClose(http->client);
     case 2:
+        /* Runs on from stage 3. */
         if (http->auth_list != 0) {
             sceHTTPFreeAuthList(http->auth_list);
         }
@@ -344,6 +398,7 @@ void http_test_11(CpHttp *http) {
         }
         http->auth_list = 0;
         http->auth_info = 0;
+        /* libhttp's error number becomes the browser's (1 to 8). */
         switch (sceHTTPGetClientError(http->client)) {
         case -1014:
         case -1010:
@@ -380,28 +435,29 @@ void http_test_11(CpHttp *http) {
             code = 1;
             break;
         }
-        if (D_0023C258 != 0) {
-            sceHTTPFreeHeaderList(D_0023C258);
+        if (gHttpPragmaHeader != 0) {
+            sceHTTPFreeHeaderList(gHttpPragmaHeader);
         }
-        if (D_0023C254 != 0) {
-            sceHTTPFreeHeaderList(D_0023C254);
+        if (gHttpCacheControlHeader != 0) {
+            sceHTTPFreeHeaderList(gHttpCacheControlHeader);
         }
-        if (D_0023C24C != 0) {
-            sceHTTPFreeHeaderList(D_0023C24C);
+        if (gHttpTypeHeader != 0) {
+            sceHTTPFreeHeaderList(gHttpTypeHeader);
         }
-        if (D_0023C250 != 0) {
-            sceHTTPFreeHeaderList(D_0023C250);
+        if (gHttpLengthHeader != 0) {
+            sceHTTPFreeHeaderList(gHttpLengthHeader);
         }
-        D_0023C258 = 0;
-        D_0023C254 = 0;
-        D_0023C24C = 0;
-        D_0023C250 = 0;
+        gHttpPragmaHeader = 0;
+        gHttpCacheControlHeader = 0;
+        gHttpTypeHeader = 0;
+        gHttpLengthHeader = 0;
         if (http->headers != 0) {
             sceHTTPFreeHeaderList(http->headers);
         }
         http->headers = 0;
         sceHTTPDestroy(http->client);
     case 1:
+        /* Runs on from stage 2. */
         if (http->uri_78 != 0) {
             sceHTTPFreeURI(http->uri_78);
         }
@@ -421,9 +477,13 @@ void http_test_11(CpHttp *http) {
     http->state = 0xC;
 }
 
-/* State 0: picks by the URL's scheme what to do: a file, one of the three pages built into memory, a request to the
-   lobby server, or a request over the network.
-   File 1 JP/US + File 2 only. */
+/* State 0: picks where the page comes from by the start of its address (BsUrlSchemeGet): 1 a file on the disc, 4 one of
+   the three pages kept in memory, 6 a room file, 5 the lobby server, 2 a web server, 3 a secure (HTTPS) web server. A
+   file or memory page is copied into the buffer at once (converted to Shift-JIS when asked); the network ones need the
+   network up first. An unknown start ends with error 1.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void http_test_00(CpHttp *http) {
     char path[256];
     int size;
@@ -435,6 +495,7 @@ void http_test_00(CpHttp *http) {
     }
     switch ((unsigned char)BsUrlSchemeGet(http->url)) {
     case 1:
+        /* A file on the disc: read it into the buffer (cut to fit) and finish. */
         strncpy(path, http->url + 6, 0xFF);
         path[0xFF] = 0;
         SlashToBackslash(path);
@@ -458,10 +519,12 @@ void http_test_00(CpHttp *http) {
         }
         break;
     case 6:
+        /* A room file: state 18. */
         http->state = 0x12;
         http->step = 0;
         break;
     case 4:
+        /* A page in memory (0 to 2): copy it into the buffer and finish. */
         n = atoi(http->url + 9);
         if (n < 0 || n >= 3) {
             CP_HTTP_END(http, 1, 0, 0xB);
@@ -487,6 +550,7 @@ void http_test_00(CpHttp *http) {
         }
         break;
     case 5:
+        /* The lobby server: state 13, once the network is up. */
         if (CpInetInterfaceGetStatus() != 3) {
             CP_HTTP_END(http, 0xF, 0, 0xB);
         } else {
@@ -495,6 +559,7 @@ void http_test_00(CpHttp *http) {
         }
         break;
     case 2:
+        /* A web server (HTTP) or a secure one (HTTPS): state 1, once the network is up. */
         if (CpInetInterfaceGetStatus() != 3) {
             CP_HTTP_END(http, 0xF, 0, 0xB);
         } else {
@@ -518,9 +583,12 @@ void http_test_00(CpHttp *http) {
     }
 }
 
-/* State 7: closes the connection and goes by the status code: follows a redirection, asks for the user's name and
-   password on 401 and 407, notes other errors, and checks the Authentication-Info the server sent.
-   File 1 JP/US + File 2 only. */
+/* State 7, once the answer's head arrives: closes the connection and reads the status the server sent. A redirection
+   (300-307) fetches the new address instead; 401 and 407 (a password needed, by the server or the proxy) go to state 8
+   when a name and password are known; an error status is noted; then it checks the server's Authentication-Info.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void http_test_07(CpHttp *http) {
     CpLocations *loc;
 
@@ -528,6 +596,7 @@ void http_test_07(CpHttp *http) {
         CP_HTTP_END(http, 0x11, 3, 0xB);
         return;
     }
+    /* Close the connection. */
     if (sceHTTPClose(http->client) < 0) {
         CP_HTTP_END(http, 8, 2, 0xB);
         return;
@@ -540,6 +609,7 @@ void http_test_07(CpHttp *http) {
     case 303:
     case 307:
     case 305:
+        /* Redirection: copy the new address into the transfer and end with code 0x12 (moved). */
         loc = sceHTTPParseLocations(http->response);
         if (loc == 0) {
             CP_HTTP_END(http, 7, 2, 0xB);
@@ -553,6 +623,7 @@ void http_test_07(CpHttp *http) {
         CP_HTTP_END(http, 0x12, 2, 0xB);
         return;
     case 407:
+        /* Password needed: answer it in state 8, or end when none is known. */
         if (http->proxy_user == 0 || http->proxy_password == 0) {
             CP_HTTP_END(http, 0x14, 2, 0xB);
             return;
@@ -592,6 +663,7 @@ void http_test_07(CpHttp *http) {
     case 504:
     case 505:
     case 507:
+        /* An error page: note it and skip state 8. */
         http->http_error = 1;
         http->state += 2;
         break;
@@ -599,6 +671,7 @@ void http_test_07(CpHttp *http) {
         http->state += 2;
         break;
     }
+    /* Check the server's proof that it knew the password (Digest). */
     if (http->auth_info != 0) {
         if (sceHTTPFreeAuthInfo(http->auth_info) < 0) {
             http->auth_info = 0;
@@ -619,6 +692,7 @@ void http_test_07(CpHttp *http) {
             return;
         }
     }
+    /* Free the old password challenge. */
     if (http->auth_list != 0) {
         if (sceHTTPFreeAuthList(http->auth_list) < 0) {
             http->auth_list = 0;
@@ -629,9 +703,11 @@ void http_test_07(CpHttp *http) {
     }
 }
 
-/* State 8: answers the server's or the proxy's authentication challenge (Basic or Digest) and sends the request
-   again.
-   File 1 JP/US + File 2 only. */
+/* State 8: answers the server's or the proxy's password challenge, Basic (name and password as they are) or Digest (a
+   scrambled proof), then goes back to state 3 to send the request again.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void http_test_08(CpHttp *http) {
     short status;
     int method;
@@ -641,6 +717,7 @@ void http_test_08(CpHttp *http) {
         CP_HTTP_END(http, 0x11, 2, 0xB);
         return;
     }
+    /* Read the challenge and clear the old answer. */
     http->auth_list = sceHTTPParseAuth(http->response);
     if (http->auth_list == 0) {
         CP_HTTP_END(http, 9, 2, 0xB);
@@ -654,6 +731,7 @@ void http_test_08(CpHttp *http) {
         CP_HTTP_END(http, 0xA, 2, 0xB);
         return;
     }
+    /* GET (1) or POST (3), as Digest needs it. */
     switch (http->method) {
     case 1:
         method = 1;
@@ -662,7 +740,9 @@ void http_test_08(CpHttp *http) {
         method = 3;
         break;
     }
+    /* Basic: hand over the name and password. */
     if (http->auth_list->type == 0) {
+        /* Digest: fill in the proof's parts from the challenge. */
         if ((unsigned short)status == 407) {
             if (sceHTTPSetBasicAuth(http->client, http->proxy_user, http->proxy_password, 1) < 0) {
                 CP_HTTP_END(http, 0xB, 2, 0xB);
@@ -693,6 +773,7 @@ void http_test_08(CpHttp *http) {
         } else {
             http->digest.qop = http->auth_list->qop & 2;
         }
+        /* A number of our own for the proof (from the server's date and a random number). */
         if (http->digest.qop != 0) {
             int seed = http->response->date;
 
@@ -716,6 +797,7 @@ void http_test_08(CpHttp *http) {
             }
         }
     }
+    /* Send again; forget the names and passwords. */
     http->state = 3;
     http->step = 1;
     http->proxy_user = 0;
@@ -724,8 +806,12 @@ void http_test_08(CpHttp *http) {
     http->password = 0;
 }
 
-/* State 3: sets the request's options, step 0, and the Referer and no-cache headers, step 1.
-   File 1 JP/US + File 2 only. */
+/* State 3: sets the request up. Step 0 sets its address, GET or POST, the form data and its headers, the browser's
+   name, the time limits, the answer functions and the proxy; step 1 adds the Referer (the page it came from) and the
+   no-cache headers. Any failure ends with error 3.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void http_test_03(CpHttp *http) {
     int version;
 
@@ -733,6 +819,7 @@ void http_test_03(CpHttp *http) {
         CP_HTTP_END(http, 0x11, 2, 0xB);
         return;
     }
+    /* GET (1) or POST (3); anything else fails. */
     switch (http->method) {
     case 1:
         version = 1;
@@ -754,25 +841,26 @@ void http_test_03(CpHttp *http) {
             CP_HTTP_END(http, 3, 2, 0xB);
             return;
         }
+        /* POST: say the data is a form, and send it (or a length of 0 when there is none). */
         if (version == 3) {
             if (sceHTTPSetOption(http->client, 0x13, D_0071FB40) < 0) {
                 CP_HTTP_END(http, 3, 2, 0xB);
                 return;
             }
-            if ((D_0023C24C = sceHTTPAddHeaderList(0, D_0071FB50, D_0071FB60)) == 0) {
+            if ((gHttpTypeHeader = sceHTTPAddHeaderList(0, D_0071FB50, D_0071FB60)) == 0) {
                 CP_HTTP_END(http, 3, 2, 0xB);
                 return;
             }
-            if (sceHTTPSetOption(http->client, 5, D_0023C24C, 2) < 0) {
+            if (sceHTTPSetOption(http->client, 5, gHttpTypeHeader, 2) < 0) {
                 CP_HTTP_END(http, 3, 2, 0xB);
                 return;
             }
             if (strlen(http->post) == 0) {
-                if ((D_0023C250 = sceHTTPAddHeaderList(0, D_0071FB40, D_0071FB88)) == 0) {
+                if ((gHttpLengthHeader = sceHTTPAddHeaderList(0, D_0071FB40, D_0071FB88)) == 0) {
                     CP_HTTP_END(http, 3, 2, 0xB);
                     return;
                 }
-                if (sceHTTPSetOption(http->client, 5, D_0023C250, 2) < 0) {
+                if (sceHTTPSetOption(http->client, 5, gHttpLengthHeader, 2) < 0) {
                     CP_HTTP_END(http, 3, 2, 0xB);
                     return;
                 }
@@ -783,6 +871,7 @@ void http_test_03(CpHttp *http) {
                 }
             }
         }
+        /* The browser's name and the time limits (60 each). */
         if (sceHTTPSetOption(http->client, 0, D_0071FB90) < 0) {
             CP_HTTP_END(http, 3, 2, 0xB);
             return;
@@ -803,6 +892,7 @@ void http_test_03(CpHttp *http) {
             CP_HTTP_END(http, 3, 2, 0xB);
             return;
         }
+        /* The functions libhttp calls with its answers. */
         if (sceHTTPSetOption(http->client, 0xA, func_00712A90, &http->result) < 0) {
             CP_HTTP_END(http, 3, 2, 0xB);
             return;
@@ -815,6 +905,7 @@ void http_test_03(CpHttp *http) {
             CP_HTTP_END(http, 3, 2, 0xB);
             return;
         }
+        /* The proxy to go through, when one is set. */
         if (http->https) {
             if (http->flags & 2) {
                 if (sceHTTPSetOption(http->client, 4, http->uri_78) < 0) {
@@ -841,6 +932,7 @@ void http_test_03(CpHttp *http) {
         http->step++;
         break;
     case 1:
+        /* Step 1: the page it came from. */
         if (http->referer != 0) {
             if ((http->headers = sceHTTPAddHeaderList(0, D_0071FBB0, http->referer)) == 0) {
                 CP_HTTP_END(http, 3, 2, 0xB);
@@ -851,20 +943,21 @@ void http_test_03(CpHttp *http) {
                 return;
             }
         }
+        /* Ask that no stored copy be sent. */
         if (http->no_cache) {
-            if ((D_0023C258 = sceHTTPAddHeaderList(0, D_0071FBB8, D_0071FBC0)) == 0) {
+            if ((gHttpPragmaHeader = sceHTTPAddHeaderList(0, D_0071FBB8, D_0071FBC0)) == 0) {
                 CP_HTTP_END(http, 3, 2, 0xB);
                 return;
             }
-            if (sceHTTPSetOption(http->client, 5, D_0023C258, 2) < 0) {
+            if (sceHTTPSetOption(http->client, 5, gHttpPragmaHeader, 2) < 0) {
                 CP_HTTP_END(http, 3, 2, 0xB);
                 return;
             }
-            if ((D_0023C254 = sceHTTPAddHeaderList(0, D_0071FBD0, D_0071FBC0)) == 0) {
+            if ((gHttpCacheControlHeader = sceHTTPAddHeaderList(0, D_0071FBD0, D_0071FBC0)) == 0) {
                 CP_HTTP_END(http, 3, 2, 0xB);
                 return;
             }
-            if (sceHTTPSetOption(http->client, 5, D_0023C254, 2) < 0) {
+            if (sceHTTPSetOption(http->client, 5, gHttpCacheControlHeader, 2) < 0) {
                 CP_HTTP_END(http, 3, 2, 0xB);
                 return;
             }
@@ -875,9 +968,11 @@ void http_test_03(CpHttp *http) {
     }
 }
 
-/* State 13: sends the request through the lobby server instead: the URL, or for a POST the URL and each form field
-   encoded.
-   File 1 JP/US + File 2 only. */
+/* State 13: fetches the page through the lobby server instead: sends the address, or for a POST the address and each
+   form field (split at '&'), scrambled with the server's key (lbs_encode_ex). Then waits in state 14.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void http_test_13(CpHttp *http) {
     int count = 1;
 
@@ -890,12 +985,14 @@ void http_test_13(CpHttp *http) {
         CP_HTTP_END(http, 0x11, 0, 0x10);
         return;
     case 1:
+        /* GET: send the address after its 10-character start. */
         SetSendCommand(D_0068B540, LOBBY_CMD_HTTP_GET);
         SetSendStringData2(D_0068B540, http->url + 0xA, strlen(http->url) - 0xA);
         SetSendCommandLen(D_0068B540);
         Write_Socket(D_0068B540);
         break;
     case 2: {
+        /* POST: send the address, then the number of fields and each field, all scrambled. */
         unsigned char *send = (unsigned char *)gBrowserWork + 0x1A000;
         unsigned char *code = (unsigned char *)gBrowserWork + 0x29000;
         int key;
@@ -936,14 +1033,17 @@ void http_test_13(CpHttp *http) {
         break;
     }
     }
+    /* Mark the lobby request as waiting and note which transfer waits. */
     D_0064C690.unk_D = 1;
     http->state++;
-    D_0023C248 = http;
+    gHttpLobbyTransfer = http;
 }
 
-/* State 14: when the first word of D_0062EB70 is negative or the caller set abort, marks the request as failed
-   (unk_D 2, error 0x11, nothing to release) and goes to state 16.
-   File 1 JP/US + File 2 only. */
+/* State 14: waits for the lobby server's answer. When the lobby's two-minute wait for an answer runs out (D_0062EB70,
+   start_request_timeout) or the transfer was stopped, marks the request failed and ends with error 0x11 (state 16).
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void http_test_14(CpHttp *http) {
     if (D_0062EB70[0] < 0) {
         D_0064C690.unk_D = 2;
@@ -960,18 +1060,21 @@ void http_test_14(CpHttp *http) {
     }
 }
 
-/* Takes in a part of the lobby server's reply (the size is the rest of the announced length, 0x600 while more parts
-   follow, and always leaves a byte for the terminator). With the last part (status 1) it goes on to the next state,
-   or ends the transfer with error 0x11 when D_0068B538 is set. Otherwise it drops the first length-prefixed record and
-   keeps the second as the body, converted to Shift-JIS when convert is set.
-   File 1 JP/US + File 2 only. */
+/* Takes in one part of the lobby server's answer to state 13 (the lobby client calls it as each part comes,
+   lobby_client_cnet_small.c). Parts of 0x600 bytes come while more follow; the last brings the rest of the announced
+   length. The buffer always keeps a byte for the end mark. With the last part the transfer goes on; when the server
+   said it failed (D_0068B538), it ends with error 0x11. Else it drops the first record (two bytes of length, then the
+   data) and keeps the second as the page, converted to Shift-JIS when asked.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void func_00714A40(void) {
     unsigned short n;
     CpHttp *http;
     unsigned short k;
     unsigned char *p;
 
-    http = D_0023C248;
+    http = gHttpLobbyTransfer;
+    /* How much this part brings. */
     if (D_0064C690.status >= 2) {
         n = 0x600;
     } else {
@@ -982,9 +1085,11 @@ void func_00714A40(void) {
     if (http->buf_size - http->len <= n) {
         n = http->buf_size - http->len - 1;
     }
+    /* Add it to the buffer. */
     memcpy(http->buf + http->len, D_0068AF30, n);
     http->len += n;
     http->buf[http->len] = 0;
+    /* The last part: check the answer and keep the page. */
     if (D_0064C690.status == 1) {
         D_0064C690.unk_D = 0;
         http->state++;
@@ -1008,8 +1113,12 @@ void func_00714A40(void) {
     }
 }
 
-/* State 4: opens the connection, step 0, and waits for libhttp to answer, step 1; steps 10 and 11 leave the error.
-   File 1 JP/US + File 2 only. */
+/* State 4: opens the connection. Step 0 asks libhttp to open it; step 1 waits for libhttp's answer (up to 3,600 frames,
+   two minutes at 30 frames a second); steps 2 and 3 wait a frame each and go to state 5. When the transfer is stopped
+   (step 10) or the time runs out (step 11), it waits for libhttp to give up and ends with error 0x11 or 6.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void http_test_04(CpHttp *http) {
     switch (http->step) {
     case 0:
@@ -1026,6 +1135,7 @@ void http_test_04(CpHttp *http) {
         }
         return;
     case 1:
+        /* Waiting: stop when asked or when time runs out; else nudge libhttp and read its answer. */
         if (http->abort) {
             sceHTTPAbort(http->client);
             http->step = 0xA;
@@ -1058,12 +1168,14 @@ void http_test_04(CpHttp *http) {
         http->timer = 0;
         return;
     case 3:
+        /* Opened: send the request next. */
         http->state++;
         http->step = 0;
         http->timer = 0;
         http->unk_44 = 0;
         return;
     case 10:
+        /* Stopped: wait for libhttp, then end. */
         switch (http->result) {
         case 1:
             return;
@@ -1076,6 +1188,7 @@ void http_test_04(CpHttp *http) {
         }
         break;
     case 11:
+        /* Out of time: wait for libhttp, then end. */
         switch (http->result) {
         case 1:
             return;
@@ -1090,8 +1203,12 @@ void http_test_04(CpHttp *http) {
     }
 }
 
-/* State 5: sends the request, step 0, and waits for libhttp to answer, step 1; steps 10 and 11 leave the error.
-   File 1 JP/US + File 2 only. */
+/* State 5: sends the request. Step 0 asks libhttp to send it; step 1 waits for libhttp's answer (up to 3,600 frames,
+   two minutes at 30 frames a second); steps 2 and 3 wait a frame each and go on. When the transfer is stopped (step 10)
+   or the time runs out (step 11), it waits for libhttp to give up and ends with error 0x11 or 6.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void http_test_05(CpHttp *http) {
     switch (http->step) {
     case 0:
@@ -1108,6 +1225,7 @@ void http_test_05(CpHttp *http) {
         }
         return;
     case 1:
+        /* Waiting: stop when asked or when time runs out; else nudge libhttp and read its answer. */
         if (http->abort) {
             sceHTTPAbort(http->client);
             http->step = 0xA;
@@ -1140,11 +1258,13 @@ void http_test_05(CpHttp *http) {
         http->timer = 0;
         return;
     case 3:
+        /* Sent: read the answer next. */
         http->state++;
         http->step = 0;
         http->timer = 0;
         return;
     case 10:
+        /* Stopped: wait for libhttp, then end. */
         switch (http->result) {
         case 1:
             return;
@@ -1157,6 +1277,7 @@ void http_test_05(CpHttp *http) {
         }
         break;
     case 11:
+        /* Out of time: wait for libhttp, then end. */
         switch (http->result) {
         case 1:
             return;

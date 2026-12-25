@@ -1,48 +1,49 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* BOTH GAMES | libraries > sony > libpad2 > libpad2_26B890.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libdbc/libdbc_26B890.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define D_004FBB88 pad2_info
 
 #include "libgcc/types_7.h"
 
-typedef struct { char pad[0x7C]; int priority; } Item;
-typedef struct { char pad[0x10]; Item* items; char pad14[0x334 - 0x14]; } Slot;
-extern Slot D_004FBB88[];
-extern void SyncDCache(Item* a, Item* b);
+#include "sdk/libpad2_port.h"
+extern void SyncDCache(Pad2Reading* a, Pad2Reading* b);
 
-
-/* Processes the slot's item block and returns whichever of its first two items has higher priority.
+/* Picks the newer of a connection's two stored readings. The second processor writes readings into two halves of the
+   memory in turn, each with a running count that goes up by one each time; the larger count is the newer one.
+   scePad2Read uses it. In: `idx`, the connection. Out: the newer reading.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B890.c scePad2GetSide
-Item* scePad2GetSide(int idx) {
-    Item* pair[2];
-    Item* base = D_004FBB88[idx].items;
-    pair[1] = (Item*)((char*)base + 0x80);
+Pad2Reading* scePad2GetSide(int idx) {
+    Pad2Reading* pair[2];
+    Pad2Reading* base = pad2_info[idx].readings;
+    pair[1] = base + 1;
     pair[0] = base;
-    SyncDCache(base, (Item*)((char*)base + 0xFF));
-    return pair[pair[0]->priority < pair[1]->priority];
+    /* First make the processor's fast copy of memory (its "cache") agree with the two readings, 0xFF (255) bytes on
+       from the start, then compare the two counts. */
+    SyncDCache(base, (Pad2Reading*)((char*)base + 0xFF));
+    return pair[pair[0]->count < pair[1]->count];
 }
 
-
-/* merge_units: end func_0026B890 */
-
-/* merge_units: begin func_0026B8F8 */
-/* Processes the slot's item block and returns whichever of its first two items has higher priority.
+/* Picks the newer of a connection's two stored readings, as scePad2GetSide does; scePad2GetState and
+   scePad2GetButtonProfile use it. The one difference: it refreshes the cache up to 0x100 (256) bytes on, one byte
+   further than scePad2GetSide's 0xFF. In: `idx`, the connection. Out: the newer reading.
+   Called by scePad2GetButtonProfile, scePad2GetState.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B890.c scePad2GetSide2
-Item* scePad2GetSide2(int idx) {
-    Item* pair[2];
-    Item* base = D_004FBB88[idx].items;
-    pair[1] = (Item*)((char*)base + 0x80);
+Pad2Reading* scePad2GetSide2(int idx) {
+    Pad2Reading* pair[2];
+    Pad2Reading* base = pad2_info[idx].readings;
+    pair[1] = base + 1;
     pair[0] = base;
-    SyncDCache(base, (Item*)((char*)base + 0x100));
-    return pair[pair[0]->priority < pair[1]->priority];
+    /* Make the cache agree with the readings (to 0x100 bytes on), then compare the two counts. */
+    SyncDCache(base, (Pad2Reading*)((char*)base + 0x100));
+    return pair[pair[0]->count < pair[1]->count];
 }
 

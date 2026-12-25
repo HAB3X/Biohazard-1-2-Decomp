@@ -18,6 +18,7 @@
  * (Char_GetStrideFrame). */
 
 #include "common.h"
+#include "coll_grid.h"
 #include "object.h"
 #include "enemy.h"
 #include "scene.h"
@@ -55,34 +56,9 @@ extern DrawObjFull *gShotFirst;     /* 0x1F0-byte objects in use */
 extern DrawObjFull *gTaskFirst;     /* 0xC0-byte objects in use */
 
 typedef struct {
-    u32 unk0;           /* cell width */
-    u32 unk4;           /* cell depth */
-    u32 ny;             /* 0x08: cells along x */
-    u32 nx;             /* 0x0C: cells along z */
-    u32 unk10;          /* origin x */
-    u32 unk14;          /* origin z */
-    s32 **cells;        /* 0x18 */
-    u8 *list;           /* 0x1C */
-} CollGrid;
-
-typedef struct {
-    CollGrid g[2];
-    s32 unk40[2];
-} CollGrids;
-
-/* A triangle: its kind (low byte), sub-kind and id, three vertices, the plane (normal, d). */
-typedef struct {
-    u32 info;
-    f32 v[3][3];        /* 0x04 */
-    f32 n[3];           /* 0x28 */
-    f32 d;              /* 0x34 */
-} CollTri;
-
-typedef struct {
     f32 x, y, z;
 } Vec3f;
 
-extern CollGrids gCollGrids;
 s32 Coll_SegmentCrossTriangle(CollTri *t, const f32 *from, const f32 *to, f32 *hit, u8 *flag);
 s32 Coll_TriangleCounts(CollTri *t, u32 want, u32 skip, s32 open);
 s32 Coll_FindNearestTriHit(CollTri **list, const f32 *from,
@@ -269,7 +245,8 @@ s32 Coll_NearestTriangleHitInCell(CollTri **list, const f32 *from, f32 *to, f32 
     return n;
 }
 
-/* match: built at optimization level 4 (109 of 183 words differ without it, checked with tools/try.py). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: built at optimization level
+   4 (109 of 183 words differ without it, checked with tools/try.py). */
 #pragma push
 
 #pragma optimization_level 4
@@ -387,8 +364,8 @@ s32 Coll_Grid0CellsOnSegment(const f32 *from, const f32 *to, s32 **out) {
     s32 *cell;
 
     *out = 0;
-    v[0] = (u32)gCollGrids.g[0].unk0;
-    v[2] = (u32)gCollGrids.g[0].unk4;
+    v[0] = (u32)gCollGrids.g[0].cellWidth;
+    v[2] = (u32)gCollGrids.g[0].cellDepth;
     v[1] = 0.0f;
     step = flvecCalcLength(v) / 2.5f;
     x = from[0];
@@ -400,8 +377,8 @@ s32 Coll_Grid0CellsOnSegment(const f32 *from, const f32 *to, s32 **out) {
     s = 0.0f;
     for (;;) {
         Vec3_Scale(p, v, s);
-        cx = (u32)((s32)(x + p[0]) - gCollGrids.g[0].unk10) / (u32)gCollGrids.g[0].unk0;
-        cz = (u32)((s32)(z + p[2]) - gCollGrids.g[0].unk14) / (u32)gCollGrids.g[0].unk4;
+        cx = (u32)((s32)(x + p[0]) - gCollGrids.g[0].originX) / (u32)gCollGrids.g[0].cellWidth;
+        cz = (u32)((s32)(z + p[2]) - gCollGrids.g[0].originZ) / (u32)gCollGrids.g[0].cellDepth;
         if (cx < 0 || cz < 0 || cx >= gCollGrids.g[0].ny || cz >= gCollGrids.g[0].nx) {
             break;
         }
@@ -506,8 +483,8 @@ s32 Coll_Grid1CellsOnSegment(const f32 *from, const f32 *to, s32 **out) {
     s32 *cell;
 
     *out = 0;
-    v[0] = (u32)gCollGrids.g[1].unk0;
-    v[2] = (u32)gCollGrids.g[1].unk4;
+    v[0] = (u32)gCollGrids.g[1].cellWidth;
+    v[2] = (u32)gCollGrids.g[1].cellDepth;
     v[1] = 0.0f;
     step = flvecCalcLength(v) / 2.0f;
     x = from[0];
@@ -519,8 +496,8 @@ s32 Coll_Grid1CellsOnSegment(const f32 *from, const f32 *to, s32 **out) {
     s = 0.0f;
     for (;;) {
         Vec3_Scale(p, v, s);
-        cx = (u32)((s32)(x + p[0]) - gCollGrids.g[1].unk10) / (u32)gCollGrids.g[1].unk0;
-        cz = (u32)((s32)(z + p[2]) - gCollGrids.g[1].unk14) / (u32)gCollGrids.g[1].unk4;
+        cx = (u32)((s32)(x + p[0]) - gCollGrids.g[1].originX) / (u32)gCollGrids.g[1].cellWidth;
+        cz = (u32)((s32)(z + p[2]) - gCollGrids.g[1].originZ) / (u32)gCollGrids.g[1].cellDepth;
         if (cx < 0 || cz < 0 || cx >= gCollGrids.g[1].ny || cz >= gCollGrids.g[1].nx) {
             break;
         }
@@ -543,7 +520,7 @@ s32 Coll_Grid1CellsOnSegment(const f32 *from, const f32 *to, s32 **out) {
 }
 
 /* Coll_AnyTriangleBlocksSegment: collision, any triangle blocks segment.
-   Tells whether any triangle of a cell's list blocks the segment from-to; kind 0xFF means any kind and skip is a
+   Tells whether any triangle of a cell's list blocks the segment from-to; kind 0xFF is any kind and skip is a
    kind to ignore.
    Both games. */
 s32 Coll_AnyTriangleBlocksSegment(CollTri **list, const f32 *from, const f32 *to, s32 kind, s32 skip) {
@@ -568,7 +545,8 @@ s32 Coll_AnyTriangleBlocksSegment(CollTri **list, const f32 *from, const f32 *to
    Both games. */
 s32 Grid_FirstTriangleHit(const f32 *from, const f32 *to, f32 *hit, s32 a,
         s32 unused4, s32 unused5, u8 *kind) {
-    /* match: the loop is written with gotos because that form compiles to the original. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the loop is written with
+       gotos because that form compiles to the original. */
     s32 *cells[256];
     s32 hits;
     s32 n;
@@ -935,21 +913,21 @@ void Char_StepComputerRun(DrawObjFull *o) {
         default:
             if (o->flags & 2) {
                 o->status |= 0x60;
-                Char_DropHeldItems(o, 0);
-                o->motionKind = 0xA0;
+                Char_DropHeldItems(o, 0); /* drop what it holds */
+                o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
                 o->act[0] = 4;
                 o->act[1] = 1;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
             } else {
-                Char_DropHeldItems(o, 0);
-                o->motionKind = 0xA0;
+                Char_DropHeldItems(o, 0); /* drop what it holds */
+                o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
                 o->act[0] = 4;
                 o->act[1] = 0;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
             }
             break;
         }
@@ -1098,16 +1076,16 @@ void Char_TurnToward(DrawObjFull *o, s32 mode) {
         target = Geom_HeadingTo(o->pos, o->walkGoal) + 0x7FFF + 1;
         break;
     }
-    d = (u32)((s16)((target - o->unk92) & 0xFFFF) *
-              plFCVFcurveInterpolateHermite(flAbs((s16)(target - o->unk92)) / 32768.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f,
+    d = (u32)((s16)((target - o->rot[1]) & 0xFFFF) *
+              plFCVFcurveInterpolateHermite(flAbs((s16)(target - o->rot[1])) / 32768.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f,
                                             0.0f));
     ds = d;
     if (flAbs(ds) < step) {
-        o->unk92 += ds;
+        o->rot[1] += ds;
     } else if (d < 0x8000) {
-        o->unk92 += (s16)step;
+        o->rot[1] += (s16)step;
     } else {
-        o->unk92 -= (s16)step;
+        o->rot[1] -= (s16)step;
     }
 }
 
@@ -1178,7 +1156,7 @@ void Npc_WayWalkTo(DrawObjFull *o) {
    left (0xA000 and over), 2 right (under 0x6000), 0x15 turning round.
    Both games. */
 u8 Char_GetStepToward(DrawObjFull *o, f32 *to, s16 tol) {
-    u16 d = Geom_HeadingTo(o->pos, to) - o->unk92;
+    u16 d = Geom_HeadingTo(o->pos, to) - o->rot[1];
 
     if (d >= (u16)-tol || d < (u16)tol) {
         return 3;
@@ -1407,7 +1385,8 @@ void Task_HideTakenItem(HandTask *t) {
     }
 }
 
-/* match: built at optimization level 4 (101 of 106 words differ without it, checked with tools/try.py). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: built at optimization level
+   4 (101 of 106 words differ without it, checked with tools/try.py). */
 #pragma push
 
 #pragma optimization_level 4
@@ -1429,7 +1408,7 @@ void Char_MoveCollSphere(DrawObjFull *o) {
     from[0] = o->prevPos[0] + o->sphereTurned[0];
     from[1] = o->prevPos[1] + o->sphereTurned[1];
     from[2] = o->prevPos[2] + o->sphereTurned[2];
-    flvecApplyMat33(off, sph, (f32 *)((u8 *)o + 0x50));
+    flvecApplyMat33(off, sph, o->mtx);
     to[0] = o->pos[0] + off[0];
     to[1] = o->pos[1] + off[1];
     to[2] = o->pos[2] + off[2];

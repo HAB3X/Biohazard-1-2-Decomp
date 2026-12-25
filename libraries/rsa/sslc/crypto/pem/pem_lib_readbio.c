@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > pem > pem_lib_readbio.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (pem_lib_readbio.c).
    PEM_read_bio: reads one PEM block, returning its name, header lines and decoded bytes.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/pem/pem_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -79,9 +79,10 @@ extern char D_0071D3C0[];
 
 extern char D_0071D3C8[];
 
-/* SSL-C: the EVP_ENCODE_CTX is allocated (EVP_ENCODE_CTX_new) and freed on both paths.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Reads one text-armoured block from a data channel: the "-----BEGIN name-----" line, any heading lines, the base-64
+   body, and the matching END line. Out: 1 with the name, headings and bytes handed back, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/pem/pem_lib_readbio.c PEM_read_bio
 #line 75
 

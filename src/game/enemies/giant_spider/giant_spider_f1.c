@@ -1,8 +1,11 @@
 /* FILE 1 ONLY | game > enemies > giant spider > giant_spider_f1.c */
 /* Giant spider (type 7), File 1: GiantSpider_Move (action 1; it calls the step from D_006FD0E0), GiantSpider_Hurt
    (action 3;
- * jtbl_006FD120) and GiantSpider_Down (action 4; jtbl_006FD130) and the steps that go with them. The steps of all
- * actions are listed in giant_spider.c. */
+   jtbl_006FD120) and GiantSpider_Down (action 4; jtbl_006FD130) and the steps that go with them. The steps of all
+   actions are listed in giant_spider.c.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -40,7 +43,10 @@ s32 GiantSpider_IsBlockedByUnclimbableWall(Thing *t);
 
 /* Action 1, moving about: updates how interested the spider is in each player, looks for a target in steps 3 to 6,
    and runs the step it is in.
-   File 1 only. */
+   Runs every frame while the spider moves about.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GiantSpider_Move(Thing *t) {
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 3);
     if (t->act[1] >= 3 && t->act[1] < 7) {
@@ -51,13 +57,16 @@ void GiantSpider_Move(Thing *t) {
 
 /* Action 1, step 1: walks about, steering clear of walls, until its wait is over (then it picks a new step), it sees a
    target, or a wall close by makes it turn (step 2) or jump down (step 6).
-   File 1 only. */
+   Action 1, step 1. Runs every frame of the step; you see the spider crawl about.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GiantSpider_WalkAboutStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GiantSpider_PlayMotion(t, 1, 0.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         *(s16 *)t->unkC = 10 / gFrameStep;
         break;
     case 1:
@@ -72,14 +81,17 @@ void GiantSpider_WalkAboutStep(Thing *t) {
         } else {
             GiantSpider_SteerOffSurface(t);
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]); /* move the animation on by one frame */
         break;
     }
 }
 
-/* Action 3, being hurt: sets bit 0x10 of its enemy set's dead byte (meaning not known) and runs the hurt step it is
-   in.
-   File 1 only. */
+/* Action 3, being hurt: sets bit 0x10 of its enemy set's dead byte (not known what it is for) and runs the hurt step
+   it is in.
+   Runs every frame while the spider is hurt.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GiantSpider_Hurt(Thing *t) {
     gEnemySets[t->set].dead |= 0x10;
     jtbl_006FD120[t->act[1]](t);
@@ -88,15 +100,18 @@ void GiantSpider_Hurt(Thing *t) {
 /* Action 3, step 0: flinches from a hit (motion 0xD). Then without health it goes down; with it, it attacks (action 2,
    step 1) one time in 3 when it stands on the floor, the target is ahead, and our machine runs its room, or picks its
    next action.
-   File 1 only. */
+   Action 3, step 0. Runs every frame of the step; you see the spider flinch when you hit it.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GiantSpider_Flinch(Thing *t) {
     s16 turn;
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GiantSpider_PlayMotion(t, 0xD, 0.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
@@ -120,7 +135,10 @@ void GiantSpider_Flinch(Thing *t) {
 }
 
 /* Action 4, being down: lets go of what it held on to and runs the step it is in.
-   File 1 only. */
+   Runs every frame while the spider is down or dead.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GiantSpider_Down(Thing *t) {
     if (t->act[2] == 0) {
         t->posture = 0;
@@ -129,13 +147,16 @@ void GiantSpider_Down(Thing *t) {
 }
 
 /* Action 4, step 0: goes down with motion 0xF, then lies there (step 1) or is dead (step 2).
-   File 1 only. */
+   Action 4, step 0. Runs every frame of the step; you see the spider fall over.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GiantSpider_FallDownStep(Thing *t) {
-    t->enemyFlags |= 0x201;
-    t->moveFlags |= 4;
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GiantSpider_PlayMotion(t, 0xF, 0.0f);
         break;
     case 1:
@@ -151,11 +172,14 @@ void GiantSpider_FallDownStep(Thing *t) {
 }
 
 /* Action 4, step 1: gets up (with its health full again if it had none), then picks its next action.
-   File 1 only. */
+   Action 4, step 1. Runs every frame of the step; you see the spider get back up.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GiantSpider_GetUpStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GiantSpider_PlayMotion(t, 0x11, 0.0f);
         gEnemySetTimer[t->set] = 0xFF;
         if (t->hp <= 0) {
@@ -177,44 +201,50 @@ void GiantSpider_GetUpStep(Thing *t) {
 }
 
 /* Action 4, step 2: dies: plays its fall, then stays down for good.
-   File 1 only. */
+   Action 4, step 2. Runs every frame of the step; you see the spider die.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GiantSpider_DieStep(Thing *t) {
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
-    t->moveFlags |= 4;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->hp = 0;
+        t->act[2]++; /* on to the next piece */
+        t->hp = 0; /* no health left */
         GiantSpider_PlayMotion(t, 0x13, 0.0f);
         Enemy_StartReactionTimer(t);
         gEnemySets[t->set].dead = 1;
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             GiantSpider_PlayMotion(t, 0x15, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         t->act[2] = 2;
         GiantSpider_PlayMotion(t, 0x15, 0.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     }
 }
 
 /* Action 4, step 4: gets up from the other side (with its health full again if it had none), then picks its next
    action.
-   File 1 only. */
+   Action 4, step 4. Runs every frame of the step; you see the spider, on its back, turn over and get up.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GiantSpider_GetUpOtherSideStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GiantSpider_PlayMotion(t, 0x10, 0.0f);
         gEnemySetTimer[t->set] = 0xFF;
         if (t->hp <= 0) {
@@ -236,39 +266,45 @@ void GiantSpider_GetUpOtherSideStep(Thing *t) {
 }
 
 /* Action 4, step 5: dies on the other side: plays its fall, then stays down for good.
-   File 1 only. */
+   Action 4, step 5. Runs every frame of the step; you see the spider die on its back.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GiantSpider_DieOtherSideStep(Thing *t) {
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
-    t->moveFlags |= 4;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->hp = 0;
+        t->act[2]++; /* on to the next piece */
+        t->hp = 0; /* no health left */
         GiantSpider_PlayMotion(t, 0x12, 0.0f);
         Enemy_StartReactionTimer(t);
         gEnemySets[t->set].dead = 1;
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             GiantSpider_PlayMotion(t, 0x14, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         t->act[2] = 2;
         GiantSpider_PlayMotion(t, 0x14, 0.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     }
 }
 
-/* Keeps the spider on its wall: looks 100 units into the wall and moves it onto the point hit.
-   File 1 only. */
+/* Keeps the spider on its wall: looks 100 game units into the wall and moves it onto the point hit.
+   Called when the spider lands on a wall.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GiantSpider_SnapToWall(Thing *t) {
     s32 kind;
     f32 hit[3];
@@ -286,9 +322,12 @@ void GiantSpider_SnapToWall(Thing *t) {
     }
 }
 
-/* Scenario 0x29 only: tells whether a spider on the ceiling with no route point meets, within 130 units, a surface
+/* Scenario 0x29 only: tells whether a spider on the ceiling with no route point meets, within 130 game units, a surface
    it cannot climb.
-   File 1 only. */
+   Called while the spider crawls.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 GiantSpider_IsBlockedByUnclimbableWall(Thing *t) {
     f32 normal[4];
     f32 end[4];
@@ -325,7 +364,10 @@ s32 GiantSpider_IsBlockedByUnclimbableWall(Thing *t) {
 }
 
 /* Starts the motion of a spider that has just been set up, by its action and step.
-   File 1 only. */
+   Called when the spider comes to rest.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GiantSpider_SetRestingMotion(Thing *t) {
     if (t->act[0] == GIANT_SPIDER_ACT_DOWN) {
         if (t->act[1] == 2) {
@@ -336,12 +378,15 @@ void GiantSpider_SetRestingMotion(Thing *t) {
     } else {
         Enemy_StartMotion(t, 0, 0.0f, 0.0f);
     }
-    Actor_SetTrackRestartMarks((DrawObjFull *)t);
+    Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
 }
 
 /* Starts a jump or fall: keeps its speed and gravity and sets its timer to the number of frames it takes to come
    down the given height.
-   File 1 only. */
+   Called when the spider starts to fall.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GiantSpider_SetFallTimer(Thing *t, f32 h, f32 v) {
     f32 g;
 
@@ -355,14 +400,21 @@ void GiantSpider_SetFallTimer(Thing *t, f32 h, f32 v) {
 }
 
 /* Returns v unchanged.
-   match: the identity wrapper keeps the compiler's operand order of the vertical and depth position adds.
-   File 1 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the identity wrapper keeps
+   the compiler's operand order of the vertical and depth position adds. File 1 only.
+   Called every frame by the spider's movement.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline f32 Identity_F32(f32 v) {
     return v;
 }
 
 /* Moves the giant spider by the movement its motion gives this frame, tilted to the wall or ceiling it holds on to.
-   File 1 only. */
+   Runs every frame from the spider's update; you see it move as its legs do.
+   Name: from a community label, not checked against the game.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GiantSpider_MoveByMotion(Thing *t) {
     SpiderTail *v = (SpiderTail *)t;
     f32 rot[16];
@@ -401,7 +453,10 @@ void GiantSpider_MoveByMotion(Thing *t) {
 
 /* The giant spider turns its matrix to the surface it clings to and moves by this frame's movement, its own and from
    outside.
-   File 1 only. */
+   Runs every frame from the spider's update.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GiantSpider_ApplyMovement(Thing *t) {
     f32 w[3];
     f32 q[16];

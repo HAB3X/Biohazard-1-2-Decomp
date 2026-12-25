@@ -1,7 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > x509_access.c */
 /* RSA's SSL-C as linked into NETHTTP.BIN: X509 accessors and lookup methods. Names from the game's symbol lists
-   (MH1's symbols); the layouts below are only what these functions read. */
+   (MH1's symbols); the layouts below are only what these functions read.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef struct {
     void *notBefore;            /* 0x0 */
@@ -36,33 +38,51 @@ typedef struct {
 
 extern char D_00719AE0[];
 
-/* X509's ASN.1 methods
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Gives the name of the authority that signed a certificate.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *X509_get_issuer_name(X509 *x) {
     return x->cert_info->issuer;
 }
 
+/* Gives the name of a certificate's owner.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *X509_get_subject_name(X509 *x) {
     return x->cert_info->subject;
 }
 
+/* Gives a certificate's serial number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *X509_get_serialNumber(X509 *x) {
     return x->cert_info->serialNumber;
 }
 
+/* Gives the date a certificate starts to be valid.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *X509_get_notBefore(X509 *x) {
     return x->cert_info->validity->notBefore;
 }
 
+/* Gives the date a certificate stops being valid.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *X509_get_notAfter(X509 *x) {
     return x->cert_info->validity->notAfter;
 }
 
+/* Gives the bytes of the text of one part of a certificate name.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *X509_NAME_ENTRY_get_data_ptr(X509_NAME_ENTRY *ne) {
     return ne->value->data;
 }
 
+/* Gives the table of the certificate's packing functions.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *X509_asn1_meth(void) {
     return D_00719AE0;
 }

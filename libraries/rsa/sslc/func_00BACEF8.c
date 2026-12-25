@@ -4,7 +4,8 @@
    SSLCERT_PKEY_from_PUBKEY_binary: calls the certificate provider's function in slot 54 (SSL-C installs
    sslcert_do_d2i_PublicKey there, in SSLCERT_normal_setup); without one it reports a missing callback and returns 0.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BACEF8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BB3380 ERR_put_error
@@ -12,6 +13,11 @@
 
 extern RcomApiFunction D_0072050C[];
 
+/* Reads a public key from the packed form certificates carry. The secure-connection layer does all its certificate
+   work through a table of installed functions, so the certificate code can be swapped; this one calls the table's
+   entry for the job. Out: the entry's answer, or 0 when none is installed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BACEF8.c func_00BACEF8
 EVP_PKEY *SSLCERT_PKEY_from_PUBKEY_binary(s32 type, EVP_PKEY **out, u8 **input, long length) {
     typedef EVP_PKEY *(*Operation)(s32 type, EVP_PKEY **out, u8 **input, long length);

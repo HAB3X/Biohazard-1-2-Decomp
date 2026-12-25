@@ -12,69 +12,75 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `flPS2_Mem_move` | Copies count words from src to dst; count must be at least 1 |
-| `flPS2_Mem_move16` | Copies count 16-byte blocks (count at least 1) from src to dst, one block per pass |
-| `flPS2_Mem_move16_8A` | Copies count 16-byte blocks (count is at least 1), moving each as two doublewords |
-| `flPS2_Mem_move32` | Copies count 32-byte blocks (count at least 1) from src to dst, one block per pass |
-| `flPS2_Mem_move32_16A` | Copies count blocks of two 16-byte units from src to dst; count must be at least 1 |
-| `flPS2_Fill_Mem` | Stores a 32-bit value into count consecutive words (count is at least 1) |
-| `flMemset` | Fills size bytes at p with value |
-| `flMemcpy` | Copies n bytes |
+| `flPS2_Mem_move` | Copies count words (4 bytes each) from src to dst; count must be at least 1 |
+| `flPS2_Mem_move16` | Copies count 16-byte blocks from src to dst, four words at a time; count must be at least 1 |
+| `flPS2_Mem_move16_8A` | Copies count 16-byte blocks, each as two doublewords (src and dst on 8-byte bounds); count must be at least 1 |
+| `flPS2_Mem_move16_16A` | Copies count 16-byte blocks, each as one quadword (src and dst on 16-byte bounds); count must be at least 1 |
+| `flPS2_Mem_move32` | Copies count 32-byte blocks from src to dst, eight words at a time; count must be at least 1 |
+| `flPS2_Mem_move32_8A` | Copies count 32-byte blocks, each as four doublewords; count must be at least 1 |
+| `flPS2_Mem_move32_16A` | Copies count 32-byte blocks, each as two quadwords; count must be at least 1 |
+| `flPS2_Mem_move64` | Copies count 64-byte blocks (a 4 by 4 matrix each), each as four quadwords; count must be at least 1 |
+| `flPS2_Clear_Mem` | Zeroes count words (4 bytes each) from dst on; count must be at least 1 |
+| `flPS2_Clear_Mem16_16A` | Zeroes count quadwords (16 bytes each) from dst on; count must be at least 1 |
+| `flPS2_Fill_Mem` | Stores the 32-bit value into count words in a row; count must be at least 1 |
+| `flPS2_Fill_Mem16_16A` | Stores the 16-byte value into count quadwords in a row; count must be at least 1 |
+| `flMemset` | Fills size bytes at p with value, one byte at a time |
+| `flMemcpy` | Copies n bytes from src to dst, one byte at a time |
 
 ### [block_heap.c](block_heap.c)
 
 | Function | What it does |
 |---|---|
-| `plmemInit` | Sets up a block allocator over a memory range with a table of block records |
-| `plmemRegister` | Reserves a block of the given size at the allocator's default alignment and returns its handle |
-| `plmemRegisterAlign` | Allocates size bytes where the next block goes (heap->memnow): upward heaps place it at cur and move cur past it, aligned up to align; downward heaps place it ... |
-| `plmemRegisterS` | A block of size bytes in the first gap between blocks that holds it (upward heaps from the lowest address, downward ones from the highest), else after the last ... |
-| `plmemTemporaryUse` | Returns a scratch address for `size` bytes at the far end of the heap, without making a block; it compacts first when the free space is too small, and returns ... |
-| `plmemRetrieve` | Returns the address of the block with the given handle, or 0 when the handle is invalid |
-| `plmemRelease` | Frees the block with the given handle; returns 0 when the handle is invalid or the block is not in use |
-| `plmemCompact` | Moves the blocks together (towards the start or the end of the heap), in address order; returns where the next block goes |
-| `plmemGetFreeSpace` | Returns the bytes still free in the allocator, counting up or down depending on its direction |
-| `plmemPullHandle` | plmemPullHandle: memory allocator, take a free block record (Capcom's name; it returns a record index, and the callers hand out that index plus 1 as the handle) |
-| `plmemAppendBlockList` | Links block slot into the address-ordered list (in order, not at the end, whatever Capcom's name says): in front of the first block above it (upward heaps) or ... |
-| `Heap_Blocks` | Returns the heap's block record array |
-| `Heap_NextOf` | Returns the block that follows the given one |
-| `plmemDeleteBlockList` | Unlinks block slot from the address list; when the list becomes empty, heap->memnow goes back to base |
+| `plmemInit` | Sets up heap mem over size bytes from base, with count block records, every block aligned to align bytes (its address a multiple of it), growing up from base ... |
+| `plmemRegister` | Reserves a block of size bytes where the next block goes, at the heap's own alignment, and answers its handle (0 when it does not fit) |
+| `plmemRegisterAlign` | Reserves size bytes where the next block goes (heap->memnow): an upward heap puts it there and moves memnow past it, aligned up to align; a downward heap puts ... |
+| `plmemRegisterS` | Reserves size bytes in the first gap between blocks that holds it (an upward heap looks from its lowest address, a downward one from its highest), else where ... |
+| `plmemTemporaryUse` | Answers a scratch address for size bytes at the far end of the heap's free space, without making a block, for memory needed only for a moment |
+| `plmemRetrieve` | Answers the address of the block with this handle, or 0 when the handle is 0 or too big |
+| `plmemRelease` | Frees the block with this handle: its record becomes free and it leaves the address list |
+| `plmemCompact` | Slides the blocks together, in address order, to the heap's start (upward) or end (downward), closing the gaps between them; answers where the next block now ... |
+| `plmemGetFreeSpace` | Answers the bytes still free between where the next block goes and the heap's far end, less the space kept for scratch use (tmemsize) |
+| `plmemPullHandle` | Answers the number of the first free block record (size 0), cleared, or HEAP_NONE when every record is in use; the callers hand out that number plus 1 as the ... |
+| `plmemAppendBlockList` | Links block record slot into the address list in its place (not at the end, whatever its name says): in front of the first block above it (upward heaps) or ... |
+| `Heap_Blocks` | Answers the heap's table of block records |
+| `Heap_NextOf` | Answers the block after block in the address list |
+| `plmemDeleteBlockList` | Takes block record slot out of the address list; when the list becomes empty, the next block goes at the heap's start again |
 
 ### [frame_memory.c](frame_memory.c)
 
 | Function | What it does |
 |---|---|
-| `fmsInitialize` | Sets up heap over size bytes (rounded up to align) from start, both ends aligned to align, with nothing allocated |
-| `fmsAllocMemory` | Takes size bytes (rounded up to the heap's alignment) from the bottom of a linear heap, or from its top when fromTop is set; returns 0 when it is full |
-| `fmsGetFrame` | Records a heap's current position (the bottom or the top, by slot) in a mark |
-| `fmsReleaseFrame` | Puts a heap's position back to a mark, freeing everything allocated since |
+| `fmsInitialize` | fmsInitialize: sets up an empty block to hand memory out of (fms: frame memory allocator) |
+| `fmsAllocMemory` | fmsAllocMemory: hands out a piece of the block |
+| `fmsGetFrame` | fmsGetFrame: notes how far the block is used right now, to come back to later (fms: frame memory allocator) |
+| `fmsReleaseFrame` | fmsReleaseFrame: goes back to a note made by fmsGetFrame, freeing everything taken from that end since (fms: frame memory allocator) |
 
 ### [pl_memory.c](pl_memory.c)
 
 | Function | What it does |
 |---|---|
-| `plReport` | Formats a message into plReportMessage and prints nothing; returns 1 |
-| `plMemset` | Fills size bytes with a value |
-| `plMemmove` | Copies size bytes from src to dst, safely when they overlap (the heap's own memmove): backwards when dst lies inside the source |
+| `plReport` | By its name and its callers, a report for the programmers, such as "could not load this picture". In the finished game it builds the line (fmt is the pattern, ... |
+| `plMemset` | Fills a block of memory with one value (memset: "set memory"), a byte at a time; a byte is the smallest piece of memory, one number from 0 to 255 |
+| `plMemmove` | Copies a block of memory to another place (memmove: "move memory"), safely even when the two places overlap |
 
 ### [system_heap.c](system_heap.c)
 
 | Function | What it does |
 |---|---|
-| `flAllocMemory` | Allocates from the bottom of the engine's linear heap |
-| `flGetFrame` | Marks the engine heap's bottom position |
-| `flReleaseFrame` | Frees everything allocated from the engine heap since the mark |
-| `flAllocMemoryS` | Allocates from the top of the engine's linear heap |
-| `flPS2GetSystemMemoryHandle` | Block memory with a retry: when it's full, wait for the GPU to let go of everything, compact, try again |
-| `flPS2ReleaseSystemMemory` | Releases a block of movable system memory by handle |
-| `flPS2GetSystemBuffAdrs` | Returns the address of a movable system memory block |
-| `flCompact` | Waits for the graphics DMA to finish, compacts the movable memory blocks, then fixes the render resources' DMA references |
-| `mflInit` | Sets up the system allocator over a memory range, with 4096 block records |
-| `mflRegisterS` | Takes a block of the given size from the system heap, in the first gap between blocks that holds it (plmemRegisterS), and returns its handle |
-| `mflRegister` | Takes a block of the given size from the system heap, at the end of the used area (plmemRegister), and returns its handle |
-| `mflTemporaryUse` | Takes temporary memory from the system allocator |
-| `mflRetrieve` | Returns the address of a block in the system allocator |
-| `mflRelease` | Frees a block of the system allocator |
-| `mflCompact` | Compacts the system heap and returns where its next block goes |
+| `flAllocMemory` | Takes size bytes from the bottom of the linear heap and answers their address |
+| `flGetFrame` | Notes how far the linear heap's bottom has filled (into mark), so flReleaseFrame can give back everything taken after |
+| `flReleaseFrame` | Gives back everything taken from the linear heap since mark was noted (flGetFrame) |
+| `flAllocMemoryS` | Takes size bytes from the top of the linear heap and answers their address |
+| `flPS2GetSystemMemoryHandle` | Takes a block of size bytes from the system heap and answers its handle (0 when there is no room) |
+| `flPS2ReleaseSystemMemory` | Gives back the system heap block with this handle |
+| `flPS2GetSystemBuffAdrs` | Answers the address of the system heap block with this handle |
+| `flCompact` | Tidies the system heap: waits for the graphics chip's copying (DMA) to end, closes the gaps between blocks, then tells the drawing data where its blocks moved ... |
+| `mflInit` | Sets up the system heap over size bytes from base, with room for 4,096 block records, blocks lined up on align bytes |
+| `mflRegisterS` | Takes a block of size bytes from the system heap, in the first gap between blocks that holds it (plmemRegisterS), and answers its handle (0 when no gap is big ... |
+| `mflRegister` | Takes a block of size bytes from the system heap at the end of the used part (plmemRegister) and answers its handle |
+| `mflTemporaryUse` | Takes size bytes of the system heap for short-term use and answers their address (plmemTemporaryUse) |
+| `mflRetrieve` | Answers the address of the system heap block with this handle |
+| `mflRelease` | Gives back the system heap block with this handle |
+| `mflCompact` | Tidies the system heap (closes the gaps between blocks) and answers where the next block will go |
 
 Made by `tools/signs.py`.

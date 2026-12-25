@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_enc_setup_key_block.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_enc.c).
    ssl3_setup_key_block: sizes and generates the key block for the chosen cipher suite.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/s3_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -70,6 +70,10 @@
 
 void ssl3_generate_key_block();
 
+/* SSL 3: finds the scrambling and fingerprint methods of the agreed cipher, works out how much key material they
+   need, and makes it. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 145 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_setup_key_block

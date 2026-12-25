@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > dh > dh_obj.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (dh_obj.c). DH_set, DH_get, DH_generate_key, DH_compute_key and
    DH_params_dup of SSL-C: the DH object keeps its key in an R_EITEMS list and works through a PK_CTX.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -10,6 +11,10 @@
 #include "rcom/pk_int.h"
 #include "ssl/crypto/dh/dh.h"
 
+/* Stores one part of a Diffie-Hellman key (the prime, the base, the private or the public number) in the record's
+   list of named values.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/dh/dh_obj.c DH_set
 int DH_set(DH *dh, int component, unsigned char *data, int len) {
     int ret;
@@ -18,6 +23,9 @@ int DH_set(DH *dh, int component, unsigned char *data, int len) {
     return ret;
 }
 
+/* Fetches one part of a Diffie-Hellman key from the record's list. Out: 1 when found, 0 when not.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/dh/dh_obj.c DH_get
 int DH_get(DH *dh, int component, unsigned char **data, int *len) {
     int result = 1;
@@ -67,6 +75,10 @@ retry:
     }
 }
 
+/* Works out the shared secret from this side's Diffie-Hellman key and the other side's public number. Out: the
+   secret's length, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/dh/dh_obj.c DH_compute_key
 int DH_compute_key(unsigned char *key, int *out_len, unsigned int max_len, unsigned char *pub, unsigned int pub_len,
                    DH *dh) {
@@ -85,6 +97,9 @@ int DH_compute_key(unsigned char *key, int *out_len, unsigned int max_len, unsig
     return (result == 0) ? secret_len : 0;
 }
 
+/* Makes a copy of a Diffie-Hellman record's shared numbers (not its secret). Out: the copy, or 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/dh/dh_obj.c DH_params_dup
 DH *DH_params_dup(DH *dh) {
     DH *ret = 0;

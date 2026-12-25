@@ -1,10 +1,9 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > kprintf2_0_scePrintf.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/kprintf2.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
+   names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl.h"
@@ -19,8 +18,8 @@ void deci2Putchar(int c);
 
 void kvprintf(const char *fmt, va_list ap);
 
-/* Prints formatted debug text to the developer's debugging link. Sony's libraries report problems through it; the
-   player never sees it.
+/* Prints a line of debug text, built from a pattern and values (see kvprintf), down the developer's debugging cable.
+   Sony's libraries report problems through it; a player never sees it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/kprintf2.c scePrintf
@@ -28,6 +27,7 @@ void scePrintf(const char *format, ...)  {
     void (*saved)(int c) = putchar_hook;
     va_list ap;
 
+    /* Point the formatter's output at the debugging cable for this one line, then put it back. */
     putchar_hook = deci2Putchar;
     va_start(ap, format);
     kvprintf(format, ap);

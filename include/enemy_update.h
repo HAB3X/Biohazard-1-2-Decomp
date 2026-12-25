@@ -65,4 +65,14 @@ void Enemy_WriteHitMsg();
 void Dog_UpdateHeadTrack(Thing *t, s32 a);
 void Enemy_DripBlood(Thing *t, u8 *counter);
 
+typedef struct {
+    union {
+        Thing e;
+        struct {
+            u8 pad0[0xCE8];
+            u8 sharkSaveFlag;   /* 0xCE8 */
+        };
+    };
+} EnemyActionSaveView;
+
 #endif

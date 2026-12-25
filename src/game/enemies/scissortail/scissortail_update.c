@@ -10,7 +10,10 @@
 /* The scissortail's frame: keeps its old position and angles, looks at its target, answers a hit, runs the function of
    its current action, moves it and keeps it above the floor. Outside scenario 6 a live one of variant 0 also has bones
    41 and 42 scaled.
-   Both games. */
+   Where it sits: row 19 of D_006D7110.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Scissortail_Update(Thing *t) {
     DrawObjFull *target;
     s32 r;
@@ -66,14 +69,15 @@ void Scissortail_Update(Thing *t) {
     VER(Scissortail_PitchToSlope, Scissortail_LeanWithFloor)(t);
     VER(Scissortail_KeepHidden, func_00630260)(t);
     if (t->posture == 1) {
-        t->moveFlags |= 4;
+        t->moveFlags |= 4; /* for this frame: nothing can hit it */
     }
     Enemy_AddToHittableList(t);
     Enemy_RunKnockbacks(t, D_006DE6A8, t->unkCD8);
     if (t->posture != 0) {
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
     }
-    /* match: steps 6 and 7, and 0xA and 0xB, as ranges; plain tests compile another way. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: steps 6 and 7, and 10
+       and 11, as ranges; plain tests compile another way. */
     if (t->act[0] == SCISSORTAIL_ACT_RUN_MOVE_ACTION &&
         VER((t->act[1] == 2 || (u32)(t->act[1] - 6) <= 1 || (u32)(t->act[1] - 0xA) <= 1 || t->act[1] == 0x10),
             (t->act[1] == 2 || t->act[1] == 6 || t->act[1] == 7)) &&

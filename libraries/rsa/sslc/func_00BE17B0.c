@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    d2i_X509_CRL: decodes a certificate revocation list.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE17B0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -49,6 +50,10 @@ extern X509_CRL *X509_CRL_new();
 
 extern void X509_CRL_free(X509_CRL *a);
 
+/* Reads a whole packed list of withdrawn certificates, making the record if none is given, and moves the read
+   position past it. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE17B0.c func_00BE17B0
 X509_CRL *d2i_X509_CRL(X509_CRL **a, unsigned char **pp, long length) {
     ASN1_CTX c;

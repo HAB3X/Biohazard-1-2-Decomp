@@ -1,18 +1,30 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > talking to the server > cnlbsg.c */
-/* NETWK.BIN: more of the lobby client:
- * - the login messages: the key and password pair, the first data, the user id, the echo and login finished;
- * - chat: messages and binaries to everyone or to one user (cnLBS_Get_ChatMessage, cnLBS_Get_ChatBinary);
- * - the player's record: the answers with its header, its data and its text
- *   (_cnet_RecvFromLbs_AnswerPersonalRecordHeader, _Data and _Vide);
- * - patches: the start notice and the patch readers, and the server's request to finish (cnLBS_Get_PatchInformation);
- * - changing the player's personal data (__cnet_SendReq_PersonalDataChange);
- * - matches: joining, sides, the game rule, the battle code, the game server's address and the start
- *   (cnLBS_MatchStart);
- * - the request slots that wait for answers (__cnetSub_Run_BgProcess, _cnet_Return_CallBack).
- * Start at __cnetSub_Run_BgProcess, which steps the waiting requests each frame.
- *
- * From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
- * contributors; LICENSES/borrowed-mh1.txt): src/lobby/cnet/cnlbsg.c. */
+/* NETWK.BIN: more of the lobby client, the code that talks to the lobby server (the computer that runs the online
+   lobby). Words used here:
+     - a packet is one message sent over the network. Each one the game sends starts with its command number (0x6101
+       and the like), then its data, and gets a sequence number (its place in the order sent).
+     - a request is a packet that waits for an answer; it holds a request slot until then, with its callback: the
+       function the asker gave, run with the answer. Other packets from the server are notices: each raises an event
+       (a number the lobby screens act on).
+     - a burst job is a job of several messages, run a step at a time over the frames (reading the match information
+       is job 7).
+   What is here:
+     - the login: the key and password pair, the first data, the user id, the echo (a packet the server sends back, to
+       time the line) and "login finished".
+     - chat: messages and binary data (data that is not text) to everyone or to one user (cnLBS_Get_ChatMessage,
+       cnLBS_Get_ChatBinary).
+     - the player's record: its header, its data and its text. - patches (updates the server sends at login): the start
+     notice, the parts and the end (cnLBS_Get_PatchInformation). - changing the player's personal data
+     (__cnet_SendReq_PersonalDataChange). - matches: joining, sides, the game rule, the battle code, the game server's
+     address and the start
+       (cnLBS_MatchStart).
+     - the request slots (__cnetSub_Run_BgProcess runs them each frame; _cnet_Return_CallBack ends one).
+
+   From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
+   LICENSES/borrowed-mh1.txt): src/lobby/cnet/cnlbsg.c.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #include "common.h"
 #include "capcom/lbnet_proto.h"
 #include "netwk_ver.h"
@@ -20,9 +32,11 @@
 #include "cnlbsg_decls.h"
 #include "capcom/lobby_cmd.h"
 
-/* __cnet_SendSet_ConnectionPair: lobby client, send set connection pair.
+/* __cnet_SendSet_ConnectionPair: __cnet_ stands for lobby client.
    Answers the server's 0x6101 with the encoded key and the password of the login.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AB430
 void __cnet_SendSet_ConnectionPair(void) {
     char code[16];
@@ -36,9 +50,11 @@ void __cnet_SendSet_ConnectionPair(void) {
     Write_Socket(&send_work);
 }
 
-/* __cnet_SendSet_LoginFinish: lobby client, send set login finish.
+/* __cnet_SendSet_LoginFinish: __cnet_ stands for lobby client.
    Tells the server that the login is done (0x6141).
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AB680
 void __cnet_SendSet_LoginFinish(void) {
     SetSendCommand(&send_work, LOBBY_CMD_LOGIN_FINISH);
@@ -46,9 +62,11 @@ void __cnet_SendSet_LoginFinish(void) {
     Write_Socket(&send_work);
 }
 
-/* __cnet_SendSet_TelephoneNumber: lobby client, send set telephone number.
+/* __cnet_SendSet_TelephoneNumber: __cnet_ stands for lobby client.
    Answers the server's 0x6102 with the telephone number.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AB6C0
 void __cnet_SendSet_TelephoneNumber(void) {
     SetSendCommand(&send_work, LOBBY_CMD_TELEPHONE_NUMBER);
@@ -58,7 +76,9 @@ void __cnet_SendSet_TelephoneNumber(void) {
 }
 
 /* Registers the user's mini data (request 0x6190); returns the packet's sequence number.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AB720
 int __cnet_SendSet_MiniDataRegist(int data, int len) {
     int seq = SetSendCommand(&send_work, LOBBY_CMD_MINI_DATA_REGIST) & 0xFFFF;
@@ -68,9 +88,11 @@ int __cnet_SendSet_MiniDataRegist(int data, int len) {
     return seq;
 }
 
-/* __cnet_SendReq_EchoPacket: request to the lobby server, echo packet.
+/* __cnet_SendReq_EchoPacket: __cnet_SendReq_ stands for request to the lobby server.
    Sends an echo (request 0x600E) and restarts the count until it comes back.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AB7A0
 void __cnet_SendReq_EchoPacket(void) {
     CnetSys_w.rcnt = 0;
@@ -82,7 +104,9 @@ void __cnet_SendReq_EchoPacket(void) {
 
 
 /* Reads the users the login server returned, three at most: the id, handle and mini data of each.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 NetLogin_ReadCharas
 int __cnet_Recv_UserIDandHandle(void) {
     u8 n;
@@ -103,16 +127,20 @@ int __cnet_Recv_UserIDandHandle(void) {
     return 0;
 }
 
-/* _cnet_RecvFromLbs_AnswerPersonalDataChange: message from the lobby server, answer personal data change.
+/* _cnet_RecvFromLbs_AnswerPersonalDataChange: _cnet_RecvFromLbs_ stands for message from the lobby server.
    The answer to request 0x6181: reports the result to the request's callback.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void _cnet_RecvFromLbs_AnswerPersonalDataChange(void) {
     _cnet_Return_CallBack(0);
 }
 
 /* Enters the room's match (enter 1) or takes the entry back (enter 0); the callback gets the server's answer.
    Returns the request's slot, -1 when none is free.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 int Lobby_AskMatchEntry(int enter, int cb) {
     int slot = __cnetSub_Set_BgProcess(1, 0, cb);
 
@@ -123,9 +151,11 @@ int Lobby_AskMatchEntry(int enter, int cb) {
     return -1;
 }
 
-/* _cnet_RecvFromLbs_MatchBattleCode: message from the lobby server, match battle code.
+/* _cnet_RecvFromLbs_MatchBattleCode: _cnet_RecvFromLbs_ stands for message from the lobby server.
    The match's answer 0x6915: keeps its string and asks for the game rule.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AC690 (same shape as MH1's _cnet_RecvFromLbs_MatchBattleCode; calls __cnet_SendReq_MatchGameRule)
 void _cnet_RecvFromLbs_MatchBattleCode(void) {
     CNET_RES res;
@@ -146,9 +176,11 @@ void _cnet_RecvFromLbs_MatchBattleCode(void) {
 }
 
 
-/* _cnet_RecvFromLbs_MatchGameRule: message from the lobby server, match game rule.
+/* _cnet_RecvFromLbs_MatchGameRule: _cnet_RecvFromLbs_ stands for message from the lobby server.
    The match's game rule (0x6914): keeps its string and asks for the game server.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AC720 (same shape as MH1's _cnet_RecvFromLbs_MatchGameRule; calls __cnet_SendReq_MatchMcsIpAddr)
 void _cnet_RecvFromLbs_MatchGameRule(void) {
     CNET_RES res;
@@ -169,23 +201,29 @@ void _cnet_RecvFromLbs_MatchGameRule(void) {
 }
 
 /* The answer to a chat message to one user: reports the result to the request's callback.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005ABD10
 void _cnet_RecvFromLbs_AnswerChatMessageTU(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* _cnet_RecvFromLbs_MatchStart: message from the lobby server, match start.
+/* _cnet_RecvFromLbs_MatchStart: _cnet_RecvFromLbs_ stands for message from the lobby server.
    The match starts: raises event 1.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005ABF80
 void _cnet_RecvFromLbs_MatchStart(void) {
     _cnetEvent_JumpCallBack(1, 0);
 }
 
-/* __cnet_SendReq_PersonalDataChange: request to the lobby server, personal data change.
+/* __cnet_SendReq_PersonalDataChange: __cnet_SendReq_ stands for request to the lobby server.
    Asks to change the personal data (request 0x6181); returns the packet's sequence number.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A3470
 int __cnet_SendReq_PersonalDataChange(void) {
     int seq = SetSendCommand(&send_work, LOBBY_CMD_PERSONAL_DATA_CHANGE) & 0xFFFF;
@@ -194,9 +232,11 @@ int __cnet_SendReq_PersonalDataChange(void) {
     return seq;
 }
 
-/* _cnet_RecvFromLbs_NoticePatchStart: message from the lobby server, notice patch start.
+/* _cnet_RecvFromLbs_NoticePatchStart: _cnet_RecvFromLbs_ stands for message from the lobby server.
    The server starts to send a patch: reads what it is and starts at the beginning of the download buffer.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005ACC20
 void _cnet_RecvFromLbs_NoticePatchStart(void) {
     if (CnetSys_w.burst[0].state != 0) {
@@ -215,7 +255,9 @@ void _cnet_RecvFromLbs_NoticePatchStart(void) {
 }
 
 /* Reads a patch's two names, version and size from the received packet.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005ACCA0
 void __cnet_Recv_PatchStart(void) {
     char b[24];
@@ -230,7 +272,9 @@ void __cnet_Recv_PatchStart(void) {
 }
 
 /* Appends a part of a patch to the download buffer.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005ACD90
 void __cnet_Recv_PatchData(void) {
     u16 a;
@@ -240,9 +284,11 @@ void __cnet_Recv_PatchData(void) {
     CnetSys_w.patch_ptr += a;
 }
 
-/* _cnet_RecvFromLbs_RequestPatchFinish: message from the lobby server, request patch finish.
+/* _cnet_RecvFromLbs_RequestPatchFinish: _cnet_RecvFromLbs_ stands for message from the lobby server.
    The patch is complete: checks its sum and gives the login's callback result 3, or 9 when it is wrong.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005ACEB0
 void _cnet_RecvFromLbs_RequestPatchFinish(void) {
     CNET_RES res;
@@ -260,9 +306,11 @@ void _cnet_RecvFromLbs_RequestPatchFinish(void) {
     }
 }
 
-/* cnLBS_Get_PatchInformation: lobby server request, get patch information.
+/* cnLBS_Get_PatchInformation: cnLBS_ stands for lobby server request.
    Gives the patch's version and its two names.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005ACFC0
 int cnLBS_Get_PatchInformation(u8 *p) {
     memset(p, 0, 0x1C);
@@ -272,11 +320,13 @@ int cnLBS_Get_PatchInformation(u8 *p) {
     return 0;
 }
 
-/* _cnet_Return_CallBack: lobby client, return call back.
+/* _cnet_Return_CallBack: _cnet_ stands for lobby client.
    Ends a received packet: a notice raises event arg, an answer gives the result to the request's callback.
    match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
    callers' arguments arrive promoted to int.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AD1B0
 void _cnet_Return_CallBack(arg)
 int arg; {
@@ -299,16 +349,20 @@ int arg; {
     }
 }
 
-/* Clears the burst slots.
-   File 1 JP/US + File 2 only. */
+/* Clears the burst jobs.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AD260
 void cnLBS_Init_LobbyBgBurstProcess(void) {
     memset(CnetSys_w.burst, 0, sizeof(CnetSys_w.burst));
 }
 
-/* Frees a request's slot and calls its callback: mode 1 finds it by the packet's sequence number, mode 2 takes slot.
-   Returns the slot, -1 when there is none.
-   File 1 JP/US + File 2 only. */
+/* Ends a request: frees its slot and runs its callback with the answer res. Mode 1 finds the slot by the packet's
+   sequence number, mode 2 takes slot. Returns the slot, or -1 when there is none.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AD310
 int __cnetSub_Return_BgProcess(CNET_RES res, int mode, int slot) {
     if (mode == 1) {
@@ -334,12 +388,15 @@ int __cnetSub_Return_BgProcess(CNET_RES res, int mode, int slot) {
     return -1;
 }
 
-/* Runs the requests and burst jobs that have work to do each frame.
-   File 1 JP/US + File 2 only. */
+/* Runs, each frame, every request slot waiting for its next step (state 2) and every burst job that is running.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AD440
 void __cnetSub_Run_BgProcess(void) {
     int i;
 
+    /* The 128 request slots. */
     for (i = 0; i < 128; i++) {
         if (CnetSys_w.bg[i].state == 2) {
             if (CnetSys_w.bg[i].cb != 0) {
@@ -347,6 +404,7 @@ void __cnetSub_Run_BgProcess(void) {
             }
         }
     }
+    /* The 12 burst jobs. */
     for (i = 0; i < 12; i++) {
         if (CnetSys_w.burst[i].state == 1) {
             if (CnetSys_w.burst[i].run != 0) {
@@ -356,9 +414,11 @@ void __cnetSub_Run_BgProcess(void) {
     }
 }
 
-/* __cnet_SendReq_MatchRejection: request to the lobby server, match rejection.
+/* __cnet_SendReq_MatchRejection: __cnet_SendReq_ stands for request to the lobby server.
    Refuses the match (0x6918); returns the packet's sequence number.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005ACB00
 int __cnet_SendReq_MatchRejection(void) {
     int seq = SetSendCommand(&send_work, LOBBY_CMD_MATCH_REJECTION) & 0xFFFF;
@@ -369,9 +429,11 @@ int __cnet_SendReq_MatchRejection(void) {
 
 /* match: a seven-byte result; with the eight bytes of CNET_RES _cnet_RecvFromLbs_MatchJoin and _MatchPlSide differ */
 
-/* _cnet_RecvFromLbs_AnswerPersonalRecordHeader: message from the lobby server, answer personal record header.
+/* _cnet_RecvFromLbs_AnswerPersonalRecordHeader: _cnet_RecvFromLbs_ stands for message from the lobby server.
    The header of the player's record: how many parts it has, 2 at least, and their types.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AAFC0
 void _cnet_RecvFromLbs_AnswerPersonalRecordHeader(void) {
     u8 n;
@@ -396,9 +458,11 @@ void _cnet_RecvFromLbs_AnswerPersonalRecordHeader(void) {
     }
 }
 
-/* _cnet_RecvFromLbs_AnswerPersonalRecordData: message from the lobby server, answer personal record data.
+/* _cnet_RecvFromLbs_AnswerPersonalRecordData: _cnet_RecvFromLbs_ stands for message from the lobby server.
    One entry of the player's record: its numbers and, for part 1, the ids and handles of two groups of three users.
-   File 1 JP/US only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 // src: MH1 0x005AB0C0
 void _cnet_RecvFromLbs_AnswerPersonalRecordData(void) {
     u8 a;
@@ -434,7 +498,9 @@ void _cnet_RecvFromLbs_AnswerPersonalRecordData(void) {
 }
 
 /* The text and six bytes of one entry of the player's record.
-   File 1 JP/US only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 // src: MH1 0x005AB310
 void _cnet_RecvFromLbs_AnswerPersonalRecordVide(void) {
     u8 a;
@@ -453,9 +519,11 @@ void _cnet_RecvFromLbs_AnswerPersonalRecordVide(void) {
     }
 }
 
-/* __cnet_SendSet_FirstData: lobby client, send set first data.
+/* __cnet_SendSet_FirstData: __cnet_ stands for lobby client.
    Answers the server's 0x6103 with the first data of the login.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AB4F0
 void __cnet_SendSet_FirstData(void) {
     CNET_FIRSTDATA *first = &CnetSys_w.firstdata;
@@ -477,9 +545,11 @@ void __cnet_SendSet_FirstData(void) {
     Write_Socket(&send_work);
 }
 
-/* __cnet_SendReq_UserID: request to the lobby server, user ID.
+/* __cnet_SendReq_UserID: __cnet_SendReq_ stands for request to the lobby server.
    Sends the id and handle of the user who logs in (request 0x6132).
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AB600
 void __cnet_SendReq_UserID(void) {
     SetSendCommand(&send_work, LOBBY_CMD_USER_ID);
@@ -490,16 +560,20 @@ void __cnet_SendReq_UserID(void) {
 }
 
 /* Reads the id the server gives the user who logs in.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AB8D0
 int __cnet_Recv_UserID(void) {
     GetRecvDataOption3(CnetSys_w.login_users[3].id, 8, &recv_work);
     return 0;
 }
 
-/* __cnet_SendSet_ChatMessage: lobby client, send set chat message.
+/* __cnet_SendSet_ChatMessage: __cnet_ stands for lobby client.
    Sends a chat line: len bytes of text, then its kind.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AB960
 void __cnet_SendSet_ChatMessage(int kind, int text, int len) {
     SetSendCommand(&send_work, LOBBY_CMD_CHAT_MESSAGE);
@@ -509,9 +583,11 @@ void __cnet_SendSet_ChatMessage(int kind, int text, int len) {
     Write_Socket(&send_work);
 }
 
-/* cnLBS_MatchStart: lobby server request, match start.
+/* cnLBS_MatchStart: cnLBS_ stands for lobby server request.
    Asks the server to start the match (0x6508).
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AC090
 int cnLBS_MatchStart(void) {
     SetSendCommand(&send_work, LOBBY_CMD_MATCH_START);
@@ -521,7 +597,9 @@ int cnLBS_MatchStart(void) {
 }
 
 /* Starts to read the match's information in burst slot 7; -1 when it is already running.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AC0D0
 int cnLBS_Read_MatchInfomation(int cb) {
     if (CnetSys_w.burst[7].state == 0) {
@@ -536,9 +614,11 @@ int cnLBS_Read_MatchInfomation(int cb) {
     return -1;
 }
 
-/* _cnet_RecvFromLbs_MatchJoin: message from the lobby server, match join.
+/* _cnet_RecvFromLbs_MatchJoin: _cnet_RecvFromLbs_ stands for message from the lobby server.
    The number of players in the match (0x6911): keeps it and asks for the player's own side.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AC150
 void _cnet_RecvFromLbs_MatchJoin(void) {
     u8 v;
@@ -561,7 +641,9 @@ void _cnet_RecvFromLbs_MatchJoin(void) {
 }
 
 /* The player's side in the match (0x6912), from 1: keeps it from 0 and asks about the first player.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AC1E0
 void _cnet_RecvFromLbs_MatchPlSide(void) {
     u8 v;
@@ -588,7 +670,9 @@ void _cnet_RecvFromLbs_MatchPlSide(void) {
 }
 
 /* The game server's address and port (0x6916): keeps them and ends the match information.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AC7B0
 void _cnet_RecvFromLbs_MatchGameServerAddr(void) {
     CNET_RES res;
@@ -610,9 +694,11 @@ void _cnet_RecvFromLbs_MatchGameServerAddr(void) {
     }
 }
 
-/* __cnet_SendReq_MatchJoin: request to the lobby server, match join.
+/* __cnet_SendReq_MatchJoin: __cnet_SendReq_ stands for request to the lobby server.
    Asks how many players the match has (request 0x6911); returns the packet's sequence number.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AC8D0
 int __cnet_SendReq_MatchJoin(void) {
     int seq = SetSendCommand(&send_work, LOBBY_CMD_MATCH_JOIN) & 0xFFFF;
@@ -622,7 +708,9 @@ int __cnet_SendReq_MatchJoin(void) {
 }
 
 /* Asks for the player's side in the match (request 0x6912).
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AC920
 void __cnet_SendReq_MatchPlSide(int side) {
     SetSendCommand(&send_work, LOBBY_CMD_MATCH_PL_SIDE);
@@ -632,7 +720,9 @@ void __cnet_SendReq_MatchPlSide(int side) {
 }
 
 /* Asks for the information of one player of the match (request 0x6913).
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AC980
 void __cnet_SendReq_MatchOpponentInfo(int index) {
     SetSendCommand(&send_work, LOBBY_CMD_MATCH_OPPONENT_INFO);
@@ -642,16 +732,20 @@ void __cnet_SendReq_MatchOpponentInfo(int index) {
 }
 
 /* Copies out the match's information.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005ACB50
 int cnLBS_Get_MatchInfomation(CNET_W5D4 *d) {
     *d = CnetSys_w.matchinfo;
     return 0;
 }
 
-/* cnLBS_Get_GameServerAddress: lobby server request, get game server address.
+/* cnLBS_Get_GameServerAddress: cnLBS_ stands for lobby server request.
    Gives the game server's address and its port, the port in network byte order.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005ACB90
 void cnLBS_Get_GameServerAddress(u32 *addr, u16 *port) {
     int p;
@@ -669,17 +763,21 @@ void cnLBS_Get_GameServerAddress(u32 *addr, u16 *port) {
     *port = (p << 8 & 0xFF00) | (p >> 8 & 0xFF);
 }
 
-/* cnLBS_Get_ChatMessage: lobby server request, get chat message.
+/* cnLBS_Get_ChatMessage: cnLBS_ stands for lobby server request.
    Copies out the received chat message.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AB920
 void cnLBS_Get_ChatMessage(CNET_CHAT *d) {
     *d = CnetSys_w.chat;
 }
 
-/* _cnet_RecvFromLbs_NoticeChatMessage: message from the lobby server, notice chat message.
+/* _cnet_RecvFromLbs_NoticeChatMessage: _cnet_RecvFromLbs_ stands for message from the lobby server.
    A chat message: keeps the sender, the text and its last four bytes and raises event 5.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AB9F0
 void _cnet_RecvFromLbs_NoticeChatMessage(void) {
     memset(&CnetSys_w.chat, 0, sizeof(CnetSys_w.chat));
@@ -689,17 +787,21 @@ void _cnet_RecvFromLbs_NoticeChatMessage(void) {
     _cnetEvent_JumpCallBack(5, 0);
 }
 
-/* cnLBS_Get_ChatBinary: lobby server request, get chat binary.
+/* cnLBS_Get_ChatBinary: cnLBS_ stands for lobby server request.
    Copies out the received binary message.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005ABAC0
 void cnLBS_Get_ChatBinary(CNET_B308 *d) {
     *d = CnetSys_w.chatbin;
 }
 
-/* _cnet_RecvFromLbs_NoticeChatBinary: message from the lobby server, notice chat binary.
+/* _cnet_RecvFromLbs_NoticeChatBinary: _cnet_RecvFromLbs_ stands for message from the lobby server.
    A binary message: keeps the sender and the data and raises event 0xC.
-   File 1 JP/US only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 // src: MH1 0x005ABB70
 void _cnet_RecvFromLbs_NoticeChatBinary(void) {
     GetRecvDataOption3(&CnetSys_w.chatbin.b[8], 0x300, GetRecvDataOption3(&CnetSys_w.chatbin, 8, &recv_work));
@@ -707,7 +809,9 @@ void _cnet_RecvFromLbs_NoticeChatBinary(void) {
 }
 
 /* A chat message from one user: keeps the sender, the text and its last four bytes and raises event 0x2A.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005ABD20
 void _cnet_RecvFromLbs_NoticeChatMessageTU(void) {
     memset(&CnetSys_w.chat, 0, sizeof(CnetSys_w.chat));
@@ -717,9 +821,11 @@ void _cnet_RecvFromLbs_NoticeChatMessageTU(void) {
     _cnetEvent_JumpCallBack(0x2A, 0);
 }
 
-/* __cnet_Return_MatchInformation: lobby client, return match information.
+/* __cnet_Return_MatchInformation: __cnet_ stands for lobby client.
    Ends the match information and calls its callback; on an error the match is refused first.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AC860
 void __cnet_Return_MatchInformation(CNET_RES res) {
     if (res.val == -1) {

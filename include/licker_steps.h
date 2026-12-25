@@ -29,7 +29,7 @@ void Licker_ReachForTargetStep(DrawObjFull *o);
 /* After a hit. */
 void Licker_RecoilStep(Thing *t);
 void Licker_RecoilFallStep(Thing *t);
-void Licker_KnockedOffSurfaceStep(Thing *t);
+void Licker_KnockedOffSurfaceStep();
 void Licker_FallFromSurfaceStep(DrawObjFull *o);
 
 /* Down. */

@@ -2,6 +2,10 @@
 /* BOTH GAMES | libraries > cri > adx > ps2rna.c */
 /* CRI ADX renderer (PS2RNA): the voices and their paths to the IOP.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/ps2rna.c.
+   Words used here: a channel is one track of a sound, such as the left or the right; a pipe is CRI's queue of data (SJ)
+   between two parts of the library, with two lanes: free room (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the error
+   numbers and texts are CRI's (listed in libraries/README.md).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define ADXMSG_PrintErr scePrintf
 #define ps2rna_nvoice ps2rna_max_voice
@@ -44,8 +48,10 @@ const char E0110104_ps2rna_init_psj_can_t_creat_SJUNI_Creaet[] =
     "E0110104: ps2rna_init_psj: can't creat SJUNI_Creaet\n";
 const char E0110105_ps2rna_init_psj_can_t_creat_SJX_Create[] = "E0110105: ps2rna_init_psj: can't creat SJX_Create\n";
 
-/* Sets how many stereo and mono voices the renderer makes when it starts, instead of 16 in all; reports a negative
-   count or more than 32 voices.
+/* Sets how many channel links the sound output part makes when it starts, in place of the usual 16: two for each stereo
+   player and one for each mono player. In: `nste`, how many stereo players; `nmono`, how many mono players. A negative
+   number, or more than the most allowed, is reported and nothing changes. ADXPS2_SetupVoice calls it.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/ps2rna.c PS2RNA_SetupVoice
@@ -72,8 +78,12 @@ void PS2RNA_SetupVoice(int nste, int nmono) {
     ps2rna_setup_voice = 1;
 }
 
-/* Allocates the IOP memory once and makes each voice's path: a joint on the IOP, one on the EE and the link between
-   them. Hangs when a step fails.
+/* Builds every channel link when the sound output part starts. A channel link carries one channel's sound across to the
+   second processor (the sound chip's processor): a far pipe (a queue in the second processor's memory), a near pipe (a
+   queue in the main memory), and a mover (SJX) that copies data from the near pipe to the far one. Memory is taken on
+   the second processor once, starting at an address that divides evenly by 64 (the transfers need that). Any failure
+   prints an error for developers and freezes the game (an endless wait). PS2RNA_Init calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/ps2rna.c ps2rna_init_psj
@@ -82,10 +92,12 @@ void ps2rna_init_psj(void) {
     int work;
     int i;
 
+    /* Step 1. With no set-up call made, use the usual number of links and amount of memory. */
     if (ps2rna_setup_voice == 0) {
         ps2rna_nvoice = PS2RNA_DEF_NVOICE;
         ps2rna_iop_wksize = PS2RNA_DEF_IOP_WKSIZE;
     }
+    /* Step 2. Take the memory on the second processor, starting on a 64-byte boundary. */
     if (ps2rna_iop_heap == 0) {
         ps2rna_iop_heap = sceSifAllocIopHeap(ps2rna_iop_wksize + 64);
         if (ps2rna_iop_heap == 0) {
@@ -99,6 +111,8 @@ void ps2rna_init_psj(void) {
     }
     memset(ps2rna_psj, 0, sizeof(ps2rna_psj));
     work = ps2rna_iop_work;
+    /* Step 3. For each link: make the far pipe in that memory, make the near pipe, give the near pipe its data area
+       (also in that memory), and make the mover between them. */
     for (i = 0; i < ps2rna_nvoice; i++) {
         psj = &ps2rna_psj[i];
         psj->used = 0;
@@ -138,7 +152,9 @@ void ps2rna_init_psj(void) {
     }
 }
 
-/* Frees every voice's path and the IOP memory.
+/* Frees every channel link (far pipe, near pipe and mover) and the memory on the second processor. PS2RNA_Finish calls
+   it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/ps2rna.c ps2rna_finish_psj

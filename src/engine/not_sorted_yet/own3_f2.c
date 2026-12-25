@@ -1,7 +1,13 @@
 /* FILE 2 ONLY | engine > not sorted yet > own3_f2.c */
-/* More of File 2's own functions of the engine section (no File 1 twin). The symbol list marks the names that are
-   guesses; a function whose role is unknown keeps its address name. */
+/* More of File 2's own engine functions (no File 1 twin): the save screen's questions and its yes/no line, the
+   screen-wide fades and the brightness option, a sound table player and a list of timed messages. The symbol list marks
+   the names that are guesses; a function whose role is unknown keeps its address name. The save screen's message
+   numbers are those of File 2's save screen text table (get_save_screen_text). Places are in pixels on the 640 by 448
+   screen; waits in frames.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "mcjob.h"
 #include "model.h"
 #include "options.h"
@@ -72,8 +78,11 @@ void f2_func_001AD420(s32 a, s32 b, s32 c);
 s32 Sprite2D_DrawRectScreen(Rect2D *r);
 void decode_ff_xor_message_string(s32 src, char *dst);
 
-/* Draws the lines of card message group 0x48, one under the other, below the save screen's own text.
-   File 2 only. */
+/* Draws the lines of save screen text 0x48 ("saving writes over the scenario's save data") one under the other, 20
+   pixels apart, 80 pixels below the save screen's own text. Runs every frame while card_confirm_msg47_with_list asks
+   its question offline. Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_list_entries_in_column(void) {
     SaveScreenWork *w = gSaveScreenWorkF2;
     s32 x;
@@ -93,9 +102,12 @@ void draw_list_entries_in_column(void) {
     }
 }
 
-/* Stops the sound on the channels, then plays what entry b of table a says: a bank sound (1), a stream (3), or one of
-   eight others (4 to 11) that need the matching bank loaded first. A negative table only stops. Always 0.
-   File 2 only. */
+/* Stops all sound and the three music streams, then plays what entry b of sound table a says: a bank 12 sound (kind 1),
+   a stream (kind 3), or a voice (kinds 4 to 11), first loading the voices of member kind - 4 when they are not the ones
+   loaded. A table below 0 only stops the sound. Out: always 0. Name: worked out from what it does.
+   Runs when the player plays a sound in the shop's sound player (Shop_SoundPlayerStep).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 play_sound_table_entry(s32 a, s32 b) {
     SoundTableEntry *entry;
     s16 kind;
@@ -110,6 +122,7 @@ s32 play_sound_table_entry(s32 a, s32 b) {
     flSndAllStop();
     stop_three_stream_channels();
     kind = entry->kind;
+    /* By the entry's kind: a bank 12 sound, a stream, or a voice. */
     switch (kind) {
     case 1:
         request_bank_twelve_sound_by_event(entry->id);
@@ -125,6 +138,7 @@ s32 play_sound_table_entry(s32 a, s32 b) {
     case 9:
     case 10:
     case 11:
+        /* The byte at 0x491341: which member's voices are loaded (0 none), as this code reads it. */
         cur = *(u8 *)0x491341;
         if (cur == 0 || cur != kind - 3) {
             request_voice_member(0, kind - 4);
@@ -135,9 +149,11 @@ s32 play_sound_table_entry(s32 a, s32 b) {
     return 0;
 }
 
-/* Sets the card job to extra file n of its save layout (entry n + 4): its path and size, and a bit in f2_unkE4 for each
-   of the other extra files. With clear set, the job's buffer is wiped.
-   File 2 only. */
+/* Points the memory card job at extra file n of its save layout (entry n + 4): its path and size, and a bit in the
+   job's mask for each of the other extra files. With clear set, the job's buffer is wiped first. Runs before the card
+   writes one of the extra files. Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void start_save_of_file_n(s32 n, s32 clear) {
     SaveDesc *d;
     s32 idx = n + 4;
@@ -159,9 +175,11 @@ void start_save_of_file_n(s32 n, s32 clear) {
     }
 }
 
-/* Draws the full-screen fade in its colour with its level as the alpha, when it is shown and not
-   zero (File 1's LevelFade_Draw).
-   File 2 only. */
+/* Draws the full-screen fade (gLevelFade) in its colour, with its level (0.0 to 1.0) as the see-through amount, when it
+   is up and not 0. Runs every frame. Developer switch 0x58 turns it off. Name: worked out from what it does. (File 1's
+   LevelFade_Draw.)
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_fade_overlay(void) {
     LevelFade *f = &gLevelFade;
     u32 a;
@@ -169,10 +187,10 @@ void draw_fade_overlay(void) {
     if (disabled_feature_query_zero(0x58) == 0 && gLevelFade.wait != 0) {
         a = (u32)(255.0f * f->level);
         if (a != 0) {
-            flSetRenderState(0x6C, 0);
-            flSetRenderState(0xD, 0);
-            flSetRenderState(0x5F, 5);
-            flSetRenderState(0x60, 0);
+            flSetRenderState(RS_ZWRITE, 0);
+            flSetRenderState(RS_BLEND_OP, 0);
+            flSetRenderState(RS_ALPHA_TEST, 5);
+            flSetRenderState(RS_ALPHA_REF, 0);
             f->rect.color = (f->color & 0xFFFFFF) | ((a & 0xFF) << 24);
             set_blend_mode(4, 5);
             Sprite2D_DrawRectScreen(&gLevelFade.rect);
@@ -180,20 +198,23 @@ void draw_fade_overlay(void) {
     }
 }
 
-/* The brightness option: above 0x80 the screen is brightened (added white, alpha level - 0x80), below it darkened
-   (black, alpha (0x80 - level) * 2); 0x80 draws nothing.
-   File 2 only. */
+/* Draws the brightness option over the whole screen each frame: 0x80 draws nothing; above 0x80 adds white (strength
+   level - 0x80), below it darkens with black (strength (0x80 - level) * 2). Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_brightness_overlay(void) {
     Rect2D r;
     u32 v = gOptions.brightness;
     s32 c;
 
     if (v != 0x80) {
+        /* Brighter: white, added to the picture. */
         if (v > 0x80) {
             set_blend_mode(4, 1);
             v -= 0x80;
             c = 0xFF;
         } else {
+            /* Darker: black over the picture. */
             set_blend_mode(4, 5);
             c = 0;
             v = 0x80 - v;
@@ -204,18 +225,20 @@ void draw_brightness_overlay(void) {
         r.y1 = 448;
         r.x0 = 0;
         r.color = c | ((c << 8) | ((v << 24) | (c << 16)));
-        flSetRenderState(0xD, 0);
-        flSetRenderState(0x5F, 5);
-        flSetRenderState(0x60, 0);
-        flSetRenderState(0x6C, 0);
+        flSetRenderState(RS_BLEND_OP, 0);
+        flSetRenderState(RS_ALPHA_TEST, 5);
+        flSetRenderState(RS_ALPHA_REF, 0);
+        flSetRenderState(RS_ZWRITE, 0);
         set_blend_mode(4, 5);
         Sprite2D_DrawRectScreen(&r);
     }
 }
 
-/* The frame's screen effects (File 1's Fade_DrawFullAndArea): clears the screen to black, draws the fade to black when
-   the first option is 0, then the coloured fade over its area, or a rectangle with no alpha when there is none.
-   File 2 only. */
+/* Draws the frame's screen effects each frame: clears the screen to black once, draws the full-screen fade to black
+   when not in a game (gOptions.inGame 0), then the coloured fade over its area, or a clear full-screen box when no area
+   fade runs. Name: worked out from what it does. (File 1's Fade_DrawFullAndArea.)
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_screen_effects_f2(void) {
     Rect2D r;
     AlphaFade *f = &gAlphaFade;
@@ -223,10 +246,11 @@ void draw_screen_effects_f2(void) {
     D_0024AD78 = 0;
     set_alpha_render_state_two();
     Loading_Request();
-    flSetRenderState(0xD, 0);
-    flSetRenderState(0x5F, 5);
-    flSetRenderState(0x60, 0);
+    flSetRenderState(RS_BLEND_OP, 0);
+    flSetRenderState(RS_ALPHA_TEST, 5);
+    flSetRenderState(RS_ALPHA_REF, 0);
     set_blend_mode(4, 5);
+    /* Clear the screen to black, once a frame (D_0024AD78 is cleared at the top). */
     if (D_0024AD78 == 0) {
         Render_ApplyState(0x6C, 1);
         Sprite2D_FillScreenRect(0, 0);
@@ -236,6 +260,7 @@ void draw_screen_effects_f2(void) {
     if (gOptions.inGame == 0) {
         draw_fullscreen_fade_rect();
     }
+    /* Unless developer switch 0x58 is on: the area fade, or a full-screen box with no colour. */
     if (disabled_feature_query_zero(0x58) == 0) {
         if (f->active == 0) {
             r.x0 = 0;
@@ -254,9 +279,11 @@ void draw_screen_effects_f2(void) {
     }
 }
 
-/* Draws the save screen's yes/no choice, the chosen one in red (File 1's draw_yes_no_choice), after the string
-   D_00243830 or D_00243838.
-   File 2 only. */
+/* Draws the save screen's yes/no line, the chosen answer in red: the line's start (D_00243830 when gOptions.unk3 is 2,
+   else D_00243838), then YES, "/" and NO (save screen text 1, lines 4 to 6). Runs every frame while a question is up.
+   Name: worked out from what it does. (File 1's draw_yes_no_choice.)
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_save_yes_no_choice(void) {
     SaveScreenWork *w = gSaveScreenWorkF2;
     char **text;
@@ -286,9 +313,12 @@ void draw_save_yes_no_choice(void) {
     }
 }
 
-/* Loads the next entry of a menu's list: its two numbers, and up to two of its message strings. The lines' offsets
-   depend on how many strings it has.
-   File 2 only. */
+/* Loads the next entry of a timed message list: its start and end frames, and up to two of its message texts (decoded
+   from the list's strings). With one text it sits at y 374; with two the second is 24 pixels below. Name: worked out
+   from what it does.
+   Called while timed texts run, for example a character's spoken line.
+   Games: File 2 only.
+   Versions: Japanese. */
 void load_next_timed_text(F2MenuText *m) {
     s32 n;
 
@@ -306,6 +336,7 @@ void load_next_timed_text(F2MenuText *m) {
         n++;
     }
     m->unkC++;
+    /* Where the lines go: none, one at y 374, or two (the second 24 pixels lower). */
     switch (n) {
     case 0:
         m->unk21C = 0;
@@ -325,22 +356,27 @@ void load_next_timed_text(F2MenuText *m) {
 extern F2MenuText D_003160B0;
 void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 c, s32 d, void *s);
 
-/* Runs the timed message list one frame: waits for the entry's start frame, shows its lines until its end frame,
-   then loads the next one.
-   File 2 only. */
+/* Runs the timed message list one frame: waits for the entry's start frame, shows its lines until its end frame, then
+   loads the next one; an entry below 0 ends the list. Runs every frame while a timed message list plays. Name: worked
+   out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void TimedText_Update(void) {
     F2MenuText *m = &D_003160B0;
 
     switch (m->unk0) {
     case 0:
+        /* Step 0: no list running. */
         break;
     case 1:
+        /* Step 1: wait for the entry's start frame; then it runs on into step 2. */
     wait:
         if (m->unk4 < m->unk10) {
             break;
         }
         m->unk0++;
     case 2:
+        /* Step 2: at the end frame, load the next entry (or stop); until then show the lines. */
         if (m->unk4 >= m->unk14) {
             if (m->unkC->unk0 < 0) {
                 m->unk0 = 0;
@@ -358,19 +394,24 @@ void TimedText_Update(void) {
         }
         break;
     }
+    /* While a list runs, count the frames. */
     if (m->unk0 != 0) {
         m->unk4++;
     }
 }
 
-/* Save screen: asks whether to try again (message 0x37 or 0x35 by the first option; File 1's
-   SaveScreen_AskQuitUnsaved), then starts job kind 1 on yes. Returns 0 on no.
-   File 2 only. */
+/* The save screen's question "quit without saving the main data?" (text 0x37, or 0x35 "quit the game without saving" in
+   a game). Runs every frame while it is up. The cursor starts on NO; left and right move it (5 frames apart). Confirm
+   on NO goes back to the save screen (Card_SetUpScreenF2, kind 1: save); on YES it answers 0 (quit unsaved). Out: 0 for
+   YES, else 1. Name: worked out from what it does. (File 1's SaveScreen_AskQuitUnsaved.)
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 card_confirm_msg37(SaveScreenWork *w) {
     u16 pressed;
 
     switch (w->step) {
     case 0:
+        /* Step 0: put the question up, cursor on NO. Runs on into step 1. */
         if (gOptions.inGame == 0) {
             w->msg = 0x37;
         } else {
@@ -382,6 +423,7 @@ s32 card_confirm_msg37(SaveScreenWork *w) {
         w->step++;
         /* fallthrough */
     case 1:
+        /* Step 1: confirm takes the answer; left (4) and right (8) move the cursor. */
         pressed = w->pressed;
         if (pressed & 0x20) {
             request_card_confirm_sound();
@@ -403,8 +445,11 @@ s32 card_confirm_msg37(SaveScreenWork *w) {
     return 1;
 }
 
-/* Save screen: the same code as card_confirm_msg37, for another of the work's states.
-   File 2 only. */
+/* The same question as card_confirm_msg37, for another of the save screens' states (the same code). Out: 0 for YES,
+   else 1. Name: worked out from what it does.
+   Runs every frame while the question is up.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 card_confirm_msg37_twin(SaveScreenWork *w) {
     u16 pressed;
 
@@ -442,13 +487,18 @@ s32 card_confirm_msg37_twin(SaveScreenWork *w) {
     return 1;
 }
 
-/* Save screen: as card_confirm_msg37 with message 0x38 and job kind 2 (File 1's SaveScreen_AskQuitUnloaded).
-   File 2 only. */
+/* The save screen's question "quit without loading the main data?" (text 0x38). The cursor starts on NO. Confirm on NO
+   goes back to the load screen (Card_SetUpScreenF2, kind 2: load); on YES it answers 0 (quit without loading). Out: 0
+   for YES, else 1. Name: worked out from what it does. (File 1's SaveScreen_AskQuitUnloaded.)
+   Runs every frame while the question is up.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 card_confirm_msg38(SaveScreenWork *w) {
     u16 pressed;
 
     switch (w->step) {
     case 0:
+        /* Step 0: put the question up, cursor on NO. Runs on into step 1. */
         w->msg = 0x38;
         w->yesNo = 1;
         w->cursor = 1;
@@ -456,6 +506,7 @@ s32 card_confirm_msg38(SaveScreenWork *w) {
         w->step++;
         /* fallthrough */
     case 1:
+        /* Step 1: confirm takes the answer; left (4) and right (8) move the cursor. */
         pressed = w->pressed;
         if (pressed & 0x20) {
             request_card_confirm_sound();
@@ -477,8 +528,11 @@ s32 card_confirm_msg38(SaveScreenWork *w) {
     return 1;
 }
 
-/* Save screen: the same code as card_confirm_msg38, for another of the work's states.
-   File 2 only. */
+/* The same question as card_confirm_msg38, for another of the save screens' states (the same code). Out: 0 for YES,
+   else 1. Name: worked out from what it does.
+   Runs every frame while the question is up.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 card_confirm_msg38_twin(SaveScreenWork *w) {
     u16 pressed;
 
@@ -512,14 +566,17 @@ s32 card_confirm_msg38_twin(SaveScreenWork *w) {
     return 1;
 }
 
-/* Save screen: asks message 0x47, with the lines of group 0x48 drawn below it when offline; starts job kind 1 on no and
-   returns 0 on yes.
-   File 2 only. */
+/* The question "save your play so far?" (text 0x47), with text 0x48's warning below it when offline. Runs every frame
+   while it is up. The cursor starts on NO. Confirm on YES opens the save screen (Card_SetUpScreenF2, kind 1); on NO it
+   answers 0. Out: 0 for NO, else 1. Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 card_confirm_msg47_with_list(SaveScreenWork *w) {
     u16 pressed;
 
     switch (w->step) {
     case 0:
+        /* Step 0: put the question up, cursor on NO, and the warning when offline. Runs on into step 1. */
         w->msg = 0x47;
         w->yesNo = 1;
         w->cursor = 1;
@@ -530,6 +587,7 @@ s32 card_confirm_msg47_with_list(SaveScreenWork *w) {
         w->step++;
         /* fallthrough */
     case 1:
+        /* Step 1: confirm takes the answer (and takes the warning down); left (4) and right (8) move the cursor. */
         pressed = w->pressed;
         if (pressed & 0x20) {
             w->msg = 0;

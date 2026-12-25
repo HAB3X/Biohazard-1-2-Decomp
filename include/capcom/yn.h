@@ -31,46 +31,8 @@ extern s32 gCardTaskTypes[2]; /* gCardTask.type, as its own symbol: the current 
 
 /* YnCardCheck, a memory card check in progress: netwk_yn.h. */
 
-/* One entry of a network configuration file, as Sony's netcnfif library
- * fills it (sceNetcnfifData_t, 4928 bytes). */
-typedef struct NetcnfData {
-    char attachIfc[0x100];      /* 0x000 */
-    char attachDev[0x100];      /* 0x100 */
-    char dhcpHostname[0x100];   /* 0x200 */
-    char address[0x100];        /* 0x300 */
-    char netmask[0x100];        /* 0x400 */
-    char gateway[0x100];        /* 0x500 */
-    char dns1Address[0x100];    /* 0x600 */
-    char dns2Address[0x100];    /* 0x700 */
-    char phoneNumbers[3][0x100]; /* 0x800 */
-    char authName[0x100];       /* 0xB00 */
-    char authKey[0x100];        /* 0xC00 */
-    char peerName[0x100];       /* 0xD00 */
-    char vendor[0x100];         /* 0xE00 */
-    char product[0x100];        /* 0xF00 */
-    char chatAdditional[0x100]; /* 0x1000 */
-    char outsideNumber[0x100];  /* 0x1100 */
-    char outsideDelay[0x100];   /* 0x1200 */
-    s32 ifcType;                /* 0x1300 */
-    s32 mtu;                    /* 0x1304 */
-    s32 ifcIdleTimeout;         /* 0x1308 */
-    s32 devType;                /* 0x130C */
-    s32 phyConfig;              /* 0x1310 */
-    s32 dialingType;            /* 0x1314 */
-    s32 devIdleTimeout;         /* 0x1318 */
-    s32 p0;                     /* 0x131C */
-    u8 dhcp;                    /* 0x1320 */
-    u8 dns1Nego;                /* 0x1321 */
-    u8 dns2Nego;                /* 0x1322 */
-    u8 fAuth;                   /* 0x1323 */
-    u8 auth;                    /* 0x1324 */
-    u8 pppoe;                   /* 0x1325 */
-    u8 prcNego;                 /* 0x1326 */
-    u8 accNego;                 /* 0x1327 */
-    u8 accmNego;                /* 0x1328 */
-    u8 p1[3];
-    s32 p4[5];                  /* 0x132C */
-} NetcnfData;
+/* NetcnfData, one saved connection setting: include/sdk/libnetcnfif.h. */
+#include "sdk/libnetcnfif.h"
 
 /* One entry of a configuration file's list (576 bytes). */
 typedef struct NetcnfEntry {

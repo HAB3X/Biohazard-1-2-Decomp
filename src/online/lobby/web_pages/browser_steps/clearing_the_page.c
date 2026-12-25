@@ -1,7 +1,9 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > browser steps > clearing_the_page.c */
 /* NETWK.BIN: the browser clears its page before a new one is loaded.
 
-   Page_New is not in a step table: the steps call it before a new page loads. */
+   Page_New is not in a step table: the steps call it before a new page loads.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 #include "capcom/common_9.h"
 #include "libc/string_3.h"
 #include "capcom/browser.h"
@@ -13,11 +15,17 @@
 int stockTitle(char *s);
 
 
-/* Empties the browser's page so a new one can be loaded (Capcom's name Page_New means "a new, empty page"): the
-   keyboard text, the page's objects, textures and draw commands, the title, the scroll position and the focus; the
-   page's view is set to full size and its kind to none. The browser's colours 2 to 15 are cleared as well. The four
-   BsSetRenderState calls at the end do nothing: it passes on only states 1 and RS_BG_COLOR.
-   File 1 JP/US + File 2 only. */
+/* Page_New: clears the lobby's web page viewer before a new page is loaded.
+
+   It forgets the typed text, the address being worked on, the old page's things, pictures and drawing commands,
+   colours 2 to 15, the title (back to the default, D_005F2F80), the count of pictures asked for, how far the page was
+   scrolled and where its view starts; the wait before styles show is set to 30 frames (styleWait). The page's view goes
+   back to full size. The four BsSetRenderState calls at the end do nothing: that function only passes on two other
+   settings.
+   Name: from Monster Hunter 2's decomp.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007330C0
 void Page_New(void) {
     u16 i;
@@ -52,13 +60,14 @@ void Page_New(void) {
     BsSetRenderState(RS_TEX_FILTER, 0x10000);
 }
 
-/* BsSetRenderState: lobby web browser, set render state.
-   Passes the render states 1 and RS_BG_COLOR on to the graphics library (as a byte) and returns its result; it
-   ignores any other state and answers 1. The browser's drawing asks for states the library may not have, and this
-   keeps them out.
-   File 1 JP/US + File 2 only. */
+/* BsSetRenderState: sets one of the drawing settings for the web page viewer, but only the two the viewer is allowed to
+   change (the lights, RS_LIGHTING, and the background colour) (Bs: lobby web browser). Any other is ignored. In: state,
+   which setting; value, its new value. Out: the drawing code's answer, or 1 for an ignored setting.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 int BsSetRenderState(s32 state, u32 value) {
-    if (state != RS_BG_COLOR && state != 1) {
+    if (state != RS_BG_COLOR && state != RS_LIGHTING) {
         return 1;
     }
     return Render_ApplyState(state, value);

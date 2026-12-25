@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_pkt.c).
    The SSL 2 record layer: reading and decrypting records, building and sending them, and the protocol's error
    message.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/s2_pkt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -83,13 +83,9 @@ int write_pending();
 
 #endif
 
-/* SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_PEER_ERROR_NO_CIPHER);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_PEER_ERROR_NO_CERTIFICATE);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_PEER_ERROR_CERTIFICATE);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_PEER_ERROR_UNSUPPORTED_CERTIFICATE_TYPE);
- * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_UNKNOWN_REMOTE_ERROR_TYPE);
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* SSL 2: looks at waiting data without taking it. Out: the bytes copied.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_pkt.c ssl2_peek
 int ssl2_peek(s, buf, len)
 SSL *s;
@@ -106,10 +102,11 @@ int len;
     return (ret);
 }
 
-/* SSL_read -
- * This routine will return 0 to len bytes, decrypted etc if required.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* SSL 2: reads application data. It finishes the opening exchange when that is still under way, hands out bytes left
+   from the last record, or reads the next record: its 2 or 3 byte head, then the body, unscrambles it and checks its
+   fingerprint. Out: the bytes read; 0 or less when nothing came or on an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_pkt.c ssl2_read
 #line 103
 
@@ -294,6 +291,10 @@ int len;
     }
 }
 
+/* SSL 2: makes sure at least `n` bytes of the record being read are in the read area, reading more from the channel
+   as needed. Out: `n`; the channel's answer when they are not all in yet.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 234 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_pkt.c read_n
@@ -392,6 +393,10 @@ unsigned int extend;
     return (n);
 }
 
+/* SSL 2: goes on sending a record that could not all go last time. The caller must pass the same data again. Out:
+   the count first promised when all of it went; the channel's answer when not.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 410 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_pkt.c write_pending
@@ -439,6 +444,11 @@ unsigned int len;
     }
 }
 
+/* SSL 2: sends one record: cuts the data to what one record may hold, picks the 2 or 3 byte head, adds filling for
+   block ciphers, works out the fingerprint, scrambles and writes. Out: the bytes of the caller's data taken, or the
+   channel's answer.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_pkt.c do_ssl_write
 int do_ssl_write(s, buf, len)
 SSL *s;
@@ -572,6 +582,9 @@ unsigned int len;
     return (write_pending(s, buf, olen));
 }
 
+/* SSL 2: notes an error to tell the other side about and tries to send it at once.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 589 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_pkt.c ssl2_return_error
@@ -588,6 +601,9 @@ int err;
     }
 }
 
+/* SSL 2: sends the 3-byte error message that is waiting; whatever cannot go yet stays for the next try.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_pkt.c ssl2_write_error
 void ssl2_write_error(s) SSL *s;
 {

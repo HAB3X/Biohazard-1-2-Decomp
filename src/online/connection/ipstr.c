@@ -1,12 +1,25 @@
 /* BOTH GAMES | online > connection > ipstr.c */
-/* Dotted IPv4 address text to a number. */
+/* Dotted IPv4 address text to a number.
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
 #include "netwk_lobby_screens.h"
 #include "ipstr_decls.h"
 
-/* "a.b.c.d" with one to three digits in each part: a | b << 8 | c << 16 | d << 24, or 0 for anything else.
-   match: the first octet is a u16 local (a u32 puts two of the octets in the other pair of temporaries).
-   Both games. */
+/* parse_ipv4_string: turns an internet address written as text, such as "192.168.0.1", into one four-byte number.
+
+   In: s, the text. First it checks the shape: only digits and dots, at most three digits in a row, at most three
+   dots; anything else gives 0. Then it reads the four numbers one after the other, skipping to just past each dot;
+   each keeps only its last 8 bits (0 to 255). Out: the four numbers packed into one, the first in the lowest of its
+   four bytes (a byte holds 0 to 255). A text with fewer parts passes the check: "1.2" gives 1 and 2 with 0 for the
+   two missing parts, not 0.
+   Name: worked out from what it does (first given by the PAL server project's labels).
+
+   match: the first of the four numbers is kept in a 16-bit variable; a 32-bit one gives the other numbers other
+   registers (the processor's working places).
+
+   Games: Both games.
+   Versions: Japanese. */
 u32 parse_ipv4_string(char *s) {
     s32 dots = 0;
     s32 digits = 0;

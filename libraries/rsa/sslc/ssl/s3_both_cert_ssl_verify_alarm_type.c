@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_both_cert_ssl_verify_alarm_type.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_both_cert.c).
    ssl_verify_alarm_type: the TLS alert that reports a certificate verification error.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/s3_both.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -69,6 +70,10 @@
 #include "ssl/crypto/x509/x509_2.h"
 #include "ssl/ssl/ssl_locl_2.h"
 
+/* Turns the reason a certificate check failed into the alert to send the other side (bad certificate, expired,
+   withdrawn, unknown authority and so on).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_both_cert.c ssl_verify_alarm_type
 int ssl_verify_alarm_type(type)
 long type;

@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_STORE_free: shuts down and frees every lookup, the extra data and the object table. Derived from SSLeay /
    OpenSSL (notice below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/x509/x509_lu.c (X509_STORE_free).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -80,6 +81,10 @@ extern void lh_free(LHASH *table);
 
 void cleanup(X509_OBJECT *object);
 
+/* Lets go of a store of trusted certificates: counts one user out and, when nobody is left, shuts down and frees its
+   look-ups, its table of certificates and its extra data.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD458.c func_00BDD498
 void X509_STORE_free(X509_STORE *store) {
     int i;

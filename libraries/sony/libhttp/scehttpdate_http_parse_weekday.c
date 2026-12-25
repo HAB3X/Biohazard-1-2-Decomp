@@ -2,18 +2,20 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpdate_http_parse_weekday.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpdate.c).
    wkday: the day number of an abbreviated weekday name.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
 #include "http/scehttp_2.h"
 
-/* clang-format on */
-
-/* Returns 0..6 for an abbreviated weekday name (Sun = 0), -1 if none.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Turns a weekday's three-letter English name ("Sun", "Mon" ...) into a number. Out: 0 for Sunday to 6 for Saturday,
+   or -1 when it is not a weekday's name. asctime_date2time and rfc_date2time (scehttpdate_parse.c) call it when they
+   read a server's date.
+   Name: Sony's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpdate.c http_parse_weekday
 int wkday(const char *str) {
     switch (str[0]) {

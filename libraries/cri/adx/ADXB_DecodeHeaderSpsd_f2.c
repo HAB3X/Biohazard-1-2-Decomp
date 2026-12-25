@@ -1,9 +1,12 @@
 // cc: ee-gcc2.96 -O2 -g2 -Wall
 /* FILE 2 ONLY | libraries > cri > adx > ADXB_DecodeHeaderSpsd_f2.c */
 /* From a matched decomp.me scratch (decomp.me/scratch/kZjx1): kZjx1.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
+   The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
    here, and its data stays in the game's data.
+   Words used here: a header is the short description at the front of a sound file (its rate, channels, loop points and
+   so on); the decoder (unpacker) turns packed sound data back into sound values; a loop is a stretch of a sound that
+   plays again and again, as music does.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 typedef signed char Sint8;
@@ -86,7 +89,11 @@ typedef ADX_BASIC *ADXB;
 Sint32 ADX_DecodeInfoSpsd(Sint8 *ibuf, Sint32 ibuflen, Sint16 *dlen, Sint8 *code, Sint8 *bps, Sint8 *blksize,
                           Sint8 *nch, Sint32 *sfreq, Sint32 *total_nsmpl, Sint32 *nsmpl_blk, Sint16 *cdc);
 
-/* Reads an SPSD stream's header into the decoder. Returns the header's length, or 0 for a bad header.
+/* Reads the header of a sound in the SPSD format (another sound file layout CRI's library can read, named by the
+   letters at its start) and sets the unpacker up for it, with no loop. ADXB_DecodeHeader runs it when a sound starts
+   playing and turns out to be SPSD. In: `adxb`, the unpacker; the data and its length. Out: the header's length in
+   bytes (the sound data starts right after it), or 0 when it cannot be read.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME kZjx1.c ADXB_DecodeHeaderSpsd
@@ -94,12 +101,17 @@ Sint32 ADXB_DecodeHeaderSpsd(ADXB adxb, Sint8 *ibuf, Sint32 ibuflen)  {
     Sint16 dlen;
     Sint32 ret;
 
+    /* Step 1. Read the header's values straight into the unpacker's record. */
     adxb->hdcdflag = 1;
     ret = ADX_DecodeInfoSpsd(ibuf, ibuflen, &dlen, &adxb->code, &adxb->bps, &adxb->blklen, &adxb->nch, &adxb->sfreq,
                              &adxb->total_nsmpl, &adxb->blknsmpl, &adxb->cdctype);
     if (ret < 0) {
         return 0;
     }
+    /* Step 2. No filter setting (cof, the value the decoder's sound filter is worked out from) and no loop (the lp_
+       values: the loop's kind, count, start and end); pass the layout on to the working record (dp: channels, block
+       size, values a block, and where the plain sound goes, its size and spacing), and start from the beginning. The
+       format becomes 2, ADXB_FORMAT_SPSD. */
     adxb->cof = 0;
     adxb->nloop = adxb->lp_type = 0;
     adxb->lp_ins_nsmpl = adxb->lp_spos = adxb->lp_sofst = adxb->lp_epos = adxb->lp_eofst = 0;

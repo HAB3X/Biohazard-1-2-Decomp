@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > rsa > rsa_obj_sign.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rsa_obj_sign.c).
    RSA_sign: wraps a digest in a DigestInfo for its type and signs it.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -21,9 +22,10 @@ extern char D_0071D7F0[];
 
 extern char D_0071D800[];
 
-/* RSA_sign: maps the digest NID to its OID, then PK_encode_pkcs1_digest and PK_sign.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Signs a fingerprint with an RSA private key: wraps the fingerprint with the name of its method in the standard
+   way, then signs that. Out: 1, or 0 or less on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj_sign.c RSA_sign
 int RSA_sign(int type, unsigned char *m, unsigned int m_len, unsigned char *sigret, unsigned int *siglen, RSA *rsa) {
     int result = -1;

@@ -2,15 +2,16 @@
 /* BOTH GAMES | libraries > cri > not identified > obj_00145A80.gcc_5.c */
 /* CRI's memory copies: MEM_CopySq.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/adx/obj_00145A80.gcc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define func_00145DA8 MEM_Copy
-#define func_00145E38 MEM_CopySq
 #include "cri/mcp.h"
 
-/* Copies n bytes: the PS2 version is the same as MEM_Copy.
+/* Copies `n` bytes from `src` to `dst` ("Sq": CRI's copy that goes through the bytes in order); in this build it is
+   MEM_Copy. Nothing in the game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
-// src: DMC3 src/lib/cri/adx/obj_00145A80.gcc.c func_00145E38
-void func_00145E38(void *dst, void *src, int n) {
-    func_00145DA8(dst, src, n);
+// src: DMC3 src/lib/cri/adx/obj_00145A80.gcc.c func_00145E38 (the same bytes as this function, under the donor's name)
+void MEM_CopySq(void *dst, void *src, int n) {
+    MEM_Copy(dst, src, n);
 }

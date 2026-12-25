@@ -1,6 +1,12 @@
 /* BOTH GAMES | game > enemies > alpha hunter > alpha_hunter_approach.c */
 /* The alpha hunter, MA-124 (enemy type 22): the approach to its target (action 1, step 4) and its delayed
-   appearance (action 10, step 2). */
+   appearance (action 10, step 2).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -33,7 +39,9 @@ void Enemy_SendChangedMessage(Thing *t, s32 a);
 /* Action 1, step 4. Closes in on its target with motion 3, with a half turn first when the target is within 200 and
    almost behind it. Goes to step 0 when it loses the target and to step 3 when the timer runs out.
    File 2 also clears its byte at 0xBBD each frame and uses its own motion and attack routines.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void AlphaHunter_ApproachTarget(Thing *t) {
     s32 frames;
 
@@ -42,10 +50,10 @@ void AlphaHunter_ApproachTarget(Thing *t) {
 #endif
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Enemy_UpdateChaseGoal(t, 0);
         AlphaHunter_ChangeMotion(t, 3);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         AlphaHunter_ClearAim(t);
         break;
     case 1:
@@ -59,7 +67,7 @@ void AlphaHunter_ApproachTarget(Thing *t) {
             AlphaHunter_ClearAim(t);
             break;
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         Enemy_UpdateChaseGoal(t, 1);
         AlphaHunter_TurnTowardPoint(t, t->goalPos, 0x200);
         AlphaHunter_AimBodyAtTarget(t, 1);
@@ -74,7 +82,7 @@ void AlphaHunter_ApproachTarget(Thing *t) {
             break;
         }
         if (t->targetDist <= 200.0f && (t->targetAngle >= 0x6000 || t->targetAngle < -0x5FFF)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             AlphaHunter_ChangeMotion(t, 0x1C);
             AlphaHunter_ClearAim(t);
         }
@@ -84,46 +92,51 @@ void AlphaHunter_ApproachTarget(Thing *t) {
             t->act[2] = 1;
             t->rot[1] = t->rot[1] - 0x8000;
             AlphaHunter_ChangeMotionNoBlend(t, 3);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
             AlphaHunter_ClearAim(t);
         }
         break;
     }
 }
 
-/* Action 10, step 2. Waits until its set starts and then as many seconds as the set says, plays motion 0x19 and then
-   0x18 while its alpha runs down from 0xFF, and chooses to idle or roam.
-   File 2 keeps the fade in other bytes (0xCBA and 0xCBB) and does not call Effect_SpawnCeilingDebris.
-   Both games. */
+/* Action 5 (hidden), step 2, in both games' tables: waits until its set starts and then as many seconds as the set
+   says, plays animation 0x19 and then 0x18 while its see-through level runs down from 0xFF, and chooses to idle or
+   roam.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 keeps the fade in other bytes (0xCBA and 0xCBB) and does not call
+   Effect_SpawnCeilingDebris.
+   Games: Both games.
+   Versions: Japanese. */
 void AlphaHunter_AppearAfterDelay(Thing *t) {
     s32 frames;
 
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x209;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 1;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 1; /* drawn */
         t->posture = 0;
         t->weight = 0x64;
         AlphaHunter_ChangeMotion(t, 0);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (gEnemySets[t->set].released != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer1 = (s16)gEnemySets[t->set].startDelay * 60 / gFrameStep;
             t->unkC2B = 0;
             Enemy_SendChangedMessage(t, 0x32);
         }
-        Actor_AdvanceMotionTracks(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         frames = t->timer1 - 1;
         t->timer1 = frames;
         if ((s16)frames <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer1 = 0x1E;
             FADE_MODE(t) = 1;
             FADE_ALPHA(t) = 0xFF;
@@ -142,7 +155,7 @@ void AlphaHunter_AppearAfterDelay(Thing *t) {
         frames = t->timer1 - 1;
         t->timer1 = frames;
         if ((s16)frames <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2] = 5;
@@ -159,7 +172,7 @@ void AlphaHunter_AppearAfterDelay(Thing *t) {
             FADE_ALPHA(t) = 0;
         }
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->parts[1] = 0;
             FADE_MODE(t) = -1;
             FADE_ALPHA(t) = 0xFF;

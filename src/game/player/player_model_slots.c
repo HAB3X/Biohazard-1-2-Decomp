@@ -1,5 +1,10 @@
 /* BOTH GAMES | game > player > player_model_slots.c */
-/* The characters' models: D_0070E4D0's slots say which kind (and detail) each slot has. */
+/* Setting up a player character when its model is loaded into a room: its model slot, health, size, speeds and
+   animations; resetting its progress at a new game; and working out its condition (FINE, CAUTION or DANGER, as the
+   status screen shows it) from its health. D_0070E4D0's slots say which character (and detail) each model slot has.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #define D_0023AE88_IS_ARRAY
 #include "common.h"
@@ -27,16 +32,18 @@ typedef struct {
 #define initialize_custom_actor Npc_SetUpFromTable
 #endif
 
-/* A character's setup: model, parts, motions and the per-character tables; when the characters
-   are set up already only the start position (unless Options.unk18). */
-
 void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind);
 void Player_Step(DrawObjFull *obj);
 void initialize_custom_actor(DrawObjFull *obj);
 s32 Player_SetHealthClass(DrawObjFull *obj);
 
-/* Resets an active actor's progress and temporary modifiers from its category table and, offline, its AI state.
-   File 1 only. */
+/* Resets one player character for a new game: its chance of a critical hit from its character's table
+   (D_00712280), its virus gauge to 0, two values at 0xD28 and 0xD2C to -1, and, offline, its computer partner's
+   thinking (Partner_ResetBrain). Players_ResetAllProgress (player_15.c) calls it for every player slot.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Player_ResetProgress(DrawObjFull *obj) {
     if (obj->active != 0) {
         obj->unkD2C = -1;
@@ -51,10 +58,21 @@ void Player_ResetProgress(DrawObjFull *obj) {
     }
 }
 
-/* Sets up actor obj as a character of the given type: its slot's model and parts, health, size, speeds and motions.
-   Once the room's actors are set up, only its saved start position is restored.
-   match: the head's part mask loop counts unsigned, and three-float and four-float groups are copied as blocks.
-   Both games. */
+/* Sets up a player character as character `kind` when its model is loaded (model_loading.c): what the player sees is
+   the character standing in the room with its own model, health and animations. When the characters are set up
+   already (gGame.unk2B) and no cut-scene message plays, it only puts the character back at its saved start spot
+   (unless gOptions.unk18 is set).
+   Step map: 1 the slot, the update and draw jobs and the model; 2 which model parts show (an NPC model hides some);
+   3 health, size and weight from the character's tables (or an NPC model's own set-up); 4 health, condition and held
+   item carried over when D_002F88D0[0] is set; 5 the condition, animations and pushes; 6 the leg placing and weight.
+   Name: worked out from what it does.
+   Code note (match): the part loop counts unsigned, and groups of three and four numbers are copied as blocks.
+
+   How the games differ: File 2 scales the health by the difficulty in one mode (get_session_mode_byte() 1), has no
+   unkB9A, and sets two bone numbers (0xB and the look bone 0x15) and its push slide.
+
+   Games: Both games.
+   Versions: Japanese. */
 void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind) {
     u8 slot = obj->kind;
     f32 *p;
@@ -71,6 +89,7 @@ void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind) {
         obj->draw = (void (*)(DrawObjFull *))Actor_DrawByKind;
         obj->model = (ObjModel *)&gCharacterModelSlots[obj->kind];
         obj->unk30 = obj->character;
+        /* 2: every part shows; an NPC model hides the parts its table names */
         for (i = 0; i < ((Slot1468 *)obj->model)->nparts; i++) {
             obj->unkF4[i] = 1;
         }
@@ -84,6 +103,7 @@ void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind) {
                 }
             }
         }
+        /* 3: an NPC model sets itself up; else the character's own tables */
         if (obj->npcModel != 0) {
             initialize_custom_actor(obj);
         } else {
@@ -104,6 +124,7 @@ void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind) {
             obj->damageScale = 1.0f;
             obj->walkScale = 1.0f;
         }
+        /* 4: carry over health, condition and the item in hand (from D_002FC4D0) */
         if (D_002F88D0[0] != 0) {
             obj->hp = D_002FC4D0[obj->kind].unkA;
             obj->condition = D_002FC4D0[obj->kind].unkD;
@@ -114,8 +135,9 @@ void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind) {
         obj->unk550[1] = 0xB;
         obj->lookBone = 0x15;
 #endif
-        Player_SetHealthClass(obj);
+        Player_SetHealthClass(obj); /* work out fine / caution / danger from its health */
         obj->prevCondition = obj->condition;
+        /* 5: the animation sets (the shared one, one of two by motion group, the character's own) and no push */
         obj->forward[0] = 0;
         obj->forward[1] = 0;
         obj->forward[2] = 0;
@@ -148,9 +170,10 @@ void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind) {
         obj->pushStep[2] = 0.0f;
         obj->pushTurn = 0;
 #endif
+        /* 6: feet placed on the floor, and how hard it is to push */
         Char_SetupLegIk(obj);
         obj->weight = Actor_GetPushWeight(obj);
-    } else if (gOptions.unk18 == 0) {
+    } else if (gOptions.unk18 == 0) { /* set up already: back to its saved start spot, if it has one */
         Char_SetupLegIk(obj);
         if (obj->startPos[0] != 0.0f || obj->startPos[1] != 0.0f || obj->startPos[2] != 0.0f
                 || obj->startHeading != 0) {
@@ -165,6 +188,7 @@ void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind) {
         obj->pushTurn = 0;
 #endif
     }
+    /* either way: flag 2 on, flags 0x4000 and 0x8000 off, and no colour fade */
     obj->flags |= 2;
     obj->flags &= ~0xC000;
     obj->fadeStep = 0;
@@ -172,8 +196,15 @@ void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind) {
     obj->fadeColor = -1;
 }
 
-/* Sets the actor's health class (0 to 3) from its flags and its health percentage; returns 0.
-   Both games. */
+/* Works out a person's condition, the word the status screen shows: status bit 8 (dying) gives 3; status bit 2
+   (poisoned) gives DANGER; else the health in percent against the two thresholds of D_006E6EE0 gives FINE, CAUTION,
+   or DANGER below both. Monsters (types above NPC) are left alone. Runs whenever health changes (hurt.c, a healing
+   item, set-up).
+   Always returns 0.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 Player_SetHealthClass(DrawObjFull *obj) {
     u8 i;
     f32 r;

@@ -1,7 +1,9 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* FILE 2 ONLY | game > not sorted yet > room_clear_work_f2.c */
-/* File 2 version of the work area reset (online/lobby/menus/obj_pools.c has File 1's): File 2's area is 0x810 bytes
-   bigger from 0x4730 on. */
+/* File 2's reset of the room work area (online/lobby/menus/obj_pools.c has File 1's): File 2's area is 0x810 bytes
+   bigger from 0x4730 on.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "options.h"
@@ -10,6 +12,7 @@
 #include "collection_f2.h"
 #include "game_not_sorted_yet_types.h"
 #include "room_clear_work_f2_decls.h"
+#include "world_state.h"
 
 /* A 0x40-byte record copied as a block. */
 
@@ -42,12 +45,13 @@ typedef struct {
 } RoomWork;
 
 extern RoomWork D_00470090;
-extern s32 D_0048BE14[4];
-extern s16 D_0048AEAA[];
 
 /* Clears the room work area: the model slot bindings, the style overrides, the model records and the 16 interaction
-   records.
-   File 2 only. */
+   records. The room change, a message scene's load and the reload of a room call it (GamePhase_ChangeRoom,
+   Msg_LoadResources, Room_Reload and others).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Room_ClearWork(void) {
     RoomWork *work;
     s32 i;
@@ -75,11 +79,11 @@ void Room_ClearWork(void) {
     for (i = 0; i < 16; i++) {
         memset(D_00470090.unk4F40[i], 0, 0x60);
     }
-    D_0048BE14[0] = 0;
-    D_0048BE14[1] = 0;
-    D_0048BE14[2] = 0;
-    D_0048BE14[3] = 0;
-    D_0048AEAA[0] = 0;
+    gWorldState.effectTint[0] = 0;
+    gWorldState.effectTint[1] = 0;
+    gWorldState.effectTint[2] = 0;
+    gWorldState.effectTint[3] = 0;
+    gWorldState.effectFlags = 0;
     gGame.unk3A = 0;
     Camera_ClearForcedCamera();
 }

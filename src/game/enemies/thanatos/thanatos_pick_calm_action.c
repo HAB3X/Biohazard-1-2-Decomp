@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > thanatos > thanatos_pick_calm_action.c */
-/* Thanatos Tyrant (type 43). */
+/* Thanatos Tyrant (type 43).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -34,7 +40,9 @@ s8 func_006D4F90(Thing *t);
 
 #ifdef VERSION_F1
 /* Sets the turn rate (0x9A) and the frame count (0xC) needed to face point p.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Thanatos_SetTurnToPoint(Thing *t, Vec3 *p, s16 rate) {
     Vec3 v = *p;
     u32 d;
@@ -60,8 +68,9 @@ void Thanatos_SetTurnToPoint(Thing *t, Vec3 *p, s16 rate) {
 }
 
 /* Maps the frame of motion 0xC8 (low byte, bits 0x7E, so the 0x8C case never comes up) to 0x18, 0x1A, 0x28 or 0x2A; 0
-   for other frames or when the target is within 300 units, 1 in another motion.
-   File 1 only. */
+   for other frames or when the target is within 300 game units, 1 in another motion.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 func_006C21E0(Thing *t) {
     if (t->targetDist <= 300.0f) {
         return 0;
@@ -87,7 +96,9 @@ s32 func_006C21E0(Thing *t) {
 
 /* Advances the record route of this actor's slot, samples its first route point and updates the actor's record
    position from the resolved descriptor with a random 0 to 7 variant.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Thanatos_AdvanceRoute(Thing *t, s8 a, void *b) {
     void *seq;
     Vec3 pt;
@@ -110,7 +121,9 @@ void Thanatos_AdvanceRoute(Thing *t, s8 a, void *b) {
    the distance to the spot in `frames` frames (frames / gFrameStep ticks) and a turn per tick that reaches heading
    `yaw` the short way round, and faces the spot; step 1 counts down, then puts the actor at goalPos facing `yaw`.
    Returns 1 when done, 0 while moving.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Thanatos_SlideToSpot(Thing *t, Vec3 *to, u16 yaw, u16 frames) {
     Vec3 p = *to;
     s16 ang[4];
@@ -237,11 +250,13 @@ s32 Caterpillar_SlideToSpot(Thing *t, Vec3 *to, u16 yaw, u16 frames) {
 #ifdef VERSION_F1
 /* Two-step timer tick (act[2] 0 and 1): sets a countdown, then calls Thanatos_ChooseNext and Enemy_ForgetTargets
    when it ends; runs the actor's animation and sets player flag 0x50 every frame.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Thanatos_PauseAfterEntryStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer0 = 0xB4 / gFrameStep;
         break;
     case 1:
@@ -251,14 +266,16 @@ void Thanatos_PauseAfterEntryStep(Thing *t) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     PlayerFlag_Put(0x50, 1, 0);
 }
 #endif
 
 /* Picks a new four-step action for the actor from the table row the dice choose and arms its wait, unless the actor's
    state check refuses. File 2 uses its own check and its own look behind.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Thanatos_PickCalmAction(Thing *t) {
     s32 i;
 
@@ -266,7 +283,8 @@ void Thanatos_PickCalmAction(Thing *t) {
     if (VER(Thanatos_WaitIfNotRoomOwner(t) == 0, func_006D4B20(t) != 0)) {
         VER(Thanatos_FindPlayerBehind, func_006D4F90)(t);
         gThanatosRandom = random_number(1) & 0xF;
-        /* match: the index is copied in the condition; using the counter itself loads it again */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the index is copied
+           in the condition; using the counter itself loads it again */
         for (gSharedLoopCounter = 0; (i = gSharedLoopCounter) < 4; gSharedLoopCounter++) {
             t->act[i] = D_00707BA0[gThanatosRandom][i];
         }
@@ -279,7 +297,9 @@ void Thanatos_PickCalmAction(Thing *t) {
 /* As Thanatos_PickCalmAction for a three-step row: also copies the row's fourth byte into the actor and clears the
    last step.
    File 2 uses its own check first, as in Thanatos_PickCalmAction.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Thanatos_PickSpottedAction(Thing *t) {
     s32 i;
 
@@ -300,7 +320,9 @@ void Thanatos_PickSpottedAction(Thing *t) {
    (condition 2) step 2
    becomes step 1.
    File 2 uses its own check first, as in Thanatos_PickCalmAction.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Thanatos_PickAttack(Thing *t) {
     s32 i;
 

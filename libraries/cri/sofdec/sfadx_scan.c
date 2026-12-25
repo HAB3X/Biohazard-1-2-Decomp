@@ -3,12 +3,12 @@
 /* CRI Sofdec audio element (ADX): the steps that bring the audio into ADXT, lined up with the video; time, pause and
    seek.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfadx.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-/* likely: SFTIM_GetAudioStartSample, _GetVideoStartSample, _SetStartTime and sfadxt_InsertSilence (high; DW4's code) */
+/* CRI's names (Monster Hunter's symbol table, by place) for three functions the symbol lists still give our own names */
 #define SFTIM_GetAudioStartSample Sofdec_convert_cached_clock118_by_sample_rate_over22500_candidate
 #define SFTIM_GetVideoStartSample Sofdec_video_position_in_audio_rate
 #define SFTIM_SetStartTime Sofdec_store_audio_synchronization_position_pair_candidate
-#define sfadxt_InsertSilence Sofdec_audio_insert_zero_encoded_blocks_through_ADXT_child_candidate
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mcp.h"
 #include "cri/string_2.h"
@@ -31,7 +31,8 @@ int sfadxt_AdjDiscard(char *records, int length, int *found);
 int sfadxt_GetNchSfreq(SfdPly *h, int *nch, int *rate);
 char *sfadxt_SearchAlign(SfdPly *h, char *buf, int size);
 
-/* Audio element: sets the playback speed, in thousandths, as a change of pitch in semitones and cents.
+/* Sets the playing speed of a movie's sound, given in thousandths (1,000 is normal), by turning it into a change of
+   pitch in semitones and hundredths of a semitone.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c SFADXT_SetSpeed
@@ -47,7 +48,8 @@ void SFADXT_SetSpeed(SfdPly *h, int speed) {
     ADXT_SetTranspose(slot->hn.adxt->adxt, semitones, rest);
 }
 
-/* The last step: copies audio from the input buffer into the decoder's, at most 0x19000 bytes; *out is how many.
+/* The ordinary step of feeding a movie's sound: copies sound data from the movie's input into the sound player's
+   pipe, at most 102,400 bytes a time. `out` is how many bytes were taken.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_CopyData
@@ -70,8 +72,9 @@ void sfadxt_CopyData(SfdPly *h, char *dst, int max, int *out) {
     *out = n;
 }
 
-/* The step that lines the audio up with the video's start: discards the audio that comes before it, or has the decoder
-   play silence until it.
+/* The step that lines a movie's sound up with its first picture. Sound and pictures in a file can start at slightly
+   different times. In: `h`, the decoder; `buf`, `size`, the sound data in hand; `used`, where to put how many bytes
+   were used up.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_AdjustSync
@@ -94,6 +97,7 @@ void sfadxt_AdjustSync(SfdPly *h, char *buf, int size, int *used) {
 
     *used = 0;
     ctx = h->trn[3].hn.adxt;
+    /* Step 1. Without the sound's details, or with no pictures to line up with, go straight to ordinary copying. */
     if (sfadxt_GetNchSfreq(h, &nch, &rate) != 0) {
         ctx->step = sfadxt_CopyData;
         return;
@@ -107,6 +111,7 @@ void sfadxt_AdjustSync(SfdPly *h, char *buf, int size, int *used) {
         ctx->step = sfadxt_CopyData;
         return;
     }
+    /* Step 2. Find how many sound values lie between the sound's start and the first picture's. */
     hi = SFTIM_GetVideoStartSample(ring, rate, &atEnd);
     if (hi < 0) {
         return;
@@ -114,6 +119,8 @@ void sfadxt_AdjustSync(SfdPly *h, char *buf, int size, int *used) {
     result = 0;
     SFTIM_SetStartTime(ring, hi, rate);
     diff = hi - lo - ctx->pos;
+    /* Step 3 (sound starts early). Throw away whole blocks of sound until the first picture's time; if the sound
+       track ends inside them, the movie has no sound to play. */
     if (diff >= 0) {
         total = (diff >> 5) * nch * 18;
         found = 0;
@@ -131,6 +138,7 @@ void sfadxt_AdjustSync(SfdPly *h, char *buf, int size, int *used) {
         if (found != 0) {
             SFSET_SetCond(h, SFD_COND_AUDIO, 0);
         }
+    /* Step 3 (sound starts late). Put silence in front to fill the gap. */
     } else if (atEnd != 0) {
         back = -diff;
         back = back / 32 * 32;
@@ -143,10 +151,13 @@ void sfadxt_AdjustSync(SfdPly *h, char *buf, int size, int *used) {
             ctx->step = sfadxt_CopyData;
         }
     }
+    /* Step 4. Report the bytes used. */
     *used = result;
 }
 
-/* The step that skips the ADX header (or, in streams older than version 1.08, searches for the first block).
+/* The second step of feeding a movie's sound: steps over the ADX header at the front of the sound data. Files made
+   by tools older than version 1.08 have no header there, so the start of the first block is searched for. It waits
+   until 288 bytes are in hand. The next step is lining up with the pictures.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_ExcludeHdr
@@ -171,7 +182,8 @@ void sfadxt_ExcludeHdr(SfdPly *h, char *buf, int size, int *used) {
     ctx->step = sfadxt_AdjustSync;
 }
 
-/* The first step: in streams older than version 1.08, skips the leading silent blocks and counts their samples.
+/* The first step of feeding a movie's sound: in files made by tools older than version 1.08, steps over the silent
+   blocks at the front and counts the sound values they stood for. Newer files go straight to the next step.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_ExcludeSilence
@@ -200,7 +212,7 @@ void sfadxt_ExcludeSilence(SfdPly *h, char *buf, int size, int *used) {
     }
 }
 
-/* Marks the output buffer as prepared once the input is and ADXT is playing.
+/* Marks the sound stage's output as ready once its input is ready and the sound player has sound waiting to play.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_ChkPrepFlg
@@ -213,7 +225,8 @@ void sfadxt_ChkPrepFlg(SfdPly *h) {
     }
 }
 
-/* Whether ADXT is playing; its sound is paused until the movie starts.
+/* Says whether the sound player has sound ready and is in its "playing" state; the sound itself stays paused until
+   the movie starts.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_IsPrepEnd
@@ -221,7 +234,7 @@ int sfadxt_IsPrepEnd(SfdPly *h) {
     return ADXT_GetStat(h->trn[3].hn.adxt->adxt) == 3;
 }
 
-/* The first piece of data in the input buffer.
+/* Gives the first piece of sound data waiting in the sound stage's input ring: where it is and how long.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_RingGetRead
@@ -233,7 +246,7 @@ int sfadxt_RingGetRead(SfdPly *h, char **addr, int *size) {
     return ret;
 }
 
-/* Moves the read position of the audio part's input buffer n bytes on.
+/* Marks `n` bytes of the sound stage's input ring as used up.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_RingAddRead
@@ -245,7 +258,8 @@ int sfadxt_RingAddRead(SfdPly *h, int n) {
     return 0;
 }
 
-/* Puts the audio's rate, length, channels and byte rate into the seek record, once ADXT has read the header.
+/* Notes a sound track's details (sampling rate, length, channels and data rate) in the movie's records, once the
+   sound player has read them from the header.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_SetAdxtHd
@@ -267,7 +281,7 @@ void sfadxt_SetAdxtHd(SfdPly *h) {
     }
 }
 
-/* Tells ADXT how often the server runs (condition 27) when that has changed.
+/* Tells the sound player how many rounds a second it gets, when that setting has changed.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_SetSvrFreq
@@ -281,7 +295,8 @@ void sfadxt_SetSvrFreq(SfdPly *h) {
     }
 }
 
-/* The movie's time by its audio; it never goes back.
+/* Gives the movie's time by its sound: how far the sound has played. The time is never allowed to go backwards. Out:
+   0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_GetTime
@@ -309,7 +324,7 @@ int sfadxt_GetTime(void *sfd, int *time, int *unit) {
     return 0;
 }
 
-/* Audio element: stops the sound.
+/* The sound stage's "stop": stops the sound player. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c SFADXT_Stop
@@ -318,8 +333,10 @@ int SFADXT_Stop(SfdPly *h) {
     return 0;
 }
 
-/* Audio element: lets the sound go on (0), pauses it (1) or, while paused, moves it one video frame on (2). */
-/* match: the rest is stored last, through carry; stored at once, 4 instructions change places.
+/* The sound stage's "pause". Mode 0 lets the sound carry on; 1 pauses it; 2, while paused, moves it on by one
+   picture's worth of sound (for stepping through a movie picture by picture). Out: 0.
+   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. the rest is stored last, through carry; stored at once, 4 instructions change places.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c SFADXT_Pause
@@ -358,7 +375,8 @@ int SFADXT_Pause(SfdPly *h, unsigned int mode) {
     return 0;
 }
 
-/* Holds the sound until the movie starts, or lets it go; a paused movie stays paused.
+/* Holds a movie's sound back until the movie starts (1) or lets it go (0). A movie that the game has paused stays
+   paused.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_WaitStart
@@ -373,7 +391,8 @@ void sfadxt_WaitStart(SfdPly *h, int value) {
     }
 }
 
-/* Audio element: after a seek, gives ADXT a header made from the seek record, as the data will start without one.
+/* The sound stage's part of jumping to a new place in a movie. The sound data will now arrive without a header, so a
+   header built from the known details is put in front, and the feeding steps start over. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c SFADXT_Seek

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > alga.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (alga.c).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/alga.c
 /*
@@ -10,12 +11,12 @@
  */
 #include "rcom/ah.h"
 
-/* Walks the list of candidates: for each one that matches in (tag, mode) it fetches the key info,
- * if any, and tries slot->instantiate. On the first success it installs the methods of the entry in
- * the slot and returns 0. BE_ALLOC, BE_HARDWARE and BE_CANCEL are fatal; any other error is kept and the walk goes on.
- * BE_METHOD_NOT_IN_CHOOSER: no candidate was tried.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Picks the implementation an algorithm will use. It goes through the list of candidates the caller allows; for each
+   one that fits the algorithm and the direction (scramble or unscramble) it fetches the key in the form that
+   candidate wants and tries to start it. The first that starts is installed. Out: 0, or the last error when none
+   fits.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int AlgaChoiceChoose(void *this_, void *methodsSlot, int mode, void *key, int initArg,
                      AlgaEntry **chooser, void *surrender)
 {
@@ -53,9 +54,10 @@ int AlgaChoiceChoose(void *this_, void *methodsSlot, int mode, void *key, int in
     return status;
 }
 
-/* Codes 8 and 14 fall into the default.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Turns an error number from the inner scrambling routines into the outer library's numbering (cancelled, wrong
+   data, wrong key size, out of memory and so on); numbers it does not know become 550.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int ConvertAlgaeError(int status)
 {
     switch (status) {

@@ -1,5 +1,11 @@
 /* FILE 1 ONLY | game > enemies > scissortail > scissortail_chase_f1.c */
-/* Scissortail (type 36). */
+/* Scissortail (type 36).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -32,15 +38,17 @@ void Scissortail_SetAction(Thing *t, s32 act, s32 step);
 /* Starts motion 8 and turns the actor towards its route's goal (its target where the room has no route nodes) while its
    wait runs; picks its next response when the wait ends or the target is within unkBBC. Steps 0xA and 0xB play motion
    6 first.
-   File 1 only. */
+   Name: from a community label, not checked against the game.
+   Games: File 1 only.
+   Versions: Japanese. */
 void chase_target_using_motion8_route_goal(Thing *o) {
     s16 t;
 
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(o, 8);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         if (gNavNodeCount > 0) {
             if (o->prevAct[0] != 1 || o->prevAct[1] != 6) {
                 Enemy_UpdateChaseGoal(o, 0);
@@ -65,7 +73,7 @@ void chase_target_using_motion8_route_goal(Thing *o) {
             }
             func_0062A8A0(o);
         }
-        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col0);
+        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col0); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -75,15 +83,17 @@ void chase_target_using_motion8_route_goal(Thing *o) {
 }
 
 /* As chase_target_using_motion8_route_goal, with motion 9 and its turn and animation speeds.
-   File 1 only. */
+   Name: from a community label, not checked against the game.
+   Games: File 1 only.
+   Versions: Japanese. */
 void chase_target_using_motion9_route_goal(Thing *o) {
     s16 t;
 
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(o, 9);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         if (gNavNodeCount > 0) {
             if (o->prevAct[0] != 1 || o->prevAct[1] != 7) {
                 Enemy_UpdateChaseGoal(o, 0);
@@ -108,7 +118,7 @@ void chase_target_using_motion9_route_goal(Thing *o) {
             }
             func_0062A8A0(o);
         }
-        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col1);
+        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col1); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -118,15 +128,17 @@ void chase_target_using_motion9_route_goal(Thing *o) {
 }
 
 /* Starts motion 8, turns the actor away from its target while its wait runs, then picks its next response.
-   File 1 only. */
+   Name: from a community label, not checked against the game.
+   Games: File 1 only.
+   Versions: Japanese. */
 void retreat_with_motion8_opposite_target(Thing *o) {
     s16 t;
 
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(o, 8);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
         t = o->timer1 - 1;
@@ -137,7 +149,7 @@ void retreat_with_motion8_opposite_target(Thing *o) {
             o->rot[1] += S16_ClampAbs(o->targetAngle + 0x8000, o->turnSpeed);
             func_0062A8A0(o);
         }
-        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col0);
+        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col0); /* move the animation on by one frame */
         break;
     case 0xA:
         o->act[2] = 0;
@@ -146,15 +158,17 @@ void retreat_with_motion8_opposite_target(Thing *o) {
 }
 
 /* Starts motion 9, turns the actor away from its target while its wait runs, then picks its next response.
-   File 1 only. */
+   Name: from a community label, not checked against the game.
+   Games: File 1 only.
+   Versions: Japanese. */
 void retreat_with_motion9_opposite_target(Thing *o) {
     s16 t;
 
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(o, 9);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
         t = o->timer1 - 1;
@@ -165,7 +179,7 @@ void retreat_with_motion9_opposite_target(Thing *o) {
             o->rot[1] += S16_ClampAbs(o->targetAngle + 0x8000, o->turnSpeed2);
             func_0062A8A0(o);
         }
-        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col1);
+        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col1); /* move the animation on by one frame */
         break;
     case 0xA:
         o->act[2] = 0;
@@ -173,16 +187,18 @@ void retreat_with_motion9_opposite_target(Thing *o) {
     }
 }
 
-/* Keeps an enemy with byte 0xC37 set hidden, outside action 1, step 0xD; in our own room it tries every 10 seconds,
-   with one chance in two, to go to step 0xE.
-   File 1 only. */
+/* Keeps an enemy with byte 0xC37 set hidden, outside action 1, step 13; in our own room it tries every 10 seconds,
+   with one chance in two, to go to step 14.
+   Name: from a community label, not checked against the game.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_KeepHidden(Thing *t) {
     s16 n;
 
     if (t->unkC37 != 0) {
         if (!(t->act[0] == SCISSORTAIL_ACT_RUN_MOVE_ACTION && t->act[1] == 0xD)) {
-            t->visible = 0;
-            t->noHitTimer = 0xFF;
+            t->visible = 0; /* not drawn */
+            t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
             if (gGamePlayerNo[0] == get_first_room_owner(t->room)) {
                 n = t->timer3 - 1;
                 t->timer3 = n;
@@ -199,7 +215,9 @@ void Scissortail_KeepHidden(Thing *t) {
 }
 
 /* Looks for a target for an enemy in our own room whose set is triggered; returns 1 when it has one.
-   File 1 only. */
+   Name: from a community label, not checked against the game.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Scissortail_FindTarget(Thing *t) {
     u8 mine = gGamePlayerNo[0];
     s32 r = 0;

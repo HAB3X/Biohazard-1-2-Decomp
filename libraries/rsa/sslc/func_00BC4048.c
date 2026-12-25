@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    RC2_decrypt: decrypts one block, undoing RC2_encrypt's rounds in reverse.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC4048.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/types_5.h"
 
@@ -36,6 +37,9 @@
         a -= schedule[d & 63];                                                                     \
     }
 
+/* Unscrambles one 8-byte block of RC2: the rounds of scrambling run backwards.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC4048.c func_00BC4048
 void RC2_decrypt(u64 *block, const u16 *key) {
     u16 t;

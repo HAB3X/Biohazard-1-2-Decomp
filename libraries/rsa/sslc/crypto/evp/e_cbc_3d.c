@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > e_cbc_3d.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (e_cbc_3d.c).
    The two-key and three-key triple DES CBC ciphers: the method, key set-up and block processing.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/evp/e_cbc_3d.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -94,11 +95,17 @@ typedef struct {
 
 extern EVP_CIPHER d_cbc_ede_cipher2;
 
+/* Gives the method record for two-key triple DES with chaining.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_cbc_3d.c EVP_des_ede_cbc
 EVP_CIPHER *EVP_des_ede_cbc() {
     return (&d_cbc_ede_cipher2);
 }
 
+/* Sets two-key triple DES up with a key and a starting value.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_cbc_3d.c des_cbc_ede_init_key
 void des_cbc_ede_init_key(ctx, key, iv, enc) EVP_CIPHER_CTX *ctx;
 unsigned char *key;
@@ -119,6 +126,9 @@ int enc;
     }
 }
 
+/* Sets three-key triple DES up with a key and a starting value.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_cbc_3d.c des_cbc_ede3_init_key
 void des_cbc_ede3_init_key(ctx, key, iv, enc) EVP_CIPHER_CTX *ctx;
 unsigned char *key;
@@ -139,6 +149,9 @@ int enc;
     }
 }
 
+/* Scrambles or unscrambles data with triple DES, each block chained to the one before.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_cbc_3d.c des_cbc_ede_cipher
 void des_cbc_ede_cipher(ctx, out, in, inl) EVP_CIPHER_CTX *ctx;
 unsigned char *out;

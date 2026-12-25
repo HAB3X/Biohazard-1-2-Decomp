@@ -230,7 +230,7 @@ CharStep jtbl_006DED10[226] = {
     play_hidden_flag_action30,
     func_0055C870,
     (CharStep)Char_AlignAction30ToGoal,
-    align_action30_offset_goal_wait_with_timeout_then_play_two_stage_exit_motion,
+    Char_WalkToSpotAndWaitThere,
     delay_action3d_motion,
     func_0055D440,
     play_ba0_flagged_action30,

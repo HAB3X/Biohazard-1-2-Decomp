@@ -1,5 +1,15 @@
 /* BOTH GAMES | game > enemies > gamma hunter > actions.c */
-/* Route-walk and water-edge transition helpers for the gamma hunter (type 23); File 2 has only the water-edge check. */
+/* Route-walk and water-edge transition helpers for the gamma hunter (type 23); File 2 has only the water-edge check.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
+   the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
+   pieces are numbered from 0.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "gamma_hunter.h"
 #include "gamma_hunter_actions.h"
@@ -15,7 +25,10 @@
 
 /* When the gamma hunter touches a wall while following a route, probes the floor ahead and at its route goal and
    switches to step 6 (in File 1, step 7 at node 0xC in scenario 0x29, room 0xA) to cross into or out of water.
-   Both games. */
+   Called by GammaHunter_ChaseTarget and GammaHunter_WalkRoute.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GammaHunter_CheckWaterEdge(Thing *t) {
     Vec3 probe;
     Vec3 off = D_006D63B0;
@@ -51,9 +64,15 @@ void GammaHunter_CheckWaterEdge(Thing *t) {
 }
 
 /* Probes floor and water surfaces below the hunter and updates its water posture and collision sphere.
+
+
    Games: Both games.
    Versions: Japanese. */
 // src: BEHAVIOUR (water/floor probe)
+/* Probes floor and water surfaces below the hunter and updates its water posture and collision sphere.
+   Name: from a community label, not checked against the game.
+   Games: Both games.
+   Versions: Japanese. */
 void GammaHunter_UpdateWaterFloor(Thing *t) {
     GammaHunterView *gh = (GammaHunterView *)t;
     Vec3 probe;
@@ -65,7 +84,7 @@ void GammaHunter_UpdateWaterFloor(Thing *t) {
         probe.y += 500.0f;
         t->waterY = Coll_GetFloorHeight(&probe.x, &waterKind, 0x81);
         if (waterKind == 0x81 && t->floorKind == 3) {
-            t->noFloor = 1;
+            t->noFloor = 1; /* it is not put on the floor */
             t->inWater = 1;
             if (VER(t->act[0] == GAMMA_HUNTER_ACT_MOVE && (t->act[1] == 6 || t->act[1] == 7),
                     t->act[0] == GAMMA_HUNTER_ACT_MOVE && t->act[1] == 6)) {
@@ -78,7 +97,7 @@ void GammaHunter_UpdateWaterFloor(Thing *t) {
             t->castsShadow = 0;
             t->pickup = 0x81;
         } else if ((waterKind != 0x81 && t->floorKind == 3) || t->floorKind == FLOOR_KIND_NONE) {
-            t->noFloor = 1;
+            t->noFloor = 1; /* it is not put on the floor */
             t->pos[1] = gh->savedFloorY;
         } else {
             t->inWater = 0;
@@ -95,6 +114,10 @@ void GammaHunter_UpdateWaterFloor(Thing *t) {
    floor height behind and in front gives the slope. Mode 0 sets the pitch at once; mode 1 turns it 200 a frame
    towards the slope and mode 2 turns it 200 a frame back to level. Level when either probe misses the floor, or the
    heights differ by under 10 or over 99 without a slope (kind 1) under it.
+
+
+   Called by GammaHunter_CollapseStep, GammaHunter_DieStep, GammaHunter_FinishFall and 6 others.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void GammaHunter_AlignToFloor(Thing *t, s32 mode) {
@@ -187,7 +210,11 @@ void GammaHunter_AlignToFloor(Thing *t, s32 mode) {
 
 /* NOT USED BY FILE 2: its own is in game/enemies/gamma_hunter/gamma_hunter_start_and_grab_f2.c. */
 /* Runs the 5-step standing grab-and-swallow sequence in motions 0x14..0x17.
-   File 1 only. */
+
+   How the games differ: File 2 has its own, not turned into C yet.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: BEHAVIOUR (action 2, step 4 standing swallow)
 void GammaHunter_GrabSwallowFront(Thing *t) {
     Thing *target = t->target;
@@ -196,12 +223,12 @@ void GammaHunter_GrabSwallowFront(Thing *t) {
     if (target == NULL) {
         return;
     }
-    t->moveFlags |= 0xC;
+    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, it moves as far as its animation does */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GammaHunter_PlayMotion(t, 0x14, 0.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         ofs = D_006D6330;
         flvecRotY(&ofs.x, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
         t->pos[0] = target->pos[0] + ofs.x;
@@ -216,12 +243,12 @@ void GammaHunter_GrabSwallowFront(Thing *t) {
             t->act[2] = 3;
             GammaHunter_PlayMotion(t, 0x16, 0.0f);
         } else if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2 && --t->timer1 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             target->grabAnswer = 99;
         }
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GammaHunter_PlayMotion(t, 0x15, 0.0f);
         break;
     case 3:
@@ -242,7 +269,11 @@ void GammaHunter_GrabSwallowFront(Thing *t) {
 
 /* NOT USED BY FILE 2: its own is in game/enemies/gamma_hunter/gamma_hunter_start_and_grab_f2.c. */
 /* Runs the 5-step leaping grab-and-swallow sequence in motions 0x19..0x1C.
-   File 1 only. */
+
+   How the games differ: File 2 has its own, not turned into C yet.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: BEHAVIOUR (action 2, step 6 leaping swallow)
 void GammaHunter_GrabSwallowJump(Thing *t) {
     Thing *target = t->target;
@@ -251,13 +282,13 @@ void GammaHunter_GrabSwallowJump(Thing *t) {
     if (target == NULL) {
         return;
     }
-    t->moveFlags |= 0xC;
-    t->noFloor = 1;
+    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, it moves as far as its animation does */
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GammaHunter_PlayMotion(t, 0x19, 0.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         ofs = D_006D6340;
         flvecRotY(&ofs.x, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
         t->pos[0] = target->pos[0] + ofs.x;
@@ -277,7 +308,7 @@ void GammaHunter_GrabSwallowJump(Thing *t) {
         }
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GammaHunter_PlayMotion(t, 0x1A, 0.0f);
         break;
     case 3:
@@ -299,7 +330,13 @@ void GammaHunter_GrabSwallowJump(Thing *t) {
 #ifdef VERSION_F1
 /* Action 2, step 2. Traces wall clearance behind its target, pulls into alignment over 5 ticks in motion 0x11, then
    retreats into the water in motion 0x12 before resuming action 1 or 3 by health.
-   File 1 only. */
+
+   How the games differ: File 2 has its own, not turned into C yet.
+
+   Where it sits: action 2 (GammaHunter_Attack), step 2 in File 1, and row 2 of D_00718440, step 2 in File 2.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void GammaHunter_StepSwallowPull(Thing *t) {
     GammaPullView *gh = (GammaPullView *)t;
     Thing *target = t->target;
@@ -316,11 +353,11 @@ void GammaHunter_StepSwallowPull(Thing *t) {
     if (target == NULL) {
         return;
     }
-    t->moveFlags |= 0xC;
-    t->noFloor = 1;
+    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, it moves as far as its animation does */
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GammaHunter_PlayMotion(t, 0x11, 18.0f);
         if (Grid_ShortenSegment(
                 t->pos, target->pos, hitPos, normal1, -1, 0, &hitFlags) == 0) {
@@ -338,17 +375,17 @@ void GammaHunter_StepSwallowPull(Thing *t) {
         t->timer1 = 5;
         break;
     case 1:
-        t->moveFlags |= 1;
+        t->moveFlags |= 1; /* for this frame: walls do not stop it */
         if (--t->timer1 >= 0) {
             t->pos[0] += gh->pullVel[0];
             t->pos[2] += gh->pullVel[2];
         }
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer1 = 16 / gFrameStep;
         ofs.v = D_006D6320;
         flvecRotY(&ofs.v.x, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
@@ -375,7 +412,10 @@ void GammaHunter_StepSwallowPull(Thing *t) {
 
 /* Applies incoming hit damage, hit-quadrant flag, sound, target rebind, and recoil or knockback slot state to the
    gamma hunter.
-   File 1 only. */
+   Called by GammaHunter_Update.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 GammaHunter_TakeHit(Thing *t) {
     Thing *hit;
     s8 res;

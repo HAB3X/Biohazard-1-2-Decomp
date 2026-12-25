@@ -3,6 +3,7 @@
 /* File 2's caterpillar: how it starts in a room, and what it does every frame. */
 
 #include "common.h"
+#include "enums/act_caterpillar.h"
 #include "caterpillar_start_and_update_f2.h"
 
 /* Sets the caterpillar up: its first target, its nav nodes for the room, and the action it starts with. One without
@@ -46,7 +47,7 @@ void Caterpillar_InitF2(ActorF2 *o) {
     if (o->hp <= 0) {
         o->visible = 1;
         o->castsShadow = 1;
-        o->act[0] = 4;
+        o->act[0] = CATERPILLAR_ACT_DIE;
         o->act[1] = 0;
         o->act[2] = 99;
         o->act[3] = 0;
@@ -101,9 +102,9 @@ void Caterpillar_InitF2(ActorF2 *o) {
     for (D_24B200 = 0; D_24B200 < ((u8 *)o->anims)[1]; D_24B200++) {
         ((TrackedCharF2 *)o)->track[D_24B200].unk1B = 0;
     }
-    o->shadowDef = D_249FA0[o->unkBD2];
-    o->hitShape = D_249FA8[o->unkBD2];
-    *(FourFloats *)o->unkC8C = *D_007350C4[0][o->unkBD2];
+    o->shadowDef = D_249FA0[o->def];
+    o->hitShape = D_249FA8[o->def];
+    *(FourFloats *)o->unkC8C = *D_007350C4[0][o->def];
     *(FourFloats *)o->sphere = *(FourFloats *)o->unkC8C;
     *(FourFloats *)o->prevSphere = *(FourFloats *)o->sphere;
     o->collMask = 0x20FFFF;
@@ -137,20 +138,20 @@ void Caterpillar_UpdateF2(ActorF2 *o) {
     } else {
         o->targetDist = 100000000;
     }
-    if (o->act[0] != 3 && o->act[0] != 4) {
+    if (o->act[0] != CATERPILLAR_ACT_RUN_HURT_ACTION && o->act[0] != CATERPILLAR_ACT_DIE) {
         Enemy_UpdatePlayerInterest((Thing *)o, o->unkBE4, o->unkCA8, o->unkBE8, 0x14);
     }
     if (Caterpillar_IsInPlay(o) != 0 && (u8)o->hitPending != 0) {
         Caterpillar_TakeHitF2(o);
     }
-    if (o->unkBD2 == 0 && o->pos[1] >= 390.0f) {
+    if (o->def == 0 && o->pos[1] >= 390.0f) {
         s->unkD85 = 1;
         D_24B1DC = 1;
     } else {
         s->unkD85 = 0;
         D_24B1DC = o->unkBB5;
     }
-    if (o->act[0] != 3) {
+    if (o->act[0] != CATERPILLAR_ACT_RUN_HURT_ACTION) {
         Enemy_DecayKnockDown(o);
     }
     D_0073C5D0[o->act[0]](o);

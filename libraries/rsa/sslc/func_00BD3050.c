@@ -4,7 +4,8 @@
    ssl3_send_client_certificate: answers a certificate request: asks the application callback if no certificate is
    set, then sends the chain, or an empty one (SSL 3.0 sends an alert).
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD3050.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -63,6 +64,10 @@ extern void ssl3_send_alert(SSL *, int, int);
 
 extern unsigned long ssl3_output_cert_chain(SSL *, X509 *);
 
+/* SSL 3: answers the server's request for a certificate. It asks the program's own function for one when none is
+   set, and sends it; with none to give it sends a warning (SSL 3) or an empty list (TLS).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD3050.c func_00BD3050
 int ssl3_send_client_certificate(SSL *s) {
     X509 *x509 = (void *)0;

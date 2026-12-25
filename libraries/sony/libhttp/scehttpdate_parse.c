@@ -2,40 +2,31 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpdate_parse.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpdate.c).
    HTTP dates: parsing the RFC 1123, RFC 850 and asctime forms into seconds, and formatting a time as RFC 1123.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
-/* the donor headers' and sources' names for these */
-#define g_days_in_month ndays
-#define g_monthName monstr
-#define g_wdayName wdaystr
-#define http_make_time maketime
-#define http_parse_2digits digit2
-#define http_parse_4digits digit4
-#define http_parse_month month3
-#define http_parse_weekday wkday
-#define http_parse_weekday_long weekday
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
 #include "http/scehttp_2.h"
 
-extern char g_days_in_month[2][12];
+extern char ndays[2][12];
 
-extern const char *g_wdayName[7];
+extern const char *wdaystr[7];
 
-extern const char *g_monthName[12];
+extern const char *monstr[12];
 
-int http_parse_weekday(const char *str);
+int wkday(const char *str);
 
-int http_parse_weekday_long(const char *str, int len);
+int weekday(const char *str, int len);
 
-int http_parse_month(const char *str);
+int month3(const char *str);
 
-int http_parse_2digits(const char *p);
+int digit2(const char *p);
 
-int http_parse_4digits(const char *p);
+int digit4(const char *p);
 
-long long http_make_time(int year, int month, int day, int hour, int min, int sec);
+long long maketime(int year, int month, int day, int hour, int min, int sec);
 
 /* Parses "Wdy, DD Mon YYYY HH:MM:SS GMT" (RFC 1123), or the RFC 850 form
    with the full weekday name and '-' between the date fields. Returns 0, or
@@ -43,18 +34,20 @@ long long http_make_time(int year, int month, int day, int hour, int min, int se
 const char D_0071A700[] = " GMT";
 
 /* Turns a date written the way web headers write it ("Sun, 06 Nov 1994 08:49:37 GMT") into a count of seconds. The
-   library needs this to tell when a cookie or a cached page runs out. Out: 0 with the time in `out`, or -1 when the
-   text is not a valid date.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+   library uses it for the expiry dates of pages and cookies. In: `str`, `len`, the text; `out`, where to put the
+   seconds. Out: 0, or -1 when the text is not a date of that form.
+   Name: Sony's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpdate.c http_parse_date_fmt2
 long long rfc_date2time(const char *str, int len, long long *out) {
     const char *end;
     char sep1, sep2;
     int day, month, year, hour, min, sec, leap;
 
+    /* Step 1. A weekday's name, short or long, then a comma and a space. */
     end = sceHTTPLibSkipToken((char *)str);
-    if ((end - str == 3 ? http_parse_weekday(str) : http_parse_weekday_long(str, end - str)) < 0) {
+    if ((end - str == 3 ? wkday(str) : weekday(str, end - str)) < 0) {
         goto bad;
     }
     len -= end - str;
@@ -69,17 +62,19 @@ long long rfc_date2time(const char *str, int len, long long *out) {
     if (sep1 != ' ') {
         goto bad;
     }
-    day = http_parse_2digits(str);
+    /* Step 2. The day, then a space or a dash; the month's name; the same separator; the four-digit year, 1970 or
+       later. */
+    day = digit2(str);
     if (day <= 0) {
         goto bad;
     }
     str += 2;
     if (*str != sep1 && *str != '-') {
-    bad: /* match: the shared failure sits here */
+    bad: /* every failure above comes here (match: the one shared failure exit sits here) */
         return -1;
     }
     sep2 = *str++;
-    month = http_parse_month(str);
+    month = month3(str);
     if (month <= 0) {
         goto bad;
     }
@@ -90,7 +85,7 @@ long long rfc_date2time(const char *str, int len, long long *out) {
     if (*str++ != sep2) {
         goto bad;
     }
-    year = http_parse_4digits(str);
+    year = digit4(str);
     if (year < 1970) {
         goto bad;
     }
@@ -98,7 +93,8 @@ long long rfc_date2time(const char *str, int len, long long *out) {
     if (*str++ != ' ') {
         goto bad;
     }
-    hour = http_parse_2digits(str);
+    /* Step 3. The time: hour (0 to 23), minute and second (0 to 59), with colons between. " GMT" must follow. */
+    hour = digit2(str);
     if (hour < 0) {
         goto bad;
     }
@@ -110,7 +106,7 @@ long long rfc_date2time(const char *str, int len, long long *out) {
     if (sep2 != ':') {
         goto bad;
     }
-    min = http_parse_2digits(str);
+    min = digit2(str);
     if (min < 0) {
         goto bad;
     }
@@ -121,7 +117,7 @@ long long rfc_date2time(const char *str, int len, long long *out) {
     if (*str++ != sep2) {
         goto bad;
     }
-    sec = http_parse_2digits(str);
+    sec = digit2(str);
     if (sec < 0) {
         goto bad;
     }
@@ -131,6 +127,7 @@ long long rfc_date2time(const char *str, int len, long long *out) {
     if (sceHTTPLibStrsub(str + 2, D_0071A700 /* " GMT" */) != 0) {
         goto bad;
     }
+    /* Step 4. Is the year a leap year? Then the day must exist in that month. */
     if (year % 4 != 0) {
         goto notleap;
     }
@@ -146,28 +143,33 @@ isleap:
 notleap:
     leap = 0;
 gotleap:
-    if (g_days_in_month[leap][month - 1] < day) {
+    if (ndays[leap][month - 1] < day) {
         goto bad;
     }
-    *out = http_make_time(year, month, day, hour, min, sec);
+    /* Step 5. Turn it all into seconds. */
+    *out = maketime(year, month, day, hour, min, sec);
     return 0;
 }
 
-/* Parses an asctime-like date, "Wdy Mon DD YYYY HH:MM:SS". Returns 0, or
-   -1 on error.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Turns a date written the older way some servers use ("Sun Nov 06 1994 08:49:37") into a count of seconds. It differs
+   from rfc_date2time in the order of the parts: no comma, month before day, and no "GMT". In: `str`, `len`, the text;
+   `out`, where to put the seconds. Out: 0, or -1 when the text is not a date of that form.
+   Name: Sony's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpdate.c http_parse_date_fmt1
 long long asctime_date2time(const char *str, int len, long long *out) {
     const char *end;
     char sep, c;
     int day, month, year, hour, min, sec, leap;
 
+    /* Step 1. A weekday's name, then a space. */
     end = sceHTTPLibSkipToken((char *)str);
-    if ((end - str == 3 ? http_parse_weekday(str) : http_parse_weekday_long(str, end - str)) < 0) {
+    if ((end - str == 3 ? wkday(str) : weekday(str, end - str)) < 0) {
         goto bad;
     }
     len -= end - str;
+    /* 21 characters is the shortest such date can be. */
     if (len < 21) {
         return -1;
     }
@@ -176,7 +178,8 @@ long long asctime_date2time(const char *str, int len, long long *out) {
     if (sep != ' ') {
         goto bad;
     }
-    month = http_parse_month(str);
+    /* Step 2. The month's name, the day, the four-digit year (1970 or later), with spaces between. */
+    month = month3(str);
     if (month <= 0) {
         goto bad;
     }
@@ -189,7 +192,7 @@ long long asctime_date2time(const char *str, int len, long long *out) {
         goto bad;
     }
     sep = c;
-    day = http_parse_2digits(str);
+    day = digit2(str);
     if (day <= 0) {
         goto bad;
     }
@@ -199,7 +202,7 @@ long long asctime_date2time(const char *str, int len, long long *out) {
         goto bad;
     }
     sep = c;
-    year = http_parse_4digits(str);
+    year = digit4(str);
     if (year < 1970) {
         goto bad;
     }
@@ -207,7 +210,8 @@ long long asctime_date2time(const char *str, int len, long long *out) {
     if (*str++ != sep) {
         goto bad;
     }
-    hour = http_parse_2digits(str);
+    /* Step 3. The time: hour (0 to 23), minute and second (0 to 59), with colons between. */
+    hour = digit2(str);
     if (hour < 0) {
         goto bad;
     }
@@ -219,7 +223,7 @@ long long asctime_date2time(const char *str, int len, long long *out) {
     if (sep != ':') {
         goto bad;
     }
-    min = http_parse_2digits(str);
+    min = digit2(str);
     if (min < 0) {
         goto bad;
     }
@@ -230,13 +234,14 @@ long long asctime_date2time(const char *str, int len, long long *out) {
     if (*str++ != sep) {
         goto bad;
     }
-    sec = http_parse_2digits(str);
+    sec = digit2(str);
     if (sec < 0) {
         goto bad;
     }
     if (sec >= 60) {
         goto bad;
     }
+    /* Step 4. Is the year a leap year? Then the day must exist in that month. */
     if (year % 4 != 0) {
         goto notleap;
     }
@@ -252,25 +257,25 @@ isleap:
 notleap:
     leap = 0;
 gotleap:
-    if (g_days_in_month[leap][month - 1] < day) {
-    bad: /* match: the shared failure sits here */
+    if (ndays[leap][month - 1] < day) {
+    bad: /* every failure above comes here (match: the one shared failure exit sits here) */
         return -1;
     }
-    *out = http_make_time(year, month, day, hour, min, sec);
+    /* Step 5. Turn it all into seconds. */
+    *out = maketime(year, month, day, hour, min, sec);
     return 0;
 }
 
-/* Formats t (seconds since the epoch, UTC) as an RFC 1123 date in a new
-   32-byte buffer. */
 const char D_0071A708[] = "%s, %02d %s %4d %02d:%02d:%02d GMT";
 
-/* Turns a count of seconds into a date written the way web headers write it. Out: the text in newly given memory, or
-   0 when there is no memory.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Turns a count of seconds since 1970 into a date written the way web headers write it ("Sun, 06 Nov 1994 08:49:37
+   GMT"). Out: the text in newly got memory (the caller frees it), or 0 when memory ran out.
+   Name: Sony's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpdate.c sceHTTPLibTimeToDate
 char *sceHTTPLibTimeToDate(long long when) {
-    unsigned int t; /* match: the time is split up as 32-bit */
+    unsigned int t; /* match: (for programmers) the seconds are kept in a 4-byte number */
     char *buf;
     int sec, min, hour;
     int wday, years, yday, mon, leap;
@@ -280,6 +285,7 @@ char *sceHTTPLibTimeToDate(long long when) {
         return 0;
     }
 
+    /* Step 1. Split off the seconds, minutes and hours; what is left is whole days. */
     t = (int)when;
     sec = t % 60;
     t /= 60;
@@ -287,6 +293,8 @@ char *sceHTTPLibTimeToDate(long long when) {
     t /= 60;
     hour = t % 24;
     t /= 24;
+    /* Step 2. The weekday (day 0 of 1970 was a Thursday). The year, counting a leap day every fourth year, and the day
+       within the year. */
     wday = (t + 4) % 7;
     years = t / 365;
     if (years * 365 + (years + 1) / 4 > t) {
@@ -294,22 +302,25 @@ char *sceHTTPLibTimeToDate(long long when) {
     }
     yday = t - (years * 365 + (years + 1) / 4);
 
+    /* Step 3. Walk through the months, taking each one's days off, to find the month and the day of the month. */
+    /* Counting from 1970, every fourth year from the third (1972) is a leap year. */
     leap = years % 4 == 2;
     mon = 0;
-    yday -= g_days_in_month[leap][0];
+    yday -= ndays[leap][0];
     if (yday >= 0) {
         do {
             mon++;
             if (mon >= 12) {
                 break;
             }
-            yday -= g_days_in_month[leap][mon];
+            yday -= ndays[leap][mon];
         } while (yday >= 0);
     }
 
-    yday += g_days_in_month[leap][mon] + 1;
-    sprintf(buf, D_0071A708 /* "%s, %02d %s %4d %02d:%02d:%02d GMT" */, g_wdayName[wday], yday, g_monthName[mon],
+    yday += ndays[leap][mon] + 1;
+    /* Step 4. Write the text. */
+    sprintf(buf, D_0071A708 /* "%s, %02d %s %4d %02d:%02d:%02d GMT" */, wdaystr[wday], yday, monstr[mon],
             years + 1970, hour, min, sec);
-    buf[29] = 0;
+    buf[29] = 0; /* the text is 29 characters long; end it there */
     return buf;
 }

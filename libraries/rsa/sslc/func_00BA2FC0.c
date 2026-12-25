@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA2FC0.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BIO_ctrl.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA2FC0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/stack.h"
@@ -42,6 +43,10 @@ typedef struct bio_st {
     CRYPTO_EX_DATA ex_data;
 } BIO;
 
+/* Sends a command to a data channel, telling any watcher function before and after. Out: the command's answer; -2
+   when the channel takes no commands.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA2FC0.c func_00BA2FC0
 long BIO_ctrl(BIO *b, int cmd, long larg, char *parg) {
     long ret;

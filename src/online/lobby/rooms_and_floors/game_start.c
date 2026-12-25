@@ -1,5 +1,12 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > rooms and floors > game_start.c */
-/* NETWK.BIN. */
+/* NETWK.BIN: leaving the lobby for a game. When a room's game starts, the game start screen reads the match information
+   from the lobby server (the room, its players and their characters), loads the players' pictures, logs out of the
+   lobby server and hands over to the game. Also here: the member notice (a message shown on entering the lobby, the
+   game's own or the server's), entering the lobby's levels, and the memory card check the lobby uses. The screens run
+   as phases and steps kept in the front end's work (NetFrontWork, gNetFront): a phase is what the screen is doing, a
+   step a stage of it, one stage each frame or more.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #include "capcom/types_4.h"
 #include "netwk_front.h"
 #include "netwk_ver.h"
@@ -68,12 +75,12 @@ void reset_to_frontend_mode_11();
 void on_enter_levels_answer(NetResult);
 s32 alloc_menu_widget_obj(ObWidgetDef *);
 
-/* One screen layout slot: the positions of a character's five texts (x, y pairs). */
-
 
 /* Opens the screen shown before the game starts: closes the keyboard and any message box, and clears the match
-   buffer.
-   File 1 JP/US + File 2 only. */
+   information.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void start_game_start_screen(u8 *w) {
     w[0] = 5;
     w[1] = 0;
@@ -97,8 +104,10 @@ void start_game_start_screen(u8 *w) {
     memset(((NetListedView *)w)->match, 0, sizeof(((NetListedView *)w)->match));
 }
 
-/* Counts the timer down, then goes on to the next phase with 150 frames on it.
-   File 1 JP/US + File 2 only. */
+/* Counts the timer down, then goes on to the next phase with 150 frames (5 seconds) on the timer.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void wait_then_next_phase(u8 *w) {
     (*(s16 *)(w + 0x16))--;
     if (*(s16 *)(w + 0x16) < 0) {
@@ -108,8 +117,12 @@ void wait_then_next_phase(u8 *w) {
     }
 }
 
-/* The room scene's phases, by s[0xE].
-   File 1 JP/US + File 2 only. */
+/* Runs a frame of the game start screen: its current phase (byte 0xE of the work), unless a request to the server is
+   being handled. Phases: 0 read the match information, 1 close the first message, 2 take the players' characters, 3
+   wait, 4 leave the lobby for the game; 10 and 11 the same after reading the information again.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void run_game_start_screen(u8 *w) {
     if (FrontEnd_HandleRequests(w) == 0) {
         switch ((s8)w[0xE]) {
@@ -139,7 +152,9 @@ void run_game_start_screen(u8 *w) {
 }
 
 /* Takes the match information read from the lobby into the screen's room list and moves to the next phase.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 static inline void TakeMatchInfo(NetFrontWork *w) {
     MatchInfo info;
     s8 *tail;
@@ -186,7 +201,9 @@ static inline void TakeMatchInfo(NetFrontWork *w) {
 /* match: with loop-invariant motion &info is hoisted out of the room loop, which the original recomputes (both
    callers of TakeMatchInfo) */
 /* Shows a message, reads the match information and takes it.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void read_match_info(NetFrontWork *w) {
     switch (w->step2) {
     case 0:
@@ -220,7 +237,9 @@ void read_match_info(NetFrontWork *w) {
 
 
 /* Waits a moment, closes the message and waits again before the next phase.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void close_intro_message(s8 *w) {
     switch (w[0xF]) {
     case 0:
@@ -246,7 +265,9 @@ void close_intro_message(s8 *w) {
 }
 
 /* Lists each match player's character and loads their pictures.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void take_match_characters(NetFrontWork *w) {
     s32 i;
 
@@ -277,15 +298,20 @@ void take_match_characters(NetFrontWork *w) {
 }
 
 
-/* Fades the sound out, closes the windows, logs out of the lobby server and starts the game.
-   File 1 JP/US + File 2 only. */
+/* Leaves the lobby for the game: fades the sound and screen out, logs out of the lobby server, then takes the room's
+   players and starts the game.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void leave_lobby_for_game(NetFrontWork *w) {
     switch (w->step2) {
     case 0:
+        /* Step 0: start fading the sound out (runs on into step 1). */
         w->step2++;
         configure_stream_channel_level_ramp(0, 0, 0x10);
         /* fallthrough */
     case 1:
+        /* Step 1: when the timer runs out, fade the screen and stop the music. */
         if (--w->countdown < 0) {
             w->step2++;
             w->countdown = 0xA;
@@ -294,12 +320,14 @@ void leave_lobby_for_game(NetFrontWork *w) {
         }
         break;
     case 2:
+        /* Step 2: clear the screen's callbacks (functions run each frame). */
         if (--w->countdown < 0) {
             w->step2++;
             clear_overlay_callback_pool();
         }
         break;
     case 3:
+        /* Step 3: log out of the lobby server. */
         if (--w->countdown < 0) {
             w->step2++;
             start_request_timeout();
@@ -308,9 +336,11 @@ void leave_lobby_for_game(NetFrontWork *w) {
         }
         break;
     case 4:
+        /* Step 4: wait for its answer (on_logout_answer moves on). */
         wait_request_or_leave();
         break;
     case 5:
+        /* Step 5: take the room's players and start the game. */
         D_008B910C[0] = 1;
         gLobbyEntryKind[0] = 3;
 #ifdef VERSION_F2
@@ -326,7 +356,9 @@ void leave_lobby_for_game(NetFrontWork *w) {
 }
 
 /* Reads the match information again and takes it.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void reread_match_info(NetFrontWork *w) {
     switch (w->step2) {
     case 0:
@@ -350,7 +382,9 @@ void reread_match_info(NetFrontWork *w) {
 
 
 /* Does the same as leave_lobby_for_game after the match information was read again.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void leave_lobby_after_reread(NetFrontWork *w) {
     switch (w->step2) {
     case 0:
@@ -398,7 +432,9 @@ void leave_lobby_after_reread(NetFrontWork *w) {
 }
 
 /* Runs the member notice screen's current step.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void run_member_notice(u8 *o) {
     switch (*(s8 *)(o + 0xe)) {
     case 0:
@@ -423,7 +459,9 @@ void run_member_notice(u8 *o) {
 }
 
 /* First step of the member notice: moves on a step, stops the music and fades the screen out.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void start_member_notice(u8 *w) {
     (*(s8 *)(w + 0xE))++;
     stop_music();
@@ -431,7 +469,9 @@ void start_member_notice(u8 *w) {
 }
 
 /* Shows the member notice: the game's own message, or the server's text.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void open_member_notice_text(NetFrontWork *w) {
     w->step++;
     w->countdown = 0;
@@ -447,7 +487,9 @@ void open_member_notice_text(NetFrontWork *w) {
 }
 
 /* Keeps the member notice up for five seconds, or until a button is pressed after about a second.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void wait_member_notice(NetFrontWork *w) {
     s16 n = w->countdown++;
 
@@ -465,7 +507,9 @@ void wait_member_notice(NetFrontWork *w) {
 }
 
 /* Waits a moment, then closes the member notice's windows.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void end_member_notice(u8 *w) {
     if (--*(s16 *)(w + 0x16) == 0) {
         (*(s8 *)(w + 0xE))++;
@@ -474,19 +518,25 @@ void end_member_notice(u8 *w) {
 }
 
 /* Leaves the member notice for the screen that enters the lobby's levels.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void leave_member_notice(void) {
     reset_to_frontend_mode_11();
 }
 
 /* Does the same as leave_member_notice, as the notice's last step.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void leave_member_notice_late(void) {
     reset_to_frontend_mode_11();
 }
 
 /* Opens the member notice screen; arg chooses between the game's message and the server's text.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void open_member_notice_screen(u8 *w, u8 arg) {
     w[0] = 8;
     w[0xE] = 0;
@@ -497,7 +547,9 @@ void open_member_notice_screen(u8 *w, u8 arg) {
 }
 
 /* Closes the keyboard and goes to the screen that enters the lobby's levels.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void reset_to_frontend_mode_11(NetFrontWork *w) {
     SoftKeyboard_exit();
     w->unk0 = 0xB;
@@ -519,15 +571,19 @@ void reset_to_frontend_mode_11(NetFrontWork *w) {
     NetFront_ResetBackground((u8 *)w);
 }
 
-/* Screen 11: enters the lobby's levels (the answer in unk967 from on_enter_levels_answer), fades out for 16 frames,
-   then returns to the mode 1 entry (1) or leaves to screen mode 4 (2). Waits while FrontEnd_HandleRequests holds it.
-   File 1 JP/US + File 2 only. */
+/* Screen 11: asks the server to enter the lobby's levels, then fades out for 16 frames and starts the lobby's music. On
+   the answer (unk967, set by on_enter_levels_answer) it goes back to the front end's first screen (1) or to screen mode
+   4 (2). It waits while FrontEnd_HandleRequests is handling a request.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void enter_lobby_levels(NetFrontWork *w) {
     if (FrontEnd_HandleRequests((u8 *)w) != 0) {
         return;
     }
     switch (w->step2) {
     case 0:
+        /* Step 0: send the request. */
         w->step2++;
         start_request_timeout();
         w->awaitedRequest = BY_GAME(0x1B, 0x1C);
@@ -535,15 +591,18 @@ void enter_lobby_levels(NetFrontWork *w) {
         LobbyReq_EnterLevels(0, 0, 0, on_enter_levels_answer);
         break;
     case 1:
+        /* Step 1: wait for the answer. */
         wait_request_or_leave();
         break;
     case 2:
+        /* Step 2: fade the screen and sound out. */
         fade_screen_out(0, 0xA);
         configure_stream_channel_level_ramp(0, 0, 0x10);
         w->step2++;
         w->countdown = 0x10;
         break;
     case 3:
+        /* Step 3: after 16 frames, start the music and go back to step 0. */
         if (--w->countdown < 0) {
             stop_three_stream_channels();
             start_music_if_idle(BY_GAME(0x3D, 3));
@@ -551,6 +610,7 @@ void enter_lobby_levels(NetFrontWork *w) {
         }
         break;
     case 4:
+        /* Step 4: act on the answer. */
         if ((s8)w->unk967 == 1) {
             w->unk0 = 1;
             w->unk1 = 0;
@@ -567,7 +627,9 @@ void enter_lobby_levels(NetFrontWork *w) {
 }
 
 /* Creates the screen's widgets from its widget list.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void spawn_screen_widgets(void) {
     ObWidgetDef *d;
 
@@ -594,8 +656,11 @@ void spawn_screen_widgets(void) {
 }
 
 
-/* Draws s at (x, y), scaled by 1.25; centred shifts it left by half its width of width per byte.
-   File 1 JP/US + File 2 only. */
+/* Draws text s at (x, y), 1.25 times the usual size; when centred is set it moves it left by half its width (width dots
+   a byte).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void draw_big_text(char *s, s32 x, s32 y, s32 centred, s32 width) {
     s16 half;
 
@@ -609,7 +674,9 @@ void draw_big_text(char *s, s32 x, s32 y, s32 centred, s32 width) {
 }
 
 /* The answer to the match information request: goes on when it worked, else reads the server's message.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void on_match_info_answer(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x19, 0x1A)) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -623,7 +690,9 @@ void on_match_info_answer(NetResult res) {
 }
 
 /* The log-out request's callback: when its answer is still awaited, moves the screen to its next step.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void on_logout_answer(void) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x1A, 0x1B)) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -633,7 +702,9 @@ void on_logout_answer(void) {
 
 /* The callback of entering the lobby's levels: when its answer is still awaited, goes to step 4 with unk967 set to 1
    on success, else 2.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void on_enter_levels_answer(NetResult res) {
     NetFrontWork *w = (NetFrontWork *)gNetFront;
 
@@ -650,7 +721,9 @@ void on_enter_levels_answer(NetResult res) {
 }
 
 /* Puts a memory card screen's work back to its first step and prepares the card work for save layout 0.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void reset_card_screen(YnCardCheck *c) {
     c->state = 0;
     c->loadState = 0;
@@ -658,14 +731,18 @@ void reset_card_screen(YnCardCheck *c) {
     McActInit(0);
 }
 
-/* One frame of the check of the memory card in slot 1: reads the card, then watches it, and returns -1 while it runs
-   (or when a card is put in or taken out, which starts it again), else the card's bits.
-   File 1 JP/US + File 2 only. */
+/* Checks the memory card in slot 1, one step a frame: reads it, then watches it. Returns -1 while it works (or when a
+   card is put in or taken out, which starts the check again), else the card's bits: 2 in the first set when the card
+   can be used, 2 in the second when it is not formatted yet.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 yn_mc_device_check_all(YnCardCheck *c) {
     s32 result;
 
     switch (c->state) {
     case 0:
+        /* Step 0: start reading the card. */
         c->state++;
         c->slot0Done = 0;
         c->okSlots = 0;
@@ -674,6 +751,7 @@ s32 yn_mc_device_check_all(YnCardCheck *c) {
         McActSave0Set(0, gOptionsWorkMemory[0] + 0x2FF000, 1);
         break;
     case 1:
+        /* Step 1: the read's answer: note whether the card can be used and is formatted. */
         McActMain();
         result = McActResult();
         switch (result) {
@@ -715,6 +793,7 @@ s32 yn_mc_device_check_all(YnCardCheck *c) {
         }
         break;
     case 2:
+        /* Step 2: watch the card; a card put in or taken out starts the check again. */
         McActMain();
         result = McActConChk(0);
         if (c->okSlots == 0) {

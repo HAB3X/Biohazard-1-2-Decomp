@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    ssl23_read: while the connection is still negotiating, completes the handshake and then reads.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC7F18.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -24,6 +25,10 @@ extern int SSL_state(SSL *ssl);
 
 extern int ssl_undefined_function(SSL *s);
 
+/* Reads through a connection whose version is not yet settled: finishes the opening exchange first, then reads with
+   the version agreed. Out: the bytes read, or -1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC7F18.c func_00BC7F18
 int ssl23_read(SSL *s, char *buf, int len) {
     int n;

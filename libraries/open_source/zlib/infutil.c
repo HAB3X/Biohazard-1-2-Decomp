@@ -4,25 +4,33 @@
  * zlib 1.1.4, infutil.c and adler32.c. Copyright (C) 1995-2002 Mark Adler. For conditions of distribution and use, see
  * the zlib licence in zlib.h (https://zlib.net/zlib_license.html). Altered: ANSI parameter lists and the types of
  * include/capcom/zlib.h. From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/infutil.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #define ZLIB_INTERNAL
 #include "capcom/zlib.h"
 
-/* inflate_flush: copies as much as possible from the sliding window to
- * the output area.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Moves unpacked bytes from the unpacker's window to the caller's output area, as many as fit, and adds them to the
+   running checksum. The window is a ring, so the bytes may lie in two stretches: up to the window's end, then from its
+   start.
+   In: `s`, the unpacker's state (its window, and its read and write points in it); `z`, the stream record (the caller's
+   output area and counts); `r`, the result so far. Out: `r`, with "no progress" (-5) turned to 0 when something was
+   moved.
+   Name: from Monster Hunter 2's decomp (zlib's own name). It runs while the game unpacks a PNG picture of an
+   online lobby web page (png_and_bmp.c).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH2 0x00757010
 int inflate_flush(inflate_blocks_statef *s, z_streamp z, int r) {
     uInt n;
     Bytef *p;
     Bytef *q;
 
-    /* local copies of source and destination pointers */
+    /* Step 1. The first stretch: from the read point to the write point, or to the window's end when the data wraps. */
     p = z->next_out;
     q = s->read;
 
-    /* compute number of bytes to copy as far as end of window */
+    /* How many: up to that point, but no more than the output area has room for. Moving any bytes clears "no
+       progress". */
     n = (uInt)((q <= s->write ? s->write : s->end) - q);
     if (n > z->avail_out) {
         n = z->avail_out;
@@ -31,29 +39,29 @@ int inflate_flush(inflate_blocks_statef *s, z_streamp z, int r) {
         r = Z_OK;
     }
 
-    /* update counters */
+    /* Count the bytes as given out. */
     z->avail_out -= n;
     z->total_out += n;
 
-    /* update check information */
+    /* Add them to the running checksum, when the stream keeps one. */
     if (s->checkfn != Z_NULL) {
         z->adler = s->check = (*s->checkfn)(s->check, q, n);
     }
 
-    /* copy as far as end of window */
+    /* Copy them. */
     zmemcpy(p, q, n);
     p += n;
     q += n;
 
-    /* see if more to copy at beginning of window */
+    /* Step 2. At the window's end, wrap to its start and move the second stretch in the same way. */
     if (q == s->end) {
-        /* wrap pointers */
+        /* Back to the window's start; the write point too, when it sat at the end. */
         q = s->window;
         if (s->write == s->end) {
             s->write = s->window;
         }
 
-        /* compute bytes to copy */
+        /* How many: up to the write point, but no more than the output area has room for. */
         n = (uInt)(s->write - q);
         if (n > z->avail_out) {
             n = z->avail_out;
@@ -62,26 +70,25 @@ int inflate_flush(inflate_blocks_statef *s, z_streamp z, int r) {
             r = Z_OK;
         }
 
-        /* update counters */
+        /* Count the bytes as given out. */
         z->avail_out -= n;
         z->total_out += n;
 
-        /* update check information */
+        /* Add them to the running checksum, when the stream keeps one. */
         if (s->checkfn != Z_NULL) {
             z->adler = s->check = (*s->checkfn)(s->check, q, n);
         }
 
-        /* copy */
+        /* Copy them. */
         zmemcpy(p, q, n);
         p += n;
         q += n;
     }
 
-    /* update pointers */
+    /* Step 3. Note how far the output and the read point have got. */
     z->next_out = p;
     s->read = q;
 
-    /* done */
     return r;
 }
 
@@ -93,9 +100,15 @@ int inflate_flush(inflate_blocks_statef *s, z_streamp z, int r) {
 #define DO8(buf,i)  DO4(buf,i); DO4(buf,i+4);
 #define DO16(buf)   DO8(buf,0); DO8(buf,8);
 
-/* adler32: the check value of len bytes at buf, added to the one so far; 1, the start value, without a buffer.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Works out zlib's checksum (called Adler-32) of a block of data, or adds a block to a checksum in progress. The
+   checksum is two running sums kept under 65,521: one of the bytes, and one of that first sum after every byte. The
+   unpacker compares it with the one stored in the stream to be sure the data came out right.
+   In: `adler`, the checksum so far (1 to start); `buf`, `len`, the data. Out: the new checksum; 1 when no data is
+   given. It runs while the game unpacks a PNG picture of an online lobby web page.
+   Name: zlib's own name (first given here by the PAL server project's labels); Monster Hunter 2's decomp has the
+   same code.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH2 0x007539B0 (the code of adler32)
 uLong adler32(uLong adler, const Bytef *buf, uInt len) {
     MWCC_ULONG s1 = adler & 0xffff;
@@ -106,6 +119,8 @@ uLong adler32(uLong adler, const Bytef *buf, uInt len) {
         return 1L;
     }
 
+    /* Add the bytes in runs of at most 5,552 bytes (NMAX), short enough that the sums cannot grow past the largest
+       number 4 bytes can hold; 16 bytes at a time for speed; then bring both sums back under 65,521. */
     while (len > 0) {
         k = len < NMAX ? len : NMAX;
         len -= k;
@@ -123,5 +138,6 @@ uLong adler32(uLong adler, const Bytef *buf, uInt len) {
         s1 %= BASE;
         s2 %= BASE;
     }
+    /* Join the two sums into one number. */
     return (s2 << 16) | s1;
 }

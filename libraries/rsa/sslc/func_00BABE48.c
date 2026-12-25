@@ -4,7 +4,8 @@
    SSLCERT_new: calls the certificate provider's function in slot 1 (SSL-C installs X509_new there, in
    SSLCERT_normal_setup); without one it reports a missing callback and returns 0.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BABE48.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BB3380 ERR_put_error
@@ -12,6 +13,11 @@
 
 extern RcomApiFunction D_00720438[];
 
+/* Makes an empty certificate record. The secure-connection layer does all its certificate work through a table of
+   installed functions, so the certificate code can be swapped; this one calls the table's entry for the job. Out:
+   the entry's answer, or 0 when none is installed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BABE48.c func_00BABE48
 X509 *SSLCERT_new(void) {
     typedef X509 *(*Operation)(void);

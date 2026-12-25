@@ -1,5 +1,9 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > plaza_cursor_f2.c */
-/* NETWK.BIN, File 2: the plaza list's selection bar and cursor widgets. */
+/* NETWK.BIN (the online program), File 2: the plaza list's highlight bar and its two cursor lines (a plaza is one of
+   the lobby's areas). Each is a widget (one moving picture on the screen) whose task runs every frame and follows the
+   row the player has chosen (gLobbySelection.m.unk7). Frames are at 30 a second.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
@@ -14,20 +18,30 @@ typedef struct {
     f32 at;                         /* 0x50 */
 } F2SlideWidget;
 
-/* Widget task: the bar behind the chosen floor row, eased to a new row over 8 frames and pulsing while it stays.
-   File 2 only. */
+/* The bar behind the chosen row of the plaza list. When the player moves to another row, the bar slides there over 8
+   frames (about a quarter of a second) and flashes once: it brightens over 8 frames, stays bright for 15, then dims
+   over 8 back to its usual faint white. Runs every frame while the plaza list is on screen.
+
+   Step map (w->step): 0 set up (picture 0x130, faint white: alpha 0x4C, where 0x80 is fully solid), runs on into 1; 1
+   wait for a move; 2 brighten; 3 stay bright; 4 dim, then back to 1. A move during 2, 3 or 4 starts again from 1.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void PlazaList_DrawBar(NetWidget *w) {
     F2BarRows rows = D_005D40E0;
     F2SlideWidget *f = (F2SlideWidget *)w;
 
     switch (w->step) {
     case 0:
+        /* Step 0: picture 0x130, faint white, on the chosen row; runs on into step 1. */
         w->pic = 0x130;
         w->flags |= 0x80;
         w->colour = 0x4CFFFFFF;
         w->step++;
         w->y = rows.y[gLobbySelection.m.unk7];
     case 1:
+        /* Step 1: the row changed: slide an eighth of the way each frame for 8 frames, and brighten next. */
         if ((u8)w->unk38 != gLobbySelection.m.unk7) {
             f->step = (w->y - (f32)rows.y[gLobbySelection.m.unk7]) / 8.0f;
             /* match: the row reread through .b where mwcc would reuse a read */
@@ -39,6 +53,7 @@ void PlazaList_DrawBar(NetWidget *w) {
         }
         break;
     case 2:
+        /* Step 2: brighten by 0x16 alpha each frame for 8 frames; then full white, held for 15 frames. */
         if ((u8)w->unk38 != gLobbySelection.m.unk7) {
             w->unk38 = gLobbySelection.m.unk7;
             w->colour = 0x4CFFFFFF;
@@ -59,6 +74,7 @@ void PlazaList_DrawBar(NetWidget *w) {
         }
         break;
     case 3:
+        /* Step 3: stay bright. */
         if ((u8)w->unk38 != gLobbySelection.m.unk7) {
             w->unk38 = gLobbySelection.m.unk7;
             w->colour = 0x4CFFFFFF;
@@ -70,6 +86,7 @@ void PlazaList_DrawBar(NetWidget *w) {
         }
         break;
     case 4:
+        /* Step 4: dim by 0x16 each frame (fadeSpeed is now -0x16) for 8 frames, then back to step 1. */
         if ((u8)w->unk38 != gLobbySelection.m.unk7) {
             w->unk38 = gLobbySelection.m.unk7;
             w->colour = 0x4CFFFFFF;
@@ -87,6 +104,7 @@ void PlazaList_DrawBar(NetWidget *w) {
         }
         break;
     }
+    /* The slide: while frames are left, move up or down a step; on the last frame, land exactly on the row. */
     if (*(s8 *)&w->unkA != 0) {
         (*(s8 *)&w->unkA)--;
         w->y = w->y - f->step;
@@ -96,17 +114,22 @@ void PlazaList_DrawBar(NetWidget *w) {
     }
 }
 
-/* Widget task: one of the two cursor lines (widget 0 follows the row's y, widget 1 its x), eased over 8 frames.
-   File 2 only. */
+/* One of the plaza list's two cursor lines: widget 0 a line across that follows the chosen row's y, widget 1 a line
+   down that follows its x. When the row changes the line glides towards it (widget 0 after 5 frames) a sixteenth of the
+   way each frame for 8 frames, then jumps the rest. Runs every frame while the plaza list is on screen.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void PlazaList_DrawCursorLine(NetWidget *w) {
     F2CursorRows rows = D_005D41C0;
     F2SlideWidget *f = (F2SlideWidget *)w;
 
     switch (w->step) {
     case 0:
-        w->pic = w->unk3 + 0x138;
+        /* Step 0: picture 0x138 or 0x139, colour 0x80FF0000, on the chosen row; runs on into step 1. */
+        w->pic = w->index + 0x138;
         w->step++;
-        if (w->unk3 == 0) {
+        if (w->index == 0) {
             w->x = 0;
             w->y = rows.pos[gLobbySelection.m.unk7][1];
         } else {
@@ -117,11 +140,12 @@ void PlazaList_DrawCursorLine(NetWidget *w) {
         /* match: the row reread through .b, so it is loaded again */
         w->unk38 = gLobbySelection.b[7];
     case 1:
+        /* Step 1: the row changed: note where the line starts and the step it moves each frame. */
     check:
         if ((u8)w->unk38 != gLobbySelection.m.unk7) {
             w->unk38 = gLobbySelection.m.unk7;
             w->step++;
-            if (w->unk3 == 0) {
+            if (w->index == 0) {
                 w->unk8 = 5;
                 w->unk9 = 8;
                 f->at = w->y;
@@ -135,8 +159,9 @@ void PlazaList_DrawCursorLine(NetWidget *w) {
         }
         break;
     case 2:
+        /* Step 2: the glide. When the row changed again, jump to it and start a new glide as in step 1. */
         if ((u8)w->unk38 != gLobbySelection.m.unk7) {
-            if (w->unk3 == 0) {
+            if (w->index == 0) {
                 w->y = rows.pos[gLobbySelection.m.unk7][1];
             } else {
                 w->x = rows.pos[gLobbySelection.m.unk7][0];
@@ -148,9 +173,11 @@ void PlazaList_DrawCursorLine(NetWidget *w) {
                instruction */
             goto check;
         } else if (w->unk8 != 0) {
+            /* Widget 0 waits its 5 frames first. */
             w->unk8--;
         } else if (--w->unk9 <= 0) {
-            if (w->unk3 == 0) {
+            /* After 8 frames: jump to the row and wait for the next move. */
+            if (w->index == 0) {
                 w->y = rows.pos[(u8)w->unk38][1];
             } else {
                 w->x = rows.pos[(u8)w->unk38][0];
@@ -158,7 +185,7 @@ void PlazaList_DrawCursorLine(NetWidget *w) {
             w->step = 1;
         } else {
             f->at += f->step;
-            if (w->unk3 == 0) {
+            if (w->index == 0) {
                 w->y = f->at;
             } else {
                 w->x = f->at;

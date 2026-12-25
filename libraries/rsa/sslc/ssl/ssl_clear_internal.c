@@ -2,13 +2,17 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_clear_internal.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_clear.c). SSL_clear and ssl_clear_internal: SSL_clear is a
    wrapper of ssl_clear_internal in SSL-C.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
+/* The work of resetting a connection: drops its session (unless told to keep it), clears errors, counters and
+   closing marks, empties the message area, and has the version's own state reset. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_clear.c ssl_clear_internal
 #line 17
 

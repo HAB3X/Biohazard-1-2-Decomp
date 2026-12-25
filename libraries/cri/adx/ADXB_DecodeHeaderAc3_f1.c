@@ -2,6 +2,11 @@
 /* FILE 1 ONLY | libraries > cri > adx > ADXB_DecodeHeaderAc3_f1.c */
 /* CRI ADX decoder: the header step for AC-3 data.
    From a matched decomp.me scratch (decomp.me/scratch/vJ0yf).
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); a
+   header is the short description at the front of a sound file (its rate, channels, loop points and so on); the decoder
+   (unpacker) turns packed sound data back into sound values; AHX and AC-3 are two other ways of packing sound (AHX
+   mostly for speech, AC-3 for surround sound).
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
 typedef int s32;
@@ -93,16 +98,24 @@ typedef struct {
 
 typedef ADXB_OBJ* ADXB;
 
-/* Sets the decoder up for AC-3 data, which has no header to read: 16 bits, 48,000 Hz, blocks of 0x7F bytes and 0x600
-   samples. 0 when the decoder has no AC-3 part (unkBC), else 1.
+/* Sets a sound unpacker up for Dolby Digital (AC-3) sound, which has no header of CRI's to read: 16-bit sound at
+   48,000 values a second, with no known length. (The "unpacker", ADXB, is the part of CRI's sound library that turns
+   packed sound data into plain sound values; 16-bit: each value takes 16 bits, a number from 0 to 65,535.)
+   ADXB_DecodeHeader runs it when a sound starts playing and turns out to be AC-3. Out: 1, or 0 when this unpacker has
+   no AC-3 part.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME vJ0yf.c ADXB_DecodeHeaderAc3
 Sint32 ADXB_DecodeHeaderAc3(ADXB adxb, void* arg1, Sint32 arg2) {
+    /* Step 1. No AC-3 part (unkBC, its handle, is empty): nothing to set up. */
     if (adxb->unkBC == 0) {
         return 0;
     }
 
+    /* Step 2. unk88 and unk2, whose uses are not known yet, become 0 and 1. The sound's layout: one channel (mono),
+       16 bits a value, no known length (the largest number), blocks of 0x7F (127) bytes that give 0x600 (1,536) values
+       each, format 15 (AC-3). */
     adxb->unk88 = 0;
     adxb->unk2 = 1;
     adxb->channel_count = 1;
@@ -111,12 +124,16 @@ Sint32 ADXB_DecodeHeaderAc3(ADXB adxb, void* arg1, Sint32 arg2) {
     adxb->block_size = 0x7F;
     adxb->samples_per_block = 0x600;
     adxb->format = 0xF;
+    /* Step 3. The same layout again in the decoding step's own record (unk48), with three more values copied in from
+       unk3C, unk40 and unk44. */
     adxb->unk48.unk8 = 1;
     adxb->unk48.unkC  = 0x7F;
     adxb->unk48.unk10 = 0x600;
     adxb->unk48.unk14 = adxb->unk3C;
     adxb->unk48.unk18 = adxb->unk40;
     adxb->unk48.unk1C = adxb->unk44;
+    /* Step 4. unk8C and unk1C to unk34 (uses not known yet) become 0, and the sound plays at 48,000 values a
+       second. */
     adxb->unk8C = 0;
     adxb->unk1C = 0;
     adxb->unk24 = 0;

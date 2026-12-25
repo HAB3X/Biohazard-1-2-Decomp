@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    RC2_encrypt: encrypts one 64-bit block, given as two words of two 16-bit halves each, with an expanded RC2 key.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC2220.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/types_5.h"
 
@@ -53,6 +54,9 @@
         d += schedule[c & 63];                                                                     \
     }
 
+/* The heart of RC2: scrambles one 8-byte block in 16 mixing rounds with two mashing rounds between.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC2220.c func_00BC2220
 void RC2_encrypt(u64 *block, const u16 *key) {
     u16 t;

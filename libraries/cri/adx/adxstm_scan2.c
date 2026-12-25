@@ -2,6 +2,9 @@
 /* BOTH GAMES | libraries > cri > adx > adxstm_scan2.c */
 /* CRI ADX file streams (ADXSTM): letting a file go, the state, stopping and the read settings.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxstm.c.
+   Words used here: a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
+   (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 /* likely: these names (high; DW4's handle members and the order of its functions) */
 #define ADXSTM_IsOpenedFile get_CRI_file_stream_owned_open_file_flag
@@ -12,7 +15,11 @@
 #include "cri/cri_adxt.h"
 #include "cri/adxcrs.h"
 
-/* Stops the stream and asks the server to close its file, without waiting.
+/* Stops a file reader and asks for its file to be closed, without waiting; an open still waiting to happen is called
+   off too. It holds the library lock (SVM_Lock: no other thread changes the reader meanwhile) while it sets the asks.
+   The sound player, the movie player and the file queue call it when they change or drop a file (adxt_start_stm,
+   ADXT_Stop, lsc_StatWait, MWSTM_SetFileRange).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_ReleaseFileNw
@@ -29,7 +36,9 @@ void ADXSTM_ReleaseFileNw(AdxStmObj *stm) {
     SVM_Unlock();
 }
 
-/* Stops the stream and waits until its file is closed.
+/* Stops a file reader and waits until its file is closed, running the file system's round (ADXT_ExecFsSvr) meanwhile.
+   The ADX file reader and the movie player call it when they close a file (ADXF_Close, MWSTM_Stop).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_ReleaseFile
@@ -41,7 +50,9 @@ void ADXSTM_ReleaseFile(AdxStmObj *stm) {
     }
 }
 
-/* The stream's state (AdxStmStat).
+/* Gives a file reader's state: stopped, reading, finished or failed. The sound player, the file queue and the ADX file
+   reader ask it each round.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_GetStat
@@ -49,7 +60,10 @@ int ADXSTM_GetStat(AdxStmObj *stm) {
     return stm->stat;
 }
 
-/* The next sector to read; 0 without an open file.
+/* Gives the next block (2,048 bytes each, counted from the stretch's start) a file reader will read; 0 when it has no
+   open file, the same answer as for a reader at its first block. The ADX file reader, the file queue and the movie
+   player ask it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_Tell
@@ -60,7 +74,10 @@ int ADXSTM_Tell(AdxStmObj *stm) {
     return stm->curpos;
 }
 
-/* Clears the read counts and sets the stream to reading, or to its end when the file is empty.
+/* Sets a file reader going: clears its counts (bytes read so far, tries after a failed read), marks it as reading, or
+   as finished straight away when its stretch is empty, and asks the reader's round to begin (start_req). ADXSTM_Start
+   and ADXSTM_Start2 call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c adxstm_start_sub
@@ -78,7 +95,9 @@ void adxstm_start_sub(AdxStmObj *stm) {
     stm->start_req = 1;
 }
 
-/* A stream with a read in flight stops once the read ends; any other stops at once.
+/* Asks a file reader to stop, without waiting. A reader with a disc read under way stops when that read ends; any other
+   stops at once. The sound player, the ADX file reader, the file queue and the movie player call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_StopNw
@@ -95,7 +114,9 @@ void ADXSTM_StopNw(AdxStmObj *stm) {
     SVM_Unlock();
 }
 
-/* Registers the function that is called at the end sector (ADXSTM_SetEos).
+/* Stores the function a file reader calls when it reaches its "end" block (the block set by ADXSTM_SetEos), and `obj`,
+   a value handed back with each call. The sound player sets it to adxt_eos_entry for a looping sound.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_EntryEosFunc
@@ -104,7 +125,9 @@ void ADXSTM_EntryEosFunc(AdxStmObj *stm, void (*func)(void *obj), void *obj) {
     stm->eosobj = obj;
 }
 
-/* How full the joint may be when a read starts, and the most one read takes, in bytes; returns 1.
+/* Gives a file reader's two limits in bytes: a fill level (a read starts only while the pipe holds less than this), and
+   the most one read takes. Out: always 1 (done). The movie player asks it (MWSTM_GetFlowLimit).
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_GetBufSize
@@ -114,7 +137,9 @@ int ADXSTM_GetBufSize(AdxStmObj *stm, int *min, int *max) {
     return 1;
 }
 
-/* Sets how full the joint may be when a read starts, and the most one read takes, in bytes; returns 1.
+/* Sets a file reader's two limits in bytes: a fill level (a read starts only while the pipe holds less than this), and
+   the most one read takes. Out: always 1 (done). The sound player, the file queue and the movie player set it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_SetBufSize
@@ -124,7 +149,9 @@ int ADXSTM_SetBufSize(AdxStmObj *stm, int min, int max) {
     return 1;
 }
 
-/* Sets how many sectors one read takes at most; returns 1.
+/* Sets the most blocks (2,048 bytes each) a file reader asks the disc for at a time. Out: always 1 (done). The ADX file reader and the movie player set it (adxf_read_sj32,
+   MWSTM_SetRdSct).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_SetReqRdSize
@@ -133,7 +160,8 @@ int ADXSTM_SetReqRdSize(AdxStmObj *stm, int nsct) {
     return 1;
 }
 
-/* Pauses the reading (1) or lets it go on (0).
+/* Pauses a file reader's reading (`sw` 1) or lets it carry on (0). The ADX file reader calls it (adxf_read_sj32).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_SetPause
@@ -141,7 +169,10 @@ void ADXSTM_SetPause(AdxStmObj *stm, int sw) {
     stm->pause = sw;
 }
 
-/* Sets the joint the stream reads into, and takes its size as the size of a read.
+/* Sets the pipe a file reader reads into, and takes the pipe's whole size (its free room plus its waiting data) as both
+   of the reader's limits. It holds the pipes' lock (ADXCRS_Lock: no other thread changes the pipe meanwhile) while it
+   counts. The ADX file reader calls it (adxf_read_sj32).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_SetSj
@@ -150,27 +181,31 @@ void ADXSTM_SetSj(AdxStmObj *stm, SfdSj *sj) {
 
     stm->sj = sj;
     ADXCRS_Lock();
-    n = sj->vtbl->getNumData(sj, 0);
-    stm->buflen = n + sj->vtbl->getNumData(sj, 1);
+    n = sj->vtbl->getNumData(sj, SJ_LIN_FREE);
+    stm->buflen = n + sj->vtbl->getNumData(sj, SJ_LIN_DATA);
     ADXCRS_Unlock();
     stm->minrdsz = stm->maxrdsz = stm->buflen;
 }
 
-/* Whether the stream's file is open.
+/* Says whether a file reader's file is open (1 when it is). No code in either game calls it.
+   Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 int ADXSTM_IsOpenedFile(AdxStmObj *stm) {
     return stm->opened;
 }
 
-/* Whether the reading is paused.
+/* Says whether a file reader's reading is paused (1 when it is). No code in either game calls it.
+   Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 int ADXSTM_GetPause(AdxStmObj *stm) {
     return stm->pause;
 }
 
-/* Sets the length of the part of the file the stream reads, in sectors.
+/* Sets the length of the stretch of file a reader reads, given in blocks and kept in bytes (`<< 11` is times 2,048). No
+   code in either game calls it.
+   Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 void ADXSTM_SetRdSct(AdxStmObj *stm, int nsct) {

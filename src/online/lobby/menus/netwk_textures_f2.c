@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | online > lobby > menus > netwk_textures_f2.c */
 /* NETWK.BIN, File 2: loads the online screens' pictures from netwk.tex. start_net_screens (network_settings/
-   network_screens_f2.c) calls it. */
+   network_screens_f2.c) calls it.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "options.h"
 #include "netwk_lobby_screens.h"
@@ -17,11 +19,18 @@ typedef struct {
     s32 unk4;                       /* 0x4: probably the picture's size */
 } F2PackEntry; /* 8 */
 
-/* Loads netwk.tex (D_005F6C50) into the work memory, unpacks its nine pictures into the resource cache (ids from
-   0x4000 on) and gives the first seven handles to a and the last two to b. A picture already in the cache is reused.
-   While the file loads the scenario is set to 0xFFFF; it is put back if the file is missing. Ends by loading the
-   single picture load_single_resource names.
-   File 2 only. */
+/* NetScreens_LoadTextures: loads the pictures the online screens are drawn from.
+
+   They are packed together in one file on the disc (netwk.tex): nine pictures. Each is unpacked and kept as picture
+   number 0x4000 (16,384) and up, the lobby's own range of picture numbers; one already loaded is used as it is.
+   In: a, a list that gets the numbers of the first seven; b, a list for the last two. If the file cannot be read,
+   nothing is loaded. The scenario number is set to 0xFFFF ("none") before the file is read and stays so; only when
+   the file is missing is the old number put back. Why the loader needs this is not known yet. Last, it loads one
+   more picture, the on-screen keyboard (load_single_resource).
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void NetScreens_LoadTextures(s32 *a, s32 *b) {
     u8 *buf;
     F2PackEntry *entry;
@@ -33,15 +42,19 @@ void NetScreens_LoadTextures(s32 *a, s32 *b) {
 
     buf = (u8 *)gOptions.workMemory;
     id = NETWK_TEXTURE_FIRST_ID;
-    /* match: the offset is added as a number; `buf + OFFSET` builds the constant next to the add */
+    /* The pictures are unpacked to a place further on in the work memory.
+       match: the offset is added as a plain number; written as buf + OFFSET the compiler builds it another way */
     out = (u8 *)((u32)buf + NETWK_TEXTURE_OFFSET);
     i = gOptions.scenario;            /* the scenario, put back if the file is missing */
     gOptions.scenario = 0xFFFF;
+    /* Read the packed file (its name is the text D_005F6C50). */
     strcpy(path, D_005F6C50);
     if (gfx_decode_image_dispatch(path, buf, NETWK_TEXTURE_FLAGS, 0) == 0) {
         gOptions.scenario = i;
         return;
     }
+    /* The file's list of where each picture starts, after its 8-byte heading. The first seven: unpack each and keep
+       its number in a. */
     entry = (F2PackEntry *)(buf + 8);
     for (i = 0; i < NETWK_TEXTURES_FOR_A; i++, id++) {
         lz_decompress_halfwords((u16 *)(buf + (entry++)->offset), (u16 *)out);
@@ -53,6 +66,7 @@ void NetScreens_LoadTextures(s32 *a, s32 *b) {
             *a++ = rescache_lookup_current(id);
         }
     }
+    /* The last two, the same way, into b. */
     for (; i < NETWK_TEXTURE_COUNT; id++, i++) {
         lz_decompress_halfwords((u16 *)(buf + (entry++)->offset), (u16 *)out);
         h = rescache_lookup_current(id);

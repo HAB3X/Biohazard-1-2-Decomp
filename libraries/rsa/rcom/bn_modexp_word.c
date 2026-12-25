@@ -5,7 +5,8 @@
    whose byte 3 is the size of the window table, then (idx, nsq) byte pairs: nsq squarings, then a multiplication by
    val[idx >> 1]; (0, 0) ends it and (1, 0) multiplies by the base into the result. BN_CTX.surrender, when set, is
    polled with code 0xFF and a counter after each multiplication, and with -1 at the end.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -22,10 +23,16 @@ typedef struct bn_op_st {
     int (*poll)();
 } BN_OP;
 
-/* @bug: when the final poll returns non-zero the code jumps back to the poll, looping while the callback keeps
+/* The built-in method's power sum: follows the stored square-and-multiply program, with the Montgomery speed-up, and
+   checks now and then whether the caller wants to stop. Out: 0 when done (in this library 0 is success); also 0 when
+   an early step fails (the code does not tell the two apart), or the stop check's answer; 1 only when there is no
+   power program at all.
+   @bug: when the final poll returns non-zero the code jumps back to the poll, looping while the callback keeps
    refusing; and the return for a missing exponent program leaves ctx->tos advanced.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. BN_ME_CTX_mod_exp calls it
+   through the method table, while the game sets up a secure connection to the online servers.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_modexp_word.c bn_mod_exp_word
 int bn_mod_exp_word(mectx, r, a, p, ctx)
 BN_ME_WORD *mectx;
@@ -64,6 +71,8 @@ BN_CTX *ctx;
     tos = ctx->tos;
     nl = mont->N.top;
 
+    /* Step 1. Bring `a` below the modulus: use it as it is when it is already smaller, else take the remainder, and
+       pad it to the modulus's size. */
     if ((a->top == nl) && (*(a->d + nl - 1) < *(Np->d + nl - 1))) {
         aa = a;
     } else if (a->top >= nl) {
@@ -79,6 +88,7 @@ BN_CTX *ctx;
     /* match: Outbreak calls bn_zexpand */
     bn_zexpand(aa, nl);
 
+    /* Step 2. The power program: made now from `p`, or the one the record keeps; none at all gives 1. */
     if (p != NULL) {
         i = BN_gen_exp_bits(p, &prog, 0, ctx);
         if (i < 2) {
@@ -157,6 +167,8 @@ BN_CTX *ctx;
         i++;
     }
     bn_from_montgomery_words(r->d, acc, np, nl, n0);
+    /* The answer is in `r`; trim its unused top pieces. Then a last stop check, and the working numbers are given
+       back. */
 done:
     r->top = nl;
     bn_fix_top(r);

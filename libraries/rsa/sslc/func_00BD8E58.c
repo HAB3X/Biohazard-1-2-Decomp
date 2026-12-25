@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BD8E58.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: SSL_CTX_remove_session.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD8E58.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 #include "nethttp/sslc/session.h"
@@ -13,6 +14,10 @@ s32 ssl_ctx_remove_session_nolock(s32, void *);
 
 extern char D_0071F558[];
 
+/* Takes a session out of the store of saved sessions, with the library's lock held, and lets go of it. Out: 1 when
+   it was there.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD8E58.c func_00BD8E58
 s32 SSL_CTX_remove_session(s32 ctx, void *session) {
     s32 removed;

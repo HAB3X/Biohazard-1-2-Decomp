@@ -2,18 +2,24 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > ber_read_item.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_read.c).
    BER_read_item: decodes one item's tag and length from a buffer.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <string.h>
 #include "rcom/bsafe.h"
 #include "nethttp/rcom-1.1.0/ber_item.h"
 
-/* Decodes the BER header (identifier and length) in buf into the fields of the item and returns 0.
- * 2: the buffer is too short; 1: a tag of more than 32 bits; 3: a long-form length of more than 4
- * bytes. A multi-byte tag goes on while bit 0x80 is clear, the opposite of BER. */
-/* @bug: a multi-byte tag ends at the first byte with bit 0x80 set, the opposite of BER's continuation bit.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Reads one packed item's header from bytes: its class and kind number, then its length, and notes where its
+   contents begin. Out: 0; 1 for a kind number too large; 2 when the data ends too soon; 3 for a length of more than
+   8 bytes. A length byte of 0x80 marks an open-ended item, closed later by an end marker.
+   @bug: a multi-byte tag ends at the first byte with bit 0x80 set, the opposite of BER's continuation bit.
+   The numbers: the first byte's top 3 bits (0xe0) are the class and container marks, its low 5 bits (0x1f) the kind
+   number, where 31 says "more bytes follow", 7 bits (0x7f) each; a kind number over 32 bits is too large (1). In the
+   length byte, 0x80 says "a count of length bytes follows" (0x7f is the count).
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. BER_parse calls it for each
+   item, while the online security code reads a certificate or key.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/ber_read.c BER_read_item
 int BER_read_item(BER_ITEM *item, unsigned char *buf, unsigned long len) {
     unsigned int pos;
@@ -22,12 +28,14 @@ int BER_read_item(BER_ITEM *item, unsigned char *buf, unsigned long len) {
     unsigned int tagByte;
     unsigned int idByte;
     unsigned long contentLen; /* match: 64-bit content lengths of up to eight bytes */
+    /* (Code note: the length is held in 8 bytes, so a length of up to 8 bytes fits.) */
 
     pos = 0;
     if (len < 2) {
         return 2;
     }
 
+    /* The first byte: class and container marks, then the kind number, read on in 7-bit pieces when it is 31. */
     idByte = buf[pos++];
     item->flags = idByte & 0xe0;
     tag = idByte & 0x1f;
@@ -58,6 +66,8 @@ int BER_read_item(BER_ITEM *item, unsigned char *buf, unsigned long len) {
     if (pos >= len) {
         return 2;
     }
+    /* The length: under 0x80, the byte is the length; 0x80 alone marks an open-ended item (flag 2, and state 8: the
+       length must be worked out later); otherwise it counts the length bytes that follow, highest first. */
     contentLen = buf[pos++];
     if (contentLen & 0x80) {
         contentLen = contentLen & 0x7f;
@@ -79,6 +89,7 @@ int BER_read_item(BER_ITEM *item, unsigned char *buf, unsigned long len) {
         }
     }
 
+    /* Note the length, where the contents start, and the header's size. */
     item->len = contentLen;
     item->data = buf + pos;
     item->lenOfLen = pos;

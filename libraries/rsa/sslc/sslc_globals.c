@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > sslc_globals.c */
 /* NETHTTP.BIN: functions of RSA SSL-C 2.1.0 and RCOM that keep their state in the libraries' global data instead of
    the statics of the donor sources. Only the members used here are declared.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/common_global.h"
 
@@ -46,6 +47,10 @@ extern struct SslMethodData SSLv23_data;
 
 extern struct SslMethodData D_00718B60;
 
+/* Makes an empty DSA key record, through the installed function. Out: the record, or 0 with an error noted when DSA
+   is not installed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/pk_default.c DSA_new
 void *DSA_new(void) {
     void *(*create)(void) = get_common_global()->dsa_new;
@@ -57,6 +62,9 @@ void *DSA_new(void) {
     return create();
 }
 
+/* Installs the library's own DSA functions (make, free, copy) in the shared settings. Out: 1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/dsa/dsa_set_hooks.c DSA_enable_default_method
 int DSA_enable_default_method(void) {
     struct CommonGlobal *g = get_common_global();
@@ -71,9 +79,10 @@ int DSA_enable_default_method(void) {
     return 1;
 }
 
-/* Builds a context with the constructor of meth (of the default method when meth is 0).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Makes a working record for power sums, with the given method or the installed default. Out: the record, or 0 on
+   failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_me_ctx.c BN_ME_CTX_new
 void *BN_ME_CTX_new(struct BnMeMeth *meth, void **out) {
     struct BnMeMeth *(*make_default)(void) = get_common_global()->bn_me_default;
@@ -91,9 +100,10 @@ void *BN_ME_CTX_new(struct BnMeMeth *meth, void **out) {
     return *out;
 }
 
-/* With mode 1, unless flags has 1, chooses the method again for the size of mod; then sets the context up.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Sets a power-sum working record up for a modulus, picking the method again by the modulus's size when asked. Out:
+   the method's answer.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_me_ctx.c BN_ME_CTX_set
 int BN_ME_CTX_set(struct BnMeCtx *ctx, void *mod, int mode, int flags, void *extra) {
     struct BnMeMeth *(*make_default)(void) = get_common_global()->bn_me_default;
@@ -110,6 +120,9 @@ int BN_ME_CTX_set(struct BnMeCtx *ctx, void *mod, int mode, int flags, void *ext
     return ctx->meth->set(ctx, mod, mode, flags, extra);
 }
 
+/* Fills in the "any version" function table on first use, from the shared settings.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void ssl23_data_init(void) {
     struct SslGlobal *g = get_sslc_global();
 
@@ -118,6 +131,9 @@ void ssl23_data_init(void) {
     }
 }
 
+/* Fills in the SSL 2 function table on first use, from the shared settings.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void ssl2_data_init(void) {
     struct SslGlobal *g = get_sslc_global();
 

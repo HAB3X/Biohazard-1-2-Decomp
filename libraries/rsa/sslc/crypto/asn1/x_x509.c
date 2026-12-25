@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > asn1 > x_x509.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x_x509.c).
    X509_reference_inc: adds a reference to a certificate.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* crypto/asn1/x_x509.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -71,6 +71,9 @@ extern char D_0071FAF0[];
 /* match: the original's __FILE__ string stays in the game's data. */
 #undef __FILE__
 #define __FILE__ D_0071FAF0
+/* Counts one more user of a certificate, with the library's lock held.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/x_x509.c X509_reference_inc
 void X509_reference_inc(x) X509 *x;
 {

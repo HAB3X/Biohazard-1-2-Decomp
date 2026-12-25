@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_lib_cipher.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_lib.c).
    SSL 3 method functions: pending data, the certificate types a server may request, and shutdown.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/s3_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -68,9 +68,10 @@
 #else
 #endif
 
-/* The problem is that it may not be the correct record type
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* SSL 3: says how many unscrambled bytes of application data are waiting to be read; 0 when the waiting record is of
+   another kind.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_pending
 int ssl3_pending(s)
 SSL *s;
@@ -82,6 +83,10 @@ SSL *s;
     }
 }
 
+/* SSL 3: writes the list of certificate kinds a server would accept from a client (RSA, and DSA and Diffie-Hellman
+   kinds when those parts are switched on). Out: how many were written.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 467 /* the line number is part of the binary */
 #line 683 /* the line number is part of the binary */
 #line 729 /* the line number is part of the binary */
@@ -114,6 +119,10 @@ unsigned char *p;
     return (ret);
 }
 
+/* SSL 3: closes a connection politely: sends this side's closing alert, then waits for the other side's. Out: 1 when
+   both have gone; 0 when only ours has; a value below 0 on an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_shutdown
 int ssl3_shutdown(s)
 SSL *s;

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > asn_stream.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (asn_stream.c).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/asn_stream.c
 /*
@@ -15,6 +16,9 @@
 /* The method table of the flush stream. */
 extern AsnStreamVtbl asn_stream_asn_flush_stream_vtable;
 
+/* Sets up an input that reads from a given source, with no memory taken yet.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void ASN_FlushStreamConstructor(AsnStream *ctx, AsnStreamSource *source)
 {
     ctx->source = source;
@@ -22,6 +26,9 @@ void ASN_FlushStreamConstructor(AsnStream *ctx, AsnStreamSource *source)
     ctx->vtbl = &asn_stream_asn_flush_stream_vtable;
 }
 
+/* Wipes and frees an input's memory.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void ASN_FlushStreamDestructor(AsnStream *ctx)
 {
     if (ctx->buffer != 0) {
@@ -30,9 +37,9 @@ void ASN_FlushStreamDestructor(AsnStream *ctx)
     }
 }
 
-/* flags is not used.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Packs values by a template and writes them to an output. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int ASN_EncodeToStream(AsnTemplateEntry *e, unsigned int flags, void *values, AsnOutStream *stream)
 {
     AsnEncodeCtx ctx;
@@ -51,6 +58,9 @@ int ASN_EncodeToStream(AsnTemplateEntry *e, unsigned int flags, void *values, As
     return status;
 }
 
+/* Packs values by a template to an output, and on failure also gives the name of the item that failed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int ASN_EncodeToStreamX(AsnTemplateEntry *e, unsigned int flags, void *values, AsnOutStream *stream, char **extraOut)
 {
     AsnEncodeCtx ctx;
@@ -65,10 +75,9 @@ int ASN_EncodeToStreamX(AsnTemplateEntry *e, unsigned int flags, void *values, A
     return status;
 }
 
-/* As ASN_Decode, but the input comes from a source through a flush stream. The X variant returns
- * the name of the field that failed in *name; the other one frees it.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Unpacks values by a template from an input source, fetching more as needed. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int ASN_DecodeFromStream(AsnTemplateEntry *e, void *info, AsnStreamSource *source, void *values)
 {
     AsnStream ctx;
@@ -85,6 +94,9 @@ int ASN_DecodeFromStream(AsnTemplateEntry *e, void *info, AsnStreamSource *sourc
     return status;
 }
 
+/* Unpacks values by a template from an input source, and on failure also gives the name of the item that failed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int ASN_DecodeFromStreamX(AsnTemplateEntry *e, void *info, AsnStreamSource *source, void *values, char **name)
 {
     AsnStream ctx;
@@ -97,12 +109,10 @@ int ASN_DecodeFromStreamX(AsnTemplateEntry *e, void *info, AsnStreamSource *sour
     return status;
 }
 
-/* Refills the stream: the first call allocates the 32000-byte buffer (BER_ERR_ALLOC on failure). Moves the
- * unread bytes to the start of the buffer and, unless the source is exhausted (full), asks it for
- * more, returning its error as is and setting full when it gave less than asked. Then *pcur is the
- * start of the buffer and *pcount the bytes in it.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Refills an input: takes its 32,000-byte memory on first use, moves the unread bytes to the front, and asks the
+   source for more unless it has run dry. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int ASN_FlushStreamFlush(ctx, pcur, pcount)
     AsnStream *ctx;
     unsigned char **pcur;

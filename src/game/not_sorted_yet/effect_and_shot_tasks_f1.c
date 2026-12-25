@@ -44,8 +44,9 @@ extern f32 kMinusPointEight;          /* the fall acceleration */
 void Sound_StartFromBank(void *o, s32 a, s32 b);
 void Effect_SpawnAtTargetBone(void *o);
 void Shot_HideAndFree(void *o);
-/* match: the original leaves two pointers in a1 and a2 when it calls flmatInit, so this file declares it with more
-   arguments, and so keeps its own declarations of the maths functions instead of including vu0.h. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original leaves two
+   pointers in a1 and a2 when it calls flmatInit, so this file declares it with more arguments, and so keeps its own
+   declarations of the maths functions instead of including vu0.h. */
 void flmatInit();
 
 /* Per-frame task of a falling pose effect: the first step starts the fall (speed -2, the floor height under it);
@@ -62,7 +63,7 @@ void Pose_FallForward(FallingPose *e) {
     switch (e->step) {
     case 0:
         e->step++;
-        e->visible = 1;
+        e->visible = 1; /* drawn */
         e->fallSpeed = -2.0f;
         e->gravity = kMinusPointEight;
         e->floorY = Coll_GetFloorHeight(e->pos, &kind, 0xFF);
@@ -199,7 +200,7 @@ void Effect_FollowHeldItemMuzzle(LinkedPose *e) {
     switch (e->step) {
     case 0:
         e->step++;
-        e->visible = 0;
+        e->visible = 0; /* not drawn */
     case 1:
         if (e->stop != 0 || (t = D_3967EC[e->item].thing) == 0 || (owner[0x115] & 1)) {
             e->step++;
@@ -267,7 +268,7 @@ s32 Char_PickFollowUpOrInterrupt(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 2:
-        if (o->unkBCA[3] == 1 && (o->ctrl.pressed & CTRL_CONFIRM)) {
+        if (o->aimHeight == 1 && (o->ctrl.pressed & CTRL_CONFIRM)) {
             if (!(o->unk1E4 < 14.0f) && o->unk1E4 <= 26.0f) {
                 o->act[2] = 3;
                 return 1;
@@ -440,7 +441,7 @@ void Effect_WalkOnFloorWithFollower(WalkPose *e) {
     switch (e->step) {
     case 0:
         e->step++;
-        e->visible = 0;
+        e->visible = 0; /* not drawn */
         work = Effect_NewFollowing(e, 0);
         if (work == NULL) {
             Shot_HideAndFree(e);

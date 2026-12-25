@@ -2,13 +2,21 @@
 /* BOTH GAMES | libraries > cri > adx > adxwav_scan.c */
 /* CRI ADX decoder: setting the decoder up for a WAV file.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxwav.c.
+   Words used here: a header is the short description at the front of a sound file (its rate, channels, loop points and
+   so on); the decoder (unpacker) turns packed sound data back into sound values; a loop is a stretch of a sound that
+   plays again and again, as music does.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 
 int ADX_DecodeInfoWav(unsigned char *buf, int len, short *hdrlen, signed char *hdrtype, signed char *fmtbps,
                     signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl, short *pcmfmt);
 
-/* Reads a WAV header into the decoder, without a loop; returns where the samples start, 0 for a bad header.
+/* Reads a WAV file's header (the short description at the front of a sound file) and sets the unpacker (the part that
+   turns packed sound into plain sound values) up for it, with no loop. In: `adxb`, the unpacker; `hdr`, the header;
+   `size`, its length in bytes. Out: where the sound data starts, in bytes from the front, or 0 for a bad header.
+   ADXB_DecodeHeader calls it for a WAV sound.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxwav.c ADXB_DecodeHeaderWav

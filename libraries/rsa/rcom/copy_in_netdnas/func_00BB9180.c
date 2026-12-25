@@ -2,17 +2,20 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BB9180.c */
 /* netdnas: serialises an operation context's BER items: returns the needed length, and writes the bytes when a
    buffer is given.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "ssl/netdnas_sslc.h"
 
 extern u64 func_006D21B8(void *items);                                             /* BER_ITEMS_recalc_length */
 extern s32 func_006D17C0(void *items, void *output, u64 *written, u64 capacity);   /* BER_ITEMS_encode */
 
-/* likely: OP_CTX_encode (high; same instructions as nethttp's OP_CTX_encode; name held: already a symbol of the
+/* Writes a tree of packed items out as bytes, or only reports the length needed when the room given is too small.
+   Out: 0, or an error.
+   likely: OP_CTX_encode (high; same instructions as nethttp's OP_CTX_encode; name held: already a symbol of the
    game)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB9180.c func_00BB9180
 s32 func_006E9170(void *context, void *output, u64 *written, u64 capacity) {
     SslcOpCtx *writer = context;

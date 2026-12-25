@@ -5,7 +5,7 @@
 #include "common.h"
 #include "thing.h"
 
-extern void (*D_00726530[])(Thing *t); /* File 2's actions */
+extern void (*gZombieActions[])(Thing *t); /* File 2's actions */
 extern KnockDef D_007267B8[2];
 
 void Zombie_SendEventOnceF2();

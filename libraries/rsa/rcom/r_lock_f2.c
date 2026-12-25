@@ -3,6 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_lock.c). The locks and thread ids of RCOM (R_lock_*,
    R_thread_*, R_locked_add, R_lockid_new, R_lockids_free): the names of the 27 static locks and of the ones the
    application adds, and the callbacks an application installs.
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
    Games: File 2 only. Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
@@ -17,8 +18,11 @@ extern STACK *app_locks;
 
 char *lock_name_raw(int type);
 
-/* Returns the id of the lock with this name, adding the name to the application's locks when it is new; 0 when
-   memory runs out.
+/* Gives the lock number for a named purpose. (A lock stops two running jobs from changing the same data at once.) When
+   the name is already listed it gives that lock's number; otherwise it adds the name to the list of extra locks and
+   gives the new number. Out: the number, or 0 when it fails.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/r_lock.c R_lockid_new

@@ -3,12 +3,16 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BN_set_bit: sets bit n, lengthening the number when needed.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA4BA8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/ssleay_091b_types.h"
 
 extern BIGNUM *bn_expand2(BIGNUM *b, int words);
 
+/* Sets one bit of a big number, growing it when the bit lies beyond its end. Out: 1, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4BA8.c func_00BA4BA8
 int BN_set_bit(BIGNUM *a, int n) {
     int i;

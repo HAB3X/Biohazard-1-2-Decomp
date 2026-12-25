@@ -2,7 +2,9 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00B9E720.c */
 /* netdnas: decodes a DER OBJECT IDENTIFIER into an ASN1_OBJECT, which keeps the content bytes. PAL d2i_ASN1_OBJECT,
    adapted from SSLeay 0.9.1b, crypto/asn1/a_object.c. See THIRD_PARTY.md.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -66,8 +68,13 @@ extern ASN1_OBJECT *func_006CF268(void);            /* ASN1_OBJECT_new */
 extern void func_006CF2D0(ASN1_OBJECT *object);     /* ASN1_OBJECT_free */
 extern void *memcpy(void *dest, const void *source, size_t size);
 
-/* likely: d2i_ASN1_OBJECT (high; same instructions as nethttp's d2i_ASN1_OBJECT; name held: already a symbol of the
-   game) */
+/* Reads one packed method name into a name record, making the record if none is given. Out: the record, or 0 with an
+   error noted. SSL-C's d2i_ASN1_OBJECT: the disc check's list of names it shares with the secure web program
+   (netdnas.lib.txt) gives d2i_ASN1_OBJECT this address. That list already holds the name, so the C keeps the address
+   name.
+   Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9E720.c func_00B9E720
 ASN1_OBJECT *func_006CF0B8(ASN1_OBJECT **out, unsigned char **input, long length) {
     ASN1_OBJECT *ret = 0;

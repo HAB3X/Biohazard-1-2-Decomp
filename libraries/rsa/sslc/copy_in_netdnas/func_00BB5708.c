@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BB5708.c */
 /* netdnas: frees an HMAC context and its digest contexts.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the shared donor headers' names for what this file uses; a comment gives the likely name */
 #define func_001C48E8 memset
@@ -11,6 +12,9 @@
 #include "http/hmac_state.h"
 
 /* likely: HMAC_free (high; same instructions as nethttp's HMAC_free; name held: already a symbol of the game) */
+/* Frees a keyed-fingerprint record's working parts.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB5708.c func_00BB5708
 void func_006E56F8(HmacContext *ctx) {
     if (ctx->working) {

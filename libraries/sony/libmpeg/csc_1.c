@@ -1,9 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libmpeg > csc_1.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, CC0; its author also gave permission): src/sony/libmpeg/csc.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
+   The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
    here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/libmpeg.h"
@@ -14,9 +14,9 @@
 #define D9_TADR (*(volatile unsigned int *)0x1000D430)
 #define D9_SADR (*(volatile unsigned int *)0x1000D480)
 
-/* Fetches the areas of the reference pictures that one block needs into the processor's fast scratch memory (the
-   "scratchpad"), using a DMA copy. It writes a short list saying which areas to fetch, starts the copy, and waits
-   for it. In: `dec`, the decoder.
+/* Fetches, for one block, the areas of the earlier and later pictures it is built from into the processor's fast
+   scratch memory. It writes a short list saying which areas to fetch and starts one fast memory copy that follows the
+   list. In: `dec`, the decoder.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/csc.c dmaRefImage
@@ -27,6 +27,8 @@ void dmaRefImage(_sceMpegDecoder *dec)  {
     int intr = 0;
     int i;
 
+    /* Step 1. Write two list entries for each area: its left part and its right part, 48 units of 16 bytes each. The
+       last entry is marked as the end. */
     for (i = 0; i < count; i++) {
         unsigned long long addr;
         unsigned long long id;
@@ -37,6 +39,7 @@ void dmaRefImage(_sceMpegDecoder *dec)  {
         tag[2] = (addr << 32) | (id << 28) | 48;
         tag += 4;
     }
+    /* Step 2. With interruptions off, point the copier at the list and the scratch memory, and start it. */
     intr = DIntr();
     __asm__("sync");
     D9_SADR = dec->spr[dec->mb_buffer].src;

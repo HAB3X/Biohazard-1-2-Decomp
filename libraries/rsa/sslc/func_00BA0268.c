@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA0268.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: d2i_ASN1_SET.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA0268.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/asn1.h"
@@ -19,6 +20,10 @@ extern int ASN1_get_object(unsigned char **pp, long *plength, int *ptag, int *pc
 
 extern int ASN1_check_infinite_end(unsigned char **p, long len);
 
+/* Reads a packed set into a list, each member unpacked by the given function. Out: the list, or nothing with an
+   error noted (members read so far are freed).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA0268.c func_00BA0268
 STACK *d2i_ASN1_SET(STACK **a, unsigned char **pp, long length, char *(*func)(), void (*free_func)(), int ex_tag,
                     int ex_class) {

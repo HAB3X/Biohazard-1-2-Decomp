@@ -1,18 +1,21 @@
 /* BOTH GAMES | game > scripts > thanatos_leap_along_route.c */
-/* A scripted Thanatos's run of leaps: like Thanatos_ScriptedJumpAtTarget it crouches, leaps up and comes down, but each time it
-   comes down on the next waypoint of its route (Enemy_StepToWaypoint, starting at a random one), and it leaps
-   again 30 frames into each landing until its count of leaps (D_0023B3B8, 1 to 4 picked at random) runs out. */
+/* A scripted Thanatos's run of leaps: like Thanatos_ScriptedJumpAtTarget it crouches, leaps up and comes down, but
+   each time it comes down on the next waypoint of its route (Enemy_StepToWaypoint, starting at a random one), and it
+   leaps again 30 frames into each landing until its count of leaps (D_0023B3B8, 1 to 4 picked at random) runs out. */
 
 #include "thanatos_leap_along_route_decls.h"
 #ifdef VERSION_F2
 #include "thanatos_leap_along_route_f2_names.h"
 #endif
 
-/* A scripted Thanatos's run of leaps: like Thanatos_ScriptedJumpAtTarget it crouches, leaps up and comes down, but each time it comes
-   down on the next waypoint of its route (Enemy_StepToWaypoint, starting at a random one), and it leaps again 30
-   frames into each landing until its count of leaps (D_0023B3B8, 1 to 4 picked at random) runs out. Each landing
-   raises dust (0x81) and sets landed; the last ends the action (Enemy_RecoverFromHit) when its motion ends.
-   Both games. */
+/* A scripted Thanatos's run of leaps: like Thanatos_ScriptedJumpAtTarget it crouches, leaps up and comes down, but each
+   time it comes down on the next waypoint of its route (Enemy_StepToWaypoint, starting at a random one), and it leaps
+   again 30 frames into each landing until its count of leaps (D_0023B3B8, 1 to 4 picked at random) runs out. Each
+   landing raises dust (0x81) and sets landed; the last ends the action (Enemy_RecoverFromHit) when its motion ends.
+   Runs every frame while it leaps; you see it bound from point to point. Speeds are game units per frame.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
     LeapsView *v = (LeapsView *)t;
     Mat44 m;
@@ -53,7 +56,7 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
         return;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Enemy_StartMotionForSet(t, 0x11, 0, 0.0f, 10.0f);
             fwd.x = 0.0f;
             fwd.z = 15.0f;
@@ -68,18 +71,18 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
         }
         return;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 36.0f)) {
-            t->act[2]++;
-            t->noHitTimer = 0xFF;
+            t->act[2]++; /* on to the next piece */
+            t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
             t->castsShadow = 0;
         }
         break;
     case 3:
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         t->moveFlags = 1;
-        t->noHitTimer = 0xFF;
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         t->pos[1] += v->vel[1];
         v->vel[1] += v->accel[1];
         t->pos[0] += v->vel[0];
@@ -87,14 +90,14 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
         t->pos[2] += v->vel[2];
         v->vel[2] += v->accel[2];
         if (v->vel[1] < 0.0f) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 4:
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         t->moveFlags = 1;
-        t->noHitTimer = 0xFF;
-        t->act[2]++;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+        t->act[2]++; /* on to the next piece */
         D_0023C020 = ((RouteGoalView *)t)->goal.x - t->pos[0];
         D_0023C01C = ((RouteGoalView *)t)->goal.z - t->pos[2];
         D_0023C018 = Math_SafeSqrt(D_0023C020 * D_0023C020 + D_0023C01C * D_0023C01C);
@@ -102,11 +105,11 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
         t->timer0 = t->timer0 / gFrameStep;
         break;
     case 5:
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         t->moveFlags = 1;
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         if (--t->timer0 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->castsShadow = 1;
             Enemy_PlayVariedSoundAtFrame(t->layers[0].frame, t, 0x33, 1, 1.0f);
             if (t->act[3] < 2) {
@@ -118,16 +121,16 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
         }
         break;
     case 6:
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         t->moveFlags = 1;
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         t->pos[1] += v->vel[1];
         v->vel[1] += v->accel[1];
         if (t->pos[1] < t->floorY) {
             if (--t->timer1 <= 0) {
                 t->act[2] = 8;
             } else {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
             }
             t->pos[1] = t->floorY;
             Enemy_StartMotionForSet(t, 0x12, 0, 0.0f, 10.0f);
@@ -138,7 +141,7 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
         }
         break;
     case 7:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 30.0f)) {
             t->act[2] = 2;
             t->act[3] = 0;

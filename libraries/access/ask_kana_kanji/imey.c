@@ -1,11 +1,11 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > access > ask kana kanji > imey.c */
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): a word class table and the dictionary's name.
    C from Monster Hunter's decomp (mh1-xbox, MIT licence, Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imey.c; MH1's names stay; where Outbreak's symbol lists use
-   another name, a #define maps it.
+   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imey.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
 u8 tab_2to3[30] = {
@@ -17,9 +17,12 @@ u8 dic_name[128] = "ask3.dic";
 
 int strcpy();
 
-/* Looks up word class n (1 to 30) in tab_2to3; -1 for another one.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Turns a part of speech as the game numbers it (1 to 30) into the engine's own grammar class, from a table. Out: the
+   class, or -1 for a number out of range. api_touroku runs it for a word it is asked to add (a request the game never
+   sends).
+   Name: ACCESS's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00249D20
 int syn_2to3(int n) {
     n--;
@@ -29,9 +32,11 @@ int syn_2to3(int n) {
     return tab_2to3[n];
 }
 
-/* Request: sets the dictionary's file name.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Request 32: set the file name of the dictionary to open. None of the game's request helpers sends it, so the game
+   never runs this. In: `a`, the request's values: the first is the name. Out: 0.
+   Name: ACCESS's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00249D60
 int apis_dicname(int *a) {
     strcpy(dic_name, a[0]);

@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_NAME_get_index_by_OBJ: the index of the next name entry with this object after lastpos, or -1.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDF848.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/stack.h"
 #include "nethttp/sslc/asn1.h"
@@ -22,6 +23,9 @@ typedef struct X509_name_st {
     unsigned char reserved_0008[16];
 } X509_NAME;
 
+/* Finds the part of a certificate name with a given name, searching after a given place. Out: its place, or -1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDF848.c func_00BDF848
 int X509_NAME_get_index_by_OBJ(X509_NAME *name, ASN1_OBJECT *obj, int lastpos) {
     int n;

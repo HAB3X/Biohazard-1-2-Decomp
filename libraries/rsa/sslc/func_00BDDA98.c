@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_STORE_CTX_new: allocates a store context without clearing it.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDDA98.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -11,6 +12,9 @@ extern void ERR_put_error(s32, s32, s32, s32, s32);
 
 s32 R_malloc(M2C_UNK);
 
+/* Makes an empty working record for checking one chain of certificates. Out: the record, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDDA98.c func_00BDDA98
 s32 X509_STORE_CTX_new(void) {
     s32 context;

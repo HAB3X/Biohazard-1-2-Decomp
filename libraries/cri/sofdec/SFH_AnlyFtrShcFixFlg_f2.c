@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > sofdec > SFH_AnlyFtrShcFixFlg_f2.c */
 /* CRI Sofdec movies: the SHC fix flag of one video stream in a movie header.
    From a matched decomp.me scratch (decomp.me/scratch/s83vs).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define SFH_FTR_SHC_FIX_FLAG 0x10
 #define FALSE	(0)
@@ -61,7 +62,12 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Reads the SHC fix flag of a video stream's feature data. 0 when the header has no such stream or no feature data.
+/* Reads the "main header is fixed" mark of one picture track from a movie file's header (the main header is MPEG's
+   "sequence header", the one at the front of the pictures); it is the fifth of the yes-or-no marks packed into one byte
+   of the track's details. Runs as a movie starts, when the movie decoder reads the movie file's header
+   (SFHDS_ProcessHdr). In: the header reader's record; the track's number; where to put the answer. Out: 1 when read; 0
+   when the header has no such track or the track carries no such details.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME s83vs.c SFH_AnlyFtrShcFixFlg

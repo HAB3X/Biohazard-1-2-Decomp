@@ -3,12 +3,17 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    bn_mul_normal: schoolbook product of two word arrays, longer one first, four rows per pass.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA5810.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 extern unsigned long bn_mul_add_words(unsigned long *rp, unsigned long *ap, int num, unsigned long w);
 
 extern unsigned long bn_mul_words(unsigned long *rp, unsigned long *ap, int num, unsigned long w);
 
+/* Multiplies two rows of digits the schoolbook way: each digit of one times the whole of the other, added in at its
+   place.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA5810.c func_00BA5810
 void bn_mul_normal(unsigned long *r, unsigned long *a, int na, unsigned long *b, int nb) {
     unsigned long *rr;

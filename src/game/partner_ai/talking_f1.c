@@ -10,15 +10,29 @@
    others come from the steps in following_and_waiting.c, helping_the_player.c and picking_up_items.c (a number above 12
    queues nothing in File 1). In 5 to 8 the partner calls the table's ad-lib only when its strongest goal weight is the
    goal the table's third column names; otherwise it calls ad-lib 0xB when that goal is goal 3, and ad-lib 0xA for any
-   other. The remaining situations call ad-lib 0xB instead of the table's, by the third column's chance. */
+   other. The remaining situations call ad-lib 0xB instead of the table's, by the third column's chance. Delays are
+   in frames, 30 a second.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "partner_ai.h"
 #include "partner_ai_talking.h"
 
-/* match: built at optimization level 4 while the rest of the file is at level 3. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: built at optimization level
+   4 while the rest of the file is at level 3. */
 #pragma push
 #pragma optimization_level 4
-/* Queues the ad-lib for a situation, by the chance (in 100) for the partner's character.
-   File 1 only. */
+/* Queues the partner's ad-lib for a situation (0 to 12; the file top lists them). You hear the partner call it once
+   its delay has run out. Called by the goal steps (choosing_a_goal.c, following_and_waiting.c, helping_the_player.c,
+   picking_up_items.c) when the situation comes up.
+     0 to 4, 9 to 11: only by its character's chance (gAdLibChance, in 100); then the table's ad-lib and delay, or
+       ad-lib 0xB by the extra chance (gAdLibExtra);
+     5 to 8 (answers to the player's ad-libs 2, 4, 5, 8): the table's ad-lib by chance when its strongest wish
+       (weights) is the situation's goal; ad-lib 0xB when that is goal 3, else ad-lib 0xA;
+     12: always the table's.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Partner_QueueAdLib(DrawObjFull *obj, u32 what) {
     s8 *chances;
     s32 i;
@@ -79,11 +93,18 @@ void Partner_QueueAdLib(DrawObjFull *obj, u32 what) {
 }
 #pragma pop
 
-/* Rolls whether the partner does as the player's ad-lib asks, by its character's chance (in 100) or, with oncePerRoom
-   set, by the once-a-room chance until a roll has failed in the room.
-   File 1 only. */
-/* match: the result goes through `hit` in the first branch, and the second sets `hit` in the order below; with
-   direct returns the compiler builds different branches. */
+/* Rolls whether the partner does as the player's ad-lib asks: you see it obey or ignore your call. Asked for each
+   ad-lib the player calls (choosing_a_goal.c). Answers 1 to obey, 0 not. By its character's chance (gObeyPercent, in
+   100), raised by 30 per cent (D_00239E34) while the player is in danger and cut by 30 per cent (D_00239D80) while
+   the partner is. With oncePerRoom set: its once-a-room chance instead, never while it sees enemies, and after a
+   failed roll not again in the same room (unk107C).
+   Name: worked out from what it does.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the result goes through
+   `hit` in the first branch, and the second sets `hit` in the order below; with direct returns the compiler builds
+   different branches.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Partner_RollObeyAdLib(DrawObjFull *obj, DrawObjFull *player, s32 oncePerRoom) {
     f32 chance;
     s32 percent;

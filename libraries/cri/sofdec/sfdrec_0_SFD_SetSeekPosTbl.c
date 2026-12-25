@@ -2,10 +2,11 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdrec_0_SFD_SetSeekPosTbl.c */
 /* CRI Sofdec seeking (SFSEE): the table of positions.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdrec.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Gives the seek record, which must be there, a table of positions. An invalid handle is an error.
+/* Gives the jump record a game-supplied table of positions. Out: 0. An invalid decoder record is an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c SFD_SetSeekPosTbl

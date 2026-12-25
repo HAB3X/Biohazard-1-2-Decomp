@@ -4,7 +4,8 @@
    ssl_init_wbio_buffer: creates or resets the buffering BIO used during handshakes and puts it on or takes it off
    the write chain.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCF088.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -33,6 +34,10 @@ extern struct ssl_st {
     unsigned char reserved_18[216];
 };
 
+/* Puts a holding channel before a connection's write channel, so the small messages of the opening exchange go out
+   together. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCF088.c func_00BCF088
 int ssl_init_wbio_buffer(SSL *s, int push) {
     BIO *bbio;

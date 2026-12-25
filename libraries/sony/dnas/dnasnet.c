@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > dnas > dnasnet.c */
 /* Source: decompiled for this project from the game's code; no donor.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* netdnas: the DNAS library's socket layer: a timer that aborts a stalled request, and send and receive loops over the
    EE network glue or over the SSL channel. */
 
@@ -27,7 +28,7 @@ extern s32 D_007548F4; /* socket, -1 when none */
 extern s32 D_00754904; /* timer alarm id, -1 when none */
 extern s32 D_00754908; /* nonzero while the connection runs over SSL */
 extern s32 D_00754910; /* the SSL channel */
-extern s32 D_007548F0; /* set to 1 by func_006CB978 */
+extern s32 D_007548F0; /* set to 1 by dnasnet_SetServer */
 extern char D_007EA3D0[];
 extern u16 D_007EA5D0;
 
@@ -43,33 +44,38 @@ s32 func_006CB868(s32 err);
 s32 func_006FDCB8(s32 fd, void *buf, s32 len);
 s32 func_006FDCF8(s32 fd, void *buf, s32 len, s32 flags);
 
-/* Timer alarm handler: wakes the thread waiting on the semaphore and forgets the alarm.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
-s32 func_006CA308(void) {
+/* Runs when the disc check's network time limit runs out. Wakes the job that handles the stall, and notes that the
+   alarm is used up. Out: 0, so the alarm does not ring again.
+   Name: worked out from what it does. The console's timer runs it (dnasnet_StartTimeout sets it).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+s32 dnasnet_TimeoutAlarm(void) {
     iSignalSema(D_00754808);
     D_00754904 = -1;
     return 0;
 }
 
-/* Starts the stall timer unless there is none or the library is shutting down; returns the alarm id, or -1.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
-s32 func_006CA340(void) {
+/* Starts the time limit on a disc check network call, if a limit is set, none is running and the request has not been
+   cancelled. Out: the alarm's ticket, or -1 when none was started.
+   Name: worked out from what it does. The send and receive calls run it first.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+s32 dnasnet_StartTimeout(void) {
     DnasWork *w = &_sce_dnas2_symbol110;
 
-    if (w->unk410 != 0) {
-        if (D_00754904 < 0 && w->unk106F8 == 0) {
-            return D_00754904 = SetTimerAlarm(w->unk410, func_006CA308, 0);
+    if (w->timeoutTicks != 0) {
+        if (D_00754904 < 0 && w->abortedFromOutside == 0) {
+            return D_00754904 = SetTimerAlarm(w->timeoutTicks, dnasnet_TimeoutAlarm, 0);
         }
     }
     return -1;
 }
 
-/* Stops the stall timer when it runs.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
-void func_006CA3B8(void) {
+/* Cancels the time limit on a disc check network call, if one is running.
+   Name: worked out from what it does. The send and receive calls run it last.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+void dnasnet_StopTimeout(void) {
     s32 *timer = &D_00754904;
     s32 id = *timer;
 
@@ -79,14 +85,17 @@ void func_006CA3B8(void) {
     }
 }
 
-/* Creates a semaphore with the given first and highest count.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
-s32 func_006CA3F8(s32 initCount, s32 maxCount) {
+/* Makes a lock with a given starting count and highest count. In: `initCount`, `maxCount`. Out: the lock's number, or
+   a negative error.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+s32 dnasnet_CreateSema(s32 initCount, s32 maxCount) {
     DnasSemaParam param;
     u8 *p = (u8 *)&param;
     u32 i;
 
+    /* Clear the description first, so every unused setting is zero. */
     for (i = 0; i < 0x18; i++) {
         p[i] = 0;
     }
@@ -95,13 +104,17 @@ s32 func_006CA3F8(s32 initCount, s32 maxCount) {
     return CreateSema(&param);
 }
 
-/* Receives len bytes over the SSL channel; returns the bytes received, fewer when the channel ends, or a DNAS error.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
-s32 func_006CB408(s32 fd, u8 *buf, s32 len) {
+/* Receives an exact number of bytes from Sony's server over the secure (SSL) connection, reading again until all have
+   come. In: `fd`, the connection; `buf`, where to put them; `len`, how many. Out: how many came (fewer when the server
+   closed the connection), or a negative disc check error.
+   Name: worked out from what it does. dnasnet_Recv calls it on a secure connection.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+s32 dnasnet_RecvAllSsl(s32 fd, u8 *buf, s32 len) {
     s32 rem = len;
     s32 n;
 
+    /* Keep reading until the count is reached or the connection ends. */
     while (rem > 0) {
         n = func_006FDCB8(fd, buf, rem);
         if (n < 0) {
@@ -119,13 +132,16 @@ s32 func_006CB408(s32 fd, u8 *buf, s32 len) {
     return len - rem;
 }
 
-/* The same over the plain socket.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
-s32 func_006CB4C0(s32 fd, u8 *buf, s32 len) {
+/* Receives an exact number of bytes over a plain (not secure) network connection, reading again until all have come.
+   In: `fd`, the connection; `buf`; `len`. Out: how many came, or a negative disc check error.
+   Name: worked out from what it does. dnasnet_Recv calls it on a plain connection.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+s32 dnasnet_RecvAll(s32 fd, u8 *buf, s32 len) {
     s32 rem = len;
     s32 n;
 
+    /* Keep reading until the count is reached or the connection ends. */
     while (rem > 0) {
         n = sceNetGlueRecv(fd, buf, rem, 0);
         if (n < 0) {
@@ -140,13 +156,17 @@ s32 func_006CB4C0(s32 fd, u8 *buf, s32 len) {
     return len - rem;
 }
 
-/* Sends buf over the SSL channel or the plain socket, with the stall timer running.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
-s32 func_006CB320(u8 *buf, s32 len) {
-    s32 timer = func_006CA340();
+/* Sends bytes to Sony's server, over the secure connection when one is in use and the plain one otherwise, with a time
+   limit running. In: `buf`, `len`, the bytes. Out: how many went, or a negative disc check error.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+s32 dnasnet_Send(u8 *buf, s32 len) {
+    /* Start the time limit. */
+    s32 timer = dnasnet_StartTimeout();
     s32 result;
 
+    /* Send, and turn any network failure into one of the disc check's own error numbers. */
     if (D_00754908 != 0) {
         result = func_006FDCF8(D_00754910, buf, len, 0);
         if (result < 0) {
@@ -162,34 +182,38 @@ s32 func_006CB320(u8 *buf, s32 len) {
             result = func_006CB868(*__sceNetGlueErrnoLoc());
         }
     }
+    /* Cancel the time limit. */
     if (timer >= 0) {
-        func_006CA3B8();
+        dnasnet_StopTimeout();
     }
     return result;
 }
 
-/* Receives len bytes over the SSL channel or the plain socket, with the stall timer running.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
-s32 func_006CB560(u8 *buf, s32 len) {
-    s32 timer = func_006CA340();
+/* Receives an exact number of bytes from Sony's server, over the secure connection when one is in use and the plain
+   one otherwise, with a time limit running. In: `buf`, `len`. Out: how many came, or a negative disc check error.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+s32 dnasnet_Recv(u8 *buf, s32 len) {
+    s32 timer = dnasnet_StartTimeout();
     s32 result;
 
     if (D_00754908 != 0) {
-        result = func_006CB408(D_00754910, buf, len);
+        result = dnasnet_RecvAllSsl(D_00754910, buf, len);
     } else {
-        result = func_006CB4C0(D_007548F4, buf, len);
+        result = dnasnet_RecvAll(D_007548F4, buf, len);
     }
     if (timer >= 0) {
-        func_006CA3B8();
+        dnasnet_StopTimeout();
     }
     return result;
 }
 
-/* Keeps a host name and port in D_007EA3D0 and D_007EA5D0.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
-s32 func_006CB978(const char *host, u16 port) {
+/* Remembers the name and port of the server (or proxy) the disc check should connect to. In: `host`, `port`. Out: 0.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+s32 dnasnet_SetServer(const char *host, u16 port) {
     D_007548F0 = 1;
     strcpy(D_007EA3D0, host);
     D_007EA5D0 = port;

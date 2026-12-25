@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    SHA1_Final: pads the message, appends its bit length and writes the 20-byte digest.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD65F0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef struct SHAstate_st {
     unsigned long h0;
@@ -18,6 +19,10 @@ typedef struct SHAstate_st {
     void (*block)(struct SHAstate_st *, unsigned long *, int);
 } SHA_CTX;
 
+/* Finishes a SHA-1 sum: adds the closing filling and the length, writes the 20-byte fingerprint and wipes the
+   record.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD65F0.c func_00BD65F0
 void SHA1_Final(unsigned char *md, SHA_CTX *c) {
     register int i;

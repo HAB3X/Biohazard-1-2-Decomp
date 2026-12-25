@@ -25,6 +25,6 @@ extern char f2_D_005F8E08[], f2_D_005F8E10[]; /* "%4d人" ("%4d people"), "???" 
 typedef struct { s16 pic; s16 unk2; s16 unk4; } F2DetailDef;
 typedef struct { char id[8]; s8 on; u8 unk9; s16 frames; } F2Mark;
 extern F2DetailDef D_005E8150[3];
-extern F2Mark f2_D_006AE420[50];
+extern F2Mark gFriendTimers[50];
 
 #endif

@@ -1,12 +1,17 @@
 // cc: mwcps2-3.0b38-030307 -O4,s -str readonly
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > drawing > bars_menu_and_pointer.c */
-/* NETWK.BIN: makes and steps the dialog objects: the scroll bars, the status line, the menu, the soft keyboard, the
-   pointer and the dialog box.
-   Each has a _Create function that takes a work object and sets its _Update and _Draw steps. Start at
-   DlgVScroll_Create; the draw steps of the scroll bars, status line and dialog box, and the box's _Update, are in
-   windows_and_scroll_bars.c.
+/* NETWK.BIN: the built-in web browser's screen parts round the page: the scroll bars (right and bottom), the status
+   line, the menu, the soft keyboard (the keyboard drawn on screen, for typing with the controller), the pointer and the
+   dialog box. Each part is an object: a _Create function makes it and gives it an _Update step (run each frame: it
+   follows the part's state, shown, pressed or hidden) and a _Draw step. The objects are kept in layers drawn in order
+   (2 the bars and status line, 3 the menu, 4 the keyboard, 8 the pointer); the Bs...Trans functions draw one layer.
+   Start at DlgVScroll_Create; the draw steps of the scroll bars, status line and dialog box, and the box's _Update, are
+   in windows_and_scroll_bars.c.
 
-   BsDialogTrans and BsCursorTrans are from Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/browser_dialogs.c. */
+   BsDialogTrans and BsCursorTrans are from Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/browser_dialogs.c.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 
 #include "capcom/common_9.h"
 #include "capcom/browser.h"
@@ -22,13 +27,17 @@ u32 strlen(const char *);
 s32 SoftKeyboard_move(u8 *, s32, s32);
 
 /* Draws layer 2's objects: the scroll bars and the status line.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void BsHScrlBarTrans(void) {
     PageObj_DrawLayer(BLAYER_BARS);
 }
 
 /* Makes the bar at the page's right edge (mode 1): 16 by 380, below the top margin.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void DlgVScroll_Create(s32 mode) {
     BrowserObj *obj;
 
@@ -60,7 +69,9 @@ void DlgVScroll_Create(s32 mode) {
 }
 
 /* The right bar's step: its look follows the state dlgVScrollState; 3 and 4, a press, go back to 2 on the fourth frame.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void DlgVScroll_Update(BrowserObj *obj) {
     switch (gBrowserWork->dlgVScrollState) {
     case 1:
@@ -90,13 +101,17 @@ void DlgVScroll_Update(BrowserObj *obj) {
 }
 
 /* Draws layer 2's objects, as BsHScrlBarTrans does.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void BsVScrlBarTrans(void) {
     PageObj_DrawLayer(BLAYER_BARS);
 }
 
 /* Makes the bar at the page's bottom edge (mode 1): 584 by 16.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void DlgHScroll_Create(s32 mode) {
     BrowserObj *obj;
 
@@ -128,7 +143,9 @@ void DlgHScroll_Create(s32 mode) {
 }
 
 /* The bottom bar's step, as DlgVScroll_Update with dlgHScrollState.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void DlgHScroll_Update(BrowserObj *obj) {
     switch (gBrowserWork->dlgHScrollState) {
     case 1:
@@ -158,13 +175,17 @@ void DlgHScroll_Update(BrowserObj *obj) {
 }
 
 /* Draws layer 2's objects, as BsHScrlBarTrans does.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void BsTitleBarTrans(void) {
     PageObj_DrawLayer(BLAYER_BARS);
 }
 
 /* Makes the line under the bottom bar (mode 1), as wide as the screen less its margins.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void DlgStatus_Create(s32 mode) {
     BrowserObj *obj;
 
@@ -195,7 +216,9 @@ void DlgStatus_Create(s32 mode) {
 }
 
 /* The line's step: its look follows the state dlgStatusState.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void DlgStatus_Update(BrowserObj *obj) {
     switch (gBrowserWork->dlgStatusState) {
     case 4:
@@ -217,13 +240,17 @@ void DlgStatus_Update(BrowserObj *obj) {
 }
 
 /* Draws layer 3's objects: the menu.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void BsToolMenuTrans(void) {
     PageObj_DrawLayer(BLAYER_MENU);
 }
 
 /* Makes the menu (mode 1): 200 by 150 at 200, 150.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void DlgMenu_Create(s32 mode) {
     BrowserObj *obj;
 
@@ -254,7 +281,9 @@ void DlgMenu_Create(s32 mode) {
 }
 
 /* The menu's step: its look follows the state dlgMenuState.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void DlgMenu_Update(BrowserObj *obj) {
     switch (gBrowserWork->dlgMenuState) {
     case 0:
@@ -271,7 +300,9 @@ void DlgMenu_Update(BrowserObj *obj) {
 
 /* Starts typing on msg with room for len characters (at most 255), and keeps a copy of it as the soft keyboard's text:
    an empty one when msg is too long.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Browser_OpenKeyboard(char *msg, s16 len, s32 color) {
     if ((u32)len > 0xFF) {
         len = 0xFF;
@@ -286,7 +317,9 @@ void Browser_OpenKeyboard(char *msg, s16 len, s32 color) {
 
 /* A frame of the soft keyboard, for whatever form text is being typed: draws and steps it, and on its answer ends
    it and returns the typed text (1 accepted; -1 cancelled: the first byte is then -1), else 0.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 char *Browser_RunKeyboard(void) {
     s8 r;
 
@@ -309,13 +342,17 @@ char *Browser_RunKeyboard(void) {
 }
 
 /* Draws layer 4's objects: the soft keyboard.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void BsSoftKbdTrans(void) {
     PageObj_DrawLayer(BLAYER_KEYBOARD);
 }
 
 /* Makes the soft keyboard's object (mode 1).
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void DlgInput_Create(s32 mode) {
     BrowserObj *obj;
 
@@ -346,7 +383,9 @@ void DlgInput_Create(s32 mode) {
 }
 
 /* The soft keyboard's step: its look follows the state dlgInputState.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void DlgInput_Update(BrowserObj *obj) {
     switch (gBrowserWork->dlgInputState) {
     case 2:
@@ -362,7 +401,9 @@ void DlgInput_Update(BrowserObj *obj) {
 }
 
 /* Draws layer 8's objects: the pointer.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072ED80
 // src: MH1 0x005E4C80
 void BsCursorTrans(void) {
@@ -370,7 +411,9 @@ void BsCursorTrans(void) {
 }
 
 /* Makes the pointer (mode 1): 20 by 20 at 150, 100.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void DlgPointer_Create(s32 mode) {
     BrowserObj *obj;
 
@@ -402,7 +445,9 @@ void DlgPointer_Create(s32 mode) {
 }
 
 /* The pointer's step: its look follows the state dlgPointerState.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void DlgPointer_Update(BrowserObj *obj) {
     switch (gBrowserWork->dlgPointerState) {
     case 2:
@@ -418,21 +463,27 @@ void DlgPointer_Update(BrowserObj *obj) {
 }
 
 /* Draws layer 6's objects: the dialog box.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #define PAGE_OBJ(i) ((BrowserObj *)gBrowserWork->pageObj[i])
 /* object i again, through the address of its slot taken as a number (see DlgPointer_Draw's match: note) */
 #define PAGE_OBJ_BY_SLOT(i) (*(BrowserObj **)((u32)&gBrowserWork->pageObj[i]))
 #define POINTER_GLOW_STEP BY_GAME(15, 40)   /* how fast the frame's glow pulses (File 2's is faster) */
-/* Draws the pointer, or the focus. Nothing on a plain page, nor while the browser's first page is requested, parsed
-   or fading in. Without a free pointer the focused object's frame pulses. With one, the pointer is tested against
-   the page's links and form fields: the one under it is framed and becomes the focus, and the pointer is drawn
-   active.
-   match: between the x test and the width test the object is read again through the address of its slot, taken as
-   a number, into `target`, and the width test spells that read out once more (the compiler joins the two); the
-   height is read through `target`, x and y through the plain list. The original works this one address out apart
-   from the list's other reads (lui/ori, then a load at offset 0), as it does in Page_Click and Page_PointAt, which
-   have the same form. The glow's step is 40 in File 2.
-   File 1 JP/US + File 2 only. */
+/* Draws the pointer, or the focus (the frame round the link or box the player will pick). Nothing on a plain page, nor
+   while the browser's first page is asked for, read or fading in. When the page has no free pointer, the focused link's
+   frame pulses. With one, the pointer is tested against the page's links and form boxes: the one under it is framed
+   (with the other halves of a link split over two lines) and becomes the focus, and the pointer is drawn active.
+
+   match: between the x test and the width test the object is read again through the address of its slot, taken as a
+   number, into `target`, and the width test spells that read out once more (the compiler joins the two); the height is
+   read through `target`, x and y through the plain list. The original works this one address out apart from the list's
+   other reads (lui/ori, then a load at offset 0), as it does in Page_Click and Page_PointAt, which have the same form.
+   Name: worked out from what it does.
+
+   How the games differ: the glow's step is 40 in File 2.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 src/lobby/browser_dialogs.c DlgPointer_Draw (mh2-decomp, CC0), with Outbreak's status bar test
 void DlgPointer_Draw(BrowserObj *obj) {
     u16 i;
@@ -444,6 +495,7 @@ void DlgPointer_Draw(BrowserObj *obj) {
     f32 pointerY;
     BrowserObj *target;
 
+    /* Hidden: nothing; freed: give the object back. */
     switch (obj->state) {
     case BOBJ_STATE_HIDDEN:
         return;
@@ -454,6 +506,7 @@ void DlgPointer_Draw(BrowserObj *obj) {
         gBrowserWork->freedObjs++;
         return;
     }
+    /* Nothing to draw on a plain page or while the page loads. */
     if (gBrowserState->plain != 0) {
         return;
     }
@@ -467,6 +520,7 @@ void DlgPointer_Draw(BrowserObj *obj) {
             return;
         }
     }
+    /* No free pointer: the focus frame pulses (its brightness goes up and down by the glow step). */
     if ((gBrowserState->style & PAGE_STYLE_POINTER) == 0) {
         if (gBrowserWork->focus == 0) {
             gBrowserSub->cursorX = gBrowserState->marginLeft * 2;
@@ -490,6 +544,7 @@ void DlgPointer_Draw(BrowserObj *obj) {
         }
         return;
     }
+    /* The pointer: active when over the status line's target, never off the page. */
     switch (gBrowserWork->dlgStatusState) {
     case BDLG_STATUS_TARGET:
         onTarget = 1;
@@ -517,6 +572,7 @@ void DlgPointer_Draw(BrowserObj *obj) {
             } else if (!(gBrowserSub->cursorY < 432 - gBrowserState->marginBottom)) {
                 break;
             }
+            /* Test each link and form box on the page; the first under the pointer is framed and becomes the focus. */
             for (i = 0; i < PAGE_OBJ_COUNT; i++) {
                 if (PAGE_OBJ(i) == NULL) {
                     break;
@@ -608,6 +664,7 @@ void DlgPointer_Draw(BrowserObj *obj) {
         break;
     }
 done:
+    /* Draw the pointer, plain or active. */
     switch (onTarget) {
     case 0:
         Page_DrawMark(PAGE_WIDGET_POINTER, gBrowserSub->cursorX, gBrowserSub->cursorY);
@@ -619,7 +676,9 @@ done:
 }
 
 /* Draws the dialog box's layer of page objects.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072F660
 // src: MH1 0x005E54A0
 void BsDialogTrans(void) {
@@ -627,7 +686,9 @@ void BsDialogTrans(void) {
 }
 
 /* Makes the dialog box (mode 1): 213 by 128 at 213, 128.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void DlgBox_Create(s32 mode) {
     BrowserObj *obj;
 
@@ -660,9 +721,12 @@ void DlgBox_Create(s32 mode) {
 /* the object the dialog is open for */
 #define ACTIVE ((BrowserObj *)gBrowserWork->pageObj[gBrowserSub->activeObj])
 
-/* Draws the text box of the keyboard dialog and, when the keyboard closes, takes what was typed: into the page's text
-   or password box, or, for a registration field, into the record being edited (gPersonalDataEdit).
-   File 1 JP/US + File 2 only. */
+/* Draws the soft keyboard's text box and, when the keyboard closes, takes what was typed: into the page's text or
+   password box, or, for a sign-up field, into the record being edited (gPersonalDataEdit). With nothing being edited
+   the text is an address to go to.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 src/lobby/browser_draw.c DlgInput_Draw (mh2-decomp, CC0), with Outbreak's registration fields
 void DlgInput_Draw(BrowserObj *obj) {
     char *text;
@@ -681,11 +745,13 @@ void DlgInput_Draw(BrowserObj *obj) {
         return;
     }
     Font_SetHalfType(1);
+    /* Run the keyboard this frame; nothing more until it closes. */
     text = Browser_RunKeyboard();
     Font_EndText();
     if (text == NULL) {
         return;
     }
+    /* Cancelled: back to the page. */
     if (gBrowserWork->kbdText[0] == -1) {
         gBrowserSub->activeObj = 0;
         gBrowserSub->dlgMode = BDLG_MODE_PAGE;
@@ -695,6 +761,7 @@ void DlgInput_Draw(BrowserObj *obj) {
         gBrowserState->page = PAGE_LOAD_IMAGES;
         return;
     }
+    /* No box picked: the text is an address; go there. */
     if (gBrowserSub->activeObj == 0) {
         SetNextURL(gBrowserWork->kbdText);
         gBrowserSub->activeObj = 0;
@@ -707,6 +774,7 @@ void DlgInput_Draw(BrowserObj *obj) {
         }
         Browser_ResetToModeOne();
     } else {
+        /* Copy the text into the box, cut to the box's length. */
         maxLen = ACTIVE->sub;
         len = strlen(gBrowserWork->kbdText);
         if (ACTIVE->sub < len) {
@@ -718,6 +786,7 @@ void DlgInput_Draw(BrowserObj *obj) {
         }
         *ACTIVE->s2 = 0;
         ACTIVE->s2 -= len;
+        /* A sign-up field: the box's two-digit number says which part of the record it fills. */
         if (ACTIVE->field == 4) {
             switch ((((u8 *)ACTIVE->s1)[1] - '0') + (((u8 *)ACTIVE->s1)[0] - '0') * 10) {
             case 0:

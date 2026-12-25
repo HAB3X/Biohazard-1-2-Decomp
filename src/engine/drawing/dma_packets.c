@@ -1,6 +1,9 @@
 /* BOTH GAMES | engine > drawing > dma_packets.c */
-/* Building DMA chain tags and end packets.
-   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/dma_packets.c. */
+/* Headings for lists of drawing commands. The game sends its drawing commands to the graphics hardware as a chain of
+   pieces; each piece starts with a 16-byte heading (a "DMA tag") that says how long the piece is, where its data is,
+   and whether another piece follows.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "capcom/common_9.h"
 #include "capcom/dma.h"
@@ -8,13 +11,13 @@
 
 u128 *flPS2DmaAddEndTag(u128 *tag, s32 qwc, s32 irq, s32 unused);
 
-/*
- * Writes a REF tag at tag: qwc quadwords are sent from addr, then the chain
- * goes on after the tag. An addr in scratchpad memory (top nibble 7) gets
- * the SPR bit. irq 1 sets the IRQ bit; unused is ignored. Returns the next
- * quadword.
- * Both games.
- */
+/* flPS2DmaAddRefTag: writes a heading that says "send this many 16-byte units from that address, then carry on with
+   what comes after this heading". In: tag, where to write; qwc, how many units; addr, where the data is (an address
+   in the console's fast scratch memory gets a mark saying so); irq, 1 to have the hardware signal when it gets here;
+   one unused value. Out: the place just after the heading.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00179620
 // src: MH1 0x0016DA50
 u128 *flPS2DmaAddRefTag(u128 *tag, s32 qwc, u32 addr, s32 irq, s32 unused) {
@@ -34,12 +37,10 @@ u128 *flPS2DmaAddRefTag(u128 *tag, s32 qwc, u32 addr, s32 irq, s32 unused) {
     return tag + 1;
 }
 
-/*
- * Writes a REFE tag at tag: qwc quadwords are sent from addr and the chain
- * ends. An addr in scratchpad memory (top nibble 7) gets the SPR bit.
- * irq 1 sets the IRQ bit; unused is ignored. Returns the next quadword.
- * Both games.
- */
+/* flPS2DmaAddRefeTag: the same as flPS2DmaAddRefTag, but the chain ends after this piece.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00179680
 // src: MH1 0x0016DAB0
 u128 *flPS2DmaAddRefeTag(u128 *tag, s32 qwc, u32 addr, s32 irq, s32 unused) {
@@ -60,11 +61,16 @@ u128 *flPS2DmaAddRefeTag(u128 *tag, s32 qwc, u32 addr, s32 irq, s32 unused) {
 }
 
 /* flPS2VIF1MakeEndLoadImage: Capcom's PS2 hardware code, vector unit input (VIF) 1 make end load image.
-   Writes an END tag (3 quadwords follow, irq sets its IRQ bit) and a GIF packet with one A+D write of 0 to TEXFLUSH,
-   which flushes the GS's texture cache.
-   Both games. */
-/* match: the tags are written through the u64 view (`(u128 *)words`), which orders the argument set-up as the
-   original. */
+   Writes the piece that ends a chain which has just loaded pictures into video memory.
+   Its one command tells the graphics chip to forget its remembered copy of the pictures, so it uses the new ones.
+   In: pkt, where to write; irq, 1 to have the hardware signal when it is done.
+   Name: from Monster Hunter 1's symbols.
+
+   match: the tags are written through the u64 view (`(u128 *)words`), which orders the argument set-up as the
+   original.
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00179D20
 // src: MH1-SYM 0x0016E150
 void flPS2VIF1MakeEndLoadImage(u128 *pkt, s32 irq) {

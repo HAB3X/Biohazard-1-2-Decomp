@@ -4,7 +4,8 @@
    rsa_sign_cb: SSLeay's RSA_sign: wraps the digest and its algorithm in a DER DigestInfo and signs it with the
    private key.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD6E38.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -68,6 +69,10 @@ typedef struct X509_sig_st {
 
 extern int i2d_X509_SIG(X509_SIG *a, unsigned char **pp);
 
+/* Signs a fingerprint with an RSA private key in the standard way: packs the fingerprint together with the name of
+   its method, then signs that. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD6E38.c func_00BD6E38
 int rsa_sign_cb(int type, unsigned char *m, unsigned int m_len, unsigned char *sigret, unsigned int *siglen, RSA *rsa) {
     X509_SIG sig;

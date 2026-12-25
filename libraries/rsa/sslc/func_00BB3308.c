@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB3308.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: ERR_free_strings.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB3308.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 #include "nethttp/sslc/common_global.h"
@@ -13,6 +14,9 @@ M2C_UNK R_lock_ctrl(M2C_UNK, M2C_UNK, M2C_UNK *, M2C_UNK);
 
 extern char D_0071C188[];
 
+/* Frees the library's tables of error texts.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB3308.c func_00BB3308
 void ERR_free_strings(void) {
     s32 strings;

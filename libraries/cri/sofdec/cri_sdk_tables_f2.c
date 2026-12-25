@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > sofdec > cri_sdk_tables_f2.c */
 /* CRI/Sony/newlib runtime data and diagnostic string tables.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 // src: BEHAVIOUR CRI/Sony/newlib SDK runtime tables and strings
 
@@ -280,12 +281,12 @@ extern unsigned int D_002231E0[];
 extern unsigned int D_002231E8[];
 extern unsigned int gDefaultPadConfig[];
 extern unsigned int gPadButtonBits[];
-extern char D_002238A8[];
-extern char D_002238D8[];
-extern char D_002239C8[];
-extern char D_00223A28[];
-extern char D_00223D98[];
-extern char D_00223DC8[];
+extern char E02080822_ADXT_GetHdrLen_parameter_error[];
+extern char E02080821_ADXT_GetFmtBps_parameter_error[];
+extern char E02080871_ADXT_GetOutBalance_parameter_error[];
+extern char E02080824_ADXT_GetOutVol_parameter_error[];
+extern char E02080818_ADXT_GetDecNumSmpl_parameter_error[];
+extern char E02080860_ADXT_SetKeyString_parameter_error[];
 extern char D_00223FF8[];
 extern char D_002242D8[];
 extern char D_002249E8[];
@@ -358,7 +359,7 @@ extern unsigned int D_00239F78[];
 extern unsigned int gTextDrawList[];
 extern unsigned int gAssetNamePrefixes[];
 extern unsigned int D_0023A0D0[];
-extern unsigned int D_0023A458[];
+extern unsigned int gPuzzleGuideFrame[];
 extern unsigned int D_0023A7C0[];
 extern unsigned int D_0023A7F8[];
 extern unsigned int D_0023A800[];
@@ -369,8 +370,8 @@ extern unsigned int D_0023B218[];
 extern unsigned int D_0023B590[];
 extern unsigned int D_0023B598[];
 extern unsigned int D_0023B5A8[];
-extern char D_0023B5F8[];
-extern unsigned int D_0023B7C0[];
+extern char gUrlSchemeList[];
+extern unsigned int lock_mode[];
 extern unsigned int D_0023B7C8[];
 extern unsigned int D_0023B838[];
 extern unsigned int D_0023B8E0[];
@@ -441,7 +442,7 @@ extern unsigned int D_00249518[];
 extern unsigned int D_00249540[];
 extern unsigned int D_00249548[];
 extern unsigned int D_00249550[];
-extern unsigned int D_00249558[];
+extern unsigned int gStallLimitSeconds[];
 extern unsigned int D_00249570[];
 extern unsigned int D_00249578[];
 extern unsigned int D_00249580[];
@@ -1315,8 +1316,8 @@ int SFVOM_GetRead();
 int SetResult_GetInfo();
 void SetResult_GetLocation();
 int SetResult_Read();
-void Sofdec_audio_create_or_reuse_ADXT_and_install_child_interface_candidate();
-void Sofdec_audio_release_or_save_ADXT_and_destroy_write_SJ_candidate();
+void SFADXT_Create();
+void SFADXT_Destroy();
 void Sofdec_bind_component_eight_child_workspace_and_three_descriptors_candidate();
 void Sofdec_peek_selected_backend_SJ_channel_zero_candidate();
 void Sofdec_publish_audio_child_interface_pointer_under_property6_candidate();
@@ -1391,54 +1392,54 @@ extern unsigned char f2_D_0033005B[];
 void f2_func_00100000();
 void f2_func_001B9240();
 void format_and_mount_hdd_partition();
-void func_001601B8();
-void func_00166068();
-void func_00166070();
+void mwSfdGetOutVol();
+void SFAOAP_Init();
+void SFAOAP_Finish();
 int func_00166210();
-void func_00169BB8();
-void func_00169BC0();
-void func_00169BF0();
-void func_00169BF8();
-void func_00169C00();
-void func_00169C08();
-void func_00169C10();
-void func_00169C18();
-void func_00169C88();
-void func_00169CA8();
-void func_00169DD8();
-void func_00169DF8();
-void func_0016B668();
-void func_0016B670();
-void func_0016B678();
-void func_0016B680();
-void func_0016B688();
-void func_0016B6C8();
-void func_0016B6E8();
-void func_0016BFD0();
-void func_0016BFF0();
-void func_0016FB80();
-char * func_0016FB88();
-void func_0016FB90();
-void func_0016FB98();
-void func_001786E0();
-void func_001786E8();
-void func_00178938();
-void func_00178940();
-void func_00178948();
-void func_00178950();
-void func_00178958();
-void func_001789E0();
-void func_001789E8();
-void func_001789F0();
-void func_00178BA8();
-void func_00178BB0();
-void func_00178BB8();
-void func_00178BC0();
-void func_00178BC8();
-void func_00178BD0();
-void func_00178BD8();
-void func_00178BF8();
-void func_00178CB0();
+void SFMEM_Init();
+void SFMEM_Finish();
+void SFMEM_Create();
+void SFMEM_Destroy();
+void SFMEM_Standby();
+void SFMEM_Start();
+void SFMEM_Stop();
+void SFMEM_Pause();
+void SFMEM_AddRead();
+void SFMEM_Seek();
+void SFMPS_Finish();
+void SFMPS_ExecServer();
+void SFMPS_Standby();
+void SFMPS_Start();
+void SFMPS_Stop();
+void SFMPS_Pause();
+void SFMPS_GetWrite();
+void SFMPS_GetRead();
+void SFMPS_AddRead();
+void SFMPV_Finish();
+void SFMPV_ExecServer();
+void SFMPV_Standby();
+char * SFMPV_Start();
+void SFMPV_Stop();
+void SFMPV_Pause();
+void SFUO_Init();
+void SFUO_Finish();
+void SFUO_Destroy();
+void SFUO_Standby();
+void SFUO_Start();
+void SFUO_Stop();
+void SFUO_Pause();
+void SFUO_Seek();
+void SFVOM_Init();
+void SFVOM_Finish();
+void SFVOM_Create();
+void SFVOM_Destroy();
+void SFVOM_Standby();
+void SFVOM_Start();
+void SFVOM_Stop();
+void SFVOM_Pause();
+void SFVOM_GetWrite();
+void SFVOM_AddWrite();
+void SFVOM_Seek();
 void func_001B9520();
 void update_following_room_sound();
 void func_001BFBE0();
@@ -1446,8 +1447,8 @@ void func_001CCAF0();
 void func_001CCB60();
 void func_001CCB70();
 void func_001DBDF0();
-void func_001DD150();
-void func_001DD170();
+void SetResult_SetLEDStatus();
+void SetResult_SetLEDMode();
 void func_67FB70();
 void func_680090();
 void install_create_game_partition();
@@ -1548,7 +1549,7 @@ unsigned int mwsfd_if[18] = {
     0x00000000U, 0x00000000U, 0x00000000U, (unsigned int)mwSfdVsync, (unsigned int)mwPlyExecSvrHndl,
     (unsigned int)mwSfdDestroy, (unsigned int)mwPlyStartFname, (unsigned int)mwSfdStop,
     (unsigned int)mwSfdGetStat, (unsigned int)mwSfdGetTime, (unsigned int)mwSfdPause,
-    (unsigned int)mwSfdSetOutVol, (unsigned int)func_001601B8, (unsigned int)mwSfdSetOutPan,
+    (unsigned int)mwSfdSetOutVol, (unsigned int)mwSfdGetOutVol, (unsigned int)mwSfdSetOutPan,
     (unsigned int)mwSfdGetOutPan, (unsigned int)mwSfdStartSj, (unsigned int)mwSfdStartMem, 0x00000000U,
 };
 
@@ -2483,7 +2484,7 @@ unsigned int D_0021FCC0[8] = {
 
 unsigned int dat_0048AB00[6] = {
     0x00000000U, (unsigned int)SetResult_GetInfo, (unsigned int)SetResult_Read,
-    (unsigned int)SetResult_GetLocation, (unsigned int)func_001DD150, (unsigned int)func_001DD170,
+    (unsigned int)SetResult_GetLocation, (unsigned int)SetResult_SetLEDStatus, (unsigned int)SetResult_SetLEDMode,
 };
 
 char semaid_rpc[8] = "\377\377\377\377";
@@ -2625,9 +2626,9 @@ char E02080819_ADXT_GetSfreq_parameter_error[48] = "E02080819 ADXT_GetSfreq: par
 
 char E02080820_ADXT_GetNumChan_parameter_error[48] = "E02080820 ADXT_GetNumChan: parameter error";
 
-char D_002238A8[48] = "E02080822 ADXT_GetHdrLen: parameter error";
+char E02080822_ADXT_GetHdrLen_parameter_error[48] = "E02080822 ADXT_GetHdrLen: parameter error";
 
-char D_002238D8[48] = "E02080821 ADXT_GetFmtBps: parameter error";
+char E02080821_ADXT_GetFmtBps_parameter_error[48] = "E02080821 ADXT_GetFmtBps: parameter error";
 
 char E02080825_ADXT_SetOutPan_parameter_error[48] = "E02080825 ADXT_SetOutPan: parameter error";
 
@@ -2637,11 +2638,11 @@ char E02080826_ADXT_GetOutPan_parameter_error[48] = "E02080826 ADXT_GetOutPan: p
 
 char E02080870_ADXT_SetOutBalance_parameter_error[48] = "E02080870 ADXT_SetOutBalance: parameter error";
 
-char D_002239C8[48] = "E02080871 ADXT_GetOutBalance: parameter error";
+char E02080871_ADXT_GetOutBalance_parameter_error[48] = "E02080871 ADXT_GetOutBalance: parameter error";
 
 char E02080823_ADXT_SetOutVol_parameter_error[48] = "E02080823 ADXT_SetOutVol: parameter error";
 
-char D_00223A28[48] = "E02080824 ADXT_GetOutVol: parameter error";
+char E02080824_ADXT_GetOutVol_parameter_error[48] = "E02080824 ADXT_GetOutVol: parameter error";
 
 char E02080840_ADXT_SetSvrFreq_parameter_error[48] = "E02080840 ADXT_SetSvrFreq: parameter error";
 
@@ -2661,9 +2662,9 @@ char E02080831_ADXT_IsReadyPlayStart_parameter_error[56] = "E02080831 ADXT_IsRea
 
 char E02080847_ADXT_GetStatPause_parameter_error[48] = "E02080847 ADXT_GetStatPause: parameter error";
 
-char D_00223D98[48] = "E02080818 ADXT_GetDecNumSmpl: parameter error";
+char E02080818_ADXT_GetDecNumSmpl_parameter_error[48] = "E02080818 ADXT_GetDecNumSmpl: parameter error";
 
-char D_00223DC8[48] = "E02080860 ADXT_SetKeyString: parameter error";
+char E02080860_ADXT_SetKeyString_parameter_error[48] = "E02080860 ADXT_SetKeyString: parameter error";
 
 char E02080811_ADXT_StartAfs_parameter_error[48] = "E02080811 ADXT_StartAfs: parameter error";
 
@@ -3076,15 +3077,15 @@ char D_002221C8[40] = "E1071901 mwPlyExecSvrHndl: NULL handle.";
 
 unsigned int sfadx_handler[14] = {
     (unsigned int)SFADXT_Init, (unsigned int)SFADXT_Finish, (unsigned int)SFADXT_ExecServer,
-    (unsigned int)Sofdec_audio_create_or_reuse_ADXT_and_install_child_interface_candidate,
-    (unsigned int)Sofdec_audio_release_or_save_ADXT_and_destroy_write_SJ_candidate,
+    (unsigned int)SFADXT_Create,
+    (unsigned int)SFADXT_Destroy,
     (unsigned int)SFADXT_Standby, (unsigned int)SFADXT_Start, (unsigned int)SFADXT_Stop,
     (unsigned int)SFADXT_Pause, (unsigned int)SFADXT_GetWrite, (unsigned int)SFADXT_AddWrite,
     (unsigned int)SFADXT_GetRead, (unsigned int)SFADXT_AddRead, (unsigned int)SFADXT_Seek,
 };
 
 unsigned int D_00228E80[14] = {
-    (unsigned int)func_00166068, (unsigned int)func_00166070, (unsigned int)SFAOAP_ExecServer,
+    (unsigned int)SFAOAP_Init, (unsigned int)SFAOAP_Finish, (unsigned int)SFAOAP_ExecServer,
     (unsigned int)Sofdec_publish_audio_child_interface_pointer_under_property6_candidate,
     (unsigned int)func_00166210, (unsigned int)SFAOAP_Standby, (unsigned int)SFAOAP_Start,
     (unsigned int)SFAOAP_Stop, (unsigned int)SFAOAP_Pause, (unsigned int)SFAOAP_GetWrite,
@@ -3093,19 +3094,19 @@ unsigned int D_00228E80[14] = {
 };
 
 unsigned int D_00229060[14] = {
-    (unsigned int)func_00169BB8, (unsigned int)func_00169BC0, (unsigned int)sfsup_ExecServer,
-    (unsigned int)func_00169BF0, (unsigned int)func_00169BF8, (unsigned int)func_00169C00,
-    (unsigned int)func_00169C08, (unsigned int)func_00169C10, (unsigned int)func_00169C18,
+    (unsigned int)SFMEM_Init, (unsigned int)SFMEM_Finish, (unsigned int)sfsup_ExecServer,
+    (unsigned int)SFMEM_Create, (unsigned int)SFMEM_Destroy, (unsigned int)SFMEM_Standby,
+    (unsigned int)SFMEM_Start, (unsigned int)SFMEM_Stop, (unsigned int)SFMEM_Pause,
     (unsigned int)Sofdec_peek_selected_backend_SJ_channel_zero_candidate, (unsigned int)sfsup_AddWrite,
-    (unsigned int)SFMEM_GetRead, (unsigned int)func_00169C88, (unsigned int)func_00169CA8,
+    (unsigned int)SFMEM_GetRead, (unsigned int)SFMEM_AddRead, (unsigned int)SFMEM_Seek,
 };
 
 unsigned int sfmps_handler[14] = {
-    (unsigned int)SFMPS_Init, (unsigned int)func_00169DD8, (unsigned int)func_00169DF8,
-    (unsigned int)SFMPS_Create, (unsigned int)SFMPS_Destroy, (unsigned int)func_0016B668,
-    (unsigned int)func_0016B670, (unsigned int)func_0016B678, (unsigned int)func_0016B680,
-    (unsigned int)func_0016B688, (unsigned int)SFMPS_AddWrite, (unsigned int)func_0016B6C8,
-    (unsigned int)func_0016B6E8, (unsigned int)SFMPS_Seek,
+    (unsigned int)SFMPS_Init, (unsigned int)SFMPS_Finish, (unsigned int)SFMPS_ExecServer,
+    (unsigned int)SFMPS_Create, (unsigned int)SFMPS_Destroy, (unsigned int)SFMPS_Standby,
+    (unsigned int)SFMPS_Start, (unsigned int)SFMPS_Stop, (unsigned int)SFMPS_Pause,
+    (unsigned int)SFMPS_GetWrite, (unsigned int)SFMPS_AddWrite, (unsigned int)SFMPS_GetRead,
+    (unsigned int)SFMPS_AddRead, (unsigned int)SFMPS_Seek,
 };
 
 unsigned int sfmps_CopyPketFn[4] = {
@@ -3114,9 +3115,9 @@ unsigned int sfmps_CopyPketFn[4] = {
 };
 
 unsigned int sfmpv_handler[14] = {
-    (unsigned int)SFMPV_Init, (unsigned int)func_0016BFD0, (unsigned int)func_0016BFF0,
-    (unsigned int)SFMPV_Create, (unsigned int)SFMPV_Destroy, (unsigned int)func_0016FB80,
-    (unsigned int)func_0016FB88, (unsigned int)func_0016FB90, (unsigned int)func_0016FB98,
+    (unsigned int)SFMPV_Init, (unsigned int)SFMPV_Finish, (unsigned int)SFMPV_ExecServer,
+    (unsigned int)SFMPV_Create, (unsigned int)SFMPV_Destroy, (unsigned int)SFMPV_Standby,
+    (unsigned int)SFMPV_Start, (unsigned int)SFMPV_Stop, (unsigned int)SFMPV_Pause,
     (unsigned int)SFMPV_GetWrite, (unsigned int)SFMPV_AddWrite, (unsigned int)SFMPV_GetRead,
     (unsigned int)SFMPV_AddRead, (unsigned int)SFMPV_Seek,
 };
@@ -3143,21 +3144,21 @@ unsigned int sftim_tc2time[18] = {
 };
 
 unsigned int D_00229578[14] = {
-    (unsigned int)func_001786E0, (unsigned int)func_001786E8, (unsigned int)SFUO_ExecServer,
+    (unsigned int)SFUO_Init, (unsigned int)SFUO_Finish, (unsigned int)SFUO_ExecServer,
     (unsigned int)Sofdec_bind_component_eight_child_workspace_and_three_descriptors_candidate,
-    (unsigned int)func_00178938, (unsigned int)func_00178940, (unsigned int)func_00178948,
-    (unsigned int)func_00178950, (unsigned int)func_00178958, (unsigned int)SFUO_GetWrite,
+    (unsigned int)SFUO_Destroy, (unsigned int)SFUO_Standby, (unsigned int)SFUO_Start,
+    (unsigned int)SFUO_Stop, (unsigned int)SFUO_Pause, (unsigned int)SFUO_GetWrite,
     (unsigned int)SFUO_AddWrite, (unsigned int)SFUO_GetRead, (unsigned int)SFUO_AddRead,
-    (unsigned int)func_001789E0,
+    (unsigned int)SFUO_Seek,
 };
 
 unsigned int f2_D_002295B0[32] = {
-    (unsigned int)func_001789E8, (unsigned int)func_001789F0, (unsigned int)SFVOM_ExecServer,
-    (unsigned int)func_00178BA8, (unsigned int)func_00178BB0, (unsigned int)func_00178BB8,
-    (unsigned int)func_00178BC0, (unsigned int)func_00178BC8, (unsigned int)func_00178BD0,
-    (unsigned int)func_00178BD8, (unsigned int)func_00178BF8, (unsigned int)SFVOM_GetRead,
+    (unsigned int)SFVOM_Init, (unsigned int)SFVOM_Finish, (unsigned int)SFVOM_ExecServer,
+    (unsigned int)SFVOM_Create, (unsigned int)SFVOM_Destroy, (unsigned int)SFVOM_Standby,
+    (unsigned int)SFVOM_Start, (unsigned int)SFVOM_Stop, (unsigned int)SFVOM_Pause,
+    (unsigned int)SFVOM_GetWrite, (unsigned int)SFVOM_AddWrite, (unsigned int)SFVOM_GetRead,
     (unsigned int)Sofdec_release_video_output_picture_through_selected_input_stream_candidate,
-    (unsigned int)func_00178CB0, 0x00000000U, 0x00000000U, 0x48465320U, 0x72655620U, 0x6E6F6973U,
+    (unsigned int)SFVOM_Seek, 0x00000000U, 0x00000000U, 0x48465320U, 0x72655620U, 0x6E6F6973U,
     0x312E3120U, 0x48465335U, 0x5245565FU, 0x5441445FU, 0x00000045U, 0x79706F43U, 0x68676972U, 0x63282074U,
     0x39312029U, 0x322D3939U, 0x20333030U, 0x2D495243U, 0x0000574DU,
 };
@@ -3537,7 +3538,7 @@ unsigned int D_00249550[2] = {
     (unsigned int)D_00242968, (unsigned int)D_002435C0,
 };
 
-unsigned int D_00249558[2] = {
+unsigned int gStallLimitSeconds[2] = {
     0x41F80000U, 0x000001C2U,
 };
 
@@ -3629,7 +3630,7 @@ unsigned int D_0023A0D0[2] = {
     0x00000000U, 0x00000002U,
 };
 
-unsigned int D_0023A458[6] = {
+unsigned int gPuzzleGuideFrame[6] = {
     0x01100044U, 0x00640064U, 0x019C0082U, 0x019C017CU, 0x0056C6D0U, 0x0056C6E8U,
 };
 
@@ -3731,9 +3732,9 @@ unsigned int D_0024A7F8[16] = {
     0x0000A682U,
 };
 
-char D_0023B5F8[8] = "H%_";
+char gUrlSchemeList[8] = "H%_";
 
-unsigned int D_0023B7C0[2] = {
+unsigned int lock_mode[2] = {
     0x00000001U, 0x005F85C0U,
 };
 

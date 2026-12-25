@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    ssl3_get_cipher: entry u of the SSL 3 cipher table (35 entries of 0x28 bytes, stored in reverse order), or null.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCC150.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -54,6 +55,9 @@ SslCipherEntry D_00718C38[35] = {
     { 1, "EXP-EDH-DSS-DES-56-SHA", 0x3000063UL, 0x00940450UL, 0x408UL, 0x0037FFFFUL },
 };
 
+/* Gives one of SSL 3's 35 cipher choices by its place.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCC150.c func_00BCC150
 void *ssl3_get_cipher(u32 index) {
     if (index < 0x23U) {

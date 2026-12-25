@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s2_lib_new.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_lib.c).
    ssl2_new: allocates a connection's SSL 2 state.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/s2_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -69,6 +70,9 @@
 #else
 #endif
 
+/* SSL 2: makes a connection's SSL 2 state record and resets it. Out: 1, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib.c ssl2_new
 int ssl2_new(s)
 SSL *s;

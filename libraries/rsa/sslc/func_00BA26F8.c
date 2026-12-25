@@ -1,7 +1,10 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA26F8.c */
 /* NETHTTP.BIN: library code: buffer_gets.
-   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA26F8.c. */
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission):
+      src/overlays/https/func_00BA26F8.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 extern void BIO_clear_retry_flags(struct bio_st *);
 
@@ -25,9 +28,10 @@ extern int BIO_read(BIO *b, char *data, int len);
 
 extern void BIO_copy_next_retry(BIO *b);
 
-/* @bug: size is lowered before it is compared with i, so a line can be cut where the two happen to be equal.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Reads one line through a holding channel. Out: its length; the channel behind's answer when nothing was read.
+   @bug: size is lowered before it is compared with i, so a line can be cut where the two happen to be equal.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA26F8.c func_00BA26F8
 int buffer_gets(BIO *b, char *buf, int size) {
     BIO_F_BUFFER_CTX *ctx;

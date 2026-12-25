@@ -1,12 +1,11 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* BOTH GAMES | libraries > sony > libscf > lgaud_326080.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/lgaud/lgaud_326080.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
-#define D_004914A8 gRomName
 
 int sceOpen(int *, int);
 
@@ -14,26 +13,29 @@ int sceClose(int);
 
 int sceRead(int, signed char *, int);
 
-extern signed char D_004914A8;
+extern signed char gRomName;
 
-extern char D_002323A8[];
+extern char D_002323A8[]; /* the text "rom0:ROMVER", the version file in the console's built-in memory */
 
-/* Gives the console's ROM version text (it says which model and region the console is). The text is read from the
-   console's ROM the first time and kept.
+/* Gives the console's version text, which says which model and region the console is. It is read from the console's
+   built-in memory the first time and kept. Out: the text.
+   Called by IsT10K.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326080.c GetRomName
 signed char *GetRomName(void)  {
     int temp_v0;
 
-    if (D_004914A8 == 0) {
+    if (gRomName == 0) {
         temp_v0 = sceOpen(((int*)D_002323A8 /* "rom0:ROMVER" */), 1);
         if (temp_v0 >= 0) {
-            sceRead(temp_v0, &D_004914A8, 0xE);
+            /* The version text is 14 (0xE) letters long. */
+            sceRead(temp_v0, &gRomName, 0xE);
             sceClose(temp_v0);
         }
     }
-    return &D_004914A8;
+    return &gRomName;
 }
 
 #pragma mpwc_relax on
@@ -52,20 +54,27 @@ extern void GetOsdConfigParam(void *);
 
 extern int IsT10K(void);
 
-extern unsigned char D_002176D4;
+extern unsigned char gConfigLanguage;
 
-/* Gives the language the owner chose in the console's own settings (Japanese, English, French and so on). The game
-   can use it to pick its language. On a developer's test console it gives a fixed value.
+/* Gives the language chosen in the console's own settings. A game can use it to pick its language. Out: the language's
+   number (0 is Japanese, 1 English). On a developer's test console ("T10K", Sony's DTL-T10000, which has no settings
+   screen) the value set by sceScfSetT10kConfig is given.
+   No C file in the tree calls it.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326080.c sceScfGetLanguage
 int sceScfGetLanguage(void)  {
     unsigned int c;
     int r;
+    /* Read the console's settings word (sceOsdConfigParam in libscf_f2.c) once before the test-console check; the
+       test console path does not use it. */
     GetOsdConfigParam(&c);
     if (IsT10K()) {
-        r = D_002176D4;
+        r = gConfigLanguage;
     } else {
+        /* Read it again. Its settings version is bits 13-15 (>> 13, & 7). Version 0 consoles only keep a Japanese or
+           English switch (bit 4); newer ones keep a language number from 0 to 31 in bits 16-20 (>> 16, & 0x1F). */
         GetOsdConfigParam(&c);
         if (((c >> 13) & 7) == 0) r = (c >> 4) & 1;
         else r = (c >> 16) & 0x1F;

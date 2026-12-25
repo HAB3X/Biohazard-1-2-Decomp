@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    SSL_SESSION_list_add: puts a session at the head of the context's cache list.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD9590.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef struct ssl_session_st {
     unsigned char reserved_00[196];
@@ -20,6 +21,9 @@ typedef struct ssl_ctx_st {
 
 extern void SSL_SESSION_list_remove(SSL_CTX *ctx, SSL_SESSION *s);
 
+/* Puts a session at the newest end of the store's chain of sessions, taking it out first when it is already there.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD9590.c func_00BD9590
 void SSL_SESSION_list_add(SSL_CTX *ctx, SSL_SESSION *s) {
     if ((s->next != ((void *)0)) && (s->prev != ((void *)0))) {

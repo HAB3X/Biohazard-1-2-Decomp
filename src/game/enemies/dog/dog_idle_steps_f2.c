@@ -1,6 +1,10 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > enemies > dog > dog_idle_steps_f2.c */
-/* Cerberus, the zombie dog (enemy type 2), File 2: its idle steps (waiting in place, and searching for a target). */
+/* Cerberus, the zombie dog (enemy type 2), File 2: two calm steps (watching the target, and idling while looking for
+   one).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -13,22 +17,29 @@
 #include "game_enemies_dog_decls.h"
 void Dog_ChangeMotion(Thing *t, s32 motion, f32 start);
 
-/* File 2: waits in place in one of two idle motions (2 or 3; 2 for kind 0x41). Each time the motion ends it counts
-   down and then picks its next action, earlier when its target is more than a quarter turn to either side.
-   File 2 only. */
+/* Action 1, step 6: the dog stands and watches its target, its head turned to it, in one of two animations (2 or 3 by
+   the variant; always 2 for kind 0x41). Each time the animation comes round it counts down timer1; when the count runs
+   out, or the target is more than a quarter turn to the side, it chooses what to do next.
+   Runs every frame of the step; you see the dog stand and stare at you.
+   Name: worked out from what it does.
+
+   How the games differ: File 1 has two steps for this (10 and 11).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Dog_IdleWaitStepF2(Thing *t) {
     s16 facing;
     s32 left;
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->kind == 0x41) {
             Dog_ChangeMotion(t, 2, 0.0f);
         } else {
             Dog_ChangeMotion(t, (t->act[3] & 1) + 2, 0.0f);
         }
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
@@ -48,17 +59,30 @@ void Dog_IdleWaitStepF2(Thing *t) {
     Dog_UpdateHeadTrack(t, 1);
 }
 
-/* File 2: idles looking for a target. While its motion plays it tries each frame to pick one within 250 units and
-   then chooses its action by the target's distance; when the motion ends it counts down and picks another idle step.
-   File 2 only. */
+/* Action 1, step 0: the dog idles while looking for a target.
+
+   Pieces:
+     0  start the idle animation (animation number = the variant, 0 or 1)
+     1  each time it comes round, count timer1 down; at 0 pick a calm step again (Dog_PickIdleStepF2). Meanwhile a
+        target found within range 250 makes it choose by distance (Dog_ChooseByDistance)
+     10 (a dog that was roaming) play animation 0xE first
+     11 when that ends, back to piece 0
+   Each frame its head looks straight ahead.
+   Runs every frame of the step; you see the dog stand about.
+   Name: worked out from what it does.
+
+   How the games differ: File 1's Dog_IdleStep reacts to the target directly and plays animation 0x10 first.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Dog_SearchIdleStepF2(Thing *t) {
     s32 left;
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Dog_ChangeMotion(t, t->act[3], 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
@@ -72,7 +96,7 @@ void Dog_SearchIdleStepF2(Thing *t) {
         }
         break;
     case 10:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Dog_ChangeMotion(t, 0xE, 0.0f);
         break;
     case 11:

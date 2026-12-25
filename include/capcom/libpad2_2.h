@@ -60,13 +60,7 @@
 #define SCE_PAD2_ANALOG_L2 (30)
 #define SCE_PAD2_ANALOG_R2 (31)
 
-typedef struct {
-    unsigned int option;
-    int port;
-    int slot;
-    int number;
-    unsigned char name[SCE_PAD2_MAX_DEVICE_NAME];
-} scePad2SocketParam;
+#include "sdk/pad2_socket_param.h" /* scePad2SocketParam */
 
 typedef struct {
     union {

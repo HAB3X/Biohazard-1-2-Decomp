@@ -7,12 +7,7 @@
 
 /* Memory cards: Sony's libmc2, and the game's save code on top of it. */
 
-typedef struct {
-    s32 type;           /* 2: memory card */
-    s32 port;
-    s32 slot;
-    u8 unkC[0x14];      /* not set here; the caller's frame shows the struct is over 0x10 bytes */
-} sceMc2SocketParam;
+#include "sdk/mc2_socket_param.h" /* sceMc2SocketParam: what sceMc2CreateSocket is given */
 
 typedef struct {
     s32 type;           /* 2: a PS2 memory card */
@@ -178,7 +173,9 @@ extern s32 gCardSockets[2];           /* memory card sockets, per port */
 #define MC_BAD_SAVE     -0xFB   /* a save of the wrong size */
 
 /* The save screens' messages, by number: what File 1's message table (gCardMessages) says, in English.
-   File 2 loads its card texts from the disc and they were not checked against these. */
+   File 2's save screen texts (the table at 0x0021D9B0 in its program, read by get_save_screen_text) say the same for
+   the numbers its saving screen uses (5, 6, 7, 9, 0xA, 0xE to 0x10 and 0x14 to 0x17; 9 reads "access to the card
+   failed"); the others were not checked. */
 enum CardMessage {
     CARD_MSG_MENU_LABELS = 1,               /* LOAD, SAVE, AUTOLOAD, the slot name, YES, NO */
     CARD_MSG_WHICH_SLOT = 2,                /* which memory card slot to use? */

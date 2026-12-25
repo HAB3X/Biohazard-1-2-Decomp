@@ -1,3 +1,7 @@
+/* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
+   libraries/sony shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /*
  * sce/libdev/libdev_internal.h
  *
@@ -22,6 +26,41 @@
 #define VIF1_FBRST  0x10003C10
 #define VIF1_ERR    0x10003C20
 #define VIF1_FIFO   0x10005000
+
+/* The two vector units (VU0 and VU1) are small maths processors beside the main one: VU0 helps the main processor
+   with sums, VU1 turns 3D shapes into what the graphics chip draws. Each has a VIF in front of it, a unit that
+   unpacks the data sent to it. vi28 and vi29 are two of VU0's control settings that also reach VU1.
+
+   vi28 (FBRST): switches for both units. A "D" or "T" stop is a debugging stop the unit's program can hold. */
+#define VU0_FORCE_BREAK 0x1     /* stop VU0 at once */
+#define VU0_RESET 0x2
+#define VU0_D_STOPS_ON 0x4      /* let VU0's program stop at its "D" marks */
+#define VU0_T_STOPS_ON 0x8      /* the same for its "T" marks */
+#define VU1_FORCE_BREAK 0x100   /* the same four for VU1 */
+#define VU1_RESET 0x200
+#define VU1_D_STOPS_ON 0x400
+#define VU1_T_STOPS_ON 0x800
+/* vi29 (VPU_STAT): what each unit is doing. */
+#define VU0_BUSY 0x1            /* running a program */
+#define VU0_AT_D_STOP 0x2
+#define VU0_AT_T_STOP 0x4
+#define VU0_FORCE_STOPPED 0x8
+#define VU1_BUSY 0x100          /* the same four for VU1 */
+#define VU1_AT_D_STOP 0x200
+#define VU1_AT_T_STOP 0x400
+#define VU1_FORCE_STOPPED 0x800
+
+/* VIFn_FBRST: what a write asks of a VIF. */
+#define VIF_FBRST_RESET 0x1
+#define VIF_FBRST_FORCE_BREAK 0x2   /* stop at once */
+#define VIF_FBRST_STOP 0x4          /* stop after the piece it is on */
+#define VIF_FBRST_CARRY_ON 0x8      /* carry on after a stop */
+/* VIFn_ERR: problems a VIF skips instead of stopping. */
+#define VIF_ERR_MASK_INTERRUPT 0x1  /* not a problem: ignore the "interrupt" mark a command can carry */
+#define VIF_ERR_SKIP_TAG_MISMATCH 0x2   /* a transfer label in the wrong place */
+#define VIF_ERR_SKIP_BAD_CODE 0x4   /* a command it does not know */
+/* VIF0's line of waiting data holds 8 pieces of 16 bytes, so its count (bits 24-27 of VIF0_STAT) never reaches bit
+   28, VIF1's "16 pieces: full" bit. */
 
 /* VIFn_STAT fields the libdev status functions test. */
 #define VIF_STAT_VPS_MASK 0x3           /* bits 0-1, VPS: the VIF's pipeline state, 0 when idle */
@@ -128,11 +167,11 @@ typedef struct {
 } LibdevVif1Registers;
 
 int sceDevVu0IsRunning(void);
-void sceDevVu0Pause(void);
+int sceDevVu0Pause(void);
 int sceDevVu0Reset(void);
 int sceDevVu0Continue(void);
-void sceDevVu0PutStop(int on);
-void sceDevVu0PutDbf(int on);
+void sceDevVu0PutDBit(int on);
+void sceDevVu0PutTBit(int on);
 int sceDevVu0GetStop(void);
 int sceDevVu0GetDbf(void);
 int sceDevVu0GetStat(void);

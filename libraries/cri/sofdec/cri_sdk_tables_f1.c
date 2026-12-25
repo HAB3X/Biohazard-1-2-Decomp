@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > cri > sofdec > cri_sdk_tables_f1.c */
 /* CRI/Sony/newlib runtime data and diagnostic string tables.
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 // src: BEHAVIOUR CRI/Sony/newlib SDK runtime tables and strings
 
@@ -8,7 +9,7 @@ extern unsigned int AdxGainDataMax[];
 extern unsigned int D_001FACD0[];
 extern unsigned int D_00200028[];
 extern unsigned int D_002122A0[];
-extern unsigned int D_002167B0[];
+extern unsigned int gScenarioNamesJapanese[];
 extern unsigned int D_00216980[];
 extern unsigned int D_00216A80[];
 extern unsigned int D_00216C20[];
@@ -351,9 +352,9 @@ extern unsigned int D_00239FD0[];
 extern unsigned int gAssetNamePrefixes[];
 extern unsigned int D_0023A0F0[];
 extern unsigned int D_0023A0F8[];
-extern unsigned int D_0023A438[];
-extern unsigned int D_0023A440[];
-extern unsigned int D_0023A448[];
+extern unsigned int gCostumeNamePlace[];
+extern unsigned int gPartnerChoiceNames[];
+extern unsigned int gMenuBoxColour[];
 extern unsigned int D_0023AD38[];
 extern unsigned int D_0023AD40[];
 extern unsigned int D_0023B120[];
@@ -959,8 +960,8 @@ void SetResult_GetLocation();
 int SetResult_Read();
 int SetResult_SetLEDMode();
 int SetResult_SetLEDStatus();
-void Sofdec_audio_create_or_reuse_ADXT_and_install_child_interface_candidate();
-void Sofdec_audio_release_or_save_ADXT_and_destroy_write_SJ_candidate();
+void SFADXT_Create();
+void SFADXT_Destroy();
 void Sofdec_bind_component_eight_child_workspace_and_three_descriptors_candidate();
 void Sofdec_publish_audio_child_interface_pointer_under_property6_candidate();
 void Sofdec_release_video_output_picture_through_selected_input_stream_candidate();
@@ -1307,7 +1308,7 @@ unsigned int gOverlayPaths[12] = {
     (unsigned int)D_00224330, 0x00000000U, 0x00000000U, 0x00000000U,
 };
 
-unsigned int D_002167B0[8] = {
+unsigned int gScenarioNamesJapanese[8] = {
     (unsigned int)D_00231C48, (unsigned int)D_00231C50, (unsigned int)D_00231C58, (unsigned int)D_00231C60,
     (unsigned int)D_00231C68, 0x00000000U, 0x00000000U, 0x00000000U,
 };
@@ -2382,8 +2383,8 @@ char D_002221C8[40] = "E1071901 mwPlyExecSvrHndl: NULL handle.";
 
 unsigned int sfadx_handler[14] = {
     (unsigned int)SFADXT_Init, (unsigned int)SFADXT_Finish, (unsigned int)SFADXT_ExecServer,
-    (unsigned int)Sofdec_audio_create_or_reuse_ADXT_and_install_child_interface_candidate,
-    (unsigned int)Sofdec_audio_release_or_save_ADXT_and_destroy_write_SJ_candidate,
+    (unsigned int)SFADXT_Create,
+    (unsigned int)SFADXT_Destroy,
     (unsigned int)SFADXT_Standby, (unsigned int)SFADXT_Start, (unsigned int)SFADXT_Stop,
     (unsigned int)SFADXT_Pause, (unsigned int)SFADXT_GetWrite, (unsigned int)SFADXT_AddWrite,
     (unsigned int)SFADXT_GetRead, (unsigned int)SFADXT_AddRead, (unsigned int)SFADXT_Seek,
@@ -2754,15 +2755,15 @@ unsigned int D_0023A0F8[208] = {
     0x0000FF53U, 0x000000FFU, 0x000000FFU, 0x0000FF53U, 0x0000FF60U, 0x0000FF73U, 0x0000FF47U, 0x00000005U,
 };
 
-unsigned int D_0023A438[2] = {
+unsigned int gCostumeNamePlace[2] = {
     0x00F200BAU, 0x00000000U,
 };
 
-unsigned int D_0023A440[2] = {
+unsigned int gPartnerChoiceNames[2] = {
     0x00560770U, 0x00560778U,
 };
 
-unsigned int D_0023A448[449] = {
+unsigned int gMenuBoxColour[449] = {
     0x80000040U, 0x50B7002BU, 0x01A00098U, 0x01A00198U, 0x01100044U, 0x00640064U, 0xFF001417U, 0x00000000U,
     0xFF011417U, 0x00000000U, 0xFF021417U, 0x00000000U, 0xFF031417U, 0x00000000U, 0xFF041417U, 0x00000000U,
     0xFF051417U, 0x00000000U, 0xFF061417U, 0x00000000U, 0xFF071417U, 0x00000000U, 0xFF000117U, 0x00000000U,

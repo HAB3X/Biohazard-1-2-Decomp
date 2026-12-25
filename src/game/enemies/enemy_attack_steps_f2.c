@@ -63,7 +63,7 @@ void Enemy16_StepHoldTarget(ActorF2 *o) {
 void Enemy18_PickStepByDistance(ActorF2 *o, ActorF2 *who) {
     s16 r;
 
-    if (Npc_MayInteractWith(o, who, 0x8000, 0x11, o->unkBD4) != 0) {
+    if (Npc_MayInteractWith(o, who, 0x8000, 0x11, o->chaseRange) != 0) {
         r = random_number(1) % 8;
         if (r <= 0) {
             o->act[0] = 2;
@@ -75,14 +75,14 @@ void Enemy18_PickStepByDistance(ActorF2 *o, ActorF2 *who) {
             o->act[0] = 2;
             o->act[1] = 4;
         }
-    } else if (o->unkBF4 < -0x4000 || o->unkBF4 > 0x4000) {
+    } else if (o->targetAngle < -0x4000 || o->targetAngle > 0x4000) {
         o->act[0] = 1;
         o->act[1] = 4;
     } else if (o->targetDist < o->unkBD8) {
         if (flAbs(who->pos[1] - o->pos[1]) > 25.0f) {
             o->act[0] = 1;
             o->act[1] = 4;
-        } else if (o->targetDist < o->unkBD4) {
+        } else if (o->targetDist < o->chaseRange) {
             o->act[0] = 1;
             o->act[1] = 3;
         } else {
@@ -264,7 +264,7 @@ void Dog_StepLeap(ActorF2 *o) {
             o->act[2]++;
         } else if (o->motionTracks > 18.0f) {
             if (--o->timer0 > 0) {
-                o->rot[1] += S16_ClampAbs(o->unkBF4, 0x5B0);
+                o->rot[1] += S16_ClampAbs(o->targetAngle, 0x5B0);
             }
         }
         break;
@@ -281,27 +281,6 @@ void Dog_StepLeap(ActorF2 *o) {
         }
         break;
     }
-}
-
-/* The zombie moves at its set's place, groans every 6 seconds and grabs a target it has caught.
-   File 2 only. */
-void Zombie_HoldSetOffsetF2(ActorF2 *o) {
-    Vec3 at;
-
-    Actor_AdvanceMotionTracks(o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
-    if (--o->timer2 <= 0) {
-        o->timer2 = 360 / gFrameStep;
-        request_spatial_actor_sound_bank12(o, random_number(1) % 16 + 0x48, 0);
-    }
-    if (o->unkB36 == 1 && Enemy_TakeCachedTarget(o) != 0) {
-        request_spatial_actor_sound_bank12(o, 0xE, 0);
-        Enemy_EnterAction(o, 2, 8);
-        o->enemyFlags |= 0x2000;
-    }
-    at = D_006E5548;
-    flvecRotY(&at, D_002492E0 * (f32)(s32)(u16)o->rot[1] / 65536.0f);
-    o->pos[0] = at.x + D_0071A040[o->set].x;
-    o->pos[2] = at.z + D_0071A040[o->set].z;
 }
 
 /* Chooses the zombie's next step: an attack on a target it notices, back to its spot when it is too far from it, else

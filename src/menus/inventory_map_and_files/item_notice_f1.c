@@ -1,5 +1,9 @@
 /* FILE 1 ONLY | menus > inventory map and files > item_notice_f1.c */
-/* GAME.BIN (File 1 only): the item notice functions: item name lookup, notice record fill and the on-screen lines. */
+/* GAME.BIN (File 1 only): item names and texts for the menus and notices (from the item message files, or from the
+   room's own messages for items numbered 10000 (0x2710) and up), and the two-line notice of a character asking for an
+   item. The texts are kept with every byte inverted and decoded when read (String_CopyInverted).
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -56,8 +60,11 @@ void Char_PlayVoiceStream(void *p);
 void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 color, s32 size, char *text);
 void deactivate_queued_messages_by_text(char *text);
 
-/* Looks up the name of an item number in the scene or default tables and returns it decoded in a shared buffer.
-   File 1 only. */
+/* Answers the name of item number itemId, decoded into a shared buffer (D_00723FA2; empty when there is none): items
+   from 10000 up from the scenario's room messages, the others from itmsg.dat by the item number's range (nine ranges,
+   D_006FE4E0). Its one caller prints it as the item's name in a notice. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 char *get_item_name_text(s32 itemId) {
     s32 itemNo = itemId & 0xFFFF;
     char *name = D_00723FA2;
@@ -71,6 +78,7 @@ char *get_item_name_text(s32 itemId) {
     u32 rangeBase;
 
     D_00723FA2[0] = 0;
+    /* A scenario's own item: find its row (of up to 32) in the room's messages. */
     if (itemNo >= 0x2710) {
         sceneRec = find_room_message_block(*(u8 *)&gOptions.scenario);
         if (sceneRec != NULL) {
@@ -86,6 +94,7 @@ char *get_item_name_text(s32 itemId) {
             }
         }
     } else {
+        /* Else find the item's range, then its row among the range's rows. */
         table = D_0023BFC0;
         if (table != NULL) {
             row = 0;
@@ -123,9 +132,11 @@ char *get_item_name_text(s32 itemId) {
     return D_00723FA2;
 }
 
-/* Fills an item text record from an item entry: its id, its count or position, its name and its description. Items from
-   0x2710 on belong to the room and take their text from its scene record; an item without text gets a stand-in name.
-   File 1 only. */
+/* Fills an item text record from an item entry: whose it is, its id, its place, its name and its description. Items
+   from 10000 (0x2710) up take their text from the scenario's room messages; an item without text gets a stand-in name
+   (D_0023B1A8). The item screen runs it for each item it shows. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void fill_item_cell_text(NoticeMsg *msg, NoticeInfo *out) {
     u8 *scene;
     u8 *entry;
@@ -147,6 +158,7 @@ void fill_item_cell_text(NoticeMsg *msg, NoticeInfo *out) {
     } else {
         out->fromScene = 0;
     }
+    /* A scenario's own item: its row in the room's messages (name at 0x84, text at 0x884). */
     if (out->fromScene != 0) {
         scene = find_room_message_block(*(u8 *)&gOptions.scenario);
         if (scene == NULL) {
@@ -173,6 +185,7 @@ void fill_item_cell_text(NoticeMsg *msg, NoticeInfo *out) {
         strcpy(nameBuf, (char *)row + 0x884);
         out->entry = entry;
     } else {
+        /* Else its range and row in itmsg.dat (name at 0x204, text at 0x2204 past the row's start). */
         if (D_0023BFC0 == NULL) {
             strcpy(out->name, D_0023B1A8[out->fromScene & 0xFF]);
             out->text[0] = 0;
@@ -212,13 +225,18 @@ void fill_item_cell_text(NoticeMsg *msg, NoticeInfo *out) {
         strcpy(nameBuf, (char *)D_0023BFC0 + (first << 6) + 0x2204);
         out->entry = entry;
     }
+    /* Decode both texts into the record. */
     String_CopyInverted(descBuf, out->name);
     String_CopyInverted(nameBuf, out->text);
 }
 
-/* Builds the notice lines for an item picked up by a player (the player's name and the item's name) and queues them
-   as on-screen messages.
-   File 1 only. */
+/* Shows the two-line notice of a character asking for an item, centred near the bottom of the screen (y 380 and 402,
+   letter size 20, for 90 frames), after taking away the last one: with isGuest 0, "<name>'s request" and "wants <item>"
+   (help texts 25 and 23), and the character's voice; else "<name>'s instruction" and "please use <item>" (texts 26 and
+   24). With the other language setting it is one line (D_0070DC50). Only in session mode 1, and not while func_006AC490
+   answers non-zero. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
     char itemName[256];
     char playerName[64];
@@ -240,6 +258,7 @@ void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
     if (func_006AC490() != 0) {
         return;
     }
+    /* Take the last notice's two lines off the screen. */
     if (strlen(D_00720890) != 0) {
         deactivate_queued_messages_by_text(D_00720890);
     }
@@ -249,6 +268,7 @@ void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
     D_00720890[0] = 0;
     D_00720910[0] = 0;
     itemNo = itemId;
+    /* The item's name, found as get_item_name_text does. */
     if (itemNo >= 0x2710) {
         sceneRec = find_room_message_block(*(u8 *)&gOptions.scenario);
         if (sceneRec == NULL) {
@@ -298,6 +318,7 @@ void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
         srcText = (char *)D_0023BFC0 + (first << 6) + 0x204;
     }
     String_CopyInverted(srcText, itemName);
+    /* The character's name: its own, or the name of the character it looks like. */
     if (gPlayers[slot].npcModel == 0) {
         strcpy(playerName, get_default_character_name_unchecked(gPlayers[slot].character));
     } else {
@@ -308,6 +329,7 @@ void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
             playerName[0] = 0;
         }
     }
+    /* A request: the two lines (or one), then the voice. */
     if (isGuest == 0) {
         if (gOptions.language == 0) {
             sprintf(D_00720890, D_0070DC28, playerName, get_inventory_action_help_text_unchecked(0x19));
@@ -324,6 +346,7 @@ void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
         }
         Char_PlayVoiceStream(&gPlayers[slot]);
     } else {
+        /* An instruction: the same with the other two texts, no voice. */
         if (gOptions.language == 0) {
             sprintf(D_00720890, D_0070DC28, playerName, get_inventory_action_help_text_unchecked(0x1A));
             sprintf(D_00720910, D_0070DC30, itemName, get_inventory_action_help_text_unchecked(0x18));

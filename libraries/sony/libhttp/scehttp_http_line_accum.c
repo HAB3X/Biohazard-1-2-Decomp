@@ -2,10 +2,9 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttp_http_line_accum.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c).
    getline: accumulates a header or chunk-size line across network blocks, ending at CR LF or a bare LF.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
-/* the donor headers' and sources' names for these */
-#define http_crlf crlf
 #include <ctype.h>
 #include <pthread.h>
 #include <stdio.h>
@@ -14,14 +13,18 @@
 #include <unistd.h>
 #include "nethttp/http/scehttp.h"
 
-extern const char http_crlf[3];
+extern const char crlf[3];
 
-/* Appends data to the line in *pbuf up to the first "\r\n" or bare "\n",
-   and stores in *consumed the bytes of data used. Returns 3 if the line is
-   not complete, 1 for a non-empty line, 2 for an empty one, -1 if out of
-   memory. cont: the previous block ended with '\r'.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Takes one line out of received data and adds it to the line being built. A line ends at the two end-of-line
+   characters together (carriage return then line feed, crlf), or at a line feed alone. In: `pbuf`, the line so far
+   (0 to start one); `len`, its length; `data`, `datalen`, the received data; `consumed`, where to put how much data
+   was used; `cont` ("continued"), set when the last data ended on a carriage return.
+   Out: 1 for a complete line; 2 for a complete, empty line; 3 when the data ran out before the line's end (call again
+   with more); -1 when memory ran out. read_response, process_header and hashed_recv (scehttp.c) call it for each
+   line of a server's reply.
+   Name: Sony's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c http_line_accum
 int getline(char **pbuf, int len, const char *data, int datalen, int *consumed, int cont) {
     const char *p;
@@ -30,26 +33,30 @@ int getline(char **pbuf, int len, const char *data, int datalen, int *consumed, 
     int n;
     int start = len;
 
-    if (*pbuf != 0 && cont != 0 && data[0] == http_crlf[1]) {
+    /* The line's end was split across two receives: this data starts with the line feed. The carriage return was
+       already added to the line, so the length drops by one to take it off again. */
+    if (*pbuf != 0 && cont != 0 && data[0] == crlf[1]) {
         *consumed = 1;
         len--;
         goto grow;
     }
 
+    /* Look for the line's end in the data. */
     end = data + datalen;
     for (p = data; p < end; p++) {
-        if (*p == http_crlf[0]) {
-            if (p + 1 < end && p[1] == http_crlf[1]) {
+        if (*p == crlf[0]) {
+            if (p + 1 < end && p[1] == crlf[1]) {
                 *consumed = p + 2 - data;
                 goto grow;
             }
-        } else if (*p == http_crlf[1]) {
+        } else if (*p == crlf[1]) {
             *consumed = p + 1 - data;
             goto grow;
         }
         len++;
     }
 
+    /* Not found: add all the data to the line and ask for more. */
     if (*pbuf != 0) {
         nb = xrealloc(*pbuf, len);
     } else {
@@ -63,6 +70,7 @@ int getline(char **pbuf, int len, const char *data, int datalen, int *consumed, 
     *consumed = datalen;
     return 3;
 
+/* Found: add the data up to the line's end, and finish the line with a 0. */
 grow:
     if (*pbuf != 0) {
         nb = xrealloc(*pbuf, len + 1);

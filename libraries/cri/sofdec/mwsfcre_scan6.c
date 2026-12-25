@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfcre_scan6.c */
 /* CRI Sofdec player, creation: making its Sofdec handle.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define E2053002_not_enough_work D_00220418
 #define E20010703C_mwPlyCreateSofdec_create_error D_00220438
@@ -44,9 +45,11 @@ void mwsfcre_SetupInnerPicUsrBuf(MwsfdPly *ply, void *buf, int bufsize, int offs
 void *MWSFD_Malloc(MwsfdPly *ply, int size);
 int mwsfcre_ConvBufFmtFromMwsfd(int format);
 
-/* Gets the buffers a movie player needs (stream, frame, work and file name) and creates its Sofdec handle with the
-   decoder's parameters for the movie's kind (1 audio and video, 2 video only on MPEG, 3 video only). The same code as
-   DW4's mwsfcre_CreateSfd, which also allocates the audio buffers only when the output format asks for them.
+/* Makes the movie decoder for a new player: takes all the memory it needs, fills in its settings, and creates it.
+   In: `ply`, the player; `cprm`, the settings. Out: the decoder, or 0 after an error report. A failed creation stores
+   error code -305 (the decoder could not be made); a failed error-function setting stores -303. mwPlyCreateSofdec
+   calls it when the game makes a movie player.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_CreateSfd
@@ -78,11 +81,16 @@ void *mwsfcre_CreateSfd(MwsfdPly *ply, MwsfdCreInf *cprm) {
     int fmt;
     void *sfd;
 
+    /* Step 1. Work out the size of every area. */
     mwsfcre_CalcWorkStmBuf(cprm, &sjb, &sib, &vib, &aib, &adxibuf, &adxwk);
     mwsfcre_CalcWorkFrmBuf(cprm, &rfb, &tab);
     mwsfcre_CalcWorkCtrl(cprm, &hnwksiz, &buf700siz);
     fnamesiz = mwsfcre_GetAlignMargin();
-    /* match: the sum grouped as DW4's, which orders the address registers of the size globals the original's way */
+    /* match: the sum is grouped as Digimon World 4's copy groups it; only so do the bytes match. */
+    /* Step 2. Take the areas: data areas, the ring's memory (each with 64 bytes of room to line it up), reference
+       pictures, waiting pictures, the sound player's two areas, the 2,048-byte extra-data area, the decoder's working
+       room, the 1,792-byte area mwsfcre_CalcWorkCtrl sizes (buf700; its use is not shown here), and room for a file
+       name. If any is missing, give all back. */
     cwk1 = MWSFD_Malloc(ply, sib + (vib + aib + 64));
     cwk2 = MWSFD_Malloc(ply, sjb + 64);
     rfbret = mwsfcre_MallocRfb(ply, cprm, &rfbbuf);
@@ -99,6 +107,8 @@ void *mwsfcre_CreateSfd(MwsfdPly *ply, MwsfdCreInf *cprm) {
         mwsfcre_AllFree(ply);
         return 0;
     }
+    /* Step 3. Fill in the picture decoder's sizes and the sound player's areas. "+ 63 & ~63" rounds the ring's start
+       up to the next multiple of 64 bytes. */
     mwsfd_sisjadr = ((unsigned int)cwk2 + 63) & ~63;
     mwsfcre_CalcFrmRes(cprm, &rfbWidth, &rfbHeight, &cwidth, &cheight);
     mwsfd_mpvpara.rfb_width = cwidth;
@@ -112,6 +122,8 @@ void *mwsfcre_CreateSfd(MwsfdPly *ply, MwsfdCreInf *cprm) {
     mwsfd_mpvpara.ta_adr = 0;
     mwsfd_adxtpara.buf = (char *)adxibuf_p;
     mwsfd_adxtpara.work = (char *)adxwk_p;
+    /* Step 4. Start from the ready-made settings for this kind of movie: 1, with sound; 2, a bare picture stream;
+       3, pictures without sound. The ring takes all of its memory but a 2,048-byte spare tail. */
     switch (mode) {
     case 1:
         crepara = mwsfd_sfdmps_crepara;
@@ -134,6 +146,7 @@ void *mwsfcre_CreateSfd(MwsfdPly *ply, MwsfdCreInf *cprm) {
     default:
         break;
     }
+    /* Step 5. Add the sizes and addresses worked out above. */
     crepara.unit = mwsfd_packsize;
     if (sib != 0) {
         sib = sib - sib % mwsfd_packsize;
@@ -149,6 +162,7 @@ void *mwsfcre_CreateSfd(MwsfdPly *ply, MwsfdCreInf *cprm) {
     crepara.bufFmt = (SfdBufFmt)fmt;
     crepara.work = (char *)hnwork_p;
     crepara.workSize = hnwksiz;
+    /* Step 6. Create the decoder and register the player's error function with it. */
     SFD_SetMpvParaTbl(&mwsfd_mpvpara, (int *)&rfbbuf, (int *)frmtbl);
     if (mode == 1) {
         SFD_SetAdxtPara(&mwsfd_adxtpara);
@@ -165,6 +179,7 @@ void *mwsfcre_CreateSfd(MwsfdPly *ply, MwsfdCreInf *cprm) {
         MWSFSVM_Error(E20010703D_mwPlyCreateSofdec_set_errcb);
         return 0;
     }
+    /* Step 7. Note the file-name room and set up the player's own extra-data area. */
     ply->fname = fname_p;
     ply->fnameMax = fnamesiz;
     mwsfcre_SetupInnerPicUsrBuf(ply, picusr_p, 2048, 64);

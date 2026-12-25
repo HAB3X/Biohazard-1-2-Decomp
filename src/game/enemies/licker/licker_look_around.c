@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > licker > licker_look_around.c */
-/* Licker (type 0): action 1, the idle step in which it looks around (Licker_LookAroundStep). */
+/* Licker (type 0): action 1, the idle step in which it looks around (Licker_LookAroundStep).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -23,7 +29,8 @@ void Licker_SetMotion(DrawObjFull *t, s32 motion,
 void Licker_PickIdleStep(DrawObjFull *o, s32 a);
 s32 Enemy_PickTarget(DrawObjFull *t, s32 range);
 void Licker_LeaveRestingPoseStep(DrawObjFull *t);
-/* match: empty parameter list accepts DrawObjFull * while agreeing with Thing * in reactions.c. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: empty parameter list accepts
+   DrawObjFull * while agreeing with Thing * in reactions.c. */
 void Licker_StepRandomHeadTrack();
 
 void Licker_ClearLookHistory(Actor *o);
@@ -32,11 +39,13 @@ void Licker_StepRandomHeadTrack(Person *o, s32 mode);
 
 /* Action 1, step 2. Idles for a number of motion cycles, starting a random look around every one to two seconds;
    goes for a target when one comes near, else picks another idle when the cycles are over.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Licker_LookAroundStep(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         switch (((ModeView *)o)->posture) {
         case 0:
             Licker_SetMotion(o, 2, 0.0f);
@@ -48,7 +57,7 @@ void Licker_LookAroundStep(DrawObjFull *o) {
             Licker_SetMotion(o, 3, 0.0f);
             break;
         }
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         Licker_ClearLookHistory(&o->actor);
         o->timer0 = (random_number(1) % 30 + 0x1E) / gFrameStep;
         break;

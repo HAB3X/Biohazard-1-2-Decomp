@@ -1,6 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | game > items > room items > render_or_enqueue_active_item.c */
-/* GAME.BIN: drawing the enemies. */
+/* Drawing the items lying in the room and the ones characters carry.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -31,7 +34,9 @@ extern s8 D_0048C02A[];
 extern Effect *gLastItemObj;          /* effects in use */
 extern EffectOwner gRoomItems[];
 extern DrawObjFull gPlayers[8];   /* the players */
-extern u8 D_003AEF74[];             /* match: an array, so it is not read through gp */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: an array, so it is not read
+   through gp. */
+extern u8 D_003AEF74[];
 extern Vec3 D_006D5C00[];
 
 s8 Zone_IsNearCamera(f32 *pos, s8 range);
@@ -45,9 +50,22 @@ void RoomItems_DrawAll(void);
 DrawObjFull *Npc_FindByModel(s32 n);   /* the characters after the four local players */
 #endif
 
-/* Draws the item objects (0x250-byte objects, the list from gLastItemObj): queued by camera distance, seen only while
-   their owner is, or lit by a white copy of the first light. The types named Effect here are item objects.
-   Both games. */
+/* Draws every item model in the room, once a frame (the list from gLastItemObj; the types named Effect here are item
+   objects). Nothing is drawn while D_0048C02A[0] is set.
+
+   Pieces: make a white copy of the first scene light; then for each item that is in use and visible:
+   - an item type with flag 0x04000000 is drawn later, in order of its distance from the camera, by RoomItem_DrawLit;
+   - an item a character carries (flag 0x20000) is drawn in its holder's fade colour (renderer state 0x67);
+   - any other item is drawn as it is, lit by the white light pointed along its D_006D5C00 direction when it has flag
+     0x1000.
+   Then the scene's normal light is put back.
+
+   How the games differ: File 1 draws a carried item when its holder is the player in D_003AEF74[0] or is not near the
+   camera, and draws an NPC's always; File 2 draws it only while its holder (player or NPC) is in use and drawn.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void RoomItems_DrawAll(void) {
     Light l;
     Effect *e;

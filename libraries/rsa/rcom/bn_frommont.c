@@ -3,12 +3,21 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_frommont.c). bn_from_montgomery_words: the
    Montgomery reduction of RCOM on word arrays. r (2 * nl words, a * b) is reduced in place with the modulus np and n0,
    carrying one word across the steps; the result goes to rp, minus np when it is not smaller.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
 #include "ssl/crypto/bn/bn_lcl_2.h"
 
+/* Takes a number out of "Montgomery form", working on the raw pieces. (Montgomery form is a way of holding numbers
+   that makes repeated multiply-and-take-remainder sums much faster.) In: `rp`, where the answer goes; `r`, the number
+   (twice the modulus's pieces long), changed in place; `np`, the modulus; `nl`, how many 64-bit pieces it has; `n0`,
+   the helper value BN_MONT_CTX_set_word worked out.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. The power sums and
+   BN_mod_mul_montgomery call it at each step, while the game sets up a secure connection to the online servers.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_frommont.c bn_from_montgomery_words
 void bn_from_montgomery_words(rp, r, np, nl, n0) BN_ULONG *rp, *r, *np;
 int nl;

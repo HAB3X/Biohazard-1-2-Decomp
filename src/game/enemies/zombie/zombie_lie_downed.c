@@ -6,17 +6,20 @@
 
 /* Action 4, lying down: starts the motion, counts its timers down (starting action 4 again once the room's owner
    allows it) and, at step 3, refills its health and goes back to its saved state.
-   Both games. */
+   Runs every frame it is in action 4 (Zombie_Downed), step 0.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_LieDowned(Thing *t) {
-    t->enemyFlags |= 0x201;
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->moveFlags = 4;
     if (t->hp <= 0) {
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
     gEnemySets[t->set].dead &= 0xF7;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->posture = 2;
         Enemy_ForgetTargets(t);
         if (t->act[3] != 0) {
@@ -24,7 +27,7 @@ void Zombie_LieDowned(Thing *t) {
         } else {
             Zombie_SetMotion(t, VER(0x32, 0x12), 0);
         }
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         if (t->hp <= 0) {
             t->act[2] = 3;
         }
@@ -35,13 +38,13 @@ void Zombie_LieDowned(Thing *t) {
         }
         if (Enemy_IsRunByThisMachine(t) && t->timer1 < 0) {
             gEnemySets[t->set].dead = 0;
-            Enemy_EnterAction(t, 4, 1);
+            Enemy_EnterAction(t, 4, 1); /* to Zombie_GetUpPoseA */
         } else {
             if (--t->timer0 < 0) {
                 t->act[2] = 2;
             }
         }
-        Actor_AdvanceMotionTracks(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         return;
     case 2:
         if (t->timer1 >= 0) {
@@ -62,7 +65,7 @@ void Zombie_LieDowned(Thing *t) {
         if (Enemy_IsRunByThisMachine(t)) {
             if (t->timer1 < 0) {
                 gEnemySets[t->set].dead = 0;
-                Enemy_EnterAction(t, 4, 1);
+                Enemy_EnterAction(t, 4, 1); /* to Zombie_GetUpPoseA */
                 break;
             }
         }
@@ -86,7 +89,7 @@ void Zombie_LieDowned(Thing *t) {
                 Enemy_SetEventCode(t, 3);
             }
         }
-        Actor_AdvanceMotionTracks(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 5:
         t->act[2] = 3;

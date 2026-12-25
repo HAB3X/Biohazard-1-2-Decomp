@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > ber_item_items_recalc_length.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_item.c).
    BER_ITEMS_recalc_length: recomputes the content and header lengths of a BER item tree and returns the total.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define ber_len_of_len ber_header_len
@@ -12,12 +13,16 @@
 
 int ber_len_of_len(BER_ITEM *item);
 
-/* Recomputes the BER lengths of the tree rooted at root, walking it without recursion: down to the
- * first child, across to the next sibling, up to the parent (goingUp tells from where the walk came).
- * A constructed item (or one with a prefix byte) starts its length at 1 or 0 and goes down; the
- * others add their content and header length to the parent, or to the total at the root.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Works out the lengths of every item in a tree again, from the bottom up, walking the tree without calling itself:
+   a container's length is the sum of its children's headers and contents. Out: the length of the whole tree in
+   bytes.
+   The marks: flags 0x8, the item is written as it is (its header counts as 0 bytes); flags 0x20 (a container) or
+   0x04, the item holds child items; state 0x4, the item keeps its first content byte apart, which counts 1; state
+   0x8, the length needs working out (cleared here: 0xf7 keeps every other mark).
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. OP_CTX_encode calls it while
+   the online security code packs a certificate request or key.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/ber_item.c BER_ITEMS_recalc_length
 unsigned long BER_ITEMS_recalc_length(BER_ITEM *root) {
     BER_ITEM *cur;
@@ -30,6 +35,7 @@ unsigned long BER_ITEMS_recalc_length(BER_ITEM *root) {
     cur = root;
 
     for (;;) {
+        /* Coming down to an item with children: start its length again (1 for a kept-apart first byte) and go down. */
         if (!goingUp) {
             if (!(cur->flags & 0x8)) {
                 if ((cur->flags & 0x20) || (cur->flags & 0x4)) {
@@ -47,6 +53,8 @@ unsigned long BER_ITEMS_recalc_length(BER_ITEM *root) {
             }
         }
 
+        /* The item is complete: work out its header's size, mark its length done, and add both to its parent (or to
+           the total, for the root). */
         if (cur->flags & 0x8) {
             cur->lenOfLen = 0;
         } else {
@@ -60,6 +68,7 @@ unsigned long BER_ITEMS_recalc_length(BER_ITEM *root) {
             totalLen += cur->len + cur->lenOfLen;
         }
 
+        /* On to the next neighbour, or back up to the parent. */
         saved = cur;
         if (cur->next != 0) {
             goingUp = 0;

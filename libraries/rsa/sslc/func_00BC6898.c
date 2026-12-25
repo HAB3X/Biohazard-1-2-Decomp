@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BC6898.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: RSA_set.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC6898.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -19,6 +20,9 @@ typedef struct {
 
 s32 R_EITEMS_add(s32, M2C_UNK, s32, M2C_UNK, s32, s32, M2C_UNK);
 
+/* Stores one part of an RSA key in the record's list of named values. Out: 1 when stored.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC6898.c func_00BC6898
 s32 RSA_set(void *rsa, s32 id, s32 data, s32 length) {
     return R_EITEMS_add(((RsaKey *)rsa)->eitems, 0x10, id, 0, data, length, 0x12) == 0;

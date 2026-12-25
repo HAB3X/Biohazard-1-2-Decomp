@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfsst.c */
 /* CRI Sofdec player: an input stream of its own (SST), run through a table of functions that can be installed.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsst.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #ifdef VERSION_F2   /* File 2's names for these */
 #define mwsfd_input_cb_tbl mwsstmng
@@ -17,10 +18,10 @@ typedef struct MwsfdInputCbTbl {
     void (*start)(int hn, SfdSj *sj);                          /* 20 */
     void (*stop)(int hn);                                      /* 24 */
     int (*getStat)(int hn);                                    /* 28 */
-    void (*func32)(int hn, int a, int b);                      /* 32 */
+    void (*func32)(int hn, int a, int b);                      /* 32: MWSST_GetTime calls it */
     void (*pause)(int hn, int sw);                             /* 36 */
-    void (*func40)(int hn, int arg);                           /* 40 */
-    int (*func44)(int hn);                                     /* 44 */
+    void (*func40)(int hn, int arg);                           /* 40: MWSST_SetOutVol calls it */
+    int (*func44)(int hn);                                     /* 44: MWSST_GetOutVol calls it */
 } MwsfdInputCbTbl;
 
 typedef struct MwsfdInputCb {
@@ -37,7 +38,10 @@ void MWSFD_SetSstCh(MwsfdPly *ply, int stmNo);
 int MWSST_CalcAdxWorkSize(int *size0, int *size1, int *size2);
 int MWSST_CalcAixWorkSize(int *size0, int *size1, int *size2);
 
-/* The work memory the input stream needs, with the smaller buffers.
+/* Gives the work memory, in bytes, the add-on sound-track player needs with its smaller areas. (The add-on player is
+   an extra sound player a game can plug in to play a movie's sound from its own stream; it plays no part in what you
+   hear in these games, see MWSST_Init.) No code in either game calls it.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_CalcWorkAlt
@@ -47,7 +51,9 @@ int MWSST_CalcWorkAlt(void) {
     return MWSST_CalcAdxWorkSize(&size0, &size1, &size2);
 }
 
-/* The work memory the input stream needs, with the larger buffers.
+/* Gives the work memory, in bytes, the add-on sound-track player needs with its larger areas (the sizes are at
+   MWSST_CalcAixWorkSize). No code in either game calls it.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_CalcWorkLarge
@@ -57,7 +63,10 @@ int MWSST_CalcWorkLarge(void) {
     return MWSST_CalcAixWorkSize(&size0, &size1, &size2);
 }
 
-/* The larger sizes: the stream's work, its ring buffer and the ring's extra part; returns their sum.
+/* Gives the larger set of sizes for the add-on sound-track player, in bytes: its own working room (0x6952C, 431,404
+   bytes), its input ring (0x13C68, 81,000 bytes: memory its data runs through round and round) and the ring's spare
+   tail (0x2000, 8,192 bytes kept after the ring's end). Out: their sum. MWSST_CalcWorkLarge calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_CalcAixWorkSize
@@ -68,7 +77,8 @@ int MWSST_CalcAixWorkSize(int *size0, int *size1, int *size2) {
     return *size0 + *size1 + *size2;
 }
 
-/* Changes the video stream the input is played as.
+/* Changes which of the movie's sound tracks the add-on sound-track player plays. No code in either game calls it.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_SetStmNo
@@ -76,7 +86,11 @@ void MWSST_SetStmNo(MwsfdPly *ply, int stmNo) {
     MWSFD_SetSstCh(ply, stmNo);
 }
 
-/* Runs the table's init, on the first call only.
+/* Starts the add-on sound-track player through its table, on the first call only. The add-on sound-track player is
+   reached through a table of functions that a game installs only if it wants it. No code in either game installs that
+   table (mwsfd_SetInputCbTbl is never called), so in both games it does nothing. MWSST_Create calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in mwsfsst_f2.c.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_Init
@@ -92,7 +106,10 @@ void MWSST_Init(void) {
     }
 }
 
-/* Runs the table's finish when the last init is undone.
+/* Shuts the add-on sound-track player down through its table, when the last user is done. No code in either game
+   installs that table (mwsfd_SetInputCbTbl is never called), so in both games it does nothing. MWSST_Destroy calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in mwsfsst_f2.c.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_Finish
@@ -105,7 +122,10 @@ void MWSST_Finish(void) {
     }
 }
 
-/* Asks the table how much work memory the stream needs, in three sizes and in all; 0 without a table.
+/* Asks the add-on's table how much work memory, in bytes, a sound-track player needs, as three sizes and their sum;
+   0 when no table is installed, which is always so in these games. MWSST_Create calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in mwsfsst_f2.c.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_CalcWorkSize
@@ -119,7 +139,10 @@ int MWSST_CalcWorkSize(int *size0, int *size1, int *size2) {
     return total;
 }
 
-/* Creates the stream in the work memory and returns its handle; 0 without a table.
+/* Makes the add-on's sound-track player in the work memory, through its table. Out: its record, or 0 when no table
+   is installed, which is always so in these games. MWSST_Create calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in mwsfsst_f2.c.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_CreateCoreHn
@@ -133,7 +156,10 @@ int MWSST_CreateCoreHn(char *work, int size) {
     return hn;
 }
 
-/* Frees the stream.
+/* Frees the add-on's sound-track player, through its table. No code in either game installs that table
+   (mwsfd_SetInputCbTbl is never called), so in both games it does nothing. MWSST_Destroy calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in mwsfsst_f2.c.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_DestroyCoreHn
@@ -145,9 +171,13 @@ void MWSST_DestroyCoreHn(int hn) {
     }
 }
 
-/* Starts the stream into its stream joint, when it is active. */
-/* match: here and below the handle is read before the table is checked, as in the game (the load sits in the first
-   branch's delay slot).
+/* Starts the add-on sound-track player on its pipe (its queue of bytes), if a movie player has one. Here and in the
+   functions below, the player's add-on record is read before the table is checked, as the game's own code does. No code
+   in either game installs that table (mwsfd_SetInputCbTbl is never called), so in both games it does nothing.
+   mw_sfd_start_ex calls it each time a movie starts.
+   match: only this order (read first, then check) rebuilds the game's exact machine code.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in mwsfsst_f2.c.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c mwsst_Start
@@ -167,7 +197,10 @@ void mwsst_Start(MwsfdSst *sst) {
     }
 }
 
-/* Stops the stream, when it is active.
+/* Stops the add-on sound-track player, if a movie player has one. No code in either game installs that table
+   (mwsfd_SetInputCbTbl is never called), so in both games it does nothing. mwSfdStopDec and MWSST_Destroy call it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in mwsfsst_f2.c.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_Stop
@@ -185,7 +218,10 @@ void MWSST_Stop(MwsfdSst *sst) {
     }
 }
 
-/* The stream's state; 0 when it is not active.
+/* Gives the add-on sound-track player's state; 0 when there is none, which is always so in these games. The movie
+   library's regular job asks it while a movie starts and plays (mwSfdExecDecSvrHndl, mwsfsvr_SyncStartSst).
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in mwsfsst_f2.c.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c mwsst_GetStat
@@ -205,7 +241,10 @@ int mwsst_GetStat(MwsfdSst *sst) {
     return stat;
 }
 
-/* Calls the table's function at offset 32 with two values, when the stream is active.
+/* Asks the add-on sound-track player for its playing time, if there is one (the table's entry at 32 gets `a` and `b`,
+   which by CRI's name are where the time and its unit go). No code in either game calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in mwsfsst_f2.c.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_GetTime
@@ -222,7 +261,11 @@ void MWSST_GetTime(MwsfdSst *sst, int a, int b) {
     }
 }
 
-/* Pauses the stream or lets it go on, when it is active.
+/* Pauses (`sw` 1) the add-on sound-track player or lets it carry on (0), if there is one. No code in either game
+   installs that table (mwsfd_SetInputCbTbl is never called), so in both games it does nothing. It runs whenever a movie
+   is paused or starts (mwSfdPause, mw_sfd_start_ex and the library's regular job).
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in mwsfsst_f2.c.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c mwsst_Pause
@@ -240,7 +283,9 @@ void mwsst_Pause(MwsfdSst *sst, int sw) {
     }
 }
 
-/* Calls the table's function at offset 40 with one value, when the stream is active.
+/* Sets the add-on sound-track player's volume, if there is one (passed on as it comes; the add-on player would count
+   it). No code in either game calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_SetOutVol
@@ -258,7 +303,9 @@ void MWSST_SetOutVol(MwsfdSst *sst, int arg) {
     }
 }
 
-/* Calls the table's function at offset 44 and returns its result; 0 when the stream is not active.
+/* Gives the add-on sound-track player's volume; 0 when there is none. No code in either game calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in mwsfsst_2_f2.c.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_GetOutVol
@@ -278,7 +325,10 @@ int MWSST_GetOutVol(MwsfdSst *sst) {
     return result;
 }
 
-/* Stops and frees the stream and its stream joint.
+/* Stops and frees a movie player's add-on sound-track player and its pipe, after letting the decoding job come to
+   rest. mwSfdDestroy calls it when the game removes a movie player; with no add-on installed it does nothing.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in mwsfsst_f2.c.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_Destroy
@@ -303,7 +353,10 @@ void MWSST_Destroy(MwsfdSst *sst) {
     }
 }
 
-/* The record that holds the function table and its init count.
+/* Gives the record that holds the add-on's function table and its count of users. MWSST_Init and MWSST_Finish ask
+   it.
+   Name: from Digimon World 4's decomp.
+   How the games differ: File 2 also has its own copy in mwsfsst_f2.c.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c mwsst_GetCb
@@ -311,7 +364,10 @@ MwsfdInputCb *mwsst_GetCb(void) {
     return &mwsfd_input_cb_tbl;
 }
 
-/* The installed function table, or 0.
+/* Gives the add-on's installed function table, or 0 when the game installed none (always 0 in these games). Every
+   add-on function above asks it first.
+   Name: from Digimon World 4's decomp.
+   How the games differ: File 2 also has its own copy in mwsfsst_f2.c.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c mwsst_GetCbTbl
@@ -319,7 +375,8 @@ MwsfdInputCbTbl *mwsst_GetCbTbl(void) {
     return mwsfd_input_cb_tbl.tbl;
 }
 
-/* Installs the function table.
+/* Installs the add-on sound-track player's function table. No code in either game calls it, so the table stays 0.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c mwsfd_SetInputCbTbl
@@ -327,7 +384,10 @@ void mwsfd_SetInputCbTbl(MwsfdInputCbTbl *tbl) {
     mwsfd_input_cb_tbl.tbl = tbl;
 }
 
-/* Whether a table is installed and the stream exists and has a handle.
+/* Says whether a movie player has a working add-on sound-track player: a table is installed, and the player was made
+   and has its record. Out: 1 when it has (never, in these games). Every add-on function above asks it first.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in mwsfsst_f2.c.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_IsEnable

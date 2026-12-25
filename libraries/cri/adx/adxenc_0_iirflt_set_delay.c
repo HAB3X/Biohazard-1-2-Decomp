@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxenc_0_iirflt_set_delay.c */
 /* CRI ADX encoder: the history of the decoding filter.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
 typedef struct IirFilt {
     signed char used;   /* 0x00 */
@@ -13,7 +15,9 @@ typedef struct IirFilt {
     short d1;           /* 0x0a */
 } IirFilt;
 
-/* Sets the last two samples, the newest first.
+/* Sets a rebuild worker's last two values, the newest first.
+   adxsje_calc_rsig calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_set_delay

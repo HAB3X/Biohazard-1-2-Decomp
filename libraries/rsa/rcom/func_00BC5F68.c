@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > func_00BC5F68.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
    R_rand_meth_sha1: the SHA-1 based random generator, set up and reseeded on first use.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the shared headers below still use these donor placeholders */
 #define D_00C3F208 D_007186C8
@@ -15,6 +16,9 @@ extern PalRandomState D_007186C8;
 
 extern HttpsByteSource md_rand_sha1;
 
+/* Gives the library's random-byte method built on the SHA-1 fingerprint sum, setting it up on first use.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC5F68.c func_00BC5F68
 HttpsByteSource *R_rand_meth_sha1(s32 argument) {
     if (!(D_007186C8.flags & 2)) {

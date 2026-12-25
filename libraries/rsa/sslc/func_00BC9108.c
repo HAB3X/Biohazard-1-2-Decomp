@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    client_finished: builds and sends the SSL 2 CLIENT-FINISHED message, which echoes the connection identifier.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC9108.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef unsigned int size_t;
 
@@ -36,6 +37,10 @@ typedef struct ssl2_ctx_st {
 
 extern int ssl2_do_write(SSL *s);
 
+/* SSL 2: sends the client's closing message of the opening exchange, which carries the connection number the server
+   sent.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC9108.c func_00BC9108
 int client_finished(SSL *s) {
     unsigned char *p;

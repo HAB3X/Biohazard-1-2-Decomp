@@ -3,7 +3,9 @@
 
    Mostly from Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/browser_urls.c.
 
-   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/html_parse.c. */
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/html_parse.c.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 #include "capcom/common_9.h"
 #include "capcom/browser.h"
 #include "capcom/lobby_globals.h"
@@ -22,8 +24,11 @@ void rescache_alloc_load_variantB(s32 id, s32 work);
 #pragma push
 /* match: the function below comes out at optimisation level 4 only. */
 #pragma optimization_level 4
-/* Releases the cached textures the page holds.
-   File 1 JP/US + File 2 only. */
+/* release_page_textures: throws away the pictures the lobby's web page was using, when the page is left, so their
+   memory is free for the next page.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void release_page_textures(void) {
     s32 i;
 
@@ -38,8 +43,11 @@ void release_page_textures(void) {
 
 #pragma pop
 
-/* Page texture i, or -1 when there is no such one.
-   File 1 JP/US + File 2 only. */
+/* PageTex_Get: gives one of the page's loaded pictures by its place in the list. In: i, the place. Out: the
+   picture's number; -1 when there is no picture at that place.
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 u32 PageTex_Get(s8 i) {
     if (i < 0 || gBrowserWork->pageTexCount <= i) {
         return -1;
@@ -47,8 +55,12 @@ u32 PageTex_Get(s8 i) {
     return gBrowserWork->pageTex[i];
 }
 
-/* Decodes the picture name into the work buffer and files it as the next page texture (up to 0x80), kind 0 or 1.
-   File 1 JP/US + File 2 only. */
+/* PageTex_Add: loads a picture from the disc for the lobby's web page viewer and adds it to the page's list (128 at
+   most; a full list ignores the request). In: name, the picture's file; kind, 0 or 1, which of two ways of loading
+   to use. The picture is kept under number 0x5000 plus its place in the list.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void PageTex_Add(char *name, s32 kind) {
     s32 work;
     u32 tex;
@@ -70,8 +82,12 @@ void PageTex_Add(char *name, s32 kind) {
     }
 }
 
-/* Loads the browser's own pictures: the pair every page needs (mode 1 or 2), or one of the two further sets.
-   File 1 JP/US + File 2 only. */
+/* load_browser_static_graphics: loads the web page viewer's own pictures. In: mode: 1 or 2, the two "now connecting"
+   pictures (both modes load the same two; the code has two cases for them); 3, the viewer's skin (gPathBrowserSkin,
+   the look of its window); 4, the pointer highlight (gPathBrowserFocus) and the frame (gPathBrowserFrame).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void load_browser_static_graphics(s32 mode) {
     switch (mode) {
     case 1:

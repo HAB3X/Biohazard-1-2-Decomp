@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > evp_key.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_key.c).
    The default passphrase prompt: setting and reading it.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/evp/evp_key.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -75,9 +76,9 @@ extern char prompt_string[80];
 #ifdef NO_DES
 #endif
 
-/* should be init to zeros.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Sets the text shown when the library asks for a password; nothing clears it.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_key.c EVP_set_pw_prompt
 void EVP_set_pw_prompt(prompt) char *prompt;
 {
@@ -88,6 +89,9 @@ void EVP_set_pw_prompt(prompt) char *prompt;
     }
 }
 
+/* Gives the text shown when the library asks for a password, or nothing when none is set.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_key.c EVP_get_pw_prompt
 char *EVP_get_pw_prompt() {
     if (prompt_string[0] == '\0') {

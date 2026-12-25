@@ -1,60 +1,52 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* BOTH GAMES | libraries > sony > libusbkb > usbkb_7.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/usbkb/usbkb_7.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here. The keyboard record is in include/sdk/libusbkb.h.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
-typedef struct { char pad[0x10]; unsigned short s10; unsigned short buf[4]; char pad2[2]; int wr; int rd; int count; } Q223C00;
+#include "sdk/libusbkb.h"
 
-typedef struct { int f0; int f4; int f8; int fc; Q223C00 q; } E223C00;
-
-extern E223C00* D_00322784;
-
-/* Takes the oldest key out of a keyboard's queue of keys waiting to repeat. In: `i`, which keyboard; `out`, where to
-   put the key. Out: 0 when a key was taken, -1 when the queue is empty.
+/* Takes the oldest key out of a keyboard's queue of keys waiting to be reported again (key repeat). The key reading
+   (SetResult_Read) calls it when the driver has nothing new. In: `i`, which keyboard; `out`, where to put the key.
+   Out: 0 when a key was taken, -1 when the queue is empty. Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_7.c pop_repbuf
 int pop_repbuf(int i, unsigned short* out)  {
-    Q223C00* q = &D_00322784[i].q;
-    if (q->count <= 0) return -1;
-    *out = q->buf[q->rd++];
-    if (q->rd >= 4) q->rd = 0;
-    q->count--;
+    UsbKbRepeat* q = &USBKB_dev[i].repeat;
+    if (q->queued <= 0) return -1;
+    /* The queue holds four keys: after the last place, the next comes from the first again. */
+    *out = q->queue[q->queueOut++];
+    if (q->queueOut >= 4) q->queueOut = 0;
+    q->queued--;
     return 0;
 }
 
-typedef struct { int a,mode,table; char pad[44]; } Map3C68;
-
-#if 0 /* merge_units */
-
-extern Map3C68 *D_00322784;
-
-#endif /* merge_units */
-#define D_00322784 (*(Map3C68 **)&D_00322784) /* merge_units */
-
 extern unsigned short sceUsbKbCnvRawCode(int,unsigned char,unsigned char,unsigned short);
 
-/* Copies a list of keys, turning each raw key number into its character when the keyboard is set to give characters.
-   In: `map`, which keyboard; `a`, `b`, the held modifier keys and the lock lights; `count`, the most keys to copy;
-   `src`, the keys; `dst`, where to put them. Out: how many were copied.
+/* Copies a list of keys, turning each raw key number into its character when the keyboard is set to give characters
+   (its code type, sceUsbKbSetCodeType). The key reading (SetResult_Read) calls it for each report. In: `kb`, which
+   keyboard; `mods`, the held modifier keys; `locks`, the lock lights; `count`, the most keys; `src`, the keys; `dst`,
+   where to put them. Out: how many were copied (the copy stops at the first 0). Name: from Monster Hunter's symbol
+   list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_7.c cnv_keycode
-int cnv_keycode(int map,unsigned char a,unsigned char b,int count,unsigned short *src,unsigned short *dst)
+int cnv_keycode(int kb,unsigned char mods,unsigned char locks,int count,unsigned short *src,unsigned short *dst)
 {
- Map3C68 *p=&D_00322784[map];
+ UsbKbDev *p=&USBKB_dev[kb];
  int n=0,i;
- switch(p->mode){
+ switch(p->codetype){
+ /* Code type 0: copy the raw key numbers as they are. */
  case 0:
   for(i=0;i<count && src[i];i++)dst[i]=src[i];
   n=i;break;
+ /* Code type 1: turn each into its character, with the keyboard's layout table. */
  case 1:
-  for(i=0;i<count && src[i];i++)dst[i]=sceUsbKbCnvRawCode(p->table,a,b,src[i]);
+  for(i=0;i<count && src[i];i++)dst[i]=sceUsbKbCnvRawCode(p->arrange,mods,locks,src[i]);
   n=i;break;
  }
  return n;
 }
-#undef D_00322784 /* merge_units */

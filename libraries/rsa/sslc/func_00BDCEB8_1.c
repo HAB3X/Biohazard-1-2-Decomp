@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_get_notAfter_buf: prints a certificate's end time into a buffer.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDCEB8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -19,6 +20,10 @@ s32 ASN1_UTCTIME_print(s32, s32);
 
 s32 X509_get_notAfter(s32);
 
+/* Writes the date a certificate stops being valid into the caller's memory in a readable form. Out: that memory, or
+   nothing on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDCEB8.c func_00BDCEB8
 s8 *X509_get_notAfter_buf(s32 cert, s8 *buffer, s32 size) {
     s32 bio;

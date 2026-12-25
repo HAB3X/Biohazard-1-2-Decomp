@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > err > err_getst.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (err_getst.c).
    The hash and compare functions of the per-thread error table.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/err/err.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -83,6 +84,9 @@ int pid_cmp();
 
 #endif
 
+/* Works out the look-up number of an error list from its job's number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/err/err_getst.c pid_hash
 unsigned long pid_hash(a)
 ERR_STATE *a;
@@ -90,6 +94,9 @@ ERR_STATE *a;
     return (a->pid * 13);
 }
 
+/* Compares two error lists by their jobs' numbers.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/err/err_getst.c pid_cmp
 int pid_cmp(a, b)
 ERR_STATE *a, *b;

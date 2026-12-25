@@ -1,13 +1,18 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > input and focus > back_forward_and_reload.c */
-/* NETWK.BIN: the player's way round the page (the focus moved by the pad, the stick and the arrow keys), back,
-   forward and reload.
+/* NETWK.BIN: how the player gets round a lobby web page (the lobby's screens are small web pages the game draws
+   itself): the focus (the page object chosen now, a link or a button) moved by the pad, the stick and the arrow keys;
+   scrolling; dragging a scroll bar; and back, forward and reload. Places and sizes are in screen pixels (the screen is
+   640 by 448).
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/page_focus.c and src/lobby/page_input.c.
 
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
    LICENSES/borrowed-mh1.txt): src/lobby/f/lb_z57.c.
 
-   The names are those projects'; a #define gives the one the game's symbol lists use. */
+   The names are those projects'; a #define gives the one the game's symbol lists use.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #define Browser_GoBack historyBack
 #define Browser_ScrollBy ScrollXY
 
@@ -25,14 +30,26 @@
 /* page object number i (NetBrowserWork.pageObj holds them as words) */
 #define PAGE_OBJ(i) ((BrowserObj *)gBrowserWork->pageObj[i])
 
-/* The page's pad, stick and keys, each frame. On a page with the pointer (PAGE_STYLE_POINTER), or with the stick at
-   rest, the left stick moves the pointer (in File 2 kept inside an open list). Otherwise the stick, the pad's
-   directions and the USB keyboard's arrows move the focus to the next or the previous object that can be chosen
-   (PageObj_Activate), wrapping round on a page without the pointer; held, they repeat every 8 frames (stickRepeat).
-   File 2 also moves an open list's cursor (Select_Down, Select_Up), and has Tab for the next object, Esc or cancel to
-   close the list, and Page Up and Page Down to scroll it; File 1 has none of these, and a move there lets go of the
-   page object in use (activeObj).
-   File 1 JP/US + File 2 only. */
+/* Moves the pointer or the focus on a lobby web page. Runs every frame while a page is up; you see the pointer glide or
+   the highlight jump from link to link. Name: from Monster Hunter 2's decomp.
+     Step map: 1  the left stick moves the pointer, on a page with the pointer or with the stick at rest (File 2 keeps
+     it inside an
+        open list)
+     2  on a page without the pointer, the stick moves the focus: to the next object for directions 2 to 9 (right and
+        down), to the previous one for the rest; held, it repeats every 8 frames
+     3  the arrow keys, then the pad's directions, do the same; "next:" and "prev:" find the next or previous object
+     that
+        can be chosen (PageObj_Activate)
+     4  nothing pressed: note the stick as let go and clear the repeat count
+   The pointer's speed by the stick's tilt (0 to 3): 0, 2, 8 and 12 pixels a frame (D_005E1A50). The stick's direction
+   is one of 16 (0 up, 4 right, 8 down, 12 left).
+
+   How the games differ: File 2 also moves an open list's cursor (Select_Down, Select_Up), and has Tab for the next
+   object, Esc or cancel to close the list, and Page Up and Page Down to scroll it 9 rows. File 1 has none of these, and
+   any move there lets go of the page object in use (activeObj).
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 Page_Navigate (mh2-decomp, CC0): src/lobby/page_focus.c
 void Page_Navigate(void) {
     StickSpeeds speed;
@@ -50,14 +67,19 @@ void Page_Navigate(void) {
 #endif
 
     speed = D_005E1A50;
+    /* Do nothing while a new page is being asked for (unless the page hides its message icon). */
     if (gBrowserState->page == PAGE_LOAD_REQUESTED && (gBrowserState->style & PAGE_STYLE_NO_MSG_ICON) >> 9 == 0) {
         return;
     }
+    /* Step 1: move the pointer by the stick: its direction turned into an angle (16 steps make a full turn), its speed
+       taken from its tilt. */
     if ((gBrowserState->style & PAGE_STYLE_POINTER) || gBrowserWork->stickTilt == 0) {
         angle = 3.1415927f * (u32)gBrowserWork->stickDir / 8.0f;
         gBrowserSub->cursorX += (s16)(speed.v[gBrowserWork->stickTilt] * sinf(angle));
         gBrowserSub->cursorY -= (s16)(speed.v[gBrowserWork->stickTilt] * cosf(angle));
 #ifdef VERSION_F2
+        /* File 2: an open list keeps the pointer inside it: 10 pixels in from its sides, and over its rows (up to 10
+           rows of 18 pixels) above or below the list's box. */
         if (gBrowserSub->listCount > 0) {
             /* match: the open list's object is read as the array's address plus the byte offset: indexed as
                pageObj[activeObj], the compiler adds the array's offset at another point than the game's code does */
@@ -87,6 +109,8 @@ void Page_Navigate(void) {
         }
 #endif
     }
+    /* Step 2: the stick moves the focus. "First" is set when the stick was at rest last frame, so the first push moves
+       at once. */
     if (!(gBrowserState->style & PAGE_STYLE_POINTER) && gBrowserWork->stickTilt != 0) {
         if (gBrowserWork->stickReleased == 1) {
             gBrowserWork->stickFirst = 1;
@@ -95,6 +119,8 @@ void Page_Navigate(void) {
         }
         gBrowserWork->stickReleased = 0;
         i = gBrowserWork->stickDir;
+        /* Directions 2 to 9 (right and down): the next object, then every 8 frames while held. The count is reset past
+           1000 so it never runs over. */
         if (i >= 2 && i < 10) {
 #ifndef VERSION_F2
             gBrowserSub->activeObj = 0;
@@ -107,6 +133,7 @@ void Page_Navigate(void) {
                 goto next;
             }
         } else if ((i >= 10 && i <= 15) || (i >= 0 && i < 2)) {
+            /* Directions 10 to 15 and 0 to 1 (left and up): the previous object. */
 #ifndef VERSION_F2
             gBrowserSub->activeObj = 0;
 #endif
@@ -119,7 +146,9 @@ void Page_Navigate(void) {
             }
         }
 #ifdef VERSION_F2
-    } else if (D_003226C0.keys[0] == USB_KEY_ESCAPE && gBrowserSub->listCount > 0) {
+    } else if (gUsbKbLastRead.keys[0] == USB_KEY_ESCAPE && gBrowserSub->listCount > 0) {
+        /* File 2: Esc closes an open list; Tab goes to the next object; Page Up and Page Down move an open list by 9
+           rows. */
         close_open_select_list();
     } else if (lpSKey->usbKey == USB_KEY_TAB && gBrowserSub->listCount == 0) {
         goto next;
@@ -134,12 +163,14 @@ void Page_Navigate(void) {
             gBrowserSub->listTop += DROPLIST_ROWS - 1;
         }
 #endif
-    } else if (D_003226C0.keys[0] >= USB_KEY_RIGHT && D_003226C0.keys[0] < USB_KEY_UP + 1) {
+    } else if (gUsbKbLastRead.keys[0] >= USB_KEY_RIGHT && gUsbKbLastRead.keys[0] < USB_KEY_UP + 1) {
+        /* Step 3: the arrow keys. Down and right go to the next object, up and left to the previous one; a key pressed
+           this frame moves at once, a held one every 8 frames. File 2 moves an open list's cursor instead. */
 #ifndef VERSION_F2
         gBrowserWork->stickReleased = 1;
         gBrowserSub->activeObj = 0;
 #endif
-        switch (D_003226C0.keys[0]) {
+        switch (gUsbKbLastRead.keys[0]) {
         case USB_KEY_DOWN:
         case USB_KEY_RIGHT:
 #ifdef VERSION_F2
@@ -185,9 +216,11 @@ void Page_Navigate(void) {
         }
 #ifdef VERSION_F2
     } else if (((pressed = gBrowserWork->padPressed) & BROWSER_PAD_CANCEL) && gBrowserSub->listCount > 0) {
+        /* File 2: cancel closes an open list. */
         close_open_select_list();
 #endif
     } else if (((held = gBrowserWork->padHeld) & BROWSER_PAD_RIGHT) || (held & BROWSER_PAD_DOWN)) {
+        /* The pad's right or down: the next object (File 2: an open list's next row). */
 #ifdef VERSION_F2
         if (((pressed & BROWSER_PAD_RIGHT) || (pressed & BROWSER_PAD_DOWN)) && gBrowserSub->listCount > 0) {
         down:
@@ -209,6 +242,8 @@ void Page_Navigate(void) {
                 return;
             }
 #endif
+        /* Find the next object that can be chosen. At the end of the page's objects, a page with the pointer stays
+           where it is; a page without it starts again from the first object. */
         next:
             for (i = gBrowserWork->focus + 1; i < PAGE_OBJ_COUNT; i++) {
                 if (PAGE_OBJ(i) == NULL || PAGE_OBJ(i)->active == 0) {
@@ -234,6 +269,7 @@ void Page_Navigate(void) {
             }
         }
     } else if ((held & BROWSER_PAD_LEFT) || (held & BROWSER_PAD_UP)) {
+        /* The pad's left or up: the previous object (File 2: an open list's row above). */
 #ifdef VERSION_F2
         if (((pressed & BROWSER_PAD_LEFT) || (pressed & BROWSER_PAD_UP)) && gBrowserSub->listCount > 0) {
         up:
@@ -255,6 +291,8 @@ void Page_Navigate(void) {
                 return;
             }
 #endif
+        /* Find the previous object that can be chosen. Past the first, a page with the pointer stays; a page without it
+           goes round to the last object. */
         prev:
             for (i = gBrowserWork->focus - 1; i > 0; i--) {
                 if (PAGE_OBJ(i) == NULL || PAGE_OBJ(i)->active == 0 || PageObj_Activate(i, 1)) {
@@ -269,6 +307,7 @@ void Page_Navigate(void) {
                 }
                 return;
             } else {
+                /* Step 4: nothing pressed: the stick counts as let go, and the repeat count starts again. */
                 for (i = 0; i < PAGE_OBJ_COUNT; i++) {
                     if (PAGE_OBJ(i) == NULL || PAGE_OBJ(i)->active == 0) {
                         break;
@@ -287,8 +326,11 @@ void Page_Navigate(void) {
     }
 }
 
-/* Opens the next page of the history, or shows this one again when there is none.
-   File 1 JP/US + File 2 only. */
+/* Opens the next page in the history (after the player went back), or shows this page again when there is none. Runs
+   when the player presses the forward button (Dialog_PageStep), or once a loading page's requests have stopped. Name:
+   from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005F9440
 void historyForward(void) {
     char *url;
@@ -307,8 +349,12 @@ void historyForward(void) {
     To_BodyMain_RcvSrc();
 }
 
-/* Goes back in the history: shows the page again when there is nowhere to go, else opens the page before.
-   File 1 JP/US + File 2 only. */
+/* Goes back in the history: opens the page before, or shows this page again when there is nowhere to go. Runs when the
+   player presses cancel, Backspace or Esc on a page with the back style (Dialog_PageStep), or answers no in a yes/no
+   box, or once a loading page's requests have stopped. Name: historyBack, as the symbol lists give it, is from Monster
+   Hunter 1's decomp (mh1-xbox); Browser_GoBack is Monster Hunter 2's decomp's name for it.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0073C2A0
 // src: MH1 0x005F94B0
 void Browser_GoBack(void) {
@@ -327,9 +373,12 @@ void Browser_GoBack(void) {
     To_BodyMain_RcvSrc();
 }
 
-/* Asks for the page again when the browser may reload it and no style wait is running; with nothing to ask for, shows
-   the page as it is.
-   File 1 JP/US + File 2 only. */
+/* Asks the server for the page again, when the page may be reloaded and no style wait is running; with nothing to ask
+   for, shows the page as it is. Runs when the player presses the reload button or F5 (Dialog_PageStep), or picks the
+   first entry of the page's menu (opened with start or Esc). Before the new page comes it closes any open dialog and
+   list. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Page_ReloadOrShow(void) {
     char *url;
 
@@ -354,10 +403,10 @@ void Page_ReloadOrShow(void) {
     }
 }
 
-/* Scrolls a page that has the right scroll bar (PAGE_STYLE_VSCROLL): by 20 when the pointer, moved by the left stick or
-   by the directions and arrow keys, is at the view's edges; by the right stick (2 a step, 4 when fully tilted); with
-   the four scroll buttons; by 360 with Page Up and Page Down; to the top or the end with Home and End.
-   File 1 JP/US + File 2 only. */
+/* Scrolls a lobby web page that has the right scroll bar (PAGE_STYLE_VSCROLL). Runs every frame while such a page is
+   up; you see the page slide under the pointer. Distances are in screen pixels. Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 Page_ScrollInput (mh2-decomp, CC0): src/lobby/page_input.c (MH2 tests the pointer style bit)
 void Page_ScrollInput(void) {
     StickSteps dx = D_005E1A60;
@@ -369,6 +418,8 @@ void Page_ScrollInput(void) {
     if (!((gBrowserState->style & PAGE_STYLE_VSCROLL) >> 1)) {
         return;
     }
+    /* The left stick moved the pointer to an edge of the view: scroll 20 pixels that way (the right edge is at 636, the
+       bottom at 444, less the page's margins). */
     if (gBrowserWork->stickTilt != 0) {
         if (gBrowserSub->cursorX <= gBrowserState->marginLeft) {
             Browser_ScrollBy(-20, 0);
@@ -383,9 +434,11 @@ void Page_ScrollInput(void) {
             Browser_ScrollBy(0, 20);
         }
     }
+    /* The pad's directions or the arrow keys moved the pointer past an edge: scroll 20 pixels that way. */
     held = gBrowserWork->padHeld;
     if ((held & BROWSER_PAD_UP) || (held & BROWSER_PAD_DOWN) || (held & BROWSER_PAD_LEFT) ||
-        (held & BROWSER_PAD_RIGHT) || (D_003226C0.keys[0] >= USB_KEY_RIGHT && D_003226C0.keys[0] <= USB_KEY_UP)) {
+        (held & BROWSER_PAD_RIGHT) ||
+        (gUsbKbLastRead.keys[0] >= USB_KEY_RIGHT && gUsbKbLastRead.keys[0] <= USB_KEY_UP)) {
         if (!(gBrowserSub->cursorX >= gBrowserState->marginLeft)) {
             Browser_ScrollBy(-20, 0);
         }
@@ -400,6 +453,8 @@ void Page_ScrollInput(void) {
         }
     }
     stepX = stepY = 0;
+    /* The right stick scrolls the page itself, in its 16 directions: 2 pixels a step, 4 when fully tilted. It lets go
+       of the page object in use. */
     if (gBrowserWork->stick2Tilt != 0) {
         u8 dir = gBrowserWork->stick2Dir;
 
@@ -414,6 +469,7 @@ void Page_ScrollInput(void) {
             gBrowserState->y += stepY * 2;
         }
     }
+    /* The four scroll buttons: 20 pixels a frame while held. */
     if (gBrowserWork->padHeld & BROWSER_PAD_SCROLL_UP) {
         Browser_ScrollBy(0, -20);
     }
@@ -426,6 +482,7 @@ void Page_ScrollInput(void) {
     if (gBrowserWork->padHeld & BROWSER_PAD_SCROLL_RIGHT) {
         Browser_ScrollBy(20, 0);
     }
+    /* Page Up and Page Down scroll 360 pixels; Home and End go to the top or the end. */
     if (lpSKey->usbKey == USB_KEY_PAGE_UP) {
         Browser_ScrollBy(0, -360);
     }
@@ -440,11 +497,14 @@ void Page_ScrollInput(void) {
     }
 }
 
-/* Drags a scroll bar's thumb with the pointer while confirm is held. An open select list of more than 10 options has
-   its own bar: the press on the thumb notes where it was taken (dragX, dragY, dragOfs), and the drag moves the thumb
-   and the first option shown. Otherwise the page's bars: the drag moves the thumb and the page with it, the thumbs
-   kept on their tracks (the right one is shorter by the status bar when the page has one).
-   File 1 JP/US + File 2 only. */
+/* Drags a scroll bar's thumb (the bar's movable block) with the pointer while confirm is held. Runs every frame while a
+   lobby page is up; you see the bar and the page move together. Distances are in screen pixels. Name: from Monster
+   Hunter 2's decomp. An open select list of more than 10 options has its own bar, 16 pixels wide at the list's right;
+   the page's bars are at the view's right (past 584) and bottom (past 380). The first frame confirm is held notes where
+   the thumb was taken (dragX, dragY, dragOfs); while held, the thumb follows the pointer and the list or the page moves
+   with it.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 Page_DragScroll (mh2-decomp, CC0): src/lobby/page_input.c
 void Page_DragScroll(void) {
     BrowserObj *select;
@@ -457,12 +517,15 @@ void Page_DragScroll(void) {
     u8 optionCount;
 
     optionCount = gBrowserSub->listCount;
+    /* An open select list: its own bar. */
     if (optionCount) {
         select = (BrowserObj *)gBrowserWork->pageObj[gBrowserSub->activeObj];
         top = select->y - (f32)gBrowserState->y;
         left = select->x - (f32)gBrowserState->x;
         right = left + select->w;
         if (optionCount > 10) {
+            /* Confirm held: move the thumb with the pointer, kept on the thumb's own span (the bar runs above the list
+               when it opens upward, 180 pixels up, else below its 18-pixel box). */
             if (gBrowserWork->padPrevHeld & BROWSER_PAD_CONFIRM) {
                 if (gBrowserSub->dragOfs != 0 && (f32)gBrowserSub->cursorX >= right - 16.0f &&
                     (f32)gBrowserSub->cursorX <= right && gBrowserSub->cursorY != gBrowserSub->dragY) {
@@ -481,6 +544,8 @@ void Page_DragScroll(void) {
                             return;
                         }
                     }
+                    /* Move the thumb and work out the first option shown: the bar's 144 pixels stand for all the
+                       options. */
                     gBrowserSub->thumbTop = gBrowserSub->cursorY - gBrowserSub->dragOfs;
                     if (gBrowserSub->thumbTop < 18) {
                         gBrowserSub->listTop = 1;
@@ -495,6 +560,7 @@ void Page_DragScroll(void) {
                     return;
                 }
             } else {
+                /* Confirm not yet held: when the pointer is on the thumb, note where it was taken. */
                 x = gBrowserSub->cursorX;
                 if ((f32)x >= right - 16.0f && (f32)x <= right) {
                     if (gBrowserSub->listUp != 0) {
@@ -519,6 +585,9 @@ void Page_DragScroll(void) {
             }
         }
     } else {
+        /* No open list: the page's own two bars. */
+        /* Confirm held: drag the right bar (up and down) or the bottom bar (across), and move the page by the same
+           share of its size. */
         if (gBrowserWork->padPrevHeld & BROWSER_PAD_CONFIRM) {
             if (gBrowserSub->cursorX > PAGE_VIEW_W && gBrowserSub->cursorX < 640 && gBrowserSub->cursorY > 16 &&
                 gBrowserSub->cursorY < PAGE_VIEW_H && gBrowserSub->dragX > PAGE_VIEW_W) {
@@ -526,6 +595,7 @@ void Page_DragScroll(void) {
                     return;
                 }
                 gBrowserState->vThumbY = gBrowserSub->cursorY - gBrowserSub->dragOfs;
+                /* The right bar's track: shorter when the page has the status bar. */
                 if ((gBrowserState->style & PAGE_STYLE_STATUS_BAR) >> 2) {
                     track = PAGE_VIEW_H - gBrowserState->marginTop - gBrowserState->marginBottom;
                 } else {
@@ -533,6 +603,7 @@ void Page_DragScroll(void) {
                 }
                 gBrowserState->y = gBrowserState->pageH * (gBrowserState->vThumbY - 16) / track;
             }
+            /* The bottom bar: its track is 552 pixels long. */
             if (gBrowserSub->cursorX > 16 && gBrowserSub->cursorX < 588 && gBrowserSub->cursorY > PAGE_VIEW_H &&
                 gBrowserSub->dragY > PAGE_VIEW_H) {
                 if (gBrowserSub->cursorX == gBrowserSub->dragX) {
@@ -542,6 +613,7 @@ void Page_DragScroll(void) {
                 gBrowserState->x = gBrowserState->pageW * (gBrowserState->hThumbX - 16) / 552;
             }
         } else {
+            /* Confirm not yet held: note where the pointer took the right bar or the bottom bar. */
             if (gBrowserSub->cursorX > PAGE_VIEW_W && gBrowserSub->cursorX < 640) {
                 gBrowserSub->dragX = gBrowserSub->cursorX;
                 gBrowserSub->dragY = gBrowserSub->cursorY;
@@ -553,10 +625,13 @@ void Page_DragScroll(void) {
                 gBrowserSub->dragOfs = gBrowserSub->cursorX - gBrowserState->hThumbX;
             }
         }
+        /* The pointer inside the page's view: no bar to keep. */
         if (gBrowserSub->cursorX < gBrowserState->marginLeft + PAGE_VIEW_W &&
             gBrowserSub->cursorY < gBrowserState->marginTop + PAGE_VIEW_H) {
             return;
         }
+        /* Keep both thumbs on their tracks (16 pixels from each end), and the page at its top or end when a thumb
+           reaches one. */
         limit = PAGE_VIEW_H - gBrowserState->vThumbLen;
         if (limit < gBrowserState->vThumbY) {
             gBrowserState->vThumbY = limit;

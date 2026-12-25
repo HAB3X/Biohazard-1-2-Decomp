@@ -4,7 +4,8 @@
    ssl_cert_free: drops a reference to a certificate set and, with the last, frees its temporary keys, key pairs and
    chain.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCD3E8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/mem.h"
 
@@ -48,6 +49,10 @@ typedef struct cert_st {
     int references;
 } CERT;
 
+/* Lets go of a record of a side's own certificates and keys: counts one user out and frees everything when nobody is
+   left.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCD3E8.c func_00BCD3E8
 void ssl_cert_free(CERT *c) {
     int i;

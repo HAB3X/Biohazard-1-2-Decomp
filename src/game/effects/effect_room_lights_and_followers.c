@@ -1,6 +1,8 @@
 /* BOTH GAMES | game > effects > effect_room_lights_and_followers.c */
-/* Effects: the lights of a room and their keyframes, effects that show only in some rooms, and effects that follow
-   something or wait before they start. */
+/* Effects: the keyframes of a room's light effects, effects that show only in some scenarios or rooms, surface
+   effects, and effects that follow a character or wait before they start.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -135,8 +137,12 @@ typedef struct {
 void Effect_StepKeyedChannel(LightFx *p, LightDef *d, s32 ch, s32 n, s32 k);
 f32 Key_Interpolate(LightKey *keys, s32 frame, s32 n);
 
-/* A key's value. match: the inline makes Key_Interpolate read the later key's value before the earlier one's.
-   Both games. */
+/* Gives a light key's value (Key_Interpolate reads keys through it).
+   Name: worked out from what it does.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the inline makes
+   Key_Interpolate read the later key's value before the earlier one's.
+   Games: Both games.
+   Versions: Japanese. */
 static inline s16 key_value(LightKey *k) {
     return k->a;
 }
@@ -162,9 +168,12 @@ typedef struct {
 void Effect_UpdateWithSound(Obj250L *e, void *parent);
 
 
-/* In scenario 0x18, inside a sound area whose id's high byte is 0x43 or 0x44, creates effect 0x22 at a point and starts
-   its parts.
-   File 1 only. */
+/* Starts effect 0x22 at point at, only in scenario 24 (0x18) and only inside a sound area whose id's high byte is
+   0x43 or 0x44. A character's motion events call it (an attack or an effect event), so the effect shows only in
+   those parts of that scenario.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_SpawnInZone(const f32 *at) {
     Obj250L *e;
     void *table[2];
@@ -191,15 +200,23 @@ void Effect_SpawnInZone(const f32 *at) {
     }
 }
 
-/* Runs the step of a drifting spark: start, fly or end.
-   File 1 only. */
+/* Runs one frame of a drifting spark thing by its action (start, fly or end) through the table jtbl_006D5BE8.
+   Nothing in the C calls it by name.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_RunSparkStep(Thing *t) {
     jtbl_006D5BE8[t->act[0]](t);
 }
 
-/* Steps channel ch of light effect p along its n keys from k (Key_Interpolate reads the value at
-   the channel's frame): scale, alpha, colour, turn, place and the rest.
-   Both games. */
+/* Moves channel ch of light effect p one frame along its n keys from key k: Key_Interpolate gives the value at the
+   channel's frame, which becomes a size (channels 0-2, sixteenths), the see-through level (3, out of 255), a turn
+   (4-6, degrees turned into 0x10000 a full turn), a place (7-9, sixteenths of a game unit off its start), other
+   values (10-14) or a colour (15-17, out of 255). The frame loops back to 0 after the last key. The room light
+   updates call it once a frame for each channel.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_StepKeyedChannel(LightFx *p, LightDef *d, s32 ch, s32 n, s32 k) {
     f32 f = Key_Interpolate(&d->keys[k], p->frames[ch], n);
     LightKey *key;
@@ -281,9 +298,12 @@ void Effect_StepKeyedChannel(LightFx *p, LightDef *d, s32 ch, s32 n, s32 k) {
     }
 }
 
-/* The value at frame of n keys (each a value and the frame it is reached at), in a straight
-   line between them.
-   Both games. */
+/* Gives the value at frame of n keys (each a value and the frame it is reached at), on a straight line between the
+   two keys either side; before the first key the first value, after the last the last. The light and part track
+   readers call it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 f32 Key_Interpolate(LightKey *keys, s32 frame, s32 n) {
     s32 i;
     LightKey *lo;
@@ -305,32 +325,42 @@ f32 Key_Interpolate(LightKey *keys, s32 frame, s32 n) {
     return lo->a + (f32)(key_value(hi) - key_value(lo)) * ((f32)(frame - lo->b) / (f32)(hi->b - lo->b));
 }
 
-/* Runs the step of an effect that shows only in some rooms: start, run or end.
-   File 1 only. */
+/* Runs one frame of an effect that shows only in some rooms, by its action (start, run or end), through the table
+   jtbl_006D81B8. Effect_StartOwnerEffect sets it as the effect's update.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_RunOwnerEffectStep(Thing *t) {
     jtbl_006D81B8[t->act[0]](t);
 }
 
-/* Shows the effect in scenario 0x23 while the global flag 0x40000 is clear and the room has a listed height, hides
-   it otherwise; returns that height.
-   File 1 only. */
+/* Shows effect e only in scenario 35 (0x23, Below Freezing Point), while event flag 0x40000 of bank 7 is clear and
+   the room has a height listed in D_006D8190; else hides it (action 2). Returns that height.
+   Effect_PlaceOnOwnerJoint calls it.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 f32 Effect_ShowIfRoomAllows(Obj250L *e) {
     f32 h = D_006D8190[gOptionsRoom[0]];
 
     if (gOptionsScenario[0] != 0x23 || (gWorldState.flagBanks[7][0] & 0x40000) || h == 0.0f) {
-        e->visible = 0;
+        e->visible = 0; /* not drawn */
         e->act[0] = 2;
     } else {
-        e->visible = 1;
+        e->visible = 1; /* drawn */
         e->act[0] = 1;
     }
     return h;
 }
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_f2.c. */
-/* Makes the effect that the surface effect table gives for the kind, on the owner's matrix when there is one; the
-   owner owns it.
-   File 1 only. */
+/* Starts the effect the surface table gives for kind (a splash and the like), on the owner's matrix when there is
+   one and offset by ofs; the owner owns it. Returns the effect, or NULL. The floor effect code calls it
+   (Eff_SpawnWaterSplash).
+   Name: worked out from what it does.
+   How the games differ: File 2 uses its own copy in not_sorted_yet_f2.c.
+   Games: File 1 only.
+   Versions: Japanese. */
 Obj250L *Effect_SpawnSurfaceEffect(DrawObjFull *owner, s32 kind, f32 *ofs) {
     Obj250L *p;
     Mat44 *m;
@@ -357,8 +387,12 @@ Obj250L *Effect_SpawnSurfaceEffect(DrawObjFull *owner, s32 kind, f32 *ofs) {
     return p;
 }
 
-/* Sets a new effect's model and resets its three scale values, its colour and its two float parameters to 1.
-   File 1 only. */
+/* Gives a new effect its model and resets its three sizes, its colour and two more values to 1. Effect_AllocForId
+   calls it as an effect is made.
+   Name: worked out from what it does.
+   How the games differ: File 2 uses Effect_ResetModelAndScale (effects_f2.c), which also sets the matrix.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_ResetScaleAndColour(Obj250L *e, s16 model) {
     e->unk23A = model;
     e->velocity[2] = 1.0f;
@@ -373,9 +407,13 @@ void Effect_ResetScaleAndColour(Obj250L *e, s16 model) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/effects/effect_random_angle_and_follow_f2.c. */
-/* An effect that stays hidden for its delay, then each frame samples its parts' transforms and moves the changed
-   ones toward the camera, until its lifetime runs out.
-   File 1 only. */
+/* Runs one frame of an effect that waits before it shows: hidden for its delay (timer0, frames), then each frame its
+   parts' poses are read and the changed ones moved toward the camera, until its life (timer1, in 60ths of a second,
+   2 a frame) runs out and it is freed. Glints and ceiling debris use it.
+   Name: worked out from what it does.
+   How the games differ: File 2 uses its own copy in effect_random_angle_and_follow_f2.c.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_UpdateDelayed(Obj250L *e) {
     EffectPartTab *tab;
     u8 changed;
@@ -387,11 +425,11 @@ void Effect_UpdateDelayed(Obj250L *e) {
         frames = e->timer0 - 1;
         e->timer0 = frames;
         if ((s16)frames > 0) {
-            e->visible = 0;
+            e->visible = 0; /* not drawn */
             return;
         }
         e->act[0]++;
-        e->visible = 1;
+        e->visible = 1; /* drawn */
     }
     e->timer1 -= 2;
     tab = (EffectPartTab *)e->partIds;
@@ -412,9 +450,13 @@ void Effect_UpdateDelayed(Obj250L *e) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/effects/effect_random_angle_and_follow_f2.c. */
-/* Follows the follow point of the effect's parent actor; on its first run sets its start mode by the target's
-   type, or releases the effect when it has no parent.
-   File 1 only. */
+/* Runs one frame of an effect that follows a character: on its first frame it picks its start by whether the target
+   is a player, or frees itself when it has no parent; then it moves to the parent's anchor point and runs the sound
+   update. A motion's effect event starts it.
+   Name: worked out from what it does.
+   How the games differ: File 2 uses its own copy in effect_random_angle_and_follow_f2.c.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_FollowParentAndPlaySound(Obj250L *e) {
     FollowView *v = (FollowView *)e;
     EffectAnchorView *parent = v->parent;
@@ -442,10 +484,14 @@ void Effect_FollowParentAndPlaySound(Obj250L *e) {
     Effect_UpdateWithSound(e, parent);
 }
 
-/* Counts down an effect's delay and, when it ends, starts its random-yaw update.
-   Both games. */
+/* Runs one frame of an effect's start delay: counts timer0 (frames) down, then switches to its simple update
+   (Effect_UpdateSimple) and runs it at once. The delayed effect starters use it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_WaitThenStart(Obj250L *e) {
-    /* match: the s16 temporary gives the original's sign re-extension of the decremented halfword */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the s16 temporary gives
+       the original's sign re-extension of the decremented halfword */
     s16 t = e->timer0 - 1;
 
     e->timer0 = t;

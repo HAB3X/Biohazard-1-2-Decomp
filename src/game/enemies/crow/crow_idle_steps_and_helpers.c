@@ -1,6 +1,12 @@
 /* BOTH GAMES | game > enemies > crow > crow_idle_steps_and_helpers.c */
 /* The crow (enemy type 5): steps 3 and 4 of its moving action, which play one motion and then pick the next step, with
-   the helpers for the floor below it, a vector and a rotation matrix. */
+   the helpers for the floor below it, a vector and a rotation matrix.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -19,16 +25,18 @@ s8 Actor_AdvanceMotionTracks(void *o, f32 speed);   /* a DrawObjFull or a Thing 
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 
 /* Action 1, step 3: plays motion 3 once, then picks the next step, or waits and goes for a target that has come within
-   250 units.
-   File 1 only. */
+   250 game units.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Crow_MoveStep3(Thing *o) {
     s16 t;
 
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Crow_SetMotion(o, 3, 0.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
         if (o->timer3 != 0) {
@@ -36,7 +44,7 @@ void Crow_MoveStep3(Thing *o) {
         } else if (Actor_AdvanceMotionTracks(o, 1.0f) == 2) {
             Crow_ChooseNextMoveStep(o);
         } else if (Enemy_PickTarget(o, 250)) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             o->timer0 = Enemy_RollWaitFrames(o->waitRow);
         }
         break;
@@ -54,21 +62,23 @@ void Crow_MoveStep3(Thing *o) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
 
 /* Action 1, step 4: the same as step 3, with motion 4.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Crow_MoveStep4(Thing *o) {
     s16 t;
 
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Crow_SetMotion(o, 4, 0.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
         if (o->timer3 != 0) {
@@ -76,7 +86,7 @@ void Crow_MoveStep4(Thing *o) {
         } else if (Actor_AdvanceMotionTracks(o, 1.0f) == 2) {
             Crow_ChooseNextMoveStep(o);
         } else if (Enemy_PickTarget(o, 250)) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             o->timer0 = Enemy_RollWaitFrames(o->waitRow);
         }
         break;
@@ -94,16 +104,21 @@ void Crow_MoveStep4(Thing *o) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
 
-/* Returns the height of the floor under the crow when something blocks the line 3000 units straight down from it, else
+/* Returns the height of the floor under the crow when something blocks the line 3000 game units straight down from it,
+   else
    -1.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 f32 Crow_FindFloorBelow(DrawObjFull *o) {
-    u8 kind; /* match: declared before v, which puts it at the top of the frame. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: declared before v, which
+       puts it at the top of the frame. */
+    u8 kind;
     f32 v[3];
 
     v[0] = 0;
@@ -117,7 +132,8 @@ f32 Crow_FindFloorBelow(DrawObjFull *o) {
 }
 
 /* Sets the x, y and z of a vector.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x001207D0
 void SetVector(Vec3 *v, f32 x, f32 y, f32 z) {
     v->x = x;
@@ -126,7 +142,9 @@ void SetVector(Vec3 *v, f32 x, f32 y, f32 z) {
 }
 
 /* Builds the rotation matrix for three angles, in units of 0x10000 to a full turn.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Actor_BuildRotationFromTurns(s32 rx, s32 ry, s32 rz, f32 *m) {
     f32 x = flConvertStoR((u16)rx);
     f32 y = flConvertStoR((u16)ry);

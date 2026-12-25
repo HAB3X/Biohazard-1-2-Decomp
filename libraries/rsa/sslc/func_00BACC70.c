@@ -5,7 +5,8 @@
    X509_STORE_CTX_get_current_cert there, in SSLCERT_normal_setup); without one it reports a missing callback and
    returns 0.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BACC70.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BB3380 ERR_put_error
@@ -13,6 +14,11 @@
 
 extern RcomApiFunction D_007204E4[];
 
+/* Gives the certificate the chain check is looking at. The secure-connection layer does all its certificate work
+   through a table of installed functions, so the certificate code can be swapped; this one calls the table's entry
+   for the job. Out: the entry's answer, or 0 when none is installed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BACC70.c func_00BACC70
 X509 *SSLCERT_STORE_CTX_get_current_cert(X509_STORE_CTX *ctx) {
     typedef X509 *(*Operation)(X509_STORE_CTX *ctx);

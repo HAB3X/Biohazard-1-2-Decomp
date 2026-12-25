@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BDDAE8.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509_STORE_CTX_init.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDDAE8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -30,6 +31,9 @@ extern void CRYPTO_new_ex_data(s32, s32, s32);
 
 extern s32 D_00719AB8;
 
+/* Sets a chain-checking record up with the store, the certificate to check and the others that came with it.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDDAE8.c func_00BDDAE8
 void X509_STORE_CTX_init(s32 ctx, s32 store, s32 cert, s32 untrusted) {
     s32 *exData;

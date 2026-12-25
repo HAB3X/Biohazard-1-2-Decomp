@@ -1,16 +1,25 @@
 /* BOTH GAMES | online > connection > netdev_rpc_init.c */
 /* Network devices: initialises the CpInet RPC.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/net/netdev09.c. */
+   contributors; LICENSES/borrowed-mh1.txt): src/main/net/netdev09.c.
+   Games: Both games.
+   Versions: Japanese. */
 #include "capcom/types_4.h"
 #include "capcom/net_state.h"
 #include "online_connection_decls.h"
 #include "net_devices_decls.h"
 
-/* Re-reads the USB device list when the count changed: asks the IOP's device searcher for the count, then for each
-   of the 32 USB places its answer (vendor id, product id, an unused word and the status), and counts the other
-   devices (places 32-34) into TotalDeviceNum. Returns 1 if the count changed.
-   Both games. */
+/* DeviceUpdateStatus: looks again at which USB network devices are plugged in, in case the player has plugged one in
+   or pulled one out.
+
+   It does nothing once a device has been chosen. It asks the device searcher how many USB devices there are; if the
+   number has changed, it asks about each of the 32 USB places in turn and files what is there (set_device_no), then
+   adds the built-in kinds (places 32 to 34) that are present to get the total. Out: 1 when the list changed; 0 when
+   not.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 DeviceUpdateStatus(void) {
     s32 count;
     s32 i;
@@ -18,12 +27,18 @@ s32 DeviceUpdateStatus(void) {
     u32 *unused;
     u32 *productId;
 
+    /* A device is already chosen: leave the list alone. */
     if (CurDevice != 0) {
         return 0;
     }
+    /* Ask the device searcher (question 0) how many USB devices there are; the answer comes back in the shared
+       block's first word. */
     search_sif_call_rpc(0);
     count = SifRpcWork_buf[0];
     if (count != UsbDeviceNum) {
+        /* The number changed. For each USB place, ask about it (question 1, with the place's number in the first
+           word). The answer's words: 0 the device's number (-1: nothing there), 1 its product number, 2 a value
+           the game passes on but never uses, 3 its state. */
         i = 0;
         status = &SifRpcWork_buf[3];
         unused = &SifRpcWork_buf[2];
@@ -31,12 +46,14 @@ s32 DeviceUpdateStatus(void) {
         for (; i < 32; i++) {
             SifRpcWork_buf[0] = i;
             search_sif_call_rpc(1);
+            /* Nothing there: fill its entry with 0xFF bytes, the "empty" mark. Else file what is there. */
             if (SifRpcWork_buf[0] == -1) {
                 memset(&DeviceWork[i], 0xFF, sizeof(NetDevice));
             } else {
                 set_device_no(&DeviceWork[i], SifRpcWork_buf[0], *productId, *unused, *status);
             }
         }
+        /* Keep the new count, and add the built-in kinds that are present to make the total. */
         UsbDeviceNum = count;
         TotalDeviceNum = count;
         for (i = 32; i < 35; i++) {
@@ -49,10 +66,16 @@ s32 DeviceUpdateStatus(void) {
     return 0;
 }
 
-/* Binds client to the IOP's RPC server id, retrying until the server is there.
-   match: the original stores 0x10000 in a volatile on the stack, reads it back and stores 0: what is left of a wait
-   between tries.
-   Both games. */
+/* bind_rpc_blocking: links the game to a helper program on the console's second processor, trying again and again
+   until that program is there. In: client, the link's notes; id, the helper's number.
+
+   Between tries it does a little busy work that does nothing (sets a number to 0x10000, then to 0): what is left of
+   a pause between tries, made too short to matter.
+   match: the original keeps that number in memory and reads it back (volatile), so the code keeps it there too.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00233940
 void bind_rpc_blocking(SifClientData *client, int id) {
     volatile int i;
@@ -66,9 +89,12 @@ void bind_rpc_blocking(SifClientData *client, int id) {
     }
 }
 
-/* rpc_initialize: remote call (RPC) initialize.
-   Starts the network library.
-   Both games. */
+/* rpc_initialize: gets the network layer ready (CpInetInitialize), which talks to the network helper program by remote
+   calls (RPC: asking a program on the console's second processor to run a function) (rpc: remote call (RPC)). Out:
+   always 0.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x002339E0
 int rpc_initialize(void) {
     CpInetInitialize();

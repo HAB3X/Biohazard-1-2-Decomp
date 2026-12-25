@@ -362,7 +362,7 @@ u32 D_0071F920[4] = {
 
 void (*D_006DEC90[16])() = {
     func_00640860, Char_RunActionOneChecks, Char_CheckAimStep, func_00567840, func_00640860,
-    Struggle_RunStepF2, func_00640860, func_00640860, func_00640860, func_00640860,
+    (void (*)())Struggle_RunStepF2, func_00640860, func_00640860, func_00640860, func_00640860,
     func_00640860, func_00640860, func_00640860, NULL, NULL, NULL,
 };
 
@@ -445,17 +445,49 @@ void (*D_007201B0[8])() = {
 };
 
 u32 D_007201D0[12] = {
-    (u32)Enemy_HiddenWaitForRespawn, (u32)Enemy_Revive, (u32)Enemy_Reappear, (u32)Enemy_StepHidden, (u32)Enemy18_StepComeBackIn,
-    0x00000000U, 0x05DC07D0U, 0xF8300006U, 0x0006FA24U, 0x00000000U, 0x44F3C000U, 0x45098000U,
+    (u32)Enemy_HiddenWaitForRespawn,
+    (u32)Enemy_Revive,
+    (u32)Enemy_Reappear,
+    (u32)Enemy_StepHidden,
+    (u32)Enemy18_StepComeBackIn,
+    0x00000000U,
+    0x05DC07D0U,
+    0xF8300006U,
+    0x0006FA24U,
+    0x00000000U,
+    0x44F3C000U,
+    0x45098000U,
 };
 
 u32 D_00720210[28] = {
-    0x43480000U, 0x43480000U, 0x43C80000U, 0x44160000U, 0x442F0000U, 0x44898000U, 0x00000000U, 0x00000000U,
-    0xC0A00000U, 0x00000000U, (u32)Enemy_PickIdleStep, (u32)func_00658B50, (u32)func_00658BA0, 0x00000000U,
-    (u32)Enemy_PickActionByTarget, (u32)Enemy18_PickStepByDistance, (u32)Boss_ChooseNextAction,
-    0x00000000U, (u32)Enemy18_TakeHit,
-    (u32)Enemy18_TakeHitVariantB, (u32)Enemy18_TakeHitSecondKind, 0x00000000U, 0x3F99999AU, 0x40000000U, 0x3F800000U, 0x00000000U,
-    0x00000000U, 0x00000000U,
+    0x43480000U,
+    0x43480000U,
+    0x43C80000U,
+    0x44160000U,
+    0x442F0000U,
+    0x44898000U,
+    0x00000000U,
+    0x00000000U,
+    0xC0A00000U,
+    0x00000000U,
+    (u32)Enemy_PickIdleStep,
+    (u32)func_00658B50,
+    (u32)func_00658BA0,
+    0x00000000U,
+    (u32)Enemy_PickActionByTarget,
+    (u32)Enemy18_PickStepByDistance,
+    (u32)Boss_ChooseNextAction,
+    0x00000000U,
+    (u32)Enemy18_TakeHit,
+    (u32)Enemy18_TakeHitVariantB,
+    (u32)Enemy18_TakeHitSecondKind,
+    0x00000000U,
+    0x3F99999AU,
+    0x40000000U,
+    0x3F800000U,
+    0x00000000U,
+    0x00000000U,
+    0x00000000U,
 };
 
 u32 D_00720940[4] = {
@@ -1817,10 +1849,6 @@ u32 D_00751610[12] = {
 
 /* The table at 0x007516A0 is the jump table of RegisLicker_FallToFloorStep, built from C. */
 
-u32 D_00751770[8] = {
-    0x00589C5CU, 0x00589CECU, 0x00589D7CU, 0x00589E44U, 0x00589F04U, 0x00589FC4U, 0x00589FD8U, 0x0058A068U,
-};
-
 u32 D_00751860[8] = {
     0x0058E734U, 0x0058E76CU, 0x0058E7E4U, 0x0058E878U, 0x0058E980U, 0x0058E964U, 0x0058E924U, 0x00000000U,
 };
@@ -1887,11 +1915,6 @@ u32 D_007531B0[8] = {
 
 u32 D_007531D0[8] = {
     0x00629050U, 0x006290D8U, 0x0062949CU, 0x0062968CU, 0x006294B8U, 0x00629548U, 0x006295D8U, 0x00000000U,
-};
-
-u32 D_007531F0[12] = {
-    0x0062C2ECU, 0x0062C39CU, 0x0062C410U, 0x0062C578U, 0x0062C5C8U, 0x0062C610U, 0x0062C69CU, 0x0062C69CU,
-    0x0062C69CU, 0x0062C69CU, 0x0062C638U, 0x0062C654U,
 };
 
 u32 D_00753460[8] = {

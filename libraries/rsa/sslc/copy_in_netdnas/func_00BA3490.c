@@ -2,7 +2,9 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BA3490.c */
 /* netdnas: subtracts one big number from a larger one, word by word with borrow, ignoring signs. Adapted from
    OpenSSL 0.9.4, crypto/bn/bn_add.c (BN_usub). licence: ssleay (see THIRD_PARTY.md)
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -66,7 +68,12 @@
 
 #include "http/bignum.h"
 
-/* likely: BN_usub (high; same instructions as nethttp's BN_usub; name held: already a symbol of the game) */
+/* Subtracts one big number from another, ignoring signs; the first must not be the smaller. Out: 1, or 0 on failure.
+   SSL-C's BN_usub: the disc check's list of names it shares with the secure web program (netdnas.lib.txt) gives BN_usub
+   this address. That list already holds the name, so the C keeps the address name.
+   Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA3490.c func_00BA3490
 int func_006D3E28(BIGNUM *result, const BIGNUM *a, const BIGNUM *b) {
     int max, min, i, borrow;

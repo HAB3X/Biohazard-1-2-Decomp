@@ -1,6 +1,12 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* FILE 1 ONLY | game > enemies > alpha hunter > target_attack_f1.c */
-/* Alpha Hunter (type 22): selecting an attack step when in range of its target. */
+/* Alpha Hunter (type 22): selecting an attack step when in range of its target.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "alpha_hunter.h"
 #include "alpha_hunter_actions.h"
@@ -9,10 +15,12 @@
 
 /* Checks whether the hunter owns the room and can attack its target, choosing a close slash (fatal when the target is
    at a quarter health or below), a mid-range cooldown slash, a 200-range low-health slash, or a forward pounce.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 AlphaHunter_TryStartAttack(Thing *t) {
     HunterTarget *p = (HunterTarget *)t->target;
-    HunterStepSet steps = D_0023AB4C;
+    HunterStepSet steps = gAlphaHunterMidRangePicks;
 
     if (Enemy_IsRunByThisMachine(t) == 0) {
         return 0;

@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s23_clnt.c).
    The version-negotiating client handshake: sends an SSL 2 format CLIENT-HELLO offering the newest enabled version,
    then switches to the protocol the server answers with.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/s23_clnt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -83,9 +83,11 @@ int ssl23_get_server_hello();
 
 #endif
 
-/* RCOM: the random generator of the fork (r_rand.h), see ssl_sess.c
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Runs the client's opening exchange when the version is not yet settled: send a greeting both old and new servers
+   understand, read the server's answer, and hand over to SSL 2, SSL 3 or TLS 1 by what it says. Out: 1 when the
+   hand-over is done; 0 or less while more data is needed or on an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s23_clnt.c ssl23_connect
 #line 109
 
@@ -211,9 +213,11 @@ end:
     return (ret);
 }
 
-/* SSL-C: the fork's alert callback (acb/acbarg) is called before the SSLerr.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Builds and sends the any-version greeting: an SSL 2-style message that names the highest version this side speaks,
+   the cipher choices it offers and a fresh random challenge. Out: the answer of the write, or -1 with an error
+   noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s23_clnt.c ssl23_client_hello
 #line 226
 
@@ -316,9 +320,11 @@ SSL *s;
     return (ssl23_write_bytes(s));
 }
 
-/* SSL-C: the fork's alert callback (acb/acbarg) is called before the protocol SSLerr.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Reads the first bytes of the server's answer to the any-version greeting and decides the version from them: an SSL
+   2 server-hello sets the connection up for SSL 2; an SSL 3 or TLS record sets it up for that. Then it carries on
+   with the chosen version's own exchange. Out: that exchange's answer, or -1 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s23_clnt.c ssl23_get_server_hello
 #line 335
 

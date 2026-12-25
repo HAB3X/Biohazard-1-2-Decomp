@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxenc_0_ADXSJE_Destroy.c */
 /* CRI ADX encoder (ADXSJE): giving an encoder back.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxcrs.h"
 #include "cri/adxenc.h"
@@ -66,7 +67,9 @@ struct AdxEnc {
 
 void pflt_destroy(PredictFilt *entry);
 
-/* Frees an encoder and its two filters.
+/* Frees a sound packer and its two guess-and-difference workers, with the library's lock held.
+   ADXT_InsertHdrSfa frees its packer with it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_Destroy

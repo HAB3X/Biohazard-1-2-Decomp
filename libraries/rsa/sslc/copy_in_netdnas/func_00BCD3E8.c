@@ -3,7 +3,8 @@
 /* netdnas: drops one reference to an SSL certificate holder and frees its temporary keys, its five certificate and key
    pairs and its chain when none is left. The source path is ./ssl/ssl_cert.c. SSL-C 2.1.0, the overlay's SSL library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCD3E8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006F0A40 func_006E0178
@@ -38,10 +39,12 @@ typedef struct Cert {
 extern void func_006DD330(EVP_PKEY *pkey);   /* likely EVP_PKEY_free */
 extern char D_00777DA8[];                    /* "./ssl/../ssl/ssl_cert.c" */
 
-/* likely: ssl_cert_free (high; ssl_cert.c line 0x4F under the certificate lock, as in ref/sslc-2.1.0; three temporary
+/* Lets go of a record of a side's own certificates and keys. Counts one user of the record out (with the library's
+   lock held) and frees the record when nobody is left.
+   likely: ssl_cert_free (high; ssl_cert.c line 0x4F under the certificate lock, as in ref/sslc-2.1.0; three temporary
    RSA keys, two temporary DH keys, five certificate and key pairs)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCD3E8.c func_00BCD3E8
 void func_006FD3A0(CERT *c) {
     int i;

@@ -15,10 +15,11 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Scissortail_TurnAway` | Plays motion 6, then turns away from its target in motion 0x10 or 0x11 until its timer ends or it faces within 0x1000 of the opposite direction, before ... |
-| `Scissortail_GoToProbePoint` | Walks in motion 8 toward the probe point in D_006DE6C0 selected by its step and probeIndex, then picks its target response once within 100 units |
+| `Scissortail_GoToProbePoint` | Walks in motion 8 toward the probe point in D_006DE6C0 selected by its step and probeIndex, then picks its target response once within 100 game units |
 | `Scissortail_DropInOnTarget` | Waits hidden until this machine owns the room and selects a target, then drops to the floor in motion 0x2C, plays landing motion 0x15, and chooses its next ... |
 | `Scissortail_LeapInAndLand` | Enters at full health in motion 0x14 while advancing forward, snaps to floorY for landing motion 0x15, clears its set's respawn byte, and picks a target ... |
-| `Scissortail_ClingToWall` | In action 5, step 0, probes forward for a climbable wall (flag 0x100001), aligns the scissortail's pose and quaternion to that surface, caches the hit point ... |
+| `Scissortail_ClingToWall` | In action 5 step 0 (Scissortail_WaitToPounce), probes forward for a climbable wall (flag 0x100001), aligns the scissortail's pose and quaternion to that ... |
+| `Scissortail_BitSet` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Scissortail_CheckRoom12Gate` | Probes forward type-C triggers in scenario 1, room 0x12 and latches probeActive from gWorldState.flagBanks[6] |
 | `Scissortail_PitchToSlope` | Pitches rot[0] to match the floor slope ahead while walking on the ground |
 | `Scissortail_ChooseTargetAction` | Chooses floor or wall attack/approach step from target range and bearing |
@@ -44,8 +45,8 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 | Function | What it does |
 |---|---|
 | `Scissortail_LaunchOffWall` | Launches off its wall normal in motion 0x22, tilts downward into motion 0x23, and falls vertically onto floorY before entering action 4 |
-| `Scissortail_KnockbackAndFall` | Knocked away from t->partner in motion 0x24: steps horizontally at 10 units per frame for 9 frames, then drops straight to floorY and enters action 4 |
-| `Scissortail_StepBackAndFall` | Offsets the scissortail from t->partner along D_006DE710, travels 150 units away over its fall duration in motion 0x24, and enters action 4 on landing |
+| `Scissortail_KnockbackAndFall` | Knocked away from t->partner in motion 0x24: steps horizontally at 10 game units per frame for 9 frames, then drops straight to floorY and enters action 4 |
+| `Scissortail_StepBackAndFall` | Offsets the scissortail from t->partner along D_006DE710, travels 150 game units away over its fall duration in motion 0x24, and enters action 4 on landing |
 | `Scissortail_StepSurfaceTurn` | Plays surface-turn or flip motions and restores the queued step and alignment quaternion |
 
 ### [route_walk.c](route_walk.c)
@@ -62,7 +63,7 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 | `Scissortail_TurnInPlace` | Turns at a fixed rate to the side act[3] gives until the timer ends or a target comes within 250 |
 | `Scissortail_HoldThenReact` | Holds the motion kept in act[3] and reacts again when the timer ends or the target is more than a quarter turn off |
 | `Scissortail_TurnToTarget` | Turns on the spot (motion 0x10 or 0x11 by the side) until it nearly faces its target or the timer ends, then the step kept in act[3] |
-| `Scissortail_GoIntoHiding` | Lies down with motion 0x2F, its 600 frame timer set, then goes to action 1 step 2; from sub-step 2 it plays motion 6 and starts over |
+| `Scissortail_GoIntoHiding` | Lies down with motion 0x2F, its 600 frame timer set, then goes to action 1 step 2; from piece 2 it plays motion 6 and starts over |
 | `Scissortail_ComeOutOfHiding` | Comes up from 150 below its floor height with full health and motion 0x2E, then picks the base state |
 | `Scissortail_LandAfterFall` | Falls with motion 0x25 (turned by 0xE39 after motions 0x23 and 0x24), then goes to action 4, step 2 when dead and step 1 otherwise |
 | `Scissortail_GetUp` | Gets up with motion 0x28, its health restored if it had run out, then flinches or falls again |
@@ -84,10 +85,10 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 | `Scissortail_FadeOut` | Fades it out over a second, with sound 0x11; then starts action 5, step 6, notes 7 in its enemy set and tells the others |
 | `Scissortail_Respawn` | Hides it with full health, then, once gEnemySetTimer has no entry for its set, puts it at its respawn point (number 0xBB5) and starts the step of action 5 that ... |
 | `Scissortail_ChooseActionFromResponse` | Picks the next action from what it can do to its target: come closer, wait near it or attack, at random for some of the answers |
-| `Scissortail_MaybeHide` | On the floor with byte 0xC38 set, one that is ours to run sometimes goes into hiding (action 1, step 0xD, Scissortail_GoIntoHiding): 4, 8, 20 or 80 times in ... |
+| `Scissortail_MaybeHide` | On the floor with byte 0xC38 set, one that is ours to run sometimes goes into hiding (action 1, step 13, Scissortail_GoIntoHiding): 4, 8, 20 or 80 times in ... |
 | `Scissortail_PickVariant` | Picks act[3], the variant of the current action and step: at random for most, by which side its target is on for action 1 step 9, by the distance to its target ... |
 | `Scissortail_CheckSideWall` | Looks for a wall a quarter turn to one side of yaw |
-| `Scissortail_StartProbeStep` | When it has reached a probe point, starts action 1 at step 0x12 (within 100 of the point) or 0x11 and returns 1 |
+| `Scissortail_StartProbeStep` | When it has reached a probe point, starts action 1 at step 18 (within 100 of the point) or 17 and returns 1 |
 | `apply_item_use_result` | Character o uses an item |
 | `Scissortail_AlignToSurfaceAndMove` | Turns it to the surface it clings to (its normal at 0xD00, the quaternion at 0xD18) and rebuilds its matrix |
 
@@ -101,8 +102,16 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 | `chase_target_using_motion9_route_goal` | As chase_target_using_motion8_route_goal, with motion 9 and its turn and animation speeds |
 | `retreat_with_motion8_opposite_target` | Starts motion 8, turns the actor away from its target while its wait runs, then picks its next response |
 | `retreat_with_motion9_opposite_target` | Starts motion 9, turns the actor away from its target while its wait runs, then picks its next response |
-| `Scissortail_KeepHidden` | Keeps an enemy with byte 0xC37 set hidden, outside action 1, step 0xD; in our own room it tries every 10 seconds, with one chance in two, to go to step 0xE |
+| `Scissortail_KeepHidden` | Keeps an enemy with byte 0xC37 set hidden, outside action 1, step 13; in our own room it tries every 10 seconds, with one chance in two, to go to step 14 |
 | `Scissortail_FindTarget` | Looks for a target for an enemy in our own room whose set is triggered; returns 1 when it has one |
+
+### [scissortail_choose_action_f2.c](scissortail_choose_action_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Scissortail_ChooseTargetActionF2` | Chooses the scissortail's next action and step |
 
 ### [scissortail_dispatch.c](scissortail_dispatch.c)
 
@@ -118,8 +127,8 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 | `Scissortail_RunReturnAction` | Sets the actor's 0x301 flags, on the first step restores its full colour, then runs the handler for its sub-action from jtbl_006DE680 |
 | `Scissortail_WaitToPounce` | Waits in motion 0x29 until the actor has a target and a surface ahead to attach to, then plays motion 0xA, tells the other consoles and moves to action 1, ... |
 | `Scissortail_SetStepTimers` | Sets the timers an enemy starts its action and step with: actions 1 and 2 by step, action 4 steps 0 and 3 (-1 when dead) and action 5 step 6 by the difficulty; ... |
-| `snap_actor_to_support` | Puts an actor on the surface under it: traces from its position along its support direction (100 units sideways, 1 up or down) and, when the hit surface is ... |
-| `Scissortail_StartAction1Step13` | Starts action 1, step 0x13 without saving where it starts |
+| `snap_actor_to_support` | Puts an actor on the surface under it: traces from its position along its support direction (100 game units sideways, 1 up or down) and, when the hit surface ... |
+| `Scissortail_StartAction1Step13` | Starts action 1, step 19 without saving where it starts |
 | `Scissortail_PlayMotionEvents` | Plays the sounds of the 65dcb0 actor's primary motions as their listed frames pass |
 
 ### [scissortail_drop_and_root_movement.c](scissortail_drop_and_root_movement.c)
@@ -133,7 +142,25 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 
 | Function | What it does |
 |---|---|
-| `start_surface_turn` | Remembers what the scissortail was doing and starts turning onto another surface, at the given sub-step |
+| `start_surface_turn` | Remembers what the scissortail was doing and starts turning onto another surface, at the given piece |
+| `Scissortail_FollowSurfaceEdge` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `Scissortail_TurnOntoWallAhead` | Turns the scissortail onto the wall it walks into: straight up it, or by an eighth to one side first when it meets the wall at a slant and that side has room |
+
+### [scissortail_init_hit_and_walls.c](scissortail_init_hit_and_walls.c)
+
+| Function | What it does |
+|---|---|
+| `Scissortail_Init` | Action 0: sets a scissortail up |
+| `Scissortail_TakeHit` | Answers a hit on a scissortail |
+| `Scissortail_PickStepVariantF2` | Picks the variant (act[3]) of the action and step the scissortail is starting |
+| `Scissortail_CannotStepSideways` | Tests whether the scissortail cannot step sideways along the surface it clings to, and if so turns it away |
+
+### [scissortail_leap_and_grab.c](scissortail_leap_and_grab.c)
+
+| Function | What it does |
+|---|---|
+| `Scissortail_LeapDownAttack` | Attack, step 2: the scissortail leaps down from a wall or ceiling |
+| `Scissortail_GrabTarget` | Attack, step 3: the scissortail clings to a character it caught |
 
 ### [scissortail_reactions.c](scissortail_reactions.c)
 
@@ -162,9 +189,9 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 | `Scissortail_BuildMatrixAndMove` | Builds the actor's matrix from its rotation (and posture quaternion), adds the local push turned by that matrix plus the world push to its position, then ... |
 | `Mot_ChangeBlend` | The frames to blend into motion over, from the motion being left (blend when none applies) |
 | `Scissortail_StartMotion` | Starts motion with the blend and start frame that suit the change; the same motion just runs on |
-| `Scissortail_PlayMotion6` | Sub-steps 10 and 11: motion 6 to its end, then back to sub-step 0 |
+| `Scissortail_PlayMotion6` | Pieces 10 and 11: motion 6 to its end, then back to piece 0 |
 | `Scissortail_ReactToTarget` | Picks what to do about its target |
-| `Scissortail_StartIdle` | Idles: action 1 at step 0 or, when it was already idling, at random step 0, 1, 3 or (mostly) 2; coming from a run (step 5) it starts at sub-step 10 |
+| `Scissortail_StartIdle` | Idles: action 1 at step 0 or, when it was already idling, at random step 0, 1, 3 or (mostly) 2; coming from a run (step 5) it starts at piece 10 |
 | `Scissortail_StartJumpOrFall` | Starts a jump or fall: from its upward speed v (0xAC), the height h to fall and the gravity step, works out how many frames it takes (unkE) |
 | `Scissortail_StartMotion8Or9` | Starts motion 8 (k 2, 6, 10 or 0x10), 9 (k 7 or 0xB) or 0 from its beginning |
 

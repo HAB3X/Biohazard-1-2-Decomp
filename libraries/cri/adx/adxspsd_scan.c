@@ -2,6 +2,10 @@
 /* BOTH GAMES | libraries > cri > adx > adxspsd_scan.c */
 /* CRI ADX decoder: SPSD files, taking over their header.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxspsd.c.
+   Words used here: a header is the short description at the front of a sound file (its rate, channels, loop points and
+   so on); the decoder (unpacker) turns packed sound data back into sound values; a loop is a stretch of a sound that
+   plays again and again, as music does.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 
@@ -20,18 +24,25 @@ int ADX_DecodeInfoSpsd(AdxbSpsdHeader *hdr, int size, short *hdrlen, signed char
                        signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl,
                        short *pcm_fmt);
 
-/* Reads an SPSD header into the decoder and returns its length. These files have no loop.
+/* Reads the header of a sound in the SPSD format and sets the unpacker up for it, with no loop.
+   In: `adxb`, the unpacker; the data and its length. Out: the header's length, or 0 when it cannot be read.
+   ADXB_DecodeHeader calls it for an SPSD sound.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in ADXB_DecodeHeaderSpsd_f2.c.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxspsd.c ADXB_DecodeHeaderSpsd
 int ADXB_DecodeHeaderSpsd(AdxbObj *adxb, unsigned char *hdr, int size) {
     short hdrlen;
 
+    /* Step 1. Read the header's values straight into the unpacker's record. */
     adxb->hdcdflag = 1;
     if (ADX_DecodeInfoSpsd((AdxbSpsdHeader *)hdr, size, &hdrlen, &adxb->code, &adxb->bps, &adxb->blklen,
                            &adxb->nch, &adxb->sfreq, &adxb->total_nsmpl, &adxb->blknsmpl, &adxb->cdctype) < 0) {
         return 0;
     }
+    /* Step 2. No loop and no frequency setting; pass the layout on to the working record, and start from the
+       beginning. */
     adxb->cof = 0;
     adxb->lp_type = 0;
     adxb->lp_eofst = 0;

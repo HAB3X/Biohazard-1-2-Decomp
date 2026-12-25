@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > enemies > zombie > step_offsets_f2.c */
-/* Position offsets of the three grabs and the step back. */
+/* Position offsets of the three grabs and the step back.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 
 /* The local offset used while the zombie moves toward a route point. */
@@ -31,7 +34,7 @@ s16 D_00726CF0[16] = {
     60, 90, 90, 120, 120, 150, 150, 180,
 };
 
-/* The same initial wait choices as File 1's D_006E5650. */
+/* The same initial wait choices as File 1's gZombieWaitTimes. */
 s16 D_00726D80[16] = {
     60, 55, 50, 45, 70, 70, 75, 80,
     60, 90, 90, 120, 120, 150, 150, 180,

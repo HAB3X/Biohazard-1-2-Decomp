@@ -1,3 +1,7 @@
+/* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
+   libraries/sony shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* <stdarg.h>: the EE's EABI va_list as MW builds it -- a pointer into the register save area,
  * started (8 - named argument registers) slots below its top, each argument 8 bytes. The
  * conditional's sense is the shipped code's (CZAnim::ActivateArg: slti, bnez to the

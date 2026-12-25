@@ -1,67 +1,72 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* BOTH GAMES | libraries > sony > libdbc > libdbc_26B960.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libdbc/libdbc_26B960.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
-#define D_004FBB88 pad2_info
 
-typedef struct { int f0; int f4; int f8; int fc; char pad[0x334 - 0x10]; } E26B960;
+#include "sdk/libpad2_port.h"
 
-extern E26B960 D_004FBB88[];
 
-typedef struct { char pad[0x7C]; int f7c; } R26B960;
-
-extern R26B960* scePad2GetSide(int port);
-
-/* Says whether new button data has arrived from a controller since the last time this was asked. In: `port`, the
-   controller's connection. Out: 1 when there is new data, 0 when not.
+/* Says whether a new reading has arrived from a controller since the last time this was asked. (Sony's name speaks
+   of DMA, the hardware copy that brings each reading over from the second processor.) In: `port`, the
+   connection. Out: 1 when there is a new one, 0 when not.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B960.c scePad2CheckDma
 int scePad2CheckDma(int port)  {
-    R26B960* r = scePad2GetSide(port);
-    int v = r->f7c;
+    /* Compare the newest reading's running count with the one remembered from last time. A count of 0 is a cleared
+       reading: nothing has arrived yet. */
+    Pad2Reading* r = scePad2GetSide(port);
+    int v = r->count;
     if (v == 0) return 0;
-    if (v == D_004FBB88[port].f8) return 0;
-    D_004FBB88[port].f8 = v;
+    if (v == pad2_info[port].lastCount) return 0;
+    pad2_info[port].lastCount = v;
     return 1;
 }
 
-typedef struct { int on; int w; int a; int b; } DbcBit;
 
-/* Works out where each button's value sits in the data a controller sends. A controller says which of its 40
-   possible buttons it has; the ones it has are packed one after another, pressure-sensitive buttons and sticks as a
-   whole byte each and plain buttons as one bit each. In: `bits`, one bit per button the controller has. Out through
-   `o`: for each button, whether it is there, and its byte and bit. Returns 1.
+/* Works out where each button's value sits in the data a controller sends. A controller reports which of 40 possible
+   buttons it has. The ones it has are packed one after another: a whole byte each for pressure-sensitive buttons and
+   sticks, one bit each for plain buttons.
+   In: `bits`, one bit per button the controller has. Out through `o`: for each of the 40, whether it is there, and its
+   byte and bit. Returns 1.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B960.c scePad2SetButtonOrder
-int scePad2SetButtonOrder(unsigned char *bits, DbcBit *o)  {
+int scePad2SetButtonOrder(unsigned char *bits, Pad2Button *o)  {
+    /* `bit` steps through the controller's list; `a` and `b` are the byte and bit where the next button's value
+       sits in the data. */
     int i, bit = 0, a = 0, b = 0;
-    for (i = 0; i < 40; i++, o++) {
+    /* Go through the 40 possible buttons. */
+    for (i = 0; i < PAD2_BUTTONS; i++, o++) {
+        /* The controller has this one: record where it sits. */
         if ((*bits >> bit) & 1) {
-            o->on = 1;
-            o->a = a;
-            o->b = b;
+            o->present = 1;
+            o->byte = a;
+            o->bit = b;
+            /* Buttons 16 to 31 and 35 to 38 are the kind that take a whole byte. The rest take one bit; after eight of
+               those the next byte starts. */
             if ((unsigned int)(i - 16) < 16 || (unsigned int)(i - 35) < 4) {
-                o->w = 8;
+                o->size = 8;
                 a++;
             } else {
                 b++;
-                o->w = 1;
+                o->size = 1;
                 if ((b & 7) == 0) {
                     a++;
                     b = 0;
                 }
             }
+        /* The controller lacks this one. */
         } else {
-            o->on = 0;
-            o->a = 0;
-            o->b = 0;
+            o->present = 0;
+            o->byte = 0;
+            o->bit = 0;
         }
+        /* Move to the next bit of the "which buttons" list. */
         bit++;
         if ((bit & 7) == 0) {
             bits++;
@@ -79,8 +84,8 @@ extern char D_00223278[];
 
 extern void Libc_Strcpy__as_strcpy(char* d, char* s);
 
-/* Turns a controller state number (0 to 3) into its name as text, for debug messages. Any other number gives an
-   empty text. In: `i`, the number; `dst`, where to write the text.
+/* Turns a controller state number (0 to 3) into its name as text, for debug messages. Any other number gives an empty
+   text. In: `i`, the number; `dst`, where to write.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B960.c scePad2StateIntToStr
@@ -102,7 +107,7 @@ typedef struct {
 extern int sceDbcReceiveData(int port, DbcCmd_baa8 cmd, int *len, unsigned char *out);
 
 /* Asks a controller which rumble motors it has. In: `port`, the connection; `out`, where to put the answer. Out: the
-   number of bytes in the answer, or an error below 0.
+   answer's size in bytes, or a negative error number.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B960.c sceVibGetProfile

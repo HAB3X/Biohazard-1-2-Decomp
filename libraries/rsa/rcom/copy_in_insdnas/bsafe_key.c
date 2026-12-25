@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_key.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_key.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_key.c
@@ -12,7 +13,8 @@
 /* The tag KeyWrapCheck checks in a key object. */
 extern void *bsafe_key_bsafeKeyObjTag;
 
-/* Allocates an empty key object, marked as valid; BE_ALLOC when memory runs out.
+/* Makes an empty key record. A key is kept in one of these, and can be given or read back in several forms. Out: 0,
+   or an error when memory runs out.
    Games: File 2 only.
    Versions: Japanese. */
 int B_CreateKeyObject(BsafeKeyObj **outKey)
@@ -28,7 +30,7 @@ int B_CreateKeyObject(BsafeKeyObj **outKey)
     return 0;
 }
 
-/* Returns the extended error of a key object: errorData gets the pointer and length of its data.
+/* Gives the extra details a key record kept about its last error.
    Games: File 2 only.
    Versions: Japanese. */
 void B_GetKeyExtendedErrorInfo(BsafeKeyObj *key, int *errorData, void **errorCode)
@@ -39,7 +41,7 @@ void B_GetKeyExtendedErrorInfo(BsafeKeyObj *key, int *errorData, void **errorCod
     *errorCode = (void *)key->extError.errorCode;
 }
 
-/* Destroys a key object and sets the caller's pointer to 0; an invalid object is left alone.
+/* Frees a key record and sets the caller's pointer to nothing. A record that is not valid is left alone.
    Games: File 2 only.
    Versions: Japanese. */
 void B_DestroyKeyObject(BsafeKeyObj **pKey)
@@ -59,7 +61,8 @@ void B_DestroyKeyObject(BsafeKeyObj **pKey)
     }
 }
 
-/* Gives a key object its key, by the info type that chooser returns.
+/* Gives a key record its key, in the form a descriptor function names. Out: 0, or an error for an invalid record or
+   descriptor.
    Games: File 2 only.
    Versions: Japanese. */
 int B_SetKeyInfo(BsafeKeyObj *key, BsafeInfoChooser chooser, void *info)
@@ -73,7 +76,7 @@ int B_SetKeyInfo(BsafeKeyObj *key, BsafeInfoChooser chooser, void *info)
     return B_KeySetInfo(key, typeId, info);
 }
 
-/* Returns a key object's info of the type that chooser returns.
+/* Gives back a key record's key in the form a descriptor names. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int B_GetKeyInfo(void *info, BsafeKeyObj *key, BsafeInfoChooser chooser)
@@ -87,7 +90,8 @@ int B_GetKeyInfo(void *info, BsafeKeyObj *key, BsafeInfoChooser chooser)
     return B_KeyGetInfo(key, info, typeId);
 }
 
-/* Checks that key is a key object, by its tag and its pointer to itself; 0 is allowed.
+/* Checks that a pointer really is a key record, by its mark and its pointer to itself; no pointer at all is allowed.
+   Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int KeyWrapCheck(BsafeKeyObj *key)

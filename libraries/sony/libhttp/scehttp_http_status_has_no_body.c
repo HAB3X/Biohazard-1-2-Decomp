@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttp_http_status_has_no_body.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c).
    must_without_content: whether a response status carries no body.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <ctype.h>
 #include <pthread.h>
@@ -12,9 +13,14 @@
 #include <unistd.h>
 #include "http/scehttp_2.h"
 
-/* Returns 1 for the status codes without a body (204, 205, 304).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Says whether the reply's status number (the server's three-digit answer code, 200 for "fine") is one that never has
+   a body (the content after the reply's headers): 204 and 205 (done, nothing to show) and 304 (not changed). In:
+   `conn`. Out: 1 for those, 0 otherwise. read_response and hashed_recv (scehttp.c) call it before they read a body.
+   The name is Sony's, in their English: "must be without content". The other codes are listed only to say they
+   change nothing.
+   Name: Sony's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c http_status_has_no_body
 int must_without_content(struct sceHTTPClient *conn) {
     switch (conn->response.status_code / 100) {

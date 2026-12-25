@@ -1,5 +1,14 @@
 /* FILE 2 ONLY | game > player > player_9_f2.c */
-/* Player. */
+/* File 2's monster and character steps kept here until they are sorted: the walking, chasing, eating, growing and
+   coming-back steps of one monster family (tables f2_D_00720130, D_00720170, D_007201D0), the idle lookouts of the
+   crow family (D_0074EC50, D_0074ECB0), and the door steps of two File 2 characters that walk between rooms
+   (D_0074FF70, D_0074FFB0, D_00750150, D_00750190). The player sees these monsters move about the room.
+   A character or monster runs one action at a time (act[0]), a step of it (act[1]) and pieces of the step (act[2]).
+   Frames: 30 a second; a count divided by gFrameStep (2 at 30 a second) is written in sixtieths of a second.
+   Distances are in game units.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "actor_f2.h"
@@ -19,7 +28,8 @@
 
 s32 Enemy_PickTarget(ActorF2 *a, s32 range);
 void request_spatial_actor_sound_bank12(ActorF2 *a, s32 bank, s32 id);
-/* match: declared without its argument, because the original calls it without setting one (a0 is left over). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: declared without its
+   argument, because the original calls it without setting one (a0 is left over). */
 void Enemy_WakeHiddenEnemy(void);
 void func_00701F10(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 void func_00701FE0(ActorF2 *a);
@@ -29,27 +39,33 @@ s32 Char_FindPosePlace(s32 id, ActorF2 *a, void *pos, void *yaw, s32 z);
 s32 Enemy_IsWayToPointBlockedA(ActorF2 *a, f32 range);
 s32 Enemy_IsWayToPointBlockedB(ActorF2 *a, f32 range);
 void func_00707740(ActorF2 *a, s32 node, s32 slot);
-void Enemy_SetMotion(ActorF2 *a, s32 motion, f32 start);
+void Enemy_SetMotion(Thing *t, s32 motion, f32 start);
 void Sound_StartFromBank(ActorF2 *a, s32 id, s32 kind);
 void Enemy_GoAfterTarget(ActorF2 *a);
 void Enemy_PickNextIdleStep(ActorF2 *a);
 
-/* Walk action handler: step 0 starts motion 2 and refreshes the route goal. Step 1 ends through Enemy_PickNextAction
-   when its
-   timer runs out or by handing over to a target it can pick, and otherwise turns toward the goal. In scenario 10 it
-   goes to action 1 step 2 when the goal is 99 to 200 away in height and the point at 0x154 lies within a quarter turn
-   ahead.
-   File 2 only. */
+/* Action 1, step 1 of one family of File 2 monsters (table f2_D_00720130; enemy_action_steps_f2.c says which family is
+   not known yet): the monster walks along the room's route points (motion 2), turning toward the next goal. Runs once a
+   frame while the step lasts.
+   Pieces: 0 start walking and set the route goal; 1 each frame count timer1 down: when it runs out pick the next
+   action; when a target is in reach (Enemy_PickTarget, 250 game units) go after it; else turn toward the goal (at most
+   unkBF6 a frame; 0x10000 is a full turn). In scenario 10 only, when the goal is 99 to 200 game units above or below
+   and the wall it touches is within a quarter turn ahead, it switches to step 2.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_FollowRoute(ActorF2 *a) {
     s16 left;
     f32 dy;
     s32 diff;
 
     switch (a->act[2]) {
+    /* 0: start walking and set the route goal */
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Actor_ChangeMotion(a, 2, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         if (gNavNodeCount > 0) {
             if (a->unkBFC != 1 || a->unkBFD != 1) {
                 Enemy_UpdateRouteGoal(a, 0, a->unkBB5);
@@ -58,6 +74,7 @@ void Enemy_FollowRoute(ActorF2 *a) {
             }
         }
         break;
+    /* 1: walk on until the time is up or a target comes in reach */
     case 1:
         left = a->timer1 - 1;
         a->timer1 = left;
@@ -76,23 +93,30 @@ void Enemy_FollowRoute(ActorF2 *a) {
                 }
             }
         }
+        /* move the animation on by one frame */
         Actor_AdvanceMotionTracks(a, gEnemySpeeds[((ActorAltF2 *)a)->unkBB9].speed);
         break;
     }
 }
 
-/* Chase action handler: step 0 starts motion 2 and sets the chase goal; step 1 turns toward it (or straight at the
-   target when the room has no route points) and hands over to the target when the timer runs out or the target is
-   within 200 times the actor's size (0xBC).
-   File 2 only. */
+/* Action 1, steps 5 and 6 of the same monster family (f2_D_00720130): the monster walks (motion 2) toward the place it
+   chases, along the route points, or straight at its target in a room with none. Runs once a frame while the step
+   lasts.
+   Pieces: 0 start walking and set the chase goal; 1 turn toward it each frame; when timer1 runs out or the target is
+   nearer than 200 times the monster's size (unkBC), go after the target.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_ChaseGoal(ActorF2 *a) {
     s16 left;
 
     switch (a->act[2]) {
+    /* 0: start walking and set the chase goal */
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Actor_ChangeMotion(a, 2, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         if (gNavNodeCount > 0) {
             if (a->unkBFC != 1 || (a->unkBFD != 5 && a->unkBFD != 6)) {
                 Enemy_UpdateChaseGoal(a, 0);
@@ -101,6 +125,7 @@ void Enemy_ChaseGoal(ActorF2 *a) {
             }
         }
         break;
+    /* 1: turn toward the goal until the time is up or the target is near */
     case 1:
         left = a->timer1 - 1;
         a->timer1 = left;
@@ -111,39 +136,48 @@ void Enemy_ChaseGoal(ActorF2 *a) {
                 a->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(a->pos, a->unkC60) - a->rot[1], a->unkBF6);
                 Enemy_UpdateChaseGoal(a, 1);
             } else {
-                a->rot[1] += S16_ClampAbs(a->unkBF4, a->unkBF6);
+                a->rot[1] += S16_ClampAbs(a->targetAngle, a->unkBF6);
             }
         }
+        /* move the animation on by one frame */
         Actor_AdvanceMotionTracks(a, gEnemySpeeds[((ActorAltF2 *)a)->unkBB9].speed);
         break;
     }
 }
 
-/* Action handler of an enemy at an item pickup: step 0 starts motion 0x19 at the nearest pickup with a timer of 300
-   ticks. Step 1 runs func_0058A460 on the pickup when the timer ends and counts it at 0xBBB; past the limit at 0xBC4 a
-   variant 0 enemy (byte 4) goes to action 1 step 0xA. When the nearest pickup changes, step 2 waits out its timer and
-   goes after the new one or hands over to the target.
-   File 2 only. */
+/* Action 1, step 9 of the same monster family: the monster stands at the nearest item on the floor and eats it (motion
+   0x19; func_0058A460 takes the item away). Runs once a frame while the step lasts.
+   Pieces: 0 note the nearest item, start the animation, set timer0 to (unk1EC + 300) / gFrameStep frames (300 / 2 is
+   150 frames, 5 seconds at 30 a second, plus unk1EC); offline it gets heavy (weight 100) so it is hard to push; 1 when
+   timer0 runs out the item is eaten and counted (unkBBB); variant 0 that has eaten more than unkBC4 goes to step 0xA
+   (it grows, func_00655F50), else another 5 seconds; when the nearest item changes, piece 2; 2 wait out timer1, then go
+   after the target, or to step 8 (act[3] the new item), with its usual weight and shadow back.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_EatNearestItem(ActorF2 *a) {
     u8 pickup;
     s16 left;
 
     switch (a->act[2]) {
+    /* 0: start eating the nearest item (5 seconds plus unk1EC) */
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->unkC56 = ItemActor_FindNearestToPos(a->pos, a->unkD54);
         Actor_ChangeMotion(a, 0x19, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         a->timer0 = ((s16)a->unk1EC + 0x12C) / gFrameStep;
         if (is_session_offline() == 1) {
             a->weight = 0x64;
         }
         a->shadowDef = D_0072094C[0];
         break;
+    /* 1: eat; when the time is up the item is gone */
     case 1:
         pickup = ItemActor_FindNearestToPos(a->pos, a->unkD54);
         if (a->unkC56 != pickup) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->unkC56 = pickup;
         } else {
             left = a->timer0 - 1;
@@ -151,7 +185,8 @@ void Enemy_EatNearestItem(ActorF2 *a) {
             if (left < 0) {
                 func_0058A460(pickup);
                 ((ActorAltF2 *)a)->unkBBB++;
-                /* match: read as a byte of the flag word; the member unkBBB shares the address of the access above. */
+                /* Written this way so it rebuilds the original exactly; the game plays the same. match: read as a
+                   byte of the flag word; the member unkBBB shares the address of the access above. */
                 if (a->unk4 == 0 && ((u8 *)&a->unkBB8)[3] >= a->unkBC4 + 1) {
                     Enemy_ChangeAction(a, 1, 0xA);
                 } else {
@@ -159,8 +194,9 @@ void Enemy_EatNearestItem(ActorF2 *a) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
+    /* 2: the nearest item changed: wait, then go after it or the target */
     case 2:
         left = a->timer1 - 1;
         a->timer1 = left;
@@ -176,22 +212,27 @@ void Enemy_EatNearestItem(ActorF2 *a) {
             }
             a->shadowDef = D_00720940[a->unk5];
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
 
-/* Action handler of an enemy that grows: step 0 starts motion 0x1A, sets its colour to full and its size to D_00239D14
-   when the motion is at frame 0, and starts a sound and one callback task. Step 1 plays the motion, then takes the full
-   size from its type and hands over to the target.
-   File 2 only. */
+/* Action 1, step 0xA of the same monster family: the monster grows (motion 0x1A), after eating enough items
+   (Enemy_EatNearestItem). Nothing can hit it meanwhile and it casts no shadow. Runs once a frame while the step lasts.
+   Pieces: 0 start the animation; on its first frame colour full (0xFF) and size D_00239D14; once only (unkBC5) a sound
+   (bank 12, sound 5) and the callback task Task_SwellActorByKeys; 1 at the animation's end, its type's full size, the
+   shadow back, and it goes after the target.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00655F50(ActorF2 *a) {
     f32 v;
 
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (a->act[2]) {
+    /* 0: start growing, from a small size on the first frame */
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->castsShadow = 0;
         Actor_ChangeMotion(a, 0x1A, 0.0f);
         if (a->motionTracks == 0.0f) {
@@ -207,6 +248,7 @@ void func_00655F50(ActorF2 *a) {
             }
         }
         break;
+    /* 1: at the animation's end, full size; go after the target */
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
             Enemy_ChangeShape(a, 1);
@@ -221,14 +263,19 @@ void func_00655F50(ActorF2 *a) {
     }
 }
 
-/* Action handler: step 0 starts motion 3 or 4 by the action's step and attaches a contact descriptor, step 1 plays it
-   inside the z limits D_007201F8 and D_00720200 and, when it ends, notes which of the three z positions it is at, sets
-   the timer at 0xD28 and hands the actor over to its target.
-   File 2 only. */
+/* Action 1, steps 0xB and 0xC of the same monster family: a move along the room (motion 3 with sound 0xBF in step 0xB,
+   motion 4 with sound 0xC0 in step 0xC), held between z D_007201F8 and D_00720200. Runs once a frame while the step
+   lasts. At the animation's end it notes which marker line it is nearest (Boss_NearestMarkerLine), sets unkD28 to 0xB4
+   / gFrameStep (90 frames, 3 seconds) and goes after the target.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Boss_PlayMoveClamped(ActorF2 *a) {
     switch (a->act[2]) {
+    /* 0: start the move and its sound */
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->contactFlags &= 0xFE;
         if (a->act[1] == 0xB) {
             Actor_ChangeMotion(a, 3, 0.0f);
@@ -239,6 +286,7 @@ void Boss_PlayMoveClamped(ActorF2 *a) {
         }
         ((ActorAltF2 *)a)->unkBBB = a->act[3];
         break;
+    /* 1: play it, held between the two z limits */
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
             ((ActorAltF2 *)a)->unkBBB = Boss_NearestMarkerLine(a, 0);
@@ -256,17 +304,21 @@ void Boss_PlayMoveClamped(ActorF2 *a) {
     }
 }
 
-/* Action handler: step 0 starts motion 5, step 1 plays it at the speed from gEnemySpeeds, keeps the actor's x position
-   at
-   or below 11488 and hands the actor over to its target once it is within 50 of that line.
-   File 2 only. */
+/* Action 1, step 0xD of the same monster family: the monster runs (motion 5) toward x 11488 game units and stops there.
+   Runs once a frame while the step lasts; within 50 game units of that line it goes after its target.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_ChargeToLimit(ActorF2 *a) {
     switch (a->act[2]) {
+    /* 0: start running */
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Actor_ChangeMotion(a, 5, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
+    /* 1: run up to x 11488 */
     case 1: {
         f32 limit = 11488;
 
@@ -275,67 +327,85 @@ void Enemy_ChargeToLimit(ActorF2 *a) {
         } else if (!(a->pos[0] <= limit)) {
             a->pos[0] = limit;
         }
+        /* move the animation on by one frame */
         Actor_AdvanceMotionTracks(a, gEnemySpeeds[((ActorAltF2 *)a)->unkBB9].speed);
         break;
     }
     }
 }
 
-/* Action handler: step 0 starts motion 0x1F and calls Enemy_PlaceFourOfKind63 and Enemy_WakeHiddenEnemy, step 1 starts
-   motion 1 at frame 100, and step 2 waits until Enemy_CountActiveKind3F counts no enemies, then sets the timer at 0xD26
-   and hands the actor over to its target.
-   File 2 only. */
+/* Action 1 step 6 of the same family's other step table (D_00720170): the monster wakes the hidden ones of its kind.
+   Runs once a frame while the step lasts.
+   Pieces: 0 motion 0x1F, Enemy_PlaceFourOfKind63 and Enemy_WakeHiddenEnemy; 1 at animation frame 100, motion 1
+   (blended over 30 animation frames); 2 when Enemy_CountActiveKind3F counts none, unkD26 360 / gFrameStep (180 frames,
+   6 seconds), then it goes after its target.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_WakeUp(ActorF2 *a) {
     switch (a->act[2]) {
+    /* 0: wake the hidden ones */
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Actor_ChangeMotion(a, 0x1F, 0.0f);
         Enemy_PlaceFourOfKind63(a);
         Enemy_WakeHiddenEnemy();
         break;
+    /* 1: at animation frame 100, the next animation */
     case 1:
         if (!(a->motionTracks < 100.0f)) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             Actor_ChangeMotion(a, 1, 30.0f);
-            Actor_SetTrackRestartMarks(a);
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         } else {
-            Actor_AdvanceMotionTracks(a, 1.0f);
+            Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         }
         break;
+    /* 2: wait until none of kind 0x3F is active */
     case 2:
         if (Enemy_CountActiveKind3F(a) == 0) {
             ((ActorAltF2 *)a)->unkD26 = 360 / gFrameStep;
             hand_actor_over_to_target(a);
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
 
-/* Action handler of a hidden enemy: step 0 hides and resets it and raises flag 1 of its set. Step 1 waits until the
-   room is ours to run and the set's timer is off, then puts the enemy at its relocation record and starts the record's
-   state (1 or 4); without a record it stops.
-   File 2 only. */
+/* Action 5, step 0 of the same family (D_007201D0): the monster is gone (dead or not yet come) and waits, unseen, to
+   come back. Walls do not stop it and nothing can hit it. Runs once a frame while the step lasts.
+   Pieces: 0 hide it, reset its size and eaten count, mark its enemy set dead; a set that never comes back (respawn 2)
+   stops here (0xFF); 1 on the machine that runs the room (its first owner), once the set's timer is off (0xFF), put it
+   at its come-back point from the room's spawn list (Epp_LookUpRespawnPoint) and start that point's way: state 1 goes
+   to action 5 step 1, state 4 to step 2 (each told to the other machines, message 0x32); no point, or another state:
+   stop.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_HiddenWaitForRespawn(ActorF2 *a) {
     f32 size;
     u8 slot;
     RelocRecord *r;
 
-    a->moveFlags |= 5;
+    a->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
     a->unkC9E = 1;
     switch (a->act[2]) {
+    /* 0: hide it and mark its set dead */
     case 0:
-        a->act[2]++;
-        a->visible = 0;
+        a->act[2]++; /* on to the next piece */
+        a->visible = 0; /* not drawn */
         Enemy_ChangeShape(a, 0);
         ((ActorAltF2 *)a)->unkBBB = 0;
         size = Enemy_GetScale(a);
         a->scaleX = a->scaleY = a->scaleZ = size;
-        if (gEnemySets[a->set].unk43[1] == 2) {
+        if (gEnemySets[a->set].respawn == 2) {
             a->act[2] = 0xFF;
         }
         gEnemySets[a->set].dead = 1;
         break;
+    /* 1: wait for the come-back point and start coming back */
     case 1:
         if (gGamePlayerNo[0] == get_first_room_owner(a->room) && gEnemySetTimer[a->set] == 0xFF) {
             r = (RelocRecord *)Epp_LookUpRespawnPoint(gOptionsRoom[0], gOptionsRoom[1],
@@ -372,21 +442,26 @@ void Enemy_HiddenWaitForRespawn(ActorF2 *a) {
     }
 }
 
-/* Action handler of an enemy that comes out: step 0 shows it with full health, clears its set's flags, starts motion 2
-   and remembers its position; step 1 clears the set's byte 0x2A and calls Enemy_PickNextAction once it has gone more
-   than 200
-   on the ground.
-   File 2 only. */
+/* Action 5, step 2 of the same family: the monster comes back into the room. Walls do not stop it and nothing can hit
+   it until it is clear. Runs once a frame while the step lasts.
+   Pieces: 0 show it with full health, tell the others (message 8), clear its set's dead mark and targets, start walking
+   (motion 2) and note where it started; 1 once it has walked more than 200 game units, clear its hidden step (message
+   0x32 to the others) and pick its next action.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_Reappear(ActorF2 *a) {
     f32 dx;
     f32 dz;
     u8 slot;
 
-    a->moveFlags |= 5;
+    a->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
     switch (a->act[2]) {
+    /* 0: show it again with full health and start walking */
     case 0:
-        a->act[2]++;
-        a->visible = 1;
+        a->act[2]++; /* on to the next piece */
+        a->visible = 1; /* drawn */
         a->hp = a->maxHp;
         Enemy_SendChangedMessage(a, 8);
         Enemy_ChangeShape(a, 0);
@@ -395,9 +470,10 @@ void Enemy_Reappear(ActorF2 *a) {
         gEnemySets[slot].dead = 0;
         Enemy_ForgetTargets(a, slot);
         Actor_ChangeMotion(a, 2, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         *(Vec3 *)a->unkD54 = *(Vec3 *)a->pos;
         break;
+    /* 1: once 200 game units from where it came out, back to normal */
     case 1:
         dx = a->unkD54[0] - a->pos[0];
         dz = a->unkD54[2] - a->pos[2];
@@ -408,25 +484,32 @@ void Enemy_Reappear(ActorF2 *a) {
             Enemy_SendChangedMessage(a, 0x32, slot);
             Enemy_PickNextAction(a);
         }
+        /* move the animation on by one frame */
         Actor_AdvanceMotionTracks(a, gEnemySpeeds[((ActorAltF2 *)a)->unkBB9].speed);
         break;
     }
 }
 
-/* Idle action handler: step 0 starts motion 2. Step 1 arms a reaction delay once it can pick a target, and hands over
-   to Enemy_PickNextIdleStep when the animation has gone round. Step 2 waits out the delay and then calls
-   Enemy_GoAfterTarget or goes
-   back to step 1. The timer at 0x12 calls Enemy_GoAfterTarget at once.
-   File 2 only. */
+/* Action 1, step 2 of another File 2 monster family's step table (D_0074EC50; by the name, the crows): the monster
+   stands looking about (motion 2). Runs once a frame while the step lasts.
+   Pieces: 0 start the animation; 1 when timer3 is set go after the target at once; when the animation has come round,
+   pick the next idle step; when a target is in reach, piece 2 with a random wait (Enemy_RollWaitFrames); 2 count the
+   wait down, then go after the target if still in reach, else back to piece 1.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_IdleLookout(ActorF2 *a) {
     s16 left;
 
     switch (a->act[2]) {
+    /* 0: start the animation */
     case 0:
-        a->act[2]++;
-        Enemy_SetMotion(a, 2, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        a->act[2]++; /* on to the next piece */
+        Enemy_SetMotion((Thing *)a, 2, 0.0f);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
+    /* 1: look about until a target is in reach */
     case 1:
         if (a->timer3 != 0) {
             Enemy_GoAfterTarget(a);
@@ -437,10 +520,11 @@ void Crow_IdleLookout(ActorF2 *a) {
             break;
         }
         if (Enemy_PickTarget(a, 0xFA) != 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->timer0 = Enemy_RollWaitFrames(a->unkCA2);
         }
         break;
+    /* 2: a short random wait, then go after it */
     case 2:
         if (a->timer3 != 0) {
             Enemy_GoAfterTarget(a);
@@ -455,22 +539,27 @@ void Crow_IdleLookout(ActorF2 *a) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
 
-/* The same steps as Crow_IdleLookout with motion 3.
-   File 2 only. */
+/* Action 1, step 3 of the same table: as Crow_IdleLookout, with motion 3.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_IdleLookout3(ActorF2 *a) {
     s16 left;
 
     switch (a->act[2]) {
+    /* 0: start the animation */
     case 0:
-        a->act[2]++;
-        Enemy_SetMotion(a, 3, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        a->act[2]++; /* on to the next piece */
+        Enemy_SetMotion((Thing *)a, 3, 0.0f);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
+    /* 1: look about until a target is in reach */
     case 1:
         if (a->timer3 != 0) {
             Enemy_GoAfterTarget(a);
@@ -481,10 +570,11 @@ void Crow_IdleLookout3(ActorF2 *a) {
             break;
         }
         if (Enemy_PickTarget(a, 0xFA) != 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->timer0 = Enemy_RollWaitFrames(a->unkCA2);
         }
         break;
+    /* 2: a short random wait, then go after it */
     case 2:
         if (a->timer3 != 0) {
             Enemy_GoAfterTarget(a);
@@ -499,22 +589,27 @@ void Crow_IdleLookout3(ActorF2 *a) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
 
-/* The same steps as Crow_IdleLookout with motion 4.
-   File 2 only. */
+/* Action 1, step 4 of the same table: as Crow_IdleLookout, with motion 4.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_IdleLookout4(ActorF2 *a) {
     s16 left;
 
     switch (a->act[2]) {
+    /* 0: start the animation */
     case 0:
-        a->act[2]++;
-        Enemy_SetMotion(a, 4, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        a->act[2]++; /* on to the next piece */
+        Enemy_SetMotion((Thing *)a, 4, 0.0f);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
+    /* 1: look about until a target is in reach */
     case 1:
         if (a->timer3 != 0) {
             Enemy_GoAfterTarget(a);
@@ -525,10 +620,11 @@ void Crow_IdleLookout4(ActorF2 *a) {
             break;
         }
         if (Enemy_PickTarget(a, 0xFA) != 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->timer0 = Enemy_RollWaitFrames(a->unkCA2);
         }
         break;
+    /* 2: a short random wait, then go after it */
     case 2:
         if (a->timer3 != 0) {
             Enemy_GoAfterTarget(a);
@@ -543,44 +639,52 @@ void Crow_IdleLookout4(ActorF2 *a) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
 
-/* Action handler with four steps that play motions 0x18, 0x14 and 0x16 in turn and finish with motion 7.
-   File 2 only. */
+/* Steps 1 and 2 of the same family's table D_0074ECB0: three animations in a row (0x18, 0x14, 0x16), then motion 7
+   (blended over 20 animation frames) and action 1, step 8. Runs once a frame while the step lasts. Each piece runs on
+   into the next in the same frame (no break), so one animation's end starts the next at once.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_ThreePartMotion(ActorF2 *a) {
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
-        Enemy_SetMotion(a, 0x18, 0.0f);
+        a->act[2]++; /* on to the next piece */
+        Enemy_SetMotion((Thing *)a, 0x18, 0.0f);
         break;
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
-            a->act[2]++;
-            Enemy_SetMotion(a, 0x14, 0.0f);
+            a->act[2]++; /* on to the next piece */
+            Enemy_SetMotion((Thing *)a, 0x14, 0.0f);
         }
         break;
     case 2:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
-            a->act[2]++;
-            Enemy_SetMotion(a, 0x16, 0.0f);
+            a->act[2]++; /* on to the next piece */
+            Enemy_SetMotion((Thing *)a, 0x16, 0.0f);
         }
         break;
     case 3:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
-            Enemy_SetMotion(a, 7, 20.0f);
-            Actor_SetTrackRestartMarks(a);
+            Enemy_SetMotion((Thing *)a, 7, 20.0f);
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
             Enemy_EnterActionStep(a, 1, 8);
         }
         break;
     }
 }
 
-/* Moves the actor by its speed at 0x4E4 turned to its heading, scaled by its size (unless flag 8 at 0x546 skips that
-   once) and multiplied by the factor at 0xF0.
-   File 2 only. */
+/* Moves a monster by its animation's own movement this frame (rootMove), turned to its heading, stretched by its size
+   (unkB4 across, unkBC ahead; moveFlags bit 8 skips that once) and times moveScale. player_37_f2.c's steps call it.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Actor_ApplyRootMotion(ActorF2 *a) {
     f32 v[4];
     f32 m[16];
@@ -602,9 +706,15 @@ void Actor_ApplyRootMotion(ActorF2 *a) {
     a->pos[2] += v[2];
 }
 
-/* Action handler: step 0 starts the motion numbered like the action's step, step 1 counts down the timer at 0xE while
-   it plays, step 2 waits for the animation to end and then calls func_00701FE0.
-   File 2 only. */
+/* Steps 0 to 2 of a File 2 character's step table D_0074FF70: plays the animation numbered like the step, then hands on
+   (func_00701FE0). Runs once a frame while the step lasts.
+   Pieces: 0xFF (as 0, also noting unkC54 0x3D) and 0 start it (blended over 20 animation frames); 1 count timer1 down;
+   when it runs out and the animation has ended, hand on; 2 hand on when the animation ends. Each piece runs on into the
+   next in the same frame.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_PlayActionMotion(ActorF2 *a) {
     s16 left;
 
@@ -626,7 +736,7 @@ void Enemy_PlayActionMotion(ActorF2 *a) {
             if (D_24B2CC != 0) {
                 func_00701FE0(a);
             } else {
-                a->act[2]++;
+                a->act[2]++; /* on to the next piece */
             }
         }
         break;
@@ -638,10 +748,14 @@ void Enemy_PlayActionMotion(ActorF2 *a) {
     }
 }
 
-/* Action handler: step 0 finds the pose for the door (0xAD0) and picks the next step: 1 when the actor is within 40 of
-   it and 2 when not, plus 3 for the numbers from 0x10 on. It then starts motion 5 unless motion 0x6E or 0x6F already
-   plays.
-   File 2 only. */
+/* Step 0 of table D_0074FFB0 (the same character's door steps): it finds where to stand for door doorId (the pose
+   place, Char_FindPosePlace) and picks the next step: 1 when already within 40 game units of it, else 2; doors from
+   0x10 on use steps 4 and 5 instead. It starts motion 5 (blended over 10 animation frames) unless animation 0x6E or
+   0x6F is playing. Piece 0xFF notes unkC54 0x47 first.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_FindDoorPlace(ActorF2 *a) {
     u8 base;
 
@@ -665,7 +779,7 @@ void Enemy_FindDoorPlace(ActorF2 *a) {
             a->act[2] = 0;
             a->act[3] = 0;
             if (a->unk1F2 == 0x6E || a->unk1F2 == 0x6F) {
-                Actor_AdvanceMotionTracks(a, 1.0f);
+                Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
             } else {
                 func_00701F10(a, 5, 0, 0.0f, 10.0f);
             }
@@ -674,17 +788,23 @@ void Enemy_FindDoorPlace(ActorF2 *a) {
     }
 }
 
-/* Action handler: step 0 sets the timer at 0xE to 180 ticks over gFrameStep and starts motion 5, step 1 plays it and,
-   when the timer ends, hides the actor, goes to action 9 and calls Npc_PickRouteSpot with its room and door. Every step
-   also calls Enemy41_GlideToDoor with the spot at 0xD20.
-   File 2 only. */
+/* Step 6 of table D_0074FFB0: the character goes out through the door. Nothing can hit it and the players' aim skips it
+   (enemyFlags 1). Runs once a frame while the step lasts.
+   Pieces: 0xFF notes unkC54 0x3C; 0 timer1 0xB4 / gFrameStep (90 frames, 3 seconds) and motion 5 unless animation 0x64
+   is playing; 1 when the timer runs out, it is hidden, goes to action 9 and picks where it comes out
+   (Npc_PickRouteSpot, by its room and the door). Every frame it is kept at the door spot (Enemy41_GlideToDoor).
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_LeaveByDoor(ActorF2 *a) {
     s16 left;
 
     a->moveFlags = 0xB;
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->enemyFlags |= 1;
     switch (a->act[2]) {
+    /* 0xFF and 0: start going out (3 seconds) */
     case 0xFF:
         a->unkC54 = 0x3C;
     case 0:
@@ -694,7 +814,9 @@ void Enemy_LeaveByDoor(ActorF2 *a) {
             func_00701F10(a, 5, 0, 0.0f, 10.0f);
         }
         break;
+    /* 1: when the time is up, gone from the room */
     case 1:
+        /* move the animation on by one frame */
         Actor_AdvanceMotionTracks(a, gEnemySpeeds[((ActorAltF2 *)a)->unkBB9].speed);
         left = a->timer1 - 1;
         a->timer1 = left;
@@ -703,8 +825,8 @@ void Enemy_LeaveByDoor(ActorF2 *a) {
             a->act[1] = 0;
             a->act[2] = 0;
             a->act[3] = 0;
-            a->visible = 0;
-            a->noHitTimer = 0xFF;
+            a->visible = 0; /* not drawn */
+            a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
             Npc_PickRouteSpot(a, ((ActorAltF2 *)a)->unk1E2, a->doorId);
             a->unkC54 = 0x48;
         }
@@ -713,8 +835,12 @@ void Enemy_LeaveByDoor(ActorF2 *a) {
     Enemy41_GlideToDoor(a, a->unkD20, ((ActorAltF2 *)a)->unkAC8);
 }
 
-/* The same steps as Enemy_PlayActionMotion for the enemy kind that uses func_00708360 and Enemy_ResetShapesAndDecide.
-   File 2 only. */
+/* Steps 0 to 2 of table D_00750150, another File 2 character's (the one whose brain is Npc_UpdateBrainA): as
+   Enemy_PlayActionMotion, with its own motion functions (func_00708360, Enemy_ResetShapesAndDecide).
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_PlayActionMotionB(ActorF2 *a) {
     s16 left;
 
@@ -736,7 +862,7 @@ void Enemy_PlayActionMotionB(ActorF2 *a) {
             if (D_24B2F4 != 0) {
                 Enemy_ResetShapesAndDecide(a);
             } else {
-                a->act[2]++;
+                a->act[2]++; /* on to the next piece */
             }
         }
         break;
@@ -748,9 +874,12 @@ void Enemy_PlayActionMotionB(ActorF2 *a) {
     }
 }
 
-/* The same steps as Enemy_FindDoorPlace for another enemy kind; it also clears the counter at 0xD66 and starts motion 3
-   unless motion 0x6E already plays.
-   File 2 only. */
+/* Step 0 of table D_00750190, the door steps of the same character as Enemy_PlayActionMotionB: as Enemy_FindDoorPlace,
+   and it also clears unkD66; it starts motion 3 unless animation 0x6E is playing.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_FindDoorPlaceB(ActorF2 *a) {
     u8 base;
 
@@ -775,6 +904,7 @@ void Enemy_FindDoorPlaceB(ActorF2 *a) {
             a->act[2] = 0;
             a->act[3] = 0;
             if (a->unk1F2 == 0x6E) {
+                /* move the animation on by one frame */
                 Actor_AdvanceMotionTracks(a, gEnemySpeeds[((ActorAltF2 *)a)->unkBB9].speed);
             } else {
                 func_00708360(a, 3, 0, 0.0f, 10.0f);
@@ -784,16 +914,20 @@ void Enemy_FindDoorPlaceB(ActorF2 *a) {
     }
 }
 
-/* The same steps as Enemy_LeaveByDoor for the enemy kind that uses func_00708360, func_00707740 and
-   Enemy41_GlideToDoorB.
-   File 2 only. */
+/* Step 6 of table D_00750190: as Enemy_LeaveByDoor for the same character (motion 3; the partners' aim skips it too,
+   0x200), with its own door functions (func_00707740, Enemy41_GlideToDoorB).
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_LeaveByDoorB(ActorF2 *a) {
     s16 left;
 
     a->moveFlags = 0xF;
-    a->noHitTimer = 0xFF;
-    a->enemyFlags |= 0x201;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    a->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     switch (a->act[2]) {
+    /* 0xFF and 0: start going out (3 seconds) */
     case 0xFF:
         a->unkC54 = 0x3C;
     case 0:
@@ -803,7 +937,9 @@ void Enemy_LeaveByDoorB(ActorF2 *a) {
             func_00708360(a, 3, 0, 0.0f, 10.0f);
         }
         break;
+    /* 1: when the time is up, gone from the room */
     case 1:
+        /* move the animation on by one frame */
         Actor_AdvanceMotionTracks(a, gEnemySpeeds[((ActorAltF2 *)a)->unkBB9].speed);
         left = a->timer1 - 1;
         a->timer1 = left;
@@ -812,8 +948,8 @@ void Enemy_LeaveByDoorB(ActorF2 *a) {
             a->act[1] = 0;
             a->act[2] = 0;
             a->act[3] = 0;
-            a->visible = 0;
-            a->noHitTimer = 0xFF;
+            a->visible = 0; /* not drawn */
+            a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
             func_00707740(a, ((ActorAltF2 *)a)->unk1E2, a->doorId);
             a->unkC54 = 0x48;
         }
@@ -822,8 +958,12 @@ void Enemy_LeaveByDoorB(ActorF2 *a) {
     Enemy41_GlideToDoorB(a, a->unkD20, ((ActorAltF2 *)a)->unkAC8);
 }
 
-/* The same measurement as Enemy_CheckNearSavedPoint, allowed by func_00708D00.
-   File 2 only. */
+/* Test 41 of File 2's enemy tests (enemy_handlers_f2.c): when func_00708D00 allows it, answers 1 when the saved point
+   (unkCBC) is under 500 game units away (unkCE2 0 when within 200, else 1), else 0. It also notes the way to it
+   (unkCC8) and the turn to its saved heading (unkCD8). The same measure as Enemy_CheckNearSavedPoint.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00708C60(ActorF2 *a) {
     f32 len;
 

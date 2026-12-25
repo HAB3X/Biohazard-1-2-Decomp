@@ -4,7 +4,8 @@
    SSL_library_evp_setup: registers the ciphers and digests SSL uses, with their SSL 2 and SSL 3 aliases, and enables
    DSA, DH and RSA.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCD1C8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -48,6 +49,10 @@ extern char D_0071DF08[];
 
 extern char D_0071DF10[];
 
+/* Registers the scrambling and fingerprint methods secure connections use (DES, triple DES, RC4, RC2, MD5, SHA-1 and
+   so on) and their nicknames. Out: 1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCD1C8.c func_00BCD1C8
 s32 SSL_library_evp_setup(void) {
     EVP_OBJ_add_cipher(EVP_des_cbc());

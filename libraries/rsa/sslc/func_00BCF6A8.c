@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    ssl_set_cert: stores a certificate in the slot for its key type, dropping a private key that does not match it.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCF6A8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -55,6 +56,10 @@ extern int ssl_cert_type(X509 *x, EVP_PKEY *pkey);
 
 extern void SSLCERT_reference_inc(X509 *);
 
+/* Files a certificate in a side's record under the kind of its key; a private key already there that does not fit it
+   is dropped. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCF6A8.c func_00BCF6A8
 int ssl_set_cert(CERT *c, X509 *x) {
     EVP_PKEY *pkey;

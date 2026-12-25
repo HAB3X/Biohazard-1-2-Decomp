@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    d2i_X509: decodes a certificate and records its subject as a printable line.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE2FA8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -61,6 +62,10 @@ extern X509 *X509_new();
 
 extern void X509_free(X509 *a);
 
+/* Reads a whole packed certificate, making the record if none is given, and moves the read position past it. Out:
+   the certificate, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE2FA8.c func_00BE2FA8
 X509 *d2i_X509(X509 **a, unsigned char **pp, long length) {
     ASN1_CTX c;

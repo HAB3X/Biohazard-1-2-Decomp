@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > bsafe_alg.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_alg.c).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_alg.c
 /*
@@ -13,6 +15,12 @@
 extern void *bsafe_alg_bsafeAlgObjTag;
 
 
+/* Makes an empty algorithm record. Every use of the scrambler library starts here: make a record, give it a descriptor
+   (a small record naming the algorithm) and settings, start it with a key, feed it data, finish. Out: 0, or an error
+   when memory runs out.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int B_CreateAlgorithmObject(BsafeAlgorithmObj **outObj)
 {
     BsafeAlgorithmObj *obj = T_malloc(sizeof(BsafeAlgorithmObj));
@@ -25,6 +33,11 @@ int B_CreateAlgorithmObject(BsafeAlgorithmObj **outObj)
     return 0;
 }
 
+/* Gives the extra details an algorithm record kept about its last error: the size and memory place of the error's data,
+   and the error's code.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void B_GetExtendedErrorInfo(BsafeAlgorithmObj *obj, int *errorData, void **errorCode)
 {
     BsafeExtendedError *ee = &obj->extError;
@@ -33,6 +46,10 @@ void B_GetExtendedErrorInfo(BsafeAlgorithmObj *obj, int *errorData, void **error
     *errorCode = (void *)obj->extError.errorCode;
 }
 
+/* Frees the extra error details.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void B_ExtendedErrorDestructor(BsafeExtendedError *ee)
 {
     if (ee != 0) {
@@ -40,12 +57,20 @@ void B_ExtendedErrorDestructor(BsafeExtendedError *ee)
     }
 }
 
+/* Sets the extra error details to "no error".
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void B_ExtendedErrorConstructor(BsafeExtendedError *ee)
 {
     ResizeContextConstructor(&ee->resizeCtx);
     ee->errorCode = 0;
 }
 
+/* Frees an algorithm record and clears the caller's note of where it was. A record that is not valid is left alone.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void B_DestroyAlgorithmObject(BsafeAlgorithmObj **pObj)
 {
     BsafeAlgorithmObj *obj = *pObj;
@@ -60,6 +85,11 @@ void B_DestroyAlgorithmObject(BsafeAlgorithmObj **pObj)
     *pObj = 0;
 }
 
+/* Gives an algorithm record its algorithm and settings. The caller names the kind of setting by a descriptor routine,
+   which hands back the descriptor (a small record naming it). Out: 0, or an error for an invalid record or descriptor.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int B_SetAlgorithmInfo(BsafeAlgorithmObj *obj, BsafeInfoChooser infoType, void *info)
 {
     void *typeId;
@@ -71,6 +101,11 @@ int B_SetAlgorithmInfo(BsafeAlgorithmObj *obj, BsafeInfoChooser infoType, void *
     return B_AlgorithmSetInfo(obj, typeId, info);
 }
 
+/* Gives back one kind of an algorithm record's settings; the caller names the kind by a descriptor routine. Out: 0, or
+   an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int B_GetAlgorithmInfo(void *info, BsafeAlgorithmObj *obj, BsafeInfoChooser infoType)
 {
     void *typeId;
@@ -82,6 +117,11 @@ int B_GetAlgorithmInfo(void *info, BsafeAlgorithmObj *obj, BsafeInfoChooser info
     return B_AlgorithmGetInfo(obj, info, typeId);
 }
 
+/* Checks that what the caller passed really is an algorithm record: a real record holds the library's mark and the
+   place of the record itself. Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int AlgorithmWrapCheck(BsafeAlgorithmObj *obj)
 {
     if (obj != 0) {
@@ -95,6 +135,11 @@ success:
     return 0;
 }
 
+/* Checks an optional random-number maker: none at all is allowed; one that is given must be a valid algorithm record.
+   Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int RandomAlgorithmCheck(BsafeAlgorithmObj *randomAlg)
 {
     int status;

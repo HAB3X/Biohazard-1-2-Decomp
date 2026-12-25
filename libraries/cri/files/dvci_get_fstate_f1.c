@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 1 ONLY | libraries > cri > files > dvci_get_fstate_f1.c */
 /* CRI DVCI disc files: a file's position from the cache.
-   From a matched decomp.me scratch (decomp.me/scratch/Z4ZvM). */
+   From a matched decomp.me scratch (decomp.me/scratch/Z4ZvM).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 
 typedef unsigned char u_char;
 typedef unsigned int u_int;
@@ -32,8 +34,10 @@ extern char D_0021E988[];
 void scePrintf(Char8*, ...);
 void get_fp_from_fname(sceCdlFILE*, s8*, Sint32, Sint32);
 
-/* Finds a file's position and size in the cache (0 and 0 when it is not there). 1 for the name "DVD-ROM", the whole
-   disc.
+/* Looks a file up in the table of disc files. In: `fname`; `fp`, where to put its position and size (both 0 when the
+   table does not have it). Out: 1 for the special name "DVD-ROM", which stands for the whole disc; otherwise 0.
+   dvCiOpen, dvCiIsExistFile, dvCiGetFileSize and the other disc functions ask it first.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME Z4ZvM.c dvci_get_fstate

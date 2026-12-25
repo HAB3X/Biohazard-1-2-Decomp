@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > system > dtx_scan.c */
 /* CRI DTX: blocks of data passed back and forth between the main processor and the IOP; one step of a transfer.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/dtx.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/dtx.h"
 #include "sdk/libkernl.h"
@@ -35,8 +36,11 @@ struct DtxObj {
 extern int dtx_exechndl_cnt;
 extern DtxObj dtx_clnt[8];
 
-/* The handle of transfer number id (0 to 7), 0 for a higher number.
-   Games: Both games.
+/* Gives the message link with a given number. (A message link passes small blocks of commands and answers between the
+   two processors.) In: `id`, 0 to 7. Out: the link, or 0 for a number out of range.
+   Name: CRI's, from Capcom Fighting Evolution's symbol list.
+   No code calls it by name.
+   Games: Both games; File 1 also has its own copy in DTX_Open_f1.c.
    Versions: Japanese. */
 // src: DW4 src/cri/dtx.c DTX_Open
 DtxObj *DTX_Open(unsigned int id) {
@@ -46,13 +50,17 @@ DtxObj *DTX_Open(unsigned int id) {
     return &dtx_clnt[id];
 }
 
-/* One step of a transfer: hands a block that has come back from the IOP to the receive function, then has the send
-   function fill the next one and sends it by DMA.
+/* Does one round of work for a message link. A link works in turns: this side fills in a message and sends it across,
+   then waits for the second processor's answer to come back into the same memory. In: `dtx`, the link.
+   Name: CRI's, from Capcom Fighting Evolution's symbol list.
+   DTX_ExecServer calls it for every link in use, each time the sound and stream code does its regular work.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dtx.c DTX_ExecHndl
 void DTX_ExecHndl(DtxObj *dtx) {
     dtx_exechndl_cnt++;
+    /* Step 1. Waiting for an answer: the other side's counter shows when it has arrived. Throw away the processor's
+       stale fast copy of the memory, hand the answer to the game's "arrived" function, and go back to rest. */
     if (dtx->state == 1) {
         if (dtx->count < dtx->peer->count) {
             InvalidDCache(dtx->eewk, dtx->eewk + dtx->size - 1);
@@ -61,6 +69,10 @@ void DTX_ExecHndl(DtxObj *dtx) {
             dtx->state = 0;
         }
     }
+    /* Step 2. At rest, the link switched on, and sending allowed (dtx_send_sw, which the sound library's shut-down
+       turns off while it works): have the game's function fill in the next message, count it, make sure the message is
+       really in memory, and start the copy across. The fast copy is then thrown away up to 64 bytes past the
+       message (the + 63). */
     if (dtx->state == 0 && dtx->flag == 1) {
         if (dtx_send_sw == 1) {
             dtx->send(dtx->send_obj, dtx->eewk, dtx->size);

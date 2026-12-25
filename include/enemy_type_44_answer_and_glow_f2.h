@@ -27,7 +27,7 @@ u16 random_number(s32 n);
 s32 Motion_PassesFrame(DrawObjFull *o, u8 layer, f32 frame, f32 speed);
 void func_0070FDC0(ActorF2 *a, u8 id);
 void Enemy44_SendPart(ActorF2 *o, u8 n);
-void func_0070DA60();
+void Enemy44_ChooseStep();
 void Effect_SpawnSpill(ActorF2 *o, Vec3 *at, s32 kind);
 void flvecRotY(void *v, f32 angle);
 void flvecApplyMat33(void *out, void *v, void *m);

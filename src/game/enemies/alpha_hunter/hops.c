@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > alpha hunter > hops.c */
-/* Alpha Hunter (type 22): backward hop, turn-and-pounce leap, and ceiling drop-in arrival. */
+/* Alpha Hunter (type 22): backward hop, turn-and-pounce leap, and ceiling drop-in arrival.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "ver.h"
 #include "alpha_hunter.h"
@@ -14,7 +20,9 @@
 #include "hops_f2_names.h"
 #endif
 
-void AlphaHunter_CountDownCooldowns(Thing *t); /* match: the original passes the hunter, which it does not read */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original passes the hunter,
+   which it does not read. */
+void AlphaHunter_CountDownCooldowns(Thing *t);
 void Enemy_RunKnockbacks();
 void Enemy_UpdateTargetRelation(Thing *t, ActorHead *target);
 void Zone_Trigger(f32 r, f32 *pos, Thing *o, s32 mask);
@@ -32,10 +40,12 @@ void Char_RotatedDisplacement(Thing *o);
 
 
 /* Runs the alpha hunter for one frame: points gHunterWork at its work block, remembers where it was, answers a hit,
-   sets its collision sphere, runs its action (gAlphaHunterActions), lets zones see it, moves it by its motion and tells the
-   other players what changed. An active hunter whose enemy set is not in our room hides (action 5, step 1).
+   sets its collision sphere, runs its action (gAlphaHunterActions), lets zones see it, moves it by its motion and
+   tells the other players what changed. An active hunter whose enemy set is not in our room hides (action 5, step 1).
    Both games: File 2 also shows it each frame, lets zones of kind 4 see it and turns its aim.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void AlphaHunter_Update(Thing *t) {
     gHunterWork = (HunterWork *)((u8 *)t + VER(0xCD8, 0xCF0));
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
@@ -45,7 +55,7 @@ void AlphaHunter_Update(Thing *t) {
     t->noHitTimer = 0;
     t->tellOthers = 0;
 #ifdef VERSION_F2
-    t->visible = 1;
+    t->visible = 1; /* drawn */
 #endif
     Enemy_UpdateTargetRelation(t, t->target);
     Enemy_DecayKnockDown(t);
@@ -58,7 +68,7 @@ void AlphaHunter_Update(Thing *t) {
     t->quat = t->postureQuat;
     t->prevQuat = t->quat;
     if (t->hp <= 0) {
-        t->enemyFlags |= 0x201;
+        t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     } else {
         t->enemyFlags &= ~0x201;
     }
@@ -92,16 +102,20 @@ void AlphaHunter_Update(Thing *t) {
    entrance (unkC2B) when it has one, and otherwise starts moving with fresh step timers and tells the others.
    File 1 only. */
 #ifndef VERSION_F2
-/* match: the room test reads the enemy set rows as bytes, as gEnemySetsDead does. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the room test reads the
+   enemy set rows as bytes, as gEnemySetsDead does.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_Init(Thing *t) {
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
-    t->visible = 1;
+    t->visible = 1; /* drawn */
     t->moveScale = 1.0f;
     t->unkC80 = 0;
     t->motion = -1;
     t->knockDown = 0;
     t->noFloor = 0;
-    t->enemyFlags |= 0x201;
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->node = 0xFF;
     t->nextNode = 0xFF;
     t->shadowDef = D_0023AB1C[0];
@@ -123,7 +137,7 @@ void AlphaHunter_Init(Thing *t) {
         t->act[1] = 1;
         t->act[2] = 0;
         t->act[3] = 0;
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         t->partShown[1] = 0;
         t->unk_CA0 = -1;
         t->unk_CA1 = 0xFF;
@@ -135,7 +149,7 @@ void AlphaHunter_Init(Thing *t) {
         t->act[1] = t->unkB9E;
         t->act[2] = 3;
         t->act[3] = 0;
-        t->hp = 0;
+        t->hp = 0; /* no health left */
         t->partShown[1] = 0;
         t->unk_CA0 = -1;
         t->unk_CA1 = 0xFF;
@@ -147,7 +161,7 @@ void AlphaHunter_Init(Thing *t) {
         t->act[1] = t->unkC2B;
         t->act[2] = 0;
         t->act[3] = 0;
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         if (t->unkC2B != 2) {
             t->partShown[1] = 0;
             t->unk_CA0 = -1;
@@ -165,32 +179,34 @@ void AlphaHunter_Init(Thing *t) {
     t->unk_CA0 = -1;
     t->unk_CA1 = 0xFF;
     AlphaHunter_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 #endif
 
 /* Hops backward (action 1, step 7) at frame 18 with speed 20 opposite its facing direction and 32 upward, falls to the
    floor, plays landing motion 5, and chooses its next target action.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void AlphaHunter_BackHop(Thing *t) {
     f32 floorY;
     u8 kind;
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         VER(AlphaHunter_ChangeMotion, AlphaHunter_ChangeMotionF2)(t, 4);
         t->unk32 = 0xFF;
         break;
     case 1:
         t->unk32 = 0xFF;
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 18.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->unkCC = -(Angle_Sin16(t->rot[1]) * 20.0f);
             t->unkD0 = 32.0f;
             t->unkD4 = -(Angle_Cos16(t->rot[1]) * 20.0f);
-            t->noFloor = 1;
+            t->noFloor = 1; /* it is not put on the floor */
         }
         break;
     case 2:
@@ -200,7 +216,7 @@ void AlphaHunter_BackHop(Thing *t) {
         t->postureQuat = *gHunterPoseSources[0]->pose;
         t->quat = t->postureQuat;
         t->prevQuat = t->quat;
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
 #ifdef VERSION_F2
         if (t->layers[0].frame < 30.0f) {
             t->noHitTimer = 0xFF;
@@ -209,7 +225,7 @@ void AlphaHunter_BackHop(Thing *t) {
         Vec3_Add(t->pos, t->pos, &t->unkCC);
         t->unkD0 += D_00239E3C;
         if (t->unkD0 <= 0.0f) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 3:
@@ -219,12 +235,12 @@ void AlphaHunter_BackHop(Thing *t) {
         t->postureQuat = *gHunterPoseSources[0]->pose;
         t->quat = t->postureQuat;
         t->prevQuat = t->quat;
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->pos, &t->unkCC);
         t->unkD0 += D_00239E3C;
         floorY = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
         if (!(floorY < t->pos[1])) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->pos[1] = floorY;
             t->noFloor = 0;
             VER(AlphaHunter_ChangeMotion, AlphaHunter_ChangeMotionNoBlendF2)(t, 5);
@@ -240,14 +256,16 @@ void AlphaHunter_BackHop(Thing *t) {
 
 /* Turns toward its target during motion 0x16, leaps forward at frame 18, lands once the jump arc and
    motion finish, plays recovery motion 0x17, and picks its next action.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void AlphaHunter_TurnAndPounce(Thing *t) {
     f32 floorY;
     u8 kind;
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
 #ifdef VERSION_F2
         if (t->targetIsNpc == 2) {
             s32 turn = AlphaHunter_GetTurnToTarget((ActorD *)t, t->target);
@@ -264,15 +282,15 @@ void AlphaHunter_TurnAndPounce(Thing *t) {
         break;
     case 1:
         t->unk32 = 0xFF;
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         VER(Enemy_TurnBy, Enemy_TurnYawLimited)(&t->actor, *(s16 *)t->unk10 - t->rot[1], 0x800);
         if (!(t->layers[0].frame < 18.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->unkCC = Angle_Sin16(t->rot[1]) * 16.0f;
             t->unkD0 = 32.0f;
             t->unkD4 = Angle_Cos16(t->rot[1]) * 16.0f;
             t->contactFlags &= ~1;
-            t->noFloor = 1;
+            t->noFloor = 1; /* it is not put on the floor */
         }
         break;
     case 2:
@@ -282,7 +300,7 @@ void AlphaHunter_TurnAndPounce(Thing *t) {
         t->postureQuat = *gHunterPoseSources[0]->pose;
         t->quat = t->postureQuat;
         t->prevQuat = t->quat;
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
 #ifdef VERSION_F2
         if (t->layers[0].frame < 30.0f) {
             t->noHitTimer = 0xFF;
@@ -291,7 +309,7 @@ void AlphaHunter_TurnAndPounce(Thing *t) {
         Vec3_Add(t->pos, t->pos, &t->unkCC);
         t->unkD0 += D_00239E3C;
         if (t->unkD0 <= 0.0f) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             *(s16 *)t->unk10 = 0;
         }
         break;
@@ -312,7 +330,7 @@ void AlphaHunter_TurnAndPounce(Thing *t) {
             }
         }
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0 && *(s16 *)t->unk10 != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->noFloor = 0;
             VER(AlphaHunter_ChangeMotion, AlphaHunter_ChangeMotionNoBlendF2)(t, 0x17);
         }
@@ -328,7 +346,9 @@ void AlphaHunter_TurnAndPounce(Thing *t) {
 #ifndef VERSION_F2
 /* Waits for its enemy set to trigger and its start delay to expire, rises upward while playing
    motion 4, leaps forward along its facing direction, and lands with motion 5.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_RiseAndDropIn(Thing *t) {
     Vec3 step = D_006DAF18;
     f32 probe[3];
@@ -338,12 +358,12 @@ void AlphaHunter_RiseAndDropIn(Thing *t) {
     t->moveFlags = 5;
     t->unk32 = 0xFF;
     t->enemyFlags |= 0x209;
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         if (gEnemySets[t->set].unk2E != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->unkE = (s16)gEnemySets[t->set].unk41 * 60 / gFrameStep;
             t->unkC2B = 0;
             Enemy_SendChangedMessage(t, 0x32);
@@ -351,17 +371,17 @@ void AlphaHunter_RiseAndDropIn(Thing *t) {
         break;
     case 1:
         if (--t->unkE <= 0) {
-            t->act[2]++;
-            t->visible = 1;
+            t->act[2]++; /* on to the next piece */
+            t->visible = 1; /* drawn */
             t->unkE = t->params[5] * 10;
             AlphaHunter_ChangeMotionNoBlend(t, 4);
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         t->pos[1] += 16.0f;
         if (--t->unkE <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             flvecRotY(&step, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
             *(Vec3 *)&t->unkCC = step;
             t->unkD0 = 16.0f;
@@ -369,7 +389,7 @@ void AlphaHunter_RiseAndDropIn(Thing *t) {
         }
         break;
     case 3:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->pos, &t->unkCC);
         t->unkD0 += D_00239E3C;
         probe[0] = 0.0f;
@@ -379,13 +399,13 @@ void AlphaHunter_RiseAndDropIn(Thing *t) {
         if (Coll_IsLineBlocked(t->pos, probe, 0xFF, 0x81) == 1) {
             floorY = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
             if (!(floorY < t->pos[1])) {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
                 t->noFloor = 0;
                 t->pos[1] = floorY;
                 AlphaHunter_ChangeMotion(t, 5);
             }
         } else if (!(gHunterWork->startY < t->pos[1])) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->noFloor = 0;
             AlphaHunter_ChangeMotion(t, 5);
         }

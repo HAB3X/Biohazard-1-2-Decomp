@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > alg.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (alg.c).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/alg.c
 /*
@@ -23,6 +24,10 @@ static int alg_rsa_block(ALG_RSAContext *ctx, unsigned char *out,
 			 unsigned int *produced, int outmax,
 			 const unsigned char *in, void *surrender);
 
+/* Sets the RSA working record up from a key: turns the modulus and the exponent into big numbers and takes memory
+   for one block. An exponent of 1 is refused. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int ALG_RSAInit(ALG_RSAContext *ctx, A_RSA_KEY *key)
 {
 	CMPInt one;
@@ -61,11 +66,11 @@ int ALG_RSAInit(ALG_RSAContext *ctx, A_RSA_KEY *key)
 }
 
 
-/* Collects the input in blocks: an input that does not fill the block is only queued; otherwise
- * the queued block is completed and transformed, then the whole blocks of the input, and the rest
- * is queued. surrender is passed to the modular exponentiation.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Feeds data to RSA in blocks the size of the key: a piece that does not fill a block is only held; otherwise the
+   held block is completed and put through the power sum, then whole blocks, and the rest is held. Out: 0, or an
+   error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int ALG_RSAUpdate(ALG_RSAContext *ctx, unsigned char *out,
 		  unsigned int *outlen, int outmax, const unsigned char *in,
 		  unsigned int inlen, void *surrender)
@@ -116,6 +121,9 @@ int ALG_RSAUpdate(ALG_RSAContext *ctx, unsigned char *out,
 	return 0;
 }
 
+/* Finishes RSA. Data left over that never filled a block is an error. Out: 0, or 6.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int ALG_RSAFinal(ALG_RSAContext *ctx)
 {
 	if (ctx->used != 0)
@@ -124,11 +132,10 @@ int ALG_RSAFinal(ALG_RSAContext *ctx)
 	return 0;
 }
 
-/* Transforms one block: the bufSize input bytes become a CMPInt, go through modOps[0] with the
- * exponent and the modulus, and come back as an octet string of the size of the modulus. 10 when
- * the output buffer is too short.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Puts one block through RSA: the bytes become a big number, it is raised to the key's exponent with the remainder
+   taken by the key's modulus, and the answer is written back as bytes the size of the modulus. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int alg_rsa_block(ALG_RSAContext *ctx, unsigned char *out,
 			 unsigned int *produced, int outmax,
 			 const unsigned char *in, void *surrender)
@@ -164,6 +171,9 @@ static int alg_rsa_block(ALG_RSAContext *ctx, unsigned char *out,
 	return ALG_ErrorCode(status);
 }
 
+/* Cleans an RSA working record up: wipes and frees its modulus, exponent and block memory.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void ALG_RSAContextDestroy(ALG_RSAContext *ctx)
 {
 	CMP_Destructor(&ctx->modulus);

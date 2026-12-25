@@ -119,7 +119,7 @@ void RoomModel_StepPushed(ActorF2 *t, RoomObjRec *s) {
 /* Moves a model of the room up and down by a table of keys, two keys' frames at a time at the half frame rate, with a
    sound at both ends.
    File 2 only. */
-void animate_y_translation_child_second_copy(SwayTask *t) {
+void ModelTask_MoveByKeys(SwayTask *t) {
     s8 n;
     RoomModelMats *room = &D_00470090;
     SwayKey *k;

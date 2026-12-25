@@ -1,6 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | game > effects > pool > pool.c */
-/* The pool of effects: its two lists, taking an effect from it and starting one from its definition. */
+/* The pool of effects (the visual effects on screen): its two lists, taking an effect from it and starting one from
+   its definition.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "options.h"
@@ -21,8 +24,6 @@
 void Actor_DrawByKind(void *obj);
 #define D_00341EB0 Actor_DrawByKind
 #endif
-
-       /* 0x8 */
 
 
 typedef struct {
@@ -55,7 +56,9 @@ extern Obj250L *gRenderWorkHead[2];  /* each list's first */
 extern u8 D_00363950[];
 extern u8 Effect_DrawQueuedPart[];
 
-s16 Effect_FindModelIndex();     /* match: s32, because callers extend their s16 id for the call */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: s32, because callers extend
+   their s16 id for the call. */
+s16 Effect_FindModelIndex();
 #ifdef VERSION_F2   /* File 2 has its own, which also sets the matrix */
 #define Effect_ResetScaleAndColour Effect_ResetModelAndScale
 #else
@@ -65,8 +68,12 @@ void Effect_FreePart(EffectPart *e);
 void Effect_FindDefinition(s32 unused, void **out, s32 n);
 void Effect_UpdateStandard(Obj250L *p);
 
-/* A free effect in list (where: 0 first, 1 last, 2 after at, 3 before at).
-   Both games. */
+/* Takes a free effect from the pool and puts it in list 0 or 1 (where: 0 first, 1 last, 2 after at, 3 before at),
+   cleared and numbered. Every effect starter calls it. Returns NULL when the pool is empty.
+   An effect is one visual effect on screen, made of parts (each a small model or picture).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 Obj250L *Effect_Alloc(Obj250L *at, u8 list, s8 where) {
     Obj250L *p = NULL;
 
@@ -102,9 +109,12 @@ Obj250L *Effect_Alloc(Obj250L *at, u8 list, s8 where) {
 #pragma push
 #pragma optimization_level 4
 
-/* Puts p first in list.
-   match: optimization level 4; at the file's -O3 this and the next function are 2 instructions longer.
-   Both games. */
+/* Puts effect p first in list (Effect_Alloc, where 0).
+   Name: worked out from what it does.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: optimization level 4; at the
+   file's -O3 this and the next function are 2 instructions longer.
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_LinkAtHead(Obj250L *p, u8 list) {
     if (gRenderWorkHead[list] == NULL && gRenderWorkTail[list] == NULL) {
         gRenderWorkTail[list] = p;
@@ -122,8 +132,11 @@ void Effect_LinkAtHead(Obj250L *p, u8 list) {
 #pragma push
 #pragma optimization_level 4
 
-/* Puts p last in list. match: level 4, as above.
-   Both games. */
+/* Puts effect p last in list (Effect_Alloc, where 1).
+   Name: worked out from what it does.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: level 4, as above.
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_LinkAtTail(Obj250L *p, u8 list) {
     if (gRenderWorkHead[list] == NULL && gRenderWorkTail[list] == NULL) {
         gRenderWorkTail[list] = p;
@@ -138,8 +151,10 @@ void Effect_LinkAtTail(Obj250L *p, u8 list) {
 
 #pragma pop
 
-/* Puts p before at in list.
-   Both games. */
+/* Puts effect p just before effect at in list (Effect_Alloc, where 3).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_LinkBefore(Obj250L *at, Obj250L *p, u8 list) {
     if (at->prev == NULL) {
         p->prev = NULL;
@@ -154,8 +169,10 @@ void Effect_LinkBefore(Obj250L *at, Obj250L *p, u8 list) {
     }
 }
 
-/* Puts p after at in list.
-   Both games. */
+/* Puts effect p just after effect at in list (Effect_Alloc, where 2).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_LinkAfter(Obj250L *at, Obj250L *p, u8 list) {
     if (at->next == NULL) {
         p->next = NULL;
@@ -170,8 +187,12 @@ void Effect_LinkAfter(Obj250L *at, Obj250L *p, u8 list) {
     }
 }
 
-/* A new effect of model id (none when it isn't loaded).
-   Both games. */
+/* Takes a new effect of model id, last in list 0, with its scale and colour reset. Returns NULL when that model is
+   not loaded or the pool is empty. The effect starters call it.
+   Name: worked out from what it does.
+   How the games differ: File 2's reset (Effect_ResetModelAndScale) also sets the matrix.
+   Games: Both games.
+   Versions: Japanese. */
 Obj250L *Effect_AllocForId(s16 id) {
     Obj250L *p;
     s16 k = Effect_FindModelIndex(id);
@@ -185,9 +206,12 @@ Obj250L *Effect_AllocForId(s16 id) {
     return NULL;
 }
 
-/* Starts effect p from its definition: makes a part for each one it lists, as long as parts are free; the parts
-   its mask leaves out get flag 0x800.
-   Both games. */
+/* Starts effect p from its definition as it appears: sets its timers and makes a part for each part the definition
+   lists, while free parts last. A part whose bit in mask is clear is hidden (flag 0x800). The effect starters call
+   it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_InitParts(Obj250L *p, EffectDef *def, EffectPartDef *parts, s32 mask) {
     PoolEffectPartTab *tab = (PoolEffectPartTab *)p->partIds;
     EffectPart *e;
@@ -220,8 +244,10 @@ void Effect_InitParts(Obj250L *p, EffectDef *def, EffectPartDef *parts, s32 mask
     }
 }
 
-/* Frees effect p's parts.
-   Both games. */
+/* Gives effect p's parts back to the pool when the effect ends. The effect updates call it on their last frame.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_ReleaseParts(Obj250L *p) {
     PoolEffectPartTab *tab = (PoolEffectPartTab *)p->partIds;
     s32 i;
@@ -235,9 +261,14 @@ void Effect_ReleaseParts(Obj250L *p) {
 #pragma opt_common_subs off
 
 /* NOT USED BY FILE 2: its own is in game/effects/pool/pool_f2.c. */
-/* Moves part e of effect o by s toward the camera, and keeps the result as where the effect is drawn. match:
-   common-subexpression removal off, so field addresses are not kept in saved registers.
-   File 1 only. */
+/* Moves part e of effect o by s game units along the line from the camera, and keeps that as where the effect is
+   drawn, so it shows in front of what it sits on. The delayed-effect updates call it once a frame.
+   Name: worked out from what it does.
+   How the games differ: File 2 uses its own copy in pool_f2.c.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: common-subexpression removal
+   off, so field addresses are not kept in saved registers.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_PushPartTowardCamera(Obj250L *o, EffectPart *e, f32 s) {
     f32 dir[4];
 
@@ -251,9 +282,13 @@ void Effect_PushPartTowardCamera(Obj250L *o, EffectPart *e, f32 s) {
 #pragma pop
 
 /* NOT USED BY FILE 2: its own is in game/effects/pool/pool_create_child_f2.c. */
-/* A new effect id (variant) with flags and update, at ofs (from m when given: the effect keeps
-   a copy of it); mask says which of its parts show.
-   File 1 only. */
+/* Starts a new effect id (variant variant) with flags and its own update: at ofs, or relative to matrix m when one
+   is given (the effect keeps a copy). mask says which of its parts show. Returns the effect, or NULL when it cannot
+   be made. The effect starters for items, characters and rooms call it.
+   Name: worked out from what it does.
+   How the games differ: File 2 uses its own copy in pool_create_child_f2.c.
+   Games: File 1 only.
+   Versions: Japanese. */
 Obj250L *Effect_Spawn(Mat44 *m, f32 *ofs, s32 mask, s16 id,
     s32 variant, s32 flags, void *update) {
     void *def[2];
@@ -283,16 +318,21 @@ Obj250L *Effect_Spawn(Mat44 *m, f32 *ofs, s32 mask, s16 id,
     return p;
 }
 
-/* Spawns an effect with the standard sampled update as its update function.
-   Both games. */
+/* Starts an effect as Effect_Spawn does, with the standard update (Effect_UpdateStandard). The effect starters for
+   items, characters and floors call it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 Obj250L *Effect_SpawnStandard(Mat44 *m, f32 *ofs, s32 mask, s16 id,
     s32 variant, s32 flags) {
     return Effect_Spawn(m, ofs, mask, id, variant, flags,
         Effect_UpdateStandard);
 }
 
-/* Runs the update of every effect in list.
-   Both games. */
+/* Runs one frame of every effect in list (Effect_UpdateAll runs lists 0 and 1 once a frame).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_UpdateList(u8 list) {
     Obj250L *p;
 
@@ -301,8 +341,10 @@ void Effect_UpdateList(u8 list) {
     }
 }
 
-/* Takes a free effect part from the pool of 256; NULL when none is free.
-   Both games. */
+/* Takes a free effect part from the pool of 256 parts; NULL when none is free. Effect_InitParts calls it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 EffectPart *Effect_TakePart(void) {
     EffectPartSlot *p;
     s32 i;
@@ -325,8 +367,11 @@ EffectPart *Effect_TakePart(void) {
     return NULL;
 }
 
-/* A new effect in list `list`, drawn by the standard effect drawer, with update, b and owner.
-   Both games. */
+/* Starts an effect last in list, drawn as a thing, with update, value b and owner. The room's colour and texture
+   effects start this way (Room_StartColourEffects, Room_StartTextureEffects).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_SpawnWithOwner(void *owner, void *update, s32 b, u8 list) {
     Obj250L *e = Effect_Alloc(NULL, list, 1);
 

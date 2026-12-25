@@ -2,11 +2,15 @@
 /* FILE 2 ONLY | libraries > sony > libkernl > intr_f2.c */
 /* Sony's kernel library (libkernl): switching an interrupt on or off from an interrupt handler.
    From ICO's decomp (nathanialf/ico, MIT; its licence is in LICENSE beside this file): sce/libkernl/intr.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "sdk/libkernl/eekernel_4.h"
+/* SYNC waits until every write so far has reached the hardware, so the change is in force before the code goes on. */
 #define SYNC() __asm__ __volatile__("sync" : : : "memory")
 
-/* Switches an interrupt on and waits for the write to finish.
+/* Switches on one kind of interruption. The form for use inside an interruption handler.
+   In: `cause`, the kind. Out: the console's answer.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c iEnableIntc
@@ -16,7 +20,9 @@ int iEnableIntc(int cause) {
     return r;
 }
 
-/* Switches an interrupt off and waits for the write to finish.
+/* Switches off one kind of interruption. The form for use inside an interruption handler.
+   In: `cause`, the kind. Out: the console's answer.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c iDisableIntc

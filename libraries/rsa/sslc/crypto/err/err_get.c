@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > err > err_get.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (err_get.c).
    ERR_clear_error: empties the calling thread's error ring.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/err/err.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -72,6 +72,9 @@
 #ifndef NO_ERR
 #endif
 
+/* Empties the running job's list of errors.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/err/err_get.c ERR_clear_error
 #line 77
 

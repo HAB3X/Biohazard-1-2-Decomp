@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > stream joint > sjx_0_SJX_Create.c */
 /* CRI joint exchange between the EE and the IOP (SJX): making a link.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sjx.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define SJX_MAX_OBJ 32
 #include "cri/sj.h"
@@ -27,8 +28,11 @@ struct SjxObj {
 SjxObj sjx_obj[SJX_MAX_OBJ] = {0};
 extern char D_0021F7D0[];
 
-/* Links a line of a joint on the EE with a joint on the IOP, so that its data goes over; 0 when all 32 links are
-   taken or the IOP refuses.
+/* Links a line of a pipe on this side to a pipe on the second processor, so that whatever arrives on the line is
+   carried across. This is how sound data read from the disc reaches the processor that plays it. In: `sj`, the pipe
+   here; `sjrmt`, the pipe there; `line`. Out: the link, or 0 when all 32 are in use or the second processor could not
+   make its half.
+   Name: CRI's, from Monster Hunter's symbol list. Runs when the sound output starts (ps2rna_init_psj).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjx.c SJX_Create

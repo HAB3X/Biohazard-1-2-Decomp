@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfxa_scan.c */
 /* CRI SFX, alpha part (SFXA): its work and a handle's start values.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfxa.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
@@ -14,8 +15,9 @@ typedef struct SfxaLib {
 
 extern SfxaLib sfxa_lib;
 
-/* Clears the alpha part's work, with room for 8 handles.
-   Games: Both games.
+/* Clears the see-through part's shared record, with room for 8 see-through records.
+   Name: CRI's, from Monster Hunter's symbol list. Runs once, when the see-through part starts (SFXA_Init).
+   Games: Both games; File 2 also has its own copy in sfxalp_InitLibWork_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxa.c sfxalp_InitLibWork
 void sfxalp_InitLibWork(void) {
@@ -23,11 +25,12 @@ void sfxalp_InitLibWork(void) {
     sfxa_lib.maxhn = 8;
 }
 
-/* match: the in-use word is `volatile int used` in the handle (cri/sfx_ob.h): the same library
-   declares the identical flag volatile in its player handles (MwsfdPly, cri/mwply_ob.h), where the server thread reads
-   it. God Hand's and DW4's decomps needed a volatile read at the same places; no other function changes with it. */
-/* The first free alpha handle, or 0.
-   Games: Both games.
+/* Finds a free see-through record. Out: the record, or 0.
+   Code note: the record's in-use word is read as `volatile` (fetched from memory every time), as the movie player's own
+   records are; only that rebuilds the original program, and God Hand's and Digimon World 4's decomps needed the same.
+   Name: CRI's, from Monster Hunter's symbol list. Runs when a movie opens and a see-through record is taken
+   (SFXA_Create).
+   Games: Both games; File 2 also has its own copy in sfxa_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxa.c sfxalp_SearchFreeHn
 SfxaHn *sfxalp_SearchFreeHn(void) {
@@ -45,7 +48,10 @@ SfxaHn *sfxalp_SearchFreeHn(void) {
     return 0;
 }
 
-/* Sets an alpha handle to mode 0 with brightness 31 and 100 as the limits, its table still to be made.
+/* Gives a see-through record its starting settings: the ordinary way round, brightness limits 31 and 100 (brightness
+   runs from 0 to 255), table still to be built.
+   Name: CRI's, from Monster Hunter's symbol list. Runs when a movie opens and a see-through record is taken
+   (SFXA_Create).
    Games: Both games.
    Versions: Japanese. */
 void sfxalp_InitHn(SfxaHn *hn) {

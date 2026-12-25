@@ -2,9 +2,10 @@
 /* FILE 2 ONLY | libraries > cri > adx > adxstm_f2.c */
 /* CRI ADX file streams: creating one on an open file.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxstm.c.
+   Words used here: a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
+   (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define adxstmf_nrml_num D_00200EA4
-#define adxstmf_nrml_ofst D_00200EA0
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 
 extern int adxstmf_nrml_ofst;
@@ -13,8 +14,10 @@ extern AdxStmObj adxstmf_obj[ADXSTM_MAX_OBJ];
 
 void ADXSTMF_SetupHandleMember(AdxStmObj *stm, CvFsHandle *fd, int fofst, int fsize, SfdSj *sj);
 
-/* Takes the first free normal stream (not a real-time one) and sets it up to read part of an open file into sj. 0
-   when none is free.
+/* Takes a free file reader of the ordinary kind and sets it up. In: `fd`, an open file, or 0; `fofst`, `fsize`, the
+   stretch; `sj`, the pipe. Out: the reader, or 0 when none is free.
+   ADXSTM_Create calls it (ADXT_Create makes one file reader for each sound player).
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTMF_CreateCvfs

@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BD5398.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    dsa_verify_cb: SSLeay's DSA_verify, installed as the library's DSA verification callback.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* PAL DSA_verify, adapted from SSLeay 0.9.1b, crypto/dsa/dsa_vrf.c. See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -106,9 +107,11 @@ extern ASN1_STRING *d2i_ASN1_INTEGER(ASN1_STRING **out, unsigned char **in, long
 
 extern void ASN1_STRING_free(ASN1_STRING *value);
 
-/* @bug: c.error is never set, so the ASN.1 error path reports a reason from uninitialised stack.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Checks a DSA signature against a fingerprint: unpacks the signature's two numbers and runs the DSA sums with the
+   public key. Out: 1 when it fits, 0 when not, -1 on an error.
+   @bug: c.error is never set, so the ASN.1 error path reports a reason from uninitialised stack.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD5398.c func_00BD5398
 int dsa_verify_cb(int type, const unsigned char *digest, unsigned int digestLength, const unsigned char *signature,
                   unsigned int signatureLength, void *opaqueKey) {

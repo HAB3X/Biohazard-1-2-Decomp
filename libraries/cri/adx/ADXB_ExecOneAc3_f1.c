@@ -2,6 +2,9 @@
 /* FILE 1 ONLY | libraries > cri > adx > ADXB_ExecOneAc3_f1.c */
 /* CRI ADX decoder: the step for AC-3 data.
    From a matched decomp.me scratch (decomp.me/scratch/vJ0yf).
+   Words used here: the decoder (unpacker) turns packed sound data back into sound values; AHX and AC-3 are two other
+   ways of packing sound (AHX mostly for speech, AC-3 for surround sound).
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
 typedef int s32;
@@ -95,7 +98,10 @@ typedef ADXB_OBJ* ADXB;
 
 extern void (*ac3execfunc)();
 
-/* Runs the registered AC-3 decoder when this decoder has an AC-3 part (unkBC).
+/* Does one round of unpacking Dolby Digital sound, through the AC-3 function the game stored, when this unpacker has an
+   AC-3 part (unkBC, the AC-3 part's handle, is not empty). ADXB_ExecHndl runs it on each round of the sound library's
+   work while an AC-3 sound plays.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME vJ0yf.c ADXB_ExecOneAc3

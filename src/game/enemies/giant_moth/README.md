@@ -18,42 +18,42 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Moth_Update` | Runs the moth for one frame |
-| `Moth_Init` | Action 0 |
-| `Moth_Move` | Action 1 |
-| `Moth_Idle` | Action 1, step 0 |
-| `Moth_LeaveWall` | Action 1, step 1 |
-| `Moth_FlyAndPerch` | Action 1, step 2 |
-| `Moth_SwoopAcrossPit` | Action 1, step 3 |
-| `Moth_GlideToSentPose` | Action 1, step 4 |
-| `Moth_Attack` | Action 2 |
-| `Moth_DiveAttack` | Action 2, step 0 |
-| `Moth_Hurt` | Action 3 |
-| `Moth_HurtOnWall` | Action 3, step 0 |
-| `Moth_KnockedOffWall` | Action 3, step 1 |
-| `Moth_KnockedOffWallFast` | Action 3, step 2 |
-| `Moth_HurtInAir` | Action 3, step 3 |
-| `Moth_HurtInAir2` | Action 3, step 4 |
-| `Moth_HurtInAir3` | Action 3, step 5 |
-| `Moth_DieInAir` | Action 3, step 6 |
-| `Moth_DieOnWall` | Action 3, step 7 |
-| `Moth_Gone` | Action 4 |
-| `Moth_Hide` | Action 4, step 0 |
-| `Moth_ChangeAction` | Remembers the action and starts action 1: leaving the wall if it was idle, else idling |
-| `Moth_FinishIdle` | Moth_ChangeAction, once it has seen a target |
-| `Moth_ChooseAction` | Chooses what a flying moth does next: attacks a target in reach, else flies on (step 2 or 3, at random) |
-| `Moth_SetAction` | Starts an action at a step |
-| `Moth_Unused` | Does nothing: what is left of it only reads t->act[2] |
-| `Moth_StartTimers` | Sets the timers for the action it is starting: idling and leaving the wall take a random time |
-| `Moth_TakeHit` | Answers a hit, starts the hurt or death step (or knockback slots), and raises event flag 0x4F on death |
-| `Moth_ChooseHurtStep` | Chooses the step of action 3 for a hit it survives, by how hard it was (hitStrength, 0 to 2) |
-| `Moth_ChooseDeathStep` | Chooses the step of action 3 for a hit that kills it: in the air or on the wall |
-| `Moth_SetMotion` | Starts a motion unless it is playing already, blending into it when moving or gone |
-| `Moth_KeepMotion` | Starts a motion without blending, or plays it on when it is playing already |
-| `Moth_HurtMotion` | The motion for a hit in the air: by how hard it was, where it landed and which side the attacker is on |
-| `Moth_SideStep` | Drops off the wall to whichever side has more room (other motions when it is falling already) |
-| `Moth_ProbeWall` | Looks for a wall within reach, at an angle to its heading |
-| `Moth_EmitEffectAndShot` | Every 60 frames while idle and every 15 otherwise, spawns an effect, fires a shot from bone 3 and requests a sound |
+| `Moth_Update` | Runs one moth for one frame |
+| `Moth_Init` | Action 0: places the moth when the room loads |
+| `Moth_Move` | Action 1, moving about: updates how interested the moth is in each player (how near they are and whether it can see them), then runs the step it is in |
+| `Moth_Idle` | Action 1, step 0: the moth rests on its wall |
+| `Moth_LeaveWall` | Action 1, step 1: the moth drops off the wall |
+| `Moth_FlyAndPerch` | Action 1, step 2: the moth flies about |
+| `Moth_SwoopAcrossPit` | Action 1, step 3: the moth swoops down into the pit and comes up on the other side |
+| `Moth_GlideToSentPose` | Action 1, step 4: the moth glides to the place another player's machine sent for it |
+| `Moth_Attack` | Action 2, attacking: runs the step |
+| `Moth_DiveAttack` | Action 2, step 0: the moth dives at its target |
+| `Moth_Hurt` | Action 3, hurt: marks the moth's record and runs the step for the kind of hit |
+| `Moth_HurtOnWall` | Action 3, step 0: a light hit while on the wall |
+| `Moth_KnockedOffWall` | Action 3, step 1: a harder hit while on the wall |
+| `Moth_KnockedOffWallFast` | Action 3, step 2: the hardest hit while on the wall |
+| `Moth_HurtInAir` | Action 3, step 3: a light hit while flying |
+| `Moth_HurtInAir2` | Action 3, step 4: a harder hit while flying |
+| `Moth_HurtInAir3` | Action 3, step 5: the hardest hit while flying |
+| `Moth_DieInAir` | Action 3, step 6: the moth dies in the air |
+| `Moth_DieOnWall` | Action 3, step 7: the moth dies while on the wall |
+| `Moth_Gone` | Action 4, gone: runs the step |
+| `Moth_Hide` | Action 4, step 0: the dead moth is hidden and out of play |
+| `Moth_ChangeAction` | The moth moves between its two calm steps: from resting on the wall to leaving it, or from anything else to resting |
+| `Moth_FinishIdle` | Ends the moth's rest once it has seen a target |
+| `Moth_ChooseAction` | Chooses what a flying moth does next |
+| `Moth_SetAction` | Starts an action at a step, from its first piece |
+| `Moth_CheckStepDoesNothing` | Looks at how far through its step the moth is, and does nothing with the answer |
+| `Moth_StartTimers` | Sets the timers of the step the moth is starting |
+| `Moth_TakeHit` | The moth has been hit: works out the damage and what it does about it |
+| `Moth_ChooseHurtStep` | Picks the "hurt" step for a hit the moth survives |
+| `Moth_ChooseDeathStep` | Picks the "dying" step for a hit that kills the moth: step 6 in the air (Moth_DieInAir), step 7 on the wall (Moth_DieOnWall) |
+| `Moth_SetMotion` | Starts a motion (an animation) for the moth, unless that motion is playing already |
+| `Moth_KeepMotion` | Starts a motion with no blend (straight into the new pose); if it is playing already, moves it on one frame instead |
+| `Moth_HurtMotion` | Which reeling motion the moth plays for a hit in the air |
+| `Moth_SideStep` | The moth drops off its wall, to the side with more room |
+| `Moth_ProbeWall` | Is there a wall near the moth, in a given direction? When the game runs it: whenever the moth needs to find a wall: to cling to, to land on, or to keep clear of |
+| `Moth_EmitEffectAndShot` | Now and then the moth lets off an effect and a shot |
 
 Drafts that do not match the game yet: `Moth_StayOutsideWalls`.
 

@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_ALGOR_new: allocates an algorithm identifier with the undefined object.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE0218.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -40,6 +41,9 @@ typedef struct X509_algor_st {
     ASN1_TYPE *parameter;
 } X509_ALGOR;
 
+/* Makes an empty method record. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE0218.c func_00BE0218
 X509_ALGOR *X509_ALGOR_new() {
     X509_ALGOR *ret = (void *)0;

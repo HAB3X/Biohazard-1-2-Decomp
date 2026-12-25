@@ -32,7 +32,7 @@ void GammaHunter_KnockbackFlyStep(Thing *t);
 #ifdef VERSION_F1
 
 /* Attacks. */
-void GammaHunter_LungeFromWaterStepF2(Thing *t);
+void GammaHunter_LungeFromWaterStep(Thing *t);
 void GammaHunter_GrabAttackStep(Thing *o);
 void GammaHunter_GrabAttackOtherStep(Thing *o);
 

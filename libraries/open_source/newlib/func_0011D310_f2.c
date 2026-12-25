@@ -2,7 +2,9 @@
 /* FILE 2 ONLY | libraries > open source > newlib > func_0011D310_f2.c */
 /* The maths library: modff.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission):
-   src/runtime/libm/func_0011D310.c. */
+   src/runtime/libm/func_0011D310.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef union {
     float value;
@@ -22,7 +24,10 @@ typedef union {
         (d) = sf_u.value; \
     } while (0)
 
-/* Splits x into its whole part, stored in *iptr, and its fraction, which is returned; both keep x's sign.
+/* Splits a decimal number into its whole part and its fraction; both keep the number's sign (the C library's modff).
+   In: `x`; `iptr`, where to put the whole part. Out: the fraction.
+   Name: the C library's own name (Pro Evolution Soccer 6's decomp has the same bytes as func_0011D310). The game's
+   helper flFraction (mathf.c) calls it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/runtime/libm/func_0011D310.c func_0011D310
@@ -31,6 +36,7 @@ float modff(float x, float *iptr) {
     int j0;
     unsigned int i;
 
+    /* Read the number's stored bits and its exponent, then branch on how big the number is. */
     GET_FLOAT_WORD(i0, x);
     j0 = ((i0 >> 23) & 0xff) - 0x7f; /* the exponent */
     if (j0 < 23) {

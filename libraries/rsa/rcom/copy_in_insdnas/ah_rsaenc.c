@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > ah_rsaenc.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ah_rsaenc.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/ah_rsaenc.c
@@ -19,7 +20,11 @@ extern BsafeAlgMethods ah_rsaenc_ahRsaSignatureMethods;
 
 static int AH_RSAEncryptionInitCommon(AH_RSAEncryption *this_, int isEncrypt);
 
-/* Sets up an RSA encryption object at this_, with an empty input buffer.
+/* Sets up an RSA scrambler record, with nothing collected yet. (RSA is the two-key method: what one key of a pair
+   scrambles, only the other can unscramble.)
+   Name: RCOM's own name, from its published source (ah_rsaenc.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 void AH_RSAEncryptionConstructor1(void *this_, BsafeExtendedError *extError, void *tag)
@@ -30,7 +35,10 @@ void AH_RSAEncryptionConstructor1(void *this_, BsafeExtendedError *extError, voi
     t->base.base.methods = &ah_rsaenc_ahRsaEncryptionMethods;
 }
 
-/* Clears and frees the input buffer, then destroys the chosen algorithm.
+/* Frees an RSA scrambler record: wipes and frees its collected data, then the chosen implementation.
+   Name: RCOM's own name, from its published source (ah_rsaenc.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 void AH_RSAEncryptionDestructor(AH_RSAEncryption *this_)
@@ -40,7 +48,10 @@ void AH_RSAEncryptionDestructor(AH_RSAEncryption *this_)
     AHChooseEncryptDestructor(&this_->base);
 }
 
-/* Always BE_NOT_SUPPORTED: an RSA encryption object does not tell its block length.
+/* An RSA scrambler does not tell its block size: always answers "not supported".
+   Name: RCOM's own name, from its published source (ah_rsaenc.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int AH_RSAEncryptionGetBlockLen(void *this_, unsigned int *outLen)
@@ -50,7 +61,10 @@ int AH_RSAEncryptionGetBlockLen(void *this_, unsigned int *outLen)
     return BE_NOT_SUPPORTED;
 }
 
-/* Starts an encryption with the key. The chosen method may replace the padding function.
+/* Starts an RSA scrambler for scrambling with a key. The chosen implementation may bring its own filling function.
+   Name: RCOM's own name, from its published source (ah_rsaenc.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int AH_RSAEncryptionEncryptInit(AH_RSAEncryption *this_, void *key, void *chooser, void *surrender)
@@ -68,7 +82,11 @@ int AH_RSAEncryptionEncryptInit(AH_RSAEncryption *this_, void *key, void *choose
     return AH_RSAEncryptionInitCommon(this_, 1);
 }
 
-/* Starts a decryption with the key. The chosen method may replace the unpadding function.
+/* Starts an RSA scrambler for unscrambling with a key. The chosen implementation may bring its own function for
+   taking the filling off.
+   Name: RCOM's own name, from its published source (ah_rsaenc.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int AH_RSAEncryptionDecryptInit(AH_RSAEncryption *this_, void *key, void *chooser, void *surrender)
@@ -86,7 +104,11 @@ int AH_RSAEncryptionDecryptInit(AH_RSAEncryption *this_, void *key, void *choose
     return AH_RSAEncryptionInitCommon(this_, 0);
 }
 
-/* Collects input in the buffer until Final; BE_INPUT_LEN when it does not fit.
+/* Collects data for RSA; nothing comes out until the finish, because RSA works on one block. Out: 0, or an error
+   when the data does not fit in a block.
+   Name: RCOM's own name, from its published source (ah_rsaenc.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int AH_RSAEncryptionUpdate(AH_RSAEncryption *this_, void *unused1, unsigned int *outLen, void *unused3, void *in, unsigned int inLen)
@@ -101,7 +123,11 @@ int AH_RSAEncryptionUpdate(AH_RSAEncryption *this_, void *unused1, unsigned int 
     return 0;
 }
 
-/* Pads the collected input and encrypts it as one block.
+/* Finishes RSA scrambling: fills the collected data out to a full block and scrambles it as one. Out: 0, or an
+   error.
+   Name: RCOM's own name, from its published source (ah_rsaenc.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int AH_RSAEncryptionEncryptFinal(AH_RSAEncryption *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
@@ -126,7 +152,11 @@ int AH_RSAEncryptionEncryptFinal(AH_RSAEncryption *this_, void *output, unsigned
     return 0;
 }
 
-/* Decrypts the collected block in place, removes the padding and copies the data to output.
+/* Finishes RSA unscrambling: unscrambles the collected block, takes the filling off, and copies the data out. Out:
+   0, or an error for wrong filling or too little output room.
+   Name: RCOM's own name, from its published source (ah_rsaenc.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int AH_RSAEncryptionDecryptFinal(AH_RSAEncryption *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
@@ -164,7 +194,11 @@ int AH_RSAEncryptionDecryptFinal(AH_RSAEncryption *this_, void *output, unsigned
     return 0;
 }
 
-/* As AH_RSAEncryptionDecryptFinal, but decrypts into output first, which must hold a whole block.
+/* Finishes the RSA step of checking a signature: unscrambles the collected block into the output memory, takes the
+   filling off, and leaves the signed value there. Out: 0, or an error.
+   Name: RCOM's own name, from its published source (ah_rsaenc.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int AH_RSASignatureDecryptFinal(AH_RSAEncryption *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
@@ -204,8 +238,11 @@ int AH_RSASignatureDecryptFinal(AH_RSAEncryption *this_, void *output, unsigned 
     return 0;
 }
 
-/* Sizes the input buffer for the block length of the chosen algorithm: to encrypt, the block
- * minus the 11 bytes of PKCS #1 padding.
+/* Sizes an RSA scrambler's collecting memory to the key's block size; for scrambling, 11 bytes less, the room the
+   standard filling needs. Out: 0, or an error.
+   Name: RCOM's own name, from its published source (ah_rsaenc.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 static int AH_RSAEncryptionInitCommon(AH_RSAEncryption *this_, int isEncrypt)
@@ -232,7 +269,10 @@ static int AH_RSAEncryptionInitCommon(AH_RSAEncryption *this_, int isEncrypt)
     return 0;
 }
 
-/* Gives an RSA encryption object the method table for signatures, and returns the table.
+/* Gives an RSA scrambler record the function table used for signatures. Out: the table.
+   Name: RCOM's own name, from its published source (ah_rsaenc.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 void *AH_RSAEncrypSignatureConstructor2(void *this_)

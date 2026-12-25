@@ -1,5 +1,9 @@
 /* FILE 1 ONLY | game > items > item actions > item_actions_f1.c */
-/* Giving, taking and swapping items between characters and the room. */
+/* File 1's own item actions: a gun breaking in a character's hands, and counting items that change hands for the
+   results screen.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -13,13 +17,18 @@
 #include "game_items_item_actions_f1_decls.h"
 #include "enums/actor_type.h"
 
-s8 remap_active_resource_content_zero_one_b(s8 slot);
+s8 ItemSlot_BreakGun(s8 slot);
 extern u8 gPlayers[];
 extern u16 gRoomItemId[];
 
-/* Remaps a special item's content and puts it away if it is the item in hand. Mode 0 acts only for the player's own
-   actor and mode 1 only for others; logs the change in the actor's item-action word.
-   File 1 only. */
+/* Character o's gun in slot breaks (ItemSlot_BreakGun): if o held it, it is put away and the hand is empty.
+   Runs from the struggle steps (Char_TransformHeldItem), and when another player's machine reports it.
+   In: mode 0: run on o's own machine only; mode 1: on the others only (NPCs skip the test). Out: ItemSlot_BreakGun's
+   answer (1 broke, 0 not); -1 when this machine skips it. Except in mode 1, o notes it (event 0x8000) for the others.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 remap_item_content(DrawObjFull *o, s32 mode, s8 slot) {
     s32 result;
 
@@ -37,7 +46,7 @@ s32 remap_item_content(DrawObjFull *o, s32 mode, s8 slot) {
             break;
         }
     }
-    result = remap_active_resource_content_zero_one_b(slot);
+    result = ItemSlot_BreakGun(slot);
     switch (result) {
     case 1:
         if (o->handItem == (u8)slot) {
@@ -55,9 +64,15 @@ s32 remap_item_content(DrawObjFull *o, s32 mode, s8 slot) {
     return result;
 }
 
-/* Counts an acquisition for statistics: when the owner is not in the excluded states, the local machine reports the
-   item taken from it and the item given to the actor.
-   File 1 only. */
+/* Counts an item that changed hands, for the game's record and the results screen: when character o took item from
+   player owner (number + 1) who was not downed (status 0x5E4), o's machine counts one more given to it
+   (gItemsGivenCount, record 0xB) and the owner's machine one more taken from it (gItemsTakenCount, record 0xA). An
+   item from nobody is logged as picked up (record 0x20) on o's own machine.
+   Runs after every pick-up, swap or combine that moves an item between characters.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void report_item_transfer(DrawObjFull *o, s32 owner, s32 item) {
     s32 index;
 

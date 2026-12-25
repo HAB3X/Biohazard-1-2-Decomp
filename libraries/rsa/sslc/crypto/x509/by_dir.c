@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > x509 > by_dir.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (by_dir.c).
    X509_LOOKUP_hash_dir: the directory lookup method.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/x509/by_dir.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -22,6 +23,9 @@
 
 extern X509_LOOKUP_METHOD D_00715450;
 
+/* Gives the function table for finding trusted certificates in a folder of files.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/by_dir.c X509_LOOKUP_hash_dir
 X509_LOOKUP_METHOD *X509_LOOKUP_hash_dir() {
     return (&D_00715450);

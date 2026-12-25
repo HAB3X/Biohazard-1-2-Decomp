@@ -8,6 +8,7 @@
    Avatar_ShowTextLines shows its text. AvatarScene_MoveDebugCamera is a developer camera on
    the pad. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "capcom/types_4.h"
 #include "object.h"
 #include "model.h"
@@ -30,7 +31,10 @@
 #include "lobby_lights_and_grid_f1_decls.h"
 
 /* The cell at pos: 2 outside the grid, 1 blocked, 0 clear; -1 without a cell or position.
-   File 1 JP/US only. */
+   Called every frame while a lobby figure slides along the floor grid.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s8 AvatarGrid_CheckPosition(s32 *cell, f32 *pos, NetGridMap *g) {
     s8 r = 0;
 
@@ -56,8 +60,12 @@ typedef struct {
 } NetFogState;
 
 
-/* Loads a scene's fog file and applies its first record to the render state.
-   File 1 JP/US only. */
+/* Loads a lobby scene's light file (data/rom/netwk/ followed by the name scene holds; the function's name says fog, but
+   the code sets a light) and sets its first record as light 0 of the render state: its colour, and its direction turned
+   by the record's two angles. The game runs it when the 3D lobby is set up (AvatarScene_StepStart). Name: worked out
+   from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void AvatarScene_LoadFog(s32 scene) {
     Vec3 axis = D_005DE368;
     char name[64];
@@ -70,6 +78,7 @@ void AvatarScene_LoadFog(s32 scene) {
     sprintf(name, D_005F2800, D_005F2808, scene);
     if (gfx_decode_image_dispatch(name, head, 0x10001, 0) != 0) {
         count = head->count;
+        /* Only a file of type 2 with at least one record. */
         if (head->type != 2 || count == 0) {
             return;
         }
@@ -79,10 +88,11 @@ void AvatarScene_LoadFog(s32 scene) {
             memset(&fog, 0, 0x68);
             rec = data + 0x24;
         }
+        /* The colour (four numbers), then the direction: the axis D_005DE368 turned by the record's two angles. */
         memcpy(fog.color, rec, 0x10);
         Mtx_SetAngles(*(s32 *)(rec + 0x30), *(s32 *)(rec + 0x34), 0, &mat);
         flvecApplyMat33(fog.dir, &axis.x, &mat);
-        flSetRenderState(0x5A, (u32)&fog);
+        flSetRenderState(RS_LIGHT(0), (u32)&fog);
     }
 }
 
@@ -97,7 +107,9 @@ typedef struct {
 void Avatar_LoadAll(void);
 
 /* One step of the avatar scene start-up: audio ramp, short delays, sprites and models; 1 once the last step ran.
-   File 1 JP/US only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 AvatarScene_StepStart(AvatarSceneStep *s) {
     switch (s->step) {
     case 0:
@@ -138,7 +150,10 @@ s32 AvatarScene_StepStart(AvatarSceneStep *s) {
 }
 
 /* Returns where a lobby avatar's record is (the eight records are 4,320 bytes each).
-   File 1 JP/US only. */
+   Called whenever the lobby's figures are set up, cleared or drawn.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 Avatar_Get(s32 slot) {
     s32 record = gScreenWorkMem[0];
     record += slot * 0x10E0;
@@ -163,7 +178,10 @@ typedef struct {
 void *NodePool_AddRecord(void *src, u8 a, u8 b, void *pool);
 
 /* Loads a scene's light file and adds each of its records to the pool of eight.
-   File 1 JP/US only. */
+   Runs when the 3D lobby's files load.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void AvatarScene_LoadLights(void *pool, s32 scene) {
     NetSceneLightHead *head;
     char name[64];
@@ -196,14 +214,18 @@ void AvatarScene_LoadLights(void *pool, s32 scene) {
     }
 }
 
-/* Adds two numbers; Avatar_LoadAll uses it to keep the original's order of address sums.
-   File 1 JP/US only. */
+/* Adds two numbers; Avatar_LoadAll uses it to keep the original's order of address sums. Name: worked out from
+   what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 static inline s32 Sum(s32 a, s32 b) {
     return a + b;
 }
 
 /* Sets up the lobby's eight avatars once: loads each model and motion table and places them in a row.
-   File 1 JP/US only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void Avatar_LoadAll(void) {
     s32 i;
     s32 j;
@@ -248,7 +270,10 @@ typedef struct {
 
 /* Loads an avatar's model file from the COMMON folder (a player character by character and costume, or an NPC),
    unpacks its textures and builds its model and motions.
-   File 1 JP/US only. */
+   Runs when a lobby figure's model loads.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void Avatar_LoadModelFile(s32 slot, DrawObjFull *obj, Slot1468 *m) {
     NbdHeader hdr;
     s32 *motion;
@@ -268,6 +293,8 @@ void Avatar_LoadModelFile(s32 slot, DrawObjFull *obj, Slot1468 *m) {
         ((Slot1468 *)obj->model)->unk1460 = NULL;
         ((Slot1468 *)obj->model)->unk1464 = NULL;
     }
+    /* The file's name: a computer-run character (npcModel) by its model number, a player's character by character and
+       costume (form 1: the high detail model). */
     buf = (u8 *)gOptionsWorkMemory[0];
     if (obj->npcModel != 0) {
         switch (obj->form) {
@@ -295,6 +322,7 @@ void Avatar_LoadModelFile(s32 slot, DrawObjFull *obj, Slot1468 *m) {
             break;
         }
     }
+    /* Read the file; its header says where the textures, model and motions are. */
     if (read_default_archive_member(name, buf) <= 0) {
         return;
     }
@@ -312,6 +340,7 @@ void Avatar_LoadModelFile(s32 slot, DrawObjFull *obj, Slot1468 *m) {
     }
     p = buf + tex;
     out = (u8 *)((s32)gOptionsWorkMemory[0] + 0x180000);
+    /* Unpack each texture and file it under the avatar's asset key. */
     for (i = 0; i < count; i++) {
         size = *(s32 *)p;
         lz_decompress_halfwords(p + 4, out);
@@ -320,6 +349,7 @@ void Avatar_LoadModelFile(s32 slot, DrawObjFull *obj, Slot1468 *m) {
         p = (u8 *)((s32)p + 4 + size);
     }
     flCompact();
+    /* Build the model and its motions. */
     model = (s32 *)&hdr.model;
     if (*model == 0) {
         return;
@@ -335,7 +365,10 @@ void Avatar_LoadModelFile(s32 slot, DrawObjFull *obj, Slot1468 *m) {
 
 /* A developer camera: with the camera pad's buttons it moves and turns the lobby camera, faster with one button
    held and slower with another; one button combination puts it back where it started.
-   File 1 JP/US only. */
+   Called every frame by the lobby's camera (update_camera), for the developers.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void AvatarScene_MoveDebugCamera(void) {
     f32 step;
     f32 turn;
@@ -343,6 +376,7 @@ void AvatarScene_MoveDebugCamera(void) {
     D_00306358[0] = 0.0f;
     D_00306354[0] = 0.0f;
     D_00306350[0] = 0.0f;
+    /* That button combination: put the camera back where it started. */
     if (D_00306508[0] == 0x330) {
         gCameraTarget[2] = 0.0f;
         gCameraTarget[1] = 0.0f;
@@ -360,6 +394,7 @@ void AvatarScene_MoveDebugCamera(void) {
         D_00306370[0] = 0.0f;
         D_00306378[0] = (f32)200000;
     }
+    /* How fast it moves and turns (button 0x400 faster). */
     if (disabled_feature_query_zero(0x4B) == 0) {
         if (D_00306508[0] & 0x400) {
             step = 100.0f;
@@ -375,6 +410,8 @@ void AvatarScene_MoveDebugCamera(void) {
         }
         turn = 128.0f;
     }
+    /* With button 0x4000 held: the view's angle (D_00306380, 27 to start) goes up or down, and buttons 0x800 and 0x400
+       move the camera. */
     if (D_00306508[0] & 0x4000) {
         step = 5.0f;
         if (D_00306500[0] == 0x10) {
@@ -394,6 +431,7 @@ void AvatarScene_MoveDebugCamera(void) {
         }
     }
     step /= 2.0f;
+    /* Other buttons of the pad turn and move the camera. */
     if (gPadInputPorts->buttons & 0x100000) {
         D_00306384[0] += (u32)turn;
     }
@@ -427,7 +465,10 @@ void AvatarScene_MoveDebugCamera(void) {
 }
 
 /* Puts the lobby avatar's five animation layers on a new motion from its own motion rows.
-   File 1 JP/US only. */
+   Called when a lobby figure's motion changes.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void Avatar_SetMotion(u8 *avatar, s16 track, f32 frame, f32 blend) {
     Avatar_StartMotionTrack(avatar, gAvatarMotions[avatar[0xB98]], track, frame, 1, blend);
     Avatar_StartMotionTrack(avatar, gAvatarMotions[avatar[0xB98]], track, frame, 0, blend);
@@ -446,14 +487,15 @@ void Avatar_SetMotion(u8 *avatar, s16 track, f32 frame, f32 blend) {
 
 typedef struct { u8 unk0[3]; s8 unk3; s8 unk4; s8 unk5; u8 unk6[2]; s8 unk8; u8 unk9[7]; void *unk10; } NetBubble;
 
-/* Holds an avatar action for at least 30 frames: a new request starts it (play_actor_sound_unless_dialog(target, 0)),
-   the
-   30-frame timer starts over whenever the request changes, and when it runs out the action ends
-   (play_actor_sound_unless_dialog(target, 1)).
-   File 1 JP/US only. */
+/* Keeps an avatar's action going for at least 30 frames: a new request (unk5) starts it, with sound 0 on its target;
+   the 30-frame timer starts over whenever the request changes; when it runs out the action ends, with sound 1. Runs
+   every frame for each avatar in the 3D lobby. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void Avatar_HoldAction(NetBubble *b) {
     switch (b->unk4) {
     case 0:
+        /* Idle: start a new request. */
         if (b->unk5 != 0) {
             b->unk3 = b->unk5;
             b->unk5 = 0;
@@ -465,6 +507,7 @@ void Avatar_HoldAction(NetBubble *b) {
         }
         break;
     case 1:
+        /* Running: count down, start over on a change, end at 0. */
         if (b->unk3 != b->unk5) {
             b->unk8 = 0x1E;
         }
@@ -479,9 +522,13 @@ void Avatar_HoldAction(NetBubble *b) {
     }
 }
 
-/* Turns the stick's camera-relative heading into a forward button plus a left or right one in the controls,
-   then refreshes the newly pressed and released masks.
-   File 1 JP/US only. */
+/* Turns the stick into walking buttons for an avatar in the 3D lobby: the stick's heading, taken from the camera's
+   view, against the avatar's facing picks a sector (D_005D61C0); every sector presses forward (bit 1), and all but the
+   first also left (4) or right (8) by which side the turn is. Then it works out the newly pressed and released buttons.
+   Runs every frame while the player walks their avatar. Angles: 0x10000 is a full turn (the turn's sign bit picks the
+   side). Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void Avatar_StickToButtons(DrawObjFull *o) {
     u32 buttons = 0;
     u16 i;
@@ -492,6 +539,7 @@ void Avatar_StickToButtons(DrawObjFull *o) {
         s32 heading = o->ctrl.rangle + (s16)Geom_HeadingTo(gCameraPos, gCameraTarget);
         d = heading - o->unk92;
         o->stickHeading = heading;
+        /* Find the sector the turn falls in. */
         for (i = 0; i < 5; i++) {
             if (d >= D_005D61C0[i][0] || d <= D_005D61C0[i][1]) {
                 sector = i;
@@ -514,6 +562,7 @@ void Avatar_StickToButtons(DrawObjFull *o) {
             buttons |= (d & 0x8000) ? 8 : 4;
             break;
         }
+        /* Replace the direction buttons with these, and work out what changed since last frame. */
         o->ctrl.cur &= 0xFFF0FFF0;
         o->ctrl.cur |= buttons;
         o->ctrl.pressed = o->ctrl.cur & ~o->ctrl.prev[0];
@@ -534,10 +583,11 @@ typedef struct {
 } LobbyAvatar;
 void change_avatar_anim_default(void *, s32);
 
-/* Plays a lobby avatar's text lines one after another: each is drawn centred near the bottom of the screen until
-   its frame count runs out, or at once when the avatar's skip flag is set; after the last line the avatar's
-   action is cleared.
-   File 1 JP/US only. */
+/* An avatar's talking action: plays its text lines one after another, each drawn centred near the bottom of the screen
+   (y 350, size 20) until its frame count runs out, or at once when the skip bit (0x20 of unkF78) is set; after the last
+   line the action ends. Runs every frame while the avatar talks. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void Avatar_ShowTextLines(LobbyAvatar *a) {
     LobbyTextLine *line;
     LobbyTextSet *set;
@@ -546,6 +596,7 @@ void Avatar_ShowTextLines(LobbyAvatar *a) {
 
     switch (a->unkA) {
     case 0:
+        /* Start: take the avatar's lines from the scene's text set, start the talking motion (0x64). */
         set = D_0062EAF8[0];
         idx = a->unkB98;
         line = set->unk10[idx];
@@ -558,6 +609,8 @@ void Avatar_ShowTextLines(LobbyAvatar *a) {
         change_avatar_anim_default(a, 0x64);
         break;
     case 1:
+        /* Each frame: next line when the time is up; else draw this line, centred by its length (10 pixels a letter).
+           */
         if (a->unkF78 & 0x20) {
             a->unkC = 0;
         }
@@ -585,21 +638,26 @@ void Avatar_ShowTextLines(LobbyAvatar *a) {
         }
         break;
     case 2:
+        /* Done: end the action. */
         a->unkB9B = 0;
         set_avatar_action((s8 *)a, 0);
         break;
     }
 }
 
-/* An avatar's entry action. With unk4 clear it is put at its place (the scene's point after the first, by unk3) facing
-   the camera, and the action ends. Otherwise it starts at the scene's first point, waits 8 frames, walks to its
-   place, and once within 10 units turns to face the camera over 16 frames; then the action ends.
-   File 1 JP/US only. */
+/* An avatar's entry action in the 3D lobby. With unk4 clear it is put at its place (the scene's point after the first,
+   by unk3) facing the camera, and the action ends. Otherwise it starts at the scene's first point, waits 8 frames,
+   walks to its place (motion 0x65), and once within 10 game units turns to face the camera over 16 frames; then the
+   action ends. Runs every frame while the avatar enters. Name: worked out from what it does (first given by a fan's
+   label list).
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void Avatar_WalkToPlace(LobbyAvatar *a) {
     f32 *p;
 
     switch (a->unkA) {
     case 0:
+        /* Start: put it at its place at once, or at the first point with its place as the target. */
         p = D_0062EAF8[0]->unk8;
         if (a->unk4 == 0) {
             p += (a->unk3 + 1) * 3;
@@ -622,6 +680,7 @@ void Avatar_WalkToPlace(LobbyAvatar *a) {
         }
         break;
     case 1:
+        /* Wait 8 frames, then walk, facing the target. */
         if (--a->unkC < 0) {
             a->unkA++;
             a->unkC = 0;
@@ -630,6 +689,7 @@ void Avatar_WalkToPlace(LobbyAvatar *a) {
         }
         break;
     case 2:
+        /* Near the place: work out the turn to the camera, a sixteenth a frame. */
         if (distance_between_points_ignoring_y(a->pos, a->target) < 10.0f) {
             a->unkC = 0x10;
             a->unk9A = func_005469A0(a->pos, gCameraPos);
@@ -640,6 +700,7 @@ void Avatar_WalkToPlace(LobbyAvatar *a) {
         }
         break;
     case 3:
+        /* Turn, then end the action. */
         if (--a->unkC < 0) {
             set_avatar_action((s8 *)a, 0);
         } else {

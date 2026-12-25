@@ -1,39 +1,28 @@
 // cc: ee-gcc2.9-991111-01+as210 -O2 -G0
 /* FILE 2 ONLY | libraries > sony > libdbc > libdbc_2_f2.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libdbc/libdbc.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address. Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
-#define D_0048B238 D_002122B8
-#define D_004F85C8 cd_base
-#define D_004F85F0 cd_send_data2
-#define D_004F8618 cd_send_data3
-#define D_004FBAC0 sif_dma_buf
-#define D_004FBB40 link_state_table
-#define D_004FBB80 sema_id
 #include "sdk/libdbc/ee_kernel_types.h"
 #include "sdk/libdbc/sif_rpc_types.h"
-#define DBC_SERVER       0x80001300
-#define DBC_SERVER_SEND2 0x8000131B
-#define DBC_SERVER_SEND3 0x8000131C
+#include "sdk/libdbc/libdbc_rpc.h"
 
-typedef struct { unsigned char b[64]; } Blk64;
+extern int dbc_started;
 
-extern int D_0048B238;
+extern SifRpcClientData cd_base;
 
-extern SifRpcClientData D_004F85C8;
+extern SifRpcClientData cd_send_data2;
 
-extern SifRpcClientData D_004F85F0;
+extern SifRpcClientData cd_send_data3;
 
-extern SifRpcClientData D_004F8618;
+extern DbcLinkState sif_dma_buf;
 
-extern Blk64 D_004FBAC0;
+extern DbcLinkState link_state_table;
 
-extern Blk64 D_004FBB40;
-
-extern int D_004FBB80;
+extern int sema_id;
 
 extern void sceSifInitRpc(int);
 
@@ -55,9 +44,8 @@ extern char D_0022A080[];
 
 extern char D_0022A0A8[];
 
-/* Connects to the dbcman driver on the IOP: binds its three RPC servers, checks that its version is 3.x, makes a
-   semaphore and gives the driver the address of the DMA buffer. Returns 1, also when that was done before, or 0 on
-   an error.
+/* Starts libdbc, the layer under the controller, rumble and memory card libraries. The game calls it once at start-up.
+   Out: 1 when started (or already started), 0 on failure.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcInit
@@ -66,49 +54,56 @@ int sceDbcInit(void)  {
     int i;
     int ver;
 
-    if (D_0048B238 == 1) return 1;
-    D_004FBB80 = 0;
+    /* Step 1. Already started: nothing to do. */
+    if (dbc_started == 1) return 1;
+    sema_id = 0;
+    /* Step 2. Connect to the driver's three services on the second processor (dbcman.irx; libdbc.c's top comment says
+       more). A refused connection gives up at once; a service not up yet is asked again after a short pause (counting
+       down from 65,536). */
     sceSifInitRpc(0);
     for (;;) {
-        if (sceSifBindRpc(&D_004F85C8, DBC_SERVER, 0) < 0) {
+        if (sceSifBindRpc(&cd_base, DBC_SERVER, 0) < 0) {
             DPRINT(D_0022A040 /* "libdbc: bind failed\n" */);
             return 0;
         }
-        if (D_004F85C8.server) break;
+        if (cd_base.server) break;
         i = 0x10000;
         while (i--) {}
     }
     for (;;) {
-        if (sceSifBindRpc(&D_004F85F0, DBC_SERVER_SEND2, 0) < 0) {
+        if (sceSifBindRpc(&cd_send_data2, DBC_SERVER_SEND2, 0) < 0) {
             DPRINT(D_0022A040 /* "libdbc: bind failed\n" */);
             return 0;
         }
-        if (D_004F85F0.server) break;
+        if (cd_send_data2.server) break;
         i = 0x10000;
         while (i--) {}
     }
     for (;;) {
-        if (sceSifBindRpc(&D_004F8618, DBC_SERVER_SEND3, 0) < 0) {
+        if (sceSifBindRpc(&cd_send_data3, DBC_SERVER_SEND3, 0) < 0) {
             DPRINT(D_0022A040 /* "libdbc: bind failed\n" */);
             return 0;
         }
-        if (D_004F8618.server) break;
+        if (cd_send_data3.server) break;
         i = 0x10000;
         while (i--) {}
     }
+    /* Step 3. The driver must be version 3. If not, print the two versions for developers and give up. */
     ver = sceDbcGetModVersion();
     if ((ver >> 8) != 3) {
         scePrintf(D_0022A058 /* "libdbc: Module version mismatch " */);
         scePrintf(D_0022A080 /* "[libdbc.a = %d.%d, dbcman.irx = %d.%d]\n" */, 3, 0, ver >> 8, ver & 0xFF);
         return 0;
     }
+    /* Step 4. Make the lock that keeps sends one at a time (a semaphore: free at the start, counting up to 127). */
     sp.initCount = 1;
     sp.maxCount = 0x7F;
-    D_004FBB80 = CreateSema(&sp);
-    if (D_004FBB80 < 0) return 0;
-    for (i = 15; i >= 0; i--) ((int *)&D_004FBB40)[i] = 0;
-    DPRINT(D_0022A0A8 /* "libdbc: SifDmaAddr %08x\n" */, &D_004FBAC0);
-    sceDbcSetWorkAddr((int)&D_004FBAC0);
-    D_0048B238 = 1;
+    sema_id = CreateSema(&sp);
+    if (sema_id < 0) return 0;
+    /* Step 5. Clear the "what is plugged in" state and tell the driver where it is kept. */
+    for (i = 15; i >= 0; i--) link_state_table.linked[i] = 0;
+    DPRINT(D_0022A0A8 /* "libdbc: SifDmaAddr %08x\n" */, &sif_dma_buf);
+    sceDbcSetWorkAddr((int)&sif_dma_buf);
+    dbc_started = 1;
     return 1;
 }

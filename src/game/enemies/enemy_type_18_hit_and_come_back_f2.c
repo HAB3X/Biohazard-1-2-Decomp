@@ -251,9 +251,9 @@ void Enemy18_StepComeBackIn(ActorF2 *o) {
         o->unkBBB = o->unkBC4 + 1;
         spot = (RespawnSpot *)Epp_LookUpRespawnPoint(gOptions.room, gOptions.roomVariant, o->unkBCD);
         if (spot != NULL) {
-            o->pos[0] = spot->at[0];
-            o->pos[1] = spot->at[1];
-            o->pos[2] = spot->at[2];
+            o->pos[0] = spot->pos[0];
+            o->pos[1] = spot->pos[1];
+            o->pos[2] = spot->pos[2];
             o->rot[1] = spot->yaw;
         } else {
             o->act[2] = 0xFF;

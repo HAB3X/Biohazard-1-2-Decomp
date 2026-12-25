@@ -1,5 +1,7 @@
 /* BOTH GAMES | game > not sorted yet > char_blend_two_motions.c */
-/* Not sorted yet. */
+/* Two motions blended on a character, and the blood an enemy drips (each game its own copy).
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -28,9 +30,13 @@ void *Char_GetMotionSet(DrawObjFull *o, s8 set);
 void func_005A5000(DrawObjFull *o, MotRef *ref, f32 b, f32 c, s32 a);
 #endif
 
-/* Applies motion ref1 on the primary channel, unpacks ref2 across the secondary channels, and blends both by w.
-   File 2 applies ref1 with its own routine, passing 0xFF as well.
-   Both games. */
+/* Starts motion ref1 on a character's main tracks, starts motion ref2 (its set and two frames) on the other tracks,
+   and blends the two by weight w. Char_HeldAtBone calls it every frame while a character is held, and so do
+   Char_StepPairedGrab18 (File 1) and the code at 0x0061BC80 (File 2).
+   Name: worked out from what it does.
+   How the games differ: File 2 starts ref1 with its own routine (func_005A5000), passing 0xFF as well.
+   Games: Both games.
+   Versions: Japanese. */
 void Char_BlendTwoMotions(DrawObjFull *o, void *ref1, void *ref2, f32 w) {
     MotInfoCopy info;
     void *set;
@@ -58,8 +64,14 @@ void Char_BlendTwoMotions(DrawObjFull *o, void *ref1, void *ref2, f32 w) {
 }
 
 #ifdef VERSION_F1
-/* Counts down a signed byte timer on enemy o and spawns blood-drip effect 0x69 on one of its bones when negative.
-   File 1 only. */
+/* File 1's copy: counts down a timer (a signed byte, one a frame) on an enemy and, when it passes 0, starts a drip
+   of blood (effect 0x69) on one of its bones: bone 0x11 for kind 0, 0x12 for kind 2, 0x18 for kind 0x16, with a life
+   of 16, 18 or 14; then a new wait of 5 to 89 frames (about a sixth of a second to 3 seconds at 30 a second). The
+   alpha hunter's steps call it every frame (AlphaHunter_Idle, AlphaHunter_ChaseTarget and others).
+   Name: worked out from what it does (first given by a fan's label list).
+   How the games differ: File 2's copy is below.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy_DripBlood(Thing *o, u8 *counter) {
     s8 *cnt = (s8 *)counter;
     s32 bone;
@@ -91,7 +103,7 @@ void Enemy_DripBlood(Thing *o, u8 *counter) {
             NULL, &D_006D7C60[idx].x, 0xFFFE, 0x69, 0, 0x1A593, Effect_RunStepByType);
         if (e != NULL) {
             u32 bones = (u32)((Slot1468 *)o->model)->blockTable;
-            e->visible = 0;
+            e->visible = 0; /* not drawn */
             e->unk4 = idx;
             e->timer3 = dur;
             e->target = *(void **)(bones + bone * 4);
@@ -105,9 +117,11 @@ void Enemy_DripBlood(Thing *o, u8 *counter) {
     }
 }
 #else
-/* Counts down a signed byte timer on enemy o and spawns blood-drip effect 0x69 on one of its bones when negative;
-   File 2 reads each kind's bone, effects and waits from a table and drips for kind 0x21 too.
-   File 2 only. */
+/* File 2's copy of Enemy_DripBlood (File 1's is above): the same drip, but each kind's bone, effects, life and wait
+   come from the table D_00719C80, and kind 0x21 drips too. The alpha hunter's steps call it every frame.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_DripBlood(Thing *o, u8 *counter) {
     s8 *cnt = (s8 *)counter;
     s32 kind;
@@ -137,7 +151,7 @@ void Enemy_DripBlood(Thing *o, u8 *counter) {
         e = Effect_Spawn(NULL, &D_00719BA0[idx].x, 0xFFFE, 0x69, 0, 0x1A593, Effect_RunStepByType);
         if (e != NULL) {
             u32 bones = (u32)((Slot1468 *)o->model)->blockTable;
-            e->visible = 0;
+            e->visible = 0; /* not drawn */
             e->unk4 = idx;
             e->timer3 = D_00719C80[kind].dur;
             e->target = *(void **)(bones + bone * 4);

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -fno-strength-reduce -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttps_verify.c */
 /* Source: decompiled for this project from the game's code, on open-bn's SSL-C headers; no donor code.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttps.c): SSL-C's certificate verification callback. Only this
    function needs -fno-strength-reduce: the original indexes certs[i] in its loop that prints the certificates. */
 
@@ -44,11 +45,16 @@ const char D_0071B160[] = "Could not match cert's commonName to it's hostname.\n
 
 const char D_0071B198[] = "X509 verification failed.\n";
 
-/* Checks the chain of certificates a server sent: each must be signed by the next, the dates must be current, and
-   the last must be signed by an authority the game trusts. Which checks run depends on the connection's settings.
-   Out: 1 when the chain is accepted, 0 when not (the reason is stored in the connection).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Decides whether to trust the server at the other end of a secure connection. The SSL library calls it with the
+   certificates the server sent; sceHTTPSOpen hands it over when a secure connection opens. This is what stops the game talking to a server that only pretends to be the lobby.
+   In: `certs`, `ncert`, the server's certificates; `conn`, the connection; `out`, where to put a reason number. Out: 1
+   to trust, 0 to refuse; on refusal the connection's SSL error says why (the library's internal error when no
+   certificate came at all, -2006 no trusted authority signed it, -2007 the name is not the server's, -2001 the
+   signature is wrong, or a date error). The connection's ssl_flags pick the checks: 0x04 the server's name, 0x08
+   and 0x10 (0x18) the dates, 0x40 print the certificates for developers.
+   Name: Sony's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int ssl_verify_cb(void *unused, X509 **certs, int ncert, struct sceHTTPClient *conn, long *out) {
     int err = 0;
     int i;
@@ -57,6 +63,8 @@ int ssl_verify_cb(void *unused, X509 **certs, int ncert, struct sceHTTPClient *c
     EVP_PKEY *pkey;
     int r;
 
+    /* Step 1. No certificate at all: refuse. (The empty first branch is how Sony's code is written: at least one
+       certificate goes straight on.) */
     if (ncert > 0) {
     } else {
         scePrintf(D_0071B0B8 /* "No Certificate!!\n" */);
@@ -64,6 +72,7 @@ int ssl_verify_cb(void *unused, X509 **certs, int ncert, struct sceHTTPClient *c
         goto out;
     }
 
+    /* Step 2. Print the certificates for developers when the trace switch is on. */
     if (conn->ssl_flags & 0x40) {
         i = 0;
         if (ncert > 0) {
@@ -75,6 +84,7 @@ int ssl_verify_cb(void *unused, X509 **certs, int ncert, struct sceHTTPClient *c
         }
     }
 
+    /* Step 3. Check the dates, when asked to. */
     if (conn->ssl_flags & 0x18) {
         r = verify_cert_expiration(certs, ncert, conn->ssl_flags, &err);
         if (r == -1) {
@@ -88,6 +98,8 @@ int ssl_verify_cb(void *unused, X509 **certs, int ncert, struct sceHTTPClient *c
         }
     }
 
+    /* Step 4. Find a trusted authority whose name is the issuer named in one of the certificates. When asked to, also
+       check that the first certificate was issued to the very server being connected to. */
     for (i = 0; i < ncert; i++) {
         issuer = X509_get_issuer_name(certs[i]);
         for (j = 0; j < ca_num; j++) {
@@ -104,10 +116,13 @@ int ssl_verify_cb(void *unused, X509 **certs, int ncert, struct sceHTTPClient *c
             }
         }
     }
+    /* No trusted authority issued any of them: refuse. */
     scePrintf(D_0071B128 /* "Could not match client certificate to Server CA!!\n" */);
     err = -2006;
     goto out;
 verify:
+    /* Step 5. Check the certificate's signature with the authority's key: only the real authority could have made
+       that signature, so a forged certificate fails here. */
     if (X509_verify(certs[i], pkey) != 0) {
         return 1;
     }

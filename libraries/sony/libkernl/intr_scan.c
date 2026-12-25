@@ -4,15 +4,18 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl/eekernel_4.h"
 #include "sdk/libkernl/eeregs.h"
 #include "sdk/libkernl/libkernl_internal_2.h"
 
-/* An EE syscall leaf (`addiu $3,$zero,NUM; syscall 0`, the `jr $31; nop`
-   from gcc's epilogue) that takes an argument and returns the kernel's $v0:
-   syscall 91 is GetEntryAddress(num).
+/* Asks the console's built-in program for the routine behind one of its numbered requests (system call 91). In:
+   `num`, the request's number. Out: the routine's address. InitTLBFunctions calls it at start-up.
+   It is written in assembly (the processor's own instructions): put 91 in register 3, then "syscall". The C has no
+   return line: the built-in program leaves the answer in the processor's answer register, where the caller reads it.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c GetEntryAddress

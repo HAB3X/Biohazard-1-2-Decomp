@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_lib_get_cipher_by_char.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_lib.c).
    ssl3_get_cipher_by_char: finds an SSL 3 cipher by its two wire bytes, sorting the table on first use.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/s3_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -84,6 +84,10 @@ extern int D_00719264;
 /* a static of ssl3_get_cipher_by_char in the donor; it stays in the game's data */
 extern SSL_CIPHER *D_00720820[SSL3_NUM_CIPHERS];
 
+/* SSL 3: finds a cipher choice from its 2-byte code, by searching the sorted list. Out: the choice, or nothing when
+   it is unknown or not usable.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_get_cipher_by_char
 SSL_CIPHER *ssl3_get_cipher_by_char(p)
 unsigned char *p;

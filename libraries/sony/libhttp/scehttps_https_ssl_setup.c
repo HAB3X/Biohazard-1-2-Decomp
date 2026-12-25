@@ -3,15 +3,8 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttps.c).
    HTTPS set-up and diagnostics: installing the allocator hooks and client method, converting certificate times and
    printing a certificate and its names.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
-/* the donor headers' and sources' names for these */
-#define g_https_acc1_len Read_dump_buf_len
-#define g_https_acc2_len Write_dump_buf_len
-#define g_https_alloc malloc_func
-#define g_https_free free_func
-#define g_https_method meth
-#define g_https_realloc realloc_func
 #include <errno.h>
 #include <stdio.h>
 #include <string.h>
@@ -25,59 +18,62 @@ void scePrintf(const char *fmt, ...);
 #include "nethttp/sslc-2.1.0/crypto/pem/pem.h"
 #include "nethttp/rcom-1.1.0/sslcert.h"
 
-extern int g_https_acc1_len;
+extern int Read_dump_buf_len;
 
-extern int g_https_acc2_len;
+extern int Write_dump_buf_len;
 
-extern SSL_METHOD *g_https_method;
+extern SSL_METHOD *meth;
 
-extern void *(*g_https_alloc)(unsigned int size);
+extern void *(*malloc_func)(unsigned int size);
 
-extern void *(*g_https_realloc)(void *p, unsigned int size);
+extern void *(*realloc_func)(void *p, unsigned int size);
 
-extern void (*g_https_free)(void *p);
+extern void (*free_func)(void *p);
 
 void signal_output(void);
 
-/* Installs the memory hooks (the user's, or xmalloc and friends) for the
-   SSL and RSA libraries, initializes SSL and picks the client method from
-   mode (0 = SSLv23, 1 = SSLv2, 2 = SSLv3, 3 = TLSv1). Returns 0, or < 0. */
 extern char D_0071A9A0[];
 
 extern char D_0071A9C8[];
 
-/* Starts the SSL library for secure connections: gives it the memory functions to use, loads its error messages and
-   picks the protocol version. In: `mode`, which version of SSL or TLS to speak. Out: 0, or the SSL library's error.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Starts the SSL library for secure connections: gives it the memory functions to use, loads its error messages, and
+   picks the protocol version. In: `mode`, 0 for "any version the server accepts", 1 for SSL 2, 2 for SSL 3, 3 for TLS
+   1. Out: 0, or a negative number on failure or an unknown mode.
+   Name: Sony's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c https_ssl_setup
 #line 68
 
 int https_init_common(int mode) {
     int ret;
 
-    g_https_alloc = sceHTTPLibMallocFunction ? sceHTTPLibMallocFunction : xmalloc;
-    g_https_realloc = sceHTTPLibReallocFunction ? sceHTTPLibReallocFunction : xrealloc;
-    g_https_free = sceHTTPLibFreeFunction ? sceHTTPLibFreeFunction : xfree;
-    R_set_mem_functions((R_MallocFunc)g_https_alloc, (R_ReallocFunc)g_https_realloc, g_https_free);
+    /* Step 1. The memory functions: the game's if it supplied them, otherwise the library's own. */
+    malloc_func = sceHTTPLibMallocFunction ? sceHTTPLibMallocFunction : xmalloc;
+    realloc_func = sceHTTPLibReallocFunction ? sceHTTPLibReallocFunction : xrealloc;
+    free_func = sceHTTPLibFreeFunction ? sceHTTPLibFreeFunction : xfree;
+    /* The RSA library (the maths library under the SSL code) takes the same three. */
+    R_set_mem_functions((R_MallocFunc)malloc_func, (R_ReallocFunc)realloc_func, free_func);
+    /* Step 2. Start the SSL library. */
     SSL_load_error_strings();
     ret = SSL_library_init();
     if (ret < 0) {
         scePrintf(D_0071A9A0 /* "SSL_library_init() failed. err = 0x%x\n" */, ERR_get_error());
         return ret;
     }
+    /* Step 3. Pick the protocol version (which edition of the secure-connection rules to speak). */
     switch (mode) {
     case 0:
-        g_https_method = SSLv23_client_method();
+        meth = SSLv23_client_method();
         break;
     case 1:
-        g_https_method = SSLv2_client_method();
+        meth = SSLv2_client_method();
         break;
     case 2:
-        g_https_method = SSLv3_client_method();
+        meth = SSLv3_client_method();
         break;
     case 3:
-        g_https_method = TLSv1_client_method();
+        meth = TLSv1_client_method();
         break;
     default:
         scePrintf(D_0071A9C8 /* "invalid SSL version\n" */);
@@ -91,19 +87,21 @@ done:
 
 void print_cert_info(X509 *x);
 
-/* Converts an ASN1 time to "YYYYMMDDHHMMSS": UTCTime (13 bytes) gets the
-   century from its first digit (< '5' -> 20), GeneralizedTime (15 bytes)
-   is copied. Returns 0, or -1. */
 extern char D_0071B008[];
 
 extern char D_0071B028[];
 
-/* Writes a certificate's date out in full. Certificates store dates either with a two-digit year or with four; a
-   two-digit year of 50 or more is taken as 19xx and one below as 20xx. Out: 0, or -1 for a date of the wrong length.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Writes a certificate's date out in full, as fourteen digits: year, month, day, hour, minute, second. Certificates
+   store dates with a two-digit year or with four. A two-digit year of 50 or more is read as 19xx, and under 50 as
+   20xx. In: `out`, where to write; `type`, 23 for the two-digit form; `data`, `len`, the stored date. Out: 0, or -1
+   when the stored date has the wrong length.
+   Name: Sony's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c https_asn1_time_to_str
 int create_cert_time(char *out, int type, const char *data, long len) {
+    /* Type 23 (UTCTime): 13 characters, YYMMDDHHMMSS and a closing "Z". The other form (GeneralizedTime): 15,
+       YYYYMMDDHHMMSS and "Z". */
     if (type == 23) {
         if (len != 13) {
             scePrintf(D_0071B008 /* "invalid UTC time len. len = %d\n" */, (int)len);
@@ -142,11 +140,16 @@ extern char D_0071B078[];
 extern char D_0071B080[];
 extern char D_0071B088[];
 
-/* Checks the validity dates of the received certificates against the clock (flags 0x10 not-before, 0x08 not-after;
-   0x20 takes the dates of the matching loaded CA instead). Returns 0, 10 when out of date (*err -2005 not yet
-   valid, -2004 expired), or -1 (*err -2003).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Checks that the certificates a server presented are in date, against the console's clock. A player whose console
+   clock is badly wrong can fail here.
+   In: `certs`, `ncert`, the certificates (a certificate is a server's signed proof of who it is, with the dates it is
+   good for); `flags`, which checks to make, one switch each (0x10: not before its start date; 0x08: not after its end
+   date; 0x20: use the library's own copy of a certificate when it holds one of the same name); `err`, where to put
+   the error number. Out: 0 when all are in date; 10 when one is not (`err` -2005 for not
+   yet valid, -2004 for expired); -1 when the clock or a date could not be read (`err` -2003).
+   Name: Sony's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c https_check_expiration, with the PS2 clock in place of time()
 int verify_cert_expiration(X509 **certs, int ncert, int flags, int *err) {
     sceCdCLOCK clock;
@@ -162,11 +165,13 @@ int verify_cert_expiration(X509 **certs, int ncert, int flags, int *err) {
     int local = 0;
     int ret;
 
+    /* Step 1. Neither date check is asked for: accept. */
     if (!(flags & 0x18)) {
 
         return 0;
 
     }
+    /* Step 2. Read the console's clock and turn it to world time (GMT). */
     if (sceCdReadClock(&clock) == 0) {
         ret = -1;
         *err = -2003;
@@ -178,6 +183,8 @@ int verify_cert_expiration(X509 **certs, int ncert, int flags, int *err) {
         goto out;
     }
     sceScfGetGMTfromRTC(&clock);
+    /* Step 3. Write the time as fourteen digits, the same form as the certificates' dates, so the two can be compared
+       as text. The century is always written as "20" (right until the year 2100). */
     now[0] = '2';
     now[1] = '0';
     now[2] = '0' + (bcd_to_int(&clock.year) + 2000) % 100 / 10;
@@ -193,9 +200,11 @@ int verify_cert_expiration(X509 **certs, int ncert, int flags, int *err) {
     now[12] = '0' + bcd_to_int(&clock.second) / 10;
     now[13] = '0' + bcd_to_int(&clock.second) % 10;
     now[14] = 0;
+    /* An empty loop: left where developers' output was taken out; it does nothing. */
     for (i = 0; i < 14; i++) {
     }
 
+    /* Step 4. For each certificate: see whether the library holds its own copy. */
     for (i = 0; i < ncert; i++) {
         if (flags & 0x20) {
             j = 0;
@@ -205,10 +214,13 @@ int verify_cert_expiration(X509 **certs, int ncert, int flags, int *err) {
                     break;
                 }
             }
+            /* Note: `local` is never set back to 0, so once one certificate matched, every later one is checked
+               against the library's copy at `j` (an original quirk). */
             if (j != ca_num) {
                 local = 1;
             }
         }
+        /* The start date, from the library's copy or the server's. Now must not be earlier. */
         if (flags & 0x10) {
             if (local > 0) {
                 at = X509_get_notBefore(x509_list[j]);
@@ -237,6 +249,7 @@ int verify_cert_expiration(X509 **certs, int ncert, int flags, int *err) {
                 goto out;
             }
         }
+        /* The end date, in the same way. Now must not be later. */
         if (flags & 0x08) {
             if (local > 0) {
                 at = X509_get_notAfter(x509_list[j]);
@@ -271,29 +284,30 @@ out:
     return ret;
 }
 
-/* Does nothing useful: two empty loops left where debug output was removed.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Does nothing useful: two empty loops left where developers' output was taken out. Its name (Sony's) says it sends
+   output; only the empty loops are left, so callers use it as a short pause.
+   Name: Sony's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c https_busy_wait
 void signal_output(void) {
     int i;
 
     int n;
 
-    n = g_https_acc2_len;
+    n = Write_dump_buf_len;
     if (n > 0) {
         for (i = 0; i < n; i++)
             ;
     }
-    if (g_https_acc1_len > 0) {
-        for (i = 0; i < g_https_acc1_len; i++)
+    if (Read_dump_buf_len > 0) {
+        for (i = 0; i < Read_dump_buf_len; i++)
             ;
     }
 }
 
 void print_name_info(X509_NAME *name);
 
-/* Debug dump of a certificate on stderr. */
 extern char D_0071B1B8[];
 
 extern char D_0071B1D8[];
@@ -312,10 +326,12 @@ extern char D_0071B270[];
 
 extern char D_0071B290[];
 
-/* Prints a certificate's details (version, valid dates, key size, serial number, who issued it and to whom) to the
-   debug console. The player never sees it.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Prints a certificate's details for developers: version, the dates it is valid between, key size (the length of its
+   secret-number key, in bits), serial number (the issuer's number for it), who issued it and to whom. A player never
+   sees it. In: `x`, the certificate.
+   Name: Sony's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c https_dump_cert
 void print_cert_info(X509 *x) {
     char buf[64];
@@ -342,7 +358,6 @@ void print_cert_info(X509 *x) {
     scePrintf(D_0071B290 /* "      Extension Count: %d\n" */, X509_get_ext_count(x));
 }
 
-/* Debug dump of an X509_NAME on stderr. */
 extern char D_0071B2B0[];
 
 extern char D_0071B2C0[];
@@ -351,9 +366,11 @@ extern char D_0071B2C8[];
 
 extern char D_0071B2D0[];
 
-/* Prints a certificate's owner or issuer name to the debug console, as one line and then part by part.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Prints the name in a certificate (its owner's or its issuer's) for developers: first on one line, then part by part
+   (country, organisation and so on; each part's kind is printed as its standard code number, its "oid"). In: `name`.
+   Name: Sony's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c https_dump_name
 void print_name_info(X509_NAME *name) {
     char buf[512];

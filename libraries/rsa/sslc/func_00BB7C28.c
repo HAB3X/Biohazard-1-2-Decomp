@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    OBJ_NAME_cleanup: removes the names of one type, or with a negative type everything including the tables.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7C28.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef struct lhash_st {
     unsigned char reserved_00[40];
@@ -31,6 +32,9 @@ extern int free_type;
 
 extern void names_lh_free(OBJ_NAME *onp, int type);
 
+/* Empties the table of named methods of one kind of name, or of all kinds (then the table itself goes too).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB7C28.c func_00BB7C28
 void OBJ_NAME_cleanup(int type) {
     unsigned long down_load;

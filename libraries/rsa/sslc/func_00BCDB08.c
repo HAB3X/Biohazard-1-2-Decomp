@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    SSL_set_bio: sets the read and write BIOs, freeing the old ones and detaching the handshake buffer first.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCDB08.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef struct bio_st {
     unsigned char reserved_00[36];
@@ -21,6 +22,9 @@ typedef struct ssl_st {
     unsigned char reserved_18[152];
 } SSL;
 
+/* Gives a secure connection the data channels it reads from and writes to, freeing the old ones.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCDB08.c func_00BCDB08
 void SSL_set_bio(SSL *s, BIO *rbio, BIO *wbio) {
     if (s->bbio != ((void *)0)) {

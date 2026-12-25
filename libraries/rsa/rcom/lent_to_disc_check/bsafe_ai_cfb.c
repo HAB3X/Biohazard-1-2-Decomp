@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > bsafe_ai_cfb.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_cfb.c).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_cfb.c
 /*
@@ -22,12 +23,19 @@ typedef struct {
 extern B_AlgorithmInfoTypeVTable bsafe_ai_cfb_V_TABLE;
 extern B_AlgorithmInfoType AIT_CFB;
 
+/* Hands back the descriptor for "the chaining rule that turns a block scrambler into a stream". (An algorithm is
+   chosen in this library by passing one of these descriptors, with its settings, to an algorithm record.) Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int AI_CFB(void **info)
 {
     *info = &AIT_CFB;
     return 0;
 }
 
+/* Stores the stream-style chaining rule's settings: its starting value and how many bits it handles at a step.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int AIT_CFBAddInfo(void *key, BsafeInfoCache *cache, unsigned int *header)
 {
     CFBParams *params;

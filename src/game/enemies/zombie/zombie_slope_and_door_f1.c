@@ -1,7 +1,17 @@
 /* FILE 1 ONLY | game > enemies > zombie > zombie_slope_and_door_f1.c */
 /* Zombie (type 1), File 1 only: the loops that go to a destination on a slope (Zombie_GoSlopePlusLoop,
    Zombie_GoSlopeMinusLoop), the start of going around an obstacle, the lying down action (Zombie_LieDowned) and the
-   starts of coming in by a door. */
+   starts of coming in by a door.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
+   the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
+   pieces are numbered from 0.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -80,14 +90,16 @@ void Zone_Trigger(f32 r, f32 *pos, Thing *t, s32 kind);
 s32 read_zone_link_endpoint(u8 id, u8 *kind, u8 *room, u8 *bit);
 s32 Char_FindPosePlace(s32 id, Thing *t, Vec3 *pos, s32 *yaw, s32 z);
 
-/* Action 1, step 0xF: steps its motion and turns toward its destination until it faces it.
-   File 1 only. */
+/* Action 1, step 15: steps its motion and turns toward its destination until it faces it.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_GoSlopePlusLoop(Thing *t) {
     SlopeDestView *v = (SlopeDestView *)t;
     f32 dx;
     f32 dz;
 
-    Actor_AdvanceMotionTracks(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     if (Zombie_CanChaseTarget(t) == 0 || Zombie_ChooseActionByTargetHeight(t) == 0) {
         Enemy_TurnTowardPoint(t, v->goal, v->turnStep);
         dx = v->goal[0] - v->x;
@@ -98,14 +110,16 @@ void Zombie_GoSlopePlusLoop(Thing *t) {
     }
 }
 
-/* Action 1, step 0x10: steps its motion and turns toward its destination the other way until it faces it.
-   File 1 only. */
+/* Action 1, step 16: steps its motion and turns toward its destination the other way until it faces it.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_GoSlopeMinusLoop(Thing *t) {
     SlopeDestView *v = (SlopeDestView *)t;
     f32 dx;
     f32 dz;
 
-    Actor_AdvanceMotionTracks(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     if (Zombie_CanChaseTarget(t) == 0 || Zombie_ChooseActionByTargetHeight(t) == 0) {
         Enemy_TurnTowardPoint(t, v->goal, v->turnStep);
         dx = v->goal[0] - v->x;
@@ -116,9 +130,11 @@ void Zombie_GoSlopeMinusLoop(Thing *t) {
     }
 }
 
-/* Action 1, step 0x11, sub-step 0: checks whether the straight way to its destination is blocked; if it is, it
+/* Action 1, step 17, piece 0: checks whether the straight way to its destination is blocked; if it is, it
    picks the next point on the way round, then starts walking.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_GoAroundObstacleStart(Thing *t) {
     SlopeRouteView *v = (SlopeRouteView *)t;
     s32 blocked;
@@ -150,19 +166,22 @@ void Zombie_GoAroundObstacleStart(Thing *t) {
         v->node = Nav_NextPoint(v->route.v, v->dest.v, v->pos.v);
     }
     Zombie_SetMotionBlend(t, 8, 0);
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     v->flag = 1;
 }
 
 /* Action 7: places the zombie at its saved place (plus a random sideways offset), then picks its step from the door
    request waiting for it.
-   File 1 only. */
+   Runs every frame it is in action 7 (Zombie_UseDoor), step 4 (Zombie_ComeInDoor), piece 0.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_ComeInDoorStart(Thing *t) {
     SavedView *v = (SavedView *)t;
     Vec3 off;
     s32 id;
 
-    t->visible = 1;
+    t->visible = 1; /* drawn */
     t->shadow = 0;
     if (gEnemySets[t->set].dead & 8) {
         create_three_model_works(t, 3);
@@ -192,7 +211,7 @@ void Zombie_ComeInDoorStart(Thing *t) {
             FIELD(t, u8, 0xD7A) = 1;
             t->timer1 = D_006E56E0[D_0071A06E[t->set].v];
             Zombie_SetMotionBlend(t, 8, 0);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
             Switch_SetUpFromZone(t, id);
             break;
         case 0x1A:
@@ -205,13 +224,13 @@ void Zombie_ComeInDoorStart(Thing *t) {
                 FIELD(t, u8, 0xD7A) = 1;
                 t->timer1 = D_006E56E0[D_0071A06E[t->set].v];
                 Zombie_SetMotionBlend(t, 8, 0);
-                Actor_SetTrackRestartMarks(t);
+                Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
                 Switch_SetUpFromZone(t, id);
                 break;
             case 5:
                 t->act[2] = 2;
                 Zombie_SetMotionBlend(t, 0, 0);
-                Actor_SetTrackRestartMarks(t);
+                Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
                 break;
             case 4:
                 t->act[2] = 3;
@@ -219,7 +238,7 @@ void Zombie_ComeInDoorStart(Thing *t) {
                 t->timer1 = 0x1E;
                 Actor_StartDoorModelProgram(t, v->arg);
                 Zombie_SetMotionBlend(t, 0, 0);
-                Actor_SetTrackRestartMarks(t);
+                Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
                 break;
             default:
                 t->act[2] = 4;
@@ -243,8 +262,11 @@ void Zombie_ComeInDoorStart(Thing *t) {
 }
 
 /* Action 7: like Zombie_ComeInDoorStart for a linked door: first resolves where the door leads and, for the first
-   kind of link, tests a zone 60 units ahead of the door pose.
-   File 1 only. */
+   kind of link, tests a zone 60 game units ahead of the door pose.
+   Runs every frame it is in action 7 (Zombie_UseDoor), step 6 (Zombie_ComeInLinkedDoor), piece 0.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_ComeInLinkedDoorStart(Thing *t) {
     SavedView *v = (SavedView *)t;
     u8 bank;
@@ -255,7 +277,7 @@ void Zombie_ComeInLinkedDoorStart(Thing *t) {
     Vec3 off;
     s32 id;
 
-    t->visible = 1;
+    t->visible = 1; /* drawn */
     t->shadow = 0;
     id = D_0071A054[t->set * 0x60];
     if (read_zone_link_endpoint(id, &bank, &unused1, &unused2)) {
@@ -299,7 +321,7 @@ void Zombie_ComeInLinkedDoorStart(Thing *t) {
                 FIELD(t, u8, 0xD7A) = 1;
                 t->timer1 = D_006E56E0[D_0071A06E[t->set].v];
                 Zombie_SetMotionBlend(t, 8, 0);
-                Actor_SetTrackRestartMarks(t);
+                Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
                 Switch_SetUpFromZone(t, id);
                 break;
             case 0x1A:
@@ -312,13 +334,13 @@ void Zombie_ComeInLinkedDoorStart(Thing *t) {
                     FIELD(t, u8, 0xD7A) = 1;
                     t->timer1 = D_006E56E0[D_0071A06E[t->set].v];
                     Zombie_SetMotionBlend(t, 8, 0);
-                    Actor_SetTrackRestartMarks(t);
+                    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
                     Switch_SetUpFromZone(t, id);
                     break;
                 case 5:
                     t->act[2] = 2;
                     Zombie_SetMotionBlend(t, 0, 0);
-                    Actor_SetTrackRestartMarks(t);
+                    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
                     break;
                 case 4:
                     t->act[2] = 3;
@@ -326,7 +348,7 @@ void Zombie_ComeInLinkedDoorStart(Thing *t) {
                     t->timer1 = 0x1E;
                     Actor_StartDoorModelProgram(t, v->arg);
                     Zombie_SetMotionBlend(t, 0, 0);
-                    Actor_SetTrackRestartMarks(t);
+                    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
                     break;
                 default:
                     t->act[2] = 4;

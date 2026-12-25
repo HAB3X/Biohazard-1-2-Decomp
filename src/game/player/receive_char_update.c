@@ -1,6 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > player > receive_char_update.c */
-/* Online: taking over what another machine tells about a character it runs (Char_SendUpdate, char_update_msg.h). */
+/* Online: taking over what another machine tells about a character it runs (Char_SendUpdate, char_update_msg.h).
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -17,20 +20,17 @@
 
 #define TWO_PI 6.2831855f
 
-/* An item's owner number for a character: players from 1 on, NPCs from 5 on.
-   Both games. */
+/* An item's owner number for a character: players 1 to 4, computer characters from 5 on (by model). */
 #define OWNER_NUMBER(o) ((o)->type == ACTOR_TYPE_PLAYER ? (o)->kind + 1 : (o)->npcModel + 5)
 
-/* Sets a position number by number.
-   Both games. */
+/* Sets a position from its three numbers. */
 #define SET_PLACE(pos, x, y, z) ((pos)[0] = x, (pos)[1] = y, (pos)[2] = z)
 
-/* Copies a position as a whole.
-   Both games. */
+/* Copies a position as a whole. */
 #define COPY_PLACE(pos, from) (*(Vec3 *)(pos) = *(Vec3 *)(from))
 
-/* Puts a character somewhere at once, looking one way: endPush and move set the end of its push and its position.
-   Both games. */
+/* Puts a character somewhere at once, facing heading `yaw` (0x10000 is a full turn): any smooth move is dropped,
+   endPush and move set the move's end and its place, and its forward direction is worked out again. */
 #define PUT_AT(o, endPush, move, yaw)                                               \
     (o)->pushTime = 0;                                                              \
     endPush;                                                                        \
@@ -42,13 +42,28 @@
     (o)->forward[2] = 1.0f;                                                         \
     flvecRotY((o)->forward, TWO_PI * (s32)(u16)(o)->rot[1] / 65536.0f)
 
-/* Takes over a message another machine sent about character number `from` (1 to 4) or an NPC it runs, by kind: 1 its
-   whole state, 2 where it is, 3 the door it goes through, 4 what it picks up, 5 the hit it took, 6 where it is moved
-   to (File 2: the weapon it fires), 7 what happens to items, 8 a joint action, 9 the object it pushes, 10, 12 and 15
-   what it carries, 11 what it says, 13 a notice, 14 its health. A character in our room moves there within 15 frames,
-   one elsewhere at once. own says to take a message about our own character too. Nothing while our character is out
-   of play.
-   Both games. */
+/* Takes over a message another machine sent about its player, number `from` (1 to 4), or a computer character it
+   runs. The kinds are Char_SendUpdate's:
+     1   its whole state      2   where it is      3   the door it goes through      4   what it picks up
+     5   the hit it took      6   where it is moved to (File 2: shots used from the held item)
+     7   what happens to items between characters (each event bit below does its part here)
+     8   a joint action       9   the room object it pushes       10, 12, 15  what it carries
+     11  what it says         13  an item notice (shown at once)   14  its health
+   A character in our room that is standing glides to the new place over 15 frames (Char_StepNetPush shows it
+   walking); otherwise it is put there at once. A message about this machine's own player is taken only when `own`
+   is set. Nothing is taken outside sessions of sub-mode 1 or 2, or while our own player has status bit 4 (File 2
+   0x200) set.
+   When the game runs it: when a character message arrives from another machine. In: from; msg, the message; own.
+   Out: nothing. After any kind, the character's last place is set to its place (no jump is drawn), and the item in
+   its hand is shown there and owned by it.
+   Name: worked out from what it does.
+
+   How the games differ: as in Char_SendUpdate (the message layouts); File 2 also takes the weapon's hit chance for
+   some aiming steps (kind 1), keeps the grab record of a dying character (kind 5), marks who leads a box push (kind
+   9), and sets an item's flag (FlagBank_Set) when an item with flag 0x10 reaches this machine's player (kind 7).
+
+   Games: Both games.
+   Versions: Japanese. */
 void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
     DrawObjFull *o;
     DrawObjFull *who;
@@ -69,9 +84,15 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
     if (gPlayers[gGamePlayerNo[0]].status & VER(4, 0x200)) {
         return;
     }
+    /* `o` is the sending player; `who` the character the message is about (the player, or the computer character
+       of the message's model when status bit 0x10000000, File 2 0x80000, is set). */
     switch (kind) {
     case 0:
         return;
+    /* Kind 1: the whole state. A player that changed room is told to leave its old room here. In our room and
+       standing: glide to the place over 15 frames; else (unless classify_actor_action_A2 says to keep it) put it
+       there. Then health, items, aim, virus (from its band), and the step unless the character is busy (unkB9D[1]) or
+       classify_actor_action_A2 says to keep its own. */
     case 1:
         if (u->state.status & VER(0x10000000, 0x80000)) {
             u->state.status &= ~VER(0x10000000, 0x80000);
@@ -81,7 +102,7 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
             }
         }
         if (who->type == ACTOR_TYPE_PLAYER && o->room != u->state.room) {
-            announce_own_player_left_room(o->kind);
+            announce_own_player_left_room(o->kind); /* tell the other players' machines it has left its room */
             o->room = u->state.room;
             route_session_op_two_zero_args(o->kind);
 #ifndef VERSION_F2
@@ -163,20 +184,24 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
                 }
             }
 #endif
+            /* Action 1, step 0x24 just starting: let go of its use item's slot. */
             if (is_session_up() && who->act[0] == 1 && who->act[1] == 0x24 && who->act[2] == 0) {
                 ItemSlot_Release(who->useItem, 0xFF);
             }
             if (who->room != gOptions.room) {
-                Char_SaveStart(who);
+                Char_SaveStart(who); /* remember where it stands as this begins */
             }
 #ifdef VERSION_F2
             else if (who->act[2] == 0) {
-                Char_SaveStart(who);
+                Char_SaveStart(who); /* remember where it stands as this begins */
             }
 #endif
             Player_PlayOffRoomSound(who, 1);
         }
         break;
+    /* Kind 2: where it is. A character with health whose status has bit 0x100 stands again (and is drawn, in our
+       room). Then glide there or be put there as for kind 1; when put there, Player_PlayOffRoomSound runs (in File 2
+       only after a jump of more than 10 game units). */
     case 2: {
 #ifdef VERSION_F2
         f32 to[3];
@@ -187,7 +212,7 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
         o->virus = Virus_PointsForLevel(o, u->place.virusBand);
         if (o->hp != 0 && (o->status & 0x100)) {
             if (o->room == gOptions.room) {
-                o->visible = 1;
+                o->visible = 1; /* drawn */
             }
             stand_again(o, 0.0f);
         }
@@ -221,6 +246,7 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
 #endif
         break;
     }
+    /* Kind 3: the door it goes through; kind 4: what it picks up. The character's own steps act on them. */
     case 3:
         *(CharDoorMsg *)&o->doorPending = u->door;
         o->fired = 0;
@@ -228,6 +254,8 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
     case 4:
         *(CharPickUpMsg *)&o->pickUpAsked = u->pickUp;
         break;
+    /* Kind 5: the hit it took: its step, room, place, health, status, who hit it and how; hurtStep keeps the step.
+       The grab record (0x18 bytes from grabHeld) is cleared (File 2: not while dying in action 4, step 9). */
     case 5:
         if (u->hit.status & VER(0x10000000, 0x80000)) {
             u->hit.status &= ~VER(0x10000000, 0x80000);
@@ -257,7 +285,7 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
         who->hitWeapon = u->hit.hitWeapon;
 #endif
         who->hitFlags = u->hit.hitFlags;
-        who->unk13D = who->act[1];
+        who->hurtStep = who->act[1];
         who->virus = Virus_PointsForLevel(who, u->hit.virusBand);
         *(Vec3 *)who->hitDir = u->hit.hitDir;
         who->partner = u->hit.partner;
@@ -269,9 +297,10 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
         memset(&who->grabHeld, 0, 0x18);
 #endif
         if (who->room != gOptions.room) {
-            Char_SaveStart(who);
+            Char_SaveStart(who); /* remember where it stands as this begins */
         }
         break;
+    /* Kind 6: File 2 uses up that many shots of the held item; File 1 takes where it is moved to. */
     case 6:
 #ifdef VERSION_F2
         gRoomItems[u->move.handItem].flags |= 1;
@@ -283,6 +312,15 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
         o->moveHeading = u->move.heading;
 #endif
         break;
+    /* Kind 7: item events. Each bit does its part on this machine:
+         0x40 change the item in hand (or put it away)   1 pick up from the room (and tell itemB's player)
+         2 swap with a room item     4 swap with another character (and tell the holder)
+         0x10, 0x20 use an item on a character         0x80 combine two items
+         0x100 combine a room item with a held one     0x200 throw the held item
+         0x400 consume_actor_content_one_nine_eight_... (not named yet)   0x800 remove an item from the room
+         0x1000 use an item     0x2000 drop what it holds
+         0x4000 remove a stored item (remove_bank_item)   0x8000 change an item's contents (remap_item_content)
+       (gRoomItems' flag 1 marks an item as changed.) */
     case 7:
         o->itemEvents = u->item.events;
         o->itemA = u->item.itemA;
@@ -448,6 +486,8 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
             o->itemEvents = 0;
         }
         break;
+    /* Kind 8: a joint action: copied into the sender and into the other character (a player, or a computer
+       character by model when bit 0x8000 is set). */
     case 8:
         *(CharJointMsg *)&o->unkC64 = u->joint;
         switch ((u->joint.with & 0x8000) >> 15) {
@@ -464,6 +504,9 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
         *(CharJointMsg *)&other->unkC64 = u->joint;
         other->unkC66 = o->kind;
         break;
+    /* Kind 9: the room object it pushes. File 1 moves the object to the sent place. File 2 does that only outside our
+       room; in our room it takes the pushers' byte and marks the object, and the sender becomes the push leader
+       (status bit 0x20000000) while the other pushers stop leading. */
     case 9: {
 #ifdef VERSION_F2
         s32 i;
@@ -476,7 +519,8 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
             gRoomObjects[o->unkCB0].y = u->push.y;
         } else {
             gRoomObjects[o->unkCB0].unk1B = u->push.unk3;
-            /* match: the empty name is five bytes or more, as the place of the data after it shows */
+            /* A debug line (not shown in the game): the frame, the player, and BOX MASTER when it leads the push.
+               Code note (match): the empty word is five bytes or more, as the place of the data after it shows. */
             printf("%08x : Res09 : nboStartMove    PLID %02d %s\n", gGame.playFrames, o->kind,
                    o->status & 0x20000000 ? "BOX MASTER" : " \0\0\0");
             Grid_MarkFlag80(o->unkCB0);
@@ -494,11 +538,13 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
 #endif
         break;
     }
+    /* Kinds 10, 12 and 15: what it carries (the item being loaded and what with, its four items, its extra four). */
     case 10:
         o->loadItem = u->carry.unkCAA[0];
         o->loadWith = u->carry.unkCAA[1];
         flMemcpy(o->items, u->carry.items, 4);
         break;
+    /* Kind 11: what it says; taken when it is a command, or when the speaker is in our room. */
     case 11:
         remember_far_player_position(from - 1);
         if ((o->talkCmd = u->talk.cmd) != 0 || o->room == gOptions.room) {
@@ -516,9 +562,11 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
     case 12:
         flMemcpy(o->items, u->items, 4);
         break;
+    /* Kind 13: an item notice, shown at once; nothing else is done. */
     case 13:
         Item_ShowNoticeFromMessage(from, (u8 *)msg);
         return;
+    /* Kind 14: its status and health. */
     case 14:
         o->status = u->health.status;
         o->hp = u->health.hp;
@@ -527,11 +575,14 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
         flMemcpy(&o->extraItems[1], u->items, 4);
         break;
     }
+    /* After every kind: last frame's place and turn are this frame's, so nothing is drawn moving in between. */
     *(Vec3 *)o->prevPos = *(Vec3 *)o->pos;
     *(Rot4 *)o->prevRot = *(Rot4 *)o->rot;
+    /* The animation must not move it this frame. */
     o->rootMove[0] = 0.0f;
     o->rootMove[1] = 0.0f;
     o->rootMove[2] = 0.0f;
+    /* The item in its hand is shown in its hand and owned by it. */
     if (o->handItem) {
         if (gRoomItems[o->handItem].obj == NULL || gRoomItems[o->handItem].owner != OWNER_NUMBER(o)) {
             gRoomItems[o->handItem].owner = OWNER_NUMBER(o);

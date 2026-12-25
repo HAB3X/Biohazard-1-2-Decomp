@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > bsafe_misc.c */
 /* netdnas: small routines of the BSAFE object layer: its memory pools, the callback that can stop a calculation, and
    bits of its ciphers.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #ifdef VERSION_F2
 /* File 2's lists name these routines after File 2's addresses. */
@@ -28,23 +29,23 @@ extern s32 U_MemPoolMalloc(void *pool, s32 size, void **out);
 extern void T_memset(void *p, s32 c, u32 n);
 extern void func_00721B98(void *a, void *b, void *c);
 
-/* Adds a block of size bytes to a pool, to be wiped and freed with it.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Puts a block of memory under a pool's care, to be wiped and freed with the pool.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_00724030(void *pool, u32 size, void *data) {
     return func_00724048(pool, size, data, 0);
 }
 
-/* Adds an object to a pool, to be given to its destructor with it.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Puts a record under a pool's care, to be handed to its own clean-up function with the pool.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_00724378(void *pool, void *data, void *destructor) {
     return func_00724048(pool, 0, data, destructor);
 }
 
-/* Frees a pool and what it holds, and clears the caller's pointer to it.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Frees a memory pool and everything in it, and sets the caller's pointer to nothing. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_00723DC8(Pool **pp) {
     func_00723E58(*pp, 0);
     T_free((*pp)->entries);
@@ -53,9 +54,9 @@ s32 func_00723DC8(Pool **pp) {
     return 0;
 }
 
-/* The same, with the second argument of func_00723E58 set.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Frees a memory pool as func_00723DC8 does, but wipes every block first. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_00723E10(Pool **pp) {
     func_00723E58(*pp, 1);
     T_free((*pp)->entries);
@@ -64,9 +65,9 @@ s32 func_00723E10(Pool **pp) {
     return 0;
 }
 
-/* Takes size zeroed bytes from a pool.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Takes a block from a memory pool and clears it. Out: 0, or the pool's error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_00723F90(void *pool, s32 size, void **out) {
     s32 r = U_MemPoolMalloc(pool, size, out);
 
@@ -77,25 +78,28 @@ s32 func_00723F90(void *pool, s32 size, void **out) {
     return 0;
 }
 
-/* Runs func_00721B98 for each of the three 0x80-byte parts of p; the first one gets c, the others k again.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Does triple DES on one 8-byte block: three DES passes, one with each of the three sets of round keys. This is a
+   second copy: the game's network programs each carry their own copy of the library.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void func_00721EE0(u8 *p, void *k, void *c) {
     func_00721B98(p, k, c);
     func_00721B98(p + 0x80, k, k);
     func_00721B98(p + 0x100, k, k);
 }
 
-/* Hands its arguments on to func_00732710 with the sizes 0x400 and the table D_0075EF80.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* A thin wrapper around func_00732710 that fixes two sizes at 1,024 and names a table. What the function underneath
+   does has not been worked out yet; this comment says only what can be seen here.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *func_00731960(void *a, s32 b, s32 c, s32 d) {
     return (void *)func_00732710((void *)c, 0x400, d, (u8 *)a + 0xF800, 0x400, b, D_0075EF80);
 }
 
-/* Asks the caller's callback, when there is one, whether to stop: 1 to stop, else 0.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Calls a "may I carry on" function, if one is given. Long sums call it now and then so a caller can stop them. Out:
+   1 when it asks to stop.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_007286F0(Cb *p) {
     if (p == 0) {
         return 0;
@@ -103,9 +107,9 @@ s32 func_007286F0(Cb *p) {
     return (*p->fn)(p->arg) != 0;
 }
 
-/* Combines the 8 bytes at a into those at b with exclusive or, and returns b.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Mixes 8 bytes into 8 others with "exclusive or"; the chaining rules use it. Out: the second address.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 u8 *func_00740CB8(u8 *a, u8 *b) {
     s32 i;
 

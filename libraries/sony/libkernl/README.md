@@ -18,7 +18,7 @@ Built into the main executable, NETWK.BIN. A file whose name ends in `_f1` or `_
 |---|---|---|
 | [SetT2.c](SetT2.c) | Both games | `SetT2` |
 | [_sceFs_Poff_Intr.c](_sceFs_Poff_Intr.c) | Both games | `_sceFs_Poff_Intr` |
-| [_sceFs_Rcv_Intr.c](_sceFs_Rcv_Intr.c) | Both games |  |
+| [_sceFs_Rcv_Intr.c](_sceFs_Rcv_Intr.c) | Both games | `_sceFs_Rcv_Intr` |
 | [_sceSifCmdIntrHdlr.c](_sceSifCmdIntrHdlr.c) | Both games | `SetGP`, `SetHandlerGP`, `_sceSifCmdIntrHdlr` |
 | [cache.c](cache.c) | Both games | `iSyncDCache`, `iInvalidDCache` |
 | [deci2.c](deci2.c) | Both games | `sceDeci2Open`, `sceDeci2Close`, `sceDeci2ReqSend`, `sceDeci2Poll`, `sceDeci2GrpOpen` and 3 more |
@@ -37,9 +37,9 @@ Built into the main executable, NETWK.BIN. A file whose name ends in `_f1` or `_
 | [filestub_f2.c](filestub_f2.c) | File 2 only | `_fs_version`, `sceOpen`, `sceRmdir`, `sceDelDrv`, `sceChdir` and 1 more |
 | [filestub_0_scePowerOffHandler.c](filestub_0_scePowerOffHandler.c) | Both games | `scePowerOffHandler` |
 | [filestub_scan.c](filestub_scan.c) | Both games | `sceLseek`, `sceWrite`, `sceLseek64` |
-| [func_001A6CE0.c](func_001A6CE0.c) | Both games | `func_001A6CE0` |
-| [func_001A8738.c](func_001A8738.c) | Both games | `func_001A8738` |
-| [func_001AD9A8.c](func_001AD9A8.c) | Both games | `func_001AD9A8` |
+| [func_001A6CE0.c](func_001A6CE0.c) | Both games | `InitTLBFunctions` |
+| [func_001A8738.c](func_001A8738.c) | Both games | `__kernel_rem_pio2f` |
+| [func_001AD9A8.c](func_001AD9A8.c) | Both games | `_memalign_r` |
 | [glue.c](glue.c) | Both games | `sceResetttyinit`, `write`, `read`, `open`, `close` and 8 more |
 | [glue_2_f2.c](glue_2_f2.c) | File 2 only | `lseek` |
 | [initsys_0_GetSystemCallEntry.c](initsys_0_GetSystemCallEntry.c) | Both games | `GetSystemCallEntry` |
@@ -78,7 +78,7 @@ Built into the main executable, NETWK.BIN. A file whose name ends in `_f1` or `_
 | [libkernl.c](libkernl.c) | Both games | `VSync`, `VSync2`, `printfloat`, `SetDebugHandler` |
 | [libkernl_f2.c](libkernl_f2.c) | File 2 only | `kCopy`, `GetSystemCallTableEntry` |
 | [libkernl_1.c](libkernl_1.c) | Both games | `SyncDCache` |
-| [libkernl_2.c](libkernl_2.c) | Both games | `SyncDCache` |
+| [libkernl_2.c](libkernl_2.c) | Both games | `InvalidDCache` |
 | [libkernl_3_f2.c](libkernl_3_f2.c) | File 2 only | `kCopy` |
 | [libkernl_4.c](libkernl_4.c) | Both games | `sceDeci2ExLock`, `sceDeci2ExUnLock` |
 | [libkernl_6_f2.c](libkernl_6_f2.c) | File 2 only | `Exit` |
@@ -93,7 +93,7 @@ Built into the main executable, NETWK.BIN. A file whose name ends in `_f1` or `_
 | [libkernl_115448.c](libkernl_115448.c) | Both games | `sceSifResetIop` |
 | [libkernl_116508.c](libkernl_116508.c) | Both games | `PatchIsNeeded`, `InitExecPS2` |
 | [libkernl_116928.c](libkernl_116928.c) | Both games | `InitAlarm` |
-| [libkernl_00310048.c](libkernl_00310048.c) | Both games | `func_00310670`, `func_003107e8`, `func_00310890`, `func_00310900` |
+| [libkernl_00310048.c](libkernl_00310048.c) | Both games | `iSetTimerHandler`, `TimerBusClock2USec`, `TimerUSec2BusClock`, `TimerBusClock2Freq` |
 | [sifcmd_0__change_addr.c](sifcmd_0__change_addr.c) | Both games | `_change_addr` |
 | [sifcmd_0__sceSifSendCmd.c](sifcmd_0__sceSifSendCmd.c) | Both games | `_sceSifSendCmd` |
 | [sifcmd_0__set_sreg.c](sifcmd_0__set_sreg.c) | Both games | `_set_sreg` |

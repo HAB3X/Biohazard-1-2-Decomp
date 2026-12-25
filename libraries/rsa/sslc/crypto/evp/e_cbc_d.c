@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > e_cbc_d.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (e_cbc_d.c).
    DES CBC: key set-up and block processing.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/evp/e_cbc_d.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -79,6 +80,9 @@ void des_cbc_cipher();
 
 #endif
 
+/* Sets single DES up with a key and a starting value.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_cbc_d.c des_cbc_init_key
 void des_cbc_init_key(ctx, key, iv, enc) EVP_CIPHER_CTX *ctx;
 unsigned char *key;
@@ -96,6 +100,9 @@ int enc;
     }
 }
 
+/* Scrambles or unscrambles data with single DES, each block chained to the one before.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_cbc_d.c des_cbc_cipher
 void des_cbc_cipher(ctx, out, in, inl) EVP_CIPHER_CTX *ctx;
 unsigned char *out;

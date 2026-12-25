@@ -102,7 +102,7 @@ void Enemy_ChooseTurnSide(ActorF2 *o) {
 
     if (o->act[0] == 1) {
         if (o->act[1] == 4) {
-            turn = o->unkBF4;
+            turn = o->targetAngle;
             if (turn > -0x4000 && turn <= 0x4000) {
                 o->act[3] = 0;
             } else {

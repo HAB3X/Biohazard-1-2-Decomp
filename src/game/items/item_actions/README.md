@@ -12,29 +12,29 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Item_CopyRejectionText` | Copies the message that tells why an item cannot be used into a shared buffer (a different one for item 0x3201) and returns it |
-| `Item_GetWeaponKind` | The weapon kind of item slot i (ItemSlot_GetWeapon's answer as a signed byte) |
-| `Char_GetHeldWeaponKind` | The weapon kind of the item in o's hand (0 none) |
-| `Char_TakeOutItem` | Takes item slot out of o's slots (Char_GetItemPlace: its place, bit 0x80 the extra ones); 1 if it wasn't there |
-| `Char_LetGoOfItem` | o lets go of item slot (out of its hand too); 1 if it didn't have it |
-| `Char_FindItemSlot` | The slot holding item id: the character's four (0xC84), then the 0x20 extra ones (0xC88) |
-| `Char_GetItemPlace` | Where o keeps item slot: 0-3 its four, 0x80 + n the extra ones; 0xFF nowhere |
-| `Char_GetItemRoom` | Room left in the character's four slots (an item with flag 0x20000 takes two) |
-| `Char_ExtraRoomForItem` | Room for item (slot) in character 6's extra four, or character 7's three for each of the items 0x12C-0x12E |
-| `ItemMenu_LoadActions` | Copies the 8 bytes that o's current item slot's kind (its info's unk10) has in D_006D8AB0 to D_00389748; 0 when the item has none |
-| `ItemMenu_RunSelected` | Runs o's current effect (unkC84's entry gItemCursor[0]) through its handler in D_006D8B30 and tells the others when o's unkD92 got set; 1 when there is no ... |
-| `func_005C2370` | Returns 1 |
-| `ItemAction_ShowText` | Shows the text of the item in slot p[0] for 120 frames; 1 |
-| `Item_UseAtSpotWithServer` | Uses \*item at a spot with the server's say: puts the item in hand away, starts action 1 sub-action 0x24 and sends the use; then waits for button 0x10 (online, ... |
-| `ItemMenu_UseSelected` | Returns 1 when the actor's flags block mode 7; otherwise lets the selected item's use command run |
-| `func_005C3950` | Does nothing |
-| `ItemMenu_MoveCursor` | Moves one of the item screen's cursors one step by the pad direction (1 less, 2 more): mode 0 the item (0 to 3), mode 1 the action (stopping at the last action ... |
-| `Item_SwapRoomItemAndLog` | Swaps the room item `item` for the carried item `held` of player o and tells the others: kind 0 runs only on o's own machine, kind 1 only on the other machines |
-| `Item_RemoveFromRoomForActor` | Removes the room object of an item slot on behalf of an actor: mode 0 only when the actor is the local player, mode 1 only when it is not (any other mode ... |
-| `remove_bank_item` | Removes an id from the auxiliary list of a group (from 1) and regroups that list |
-| `ItemPosition_Record` | Publishes the position of an item that nobody holds (class not 0, no owner) so the map can show it |
-| `remove_resource_position_marker` | remove_first_position_record_id for item slot when it has no owner or o is its owner (a player's number + 1, an NPC's model + 5) |
-| `ItemMenu_RowHasValue` | Whether value is one of the eight entries in a row of the table D_006D8AB0 |
+| `Item_CopyRejectionText` | The message that tells the player why an item cannot be used, copied into a shared text area (D_0070E550): the second message for item kind 0x3201, the first ... |
+| `Item_GetWeaponKind` | The weapon (row of gWeapons) the item in slot i is, as a signed number |
+| `Char_GetHeldWeaponKind` | The weapon (row of gWeapons) in o's hand; 0 when the hand is empty |
+| `Char_TakeOutItem` | Takes the item in slot out of character o's slots (one of the four, or an extra one), leaving the place empty |
+| `Char_LetGoOfItem` | Character o stops carrying the item in slot: it leaves o's slots, and if o held it in either hand it is put away and the hand is empty again (no weapon) |
+| `Char_FindItemSlot` | Finds the item id among the items character o carries: first the four slots, then the 32 extra ones |
+| `Char_GetItemPlace` | Where character o keeps the item in slot: 0-3 one of its four slots, 0x80 + n extra slot n, 0xFF when o does not carry it |
+| `Char_GetItemRoom` | How many of character o's four slots are free |
+| `Char_ExtraRoomForItem` | How many free extra places character o has for the item in slot item: Yoko's rucksack (extra slots 1-4) takes any item; Cindy's herb case has three places for ... |
+| `ItemMenu_LoadActions` | Fills the item screen's action list (gItemCursor[8..15]) for the chosen item: its item row's field 0x10 (loadKind) picks one of the eight-action rows of ... |
+| `ItemMenu_RunSelected` | Runs the action the player chose on the item screen: its handler in D_006D8B30 gets character o and the chosen item's slot |
+| `func_005C2370` | An item screen action that does nothing and is over at once: always 1 |
+| `ItemAction_ShowText` | The item screen's "check" action: shows the item's description text for 120 frames (4 seconds at 30 a second) |
+| `Item_UseAtSpotWithServer` | Using an item on something in the room in an online game of File 1, where the server decides whether the use counts |
+| `ItemMenu_UseSelected` | The item screen's "use" action: uses the chosen item on character o or on someone near, unless o is too busy to use an item now |
+| `func_005C3950` | An empty function: does nothing |
+| `ItemMenu_MoveCursor` | Moves one of the item screen's cursors one place when the player pushes left (back) or right (on), and plays the cursor sound when it moved |
+| `Item_SwapRoomItemAndLog` | Character o swaps an item it carries (held) for an item lying in the room (item), as when the player picks something up with full hands |
+| `Item_RemoveFromRoomForActor` | Takes the item in slot out of the room on behalf of character o (as when a used item is gone) |
+| `remove_bank_item` | Takes item id out of one of the lists of 8 ids (group, counted from 1) and puts the list back in order |
+| `ItemPosition_Record` | Marks where an item lies, for the map screen: when the item in slot has a map kind and nobody carries it, its room and floor position go into the list of ... |
+| `remove_resource_position_marker` | Takes the item in slot off the map screen's marked places, when nobody carries it or character o does |
+| `ItemMenu_RowHasValue` | Whether action value is one of the eight actions in row row of the item screen's action lists (D_006D8AB0) |
 
 ### [item_actions_f1.c](item_actions_f1.c)
 
@@ -42,8 +42,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `remap_item_content` | Remaps a special item's content and puts it away if it is the item in hand |
-| `report_item_transfer` | Counts an acquisition for statistics: when the owner is not in the excluded states, the local machine reports the item taken from it and the item given to the ... |
+| `remap_item_content` | Character o's gun in slot breaks (ItemSlot_BreakGun): if o held it, it is put away and the hand is empty |
+| `report_item_transfer` | Counts an item that changed hands, for the game's record and the results screen: when character o took item from player owner (number + 1) who was not downed ... |
 
 ### [item_actions_f2.c](item_actions_f2.c)
 
@@ -51,49 +51,49 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `func_005C5A20` | Copies one of two language texts (by the item in the slot) into a shared buffer and returns it |
-| `Char_GetItemPlace` | Finds an item slot in the character's hand slots (0 to 3) or its pouch (0x80 and up); returns 0xFF when it is not there |
-| `func_005C6CD0` | Returns 1 |
-| `func_005C8220` | 1 when blocking test 7 applies to the actor, or when the item slot holds item 0x2CF4 and the bit of the actor's room (room + 0x40) is clear in gWorldState; ... |
-| `func_005C8A00` | Does nothing for this kind of actor |
-| `Item_RemoveFromRoomForActor` | Removes the object held in an item slot for an actor |
-| `remove_bank_item` | Takes an item out of one of a player's auxiliary banks: mode 0 only works for our own player and mode 1 only for the others (returns -1 otherwise) |
-| `remap_item_content` | Like Item_RemoveFromRoomForActor, but remaps the active item and puts the held one away when it is the same: mode 0 only works for the local player's actor, ... |
+| `func_005C5A20` | The message that tells the player why an item cannot be used, copied into a shared text area (D_00755C40): the second text for items 0x3201, 0x2B02 and 0x2CF4, ... |
+| `Char_GetItemPlace` | Where character o keeps the item in slot: 0-3 one of its four slots, 0x80 + n extra place n, 0xFF when o does not carry it (also for slot 0, no item) |
+| `func_005C6CD0` | An item screen action that does nothing and is over at once: always 1 |
+| `func_005C8220` | The item screen's "use" check in File 2: refused (1) while character a is too busy to use an item, and for item 0x2CF4 while the room's flag (gWorldState bit ... |
+| `func_005C8A00` | An empty function (it reads the character's type and does nothing with it) |
+| `Item_RemoveFromRoomForActor` | Takes the item in slot out of the room on behalf of character a (as when a used item is gone) |
+| `remove_bank_item` | Takes item id out of the list of items a downed player left (bank, counted from 1) and puts the list back in order |
+| `remap_item_content` | Character a's gun in slot id breaks (ItemSlot_BreakGun), unless a carries the lucky coin: if a held it, it is put away and the hand is empty |
 
 ### [item_actions_4.c](item_actions_4.c)
 
 | Function | What it does |
 |---|---|
-| `ItemScreen_UseOnCharacter` | Uses item slot of o on p from the item screen, remembers it, and shows the message that tells whether it worked |
-| `Char_StartItemStep2F` | Starts action 1 step 0x2F with the chosen item when the item's type and o's state allow it |
+| `ItemScreen_UseOnCharacter` | The item screen's "use" on a character: character o uses the item in slot on character p (itself or a partner), notes the use for the other players' machines ... |
+| `Char_StartItemStep2F` | The item screen's "equip" action: character o takes the chosen item into its hand (action 1, step 0x2F, Char_StepTakeInHand in File 2's step table) and plays ... |
 
 ### [item_actions_give_and_take.c](item_actions_give_and_take.c)
 
 | Function | What it does |
 |---|---|
-| `Item_PickUpFromRoom` | Player `o` picks up room item `item`, which player number `owner` (1-based, 0 nobody) was holding: the holder loses it |
+| `Item_PickUpFromRoom` | Player o picks up the item in slot item |
 
 ### [item_actions_pre_use.c](item_actions_pre_use.c)
 
 | Function | What it does |
 |---|---|
-| `StartAction` | Starts action 1 sub-action `sub` for the player |
-| `Char_DrawItemForUse` | Draws \*item (or keeps it, if already in hand) and waits for that animation |
+| `StartAction` | Starts step sub of action 1 for character o and tells the other players' machines |
+| `Char_DrawItemForUse` | The item screen's "load" action: character o takes the weapon in hand (step 0x2F, the take-in-hand motion 0x17) when it is not there yet, then loads it (step ... |
 
 ### [item_actions_slots.c](item_actions_slots.c)
 
 | Function | What it does |
 |---|---|
-| `Char_AddItem` | Puts item slot in the first free of o's four (then Char_TidyItems) |
-| `Char_AddExtraItem` | Item slot is added to p's extra slots |
-| `Char_TidyItems` | Tidies p's slots: unkC84 (4: those with flag 0x20000 first, no repeats, packed) and unkC88 (from 1: flag 0x20000 first, packed; character 7: sorted into her ... |
-| `ItemSlot_LacksFlag1` | Whether item slot's type lacks flag 1 |
+| `Char_AddItem` | Puts the item in slot into the first free one of character o's four slots, then tidies them |
+| `Char_AddExtraItem` | Puts the item in slot into character p's extra places: Yoko's rucksack takes any item (first free of places 1-4); Cindy's herb case takes herbs, each in its ... |
+| `Char_TidyItems` | Puts character p's items back in order, as the item screen shows them |
+| `ItemSlot_LacksFlag1` | Whether the item in slot can be taken into the hand: 1 when its row lacks flag 1 |
 
 ### [item_actions_take_confirmed.c](item_actions_take_confirmed.c)
 
 | Function | What it does |
 |---|---|
-| `Item_TakeConfirmed` | Takes the room item `o` confirmed: straight into a free slot when `held` is 0, else combined with or swapped for the carried item `held`. Returns 0 when there ... |
+| `Item_TakeConfirmed` | Character o takes the room item it chose to pick up (o->pickUpItem), after the player confirmed |
 
 Drafts that do not match the game yet: `take_from_owner`, `Item_CombineRoomAndHeld`.
 
@@ -101,16 +101,16 @@ Drafts that do not match the game yet: `take_from_owner`, `Item_CombineRoomAndHe
 
 | Function | What it does |
 |---|---|
-| `Char_DropHeldItems` | Drops what character o holds (a: 0 our own player only, 1 the others only, else any): puts away the item in hand, then once (0x2000000) drops the extra items ... |
-| `ItemMenu_CloseStatus` | Clears gGame.unk1E[0] and runs close_status_menu |
-| `Char_UseItem` | o uses item (with other, from holder): mode 0 only for our own player, mode 1 only for the others (an NPC, type 1, always) |
-| `func_005C41A0` | (Ours, when 0x48BF7E holds our player number + 1, 1-4) the map's request: done once func_006AC490 says so |
+| `Char_DropHeldItems` | Character o lets go of all its items, as when it goes down: the item in hand is put away, and the first time only (flag 0x2000000) its four slots (and Yoko's ... |
+| `ItemMenu_CloseStatus` | Closes the status screen and clears gGame.unk1E[0] |
+| `Char_UseItem` | Character o uses item with other (as when ammunition fills a weapon): the count moves between them |
+| `func_005C41A0` | Ends the map screen's request for character o: when D_0048BF7E[0] holds o's player number + 1 (1-4) and func_006AC490 says it is done, the request is cleared |
 
 ### [item_use_prompt.c](item_use_prompt.c)
 
 | Function | What it does |
 |---|---|
-| `Job_StepStoryFlagQuestion` | Shows the question until the player answers: yes sets the story flag, no shows the "nothing happened" line; either way our player is released |
+| `Job_StepStoryFlagQuestion` | Asks the player a yes-or-no question, and on a yes sets a story flag |
 
 ### [item_use_selected_f2.c](item_use_selected_f2.c)
 
@@ -119,6 +119,14 @@ Drafts that do not match the game yet: `take_from_owner`, `Item_CombineRoomAndHe
 | Function | What it does |
 |---|---|
 | `Item_UsePickedSlot` | Uses the item in slot `slot` on the one who holds it, or gives it to the character nearest to that one, who turns to it first |
+
+### [report_item_transfer_f2.c](report_item_transfer_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Item_ReportTransferF2` | Notes in the game's record of the play that an item changed hands |
 
 ### [use_at_spot_and_swing_f2.c](use_at_spot_and_swing_f2.c)
 

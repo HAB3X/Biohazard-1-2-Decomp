@@ -1,6 +1,11 @@
 /* FILE 2 ONLY | online > lobby > friends and mail > message_dialogs_f2.c */
-/* NETWK.BIN, File 2: the friends page's dialog (asking the server where a friend is), the user search's steps (finding
-   which lobby each of three ids is in), and the widgets of their lists. */
+/* NETWK.BIN, File 2 (the online part of the game): the friends page in the lobby, where you keep a list of up to 50
+   friends (other players by their ids). It asks the server where a friend is, lets you pick a friend, delete one,
+   search for one or write them mail. Also the user search's steps (finding which lobby each of up to three ids is in)
+   and the widgets (the boxes and lines drawn on screen) of their lists. Waits are in frames (30 a second: 5,400
+   frames is 3 minutes).
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
@@ -17,40 +22,47 @@ void UserSearch_Send(u8 *, void *);
 s32 MsgDialog_StepMenu(NetF2Work *, NetF2Dialog *);
 void ui_alloc_render_record(NetF2Dialog *, s32);
 
-/* Asks the server where a friend is (the picker starts this for a shown row with no answer from the last 90
-   seconds) and marks the row with the result.
-   File 2 only. */
+/* Asks the server where a friend is, and marks the friend's row with the answer. The friend picker starts it (unk44F)
+   for a shown row with no answer from the last 90 seconds. Name: worked out from what it does (first given by the PAL
+   server project's labels).
+   Runs every frame while the friend picker is up.
+   Games: File 2 only.
+   Versions: Japanese. */
 void FriendCheck_Run(void) {
-    F2SendState *st = D_006AE400;
+    F2SendState *st = gFriendCheckJob;
 
     switch (st->step) {
     case 0:
+        /* Step 0: wait to be started. */
         if (gNetFront.unk44F != 0) {
             st->step = 1;
         }
         break;
     case 1:
+        /* Step 1: send the search, with 1,800 frames to wait for its answer. */
         start_request_timeout();
         st->step = 2;
         st->timer = 0x708;
         gNetFront.request = 0x24;
         gNetFront.unk1044 = 0;
-        UserSearch_Send(D_006AE410, UserSearch_TakeResults);
+        UserSearch_Send(gFriendCheckId, UserSearch_TakeResults);
         break;
     case 2:
+        /* Step 2: the answer. 1: not found (mark 2). 2: found; mark 1 when not in a lobby (kind 0), else 3. Either way
+           the row is not asked again for 5,400 frames (3 minutes). */
         if (gNetFront.unk1044 == 1) {
             D_006AE41A[0] = 2;
-            f2_D_006AE420[D_006AE418[0]].frames = 0x1518;
-            f2_D_006AE420[D_006AE418[0]].unk9 = 2;
+            gFriendTimers[gFriendCheckSlot[0]].frames = 0x1518;
+            gFriendTimers[gFriendCheckSlot[0]].unk9 = 2;
             st->step = 0;
             gNetFront.unk44F = 0;
         } else if (gNetFront.unk1044 == 2) {
             D_006AE41A[0] = gNetFront.cur.kind;
-            f2_D_006AE420[D_006AE418[0]].frames = 0x1518;
+            gFriendTimers[gFriendCheckSlot[0]].frames = 0x1518;
             if (D_006AE41A[0] == 0) {
-                f2_D_006AE420[D_006AE418[0]].unk9 = 1;
+                gFriendTimers[gFriendCheckSlot[0]].unk9 = 1;
             } else {
-                f2_D_006AE420[D_006AE418[0]].unk9 = 3;
+                gFriendTimers[gFriendCheckSlot[0]].unk9 = 3;
             }
             st->step = 0;
             gNetFront.unk44F = 0;
@@ -59,15 +71,18 @@ void FriendCheck_Run(void) {
     }
 }
 
-/* Runs the friends page (unk1 9): its state picks the part to run (start, friend picker, menu, and four more), and a
-   part that returns 1 closes it.
-   File 2 only. */
+/* Runs the friends page (front end screen 9), once a frame: its dialog's state picks the part to run: 0 build the rows,
+   1 the friend picker, 2 the menu, 3 the delete question, 4 take the chosen friend, 5 the user search, 6 write mail. A
+   part that answers 1 closes the page. Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void FriendPage_Run(NetFrontWork *w) {
     s32 r;
     NetF2Dialog *d;
 
     switch (w->step) {
     case 0:
+        /* Step 0: clear the dialog (runs on into step 1). */
         w->step++;
         memset(D_005FE640, 0, sizeof(NetF2Dialog));
     case 1:
@@ -112,8 +127,12 @@ void FriendPage_Run(NetFrontWork *w) {
     }
 }
 
-/* Dialog part: shows the dialog's menu; confirm goes on to part 4 after 8 frames, cancel goes back to the start.
-   File 2 only. */
+/* The friends page's menu (for the chosen friend): shows it, moves its cursor over three entries; confirm goes on to
+   part 4 after 8 frames (about a quarter of a second), cancel goes back to the picker. Answers -1 (the page stays
+   open). Name: worked out from what it does.
+   Runs every frame while that menu is up.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 MsgDialog_StepMenu(NetF2Work *w, NetF2Dialog *d) {
     switch (d->step) {
     case 0:
@@ -144,10 +163,12 @@ s32 MsgDialog_StepMenu(NetF2Work *w, NetF2Dialog *d) {
     return -1;
 }
 
-/* Dialog part: the question whether to delete the chosen friend. Yes takes the friend out of the list (the rows
-   after it move up), saves the settings file and moves the cursor back onto the list; a failed save puts the old
-   list back. Always returns -1.
-   File 2 only. */
+/* The question "delete this friend?". Yes takes the friend out of the list (the rows after move up), saves the settings
+   file and puts the cursor back on the list; a failed save puts the old list back. Answers -1 (the page stays open).
+   Runs every frame while the question is up.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 FriendPage_StepDelete(NetF2Work *w, NetF2Dialog *d) {
     s32 r;
     s32 pos;
@@ -155,6 +176,7 @@ s32 FriendPage_StepDelete(NetF2Work *w, NetF2Dialog *d) {
 
     switch (d->step) {
     case 0:
+        /* Step 0: put up the question with the friend's id and name, cursor on No; wait 16 frames. */
         d->step++;
         w->yesNoCursor = 1;
         d->timer = 0x10;
@@ -169,6 +191,7 @@ s32 FriendPage_StepDelete(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 2:
+        /* Step 2: cancel goes back to the picker; confirm takes the answer; else move the cursor. */
         if (input_cancel_pressed() != 0) {
             request_bank12_sound_by_event(2);
             w->unk45A = 1;
@@ -186,6 +209,7 @@ s32 FriendPage_StepDelete(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 3:
+        /* Step 3: after 8 frames close the question. Yes (0): delete (step 4). No: back (step 6, sub-step 2). */
         d->timer--;
         if (d->timer < 0) {
             d->timer = 6;
@@ -200,6 +224,7 @@ s32 FriendPage_StepDelete(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 4:
+        /* Step 4: take the row out, clear the last of the 50 rows and copy the list into the settings file. */
         /* match: the row and the one after it as two locals (written in one expression the sum adds the other way) */
         pos = d->top + d->sel;
         next = pos + 1;
@@ -211,6 +236,8 @@ s32 FriendPage_StepDelete(NetF2Work *w, NetF2Dialog *d) {
         copy_temp_friends_to_cnfile();
         break;
     case 5:
+        /* Step 5: save the settings file. Failed: read the list back from the file and go back to the picker. Saved: on
+           to step 6. */
         if ((r = SaveNetFile_ForLobby()) != 0) {
             if (r < 0) {
                 d->sub = 10;
@@ -231,6 +258,8 @@ s32 FriendPage_StepDelete(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 6:
+        /* Step 6: sub-step 0 counts one friend fewer and keeps the cursor on the list (eight rows a page), and shows a
+           notice (text -0x7D) for 0x4C (76) frames; 1 closes it; 2 goes back to the picker. */
         switch (d->sub) {
         case 0:
             d->sub++;
@@ -276,14 +305,16 @@ s32 FriendPage_StepDelete(NetF2Work *w, NetF2Dialog *d) {
     return -1;
 }
 
-/* Widget task of the dialog's list: the first two widgets mark the chosen line (the second one scrolls), the others
-   are the lines, hidden past the end of the list or under the mark.
-   File 2 only. */
+/* Widget task of the friends list, once a frame: widget 0 and 1 mark the chosen row (1 is the glowing mark, in orange,
+   its glow stepping each frame), the others are the rows, hidden past the end of the list and under the mark. All sit
+   40 dots from the left. Nothing shows with no friends. Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void MsgDialog_DrawList(NetWidget *w) {
     NetF2Dialog *d = w->unk10;
 
     if (d->count != 0) {
-        switch (w->unk3) {
+        switch (w->index) {
         case 0:
             w->y = D_005EBAF0[d->sel];
             w->drawn = 1;
@@ -303,13 +334,13 @@ void MsgDialog_DrawList(NetWidget *w) {
             w->drawn = 1;
             break;
         default:
-            w->y = D_005EBAEC[w->unk3];
-            if (w->unk3 - 2 == d->sel) {
+            w->y = D_005EBAEC[w->index];
+            if (w->index - 2 == d->sel) {
                 w->drawn = 0;
             } else {
                 w->drawn = 1;
             }
-            if (w->unk3 - 2 >= d->count) {
+            if (w->index - 2 >= d->count) {
                 w->drawn = 0;
             }
             break;
@@ -321,9 +352,11 @@ void MsgDialog_DrawList(NetWidget *w) {
     }
 }
 
-/* Starts the user search: clears where the user was found and the kept results, reloads the friend list copy, builds
-   the screen's widgets and moves on.
-   File 2 only. */
+/* Starts the user search: clears where the user was found and the kept answers, reloads the friend list copy, builds
+   the screen's widgets and the list's rows (three, unmarked), and moves on.
+   Runs when the player opens the user search.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 f2_func_005CFBF0(NetF2Work *w, NetF2Dialog *d) {
     memset(&w->cur, 0, sizeof(w->cur) + sizeof(w->unk10D2));
     memset(w->entry, 0, sizeof(w->entry));
@@ -339,12 +372,15 @@ s32 f2_func_005CFBF0(NetF2Work *w, NetF2Dialog *d) {
     return 0;
 }
 
-/* Target search step: asks the server which lobby the next of the three targets is in, then marks the target's row
-   by the answer; with no target left it goes back to the list.
-   File 2 only. */
+/* The user search: asks the server which lobby the next of the three ids is in, then marks that row by the answer; with
+   no id left it goes back to the list. Name: worked out from what it does.
+   Runs every frame while the search goes on.
+   Games: File 2 only.
+   Versions: Japanese. */
 void UserSearch_StepAsk(NetF2Work *w, NetF2Dialog *d) {
     switch (d->sub) {
     case 0:
+        /* Sub-step 0: skip empty ids; with none of the three left, go back to the list. Else send the search. */
         w->unk1044 = 0;
         for (;;) {
             if (w->unk13F0 > 2) {
@@ -365,6 +401,7 @@ void UserSearch_StepAsk(NetF2Work *w, NetF2Dialog *d) {
         LobbyReq_SearchUser(w->target[w->unk13F0].id, UserSearch_TakeAnswer);
         break;
     case 1:
+        /* Sub-step 1: the answer. 1: not found (mark -1, step 3). 2: found (mark 1, step 2). */
         if (w->unk1044 != 0) {
             d->sub = 0;
             d->timer = 6;
@@ -381,8 +418,11 @@ void UserSearch_StepAsk(NetF2Work *w, NetF2Dialog *d) {
     }
 }
 
-/* Keeps the place the server found for the current target and goes on to the next target.
-   File 2 only. */
+/* Keeps the place the server found (plaza, lobby, room, kind and name) for the current id, and goes on to the next id.
+   Runs once the server has answered for an id.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void UserSearch_StepKeepPlace(NetF2Work *w, NetF2Dialog *d) {
     w->entry[w->unk13F0].cls = w->cur.cls;
     w->entry[w->unk13F0].area = w->cur.area;
@@ -395,8 +435,11 @@ void UserSearch_StepKeepPlace(NetF2Work *w, NetF2Dialog *d) {
     d->sub = 0;
 }
 
-/* Takes the picked entry back as the chosen lobby with its target, and asks the yes/no question.
-   File 2 only. */
+/* Takes the row you picked as the place to go (its plaza, lobby, room, kind and name, with the user's id and name), and
+   asks the yes/no question to go there. Name: worked out from what it does.
+   Runs when the player picks a row of the search's answers.
+   Games: File 2 only.
+   Versions: Japanese. */
 void LobbyChoice_TakeEntry(NetF2Work *w, NetF2Dialog *d) {
     w->cur.cls = w->entry[d->sel].cls;
     w->cur.area = w->entry[d->sel].area;

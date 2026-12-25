@@ -1,6 +1,11 @@
 /* FILE 2 ONLY | engine > not sorted yet > helpers_own1_f2.c */
-/* File 2's copies of File 1 functions of this overlay, whose bytes differ, and the functions only File 2 has. A
-   function whose role is unknown keeps its address name. */
+/* File 2's own copies of helpers that File 1 also has (their bytes differ), and the helpers only File 2 has: the
+   scenario's named values, the start of in-game drawing, the ending movies' sounds, the record log, and the end of a
+   game: its score, what it adds to the system save (the save file's records and unlocks), and the checks that unlock
+   COLLECTION entries. Scenario 1 to 5 are the five main scenarios; the system save keeps two results blocks (0: games
+   from the results screen, 1: games from the offline screens).
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "world_state.h"
 #include "model.h"
@@ -54,13 +59,17 @@ void MsgScreen_StartDrawing(void);
 void Ending_Start(s32 arg0);
 
 
-/* The value of name in the stage's list, -1 when it isn't there.
-   File 2 only. */
+/* Looks up a named value for the current scenario (f2_D_00359CD0 holds a list of names and values per scenario) and
+   returns it; -1 when the scenario has no list or the name is not in it. File 2's movie code uses it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 get_stage_list_value(char *name) {
     char buf[256];
     StageNames *s;
     NameValue *e;
 
+    /* Find the current scenario's list (a negative scenario ends the table). */
     for (s = f2_D_00359CD0, e = NULL; s->stage >= 0; s++) {
         if (s->stage == gOptionsScenario[0]) {
             e = s->list;
@@ -70,6 +79,7 @@ s32 get_stage_list_value(char *name) {
     if (e == NULL) {
         return -1;
     }
+    /* Find the name in it. */
     for (; e->name != NULL; e++) {
         strcpy(buf, e->name);
         if (strcmp(buf, name) == 0) {
@@ -79,15 +89,18 @@ s32 get_stage_list_value(char *name) {
     return -1;
 }
 
-/* Runs func_1D30E0, an empty function in File 2's main code (File 2's copy of func_003419D0).
-   File 2 only. */
+/* Runs func_1D30E0, an empty function in File 2's main program (File 2's copy of Ingame_RunEmptyHook). It does nothing.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00344AE0(void) {
     func_1D30E0();
 }
 
-/* File 2's copy of Ingame_StartDrawing (the start of in-game drawing): clears the effect work and shadow queue,
-   registers File 2's frame callback and resets the interface and camera.
-   File 2 only. */
+/* Starts drawing a game in File 2: clears the frame's drawing jobs and the shadow list, puts the movie picture back to
+   full screen, hands each frame to Ingame_RenderFrameF2, and resets the message list and the camera.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Ingame_StartDrawingF2(void) {
     clear_frame_callbacks();
     clear_shadow_queue();
@@ -97,9 +110,11 @@ void Ingame_StartDrawingF2(void) {
     Camera_SetDefaults();
 }
 
-/* File 2's start of the message screen's drawing: clears the effect work and shadow queue, registers
-   draw_message_screen and resets the interface.
-   File 2 only. */
+/* Starts drawing the message screen in File 2: the same as Ingame_StartDrawingF2, but each frame goes to
+   draw_message_screen and the camera is left as it is.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void MsgScreen_StartDrawing(void) {
     clear_frame_callbacks();
     clear_shadow_queue();
@@ -108,8 +123,11 @@ void MsgScreen_StartDrawing(void) {
     start_message_queue();
 }
 
-/* The angles from a to b (while both are active).
-   File 2 only. */
+/* Works out the up-down and left-right angles from character a to character b and writes them to ang. Does nothing
+   unless both are in the game.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void get_angles_between_actors(DrawObjFull *a, DrawObjFull *b, s16 *ang) {
     Angles4 out;
 
@@ -127,9 +145,14 @@ typedef struct {
 
 extern QueuedObj D_00541470[0x10];
 
-/* Remakes obj's drop shadow normals and queues it at D_003134D0's position; 0 when off or the queue is full.
-   File 2 only. */
+/* Adds a character (obj) to the list of drop shadows drawn this frame (16 at most), with the light's place (D_003134D0)
+   at that moment. Returns 1 when it was added; 0 when shadows are off (D_003137B2), during the first two steps of game
+   state 4, or when the list is full.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 queue_drop_shadow(void *obj) {
+    /* Shadows are off. */
     if (D_003137B2[0] != 0) {
         return 0;
     }
@@ -138,6 +161,7 @@ s32 queue_drop_shadow(void *obj) {
             return 0;
         }
     }
+    /* Work out which way the shadow's faces point, then add it with the light's place. */
     compute_shadow_normals(obj);
     if ((u32)D_0024B000 < 0x10) {
         D_00541470[D_0024B000].obj = obj;
@@ -150,8 +174,12 @@ s32 queue_drop_shadow(void *obj) {
     return 0;
 }
 
-/* Plays movie n's sound (n 8 while D_0024B044 is set): D_0035F820's name for 8, else one from its letter.
-   File 2 only. */
+/* Starts the sound of ending movie n (0 to 8) on music stream 0 and its subtitles. Movie 8 has its own file
+   (demo\s062600a.adx); the others are s062500 plus a letter (a for 0, b for 1 ...). After ending 9 was chosen
+   (D_0024B044) it always plays movie 8's sound.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void play_movie_sound(s32 n) {
     char letter[8];
     char name[256];
@@ -173,8 +201,11 @@ void play_movie_sound(s32 n) {
     start_timed_text(n);
 }
 
-/* Plays ending movie arg0 (0: the default) after starting its sound, and remembers whether it was 9.
-   File 2 only. */
+/* Plays ending movie n (0: the default one, with no sound of its own) and starts its sound first. Keeps whether ending
+   9 was chosen (D_0024B044) for play_movie_sound.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Ending_Start(s32 arg0) {
     if (arg0 == 9) {
         D_0024B044 = 1;
@@ -187,17 +218,23 @@ void Ending_Start(s32 arg0) {
     play_ending_movie(arg0);
 }
 
-/* Whether n is one of 0x15, 0x16, 0x17, 0x1B, 0x1D and 0x1E.
-   File 2 only. */
+/* Answers 1 when scenario n is 0x15, 0x16, 0x17, 0x1B, 0x1D or 0x1E, else 0.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Scenario_IsSpecial(s32 n) {
     return n == 0x15 ? 1 : n == 0x16 ? 1 : n == 0x17 ? 1 : n == 0x1B ? 1 : n == 0x1D ? 1 : n == 0x1E;
 }
 
 s32 does_object_match_char_id(DrawObjFull *o, u16 id);
 
-/* File 2's record log copy: as File 1's Records_CopyLog, but a character's id 0xC entry is kept only
-   once, and of the id 0xD or else the id 0x26 entries (level 2) only the last, put at the end.
-   File 2 only. */
+/* Copies the game's record log (the list of things that happened, for the results screen) into the saved list
+   (D_00866EC0) and counts them in D_0024B544. File 2's changes to File 1's Records_CopyLog: a character's entry 0xC is
+   kept only once, and of the entries 0xD (or, when there are none, 0x26) that are at level 2 only the last is kept, at
+   the end of the list.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Records_CopyLogF2(void) {
     RecordNode *n;
     RecordNode *last26;
@@ -214,15 +251,18 @@ void Records_CopyLogF2(void) {
     found26 = 0;
     foundD = 0;
     seen[0] = seen[1] = seen[2] = seen[3] = 0;
+    /* Only when the log has entries (0x80 free slots: empty). */
     if (gRecordFreeCount != 0x80) {
         n = gRecordFirst;
         while (n != NULL) {
+            /* Entry 0x26 at level 2: only remember the last one. */
             if (n->id == 0x26 && n->used == 2) {
                 last26 = n;
                 n = n->next;
                 found26 = 1;
                 continue;
             }
+            /* Entry 0xC: find whose it is and skip it when that player has one already. */
             if (n->id == 0xC) {
                 again = 0;
                 for (i = 0; i < 4; i++) {
@@ -240,17 +280,20 @@ void Records_CopyLogF2(void) {
                     continue;
                 }
             }
+            /* Entry 0xD at level 2: only remember the last one. */
             if (n->id == 0xD && n->used == 2) {
                 lastD = n;
                 n = n->next;
                 foundD = 1;
                 continue;
             }
+            /* Any other entry: copy it. */
             SaveRecordNode(s, n);
             s++;
             n = n->next;
             D_0024B544++;
         }
+        /* Last, add the remembered 0xD entry, or else the 0x26 entry. */
         if (foundD) {
             SaveRecordNode(s, lastD);
             D_0024B544++;
@@ -261,8 +304,11 @@ void Records_CopyLogF2(void) {
     }
 }
 
-/* Whether o is the character id names: model (id & 0xFFF) - 1, or without one, the kind (id >> 12).
-   File 2 only. */
+/* Answers 1 when character o is the one id names, else 0. id's low 12 bits are a person's model number (0: none); then
+   the top 4 bits are the player character's number, which counts only for a character with no person model.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 does_object_match_char_id(DrawObjFull *o, u16 id) {
     u8 kind = (id & 0xF000) >> 12;
     s32 n = id & 0xFFF;
@@ -278,8 +324,10 @@ s32 does_object_match_char_id(DrawObjFull *o, u16 id) {
     return 0;
 }
 
-/* Clears gSuspendedGame's 0x7800 bytes.
-   File 2 only. */
+/* Clears the suspended game (the saved game in progress, gSuspendedGame, 0x7800 bytes).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void SuspendedGame_Clear(void) {
     memset(gSuspendedGame, 0, 0x7800);
 }
@@ -293,13 +341,13 @@ typedef struct {
     u16 unk38[6];       /* 0x38 */
     u8 unk44;
     u8 unk45;
-    u8 unk46;           /* 0x46: the stage was cleared */
+    u8 cleared;         /* 0x46: the scenario was cleared */
     u8 unk47;
     s32 found[2];       /* 0x48: a bit per item kind found */
     u32 points;         /* 0x50: the points scored (D_003896A0) */
     u8 itemKinds;       /* 0x54: kinds of item in the scenario (D_003896A4) */
-    u8 unk55;           /* 0x55: set for a new best score */
-    u8 unk56;           /* 0x56: set for a new best time */
+    u8 newBestScore;    /* 0x55: set for a new best score */
+    u8 newBestTime;     /* 0x56: set for a new best time */
     u8 unk57;
     u16 unk58;          /* 0x58: bits for what the game unlocked (0x10: stage 5) */
 } ScoreRecords;
@@ -314,9 +362,9 @@ typedef struct {
     u8 unk24;
     u8 unk25;               /* 0x025 */
     u8 unk26[0xA28 - 0x26];
-    u32 unkA28;             /* 0xA28 */
+    u32 cleared0;           /* 0xA28: player[0].cleared[0], a bit per scenario cleared */
     u8 unkA2C[0x138C - 0xA2C];
-    u32 unk138C;            /* 0x138C */
+    u32 cleared1;           /* 0x138C: player[1].cleared[0] */
     u8 unk1390[0x13A8 - 0x1390];
     u32 fresh[5][5];        /* 0x13A8: by kind, a bit per entry got and not yet shown */
     u32 got[5][5];          /* 0x140C: by kind, a bit per entry got */
@@ -326,12 +374,22 @@ void unlock_collection_entry(EntryRecord *r);
 
 #pragma push
 #pragma optimization_level 4
-/* Adds the finished game to the system save's results block (0 from the results after a game, 1 from the offline
-   screens): its time, tallies and virus percent, the stage's games, clears and bests for the difficulty, the facts
-   and items found, and stage 5 once stages 1 to 4 are cleared in both blocks. Block 0 also tells the session
-   (while get_session_mode_byte() is 1) and unlocks the collection entry for a clear.
+/* Adds a finished game to the system save's results block: block 0 from the results after a game, block 1 from the
+   offline screens. It adds the time played, the tallies, the virus percent, the games played and cleared at the
+   difficulty, the best time and score, the files and items found, and opens scenario 5 once scenarios 1 to 4 are
+   cleared. The score goes in gScoreRecords.total. For block 0 in an online game (get_session_mode_byte() answers 1) it
+   also tells the session about the players, copies the record log and unlocks the COLLECTION entry for a clear. Values
+   are capped (9999 for counts, others near their limits) so they never run over.
+
+   Steps: the session's players, the score, the block's totals, games by character, files and items, the scenario's
+   games played, then for a clear: games cleared, the scenario's unlock, scenario 5, the best time and clears by
+   character; last the best score, the record log and the unlocks.
+   Name: worked out from what it does.
+
    match: needs `optimization_level 4` to reproduce the original's code.
-   File 2 only. */
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Results_AddToSystemSave(u8 block) {
     DrawObjFull *p;
     s32 i;
@@ -346,16 +404,18 @@ void Results_AddToSystemSave(u8 block) {
     s32 j;
     StageRecords *r;
 
-    gScoreRecords.unk55 = 0;
-    gScoreRecords.unk56 = 0;
+    gScoreRecords.newBestScore = 0;
+    gScoreRecords.newBestTime = 0;
     gScoreRecords.unk58 = 0;
     stage = D_00308076[0];
+    /* Block 0 online: tell the session each player's state. */
     if (block == 0 && get_session_mode_byte() == 1) {
         for (i = 0; i < gCharacterCount; i++) {
             p = &gPlayers[i];
             MatchPlayer_SetStateByCode(can_show_player(p) & 0xFF, p->unkBB4, (s8)p->unkB98);
         }
     }
+    /* The score: block 0 uses the scenario score, block 1 the total score. */
     if (block == 0) {
         rec->total = Score_CalcScenarioF2(stage);
         if (get_session_mode_byte() == 1) {
@@ -364,6 +424,7 @@ void Results_AddToSystemSave(u8 block) {
     } else {
         rec->total = Score_CalcTotalF2(stage);
     }
+    /* Add the time played, the first tally and the eight slot tallies. */
     save->player[block].time += g->unkC8;
     save->player[block].time = AT_MOST(save->player[block].time, 0x405F76F8);
     save->player[block].unk4 += rec->unk0;
@@ -372,12 +433,14 @@ void Results_AddToSystemSave(u8 block) {
         save->player[block].unk908[i] += rec->slotTally[i];
         save->player[block].unk908[i] = AT_MOST(save->player[block].unk908[i], 0x405F76F8);
     }
+    /* Add the four other tallies and the virus percent. */
     for (i = 0; i < 4; i++) {
         save->player[block].unk92C[i] += rec->unk8[i];
         save->player[block].unk92C[i] = AT_MOST(save->player[block].unk92C[i], 99999999);
     }
-    save->player[block].unk928 += (s32)Player_GetVirusPercent();
-    save->player[block].unk928 = AT_MOST(save->player[block].unk928, 999999999);
+    save->player[block].virusPercentSum += (s32)Player_GetVirusPercent();
+    save->player[block].virusPercentSum = AT_MOST(save->player[block].virusPercentSum, 999999999);
+    /* Add the six counts, each capped at 9999. */
     save->player[block].unk93C[0] += rec->unk38[0];
     save->player[block].unk93C[0] = FROM_0_TO(save->player[block].unk93C[0], 9999);
     save->player[block].unk93C[1] += rec->unk38[1];
@@ -390,19 +453,22 @@ void Results_AddToSystemSave(u8 block) {
     save->player[block].unk93C[4] = FROM_0_TO(save->player[block].unk93C[4], 9999);
     save->player[block].unk93C[5] += rec->unk38[5];
     save->player[block].unk93C[5] = FROM_0_TO(save->player[block].unk93C[5], 9999);
+    /* One more game for the player's character (slot 8 for a player with unkBB4 set). */
     if (gPlayers[gGame.playerNo].unkBB4 != 0) {
-        save->player[block].unk950[8]++;
-        save->player[block].unk950[8] = FROM_0_TO(save->player[block].unk950[8], 9999);
+        save->player[block].gamesAs[8]++;
+        save->player[block].gamesAs[8] = FROM_0_TO(save->player[block].gamesAs[8], 9999);
     } else {
-        save->player[block].unk950[gPlayers[gGame.playerNo].unkB98]++;
-        save->player[block].unk950[gPlayers[gGame.playerNo].unkB98] =
-            FROM_0_TO(save->player[block].unk950[gPlayers[gGame.playerNo].unkB98], 9999);
+        save->player[block].gamesAs[gPlayers[gGame.playerNo].unkB98]++;
+        save->player[block].gamesAs[gPlayers[gGame.playerNo].unkB98] =
+            FROM_0_TO(save->player[block].gamesAs[gPlayers[gGame.playerNo].unkB98], 9999);
     }
+    /* Mark every file (document) the player read. */
     for (i = 0; i < gWorldState.fileCount; i++) {
         u16 id = gWorldState.files[i];
 
         save->facts[id / 32] |= 1 << (id % 32);
     }
+    /* Mark the items found and add the score to both score totals. */
     save->itemBits[stage][0] |= rec->found[0];
     save->itemBits[stage][1] |= rec->found[1];
     save->itemCount[stage] = gScoreRecords.itemKinds;
@@ -410,30 +476,35 @@ void Results_AddToSystemSave(u8 block) {
     save->unk4 = AT_MOST(save->unk4, 999999999);
     save->unk0 += rec->total;
     save->unk0 = AT_MOST(save->unk0, 999999999);
+    /* One more game played at this difficulty. */
     r = &save->player[block].stage[stage];
-    r->shots[gGame.difficulty % 4]++;
-    r->shots[gGame.difficulty % 4] = FROM_0_TO(r->shots[gGame.difficulty % 4], 9999);
+    r->plays[gGame.difficulty % 4]++;
+    r->plays[gGame.difficulty % 4] = FROM_0_TO(r->plays[gGame.difficulty % 4], 9999);
     if (block == 0 && get_session_mode_byte() == 1) {
         set_session_time_clamped(0);
     }
-    if (rec->unk46 != 0) {
-        r->hits[gGame.difficulty % 4]++;
-        r->hits[gGame.difficulty % 4] = FROM_0_TO(r->hits[gGame.difficulty % 4], 9999);
+    /* A clear: */
+    if (rec->cleared != 0) {
+        /* One more clear, and mark the scenario cleared in both blocks. */
+        r->clears[gGame.difficulty % 4]++;
+        r->clears[gGame.difficulty % 4] = FROM_0_TO(r->clears[gGame.difficulty % 4], 9999);
         j = stage;
         bit = 1 << (j & 0x1F);
         save->player[1].cleared[j >> 5] |= bit;
         save->player[0].cleared[j >> 5] |= bit;
+        /* Clearing scenario 6 to 11 unlocks its COLLECTION entry (list 4). */
         if (j >= 6 && j < 12) {
             bit = 0x20 << (j - 6);
             save->fresh[4][0] |= bit;
             save->got[4][0] |= bit;
         }
+        /* Scenario 5 opens once scenarios 1 to 4 each have a clear in either block. */
         if (!(save->player[1].cleared[0] & 0x20) || !(save->player[0].cleared[0] & 0x20)) {
             all = 1;
             for (j = 1; j < 5; j++) {
                 any = 0;
                 for (k = 0; k < 4; k++) {
-                    any |= save->player[1].stage[j].hits[k] | save->player[0].stage[j].hits[k];
+                    any |= save->player[1].stage[j].clears[k] | save->player[0].stage[j].clears[k];
                 }
                 if (any == 0) {
                     all = 0;
@@ -446,6 +517,7 @@ void Results_AddToSystemSave(u8 block) {
                 rec->unk58 |= 0x10;
             }
         }
+        /* Two more counts kept for a clear. */
         if (rec->unk44 == 0) {
             r->unk80[gGame.difficulty % 4]++;
         }
@@ -454,24 +526,27 @@ void Results_AddToSystemSave(u8 block) {
             r->unk88[gGame.difficulty % 4]++;
         }
         r->unk88[gGame.difficulty % 4] = FROM_0_TO(r->unk88[gGame.difficulty % 4], 9999);
+        /* A faster clear (or the first) is the new best time. */
         if (r->bestTime[gGame.difficulty % 4] != 0) {
             if (g->playFrames < r->bestTime[gGame.difficulty % 4]) {
                 r->bestTime[gGame.difficulty % 4] = g->playFrames;
                 r->bestTime[gGame.difficulty % 4] = AT_MOST(r->bestTime[gGame.difficulty % 4], 0x405F76F8);
-                rec->unk56 = 1;
+                rec->newBestTime = 1;
             }
         } else {
             r->bestTime[gGame.difficulty % 4] = g->playFrames;
             r->bestTime[gGame.difficulty % 4] = AT_MOST(r->bestTime[gGame.difficulty % 4], 0x405F76F8);
-            rec->unk56 = 1;
+            rec->newBestTime = 1;
         }
         if (block == 0 && get_session_mode_byte() == 1) {
             set_session_time_clamped(g->playFrames);
         }
+        /* One more clear for the player's character. */
         if (gPlayers[gGame.playerNo].unkBB4 != 0) {
             r->unk70[gGame.difficulty % 4]++;
             r->unk70[gGame.difficulty % 4] = FROM_0_TO(r->unk70[gGame.difficulty % 4], 9999);
         } else {
+            /* Not cleared: the two clear counts are marked as missed. */
             r->clearsAs[gPlayers[gGame.playerNo].unkB98][gGame.difficulty % 4]++;
             r->clearsAs[gPlayers[gGame.playerNo].unkB98][gGame.difficulty % 4] =
                 FROM_0_TO(r->clearsAs[gPlayers[gGame.playerNo].unkB98][gGame.difficulty % 4], 9999);
@@ -479,22 +554,26 @@ void Results_AddToSystemSave(u8 block) {
     } else {
         rec->unk44 = rec->unk45 = 1;
     }
+    /* A higher score is the new best score. */
     if (r->bestScore[gGame.difficulty % 4] < rec->total) {
         r->bestScore[gGame.difficulty % 4] = rec->total;
-        rec->unk55 = 1;
+        rec->newBestScore = 1;
     }
     if (block == 0 && get_session_mode_byte() == 1) {
         Records_CopyLogF2();
     }
-    func_003512D0(save);
-    if (block == 0 && get_session_mode_byte() == 1 && rec->unk46 != 0) {
+    /* Check every unlock's conditions. */
+    Unlocks_CheckAll(save);
+    if (block == 0 && get_session_mode_byte() == 1 && rec->cleared != 0) {
         unlock_collection_entry((EntryRecord *)save);
     }
 }
 #pragma pop
 
-/* 1 unless D_00389696 is set, stage 5 is chosen and player 1's hits there sum to exactly 1.
-   File 2 only. */
+/* Answers 0 only when the game was cleared, scenario 5 is chosen and results block 1 has exactly one clear of it (this
+   first clear); else 1.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_0034FD70(void) {
     s32 i;
     s32 sum;
@@ -506,7 +585,7 @@ s32 func_0034FD70(void) {
         return 1;
     }
     for (sum = 0, i = 0; i < 4; i++) {
-        sum += gSystemSave.player[1].stage[D_00308076[0]].hits[i];
+        sum += gSystemSave.player[1].stage[D_00308076[0]].clears[i];
     }
     return sum != 1;
 }
@@ -518,10 +597,14 @@ f32 Score_GetTimeFactorF2(u8 mode, u8 k);
 u32 Char_IsOutOfGame(DrawObjFull *p, s32 a);
 s32 func_001B0420(void);
 
-/* File 2's version of Score_CalcTotal: facts worth 10 each, 100 instead of 500 for k 3 after an
-   event, players down counted for its own stages, doubled by gGame.unkC6 bit 3, nothing for k 0,
-   and 10 a point of gWorldState.points for k 6 to 8.
-   File 2 only. */
+/* Works out the game's total score (File 2's version of Score_CalcTotal) for scenario k: points plus 10 per file read,
+   plus 500 for a clear (100 in scenario 3 after event 0x80000), plus 10 per point of the player's points in scenarios 6
+   to 8; then times the difficulty's factor, the group's factor (by how many partners are out), the clear counts'
+   factor, the time factor and the rate. The rate is D_00249154 when gGame.unkC6 has bit 0x1, doubled with bit 0x8, and
+   0 for scenario 0. Rounds to the nearest whole number.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Score_CalcTotalF2(u8 k) {
     ScoreRecords *rec = &gScoreRecords;
     f32 bonus;
@@ -545,12 +628,15 @@ s32 Score_CalcTotalF2(u8 k) {
     scale = f2_D_0035B6C0[gGame.difficulty % 4];
     extra = 0.0f;
     flags = 0;
+    /* A clear (D_00389696 is gScoreRecords.cleared): the clear bonus. */
     if (D_00389696[0] != 0) {
         extra = 500.0f;
         id = k;
         if (id == 3 && (D_00389698[0] & 0x80000)) {
             extra = 100.0f;
         }
+        /* The group factor: scenarios 6 to 11 use row 5; else by the partner mode (D_00308075), one more row for each
+           partner who is out of the game. */
         if ((id == 9) | (id == 10) | (id == 11) | (id == 7) | (id == 6) | (id == 8)) {
             down = 5;
         } else {
@@ -578,6 +664,7 @@ s32 Score_CalcTotalF2(u8 k) {
                 break;
             }
         }
+        /* The clear counts' factor row (f2_D_0035B6A0) from the two clear bits. */
         if (rec->unk44 == 0) {
             flags |= 1;
         }
@@ -590,6 +677,7 @@ s32 Score_CalcTotalF2(u8 k) {
     group = f2_D_0035B6E0[down];
     share = f2_D_0035B6A0[flags];
     time = Score_GetTimeFactorF2(1, k);
+    /* The rate: D_00249154 with bit 0x1, doubled with bit 0x8, nothing in scenario 0. */
     rate = (gGame.unkC6 & 1) ? D_00249154 : 1.0f;
     if (gGame.unkC6 & 8) {
         rate *= 2.0f;
@@ -597,24 +685,30 @@ s32 Score_CalcTotalF2(u8 k) {
     if (k == 0) {
         rate *= 0.0f;
     }
+    /* Scenarios 6 to 8 add 10 per point. */
     if ((u32)(k - 6) <= 1 || k == 8) {
         bonus = 10.0f * (f32)(u32)gWorldState.points[gGame.playerNo];
     } else {
         bonus = 0.0f;
     }
+    /* One more factor (D_002492C0) when func_001B0420 answers yes. */
     last = func_001B0420() != 0 ? D_002492C0 : 1.0f;
     total = last * (rate * (share * (time * (scale * (group * (bonus + (extra + (points + facts))))))));
     score = total;
+    /* Round to the nearest whole number. */
     if (!(flFraction(total) < 0.5f)) {
         score++;
     }
     return score;
 }
 
-/* File 2's version of Score_CalcScenario's score: facts worth 10 each, 100 instead of 500 for k 3 after
-   an event, 10 a point of gWorldState.points for k 6 to 8, doubled by gGame.unkC6 bit 3, and
-   D_00308095 tenths.
-   File 2 only. */
+/* Works out the game's scenario score (File 2's version of Score_CalcScenario) for scenario k: points plus 10 per file
+   read, plus 500 for a clear (100 in scenario 3 after event 0x80000), plus 10 per point in scenarios 6 to 8; then times
+   the difficulty's factor, the time factor, the clear counts' factor and the rate (D_002492C0 when gGame.unkC6 has bit
+   0x1, doubled with bit 0x8), and D_00308095 tenths when that is set. Rounds to the nearest whole number.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Score_CalcScenarioF2(u8 k) {
     ScoreRecords *rec = &gScoreRecords;
     f32 facts;
@@ -635,6 +729,7 @@ s32 Score_CalcScenarioF2(u8 k) {
     scale = f2_D_0035B6D0[gGame.difficulty % 4];
     extra = 0.0f;
     flags = 0;
+    /* A clear: the clear bonus and the two clear bits. */
     if (D_00389696[0] != 0) {
         extra = 500.0f;
         if (k == 3 && (D_00389698[0] & 0x80000)) {
@@ -647,68 +742,79 @@ s32 Score_CalcScenarioF2(u8 k) {
             flags |= 2;
         }
     }
+    /* The time factor and the rate. */
     time = Score_GetTimeFactorF2(0, k);
     rate = (gGame.unkC6 & 1) ? D_002492C0 : 1.0f;
     share = f2_D_0035B6B0[flags];
     if (gGame.unkC6 & 8) {
         rate *= 2.0f;
     }
+    /* Scenarios 6 to 8 add 10 per point. */
     if ((u32)(k - 6) <= 1 || k == 8) {
         bonus = 10.0f * (f32)(u32)gWorldState.points[gGame.playerNo];
     } else {
         bonus = 0.0f;
     }
+    /* D_00308095 tenths when set, else 1. */
     tenths = D_00308095[0] != 0 ? (f32)(u32)D_00308095[0] / 10.0f : 1.0f;
     total = tenths * (rate * (share * (time * (scale * (bonus + (extra + (points + facts)))))));
     score = total;
+    /* Round to the nearest whole number. */
     if (!(flFraction(total) < 0.5f)) {
         score++;
     }
     return score;
 }
 
-/* Player's hits per 100 shots over the sixteen stages (0 without shots).
-   File 2 only. */
-s8 get_hits_per_100_shots(u8 player) {
-    s32 shots;
+/* Answers how many of every 100 games the player cleared (results block player), over all 16 scenarios and 4
+   difficulties; 0 when no game was played. The records screen shows it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
+s8 Records_GetClearRate(u8 player) {
+    s32 plays;
     s8 rate;
-    s32 hits;
+    s32 clears;
     s32 i;
     s32 j;
 
     rate = 0;
-    hits = 0;
-    shots = 0;
+    clears = 0;
+    plays = 0;
     for (i = 0; i < 16; i++) {
         for (j = 0; j < 4; j++) {
-            shots += gSystemSave.player[player].stage[i].shots[j];
-            hits += gSystemSave.player[player].stage[i].hits[j];
+            plays += gSystemSave.player[player].stage[i].plays[j];
+            clears += gSystemSave.player[player].stage[i].clears[j];
         }
     }
-    if (shots != 0) {
-        rate = hits * 100 / shots;
+    if (plays != 0) {
+        rate = clears * 100 / plays;
     }
     return rate;
 }
 
-/* The player's shots over the sixteen stages, with a halfword counter.
-   File 2 only. */
-static inline u32 CountShotsS16(u8 player) {
-    u32 shots = 0;
+/* Counts the games the player (results block) played over all scenarios and difficulties.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
+static inline u32 CountPlaysS16(u8 player) {
+    u32 plays = 0;
     s16 i;
     s16 j;
 
     for (i = 0; i < 16; i++) {
         for (j = 0; j < 4; j++) {
-            shots += gSystemSave.player[player].stage[i].shots[j];
+            plays += gSystemSave.player[player].stage[i].plays[j];
         }
     }
-    return shots;
+    return plays;
 }
 
-/* The player's eight unk900 tallies as percentages into out[1..7]; out[0] gets what is left of 100.
-   All stay 0 without shots.
-   File 2 only. */
+/* Turns the player's eight slot tallies into percentages for the records screen: out[1] to out[7] get each slot's
+   share; out[0] gets what is left of 100. All stay 0 when no game was played.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void get_shot_tally_percents(u8 player, u8 *out) {
     u32 total;
     s16 rest;
@@ -716,7 +822,7 @@ void get_shot_tally_percents(u8 player, u8 *out) {
     SystemSave *save = &gSystemSave;
 
     memset(out, 0, 8);
-    if (CountShotsS16(player) != 0) {
+    if (CountPlaysS16(player) != 0) {
         total = 0;
         for (i = 0; i < 8; i++) {
             total += save->player[player].unk908[i];
@@ -733,10 +839,12 @@ void get_shot_tally_percents(u8 player, u8 *out) {
     }
 }
 
-/* The player's nine unk948 counts as percentages of their sum; what the rounding leaves of 100 goes
-   to one of them.
-   File 2 only. */
-void get_count_percents(u8 player, u8 *out) {
+/* Turns the player's games by character (nine counts: eight characters and one more slot) into percentages for the
+   records screen. What rounding leaves of 100 is added to one of them.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
+void Records_GetCharacterPercents(u8 player, u8 *out) {
     s32 total = 0;
     s32 i;
     SystemSave *save = &gSystemSave;
@@ -744,7 +852,7 @@ void get_count_percents(u8 player, u8 *out) {
     u8 k;
 
     for (i = 0; i < 9; i++) {
-        total += save->player[player].unk950[i];
+        total += save->player[player].gamesAs[i];
     }
     memset(out, 0, 9);
     if (total != 0) {
@@ -752,12 +860,13 @@ void get_count_percents(u8 player, u8 *out) {
         for (i = 0; i < 9; i++) {
             u8 *p = &out[i];
 
-            *p = save->player[player].unk950[i] * 100 / total;
+            *p = save->player[player].gamesAs[i] * 100 / total;
             *p = PERCENT(*p);
             rest -= *p;
         }
         /* @bug: meant to find the largest share, it keeps the last one larger than its neighbour
            before it. */
+        /* Give the rounding's rest to one share. */
         for (k = 0, i = 0; i < 8; i++) {
             if (out[i] < out[i + 1]) {
                 k = i + 1;
@@ -767,8 +876,11 @@ void get_count_percents(u8 player, u8 *out) {
     }
 }
 
-/* The player's four unk924 tallies as percentages of their sum, the fourth getting what is left of 100.
-   File 2 only. */
+/* Turns the player's four other tallies into percentages for the records screen: the first three get their share and
+   the fourth what is left of 100.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Save_GetTallyPercents(u8 player, u8 *out) {
     u32 total = 0;
     s32 i;
@@ -792,30 +904,34 @@ void Save_GetTallyPercents(u8 player, u8 *out) {
     }
 }
 
-/* The player's shots over the sixteen stages.
-   File 2 only. */
-static inline u32 CountShots(u8 player) {
-    u32 shots = 0;
+/* Counts the games the player (results block) played over all scenarios and difficulties.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
+static inline u32 CountPlays(u8 player) {
+    u32 plays = 0;
     s32 i;
     s32 j;
     SystemSave *save = &gSystemSave;
 
     for (i = 0; i < 16; i++) {
         for (j = 0; j < 4; j++) {
-            shots += save->player[player].stage[i].shots[j];
+            plays += save->player[player].stage[i].plays[j];
         }
     }
-    return shots;
+    return plays;
 }
 
-/* The player's unk920 count per shot, at most 100.
-   File 2 only. */
-u8 get_count_per_shot(u8 player) {
-    u32 shots = CountShots(player);
+/* Answers the player's average virus percent per game (at most 100) for the records screen; 0 when no game was played.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
+u8 Records_GetAverageVirusPercent(u8 player) {
+    u32 plays = CountPlays(player);
     u8 r = 0;
 
-    if (shots != 0) {
-        r = gSystemSave.player[player].unk928 / shots;
+    if (plays != 0) {
+        r = gSystemSave.player[player].virusPercentSum / plays;
         r = PERCENT(r);
     }
     return r;
@@ -824,15 +940,18 @@ u8 get_count_per_shot(u8 player) {
 f32 f2_D_0035B700[8] = { 1.0f, 1.5f, 1.70000005f, 1.79999995f, 2.0f, 2.20000005f, 2.5f, 0.0f };
 f32 f2_D_0035B720[8] = { 1.0f, 2.5f, 2.79999995f, 3.0f, 3.5f, 4.5f, 6.0f, 0.0f };
 
-/* The factor of the time played (frames) for mode and k, File 2's way: k picks a row of band times
-   (rows 12-14, 0x18 bytes each, instead for k 2, 3 and 5 after some events); the band is the first whose time the
-   frames
-   reach.
-   File 2 only. */
+/* Answers the score's time factor for scenario k: the faster the game, the bigger the factor. Each difficulty has rows
+   of six band times per scenario; the band is how many of them the game's frames stay under (kept in D_003896A7). mode
+   1 is the total score's table, 0 the scenario score's (a second table when files come from the hard disk). Some events
+   in scenarios 2, 3 and 5 pick other rows. No clear: band 0.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 f32 Score_GetTimeFactorF2(u8 mode, u8 k) {
     s32 *p;
 
     D_003896A7[0] = 0;
+    /* Only for a clear: pick the difficulty's table. */
     if (D_00389696[0] != 0) {
         D_003896A7[0]++;
         if (mode == 1) {
@@ -842,6 +961,7 @@ f32 Score_GetTimeFactorF2(u8 mode, u8 k) {
         } else {
             p = D_0035C2D0[gGame.difficulty % 4];
         }
+        /* Pick the scenario's row (another row after some events). */
         switch (k) {
         case 2:
             if (D_00389698[0] & 0x800) {
@@ -868,6 +988,7 @@ f32 Score_GetTimeFactorF2(u8 mode, u8 k) {
             p += k * 6;
             break;
         }
+        /* Count the band times the game stayed under. */
         while (gGame.playFrames < *p) {
             p++;
             D_003896A7[0]++;
@@ -979,8 +1100,9 @@ UnlockFile D_0035A080[94] = {
     { 0x03E7, { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 } },
 };
 
-/* A stage's records from its hits on (0x90 bytes, so the last row runs into the next stage's), as the unlock
-   conditions read them: the four hits counts, then rows of four counts from clearsAs on. */
+/* A scenario's records from its clears on (0x90 bytes, so the last row runs into the next scenario's), as the unlock
+   conditions read them: the four clear counts (one per difficulty), then rows of four counts from clearsAs on (eight
+   characters, then unk70 and on). */
 typedef union {
     u16 v[0x48];
     struct {
@@ -989,7 +1111,7 @@ typedef union {
     } e;
 } StageCounts;
 
-/* A player's results block from its first stage's hits on, as the unlock conditions read it. */
+/* A player's results block from its first scenario's clears on, as the unlock conditions read it. */
 typedef struct {
     StageCounts stage[16];
     u8 unk900[0x964 - 0x900];
@@ -1001,7 +1123,7 @@ typedef struct {
     u8 flags[0x20];         /* 0x0008: bytes of flag bits (unk8 and unk10's bytes) */
     u32 facts[10];          /* 0x0028: a bit per description */
     u32 itemBits[20][2];    /* 0x0050: per scenario, a bit per item found */
-    PlayerCounts player0;   /* 0x00F0: player[0]'s stage records from the hits on */
+    PlayerCounts player0;   /* 0x00F0: player[0]'s scenario records from the clears on */
     StageCounts player1[16];    /* 0x0A54: player[1]'s */
     u8 unk1354[0x13A8 - 0x1354];
     u32 fresh[8][5];        /* 0x13A8: per list, a bit per entry unlocked and not yet shown (8 is not proven) */
@@ -1009,19 +1131,32 @@ typedef struct {
 
 #define REC(at, member) (save->player1[at].member | save->player0.stage[at].member)
 
-/* Goes through every unlock list's entries (D_0035DA40: a mode word, then a condition per word: kind, a, b in its
-   bytes; kind 0xFF ends) and sets the save's fresh bit of each whose conditions hold (mode 0: all of them, else any),
-   noting the entry's kind in D_0038AE28 when the bit is new.
-   File 2 only.
-   match: the registers follow from which values are locals and in what order (read from the compiler's own
-   colouring rules, docs/MATCHING_HABITS.md): the lists' address is a local declared first; m, the scenario counter of
-   kind 8, is declared between mode and list and first used there; one byte local n does every count and every
-   or of counts; j and k are first used in kind 2, so their later uses are new lives.
-   match: the player's character is read through `(u32)` (form proven, spelling unknown): only a conversion
-   between the address and the read makes the compiler lift the whole address, + 0xBB0 included, out of the
-   conditions loop, as the original does; the plain member read keeps the offset in the load.
-   File 2 only. */
-void func_003512D0(SystemSave *sys) {
+/* Checks every COLLECTION unlock and marks the ones now earned. Each entry of each unlock list (D_0035DA40) has a mode
+   word (0: every condition must hold, else any one) and a list of conditions, one per word: its kind, then two values a
+   and b (0xFF ends the list). A newly earned entry gets its fresh bit (new, not yet shown), and D_0038AE28 gets the bit
+   its end word names. Results_AddToSystemSave runs it after each game.
+
+   Kinds: 0 always; 1 save flag bit b of byte a; 2 at least a of scenarios 1 to 5 cleared; 3 item b of scenario a found;
+   4 scenario a cleared; 5 every file in file list a read; 6 item b found this game in scenario a (the scenario picked,
+   gBootInfo.file); 7 scenario a cleared at every difficulty; 8 every character cleared scenarios 1 to 5; 9 character a
+   cleared scenario b; 10 scenario a cleared at difficulty b; 11 all 260 files read; 12 the 20 files of group a read; 13
+   scenarios 1 to 5 each cleared at difficulty a; 14 character a cleared at least b of scenarios 1 to 5; 15 scenario a
+   cleared at the first three difficulties; 16 character a cleared this game; 17 scenario a cleared this game; 18
+   character a cleared scenario b this game.
+   Name: worked out from what it does.
+
+   match: the registers follow from which values are locals and in what order (read from the compiler's own colouring
+   rules, docs/MATCHING_HABITS.md): the lists' address is a local declared first; m, the scenario counter of kind 8, is
+   declared between mode and list and first used there; one byte local n does every count and every or of counts; j and
+   k are first used in kind 2, so their later uses are new lives.
+
+   match: the player's character is read through `(u32)` (form proven, spelling unknown): only a conversion between the
+   address and the read makes the compiler lift the whole address, + 0xBB0 included, out of the conditions loop, as the
+   original does; the plain member read keeps the offset in the load.
+
+   Games: File 2 only.
+   Versions: Japanese. */
+void Unlocks_CheckAll(SystemSave *sys) {
     UnlockSave *save = (UnlockSave *)sys;
     u32 ***lists;
     u32 **entries;
@@ -1043,8 +1178,10 @@ void func_003512D0(SystemSave *sys) {
     u32 w;
 
     lists = D_0035DA40;
+    /* Each unlock list, then each entry in it. */
     for (list = 0; (entries = lists[list]) != NULL; list++) {
         for (i = 0; (p = entries[i]) != NULL; i++) {
+            /* The mode word: all conditions (0) or any one. */
             mode = *p++;
             if (mode == 0) {
                 all = 1;
@@ -1055,6 +1192,7 @@ void func_003512D0(SystemSave *sys) {
             kind = w;
             a = w >> 8;
             b = w >> 16;
+            /* Test each condition in turn. */
             while (kind != 0xFF) {
                 ok = 0;
                 switch (kind) {
@@ -1218,22 +1356,23 @@ void func_003512D0(SystemSave *sys) {
                     }
                     break;
                 case 16:
-                    if (a == *(u8 *)(u32)&gPlayers[gGame.playerNo].unkB98 && gScoreRecords.unk46 != 0) {
+                    if (a == *(u8 *)(u32)&gPlayers[gGame.playerNo].unkB98 && gScoreRecords.cleared != 0) {
                         ok = 1;
                     }
                     break;
                 case 17:
-                    if (gBootInfo.file == a && gScoreRecords.unk46 != 0) {
+                    if (gBootInfo.file == a && gScoreRecords.cleared != 0) {
                         ok = 1;
                     }
                     break;
                 case 18:
                     if (a == *(u8 *)(u32)&gPlayers[gGame.playerNo].unkB98 && gBootInfo.file == b &&
-                        gScoreRecords.unk46 != 0) {
+                        gScoreRecords.cleared != 0) {
                         ok = 1;
                     }
                     break;
                 }
+                /* Fold the answer in: all must hold, or any one. */
                 if (mode == 0) {
                     all &= ok;
                 } else {
@@ -1245,6 +1384,7 @@ void func_003512D0(SystemSave *sys) {
                 a = w >> 8;
                 b = w >> 16;
             }
+            /* Earned: mark it fresh the first time and set the end word's bit in D_0038AE28. */
             if (all) {
                 if (!(save->fresh[list][i >> 5] & (1 << (i & 0x1F)))) {
                     save->fresh[list][i >> 5] |= 1 << (i & 0x1F);
@@ -1258,9 +1398,13 @@ void func_003512D0(SystemSave *sys) {
 
 extern u8 D_002493F8[];             /* per kind, its number of entries */
 
-/* Unlocks the collection entry func_7D4ED0 names (kind and number): sets its got bit and, if new, its fresh bit,
-   then the flags that kind 1 (items, with unlock files) and kind 4 give. Does nothing when no entry is named.
-   File 2 only. */
+/* Unlocks the COLLECTION entry that this game earned (func_7D4ED0 names its list and number; nothing when none): marks
+   it got and, the first time, fresh, and sets the bit its end word names in D_0038AE28. List 1 (items) entries also set
+   a save flag bit or open their unlock files (D_0035A080); list 4 entries open the extra settings and scenarios 6 to
+   11.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void unlock_collection_entry(EntryRecord *r) {
     u8 arg;
     s8 kind;
@@ -1282,6 +1426,7 @@ void unlock_collection_entry(EntryRecord *r) {
     u8 file;
     UnlockFile *u;
 
+    /* Which entry this game earned; none, or out of range, does nothing. */
     func_7D4ED0(&kind, &num);
     if (kind == -1 || num == -1) {
         return;
@@ -1299,6 +1444,7 @@ void unlock_collection_entry(EntryRecord *r) {
     w = *p;
     op = w & 0xFF;
     arg = (u8)(w >> 8);
+    /* Walk to the end word of the entry's conditions (it names the bit to set). */
     while (op != 0xFF) {
         p++;
         w = *p;
@@ -1306,6 +1452,7 @@ void unlock_collection_entry(EntryRecord *r) {
         arg = (u8)(w >> 8);
     }
     /* match: the three partial sums are separate integers (index first), as the original adds them */
+    /* Mark it got and, the first time, fresh. */
     off = c * 0x14;
     idx = (m >> 5) * 4;
     q = (u32 *)(off + (s32)r);
@@ -1319,6 +1466,7 @@ void unlock_collection_entry(EntryRecord *r) {
     }
     switch (c) {
     case 1:
+        /* List 1: entries below 0x16 set one save flag bit; the others open up to five unlock files each. */
         if (m < 0x16) {
             r->unk8[D_0035DB00[m][0]] |= (u8)(1 << D_0035DB01[m][0]);
         } else {
@@ -1339,6 +1487,7 @@ void unlock_collection_entry(EntryRecord *r) {
         }
         break;
     case 4:
+        /* List 4: entries 0 to 4 set save flag bits; 5 to 10 open scenarios 6 to 11 in both results blocks. */
         switch (m) {
         case 0:
             r->unk25 |= 2;
@@ -1356,28 +1505,28 @@ void unlock_collection_entry(EntryRecord *r) {
             r->unk23 |= 8;
             break;
         case 5:
-            r->unk138C |= 0x40;
-            r->unkA28 |= 0x40;
+            r->cleared1 |= 0x40;
+            r->cleared0 |= 0x40;
             break;
         case 6:
-            r->unk138C |= 0x80;
-            r->unkA28 |= 0x80;
+            r->cleared1 |= 0x80;
+            r->cleared0 |= 0x80;
             break;
         case 7:
-            r->unk138C |= 0x100;
-            r->unkA28 |= 0x100;
+            r->cleared1 |= 0x100;
+            r->cleared0 |= 0x100;
             break;
         case 8:
-            r->unk138C |= 0x200;
-            r->unkA28 |= 0x200;
+            r->cleared1 |= 0x200;
+            r->cleared0 |= 0x200;
             break;
         case 9:
-            r->unk138C |= 0x400;
-            r->unkA28 |= 0x400;
+            r->cleared1 |= 0x400;
+            r->cleared0 |= 0x400;
             break;
         case 10:
-            r->unk138C |= 0x800;
-            r->unkA28 |= 0x800;
+            r->cleared1 |= 0x800;
+            r->cleared0 |= 0x800;
             break;
         }
         break;

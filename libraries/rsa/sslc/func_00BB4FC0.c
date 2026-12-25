@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    CRYPTO_free_ex_data: runs the registered free functions and releases the slots.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB4FC0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -11,6 +12,9 @@ extern void sk_free(STACK *);
 
 extern char *CRYPTO_get_ex_data(CRYPTO_EX_DATA *ad, int idx);
 
+/* Frees a record's extra-data values, calling each slot's own freeing function.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB4FC0.c func_00BB4FC0
 void CRYPTO_free_ex_data(STACK *meth, char *obj, CRYPTO_EX_DATA *ad) {
     CRYPTO_EX_DATA_FUNCS *m;

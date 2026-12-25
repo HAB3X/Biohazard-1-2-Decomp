@@ -1,6 +1,12 @@
 /* FILE 2 ONLY | game > enemies > zombie > zombie_moves_and_grab_f2.c */
 /* File 2's zombie: its one-time event to the other players, moving and idling, the slope walks (nothing in File 2),
-   the chase and the grab. */
+   the chase and the grab.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -46,16 +52,18 @@
 #include "game_not_sorted_yet_decls.h"
 #include "enemy_frames_and_small_tasks_f2_decls.h"
 
-extern void (*D_00726600[])(ActorF2 *);
+extern void (*gZombieGrabSteps[])(ActorF2 *);
 void Enemy_SendScenarioMessageOnce(ActorF2 *a, s32 mode);
-extern void (*D_00726820[])(ActorF2 *a);
+extern void (*gZombieMoveByKind[])(ActorF2 *a);
 s32 Enemy_PickTarget(ActorF2 *a, s32 range);
 void Enemy_UpdatePlayerInterest(ActorF2 *a, f32 x, f32 y, s32 n, u8 m);
-extern void (*jtbl_00726850[])(Thing *t);
-extern void (*jtbl_007268B0[])(Thing *t);
+extern void (*gZombieIdlePieces[])(Thing *t);
+extern void (*gZombieChasePieces[])(Thing *t);
 
 /* Tells the other players about the zombie once, with an event number that depends on its type.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_SendEventOnceF2(ActorF2 *a) {
     if (a->unk4 == 0 || a->unk4 == 8) {
         if (a->unkBBF != 0) {
@@ -68,48 +76,60 @@ void Zombie_SendEventOnceF2(ActorF2 *a) {
 
 /* Action 1 of the zombie, moving: looks for a target (unless its flag says not to), shows the zombie and runs the
    handler for its kind.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_Move(ActorF2 *a) {
     if (a->unkBB4 != 1) {
         Enemy_UpdatePlayerInterest(a, a->unkBE4, a->unkBE8, a->unkCA8, a->unkD6D);
     }
-    a->visible = 1;
+    a->visible = 1; /* drawn */
     Enemy_PickTarget(a, 0xFA0);
-    D_00726820[a->unk4](a);
+    gZombieMoveByKind[a->unk4](a);
 }
 
-/* Action 1, step 0 (idling): runs the function of its current sub-step. Steps 0x15 and 0x16 use it as well.
-   File 2 only. */
+/* Action 1, step 0 (idling): runs the function of its current piece. Steps 0x15 and 0x16 use it as well.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_Idle(Thing *t) {
-    jtbl_00726850[t->act[2]](t);
+    gZombieIdlePieces[t->act[2]](t);
 }
 
 /* Action 1, step 2 (walking up a slope): File 2 does nothing here.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_WalkSlopePlus(void) {
 }
 
 /* Action 1, step 3 (walking down a slope): File 2 does nothing here.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_WalkSlopeMinus(void) {
 }
 
-/* Action 1, step 4 (chasing its target): runs the function of its current sub-step.
-   File 2 only. */
+/* Action 1, step 4 (chasing its target): runs the function of its current piece.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_Chase(Thing *t) {
-    jtbl_007268B0[t->act[2]](t);
+    gZombieChasePieces[t->act[2]](t);
 }
 
-/* Action 2 of the zombie, grabbing: shows the zombie and runs the handler for its step, but only for step 0xB or
+/* Action 2 of the zombie, grabbing: shows the zombie and runs the handler for its step, but only for step 11 or
    when it has a target.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_RunGrab(ActorF2 *a) {
     u8 state;
     void *target = a->target;
 
-    a->visible = 1;
+    a->visible = 1; /* drawn */
     state = a->act[1];
     if (state == 0xB || target != NULL) {
-        D_00726600[state](a);
+        gZombieGrabSteps[state](a);
     }
 }

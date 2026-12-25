@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bio > bf_buff.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bf_buff.c).
    The buffering BIO filter: its method and constructor, with a 1024 byte buffer each way.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/bio/bf_buff.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -82,11 +83,18 @@ int buffer_new();
 
 extern BIO_METHOD methods_buffer;
 
+/* Gives the function table of the holding channel: a channel that sits before another and gathers reads and writes
+   into bigger pieces.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bf_buff.c BIO_f_buffer
 BIO_METHOD *BIO_f_buffer() {
     return (&methods_buffer);
 }
 
+/* Sets a new holding channel up with its two 4,096-byte holding areas. Out: 1, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bf_buff.c buffer_new
 int buffer_new(bi)
 BIO *bi;

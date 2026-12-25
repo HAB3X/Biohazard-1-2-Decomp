@@ -116,6 +116,8 @@ Caterpillar_WaitThenAppear = 0x00698D70; // type:func
 Enemy_WaitForTarget = 0x006B2F50; // type:func guess
 func_006B3030 = 0x006B3030; // type:func
 func_006D2F20 = 0x006D2F20; // type:func
+// src: BEHAVIOUR Places Thanatos at its room-entry door or spawn spot, waits out the door interaction timer, plays breakthrough motion 0x12, and resets its room entry state once the animation completes
+Thanatos_StepDoorBreakthroughF2 = 0x006D38B0; // type:func
 // src: BEHAVIOUR Step that starts motion 2 in its first phase and keeps the animation going in its second.
 Enemy_PlayMotion2Step = 0x006F1A40; // type:func guess
 func_006F6C00 = 0x006F6C00; // type:func
@@ -215,7 +217,7 @@ dispatch_step_5E77B0 = 0x005E77B0; // type:func guess
 advance_substep_and_start_tracks = 0x005E77D0; // type:func guess
 // src: BEHAVIOUR action 10 step 0: takes its door, routes from the nearest node and starts action 7
 Zombie_ReturnThroughDoor = 0x005E8AD0; // type:func
-// src: BEHAVIOUR step 0 of the attack action (jtbl_006DAE90): the close slash at a target on a quarter health, motion 0x12 (blind reading round 4)
+// src: BEHAVIOUR step 0 of the attack action (gAlphaHunterAttackSteps): the close slash at a target on a quarter health, motion 0x12 (blind reading round 4)
 AlphaHunter_AttackWeakTargetF2 = 0x005EBA00; // type:func
 // src: BEHAVIOUR File 2 own version, kept apart from the shared one of AlphaHunter_Flinch
 AlphaHunter_FlinchF2 = 0x005EC480; // type:func
@@ -351,7 +353,7 @@ Enemy_RunAction = 0x00658000; // type:func guess
 Enemy_PickActionByTarget = 0x00658CF0; // type:func guess
 // src: BEHAVIOUR finds the first waiting hidden enemy (type 18) and sets hiddenStep 5, sends it over the network and to action 5 step 4; caller Enemy_WakeUp
 Enemy_WakeHiddenEnemy = 0x0065AA20; // type:func
-// src: BEHAVIOUR sub-step 1 after Zombie_GoToTargetStart in the table gZombieGoToTargetNodePieces; walks to the route point and turns, then motion 0x32
+// src: BEHAVIOUR sub-step 1 after Zombie_GoToTargetStart in the table jtbl_006E5410; walks to the route point and turns, then motion 0x32
 Zombie_GoToTargetWalkAndTurn = 0x00678580; // type:func
 // src: BEHAVIOUR sub-step 2: plays motion 0x32 out, starts 0x33
 Zombie_GoToTargetPlayTurn = 0x00678650; // type:func
@@ -557,7 +559,7 @@ Crow_ShowModelPartsF2 = 0x005BA0A0; // type:func
 Char_RunActionOneChecks = 0x006200B0; // type:func
 // src: BEHAVIOUR same test as File 1's Zombie_SendEventOnce for types 0 and 8
 Zombie_SendEventOnceF2 = 0x00674F70; // type:func
-// src: BEHAVIOUR slot 1 of the zombie action table D_00726530, File 1's Zombie_Move
+// src: BEHAVIOUR slot 1 of the zombie action table gZombieActions, File 1's Zombie_Move
 Zombie_Move = 0x00675690; // type:func
 // src: BEHAVIOUR slot 0 of the zombie step table (also slots 21 and 22)
 Zombie_Idle = 0x006757D0; // type:func
@@ -565,7 +567,7 @@ Zombie_Idle = 0x006757D0; // type:func
 Zombie_WalkSlopePlus = 0x00675C80; // type:func
 // src: BEHAVIOUR slot 3 of the zombie step table; empty
 Zombie_WalkSlopeMinus = 0x00675C90; // type:func
-// src: BEHAVIOUR slot 4 of the zombie step table; jtbl_007268B0[act[2]]
+// src: BEHAVIOUR slot 4 of the zombie step table; gZombieChasePieces[act[2]]
 Zombie_Chase = 0x00675CA0; // type:func
 // src: BEHAVIOUR slot 2 of the zombie action table; File 1's Zombie_RunGrab
 Zombie_RunGrab = 0x006793E0; // type:func
@@ -830,6 +832,10 @@ jtbl_006D62B0 = 0x007184B0;
 // The dog's two attack offsets and the four waits selected by the low two bits.
 gDogBounceOffset = 0x0071C638;
 gDogBiteOffset = 0x0071C648;
+gDogMoveSteps = 0x0071C590; // guess
+gDogHurtStepsF2 = 0x0071C5D0; // guess
+gDogDownStepsF2 = 0x0071C5F0; // guess
+gDogHiddenStepsF2 = 0x0071C610; // guess
 gDogDropInReach = 0x0071C660;
 
 // The giant spider's four wall probes and its two floor samples.
@@ -865,9 +871,9 @@ D_006DF540 = 0x007206D0;
 D_006DF5D0 = 0x00720760;
 
 // Actor shapes from MAIN. Type 30 reads its three pointers from 0x249C28.
-gEnemy30Shadow = 0x0071DA20;
-gEnemy30HitSpheres = 0x0071DA60;
-gEnemy30Sphere = 0x0071DA90;
+gEnemy30Shadow = 0x0071DA20; // guess
+gEnemy30HitSpheres = 0x0071DA60; // guess
+gEnemy30Sphere = 0x0071DA90; // guess
 
 // Giant bee, 0x24A068 through 0x24A074, including both drawing vectors.
 D_006FC2A0 = 0x0073CD70;
@@ -1087,8 +1093,10 @@ Item_UseOnce = 0x00588F90; // type:func guess
 ItemSlot_UseUpAndCloseGapF2 = 0x00589150; // type:func guess
 Item_GetDropPoint = 0x0058A4D0; // type:func guess
 Item_PutDownPlaced = 0x0058A5D0; // type:func guess
-TimeBomb_End = 0x0058AB30; // type:func guess
-Combine_ChangeLauncherRoundsF2 = 0x00587840; // type:func guess
+// src: BEHAVIOUR ends a placed time bomb (item 0xA1) and takes it out of the game (rp-C14)
+TimeBomb_End = 0x0058AB30; // type:func
+// src: BEHAVIOUR File 2's copy of Combine_ChangeLauncherRounds (also the capsule shooters) (rp-C14)
+Combine_ChangeLauncherRoundsF2 = 0x00587840; // type:func
 ItemCombine_ReplaceTarget = 0x00587B30; // type:func guess
 // src: TWIN File 2's ItemCombine_UseVinylTape (blind reading round 2)
 ItemCombine_UseVinylTapeF2 = 0x00587C20; // type:func
@@ -1158,7 +1166,7 @@ Enemy_PickBestPlayer = 0x00612410; // type:func
 Zone_Trigger = 0x005AE270; // type:func
 // src: BEHAVIOUR the same code as File 1's get_collision_header_two_bits (the door lock bits of a collision header), at File 2's addresses
 get_collision_header_two_bits = 0x005F3370; // type:func
-// src: BEHAVIOUR the same code as Crow_SetMotion (0x005B9FC0), a second copy that only the actor in player_37_f2.c and player_9_f2.c calls (twin porter: shape 1.00)
+// src: BEHAVIOUR starts a motion for File 2 enemies of many types (crow, the enemy steps in player_9_f2.c, player_28_f2.c, player_34_f2.c, fall_fade_wait_f2.c), only when a different one plays, with a blend picked by action
 Enemy_SetMotion = 0x006F7500; // type:func
 // src: BEHAVIOUR (submain) File 2: adds the finished game's time, tallies, bests and finds to the system save's results block
 Results_AddToSystemSave = 0x0034F0B0; // type:func guess
@@ -1218,7 +1226,7 @@ Zombie_NextPhaseMotion29 = 0x0067A200; // type:func
 Zombie_NextPhaseMotion25 = 0x0067A8F0; // type:func
 // src: BEHAVIOUR plays motion 0x3F, then ends its action
 Zombie_PlayMotion3FThenEnd = 0x0067CD10; // type:func
-// src: BEHAVIOUR out of health and byte 0x44 of its enemy set is 1
+// src: BEHAVIOUR 1 when the zombie has no health left and its enemy set's respawn byte is 1 (rp-C8)
 Zombie_IsDeadToRespawnF2 = 0x005E9AC0; // type:func
 // src: BEHAVIOUR puts it in action 1 step 0x25
 Zombie_StartStep25 = 0x006883F0; // type:func
@@ -1340,7 +1348,7 @@ Enemy_Revive = 0x006582F0; // type:func
 Boss_ChooseNextAction = 0x00658F80; // type:func
 // src: BEHAVIOUR When the room is ours to run and the timer at 0xD28 is spent, notes which of the three z positions the enemy i (blind reading round 4)
 Boss_PickLineAttack = 0x0065AC00; // type:func
-// src: BEHAVIOUR The same steps as func_006562A0 over 20 frames, starting motion 7 through func_006F7500 (blind reading round 4)
+// src: BEHAVIOUR The same steps as func_006562A0 over 20 frames, starting motion 7 through Enemy_SetMotion (blind reading round 4)
 Enemy_SlideToSavedPos20B = 0x006F4B70; // type:func
 // src: BEHAVIOUR Action handler of a fall: plays motions 0x11, 0x14 and 0x17 in turn and then goes to action 4, step 1 when its (blind reading round 4)
 Enemy_ThreePartMotion = 0x006F6060; // type:func
@@ -2263,12 +2271,123 @@ D_24923C = 0x0024923C;
 RoomItem_DrawF2 = 0x00345770; // type:func
 // src: BEHAVIOUR the caterpillar's target, which Caterpillar_ChaseTarget goes after
 gCaterpillarTarget = 0x0024B1F4;
-// src: BEHAVIOUR who struck the caterpillar last: Caterpillar_TakeHitF2 sets it and its steps credit the hit to that one
-gCaterpillarAttacker = 0x0024B1F0;
 // src: BEHAVIOUR how far the caterpillar is from the point it goes to; within 50 it picks the next one
 gCaterpillarGoalDistance = 0x0024B1E4;
 // src: BEHAVIOUR four lengths of a wait, one picked at random for the caterpillar's timer1
 gCaterpillarWaits = 0x00249FD0;
+// src: BEHAVIOUR GUESS update_file_pages_menu calls it on confirm with the list index (row + scroll) and goes to the reading step, where File 1 calls open_found_file; its own code is not decompiled
+FoundFile_OpenF2 = 0x006C6520; // type:func
+// src: BEHAVIOUR Runs a character's action 5 by its step, unless a motion change is pending
+Struggle_RunStepF2 = 0x00567D90; // type:func
+// src: BEHAVIOUR Picks act[3], the variant of the current action and step: at random for most, by which side its target is on for action 1 step 9, by the distance to its target for action 2 step 1, and by its motion w
+Scissortail_PickStepVariantF2 = 0x0062E370; // type:func
+// src: BEHAVIOUR Action 2, step 1: lunges out of the water at its target
+GammaHunter_LungeFromWaterStepF2 = 0x0057FC50; // type:func
+// src: BEHAVIOUR Sets the Regis Licker up: its matrix, shadow and draw flags, then its first action: lying dead, waiting as long as its set says, or standing
+RegisLicker_InitF2 = 0x00583CA0; // type:func
+// src: BEHAVIOUR Action 2, step 1: shoots its tongue toward the target's bone with motion 5, rotates the head bone toward the goal and switches to step 2 if the target is snared
+RegisLicker_TongueSnareF2 = 0x00584340; // type:func
+// src: BEHAVIOUR Hides it with full health and, after a wait, puts it at its respawn point (number 0xBB5), or 400 above the floor when the room has none, and starts action 5, step 9
+TentacleTip_RespawnF2 = 0x005BC090; // type:func
+// src: BEHAVIOUR Counts an acquisition for statistics: when the owner is not in the excluded states, the local machine reports the item taken from it and the item given to the actor
+Item_ReportTransferF2 = 0x005CA610; // type:func
+// src: BEHAVIOUR File 2 copy of File 1's Dog_StepBallisticRecoil, matched from C (dog_hurt_steps_f2.c)
+Dog_StepBallisticRecoilF2 = 0x005DCD90; // type:func
+// src: BEHAVIOUR File 2 copy of File 1's Dog_LieDownAndTwitch, matched from C (dog_hurt_steps_f2.c)
+Dog_LieDownAndTwitchF2 = 0x005DD0B0; // type:func
+// src: BEHAVIOUR Walks to a spot and heading, waits there for a set number of frames, then walks on for a set distance and stands
+Char_AlignWaitThenMoveF2 = 0x0060CA90; // type:func
+// src: BEHAVIOUR Evaluates prioritized player control checks while excluding the character matching D_0048BF7E[0]
+Char_PrioritizeControlsF2 = 0x006217B0; // type:func
+// src: BEHAVIOUR Chooses floor or wall attack/approach step from target range and bearing
+Scissortail_ChooseTargetActionF2 = 0x0062DDA0; // type:func
+// src: BEHAVIOUR Walks to the door spot, then eases the character onto it, facing it, before going on to the next state
+Char_StepDoorAlignF2 = 0x00647EA0; // type:func
+// src: BEHAVIOUR Holds the zombie at its enemy set's rotated D_006E5548 offset with periodic groans, and enters action 2, step 8 when grabAnswer 1 claims a candidate target
+Zombie_HoldSetOffsetF2 = 0x0067B430; // type:func
+// src: BEHAVIOUR Chooses lunge, return-to-home, or distance-based pursuit after a reset
+Zombie_ChooseHomeActionF2 = 0x00685690; // type:func
+// src: BEHAVIOUR Puts the message text into the speaker line
+Window_SetSpeakerTextF2 = 0x006BB320; // type:func
+// src: BEHAVIOUR Action 2, steps 0, 1 and 3: strikes at its target with the step's motion (D_0023B2C0), turned toward it first when it is out of view, setting its two strike sizes (0xC78, 0xC68) from D_0023B2C8
+Thanatos_StrikeStepF2 = 0x006D0E80; // type:func
+// src: BEHAVIOUR File 2's second copy of animate_y_translation_child_and_set_selector_scenario_flag_candidate, other sounds and keys
+ModelTask_MoveByKeys = 0x006E59F0; // type:func
+// src: BEHAVIOUR File 2's second copy of Thanatos_PickAttack (0x00708780): it takes step 3 while unkD48 counts, keeps the table's byte at 0xD6B, and does not change step 2 for a target in condition 2
+Thanatos_PickAttackSecondCopy = 0x00708780; // type:func
+// src: BEHAVIOUR Sets the owner's matrix from six curves at a time (translation x y z, then rotation x y z); returns 1 once a curve has run out of keys
+Curve_SetOwnerMatrixF2 = 0x0055FB50; // type:func
+// src: BEHAVIOUR Goes to a door's spot, starts the door's model and the motion of step 0x71 or 0x72, then stands
+Char_GoToDoorAndStartModelF2 = 0x006060E0; // type:func
+// src: BEHAVIOUR Goes to a spot, plays motion D_006DC1D0 without a shadow and goes on to step 0x81
+Char_GoToSpotThenPlayMotionF2 = 0x00606CB0; // type:func
+// src: BEHAVIOUR Ends an interaction and holds its waiting motion, one for door type 0x18 and one for the others
+Char_EndInteractionAndWaitF2 = 0x00607640; // type:func
+// src: BEHAVIOUR Ends an interaction and holds a motion for 3600 frames, then goes from step 0x90 to 0x94, or from 0x91 to 0x95
+Char_EndInteractionAndHoldF2 = 0x00607FA0; // type:func
+// src: BEHAVIOUR A jump step (act[2] 0xFF, 0 to 5): starts motion 0xE, and in room 0x50 or 0x56 leaps forward (15 or 8 units a frame, 24 or 20 up, slowed by 4 or 3 a frame) until it lands on its floor, plays motion 0x
+Thanatos_JumpInRoomStep = 0x006D2B90; // type:func
+// src: BEHAVIOUR File 2 knock-down: Char_KnockDown with a second argument
+Char_KnockDownF2 = 0x0063C500; // type:func
+Char_StepShovedRandomSide = 0x005A1EA0; // type:func guess
+Char_EdgeSideways = 0x00607140; // type:func guess
+Char_PlayAtPushBoxF2 = 0x0060A420; // type:func guess
+Char_PushBoxWithSoundF2 = 0x0060A650; // type:func guess
+Char_SendPushRequestAndStandF2 = 0x0060A960; // type:func guess
+Char_EndPushF2 = 0x0060B070; // type:func guess
+Char_SwapWadingWalkF2 = 0x00639F40; // type:func guess
+ItemJob_TakeItemAndSetFlag = 0x006E71D0; // type:func guess
+gEnemy30ActionsF2 = 0x0071CAF0; // guess
+gSeveredArmsGrabPiecesF2 = 0x00740DD0; // guess
+gGiantBeeActionsF2 = 0x0073CCE0; // guess
+gGiantBeeMoveStepsF2 = 0x0073CC00; // guess
+gGiantBeeHiddenStepsF2 = 0x0073CC90; // guess
+gZombieActions = 0x00726530; // guess
+gZombieMoveByKind = 0x00726820; // guess
+gZombieIdlePieces = 0x00726850; // guess
+gZombieChasePieces = 0x007268B0; // guess
+gZombieChaseNearHomePieces = 0x00726A00; // guess
+gZombiePatrolPieces = 0x00726940; // guess
+gZombieTurnAttackPieces = 0x00726BB0; // guess
+gZombieDownSteps = 0x00726670; // guess
+gZombieReenterSteps = 0x007267A0; // guess
+gZombieOpenDoorPieces = 0x00726CE0; // guess
+gZombieComeInByDoorPieces = 0x00726D30; // guess
+gZombieGrabSteps = 0x00726600; // guess
+gZombieSecondGrabPieces = 0x00726AB0; // guess
+gZombieThirdGrabPieces = 0x00726AF0; // guess
+gZombiePlacedGrabPieces = 0x00726B80; // guess
+gZombieChoosersOnWander = 0x00726DD0; // guess
+gZombieChoosersAfterAction = 0x00726E00; // guess
+gLickerActions = 0x0071D860; // guess
+gLickerMoveSteps = 0x0071D880; // guess
+gLickerAttackStepsF2 = 0x0071D8C0; // guess
+gLickerHurtStepsF2 = 0x0071D8D0; // guess
+gLickerDownStepsF2 = 0x0071D8F0; // guess
+gLickerHiddenStepsF2 = 0x0071D920; // guess
+gAlphaHunterMoveSteps = 0x0071CEB0; // guess
+gAlphaHunterAttackStepsF2 = 0x0071CEE0; // guess
+gAlphaHunterHurtStepsF2 = 0x0071CF00; // guess
+gAlphaHunterDownStepsF2 = 0x0071CF50; // guess
+gAlphaHunterHiddenStepsF2 = 0x0071CF70; // guess
+// src: BEHAVIOUR sets a placed time bomb off at once (operation 6) (rp-C14)
+TimeBomb_SetOffNow = 0x0058A920; // type:func
+// src: BEHAVIOUR File 2's copy of ItemSlot_TakeUseCost (the lucky coin halves the cost) (rp-C14)
+ItemSlot_TakeUseCostF2 = 0x00586CC0; // type:func
+// src: BEHAVIOUR File 2's copy of Combine_UseJunkParts (combination kinds 18 and 19) (rp-C14)
+Combine_UseJunkPartsF2 = 0x00587DC0; // type:func
+// src: BEHAVIOUR finds David's vinyl tape combinations; File 1's name for its twin (rp-C14)
+Item_FindTapeCombine = 0x00588960; // type:func
+// src: BEHAVIOUR File 2 step 1 of gDogMoveSteps (row 1, as File 1 Dog_RoamStep): walks toward its route goal (Enemy_UpdateRouteGoal), looks for a target (Enemy_PickTarget), picks its next idle step; motion 5
+Dog_RoamStepF2 = 0x005DB170; // type:func
+// src: BEHAVIOUR File 2 step 3 of gDogMoveSteps: chases (motion 6), stops when the player hides, as File 1 Dog_ChaseStep
+Dog_ChaseStepF2 = 0x005DB3C0; // type:func
+// src: BEHAVIOUR File 2 step 3 of gDogHiddenStepsF2: drops in (gDogDropInReach, jump timer), as File 1 Dog_DropInStep
+Dog_DropInStepF2 = 0x005DDB90; // type:func
+// src: BEHAVIOUR the sound number a room object's push plays: byte 5 of its record; File 1 reads it from the kind (rp-C16)
+Grid_GetPushSoundF2 = 0x0068C420; // type:func
+// src: BEHAVIOUR who struck the caterpillar last: Caterpillar_TakeHitF2 sets it and its steps credit the hit to that one
+gCaterpillarAttacker = 0x0024B1F0;
 // src: BEHAVIOUR plays the hit effect for enemy kind 0x33, applies the damage and marks the enemy set dead when it returns 1
 Enemy_TakeHitAndMarkDead = 0x005511F0; // type:func
 // src: BEHAVIOUR sets health to -1 for the actor and its enemy set, starts action 4 and plays three sounds
@@ -2319,8 +2438,6 @@ Effect_FollowTargetBone = 0x00709FE0; // type:func
 Item_ReservePictureBuffers = 0x006B5440; // type:func
 // src: BEHAVIOUR copies map data, seen bits and position records from a file's offsets
 Map_CopySavedFile = 0x006BACD0; // type:func
-// src: BEHAVIOUR decodes a message and copies it without its '@', second line for the player who set the flag
-Window_SetSpeakerTextF2 = 0x006BB320; // type:func
 // src: BEHAVIOUR maps gOpenMenuPage and the part of its first page to 1 to 6
 Menu_GetOpenPageNumber = 0x006BCF00; // type:func
 // src: BEHAVIOUR finds file n in the text bank, decodes its title and sets the reader's page list and page count
@@ -2339,8 +2456,6 @@ Enemy_NoticeBrainTargetB = 0x00704D90; // type:func
 Enemy_ChaseOrPickStepA = 0x007020D0; // type:func
 // src: BEHAVIOUR as Enemy_ChaseOrPickStepA for the second brain, with its own table
 Enemy_ChaseOrPickStepB = 0x00708550; // type:func
-// src: BEHAVIOUR on the machine that runs the room
-Thanatos_PickAttackSecondCopy = 0x00708780; // type:func
 // src: BEHAVIOUR gives the enemy the shadow, hit shape and body sphere of its shape again and has it choose
 Enemy_ResetShapesAndDecide = 0x00708430; // type:func
 // src: BEHAVIOUR whether something stands between the enemy and its saved point (0xD20)
@@ -2375,8 +2490,6 @@ Enemy_StepDropToFloor = 0x00656CA0; // type:func
 Crow_CheckDiveEnd = 0x005B7C80; // type:func
 // src: BEHAVIOUR as Crow_CheckDiveEnd for another flying enemy
 Enemy_CheckDiveEnd = 0x006F50A0; // type:func
-// src: BEHAVIOUR comes back after it died: hidden until its time is up, then it stands at the room's respawn point and starts action 5, step 1. With no point left it stays away (0xFF)
-TentacleTip_RespawnF2 = 0x005BC090; // type:func
 // src: BEHAVIOUR moves it by its motion's root, turned by its heading and stretched by its scale
 TentacleTip_MoveByRoot = 0x005BCAF0; // type:func
 // src: BEHAVIOUR a lunge: until frame 74 it goes forward by the table's length for its strength; from frame 76 on it can be hit again. At the end it goes back to action 1, step 1
@@ -2545,10 +2658,6 @@ Enemy41_PickCloseAttack = 0x00702300; // type:func
 Enemy45_StepGoToTargetNode = 0x005E5A30; // type:func
 // src: BEHAVIOUR the dog leaps (motion 0x25) and turns to its target in the air; when it touches someone it falls with motion 0x26
 Dog_StepLeap = 0x005DC920; // type:func
-// src: BEHAVIOUR the zombie moves at its set's place, groans every 6 seconds and grabs a target it has caught
-Zombie_HoldSetOffsetF2 = 0x0067B430; // type:func
-// src: BEHAVIOUR chooses the zombie's next step: an attack on a target it notices, back to its spot when it is too far from it, else after a target it knows well or to wait
-Zombie_ChooseHomeActionF2 = 0x00685690; // type:func
 // src: BEHAVIOUR dies with motion 0x30, lies there with 0x2F, and starts step 4 once its set's time is up
 GammaHunter_StepDieForward = 0x00581A00; // type:func
 // src: BEHAVIOUR dies with motion 0x33, turned round after motion 0x28, lies there with 0x32, and starts step 7 once its set's time is up
@@ -2603,10 +2712,6 @@ Item_PutDownWithinLimit = 0x00586DD0; // type:func
 Zone_OfferItem = 0x00567390; // type:func
 // src: BEHAVIOUR motion kind 0x90: hit, the character turns its back to who hit it and staggers
 Char_StepHitTurned = 0x005A00B0; // type:func
-// src: BEHAVIOUR motion kind 0x31: the character steps to its spot at a door, opens it and goes on with action 0x81
-Char_GoToSpotThenPlayMotionF2 = 0x00606CB0; // type:func
-// src: BEHAVIOUR motion kind 0x32: the character holds a door until it is let go
-Char_EndInteractionAndWaitF2 = 0x00607640; // type:func
 // src: BEHAVIOUR motion kind 0x45: stunned for a time, longer by the low bits of its fourth action byte, then it falls the way the top bit says
 Char_StepStunned = 0x0060ED50; // type:func
 // src: BEHAVIOUR motion kind 0x46: the character puts its item away and plays the motion of its group until something else starts
@@ -2617,8 +2722,6 @@ Effect_SpawnAtBoneByKind = 0x005610A0; // type:func
 Effect_SpawnTintedGlintInTurn = 0x005AFE00; // type:func
 // src: BEHAVIOUR lights a character brighter and darker again over 14 frames, in the colour of its pulse
 Char_SetPulseLight = 0x0068FD80; // type:func
-// src: BEHAVIOUR opens the nth file that was found in the file reader, or the nth of all in a game that shows them all
-FoundFile_OpenF2 = 0x006C6520; // type:func
 // src: BEHAVIOUR joins the six conditions of a line of talk with and / or, and notes the line for its slot when it may be said: not one that is used up or was answered too often
 Talk_CheckEntryConditions = 0x00694970; // type:func
 // src: BEHAVIOUR follows its route
@@ -2643,14 +2746,10 @@ Enemy32_StepTurnToRoute = 0x005D5590; // type:func
 Enemy32_ChooseNearStep = 0x005D95D0; // type:func
 // src: BEHAVIOUR walks to its spot for at most 10 seconds and tells the others; a target in reach on the way is gone for
 Enemy32_StepWalkToSpot = 0x005D6060; // type:func
-// src: BEHAVIOUR runs after its target; its time being up, the target close ahead or too far away, it chooses what to do next
-Dog_ChaseStepF2 = 0x005DB3C0; // type:func
 // src: BEHAVIOUR turns round to its target in one motion (frames 6 to 30), then goes on with an action it had chosen
 Dog_StepTurnRound = 0x005DBB40; // type:func
 // src: BEHAVIOUR turns to its target, lunges at it, and holds it when it catches it
 Dog_StepTurnAndLunge = 0x005DC3B0; // type:func
-// src: BEHAVIOUR chooses the next step
-Dog_ChooseNextAction = 0x005DE340; // type:func
 // src: BEHAVIOUR updates an enemy of type 45 for one frame
 Enemy45_Update = 0x005E4B60; // type:func
 // src: BEHAVIOUR chooses the next step
@@ -2703,8 +2802,6 @@ Zombie_SubstepTryDoor = 0x00682BC0; // type:func
 Zombie_ChooseWanderStep = 0x006852F0; // type:func
 // src: BEHAVIOUR comes out below its spot with two effects and tells the others; then it chooses again
 Scissortail_StepComeOut = 0x0062B160; // type:func
-// src: BEHAVIOUR picks the variant of a step it starts, mostly at random
-Scissortail_PickStepVariantF2 = 0x0062E370; // type:func
 // src: BEHAVIOUR breaks into a room
 Thanatos_StepBreakIn = 0x006D3D60; // type:func
 // src: BEHAVIOUR attacks who comes near
@@ -2729,12 +2826,8 @@ Char_CheckAimTurnLeft = 0x00555AE0; // type:func
 Char_CheckAimTurnRight = 0x00555CB0; // type:func
 // src: BEHAVIOUR after a strike
 Char_CheckNextStrike = 0x005563B0; // type:func
-// src: BEHAVIOUR falls to the side the hit came from
-Char_KnockDownF2 = 0x0063C500; // type:func
 // src: BEHAVIOUR collapses when the virus is at its end
 Player_CollapseOfVirus = 0x00633540; // type:func
-// src: BEHAVIOUR motion kind 0x31
-Char_EdgeSideways = 0x00607140; // type:func
 // src: BEHAVIOUR motion kind 0x33
 Char_StepToSpotAndPlay = 0x00607DE0; // type:func
 // src: BEHAVIOUR starts picking an item up, by hand height or from another's hands
@@ -2749,8 +2842,6 @@ Items_RunTimers = 0x00566E60; // type:func
 ItemActor_UpdateHeldOrRoom = 0x00567520; // type:func
 // src: BEHAVIOUR sets up the model of an item for the item screen
 ItemScreen_SetUpItemModel = 0x006C6850; // type:func
-// src: TWIN of File 1's report_item_transfer counts an item given or taken for the end screen, by the machine that runs the character, and notes who gave it
-Item_ReportTransferF2 = 0x005CA610; // type:func
 // src: BEHAVIOUR takes the input of a code of four digits
 CodeMenu_TakeInput = 0x006FA6E0; // type:func
 // src: BEHAVIOUR runs a lock of four digits
@@ -2797,8 +2888,6 @@ Enemy_FallAndLand = 0x0065B2C0; // type:func
 Enemy16_TakeHit = 0x0058D7B0; // type:func
 // src: BEHAVIOUR takes a hit: who did it, from which of eight sides, and the damage, a fifth of it but for a hit of kind 4
 Thanatos_TakeHitB = 0x006DE5B0; // type:func
-// src: BEHAVIOUR is thrown away from its attacker at 10 units a frame, falling, then lies down where it lands
-Dog_StepBallisticRecoilF2 = 0x005DCD90; // type:func
 // src: BEHAVIOUR waits, unseen, until its set is let out, then drops from above, lands with a shake and dust, and begins
 Enemy41_StepDropInB = 0x007043F0; // type:func
 // src: BEHAVIOUR comes in through the door its set names, or through one it breaks first, then goes on
@@ -2833,20 +2922,14 @@ EnemyMsg_WriteHurtStep = 0x006E90D0; // type:func
 EnemyMsg_WriteHurtStepB = 0x006E9580; // type:func
 // src: BEHAVIOUR motion kinds 0x27 and 0x31: is thrown down, in one of two ways, then gets up or stands again
 Char_StepThrownDown = 0x00558E50; // type:func
-// src: BEHAVIOUR runs action 5, being held: the step for what holds the character
-Struggle_RunStepF2 = 0x00567D90; // type:func
 // src: BEHAVIOUR step 0x81's check: mashing frees the character, to the side its wall leaves open
 Char_CheckStruggleFree = 0x00602610; // type:func
 // src: BEHAVIOUR step 0xC8's check: a player nearby who helps, mashing, or the time running out ends it, the last by the scenario
 Char_CheckHeldByMany = 0x0055BCC0; // type:func
 // src: BEHAVIOUR answers a hit by the motion kind the character is in: a new step for one who is held, crawls or hangs, or no health left
 Char_AnswerHitByMotion = 0x00634500; // type:func
-// src: BEHAVIOUR motion kind 0x33: waits at a door for up to a minute, then goes on to the step that leaves it
-Char_EndInteractionAndHoldF2 = 0x00607FA0; // type:func
 // src: BEHAVIOUR motion kind 0x43: goes to its spot, plays a motion with the item in its hand put away, and stands again
 Char_StepPlayAtSpot = 0x006DEF70; // type:func
-// src: BEHAVIOUR step 0x4A's check of a player: what it may go on to, from nothing at all to a walk or a turn
-Char_PrioritizeControlsF2 = 0x006217B0; // type:func
 // src: BEHAVIOUR moves a player that another machine runs along to where that machine says it is
 Player_StepBeingMoved = 0x00638990; // type:func
 // src: BEHAVIOUR starts a player's chances and virus over: the virus by character and difficulty when online, and what the scenario adds
@@ -2873,8 +2956,6 @@ Effect_SpawnForEnemy = 0x005B29C0; // type:func
 Effect_SpawnRolledFragment = 0x005B3430; // type:func
 // src: BEHAVIOUR flickers a light until its character's motion comes to one of three, then fades it out over a third of a second and ends
 Task_FlickerLightThenFade = 0x005A92B0; // type:func
-// src: BEHAVIOUR sometimes goes for a player at once: its target when that one stands over 100 units above or below it, else the first in its list it can go for, less often while its waits run
-Thanatos_ScriptedTryRetarget = 0x006DAB90; // type:func
 // src: BEHAVIOUR dies: marks its set, plays its fall, turned round when it was in the middle of a turn, then its last motion; after a second and a half it sets the event flag for it
 Thanatos_StepDieB = 0x006DD9A0; // type:func
 // src: BEHAVIOUR takes a hit: who did it, from which of eight sides, its effect and the damage
@@ -2905,10 +2986,6 @@ EnemyMsg_ApplyStepAndGoal = 0x006EDC10; // type:func
 Shot_MayHit = 0x0054B2B0; // type:func
 // src: BEHAVIOUR runs action 4, dying or leaving the game: lets go of everything, notes it for the end screen, and runs its step
 Char_RunDeathAction = 0x0059D250; // type:func
-// src: BEHAVIOUR motion kinds 0x38 and 0x40: goes to its spot, waits as long as the door asks, then walks on for so many units
-Char_AlignWaitThenMoveF2 = 0x0060CA90; // type:func
-// src: BEHAVIOUR motion kind 8: takes hold of a thing of the room to push it, while the thing is still there
-Char_PlayAtPushBoxF2 = 0x0060A420; // type:func
 // src: BEHAVIOUR steps 0xA3 to 0xAB's check, for one who is held up by another: a button lets go, and so does the other's end of it
 Char_CheckShoulderedStep = 0x006039C0; // type:func
 // src: BEHAVIOUR step 0x24's check: turns by the stick and, on the button, takes the item; online it asks the server and waits for the answer
@@ -2939,8 +3016,6 @@ Job_AskWithCameraAndLine = 0x006FB7B0; // type:func
 RoomModel_UpdatePushed = 0x00689F20; // type:func
 // src: BEHAVIOUR moves a thing by 50 units the way it is pushed: faster for a strong character, and faster still for two
 RoomModel_StepPushed = 0x0068A170; // type:func
-// src: BEHAVIOUR moves a model of the room up and down by a table of keys, two keys' frames at a time at the half frame rate, with a sound at both ends
-animate_y_translation_child_second_copy = 0x006E59F0; // type:func
 // src: BEHAVIOUR jumps ahead: its step is as long as its motion needs to cover `timer1` units, then it lands and picks its next action
 Enemy18_StepJump = 0x00654D70; // type:func
 // src: BEHAVIOUR enemy18_StepJump at a character: with a sound, and it grabs whom it touches on the way
@@ -2959,8 +3034,6 @@ Zombie_EaseHeadLook = 0x005E9D30; // type:func
 Crow_TakeHitF2 = 0x005B9C70; // type:func
 // src: BEHAVIOUR crow_TakeHitF2 of enemy type 49
 Enemy49_TakeHit = 0x006F71B0; // type:func
-// src: BEHAVIOUR chooses its next action by how far its target is, whether that one stands ahead of it, and whether it is on the wall
-Scissortail_ChooseTargetActionF2 = 0x0062DDA0; // type:func
 // src: BEHAVIOUR leans its body with the floor in one scenario: by the angle to the floor a little ahead of it
 Scissortail_LeanWithFloor = 0x0062FFD0; // type:func
 // src: BEHAVIOUR holds its target: bites it four times and lets go, or stops when the target gets free or is held no more
@@ -2973,8 +3046,6 @@ Enemy_WaitForCharacterInView = 0x0055B390; // type:func
 Enemy_GetSideInView = 0x00611900; // type:func
 // src: BEHAVIOUR chooses its next action by how far its target is and how it stands to it: a bite, a leap, a run, or a walk round one who is out of the game
 Dog_ChooseAction = 0x005DE0C0; // type:func
-// src: BEHAVIOUR comes back with full health: jumps in, falls to the floor and goes on with its step 4
-Dog_DropInStepF2 = 0x005DDB90; // type:func
 // src: BEHAVIOUR sets up a gamma hunter: its shapes, its marks, and its first step, or its death when its set was dead
 GammaHunter_StartF2 = 0x0057E910; // type:func
 // src: BEHAVIOUR picks the nav node Thanatos goes to in rooms 4, 0x50 and 0x56, by the floor it is on, once its wait is over
@@ -2983,10 +3054,6 @@ Thanatos_PickRoomNode = 0x006D54B0; // type:func
 Enemy44_GetTurnTo = 0x00710070; // type:func
 // src: BEHAVIOUR step 0x90: is swept off by who hit it: falls into the water where there is some, else takes a hit; then gets up
 Char_StepSweptOff = 0x0059F420; // type:func
-// src: BEHAVIOUR motion kind 8: lets go of the thing of the room it pushed, and stands
-Char_SendPushRequestAndStandF2 = 0x0060A960; // type:func
-// src: BEHAVIOUR motion kind 8: holds a thing of the room, turned to one of its four sides, while the thing is still there
-Char_EndPushF2 = 0x0060B070; // type:func
 // src: BEHAVIOUR motion kinds 0x38 and 0xA: goes to a door's spot and strikes the door, which then throws it back
 Char_StepHitByOwnDoor = 0x0060EAF0; // type:func
 // src: BEHAVIOUR step 0x6C: puts its weapon away and goes behind a door to hide, for 1 to 10 seconds
@@ -3019,8 +3086,6 @@ Sound_StartEffectTasks = 0x005AAE20; // type:func
 Task_ShakeCameraByKeys = 0x005AAB90; // type:func
 // src: BEHAVIOUR makes an enemy grow in all three directions by three tables of keys while its motion 0x104 runs, and turns it red as it grows
 Task_SwellActorByKeys = 0x0054D2E0; // type:func
-// src: BEHAVIOUR loads the pictures a character needs for a message: its own ones once for a scene, and those of the scenario each time
-Char_LoadFaceMotion = 0x00652D30; // type:func
 // src: BEHAVIOUR shows a text on the loading screen: by its two numbers in one kind of pack, by one number in the other
 LoadingText_Show = 0x006BB550; // type:func
 // src: BEHAVIOUR turns to face the way of the nearest spot, goes through its motion there, fades out within two seconds and goes on with action 5, step 6
@@ -3031,8 +3096,6 @@ Enemy32_StepLieInWait = 0x005D7170; // type:func
 Enemy32_StepLieInWaitForFlag = 0x005D7540; // type:func
 // src: BEHAVIOUR shows itself at one of four spots: fades in unless it was seen there already, goes through its motion, and fades out again
 Enemy32_StepShowItself = 0x005D8370; // type:func
-// src: BEHAVIOUR sets up a regis licker: its shapes and its first step, or its death when its set was dead
-RegisLicker_InitF2 = 0x00583CA0; // type:func
 // src: BEHAVIOUR sets up enemy type 45: its shapes, its marks, and its first step by the room, by whether its set was dead, and by its kind
 Enemy45_Start = 0x005E4D50; // type:func
 // src: BEHAVIOUR sets up enemy type 60: whom it goes for, its shapes and its health marks
@@ -3065,12 +3128,8 @@ Caterpillar_TakeHitF2 = 0x0069E4E0; // type:func
 Zombie_StepGoToRouteDoor = 0x00678B10; // type:func
 // src: BEHAVIOUR turns the head by the angles in `turn`, no more than 67 degrees and sideways by 5.6 degrees a frame, on top of its motion
 Zombie_TurnHeadBy = 0x00688580; // type:func
-// src: BEHAVIOUR steps 0x71 to 0x73: goes to the door's spot and opens it, sliding it or swinging it, with a motion
-Char_GoToDoorAndStartModelF2 = 0x006060E0; // type:func
 // src: BEHAVIOUR step 0x1D: goes to the door's spot and goes through two motions there, which turn it round; one of three pairs by `act[3]`
 Char_StepTurnRoundAtDoor = 0x006448B0; // type:func
-// src: BEHAVIOUR steps 0xCE and 0xCF: goes to the door's spot, goes through three motions there, which turn it by a quarter to one side, and goes on with step 0xCD
-Char_PlayQuarterTurnAtSpotF2 = 0x00558440; // type:func
 // src: BEHAVIOUR while it waits to push a thing of the room: goes on once the others have answered that it may and the thing is free, or asks again and stands when they have not
 Char_CheckPushAnswer = 0x00603C10; // type:func
 // src: BEHAVIOUR while it holds a thing of the room: lets go with the button; waits for the others who hold it too, and then pushes or lets go by the thing's state
@@ -3081,10 +3140,6 @@ Char_StepUseHandItem = 0x006450E0; // type:func
 Char_NeedsPeriodicSync = 0x00638BB0; // type:func
 // src: BEHAVIOUR puts a character into the room that has been loaded: at its place when nobody else plays, else on with its step or back to standing
 Char_PlaceInNewRoom = 0x0063FE30; // type:func
-// src: BEHAVIOUR shows a hit: its effect at one of four bones picked by the hit's motion, turned to who did it
-Effect_HitOnRandomBodyPart = 0x00637370; // type:func
-// src: BEHAVIOUR spawns the effect of a row of a table at a spot, some with a tint or a random size, and tells the sound where it was
-Effect_SpawnTableHitWithSound = 0x005AFA00; // type:func
 // src: BEHAVIOUR spawns an effect of what spills from something: one at a spot, three that follow each other, or one on the floor, as big as the thing is
 Effect_SpawnSpill = 0x005B36D0; // type:func
 // src: BEHAVIOUR splashes at five bones of an enemy whenever one goes into the water, or moves fast in it, but not more often than every half second
@@ -3113,36 +3168,20 @@ Effect_SpawnFallingSpinners = 0x005AFF90; // type:func
 Caterpillar_TurnHeadToTarget = 0x0069F110; // type:func
 // src: BEHAVIOUR goes to the one of two spots whose event flag is set, the nearer one when both are, and starts the next step there
 Enemy32_StepGoToOpenSpot = 0x005D6450; // type:func
-// src: BEHAVIOUR comes into the room: through its door, or at the place the room has for him, and then chooses what to do
-Thanatos_StepDoorBreakthroughF2 = 0x006D38B0; // type:func
 // src: BEHAVIOUR places a character at door `door` of the room, with the action that fits the door; `how` 5 is walking on through it
 Char_PlaceAtDoor = 0x006D5F80; // type:func
 // src: BEHAVIOUR the same function as File 1's Msg_BeginNext (one C for both)
 Msg_BeginNext = 0x005C0A40; // type:func
 // src: TWIN File 1 gGameTimeS (the seconds of the play time, just before gGameTimeF)
 gGameTimeS = 0x004912D2;
-// src: TWIN File 1's Thanatos_StrikeStepF2: the same instructions but for the parts marked VERSION_F2 in the shared C
-Thanatos_StrikeStepF2 = 0x006D0E80; // type:func
-// src: TWIN File 1's RegisLicker_TongueSnareF2: the same instructions but for the parts marked VERSION_F2 in the shared C
-RegisLicker_TongueSnareF2 = 0x00584340; // type:func
-// src: TWIN File 1's Curve_SetOwnerMatrixF2: the same instructions but for the parts marked VERSION_F2 in the shared C
-Curve_SetOwnerMatrixF2 = 0x0055FB50; // type:func
 // src: TWIN File 1's AlphaHunter_TakeHit: the same instructions but for the parts marked VERSION_F2 in the shared C
 AlphaHunter_TakeHit = 0x005EFDC0; // type:func
-// src: TWIN File 1's Char_StepTiltTurnF2: the same instructions but for the parts marked VERSION_F2 in the shared C
-Char_StepTiltTurnF2 = 0x0060DD80; // type:func
 // src: TWIN File 1's Zombie_Init: the same instructions but for the parts marked VERSION_F2 in the shared C
 Zombie_Init = 0x00674FC0; // type:func
-// src: TWIN File 1's Char_PushBoxWithSoundF2: the same instructions but for the parts marked VERSION_F2 in the shared C
-Char_PushBoxWithSoundF2 = 0x0060A650; // type:func
 // src: TWIN File 1's AlphaHunter_BackHop: the same instructions but for the parts marked VERSION_F2 in the shared C
 AlphaHunter_BackHop = 0x005EB2D0; // type:func
 // src: TWIN File 1's AlphaHunter_HopForward: the same instructions but for the parts marked VERSION_F2 in the shared C
 AlphaHunter_HopForward = 0x005EAFE0; // type:func
-// src: TWIN File 1's Thanatos_JumpInRoomStepF2: the same instructions but for the parts marked VERSION_F2 in the shared C
-Thanatos_JumpInRoomStepF2 = 0x006D2B90; // type:func
-// src: TWIN File 1's RegisLicker_PullHeldVictimF2: the same instructions but for the parts marked VERSION_F2 in the shared C
-RegisLicker_PullHeldVictimF2 = 0x00584740; // type:func
 // src: TWIN File 1's Talk_Answer: the same instructions but for the parts marked VERSION_F2 in the shared C
 Talk_Answer = 0x00694270; // type:func
 // src: TWIN File 1's Char_StartThroughDoor: the same instructions but for the parts marked VERSION_F2 in the shared C
@@ -3157,8 +3196,6 @@ Licker_HoldTargetStep = 0x005FA7B0; // type:func
 ResultScreen_DrawEventList = 0x005D2B60; // type:func
 // src: TWIN File 1's Msg_Play: the same instructions but for the parts marked VERSION_F2 in the shared C
 Msg_Play = 0x005C1F60; // type:func
-// src: TWIN File 1's Dog_LieDownAndTwitchF2: the same instructions but for the parts marked VERSION_F2 in the shared C
-Dog_LieDownAndTwitchF2 = 0x005DD0B0; // type:func
 // src: TWIN File 1's Scr_MotionStepSpawningFloorEffects: the same instructions but for the parts marked VERSION_F2 in the shared C
 Scr_MotionStepSpawningFloorEffects = 0x006DB930; // type:func
 // src: TWIN File 1's Zombie_LieThenGetUp: the same instructions but for the parts marked VERSION_F2 in the shared C
@@ -3173,8 +3210,6 @@ Scissortail_Update = 0x00629A80; // type:func
 GiantBee_DieInAir = 0x006A9040; // type:func
 // src: TWIN File 1's Npc_FollowThroughDoor: the same instructions but for the parts marked VERSION_F2 in the shared C
 Npc_FollowThroughDoor = 0x006F99C0; // type:func
-// src: TWIN File 1's Char_StepDoorAlignF2: the same instructions but for the parts marked VERSION_F2 in the shared C
-Char_StepDoorAlignF2 = 0x00647EA0; // type:func
 // src: TWIN File 1's GiantBee_Update: the same instructions but for the parts marked VERSION_F2 in the shared C
 GiantBee_Update = 0x006A58C0; // type:func
 // src: TWIN File 1's Player_BecomeZombie: the same instructions but for the parts marked VERSION_F2 in the shared C
@@ -3191,15 +3226,13 @@ Item_SpawnPickUpEffect = 0x005B1910; // type:func
 Char_WalkToSpotThenHoldMotionWithFlag = 0x0054E290; // type:func
 // src: TWIN File 1's Contact_SweepSegmentWithMargin: the same instructions but for the parts marked VERSION_F2 in the shared C
 Contact_SweepSegmentWithMargin = 0x005AD410; // type:func
-// src: TWIN File 1's GammaHunter_LungeFromWaterStepF2: the same instructions but for the parts marked VERSION_F2 in the shared C
-GammaHunter_LungeFromWaterStepF2 = 0x0057FC50; // type:func
 // src: TWIN A second copy of Enemy_IsWayToPointBlockedA, which the player code calls for another enemy.
 Enemy_IsWayToPointBlockedB = 0x00708B20; // type:func
 // src: TWIN The second copy of the crow holds on to the player it caught and pecks: three pecks (motions 14 and 9) kept at the player's head by Enemy_StayAtTargetHead, then it lets go in motion 15 and goes back to action 1, step 8.
 Crow_PeckGrabbedPlayer2 = 0x006F55A0; // type:func
 // src: TWIN Applies a message that gives an enemy its action, its step and a wait: it slides to the place in the message when it can, else it is put there.
 Enemy_ApplySlideStepMsg = 0x006EE0E0; // type:func
-// src: TWIN As Thanatos_JumpInRoomStepF2 with a higher jump: 45 or 55 up at first (by the step of its route, 0xD88), falling 3 a frame, and it holds its pose as it lands.
+// src: TWIN As Thanatos_JumpInRoomStep with a higher jump: 45 or 55 up at first (by the step of its route, 0xD88), falling 3 a frame, and it holds its pose as it lands.
 Thanatos_JumpHigherInRoomStep = 0x006D27E0; // type:func
 // src: TWIN The caterpillar's Thanatos_SlideToSpot: goes to `to` over `frames` frames and turns to `yaw`; the root motion a frame is worked out from a quarter of the time
 Caterpillar_SlideToSpot = 0x0069C390; // type:func
@@ -3237,7 +3270,6 @@ D_006E0460 = 0x007211C0; // File 1 name of the same data
 D_006E4CA0 = 0x007267D8; // File 1 name of the same data
 D_006F4C84 = 0x00735044; // File 1 name of the same data
 D_006FC1D8 = 0x0073CCA8; // File 1 name of the same data
-gGiantBeeActionsF2 = 0x0073CCE0; // File 1 name of the same data
 D_00707EE8 = 0x0074CC68; // File 1 name of the same data
 D_0070ABD0 = 0x00752640; // File 1 name of the same data
 D_0071A04E = 0x0076064E; // File 1 name of the same data
@@ -3273,12 +3305,8 @@ open_map_view = 0x006B5E40; // type:func
 Item_FindPairAction = 0x005C72C0; // type:func
 // src: TWIN File 1's Enemy58_BreakWithLightB: the same instructions but for the parts marked VERSION_F2 in the shared C
 Enemy58_BreakWithLightB = 0x006B5150; // type:func
-// src: TWIN File 1's Char_SwapWadingWalkF2: the same instructions but for the parts marked VERSION_F2 in the shared C
-Char_SwapWadingWalkF2 = 0x00639F40; // type:func
 // src: TWIN Places the NPC whose record has this model and variant, with nothing asked of it; one that only comes at times is left out by chance
 Npc_PlaceModelVariant = 0x006634C0; // type:func
-// src: TWIN Action step: the character goes to its stand spot and turns as it stands there, then walks on for the distance `walkOn`, runs the scenario's own step and stands again.
-Char_WalkToSpotThenPlayThreeMotions = 0x006A3FA0; // type:func
 // src: TWIN Enemy type 18: tilts it to the floor under its front and its back, whose distance goes by its span; level while it does action 5 or has no floor, and as it is during the start of a lunge.
 Enemy18_TiltToFloor = 0x0065ACF0; // type:func
 // src: TWIN The second kind of enemy type 41: as Enemy41_TurnHeadToTarget.
@@ -3287,8 +3315,6 @@ Enemy41_TurnHeadToTargetB = 0x007092A0; // type:func
 Enemy41_TurnHeadToTarget = 0x007031F0; // type:func
 // src: TWIN As AlphaHunter_ComeThroughDoor, for a door that is always one of this room.
 AlphaHunter_ComeThroughDoorB = 0x005EEB80; // type:func
-// src: TWIN The second Thanatos leaps up out of sight and comes down where its target stands, once, then goes on.
-Thanatos_ScriptedJumpAtTarget = 0x006DD160; // type:func
 // src: TWIN Action 5, step 5: the character is drawn to a spot at the side of the enemy that caught it, hurt there again and again, and stands up when the enemy lets go
 Char_HeldAtSideOfEnemy = 0x0061E030; // type:func
 // src: TWIN The scissortail takes a hit: the damage, what it lets go of, and the action it goes to by what it was doing
@@ -3431,8 +3457,6 @@ Scissortail_SteerOffSurface = 0x0062FA30; // type:func
 Licker_SteerOffSurface = 0x005FE090; // type:func
 // src: BEHAVIOUR gives it its shapes back and has it choose: going away when it lost much health, an attack to the side its target is on, or the next move of its pattern
 Caterpillar_ChooseNextF2 = 0x0069E9E0; // type:func
-// src: BEHAVIOUR puts the model of a door where the first two keys of its curve have it, turned, moved along either side, or raised
-Door_PlaceModelByFirstKeys = 0x00690B30; // type:func
 // src: BEHAVIOUR starts an attack or a leap when its target is on the other side of the water's edge from it
 GammaHunter_TryStepByWater = 0x00583150; // type:func
 // src: BEHAVIOUR comes down from the shoulder of the one who carried it, with some health when it had none, and stands
@@ -3445,14 +3469,10 @@ Enemy45_StepWalkUpToDoor = 0x005E6D50; // type:func
 Enemy45_ComeThroughDoor = 0x005E8310; // type:func
 // src: BEHAVIOUR the nearest enemy within `range` that the character sees, near enough in height and to the front, and keeps its set; NULL when there is none
 Char_PickEnemyInReach = 0x00632420; // type:func
-// src: BEHAVIOUR runs one frame: its target and how far it is, a hit it takes, the action, its movement, its sounds and its head, and what the others are told
-Thanatos_UpdateScripted = 0x006D9E50; // type:func
 // src: BEHAVIOUR waits with a second motion that comes and goes over the first, with a sound now and then, and grabs a target that comes near on its left
 Enemy35_StepIdle = 0x005798A0; // type:func
 // src: BEHAVIOUR uses the item in slot `slot` on the one who holds it, or gives it to the character nearest to that one, who turns to it first
 Item_UsePickedSlot = 0x005C6DD0; // type:func
-// src: BEHAVIOUR runs the curves of a light and, while its bit is set, gives the room its colours; black otherwise
-ColorProg_TickGlobal = 0x00547040; // type:func
 // src: BEHAVIOUR until a flag is set, walks the actor along six fixed points, to the nearest one when its way is blocked
 Npc_WalkFixedRoute = 0x006F8DF0; // type:func
 // src: BEHAVIOUR updates the second kind once a frame: its target and how far it is, a hit, its action, then how it moves and turns its head
@@ -3505,10 +3525,6 @@ Enemy44_UpdateGlow = 0x0070F340; // type:func
 Enemy44_AimThrow = 0x0070AC80; // type:func
 // src: BEHAVIOUR a part that is thrown at a target: it flies there, turned the way it goes, splashes on the floor and fades out
 Enemy44_StepThrownPart = 0x0070A2C0; // type:func
-// src: BEHAVIOUR starts him as his set says: in the room, waiting to drop in, to come in, or hidden
-Thanatos_Init = 0x006CED00; // type:func
-// src: BEHAVIOUR waits, leaps down into the room, lands and begins to choose what to do; the door's flag is set as he comes
-Thanatos_LeapIntoRoom = 0x006CF0E0; // type:func
 // src: BEHAVIOUR walks from nav point to nav point until his time is up, then chooses anew
 Thanatos_StepWalkAbout = 0x006CFE00; // type:func
 // src: BEHAVIOUR goes to the spot he keeps; a player within 170 units on the way becomes his target
@@ -3519,12 +3535,6 @@ Thanatos_StepGoAfterTarget = 0x006D16C0; // type:func
 Thanatos_StepRunAfterTarget = 0x006D1C90; // type:func
 // src: BEHAVIOUR picks his next action from a table, by chance, by his variant and by whether his target is within 300 units
 Thanatos_PickActionFromTable = 0x006DE090; // type:func
-// src: BEHAVIOUR walks from nav point to nav point; every 30 frames he looks for a target, and picks an action when there is one
-Thanatos_ScriptedPatrolWalkStep = 0x006DA660; // type:func
-// src: BEHAVIOUR runs from nav point to nav point until his time is up
-Thanatos_ScriptedRouteAheadStep = 0x006DB080; // type:func
-// src: BEHAVIOUR goes after his target, along the nav points while something is between them, and strikes in reach
-Thanatos_ScriptedChaseWalkStep = 0x006DC560; // type:func
 // src: BEHAVIOUR runs after his target for 240 frames, or until he is close to it
 Thanatos_StepRunAfterTargetB = 0x006DC9D0; // type:func
 // src: BEHAVIOUR flies about its target, or where it lost it, away from walls and between two heights, leaning as it turns
@@ -3593,7 +3603,6 @@ Job_RunPressAlong = 0x00714800; // type:func
 Job_AskToResetSetCounter = 0x0058FA30; // type:func
 // src: BEHAVIOUR shows the zone's line when a player comes in: one of two by a flag, the character's own, or the next one each time
 Zone_ShowMessageOnEntryF2 = 0x0059A800; // type:func
-gGamePlayFrames = 0x004912B8; // submain's name of the same data
 get_yaw_between_points = 0x00343140; // submain's name of the same function
 // src: BEHAVIOUR makes one of two sounds each time one of four sizes of an effect passes an edge, on its way up or down
 Task_SoundWhenSizePasses = 0x005AB730; // type:func
@@ -3611,8 +3620,6 @@ Enemy32_UpdateChaseGoal = 0x005DA220; // type:func
 Enemy18_StepJumpToSide = 0x00655070; // type:func
 // src: TWIN f1 Dog_BiteHeldTarget
 Dog_BiteHeldTarget = 0x005DC570; // type:func
-// src: BEHAVIOUR walks along its route until its time is up, then picks another idle step; a target it notices makes it choose what to do
-Dog_RoamStepF2 = 0x005DB170; // type:func
 // src: BEHAVIOUR appears at one of its spots, fading in only the first time, and fades out again, to appear elsewhere; when our player was the one who touched it, it goes to its last place instead
 Enemy32_StepAppearAtSpot = 0x005D8620; // type:func
 // src: TWIN f1 Job_SpawnEffectOnRoomPlayers
@@ -3667,16 +3674,6 @@ Char_StepCollapse = 0x005A23B0; // type:func
 Char_CheckNextBlow = 0x00556BE0; // type:func
 // src: BEHAVIOUR runs the check that goes with the step of action 2
 Char_CheckAimStep = 0x00554C20; // type:func
-// src: BEHAVIOUR step 0xC3: walks to its spot, waits there for five seconds unless it is told to go on, then plays the way out in two motions
-align_action30_offset_goal_wait_with_timeout_then_play_two_stage_exit_motion = 0x0055CD70; // type:func
-// src: BEHAVIOUR step 0xBE: walks to its spot and plays a motion, and at its frame 130 goes on with one of three steps
-Char_SlideIntoSpotThenEndAction = 0x0055BF00; // type:func
-// src: BEHAVIOUR step 0x88: walks to its place at a door, plays the motion for that door, then waits at it (step 0x89)
-Char_WalkToSpotThenPlayDoorEntry = 0x00607310; // type:func
-// src: BEHAVIOUR step 0x1A: walks to a spot, bends down to it and searches; the menu of what lies there comes up while it does
-Char_AlignAndHoldForPickUpConfirm = 0x006441B0; // type:func
-// src: BEHAVIOUR steps 0x42 and 0x65: goes to the door, opens it unless it stands open, and walks out; the picture fades when it leads to another room
-Char_WalkOutThroughDoor = 0x00646040; // type:func
 // src: BEHAVIOUR step 0x67: goes to the door, waits until it has opened by itself, and walks out, forwards or backwards as it stands
 Char_StepWaitAndWalkOut = 0x0064CC50; // type:func
 // src: BEHAVIOUR steps 0x2C and 0x68: comes in through a door
@@ -3709,7 +3706,7 @@ Char_StepRowOfBlows = 0x00650B80; // type:func
 Char_StepSingleShot = 0x006502D0; // type:func
 // src: BEHAVIOUR step 0x32: walks with the weapon drawn, follows the target with it, and fires, again and again with a weapon that can
 Char_StepAimWhileWalking = 0x00651A50; // type:func
-D_0023AB4C = 0x00249B50; // File 1's name of the same data
+gAlphaHunterMidRangePicks = 0x00249B50; // File 1's name of the same data
 // src: BEHAVIOUR step 0x32, walking with the weapon drawn: what the character does next, by its buttons and what is near
 Char_CheckWalkWithWeapon = 0x00556720; // type:func
 // src: BEHAVIOUR chooses its attack on a target within reach, by how near that one is, on which side, and how much health it has left
@@ -3818,3 +3815,6 @@ D_0023AAA0 = 0x00249AA0; // File 1's name of the same data
 D_00249AAC = 0x00249AAC;
 D_00249AB0 = 0x00249AB0;
 D_002491B4 = 0x002491B4;
+D_003AEF70 = 0x003B31F0;
+// src: TWIN f1 Contact_SweepCone
+Contact_SweepCone = 0x005AD9E0; // type:func

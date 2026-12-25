@@ -11,7 +11,7 @@ void Enemy16_StepTurnRound(ActorF2 *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        if (o->unkBF4 < 0) {
+        if (o->targetAngle < 0) {
             Char_StartMotionIfNew((DrawObjFull *)o, 3, 0.0f);
             o->unk9A = gFrameStep * -0x59;
         } else {
@@ -31,7 +31,7 @@ void Enemy16_StepTurnRound(ActorF2 *o) {
         if (--o->timer1 < 0) {
             o->act[2] = 2;
             Char_StartMotionIfNew((DrawObjFull *)o, o->motion + 2, 0.0f);
-        } else if (o->unkBF4 < 0x2000 && o->unkBF4 > -0x2000) {
+        } else if (o->targetAngle < 0x2000 && o->targetAngle > -0x2000) {
             o->act[2] = 4;
             Char_StartMotionIfNew((DrawObjFull *)o, o->motion + 2, 0.0f);
         }
@@ -112,13 +112,13 @@ void Enemy16_ChooseStep(ActorF2 *o) {
             o->act[1] = 2;
         }
     } else if (o->unkBBB != 0) {
-        if (side == 1 && Npc_MayInteractWith(o, who, 0x3FFC, 0xC, o->unkBD4) != 0) {
+        if (side == 1 && Npc_MayInteractWith(o, who, 0x3FFC, 0xC, o->chaseRange) != 0) {
             o->act[0] = 2;
             o->act[1] = 1;
         } else if (o->unkBFC == 1 && o->unkBFD == 3) {
             o->act[0] = 1;
             o->act[1] = 6;
-        } else if (!(o->targetDist <= o->unkBD4)) {
+        } else if (!(o->targetDist <= o->chaseRange)) {
             o->act[0] = 1;
             o->act[1] = 3;
         } else {
@@ -141,7 +141,7 @@ void Enemy16_ChooseStep(ActorF2 *o) {
         o->act[0] = 1;
         o->act[1] = 2;
     }
-    if (o->act[0] == 1 && (o->act[1] == 2 || o->act[1] == 3) && (o->unkBF4 > 0x2000 || o->unkBF4 < -0x2000)) {
+    if (o->act[0] == 1 && (o->act[1] == 2 || o->act[1] == 3) && (o->targetAngle > 0x2000 || o->targetAngle < -0x2000)) {
         o->act[3] = o->act[1];
         o->act[0] = 1;
         o->act[1] = 4;

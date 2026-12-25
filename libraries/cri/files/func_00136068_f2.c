@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > files > func_00136068_f2.c */
 /* CRI CVFS files: how much was transferred.
    From a matched decomp.me scratch (decomp.me/scratch/CNbD4).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define NULL	((void *)0)
 
@@ -75,8 +76,9 @@ extern char f2_D_002245C0[];
 
 void cvFsError(const char *msg);
 
-/* How much of the file's last request its device has transferred. 0, after an error report, when the handle is NULL or
-   the device has no such function.
+/* Asks how many bytes of the read in progress on a file have arrived. Out: the count, or 0 on an error (reported). No
+   code in File 2 calls it.
+   Name: from Digimon World 4's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME CNbD4.c cvFsGetNumTr

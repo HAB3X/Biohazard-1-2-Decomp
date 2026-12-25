@@ -31,7 +31,7 @@ extern FileBgSprite D_006FFAC8[];   /* the open tab */
 extern u8 D_00723F9E[];             /* which tab is open */
 extern s16 D_0023B208[4];           /* where the tabs are */
 extern FileBgSprite D_00740980[];   /* the four parts of the virus picture */
-extern s32 D_00740A20[];            /* how deep its colour part is drawn, by the virus level */
+extern s32 D_00740A20[];            /* the colour of its middle part, by the virus level */
 extern f32 D_002491B4;              /* 2 pi */
 
 u16 random_number(s32 n);

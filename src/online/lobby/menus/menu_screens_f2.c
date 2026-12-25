@@ -1,5 +1,9 @@
 /* FILE 2 ONLY | online > lobby > menus > menu_screens_f2.c */
-/* NETWK.BIN, File 2: building the widgets of its menu screens from tables, and their captions. */
+/* NETWK.BIN, File 2: building the widgets of three lobby menu screens from their tables, with their captions and
+   cursors, a widget task for the mail entries, the room detail page's text and two small screen starters. A widget is a
+   record in the lobby's pool of on-screen helpers; its task runs every frame while it is up.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
@@ -15,9 +19,7 @@
 #include "player_list_f2_decls.h"
 #include "online_game_session_decls.h"
 
-/* one widget of a menu table: its picture, place and task */
-
-/* as F2MenuDef with the widget's channel */
+/* One widget of a menu table, as F2MenuDef with the widget's channel. */
 typedef struct {
     s32 pic;                        /* 0x00 */
     s32 unk4;                       /* 0x04 */
@@ -31,8 +33,11 @@ typedef struct {
 extern F2MenuDef2 D_005E8610[12], D_005E8760[12];
 
 
-/* Builds the menu screen from D_005E8520 with its cursor (rows 0xE or 0xD when unk976).
-   File 2 only. */
+/* Builds a lobby menu screen from the table D_005E8520 (10 widgets), with its caption and its menu cursor: with unk976
+   set, picture 0x55, caption 9 and menu table 0xE; else picture 0x56, caption 10 and table 0xD. The cursor starts on
+   the last choice (unk901). Runs when the screen opens.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_005AF620(NetF2Work *w) {
     s32 i;
     NetWidget *t;
@@ -40,6 +45,7 @@ void func_005AF620(NetF2Work *w) {
     w->unk43D = -1;
     w->menuCursor = w->unk901;
     clear_overlay_callback_pool();
+    /* The table's widgets. */
     for (i = 0; i < 10; i++) {
         t = allocate_first_free_overlay_callback();
         if (t != NULL) {
@@ -57,6 +63,7 @@ void func_005AF620(NetF2Work *w) {
             t->y = d->y;
         }
     }
+    /* The caption and the cursor's menu, by unk976. */
     if ((t = allocate_first_free_overlay_callback()) != NULL) {
         t->inUse = 1;
         t->drawn = 1;
@@ -77,8 +84,11 @@ void func_005AF620(NetF2Work *w) {
     }
 }
 
-/* Builds the menu screen from D_005E8610 with its cursor (rows 0x1E or 0x1D when unk976).
-   File 2 only. */
+/* Builds a lobby menu screen from the table D_005E8610 (12 widgets, each with its channel), with its caption and menu
+   cursor: with unk976 set, picture 0x55, caption 7 and menu table 0x1E; else picture 0x56, caption 8 and table 0x1D.
+   Runs when the screen opens.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_005AF780(NetF2Work *w) {
     s32 i;
     NetWidget *t;
@@ -124,9 +134,14 @@ void func_005AF780(NetF2Work *w) {
     }
 }
 
-/* Widget task: greys the entry's picture, and shows picture 0x10A on the send entries while a kept line has text.
-   File 2 only. */
-/* match: the two ways into the line count; separate copies or early returns give other bytes */
+/* Widget task for a menu entry: greys its picture when the screen is busy (gNetFrontStep4) or the widget is on another
+   channel, and otherwise greys every entry but 0x107, 0x109 and 0x10A. The mail entry (0x109) shows picture 0x10A while
+   a kept mail is unread. Runs every frame while the menu is up.
+
+   match: the two ways into the line count; separate copies or early returns give other bytes
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_005AF8F0(NetWidget *w) {
     s32 i;
     s32 n;
@@ -158,8 +173,10 @@ void func_005AF8F0(NetWidget *w) {
     }
 }
 
-/* Builds the menu screen from D_005E8760, with the cursor at the first row.
-   File 2 only. */
+/* Builds a lobby menu screen from the table D_005E8760 (12 widgets; picture 0x67 gets index 1), with caption 13 and
+   menu table 0x1C, the cursor on the first row. Runs when the screen opens.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_005B00C0(NetF2Work *w) {
     s32 i;
     NetWidget *t;
@@ -176,7 +193,7 @@ void func_005B00C0(NetF2Work *w) {
             t->drawn = 1;
             t->pic = d->pic;
             if ((u16)t->pic == 0x67) {
-                t->unk3 = 1;
+                t->index = 1;
             }
             if (d->unk4 != 0) {
                 t->unk34 = d->unk4;
@@ -194,10 +211,13 @@ void func_005B00C0(NetF2Work *w) {
     enable_special_black_overlay_pass();
 }
 
-/* The room detail page's text: the page title with the room's number, the heading, the two name lines with the
-   names beside them, the entry line with the scenario and level (or the character's other name), and up to five
-   lines of the shown member's results.
-   File 2 only. */
+/* Widget task that draws the room detail page's text: the page title with the number of players, the heading, the two
+   name lines with the names beside them, the entry line with the scenario and level (or the character's other name),
+   and up to five lines of the shown member's results, then the chat rows. Runs every frame while the page is up; step 2
+   removes it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomDetail_DrawText(NetWidget *w) {
     char buf[128];
     NetListLine *line;
@@ -210,9 +230,11 @@ void RoomDetail_DrawText(NetWidget *w) {
 
     switch (w->step) {
     case 0:
+        /* Step 0: hidden at first; runs on into step 1. */
         w->step++;
         w->drawn = 0;
     case 1:
+        /* Step 1, every frame: the texts. */
         line = D_005DC728[1];
         ui_draw_set_size(line[0].size);
         ui_draw_set_color((s8)line[0].unk2);
@@ -230,6 +252,7 @@ void RoomDetail_DrawText(NetWidget *w) {
         draw_lobby_text(line[3].x, line[3].y, 0, line[3].text);
         ui_draw_set_color(0x11);
         draw_lobby_text(line[3].x + 0x1E, line[3].y, 0, D_00631B04);
+        /* The entry line: a scenario and its level, or a character's other name. */
         info = (NetMiniData *)(D_00313814[0] + NET_MEM_SHOWN_INFO);
         ui_draw_set_color(0);
         sprintf(buf, f2_D_005F9080, line[4].text);
@@ -247,6 +270,7 @@ void RoomDetail_DrawText(NetWidget *w) {
             }
         }
         ui_draw_set_size(0x10);
+        /* The member's results, five lines 20 dots apart. */
         p = (NetPlayerRec *)(D_00313814[0] + NET_MEM_SHOWN_REC);
         if (p->unk3 != 0) {
             for (i = 0; i < 5; i++) {
@@ -264,8 +288,11 @@ void RoomDetail_DrawText(NetWidget *w) {
     }
 }
 
-/* Starts a list screen: sets its list widget up and makes the widgets of its first list.
-   File 2 only. */
+/* Starts a list screen: sets its list widget up and makes the widgets of its first list. Runs as screen 10's first
+   step; answers 1.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 FrontMenu_FirstStep(void *work, s8 *step) {
     step[0]++;
     step[4] = 0;
@@ -274,8 +301,10 @@ s32 FrontMenu_FirstStep(void *work, s8 *step) {
     return 1;
 }
 
-/* Goes to screen 10, at its first step.
-   File 2 only. */
+/* Goes to screen 10, at its first step. Runs when the player picks the plaza menu's fifth entry (plaza_menu_f2.c).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void MenuScreen_Open(NetF2Work *work) {
     work->unk0 = 0xA;
     work->unk1 = 0;

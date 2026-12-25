@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > effects > effect_on_floor_81_and_heights.c */
-/* Effects: the one on a floor of kind 0x81, and the heights kept for four enemies. */
+/* Effects on floors and in water: an effect on a floor of collision kind 0x81, the water splash a falling character
+   makes, and the height noted when a player starts to fall.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -14,9 +17,13 @@
 
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_f2.c. */
-/* Makes effect kind on the floor under pos when that floor is of kind 0x81; scale (when given)
-   becomes its velocity, with flag 4.
-   File 1 only. */
+/* Starts surface effect kind on the floor under pos, but only when that floor is of collision kind 0x81 (which
+   floors those are is not known yet). scale, when given, becomes the effect's size (its velocity words, used as a
+   size with flag 4). An enemy's animation event (Enemy_SpawnFloorEffectAtFrame) calls it.
+   @bug: the spawn gives NULL when the effect pool is full, and the size write does not test for it.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_SpawnSurfaceEffectOnFloor(u8 *pos, f32 *scale, s32 kind) {
     Vec3 p;
     u8 floor;
@@ -34,8 +41,11 @@ void Effect_SpawnSurfaceEffectOnFloor(u8 *pos, f32 *scale, s32 kind) {
     }
 }
 
-/* Keeps the height of a thing of kind 0 to 3 in the table of recorded heights.
-   Both games. */
+/* Notes the height a player (number 0 to 3) is at, in D_0070E4C0, as they start to fall; the water splash later
+   sizes itself from it. The fall steps call it (Actor_StepFall, Player_DropIntoWater).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_RecordHeight(Actor *t) {
     if (t->kind < 4) {
         D_0070E4C0[t->kind] = t->pos[1];
@@ -44,8 +54,14 @@ void Effect_RecordHeight(Actor *t) {
 
 #pragma push
 #pragma optimization_level 3
-/* Spawns scaled water-entry or wading surface effects at an actor's water height; match: built at -O3.
-   Both games. */
+/* Makes the splash you see and hear when a character falls into water or moves in it. which 1: a splash sound and
+   two splashes at the water's height, sized 1 to 2 times by how far they fell (each 100 game units of fall adds one
+   size); which 0x12: two ripples 110 game units ahead while the character stands in water. The fall steps and the
+   animation events (MotEvent_Effect) call it.
+   Name: worked out from what it does.
+   match: built at -O3, the compiler setting the original used here.
+   Games: Both games.
+   Versions: Japanese. */
 void Eff_SpawnWaterSplash(DrawObjFull *o, s32 which) {
     Vec3 p;
     f32 s;
@@ -55,6 +71,7 @@ void Eff_SpawnWaterSplash(DrawObjFull *o, s32 which) {
         return;
     }
     switch (which) {
+    /* falling in: the splash grows with the drop from the noted height */
     case 1:
         p.x = o->unk38[0];
         p.y = s = o->waterY;
@@ -78,6 +95,7 @@ void Eff_SpawnWaterSplash(DrawObjFull *o, s32 which) {
             e->velocity[0] = e->velocity[1] = e->velocity[2] = s;
         }
         break;
+    /* standing in water: two ripples ahead */
     case 0x12:
         if (o->inWater == 1) {
             p.x = o->unk38[0];
@@ -92,9 +110,12 @@ void Eff_SpawnWaterSplash(DrawObjFull *o, s32 which) {
 }
 #pragma pop
 
-/* Places an effect at a character's position, or at one of its model's joints, plus the offset turned by the
-   character's heading and raised by 3.
-   Both games. */
+/* Works out where an effect starts on a character: at the character, or at joint node of its model (0xFF: none),
+   plus an offset x, z turned the way the character faces, and 3 game units higher than out's height.
+   Eff_SpawnWaterSplash uses it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_GetSpawnPoint(f32 *out, Character *actor, s32 node, f32 x, f32 z) {
     Vec3 off = {0};
     u8 n;
@@ -103,7 +124,7 @@ void Effect_GetSpawnPoint(f32 *out, Character *actor, s32 node, f32 x, f32 z) {
         off.x = x;
         off.y = 0.0f;
         off.z = z;
-        Vec3_RotateAroundY(&off.x, actor->unk92);
+        Vec3_RotateAroundY(&off.x, actor->rot[1]);
     }
     n = node & 0xFF;
     if (n != 0xFF) {

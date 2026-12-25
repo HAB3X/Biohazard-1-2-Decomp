@@ -8,7 +8,10 @@ extern f32 D_00239DD8;
 void Actor_DieVisibleB(DrawObjFull *o);
 void Actor_DieVisible(DrawObjFull *o);
 void Char_StepStruck(DrawObjFull *o);
+#ifdef VERSION_F2
+/* File 2's knock-down: Char_KnockDown with a second argument. */
 void Char_KnockDownF2(DrawObjFull *o, s32 a);
+#endif
 void Actor_DieHiddenLoud(DrawObjFull *o);
 void Actor_DieHiddenLoudB(DrawObjFull *o);
 void Actor_DieHiddenLoudC(DrawObjFull *o);

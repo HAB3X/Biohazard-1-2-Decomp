@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsflsc_0_mwPlyGetSlFname.c */
 /* CRI Sofdec player: a file name by its place in the list.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsflsc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd.h"
 
@@ -11,7 +12,9 @@ char *MWSFLSC_GetStmFname(MwsfdPly *ply, int id);
 extern char D_00221FE0[];
 extern char D_00222010[];
 
-/* The name of the file at place no of the player's list; 0 when there is none.
+/* Gives the name of the file at a given place in a player's queue; 0 when there is none. An invalid player or a
+   negative place is reported. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsflsc.c mwPlyGetSlFname

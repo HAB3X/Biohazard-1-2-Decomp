@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BDEF90.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509_verify_cert.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDEF90.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -90,6 +91,12 @@ extern int internal_verify(X509_STORE_CTX *ctx);
 
 extern int X509_get_pubkey_parameters(EVP_PKEY *pkey, STACK *chain);
 
+/* Checks a certificate: builds the chain from it up through the certificates that signed it, first from those the
+   other side sent and then from the trusted store, until one that signed itself is reached; then checks every link.
+   This is the step that decides whether the game trusts the server. Out: 1 when the chain holds; 0 or less when not,
+   with the reason kept in the working record.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDEF90.c func_00BDEF90
 int X509_verify_cert(X509_STORE_CTX *ctx) {
     X509 *x;

@@ -1,6 +1,13 @@
 /* BOTH GAMES | engine > pictures and textures > vram_slots.c */
-/* GS memory slots for textures: the address-ordered slot list and choosing textures to evict.
-   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/vram_slots.c. */
+/* The graphics chip's memory (GS memory, 4 MB: 0x4000 units of 256 bytes) as a list of slots, one per texture (picture)
+   held there, kept in address order; and choosing which textures to throw out ("evict") to make room for a new one.
+   vram.c and vr01.c hold the rest of this.
+
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/vram_slots.c. The defines below give the donor's names to
+   symbols the game's lists name otherwise.
+
+   Games: Both games.
+   Versions: Japanese. */
 /* The donor's names for symbols the game's lists name otherwise. */
 #define VramSlot_Insert flPS2ChainVramWork
 #define gTexRecs flTexture
@@ -12,9 +19,12 @@
 #include "capcom/mem_util.h"
 #define VRAM_END 0x4000     /* GS memory, 256-byte blocks */
 
-/* VramSlot_Insert: graphics memory slot, insert.
-   Links slot into the slot list after pos (at the head when pos is NULL).
-   Both games. */
+/* VramSlot_Insert: Vram stands for graphics memory.
+   Links slot into the slot list just after pos, or at the front when pos is 0. Runs when a texture takes its place in
+   GS memory (vr01.c).
+   Name: from Monster Hunter 2's decomp (the game's symbol is flPS2ChainVramWork).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x0017EAA0
 // src: MH1 0x0018B550
 void VramSlot_Insert(VramSlot *pos, VramSlot *slot) {
@@ -36,16 +46,18 @@ void VramSlot_Insert(VramSlot *pos, VramSlot *slot) {
     }
 }
 
-/*
- * The slot from which texRec can take GS memory by evicting the textures
- * there that are not among the handleCount handles (pass 0: only textures
- * drawn on demand, TEX_MODE_DEFERRED or TEX_MODE_ON_DEMAND; pass 1: any).
- * The slot must start at an address aligned for texRec. Returns NULL when
- * there are no slots, 1 when texRec fits after the last one, -1 when
- * nothing can be evicted. Each goto leaves the checks, loops included,
- * for the next slot.
- * Both games.
- */
+/* Finds where texture texRec can go by throwing out the textures already there. Runs when a texture must be loaded into
+   GS memory (flPS2ReloadTexture, flRetrieveTextureInfo). Answers the first slot to throw out from; 1 when texRec fits
+   after the last slot with nothing thrown out; -1 when nothing can be thrown out; 0 when GS memory holds no textures.
+
+   A slot can be thrown out only when it holds none of the handleCount textures in handles (the ones needed now) and, on
+   the first pass, only when its texture is drawn on demand (TEX_MODE_DEFERRED or TEX_MODE_ON_DEMAND);
+   the second pass takes any texture. The run of slots must start at an address lined up for texRec
+   and be long enough for it. Each goto leaves the checks, loops included, for the next slot.
+   Name: from Monster Hunter 2's decomp.
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x0017F040
 VramSlot *VramSlot_FindVictim(TexRec *texRec, u32 *handles, s32 handleCount) {
     VramSlot *runSlot;
@@ -62,6 +74,7 @@ VramSlot *VramSlot_FindVictim(TexRec *texRec, u32 *handles, s32 handleCount) {
         if (slot == NULL) {
             return NULL;
         }
+        /* Try a run of slots starting at each slot in turn. */
         do {
             if (pass == 0 && slot->mode != TEX_MODE_DEFERRED && slot->mode != TEX_MODE_ON_DEMAND) {
                 goto next;
@@ -75,10 +88,13 @@ VramSlot *VramSlot_FindVictim(TexRec *texRec, u32 *handles, s32 handleCount) {
                     goto next;
                 }
             }
+            /* The run must start on an address lined up for the new texture. */
             alignedAddr = ~(texRec->align - 1) & (slot->addr + (texRec->align - 1));
             if (slot->addr != alignedAddr) {
                 goto next;
             }
+            /* Take the following slots until the run is long enough (or GS memory ends); each must be one that may go.
+               */
             runSlot = slot->next;
             if (runSlot == NULL) {
                 if (VRAM_END - alignedAddr < texRec->blocks) {
@@ -110,13 +126,16 @@ VramSlot *VramSlot_FindVictim(TexRec *texRec, u32 *handles, s32 handleCount) {
                 }
             }
             return first;
+        /* This slot cannot start the run: try the next one. */
         next:
             last = slot;
             slot = slot->next;
         } while (slot != NULL);
+        /* No run found: does it fit after the last slot? */
         if (VRAM_END - (last->addr + last->blocks) >= texRec->blocks) {
             return (VramSlot *)1;
         }
+        /* Second pass done: nothing can go. */
         if (pass != 0) {
             break;
         }

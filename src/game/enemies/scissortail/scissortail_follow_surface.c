@@ -1,6 +1,12 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > enemies > scissortail > scissortail_follow_surface.c */
-/* The scissortail going round the edges of the surface it clings to. */
+/* The scissortail going round the edges of the surface it clings to.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "gamedecl.h"
 #include "scissortail.h"
@@ -15,8 +21,10 @@
 #define TURN_STEP 15
 #endif
 
-/* Remembers what the scissortail was doing and starts turning onto another surface, at the given sub-step.
-   Both games. */
+/* Remembers what the scissortail was doing and starts turning onto another surface, at the given piece.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 static inline void start_surface_turn(Thing *t, s32 step) {
     ScissortailWork *v = (ScissortailWork *)t;
 
@@ -31,7 +39,11 @@ static inline void start_surface_turn(Thing *t, s32 step) {
 /* Follows the surface the scissortail clings to round a corner, or goes back to the last place that held it. When it
    meets the corner at a slant it turns by an eighth first, if there is room on that side.
    Both games. */
-/* match: `goto align` as in GiantSpider_FollowSurfaceEdge: the probes share one end. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: `goto align` as in
+   GiantSpider_FollowSurfaceEdge: the probes share one end.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Scissortail_FollowSurfaceEdge(Thing *t) {
     ScissortailWork *v = (ScissortailWork *)t;
     s32 kind;

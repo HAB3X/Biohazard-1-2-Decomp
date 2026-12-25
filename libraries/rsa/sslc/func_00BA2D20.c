@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA2D20.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BIO_write.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA2D20.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -28,6 +29,10 @@ typedef struct bio_st {
 
 extern long BIO_ctrl(BIO *, int, long, void *);
 
+/* Writes to a data channel, through the kind's own function, telling any watcher function before and after. Out: the
+   bytes written; 0 or -1 when nothing went; -2 when the channel cannot write or is not set up.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA2D20.c func_00BA2D20
 int BIO_write(BIO *b, char *in, int inl) {
     int i;

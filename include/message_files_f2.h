@@ -47,8 +47,8 @@ void *memset(void *p, s32 c, u32 n);
 
 void load_item_message_files(s32 which);
 s32 Item_ReservePictureBuffers(void);
-void Map_CopySavedFile(void *file);
-void Window_SetSpeakerTextF2(ShownMessage *msg, char *src);
+void Map_CopySavedFile();
+void Window_SetSpeakerTextF2();
 s32 Menu_GetOpenPageNumber(void);
 s32 FileReader_Open(s32 n);
 

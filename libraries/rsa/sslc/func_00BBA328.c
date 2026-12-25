@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BBA328.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: EVP_PKEY_save_parameters.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA328.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -14,6 +15,10 @@ typedef struct {
     /* 0x10 */ s32 save_parameters;
 } EvpPkey;
 
+/* Sets whether a DSA key writes its shared numbers out with its public key (a negative mode only asks). Out: the
+   earlier setting; 0 for other kinds of key.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBA328.c func_00BBA328
 s32 EVP_PKEY_save_parameters(void *pkey, s32 mode) {
     s32 previous;

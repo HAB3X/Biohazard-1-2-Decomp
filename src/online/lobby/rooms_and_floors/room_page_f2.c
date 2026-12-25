@@ -1,6 +1,12 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > room_page_f2.c */
-/* NETWK.BIN, File 2: pages of the screens inside a plaza: the plaza menu's runner and its first row (entering a lobby),
-   the lobby page with the four slots' players, and the member page. */
+/* NETWK.BIN, File 2: pages of the screens inside a plaza (an online area that holds lobbies): the plaza menu's runner
+   and its first row (entering a lobby), the room page with the four slots' players, and the member page. Words: the
+   "answer" functions are called back when the lobby server answers a request; each first checks that the screen still
+   waits for that request (gNetFrontAwaitedRequest) and that the front end has not moved to screen 6. A "widget" is one
+   thing drawn on the screen with its own small task (NetWidget), run every frame. Positions are in screen pixels; times
+   in frames.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "netwk_f2.h"
 #include "netwk_widget.h"
@@ -25,8 +31,10 @@ void MemberList_FillFromChat(NetF2Work *);
 void Room_SubpageDispatcher(NetF2Work *w);
 void RoomSlots_TakePlayers(NetResult res);
 
-/* Goes back to the plaza menu and closes the message box.
-   File 2 only. */
+/* Goes back to the plaza menu (screen step 3) and closes modal box 0x4C; how 0 goes back to its sub-step 2, any other
+   how to its start. The game runs it when a page inside the plaza closes. Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void PlazaMenu_Return(NetF2Work *work, s32 how) {
     work->unk1 = 0;
     work->step = 3;
@@ -42,8 +50,11 @@ void PlazaMenu_Return(NetF2Work *work, s32 how) {
     work->unk45B = 2;
 }
 
-/* Runs one frame of the menu inside a plaza (choose a lobby, mail, friends, players, search): the step it is on.
-   File 2 only. */
+/* Runs the menu inside a plaza (choose a lobby, mail, friends, players, search), a frame at a time: 0 enter, 1 choose,
+   2 act on the choice, 3 the front end's first step, 4 enter the first lobby. Runs every frame while the plaza menu is
+   up. Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void PlazaMenu_Run(NetF2Work *w) {
     w->unk45A = 1;
     switch (w->step) {
@@ -65,16 +76,22 @@ void PlazaMenu_Run(NetF2Work *w) {
     }
 }
 
-/* Does nothing.
-   File 2 only. */
+/* The answer callback of the plaza's request for its players (cnLBS_Read_PlazaJoinUser, plaza_select_f2.c): it does
+   nothing with the answer. Name: worked out from what it does.
+   Runs when the server answers that request.
+   Games: File 2 only.
+   Versions: Japanese. */
 void unused_screen_check(void) {
     if (gNetFront[0] == 6) {
         return;
     }
 }
 
-/* Takes the server's answer to entering the plaza and lobby levels.
-   File 2 only. */
+/* Takes the server's answer to entering the plaza and lobby levels (request 8): goes on to the next sub-step, with
+   unk98F 1 on success, 2 on failure. Name: worked out from what it does.
+   Runs when the server answers.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Levels_TakeEnterAnswer(NetResult res) {
     NetF2Work *w = (NetF2Work *)gNetFront;
 
@@ -89,8 +106,10 @@ void Levels_TakeEnterAnswer(NetResult res) {
     }
 }
 
-/* Menu row 0: asks the server to enter the first lobby and waits.
-   File 2 only. */
+/* Menu row 0: asks the server to enter the first lobby of floor 1 (request 5) and waits for the answer. Runs every
+   frame while it waits. Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void PlazaMenu_StepEnterFirstLobby(NetFrontWork *w) {
     switch (w->step2) {
     case 0:
@@ -105,8 +124,11 @@ void PlazaMenu_StepEnterFirstLobby(NetFrontWork *w) {
     }
 }
 
-/* Takes the server's answer to entering a lobby: opens its room list, or stays on the menu.
-   File 2 only. */
+/* Takes the server's answer to entering a lobby (request 5): success opens its room list; failure goes back to the
+   menu's start and closes modal box 0x4C. Name: worked out from what it does.
+   Runs when the server answers.
+   Games: File 2 only.
+   Versions: Japanese. */
 void PlazaMenu_TakeLobbyEntryAnswer(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == 5) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -122,16 +144,19 @@ void PlazaMenu_TakeLobbyEntryAnswer(NetResult res) {
     }
 }
 
-/* Widget callback: sets up the left or right panel (byte 3).
-   File 2 only. */
+/* Widget task: places the left (index 0) or right panel (pictures 0x10B and 0x10C) at x 24 or 128, y 320; the left one
+   shows only on floor 0. Runs every frame while the panels are up. Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Panel_Setup(NetWidget *w) {
     switch (w->step) {
     case 0:
+        /* Step 0: switch it on, then go straight on to step 1. */
         w->step++;
         w->inUse = 1;
         w->drawn = 1;
     case 1:
-        if (w->unk3 == 0) {
+        if (w->index == 0) {
             if (gLobbyFloor[0] != 0) {
                 w->drawn = 0;
             } else {
@@ -141,14 +166,20 @@ void Panel_Setup(NetWidget *w) {
         } else {
             w->pic = 0x10C;
         }
-        w->x = w->unk3 * 0x68 + 0x18;
+        w->x = w->index * 0x68 + 0x18;
         w->y = 0x140;
         break;
     }
 }
 
-/* Takes the server's answer to entering the match: goes on, or shows the failure.
-   File 2 only. */
+/* Takes the server's answer to entering the match (request 0x14): success goes on to the next sub-step; failure shows
+   screen mode 4. Name: worked out from what it does.
+
+   match: goes on, or shows the failure.
+
+   Runs when the server answers.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Match_TakeEntryAnswer(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == 0x14) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -160,9 +191,11 @@ void Match_TakeEntryAnswer(NetResult res) {
     }
 }
 
-/* Runs the room screen, unless FrontEnd_HandleRequests started something: its sub-page, the member page or the user
-   search, then sends the match data when it is due.
-   File 2 only. */
+/* Runs the room screen, a frame at a time, unless FrontEnd_HandleRequests started something: its sub-page (0), the
+   member page (1) or the user search (2). Then it sends the match data when it is due (the s16 at 0x43A is not 0). Runs
+   every frame while the player is in a room. Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomScreen_Run(NetF2Work *w) {
     if (FrontEnd_HandleRequests(w) == 0) {
         switch ((s8)w->unk1) {
@@ -184,8 +217,11 @@ void RoomScreen_Run(NetF2Work *w) {
     }
 }
 
-/* Runs the part of the room page it is on.
-   File 2 only. */
+/* Runs the part of the room page it is on: 0 ask for the timing, 1 ask for the members, 2 fill in the player's own
+   record, 3 the member screen, 4 func_005B3B30. Runs every frame while the room page is up. Name: worked out from what
+   it does (first given by the PAL server project's labels).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Room_SubpageDispatcher(NetF2Work *w) {
     switch (w->step) {
     case 0:
@@ -206,8 +242,10 @@ void Room_SubpageDispatcher(NetF2Work *w) {
     }
 }
 
-/* The room page's second part: asks for the four slots' players, waits 16 frames and goes on to the next part.
-   File 2 only. */
+/* The room page's second part: asks for the four slots' players and the player count, waits 16 frames and goes on to
+   the next part. Runs every frame while it waits. Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomPage_StepAskMembers(NetF2Work *w) {
     switch (w->step2) {
     case 0:
@@ -229,8 +267,12 @@ void RoomPage_StepAskMembers(NetF2Work *w) {
     }
 }
 
-/* Takes the server's list of the four slots' players and fills in their name rows.
-   File 2 only. */
+/* Takes the server's list of the four slots' players: clears the member list (0xEA0 bytes), then for each slot reads
+   the member and copies their name into the slot's row (0x820 bytes a row); a row with a name is marked in use. The
+   answer to RoomPage_StepAskMembers's request. Name: worked out from what it does.
+   Runs when the server answers.
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomSlots_TakePlayers(NetResult res) {
     s32 i;
     u8 *row;
@@ -256,8 +298,12 @@ void RoomSlots_TakePlayers(NetResult res) {
     }
 }
 
-/* Places the member list's cursor mark and sizes its scroll bar.
-   File 2 only. */
+/* Widget task: places the member list's cursor mark (channel 0) or its scroll bar (any other channel), from D_0024AA10.
+   The bar is 160 pixels long when the list fits (under 10 lines), else 160 times 9 over the line count (at least 2),
+   and moves down 188 pixels less its length over the lines past the ninth. Runs every frame while the list is up. Name:
+   worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomSlots_DrawMark(NetWidget *w) {
     s32 count;
     s32 over;
@@ -285,17 +331,21 @@ void RoomSlots_DrawMark(NetWidget *w) {
     }
 }
 
-/* Widget callback: picks the label for the picked room's scenario or rule, and where it goes.
-   File 2 only. */
+/* Widget task: picks the label picture for the chosen room's scenario (from f2_D_005E88B0, by scenario and sub) or rule
+   (picture 0xCD), and its place (x 49 to 62, y 229). Runs every frame while the room's details show. Name: worked out
+   from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomIcon_SetLabel(NetWidget *w) {
     NetMiniData *s = (NetMiniData *)(gScreenWorkMem[0] + 0xC9180);
     s16 msg;
 
     switch (w->step) {
     case 0:
+        /* Step 0: switch it on, then go straight on to step 1. */
         w->step++;
         w->drawn = 1;
-        w->unk3 = 0;
+        w->index = 0;
     case 1:
         if (s->kind == 0) {
             msg = f2_D_005E88B0[s->sub + s->id * 5];
@@ -333,8 +383,10 @@ void RoomIcon_SetLabel(NetWidget *w) {
     }
 }
 
-/* Makes the member page the screen's page.
-   File 2 only. */
+/* Makes the member page the screen's page, from its first step. Name: worked out from what it does.
+   Runs when the player picks the member page on the pop-up menu.
+   Games: File 2 only.
+   Versions: Japanese. */
 void MemberPage_Open(NetF2Work *work) {
     work->unk1 = 1;
     work->step = 0;
@@ -343,8 +395,11 @@ void MemberPage_Open(NetF2Work *work) {
     work->step4 = 0;
 }
 
-/* Runs the member page; when it closes, goes back to the page it was opened from.
-   File 2 only. */
+/* Runs the member page: step 0 fills the list from the chat's members; step 1 runs it until it closes, then goes back
+   to the page it came from (the room's step 3 from screen 0xC, the plaza's sub-step 6 from screen 4, else step 4 or 0).
+   Runs every frame while the member page is up. Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void MemberPage_Run(NetF2Work *w) {
     switch (w->step) {
     case 0:
@@ -383,9 +438,14 @@ void MemberPage_Run(NetF2Work *w) {
     }
 }
 
-/* Takes one off the tries left; when the plaza has changed, takes that plaza's tries first.
-   File 2 only. */
-/* match: D_003131A0 is read as (u8) of an s8 array; with a u8 array mwcc keeps the first load */
+/* Takes one off the tries left to enter a limited lobby (D_003131A0[1]); when the lobby's limit (D_0062E6D4) has
+   changed, it first takes that lobby's limit and tries. The game runs it when a match starts from the lobby
+   (start_game_from_lobby). Name: worked out from what it does.
+
+   match: D_003131A0 is read as (u8) of an s8 array; with a u8 array mwcc keeps the first load
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void use_one_try(void) {
     if (D_0062E6D4[0] != 0) {
         if ((u8)D_003131A0[0] != (D_0062E6D4[0] & 0xFF)) {

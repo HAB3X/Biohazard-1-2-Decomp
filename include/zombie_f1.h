@@ -48,7 +48,7 @@ extern ZombieShortVec *D_006E4E60[];
 extern Vec3 D_006E5548;
 extern f32 gEnemySpeeds[][3];
 extern u32 gEventFlags[];
-extern s16 D_006E5650[];
+extern s16 gZombieWaitTimes[]; /* frames a zombie waits or walks in, by its room record's row */
 extern EnemySet gEnemySets[];
 extern EnemySetWaitRow D_0071A06E[];
 
@@ -67,21 +67,21 @@ void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 start);
 void Enemy_UpdateChaseGoal(Thing *t, s32 a);
 void Enemy_SetEventCode(Thing *t, s32 a);
 /* match: empty parameter list preserves C89 s16 sign-extension while agreeing with collision.c. */
-s32 probe_rotated_offset_against_grid();
+s32 Coll_DoorLockAhead();
 u16 random_number(s32 n);
 /* match: empty parameter list passes the third zero argument ignored by sebank.c while agreeing with its definition. */
 void request_spatial_actor_sound_bank12();
 s32 Char_FindPosePlace(u8 id, Character *t, f32 *pos, s32 *yaw, s32 mode);
 void Enemy_EndAction(Thing *t);
-void sample_two_actor_joint_surface_heights_and_approach_incline_angles_candidate();
+void Zombie_AlignPoseToSlope();
 void Enemy_EnterAction(
     Thing *t, s32 act, s32 step);
 s32 Zombie_ChooseActionByTargetHeight(Thing *t);
 void Zombie_ChooseGoToTargetStep(Thing *t);
-s32 Enemy_HasNoHealthAndSetFlagged(Thing *t);
+s32 Zombie_IsDeadToRespawn(Thing *t);
 s32 Zombie_CanChaseTarget(Thing *t);
 void Actor_RotateVector(Thing *t, f32 *in, f32 *out);
-s32 Enemy_TakeCandidateTarget(Thing *t);
+s32 Enemy_TakeTouchedAsTarget(Thing *t);
 s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 void Enemy_TurnTowardPoint(Thing *t, f32 *pos, s16 step);
 s32 read_zone_link_endpoint(u8 id, u8 *a, u8 *b, u8 *c);

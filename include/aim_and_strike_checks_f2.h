@@ -39,7 +39,7 @@ extern f32 D_00717600[];
 
 s32 Actor_IsTargetGoneOrDisabled();
 s16 Char_GetHeldWeaponKind(DrawObjFull *o);
-u16 Player_GetStickHeading();
+s16 Player_GetStickHeading();
 void *Actor_FindByNumber(u8 id);
 s32 Char_TakeOutItem();
 void Player_UpdateGunElevation();

@@ -78,59 +78,6 @@ void Effect_HitOnRandomBodyPart(ActorF2 *o) {
     }
 }
 
-/* Spawns the effect of a row of a table at a spot, some with a tint or a random size, and tells the sound where it was.
-   File 2 only. */
-void Effect_SpawnTableHitWithSound(DrawObjFull *o, Mat44 *m, Vec3 *ofs, s32 row) {
-    Vec3 at;
-    Obj250L *e;
-    u16 mask;
-    s32 kind;
-
-    ClearBytes(&at, 12);
-    if (row >= 72) {
-        return;
-    }
-    kind = D_006D7BD0[row][0];
-    mask = gEffectMasks[kind];
-    switch (kind) {
-    case -1:
-        return;
-    case 47:
-        ofs->x += (random_number(1) & 0x3F) - 32.0f;
-        ofs->z += (random_number(1) & 0x3F) - 32.0f;
-        e = Effect_Spawn(m, ofs, mask, (s8)kind, 0, 0x1A193, Effect_UpdateSimple);
-        if (e != NULL) {
-            ((EffectSize *)e)->x = ((EffectSize *)e)->y = ((EffectSize *)e)->z =
-                1.0f + ((random_number(1) & 0x1F) - 16) / 100.0f;
-            e->unk23E = 4;
-        }
-        break;
-    case 48:
-        e = Effect_SpawnStandard(m, ofs, D_006DE4B7[0], 0x37, 0, 0x1A193);
-        if (e != NULL) {
-            Effect_SetDefaultTint(e);
-        }
-    case 46:
-    default:
-        e = Effect_SpawnStandard(m, ofs, mask, (s8)kind, 0, 0x1A193);
-        break;
-    }
-    if (e != NULL) {
-        Effect_SetDefaultTint(e);
-    }
-    if (m != NULL) {
-        at.x = m->m[3][0];
-        at.y = m->m[3][1];
-        at.z = m->m[3][2];
-    }
-    if (ofs != NULL) {
-        at.x += ofs->x;
-        at.y += ofs->y;
-        at.z += ofs->z;
-    }
-    request_bank8_sound_at_pos(o->kind, &at, 0x13);
-}
-
 /* Splashes at five bones of an enemy whenever one goes into the water, or moves fast in it, but not more often than
    every half second.
    File 2 only. */

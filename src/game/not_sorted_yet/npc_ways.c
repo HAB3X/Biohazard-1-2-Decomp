@@ -1,7 +1,10 @@
 /* BOTH GAMES | game > not sorted yet > npc_ways.c */
-/* The ways an NPC follows (way 2 and ways 6 to 15; Npc_StepWay in collision_and_npc_movement.c picks one by its
-   number): run to a point, use a zone, back away, aim, fire, lower the gun, turn to a facing. Each runs a character
-   step until the NPC is near enough, then ends the way. */
+/* The ways a computer-run character (an NPC) moves: way 2 and ways 3 to 15 (Npc_StepWay in
+   collision_and_npc_movement.c picks one by the character's way number every frame): run to a point, use a zone,
+   back away, aim, fire, lower the gun, turn to a facing. Each runs a character step until the character is near
+   enough, then ends the way.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -44,7 +47,7 @@
 #include "npc_ways_decls.h"
 
 void Char_RunSecondaryAction(DrawObjFull *o);
-void select_resource_use_action_from_quantity_class_template_and_character_flags(DrawObjFull *o);
+s32 Item_SelectUseAction(DrawObjFull *o);
 s32 Npc_ClassifyTargetYaw(DrawObjFull *o, s16 ang, s16 w);
 u8 Char_GetStepToward(DrawObjFull *o, f32 *to, s16 tol);
 void Char_TurnToward(DrawObjFull *o, s32 a);
@@ -53,7 +56,8 @@ void *Actor_FindByNumber(u8 id);
 void get_angles_between_bones(DrawObjFull *o, u16 bone, DrawObjFull *p, u16 pbone, s16 *ang);
 
 /* The character o aims at, or NULL.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline DrawObjFull *Char_GetAimTarget(DrawObjFull *o) {
     DrawObjFull *target = NULL;
 
@@ -63,8 +67,10 @@ static inline DrawObjFull *Char_GetAimTarget(DrawObjFull *o) {
     return target;
 }
 
-/* Turns the character's gun elevation toward its aim target, within +-0x2000.
-   File 2 only. */
+/* Tilts the character's gun up or down toward its aim target, at most 0x2000 (an eighth of a full turn, 0x10000)
+   either way.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline void Char_LeanToAim(DrawObjFull *o) {
     s16 ang[4];
     DrawObjFull *target;
@@ -87,8 +93,11 @@ static inline void Char_LeanToAim(DrawObjFull *o) {
 #endif
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_f2.c. */
-/* Way 2: turns the character toward its point, then runs to it (step 6) until it is within 20 units.
-   File 1 only. */
+/* Way 2: turns the character toward its point, then runs to it (step 6) until it is within 20 game units. Runs every
+   frame while a computer-run character moves by way 2 (Npc_StepWay picks it).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Npc_WayRunTo(DrawObjFull *o) {
     u8 before = o->act[1];
 
@@ -153,8 +162,11 @@ void Npc_WayRunTo(DrawObjFull *o) {
     }
 }
 
-/* Steps the actor toward its goal in substate 0xF until it is within 50 units, then holds.
-   Both games. */
+/* Ways 3 and 4: runs the character's step 0xF toward its goal until it is within 50 game units, then holds. Runs
+   every frame while a computer-run character moves by way 3 or 4 (Npc_StepWay picks it).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void run_step_0f_until_within_50(DrawObjFull *o) {
     switch (o->wayStep) {
     case 0:
@@ -181,8 +193,11 @@ void run_step_0f_until_within_50(DrawObjFull *o) {
     }
 }
 
-/* Steps the actor toward its goal in substate 0x10 until it is within 50 units, then holds.
-   Both games. */
+/* Way 5: runs the character's step 0x10 toward its goal until it is within 50 game units, then holds. Runs every
+   frame while a computer-run character moves by way 5 (Npc_StepWay picks it).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void run_step_10_until_within_50(DrawObjFull *o) {
     switch (o->wayStep) {
     case 0:
@@ -209,9 +224,11 @@ void run_step_10_until_within_50(DrawObjFull *o) {
     }
 }
 
-/* Way 6: uses the zone the character stands in (Char_DoZoneAction), then runs its step until it is back in step 0
-   or in step 0x34.
-   Both games. */
+/* Way 6: uses the zone the character stands in (Char_DoZoneAction), then runs its step until it is back at step 0 or
+   at step 0x34. Runs every frame while a computer-run character moves by way 6 (Npc_StepWay picks it).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void Npc_WayUseZone(DrawObjFull *o) {
     switch (o->wayStep) {
     case 0:
@@ -237,8 +254,11 @@ void Npc_WayUseZone(DrawObjFull *o) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_f2.c. */
-/* Way 7: turns the character's back to its point, then backs away to it (step 9) until it is within 20 units.
-   File 1 only. */
+/* Way 7: turns the character's back to its point, then backs away to it (step 9) until it is within 20 game units.
+   Runs every frame while a computer-run character moves by way 7 (Npc_StepWay picks it).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Npc_WayBackAwayTo(DrawObjFull *o) {
     u8 before = o->act[1];
 
@@ -315,8 +335,11 @@ void Npc_WayBackAwayTo(DrawObjFull *o) {
     }
 }
 
-/* Way 8: puts the character in action 1, step 0x48 or 0x49 (by a flag), then runs its after-step.
-   Both games. */
+/* Way 8: puts the character in action 1, step 0x48 or 0x49 (by a flag), then runs that step. Runs every frame while
+   a computer-run character moves by way 8 (Npc_StepWay picks it).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void Npc_WayStep48Or49(DrawObjFull *o) {
     switch (o->wayStep) {
     case 0:
@@ -331,13 +354,13 @@ void Npc_WayStep48Or49(DrawObjFull *o) {
             o->act[1] = 0x48;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
         } else {
             o->act[0] = 1;
             o->act[1] = 0x49;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
         }
     case 2:
         Char_RunSecondaryAction(o);
@@ -348,8 +371,11 @@ void Npc_WayStep48Or49(DrawObjFull *o) {
     }
 }
 
-/* Way 9: raises the gun (from action 1 to aiming, action 2) and runs the aim's after-step once.
-   Both games. */
+/* Way 9: raises the gun (from action 1 to aiming, action 2) and runs the aim's step once. Runs every frame while a
+   computer-run character moves by way 9 (Npc_StepWay picks it).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void Npc_WayStartAiming(DrawObjFull *o) {
     switch (o->wayStep) {
     case 0:
@@ -362,7 +388,7 @@ void Npc_WayStartAiming(DrawObjFull *o) {
                 o->act[1] = 0;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
             } else {
                 o->wayStep = 3;
             }
@@ -376,9 +402,12 @@ void Npc_WayStartAiming(DrawObjFull *o) {
     }
 }
 
-/* Way 10: aims (action 2) if the character is not aiming yet, fires once (the shot the fire button would start),
-   and ends the way when the shot is over.
-   Both games. */
+/* Way 10: aims (action 2) when the character is not aiming yet, fires once (the shot the fire button would start),
+   and ends the way when the shot is over. Runs every frame while a computer-run character moves by way 10
+   (Npc_StepWay picks it).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void Npc_WayAimAndFire(DrawObjFull *o) {
     switch (o->wayStep) {
     case 0:
@@ -386,14 +415,14 @@ void Npc_WayAimAndFire(DrawObjFull *o) {
     case 1:
         o->wayStep++;
         if (o->act[0] == 2) {
-            select_resource_use_action_from_quantity_class_template_and_character_flags(o);
+            Item_SelectUseAction(o);
             o->wayStep = 3;
         } else if (o->act[0] == 1) {
             o->act[0] = 2;
             o->act[1] = 0;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
         } else {
             o->wayStep = 5;
         }
@@ -401,7 +430,7 @@ void Npc_WayAimAndFire(DrawObjFull *o) {
     case 2:
         Char_RunSecondaryAction(o);
         if (o->act[1] == 1) {
-            select_resource_use_action_from_quantity_class_template_and_character_flags(o);
+            Item_SelectUseAction(o);
             o->wayStep++;
         }
         break;
@@ -419,8 +448,11 @@ void Npc_WayAimAndFire(DrawObjFull *o) {
     }
 }
 
-/* Way 11: lowers the gun (aiming, action 2, step 7) and runs it until the character is back in action 1.
-   Both games. */
+/* Way 11: lowers the gun (aiming, action 2, step 7) and runs that until the character is back in action 1. Runs
+   every frame while a computer-run character moves by way 11 (Npc_StepWay picks it).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void Npc_WayLowerGun(DrawObjFull *o) {
     switch (o->wayStep) {
     case 0:
@@ -432,7 +464,7 @@ void Npc_WayLowerGun(DrawObjFull *o) {
             o->act[1] = 7;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
         } else {
             o->wayStep = 4;
         }
@@ -451,9 +483,12 @@ void Npc_WayLowerGun(DrawObjFull *o) {
     }
 }
 
-/* Ways 12 and 14: aims and fires at the target as many times as the count at 0x113C says, then lowers the gun
-   (step 7); File 2 also keeps the gun turned toward the target.
-   Both games. */
+/* Ways 12 and 14: aims and fires at the target as many times as the count at 0x113C says, then lowers the gun (step
+   7). Runs every frame while a computer-run character moves by way 12 or 14 (Npc_StepWay picks it).
+   Name: worked out from what it does (first given by a fan's label list).
+   How the games differ: File 2 also keeps the gun tilted toward the target (Char_LeanToAim).
+   Games: Both games.
+   Versions: Japanese. */
 void Npc_WayFireRepeatedly(DrawObjFull *o) {
 #ifdef VERSION_F2
     DrawObjFull *target;
@@ -467,21 +502,21 @@ void Npc_WayFireRepeatedly(DrawObjFull *o) {
         if (o->act[0] == 2) {
             o->unk24 = Char_PickAimTarget(o);
             if (o->act[1] == 1) {
-                select_resource_use_action_from_quantity_class_template_and_character_flags(o);
+                Item_SelectUseAction(o);
                 o->wayStep = 3;
             } else {
                 o->act[0] = 2;
                 o->act[1] = 0;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
             }
         } else if (o->act[0] == 1) {
             o->act[0] = 2;
             o->act[1] = 0;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
         } else {
             o->wayStep = 7;
         }
@@ -491,12 +526,12 @@ void Npc_WayFireRepeatedly(DrawObjFull *o) {
         Char_LeanToAim(o);
         target = Actor_FindByNumber(o->unkCDC);
         if (target != NULL) {
-            o->unk92 = Geom_HeadingTo(o->pos, target->pos);
+            o->rot[1] = Geom_HeadingTo(o->pos, target->pos);
         }
 #endif
         Char_RunSecondaryAction(o);
         if (o->act[1] == 1) {
-            select_resource_use_action_from_quantity_class_template_and_character_flags(o);
+            Item_SelectUseAction(o);
             o->wayStep++;
         }
         break;
@@ -517,7 +552,7 @@ void Npc_WayFireRepeatedly(DrawObjFull *o) {
     case 4:
         Char_RunSecondaryAction(o);
         if (--((Npc *)o)->unk113C != 0) {
-            select_resource_use_action_from_quantity_class_template_and_character_flags(o);
+            Item_SelectUseAction(o);
             o->wayStep = 3;
             o->unk24 = Char_PickAimTarget(o);
 #ifdef VERSION_F2
@@ -529,7 +564,7 @@ void Npc_WayFireRepeatedly(DrawObjFull *o) {
             o->act[1] = 7;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
         }
         break;
     case 5:
@@ -553,8 +588,11 @@ void Npc_WayFireRepeatedly(DrawObjFull *o) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_f2.c. */
-/* Way 13: turns the character to the facing it is given, then stands and ends the way.
-   File 1 only. */
+/* Way 13: turns the character to the facing it is given, then stands and ends the way. Runs every frame while a
+   computer-run character moves by way 13 (Npc_StepWay picks it).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Npc_WayTurnToFacing(DrawObjFull *o) {
     u8 before = o->act[1];
 
@@ -616,8 +654,11 @@ void Npc_WayTurnToFacing(DrawObjFull *o) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_f2.c. */
-/* Way 15: turns the character to the facing it is given, then runs on (step 6) while it turns toward its point.
-   File 1 only. */
+/* Way 15: turns the character to the facing it is given, then runs on (step 6) while it turns toward its point. Runs
+   every frame while a computer-run character moves by way 15 (Npc_StepWay picks it).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Npc_WayTurnThenRun(DrawObjFull *o) {
     u8 before = o->act[1];
 

@@ -4,11 +4,15 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data.
+   Words used here: a vector unit (VU0, VU1) is one of two small maths processors beside the main one; a VIF is the
+   unit in front of each that unpacks the data sent to it; its line of waiting data (FIFO) holds 16-byte pieces.
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 #define sceDevVif1GetStat classify_VIF1_status
 #include "sdk/libdev/libdev_internal.h"
 
-/* Cancels VIF1's stall (FBRST bit 3). Returns 0 and does nothing unless VIF1 is in state 1.
+/* Lets VIF1 (the unit that unpacks drawing data) carry on after it was halted. Out: 1 when it was halted and now
+   carries on, 0 otherwise.
    Games: File 1 only.
    Versions: Japanese. */
 // src: KFIV src/game/libdev/sceDevVif1Continue.c sceDevVif1Continue
@@ -16,6 +20,6 @@ int sceDevVif1Continue(void) {
     if (sceDevVif1GetStat() != 1) {
         return 0;
     }
-    LIBDEV_REG32(VIF1_FBRST) = 8;
+    LIBDEV_REG32(VIF1_FBRST) = VIF_FBRST_CARRY_ON;
     return 1;
 }

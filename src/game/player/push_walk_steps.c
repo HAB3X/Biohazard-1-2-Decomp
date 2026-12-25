@@ -1,6 +1,10 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > player > push_walk_steps.c */
-/* The step a character walks with while something moves it to a place. */
+/* Online: which walking step another machine's character shows while it is moved smoothly to the place it reached
+   there.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -10,8 +14,8 @@
 #include "grabbed.h"
 #include "push_walk_steps.h"
 
-/* Starts a step of action 1 if it is not in that step already; the second when it may be in another action by now.
-   Both games. */
+/* Start a step of action 1 unless it is in it already. START_NEW_STEP looks at the step only; START_OTHER_STEP also
+   at the action, for when it may be in another action by now. */
 #define START_NEW_STEP(step)                                                  \
     if (o->act[1] != step) {                                                  \
         start_step(o, 1, step);                                               \
@@ -21,16 +25,35 @@
         start_step(o, 1, step);                                               \
     }
 
-/* Whether it is moved backwards: the place is behind it, but it will look there as it looks now.
-   Both games. */
+/* Whether it walks backwards: the place is more than a quarter turn (0x4000) from where it faces, but the heading it
+   ends with is within a quarter turn of it. */
 #define IS_BACKWARDS(o, way)                                                  \
     ((u16)((way) - (o)->rot[1] + 0x4000) >= 0x8000 && (u16)((o)->pushEndHeading - (o)->rot[1] + 0x4000) < 0x8000)
 
-/* Picks the walking step that fits how a character is moved to a place (pushStep a frame, pushTurn for its heading):
-   standing, turning on the spot, walking slowly or backwards, walking, or running. Each way to walk has its own steps:
-   0 on for the usual one, 0x4A, 0x74, 0x81 and 0xCD on for the others, 0x98 on for motionKind 0x16. In File 2 one
-   that has its weapon up (status bit 0x40000) keeps aiming, or walks with it (step 0x32).
-   Both games. */
+/* Picks the walking step that fits how fast another machine's character is being moved to its place (pushStep, game
+   units a frame) and turned (pushTurn, a frame; 0x10000 is a full turn): standing, turning on the spot, walking,
+   backing away, or running.
+   Runs every frame of such a move (Char_StepNetPush, online only, for characters this machine does not run); you see
+   the other player walk or run to where they are. In: o, the character. Out: nothing.
+   Name: worked out from what it does.
+
+   Each way of moving has its own steps, and it keeps to the way it is in:
+     usual (set 0)        0 stand, 1 and 2 turn, 3 walk (under 3.5 a frame), 6 run, 9 back away
+     set 1 (0x4A to 0x55) 0x4A stand, 0x4B and 0x4C turn, 0x4D walk (under 1.2), 0x50 run, 0x53 back away
+     set 2 (0x74 to 0x7C) 0x74 stand, 0x75 and 0x76 turn, 0x77 walk, 0x7A back away
+     against a wall       0x81, edging sideways 0x82 and 0x83
+     step 0xCD            0xCD, its sideways moves 0xD0 and 0xD1
+     a shouldered pair    (motionKind 0x16) 0x98 stand, 0x9B forward, 0x9E back
+   Under 0.5 a frame counts as standing; turns under 128 a frame (under 0x100, or 0x40 while status bit 0x80 is set,
+   in set 0) count as not turning. Status bit 0x80 (File 2 0x20) also stops backing away in set 0.
+
+   How the games differ: in File 2 a character with its weapon up (status bit 0x40000) stays in action 2 (aiming):
+   it walks aiming (step 0x32) when moved 0.6 a frame or more, and stands aiming (step 1, or step 2 at piece 0x1E for
+   weapons with flag 8 in gWeapons) when slower, keeping its count in act[3]. File 2's shouldered pair also stands
+   when moved under 0.5 a frame.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Char_ChoosePushStep(DrawObjFull *o) {
     f32 dist = flvecCalcLength(o->pushStep);
     s16 heading = Geom_HeadingTo(o->pos, o->pushEnd);
@@ -40,10 +63,12 @@ void Char_ChoosePushStep(DrawObjFull *o) {
     u8 volleys;
 #endif
 
+    /* motionKind 0x15 (not named yet) keeps its step. */
     if (o->motionKind == 0x15) {
         return;
     }
 #ifdef VERSION_F2
+    /* File 2: weapon up. D_002492A4 holds 0.6. */
     if (o->status & 0x40000) {
         if (o->act[0] == 2) {
             switch (o->act[1]) {
@@ -57,7 +82,7 @@ void Char_ChoosePushStep(DrawObjFull *o) {
                         o->act[1] = 2;
                         o->act[2] = 0x1E;
                         o->act[3] = 0;
-                        Char_SaveStart(o);
+                        Char_SaveStart(o); /* remember where it stands as this begins */
                         o->act[3] = volleys;
                     }
                 }
@@ -74,7 +99,7 @@ void Char_ChoosePushStep(DrawObjFull *o) {
                     o->act[1] = 0x32;
                     o->act[2] = 0x14;
                     o->act[3] = 0;
-                    Char_SaveStart(o);
+                    Char_SaveStart(o); /* remember where it stands as this begins */
                     o->act[3] = volleys;
                 }
                 break;
@@ -85,9 +110,12 @@ void Char_ChoosePushStep(DrawObjFull *o) {
         return;
     }
 #endif
+    /* Only action 1 has walking steps. */
     if (o->act[0] != 1) {
         return;
     }
+    /* Step 0xCD and its sideways moves: no move left or under 0.5 a frame stays at 0xCD; else the side the place is
+       on picks 0xD1 or 0xD0. */
     switch (o->act[1]) {
     case 0xCD:
     case 0xD0:
@@ -103,6 +131,7 @@ void Char_ChoosePushStep(DrawObjFull *o) {
         }
         return;
     }
+    /* Against a wall: the same, with 0x81, 0x83 and 0x82. */
     switch (o->act[1]) {
     case 0x81:
     case 0x82:
@@ -118,6 +147,7 @@ void Char_ChoosePushStep(DrawObjFull *o) {
         }
         return;
     }
+    /* Step set 2: stand, turn on the spot, or walk forwards or backwards. */
     switch (o->act[1]) {
     case 0x74:
     case 0x75:
@@ -148,6 +178,7 @@ void Char_ChoosePushStep(DrawObjFull *o) {
         }
         return;
     }
+    /* A shouldered pair: stand, or walk forwards when the place is within a quarter turn ahead, else backwards. */
     if (o->motionKind == 0x16) {
         if (o->pushTime == 0 || VER(0, dist < 0.5f)) {
             START_NEW_STEP(0x98);
@@ -158,6 +189,7 @@ void Char_ChoosePushStep(DrawObjFull *o) {
         }
         return;
     }
+    /* Step set 1: stand, turn, walk forwards or backwards, or run. */
     switch (o->act[1]) {
     case 0x4A:
     case 0x4B:
@@ -193,6 +225,7 @@ void Char_ChoosePushStep(DrawObjFull *o) {
         }
         return;
     }
+    /* The usual steps (set 0): stand, turn on the spot, walk, back away, or run. */
     if (o->pushTime == 0) {
         if (o->act[0] != 1 || o->act[1] != 0) {
             stand_again(o, 10.0f);

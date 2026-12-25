@@ -1,5 +1,10 @@
 /* BOTH GAMES | engine > models and animation > skel.c */
-/* SUBMAIN.BIN: the characters' skeletons from their positions, scales and motions, each frame and at room setup. */
+/* SUBMAIN.BIN (the program that is always loaded): posing the characters' skeletons. A skeleton is the chain of bones
+   inside a 3D model that its motion (animation) moves; each frame, and when a room is set up, the game puts every
+   player's, NPC's (computer-controlled helper's) and enemy's skeleton at its place and size and poses it from its
+   motion, so the player sees them move.
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
 #include "object.h"
 #include "model.h"
@@ -37,9 +42,15 @@ typedef struct {
 #define SKEL_SCALE(o) \
     flmatMakeScale(SKELETON((Slot1468 *)(o)->model)->local[0], (o)->scale[0], (o)->scale[1], (o)->scale[2])
 
-/* Each frame, for the eight player slots in play: puts the skeleton at the player's position and scale, poses it from
-   its motion and puts the items in its hands.
-   Both games. */
+/* For each of the eight player places in use: puts the skeleton at the player's position and size, poses it from its
+   motion (with the feet set on the floor unless the player's moveFlags hold MOVE_KEEP_FLOOR or bit 0x10), and puts the
+   items in both hands (bones 0x13 and 0xF). Runs every frame of play and when a room finishes loading.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 first runs func_005A39E0 on each player.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Players_PoseSkeletons(void) {
     DrawObjFull *p;
     s32 i;
@@ -67,8 +78,11 @@ void Players_PoseSkeletons(void) {
     }
 }
 
-/* The same for each NPC in play, with one item in hand.
-   Both games. */
+/* The same for each NPC (computer-controlled character) in play, without the feet step, with one item in hand (bone
+   0x13). Runs every frame of play and of a message scene.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Npcs_PoseSkeletons(void) {
     Npc *n;
 
@@ -86,9 +100,17 @@ void Npcs_PoseSkeletons(void) {
     }
 }
 
-/* The same for each enemy thing in play, with the extra work some kinds need (the floor-height adjustment, the
-   kind 0x38 effect, File 2's kinds 0x0F and 0x2A).
-   Both games. */
+/* The same for each enemy that is shown, with what some kinds need first: a floor-height fix for kinds 1 (unless its
+   definition says not) and 0x1B, the Queen Leech's link to its bone (kind 0x38), and File 2's kinds 0x0F and 0x2A. The
+   feet are set on the floor unless moveFlags holds 0x12 or the enemy's form is 2. Runs every frame of play and of a
+   message scene.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 also runs Effect_FollowTargetBone for kinds 0x0F and 0x2A, and reads the enemy's
+   definition at File 2's place in the thing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Enemies_PoseSkeletons(void) {
     for (D_0023BCCC = gEnemyList; D_0023BCCC != NULL; D_0023BCCC = D_0023BCCC->next) {
         if (D_0023BCCC->visible == 0) {
@@ -99,6 +121,7 @@ void Enemies_PoseSkeletons(void) {
         D_0023BCCC->mtx[14] = D_0023BCCC->pos[2];
         flmatMakeScale(SKELETON(D_0023BCCC->model)->local[0], D_0023BCCC->scale[0], D_0023BCCC->scale[1],
                        D_0023BCCC->scale[2]);
+        /* The work some kinds need before they are posed. Kind 1 runs on into kind 0x1B's height fix. */
         switch (D_0023BCCC->kind) {
         case 1:
             if (gThingKinds[D_0023BCCC->kind].defs[ACTOR_DEF(D_0023BCCC)].unk5 == 1) {
@@ -119,6 +142,7 @@ void Enemies_PoseSkeletons(void) {
             break;
 #endif
         }
+        /* Pose it: with the feet set on the floor, or straight from the motion. */
         if (!(D_0023BCCC->moveFlags & 0x12) && D_0023BCCC->form != 2) {
             Char_PoseSkeletonWithFootIk(D_0023BCCC);
         } else {
@@ -127,8 +151,11 @@ void Enemies_PoseSkeletons(void) {
     }
 }
 
-/* One character's skeleton (when it is active).
-   Both games. */
+/* Poses one character's skeleton at its size, straight from its motion, when it is in use. Runs when the players move
+   between rooms and in File 2's model viewer.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Character_PoseSkeleton(DrawObjFull *o) {
     if (o->active != 0) {
         SKEL_SCALE(o);
@@ -137,14 +164,20 @@ void Character_PoseSkeleton(DrawObjFull *o) {
     }
 }
 
-/* The character's point at 0x1AC through its matrix, into 0x1CC.
-   Both games. */
+/* Turns the character's collision sphere's offset (sphere, the ball used to test what it touches) through its matrix
+   (its turn), into sphereTurned, so the sphere follows the way it faces. Runs every frame for enemies and NPCs.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Character_TurnSphereCentre(DrawObjFull *o) {
     flvecApplyMat33(o->sphereTurned, o->unk1AC, (f32 *)o->unk50);
 }
 
-/* Poses o's skeleton from its matrix (0x50) and its motion.
-   Both games. */
+/* Poses the skeleton of o from its matrix (its place and turn, at 0x50) and its motion. Runs for each character the
+   other functions here pose, and from the feet step.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Actor_PoseSkeleton(void *p) {
     DrawObjFull *o = p;
     void **b = (void **)((Slot1468 *)o->model)->blockTable;

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BDD580.c */
 /* netdnas: returns the store's lookup for a method, adding one first when there is none.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -67,10 +68,12 @@
 
 extern int func_00709AB0(STACK *stack, char *value); /* likely sk_push */
 
-/* likely: X509_STORE_add_lookup (high; same instructions as nethttp's X509_STORE_add_lookup; name held: already a
+/* Adds a way of looking certificates up to a certificate store, or gives the existing one when the store already has
+   that way. Out: the look-up record, or 0 on failure.
+   likely: X509_STORE_add_lookup (high; same instructions as nethttp's X509_STORE_add_lookup; name held: already a
    symbol of the game)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD580.c func_00BDD580
 X509_LOOKUP *func_0070CC90(X509_STORE *v, X509_LOOKUP_METHOD *m) {
     int i;

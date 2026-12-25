@@ -1,9 +1,13 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfdply_0_SFD_VbOut.c */
 /* CRI Sofdec handles: an empty call.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
-/* Does nothing.
+/* The decoder's end-of-screen-refresh step (the counterpart of SFD_VbIn, which mwSfdVsync runs at each refresh). This
+   version of the library has no work for it, so it is empty. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFD_VbOut

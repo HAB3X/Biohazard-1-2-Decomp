@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > sha > sha1dgst.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (sha1dgst.c).
    SHA-1 set-up: choosing the block function, starting a context and hashing one block.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* crypto/sha/sha1dgst.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -118,6 +119,9 @@ void (*block)();
     return (0);
 }
 
+/* Starts a SHA-1 fingerprint sum: the five fixed starting numbers, nothing counted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/sha/sha1dgst.c SHA1_Init
 void SHA1_Init(c) SHA_CTX *c;
 {
@@ -132,10 +136,10 @@ void SHA1_Init(c) SHA_CTX *c;
     c->block = sha1_block;
 }
 
-/* Adds len bytes of data to the hash: fills the partial block first, hashes each whole 64-byte block through
-   c->block, and keeps the rest for later.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Feeds more data into a SHA-1 sum: fills the part-filled block first, works through whole 64-byte blocks, and keeps
+   the rest.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/sha/sha1dgst.c SHA1_Update (its plain C path only)
 void SHA1_Update(c, data, len)
 SHA_CTX *c;
@@ -145,11 +149,13 @@ unsigned long len;
     register ULONG *p;
     int ew, ec, sw, sc;
     ULONG l;
-    /* match: two locals that nothing uses (lead ruling 2026-12-23, proven padding temporaries; MD5_Transform in this
-       library needs the same two). The compiler's loop-pass dump (-dL) shows why: in the block loop below, which
-       step of `data` the first byte's address is joined to depends on the numbers of the temporaries the pass
-       makes there. The reference text numbers them from 271 and joins the 15th step (20 words differ); the game's
-       code joins the 12th, which needs them numbered from 273. What the original's two were is not known. */
+    /* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's
+       exact machine code. two locals that nothing uses (lead ruling 2026-12-23, proven padding temporaries;
+       MD5_Transform in this library needs the same two). The compiler's loop-pass dump (-dL) shows why: in the
+       block loop below, which step of `data` the first byte's address is joined to depends on the numbers of the
+       temporaries the pass makes there. The reference text numbers them from 271 and joins the 15th step (20 words
+       differ); the game's code joins the 12th, which needs them numbered from 273. What the original's two were is
+       not known. */
     int unused0;
     int unused1;
 
@@ -237,6 +243,9 @@ unsigned long len;
     p[sw] = l;
 }
 
+/* Stirs one 64-byte block, given as bytes, into a SHA-1 sum.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/sha/sha1dgst.c SHA1_Transform
 void SHA1_Transform(c, b) SHA_CTX *c;
 unsigned char *b;
@@ -281,11 +290,9 @@ unsigned char *b;
 void sha1_block();
 #endif
 
-/* Hashes num bytes (whole 64-byte blocks) of big-endian words at W into c->h0..h4. This is SSL-C's small form:
-   one loop for each group of 20 rounds in place of SSLeay's 80 unrolled ones. The message schedule reads W
-   until each of its four terms reaches the copies in X, as SSLeay's BODY_* arguments say.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* The heart of SHA-1: stirs whole 64-byte blocks into the five running numbers, 80 steps a block.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/sha/sha1dgst.c sha1_block, rolled into loops (the game's code; SSLeay's macros)
 void sha1_block(c, W, num)
 SHA_CTX *c;

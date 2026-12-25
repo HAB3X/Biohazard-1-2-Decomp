@@ -1,10 +1,10 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > sony > libmc2 > func_002BC620_f1.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002BC620.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
+   names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 
 typedef struct { int x8; int xC; int x10; int x14; } Sub;
 
@@ -34,13 +34,17 @@ extern E2BB520 *SyncDma(int);
 
 extern void SyncDCache(void *, void *);
 
-/* Erases block a (command 9).
+/* Erases one erase-block of a memory card (card command 9). A card's memory must be erased, a block at a time, before
+   it can be written again. In: `i`, the card connection; `a`, which block. Out: 1 when erased, 0 on failure.
+   Name: Sony's, from Viewtiful Joe's symbol list. Wiping a card's formatting calls it.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BC620.c _sceMcCoreBlockErase
 int _sceMcCoreBlockErase(int i, int a)  {
     int l;
+    /* Step 1. Nothing plugged in: give up. */
     if (sceDbcGetConnection(D_0026DDC8[i].sock) == 3) return 0;
+    /* Step 2. Fill in the request: the card's measurements and the block's number. */
     D_0026DE00.x0 = 0;
     D_0026DE00.x4 = 1;
     D_0026DE00.x8 = D_0026DDC8[i].s.x8;
@@ -48,6 +52,7 @@ int _sceMcCoreBlockErase(int i, int a)  {
     D_0026DE00.x10 = D_0026DDC8[i].s.x10;
     D_0026DE00.x1C = 0;
     D_0026DE00.x20 = a;
+    /* Step 3. Send it, trying until it is taken, and wait for the driver to say it worked. */
     l = 0x2080;
     memset(D_0026FE80, 0, 0x100);
     SyncDCache(D_0026FE80, D_0026FE80 + 0xFF);

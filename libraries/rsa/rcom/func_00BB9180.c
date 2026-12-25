@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > func_00BB9180.c */
 /* NETHTTP.BIN: library code: OP_CTX_encode.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB9180.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -20,6 +21,10 @@ s32 BER_ITEMS_encode(s32, s32, s64 *, s32);
 
 s64 BER_ITEMS_recalc_length(s32);
 
+/* Writes the script runner's tree of packed items out as bytes, or only reports the length needed when the room
+   given is too small. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB9180.c func_00BB9180
 s32 OP_CTX_encode(void *ctx, s32 out, s64 *outLength, s32 outSize) {
     s64 length;

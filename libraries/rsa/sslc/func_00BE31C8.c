@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BE31C8.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_new: allocates a certificate with one reference. Derived from SSLeay / OpenSSL (notice below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from OpenSSL_0_9_2b, crypto/asn1/x_x509.c (X509_new). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -102,6 +103,10 @@ extern X509_CINF *X509_CINF_new(void);
 
 extern X509_ALGOR *X509_ALGOR_new(void);
 
+/* Makes an empty certificate record with its three parts, counted as having one user. Out: the record, or 0 with an
+   error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE31C8.c func_00BE31C8
 X509 *X509_new(void) {
     X509 *cert;

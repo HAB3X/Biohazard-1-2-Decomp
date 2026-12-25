@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_both_cert.c).
    ssl_cert_type and ssl_verify_alarm_type: which key slot a certificate belongs to, and the alert for a verification
    error.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/s3_both.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -70,6 +71,10 @@
 #include "ssl/crypto/x509/x509_2.h"
 #include "ssl/ssl/ssl_locl_2.h"
 
+/* Says which of a side's certificate slots a certificate or key belongs in: RSA, DSA signing, or one of the fixed
+   Diffie-Hellman kinds. Out: the slot's number, or -1 for an unknown kind.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_both_cert.c ssl_cert_type
 int ssl_cert_type(x, pkey)
 X509 *x;

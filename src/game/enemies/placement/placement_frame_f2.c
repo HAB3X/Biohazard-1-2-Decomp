@@ -1,7 +1,8 @@
 /* FILE 2 ONLY | game > enemies > placement > placement_frame_f2.c */
-/* File 2: emptying the enemy pool, running an enemy that a cutscene plays with, running the room's enemies each
-   frame and marking
-   the enemy sets whose enemies were beaten. */
+/* The room's enemies, File 2: emptying the pool, setting the room's enemies up, and noting which were beaten.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 /* Placement_SetUpRoomEnemies is from Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026
    itsbigcforme67 and the mh1-xbox contributors; LICENSES/borrowed-mh1.txt): src/main/fl/tarpad01.c. */
@@ -26,8 +27,12 @@ extern FramePoolEntry *D_388250[50]; /* the free ones */
 extern FramePoolEntry gEnemyPool[50];
 
 
-/* Empties the enemy pool: clears the 50 enemies, lists them all as free and leaves none in use.
-   File 2 only. */
+/* Empties the enemy pool: clears all 50 enemies, lists them all as free, and leaves none in use.
+
+   How the games differ: File 1's copy is in placement_pool.c.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_EmptyPool(void) {
     u8 i;
 
@@ -40,19 +45,26 @@ void Enemy_EmptyPool(void) {
     }
 }
 
-/* Runs Placement_CreateRoomEnemies, then lists the active enemies again. */
 // src: MH1 0x00194DF0
-/* Sets up the room's enemies once the room has loaded: Room_FinishLoading calls it where File 1 calls
-   Placement_CreateRoomEnemies. Runs Placement_CreateRoomEnemies, then lists the active enemies.
-   File 2 only. */
+/* Sets up the room's enemies once the room has loaded: creates them from the room's record, then makes the list of
+   those in use.
+
+   How the games differ: File 1 calls Placement_CreateRoomEnemies directly.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Placement_SetUpRoomEnemies(void) {
     Placement_CreateRoomEnemies();
     Enemy_ListActive();
 }
 
-/* Marks each enemy set whose scene flag is up and whose enemy has no health left or is down as beaten, in a table
-   of bits.
-   File 2 only. */
+/* Notes which groups of enemies have been beaten.
+
+   Out: nothing; for each row of the room's record whose flag is set and whose enemy has no health left (or is marked
+   dead), one bit is set in gWorldState.goneSetBits (the bit's number comes from the row).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_MarkBeatenSets(void) {
     u16 i;
     u32 id;
@@ -72,8 +84,10 @@ void Enemy_MarkBeatenSets(void) {
     }
 }
 
-/* Returns the mask with bit n set.
-   File 2 only. */
+/* Returns a number with only bit n set.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 u16 Enemy_GetBitMask(u16 n) {
     if (n == 0) {
         return 1;

@@ -3,12 +3,16 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    file_write: the file BIO's write; reports all of the bytes or none.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA93A8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/ssleay_091b_types.h"
 
 extern size_t Libc_Fwrite(const void *, size_t _size, size_t _n, FILE *);
 
+/* Writes bytes to a file channel's file. Out: the number written, or 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA93A8.c func_00BA93A8
 int file_write(BIO *b, char *in, int inl) {
     int ret = 0;

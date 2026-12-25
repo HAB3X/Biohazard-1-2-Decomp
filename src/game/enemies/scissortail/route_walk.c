@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > scissortail > route_walk.c */
-/* Scissortail (type 36): walking along its route. */
+/* Scissortail (type 36): walking along its route.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "scissortail.h"
 
@@ -14,13 +20,15 @@ void Scissortail_SteerOffSurface();
 
 /* Walks along the scissortail's route in motion 8, steering toward the next route node or switching to step 3 on a wall
    when routes are absent, until its timer expires or it spots a target.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Scissortail_WalkRoute(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(t, 8);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         if (gNavNodeCount > 0) {
             if (t->prevAct[0] != 1 || t->prevAct[1] != 2) {
                 Enemy_UpdateRouteGoal(t, 0, t->routeGroup);
@@ -49,6 +57,7 @@ void Scissortail_WalkRoute(Thing *t) {
             }
             func_0062A8A0(t);
         }
+        /* move the animation on by one frame */
         Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][0]);
         break;
     case 0xA:

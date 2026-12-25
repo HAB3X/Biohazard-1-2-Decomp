@@ -2,7 +2,9 @@
 /* BOTH GAMES | online > connection > ave_rpc_bind.c */
 /* The AVE TCP RPC: binding and calling it.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/net/ave01.c. */
+   contributors; LICENSES/borrowed-mh1.txt): src/main/net/ave01.c.
+   Games: Both games.
+   Versions: Japanese. */
 #include "capcom/common_9.h"
 #include "capcom/sif_2.h"
 #include "capcom/ave.h"
@@ -10,10 +12,18 @@
 #include "ave_rpc_bind_decls.h"
 
 
-/* Ave_SifBindRpc: AVE TCP network module, processor link (SIF) bind remote call (RPC).
-   Creates the RPC semaphore if needed and binds to the network library's RPC server, retrying until it is there.
+/* Ave_SifBindRpc: links the game to the network program ("AVE") on the console's second processor (Ave: AVE TCP network
+   module; Sif: processor link (SIF); Rpc: remote call (RPC)).
+
+   It makes the take-a-number lock for the shared block of memory if it does not exist yet, switches the "do not wait
+   for answers" mode off, and then tries to make the link again and again until the network program is there, with a
+   short pause between tries. Out: always 0.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+
    match: the volatile count of 65536 between tries is the original's busy wait; without volatile it is removed.
-   Both games. */
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00233B10
 s16 Ave_SifBindRpc(void) {
     struct SemaParam sp;
@@ -39,10 +49,18 @@ s16 Ave_SifBindRpc(void) {
     return 0;
 }
 
-/* Ave_SifCallRpc: AVE TCP network module, processor link (SIF) call remote call (RPC).
-   Calls the network library through RPC, waiting for the answer, or without waiting when non-blocking calls are
-   on.
-   Both games. */
+/* Ave_SifCallRpc: asks the network program to do one thing and waits for its answer (Ave: AVE TCP network module; Sif:
+   processor link (SIF); Rpc: remote call (RPC)).
+
+   The request and the answer both travel in the shared block (SifRpcWork). In: cmd, what to do; ssize and rsize, how
+   many bytes of the block to send and to get back (each made a multiple of 16 by adding 1 to 16 bytes: a size that
+   is already a multiple of 16 gets 16 more). Out: the network program's
+   answer; AVE_ERR_RPC when the call itself failed. If the "do not wait" mode is on, the request is handed to
+   Ave_SifCallRpcNb.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00233C10
 s16 Ave_SifCallRpc(int cmd, int ssize, int rsize) {
     int r;
@@ -58,9 +76,12 @@ s16 Ave_SifCallRpc(int cmd, int ssize, int rsize) {
     return SifRpcWork.result.code;
 }
 
-/* Starts a non-blocking RPC call to the network library; returns AVE_ERR_RPC when the previous one is still running
-   or the call fails.
-   Both games. */
+/* Ave_SifCallRpcNb: asks the network program to do one thing without waiting for the answer; the game looks for it
+   later. In: as Ave_SifCallRpc. Out: 0 when the request was sent; AVE_ERR_RPC when the last request has not finished
+   yet or the call failed.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00233CD0
 s16 Ave_SifCallRpcNb(int cmd, int ssize, int rsize) {
     int r;

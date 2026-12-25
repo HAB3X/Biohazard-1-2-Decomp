@@ -2,16 +2,26 @@
 /* BOTH GAMES | online > connection > cpinet_http_tables.c */
 /* CpInet: the HTTP layer's semaphores and tables.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/net/cpinet19.c. */
+   contributors; LICENSES/borrowed-mh1.txt): src/main/net/cpinet19.c.
+   Games: Both games.
+   Versions: Japanese. */
 #include "capcom/types_4.h"
 #include "kernel.h"
 #include "collection_f2.h"
 #include "cpinet_http_tables_decls.h"
 
 
-/* CpInetHttpInitialize: network layer, HTTP initialize.
-   Creates the HTTP layer's two semaphores the first time, and clears its tables and error codes.
-   Both games. */
+/* CpInetHttpInitialize: gets the web-page part of the network layer ready (CpInet: network layer).
+
+   It makes two "semaphores" if they do not exist yet. A semaphore is a take-a-number system: only the job holding it
+   may use what it guards. The first (Inet_http_static_sema) starts free and guards the socket layer, the part that
+   keeps the open connections (wait_http_static_sema and signal_http_static_sema take and give it back); the second
+   (Inet_http_thread_sema) starts taken, and what waits on it is not known yet. Then it empties the table of open
+   connections and the table of fetches to cancel (0xFF in every byte is "none") and clears the two error numbers.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x002377F0
 void CpInetHttpInitialize(void) {
     struct SemaParam sp;

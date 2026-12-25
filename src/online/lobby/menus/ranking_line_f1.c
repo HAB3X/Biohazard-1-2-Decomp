@@ -22,11 +22,13 @@
 #define RANK_SCALE_SHIFT 88.0f      /* how far the lines move at 100 percent scale */
 #define FRAMES_PER_SECOND 30
 
-/* Widget task: one line of the ranking list, by slot. Slots 0 to 3 are the rows from the chosen one on, slot 4 the row
-   after the rows shown, slot 5 the row above the chosen one. The line follows the list's chosen row and scale (the
-   part 0 does the drawing, the others only follow). It draws the record's profile name, its rank, the character and,
-   by the screen's view, the points (view 2) or the time. A row with no record is handed to func_005C0490.
-   File 1 JP/US only. */
+/* Widget task: one line of the online ranking list, by slot. Slots 0 to 3 are the rows from the chosen one on, slot 4
+   the row after the rows shown, slot 5 the row above the chosen one. The line follows the list's chosen row and scale
+   (part 0 draws; the other parts only follow). It draws the record's profile name, its rank, the character and, by the
+   screen's view, the points (view 2) or the time. A row with no record goes to func_005C0490. Runs every frame while
+   the ranking list is up; you see the line scroll with the cursor. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void Lobby_RunRankingLine(NetWidget *w) {
     char buf[RANK_TEXT_SIZE];
     char *nm;
@@ -40,27 +42,30 @@ void Lobby_RunRankingLine(NetWidget *w) {
 
     switch (w->step) {
     case 0:
+        /* Step 0: set the line up at its slot's place, then go straight on to step 1. */
         w->step++;
         w->flags |= 0x200;
-        w->unk3C = D_23B818[w->unk3];
+        w->unk3C = D_23B818[w->index];
         w->unk3E = 8;
         w->x = 32;
-        w->y = gRankLineY[(u8)w->unk38][w->unk3];
+        w->y = gRankLineY[(u8)w->unk38][w->index];
         w->unk39 = v->choice;
         w->unk44 = v->scale;
     case 1:
+        /* Follow the chosen row and the scale (at 100 percent the lines move 88 pixels). */
         if (w->unk39 != v->choice) {
-            w->y = gRankLineY[(u8)w->unk38][w->unk3];
+            w->y = gRankLineY[(u8)w->unk38][w->index];
             w->unk39 = v->choice;
         }
         if (w->unk44 != v->scale) {
-            w->y = (s16)(RANK_SCALE_SHIFT * ((f32)v->scale / 100.0f)) + gRankLineY[(u8)w->unk38][w->unk3];
+            w->y = (s16)(RANK_SCALE_SHIFT * ((f32)v->scale / 100.0f)) + gRankLineY[(u8)w->unk38][w->index];
             w->unk44 = v->scale;
         }
-        t = w->unk3;
+        t = w->index;
         if (t != RANK_PART_DRAWS) {
             return;
         }
+        /* Which record this slot shows; none past the list's ends. */
         if ((u8)w->unk38 == RANK_SLOT_ABOVE) {
             /* match: tested before it is stored, as the original branches straight out */
             if (v->choice - 1 < 0) {
@@ -79,6 +84,7 @@ void Lobby_RunRankingLine(NetWidget *w) {
         if (i >= v->total) {
             return;
         }
+        /* A record with nothing in this view goes to func_005C0490. */
         if (w->channel == RANK_VIEW_POINTS) {
             if (v->row[i].points == 0) {
                 func_005C0490(&v->row[i], w, i, (s8)t);
@@ -92,13 +98,16 @@ void Lobby_RunRankingLine(NetWidget *w) {
         ui_draw_set_size(24);
         x = w->x;
         y = w->y - RANK_NAME_ABOVE;
+        /* The profile name, 24 pixels above the line. */
         nm = resolve_profile_record_name(v->name[i]);
         if (nm != NULL) {
             draw_lobby_text(x, y, 0, nm);
         } else {
-            func_005C0490(&v->row[i], w, i, w->unk3);
+            func_005C0490(&v->row[i], w, i, w->index);
             return;
         }
+        /* Points view: the rank (1st, 2nd, 3rd, then "nth", or OUT OF RANKING), the character, the flag word and the
+           points. */
         if (w->channel == RANK_VIEW_POINTS) {
             ui_draw_set_size(24);
             ui_draw_set_color(10);
@@ -141,6 +150,7 @@ void Lobby_RunRankingLine(NetWidget *w) {
             draw_lobby_text(x + RANK_POINTS_X, y + RANK_ROW_Y, 0, buf);
             return;
         }
+        /* Time view: the same, with the time. */
         ui_draw_set_size(24);
         ui_draw_set_color(10);
         if (v->row[i].timeRank != 0) {
@@ -178,7 +188,7 @@ void Lobby_RunRankingLine(NetWidget *w) {
         } else {
             draw_lobby_text(x + RANK_TIME_FLAG_X, y + RANK_ROW_Y, 0, *D_005DE2EC[0]);
         }
-        /* the time is hours, minutes and seconds */
+        /* The time is in frames, 30 a second: show it as hours, minutes and seconds. */
         sec = (s16)((u32)v->row[i].frames / FRAMES_PER_SECOND);
         sprintf(buf, gTimeFormat, (s16)(sec / 3600), (s16)(sec / 60 % 60), (s16)(sec % 60));
         draw_lobby_text(x + RANK_TIME_X, y + RANK_ROW_Y, 0, buf);
@@ -189,11 +199,12 @@ void Lobby_RunRankingLine(NetWidget *w) {
 #pragma push
 /* match: built at optimisation level 4, as Lobby_RunRankingLine above is the same at 3 and 4. */
 #pragma optimization_level 4
-/* Widget task: one line of the full ranking list, by slot as Lobby_RunRankingLine. It draws the record's profile
-   name, its rank (or OUT OF RANKING), the character, the points (view 3) or the time, and under them up to three
-   other players: a word by their state, their character, "HN:" with the handle and "ID:" with the id. A row with
-   no record is handed to func_005C0E70.
-   File 1 JP/US only. */
+/* Widget task: one line of the full ranking list, by slot as Lobby_RunRankingLine. It draws the record's profile name,
+   its rank (or OUT OF RANKING), the character, the points (view 3) or the time, and under them up to three other
+   players: a word by their state, their character, "HN:" with the handle and "ID:" with the id. A row with no record
+   goes to func_005C0E70. Runs every frame while the full ranking list is up.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void func_005C04F0(NetWidget *w) {
     s32 value;
     char buf[64];
@@ -211,26 +222,29 @@ void func_005C04F0(NetWidget *w) {
 
     switch (w->step) {
     case 0:
+        /* Step 0: set the line up at its slot's place, then go straight on to step 1. */
         w->step++;
         w->flags |= 0x200;
-        w->unk3C = D_23B820[w->unk3];
+        w->unk3C = D_23B820[w->index];
         w->unk3E = 8;
-        w->x = D_23B828[w->unk3];
-        w->y = D_005E9FB0[(u8)w->unk38][w->unk3];
+        w->x = D_23B828[w->index];
+        w->y = D_005E9FB0[(u8)w->unk38][w->index];
         w->unk39 = v->choice;
         w->unk44 = v->scale;
     case 1:
+        /* Follow the chosen row and the scale (at 100 percent the lines move 144 pixels). */
         if (w->unk39 != v->choice) {
-            w->y = D_005E9FB0[(u8)w->unk38][w->unk3];
+            w->y = D_005E9FB0[(u8)w->unk38][w->index];
             w->unk39 = v->choice;
         }
         if (w->unk44 != v->scale) {
-            w->y = (s16)(144.0f * ((f32)v->scale / 100.0f)) + D_005E9FB0[(u8)w->unk38][w->unk3];
+            w->y = (s16)(144.0f * ((f32)v->scale / 100.0f)) + D_005E9FB0[(u8)w->unk38][w->index];
             w->unk44 = v->scale;
         }
-        if (w->unk3 != 0) {
+        if (w->index != 0) {
             break;
         }
+        /* Which record this slot shows (5 the row above, 4 the row after those shown). */
         if ((u8)w->unk38 == 5) {
             if (v->choice - 1 < 0) {
                 break;
@@ -248,6 +262,7 @@ void func_005C04F0(NetWidget *w) {
         if (i >= v->total) {
             break;
         }
+        /* A record with nothing in this view goes to func_005C0E70. */
         if (v->view == 3) {
             if (v->fullRow[i].points == 0) {
                 func_005C0E70(&v->fullRow[i], w, i, v->view);
@@ -271,6 +286,7 @@ void func_005C04F0(NetWidget *w) {
         ui_draw_set_color(10);
         ui_draw_set_size(24);
         if (v->view == 3) {
+            /* Take this view's rank, value and character. */
             rank = v->fullRow[i].pointsRank;
             value = v->fullRow[i].points;
             chr = v->fullRow[i].pointsChar;
@@ -317,6 +333,7 @@ void func_005C04F0(NetWidget *w) {
         if (v->view == 3) {
             sprintf(buf, gPointsFormat, value);
         } else {
+            /* The time is in frames, 30 a second (108,000 an hour, 1,800 a minute). */
             sprintf(buf, gTimeFormat, (s16)(value / 108000), (s16)(value / 1800 % 60), (s16)(value / 30 % 60));
         }
         draw_lobby_text(x + 394, y + 32, 0, buf);
@@ -324,6 +341,8 @@ void func_005C04F0(NetWidget *w) {
         y += 64;
         ui_draw_set_size(16);
         x += 144;
+        /* The other players in the record, 18 pixels a line; state 0 is an empty place, 1 draws the first word, any
+           other the second, in colour 7. */
         for (j = 0; j < RANK_MATES; j++) {
             if (v->view == 3) {
                 st = row->pointsMates.state[j];

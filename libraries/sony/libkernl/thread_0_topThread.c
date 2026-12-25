@@ -1,10 +1,10 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > thread_0_topThread.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/thread.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
+   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
+   their code).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl/eekernel.h"
@@ -34,17 +34,22 @@ extern int topSema;
 
 extern char D_0021A598[];
 
-/* The helper thread's body: waits for a queued request (wake a thread, give the next thread a turn, suspend a
-   thread) and carries it out. It does not return.
+/* The helper job's whole life (see InitThread): sleep until a signal handler leaves a note, carry the note out, sleep
+   again. It never returns.
+   In: `queue`, the list of notes.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/thread.c topThread
 void topThread(ThreadRequestQueue *queue)  {
     int i;
     for (;;) {
+        /* Step 1. Sleep until there is a note. */
         WaitSema(topSema);
+        /* Step 2. Take the next note from the list. */
         i = queue->readIndex & (TOP_THREAD_REQUESTS - 1);
         queue->readIndex = i + 1;
+        /* Step 3. Do what it says: wake a job, give the next job of a priority its turn, or pause a job. Anything else
+           is a fault in the library; print a message for developers. */
         switch (queue->entries[i].command) {
         case THREAD_REQUEST_WAKEUP:
             WakeupThread(queue->entries[i].arg);

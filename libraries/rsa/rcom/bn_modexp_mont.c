@@ -4,7 +4,8 @@
    SSLeay one but the word-level algorithm of bn_mod_exp_word (an exponent program from BN_gen_exp_bits run with
    bn_mul_normal, bn_sqr_normal and bn_from_montgomery_words), with its own Montgomery context and the trivial cases a
    == 0, p == 0, p == 1.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -17,6 +18,12 @@ void bn_fix_top(BIGNUM *a);
 
 void bn_zexpand(BIGNUM *a, int words);
 
+/* Does the "raise to a power and take the remainder" sum that RSA scrambling is built on with the Montgomery
+   speed-up and a sliding window: `rr` becomes `a` to the power `p`, remainder taken by `m`. Out: 1, or 0 on failure.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. The key sums call it while the
+   game sets up a secure connection to the online servers.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_modexp_mont.c BN_mod_exp_mont
 int BN_mod_exp_mont(rr, a, p, m, ctx, in_mont)
 BIGNUM *rr;

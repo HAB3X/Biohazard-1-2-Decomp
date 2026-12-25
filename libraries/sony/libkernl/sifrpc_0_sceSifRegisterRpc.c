@@ -1,10 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > sifrpc_0_sceSifRegisterRpc.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/sifrpc.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
+   names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/sif.h"
@@ -12,8 +11,9 @@
 #include "sdk/libkernl/eekernel_gp.h"
 #include "sdk/libkernl.h"
 
-/* Registers a service on the main processor that the IOP can call. In: the service's record and number, the function
-   that does the work and its buffer, a cancel function and its buffer, and the queue it waits on.
+/* Offers a service on the main processor that drivers on the second processor can call.
+   In: `serve`, the service's record; `command`, its number; `func`, `buff`, the function that does the work and its
+   work area; `cfunc`, `cbuff`, the same for cancelling; `queue`, the waiting line it uses.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifRegisterRpc
@@ -21,6 +21,7 @@ void sceSifRegisterRpc(sceSifServeData *serve, unsigned int command, sceSifRpcFu
                        sceSifRpcFunc cfunc, void *cbuff, sceSifQueueData *queue)  {
     sceSifServeData *last;
 
+    /* Step 1. Fill in the record. Interruptions are off meanwhile. */
     DIntr();
     serve->next = 0;
     serve->link = 0;
@@ -30,6 +31,7 @@ void sceSifRegisterRpc(sceSifServeData *serve, unsigned int command, sceSifRpcFu
     serve->cfunc = cfunc;
     serve->cbuff = cbuff;
     serve->base = queue;
+    /* Step 2. Add it to the end of the line's list of services. */
     if (queue->link == 0) {
         queue->link = serve;
     } else {

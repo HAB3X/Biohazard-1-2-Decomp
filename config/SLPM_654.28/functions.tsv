@@ -106,7 +106,7 @@ game	00546EB0	74	Room_StartTextureEffects	C	620BE0
 game	00546FE0	51	Room_StartColourEffects	C	620BE0
 game	005470B0	288	RoomLight_UpdateEffect	C	55FBF0 5906C0 55FB20
 game	00547530	84	Material_AnimateFrames	C	
-game	00547680	207	RoomLight_SetColours	left	55FBF0
+game	00547680	207	ColorProg_TickGlobal	left	55FBF0
 game	005479C0	17	Room_StartEffectSet	C	558620 55D6D0
 game	00547A10	14	Effects_EndFlaggedEffects	C	
 game	00547A50	8	Effect_RunStepByType	C	
@@ -125,7 +125,7 @@ game	005487F0	45	Effect_InitScaledAndTinted	C	621770
 game	005488B0	8	func_005488B0	C	
 game	005488D0	39	func_005488D0	C	548970
 game	00548970	16	Effect_WaitThenShow	C	5489B0
-game	005489B0	229	func_005489B0	left	5E5B40 623520 620DB0 621770 620DA0 5482A0 621060
+game	005489B0	229	Effect_UpdateRoomMotionTrack	left	5E5B40 623520 620DB0 621770 620DA0 5482A0 621060
 game	00548D50	11	Effect_FreePartsAndSlotD	C	621540 620530
 game	00548D80	26	Hit_RollReactionFlag	C	
 game	00548DF0	19	Hit_ChangeReaction3To9	C	
@@ -259,7 +259,7 @@ game	00555F00	31	Char_CanBreakOffAction	C	61D9A0 555210
 game	00555F80	60	Char_FindItemPlaceByCount	C	
 game	00556070	74	Char_FindItemPlaceForUse	C	583C90 555F80
 game	005561A0	84	Char_CanLoadWeapon	C	5C1210 583E30 556070
-game	005562F0	197	select_resource_use_action_from_quantity_class_template_and_character_flags	left	635920 5561A0 583E30
+game	005562F0	197	Item_SelectUseAction	left	635920 5561A0 583E30
 game	00556610	28	Char_HasItem198	C	5C14C0 5C13D0 5C15E0
 game	00556680	95	Char_StartOwnSpecialStep	C	635920 556610
 game	00556800	128	Player_UpdateGunElevation	C	
@@ -276,7 +276,7 @@ game	005571D0	23	Cocoon_OpenAfterDelay	C	557230 5573B0
 game	00557230	49	Cocoon_PlayAndFade	C	55C030
 game	00557300	29	Cocoon_FadeOut	C	
 game	00557380	2	Cocoon_Hide	C	
-game	00557390	5	start_motion_tracks_with_zero_blend	C	578150
+game	00557390	5	Enemy_StartMotionAtOnce	C	578150
 game	005573B0	12	Cocoon_ShowOpenedParts	C	
 game	005573E0	18	Player_StartAction1StepCFAndTell	C	635920 64C620
 game	00557430	18	Player_StartAction1StepCEAndTell	C	635920 64C620
@@ -321,7 +321,7 @@ game	00559130	58	Char_PlayHoldMotion1	C	635970 635920 55C520 5A4880 55C4E0 55C03
 game	00559220	58	Char_PlayHoldMotion2	C	635970 635920 55C520 5A4880 55C4E0 55C030
 game	00559310	90	Char_PlayMotionThenIdle1	C	635970 635920 55C520 5A4880 55C4E0 55C030 5A4490
 game	00559480	90	Char_PlayMotionThenIdle2	C	635970 635920 55C520 5A4880 55C4E0 55C030 5A4490
-game	005595F0	383	func_005595F0	left	635970 635920 5A4490 55C4E0 63C1B0 55C520 5A4880 634420 634580 55C030 64C620
+game	005595F0	383	Char_SlideIntoSpotThenEndAction	C	635970 635920 5A4490 55C4E0 63C1B0 55C520 5A4880 634420 634580 55C030 64C620
 game	00559BF0	111	Player_InteractionMotionA	C	635970 635920 5A4490 55C4E0 55C520 5A4880 55C030 571C80
 game	00559DB0	97	play_hidden_flag_action30	C	635970 635920 5A4490 55C4E0 55C520 5A4880 55C030
 game	00559F40	111	Player_InteractionMotionB	C	635970 635920 5A4490 55C4E0 55C520 5A4880 55C030 571C80
@@ -333,7 +333,7 @@ game	0055ABF0	98	play_ba0_flagged_action30	C	635970 635920 55C520 5A4880 55C030 
 game	0055AD80	89	play_ba0_ba4_flagged_action30	C	635970 635920 55C520 5A4880 55C4E0 55C030
 game	0055AEF0	64	hold_action30_descriptor7092d8	C	635970 635920 55C520 5A4880 55C4E0 55C030
 game	0055AFF0	89	play_ba0_ba4_flagged_action30_c5	C	635970 635920 55C520 5A4880 55C4E0 55C030
-game	0055B160	189	play_action30_then_accelerate_model_track_offset_and_force_zero_health_terminal_state	left	635970 635920 55C520 5A4880 55C4E0 55C030 571C80 5C5A90 64C620
+game	0055B160	189	Char_StepSinkToDeath	C	635970 635920 55C520 5A4880 55C4E0 55C030 571C80 5C5A90 64C620
 game	0055B460	86	play_paired_related_actor_motion	C	6350A0 635970 635920 5A4880 55C030 61D7A0
 game	0055B5C0	68	initialize_action3b_then_play	C	635970 635920 55C520 5A4880 55C4E0 55C030
 game	0055B6D0	294	Actor_StartMotionTrack	C	5A3A70 55C3D0 55C190
@@ -383,12 +383,12 @@ game	0055E400	95	Effect_StartLocalFlight	C	620B70 55EA60
 game	0055E580	309	integrate_type7_local_displacement_apply_two_contact_queries_and_throttle_sound	left	5494C0 54D420 620530
 game	0055EA60	19	Mat_GetHeading	C	
 game	0055EAB0	47	RustedRods_Update	C	55F430
-game	0055EB70	63	RustedRods_SetUpFromParent	C	6030A0 55C4E0
-game	0055EC70	19	RustedRods_RunFirstStepTable	C	
+game	0055EB70	63	RustedRods_SetUp	C	6030A0 55C4E0
+game	0055EC70	19	RustedRods_FollowQueenLeech	C	
 game	0055ECC0	106	RustedRods_SyncMotion	C	55F500 6030A0 55C4E0 55C030
-game	0055EE70	38	RustedRods_PlayHoldMotionStep	C	6030A0 55C4E0 55C030
+game	0055EE70	38	RustedRods_HoldMotion	C	6030A0 55C4E0 55C030
 game	0055EF10	2	RustedRods_Hide	C	
-game	0055EF20	19	RustedRods_RunSecondStepTable	C	
+game	0055EF20	19	RustedRods_RunFallAction	C	
 game	0055EF70	112	RustedRods_FallAndStrike	C	6030A0 55C030 579240 578E40 55F130
 game	0055F130	60	RustedRods_SpawnLandingEffect	C	6037B0 5B95C0
 game	0055F220	130	RustedRods_StartDropAhead	C	6037B0 5AEE40
@@ -412,7 +412,7 @@ game	00560430	71	Eff_SamplePieceChannels	C	5607B0
 game	00560550	74	Effect_SamplePartChannel11	C	5607B0
 game	00560680	75	Effect_SampleTextureOffsets	C	5607B0
 game	005607B0	50	Key_Interpolate	C	
-game	00560880	30	reset_pool_of_64_records	C	
+game	00560880	30	ItemActor_ResetPool	C	
 game	00560900	58	ItemActor_Alloc	C	
 game	005609F0	61	ItemActor_Free	C	
 game	00560AF0	26	Items_UpdateAll	C	67CA80
@@ -462,7 +462,7 @@ game	00563870	38	actor_action_three_step_two_flag	C	635920 639D30
 game	00563910	2	actor_action_three_step20_zero_stub	C	
 game	00563920	14	Char_TransformHeldItem	C	5C5D10
 game	00563960	96	service_struggle_table_006E7840	C	631060 64C620 635920 639D30
-game	00563AE0	225	service_action_five_secondary_one_two_metric_and_extended_recovery_states	left	631060 64C620 635920 639D30
+game	00563AE0	225	Struggle_StepGrab1And2	C	631060 64C620 635920 639D30
 game	00563E70	57	service_struggle_table_006E7858	C	631060 64C620
 game	00563F60	105	service_struggle_table_006E7860	C	631060 64C620 635920 639D30
 game	00564110	96	service_struggle_table_006E7868	C	631060 64C620 635920 639D30
@@ -617,7 +617,7 @@ game	00576B30	97	EnemySet_MoveToRoomOnline	C	5CD370 60E940 578910
 game	00576CC0	55	EnemySet_MoveAndTell	C	60E940
 game	00576DA0	35	EnemySet_SetByte40AndSend	C	
 game	00576E30	35	write_record39_and_optionally_send	C	
-game	00576EC0	103	Npc_SendRouteArrivePacket	C	5CD370 60E940 578910
+game	00576EC0	103	EnemySet_ArriveInRoomAndTell	C	5CD370 60E940 578910
 game	00577060	33	EnemySet_SendEvent49	C	
 game	005770F0	35	write_record2a_and_optionally_send	C	
 game	00577180	60	write_record_position_flag	C	60E940
@@ -649,28 +649,28 @@ game	00578E40	45	Enemy_PlayVariedSoundAtFrame	C	543460
 game	00578F00	40	Enemy_PlayEitherSoundAtFrame	C	543460
 game	00578FA0	116	Enemy_SpawnFloorEffectAtFrame	C	543460 5AEE40 5B95C0 5B9670
 game	00579170	50	Enemy_FireShotAtFrame	C	543460 5524F0
-game	00579240	41	set_flag_or_sound_on_frame_crossing	C	543460 5A9960
-game	005792F0	19	Enemy_SelectDoorModelAtFrame	C	543460 540260
-game	00579340	28	start_bank_sound_unless_action_3_or_4	C	543460 5A9960
+game	00579240	41	Enemy_SetAttackAtFrame	C	543460 5A9960
+game	005792F0	19	Enemy_StartDoorModelAtFrame	C	543460 540260
+game	00579340	28	Enemy_PlaySoundUnlessHurtAtFrame	C	543460 5A9960
 game	005793B0	35	Enemy_PlaySoundAtPointAtFrame	C	543460
 game	00579440	22	Enemy_GetPlayerDistance	C	
 game	005794A0	58	Enemy_MeasurePlayerDistance	C	
 game	00579590	24	Enemy_GetBearingToPlayer	C	
 game	005795F0	25	Enemy_GetPlayerAngleFromFacing	C	
 game	00579660	31	Enemy_GetPlayerAngleOrOverride	C	
-game	005796E0	21	Enemy_GetRawPlayerAngle	C	
+game	005796E0	21	Enemy_GetAngleFromPlayer	C	
 game	00579740	21	Enemy_IsPlayerHidden	C	
 game	005797A0	27	Enemy_IsHiddenFromPlayer	C	
 game	00579810	21	Enemy_GetNpcDistance	C	
 game	00579870	57	Enemy_MeasureNpcDistance	C	
 game	00579960	24	Enemy_GetNpcAngleFromFacing	C	
-game	005799C0	30	Enemy_GetAngleToPlayerOrOverride	C	
+game	005799C0	30	Enemy_GetNpcAngleOrKept	C	
 game	00579A40	34	Enemy_UpdateTargetRelation	C	579440 5795F0 579810 579960
 game	00579AD0	21	Enemy_MeasureTargetDistance	C	5794A0 579870
 game	00579B30	23	Enemy_GetTargetAngle	C	5795F0 579960
 game	00579B90	29	Enemy_PlayLoopingMotion	C	55BC70 55C4E0 55C030
-game	00579C10	18	Enemy_TakeCandidateTarget	C	
-game	00579C60	20	test_actor_target_floor_bit_clear	C	
+game	00579C10	18	Enemy_TakeTouchedAsTarget	C	
+game	00579C60	20	Enemy_BothOnUnmarkedFloor	C	
 game	00579CB0	115	GammaHunter_Update	C	579AD0 579B30 60EB00 57D920 57D780 576690 57E1E0 57DC60 6031B0 577870
 game	00579E80	131	GammaHunter_Init	C	57D780 57E0C0 5AF010
 game	0057A090	21	GammaHunter_Move	C	604750
@@ -695,7 +695,7 @@ game	0057BFF0	18	GammaHunter_Hurt	C
 game	0057C040	44	GammaHunter_Flinch	C	57DE60 55C030 57D340
 game	0057C0F0	56	GammaHunter_FlinchBySide	C	57DE60 55C030 57D340
 game	0057C1D0	110	GammaHunter_FinishFall	C	57DE60 55C030 57D650 57E760
-game	0057C390	290	primary_three_state3_ballistic_response_away_from_bound_entity_candidate	left	579590 57DE60 55C4E0 55C030 57D650 57E760
+game	0057C390	290	GammaHunter_KnockbackFlyStep	C	579590 57DE60 55C4E0 55C030 57D650 57E760
 game	0057C820	8	GammaHunter_Down	C	
 game	0057C840	103	GammaHunter_LieDownStep	C	57DE60 55C4E0 6050D0 577BC0 57D650 55C030 57E760
 game	0057C9E0	75	GammaHunter_GetUpTurnedStep	C	57DE60 55C030 57D340 57E760
@@ -720,8 +720,8 @@ game	0057E3E0	224	select_actor_surface_variant_transition_from_target_geometry_c
 game	0057E760	255	GammaHunter_AlignToFloor	C	5E5B40
 game	0057EB60	123	GammaHunter_CheckWaterEdge	C	5E5B40 57D650
 game	0057ED50	48	GammaHunter_CheckSavedPose	C	
-game	0057EE10	7	GammaHunter_EnterStep8	C	
-game	0057EE30	90	Sound_PlayMotionCrossings	C	578DB0 578E40
+game	0057EE10	7	GammaHunter_StartSlideToSavedPose	C	
+game	0057EE30	90	Caterpillar_PlayMotionEvents	C	578DB0 578E40
 game	0057EFA0	97	RegisLicker_Update	C	579AD0 579B30 5808B0 5807F0 576690 580F00 62CA30 6031B0 577870
 game	0057F130	169	RegisLicker_Init	C	5807F0 580B70
 game	0057F3E0	8	RegisLicker_RunIdleAction	C	
@@ -759,7 +759,7 @@ game	005811E0	18	ItemSlot_ClearReservations	C
 game	00581230	60	ItemSlot_PickUp	C	562C80 583DD0 5609F0 590CC0
 game	00581320	29	ItemSlot_RemoveActor	C	5609F0 590CC0
 game	005813A0	64	ItemSlot_ShowInHand	C	581320 560E80 583DD0
-game	005814A0	46	recreate_resource_instance	C	581320 560E80
+game	005814A0	46	ItemSlot_RemakeHandModel	C	581320 560E80
 game	00581560	24	ItemSlot_PutAway	C	581320
 game	005815C0	24	ItemSlot_UseUp	C	581320 561810
 game	00581620	38	ItemSlot_Remove	C	5815C0 5609F0 590CC0 561810
@@ -781,28 +781,28 @@ game	005827B0	47	Combine_TopUp	C	583DD0 5815C0
 game	00582870	44	ItemSlot_MergePair	C	583DD0 5815C0
 game	00582920	18	Combine_ChangeUseUp	C	5846A0 5815C0
 game	00582970	13	Combine_ChangeKeep	C	5846A0
-game	005829B0	93	ItemSlot_ReplaceAndSplitCount	C	584740 583DD0 5815C0
-game	00582B30	26	swap_pair_quantities	C	583DD0
-game	00582BA0	47	fill_first_quantity	C	583DD0 5815C0
-game	00582C60	18	replace_target_content	C	584740
+game	005829B0	93	Combine_ChangeLauncherRounds	C	584740 583DD0 5815C0
+game	00582B30	26	Combine_SwapCounts	C	583DD0
+game	00582BA0	47	Combine_FillFirst	C	583DD0 5815C0
+game	00582C60	18	Combine_UseMedicalSet	C	584740
 game	00582CB0	94	ItemCombine_UseVinylTape	C	5C1430 5815C0 5846A0
-game	00582E30	29	consume_type19a_quantity	C	584740 5815C0
+game	00582E30	29	Combine_UseJunkParts	C	584740 5815C0
 game	00582EB0	35	ItemSlot_ChangeWithFollowUp	C	584740 5838F0
 game	00582F40	64	ItemSlot_CombinePair	C	5838F0 583040 5830F0
 game	00583040	41	Combine_MergeStacks	C	583DD0 581620
 game	005830F0	17	Combine_ChangeRemove	C	584740 581620
 game	00583140	97	ItemSlot_MovePairQuantity	C	583DD0 5838F0 5832D0 5833D0 583450
-game	005832D0	61	transfer_resource_quantity	C	583DD0 5815C0
-game	005833D0	29	swap_positive_resource_quantity	C	583DD0
-game	00583450	61	transfer_resource_quantity_to_capacity	C	583DD0 5815C0
-game	00583550	53	use_resource_instance	C	583630
-game	00583630	57	configure_resource_instance_use_vectors	C	
-game	00583720	36	remap_active_resource_content_zero_one_b	C	584740
-game	005837B0	51	start_item_action_nine	C	651300 5614B0
+game	005832D0	61	ItemSlot_MoveCount	C	583DD0 5815C0
+game	005833D0	29	ItemSlot_SwapCounts	C	583DD0
+game	00583450	61	ItemSlot_MoveCountCopy	C	583DD0 5815C0
+game	00583550	53	ItemSlot_SpendAndLetGo	C	583630
+game	00583630	57	ItemSlot_LetGoOfModel	C	
+game	00583720	36	ItemSlot_BreakGun	C	584740
+game	005837B0	51	ItemSlot_PlaceAboveHolder	C	651300 5614B0
 game	00583880	26	Item_GetCombineKind	C	5838F0
 game	005838F0	119	Item_FindCombine	C	583AD0 583DD0
-game	00583AD0	112	Item_ClassifyBank199Recipe	C	
-game	00583C90	51	Item_LookUpCombination	C	583DD0
+game	00583AD0	112	Item_FindTapeCombine	C	
+game	00583C90	51	Item_FindComboByKind	C	583DD0
 game	00583D60	27	Item_TypeOfId	C	
 game	00583DD0	22	ItemSlot_TypeInfo	C	
 game	00583E30	25	ItemSlot_GetInfo	C	
@@ -810,12 +810,12 @@ game	00583EA0	28	ItemSlot_TestFlags	C
 game	00583F10	59	Char_UseItemById	C	583DD0 585370 584000
 game	00584000	34	ItemSlot_UseOne	C	5C1430 5C15E0 5815C0
 game	00584090	46	send_item_operation_if_held	C	584150 585370
-game	00584150	83	consume_item_by_type_flags	left	583DD0 5C1430 5C15E0 5815C0 584740 584910
+game	00584150	83	ItemSlot_UseOnceByKind	left	583DD0 5C1430 5C15E0 5815C0 584740 584910
 game	005842A0	68	Char_ConsumeItemById	C	585370 5843B0
 game	005843B0	33	ItemSlot_UseUpAndCloseGap	C	5C1430 5C15E0 5815C0
-game	00584440	47	transform_resource_to_template_half	C	583DD0 584740
+game	00584440	47	ItemSlot_TurnIntoNextItem	C	583DD0 584740
 game	00584500	30	ItemSlot_FindOwned	C	
-game	00584580	72	replace_depleted_owned_resource	C	583DD0 5AE8E0 584740 584910
+game	00584580	72	ItemSlot_SwapEmptyWeapon	C	583DD0 5AE8E0 584740 584910
 game	005846A0	38	ItemSlot_ChangeItem	C	584740 584910
 game	00584740	20	ItemSlot_SetItem	C	583D60 561160
 game	00584790	27	func_00584790	C	
@@ -823,28 +823,28 @@ game	00584800	27	ItemSlot_GetWeapon	C
 game	00584870	39	get_resource_template_signed_byte	C	583EA0
 game	00584910	38	ItemSlot_GetFullCount	C	
 game	005849B0	50	ItemType_GetScale	C	
-game	00584A80	33	get_content_property_unsigned_half_two	C	
-game	00584B10	33	get_content_property_unsigned_half_four	C	
-game	00584BA0	39	get_content_property_signed_half_six	C	
+game	00584A80	33	ItemType_GetMenuTurnX	C	
+game	00584B10	33	ItemType_GetMenuTurnZ	C	
+game	00584BA0	39	ItemType_GetMenuRaise	C	
 game	00584C40	41	ItemSlot_GetClass	C	
 game	00584CF0	67	collect_unowned_flagged_item_positions	C	6B9A20
-game	00584E00	320	test_actor_inventory_resource_predicate_by_selector_candidate	left	583EA0 583E30
-game	00585300	27	set_resource_instance_high_flag	C	
+game	00584E00	320	Char_HasItemOfSort	C	583EA0 583E30
+game	00585300	27	ItemSlot_SetModelShown	C	
 game	00585370	29	Item_SendOperation	C	
 game	005853F0	39	Item_SendOperationWithPosition	C	
-game	00585490	68	dispatch_routed_resource_operation	C	651300 584000 584150 5843B0 585750 5858C0 584440
+game	00585490	68	Item_RunRemoteOperation	C	651300 584000 584150 5843B0 585750 5858C0 584440
 game	005855A0	31	count_active_type3200_instances	C	
 game	00585620	76	ItemActor_FindNearestToPos	C	
 game	00585750	76	convert_item_3201_to_3200	C	584740 560E80 5E5B80
 game	00585880	14	ItemSlot_FreeType3200AndSendOp4	C	5858C0 585370
-game	005858C0	23	release_and_destroy_resource	C	581320 561810
+game	005858C0	23	ItemSlot_RemoveIfType3200	C	581320 561810
 game	00585920	34	ItemSlot_FindUnownedFlagged	C	
 game	005859B0	153	Item_AppendOwnedToBank	C	583DD0 583EA0
 game	00585C20	96	Item_RemoveFromBankList	C	583DD0
 game	00585DA0	84	Item_RegroupBankList	C	583DD0
 game	00585EF0	109	Char_TickTimedItems	C	584440 585370
 game	005860B0	75	Item_LogUseEvent	C	
-game	005861E0	152	record_local_actor_resource_recipe	left	
+game	005861E0	152	Item_RecordCombineInFile	left	
 game	00586440	33	dispatch_guest_callback_category	C	
 game	005864D0	241	tick_four_decimal_digit_code_menu	C	589C20 540CC0 58EB70 574ED0 586E40 574C10 574F30 574C00 574D30 586C80 586C20 5403E0 5400E0 588E30
 game	005868A0	223	tick_four_alphanumeric_code_menu	C	589C20 540CC0 58EB70 574ED0 586E40 574C10 574F30 574C00 574D30 586C80 586C20 5403E0 5400E0 588E30
@@ -996,26 +996,26 @@ game	00595E60	52	create_active_type82_proxy	C	590BF0
 game	00595F30	48	create_active_type83_proxy	C	590BF0
 game	00595FF0	41	Zone_CreateKind86	C	590BF0
 game	005960A0	83	reproject_only_proxy_corners_one	C	
-game	005961F0	281	actor_action_three_secondary_dispatch	left	596850 597310 5973C0 597440 5976D0 597990 597C60 597DD0 598E30 5990B0 598730 5984F0 5988F0 598B30 598B40 5998D0 599B10 5988E0 635920 5A4490 55C4E0
+game	005961F0	281	Char_RunActionThree	C	596850 597310 5973C0 597440 5976D0 597990 597C60 597DD0 598E30 5990B0 598730 5984F0 5988F0 598B30 598B40 5998D0 599B10 5988E0 635920 5A4490 55C4E0
 game	00596660	121	Actor_RunDeadAction	C	581560 5C5A90 599D80 59A300 59A4D0 59A5C0 59A8D0 59A9E0 59AAC0 59ABA0 59AC60 59AD40 59AED0 59AFB0 635920 5A4490 55C4E0
 game	00596850	687	Char_StepStruck	C	635970 635920 6319F0 631920 62DAE0 55D060 5E5B40 5A4490 5A6840 55C4E0 55C030 5ADB20 636AD0
 game	00597310	43	Actor_StartDead	C	635970 5C5A90 635920 64C620
-game	005973C0	32	Char_RestoreBaseMotion	C	62EBF0 635920 5A4490 55C4E0
+game	005973C0	32	Char_HealAndStand	C	62EBF0 635920 5A4490 55C4E0
 game	00597440	163	Char_StepGetUp	C	635970 635920 55C520 5A4490 62E0F0 55C030 55C4E0
 game	005976D0	174	Char_StepFallAndKnockDown	C	635970 635920 55C520 5A4880 55C4E0 55C030 5E5B40 5A4490 5ADB20 636AD0
 game	00597990	179	Char_StepDoorHit	C	635970 635920 63C1B0 55C520 5A4490 543460 540260 5AF390 6801A0 634260 62E5B0 55C030
-game	00597C60	92	tick_secondary_three_motion_30C	C	635970 635920 55C520 5A4880 55C4E0 55C030
+game	00597C60	92	Char_StepCryAndPlayMotion	C	635970 635920 55C520 5A4880 55C4E0 55C030
 game	00597DD0	455	Actor_StepFall	left	635970 635920 5E5B40 5B93A0 55C520 5A4880 55C4E0 55C030 5A4490 5B93D0 64C620 5ADB20 636AD0 5C5A90
 game	005984F0	143	Actor_StepHitByOwner	C	635970 635920 631920 5A4490 55C4E0 5A4880 6319F0 55C030
 game	00598730	107	Actor_StepHitTurnAway	C	635970 635920 631920 5A4490 55C4E0 5A4880 6319F0 55C030 55C520
-game	005988E0	2	hurt_three_forwards_to_ballistic	C	596850
+game	005988E0	2	Char_HurtStepToStruck	C	596850
 game	005988F0	142	Actor_StepHitThenDie	C	635970 635920 631920 5A4490 55C4E0 5A4880 6319F0 55C030 5C5A90 64C620
-game	00598B30	2	hurt_three_second_forwards_to_ballistic	C	596850
+game	00598B30	2	Char_HurtStepToStruck2	C	596850
 game	00598B40	185	Char_StepSideDrop	C	635970 635920 631920 5A4490 55C4E0 55C520 62DA50 5A4880 6319F0 55C030
 game	00598E30	160	Char_StepShoved	C	635970 635920 631920 5A4490 55C4E0 5A4880 6319F0 55C030 636AD0
 game	005990B0	517	Char_StepBlownAway	C	635970 635920 6319F0 631920 62DAE0 55D060 5A4490 5A6840 55C4E0 55C030 5E5B40 5ADB20 636AD0
 game	005998D0	142	Actor_StepHitThenDieB	C	635970 635920 631920 5A4490 55C4E0 5A4880 6319F0 55C030 5C5A90 64C620
-game	00599B10	153	Actor_StepKnockdownByHitter	C	635970 635920 631920 5A4490 55C4E0 5A4880 6319F0 55C030 636AD0
+game	00599B10	153	Char_StepKnockedDownByHitter	C	635970 635920 631920 5A4490 55C4E0 5A4880 6319F0 55C030 636AD0
 game	00599D80	350	tick_action_four_zero_health_motion_then_gauge_dependent_recovery_or_terminal_state_candidate	left	635970 635920 5A6630 634260 55C520 5A4490 55C030 55C4E0 636540 5C5A90 64C620 62E2F0
 game	0059A300	116	Char_StepTerminalMotion	C	635920 55C520 5A4490 55C4E0 55C030
 game	0059A4D0	57	Player_DieWithoutMotion	C	635970 635920
@@ -1044,7 +1044,7 @@ game	0059C3B0	108	Leechman_ReachItem	C	59F6D0 585620 6034E0 55C030 55C4E0 59F150
 game	0059C560	45	Leechman_TakeItemStep	C	59F6D0 585620 585880 6BC9D0 55C030 59EC50
 game	0059C620	138	Leechman_WalkToPoint	C	59F6D0 55C4E0 59FC60 602A20 576690 55C030 59F150 6034E0
 game	0059C850	70	Leechman_LeaveRoomStep	C	59F6D0 59FC60 55C030 576700 59F150 543460 545840
-game	0059C970	148	Leechman_UseDoorAction29	C	5A02E0 59F6D0 55C4E0 540260 59EE40 55C030
+game	0059C970	148	Leechman_UseSpecialDoorStep	C	5A02E0 59F6D0 55C4E0 540260 59EE40 55C030
 game	0059CBC0	188	Leechman_StrikeDoor	C	59F6D0 5A9960 579590 5E6200 59EE40 55C030
 game	0059CEB0	106	Leechman_GlideStep	C	59F6D0 55C4E0 55C030
 game	0059D060	14	Leechman_Attack	C	
@@ -1087,7 +1087,7 @@ game	0059FC60	82	Leechman_FindNearestRoomPoint	C	5A0260
 game	0059FDB0	52	Leechman_GetRememberedPlayer	C	5A0260
 game	0059FE80	197	Leechman_PickSpawnPoint	C	
 game	005A01A0	31	Leechman_GetSpawnPoint	C	
-game	005A0220	15	Room_RemoveFirstResource3200	C	585920 585880
+game	005A0220	15	Room_RemoveLeechmanItem	C	585920 585880
 game	005A0260	30	Leechman_IsRoomClosed	C	
 game	005A02E0	73	Leechman_IsFacingDoor	C	5ABBE0 551650
 game	005A0410	42	Leechman_TrackFlaggedPlayers	C	
@@ -1097,9 +1097,9 @@ game	005A0640	48	Target_UpdateSavedOffset	C
 game	005A0700	7	Char_StartStepF	C	
 game	005A0720	40	Room_ChooseRecordStep	C	6A2080 5A0BD0
 game	005A07C0	257	service_record_route_substates_waits_point_progress_and_pose_transitions	left	6A1ED0 6A1F80 6A2D30 6A2080 5A0D00 5CD130 576CC0 5A0DD0 576E30 5A1000 5403E0 5A1100 5A0BD0 6A20A0 6A20F0 6A2240
-game	005A0BD0	74	prepare_route_cursor	C	5CD380 5CD130 577180 5770F0
+game	005A0BD0	74	EnemySet_PlaceInRoom	C	5CD380 5CD130 577180 5770F0
 game	005A0D00	49	EnemySet_CanPassNode	C	
-game	005A0DD0	55	lookup_route_point_progress_byte	C	5403E0
+game	005A0DD0	55	RouteNode_PointByte	C	5403E0
 game	005A0EB0	81	EnemySet_SendIntoRoom	C	5CCE40 67A2F0 5CD370 5CD380 5CD130 576EC0
 game	005A1000	63	EnemySet_WaitThenSendIntoRoom	C	5CCE40 551BA0 551BE0 6A2040 5A0EB0
 game	005A1100	83	EnemySet_WaitAtDoor	C	5CCE40 6A2060 6A2040 64F1D0 551BA0 551BE0 5A0EB0
@@ -1109,9 +1109,9 @@ game	005A12D0	37	EnemySet_WriteFixedSpawnPosition	C	577180
 game	005A1370	37	EnemySet_WriteFixedSpawnPositionOnce	C	577180
 game	005A1410	78	EnemySet_RunRouteWork	C	5A0720 5A1250 5A12D0 6A2330 5A07C0 5A1260 5A1370 6A23D0
 game	005A1550	74	Motion_IsLayoutCompatible	left	
-game	005A1680	44	func_005A1680	C	
-game	005A1730	30	Model_RestoreTrackIds	C	
-game	005A17B0	200	configure_actor_motion_with_node_layout_admission_candidate	left	5A1550 5A1680 55B6D0 5A1730 55C6A0
+game	005A1680	44	Model_ClearBonePartsForMotion	C	
+game	005A1730	30	Model_RestoreBoneParts	C	
+game	005A17B0	200	Motion_StartWithLayout	left	5A1550 5A1680 55B6D0 5A1730 55C6A0
 game	005A1AD0	59	advance_motion_with_temp_track_ids	left	5A1550 5A1680 55BE60 5A1730 55C9B0
 game	005A1BC0	81	Caterpillar_Update	C	579440 604750 5A3550 658630 6031B0 5A37B0
 game	005A1D10	187	Caterpillar_Init	C	5A32B0 60DFA0 5A3160 5E5B40
@@ -1218,7 +1218,7 @@ game	005A9DB0	405	Attacks_UpdateInProgress	C	5A9890 5AA410 5AA9B0 5AAE60 5AB3C0 
 game	005AA410	359	Contact_SweepSegment	C	5494C0 54D420 549EA0 5ACBE0
 game	005AA9B0	297	Contact_SweepTrackedPoint	C	54AB30 54DB30 54D420 5ACBE0
 game	005AAE60	343	Contact_SweepSegmentWithMargin	C	5494C0 54D420 549EA0 5ACBE0
-game	005AB3C0	286	query_owner_bound_angular_contact_volume_with_scene_length_clipping_candidate	left	5494C0 54D420 54B5C0 5ACBE0
+game	005AB3C0	286	Contact_SweepCone	left	5494C0 54D420 54B5C0 5ACBE0
 game	005AB840	59	Char_UpdateContactSpheres	C	
 game	005AB930	62	Actor_UpdateContactSpheres	C	
 game	005ABA30	33	Actor_ClearContactsAndQueueShape	C	
@@ -1234,10 +1234,10 @@ game	005AC220	105	trace_contact_surface	C	5494C0 54D420
 game	005AC3D0	193	Effect_SpawnContactByKind	C	620DA0 620DB0 5AC7D0 5ACD50 5ADBA0 5AF890
 game	005AC6E0	60	create_random_surface_mark	C	5AFCC0 620B70
 game	005AC7D0	64	create_delayed_sample_effect	C	620B70 621600 560400 620C50
-game	005AC8D0	194	dispatch_nine_contact_effect_styles_and_construct_resource_children_candidate	left	541EC0 620DA0 620B70 621600 560400 620610
+game	005AC8D0	194	Effect_SpawnContactStyle	left	541EC0 620DA0 620B70 621600 560400 620610
 game	005ACBE0	90	Eff_SpawnPlayerHitByFloor	C	5ACD50 5AD030
 game	005ACD50	181	spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate	left	620DA0 620DB0 5AFC90 620280
-game	005AD030	167	Effect_SpawnFloorHit	left	620DB0 620DA0 5BA250
+game	005AD030	167	Effect_SpawnTableHitWithSound	C	620DB0 620DA0 5BA250
 game	005AD2D0	87	Effect_SpawnGlint	C	620DB0
 game	005AD430	96	Effect_Spawn82Cluster	C	620DB0
 game	005AD5B0	181	Effect_SpawnFallingSpinners	left	620DB0
@@ -1270,9 +1270,9 @@ game	005AF890	256	spawn_category_selected_effect8f_and_seeded90_cloud_candidate	
 game	005AFC90	12	Effect_FindFirstOfKind	C	
 game	005AFCC0	37	test_actor_below_surface_type81_query	C	5E5B40
 game	005AFD60	36	Effect_SpawnWithCounter	C	620DA0
-game	005AFDF0	36	run_frame_events_by_motion	C	579240
+game	005AFDF0	36	Enemy41_PlayMotionEvents	C	579240
 game	005AFE80	120	Crow_Update	C	579A40 60EB00 5B42A0 5B41C0 576690 54D4F0 5E5B40 5B46E0 62CA30 6031B0 577870 5B4970
-game	005B0060	233	initialize_variant_e_actor_motion_flags_and_surface_state_candidate	left	54D4F0 5E5B40 5B4600 55C4E0 5B41C0
+game	005B0060	233	Crow_Init	left	54D4F0 5E5B40 5B4600 55C4E0 5B41C0
 game	005B0410	21	Crow_RunMoveAction	C	604750
 game	005B0470	95	Crow_MoveStep0	C	603480 5B4600 55C4E0 5B3F70 55C030 5B3E00 604000 6033A0
 game	005B05F0	84	Crow_MoveStep1	C	5B4600 55C4E0 5B3F70 55C030 5B3E00 604000 6033A0
@@ -1282,15 +1282,15 @@ game	005B09F0	85	Crow_MoveStep4	C	5B4600 55C4E0 5B3F70 55C030 5B3E00 604000 6033
 game	005B0B50	99	Crow_IdlePeckOrLook	C	5B4600 55C4E0 5B3F70 55C030 5B3E00 604000 6033A0
 game	005B0CE0	95	Crow_MoveStep6	C	603480 5B4600 55C4E0 5B3F70 55C030 5B3E00 604000 6033A0
 game	005B0E60	40	Crow_TakeOffStep	C	5B4600 55C4E0 55C030 5B4140
-game	005B0F00	347	func_005B0F00	left	55C030 604000 5B4600 55C4E0 5B47F0 5B4A70 6034E0 5AD5B0 5B4030
+game	005B0F00	347	Crow_ChaseFlyStep	C	55C030 604000 5B4600 55C4E0 5B47F0 5B4A70 6034E0 5AD5B0 5B4030
 game	005B1470	100	Crow_DescendAndLand	C	5B47E0 55C030 5E5B40 5B4600 55C4B0 5B4140
 game	005B1600	95	Crow_ClimbAwayStep	C	5B47F0 55C030
 game	005B1780	94	Crow_DropAndTakeOff	C	5B4600 55C4E0 55C030 5B4140
-game	005B1900	345	func_005B1900	left	5B4600 55C4E0 6022A0 602480 5B47F0 5B4A70 6034E0 55C030 5AD5B0 604000 5B4140
+game	005B1900	345	Crow_RoamFlyStep	C	5B4600 55C4E0 6022A0 602480 5B47F0 5B4A70 6034E0 55C030 5AD5B0 604000 5B4140
 game	005B1E70	97	Crow_GlideToSentPose	C	5B4600 55C4E0 55C030
 game	005B2000	8	Crow_Attack	C	
-game	005B2020	366	func_005B2020	left	5B4600 55C4E0 6034E0 55C030 5A9960 5B2B40 5780F0 5B4A70 5B47E0 5B4140
-game	005B25E0	341	actor_variant_e_six_phase_related_node_approach_and_rebound_candidate	left	5B4600 55C4E0 6034E0 55C030 5A9960 5B2B40 5B2EF0 5B4140 5B4A70 5B47E0
+game	005B2020	366	Crow_DivePeckStep	C	5B4600 55C4E0 6034E0 55C030 5A9960 5B2B40 5780F0 5B4A70 5B47E0 5B4140
+game	005B25E0	341	Crow_DiveLatchStep	C	5B4600 55C4E0 6034E0 55C030 5A9960 5B2B40 5B2EF0 5B4140 5B4A70 5B47E0
 game	005B2B40	33	Crow_FindFloorBelow	C	54D4F0 5E5B40
 game	005B2BD0	197	Crow_PeckGrabbedPlayer	C	5B4140 62F740 5B4600 55C4E0 5AD5B0 55C030
 game	005B2EF0	39	Crow_TargetContactActor	C	
@@ -1311,7 +1311,7 @@ game	005B3E00	89	Crow_ChooseNextMoveStep	C	5B41C0
 game	005B3F70	45	Crow_TakeOffOrChooseNextStep	C	5B3E00 5B41C0
 game	005B4030	67	Crow_ChooseAction	C	603640 5B41C0
 game	005B4140	19	Crow_StartAction	C	5B41C0
-game	005B4190	10	Crow_ReadStepForMatch	C	
+game	005B4190	10	Crow_CheckStepDoesNothing	C	
 game	005B41C0	56	Crow_StartStepTimers	C	603480 5B4190
 game	005B42A0	162	Crow_TakeHit	C	605D80 603990 6352F0 60F0C0 5AD5B0 635610 5B45C0 5B4530 5777B0 577CA0
 game	005B4530	36	Crow_StartHurt	C	
@@ -1324,7 +1324,7 @@ game	005B48F0	31	Actor_BuildRotationFromTurns	C
 game	005B4970	63	apply_variant_e_deltas	C	5B48F0
 game	005B4A70	72	probe_variant_e_forward	C	5494C0
 game	005B4B90	42	Crow_CheckSavedPose	C	
-game	005B4C40	7	Crow_EnterStepD	C	
+game	005B4C40	7	Crow_StartSlideToSavedPose	C	
 game	005B4C60	91	TentacleTip_Update	C	579AD0 579B30 5B8050 5B7E40 576690 5B8BF0 5B8DA0 5B81D0
 game	005B4DD0	143	TentacleTip_Init	C	578820 5B7E40 5B83F0
 game	005B5010	44	TentacleTip_RunMoveAction	C	604750 5B8450 578820 5B8E70
@@ -1341,13 +1341,13 @@ game	005B5AC0	106	TentacleTip_GlideToSentPose	C	5B8390 55C4E0 55C030
 game	005B5C70	27	TentacleTip_RunAttackAction	C	578820
 game	005B5CE0	181	TentacleTip_LeapAtTarget	C	5B8390 55C030 5B7D60 5A9960 5780F0 5B86A0
 game	005B5FC0	250	TentacleTip_ClingAndBite	C	5B8390 55C4E0 5B8940 636E80 579C60 55C030 5A9960 630FC0 5B85F0 5B7D60
-game	005B63B0	29	dispatch_variant_f_terminal_action_four	C	578820
+game	005B63B0	29	TentacleTip_RunDyingAction	C	578820
 game	005B6430	41	TentacleTip_DieA	C	5B8390 6050D0 5AE7A0 55C030 5B7D60
 game	005B64E0	41	TentacleTip_DieB	C	5B8390 6050D0 5AE7A0 55C030 5B7D60
 game	005B6590	164	TentacleTip_RecoilAndDie	C	579590 5B8390 5B85F0 6050D0 55C030 5AE7A0 5B7D60
 game	005B6820	93	TentacleTip_FadeOut	C	578820 5AE7A0 576690 5B7D60 55C030
 game	005B69A0	126	TentacleTip_FallDead	C	5B8390 5B85F0 6050D0 55C030 5AE7A0 5B7D60
-game	005B6BA0	30	dispatch_variant_f_persistent_hidden	C	578820
+game	005B6BA0	30	TentacleTip_RunHiddenAction	C	578820
 game	005B6C20	57	TentacleTip_HideUntilOurs	C	576690 5B7D60
 game	005B6D10	147	TentacleTip_ClimbOutAndDrop	C	5B8390 55C030 5B85F0 576690 5B7AF0
 game	005B6F60	57	TentacleTip_HideThenDrop	C	576690 5B7D60
@@ -1376,7 +1376,7 @@ game	005B8BF0	105	TentacleTip_CheckPoolFloor	C	5E5B40
 game	005B8DA0	49	TentacleTip_HideInScenario1C	C	576690 5B7D60
 game	005B8E70	23	TentacleTip_LookForItem	C	585620 5B7D60
 game	005B8ED0	48	TentacleTip_CheckSavedPose	C	
-game	005B8F90	7	TentacleTip_EnterStep9	C	
+game	005B8F90	7	TentacleTip_StartSlideToSavedPose	C	
 game	005B8FB0	87	Effect_StartOwnerEffect	C	620B70 621600 560400 620C50
 game	005B9110	8	Effect_RunOwnerEffectStep	C	
 game	005B9130	71	Effect_PlaceOnOwnerJoint	C	5B9320 6215A0 5B9250
@@ -1609,7 +1609,7 @@ game	005CBEC0	28	Moth_ChangeAction	C	5CC1C0
 game	005CBF30	2	Moth_FinishIdle	C	5CBEC0
 game	005CBF40	127	Moth_ChooseAction	C	575E40 5CC1C0
 game	005CC140	19	Moth_SetAction	C	5CC1C0
-game	005CC190	10	Moth_Unused	C	
+game	005CC190	10	Moth_CheckStepDoesNothing	C	
 game	005CC1C0	47	Moth_StartTimers	C	603480 5CC190
 game	005CC280	168	Moth_TakeHit	C	605D80 6038B0 6352F0 60F0C0 5AD430 635610 5CC5C0 5CC520 5777B0 577CA0 5403E0
 game	005CC520	38	Moth_ChooseHurtStep	C	
@@ -1625,9 +1625,9 @@ game	005CCE40	60	Room_NextRoomOnRoute	C	5CD060 5CCF30
 game	005CCF30	76	search_room_route	C	5CD060
 game	005CD060	18	Route_FindNodeList	C	
 game	005CD0B0	29	Room_NodeNamesNeighbour	C	5CD060
-game	005CD130	143	sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate	left	
+game	005CD130	143	Route_PickPointNearby	left	
 game	005CD370	4	Enemy_PickRoutePoint	C	5CD130
-game	005CD380	128	find_nearest_route_point_index_for_neighbor_filters_candidate	left	
+game	005CD380	128	Route_FindNearestPoint	left	
 game	005CD580	24	GameTask_Run	C	5CD5E0 5CD660
 game	005CD5E0	30	GameTask_Init	C	5BA2B0 5CE710
 game	005CD660	74	GameTask_RunPhase	C	5CD890 5CD9E0 5CDB90 5CE080 5CE2F0 5CE740 5CE7E0 5CE900 5CDA50 5CECA0 5D25D0 5D2A90 5CD7F0
@@ -1697,14 +1697,14 @@ game	005D41D0	150	ModelSlot_LowerByKeys	C	5A79E0 5403E0 5A7A60 5436F0
 game	005D4430	98	Dog_Update	C	579A40 60EB00 5D8920 5D8780 576690 5D8BD0 5D9380 6031B0 577870
 game	005D45C0	121	Dog_Setup	C	5D98C0 5D8780 5D8E20
 game	005D47B0	45	Dog_RunMoveAction	C	604750 604000 5AD890
-game	005D4870	73	Dog_MoveStep0	C	5D8D50 55C4E0 55C030 5D7CB0 604000 5D7D60 5D98E0
-game	005D49A0	180	Dog_MoveStep1	C	5D8D50 55C4E0 55C030 5D7CB0 604000 5D7D60 5D8FF0 5D98E0
+game	005D4870	73	Dog_IdleStep	C	5D8D50 55C4E0 55C030 5D7CB0 604000 5D7D60 5D98E0
+game	005D49A0	180	Dog_RoamStep	C	5D8D50 55C4E0 55C030 5D7CB0 604000 5D7D60 5D8FF0 5D98E0
 game	005D4C70	34	Dog_MoveStep2	C	5D8D50 55C030 5D8650
-game	005D4D00	34	Dog_MoveStep3	C	5D8D50 55C4E0 55C030 5D8060
+game	005D4D00	34	Dog_ReactToTargetStep	C	5D8D50 55C4E0 55C030 5D8060
 game	005D4D90	89	Dog_ChaseStep	C	5D8D50 55C4E0 5D8060 579740 6034E0 55C030 5D98E0
-game	005D4F00	290	tick_actor_6055e0_secondary_five_approach_obstacle_and_reversal_candidate	left	5D8D50 55C4E0 55C030 5D8060 579740 5DA290 5DA220 5D9190 5D7CB0 6034E0 5D98E0
+game	005D4F00	290	Dog_RushTargetStep	C	5D8D50 55C4E0 55C030 5D8060 579740 5DA290 5DA220 5D9190 5D7CB0 6034E0 5D98E0
 game	005D5390	39	Dog_MoveStep6	C	5D8D50 55C030 5D8650
-game	005D5430	65	Dog_MoveStep7	C	5D8D50 55C4E0 5D8060 6034E0 55C030
+game	005D5430	65	Dog_ApproachTargetStep	C	5D8D50 55C4E0 5D8060 6034E0 55C030
 game	005D5540	35	Dog_MoveStep8	C	5D8D50 55C030 5D8060
 game	005D55D0	77	Dog_CircleTargetStep	C	5D8D50 55C4E0 5D8060 6034E0 55C030 5D98E0
 game	005D5710	54	Dog_WatchTargetStep	C	5D8D50 55C4E0 55C030 5D8060 5D98E0
@@ -1714,7 +1714,7 @@ game	005D5A00	2	Dog_EmptyMoveStep13	C
 game	005D5A10	2	Dog_EmptyMoveStep14	C	
 game	005D5A20	106	Dog_GlideToSentPose	C	5D8D50 55C4E0 55C030
 game	005D5BD0	17	Dog_Attack	C	
-game	005D5C20	272	func_005D5C20	left	5D8D50 5A9960 55C030 5780F0 5D8E90 5D8650
+game	005D5C20	272	Dog_LeapAttackStep	C	5D8D50 5A9960 55C030 5780F0 5D8E90 5D8650
 game	005D6060	82	Dog_LungeAndGrabStep	C	5D8D50 5A9960 55C030 579C10 5D8650 5D8060
 game	005D61B0	175	Dog_BiteHeldTarget	C	5D8060 5D8D50 55C4E0 55C030 5D8650 5D85E0
 game	005D6470	27	Dog_RunHurtAction	C	
@@ -1739,9 +1739,9 @@ game	005D7640	162	Dog_DropInStep	C	5D8D50 5403E0 55C030 5DA160 5D8650 576690
 game	005D78D0	141	Dog_AmbushRestStep	C	5D8D50 55C4E0 55C030 576690 5D8650
 game	005D7B10	104	Dog_HiddenReturnStep	C	577BC0 602EA0 5D8650 576690
 game	005D7CB0	42	Dog_PickIdleStep	C	5D8780
-game	005D7D60	28	Dog_StartMoveStep3	C	5D8780
+game	005D7D60	28	Dog_StartReactToTarget	C	5D8780
 game	005D7DD0	164	Dog_ChooseTargetAction	C	5796E0 5765B0 579C60
-game	005D8060	315	Dog_ChooseNextStep	left	5D7CB0 575E40 5796E0 579C60 5D7DD0 5D8780
+game	005D8060	315	Dog_ChooseNextAction	left	5D7CB0 575E40 5796E0 579C60 5D7DD0 5D8780
 game	005D8550	34	Dog_ChooseAfterHit	C	5D8650
 game	005D85E0	26	Dog_StartDown	C	5D8650
 game	005D8650	19	Dog_StartAction	C	5D8780
@@ -1758,7 +1758,7 @@ game	005D9380	192	Dog_PitchToSlope	C	5E5B40
 game	005D9680	70	Dog_ClassifyFloorAhead	C	5E5B40
 game	005D97A0	70	Dog_IsDropAheadTowardTarget	C	5796E0 5E5B40
 game	005D98C0	7	Dog_StraightenUpperBody	C	
-game	005D98E0	358	select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate	left	5D9E80 5D98C0
+game	005D98E0	358	Dog_UpdateHeadTrack	C	5D9E80 5D98C0
 game	005D9E80	183	Dog_StepHeadTrack	C	
 game	005DA160	48	Dog_StartJumpTimer	C	
 game	005DA220	27	Dog_StartTurnToTargetSide	C	5D8D50 55C4E0
@@ -1768,47 +1768,47 @@ game	005DA3A0	7	Char_StartStepFByTable	C
 game	005DA3C0	454	AlphaHunter_PlayMotionEvents	C	578DB0 579240 5792F0
 game	005DAAE0	86	Enemy30_Update	C	579A40 60EB00 5DD8A0 5DD730 576690 62CA30 577870
 game	005DAC40	113	Enemy30_Init	C	578820 578150 6050D0 5DD730
-game	005DAE10	36	dispatch_actor_60bd20_primary_one_target	C	604750 604000 578820
-game	005DAEA0	153	Type30_BallisticEntry	C	5DDA70 5DDCD0 578820 576690 55C030 5DD5C0
+game	005DAE10	36	Enemy30_RunMoveAction	C	604750 604000 578820
+game	005DAEA0	153	Enemy30_JumpIn	C	5DDA70 5DDCD0 578820 576690 55C030 5DD5C0
 game	005DB110	49	Enemy30_Idle	C	5DDA70 55C4E0 55C030 5DD260 604000 5DD320
 game	005DB1E0	66	Enemy30_IdleTwoPart	C	5DDA70 55C4E0 55C030 604000 5DD320 5DD260
-game	005DB2F0	70	tick_roam	C	5DDA70 55C4E0 5DD260 5DDB10 604000 5DD320 55C030
+game	005DB2F0	70	Enemy30_Roam	C	5DDA70 55C4E0 5DD260 5DDB10 604000 5DD320 55C030
 game	005DB410	72	Enemy30_StandAndWait	C	5DDA70 55C4E0 5DD320 55C030
 game	005DB530	54	Enemy30_ApproachStep	C	5DDA70 55C4E0 5DD320 6034E0 55C030
-game	005DB610	64	tick_chase_turn	C	5DDA70 55C4E0 5DD320 5DDB10 55C030
+game	005DB610	64	Enemy30_ChaseTurn	C	5DDA70 55C4E0 5DD320 5DDB10 55C030
 game	005DB710	49	Enemy30_TurnToTargetStep	C	5DDA70 55C4E0 5DD320 6034E0 55C030
 game	005DB7E0	104	Enemy30_GlideToSentPose	C	5DDA70 55C4E0 55C030
 game	005DB980	22	Enemy30_Attack	C	578820
-game	005DB9E0	256	Type30_LeapAtTarget	C	5DDA70 55C030 5DDC20 5A9960 5780F0 5DDD80 5DD5C0
-game	005DBDE0	301	Type30_LatchAndRelease	C	5DDA70 55C4E0 5DDFB0 636E80 5DD5C0 55C030 5A9960 630FC0 5DDCD0
-game	005DC2A0	181	Type30_JumpAndAttach	C	5DDA70 5A9960 5DDCD0 578820 576690 5780F0 5DDD80 5DD5C0 55C030
+game	005DB9E0	256	Enemy30_LeapAtTarget	C	5DDA70 55C030 5DDC20 5A9960 5780F0 5DDD80 5DD5C0
+game	005DBDE0	301	Enemy30_HoldOn	C	5DDA70 55C4E0 5DDFB0 636E80 5DD5C0 55C030 5A9960 630FC0 5DDCD0
+game	005DC2A0	181	Enemy30_JumpAndLatch	C	5DDA70 5A9960 5DDCD0 578820 576690 5780F0 5DDD80 5DD5C0 55C030
 game	005DC580	32	Enemy30_RunHurtAction	C	578820
 game	005DC600	32	Enemy30_PlayHurtMotion	C	5DDA70 55C030 5DD4B0
 game	005DC680	49	Enemy30_Recoil	C	5DDA70 579590 55C030 5DD5C0
-game	005DC750	180	Type30_FallFromTarget	C	579590 5DDCD0 5DDA70 55C030 5DD5C0
+game	005DC750	180	Enemy30_FallOffTarget	C	579590 5DDCD0 5DDA70 55C030 5DD5C0
 game	005DCA20	22	Enemy30_Die	C	578820
-game	005DCA80	107	tick_offset_start	C	5DDA70 55C4E0 55C030 5DD530
+game	005DCA80	107	Enemy30_LieDown	C	5DDA70 55C4E0 55C030 5DD530
 game	005DCC30	49	Enemy30_GetUp	C	5DDA70 55C030 5DD5C0
-game	005DCD00	39	tick_actor_60bd20_primary_four_effect	C	5DDA70 5AE7A0 55C030 5DD5C0
-game	005DCDA0	49	tick_shrink_timer	C	5DD5C0
+game	005DCD00	39	Enemy30_FallWithEffectsStep	C	5DDA70 5AE7A0 55C030 5DD5C0
+game	005DCDA0	49	Enemy30_ShrinkAway	C	5DD5C0
 game	005DCE70	31	Enemy30_FallDown	C	5DDA70 55C030 5DD530
 game	005DCEF0	45	Enemy30_Recover	C	5DDA70 55C030 5DD320
-game	005DCFB0	39	tick_actor_60bd20_primary_effect	C	5DDA70 5AE7A0 55C030 5DD5C0
-game	005DD050	48	tick_fade_timer	C	5DD5C0
+game	005DCFB0	39	Enemy30_FallOtherWayStep	C	5DDA70 5AE7A0 55C030 5DD5C0
+game	005DD050	48	Enemy30_ShrinkAwayKeepHealth	C	5DD5C0
 game	005DD110	81	Enemy30_ComeBack	C	6050D0 576690 604000 5DD5C0
-game	005DD260	47	pick_random_step	C	5DD730
+game	005DD260	47	Enemy30_PickRandomStep	C	5DD730
 game	005DD320	99	choose_approach_or_contact_step	C	5DD260 5765B0 5DD730
 game	005DD4B0	29	select_action_4_by_hp_or_knockdown	C	5DD5C0 5DD320
-game	005DD530	34	select_action_4_step_by_hp	C	5DD5C0
+game	005DD530	34	Enemy30_GetUpOrDie	C	5DD5C0
 game	005DD5C0	19	set_action_and_step_keeping_previous	C	5DD730
-game	005DD610	70	seed_actor_variant	C	
+game	005DD610	70	Enemy30_PickActionDetail	C	
 game	005DD730	92	Enemy30_SetStepTimers	C	603480 5DD610
 game	005DD8A0	116	Enemy30_OnHit	C	605D80 6352F0 60F0C0 5777B0
 game	005DDA70	39	switch_motion_with_action_blend	C	578150 55C030
-game	005DDB10	66	update_swinging_turn	C	6034E0
+game	005DDB10	66	Enemy30_SwingTurn	C	6034E0
 game	005DDC20	43	derive_ballistic_duration_and_step	C	
 game	005DDCD0	41	init_vertical_flight_frames	C	
-game	005DDD80	138	Type30_PickFreeSlot	C	
+game	005DDD80	138	Enemy30_PickFreeSlot	C	
 game	005DDFB0	167	Enemy30_PlaceSlotsOnBones	C	579590
 game	005DE250	25	GMutant_IsOneWaiting	C	
 game	005DE2C0	34	GMutant_MoveWaitingOne	C	
@@ -1832,12 +1832,12 @@ game	005DF9F0	31	AlphaHunter_WaitAndWatch	C	603480 5E3ED0 55C4E0 5DEA50 5AD890
 game	005DFA70	104	AlphaHunter_GlideToSentPose	C	5E3ED0 55C4E0 55C030
 game	005DFC10	65	AlphaHunter_TurnInPlaceStep	C	5E3ED0 55C4E0 55C030 5E3FB0
 game	005DFD20	8	AlphaHunter_RunAttackAction	C	
-game	005DFD40	98	AlphaHunter_AttackStep0	C	5E3ED0 55C030 5E3FB0 606430 5E41A0
-game	005DFED0	96	AlphaHunter_AttackStep1	C	5E3ED0 55C030 5E3FB0 606430 5E39E0
-game	005E0050	47	AlphaHunter_AttackStep2	C	5E3ED0 606430 55C030 5E39E0
-game	005E0110	102	AlphaHunter_AttackStep3	C	5E3ED0 55C030 5E3FB0 606430 5E39E0
+game	005DFD40	98	AlphaHunter_AttackWeakTarget	C	5E3ED0 55C030 5E3FB0 606430 5E41A0
+game	005DFED0	96	AlphaHunter_MidRangeAttack	C	5E3ED0 55C030 5E3FB0 606430 5E39E0
+game	005E0050	47	AlphaHunter_TrackingAttack	C	5E3ED0 606430 55C030 5E39E0
+game	005E0110	102	AlphaHunter_AttackUnarmedTarget	C	5E3ED0 55C030 5E3FB0 606430 5E39E0
 game	005E02B0	204	AlphaHunter_TurnAndPounce	C	5E3ED0 55C030 606430 5E5B40 5E39E0
-game	005E05E0	98	AlphaHunter_AttackStep5	C	5E3ED0 55C030 5E3FB0 606430 5E41A0
+game	005E05E0	98	AlphaHunter_CloseAttack	C	5E3ED0 55C030 5E3FB0 606430 5E41A0
 game	005E0770	18	AlphaHunter_RunHurtAction	C	
 game	005E07C0	53	AlphaHunter_Flinch	C	5E3ED0 55C030 604000 5E39E0 5E3900
 game	005E08A0	71	AlphaHunter_StaggerFromHit	C	5E42B0 5E3ED0 55C030 604000 5E39E0 5E3900
@@ -1861,10 +1861,10 @@ game	005E1B00	177	AlphaHunter_AppearAfterDelay	C	5E3ED0 55C4E0 576690 55C030 5AF
 game	005E1DD0	126	AlphaHunter_WaitForEventFlag	C	5E3FB0 55C4E0 55C030 576690 5E3900
 game	005E1FD0	212	AlphaHunter_RiseAndDropIn	C	576690 5E3FB0 55C030 54D4F0 5E5B40 5E3ED0 5E3900
 game	005E2320	8	AlphaHunter_RunEntranceAction	C	
-game	005E2340	346	func_005E2340	left	551590 5E3FB0 55C4E0 551C20 540260 55C030 5E3900 5E3ED0
+game	005E2340	346	AlphaHunter_StepDoor	C	551590 5E3FB0 55C4E0 551C20 540260 55C030 5E3900 5E3ED0
 game	005E28B0	69	AlphaHunter_AppearAtStoredPlace	C	551590 5E3FB0 55C4E0 55C030 5E3900
 game	005E29D0	2	AlphaHunter_EntranceStep2	C	
-game	005E29E0	425	tick_actor_60f710_primary_seven_endpoint_or_point_selected_interaction_candidate	left	5519C0 551590 551550 6037B0 5ABBE0 5E3FB0 55C4E0 551C20 540260 55C030 5E3900 5E3ED0 576690
+game	005E29E0	425	AlphaHunter_StepLinkedDoor	C	5519C0 551590 551550 6037B0 5ABBE0 5E3FB0 55C4E0 551C20 540260 55C030 5E3900 5E3ED0 576690
 game	005E3090	7	AlphaHunter_RunResetAction	C	
 game	005E30B0	80	AlphaHunter_ResetStep	C	5E3FB0 55C4E0 6022A0 602250 576690
 game	005E31F0	231	AlphaHunter_TakeHit	C	605D80 6352F0 60F0C0 5E3620 5E3590 5E3790 5777B0 5E3810 5E36D0 5E3850 577CA0
@@ -1890,25 +1890,25 @@ game	005E43C0	247	AlphaHunter_TryStartAttack	C	60EF30 5E41A0 5E3A90 5E3AF0
 game	005E47A0	18	AlphaHunter_CountDownCooldowns	C	
 game	005E47F0	2	AlphaHunter_UnusedAction	C	
 game	005E4800	18	Char_SetPartOpacity	C	
-game	005E4850	364	request_60f710_clip_sounds	C	578DB0
+game	005E4850	364	GiantMoth_PlayMotionEvents	C	578DB0
 game	005E4E00	73	initialize_and_relocate_collision_grid	C	5E8600
 game	005E4F30	67	initialize_and_relocate_floor_grid_b	C	
 game	005E5040	106	Coll_CellQuarter	C	
 game	005E51F0	81	Coll_IsOverGrid0	C	
 game	005E5340	81	Coll_IsOverGrid1	C	
 game	005E5490	77	Coll_GetGrid0Triangles	C	
-game	005E55D0	133	classify_segment_plane_crossing	left	
+game	005E55D0	133	Coll_SweepCrossesPlane	left	
 game	005E57F0	57	NormalClipFace	C	
 game	005E58E0	131	Coll_IsPointInTriangle	C	
 game	005E5AF0	18	Char_FindFloor	C	5E5C20
 game	005E5B40	13	Coll_GetFloorHeight	C	5E5C20
-game	005E5B80	13	find_floor_with_local_scratch	C	5E5C20
+game	005E5B80	13	Coll_GetFloorSubKind	C	5E5C20
 game	005E5BC0	24	Coll_PutOnFloor	C	5E5C20
 game	005E5C20	188	Coll_FindFloor	C	5E5340 5E5F10
 game	005E5F10	77	Coll_GetGrid1Triangles	C	
-game	005E6050	97	filter_collision_record_by_type_masks	left	
-game	005E61E0	7	convert_collision_header_to_type_bit	C	
-game	005E6200	90	probe_rotated_offset_against_grid	C	5494C0
+game	005E6050	97	Coll_TriangleCounts	left	
+game	005E61E0	7	Coll_InfoAsWantBits	C	
+game	005E6200	90	Coll_DoorLockAhead	C	5494C0
 game	005E6370	26	get_collision_header_two_bits	C	
 game	005E63E0	427	Coll_SweepSphereContacts	left	5E51F0 5E5040 5E5490 5E6050 5E6A90 5E7280
 game	005E6A90	507	Coll_SphereVsTriangle	C	5E55D0 5E57F0
@@ -1925,12 +1925,12 @@ game	005E9600	444	Face_UpdateEyes	left	6BDDF0
 game	005E9CF0	44	Face_LinkBones	C	
 game	005E9DA0	56	hit_cap_pk	C	
 game	005E9E80	21	hit_sphr_sphr	C	
-game	005E9EE0	353	Coll_SphereCapsule	left	5E9E80
+game	005E9EE0	353	Coll_SphereCapsule	C	5E9E80
 game	005EA470	269	Char_UpdateHangingBones	left	5E9DA0 5E9EE0
-game	005EA8B0	233	func_005EA8B0	left	578DB0
-game	005EAC60	170	dispatch_actor_61c3e0_motion_primary_track_sound_crossings_candidate	C	578DB0
-game	005EAF10	252	dispatch_actor_61c3e0_root_with_surface_modes_and_collision_admission_candidate	left	579AD0 5F3570 60EB00 5F0B50 5F0900 576690 5F0EF0 5F23E0 6031B0 577870 5F11F0 5F15A0 5F10B0
-game	005EB300	221	initialize_actor_61c3e0_channels_surface_basis_and_saved_activation_candidate	left	5F2050 577E00 5F3060 5E5B40 5F0900 5F2D30
+game	005EA8B0	233	TentacleTip_PlayMotionEvents	left	578DB0
+game	005EAC60	170	RegisLicker_PlayMotionEvents	C	578DB0
+game	005EAF10	252	Licker_Update	left	579AD0 5F3570 60EB00 5F0B50 5F0900 576690 5F0EF0 5F23E0 6031B0 577870 5F11F0 5F15A0 5F10B0
+game	005EB300	221	Licker_Init	left	5F2050 577E00 5F3060 5E5B40 5F0900 5F2D30
 game	005EB680	59	Licker_RunMovingAction	C	604750 604000 5AD890
 game	005EB770	79	Licker_IdleStep	C	5F2810 55C4E0 55C030 5EFCC0 604000 5F02B0 5F2F30
 game	005EB8B0	101	Licker_WalkRouteStep	C	5F2810 55C4E0 60E190 5EFCC0 604000 5F02B0 5F1D90 6034E0 55C030 5F2F30
@@ -1963,7 +1963,7 @@ game	005EE3A0	27	Licker_RunHurtAction	C
 game	005EE410	33	Licker_Flinch	C	5F2810 55C030 5F05D0
 game	005EE4A0	32	Licker_RecoilStep	C	5F2810 55C030 5F05D0
 game	005EE520	33	Licker_RecoilFallStep	C	5F2810 55C030 5F06E0
-game	005EE5B0	191	Licker_KnockedOffSurfaceStep	left	5F2810 55C030 577E00 55C4E0 577F80 5F2750 5F06E0
+game	005EE5B0	191	Licker_KnockedOffSurfaceStep	C	5F2810 55C030 577E00 55C4E0 577F80 5F2750 5F06E0
 game	005EE8B0	101	Licker_FallFromSurfaceStep	C	5F2810 55C030 577F80 5F2750 55C4E0 5F06E0
 game	005EEA50	118	Licker_RecoilAndFall	C	5F2750 5F2810 55C4E0 577F80 5F06E0 55C030
 game	005EEC30	18	Licker_RunDownAction	C	
@@ -1993,19 +1993,19 @@ game	005F0650	34	Licker_ChooseLieStepByHealth	C	5F06E0
 game	005F06E0	19	Licker_ChangeAction	C	5F0900
 game	005F0730	116	Licker_PickStepVariant	C	
 game	005F0900	146	Licker_SetStepTimers	C	603480 603260 5F0730
-game	005F0B50	229	func_005F0B50	left	605D80 6352F0 60F0C0 635610 5777B0
+game	005F0B50	229	Licker_TakeHit	C	605D80 6352F0 60F0C0 635610 5777B0
 game	005F0EF0	110	Licker_ApplyMotionMovement	C	
 game	005F10B0	80	Licker_BuildMatrixAndMove	C	
-game	005F11F0	234	probe_actor_61c3e0_forward_surface_transition_and_reposition_candidate	left	5494C0 5F10B0
+game	005F11F0	234	Licker_StepOntoWallAhead	C	5494C0 5F10B0
 game	005F15A0	506	Licker_FollowSurfaceEdge	C	5F10B0 5494C0 6050D0 5F22D0 5F06E0 577E00 577D80
-game	005F1D90	176	steer_actor_61c3e0_away_from_surface_boundaries_or_segments_candidate	left	5494C0 5F3570 6034E0
+game	005F1D90	176	Licker_SteerOffSurface	left	5494C0 5F3570 6034E0
 game	005F2050	157	Licker_ProbeSurfaces	C	5494C0
 game	005F22D0	67	Licker_SnapToSurface	C	5494C0
 game	005F23E0	153	Licker_PitchToSlope	C	5E5B40
 game	005F2650	64	Licker_StartEventAction	C	5F06E0
 game	005F2750	45	Licker_StartFall	C	
 game	005F2810	53	Licker_SetMotion	C	578150 55C030
-game	005F28F0	225	prepare_actor_61c3e0_goal_distance_scale_and_pitch_blended_action_candidate	left	577D80 5F2810 55CB70 55CB30
+game	005F28F0	225	Licker_StartReach	left	577D80 5F2810 55CB70 55CB30
 game	005F2C80	41	Licker_TickBlendedMotion	C	543410 55CE10 55BE60 55CB30 55C3D0
 game	005F2D30	34	Licker_StartFirstMotion	C	578150 55C4E0
 game	005F2DC0	91	Licker_RestoreStepMotion	C	5F2810 55C4E0
@@ -2083,8 +2083,8 @@ game	005F5D10	2	func_005F5D10	C
 game	005F5D20	15	seed_actor_cdd_and_edge_timer	C	
 game	005F5D60	2	func_005F5D60	C	
 game	005F5D70	114	Char_StepCddEdgeAction	C	61DEF0 55D060 631060 635920
-game	005F5F40	17	Npc_StartStep81OnLeftReleased	C	635920
-game	005F5F90	17	Npc_StartStep81OnRightReleased	C	635920
+game	005F5F40	17	Npc_StartStep81OnRightReleased	C	635920
+game	005F5F90	17	Npc_StartStep81OnLeftReleased	C	635920
 game	005F5FE0	2	func_005F5FE0	C	
 game	005F5FF0	17	Npc_StartStep8AWithoutUp	C	635920
 game	005F6040	2	func_005F6040	C	
@@ -2109,14 +2109,14 @@ game	005F7D20	15	check_player_zones_and_idle_005F7D20	C	61D9A0
 game	005F7D60	2	func_005F7D60	C	
 game	005F7D70	66	route_actor_by_stick	C	61D9A0 635920 639D30
 game	005F7E80	15	check_player_zones_and_idle_005F7E80	C	61D9A0
-game	005F7EC0	15	check_player_zones_and_idle_005F7EC0	C	61D9A0
-game	005F7F00	60	steer_actor_yaw	C	61D9A0
-game	005F7FF0	72	exit_phases_4_5_by_virus_gauge	C	61D9A0 635920 639D30
+game	005F7EC0	15	Kevin_CheckSpecialAction	C	61D9A0
+game	005F7F00	60	Mark_CheckSpecialAction	C	61D9A0
+game	005F7FF0	72	Jim_CheckSpecialAction	C	61D9A0 635920 639D30
 game	005F8110	53	step_held_release_to_five_or_action_2f	C	61D9A0 64C620 635920
-game	005F81F0	15	check_player_zones_and_idle_005F81F0	C	61D9A0
-game	005F8230	15	check_player_zones_and_idle_005F8230	C	61D9A0
-game	005F8270	28	end_step_four_when_input_bit_10_clear	C	61D9A0
-game	005F82E0	15	check_player_zones_and_idle_005F82E0	C	61D9A0
+game	005F81F0	15	David_CheckSpecialAction	C	61D9A0
+game	005F8230	15	Alyssa_CheckSpecialAction	C	61D9A0
+game	005F8270	28	Yoko_CheckSpecialAction	C	61D9A0
+game	005F82E0	15	Cindy_CheckSpecialAction	C	61D9A0
 game	005F8320	144	align_actor_then_play_descriptor2d3	C	635970 635920 5A4490 55C4E0 63C1B0 55C520 5A4880 543460 540270 55C030
 game	005F8560	127	play_resource_flagged_descriptor2d5	C	635970 635920 5A4490 55C4E0 585300 55C520 5A4880 540270 55C030 64C620
 game	005F8760	68	initialize_resource_flag	C	635970 635920 585300 55C520 5A4880 55C4E0 55C030
@@ -2124,7 +2124,7 @@ game	005F8870	143	play_resource_release_descriptors2d7_26e	C	635970 635920 58530
 game	005F8AB0	97	play_descriptor_2d6_with_task	C	635970 635920 55C520 5A4880 55C4E0 540270 55C030 5A4490
 game	005F8C40	85	snap_saved_target_and_loop_descriptor2d4	C	635970 635920 5A4490 55C4E0 55C520 5A4880 55C030
 game	005F8DA0	160	delay_resource_release	C	635970 635920 585300 55C030 55C520 5A4880 543460 5A9960 5A4490 55C4E0
-game	005F9020	166	align_states71_72	C	635970 635920 5A4490 55C4E0 63C1B0 55C520 5402F0 540270 5A4880 55C030
+game	005F9020	166	Char_GoToDoorAndStartModel	C	635970 635920 5A4490 55C4E0 63C1B0 55C520 5402F0 540270 5A4880 55C030
 game	005F92C0	58	Char_PlayAction2DMotion	C	635970 635920 55C520 5A4880 55C4E0 55C030
 game	005F93B0	98	Char_SteerWhileTurningInPlace	C	635970 635920 62DBC0 635950 5A4880 55C4E0 55C030
 game	005F9540	85	steer_states77_78_79	C	635970 635920 62DBC0 635950 5A4880 55C4E0 55C030
@@ -2132,38 +2132,38 @@ game	005F96A0	85	steer_states7a_7b_7c	C	635970 635920 62DBC0 635950 5A4880 55C4E
 game	005F9800	70	play_descriptor_2dd_then_step_74	C	635970 635920 55C520 5A4880 55C4E0 55C030
 game	005F9920	88	play_descriptor_2e1_then_return	C	635970 635920 55C520 5A4880 55C4E0 55C030 5A4490
 game	005F9A80	85	play_descriptor2e3_turn_half_circle	C	635970 635920 55C520 5A4880 55C4E0 55C030
-game	005F9BE0	94	align_then_play_descriptor399	C	635970 635920 63C1B0 55C520 5A4880 55C030
+game	005F9BE0	94	Char_GoToSpotThenPlayMotion	C	635970 635920 63C1B0 55C520 5A4880 55C030
 game	005F9D60	133	play_descriptors39c_39e_clear_mask2	C	635970 635920 55C520 5A4880 55C4E0 55C030 5A4490
 game	005F9F80	57	initialize_visual31_and_loop	C	635970 635920 55C520 5A4880 55C4E0 55C030
 game	005FA070	109	play_side_motion_and_classify_collision	C	635970 635920 55C520 5A4880 55C4E0 55C030 558260 55D060 64C620
-game	005FA230	214	align_and_interpolate_ab9_pair_entry_motion_then_enter_state89_candidate	left	635970 635920 5A4490 55C4E0 63C1B0 55C520 5A4880 634420 634580 55C030
-game	005FA590	93	finish_interaction_then_loop_ab9_pair	C	635970 635920 5A4490 55C4E0 5408B0 55C520 5A4880 55C030
+game	005FA230	214	Char_WalkToSpotThenPlayDoorEntry	C	635970 635920 5A4490 55C4E0 63C1B0 55C520 5A4880 634420 634580 55C030
+game	005FA590	93	Char_EndInteractionAndWait	C	635970 635920 5A4490 55C4E0 5408B0 55C520 5A4880 55C030
 game	005FA710	102	clear_interaction_flags_play_ab9_pair	C	635970 635920 540750 55C520 5A4880 55C4E0 55C030 5A4490
 game	005FA8B0	91	loop_ab9_pair_descriptor_plus_three	C	635970 635920 5A4490 55C4E0 55C520 5A4880 55C030
 game	005FAA20	102	play_ab9_pair_descriptor_plus_four	C	635970 635920 55C520 5A4880 55C4E0 55C030 5A4490
 game	005FABC0	84	func_005FABC0	C	635970 635920 55C520 5A4880 55C4E0 55C030 5A4490
 game	005FAD10	130	align_states8e_8f	C	635970 635920 5A4490 55C4E0 63C1B0 55C520 5A4880 55C030
-game	005FAF20	117	complete_interaction_and_wait_timed	C	635970 635920 5A4490 55C4E0 5408C0 55C520 5A4880 55C030
+game	005FAF20	117	Char_EndInteractionAndHold	C	635970 635920 5A4490 55C4E0 5408C0 55C520 5A4880 55C030
 game	005FB100	168	play_visual33_exit_descriptors	C	635970 635920 5A4490 55C4E0 565B30 5A4880 55C030
 game	005FB3A0	88	play_visual34_descriptor16d	C	635970 635920 55C520 5A4880 55C4E0 55C030 5A4490
 game	005FB500	88	play_visual34_descriptor16e	C	635970 635920 55C520 5A4880 55C4E0 55C030 5A4490
 game	005FB660	581	Char_ShoulderPartner	C	6350A0 635970 635920 5A4490 55C4E0 64C620 55C520 55C030 5A4880 634420 634580 6012C0
 game	005FBF80	395	Player_StepPairedAction	left	6350A0 635970 635920 5A4490 55C4E0 64C620 635950 55C030 55C520 5A4880 601530 6012C0
 game	005FC5B0	225	Char_StepReleasePair	C	6350A0 635970 635920 5A4490 55C4E0 683590 5A4880 55C030
-game	005FC940	258	service_partner_statesa3_throughac_with_link_phase_and_recovery_candidate	left	6350A0 635920 5A4490 55C4E0 62E5B0 635970
+game	005FC940	258	Char_StepBeingRevived	C	6350A0 635920 5A4490 55C4E0 62E5B0 635970
 game	005FCD50	173	restore_pair_partner_class_then_play_descriptorbc_and_return_candidate	left	6350A0 62E5B0 635970 635920 5A4490 55C4E0 55C520 5A4880 55C030
 game	005FD010	126	Char_HoldAtGrid	C	635970 635920 5A4490 55C4E0 55C520 5A4880 55C030
-game	005FD210	147	Char_PlayMotionAtGrid	C	635970 635920 5A4490 55C4E0 55C520 5A4880 55C030
-game	005FD460	183	Char_PushGridWithSound	C	635970 635920 5A4490 55C4E0 67EC90 64E360 55C520 5A4880 55C030
-game	005FD740	120	Char_SendGridRequest4AndPlay	C	635970 635920 5A4490 55C4E0 64E360 55C520 5A4880 55C030
+game	005FD210	147	Char_PlayAtPushBox	C	635970 635920 5A4490 55C4E0 55C520 5A4880 55C030
+game	005FD460	183	Char_PushBoxWithSound	C	635970 635920 5A4490 55C4E0 67EC90 64E360 55C520 5A4880 55C030
+game	005FD740	120	Char_SendPushRequestAndStand	C	635970 635920 5A4490 55C4E0 64E360 55C520 5A4880 55C030
 game	005FD920	499	Char_PushTogether	C	635970 635920 5A4490 55C4E0 635950 67E1F0 55C520 5A4880 64C620 67EC90 55C030
-game	005FE0F0	151	Char_EndGridPush	C	635970 635920 5A4490 55C4E0 635950 67E2D0 67E460 64C620 55C520 5A4880 55C030
+game	005FE0F0	151	Char_EndPush	C	635970 635920 5A4490 55C4E0 635950 67E2D0 67E460 64C620 55C520 5A4880 55C030
 game	005FE350	118	Char_GoToDoorAndTurnAround	C	635970 635920 63C1B0 55C520 5A4880 55C030
 game	005FE530	129	play_visual36_descriptors125_126	C	635970 635920 5A4490 55C4E0 55C520 5A4880 55C030
 game	005FE740	105	play_visual37_descriptorf6	C	635970 635920 5A4490 55C4E0 55C520 5A4880 55C030
-game	005FE8F0	283	align_states13_47_and_interpolate_motion_offset_endpoint_candidate	left	635970 635920 55C520 5A4880 63C1B0 634420 634580 543460 55C030 5A4490 55C4E0
-game	005FED60	252	func_005FED60	left	635970 635920 55C520 5A4880 63C1B0 634420 634580 55C030 5A4490 55C4E0
-game	005FF150	376	run_state60_flagged_motion_recovery_timer_and_directional_finish_candidate	left	635970 635920 62E0F0 5A4490 55C030 55C520 55C4E0 5A4880
+game	005FE8F0	283	Char_WalkToSpotThenPlayLongMotion	C	635970 635920 55C520 5A4880 63C1B0 634420 634580 543460 55C030 5A4490 55C4E0
+game	005FED60	252	Char_WalkToSpotPlayLongMotionNoShadow	C	635970 635920 55C520 5A4880 63C1B0 634420 634580 55C030 5A4490 55C4E0
+game	005FF150	376	Char_FallDownLieAndGetUp	C	635970 635920 62E0F0 5A4490 55C030 55C520 55C4E0 5A4880
 game	005FF730	108	play_visual3f_motion2034_and_emit_sound	C	635970 635920 55C520 5A4490 543460 55C030 55C4E0
 game	005FF8E0	141	align_scripted_target_wait_then_move	C	635970 635920 63C1B0 55C520 5A4490 55C4E0 55C030 63A5F0
 game	005FFB20	137	hold_visual1e_secondary_descriptor	C	635970 635920 5A4490 55C4E0 5A4880 55C030
@@ -2180,13 +2180,13 @@ game	006012C0	153	compose_related_actor_pair_node0d_pose_correction_from_timer_c
 game	00601530	275	func_00601530	left	6350A0
 game	00601980	34	count_other_actors_in_motion_8	C	
 game	00601A10	189	Crow_PlayMotionEvents	C	578DB0
-game	00601D10	109	StaticProp_InitZoneAndQueue	C	595FF0 6031B0
+game	00601D10	109	Typewriter_Update	C	595FF0 6031B0
 game	00601ED0	35	start_motion_0x64_then_advance	C	55BC70 55C4E0 55C030
-game	00601F60	30	Route_ResetPointRecords	C	
+game	00601F60	30	Nav_ResetNodes	C	
 game	00601FE0	21	Nav_SetUp	C	601F60 602040
 game	00602040	69	Nav_ReadNodes	C	
-game	00602160	2	func_00602160	C	
-game	00602170	38	count_distinct_signed_neighbor_indices	C	
+game	00602160	2	Play_DoNothingEachFrame	C	
+game	00602170	38	Nav_CountDistinctNeighbours	C	
 game	00602210	2	Nav_GetCount	C	
 game	00602220	3	Nav_GetNodes	C	
 game	00602230	7	Nav_GetNextNode	C	
@@ -2197,13 +2197,13 @@ game	006022B0	115	Nav_NearestNodeFiltered	C	602220 602210 549860
 game	00602480	252	Nav_NeighbourToward	C	6022A0 602220 602170
 game	00602870	106	Nav_RandomNeighbour	C	602290 602220 602170
 game	00602A20	72	Nav_NextPoint	C	602220 602290 602230
-game	00602B40	105	resolve_actor_route_goal	C	602220 602290 549860 602250 602230
-game	00602CF0	105	resolve_actor_route_goal_with_trace	C	602220 602290 549860 602250 602230
+game	00602B40	105	Nav_NextPointInSight	C	602220 602290 549860 602250 602230
+game	00602CF0	105	Nav_NextPointInSightNoArg	C	602220 602290 549860 602250 602230
 game	00602EA0	27	Epp_LookUpRespawnPoint	C	
 game	00602F10	71	Enemy_GetAngleToPoint	C	603030
 game	00603030	25	Vec_StepForward10	C	
 game	006030A0	67	start_motion_on_unmarked_tracks	C	55B6D0
-game	006031B0	12	enqueue_work_pointer_with_tags2_7	C	5A9CC0
+game	006031B0	12	Enemy_AddToHittableList	C	5A9CC0
 game	006031E0	29	Enemy_PickRandomWait	C	
 game	00603260	77	Enemy_RollWaitByDifficulty	left	
 game	006033A0	30	Enemy_RollWaitFrames	C	
@@ -2211,7 +2211,7 @@ game	00603420	24	Enemy_GetRandomLongWait	C
 game	00603480	24	Enemy_RandomWaitFrames	C	
 game	006034E0	20	S16_ClampAbs	C	
 game	00603530	36	Angle_TurnStepToward	left	
-game	006035C0	31	notice_if_run_by_this_machine	C	60EF30 603640
+game	006035C0	31	Enemy_NoticesIfRunHere	C	60EF30 603640
 game	00603640	90	Enemy_Notices	C	634640 636F60 5794A0 579870 6055F0 5797A0
 game	006037B0	32	Actor_RotateVector	C	
 game	00603830	32	Vec_RotateByAngles	C	
@@ -2230,7 +2230,7 @@ game	00604750	69	Enemy_UpdatePlayerInterest	C	688C10 604870
 game	00604870	305	Enemy_ScoreAll	left	634640 5794A0 6054B0 604D40 579870
 game	00604D40	228	Enemy_ScoreTargetInView	C	5794A0 5797A0 636F60 602F10 605140 6054B0
 game	006050D0	26	Enemy_ForgetTargets	C	
-game	00605140	211	func_00605140	left	605490
+game	00605140	211	Enemy_RaiseInterest	left	605490
 game	00605490	8	Enemy_TableRowHasBits	C	
 game	006054B0	34	Enemy_DecayInterest	left	
 game	00605540	44	Enemy_GetTurnRate	C	
@@ -2251,7 +2251,7 @@ game	006094A0	59	Enemy_PublishNetMessage	C	64FD50
 game	00609590	4152	Enemy_ApplyMessage	C	60E9D0 60E830 60D670 60F1E0 60F200 60D780 605A10 605D80 577EE0 602250 578910 554600 60EE50 60EF90 551550 60F230 5CD370 60F260 60DD00 60F290 602EA0
 game	0060D670	66	Enemy_FindActiveOfSet	C	
 game	0060D780	38	Enemy_SetTargetById	C	
-game	0060D820	231	Enemy_HasActionTwoFlag	left	
+game	0060D820	231	Enemy_HasActionTwoFlag	C	
 game	0060DBC0	39	Enemy_CopyPoseAndAdvanceStep	C	
 game	0060DC60	6	set_shared_control_byte	C	
 game	0060DC80	32	Enemy_StartSetTimerByDifficulty	C	
@@ -2293,27 +2293,27 @@ game	0060F2B0	2	Enemy_UnusedFrameHookOne	C
 game	0060F2C0	2	Enemy_UnusedFrameHookTwo	C	
 game	0060F2D0	28	Enemy_IsInterestedInPlayerTarget	C	
 game	0060F340	42	Actor_RunActionFive	C	
-game	0060F3F0	490	update_actor_paired_contact_response_phases_and_partner_signals_candidate	left	635970 635920 5A4490 55C4E0 60D820 64C620 631920 55C520 5A4880 636770 634420 5F36F0 543460 55C030 5A6630 5C5A90 62E1E0
+game	0060F3F0	490	Char_StepPairedGrab3	C	635970 635920 5A4490 55C4E0 60D820 64C620 631920 55C520 5A4880 636770 634420 5F36F0 543460 55C030 5A6630 5C5A90 62E1E0
 game	0060FBA0	967	Char_HeldByZombie	C	635970 635920 5A4490 55C4E0 60D820 64C620 631920 62DA50 55C520 5A4880 55C030 636770 5C5A90 62E1E0
 game	00610AC0	377	update_paired_response_wait62_active63_and_release4_sequence_candidate	left	635970 635920 5A4490 55C4E0 60D820 64C620 631920 62DA50 55C520 5A4880 55C030 636770
 game	006110B0	691	Char_HeldByLeechman	C	635970 635920 5A4490 55C4E0 60D820 64C620 631920 62DA50 55C520 5A4880 55C030 634420 634580 636770 5C5A90
-game	00611B80	417	func_00611B80	left	635970 635920 5A4490 55C4E0 60D820 64C620 631920 55C520 5A4880 634420 634580 55C030 636770
-game	00612210	317	func_00612210	left	635970 635920 5A4490 55C4E0 60D820 64C620 631920 55C520 5A4880 636770 55C030
+game	00611B80	417	Char_StepPairedGrab8	C	635970 635920 5A4490 55C4E0 60D820 64C620 631920 55C520 5A4880 634420 634580 55C030 636770
+game	00612210	317	Char_StepPairedGrab7	C	635970 635920 5A4490 55C4E0 60D820 64C620 631920 55C520 5A4880 636770 55C030
 game	00612710	503	Char_HeldAtBone	C	635970 635920 5A4490 55C4E0 60D820 64C620 631920 55C520 5A4E70 634420 5A4F70 636770 5A4880 55C030 543460 5A6630 5C5A90 62E1E0
-game	00612EF0	354	func_00612EF0	left	635970 635920 60D820 64C620 631920 55C520 5A4880 619630 55C4E0 636770 55C030 5E5B40 5A4490 5C5A90
-game	00613480	404	func_00613480	left	635970 635920 5A4490 55C4E0 60D820 64C620 631920 55C520 5A4880 619630 636770 55C030 5E5B40 5C5A90
+game	00612EF0	354	Char_StepPairedGrab17	C	635970 635920 60D820 64C620 631920 55C520 5A4880 619630 55C4E0 636770 55C030 5E5B40 5A4490 5C5A90
+game	00613480	404	Char_StepPairedGrab19	C	635970 635920 5A4490 55C4E0 60D820 64C620 631920 55C520 5A4880 619630 636770 55C030 5E5B40 5C5A90
 game	00613AD0	504	Char_HeldByNeptune	C	635970 635920 5A4490 55C4E0 60D820 636AD0 64C620 631920 55C520 5A4880 55C030 636770 5C5A90 62E1E0
-game	006142B0	461	update_paired_same_yaw_two62_stages_then63_release_candidate	left	635970 635920 5A4490 55C4E0 60D820 64C620 631920 55C520 5A4880 55C030 636770 5C5A90 62E1E0
-game	006149F0	418	update_paired_opposite_yaw_one62_stage_then63_terminal_candidate	left	635970 635920 5A4490 55C4E0 60D820 64C620 631920 55C520 5A4880 55C030 636770 5C5A90 62E1E0
-game	00615080	495	update_paired_opposite_yaw_joint_alignment_then_recoil_and_directional_release_candidate	left	635970 635920 5A4490 55C4E0 60D820 64C620 631920 55C520 5A4E70 634420 634580 5A4F70 636770 5A4880 5A9960 55C030 5ADB20 636AD0
-game	00615840	286	update_paired_same_yaw_two_descriptor_ground3_release_candidate	left	635970 635920 5A4490 55C4E0 64C620 631920 55C520 5A4880 55C030 5E5B40
+game	006142B0	461	Char_StepPairedGrab11	C	635970 635920 5A4490 55C4E0 60D820 64C620 631920 55C520 5A4880 55C030 636770 5C5A90 62E1E0
+game	006149F0	418	Char_StepPairedGrab12	C	635970 635920 5A4490 55C4E0 60D820 64C620 631920 55C520 5A4880 55C030 636770 5C5A90 62E1E0
+game	00615080	495	Char_StepPairedGrab18	C	635970 635920 5A4490 55C4E0 60D820 64C620 631920 55C520 5A4E70 634420 634580 5A4F70 636770 5A4880 5A9960 55C030 5ADB20 636AD0
+game	00615840	286	Char_StepPairedGrab21	C	635970 635920 5A4490 55C4E0 64C620 631920 55C520 5A4880 55C030 5E5B40
 game	00615CC0	763	Char_HeldInJaws	C	635970 635920 5A4490 55C4E0 60D820 64C620 631920 634580 55C520 5A4880 55C030 636770 5E5B40 5ADB20 5C5A90
 game	006168B0	738	Char_HeldInLeapingJaws	C	635970 635920 60D820 64C620 631920 634580 55C520 5A4880 55C030 55C4E0 636770 5E5B40 5ADB20 5C5A90 5A4490
-game	00617440	285	func_00617440	left	635970 635920 60D820 64C620 631920 55C520 5A4490 5A4880 55C030 5C5A90 5E5B40 55C4E0
+game	00617440	285	Char_StepPairedGrab26	C	635970 635920 60D820 64C620 631920 55C520 5A4490 5A4880 55C030 5C5A90 5E5B40 55C4E0
 game	006178C0	523	Char_BittenByPattern	C	635970 635920 5A4490 55C4E0 60D820 64C620 631920 62DA50 55C520 5A4880 55C030 636770
-game	006180F0	407	func_006180F0	left	635970 635920 5A4490 55C4E0 60D820 64C620 631920 55C520 5A4880 634420 543460 55C030 636770
+game	006180F0	407	Char_StepPairedGrab6	C	635970 635920 5A4490 55C4E0 60D820 64C620 631920 55C520 5A4880 634420 543460 55C030 636770
 game	00618750	515	Char_HeldByDog	C	635970 635920 5A4490 55C4E0 60D820 64C620 631920 55C520 62DA50 5A4880 55C030 636770 5C5A90 62E1E0
-game	00618F60	433	update_paired_directional_offset_interpolation_yaw_and_health_events_candidate	left	635970 635920 5A4490 55C4E0 60D820 64C620 631920 62DA50 55C520 5A4880 634420 543460 55C030 636770
+game	00618F60	433	Char_StepPairedGrab23	C	635970 635920 5A4490 55C4E0 60D820 64C620 631920 62DA50 55C520 5A4880 634420 543460 55C030 636770
 game	00619630	43	transform_local_offset_by_actor_yaw	C	
 game	006196E0	30	Char_StartReaction	C	5F4C20
 game	00619760	31	route_item_to_npc_step_b6_or_b8	C	5F5480 5F54D0
@@ -2379,7 +2379,7 @@ game	0061E020	240	Char_HandleJointRequest	C	6350A0 61DF90 635120 64C620 635920 5
 game	0061E3E0	2	Char_CheckNothingAfterZonesA	C	
 game	0061E3F0	2	Char_CheckNothingAfterZonesB	C	
 game	0061E400	21	Char_TouchZonesAndAct	C	631760 61D7A0 64C620
-game	0061E460	233	transition_substates_0f_10_34_from_selector_gates_candidate	left	550F10 635920 61E400
+game	0061E460	233	Char_StepLiftZones	C	550F10 635920 61E400
 game	0061E810	37	Char_CheckMarkRunAim	C	635920
 game	0061E8B0	100	Char_CheckWalkTurn	C	635920 61C650 5A5130
 game	0061EA40	88	Char_CheckStopTurn	C	635920
@@ -2392,8 +2392,8 @@ game	0061EE90	17	Char_ResumeBackAway	C	635920
 game	0061EEE0	17	Char_ResumeStep0C	C	635920
 game	0061EF30	76	Char_StartJointAction	C	635920 635120 64C620
 game	0061F060	105	Char_PickPlayerToHelp	left	634FC0
-game	0061F210	619	request_6509a0_clip_sounds	C	578DB0
-game	0061FBC0	319	request_651350_clip_sounds	C	578DB0
+game	0061F210	619	Dog_PlayMotionEvents	C	578DB0
+game	0061FBC0	319	Licker_PlayMotionEvents	C	578DB0
 game	006200C0	76	Effect_ResetPool	C	6201F0
 game	006201F0	33	Effect_FreeAllInList	C	620530
 game	00620280	76	Effect_Alloc	C	6203B0 620420 6204E0 620490
@@ -2430,7 +2430,7 @@ game	006219B0	124	Effect_UpdateWithRandomPartRoll	C	621540 620530 620ED0
 game	00621BA0	126	Effect_UpdateWithRandomScale	C	621540 620530 620ED0 6214C0
 game	00621DA0	68	Effect_UpdateDelayed	C	621540 620530 620ED0 6214C0
 game	00621EB0	162	Effect_UpdateFallingSpinner	C	621540 620530 621060
-game	00622140	213	sample_parent_bound_effect_then_hold_fade_and_emit_type1e_parent_particles	left	621540 620530 620ED0 622960 620DB0 621770
+game	00622140	213	Effect_UpdateParentBoundFadeAndEmit	left	621540 620530 620ED0 622960 620DB0 621770
 game	006224A0	58	Effect_UpdateTrailAfterParent	C	620DA0 620530
 game	00622590	49	Effect_FollowParentAndPlaySound	C	621540 620530 622A30
 game	00622660	69	Effect_UpdateSimple	C	621540 620530 621060
@@ -2442,11 +2442,11 @@ game	00622D80	17	Effect_WaitThenStart	C	622660
 game	00622DD0	74	Effect_SpawnUnderOwnerPeriodically	C	62E880 620DB0 621540 620530
 game	00622F00	390	update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate	left	680330 621060 621540 620530 622960
 game	00623520	18	play_bank_12_sound_when_tagged	C	
-game	00623570	296	func_00623570	left	67FEB0 620530
+game	00623570	296	Effect_UpdateFogFlash	C	67FEB0 620530
 game	00623A10	130	Eff_StepFacingParts	C	621540 620530 620ED0
 game	00623C20	63	Effect_UpdateThenFadeOnEventFlag	C	6217F0 621540 620530 622960
 game	00623D20	211	Scissortail_Update	C	579AD0 62C0E0 60EB00 6295B0 629340 576690 629920 62AE20 62B090 6031B0 577870 629C30 629F70 629B30
-game	00624070	287	initialize_actor_655560_variant_resources_bounds_support_and_entry_state_candidate	left	62ABA0 577E00 5E5B40 629340 62BC30
+game	00624070	287	Scissortail_Init	C	62ABA0 577E00 5E5B40 629340 62BC30
 game	006244F0	44	Scissortail_RunMoveAction	C	604750 604000 62BE40
 game	006245A0	66	Scissortail_PlayMotionLoops	C	62BAA0 55C4E0 55C030 628880 604000 6289C0 62BDC0
 game	006246B0	50	Scissortail_PlayMotion7ThenIdle	C	62BAA0 55C4E0 55C030 628880 604000 6289C0 62BDC0
@@ -2469,8 +2469,8 @@ game	00625DA0	104	Scissortail_GlideToSentPose	C	62BAA0 55C4E0 55C030
 game	00625F40	17	Scissortail_RunAttackAction	C	
 game	00625F90	46	Scissortail_AttackTarget	C	62BAA0 5A9960 55C030 6289C0
 game	00626050	223	func_00626050	left	62BAA0 55C4E0 55C030 5A9960 579C10 62DA50 6290E0 6289C0
-game	006263D0	297	func_006263D0	left	62BAA0 55C4E0 55C030 577E00 62C0E0 6034E0 5A9960 579C10 62DA50 6290E0 6289C0
-game	00626880	256	func_00626880	left	62BAA0 55C030 55C4E0 579C60 6289C0 6290E0
+game	006263D0	297	Scissortail_LeapDownAttack	C	62BAA0 55C4E0 55C030 577E00 62C0E0 6034E0 5A9960 579C10 62DA50 6290E0 6289C0
+game	00626880	256	Scissortail_GrabTarget	C	62BAA0 55C030 55C4E0 579C60 6289C0 6290E0
 game	00626C80	27	Scissortail_RunHurtAction	C	
 game	00626CF0	32	Scissortail_Flinch	C	62BAA0 55C030 628F40
 game	00626D70	31	Scissortail_RecoilThenRecover	C	62BAA0 55C030 628F40
@@ -2503,7 +2503,7 @@ game	00628FA0	79	Scissortail_MaybeHide	C	6290E0 6289C0
 game	006290E0	19	Scissortail_SetAction	C	629340
 game	00629130	130	Scissortail_PickVariant	C	
 game	00629340	156	Scissortail_SetStepTimers	C	603480 603260 629130
-game	006295B0	217	func_006295B0	left	605D80 6352F0 60F0C0 635610 5777B0
+game	006295B0	217	Scissortail_TakeHit	C	605D80 6352F0 60F0C0 635610 5777B0
 game	00629920	129	accumulate_aligned_root_translation	C	
 game	00629B30	61	Scissortail_BuildMatrixAndMove	C	
 game	00629C30	208	func_00629C30	left	5494C0 62B380 629B30
@@ -2514,7 +2514,7 @@ game	0062AE20	155	Scissortail_PitchToSlope	C	5E5B40
 game	0062B090	57	Scissortail_KeepHidden	C	6290E0
 game	0062B180	127	Scissortail_ClingToWall	C	5494C0 577E00 629B30
 game	0062B380	91	Scissortail_CheckSideWall	C	5494C0 6290E0
-game	0062B4F0	225	probe_oriented_lateral_segment_and_admit_turn_on_height_or_missing_contact_candidate	left	6290E0 5494C0
+game	0062B4F0	225	Scissortail_CannotStepSideways	C	6290E0 5494C0
 game	0062B880	51	snap_actor_to_support	C	5494C0
 game	0062B950	39	Scissortail_FindTarget	C	604000
 game	0062B9F0	41	Scissortail_StartJumpOrFall	C	
@@ -2572,7 +2572,7 @@ game	006313A0	231	Char_PlaceHandItem	left	5C1210
 game	00631740	6	Char_SetFormAndCostume	C	
 game	00631760	112	Char_TouchZones	C	5ABBE0 5AC0F0
 game	00631920	49	Char_Get	C	
-game	006319F0	172	Effect_SpawnHitContact	left	5AF890 631920 5AC3D0 5AEF10
+game	006319F0	172	Effect_HitOnRandomBodyPart	left	5AF890 631920 5AC3D0 5AEF10
 game	00631CA0	171	Char_StepMove	C	5A9AC0 5445D0 5E5B80 54BF70
 game	00631F50	2	get_actor_d90_unsigned_halfword	C	
 game	00631F60	118	Char_GetStepTo	left	
@@ -2691,7 +2691,7 @@ game	0063CAD0	376	Char_StepDoor	left	635970 635920 63C1B0 55C520 5A4490 543460 5
 game	0063D0B0	146	Player_UseDoor	C	635970 635920 63C1B0 55C520 5A4490 543460 540260 55C030 55C4E0
 game	0063D300	290	actor_action_one_state5f_anchor_motion_and_model_root_compensation_candidate	left	635970 62E0F0 635920 633CB0 5A4490 543460 540260 55C030 55C4E0
 game	0063D790	2	actor_action_one_step19_secondary_noop	C	
-game	0063D7A0	299	actor_action_one_state1a_align_motion204a_and_external_gate_candidate	left	635970 635920 63C1B0 55C520 5A4490 634420 634580 55C030 64C620 55C4E0 5C3C70
+game	0063D7A0	299	Char_AlignAndHoldForPickUpConfirm	C	635970 635920 63C1B0 55C520 5A4490 634420 634580 55C030 64C620 55C4E0 5C3C70
 game	0063DC50	135	actor_action_one_step1b_root_distance	C	635970 635920 55C520 5A4490 55C4E0 55C030 589A70
 game	0063DE70	79	actor_action_one_step1c_motion204c	C	635970 635920 5A4490 55C030 55C4E0
 game	0063DFB0	155	Player_DoorPush	C	635970 635920 63C1B0 55C520 5A4490 55C030 55C4E0
@@ -2705,9 +2705,9 @@ game	0063EBA0	76	actor_action_one_step25_completion	C	635970 635920 5A4490 55C03
 game	0063ECD0	226	Char_StepDoorMotion	C	635970 635920 63C1B0 5A4490 543460 683D40 540260 55C030 55C4E0
 game	0063F060	347	func_0063F060	left	635970 635920 637B90 634580 63A5F0 5A4490 55C4E0 633D00 63ACD0 6373F0
 game	0063F5D0	148	func_0063F5D0	C	635970 635920 63C1B0 5A4490 543460 637B90 55C030 633D00 55C4E0 6373F0
-game	0063F820	264	func_0063F820	left	635970 635920 63C1B0 5A4490 55C030 55C4E0 637B90 633D00 6373F0
+game	0063F820	264	Char_WalkOutThroughDoor	C	635970 635920 63C1B0 5A4490 55C030 55C4E0 637B90 633D00 6373F0
 game	0063FC40	161	Char_GoThroughDoor	C	635970 635920 55C520 5A4490 55C4E0 55C030 637B90 633D00 6373F0
-game	0063FED0	428	func_0063FED0	left	635970 62E0F0 635920 633CB0 540260 55C520 5A4490 55C4E0 63A5F0 634A10 55C030 64C620
+game	0063FED0	428	Char_WalkOnThroughDoorway	left	635970 62E0F0 635920 633CB0 540260 55C520 5A4490 55C4E0 63A5F0 634A10 55C030 64C620
 game	00640580	140	Player_LiftRecover	C	635970 62E0F0 635920 633CB0 55C520 5A4490 55C030 55C4E0
 game	006407B0	253	Char_StepWalkOnThroughDoor	left	635970 62E0F0 635920 633CB0 5A4490 55C4E0 64C620 55C030
 game	00640BB0	104	actor_action_one_states45_5c_consume	C	635970 62E0F0 635920 633CB0 55C520 5A4490 55C4E0 55C030 64C620
@@ -2719,7 +2719,7 @@ game	00641500	104	actor_action_one_step31_motion2017	C	635970 635920 5A4490 55C4
 game	006416A0	2	actor_action_one_step32_noop	C	
 game	006416B0	196	Char_StepDoorAlign	C	635970 635920 63C1B0 55C520 5A4490 634420 634580 55C030
 game	006419C0	50	actor_action_one_step34_motion205f_hold	C	635970 635920 55C520 5A4490 55C030
-game	00641A90	285	actor_action_one_states35_5e_63_height_cycles_and_exit_candidate	left	635970 635920 55C520 5A4490 55C4E0 55C030 5A4880
+game	00641A90	285	Char_ClimbToDoorLevelThenPlayAction	C	635970 635920 55C520 5A4490 55C4E0 55C030 5A4880
 game	00641F10	184	Player_LiftBoardOnline	C	635970 635920 67E850 63C1B0 5A4490 55C030 67D060 67DAF0 55C4E0
 game	006421F0	139	Player_LiftLeaveOnline	C	635970 635920 67D0C0 67DAF0 5A4490 55C030 55C4E0
 game	00642420	72	advance_item_use_phase_a	C	543460 5C4270 55C030 583E30
@@ -2768,21 +2768,21 @@ game	0064A530	76	Char_UpdateHeadAim	C	62F9B0
 game	0064A660	2	Noop_Void	C	
 game	0064A670	27	func_0064A670	C	
 game	0064A6E0	2	Face_UpdateMotion	C	64AAC0
-game	0064A6F0	161	Msg_LoadCharacterPictures	left	
+game	0064A6F0	161	Char_LoadFaceMotion	C	
 game	0064A980	77	Char_BindFaceMotionSlot	C	
-game	0064AAC0	173	advance_face_motion_weights_and_apply_node_matrices_candidate	left	64AD80
+game	0064AAC0	173	Char_StepFaceMotions	left	64AD80
 game	0064AD80	217	blend_six_face_matrix_banks_and_rebuild_basis_candidate	left	
 game	0064B0F0	61	build_actor_matrix_from_deltas	C	
 game	0064B1F0	27	align_actor_up_and_build_matrix	C	577E00 64B0F0
-game	0064B260	371	dispatch_actor_67ce70_primary_motion_sound_variant_and_collision_crossings_candidate	C	578DB0 578E40 578F00 579240
-game	0064B830	483	Enemy_PlayMotionSounds	C	578DB0
+game	0064B260	371	GMutant_PlayMotionEvents	C	578DB0 578E40 578F00 579240
+game	0064B830	483	Enemy18_PlayMotionEvents	C	578DB0
 game	0064BFC0	53	EventFlagOwner_Set	C	
 game	0064C0A0	33	Net_SendFlagWord	C	
 game	0064C130	258	Net_RecvFlagMsg	left	540370 5403A0 540670 540C00 540620 64E940 64E600 540A30 64FDD0 540CD0 585490
 game	0064C540	39	Item_SendAck	C	5C0DF0 5C0CF0
 game	0064C5E0	14	Item_ApplyReceivedAck	C	5C0CF0
 game	0064C620	585	Char_SendUpdate	C	6332D0 637150 634C00 636540
-game	0064CF50	124	send_local_player_actor_full_or_auxiliary_state_event_candidate	left	637150
+game	0064CF50	124	Char_SendOwnUpdate	C	637150
 game	0064D140	1159	Char_ReceiveUpdate	C	634C00 556BD0 631F50 632D80 650150 6371D0 5C1240 5810E0 635920 636C70 5A4490 55C4E0 581560 5813A0 5C4900 5C4730 5C4B00 581B30 5C13D0 5C15E0 581A00 583880 5823A0 5C4400 5C4FB0 5C5560 5C4EE0 5C4270 5C5A90 5C5C00 5C5D10 6AD4C0 64F5C0
 game	0064E360	137	clear_answer_and_send_item_message	C	
 game	0064E590	27	Item_SetRequestReply	C	
@@ -2887,7 +2887,7 @@ game	00657DC0	72	GMutant_FollowTarget	C	579740 602A20
 game	00657EE0	334	GMutant_ChaseAlongRoute	C	604000 6035C0 55C030 658520 6055F0 658760 6567C0 659AE0 605690
 game	00658420	62	GMutant_FollowStep2	C	656B10 658760 659AE0 657EE0
 game	00658520	68	GMutant_ChooseNext	C	659AE0 6050D0 659930
-game	00658630	74	GMutant_MoveByMotionStep	C	
+game	00658630	74	Enemy_MoveByMotion	C	
 game	00658760	51	GMutant_SetMotion	C	6030A0 55C4E0
 game	00658830	515	GMutant_SwellJoint	C	
 game	00659040	243	func_00659040	left	55C450
@@ -3081,8 +3081,8 @@ game	0065FFE0	24	script_op_queue_selected_actor_request	C
 game	00660040	25	Script_EnableZoneByIds	C	
 game	006600B0	9	Script_SetSharedControlByte	C	60DC60
 game	006600E0	13	script_op_store_actor_byte54d	C	
-game	00660120	113	script_op_enable_typed_linked_records	C	
-game	006602F0	112	script_op_disable_typed_linked_records	C	
+game	00660120	113	Script_ArmZones	C	
+game	006602F0	112	Script_DisarmZones	C	
 game	006604B0	57	script_op_set_actor_target_transform	C	
 game	006605A0	17	Script_SetZone4Value	C	
 game	006605F0	25	script_op_set_selected_actor_flag400	C	5C4260
@@ -3289,7 +3289,7 @@ game	00669E20	37	Zombie_LieInWaitForTarget	C	55C030 678180 67A500
 game	00669EC0	7	Zombie_WalkAfterTarget	C	
 game	00669EE0	20	Zombie_WalkAfterTargetStart	C	60E2D0 678E60 55C4E0
 game	00669F30	84	Zombie_ChaseGoalThenChooseStep	C	55C030 60E2D0 679ED0 679F30 67A010 678180 677260
-game	0066A080	173	follow_resolved_record_destination_with_periodic_dynamic_probe_and_route_refresh	left	60E5B0 678180 678E60 55C4E0 549860 602A20 55C030 679ED0 677190 5E6200
+game	0066A080	173	Zombie_WalkRouteToNextDoor	left	60E5B0 678180 678E60 55C4E0 549860 602A20 55C030 679ED0 677190 5E6200
 game	0066A340	35	Zombie_IdleThenHalfTurnGrab	C	678E60 55C4E0 55C030 678180
 game	0066A3D0	94	Zombie_LieUntilTargetNear	C	678E60 55C030 67A500 678180
 game	0066A550	94	Zombie_LieUntilTargetNearOtherPose	C	678E60 55C030 67A500 678180
@@ -3415,8 +3415,8 @@ game	006707D0	204	Zombie_SetFlagAndLeave	C	678E60 55C030 55C4E0 67A500 5403E0 67
 game	00670B00	89	Zombie_WaitForSetThenWalk	C	678E60 576690 55C030 678180
 game	00670C70	94	Zombie_WaitForSetThenReach	C	678E60 576690 55C030 678180
 game	00670DF0	109	Zombie_AppearAfterDelay	C	678E60 67A500 55C4E0 55C030 677260
-game	00670FB0	287	replay_roster_interaction_class_into_motion_wait_or_three_clip_chain	left	551590 678E60 55C4E0 540260 55C030 676B70 679280
-game	00671430	192	delay_hidden_interaction_restore_then_replay_directional_walk_until_duration_expiry	left	551590 678E60 55C4E0 55C030 676B70
+game	00670FB0	287	Zombie_ComeOutOfDoor	C	551590 678E60 55C4E0 540260 55C030 676B70 679280
+game	00671430	192	Zombie_HideThenReturnToStandSpot	C	551590 678E60 55C4E0 55C030 676B70
 game	00671730	14	Zombie_HideInPlace	C	
 game	00671770	101	Zombie_HideThenWalkIn	C	67A500 678E60 55C4E0 55C030 678180
 game	00671910	69	Zombie_HideThenShowAndChoose	C	67A500 676B70
@@ -3442,7 +3442,7 @@ game	00673C10	8	Zombie_UseDoor	C
 game	00673C30	8	Zombie_GoThroughDoor	C	
 game	00673C50	19	Zombie_GoThroughDoorStart	C	678E60 55C4E0
 game	00673CA0	66	Zombie_WalkToDoorSpot	C	679E60 55C030
-game	00673DB0	252	func_00673DB0	left	6037B0 5ABBE0 678180 678E60 55C4E0 683590 551C20 540260
+game	00673DB0	252	Zombie_ChooseDoorStep	C	6037B0 5ABBE0 678180 678E60 55C4E0 683590 551C20 540260
 game	006741A0	48	Zombie_LeaveByDoor	C	55C030 5519C0 678180 677260 679D70
 game	00674260	68	Zombie_WaitAtDoor	C	55C030 551C20 678E60 55C4E0 683590 540260
 game	00674370	37	Zombie_OpenDoorAfterWait	C	55C030 678E60 55C4E0 683590
@@ -3521,7 +3521,7 @@ game	00679700	52	Zombie_EnterHitReaction	C	679510
 game	006797D0	55	Zombie_EnterDown	C	67A830
 game	006798B0	13	Zombie_HasAltBody	C	
 game	006798F0	25	Zombie_ApplyPushes	C	55C450
-game	00679960	221	sample_two_actor_joint_surface_heights_and_approach_incline_angles_candidate	left	6798B0 5E5AF0
+game	00679960	221	Zombie_AlignPoseToSlope	C	6798B0 5E5AF0
 game	00679CE0	35	Zombie_DecayPushes	C	
 game	00679D70	57	Zombie_FinishRouteToDoor	C	67A2F0 6A1ED0 6A1FE0 5CD370 576820 678180
 game	00679E60	28	Enemy_TurnYawLimited	C	
@@ -3535,7 +3535,7 @@ game	0067A560	30	Zombie_IsHitStrongerThan	C
 game	0067A5E0	28	Zombie_IsInHitStep	C	
 game	0067A650	23	Zombie_IsInDownedStep	C	
 game	0067A6B0	94	Zombie_HasFinishedActionFourMotion	C	
-game	0067A830	17	Enemy_HasNoHealthAndSetFlagged	C	
+game	0067A830	17	Zombie_IsDeadToRespawn	C	
 game	0067A880	6	Enemy_ResetColour	C	
 game	0067A8A0	48	Zombie_IsNotInHitOrDownStep	C	67A5E0
 game	0067A960	106	Enemy_Wither	C	60EF30 67A830 577CA0 6782F0 67A370
@@ -3597,9 +3597,9 @@ game	0067E570	136	Grid_ProbeGrid	C	67E490 67D8B0 5E5B40
 game	0067E790	45	Grid_ProbeGridFor	C	67E570 67D8B0
 game	0067E850	89	set_stand_position_beside_grid_slot	C	
 game	0067E9C0	140	Grid_IsAtPushSide	C	67E490 67D8B0
-game	0067EBF0	20	Grid_GetRequestThreshold	C	
-game	0067EC40	20	Grid_GetParameter4	C	
-game	0067EC90	20	Grid_GetParameter5	C	
+game	0067EBF0	20	Grid_GetFewestPushers	C	
+game	0067EC40	20	Grid_GetMostPushers	C	
+game	0067EC90	20	Grid_GetPushSound	C	
 game	0067ECE0	34	Grid_ResetRequest	C	67AF70 67CA80
 game	0067ED70	325	Lights_Init	left	
 game	0067F290	33	Lights_SetMode	C	67F320 67F6C0 67F860
@@ -3631,7 +3631,7 @@ game	00680CA0	23	Light_FreeSlot	C
 game	00680D00	27	allocate_lighting_primary_record	C	680C30
 game	00680D70	42	score_light_payload	C	
 game	00680E20	51	evaluate_cosine_radial_light_weight	C	
-game	00680EF0	274	select_top_two_eligible_lights	left	680E20 681340
+game	00680EF0	274	select_top_two_eligible_lights	C	680E20 681340
 game	00681340	61	add_rgb_vectors	C	
 game	00681440	23	publish_base_lighting_block	C	681340
 game	006814A0	37	instantiate_default_lighting_handles	C	67FC90 67FCD0 67FEB0 680D00 680950
@@ -3646,16 +3646,16 @@ game	006826A0	42	interpolate_key_pairs_and_mark_end	C
 game	00682750	41	func_00682750	C	
 game	00682800	2	Overlay_EmptyStub	C	
 game	00682810	297	Switch_RunAnimation	left	683D50
-game	00682CC0	192	Door_PlaceModelByFirstKeys	left	
+game	00682CC0	192	set_door_slot_pose_from_first_key	left	
 game	00682FC0	257	start_door_slot_program_for_character	left	551600 5A79E0
 game	006833D0	109	start_door_slot_program_from_zone	C	551820 5A79E0
 game	00683590	100	Switch_SetUpFromZone	C	551820 5A79E0
 game	00683720	107	start_switch_motion_c	C	551820 5A79E0
 game	006838D0	107	start_switch_motion_1d	C	551820 5A79E0
 game	00683A80	131	Switch_StartFromZone	left	551820 5A79E0 682CC0
-game	00683C90	21	restart_switch_curve_at_cursor	C	
-game	00683CF0	17	restart_switch_curve_from_selector	C	
-game	00683D40	2	func_00683D40	C	
+game	00683C90	21	Switch_RestartCurve	C	
+game	00683CF0	17	Switch_StartCurveNumber	C	
+game	00683D40	2	Door_EmptySlotStartHook	C	
 game	00683D50	13	Scenario_PlaySoundAtPosition	C	
 game	00683D90	257	task_swing_door_slot	C	5436F0 5A7A60
 game	006841A0	211	task_slide_door_slot_along_z	left	5A7A60 5436F0
@@ -3664,9 +3664,9 @@ game	00684600	201	SlotTask_TurnSlotMatrix	left	5A7A60 5436F0
 game	00684930	207	CurveTask_StepSlotMatrix	C	5A7A60 5436F0
 game	00684C70	212	SceneCurve_StepSlotMatrix	C	5A7A60 5436F0
 game	00684FC0	37	bind_actor_or_common_spk_subtables	C	
-game	00685060	33	lookup_scene_auxiliary_resource_index	C	
-game	006850F0	19	set_bit_in_719628	C	
-game	00685140	20	clear_bit_in_719628	C	
+game	00685060	33	Room_GetSpeechVariant	C	
+game	006850F0	19	TimerRunningBit_Set	C	
+game	00685140	20	TimerRunningBit_Clear	C	
 game	00685190	60	Talk_GetEntry	C	
 game	00685280	62	Talk_ResetTables	C	685470
 game	00685380	57	reset_scene_auxiliary_work_pools	C	685470
@@ -3794,19 +3794,19 @@ game	0068E5C0	62	QueenLeech_FindPlayerWithin	C	60EF30 634640 636F60 579440
 game	0068E6C0	40	QueenLeech_PickRandomAction	C	68E9D0
 game	0068E760	154	QueenLeech_AnswerHit	C	605D80 636E20 60F0C0 6352F0 6352B0 68EA60 60EA80
 game	0068E9D0	34	QueenLeech_YieldToRoomOwner	C	60EF30
-game	0068EA60	17	QueenLeech_ClearHitKind	C	
+game	0068EA60	17	QueenLeech_ShrugOffHitInPoses	C	
 game	0068EAB0	15	QueenLeech_SendActionOnline	C	576690
-game	0068EAF0	63	QueenLeech_InitTailSwing	C	
+game	0068EAF0	63	QueenLeech_InitJointSwings	C	
 game	0068EBF0	148	QueenLeech_StepJointSwing	C	
 game	0068EE40	38	QueenLeech_CanGlideToSavedPlace	C	68EEE0
 game	0068EEE0	4	QueenLeech_HasSavedPlace	C	
 game	0068EEF0	6	QueenLeech_StartGlide	C	
 game	0068EF10	109	QueenLeech_GlideToSavedSpotStep	C	68DF20 55C4E0 55C030
-game	0068F0D0	324	dispatch_motion66_68_6e_6f_c8_c9_ca_d2_d3_d4_crossing_events_candidate	C	578FA0 578E40 578DB0 579240
+game	0068F0D0	324	QueenLeech_PlayMotionEvents	C	578FA0 578E40 578DB0 579240
 game	0068F5E0	18	Reaction18_EnterStep12	C	635920 64C620
 game	0068F630	18	Reaction21_EnterAction3Step13	C	635920 64C620
 game	0068F680	2	Action1_RunStep12	C	
-game	0068F690	309	tick_state12_target_alignment_and_three_descriptor_root_sequence_candidate	left	635970 635920 5A4490 55C4E0 63C1B0 55C520 5A4880 634420 634580 55C030 572290
+game	0068F690	309	Char_WalkToSpotThenPlayThreeMotions	C	635970 635920 5A4490 55C4E0 63C1B0 55C520 5A4880 634420 634580 55C030 572290
 game	0068FB70	57	NpcCE_Update	C	68FC60 68FCE0 68FD50 68FD20 68FD00 68FD10 68FD30 68FD40 639CE0 5F4BE0 58DD50 5F4C10
 game	0068FC60	30	Npc_InitRoomRouteCommandStep1	C	
 game	0068FCE0	6	NpcCE_Start	C	5F41F0
@@ -3840,13 +3840,13 @@ game	00690B20	50	approach_scenario29_fixed_position	C	68AE50 634380 68FEE0
 game	00690BF0	81	rotate_then_relocate_actor	C	
 game	00690D40	789	Leechman_PlayMotionEvents	C	578DB0 6919A0
 game	006919A0	51	Sound_PlayFootstep	C	543460
-game	00691A70	42	Enemy_RunActionByParity	C	62CA30
-game	00691B20	61	initialize_actor_parity_idle_motion64	C	578150 55C4E0
-game	00691C20	7	dispatch_idle_wander_secondary	C	
-game	00691C40	81	func_00691C40	C	691FB0 55C4E0 55C030
-game	00691D90	135	Actor_WanderRandomly	C	691FB0 55C4E0 55C030
+game	00691A70	42	Rat_Update	C	62CA30
+game	00691B20	61	Rat_SetUp	C	578150 55C4E0
+game	00691C20	7	Rat_RunMoveAction	C	
+game	00691C40	81	Rat_IdleStep	C	691FB0 55C4E0 55C030
+game	00691D90	135	Rat_Wander	C	691FB0 55C4E0 55C030
 game	00691FB0	20	Actor_KeepMotion	C	55BC70 55C030
-game	00692000	31	Sound_PlayMotion66	C	578DB0
+game	00692000	31	Rat_PlayMotionEvents	C	578DB0
 game	00692080	57	Npc0C_Update	C	692170 6921F0 692260 692230 692210 692220 692240 692250 639CE0 5F4BE0 58DD50 5F4C10
 game	00692170	30	initialize_room_route_reset	C	
 game	006921F0	5	Npc_SetCommandStep2	C	
@@ -3965,7 +3965,7 @@ game	0069B420	172	Neptune_SwimAndSpotTarget	C	69ABF0 69BA80 6055F0 69BA10 55C4B0
 game	0069B6D0	18	Neptune_Hurt	C	
 game	0069B720	64	Neptune_Flinch	C	60DE90 69BA10 55C030 69BA80
 game	0069B820	123	Neptune_DieAndFloat	C	60DE90 6352B0 69BA10 55C030
-game	0069BA10	25	start_motion_and_activate_banks	C	6030A0 55C4E0
+game	0069BA10	25	Neptune_StartMotion	C	6030A0 55C4E0
 game	0069BA80	47	Neptune_ResetForNextAttack	C	6050D0 69BB40
 game	0069BB40	17	Neptune_StartIdleAction	C	
 game	0069BB90	18	Neptune_StartIdleOrAttackAction	C	
@@ -3976,8 +3976,8 @@ game	0069BDC0	393	Neptune_PlayMotionEvents	C	578DB0 579240 578FA0
 game	0069C3F0	50	roll_relocation_timers	C	
 game	0069C4C0	319	func_0069C4C0	left	5A0220 5A0260 585920 634640 59FE80 5A01A0 5775E0
 game	0069C9C0	35	dispatch_relocation_query	C	69C3F0 69C4C0
-game	0069CA50	235	update_actor_6cf0c0_alignment_contacts_state_and_root_motion_candidate	left	579AD0 6A1420 60EB00 69F700 69F5C0 576690 69FAD0 6A0D90 6031B0 577870 69FD90 6A0010 69FC90
-game	0069CE00	186	initialize_actor_6cf0c0_alignment_material_and_status_candidate	left	6A0A40 577E00 5E5B40 69F5C0 6A1310
+game	0069CA50	235	GiantSpider_Update	C	579AD0 6A1420 60EB00 69F700 69F5C0 576690 69FAD0 6A0D90 6031B0 577870 69FD90 6A0010 69FC90
+game	0069CE00	186	GiantSpider_Init	left	6A0A40 577E00 5E5B40 69F5C0 6A1310
 game	0069D0F0	29	GiantSpider_Move	C	604750 604000
 game	0069D170	53	GiantSpider_IdleStep	C	6A11E0 55C4E0 55C030 69F060 604000 69F120
 game	0069D250	92	GiantSpider_WalkAboutStep	C	6A11E0 55C4E0 69F060 604000 69F120 69F510 6A10D0 6A0760 55C030
@@ -4032,23 +4032,23 @@ game	006A1790	7	GiantSpider_StartAction1Step8	C
 game	006A17B0	420	GiantSpider_PlayMotionEvents	C	578DB0
 game	006A1E40	35	run_hellfire_enemy_set_operation	C	5A0720 5A07C0
 game	006A1ED0	43	EnemySet_FindRouteList	C	577730
-game	006A1F80	21	find_signed_byte	C	
+game	006A1F80	21	Route_FindRoom	C	
 game	006A1FE0	11	EnemySet_AdvanceRouteCursor	C	
-game	006A2010	12	seed_record_route_work_timer	C	
+game	006A2010	12	EnemySet_StartRouteWait	C	
 game	006A2040	7	EnemySet_RouteWaitValue	C	
 game	006A2060	7	get_enemy_type_route_value	C	
-game	006A2080	8	test_record_byte44_equals_one	C	
-game	006A20A0	20	test_record_route_flag	C	
+game	006A2080	8	EnemySet_Respawns	C	
+game	006A20A0	20	EnemySet_DeadRespawnsNoTimer	C	
 game	006A20F0	82	start_enemy_set_route	C	6A1ED0 6A1F80 6A2D30 602EA0 5CD380 5CD130 577270
-game	006A2240	60	initialize_record_route_work	C	5CD380 5CD130 6A2010 5773B0
+game	006A2240	60	EnemySet_StartRouteWork	C	5CD380 5CD130 6A2010 5773B0
 game	006A2330	40	EnemySet_InitRouteWorkPhase	C	6A2080 6A2870
 game	006A23D0	289	advance_record_route_work_phase_and_select_next_segment_candidate	left	6A1ED0 6A2080 6A2D30 6A2010 5CD130 576CC0 6A29D0 6A2BE0 6A2AB0 6A2870 6A20A0 6A20F0 6A1F80 6A2240
 game	006A2860	4	EnemySet_TakeOffRoute	C	576DA0
-game	006A2870	86	initialize_record_route_from_integer_xyz	C	6A1ED0 6A2860 6A1F80 6A2D30 5CD380 5CD130 6A2010 5774D0
+game	006A2870	86	EnemySet_PlaceOnRoute	C	6A1ED0 6A2860 6A1F80 6A2D30 5CD380 5CD130 6A2010 5774D0
 game	006A29D0	53	poll_enemy_set_door_gate	C	5CCE40 551BA0 551BE0 6A2040
 game	006A2AB0	76	poll_enemy_set_two_way_door	C	5CCE40 6A2060 6A2040 64F1D0 551BA0 551BE0
 game	006A2BE0	83	advance_enemy_set_route	C	5CCE40 6A1FE0 5CD370 5CD380 5CD130 6A2010 576EC0 576DA0
-game	006A2D30	46	build_previous_current_next_route_node	C	
+game	006A2D30	46	Route_RoomsEitherSide	C	
 game	006A2DF0	115	below_freezing_play_yaw_limit_sound	C	5436F0
 game	006A2FC0	53	below_freezing_play_ambient_sound	C	5436F0
 game	006A30A0	77	below_freezing_play_kind16_sound	C	5436F0
@@ -4092,12 +4092,12 @@ game	006A52D0	24	Enemy58_TakeHit	C	576690
 game	006A5330	10	Enemy58_RunDestroyAction	C	
 game	006A5360	78	Enemy58_DestroyStep	C	5ADA40 5A9960
 game	006A54A0	118	Enemy58_BreakWithLight	C	5ADA40 680260 5A9960 5403E0 551690
-game	006A5680	98	Enemy58_BreakWithLightB	C	5ADA40 680260 5A9960 5403E0
+game	006A5680	98	Enemy58_BreakWithLightAndVanish	C	5ADA40 680260 5A9960 5403E0
 game	006A5810	10	Enemy58_RunDestroyedAction	C	
 game	006A5840	53	Enemy58_RestoreStep	C	576690
 game	006A5920	37	Enemy58_ShowBrokenModel	C	551690
 game	006A59C0	11	Enemy58_HideDestroyed	C	
-game	006A59F0	2	actor_6d75d0_variant_callback_original	C	
+game	006A59F0	2	Enemy58_DoNothing	C	
 game	006A5A00	2	on_text_window_ended	C	
 game	006A5A10	7	MenuPage_SetShown	C	
 game	006A5A30	92	load_files_screen_data	left	6A6140
@@ -4149,8 +4149,8 @@ game	006AA210	417	func_006AA210	left	6A9E20 6A8A00
 game	006AA8A0	56	update_files_background_tint	C	5C6240
 game	006AA980	52	reset_files_background_tint	C	5C6240
 game	006AAA50	65	bounce_spark_in_box	C	
-game	006AAB60	175	func_006AAB60	left	6AAA50
-game	006AAE20	103	func_006AAE20	left	6AAB60 6A9E20
+game	006AAB60	175	Menu_MoveVirusSparks	left	6AAA50
+game	006AAE20	103	Menu_DrawVirusPicture	left	6AAB60 6A9E20
 game	006AAFC0	18	find_npc_model_name_index	C	
 game	006AB010	43	MapData_SaveSnapshot	C	
 game	006AB0C0	23	MapData_LoadSnapshot	C	
@@ -4189,7 +4189,7 @@ game	006AD550	77	load_storage_cells	C	6ADE30 583E30
 game	006AD690	67	refresh_player_ui_status_bytes	C	5C6170 5C6240
 game	006AD7A0	89	rebuild_menu_player_list	C	6AD690
 game	006AD910	19	reset_selected_player_if_unlisted	C	
-game	006AD960	307	func_006AD960	left	6AAFC0 6ADE30 583E30 6AD550
+game	006AD960	307	Menu_LoadPlayerItems	left	6AAFC0 6ADE30 583E30 6AD550
 game	006ADE30	176	fill_item_cell_text	C	6B9860 6AB960
 game	006AE0F0	159	ItemMenu_FillCells	left	6ADE30
 game	006AE370	23	reset_item_screen_marks	C	
@@ -4310,17 +4310,17 @@ game	006BB820	64	SeveredArms_HoldVictim	C	6BBF30 55C030
 game	006BB920	20	SeveredArms_FinishGrab	C	55C030 6BBB60
 game	006BB970	17	SeveredArms_Hurt	C	
 game	006BB9C0	53	SeveredArms_HurtStep	C	6BBF30 55C030 6BBB60
-game	006BBAA0	7	SeveredArms_RunStep	C	
+game	006BBAA0	7	SeveredArms_RunDeadAction	C	
 game	006BBAC0	4	SeveredArms_HideStep	C	
-game	006BBAD0	7	SeveredArms_Reset	C	
-game	006BBAF0	27	SeveredArms_ResetStep	C	6BBF30
+game	006BBAD0	7	SeveredArms_RunPutAwayAction	C	
+game	006BBAF0	27	SeveredArms_PutAwayStep	C	6BBF30
 game	006BBB60	19	SeveredArms_StartAction	C	6BBBD0
 game	006BBBB0	6	SeveredArms_UnusedStepRead	C	
 game	006BBBD0	41	SeveredArms_SetStepTimers	C	603480 6BBBB0
 game	006BBC80	172	SeveredArms_TakeHit	C	605D80 6352F0 60F0C0 635610 6BC010 6BBFC0 5777B0 577CA0
 game	006BBF30	36	SeveredArms_SetMotion	C	578150 55C030
-game	006BBFC0	18	enter_action_3_and_test_part	C	
-game	006BC010	5	enter_action_four	C	
+game	006BBFC0	18	SeveredArms_StartHurtAction	C	
+game	006BC010	5	SeveredArms_StartDeadAction	C	
 game	006BC030	69	Actors_UpdatePushing	C	6BCCC0 6BE2F0 6BC150 6BE5C0 5A9CA0
 game	006BC150	297	resolve_body_overlap	left	6BCAA0 6BCCC0 6BCEF0 6BCFB0 6BD1F0 6BC600
 game	006BC600	244	push_actor_pair_apart	C	
@@ -4348,7 +4348,7 @@ game	006BEDC0	39	Thanatos_StepRampValue	C
 game	006BEE60	7	Thanatos_SetUp	C	
 game	006BEE80	238	Thanatos_Init	left	60DFA0 6BF240 6C4300
 game	006BF240	11	Thanatos_Hide	C	
-game	006BF270	328	func_006BF270	left	576A70 6C4300 55C4B0 5403E0 55C030 5AFD60 6050D0 6C4410 5405F0
+game	006BF270	328	Thanatos_LeapIntoRoom	C	576A70 6C4300 55C4B0 5403E0 55C030 5AFD60 6050D0 6C4410 5405F0
 game	006BF790	6	Thanatos_Hidden	C	
 game	006BF7B0	8	Thanatos_Roam	C	
 game	006BF7D0	347	Thanatos_WanderStep	C	604000 6C4640 6C21E0 55C520 6C4300 55C030 6C4850 6022A0 602250 6C4410 6055F0 55C4B0 602870 605690 6C4EE0
@@ -4367,8 +4367,8 @@ game	006C1150	72	Thanatos_IsInStrikeFrames	C
 game	006C1270	54	Thanatos_SetTurnToPoint	C	
 game	006C1350	118	Thanatos_TurnAndWatchTarget	C	6C4300 55C030 6C4410 6055F0 6C1270 6C1150
 game	006C1530	33	Thanatos_Chase	C	6C4410 5405F0
-game	006C15C0	320	func_006C15C0	left	6055F0 6C4300 55C4B0 6C21E0 55C520 55C030 6C4410 6035C0 6C4730 6C4EE0 6C4AC0 602B40 605690
-game	006C1AC0	456	func_006C1AC0	left	6055F0 6C4300 55C4B0 55C520 55C030 6035C0 6C4EE0 6C22E0 6C4410 6C4AC0 602B40 605690
+game	006C15C0	320	Thanatos_ChaseWalkStep	left	6055F0 6C4300 55C4B0 6C21E0 55C520 55C030 6C4410 6035C0 6C4730 6C4EE0 6C4AC0 602B40 605690
+game	006C1AC0	456	Thanatos_ChaseRunStep	left	6055F0 6C4300 55C4B0 55C520 55C030 6035C0 6C4EE0 6C22E0 6C4410 6C4AC0 602B40 605690
 game	006C21E0	62	func_006C21E0	C	
 game	006C22E0	50	filter_kind_by_distance	C	
 game	006C23B0	23	Thanatos_RunTargetAction	C	6C4410 5405F0
@@ -4404,12 +4404,12 @@ game	006C4B00	40	Thanatos_ShowModelParts	C
 game	006C4BA0	127	Thanatos_TakeHit	C	603260 605D80 60F0C0 6352F0 6C4DA0 5403E0 6057B0
 game	006C4DA0	4	func_006C4DA0	C	
 game	006C4DB0	73	Thanatos_CountTargetApartFrames	C	6C4850
-game	006C4EE0	161	func_006C4EE0	left	60EF30 6C4850 6022A0 602250
+game	006C4EE0	161	Thanatos_ShouldLeaveForTarget	C	60EF30 6C4850 6022A0 602250
 game	006C5170	38	test_actor_6f18a0_cached_target_range	C	6C5210
 game	006C5210	30	test_actor_6f18a0_target_class_is_one	C	
 game	006C5290	11	Thanatos_StartAction4Or7	C	
 game	006C52C0	111	Thanatos_SlideToSavedSpot	C	6C4300 55C4E0 55C030
-game	006C5480	307	MotionEvents_006C5480	C	6D4640 579240 578E40
+game	006C5480	307	Thanatos_PlayMotionEvents	C	6D4640 579240 578E40
 game	006C5950	180	Char_PlaceAtDoor	left	
 game	006C5C20	227	Actor_PlaceFromScenarioRecord	C	5403E0 540CC0
 game	006C5FB0	111	Zone_PlaceActorAtSide	C	
@@ -4453,13 +4453,13 @@ game	006CC560	26	Job_PlaySoundWhenFlagSet	C	588E30
 game	006CC5D0	122	Job_WalkPlayerOutOfRoom	C	551950 540CC0 5AC010 637BD0 588E30
 game	006CC7C0	51	Enemy60_Update	C	579A40 576690
 game	006CC890	75	Enemy60_Init	C	6CCC80
-game	006CC9C0	7	Enemy60_Move	C	
+game	006CC9C0	7	Enemy60_RunWaitAction	C	
 game	006CC9E0	14	Enemy60_CountDownStep	C	6CCC10
-game	006CCA20	7	Enemy60_RunStep	C	
+game	006CCA20	7	Enemy60_RunAppearAction	C	
 game	006CCA40	87	Enemy60_AppearStep	C	5AF680 680410 5A9960 6CCC10
 game	006CCBA0	2	Enemy60_UnusedActionThree	C	
 game	006CCBB0	2	Enemy60_UnusedActionFour	C	
-game	006CCBC0	7	Enemy60_RunMainAction	C	
+game	006CCBC0	7	Enemy60_RunHiddenAction	C	
 game	006CCBE0	11	Enemy60_HideStep	C	
 game	006CCC10	19	Enemy60_StartAction	C	6CCC80
 game	006CCC60	6	Enemy60_UnusedStepRead	C	
@@ -4515,15 +4515,15 @@ game	006CF9B0	59	script_op_condition_flag_bank	C	65AAF0
 game	006CFAA0	26	Scr_SetPlayerStatusBit	C	
 game	006CFB10	56	script_op_give_slot_partner_item	C	5626B0
 game	006CFBF0	69	script_op_give_partner_item	C	5626B0
-game	006CFD10	197	func_006CFD10	left	579440 604750 6D4070 60EB00 5AF710 60DD80 62CA30 6BE9F0 6BEDC0 6031B0 6D4480 6D0030 6D34D0
+game	006CFD10	197	Thanatos_UpdateScripted	left	579440 604750 6D4070 60EB00 5AF710 60DD80 62CA30 6BE9F0 6BEDC0 6031B0 6D4480 6D0030 6D34D0
 game	006D0030	70	Actor_StepCameraSequence	C	58EC30
 game	006D0150	132	func_006D0150	C	60DFA0 6D36F0 6D3980
 game	006D0360	18	func_006D0360	C	576A70
-game	006D03B0	289	func_006D03B0	left	604000 6D3B60 6D2B30 55C520 6D36F0 55C030 602480 6D3980 6055F0 6D0840 605690
-game	006D0840	141	func_006D0840	left	60EF30 604690
+game	006D03B0	289	Thanatos_ScriptedPatrolWalkStep	left	604000 6D3B60 6D2B30 55C520 6D36F0 55C030 602480 6D3980 6055F0 6D0840 605690
+game	006D0840	141	Thanatos_ScriptedTryRetarget	C	60EF30 604690
 game	006D0A80	95	Enemy_StepTurnToPoint	C	6D36F0 55C030 6055F0
 game	006D0C00	78	func_006D0C00	C	6D36F0 55C030
-game	006D0D40	260	func_006D0D40	left	604000 602480 6D36F0 55C030 6055F0 55C520 5A9960 6D3980 605690
+game	006D0D40	260	Thanatos_ScriptedRouteAheadStep	left	604000 602480 6D36F0 55C030 6055F0 55C520 5A9960 6D3980 605690
 game	006D1150	27	func_006D1150	C	604000 6D3B60
 game	006D11C0	74	func_006D11C0	C	6D36F0 55C030 6D3980 6D0840
 game	006D12F0	28	Enemy_RunActionWithTimer	C	
@@ -4532,11 +4532,11 @@ game	006D1530	210	Scr_MotionStepSpawningFloorEffects	C	6D36F0 55C030 5AFD60 6D39
 game	006D1880	464	Thanatos_ScriptedLeapAlongRoute	C	6D36F0 55C030 578E40 6D1FC0 55C4B0 5AFD60 6D3980
 game	006D1FC0	73	Enemy_StepToWaypoint	C	
 game	006D20F0	26	func_006D20F0	C	6D3980
-game	006D2160	269	func_006D2160	left	6055F0 6D36F0 55C4B0 6D2B30 55C520 55C030 6D0840 6035C0 6D3DD0 6D4040 602A20 605690
-game	006D25A0	354	func_006D25A0	left	6055F0 6D36F0 55C4B0 55C520 5A9960 55C030 6D2C20 6D4040 602A20 605690
+game	006D2160	269	Thanatos_ScriptedChaseWalkStep	left	6055F0 6D36F0 55C4B0 6D2B30 55C520 55C030 6D0840 6035C0 6D3DD0 6D4040 602A20 605690
+game	006D25A0	354	Thanatos_ScriptedChaseRunStep	left	6055F0 6D36F0 55C4B0 55C520 5A9960 55C030 6D2C20 6D4040 602A20 605690
 game	006D2B30	60	func_006D2B30	C	
 game	006D2C20	28	Enemy_IsTargetClose	C	
-game	006D2C90	417	func_006D2C90	left	6D36F0 55C030 578E40 55C4B0 5AFD60 58EC30 6D3980
+game	006D2C90	417	Thanatos_ScriptedJumpAtTarget	left	6D36F0 55C030 578E40 55C4B0 5AFD60 58EC30 6D3980
 game	006D3320	20	func_006D3320	C	
 game	006D3370	86	Enemy_StepHitReaction	C	60DE90 6D36F0 55C030 6D3980
 game	006D34D0	15	func_006D34D0	C	576690
@@ -4592,19 +4592,19 @@ main	00101B80	46	sceCdBreak	C	100E88 117728 114380
 main	00101C38	45	sceCdPowerOff	C	100E88 117728 114380
 main	00101CF0	52	sceCdMmode	C	100E88 116D10 117728 114380
 main	00101DC0	62	sceCdReadClock	C	100E88 116588 117728 114380
-main	00101EB8	5	test_VU0_status_nibble_is_one	C	
+main	00101EB8	5	is_VU0_running	C	
 main	00101ED0	5	sceDevVu0Reset	C	
-main	00101EE8	24	conditionally_set_VU0_control_request_from_priority_status_candidate	C	102018
+main	00101EE8	24	sceDevVu0Pause	C	102018
 main	00101F48	20	resume_VU0_on_status_1_to_3	C	102018 102068 102058
-main	00101F98	12	set_or_clear_vi28_bit2	C	
-main	00101FC8	12	set_or_clear_vi28_bit3	C	
-main	00101FF8	4	read_VU_control_vi28_bit_two	C	
-main	00102008	4	read_VU_control_vi28_bit_three	C	
+main	00101F98	12	sceDevVu0PutDBit	C	
+main	00101FC8	12	sceDevVu0PutTBit	C	
+main	00101FF8	4	sceDevVu0GetDBit	C	
+main	00102008	4	sceDevVu0GetTBit	C	
 main	00102018	16	classify_VU0_status	C	
-main	00102058	4	vcallmsr_at_address	C	
-main	00102068	3	read_low16_VU_control_vi26	C	
-main	00102078	91	save_VU0_vector_and_selected_control_context_unless_running_predicate_candidate	C	101EB8
-main	001021E8	89	restore_VU0_vector_and_selected_control_context_unless_running_predicate_candidate	C	101EB8
+main	00102058	4	sceDevVu0Exec	C	
+main	00102068	3	sceDevVu0GetTpc	C	
+main	00102078	91	save_VU0_state	C	101EB8
+main	001021E8	89	restore_VU0_state	C	101EB8
 main	00102350	11	sceVuCheckBusy	C	
 main	00102380	16	sceVu0MemWriteQ	C	
 main	001023C0	17	sceVu0MemReadQ	C	
@@ -4733,7 +4733,7 @@ main	00108A50	102	_b2d	C	1081A8
 main	00108BE8	97	_d2b	C	107E98 108228 1081A8
 main	00108D70	51	_ratio	C	108A50 111D78
 main	00108E40	28	_mprec_log10	C	111AF0
-main	00108EB0	24	Newlib_OpenR	C	114A20
+main	00108EB0	24	_open_r	C	114A20
 main	00108F10	23	_printf_r	C	10CF20
 main	00108F70	28	printf	C	10CEA8
 main	00108FE0	635	qsort	C	
@@ -4841,11 +4841,11 @@ main	001134E0	121	sceGsSetDefLoadImage	C	116588
 main	001136C8	95	sceGsExecLoadImage	C	116588
 main	00113848	40	sceGsSyncVCallback	C	112438 114E40 114060 114040 114EA8
 main	001138E8	29	setD3_CHCR	C	11D3A0 11D3F8
-main	00113960	29	write_ipu_to_dma_control_under_interrupt_and_dma_enable_guard_candidate	C	11D3A0 11D3F8
+main	00113960	29	setD4_CHCR_IpuDma	C	11D3A0 11D3F8
 main	001139D8	57	sceIpuStopDMA	C	113960 1138E8
 main	00113AC0	84	sceIpuRestartDMA	C	1138E8 113960
 main	00113C10	26	sceIpuSync	C	
-main	00113C78	29	write_ipu_to_dma_control_for_initialization_with_interrupt_guard_candidate	C	11D3A0 11D3F8
+main	00113C78	29	setD4_CHCR_IpuInit	C	11D3A0 11D3F8
 main	00113CF0	142	sceIpuInit	C	113C78
 main	00113F40	4	RFU000_FullReset	assembly	
 main	00113F50	4	ResetEE	assembly	
@@ -5166,7 +5166,7 @@ main	0011C998	20	sceSifSyncIop	C	114770 1147E0 11F510
 main	0011C9E8	68	sceSifRebootIop	C	116588 116DC0 116F60 11C818
 main	0011CAF8	24	SetTLBHandler	C	114010
 main	0011CB58	33	SetDebugHandler	C	114010 114020
-main	0011CBE0	4	Copy_kernel_wrapper_candidate_0011CBE0	assembly	
+main	0011CBE0	4	Copy	assembly	
 main	0011CBF0	14	kCopy	C	
 main	0011CC28	4	GetEntryAddress	C	
 main	0011CC38	4	setup	C	
@@ -5188,23 +5188,23 @@ main	0011D3A0	21	DIntr	C
 main	0011D3F8	6	EIntr	C	
 main	0011D410	18	supplement_crt0	C	114360
 main	0011D458	3	__sce_eh_sema_id_get	C	
-main	0011D468	4	Copy_kernel_wrapper_candidate_0011D468	assembly	
-main	0011D478	14	copy_whole_words_for_kernel_syscall_table_discovery	C	
+main	0011D468	4	Copy_void_2	assembly	
+main	0011D478	14	kCopy_void_2	C	
 main	0011D4B0	16	kFindAddress	C	
 main	0011D4F0	4	FindAddress	assembly	
 main	0011D500	13	GetSystemCallEntry	C	11D468
 main	0011D538	63	InitSystemCallTableAddress	C	11D638 11D4F0
-main	0011D638	4	SetSyscall_kernel_wrapper_candidate_0011D638	assembly	
+main	0011D638	4	setup_void_2	assembly	
 main	0011D648	21	_InitSys	C	11D410 11D538 11DB28 11DCA0 11DEE0 115138 11D770 11CC48 11F358
 main	0011D6A0	4	setup_void_3	assembly	
 main	0011D6B0	4	Copy_void_3	assembly	
-main	0011D6C0	14	copy_whole_words_for_optional_ee_osd_compatibility_patch	C	
+main	0011D6C0	14	kCopy_void_3	C	
 main	0011D6F8	4	GetEntryAddress_void_2	assembly	
 main	0011D708	26	PatchIsNeeded	C	114410 114400
 main	0011D770	43	InitExecPS2	C	11D708 11D6A0 11D6B0 1145E0 11D6F8
-main	0011D820	4	Copy_kernel_wrapper_candidate_0011D820	assembly	
-main	0011D830	12	copy_bytes_forward_for_original_exec_argument_service	C	
-main	0011D860	4	SetSyscall_kernel_wrapper_candidate_0011D860	assembly	
+main	0011D820	4	Copy_void_4	assembly	
+main	0011D830	12	kCopy_void_4	C	
+main	0011D860	4	setup_void_4	assembly	
 main	0011D870	70	SetArg	C	11D860 11D820 10AE98
 main	0011D988	2	TerminateLibrary	C	11CDD0
 main	0011D990	28	ExecPS2	C	11D870 11D988 113FB0
@@ -5213,7 +5213,7 @@ main	0011DA48	10	Exit	C	11D988 113F80
 main	0011DA70	19	ExecOSD	C	11D870 11D988 114780
 main	0011DAC0	4	setup_void_5	assembly	
 main	0011DAD0	4	Copy_void_5	assembly	
-main	0011DAE0	14	copy_whole_words_for_timer_mode_gated_kernel_patch_service	C	
+main	0011DAE0	14	kCopy_void_5	C	
 main	0011DB18	4	GetEntryAddress_void_3	assembly	
 main	0011DB28	53	InitAlarm	C	11DAC0 11DAD0 1145E0 11DB18
 main	0011DC00	28	SetT2	C	
@@ -5264,9 +5264,9 @@ main	0011F400	46	sceSifAddRebootNotifyHandler	C	11D3A0 11D3F8
 main	0011F4B8	21	sceSifRemoveRebootNotifyHandler	C	
 main	0011F510	42	sceSifExecNotifyHandler	C	
 main	0011F5B8	207	__ieee754_atan2	C	111A30 121768 111D78 121C30 111A88
-main	0011F8F8	386	Math_AcosKernel	C	111A88 111D78 111AF0 111A30 111FD8 112028
-main	0011FF00	199	Math_AsinfImpl	C	111AF0 111A30 111A88 111D78 111FD8
-main	00120220	265	Math_Atan2Kernel	C	120BD8
+main	0011F8F8	386	__ieee754_log	C	111A88 111D78 111AF0 111A30 111FD8 112028
+main	0011FF00	199	__ieee754_sqrt	C	111AF0 111A30 111A88 111D78 111FD8
+main	00120220	265	__ieee754_acosf	C	120BD8
 main	00120648	120	__ieee754_atan2f	C	121E80 1221E8
 main	00120828	236	__ieee754_rem_pio2f	C	1221E8 120DF8
 main	00120BD8	51	Math_Sqrtf	C	
@@ -5329,13 +5329,13 @@ main	00123D00	102	ADXB_ExecOneAu16	C	134CD8
 main	00123E98	96	ADXB_ExecOneAu8	C	134CD8
 main	00124018	106	ADXB_ExecOneAuUlaw	C	134CD8
 main	001241C0	16	ADXB_ExecOneAu	C	124018 123E98 123D00
-main	00124200	2	ADXKEY_NopFunc	C	
-main	00124208	6	register_adxb_diagnostic_callback_and_cookie_pair	C	
-main	00124220	13	invoke_registered_adxb_diagnostic_callback_with_cookie_and_input	C	
-main	00124258	7	increment_adxb_key_module_reference_word_without_setup	C	
+main	00124200	2	SKG_NopFunc	C	
+main	00124208	6	SKG_EntryErrFunc	C	
+main	00124220	13	SKG_CallErrFunc	C	
+main	00124258	7	SKG_Init	C	
 main	00124278	7	SKG_Finish	C	
 main	00124298	109	SKG_GenerateKey	C	124258
-main	00124450	27	derive_default_adxb_key_triple_from_six_owned_cri_mw_bytes	C	124258 124298
+main	00124450	27	SKG_GetDefKey	C	124258 124298
 main	001244C0	8	SKG_GetNextKey	C	
 main	001244E0	13	ADXB_Init	C	134AD0 124258 107D08
 main	00124518	13	ADXB_Finish	C	134AF8 124278 107D08
@@ -5528,11 +5528,11 @@ main	0012AE18	5	adxm_SleepThread	C	114280
 main	0012AE30	25	adxm_ResumeThread	C	114260 1142F0
 main	0012AE98	24	adxm_SuspendThread	C	114260 1142D0
 main	0012AEF8	41	adxm_SetupSafeThrd	C	114160 114180 12AE98 1141F0
-main	0012AFA0	34	create_start_and_prioritize_cri_worker_12abf8_candidate	C	114160 114180 1141F0
+main	0012AFA0	34	adxm_SetupUsrVsyncThrd	C	114160 114180 1141F0
 main	0012B028	34	adxm_SetupVsyncThrd	C	114160 114180 1141F0
 main	0012B0B0	34	adxm_SetupFsThrd	C	114160 114180 1141F0
 main	0012B138	38	adxm_SetupMwIdleThrd	C	114160 114180 1141F0 12AE98
-main	0012B1D0	40	create_start_prioritize_cri_worker_12af60_return_other_worker_id_candidate	C	114160 114180 1141F0 12AE98
+main	0012B1D0	40	adxm_SetupUsrIdleThrd	C	114160 114180 1141F0 12AE98
 main	0012B270	3	adxm_IsSetupThrdEx	C	
 main	0012B280	5	ADXM_ExecSvrUsrVsync	C	141CE8
 main	0012B298	5	ADXM_ExecSvrVsync	C	141D00
@@ -5569,7 +5569,7 @@ main	0012BE60	5	ADXPS2_ShutdownThrd	C	12B540
 main	0012BE78	25	ADXPS2_ExecServerLocked	C	12BAB8 12BAD0 132948 129D60
 main	0012BEE0	5	ADXPS2_Lock	C	141410
 main	0012BEF8	5	ADXPS2_Unlock	C	141428
-main	0012BF10	109	initialize_extended_six_worker_cri_configuration_on_first_reference_candidate	C	141E38 141B30 141B48 114250 114260 12AEF8 12AFA0 12B028 12B0B0 12B138 12B1D0 1141F0 141A58
+main	0012BF10	109	ADXM_SetupThrdEx	C	141E38 141B30 141B48 114250 114260 12AEF8 12AFA0 12B028 12B0B0 12B138 12B1D0 1141F0 141A58
 main	0012C0C8	43	ADXM_ShutdownThrdEx	C	12B4F0 12B5D8 12B6A8 12B848 12B778 12B918 12B9E8 1141F0 141B30 141B48 141E78
 main	0012C178	9	ADXM_SetCbUsrVsync	C	141998
 main	0012C1A0	9	ADXM_SetCbUsrIdle	C	141998
@@ -5677,13 +5677,13 @@ main	0012D758	6	ADXSJD_GetFmtBps	C	124BC0
 main	0012D770	2	ADXSJD_GetSpsdInfo	C	
 main	0012D778	6	ADXSJD_TakeSnapshot	C	124CB0
 main	0012D790	6	ADXSJD_RestoreSnapshot	C	124CF0
-main	0012D7A8	2	func_0012D7A8	C	
-main	0012D7B0	6	set_optional_ADX_encoder_module_callback_and_context	C	
-main	0012D7C8	13	invoke_optional_ADX_encoder_module_callback_with_value	C	
+main	0012D7A8	2	ADXKEY_NopFunc	C	
+main	0012D7B0	6	ADXKEY_EntryErrFunc	C	
+main	0012D7C8	13	ADXKEY_CallErrFunc	C	
 main	0012D800	7	ADXKEY_Init	C	
 main	0012D820	7	ADXKEY_Finish	C	
 main	0012D840	109	ADXKEY_GenerateKey	C	12D800
-main	0012D9F8	27	derive_default_ADX_encoder_key_triple_from_six_cri_mw_bytes	C	12D800 12D840
+main	0012D9F8	27	ADXKEY_GetDefKey	C	12D800 12D840
 main	0012DA68	8	ADXKEY_GetNextKey	C	
 main	0012DA88	2	ADXSJE_GetVersion	C	
 main	0012DA90	3	ADXSJE_GetVerStr	C	
@@ -6213,7 +6213,7 @@ main	0013DCE0	23	ps2rna_rcvcbf	C
 main	0013DD40	174	ps2rna_sndcbf	C	
 main	0013DFF8	171	PS2RNA_Init	C	140BC8 140FC0 139038 13E2D8 13D888 107D08 11B5F0 116588 138CB8 138EB8 138EC8 1391A0
 main	0013E2A8	12	PS2RNA_RestoreIopSnd	C	1391A0
-main	0013E2D8	10	initialize_remote_PS2RNA_service_through_RPC_0c_candidate	C	1391A0
+main	0013E2D8	10	PS2RNA_InitIopSnd	C	1391A0
 main	0013E300	10	PS2RNA_FinishIopSnd	C	1391A0
 main	0013E328	21	PS2RNA_SetupDolby	C	1391A0
 main	0013E380	18	PS2RNA_ShutdownDolby	C	1391A0
@@ -6350,7 +6350,7 @@ main	001414B8	6	SVM_UnlockVar	C	141380
 main	001414D0	6	SVM_UnlockSync	C	141380
 main	001414E8	6	SVM_UnlockRsc	C	141380
 main	00141500	6	SVM_UnlockThrd	C	141380
-main	00141518	6	SVM_UnlockUsr	C	141380
+main	00141518	6	SVM_UnlockEtc	C	141380
 main	00141530	4	SVM_GetLockType	C	
 main	00141540	42	SVM_CallErr	C	107D08 10F5C0
 main	001415E8	20	SVM_CallErr1	C	10B338
@@ -6513,18 +6513,18 @@ main	00148F40	2	CFT_Finish	C
 main	00148F48	3	CFT_GetVersionStr	C	
 main	00148F58	10	CFT_SetMaxAlpha	C	148F48
 main	00148F80	8	CFT_GetMaxAlpha	C	148F48
-main	00148FA0	2	CFT_Ycc420rgbToArgb8888	C	
-main	00148FA8	2	CFT_Ycc420plnToYcc422pix2	C	
-main	00148FB0	2	CFT_Ycc420plnToY84C44	C	
-main	00148FB8	2	CFT_InitYcc420mbToArgb8888	C	
-main	00148FC0	2	empty_original_three_plane_auxiliary_output_hook_candidate	C	
-main	00148FC8	2	empty_original_split_plane_auxiliary_output_hook_candidate	C	
-main	00148FD0	2	func_00148FD0	C	
+main	00148FA0	2	CFT_InitYcc420plnToArgb8888	C	
+main	00148FA8	2	CFT_Ycc420plnToArgb8888	C	
+main	00148FB0	2	CFT_Ycc420plnToArgb8888UserTable	C	
+main	00148FB8	2	CFT_Ycc420rgbToArgb8888	C	
+main	00148FC0	2	CFT_Ycc420plnToYcc422pix2	C	
+main	00148FC8	2	CFT_Ycc420plnToY84C44	C	
+main	00148FD0	2	CFT_InitYcc420mbToArgb8888	C	
 main	00148FD8	2	CFT_Ycc420mbToYcc422pix2	C	
 main	00148FE0	2	CFT_Argb420ToArgb8	C	
 main	00148FE8	2	CFT_Ycc420plnToA3V	C	
-main	00148FF0	2	empty_original_second_partition_conversion_hook_candidate	C	
-main	00148FF8	2	CFT_Ycc420plnToA256V	C	
+main	00148FF0	2	CFT_Ycc420plnToA256V	C	
+main	00148FF8	2	CFT_Ycc420plnToA256UserTable	C	
 main	00149000	2	CFT_Ycc420plnToZ16	C	
 main	00149008	2	CFT_Ycc420plnToZ32	C	
 main	00149010	2	CFT_Ycc420mbToZ32	C	
@@ -6914,9 +6914,9 @@ main	00160648	12	mwPlyGetFsizeByte	C	1642C0
 main	00160678	25	mwPlyGetStatRead	C	1642E8
 main	001606E0	25	mwPlySetSpeed	C	15FD00 163490 15F860 172010
 main	00160748	51	mwPlySetFloatSpeed	C	15FD00 163490 15F860 1115F8 111A30 1120E0 112028 111FD8 172010
-main	00160818	2	movie_return_only_entry_160AD8_candidate	C	
-main	00160820	2	movie_return_only_entry_160AE0_candidate	C	
-main	00160828	6	Mwsfd_forward_to_sfd	C	169D30
+main	00160818	2	mwPlyAttachMpa	C	
+main	00160820	2	mwPlyDetachMpa	C	
+main	00160828	6	MWSFD_SetElementOutSjd	C	169D30
 main	00160840	10	MWSFSFX_Init	C	17CB60 17CC88
 main	00160868	6	mwsfsfx_SfxErrCbFn	C	163490
 main	00160880	5	MWSFSFX_Finish	C	17CC30
@@ -7133,10 +7133,10 @@ main	00164440	10	MWSTM_Stop	C	130488 1302A0
 main	00164468	5	MWSTM_GetStat	C	1302F8
 main	00164480	24	SFADXT_IsHeader	C	10B180
 main	001644E0	15	SFADXT_IsEndcode	C	
-main	00164520	7	MWSFD_set_child_ADXT_output_pan_adapter_candidate	C	132378
-main	00164540	7	MWSFD_get_child_ADXT_output_pan_adapter_candidate	C	132430
-main	00164560	7	MWSFD_set_child_ADXT_output_volume_adapter_candidate	C	1324F8
-main	00164580	7	MWSFD_get_child_ADXT_output_volume_adapter_candidate	C	132560
+main	00164520	7	SFADXT_SetOutPan	C	132378
+main	00164540	7	SFADXT_GetOutPan	C	132430
+main	00164560	7	SFADXT_SetOutVol	C	1324F8
+main	00164580	7	SFADXT_GetOutVol	C	132560
 main	001645A0	40	SFADXT_SetSpeed	C	112028 1223E8 1121B0 132D20
 main	00164640	22	SFD_SetAdxtPara	C	
 main	00164698	15	SFADXT_Init	C	129F28 12C658 156010
@@ -7150,7 +7150,7 @@ main	001648E0	34	sfadxt_PutDataChunk	C	140520
 main	00164968	45	sfadxt_CopyData	C	1648B0 155BA0 1648E0
 main	00164A20	151	sfadxt_AdjustSync	C	165008 175E00 175368 175EC8 175E50 164C80 132F80 1751A0 164D08
 main	00164C80	34	sfadxt_AdjDiscard	C	132F80
-main	00164D08	7	Sofdec_audio_insert_zero_encoded_blocks_through_ADXT_child_candidate	C	132FC0
+main	00164D08	7	sfadxt_InsertSilence	C	132FC0
 main	00164D28	45	sfadxt_ExcludeHdr	C	132EE8 1696C0 164DE0
 main	00164DE0	71	sfadxt_SearchAlign	C	132F80 169950
 main	00164F00	66	sfadxt_ExcludeSilence	C	1696C0 107AB8 165008
@@ -7166,14 +7166,14 @@ main	00165350	7	sfadxt_SetTermDst	C	167A20
 main	00165370	45	sfadxt_SetAdxtHd	C	165E68 165428 132238 1321E8 132288
 main	00165428	9	sfadxt_IsEndDecinfo	C	131C38
 main	00165450	25	sfadxt_SetSvrFreq	C	175368 1325F8
-main	001654B8	85	Sofdec_audio_create_or_reuse_ADXT_and_install_child_interface_candidate	C	175368 165610 1657C8 169950 13F5E8 131A58 165C30 165848
+main	001654B8	85	SFADXT_Create	C	175368 165610 1657C8 169950 13F5E8 131A58 165C30 165848
 main	00165610	109	sfadxt_InitInf	C	169950 175368 1779F0 177B10 177B18 177B30 177B48 177B60 177B78 17E4B8
 main	001657C8	27	sfadxt_CreateEx	C	173940 131320 165838 132908
 main	00165838	3	sfadxt_RestoreAdxtHn	C	
 main	00165848	15	sfadxt_SetTimeFn	C	1766F0 1751A0
 main	00165888	47	sfadxt_GetTime	C	1763B0 165948
 main	00165948	42	sfadxt_GetTimeTst	C	131C38 131EA0 17E5B0 17E6D8 177BF0
-main	001659F0	52	Sofdec_audio_release_or_save_ADXT_and_destroy_write_SJ_candidate	C	173940 165AC0 165B18 165AE0
+main	001659F0	52	SFADXT_Destroy	C	173940 165AC0 165B18 165AE0
 main	00165AC0	8	sfadxt_DestroySub	C	131658
 main	00165AE0	4	sfadxt_SaveAdxtHn	C	
 main	00165AF0	2	SFADXT_Standby	C	
@@ -7996,7 +7996,7 @@ main	0017CFC0	2	SFX_SetUnitWidth	C
 main	0017CFC8	19	SFX_SetCnvTable	C	17D028
 main	0017D018	4	SFX_GetCnvTable	C	
 main	0017D028	2	SFXSET_SetTblPtn	C	
-main	0017D030	2	AHXSJD_GetTrapDtLen	C	
+main	0017D030	2	SFXSET_GetTblPtn	C	
 main	0017D038	38	SFX_SetTagInf	C	140760 17D568
 main	0017D0D0	12	SFX_GetTagInf	C	
 main	0017D100	2	SFX_SetOutZscale	C	
@@ -8144,7 +8144,7 @@ main	00180CA0	31	sceMc2FormatAsync	C	187458 1883A8
 main	00180D20	31	sceMc2UnformatAsync	C	187458 1883A8
 main	00180DA0	35	sceMc2GetInfoAsync	C	187458 1883A8
 main	00180E30	48	sceMc2SearchFileAsync	C	187458 10AE98 10AD00 1883A8
-main	00180EF0	31	queue_libmc2_opcode_0x64	C	187458 1883A8
+main	00180EF0	31	mc2_StartEmptyJob	C	187458 1883A8
 main	00180F70	56	sceMc2ReadFileAsync	C	187458 10AE98 10AD00 1883A8
 main	00181050	56	sceMc2WriteFileAsync	C	187458 10AE98 10AD00 1883A8
 main	00181130	46	sceMc2CreateFileAsync	C	187458 10AE98 10AD00 1883A8
@@ -8249,9 +8249,9 @@ main	00188060	96	_sceMcCoreWriteSameData	C	1889E0 107D08 189088 1870E0
 main	001881E0	87	_sceMcCoreBlockErase	C	1889E0 107D08 114C58 189088 1870E0
 main	00188340	2	return_one_stub	C	
 main	00188348	15	test_libmc2_dbc_connection_ready	C	1889E0
-main	00188388	7	wait_libmc2_shared_work_dispatch_semaphore	C	1143A0
-main	001883A8	7	signal_shared_libmc2_work_dispatch_semaphore_candidate	C	114380
-main	001883C8	7	wait_libmc2_shared_work_dispatch_semaphore_second_entry	C	1143A0
+main	00188388	7	mc2_WaitForJob	C	1143A0
+main	001883A8	7	mc2_WakeWorker	C	114380
+main	001883C8	7	mc2_WaitForJobSignal	C	1143A0
 main	001883E8	21	sceDbcGetModVersion	C	117728
 main	00188440	143	sceDbcInit	C	116DC0 117558 1883E8 116588 114360 1892E0 1886C8
 main	00188680	18	sceDbcEnd	C	114370
@@ -9027,7 +9027,7 @@ main	001B1D60	31	reload_motion_banks_on_room_change	C	1B0EC0 1D4CD0
 main	001B1DE0	19	clear_scene_resource_trackers	C	107D08
 main	001B1E30	13	clear_resource_selectors_reset_ids	C	107D08
 main	001B1E70	308	RoomEnemies_CollectKinds	C	
-main	001B2340	42	test_scene_record_in_active_group	C	
+main	001B2340	42	EnemySet_IsInPlayersArea	C	
 main	001B23F0	2	bind_render_resource_in_arrays	C	18C030
 main	001B2400	98	draw_unit_axes	C	1AE9C0 1919D0 194960
 main	001B2590	27	draw_actor_node_axes	C	1B2400
@@ -10157,7 +10157,7 @@ netwk	0054E540	131	CallBack_Event_Login	C	556820 556390 5563C0 5563F0 107B50 558
 netwk	0054E750	20	FrontEnd_OnAnswerSubStepOr7	C	
 netwk	0054E7A0	73	Download_TakeList	C	5D0F60 107D08 107B50
 netwk	0054E8D0	3	Annex_ReadPlayerCount	C	55EC90
-netwk	0054E8E0	60	Room_OtherLeftCallback	C	55B320 10AD00 107B50
+netwk	0054E8E0	60	Annex_AddArrivingMember	C	55B320 10AD00 107B50
 netwk	0054E9D0	130	RoomMember_Leave	C	55B320 10ABB8 107D08 10AD00 107B50
 netwk	0054EBE0	35	PersonalRecord_OnAnswer	C	557500 558660
 netwk	0054EC70	25	FrontEnd_OnAnswerSubStep8	C	558660
@@ -10391,7 +10391,7 @@ netwk	005596D0	21	Lbs_StartPlazaBurst	C
 netwk	00559730	25	cnLBS_Read_PlazaCount	C	557E70 55DCC0
 netwk	005597A0	5	Cnet_GetPlazaCount	C	
 netwk	005597C0	15	_cnet_RecvFromLbs_AnswerPlazaNumOfPlaza	C	55E650 557DB0
-netwk	00559800	28	LobbyReq_Level0Kind	C	557E70 55DD60
+netwk	00559800	28	LobbyReq_PlazaName	C	557E70 55DD60
 netwk	00559870	46	_cnet_RecvFromLbs_AnswerPlazaName	C	55E660 10AD00 557DB0
 netwk	00559930	28	cnLBS_Read_PlazaJoinUser	C	557E70 55DE20
 netwk	005599A0	10	Lobby_ReadPlazaJoinedUsers	C	
@@ -10427,7 +10427,7 @@ netwk	0055A560	21	cnLBS_Read_RoomAllocation	C
 netwk	0055A5C0	25	cnLBS_Read_RoomCount	C	557E70 55DCC0
 netwk	0055A630	5	Cnet_GetRoomCount	C	
 netwk	0055A650	15	_cnet_RecvFromLbs_AnswerRoomNumOfRoom	C	55E650 557DB0
-netwk	0055A690	28	LobbyReq_Level2Name	C	557E70 55DE20
+netwk	0055A690	28	LobbyReq_RoomPlayers	C	557E70 55DE20
 netwk	0055A700	10	Lobby_ReadRoomJoinedUsers	C	
 netwk	0055A730	37	_cnet_RecvFromLbs_BothRoomJoinUser	C	55E6A0 557DB0
 netwk	0055A7D0	28	cnLBS_Read_RoomStatus	C	557E70 55DEE0
@@ -10484,7 +10484,7 @@ netwk	0055BD30	18	_cnet_RecvFromLbs_AnswerTopPageJump	C	559620 557DB0
 netwk	0055BD80	30	RoomRule_RequestCaption	C	557E70 55E2C0
 netwk	0055BE00	30	RoomRule_RequestChoiceCount	C	557E70 55E350
 netwk	0055BE80	30	RoomRule_RequestChoice	C	557E70 55E3E0
-netwk	0055BF00	30	LobbyReq_Level1SetGroupInfo	C	557E70 55E470
+netwk	0055BF00	30	RoomRule_RequestEditable	C	557E70 55E470
 netwk	0055BF80	35	RoomRule_RequestChoiceName	C	557E70 55E500
 netwk	0055C010	35	RoomRule_RequestChoiceValues	C	557E70 55E5A0
 netwk	0055C0A0	5	cnetGet_Room_LastRecvNumber	C	
@@ -10648,7 +10648,7 @@ netwk	00560DF0	35	cnLBS_Send_ChatBinaryTU	C	557E70 560E80
 netwk	00560E80	38	__cnet_SendSet_ChatBinaryTU	C	558B10 558DF0 558CC0 558F30
 netwk	00560F20	2	_cnet_RecvFromLbs_AnswerChatBinaryTU	C	557DB0
 netwk	00560F30	19	_cnet_RecvFromLbs_NoticeChatBinaryTU	C	5588B0 557D60
-netwk	00560F80	2	func_00560F80	C	
+netwk	00560F80	2	PageObj_DoNothing	C	
 netwk	00560F90	238	Browser_Start	C	5897F0 576670 56D940 574820 107D08 576080 5633F0 571150 107B50 553450 1B9140 59A980 1CFBB0 59A740 1B3A90
 netwk	00561350	13	close_browser_and_restore_font	C	56DC10 1B39B0
 netwk	00561390	38	Browser_StartLeaving	C	56C930 56C8C0
@@ -11380,7 +11380,7 @@ netwk	0059A770	2	FAskRom_Close	C
 netwk	0059A780	30	FAskRom_Read	C	107B50
 netwk	0059A800	28	FAskRom_Write	C	107B50
 netwk	0059A870	67	FAskRom_Seek	C	
-netwk	0059A980	182	func_0059A980	C	107D08
+netwk	0059A980	182	reset_typing_engine	C	107D08
 netwk	0059AC60	52	disp_select	C	59AD30 5A24D0 59ADD0 5A08C0
 netwk	0059AD30	39	current_makedisp	C	5A1CD0 5A1F50
 netwk	0059ADD0	9	first_makedisp	C	5A1F50
@@ -11402,11 +11402,11 @@ netwk	0059B760	30	can_handaku	C	5A2350 5A2880 59B5E0
 netwk	0059B7E0	20	srch_ucode	C	
 netwk	0059B830	13	getbit	C	
 netwk	0059B870	11	g2jodo	C	
-netwk	0059B8A0	72	test_character_pair_class_against_owned_compressed_bitset	C	59B870 59B830
+netwk	0059B8A0	72	goku_connect	C	59B870 59B830
 netwk	0059B9C0	131	setu_end	C	59B870
 netwk	0059BBD0	57	dic_open	C	59DB20 59DB30 59DC70 59DB80 59DE90 59DC40 59E720
 netwk	0059BCC0	25	dic_close	C	59DD60 59E770 59E3C0 59DB80
-netwk	0059BD30	124	func_0059BD30	C	10B338 59BF20 59F0B0 59C160 59E440
+netwk	0059BD30	124	dic_snssyn	C	10B338 59BF20 59F0B0 59C160 59E440
 netwk	0059BF20	143	main_snssyn	C	59E010 59E0E0 59E2F0 59E130 59E1A0 59DA70
 netwk	0059C160	71	set_synref	C	59C280 59C2E0
 netwk	0059C280	24	exist_synref	C	
@@ -11504,17 +11504,17 @@ netwk	0059F6A0	13	clear_hchar	C
 netwk	0059F6E0	30	free_hchar	C	59F760
 netwk	0059F760	39	free_hchar_one	C	5A2BE0 5A2C70 5A2CB0
 netwk	0059F800	245	henkan	C	59FD00 59FDA0 5A0470 5A2D30 5A2FD0 5A0840 5A0EF0 59FBE0 5A2C70 5A2CB0 5A2AE0
-netwk	0059FBE0	43	func_0059FBE0	C	
-netwk	0059FC90	26	func_0059FC90	C	5A0D90
-netwk	0059FD00	40	func_0059FD00	C	5A0960
-netwk	0059FDA0	332	func_0059FDA0	C	5A39E0 5A3A00 5A39C0 5A3A20 5A26D0 5A03E0 5A2710 5A2720 59BD30 59D6F0 5A02D0 5A0390 59C320
-netwk	005A02D0	48	build_base_chain	C	5A2AB0
-netwk	005A0390	17	append_base_chain_to_slot_word4	C	
-netwk	005A03E0	35	append_literal_base_with_all_ones_key	C	5A2AB0 5A0390
+netwk	0059FBE0	43	concat_bslen	C	
+netwk	0059FC90	26	muhenkan	C	5A0D90
+netwk	0059FD00	40	fl_check	C	5A0960
+netwk	0059FDA0	332	ch_check	C	5A39E0 5A3A00 5A39C0 5A3A20 5A26D0 5A03E0 5A2710 5A2720 59BD30 59D6F0 5A02D0 5A0390 59C320
+netwk	005A02D0	48	make_chmem	C	5A2AB0
+netwk	005A0390	17	hchar_addchmem	C	
+netwk	005A03E0	35	add_dummy_chmem	C	5A2AB0 5A0390
 netwk	005A0470	91	bs_check	C	5A05E0 5A2C70 5A07E0 5A2AE0 59FC90
 netwk	005A05E0	100	make_bsmem	C	5A0A90 5A2AE0 5A2BA0 59B9C0 5A0D90
-netwk	005A0770	25	insert_extended_by_length	C	
-netwk	005A07E0	21	merge_extended_chain	C	5A0770
+netwk	005A0770	25	ins_bsmem	C	
+netwk	005A07E0	21	hchar_addbsmem	C	5A0770
 netwk	005A0840	30	unify_bsmem	C	5A2A90
 netwk	005A08C0	23	bunsetu_len	C	
 netwk	005A0920	16	save_fst_bslen	C	
@@ -11563,13 +11563,13 @@ netwk	005A2710	4	is_jisknj	C
 netwk	005A2720	17	is_jiskig	C	5A26D0
 netwk	005A2770	66	meantosjis	C	5A2290 5A2940
 netwk	005A2880	46	ask_sjis2jis	C	
-netwk	005A2940	56	row_cell_to_two_byte_code	C	
+netwk	005A2940	56	ask_jis2sjis	C	
 netwk	005A2A20	16	init_univmem	C	
 netwk	005A2A60	9	alloc_mem	C	
 netwk	005A2A90	7	free_mem	C	
-netwk	005A2AB0	12	alloc_base_from_comp_pool	C	5A2A60
+netwk	005A2AB0	12	alloc_chmem	C	5A2A60
 netwk	005A2AE0	12	alloc_bsmem	C	5A2A60
-netwk	005A2B10	12	alloc_temp_suffix_path	C	5A2A60
+netwk	005A2B10	12	alloc_pwmem	C	5A2A60
 netwk	005A2B40	12	alloc_khmem	C	5A2A60
 netwk	005A2B70	12	alloc_klmem	C	5A2A60
 netwk	005A2BA0	15	free_pwmemlist	C	5A2A90
@@ -11585,23 +11585,23 @@ netwk	005A3040	46	bs_ctd	C	5A3100 5A3140
 netwk	005A3100	15	ignore_syn	C	
 netwk	005A3140	134	setu_point	C	5A3360 5A37B0 5A34B0 5A35B0
 netwk	005A3360	83	ktu_match	C	
-netwk	005A34B0	64	adjust_rank_midrange_class_pairs	C	
-netwk	005A35B0	125	adjust_transition_rank_for_high_raw_code_classes_and_base_shape	C	
+netwk	005A34B0	64	syn_match	C	
+netwk	005A35B0	125	josi_match	C	
 netwk	005A37B0	118	setu_match	C	
 netwk	005A3990	9	kh_priority	C	
 netwk	005A39C0	7	is_alphanum	C	
 netwk	005A39E0	7	is_num	C	
 netwk	005A3A00	7	is_alpha	C	
 netwk	005A3A20	7	is_paren	C	
-netwk	005A3A40	212	func_005A3A40	C	59B4F0 59B540 59B5C0 5A3DC0 5A3EC0
+netwk	005A3A40	212	to_roman	C	59B4F0 59B540 59B5C0 5A3DC0 5A3EC0
 netwk	005A3D90	11	ToUpper	C	
 netwk	005A3DC0	61	getrda2	C	5A3D90
-netwk	005A3EC0	74	func_005A3EC0	C	5A3D90
+netwk	005A3EC0	74	getrda1	C	5A3D90
 netwk	005A3FF0	106	add_kana_buf	C	5A41A0 5A2880 5A2640 5A2300
 netwk	005A41A0	15	bytesin_kana_buf	C	
 netwk	005A41E0	15	count_byte_kana_buf	C	
 netwk	005A4220	18	api_funcent	C	
-netwk	005A4270	89	convert_command_text_to_external_two_byte_romanization	C	5A3A40 5A2940
+netwk	005A4270	89	api_Rstrconv	C	5A3A40 5A2940
 netwk	005A43E0	57	api_henkan	C	59A1C0 5A3FF0 59F800 5A08C0 5A1090 5A44D0 5A1C00
 netwk	005A44D0	27	get_kouhostr	C	59AF10 10AD00
 netwk	005A4540	77	api_movekh	C	5A21D0 5A1090 5A2130 5A44D0
@@ -11888,8 +11888,8 @@ netwk	005B93E0	43	FriendWidget_Light	C
 netwk	005B9490	3	MatchEntry_Reset	C	
 netwk	005B94A0	44	MatchEntry_Cancel	C	54ECE0 55FA80 54ED00
 netwk	005B9550	45	MatchEntry_Enter	C	54ECE0 55FA80 54ED00
-netwk	005B9610	28	func_005B9610	C	
-netwk	005B9680	28	func_005B9680	C	
+netwk	005B9610	28	MatchEntry_TakeEnterAnswer	C	
+netwk	005B9680	28	MatchEntry_TakeCancelAnswer	C	
 netwk	005B96F0	7	set_screen_page_1	C	
 netwk	005B9710	7	set_screen_page_7	C	
 netwk	005B9730	7	set_screen_page_6	C	
@@ -12054,8 +12054,8 @@ netwk	005C6230	105	upload_bmp_palette_to_clut	C	19CA50 19C7D0 18D6D0 18D720 19C9
 netwk	005C63E0	13	bmp_pixel_data_offset	C	
 netwk	005C6420	117	load_bmp_texture	C	19C780 5C5EE0 5C50D0 5C5020 19C190 18D6D0 18D720 5C63E0 5C6030 19C3A0 5C6230 18D710 19CB50 19CCB0
 netwk	005C6600	527	NetAutoLoad	C	1BE6C0 58DEC0 1BEA60 1BE6F0 1BF5B0 1BE830 5C6F00 58D530
-netwk	005C6E40	46	NetSettings_Unscramble	C	
-netwk	005C6F00	81	NetSettings_Unpack	C	5C6E40 107B50 1B9410 107D08
+netwk	005C6E40	46	Save_Unscramble	C	
+netwk	005C6F00	81	Save_UnpackBlock	C	5C6E40 107B50 1B9410 107D08
 netwk	005C7050	16	check_option_flags	C	
 netwk	005C7090	15	check_sum_set_cn_file	C	
 netwk	005C70D0	70	load_netcnf_modules	C	5C86E0 5CDFA8 5CDE78 116588 5CEB48 5CE118 5CE120 5CE1F0 1AA7C0
@@ -12427,7 +12427,7 @@ demo	00551E50	76	build_network_play_record_page	C	54F660 54FE50 54F9A0 550080 55
 demo	00551F80	290	Records_RunScreen	C	1B6EF0 1B4360 5403B0 551D20 551E50 552410 552840
 demo	00552410	110	RecordsMenu_Draw	C	54BFF0 1B4340 1B4300 1B4370 1B4380 1B4320 1B43C0 10AE98
 demo	005525D0	154	draw_text_with_colour_tags	C	10AE98 1B43C0 1B4320 1B4380
-demo	00552840	205	func_00552840	C	54BFF0 1B4340 1B4300 1B4370 1B4380 1B4320 1B43C0 5525D0
+demo	00552840	205	RecordsPage_Draw	C	54BFF0 1B4340 1B4300 1B4370 1B4380 1B4320 1B43C0 5525D0
 demo	00552B80	5	clear_collection_menu_context	C	107D08
 demo	00552BA0	26	run_collection_menu_task	C	1B3960 552C10
 demo	00552C10	56	dispatch_collection_state	C	554E70
@@ -12847,7 +12847,7 @@ submain	00341860	12	Math_SafeSqrt	C	191BF0
 submain	00341890	12	sqrt_abs	C	191AA0
 submain	003418C0	62	Movie_FindMessageMovieId	C	10AE98 10ABB8
 submain	003419C0	2	Effect_ReleaseMovie	C	1CF7B0
-submain	003419D0	2	func_003419D0	C	
+submain	003419D0	2	Ingame_RunEmptyHook	C	
 submain	003419E0	2	Geom_UseMovieTexture	C	1CF5A0
 submain	003419F0	29	EffectMovie_Request	C	1CF7B0 107D08
 submain	00341A70	15	EffectMovie_StartRequested	C	1CF620
@@ -12883,7 +12883,7 @@ submain	00344FF0	12	reset_texture_matrix	C	18F7C0 1AE9C0
 submain	00345020	81	draw_object_shadow	C	1B6980
 submain	00345170	38	draw_enemy_shadow	C	
 submain	00345210	94	draw_character_and_held_item	C	1AE9C0 1B6980 343E10
-submain	00345390	57	draw_online_players_and_shadows	C	345020 345170 3479E0 345210
+submain	00345390	57	Scene_DrawPlayersAndShadows	C	345020 345170 3479E0 345210
 submain	00345480	103	Camera_SetDefaults	C	18F0E0 1AE9C0 345740
 submain	00345620	72	Camera_MoveAndAim	C	18F7C0 340210 1913A0 345740
 submain	00345740	45	Camera_SendToRenderer	C	18F0E0 1AE9C0 345870
@@ -12921,9 +12921,9 @@ submain	00347950	17	Movie_FreeGsMemory	C	19C020
 submain	003479A0	13	Movie_ClearSlots	C	
 submain	003479E0	116	Shadow_DrawQueued	C	1AE9C0 348680 347BB0 348880 18C9A0 197330
 submain	00347BB0	107	draw_drop_shadow	C	17F878 190ED0 347D60
-submain	00347D60	581	func_00347D60	C	17E868 17E7E8 17E968 17FAD0
+submain	00347D60	581	Shadow_DrawStripVolume	C	17E868 17E7E8 17E968 17FAD0
 submain	00348680	128	open_shadow_packet	C	
-submain	00348880	326	func_00348880	C	
+submain	00348880	326	Shadow_LayBufferOverScreen	C	
 submain	00348DA0	2	Vram_DeleteAllTextures	C	19E4B0
 submain	00348DB0	44	alloc_movie_gs_memory	C	1B6980 1B9140 19C020 19BF60
 submain	00348E60	23	release_movie_gs_memory	C	19C020 3478F0
@@ -12991,7 +12991,7 @@ submain	0034D610	53	Stats_GetItemsFoundPercent	C
 submain	0034D6F0	40	are_all_items_found	C	
 submain	0034D790	72	Score_GetTimeFactor	C	
 submain	0034D8B0	66	Records_CopyLog	C	107D08
-submain	0034D9C0	385	func_0034D9C0	C	107D08 34D6F0 34DFD0
+submain	0034D9C0	385	Results_BuildGotList	C	107D08 34D6F0 34DFD0
 submain	0034DFD0	122	add_found_documents_to_save	C	107D08
 submain	0034E1C0	518	capture_game_state	C	107D08 107B50
 submain	0034E9E0	119	restore_saved_players	C	107B50
@@ -14618,8 +14618,8 @@ nethttp	00714C20	18	http_test_18	C	103820 1A9730
 nethttp	00714C70	4	http_test_19	C	
 nethttp	00714C80	3	http_test_20	C	
 netdnas	006C0040	2	func_006C0040	padding	
-netdnas	006C0080	44	func_006C0080	C	1143A0 6C0198
-netdnas	006C0130	26	func_006C0130	C	6C0080 1143B0 1143A0 114380
+netdnas	006C0080	44	dnas2_EndRequest	C	1143A0 6C0198
+netdnas	006C0130	26	dnas2_EndCancelledRequest	C	6C0080 1143B0 1143A0 114380
 netdnas	006C0198	232	_sce_dnas2_symbol15	C	1143A0 114380
 netdnas	006C0538	4	_sce_dnas2_symbol20	C	
 netdnas	006C0548	4	_sce_dnas2_symbol19	C	
@@ -14627,11 +14627,11 @@ netdnas	006C0558	10	_sce_dnas2_symbol22	C	114380
 netdnas	006C0580	10	_sce_dnas2_symbol12	C	114380
 netdnas	006C05A8	60	func_006C05A8	C	
 netdnas	006C0698	60	func_006C0698	C	
-netdnas	006C0788	4	func_006C0788	C	
-netdnas	006C0798	4	func_006C0798	C	
-netdnas	006C07A8	37	func_006C07A8	C	114250 1C7850 1143A0 114380 6C23F0
-netdnas	006C0840	519	func_006C0840	C	1143A0 114380 6C0788 6C0798 6C0198 6C05A8 6C0698 6C0130 6C0080
-netdnas	006C1060	34	func_006C1060	C	114160 114180 114170
+netdnas	006C0788	4	dnas2_IsShutdownAsked	C	
+netdnas	006C0798	4	dnas2_IsCancelAsked	C	
+netdnas	006C07A8	37	dnas2_AbortThread	C	114250 1C7850 1143A0 114380 6C23F0
+netdnas	006C0840	519	dnas2_WorkerThread	C	1143A0 114380 6C0788 6C0798 6C0198 6C05A8 6C0698 6C0130 6C0080
+netdnas	006C1060	34	dnas2_StartThread	C	114160 114180 114170
 netdnas	006C10E8	5	func_006C10E8	C	
 netdnas	006C1910	8	sceDNAS2InitNoHDD	C	
 netdnas	006C1930	105	sceDNAS2AuthInstall	C	6C0538 1143A0 114380 6C0558

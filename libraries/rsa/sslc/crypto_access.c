@@ -3,7 +3,8 @@
 /* RSA's SSL-C as linked into NETHTTP.BIN: small crypto functions (EVP, HMAC, R_ time/thread hooks, method
    tables). Names from the game's symbol lists (MH1's symbols); the layouts below are only what these functions
    read.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef struct {
     int type;                   /* 0x0 */
@@ -42,51 +43,89 @@ extern char D_00718528[];
 /* DH's PK method */
 extern void *time_func;
 
+/* Gives the library's block of shared settings.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *get_common_global(void) {
     return &D_00715528;
 }
 
+/* A placeholder for a key-agreement method this build leaves out: does nothing. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_ecdh_key_exch_init(void) {
     return 0;
 }
 
+/* Accepts setting number 1 for the Diffie-Hellman method and refuses the rest. Out: 0, or the "not supported" error
+   number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_dh_set_info(void *ctx, int id) {
     return id == 1 ? 0 : 0x2722;
 }
 
+/* Accepts setting number 1 for the "no key agreement" method and refuses the rest. Out: 0, or the "not supported"
+   error number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_null_key_exch_set_info(void *ctx, int id) {
     return id == 1 ? 0 : 0x2722;
 }
 
+/* A placeholder for asking the user for a password: does nothing. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int passwd_read_pw(void) {
     return 0;
 }
 
+/* Sets the key length a scrambling record will use.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void EVP_CIPHER_CTX_set_key_length(EVP_CTX *ctx, int len) {
     ctx->key_len = len;
 }
 
+/* Gives the spare number kept in a scrambling record.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 long EVP_CIPHER_CTX_ex_long(EVP_CTX *ctx) {
     return ctx->ex_long;
 }
 
+/* Sets the spare number kept in a scrambling record.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void EVP_CIPHER_CTX_set_ex_long(EVP_CTX *ctx, long v) {
     ctx->ex_long = v;
 }
 
+/* Sets the function a script-running record calls. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int OP_CTX_set_function(OP_CTX *ctx, int (*f)()) {
     ctx->function = f;
     return 0;
 }
 
+/* The step for an unknown script instruction. Out: 2, the "bad instruction" answer.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int op_undef(void) {
     return 2;
 }
 
+/* Gives the set of methods for Diffie-Hellman keys.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *PK_METH_dh(void) {
     return D_00718528;
 }
 
+/* Gives the function the library reads the clock with.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *R_time_get_func(void) {
     return time_func;
 }

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00B9D240.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: d2i_ASN1_bytes; code derived from SSLeay / OpenSSL.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* PAL d2i_ASN1_bytes, adapted from SSLeay 0.9.1b, crypto/asn1/a_bytes.c.
  * See THIRD_PARTY.md. */
@@ -83,9 +84,11 @@ typedef struct asn1_ctx_st {
 
 extern int asn1_collate_primative(ASN1_STRING *string, ASN1_CTX *ctx);
 
-/* @bug: when the new buffer cannot be allocated, the string keeps the pointer already freed.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Reads a packed byte or text value of one expected kind into a string record, making the record if none is given,
+   and moves the read position past it. Out: the record, or nothing with an error noted.
+   @bug: when the new buffer cannot be allocated, the string keeps the pointer already freed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9D240.c func_00B9D240
 ASN1_STRING *d2i_ASN1_bytes(ASN1_STRING **out, unsigned char **input, long length, int expectedTag, int expectedClass) {
     ASN1_STRING *ret = 0;

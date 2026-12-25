@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > a_misc.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (a_misc.c).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/a_misc.c
 /*
@@ -10,11 +11,10 @@
 
 #include "rcom/alg.h"
 
-/* Returns the number of significant bits of a big-endian integer of `len`
- * bytes: skips the leading zero bytes, then finds the highest bit of the
- * first nonzero byte. 0 if every byte is zero.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Counts the bits a number really uses, for a number stored highest byte first: leading zero bytes and leading zero
+   bits are left out. Out: the count; 0 for a number that is all zeros.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 unsigned int A_IntegerBits(unsigned char *value, unsigned int len)
 {
     unsigned int i;

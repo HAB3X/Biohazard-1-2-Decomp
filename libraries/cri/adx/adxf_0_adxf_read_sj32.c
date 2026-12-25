@@ -2,6 +2,9 @@
 /* BOTH GAMES | libraries > cri > adx > adxf_0_adxf_read_sj32.c */
 /* CRI ADXF: starting a read.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
+   Words used here: a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
+   (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxf.h"
 #include "cri/adxstm.h"
@@ -30,17 +33,22 @@ struct AdxfHandle {
     int stm_nsct;
 };
 
-/* Starts reading nsct sectors, or as many as the file still has, into sj. Returns how many.
+/* Starts the disc reader of an open file reading into a pipe. In: `adxf`, the file; `nsct`, how many blocks; `sj`,
+   the pipe. Out: how many blocks will come: the number asked for, or what the file has left.
+   ADXF_ReadNw32 and ADXF_ReadSj32 pass their work on to it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c adxf_read_sj32
 int adxf_read_sj32(AdxfHandle *adxf, int nsct, SfdSj *sj) {
     int remaining;
     int count;
+    /* Step 1. Stop the reader if it is busy. */
     if (ADXSTM_GetStat(adxf->stm) != 1) {
         ADXSTM_Stop(adxf->stm);
     }
     ADXCRS_Lock();
+    /* Step 2. Cut the request down to what is left of the file. Nothing left: the read counts as finished at once. */
     remaining = adxf->fsize_sct - adxf->ofst;
     adxf->rdsct = 0;
     if (nsct < remaining) {
@@ -52,6 +60,8 @@ int adxf_read_sj32(AdxfHandle *adxf, int nsct, SfdSj *sj) {
         adxf->stat = 3;
         count = 0;
     } else {
+        /* Step 3. Set the reader up (no end-of-file trigger, this pipe, the request size), move it to the file's
+           position, and start it. */
         ADXSTM_SetEos(adxf->stm, -1);
         ADXSTM_SetSj(adxf->stm, sj);
         ADXSTM_SetReqRdSize(adxf->stm, adxf->rqrdsct);

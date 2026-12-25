@@ -3,12 +3,16 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    SSL_SESSION_set_ex_data: stores a value in a session's extra data (offset 0xbc).
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD87D8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/types_5.h"
 
 extern s32 CRYPTO_set_ex_data(void *, s32, s8 *);
 
+/* Stores a value in an extra-data slot of a session.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD87D8.c func_00BD87D8
 s32 SSL_SESSION_set_ex_data(s32 session, s32 index, s8 *value) {
     return CRYPTO_set_ex_data((session + 0xBC), index, value);

@@ -47,6 +47,24 @@ parts (IOP, DMA, VU0, VU1, GS and so on) are in [docs/GLOSSARY.md](../docs/GLOSS
 | certificate | a signed file that proves a web server is who it says it is |
 | big number | a whole number too large for the processor, kept as a row of smaller numbers. Encryption uses them |
 | hash, checksum, fingerprint | a short number worked out from a lot of data, used to check the data or to look it up quickly |
+| address, pointer | the place in memory where something is kept; a pointer is a value that holds such a place |
+| bit, byte, nibble | a bit is one on-off value; a byte is 8 bits (one small number, 0 to 255); a nibble is half a byte (4 bits) |
+| 16-bit, 32-bit, 64-bit | how many bits a number takes: 16 bits hold 0 to 65,535, 32 bits about 4 thousand million |
+| hexadecimal (0x..) | numbers written in base 16, as programmers do; 0x10 is 16, 0xFF is 255 |
+| list node, free chain | a list node is one link of a chain of records, each pointing at the next; a free chain is the chain of unused ones |
+| hash table, slot | a table that is looked up by a short number worked out from the thing sought; a slot is one place in it |
+| record (handle, object, context) | a block of memory that holds everything about one thing in use, such as one open file or one sound |
+| entry point | the address where a program or a function starts |
+| pipe (stream joint, SJ) | CRI's holder for data on its way from one part to another: one part puts data in, the next takes it out |
+| unpacker, decoder, player | in CRI's sound library: the part that turns packed sound into plain sound values, the part that feeds it, and the whole that plays one sound |
+| sound value (sample), sampling rate | one measurement of the sound wave, and how many of them make a second |
+| reading, clause, candidate | in the typing engine: the kana typed for a word; one unit of a sentence that is converted together; one of the kanji spellings offered for it |
+| half-width, full-width | Japanese text has narrow forms of letters and kana (half-width) and square ones (full-width) |
+| Shift-JIS, JIS | the two usual ways of numbering Japanese characters; Shift-JIS uses one byte for Latin letters and two for kana and kanji |
+| packed item (BER, DER, ASN.1) | the standard layout certificates and keys are stored in: a tree of items, each with a kind number, a length and contents |
+| scramble, unscramble (encrypt, decrypt) | turning data into a form only the key holder can read, and back |
+| error code (0xFF......) | CRI's movie libraries report a fault as one number starting 0xFF, sent to the error function and shown only on the debug console. The next byte names the part: 0x00, the movie player (Sofdec, SFD_ functions); 0x02, the stream splitter (MPS); 0x03, the MPEG-2 picture decoder (M2V). The last two bytes number the check inside that part, in the order CRI wrote them. No player ever sees these |
+| match: note | a note for programmers on why a line is spelled oddly: only that spelling rebuilds the game's exact machine code |
 
 ## Copies in several programs
 

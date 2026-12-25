@@ -2,16 +2,18 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpdate_http_parse_month.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpdate.c). HTTP dates: parsing of the RFC 1123, RFC 850 and asctime
    formats into seconds since the epoch, and formatting as RFC 1123.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
 #include "http/scehttp_2.h"
 
-/* Returns 1..12 for an abbreviated month name, -1 if none.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Turns a month's three-letter English name ("Jan", "Feb" ...) into its number. Out: 1 to 12, or -1 when it is not a
+   month's name.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpdate.c http_parse_month
 int month3(const char *str) {
     switch (str[0]) {

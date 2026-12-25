@@ -11,7 +11,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | File | Game | Functions |
 |---|---|---|
 | [_pictureData_f2.c](_pictureData_f2.c) | File 2 only | `_pictureData` |
-| [_sceMpegError_f2.c](_sceMpegError_f2.c) | File 2 only | `func_0010BD90` |
+| [_sceMpegError_f2.c](_sceMpegError_f2.c) | File 2 only | `_sceMpegError` |
 | [_sceMpegError1_f2.c](_sceMpegError1_f2.c) | File 2 only | `_sceMpegError1` |
 | [_slice0_f2.c](_slice0_f2.c) | File 2 only | `_slice0` |
 | [csc.c](csc.c) | Both games | `receiveDataFromIPU`, `_doCSC`, `_doCSC2`, `_cscStoreImage` |
@@ -20,7 +20,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [error.c](error.c) | Both games | `_ErrMessage`, `_sceMpegError1`, `_sceMpegError` |
 | [ext.c](ext.c) | Both games | `_nextStartCode`, `_sliceHeader`, `_sceMpegNextHeader`, `_pictureHeader`, `_pictureCodingExtension` and 6 more |
 | [ext_1.c](ext_1.c) | Both games | `_extensionAndUserData` |
-| [func_0010B488.c](func_0010B488.c) | Both games | `ChangeGP_B488`, `SetGP_B488`, `_dispatchMpegCallback` |
+| [func_0010B488.c](func_0010B488.c) | Both games | `SetGP`, `RestoreGP`, `_sceMpegDispatchMpegCallback` |
 | [func_0010B690.c](func_0010B690.c) | Both games | `_getpic` |
 | [func_0010C2D8.c](func_0010C2D8.c) | Both games | `_initRefImages` |
 | [func_00109150.c](func_00109150.c) | Both games | `_getPtsDtsFlags` |

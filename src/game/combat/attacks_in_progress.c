@@ -65,9 +65,9 @@ typedef struct Hit {
     do {                                                                                   \
         if ((k) < 0x10 &&                                                                  \
             (gWorldState.rooms[gOptions.room][3] & (1 << (k)))) {          \
-            D_00470090.total[k] += (h)->def2->damage / (div);                              \
+            ROOM_HITS.total[k] += (h)->def2->damage / (div);                              \
         } else {                                                                           \
-            D_00470090.total[k] += (s16)(h)->def2->damage;                                 \
+            ROOM_HITS.total[k] += (s16)(h)->def2->damage;                                 \
         }                                                                                  \
     } while (0)
 
@@ -75,8 +75,8 @@ typedef struct Hit {
 #ifdef VERSION_F2
 #define NOTE_DOOR_HIT(k)                            \
     if ((k) < 0x10) {                               \
-        if (D_00470090.doors[k].send != 0x80) {     \
-            D_00470090.doors[k].send = 1;           \
+        if (ROOM_HITS.doors[k].send != 0x80) {     \
+            ROOM_HITS.doors[k].send = 1;           \
         }                                           \
     }
 #else
@@ -95,12 +95,6 @@ typedef struct {
 } Vec3f;
 
 extern Hit *D_0023BDA0;
-#ifdef VERSION_F1
-extern struct {
-    u8 unk0[0x4700];
-    s16 total[0x10];    /* 0x4700: each target's damage so far */
-} D_00470090;
-#else
 /* A door of the room, as far as whether its damage has to be sent: 1 a player of ours did it, 0x80 one we run. */
 typedef struct {
     u8 unk0[0x55];
@@ -108,13 +102,14 @@ typedef struct {
     u8 unk56[0xA];
 } RoomHitDoor;
 extern struct {
-    u8 unk0[0x4F00];
+    u8 unk0[VER(0x4700, 0x4F00)];
     union {
-        s16 total[0x10];    /* 0x4F00: each target's damage so far */
+        s16 total[0x10];    /* 0x4700 / 0x4F00: each target's damage so far */
         RoomHitDoor doors[0x10];
     };
 } D_00470090;
-#endif
+/* The room's doors and other targets, as this file sees them. */
+#define ROOM_HITS D_00470090
 extern u8 *D_003937A0[0x40];    /* the objects that can be hit this frame */
 
 void ShotPool2_Release(Hit *h);
@@ -123,8 +118,7 @@ s32 Contact_SweepSegment(Hit *h, u8 *o,
 s32 Contact_SweepTrackedPoint(Hit *h, u8 *o, HitDef *d, s32 *k,
         s32 *done);
 s32 Contact_SweepSegmentWithMargin();
-s32 VER(Contact_SweepCone, func_005AD9E0)(
-        Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
+s32 Contact_SweepCone(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
 void restore_packet_response_serial(Hit *h);
 void route_packed_sound_byte(u8 *o, u8 sound);
 
@@ -209,8 +203,7 @@ void Attacks_UpdateInProgress(void) {
             r = Contact_SweepSegmentWithMargin(h, o, d, &k, &done);
             break;
         case 4:
-            r = VER(Contact_SweepCone,
-                    func_005AD9E0)(h, o, d, &k, &done);
+            r = Contact_SweepCone(h, o, d, &k, &done);
             break;
         default:
             next = h->next;
@@ -251,7 +244,7 @@ void Attacks_UpdateInProgress(void) {
                             ADD_DAMAGE(h, k, 5.0f);
 #ifdef VERSION_F2
                             if (k < 0x10) {
-                                D_00470090.doors[k].send = 0x80;
+                                ROOM_HITS.doors[k].send = 0x80;
                             }
 #endif
                         }

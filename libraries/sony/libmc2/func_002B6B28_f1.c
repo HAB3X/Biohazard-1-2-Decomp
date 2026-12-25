@@ -1,15 +1,17 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > sony > libmc2 > func_002B6B28_f1.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B6B28.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
+   names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 typedef struct { int buf[0x100]; int buf2[0x100]; int f800; int f804; char cwd[0x8C]; int f894; } MC2Cache;
 extern MC2Cache D_00268048[];
 extern int scale_libmc2_cluster_write_to_pages(int, void *, int, int);
 
-/* Writes the cached FAT cluster back when it has changed; returns 0 when the write fails.
+/* Writes back to the card the piece of the card's "which block follows which" table that is held in memory, if it was
+   changed. (A card stores a file as a chain of blocks, called clusters; this table records each chain.) In: `idx`, the
+   card. Out: 1 when written or nothing needed writing, 0 when the write failed.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6B28.c _sceMcFatFlushFatCache

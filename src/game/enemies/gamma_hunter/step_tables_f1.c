@@ -1,5 +1,8 @@
 /* FILE 1 ONLY | game > enemies > gamma hunter > step_tables_f1.c */
-/* The first table selects an action. The following tables select a step within that action. */
+/* The first table selects an action. The following tables select a step within that action.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "gamma_hunter_steps.h"
 
 /* Actions. */
@@ -41,5 +44,5 @@ EnemyStep jtbl_006D62A0[4] = {
     GammaHunter_Flinch,
     GammaHunter_FlinchBySide,
     GammaHunter_FinishFall,
-    primary_three_state3_ballistic_response_away_from_bound_entity_candidate,
+    GammaHunter_KnockbackFlyStep,
 };

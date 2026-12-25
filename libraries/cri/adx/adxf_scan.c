@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxf_scan.c */
 /* CRI ADXF: giving a handle its file.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 #include "cri/cri_adxf.h"
@@ -30,10 +31,14 @@ struct AdxfHandle {
     int stm_nsct;
 };
 
+/* Error messages: each D_ number is the place in the program's data where one message sits (no name given
+   yet); the message itself is quoted where it is used. */
 extern char D_0021BB38[];
 
-/* Gives a handle its file and reads the size; the sectors are counted without a last part of one. -1 without a name
-   or when the file does not open.
+/* Points an open-file record at a disc file by name and finds the file's size. Out: 0; -1 without a name (reported)
+   or when the file cannot be opened.
+   ADXF_Open calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c adxf_SetFileInfoEx

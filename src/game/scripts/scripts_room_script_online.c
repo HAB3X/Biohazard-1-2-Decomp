@@ -1,7 +1,10 @@
 /* BOTH GAMES | game > scripts > scripts_room_script_online.c */
-/* GAME.BIN: the room script online. Thread 1 runs once for every player (as that player, so
-   per-player instructions act for each), and what each run did to the event flags is merged;
-   the opcode table gScriptOpHandlersPerPlayer says which instructions to skip for someone else. */
+/* GAME.BIN: the room script run once for each character. Thread 1 runs once for every one of the first three
+   characters in play, as that character (so its own instructions act for each), and what each run did to the event
+   flags is merged; the op table gScriptOpHandlersPerPlayer says which instructions to skip for someone else. The ops
+   here keep a first and a second flag set for each character, and arm and disarm zones for the room each runs in.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "options.h"
@@ -16,6 +19,7 @@
 #include "game_scripts_decls.h"
 #include "game_setup.h"
 #include "room_model_turn.h"
+#include "world_state.h"
 
 typedef s32 (*ScriptOp)(u32 *args);
 
@@ -49,15 +53,25 @@ void Partner_SetGoal(DrawObjFull *obj, u16 v);    /* SINGLE.BIN */
 s32 script_op_1ab_deactivate_selected_single(u32 *args);
 Zone * Zone_FindDoorSub(u8 id, u8 sub);
 
-/* match: the original builds the "nothing left to wait" test as a value before branching on it.
-   Both games. */
+/* Answers 1 when a script thread has no frames left to wait (wait is 0). Used only by
+   interpret_context_filtered_room_script.
+   Name: worked out from what it does.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the original builds the
+   "nothing left to wait" test as a value before branching on it.
+   Games: Both games.
+   Versions: Japanese. */
 static inline s32 WaitIsOver(s32 wait) {
     return !(wait != 0);
 }
 
-/* Runs script thread t until it sleeps or ends, skipping the instructions that are not for the player the script is
-   running as; an if-block that is skipped is treated as false.
-   Both games. */
+/* Runs room script thread t (a thread: one of the script's parts that run side by side) until it waits or ends this
+   frame. Before each instruction it looks up the op in gScriptOpHandlersPerPlayer and skips it when it is not for
+   the player the script runs as: not for players 2 and up, not for another player (gScriptOwner 1), or not for
+   ourselves (gScriptOwner 2). A skipped if counts as failed. Ops 0x0A and the next-routine op end the thread's
+   frame. Nothing runs while gOptions.unk28 is 0.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void interpret_context_filtered_room_script(s32 t) {
     u32 insn;
     s32 r;
@@ -115,10 +129,12 @@ void interpret_context_filtered_room_script(s32 t) {
 }
 
 #ifdef NON_MATCHING   /* the case tests' order, one and's operands */
-/* Runs the room script for thread t: thread 1 once per active player, from that
-   player's room and with the event flags as they were before, then merges the flags each run set and cleared; any
-   other thread runs once for the room.
-   Both games. */
+/* Runs room script thread t (Script_RunThread calls it). Thread 1 runs once for each of the first three characters
+   in play, as that character (from its room, with the event flags as they were before the first run), and afterwards
+   the flags each run set and cleared are merged into one result. Threads 4, 5 and the others run once, for the room.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Script_RunForAllPlayers(s32 t) {
     s32 p;
     s32 i;
@@ -141,8 +157,10 @@ one:
     interpret_context_filtered_room_script(t);
     return;
 all:
+    /* Keep the flags as they are now; each run starts from this copy. */
     memcpy(D_007246B0, gEventFlags, 0x40);
     memcpy(D_007246F0, gGlobalFlags, 0x40);
+    /* Each character in play, as itself: the room's own player in the room shown, another player elsewhere. */
     for (p = 0; p < 3; p++) {
         gGame.playerNo = p;
         o = &gPlayers[p];
@@ -159,6 +177,7 @@ all:
         memcpy(gEventFlags, D_007246B0, 0x40);
         memcpy(gGlobalFlags, D_007246F0, 0x40);
         interpret_context_filtered_room_script(gPlayerScriptThreads[o->kind][0]);
+        /* What this run turned on (D_00724530) and off (D_007243B0). */
         for (i = 0; i < 16; i++) {
             D_00724530[p][i] = gWorldState.flagBanks[6][i] & ~D_007246B0[i];
             D_00724530[p][i + 0x10] = gWorldState.flagBanks[7][i] & ~D_007246B0[i + 0x10];
@@ -180,8 +199,11 @@ all:
 }
 #endif
 
-/* Tests script flag n in the current script context.
-   Both games. */
+/* Answers whether flag n of the first flag set is on for the player the script is running as (gScriptPlayerNo; 0 the
+   room itself)): the scene's flags for the room, the character's own copy (D_0048ABD0) otherwise.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 static s32 query_first_context_selected_script_flag(u32 n) {
     s32 p = gScriptPlayerNo;
 
@@ -191,8 +213,12 @@ static s32 query_first_context_selected_script_flag(u32 n) {
     return (1 << (n & 0x1F)) & D_0048ABD0[p][n >> 5];
 }
 
-/* Op 0xE3 online: if this player's event flag args[0] is args[1]
-   Both games. */
+/* Room script op 0xE3, an if: passes when first-set flag args[0] of the player the script is running as
+   (gScriptPlayerNo; 0 the room itself) is on (args[1] 1) or off (args[1] 0). When the test fails it skips to the
+   matching else or endif and answers 2; when it passes it answers 0.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 script_op_e3_condition_first_context(u32 *args) {
     u32 n = args[0];
     s32 v = args[1];
@@ -212,8 +238,13 @@ s32 script_op_e3_condition_first_context(u32 *args) {
     return 0;
 }
 
-/* Op 0xED online: if this player's event flag args[0] is set and its second-set flag clear, is args[1]
-   Both games. */
+/* Room script op 0xED, an if: with args[1] 1 it passes when first-set flag args[0] is on and second-set flag args[0]
+   off, for the player the script is running as (gScriptPlayerNo; 0 the room itself); with args[1] 0 it passes when
+   that is not so. When the test fails it skips to the matching else or endif and answers 2; when it passes it
+   answers 0.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 script_op_ed_condition_first_flag(u32 *args) {
     u32 n = args[0];
     s32 v = args[1];
@@ -238,8 +269,12 @@ s32 script_op_ed_condition_first_flag(u32 *args) {
     return 0;
 }
 
-/* Op 0xEF online: if this player's second-set event flag args[0] is args[1]
-   Both games. */
+/* Room script op 0xEF, an if: passes when second-set flag args[0] of the player the script is running as
+   (gScriptPlayerNo; 0 the room itself) is on (args[1] 1) or off (args[1] 0). When the test fails it skips to the
+   matching else or endif and answers 2; when it passes it answers 0.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 script_op_ef_condition_second_context(u32 *args) {
     u32 n = args[0];
     s32 v = args[1];
@@ -259,8 +294,11 @@ s32 script_op_ef_condition_second_context(u32 *args) {
     return 0;
 }
 
-/* Tests script flag n in the current second flag set.
-   Both games. */
+/* Answers whether flag n of the second flag set is on for the player the script is running as (gScriptPlayerNo; 0
+   the room itself)): D_0048ACD0 for the room, the character's own copy (D_0048AC90) otherwise.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 query_second_context_selected_script(u32 n) {
     s32 p = gScriptPlayerNo;
     u32 *w;
@@ -273,27 +311,33 @@ s32 query_second_context_selected_script(u32 n) {
     return *w & (1 << (n & 0x1F));
 }
 
-/* Sets script flag n in the current first flag set (and in its mirror sets in the main context).
-   Both games. */
+/* Turns flag n of the first flag set on for the player the script is running as (gScriptPlayerNo; 0 the room
+   itself)). For the room it also sets the flag's two copies (D_0048AC50 and flag bank 2).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void set_first_script_flag_in_selected(u32 n) {
     s32 p = gScriptPlayerNo;
 
     if (p == 0) {
         gWorldState.flags[n >> 5] |= 1 << (n & 0x1F);
         D_0048AC50[n >> 5] |= 1 << (n & 0x1F);
-        D_0048AC90[0][n >> 5] |= 1 << (n & 0x1F);
+        gWorldState.flagBanks[2][n >> 5] |= 1 << (n & 0x1F);
     } else {
         D_0048ABD0[p][n >> 5] |= 1 << (n & 0x1F);
     }
 }
 
-/* Sets script flag n in the current second flag set (and in its mirror sets in the main context).
-   Both games. */
+/* Turns flag n of the second flag set on, as set_first_script_flag_in_selected does for the first (for the room:
+   flag bank 3, D_0048AD10 and D_0048AD50).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void set_second_script_flag_in_selected(u32 n) {
     s32 p = gScriptPlayerNo;
 
     if (p == 0) {
-        D_0048ACD0[n >> 5] |= 1 << (n & 0x1F);
+        gWorldState.flagBanks[3][n >> 5] |= 1 << (n & 0x1F);
         D_0048AD10[n >> 5] |= 1 << (n & 0x1F);
         D_0048AD50[n >> 5] |= 1 << (n & 0x1F);
     } else {
@@ -301,8 +345,10 @@ void set_second_script_flag_in_selected(u32 n) {
     }
 }
 
-/* Clears script flag n in the current first flag set (and in its mirror sets in the main context).
-   Both games. */
+/* Turns flag n of the first flag set off, the opposite of set_first_script_flag_in_selected.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void clear_first_script_flag_in_selected(u32 n) {
     s32 p = gScriptPlayerNo;
     u32 mask;
@@ -311,21 +357,23 @@ void clear_first_script_flag_in_selected(u32 n) {
         mask = ~(1 << (n & 0x1F));
         gWorldState.flags[n >> 5] &= mask;
         D_0048AC50[n >> 5] &= mask;
-        D_0048AC90[0][n >> 5] &= mask;
+        gWorldState.flagBanks[2][n >> 5] &= mask;
     } else {
         D_0048ABD0[p][n >> 5] &= ~(1 << (n & 0x1F));
     }
 }
 
-/* Clears script flag n in the current second flag set (and in its mirror sets in the main context).
-   Both games. */
+/* Turns flag n of the second flag set off, the opposite of set_second_script_flag_in_selected.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void clear_second_script_flag_in_selected(u32 n) {
     s32 p = gScriptPlayerNo;
     u32 mask;
 
     if (p == 0) {
         mask = ~(1 << (n & 0x1F));
-        D_0048ACD0[n >> 5] &= mask;
+        gWorldState.flagBanks[3][n >> 5] &= mask;
         D_0048AD10[n >> 5] &= mask;
         D_0048AD50[n >> 5] &= mask;
     } else {
@@ -333,10 +381,12 @@ void clear_second_script_flag_in_selected(u32 n) {
     }
 }
 
-/* script_op_route_global: room script command, route global.
-   Op 0x0B online: flag args[1] set (args[2]) as args[0] says: 0 an event flag (told as ours),
-   1 a per-player flag, 2 an event flag (told as the scene's).
-   Both games. */
+/* Room script op 0x0B in the per-player run: turns flag args[1] on (args[2] 1) or off (0). args[0] picks which: 0
+   our event flag (EvFlag_PutAsOurs), 1 the first-set flag of the player the script runs as, 2 a scenario flag
+   (EvFlag_PutAsScenario). Answers 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 script_op_route_global(u32 *args) {
     s32 kind = args[0];
     s32 n = args[1];
@@ -360,10 +410,12 @@ s32 script_op_route_global(u32 *args) {
     return 0;
 }
 
-/* script_op_route_second_context: room script command, route second context.
-   Op 0x0C online: flag args[1] of the second event set on or off (args[2]), locally (args[0] 0) or
-   told to the others too.
-   Both games. */
+/* Room script op 0x0C in the per-player run: turns flag args[1] on (args[2] not 0) or off. args[0] 0: the game-wide
+   flags (gGlobalFlags); otherwise the second-set flag of the player the script runs as. Answers 0 (the script goes
+   on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 script_op_route_second_context(u32 *args) {
     s32 shared = args[0];
     u32 n = args[1];
@@ -383,9 +435,12 @@ s32 script_op_route_second_context(u32 *args) {
     return 0;
 }
 
-/* Op 0x1A1 online: the partner AI mode args[2] for player args[1] (args[0] 0), or for the partners
-   playing character args[1].
-   File 1 only. */
+/* Room script op 0x1A1: gives a partner (a computer-run player) the behaviour profile args[2] (Partner_SetProfile):
+   the partner in player slot args[1] (args[0] 0), or every partner playing character args[1] (any other args[0]).
+   Answers 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_1a1_set_single_actor_weight(u32 *args) {
     s32 who = args[1];
     s32 mode = args[2];
@@ -407,8 +462,11 @@ s32 script_op_1a1_set_single_actor_weight(u32 *args) {
     return 0;
 }
 
-/* Op 0x1A4 online: The partner script ops (offline): on player args[0] when it is a partner.
-   Both games. */
+/* Room script op 0x1A4: sets the partner in player slot args[0] byte unkFF1 to args[1] (0 or 1; other values leave
+   it). Nothing happens when that slot holds no partner. Answers 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 script_op_1a4_set_active_single_actor(u32 *args) {
     s32 v = args[1];
     DrawObjFull *p = &gPlayers[args[0]];
@@ -427,8 +485,10 @@ s32 script_op_1a4_set_active_single_actor(u32 *args) {
     return 0;
 }
 
-/* Op 0x1A5 online: Every partner: unk1034 = (args[0] == 1).
-   File 1 only. */
+/* Room script op 0x1A5: sets every partner's unk1034 to 1 when args[0] is 1, else 0. Answers 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_1a5_set_eight_active_single(u32 *args) {
     s32 i;
     s32 v = args[0];
@@ -456,9 +516,13 @@ s32 script_op_1a5_set_eight_active_single(u32 *args) {
 #define SINGLE_ACTOR_ARG unk10A0
 #endif
 
-/* Op 0x1A6 online: for a partner in play, stores args[1] and a goal kind picked from args[2], then restarts its
-   goal and action.
-   Both games. */
+/* Room script op 0x1A6: for the partner in player slot args[0], keeps args[1] and a goal kind from args[2] (0 is 4,
+   1 is 2, 2 is 0, 3 is 1, anything else -1), then starts its goal and action again. Answers 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   How the games differ: File 2 keeps the two values one word further on (unk10A0 and 0x10C8, where File 1 uses
+   unk109C and unk10A0).
+   Games: Both games.
+   Versions: Japanese. */
 s32 script_op_1a6_set_single_actor(u32 *args) {
     s32 a = args[1];
     s32 k = args[2];
@@ -492,8 +556,11 @@ s32 script_op_1a6_set_single_actor(u32 *args) {
 #undef SINGLE_ACTOR_KIND
 #undef SINGLE_ACTOR_ARG
 
-/* Op 0x1A7 online.
-   File 1 only. */
+/* Room script op 0x1A7: clears what op 0x1A6 gave the partner in slot args[0] (value 0, goal kind -1), then starts
+   its goal and action again. Answers 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_1a7_clear_single_actor(u32 *args) {
     DrawObjFull *p = &gPlayers[args[0]];
 
@@ -507,8 +574,11 @@ s32 script_op_1a7_clear_single_actor(u32 *args) {
     return 0;
 }
 
-/* Op 0x1A8 online: Every partner: unk10A8 = args[0] (0-2).
-   File 1 only. */
+/* Room script op 0x1A8: sets every partner's unk10A8 to args[0] (1 or 2; any other value 0). Answers 0 (the script
+   goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_1a8_set_eight_active_single(u32 *args) {
     s32 i;
     s32 v = args[0];
@@ -533,8 +603,11 @@ s32 script_op_1a8_set_eight_active_single(u32 *args) {
     return 0;
 }
 
-/* Op 0x1A9 online: Partner args[0] leaves.
-   File 1 only. */
+/* Room script op 0x1A9: the partner in slot args[0] leaves play: its status gets bits 0x5E0, it drops what it holds
+   and is taken out (not active, not drawn). Answers 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_1a9_deactivate_single_actor(u32 *args) {
     DrawObjFull *p = &gPlayers[args[0]];
 
@@ -542,9 +615,9 @@ s32 script_op_1a9_deactivate_single_actor(u32 *args) {
         return 0;
     }
     p->status |= 0x5E0;
-    Char_DropHeldItems(p, 0);
+    Char_DropHeldItems(p, 0); /* drop what it holds */
     p->active = 0;
-    p->visible = 0;
+    p->visible = 0; /* not drawn */
     return 0;
 }
 
@@ -555,8 +628,13 @@ s32 func_7D6FE0(f32 r, f32 *pos, f32 *to);
 #define copy_single_room_node_xyz func_7D7050
 #define Dist_AtLeast func_7D6FE0
 #endif
-/* Op 0x1AA online: if partner args[0] is player args[1] at place args[2] and within 30 of it
-   Both games. */
+/* Room script op 0x1AA, an if: passes when the partner in slot args[0] is in room args[1] at wait place args[2] and
+   within 30 game units of that place. When the test fails it skips to the matching else or endif and answers 2; when
+   it passes it answers 0.
+   Name: worked out from what it does (first given by a fan's label list).
+   How the games differ: File 2 uses its own copies of the two room-node helpers (func_7D7050, func_7D6FE0).
+   Games: Both games.
+   Versions: Japanese. */
 s32 script_op_1aa_condition_single_actor(u32 *args) {
     s32 id = args[1];
     s32 place = args[2];
@@ -580,17 +658,22 @@ s32 script_op_1aa_condition_single_actor(u32 *args) {
     return r;
 }
 
-/* Bit n of a flag array (the word is read before the mask is made).
-   Both games. */
+/* Answers bit n of the flag array a (on or off). Used by script_op_1ab_deactivate_selected_single.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 static inline s32 BitTest(u32 *a, u32 n) {
     u32 w = a[n >> 5];
 
     return w & (1 << (n & 0x1F));
 }
 
-/* Op 0x1AB online: Our partner leaves when event flag args[1] (args[0] 0: the shared one, else this player's)
-   is args[2].
-   Both games. */
+/* Room script op 0x1AB: when our player's slot holds a partner and event flag args[1] is on (args[2] 1) or off
+   (args[2] 0), that partner drops what it holds and leaves play. args[0] 0 reads the shared event flags; any other
+   value the first-set flag of the player the script runs as. Answers 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 script_op_1ab_deactivate_selected_single(u32 *args) {
     s32 which = args[0];
     u32 n = args[1];
@@ -615,23 +698,29 @@ s32 script_op_1ab_deactivate_selected_single(u32 *args) {
         }
     }
     if (hit != 0) {
-        Char_DropHeldItems(p, 0);
+        Char_DropHeldItems(p, 0); /* drop what it holds */
         p->active = 0;
-        p->visible = 0;
+        p->visible = 0; /* not drawn */
     }
     return 0;
 }
 
-/* Op 0x1A0 online.
-   Both games. */
+/* Room script op 0x1A0: passes its three numbers to select_single_resource_variant. Answers 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 script_op_1a0_select_single_resource(u32 *args) {
     select_single_resource_variant(args[0], args[1], args[2]);
     return 0;
 }
 
-/* Op 0x50 online: Sets the value of the zones (and, for the player, the offline switches) of kind 0 with id
-   args[0] or kind 2 with ids args[0], args[2] to args[1].
-   Both games. */
+/* Room script op 0x50 in the per-player run: sets the value of the room's zones (a zone: an invisible area that does
+   something when touched) of kind 0 with id args[0], or kind 2 with ids args[0] and args[2], to args[1]. Only the
+   run as the room's own player (gScriptOwner 0) touches the live zones; every run updates the copy of the switches
+   kept for the room it runs in (gPartnerRooms[gScriptRoom]). Answers 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 ScriptOp_SetZoneValue(u32 *args) {
     s32 v;
     s32 id;
@@ -680,8 +769,11 @@ s32 ScriptOp_SetZoneValue(u32 *args) {
     return 0;
 }
 
-/* Op 0xF3 online: Sets the value (0x66) of the zone with id args[0] (kind 2: both of its halves) to args[1].
-   Both games. */
+/* Room script op 0xF3: sets the value at 0x66 of the zone with id args[0] to args[1] (a kind 2 zone: both its
+   halves). Only in the run as the room's own player. Answers 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 script_op_f3_set_scene_half_66(u32 *args) {
     s32 id = args[0];
     s32 v = (u16)args[1];
@@ -703,8 +795,11 @@ s32 script_op_f3_set_scene_half_66(u32 *args) {
     return 0;
 }
 
-/* Op 0xF0 online: Clears what script_op_f1_set_room_mask_byte marks.
-   Both games. */
+/* Room script op 0xF0: the opposite of op 0xF1: clears mark args[0] for the room it runs in, and in the run as the
+   room's own player the drawing mask bit too (Render_ClearUpperMaskBit). Answers 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 script_op_f0_clear_room_mask_byte(u32 *args) {
     s32 n = args[0];
 
@@ -715,8 +810,11 @@ s32 script_op_f0_clear_room_mask_byte(u32 *args) {
     return 0;
 }
 
-/* Op 0xF1 online: Marks id args[0] (in the scene: Render_SetUpperMaskBit's flag too) as done for this player.
-   Both games. */
+/* Room script op 0xF1: sets mark args[0] for the room it runs in (gPartnerRooms[gScriptRoom].ids), and in the run as
+   the room's own player the drawing mask bit too (Render_SetUpperMaskBit). Answers 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 script_op_f1_set_room_mask_byte(u32 *args) {
     s32 n = args[0];
 
@@ -727,8 +825,11 @@ s32 script_op_f1_set_room_mask_byte(u32 *args) {
     return 0;
 }
 
-/* Op 0xF6 online: Arms the kind-13 zones with id args[0], with args[1] (at 0x62).
-   Both games. */
+/* Room script op 0xF6: turns on the kind 13 zones with id args[0] and gives them args[1] (at 0x62). Only in the run
+   as the room's own player. Answers 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 script_op_f6_activate_category_d_scene(u32 *args) {
     s32 id;
     s16 v;
@@ -756,9 +857,13 @@ s32 script_op_f6_activate_category_d_scene(u32 *args) {
     return 0;
 }
 
-/* Op 0x104 online: Arms the zones of kind args[0] with id args[1] (and second id args[2] for kinds 2 and 3;
-   where a kind keeps its id differs) and the matching offline switches.
-   Both games. */
+/* Room script op 0x104 in the per-player run: turns on the zones of kind args[0] with id args[1] (and second id
+   args[2] for kinds 2 and 3; each kind keeps its id in its own place) and the matching switches. Only the run as the
+   room's own player (gScriptOwner 0) touches the live zones; every run updates the copy of the switches kept for the
+   room it runs in (gPartnerRooms[gScriptRoom]). Answers 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 ScrOnline_ArmZones(u32 *args) {
     s32 kind;
     s32 id;
@@ -855,9 +960,12 @@ s32 ScrOnline_ArmZones(u32 *args) {
     return 0;
 }
 
-/* Op 0x105 online: Disarms the zones of kind args[0] with id args[1] (and second id args[2] for kinds 2 and 3;
-   where a kind keeps its id differs) and the matching offline switches.
-   Both games. */
+/* Room script op 0x105 in the per-player run: turns off the zones op 0x104 turns on. Only the run as the room's own
+   player (gScriptOwner 0) touches the live zones; every run updates the copy of the switches kept for the room it
+   runs in (gPartnerRooms[gScriptRoom]). Answers 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 ScrOnline_DisarmZones(u32 *args) {
     s32 kind;
     s32 id;
@@ -953,9 +1061,12 @@ s32 ScrOnline_DisarmZones(u32 *args) {
     return 0;
 }
 
-/* Op 0x53 online: Disarms the kind-3 zones (sub-kinds 0 and 2) and the kind-4 zones (0x64 0) with id args[0],
-   and the matching offline switches.
-   Both games. */
+/* Room script op 0x53 in the per-player run: turns off the kind 3 zones of sub-kind 0 or 2 and the kind 4 zones with
+   0 at 0x64, all with id args[0], and the matching switches. Only the run as the room's own player (gScriptOwner 0)
+   touches the live zones; every run updates the copy of the switches kept for the room it runs in
+   (gPartnerRooms[gScriptRoom]). Answers 0 (the script goes on).
+   Games: Both games.
+   Versions: Japanese. */
 s32 func_006CDD80(u32 *args) {
     s32 id;
     Zone *z;
@@ -993,9 +1104,12 @@ s32 func_006CDD80(u32 *args) {
     return 0;
 }
 
-/* Op 0x52 online: Arms the kind-3 zones (sub-kinds 0 and 2; 2 also takes args[1] at 0x58) and the kind-4 zones
-   (0x64 0) with id args[0], and the matching offline switches.
-   Both games. */
+/* Room script op 0x52 in the per-player run: turns on the zones op 0x53 turns off; a sub-kind 2 zone also takes
+   args[1] (at 0x58). Only the run as the room's own player (gScriptOwner 0) touches the live zones; every run
+   updates the copy of the switches kept for the room it runs in (gPartnerRooms[gScriptRoom]). Answers 0 (the script
+   goes on).
+   Games: Both games.
+   Versions: Japanese. */
 s32 func_006CDC00(u32 *args) {
     s32 id;
     Zone *z;
@@ -1038,9 +1152,12 @@ s32 func_006CDC00(u32 *args) {
     return 0;
 }
 
-/* Op 0x58 online: Arms the kind-3 zones (sub-kinds 1 and 3; 3 also takes args[1] at 0x58) and the kind-4 zones
-   (0x64 1) with id args[0], and the matching offline switches.
-   Both games. */
+/* Room script op 0x58 in the per-player run: as op 0x52 for kind 3 sub-kinds 1 and 3 (3 takes args[1]) and kind 4
+   zones with 1 at 0x64. Only the run as the room's own player (gScriptOwner 0) touches the live zones; every run
+   updates the copy of the switches kept for the room it runs in (gPartnerRooms[gScriptRoom]). Answers 0 (the script
+   goes on).
+   Games: Both games.
+   Versions: Japanese. */
 s32 func_006CDFF0(u32 *args) {
     s32 id;
     Zone *z;
@@ -1083,8 +1200,10 @@ s32 func_006CDFF0(u32 *args) {
     return 0;
 }
 
-/* Starts thread t on routine 8 of room's script (and thread 5 on routine 12).
-   Both games. */
+/* Starts script thread t at routine 8 of room room's script, and thread 5 at routine 12 (0xC), with no wait.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Script_StartRoomThread(s32 t, s32 room) {
     u32 **tbl;
 
@@ -1100,8 +1219,11 @@ void Script_StartRoomThread(s32 t, s32 room) {
     gScript.base[5] = tbl;
 }
 
-/* Starts each of the first three characters' threads on their rooms' scripts.
-   Both games. */
+/* Starts each of the first three characters' script thread on the script of the room it is in. The offline mode's
+   code (SINGLE.BIN, func_00825E30) calls it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Script_StartPlayerThreads(void) {
     s32 i;
 
@@ -1112,16 +1234,22 @@ void Script_StartPlayerThreads(void) {
     }
 }
 
-/* Offline, for a partner: starts its character's thread on its room's script.
-   Both games. */
+/* For one of the first three characters: starts its script thread on the script of its room. A partner going into
+   another room (Partner_EnterOrLeaveRoom, Partner_TakeWayToRoom) calls it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Script_StartPartnerThread(DrawObjFull *o) {
     if (o->kind < 3) {
         Script_StartRoomThread(*(s32 *)gPlayerScriptThreads[o->kind], o->room);
     }
 }
 
-/* Runs the first character's thread on room's script, as our own player.
-   Both games. */
+/* Starts the first character's script thread on room's script and runs it at once as our own player (gScriptOwner 2,
+   player 1). The offline mode's code (func_00825E30) calls it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Script_RunOwnRoomThread(s32 room) {
     Script_StartRoomThread(*(s32 *)gPlayerScriptThreads[0], room);
     gScriptOwner = 2;

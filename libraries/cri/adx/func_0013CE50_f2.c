@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > adx > func_0013CE50_f2.c */
 /* CRI LSC stream lists: a stream's file name.
    From a matched decomp.me scratch (decomp.me/scratch/tfuGw).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define NULL 0
 
@@ -50,8 +51,10 @@ extern char D_0021F058[];
 
 void LSC_CallErrFunc(const Char8 *format, ...);
 
-/* The file name of the stream with the id stm_id. NULL, after an error report, when the list is NULL or has no such
-   stream.
+/* Gives the file name of the entry with a given number in a file queue. `unk38` is the queue's 16 entries; each entry's
+   `unk0` is its number and `unk4` its file name. Out: the name; 0 with an error report when the queue is missing or has
+   no such entry. The movie player's file queue (MWSFLSC_GetStmFname) calls it.
+   Name: from a Capcom game's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME tfuGw.c LSC_GetStmFname

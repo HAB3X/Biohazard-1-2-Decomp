@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > ah_rsapub.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ah_rsapub.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/ah_rsapub.c
@@ -14,7 +15,11 @@
 /* Type 2 padding to encrypt, type 1 unpadding to verify. */
 extern AHRsaMethods ah_rsapub_ahRsaPublicMethods;
 
-/* Sets up the RSA public key encryptor at this_, or in new memory when this_ is 0.
+/* Makes the RSA scrambler that works with a public key, in the memory given or in fresh memory. Out: the record, or
+   0 when memory runs out.
+   Name: RCOM's own name, from its published source (ah_rsapub.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 void *AH_RSAEncrypPublicConstructor(void *this_, BsafeExtendedError *extError)
@@ -30,9 +35,11 @@ void *AH_RSAEncrypPublicConstructor(void *this_, BsafeExtendedError *extError)
     return t;
 }
 
-/* Applies PKCS #1 type 2 padding to the input buffer: moves the input to the end, writes 00 02,
- * fills the rest with nonzero random bytes and the 00 separator. BE_INPUT_LEN when there is no room for the
- * header.
+/* Fills data out to a full RSA block in the standard way for scrambling: the bytes 00 02, then random bytes that are
+   never zero, then a 00, then the data. Out: 0, or an error when the data leaves no room.
+   Name: RCOM's own name, from its published source (ah_rsapub.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 static int AHRsaPkcsPad(AH_RSAEncryption *this_, void *randomAlg, void *surrender)
@@ -65,8 +72,11 @@ static int AHRsaPkcsPad(AH_RSAEncryption *this_, void *randomAlg, void *surrende
     return 0;
 }
 
-/* The inverse for a type 1 block (signature): checks 00 01, skips the 0xFF bytes, requires the 00
- * separator and returns the rest of the block in out. BE_INPUT_DATA when the padding is broken.
+/* Takes the standard filling off an RSA block used for a signature: it must begin 00 01, continue with 0xFF bytes,
+   and reach a 00; what follows is the signed value. Out: 0, or an error for wrong filling.
+   Name: RCOM's own name, from its published source (ah_rsapub.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 static int AHRsaPkcsUnpad(AH_RSAEncryption *this_, ITEM *out, unsigned int len)

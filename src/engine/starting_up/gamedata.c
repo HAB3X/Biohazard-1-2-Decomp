@@ -1,10 +1,16 @@
 /* BOTH GAMES | engine > starting up > gamedata.c */
-/* The game's object pools, cleared for each game: model blocks, materials, the packet groups and memory
-   handles in use and the motion sets; loading a model's materials and parts, and freeing models. */
+/* The game's shared stores of models, cleared for each game, and freeing models. A model is drawn as parts; each part
+   is a "packet group" (a clay handle: the drawing commands the graphics chip runs) with its materials (colours and
+   texture). The stores: 1,152 blocks of 0x190 bytes lent out for models' bones ("node blocks"), 600 materials, the
+   lists of packet groups (700) and motion handles (64) in use, and the motion sets (each character's motions). Also
+   loading a model's materials and parts, and the clear-up when a game ends (clr_shell_work, return_to_front_end).
+   Games: Both games.
+   Versions: Japanese. */
 #ifdef VERSION_F2   /* File 2's names for these */
 #define func_341B20 MessageScreen_Start
 #endif
 #include "common.h"
+#include "capcom/render_state.h"
 #include "game.h"
 #include "options.h"
 #include "model.h"
@@ -108,8 +114,10 @@ extern u32 D_00218F10[];
    match: the loops that use it keep the offset in a local; indexing the parts multiplies at every use. */
 #define PART_AT(m, off) ((ModelPart *)((m)->buf + (off)))
 
-/* Marks all 700 entries of the list of packet groups in use as free.
-   Both games. */
+/* Marks all 700 entries of the list of packet groups in use as free (-1).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void reset_packet_groups_in_use(void) {
     s32 *p = gPacketGroupsInUse;
     s32 i;
@@ -119,8 +127,10 @@ void reset_packet_groups_in_use(void) {
     }
 }
 
-/* Marks all 64 entries of the list of memory handles in use as free.
-   Both games. */
+/* Marks all 64 entries of the list of motion handles in use as free (-1).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void reset_memory_handles_in_use(void) {
     s32 *p = gMemoryHandlesInUse;
     s32 i;
@@ -130,26 +140,35 @@ void reset_memory_handles_in_use(void) {
     }
 }
 
-/* Clears one of the six 0x640-motion stores.
-   Both games. */
+/* Clears one of the six enemy motion stores (0x640 motions each).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void clear_640_motion_store(void *p) {
     memset(p, 0, sizeof(RosterMotions));
 }
 
 /* Clears one motion set.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void clear_motion_set(void *p) {
     memset(p, 0, sizeof(MotionSet));
 }
 
-/* Clears one of the six 500-motion stores.
-   Both games. */
+/* Clears one of the six enemy extra motion stores (500 motions each).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void clear_500_motion_store(void *p) {
     memset(p, 0, sizeof(RosterMotions2));
 }
 
-/* Clears every character and scene motion store and resets the id map that says which motion each slot holds.
-   Both games. */
+/* Clears every character, player, shared and enemy motion store, and marks every enemy type as having no motion bank
+   (0xFF). When the game runs it: as a game starts.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void zero_motion_stores_reset_id_map(void) {
     s32 i;
 
@@ -173,8 +192,11 @@ void zero_motion_stores_reset_id_map(void) {
     }
 }
 
-/* Rebuilds the stack of 0x480 free 0x190-byte blocks that the game's systems borrow from.
-   Both games. */
+/* Clears the 1,152 node blocks (0x190 bytes each) and puts them all on the free stack. When the game runs it: as a game
+   starts.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void NodeBlocks_Reset(void) {
     u8 *p;
     s16 i;
@@ -189,8 +211,10 @@ void NodeBlocks_Reset(void) {
     gFreeNodeBlockCount = 0x480;
 }
 
-/* A free 0x190-byte block from the stack (NULL: none left).
-   Both games. */
+/* Takes a free node block off the stack. Out: the block, or NULL when none is left.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 u8 *take_node_block(void) {
     u8 *p;
 
@@ -204,8 +228,10 @@ u8 *take_node_block(void) {
     return p;
 }
 
-/* Clears the 600 materials and marks them free.
-   Both games. */
+/* Clears the 600 materials and marks them all free.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Materials_Clear(void) {
     s16 i;
 
@@ -215,8 +241,10 @@ void Materials_Clear(void) {
     }
 }
 
-/* Takes the first free material (of 600) and returns its id; 0 when none is free.
-   Both games. */
+/* Takes the first free material of the 600. Out: its number, or 0 when none is free.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PAL-SERVER 0x001A9D30 GUESS (confidence: high)
 u16 take_material_slot(void) {
     u16 i;
@@ -230,8 +258,11 @@ u16 take_material_slot(void) {
     return 0;
 }
 
-/* Resets the sound, options, textures, fades and the rest of the shell's own state.
-   Both games. */
+/* Stops and resets the game's shared parts: sound, the streams, the movie effect, the textures, the options, the fades,
+   the movie's video memory and the text queue. When the game runs it: as a game ends.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void release_scene_subsystems(void) {
     flSndAllStop();
     stop_three_stream_channels();
@@ -244,10 +275,16 @@ void release_scene_subsystems(void) {
     Fade_ResetAll();
 }
 
-/* clr_shell_work: clear shell work.
-   Clears the game's work when leaving it: the overlays' own (when overlay 2 or 3 is loaded, is_overlay_loaded),
-   textures, packet groups and memory handles, then the shell's (release_scene_subsystems).
-   Both games. */
+/* Clears the game's work when leaving a game (Capcom's name: "clear shell work"). First the game programs' own (when
+   GAME.BIN, overlay 2, or overlay 3 is loaded), then the textures, models and motions, then the shared parts
+   (release_scene_subsystems).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+
+   How the games differ: File 2 frees its motions with its own function (release_all_motion_resources) and has no
+   overlay 3 clear-up.
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 (the name)
 void clr_shell_work(void) {
     if (is_overlay_loaded(2, 0)) {
@@ -273,44 +310,57 @@ void clr_shell_work(void) {
     release_scene_subsystems();
 }
 
-/* Clears the game's state (gGame) and the block at gWorldState.
-   Both games. */
+/* Clears the running game's state (gGame) and the world state (gWorldState).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void clear_two_scene_state_blocks(void) {
     memset(&gGame, 0, VER(sizeof(gGame), 0xD4));
     memset(&gWorldState, 0, sizeof(gWorldState));
 }
 
-/* Clears the settings byte at offset 0xD.
-   File 1 only. */
+/* Clears the options' byte unkD (0x3243CD).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void clear_session_byte_3243CD(void) {
     gOptions.unkD = 0;
 }
 
-/* Left empty in the release (it took arguments).
-   Both games. */
+/* Does nothing (left empty in the release; it took arguments).
+   Games: Both games.
+   Versions: Japanese. */
 void func_001B69A0(void) {
 }
 
-/* Sets the settings byte at offset 0xD.
-   Both games. */
+/* Sets the options' byte unkD (0x3243CD) to 1.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void set_session_byte_3243CD(void) {
     gOptions.unkD = 1;
 }
 
-/* Left empty in the release.
-   File 1 only. */
+/* Does nothing (left empty in the release).
+   Games: File 1 only.
+   Versions: Japanese. */
 void func_001CF590(void) {
 }
 
-/* Draws with the movie picture's texture from here on and notes its handle in p[1].
-   Both games. */
+/* Draws with the movie picture's texture from here on, and notes its handle in p[1].
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Movie_UseTexture(s16 *p) {
     p[1] = D_00320A34[0];
-    flSetRenderState(4, D_00320A34[0]);
+    flSetRenderState(RS_TEXTURE, D_00320A34[0]);
 }
 
-/* Forgets which resource each scene slot holds.
-   File 1 only. */
+/* Forgets which enemy resources the room's slots hold: clears the counters and marks every room's enemy kinds empty
+   (0xFF).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void clear_scene_resource_trackers(void) {
     D_0048B9BC[0] = 0;
     D_0048B9BE[0] = 0;
@@ -318,8 +368,13 @@ void clear_scene_resource_trackers(void) {
     memset(gRoomEnemyKinds, 0xFF, sizeof(gRoomEnemyKinds));
 }
 
-/* Clears the motion and scene resource selectors and resets their id arrays.
-   Both games. */
+/* Clears the four resource counters and marks every room's enemy kinds empty (0xFF).
+   Name: worked out from what it does (first given by a fan's label list).
+
+   How the games differ: File 2's table of room enemy kinds is 0x600 bytes (File 1: 0x400).
+
+   Games: Both games.
+   Versions: Japanese. */
 void clear_resource_selectors_reset_ids(void) {
 #ifdef VERSION_F2
     D_48B9BA[0] = 0;
@@ -336,10 +391,11 @@ void clear_resource_selectors_reset_ids(void) {
 #endif
 }
 
-/* Freeing a model. */
 
-/* Frees every packet group in use and resets the materials, the block stack and the model part buffers.
-   Both games. */
+/* Frees every packet group in use, then clears the materials, the node blocks and the model parts' memory.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void release_cached_models(void) {
     s32 *p = gPacketGroupsInUse;
     s32 i;
@@ -355,8 +411,10 @@ void release_cached_models(void) {
     clear_model_part_arena();
 }
 
-/* Frees every memory handle in use.
-   Both games. */
+/* Frees every motion handle in use.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void release_all_motion_cache_tokens(void) {
     s32 *p = gMemoryHandlesInUse;
     s32 i;
@@ -369,8 +427,10 @@ void release_all_motion_cache_tokens(void) {
     }
 }
 
-/* Notes a packet group as in use, in the first free entry.
-   Both games. */
+/* Notes a packet group as in use, in the first free entry of the list.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PAL-SERVER 0x001A99C0 GUESS (confidence: high)
 void add_packet_group_in_use(s32 group) {
     s32 *p = gPacketGroupsInUse;
@@ -385,7 +445,9 @@ void add_packet_group_in_use(s32 group) {
 }
 
 /* Takes a packet group off the list of those in use.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void remove_packet_group_in_use(s32 group) {
     s32 *p = gPacketGroupsInUse;
     s32 i;
@@ -397,8 +459,10 @@ void remove_packet_group_in_use(s32 group) {
     }
 }
 
-/* Notes a memory handle as in use, in the first free entry.
-   Both games. */
+/* Notes a motion handle as in use, in the first free entry of the list.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PAL-SERVER 0x001A9A90 GUESS (confidence: high)
 void add_memory_handle_in_use(s32 handle) {
     s32 *p = gMemoryHandlesInUse;
@@ -412,8 +476,10 @@ void add_memory_handle_in_use(s32 handle) {
     }
 }
 
-/* Takes a memory handle off the list of those in use.
-   Both games. */
+/* Takes a motion handle off the list of those in use.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PAL-SERVER 0x001A9AE0 GUESS (confidence: high)
 void remove_memory_handle_in_use(s32 handle) {
     s32 *p = gMemoryHandlesInUse;
@@ -426,8 +492,10 @@ void remove_memory_handle_in_use(s32 handle) {
     }
 }
 
-/* Tells whether a block is already on the stack of free blocks.
-   Both games. */
+/* Says whether a node block is already on the free stack (so it must not be given back twice): 1 yes, 0 no.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 static s32 is_block_free(u8 *block) {
     u8 **p = gFreeNodeBlockStack;
     s32 i;
@@ -440,8 +508,10 @@ static s32 is_block_free(u8 *block) {
     return 0;
 }
 
-/* Gives a block back to the pool.
-   Both games. */
+/* Gives a node block back to the free stack and clears it, unless it is there already.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void return_node_block(u8 *block) {
     if (is_block_free(block) != 1) {
         gFreeNodeBlockCount++;
@@ -450,8 +520,11 @@ void return_node_block(u8 *block) {
     }
 }
 
-/* Gives a model's node blocks back to the block pool and clears the model's pointers to them.
-   Both games. */
+/* Gives a model's node blocks back to the stack and clears the model's tables of them: the bone blocks, then the second
+   table (unless it is shared, unk81C 1).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void recycle_model_node_arrays(Slot1468 *m) {
     u32 *p;
     s32 i;
@@ -477,7 +550,9 @@ void recycle_model_node_arrays(Slot1468 *m) {
 }
 
 /* Frees the materials a model owns.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void release_model_materials(Slot1468 *m) {
     s32 i;
 
@@ -489,8 +564,11 @@ void release_model_materials(Slot1468 *m) {
     m->nids = 0;
 }
 
-/* Clears the span of 0x98-byte model parts that starts at this buffer.
-   Both games. */
+/* Clears the parts memory that starts at buf (0x98 bytes a part) and frees its owner mark, when buf is one of the 100
+   spans the pool lent out.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void clear_model_part_span(u8 *buf) {
     GameWork *w = &gModelPartPool;
     s32 i;
@@ -508,8 +586,10 @@ void clear_model_part_span(u8 *buf) {
     }
 }
 
-/* Clears the game's work as clr_shell_work does, but keeps the session's options (no start_session_options).
-   File 1 only. */
+/* Clears the game's work as clr_shell_work does, but keeps the options (it does not start them again).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void release_scene_caches_variant(void) {
     if (is_overlay_loaded(2, 0)) {
         func_005BB110(2, -1);
@@ -535,9 +615,14 @@ void release_scene_caches_variant(void) {
     Fade_ResetAll();
 }
 
-/* Ends a game: stops sound and effects, clears the tasks and the game's work.
-   Both games. */
+/* Ends a game and goes back to the title's front end. When the game runs it: as the player leaves a game. It stops the
+   sound and vibration, runs three frames to let things finish, clears the game's work and the shared parts, then starts
+   the front end.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void return_to_front_end(void) {
+    /* Stop the sound and the pad's vibration; let three frames run. */
     D_0023BB94 = 0;
     func_341B20();
     stop_three_stream_channels();
@@ -545,6 +630,7 @@ void return_to_front_end(void) {
     Frame_RunSystemFrames(3);
     stop_pad0_vibration();
     clear_resident_callback_slots();
+    /* Clear the game's work (GAME.BIN while in a game, or overlay 3). */
     if (is_overlay_loaded(2, 0)) {
         if (gOptions.inGame != 0 || D_0023BB98 == 1) {
             clear_two_scene_state_blocks();
@@ -554,6 +640,7 @@ void return_to_front_end(void) {
     if (is_overlay_loaded(3, 0)) {
         clr_shell_work();
     }
+    /* The shared parts, then start the front end. */
     release_scene_subsystems();
     D_0023BB98 = 0;
     empty_room_archive_hook();
@@ -562,8 +649,10 @@ void return_to_front_end(void) {
     start_front_end_task();
 }
 
-/* Frees a model's part groups, materials, node blocks, motion handle and part span.
-   Both games. */
+/* Frees all of a model: its packet groups, materials, node blocks, motion handle and parts memory.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void destroy_model_nodes_and_parts(Slot1468 *m) {
     s32 i;
     s32 g;
@@ -593,8 +682,10 @@ void destroy_model_nodes_and_parts(Slot1468 *m) {
     m->nparts = 0;
 }
 
-/* Releases a model's part groups, materials and motion handle, keeping its part buffer and node blocks.
-   Both games. */
+/* Frees a model's packet groups, materials and motion handle; keeps its parts memory and node blocks.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void release_model_parts_and_motion(Slot1468 *m) {
     s32 i;
     s32 g;
@@ -621,9 +712,11 @@ void release_model_parts_and_motion(Slot1468 *m) {
     m->nparts = 0;
 }
 
-/* Releases a model's parts: their groups only when no scenario model shares them (returned: 1 when one does, or
-   when there are no parts).
-   Both games. */
+/* Frees a model's parts, motion handle and parts memory. Its packet groups are freed only when no model the scenario
+   holds shares them. Out: 1 when one does share them (or there are no parts), else 0.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 release_model_storage_by_status(Slot1468 *m) {
     s32 i;
     s32 g;
@@ -654,8 +747,10 @@ s32 release_model_storage_by_status(Slot1468 *m) {
     return shared;
 }
 
-/* Frees a model's parts and node blocks, and its materials unless a scenario model shares its groups.
-   Both games. */
+/* Frees a model's parts and node blocks, and its materials unless a scenario model shares its packet groups.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void release_model_and_node_ownership(Slot1468 *m) {
     if (release_model_storage_by_status(m) != 1) {
         release_model_materials(m);
@@ -663,9 +758,11 @@ void release_model_and_node_ownership(Slot1468 *m) {
     recycle_model_node_arrays(m);
 }
 
-/* As release_model_and_node_ownership, asking scenario_model_shares_part_group_twin whether a scenario model
-   shares the part groups.
-   Both games. */
+/* The same as release_model_and_node_ownership, asking the second copy of the test
+   (scenario_model_shares_part_group_twin).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void release_model_alt_status_gate(Slot1468 *m) {
     s32 i;
     s32 g;
@@ -704,8 +801,10 @@ void release_model_alt_status_gate(Slot1468 *m) {
     recycle_model_node_arrays(m);
 }
 
-/* Releases a model's parts and materials and leaves its motion handle and node blocks alone.
-   Both games. */
+/* Frees a model's packet groups, materials and parts memory; keeps its motion handle and node blocks.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void release_model_parts_keep_motion(Slot1468 *m) {
     s32 i;
     s32 g;
@@ -729,8 +828,10 @@ void release_model_parts_keep_motion(Slot1468 *m) {
     m->nparts = 0;
 }
 
-/* What a character holds: frees its model when there's one.
-   Both games. */
+/* Frees the model of what a character holds, when it holds something, and marks it empty.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void release_active_model_record(s8 *held) {
     if (*held != 0) {
         release_model_parts_keep_motion((Slot1468 *)(held + 4));
@@ -738,10 +839,11 @@ void release_active_model_record(s8 *held) {
     *held = 0;
 }
 
-/* Motion sets: per character gCharacterMotionSets[8], the player's D_004B9AF0 and the shared D_004B7BA0. */
 
-/* Frees anims first..first+n-1.
-   Both games. */
+/* Frees the motions first to first + n - 1 of a motion list and clears them.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void release_motion_token_halfword_range(u16 *anims, s32 first, s32 n) {
     s32 end = first + n;
 
@@ -754,8 +856,13 @@ void release_motion_token_halfword_range(u16 *anims, s32 first, s32 n) {
 }
 
 #ifdef VERSION_F2
-/* A motion set, let go: its 2000 anims freed and its table cleared.
-   File 2 only. */
+/* Lets go of a motion set: frees its 2000 motions and clears its table and counts.
+   Name: worked out from what it does (first given by a fan's label list).
+
+   How the games differ: File 2 also clears its two used counts.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void release_char_motion_record(MotionSet *set) {
     release_motion_token_halfword_range(set->anims, 0, 2000);
     memset(set->index, 0, sizeof(set->index));
@@ -763,8 +870,13 @@ void release_char_motion_record(MotionSet *set) {
     set->count = set->per = set->usedFront = 0;
 }
 #else
-/* A motion set, let go: its 2000 anims freed and its table cleared.
-   File 1 only. */
+/* Lets go of a motion set: frees its 2000 motions and clears its table and counts.
+   Name: worked out from what it does (first given by a fan's label list).
+
+   How the games differ: File 2 also clears its two used counts.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void release_char_motion_record(MotionSet *set) {
     release_motion_token_halfword_range(set->anims, 0, 2000);
     memset(set->index, 0, sizeof(set->index));
@@ -773,15 +885,20 @@ void release_char_motion_record(MotionSet *set) {
 }
 #endif
 
-/* The whole motion list of a set: 500 entries.
-   Both games. */
+/* Frees a 500-motion list.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void release_500_motion_tokens(u16 *anims) {
     release_motion_token_halfword_range(anims, 0, 0x1F4);
 }
 
 #ifdef VERSION_F2
-/* Lets go of the three sets (D_004BBA40, D_004B9AF0, D_004B7BA0) and the eight characters'.
-   File 2 only. */
+/* Lets go of the three shared motion sets (D_004BBA40, the player's D_004B9AF0, the shared D_004B7BA0) and the eight
+   characters', and marks the player's motions not loaded.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CharMotions_ReleaseAll(void) {
     s32 i;
 
@@ -794,8 +911,11 @@ void CharMotions_ReleaseAll(void) {
     gGame.playerMotionsLoaded = 0;
 }
 #else
-/* Lets go of the three sets (D_004BBA40, D_004B9AF0, D_004B7BA0).
-   File 1 only. */
+/* Lets go of the three shared motion sets (D_004BBA40, the player's D_004B9AF0, the shared D_004B7BA0) and marks the
+   player's motions not loaded.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void release_global_motion_stores(void) {
     release_char_motion_record(&D_004BBA40);
     release_char_motion_record(&D_004B9AF0);
@@ -806,13 +926,17 @@ void release_global_motion_stores(void) {
 
 #ifdef VERSION_F2
 /* Lets go of character i's motion set.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CharMotionSet_Release(s32 i) {
     release_char_motion_record(&gCharacterMotionSets[i]);
 }
 #else
-/* Releases the motion records of the eight character slots.
-   File 1 only. */
+/* Lets go of the eight characters' motion sets.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void release_char_motion_stores(void) {
     s32 i;
 
@@ -822,8 +946,10 @@ void release_char_motion_stores(void) {
 }
 #endif
 
-/* Releases the motion records of the ten extra motion slots.
-   Both games. */
+/* Lets go of the ten extra motion sets.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void release_extra_motion_stores(void) {
     s32 i;
 
@@ -832,8 +958,11 @@ void release_extra_motion_stores(void) {
     }
 }
 
-/* Drops the roster motion sets: a set whose motions nobody on the roster uses is freed, else only cleared.
-   Both games. */
+/* Lets go of the six enemy motion banks. A bank whose motions no motion slot holds is freed; else it is only cleared
+   (the slot still owns them). The extra motion banks are freed, and every enemy type is marked as having no bank.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void release_motion_store_pairs(void) {
     RosterMotions2 *set2;
     s32 i;
@@ -841,11 +970,13 @@ void release_motion_store_pairs(void) {
     RosterMotions *set;
 
     for (i = 0; i < 6; i++) {
+        /* Does any motion slot hold one of the bank's motions? */
         for (j = 0, set = &D_0048FDB0[i]; j < 1600; j++) {
             if (enemy_motion_is_cached(set->anims[j]) == 1) {
                 break;
             }
         }
+        /* No: free them; yes: only clear the bank. */
         if (j == 0x640) {
             release_all_motion_handles(set->anims);
         } else {
@@ -853,6 +984,7 @@ void release_motion_store_pairs(void) {
         }
         set->unk0 = 0;
         set->unk1 = 0;
+        /* The extra motions. */
         set2 = &D_0048E620[i];
         release_500_motion_tokens(set2->anims);
         set2->unk0 = 0;
@@ -863,9 +995,11 @@ void release_motion_store_pairs(void) {
     }
 }
 
-/* When the game state's msgPlaying is set: frees the motion of each of 16 entries of 0x11A0 bytes and the three roster
-   motion tables.
-   Both games. */
+/* While a message plays (msgPlaying): frees the motion of each of the 16 scene characters (0x11A0 bytes each) and the
+   three scene motion tables.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void release_scene_motion_resources(void) {
     s32 i;
     u8 *c;
@@ -893,17 +1027,21 @@ void release_scene_motion_resources(void) {
     }
 }
 
-/* Frees the 0x640 motions of an animation list.
-   Both games. */
+/* Frees a 0x640-motion list.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PAL-SERVER 0x001AA580 GUESS (confidence: high)
 void release_all_motion_handles(u16 *anims) {
     release_motion_token_halfword_range(anims, 0, 0x640);
 }
 
 #ifdef VERSION_F2
-/* Frees one end of a motion set: mode 1 the motions marked 0x8000 stay and the anims at the end go;
-   any other mode drops the marked ones and the anims from 5.
-   File 2 only. */
+/* Frees one part of a motion set. Mode 1: the motions at the end (usedBack) go, and only the index entries marked
+   0x8000 stay; any other mode: the motions from 5 (usedFront of them) go, and the marked entries are cleared.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void MotionSet_FreePart(MotionSet *set, u8 mode) {
     u32 i;
 
@@ -924,8 +1062,10 @@ void MotionSet_FreePart(MotionSet *set, u8 mode) {
     }
 }
 #else
-/* Clears the index and animation entries that one motion family (mode) uses in a motion set.
-   File 1 only. */
+/* Frees the motions and clears the index entries that motion family mode uses in a motion set (by D_00216910's ranges).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void release_char_motion_subranges(MotionSet *set, u8 mode) {
     memset(&set->index[D_00216910[mode].index], 0, D_00216910[mode].nindex * 2);
     release_motion_token_halfword_range(set->anims, D_00216910[mode].anim, D_00216910[mode].nanim);
@@ -933,16 +1073,26 @@ void release_char_motion_subranges(MotionSet *set, u8 mode) {
 #endif
 
 #ifdef VERSION_F2
-/* Releases one motion family's entries in the player's and the shared motion set.
-   File 2 only. */
+/* Frees one motion family in the player's and the shared motion set.
+   Name: worked out from what it does (first given by a fan's label list).
+
+   How the games differ: File 1 also frees it in the eight characters' sets (and family 0 with family 1).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void release_motion_resource_family(u8 mode) {
     MotionSet_FreePart(&D_004B9AF0, mode);
     MotionSet_FreePart(&D_004B7BA0, mode);
 }
 #else
-/* Releases one motion family's entries in the player's, the shared and the eight characters' motion sets (family 0
-   there too with family 1).
-   File 1 only. */
+/* Frees one motion family in the player's, the shared and the eight characters' motion sets; with family 1, also family
+   0 in the characters' sets.
+   Name: worked out from what it does (first given by a fan's label list).
+
+   How the games differ: File 2 frees it in the player's and the shared set only.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void release_motion_resource_family(u8 mode) {
     MotionSet *set;
     s32 i;
@@ -959,22 +1109,34 @@ void release_motion_resource_family(u8 mode) {
 }
 #endif
 
-/* Releases motion family 0 and clears its flag.
-   Both games. */
+/* Frees motion family 0 and marks the player's motions not loaded.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void release_motion_family0(void) {
     release_motion_resource_family(0);
     gGame.playerMotionsLoaded = 0;
 }
 
 #ifdef VERSION_F2
-/* Releases motion family 1 (File 2 has no family 2).
-   File 2 only. */
+/* Frees motion family 1.
+   Name: worked out from what it does (first given by a fan's label list).
+
+   How the games differ: File 1 also frees family 2; File 2 has none.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void release_motion_families_one_and_two(void) {
     release_motion_resource_family(1);
 }
 #else
-/* Releases motion families 1 and 2.
-   File 1 only. */
+/* Frees motion families 1 and 2.
+   Name: worked out from what it does (first given by a fan's label list).
+
+   How the games differ: File 2 has no family 2.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void release_motion_families_one_and_two(void) {
     release_motion_resource_family(1);
     release_motion_resource_family(2);
@@ -982,8 +1144,14 @@ void release_motion_families_one_and_two(void) {
 #endif
 
 #ifdef VERSION_F2
-/* Releases every motion family and the eight characters' motion sets, and clears the two shared sets' counts.
-   File 2 only. */
+/* Frees every motion family, clears the player's and the shared sets' counts, and lets go of the eight characters'
+   sets.
+   Name: worked out from what it does (first given by a fan's label list).
+
+   match: one chain across both sets gives the original's store order and widths.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void release_all_char_motion_families(void) {
     u32 i;
 
@@ -999,8 +1167,10 @@ void release_all_char_motion_families(void) {
     }
 }
 #else
-/* Releases every motion family and clears the counts of all motion sets.
-   File 1 only. */
+/* Frees every motion family and clears the counts of the player's, the shared and the eight characters' sets.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void release_all_char_motion_families(void) {
     u32 i;
 
@@ -1017,9 +1187,12 @@ void release_all_char_motion_families(void) {
 }
 #endif
 
-/* The model's materials, each given a material id; their textures by the model's own texture list
-   (tex) or by number from the texture base (gAssetKeyBase), else texture 0xFF0.
-   Both games. */
+/* Sets up a model's materials from its file: each gets a free material, its three colours and shine. Its texture comes
+   from the model's own texture list (tex), else by number from the asset key base; a texture not found uses texture
+   0xFF0.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PAL-SERVER 0x001D1740 GUESS (confidence: high)
 void load_model_materials(Slot1468 *m, void *model, s16 *tex) {
     FileMaterial *fm;
@@ -1027,12 +1200,14 @@ void load_model_materials(Slot1468 *m, void *model, s16 *tex) {
     u16 *id;
     s32 i;
 
+    /* For each material in the file: take a free one. */
     m->nids = plAMOGetMaterialNum(model);
     for (i = 0; i < m->nids; i++) {
         fm = plAMOGetMaterialData(model, i);
         id = &m->ids[i];
         *id = take_material_slot();
         mt = &gMaterials[*id];
+        /* A textured material: find its texture, then copy the colours. */
         if (fm->textured != 0) {
             s32 n = *(s32 *)plAMOGetTextureData(model, fm->tex);
 
@@ -1042,6 +1217,7 @@ void load_model_materials(Slot1468 *m, void *model, s16 *tex) {
                     mt->tex = rescache_lookup_current(0xFF0);
                 }
             } else {
+                /* Untextured: the colours only. */
                 mt->tex = rescache_lookup_by_index_array(tex, n);
             }
             mt->col2[0] = fm->col2[0];
@@ -1084,8 +1260,11 @@ void load_model_materials(Slot1468 *m, void *model, s16 *tex) {
     }
 }
 
-/* The model's parts: their materials (state commands 0x3A on), lighting blocks and packets.
-   Both games. */
+/* Sets up a model's parts from its file: each part's materials, its drawing settings and its packet group (the drawing
+   commands built from its mesh). In: mode, the packet layout (D_00218E30).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PAL-SERVER 0x001D1960 GUESS (confidence: high)
 void load_model_parts(Slot1468 *m, void *model, u8 mode) {
     u32 mark[2];
@@ -1100,6 +1279,7 @@ void load_model_parts(Slot1468 *m, void *model, u8 mode) {
     layout = &D_00218E30[mode];
     for (i = 0; i < m->nparts; i++) {
         off = i * sizeof(ModelPart);
+        /* The part's materials, set as drawing states 0x3A on. */
         PART_AT(m, off)->nmats = plAMOGetMaterialListNum(model, i);
         plAMOGetMaterialList(model, i, PART_AT(m, off)->mats);
         /* match: here the original adds the offset first */
@@ -1107,12 +1287,14 @@ void load_model_parts(Slot1468 *m, void *model, u8 mode) {
             flSetRenderState((j + 0x3A) & 0xFF,
                              (u32)&gMaterials[m->ids[((ModelPart *)(off + (s32)m->buf))->mats[j]]]);
         }
+        /* The part's drawing settings, when it has them (lit). */
         if (plAMOGetModelAttribute(light, model, i) >= 0) {
             write_part_render_commands(light, PART_AT(m, off));
             PART_AT(m, off)->lit = 1;
         } else {
             PART_AT(m, off)->lit = 0;
         }
+        /* Build the packet group from the mesh (in borrowed memory, given back after); -1 when there is none. */
         flGetFrame(mark);
         if (plAMOCreateClayFromImage(mesh, model, i) != 0) {
             PART_AT(m, off)->group = flCreateClayHandle(mesh, *layout);
@@ -1122,6 +1304,7 @@ void load_model_parts(Slot1468 *m, void *model, u8 mode) {
         } else {
             PART_AT(m, off)->group = -1;
         }
+        /* The part's bone list. */
         if (m->unk818 != NULL) {
             ModelFile_GetPartList((s16 *)(m->unk818 + i * 0x42), model, i);
         }
@@ -1129,16 +1312,19 @@ void load_model_parts(Slot1468 *m, void *model, u8 mode) {
     }
 }
 
-/* A part's render block (a mesh's 0x48 bytes, plAMOGetModelAttribute) as drawing state commands.
-   Both games. */
+/* Turns a part's drawing settings (0x48 bytes from the file, plAMOGetModelAttribute) into drawing states: material,
+   shine, fog, lighting, fade, texture scroll, scissor, culling and shader, and keeps a few in the part.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void write_part_render_commands(u32 *b, ModelPart *part) {
-    flSetRenderState(0x15, D_0023A0D0[b[1]]);
+    flSetRenderState(RS_MATERIAL_STATE, D_0023A0D0[b[1]]);
     if (D_0023A0D0[b[1]] == 2) {
-        flSetRenderState(2, D_00218EF0[b[2]]);
+        flSetRenderState(RS_SPECULAR, D_00218EF0[b[2]]);
         part->unk8D = 0;
         part->unk90 = b[5];
     } else {
-        flSetRenderState(2, 0);
+        flSetRenderState(RS_SPECULAR, 0);
         part->unk90 = 0;
         if (b[2] & 1) {
             part->unk8D = 1;
@@ -1146,22 +1332,22 @@ void write_part_render_commands(u32 *b, ModelPart *part) {
             part->unk8D = 0;
         }
     }
-    flSetRenderState(0x12, D_0023A0D8[b[8]]);
-    flSetRenderState(1, D_00218EC0[b[5]]);
-    flSetRenderState(0x66, D_0023A0E0[b[9]]);
-    flSetRenderState(0x62, D_0023A0E8[b[7]]);
-    flSetRenderState(0xC, D_0023A0F0[b[4]]);
-    flSetRenderState(0, D_00218F10[b[3]]);
+    flSetRenderState(RS_FOG_ON, D_0023A0D8[b[8]]);
+    flSetRenderState(RS_LIGHTING, D_00218EC0[b[5]]);
+    flSetRenderState(RS_FADE_ON, D_0023A0E0[b[9]]);
+    flSetRenderState(RS_UV_SCROLL, D_0023A0E8[b[7]]);
+    flSetRenderState(RS_SCISSOR, D_0023A0F0[b[4]]);
+    flSetRenderState(RS_CULL, D_00218F10[b[3]]);
     switch (b[10]) {
     case 6:
-        flSetRenderState(0x5D, 0x06000000);
+        flSetRenderState(RS_SHADER, 0x06000000);
         break;
     case 5:
-        flSetRenderState(0x5D, 0x05000000);
+        flSetRenderState(RS_SHADER, 0x05000000);
         break;
     default:
     case 0:
-        flSetRenderState(0x5D, 0);
+        flSetRenderState(RS_SHADER, 0);
         break;
     }
     part->unk89 = b[11];

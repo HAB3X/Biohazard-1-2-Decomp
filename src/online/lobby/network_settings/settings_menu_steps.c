@@ -8,6 +8,7 @@
    Games: Both games.
    Versions: Japanese (File 1's European disc has no online play, so it will not have this file). */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "ctrl.h"
 #include "ctrl_bits.h"
 #include "netwk_yn.h"
@@ -36,7 +37,8 @@
 
      0 SET_UP        get ready: clear our notes, load what the network needs, choose step 1 or 2
      1 READ_LIST     "please wait": read the settings files from the memory card       -> 5, 8 or 9
-     2 OFFER_STORED  look for the settings used last time and use them without asking  -> 6 or 8
+     2 OFFER_STORED  look for the settings used last time; no question, but it waits for  -> 6 or 8
+                     the confirm button before using them
      3 START_GUIDE   leave the game and start the disc's guide for making new settings (never comes back)
      5 LIST          the list of settings: the player moves, picks or cancels          -> 6, 3, 7 or 1
      6 DONE          a setting was chosen: close the screens and tell the caller
@@ -53,8 +55,9 @@
    What comes out. 0: the screens are still up, call again next frame. 1: a setting was chosen and it is the same as
    the one saved before. 2: a setting was chosen and it is a different one. -1: the player left without choosing, or
    an error closed the screens.
+   Name: worked out from what it does.
 
-   Games: File 1 JP/US + File 2 only.
+   Games: Both games.
    Versions: Japanese. The code is the same in both games, with no version switches. File 1's European disc has no
    online play, so it will not have this function. */
 s32 run_settings_screens(void) {
@@ -79,9 +82,9 @@ s32 run_settings_screens(void) {
         /* Fetch the saved proxy settings (a proxy is a go-between computer some connections must use). */
         yn_proxy_wk_load();
         /* The caller chose how to begin (set_yn_font's value). 0: show the list for the player to pick from, with
-           the fog colour set to black. Anything else: try the settings used last time first. */
+           the background colour set to black. Anything else: try the settings used last time first. */
         if (gNetSettingsStartMode == 0) {
-            flSetRenderState(0x14, 0xFF000000);     /* drawing setting 0x14 is the fog colour (lights.c) */
+            flSetRenderState(RS_BG_COLOR, 0xFF000000);     /* the background colour: black */
             gNetSettingsStep = NETSET_STEP_READ_LIST;
         } else {
             gNetSettingsStep = NETSET_STEP_OFFER_STORED;
@@ -150,7 +153,8 @@ s32 run_settings_screens(void) {
         gNetSettingsWork->timer++;
         switch (offer_stored_settings()) {
         case 1:
-            /* Found, and the player confirmed: finish (step 6) with nothing left drawn. */
+            /* Found, and the player pressed confirm (no question was asked): finish (step 6) with nothing left
+               drawn. */
             gNetSettingsStep = NETSET_STEP_DONE;
             gNetSettingsWork->step = 0;
             gNetSettingsWork->drawnParts = 0;

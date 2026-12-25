@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > kit_rsapublic.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (kit_rsapublic.c).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/kit_rsapublic.c
 /*
@@ -16,12 +18,21 @@
 
 extern B_KeyInfoType KIT_RSAPublic;
 
+/* Hands back the descriptor for a key given as an RSA public key (modulus and public exponent). (A key is put into a
+   key record, or read back from it, by naming one of these forms.) Out: 1.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int KI_RSAPublic(void **info)
 {
     *info = &KIT_RSAPublic;
     return 1;
 }
 
+/* Stores an RSA public key, its modulus and public exponent, in a key record. Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int KIT_RSAPublicAddInfo(void *ctx, void *header)
 {
     void *buf;
@@ -42,6 +53,10 @@ int KIT_RSAPublicAddInfo(void *ctx, void *header)
     return B_InfoCacheAddInfo(ctx, &KIT_RSAPublic, buf);
 }
 
+/* Gives the public half of a key record's RSA private key: its modulus and public exponent. Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int KIT_RSAPublicMakeInfo(void **out, void *key)
 {
     unsigned int *data;

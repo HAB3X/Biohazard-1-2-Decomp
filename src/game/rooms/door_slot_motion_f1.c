@@ -1,12 +1,17 @@
 /* FILE 1 ONLY | game > rooms > door_slot_motion_f1.c */
-/* Door slot motion, File 1.
+/* Doors that move as a character goes through them (File 1).
 
-   When a character goes through a door, the door's model slot gets a DoorSlot record and plays a short program of
-   moves: turn, slide sideways, lift or slide forward, each along a keyframed curve. The functions here do that:
-   - the start of a slot's program (a draft) and the hook File 2 starts it from (an empty function in File 1);
-   - the tasks that carry a move out frame by frame (the swinging task, the sliding task, and the draft that slides
-     along the model's own z), each asking for its sounds as the frames pass;
-   - the draft that sets a slot's pose from the first segment of its curve. */
+   When a character goes through a door, the door's model gets a "door slot" record and plays a short program of
+   moves: turn, slide sideways, lift or slide forward. Each move follows a curve: key values (an angle or a distance)
+   at set frames, with the value in between worked out each frame. A "task" is a small job the game runs once a
+   frame until it ends. The functions here:
+   - start a slot's program for a character (a draft), and the empty spot where File 2 starts one;
+   - the tasks that carry a move out frame by frame (swinging, sliding along the door's own z in a draft, sliding in
+     two moves), each playing its sounds as the frames pass;
+   - put a slot's model at the first part of its curve (a draft).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "character.h"
@@ -18,18 +23,26 @@
 #include "enums/condition.h"
 #include "enums/actor_type.h"
 
-/* match: a helper, not a plain sum: it gives the original's operand order
-   File 1 only. */
+/* Adds by to base. Written this way so it rebuilds the original exactly; the game plays the same. match: a helper,
+   not a plain sum: it gives the original's operand order.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline f32 Offset(f32 base, f32 by) {
     return base + by;
 }
 
 /* Claims the slot of the door model for the character going through it and starts the program the character's door
-   action asks for. It does nothing when the room's state bit for this door is set (what that bit means is not known)
+   action asks for. It does nothing when the room's state bit for this door is set (what that bit is for is not known)
    or when the slot is busy; a player takes a busy slot over when it is this machine's own player.
    @bug: a door action that no case lists leaves the slot's program as it was and the script then runs from it; the
    draft's switch has no default, as the original's seems not to (not checked in the assembly).
-   File 1 only. */
+
+   Written this way to show what the original does; it does not rebuild it yet (NON_MATCHING: one instruction more,
+   and the character, slot and model sit in other saved registers), so the game uses the original's own code.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #ifdef NON_MATCHING   /* 258 instructions against 257: character, slot and model are in s2, s0, s1, not s0, s1, s2 */
 void start_door_slot_program_for_character(Character *o, s8 model) {
     DoorSlot *slot;
@@ -109,14 +122,26 @@ void start_door_slot_program_for_character(Character *o, s8 model) {
 }
 #endif
 
-/* Does nothing in File 1; File 2 starts the program of the door's slot from the same place.
-   File 1 only. */
+/* Does nothing in File 1. The player's door step calls it as it opens a door (player_start_action_steps.c); File 2
+   starts the door slot's program from the same place.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Door_EmptySlotStartHook(Character *o, u8 model) {
 }
 
-/* Slides the door's model along its own z by the curve of the character's motion group, asking for the curve's sounds
-   as the frames pass; at the end the task lets go of the slot.
-   File 1 only. */
+/* A task that slides the door's model forwards (along its own z) by the curve the character's motion group picks,
+   playing the curve's sounds as the frames pass; at the end it lets go of the slot.
+
+   Pieces (t->step): 0 start at the first key, from the door's resting place, then on as 1; 1 each frame (twice on
+   half-rate play), move along the curve; 2 done: keep the door's new place (set 0 only), free the slot and the task.
+
+   Written this way to show what the original does; it does not rebuild it yet (NON_MATCHING: three instructions
+   fewer; the original stores two of the numbers and reads one by address), so the game uses the original's own
+   code.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #ifdef NON_MATCHING   /* 208 instructions against 211: the original stores local[1], [2] and reads step[2] by address */
 void task_slide_door_slot_along_z(DoorCurveTask *t) {
     s32 i;
@@ -184,12 +209,16 @@ void task_slide_door_slot_along_z(DoorCurveTask *t) {
 }
 #endif
 
-/* Swings the door's model about the vertical axis by the curve of the character's motion group, asking for the
-   curve's sounds as the frames pass. The swing ends when the last key passes or, for set 1, when the character's
-   status asks for it (bit 0x20000); the task then lets go of the slot. match: the character's motion group is read as
-   an unsigned byte; the rotation is built in a plain f32 array that is passed as a Mat44; the room's matrices are
-   read through a Room pointer in the last step.
-   File 1 only. */
+/* A task that swings the door's model about the up-down line by the curve the character's motion group picks,
+   playing the curve's sounds as the frames pass. The swing ends when the last key passes or, for set 1, when the
+   character's status asks for it (bit 0x20000); the task then lets go of the slot.
+
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the character's motion group
+   is read as an unsigned byte; the turn is built in a plain f32 array passed as a Mat44 (a 4x4 grid of numbers that
+   places a model); the room's matrices are read through a Room pointer in the last step.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void task_swing_door_slot(DoorCurveTask *t) {
     DoorSoundCue **schedules;
     DoorSoundCue *sounds;
@@ -268,11 +297,13 @@ void task_swing_door_slot(DoorCurveTask *t) {
     }
 }
 
-/* Sets a door slot's pose from the first segment of its curve at the slot's time, without stepping the slot: the model
-   slot's matrix is turned, slid or lifted by the curve's value, as the slot's mode says.
-   File 1 only. */
+/* Puts a door slot's model where the first part of its curve puts it at the slot's time, without moving the slot on:
+   the model is turned, slid or lifted by the curve's value, as the slot's mode says.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #ifdef NON_MATCHING   /* 206 instructions against 192: the original unrolls the matrix copies (try 8-byte moves) */
-void Door_PlaceModelByFirstKeys(DoorSlot *t) {
+void set_door_slot_pose_from_first_key(DoorSlot *t) {
     DoorCurveKey *key;
     f32 v;
     Mat44 rot;
@@ -328,12 +359,15 @@ void Door_PlaceModelByFirstKeys(DoorSlot *t) {
 }
 #endif
 
-/* Slides the door's model along x by a keyframed curve (the second pair of the move lists), tells the task that started
-   it when each part is done, and lets go of the slot at the end. File 1's sliding doors play sounds 0x19 and 0x1A at
-   the start and between the two parts.
-   File 1 only. */
+/* A task that slides the door's model sideways (along x) by a curve (the second pair of the move lists), tells the
+   task that started it when each part is done, and lets go of the slot at the end. File 1's sliding doors play
+   sounds 0x19 and 0x1A at the start and between the two parts.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void task_slide_door_slot_in_two_moves(DoorSlideTask *t) {
-    /* match: i is an s8; the three pointers keep the addresses of local[2], local[1] and step[2] in registers. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: i is an s8; the three
+       pointers keep the addresses of local[2], local[1] and step[2] in registers. */
     s8 i;
     Room *matrices = &D_00470090;
     DoorCurveKey *key;

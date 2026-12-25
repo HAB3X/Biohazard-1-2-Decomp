@@ -1,7 +1,32 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | game > partner ai > fighting_plans.c */
-/* SINGLE.BIN, the computer-controlled partner: the fight as a whole. By its character, its health and what it has in
-   hand it follows one of several plans; each waits for a chance, picks the next kind of attack, or breaks off. */
+/* SINGLE.BIN, the computer-controlled partners offline: how a partner fights. Goal 5 (fight, choosing_a_goal.c)
+   runs Partner_RunFightThink every frame. You see the partner walk to a spot facing the enemy, draw its weapon, then
+   shoot, swing, keep its distance or back off.
+
+   How it picks a plan: the plan table D_00839BA0 has 4 plans for each of the 7 enemy classes (D_00839AB0 gives each
+   enemy kind its class). The column is the partner's risk class: Partner_ScoreRisk adds up its health, virus, bleeding,
+   poison and the item in hand; Partner_RiskClass compares that with its character's three thresholds: 0 strong,
+   1 middle, 2 weak, 3 (a score of 200 or more, or below 0) the fallback plan, which only keeps its distance.
+     class 0: run_policy_cat0_bucket0, _bucket1, _bucket2      class 1: run_policy_cat1_bucket0, _bucket1, _random
+     class 2: cat1_bucket0, run_policy_cat2_bucket1, cat1_random   class 3: run_policy_cat3_bucket0 three times
+     class 4: cat1_bucket0, cat2_bucket1, cat1_random           class 5: run_policy_cat5_bucket0, _bucket1, _bucket2
+     class 6: run_policy_cat6_bucket0, _bucket1, _bucket2       column 3 of every class: run_policy_fallback_bucket3
+
+   A plan has pieces (thinkStep[1]). Piece 1 chooses a task and its moving reason (moveReason: which table the fight's
+   moving step, Partner_RunMoveReason, runs); the task's number is the piece the plan goes to next:
+     50 (reason 1) attack (class 0 plans: only with the enemy in its weapon's reach, else task 200)
+     60 (reason 6) with nothing usable in hand            100 (reason 5) while the player is in action 5
+     150, 160 (reason 4) and 210 (reason 2): when the enemy's set has bit 2 (select_flag_policy_task's chances)
+     200 (reason 2) move about: the usual task when nothing else is chosen
+   Some plans use 51 to 53 for other attacks. A task ends when its step function returns 1; the plan, and with it the
+   goal, then ends and the partner chooses again.
+
+   Times are in frames at 60 a second; at half rate (gOptions.halfRate, 30 a second) the code halves them, so for
+   example 600 or 300 frames is 10 seconds.
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "partner_ai.h"
 #include "game_partner_ai_decls.h"
 #include "fighting_plans_decls.h"
@@ -13,6 +38,7 @@
 #define PARTNER_STATUS_200 0x200
 #endif
 
+/* Partner_ScoreRisk's points by health level (0 to 3) and by virus level (0 to 3). */
 s32 D_00839AF0[4] = { 50, 30, 0, -30 };
 s32 D_00839B00[4] = { 10, 0, -10, -20 };
 extern void (*D_00839BA0[])(DrawObjFull *obj);
@@ -20,13 +46,13 @@ void snapshot_single_actor_policy_item_status(DrawObjFull *obj);
 s32 Partner_ScoreRisk(DrawObjFull *obj);
 s32 Partner_RiskClass(DrawObjFull *obj, u32 n);
 
-/* While the leader is in action 5, sometimes (by the character's odds) start step 5 with a 100-frame timer.
-   File 1 only. */
 #ifdef VERSION_F2
 
-/* Picks task 5 for the actor with a 30% chance when the first player is in action 5 and the danger table or the
-   held-item test allows it; returns 1 if it did.
-   File 2 only. */
+/* A fight plan's task chooser: while the player is in action 5, picks task 100 (moving reason 5) by a 30% chance,
+   when D_007F1EB9's byte for the partner's inDanger level is set or the player's ad-lib 5 is still in force. Returns
+   1 when it picked. Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 select_single_reference_state_five_task(DrawObjFull *obj) {
     f32 chance;
     s32 held;
@@ -48,9 +74,11 @@ s32 select_single_reference_state_five_task(DrawObjFull *obj) {
     return 0;
 }
 #else
-/* Picks task 5 for the actor with a 30% chance when the first player is in action 5 and the danger table or the
-   held-item test allows it; returns 1 if it did.
-   File 1 only. */
+/* A fight plan's task chooser: while the player is in action 5, picks task 100 (moving reason 5) by the plan's
+   percent chance (D_0083952C, by plan). Returns 1 when it picked. Name: worked out from what it does.
+   How the games differ: File 2 uses a fixed 30% (above).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 select_single_reference_state_five_task(DrawObjFull *obj) {
     if (gPlayers[0].act[0] != 5) {
         return 0;
@@ -64,9 +92,13 @@ s32 select_single_reference_state_five_task(DrawObjFull *obj) {
 }
 #endif
 
-/* 0 in actions 0x1A, 0xA, 0x27, 6, 0x31 or with flag 0x10000; 1 when poisoned (8), in action 0x3B, when unk1080
-   is 1, unk108A is set or status 0x200; else 0 while unk1070 runs, and otherwise whether busy is 0.
-   Both games. */
+/* Whether a fight task may stop now. 0 (not yet) in motion kinds 0x1A, 0xA (at a door), 0x27, 6 or 0x31, or with
+   flag 0x10000. 1 (stop) when the partner is dying (status bit 8), down (0x3B), offered an item (unk1080), when
+   timer unk108A runs or with status bit 0x200 (File 2 0x400, and its request at 0x10B4). Otherwise 0 while holdTimer
+   runs, then 1 when `busy` is 0.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Partner_IsReadyToAct(DrawObjFull *obj, s32 busy) {
     u8 a = obj->motionKind;
 
@@ -118,11 +150,23 @@ s32 Partner_IsReadyToAct(DrawObjFull *obj, s32 busy) {
     return busy == 0;
 }
 
-/* Whether any of the conditions mask asks about holds, so the partner's step should stop; 1 too
-   when it watches no character. Mask 0x200000 counts the step's frames down.
-   Both games. */
+/* Whether a fight task should stop: 1 when any event the mask asks about has happened, or when the partner watches
+   no enemy. Each task passes its own mask (the hex number in its name). Mask bits:
+     4 its status bit 0x200 (File 2 0x400); 8 it went into danger; 0x10 it came out of danger; 0x20 it is dying;
+     0x40 and 0x10000 it is bleeding; 0x80 its poison timer reached 1;
+     0x100, 0x200, 0x400, 0x800 the player: status bit 0x200, went into danger, bleeding, dying; 0x1000 any of those;
+     0x2000 the item in hand changed rank; 0x4000 the item in hand is empty; 0x8000 it had an item and now has none;
+     0x20000, 0x40000, 0x80000 the enemy's set has bit 1 (dead), 0x10 or 2 (0x80000 not in moving reason 4);
+     0x100000, 0x400000, 0x800000 goal stops 1, 0x20, 0x40 (test_single_actor_goal_interruption_mask);
+     0x200000 counts stepLimit down one frame and stops when it reaches 0;
+     0x1000000 the player left action 5; 0x2000000 offered an item; 0x4000000 timer unk108A (File 2: or 0x10B4);
+     0x8000000 it is down (motion kind 0x3B).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Partner_ShouldEndFightStep(DrawObjFull *obj, u32 mask) {
-    /* match: item (mask 0x4000) read into an s32, then masked again, as the original does. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. Code note: item (mask
+       0x4000) read into an s32, then masked again, as the original does. */
     s32 r = 0;
     DrawObjFull *p = obj->watched;
     s32 item;
@@ -240,8 +284,11 @@ s32 Partner_ShouldEndFightStep(DrawObjFull *obj, u32 mask) {
     return r;
 }
 
-/* Picks the partner's next step by its character's odds, when the character it watches allows it.
-   Both games. */
+/* A fight plan's task chooser, only while the watched enemy's set has bit 2: by the plan's percent chances
+   (D_00839500), task 210 (reason 2), else task 150 or 160 (reason 4), else 210. Returns 1 when it picked.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 select_flag_policy_task(DrawObjFull *obj) {
     PartnerPlan *p = &D_00839500[obj->unk103E];
     f32 r;
@@ -268,9 +315,11 @@ s32 select_flag_policy_task(DrawObjFull *obj) {
     return 1;
 }
 
-/* Unless it holds a loaded weapon that needs loading and the watched character is within reach: when the partner
-   stands more than 50 above that character, thinking step 2 for 200 frames.
-   Both games. */
+/* A fight plan's last task chooser (class 6 plans): when the partner stands more than 50 game units above the
+   enemy, task 200 (reason 2, move about). Not while it holds a weapon with ammunition left (weapon flag 0x10) and
+   the enemy is in its reach. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void select_vertical_fallback_task(DrawObjFull *obj) {
     DrawObjFull *t = obj->watched;
     s32 item = obj->handItem;
@@ -285,18 +334,26 @@ void select_vertical_fallback_task(DrawObjFull *obj) {
     }
 }
 
-/* Moving step: in our room, goes to the nearest enemy-watching place (choose_weighted_admitted_room_node), draws
-   (movement 0xE), then picks the thinking step D_00839BA0[unk103E] by its character and
-   Partner_ScoreRisk's count. Outside it, gives up when unk1044 runs out. 1 when
-   Partner_ServiceInventoryEvents
-   takes over.
-   Both games. */
+/* Goal 5's thinking step: the fight. Runs every frame while the partner fights.
+   Step map (thinkStep[0]):
+     0 start: pick a place in the room to walk to and the most dangerous enemy to watch; give up with neither
+     1 sort its items first (inventory events 0xE); stop here if that started something
+     2 choose the plan: the enemy's class and its own risk class (see the file top)
+     3 run the plan every frame until it ends
+     4 (File 2) after func_007E3A20 found something: wait for condition 0x17, set timer 0x106E to a random 180 to
+       599 frames and end
+   In a room off screen it waits out stepFrames, then ends the goal. Returns 1 when its items took over this frame.
+   Name: worked out from what it does.
+   How the games differ: File 2 adds step 4.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Partner_RunFightThink(DrawObjFull *obj) {
     f32 pos[4];
     DrawObjFull *p;
     s32 place;
     s32 n;
 
+    /* Off screen: wait, then end the goal. */
     if (obj->room != gOptionsRoom[0]) {
         if (obj->stepFrames != 0) {
             obj->stepFrames--;
@@ -333,6 +390,7 @@ s32 Partner_RunFightThink(DrawObjFull *obj) {
             obj->thinkStep[0] = 0xFF;
             break;
         }
+        /* No dangerous enemy in view: nothing to fight. */
         if ((u8)obj->dangerEnemy == 0xFF) {
             obj->thinkStep[0] = 0xFF;
             break;
@@ -343,15 +401,15 @@ s32 Partner_RunFightThink(DrawObjFull *obj) {
         obj->watched = (DrawObjFull *)&gEnemyPool[(u8)obj->dangerEnemy];
 #endif
         obj->unk104C[4] = obj->dangerNear;
-        /* fallthrough */
-    case 1:
+        /* no break: the next piece runs at once, in the same frame */
+    case 1: /* step 1: sort its items */
         obj->thinkStep[0]++;
         obj->inventoryEvents = 0xE;
         if (Partner_ServiceInventoryEvents(obj)) {
             obj->aiFlags |= 8;
             break;
         }
-        /* fallthrough */
+        /* no break: the next piece runs at once, in the same frame */
     case 2:
         obj->thinkStep[0]++;
         p = obj->watched;
@@ -362,6 +420,7 @@ s32 Partner_RunFightThink(DrawObjFull *obj) {
             break;
         }
 #endif
+        /* The plan's row is the enemy's class, its column the risk class. */
         n = Partner_ScoreRisk(obj);
         obj->unk103C[0] = D_00839AB0[p->kind];
         obj->unk103C[1] = Partner_RiskClass(obj, n);
@@ -399,6 +458,7 @@ s32 Partner_RunFightThink(DrawObjFull *obj) {
         obj->moveReason = 0;
         return 1;
     }
+    /* 0xFF: the fight is over; stop moving and choose again. */
     if (obj->thinkStep[0] == 0xFF) {
         obj->thinkStep[0] = 0;
         obj->moveReason = 0;
@@ -411,16 +471,21 @@ s32 Partner_RunFightThink(DrawObjFull *obj) {
     return 0;
 }
 
-/* As run_policy_cat0_bucket1, but by the weapon in hand (unkCA8): step 0xC8 unless it is one of the weapons flagged
-   0x10 whose item still has some left.
-   Both games. */
+/* A fight plan (D_00839BA0: enemy class 0, strong). Piece 1 chooses the task with, in order: the held-item test
+   (task 200 when Partner_ClassifyHeldItem gives 2), task 100 (player in action 5), select_flag_policy_task,
+   select_policy_task_random, else task 200 unless it holds a weapon with flag 0x10 whose item count is not 0. The
+   task's piece then runs every frame until the task ends, and the plan ends with it. Task 50 attacks in reach; 60
+   and 100 run the same steps in every plan; 150, 160, 200, 210 move about (run_nested_alt_task2_random).
+   Name: worked out from what it does (the plan's class and column).
+   Games: Both games.
+   Versions: Japanese. */
 void run_policy_cat0_bucket0(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
         obj->thinkStep[1]++;
         obj->thinkStep[2] = 0;
         obj->thinkStep[3] = 0;
-    case 1:
+    case 1: /* piece 1: choose the task */
         if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)
                 && !select_flag_policy_task(obj) && !select_policy_task_random(obj, 0)) {
             if (!(gWeapons[(u16)obj->weaponKind].flags & 0x10)) {
@@ -432,25 +497,25 @@ void run_policy_cat0_bucket0(DrawObjFull *obj) {
             }
         }
         break;
-    case 0x32:
+    case 0x32: /* task 50 */
         if (run_nested_cond1_0ef01004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x3C:
+    case 0x3C: /* task 60 */
         if (run_nested_cond22_0efbd004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x64:
+    case 0x64: /* task 100 */
         if (run_nested_cond13_0feee004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0xC8:
-    case 0xD2:
-    case 0x96:
-    case 0xA0:
+    case 0xC8: /* task 200 */
+    case 0xD2: /* task 210 */
+    case 0x96: /* task 150 */
+    case 0xA0: /* task 160 */
         if (run_nested_alt_task2_random(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
@@ -465,15 +530,21 @@ void run_policy_cat0_bucket0(DrawObjFull *obj) {
     }
 }
 
-/* Thinking step: idle until something starts it; when free and empty handed, step 0xC8.
-   Both games. */
+/* A fight plan (D_00839BA0: enemy class 0, middle). Piece 1 chooses the task with, in order: the held-item test
+   (task 200 when Partner_ClassifyHeldItem gives 2), task 100 (player in action 5), select_flag_policy_task,
+   select_policy_task_random, else task 200 with nothing in hand. The task's piece then runs every frame until the
+   task ends, and the plan ends with it. Task 50 attacks in reach; 60 and 100 run the same steps in every plan; 150,
+   160, 200, 210 move about (run_nested_alt_task2_random).
+   Name: worked out from what it does (the plan's class and column).
+   Games: Both games.
+   Versions: Japanese. */
 void run_policy_cat0_bucket1(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
         obj->thinkStep[1]++;
         obj->thinkStep[2] = 0;
         obj->thinkStep[3] = 0;
-    case 1:
+    case 1: /* piece 1: choose the task */
         if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)
                 && !select_flag_policy_task(obj) && !select_policy_task_random(obj, 0) &&
             obj->handItem == 0) {
@@ -481,25 +552,25 @@ void run_policy_cat0_bucket1(DrawObjFull *obj) {
             obj->thinkStep[1] = 0xC8;
         }
         break;
-    case 0x32:
+    case 0x32: /* task 50 */
         if (run_nested_cond1_0ef01004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x3C:
+    case 0x3C: /* task 60 */
         if (run_nested_cond22_0efbd004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x64:
+    case 0x64: /* task 100 */
         if (run_nested_cond13_0feee004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0xC8:
-    case 0xD2:
-    case 0x96:
-    case 0xA0:
+    case 0xC8: /* task 200 */
+    case 0xD2: /* task 210 */
+    case 0x96: /* task 150 */
+    case 0xA0: /* task 160 */
         if (run_nested_alt_task2_random(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
@@ -514,15 +585,19 @@ void run_policy_cat0_bucket1(DrawObjFull *obj) {
     }
 }
 
-/* The same as run_policy_cat0_bucket1.
-   Both games. */
+/* A fight plan (D_00839BA0: enemy class 0, weak). Piece 1 chooses the task with, in order: as
+   run_policy_cat0_bucket1. The task's piece then runs every frame until the task ends, and the plan ends with it.
+   Task 50 attacks in reach; 60 and 100 run the same steps in every plan; 150, 160, 200, 210 move about.
+   Name: worked out from what it does (the plan's class and column).
+   Games: Both games.
+   Versions: Japanese. */
 void run_policy_cat0_bucket2(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
         obj->thinkStep[1]++;
         obj->thinkStep[2] = 0;
         obj->thinkStep[3] = 0;
-    case 1:
+    case 1: /* piece 1: choose the task */
         if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)
                 && !select_flag_policy_task(obj) && !select_policy_task_random(obj, 0) &&
             obj->handItem == 0) {
@@ -530,25 +605,25 @@ void run_policy_cat0_bucket2(DrawObjFull *obj) {
             obj->thinkStep[1] = 0xC8;
         }
         break;
-    case 0x32:
+    case 0x32: /* task 50 */
         if (run_nested_cond1_0ef01004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x3C:
+    case 0x3C: /* task 60 */
         if (run_nested_cond22_0efbd004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x64:
+    case 0x64: /* task 100 */
         if (run_nested_cond13_0feee004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0xC8:
-    case 0xD2:
-    case 0x96:
-    case 0xA0:
+    case 0xC8: /* task 200 */
+    case 0xD2: /* task 210 */
+    case 0x96: /* task 150 */
+    case 0xA0: /* task 160 */
         if (run_nested_alt_task2_random(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
@@ -563,47 +638,53 @@ void run_policy_cat0_bucket2(DrawObjFull *obj) {
     }
 }
 
-/* Thinking step: idle (select_policy_task_random mode 1), then the sub-steps by state.
-   Both games. */
+/* A fight plan (D_00839BA0: enemy classes 1, 2 and 4, strong). Piece 1 chooses the task with, in order: the
+   held-item test, task 100, select_flag_policy_task, else select_policy_task_random (by the enemy's facing). The
+   task's piece then runs every frame until the task ends, and the plan ends with it. Task 50 by
+   run_nested_cond6_0efbd004; 60 and 100 run the same steps in every plan; 150 and 160 their own steps, 200 and 210
+   move about (run_nested_alt_task1_random).
+   Name: worked out from what it does (the plan's class and column).
+   Games: Both games.
+   Versions: Japanese. */
 void run_policy_cat1_bucket0(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
         obj->thinkStep[1]++;
         obj->thinkStep[2] = 0;
         obj->thinkStep[3] = 0;
-    case 1:
+    case 1: /* piece 1: choose the task */
         if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)
                 && !select_flag_policy_task(obj)) {
             select_policy_task_random(obj, 1);
         }
         break;
-    case 0x32:
+    case 0x32: /* task 50 */
         if (run_nested_cond6_0efbd004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x3C:
+    case 0x3C: /* task 60 */
         if (run_nested_cond22_0efbd004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x64:
+    case 0x64: /* task 100 */
         if (run_nested_cond13_0feee004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x96:
+    case 0x96: /* task 150 */
         if (run_nested_cond6_0ef3d004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0xA0:
+    case 0xA0: /* task 160 */
         if (run_nested_cond2_0ef3d004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0xC8:
-    case 0xD2:
+    case 0xC8: /* task 200 */
+    case 0xD2: /* task 210 */
         if (run_nested_alt_task1_random(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
@@ -618,47 +699,52 @@ void run_policy_cat1_bucket0(DrawObjFull *obj) {
     }
 }
 
-/* The same with another state 0x32.
-   Both games. */
+/* A fight plan (D_00839BA0: enemy class 1, middle). Piece 1 chooses the task with, in order: as
+   run_policy_cat1_bucket0. The task's piece then runs every frame until the task ends, and the plan ends with it.
+   Task 50 by run_nested_cond6_0efff004; 60 and 100 run the same steps in every plan; 150 and 160 their own steps,
+   200 and 210 move about.
+   Name: worked out from what it does (the plan's class and column).
+   Games: Both games.
+   Versions: Japanese. */
 void run_policy_cat1_bucket1(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
         obj->thinkStep[1]++;
         obj->thinkStep[2] = 0;
         obj->thinkStep[3] = 0;
-    case 1:
+    case 1: /* piece 1: choose the task */
         if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)
                 && !select_flag_policy_task(obj)) {
             select_policy_task_random(obj, 1);
         }
         break;
-    case 0x32:
+    case 0x32: /* task 50 */
         if (run_nested_cond6_0efff004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x3C:
+    case 0x3C: /* task 60 */
         if (run_nested_cond22_0efbd004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x64:
+    case 0x64: /* task 100 */
         if (run_nested_cond13_0feee004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0xC8:
-    case 0xD2:
+    case 0xC8: /* task 200 */
+    case 0xD2: /* task 210 */
         if (run_nested_alt_task1_random(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x96:
+    case 0x96: /* task 150 */
         if (run_nested_cond6_0ef3d004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0xA0:
+    case 0xA0: /* task 160 */
         if (run_nested_cond2_0ef3d004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
@@ -673,8 +759,13 @@ void run_policy_cat1_bucket1(DrawObjFull *obj) {
     }
 }
 
-/* The same, timed: states 0x32/0x96/0xA0 pick 0x33 or 0x34 at random.
-   Both games. */
+/* A fight plan (D_00839BA0: enemy classes 1, 2 and 4, weak). Piece 1 chooses the task with, in order: the held-item
+   test, task 100, else select_policy_task_random (by the enemy's facing); it holds 180 frames first. The task's
+   piece then runs every frame until the task ends, and the plan ends with it. Task 50 becomes 51 or 52 at random
+   (also from 150 and 160); 60 and 100 run the same steps in every plan; 200 and 210 move about.
+   Name: worked out from what it does (the plan's class and column).
+   Games: Both games.
+   Versions: Japanese. */
 void run_policy_cat1_random(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
@@ -683,42 +774,42 @@ void run_policy_cat1_random(DrawObjFull *obj) {
         obj->thinkStep[3] = 0;
         obj->holdTimer = gOptions.halfRate ? 0x5A : 0xB4;
         obj->stepLimit = gOptions.halfRate ? 0x7FFF : 0xFFFF;
-    case 1:
+    case 1: /* piece 1: choose the task */
         if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)) {
             select_policy_task_random(obj, 1);
         }
         break;
-    case 0x32:
-    case 0x96:
-    case 0xA0:
+    case 0x32: /* task 50 */
+    case 0x96: /* task 150 */
+    case 0xA0: /* task 160 */
         if ((random_number(1) & 0xFFFF) % 3 == 0) {
             obj->thinkStep[1] = 0x33;
         } else {
             obj->thinkStep[1] = 0x34;
         }
         break;
-    case 0x33:
+    case 0x33: /* task 51 */
         if (run_nested_cond6_0efff004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x34:
+    case 0x34: /* task 52 */
         if (run_nested_cond10_0ef31004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x3C:
+    case 0x3C: /* task 60 */
         if (run_nested_cond22_0efbd004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x64:
+    case 0x64: /* task 100 */
         if (run_nested_cond13_0feee004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0xC8:
-    case 0xD2:
+    case 0xC8: /* task 200 */
+    case 0xD2: /* task 210 */
         if (run_nested_alt_task1_random(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
@@ -733,8 +824,11 @@ void run_policy_cat1_random(DrawObjFull *obj) {
     }
 }
 
-/* Thinking step: timed; goes straight to step 0xC8 when select_single_reference_state_five_task lets it.
-   Both games. */
+/* The fallback fight plan, column 3 of every enemy class (risk score 200 or more, or below 0). Piece 1: task 100
+   when the player is in action 5, else task 200 (move about); it holds 180 frames first and has no time limit.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void run_policy_fallback_bucket3(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
@@ -743,28 +837,28 @@ void run_policy_fallback_bucket3(DrawObjFull *obj) {
         obj->thinkStep[3] = 0;
         obj->holdTimer = gOptions.halfRate ? 0x5A : 0xB4;
         obj->stepLimit = gOptions.halfRate ? 0x7FFF : 0xFFFF;
-    case 1:
+    case 1: /* piece 1: choose the task */
         if (!select_single_reference_state_five_task(obj)) {
             obj->moveReason = 2;
             obj->thinkStep[1] = 0xC8;
         }
         break;
-    case 0x32:
-    case 0x96:
-    case 0xA0:
+    case 0x32: /* task 50 */
+    case 0x96: /* task 150 */
+    case 0xA0: /* task 160 */
         break;
-    case 0x3C:
+    case 0x3C: /* task 60 */
         if (run_nested_cond22_0efbd004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x64:
+    case 0x64: /* task 100 */
         if (run_nested_cond13_0feee004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0xC8:
-    case 0xD2:
+    case 0xC8: /* task 200 */
+    case 0xD2: /* task 210 */
         if (run_nested_alt_task1_random(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
@@ -779,15 +873,22 @@ void run_policy_fallback_bucket3(DrawObjFull *obj) {
     }
 }
 
-/* Thinking step: when Enemy_IsInterestedInPlayerTarget lets it at the watched character, step 0xC8.
-   Both games. */
+/* A fight plan (D_00839BA0: enemy classes 2 and 4, middle). Piece 1 chooses the task with, in order: the held-item
+   test (task 200 when Partner_ClassifyHeldItem gives 2), task 100 (player in action 5), select_flag_policy_task,
+   select_policy_task_random, else task 200 when Enemy_IsInterestedInPlayerTarget says the enemy is after the
+   partner and the enemy is in the near danger band. The task's piece then runs every frame until the task ends, and
+   the plan ends with it. Task 50 by run_nested_cond6_0efff004; 60 and 100 run the same steps in every plan; 150 and
+   160 their own steps, 200 and 210 move about.
+   Name: worked out from what it does (the plan's class and column).
+   Games: Both games.
+   Versions: Japanese. */
 void run_policy_cat2_bucket1(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
         obj->thinkStep[1]++;
         obj->thinkStep[2] = 0;
         obj->thinkStep[3] = 0;
-    case 1:
+    case 1: /* piece 1: choose the task */
         if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)
                 && !select_flag_policy_task(obj) && !select_policy_task_random(obj, 1) &&
             Enemy_IsInterestedInPlayerTarget(obj,
@@ -796,33 +897,33 @@ void run_policy_cat2_bucket1(DrawObjFull *obj) {
             obj->thinkStep[1] = 0xC8;
         }
         break;
-    case 0x32:
+    case 0x32: /* task 50 */
         if (run_nested_cond6_0efff004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x3C:
+    case 0x3C: /* task 60 */
         if (run_nested_cond22_0efbd004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x64:
+    case 0x64: /* task 100 */
         if (run_nested_cond13_0feee004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0xC8:
-    case 0xD2:
+    case 0xC8: /* task 200 */
+    case 0xD2: /* task 210 */
         if (run_nested_alt_task1_random(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x96:
+    case 0x96: /* task 150 */
         if (run_nested_cond6_0ef3d004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0xA0:
+    case 0xA0: /* task 160 */
         if (run_nested_cond2_0ef3d004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
@@ -837,47 +938,53 @@ void run_policy_cat2_bucket1(DrawObjFull *obj) {
     }
 }
 
-/* Thinking step: idle (mode 0), state 0x32 by run_nested_random_cond12_16.
-   Both games. */
+/* A fight plan (D_00839BA0: enemy class 3, strong, middle and weak). Piece 1 chooses the task with, in order: the
+   held-item test (task 200 when Partner_ClassifyHeldItem gives 2), task 100 (player in action 5),
+   select_flag_policy_task, select_policy_task_random. The task's piece then runs every frame until the task ends,
+   and the plan ends with it. Task 50 by run_nested_random_cond12_16; 60 and 100 run the same steps in every plan;
+   150 and 160 their own steps, 200 and 210 move about.
+   Name: worked out from what it does (the plan's class and column).
+   Games: Both games.
+   Versions: Japanese. */
 void run_policy_cat3_bucket0(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
         obj->thinkStep[1]++;
         obj->thinkStep[2] = 0;
         obj->thinkStep[3] = 0;
-    case 1:
+    case 1: /* piece 1: choose the task */
         if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)
                 && !select_flag_policy_task(obj)) {
             select_policy_task_random(obj, 0);
         }
         break;
-    case 0x32:
+    case 0x32: /* task 50 */
         if (run_nested_random_cond12_16(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x3C:
+    case 0x3C: /* task 60 */
         if (run_nested_cond22_0efbd004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x64:
+    case 0x64: /* task 100 */
         if (run_nested_cond13_0feee004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0xC8:
-    case 0xD2:
+    case 0xC8: /* task 200 */
+    case 0xD2: /* task 210 */
         if (run_nested_alt_task1_random(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x96:
+    case 0x96: /* task 150 */
         if (run_nested_cond6_0ef3d004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0xA0:
+    case 0xA0: /* task 160 */
         if (run_nested_cond2_0ef3d004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
@@ -892,39 +999,45 @@ void run_policy_cat3_bucket0(DrawObjFull *obj) {
     }
 }
 
-/* Thinking step: idle (mode 0), the attack states by run_nested_target_relation_conds.
-   Both games. */
+/* A fight plan (D_00839BA0: enemy class 5, strong). Piece 1 chooses the task with, in order: the held-item test
+   (task 200 when Partner_ClassifyHeldItem gives 2), task 100 (player in action 5), select_flag_policy_task,
+   select_policy_task_random. The task's piece then runs every frame until the task ends, and the plan ends with it.
+   Task 50 by run_nested_target_relation_conds (150 and 160 too); 60 and 100 run the same steps in every plan; 200
+   and 210 move about.
+   Name: worked out from what it does (the plan's class and column).
+   Games: Both games.
+   Versions: Japanese. */
 void run_policy_cat5_bucket0(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
         obj->thinkStep[1]++;
         obj->thinkStep[2] = 0;
         obj->thinkStep[3] = 0;
-    case 1:
+    case 1: /* piece 1: choose the task */
         if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)
                 && !select_flag_policy_task(obj)) {
             select_policy_task_random(obj, 0);
         }
         break;
-    case 0x32:
-    case 0x96:
-    case 0xA0:
+    case 0x32: /* task 50 */
+    case 0x96: /* task 150 */
+    case 0xA0: /* task 160 */
         if (run_nested_target_relation_conds(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x3C:
+    case 0x3C: /* task 60 */
         if (run_nested_cond22_0efbd004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x64:
+    case 0x64: /* task 100 */
         if (run_nested_cond13_0feee004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0xC8:
-    case 0xD2:
+    case 0xC8: /* task 200 */
+    case 0xD2: /* task 210 */
         if (run_nested_alt_task1_random(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
@@ -939,39 +1052,44 @@ void run_policy_cat5_bucket0(DrawObjFull *obj) {
     }
 }
 
-/* The same as run_policy_cat5_bucket0.
-   Both games. */
+/* A fight plan (D_00839BA0: enemy class 5, middle). Piece 1 chooses the task with, in order: as
+   run_policy_cat5_bucket0. The task's piece then runs every frame until the task ends, and the plan ends with it.
+   Task 50 by run_nested_target_relation_conds (150 and 160 too); 60 and 100 run the same steps in every plan; 200
+   and 210 move about.
+   Name: worked out from what it does (the plan's class and column).
+   Games: Both games.
+   Versions: Japanese. */
 void run_policy_cat5_bucket1(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
         obj->thinkStep[1]++;
         obj->thinkStep[2] = 0;
         obj->thinkStep[3] = 0;
-    case 1:
+    case 1: /* piece 1: choose the task */
         if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)
                 && !select_flag_policy_task(obj)) {
             select_policy_task_random(obj, 0);
         }
         break;
-    case 0x32:
-    case 0x96:
-    case 0xA0:
+    case 0x32: /* task 50 */
+    case 0x96: /* task 150 */
+    case 0xA0: /* task 160 */
         if (run_nested_target_relation_conds(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x3C:
+    case 0x3C: /* task 60 */
         if (run_nested_cond22_0efbd004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x64:
+    case 0x64: /* task 100 */
         if (run_nested_cond13_0feee004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0xC8:
-    case 0xD2:
+    case 0xC8: /* task 200 */
+    case 0xD2: /* task 210 */
         if (run_nested_alt_task1_random(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
@@ -986,8 +1104,13 @@ void run_policy_cat5_bucket1(DrawObjFull *obj) {
     }
 }
 
-/* Thinking step: timed; picks the attack state by unk104C[4], reach and chance.
-   Both games. */
+/* A fight plan (D_00839BA0: enemy class 5, weak). Piece 1 chooses the task with, in order: the held-item test, task
+   100, select_policy_task_random, else by the danger band, reach and a coin toss task 50 or 51 to 53; it holds 180
+   frames first. The task's piece then runs every frame until the task ends, and the plan ends with it. Task 50 by
+   run_nested_desc_cond3_1 (150 and 160 too); 60 and 100 run the same steps in every plan; 200 and 210 move about.
+   Name: worked out from what it does (the plan's class and column).
+   Games: Both games.
+   Versions: Japanese. */
 void run_policy_cat5_bucket2(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
@@ -996,7 +1119,7 @@ void run_policy_cat5_bucket2(DrawObjFull *obj) {
         obj->thinkStep[3] = 0;
         obj->holdTimer = gOptions.halfRate ? 0x5A : 0xB4;
         obj->stepLimit = gOptions.halfRate ? 0x7FFF : 0xFFFF;
-    case 1:
+    case 1: /* piece 1: choose the task */
         if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)
                 && !select_policy_task_random(obj, 0)) {
             if (obj->unk104C[4] < 2) {
@@ -1018,40 +1141,40 @@ void run_policy_cat5_bucket2(DrawObjFull *obj) {
             }
         }
         break;
-    case 0x32:
-    case 0x96:
-    case 0xA0:
+    case 0x32: /* task 50 */
+    case 0x96: /* task 150 */
+    case 0xA0: /* task 160 */
         if (run_nested_desc_cond3_1(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x33:
+    case 0x33: /* task 51 */
         if (run_nested_cond10_0ef31004_alt(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x34:
+    case 0x34: /* task 52 */
         if (run_nested_cond21_0ef0d004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x35:
+    case 0x35: /* task 53 */
         if (run_nested_cond10_0ef31004_alt2(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x3C:
+    case 0x3C: /* task 60 */
         if (run_nested_cond22_0efbd004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x64:
+    case 0x64: /* task 100 */
         if (run_nested_cond13_0feee004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0xC8:
-    case 0xD2:
+    case 0xC8: /* task 200 */
+    case 0xD2: /* task 210 */
         if (run_nested_alt_task1_random(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
@@ -1066,39 +1189,45 @@ void run_policy_cat5_bucket2(DrawObjFull *obj) {
     }
 }
 
-/* Thinking step: idle, else select_vertical_fallback_task; the attack states by run_nested_desc_random_tasks.
-   Both games. */
+/* A fight plan (D_00839BA0: enemy class 6, strong). Piece 1 chooses the task with, in order: the held-item test
+   (task 200 when Partner_ClassifyHeldItem gives 2), task 100 (player in action 5), select_flag_policy_task,
+   select_policy_task_random, else select_vertical_fallback_task. The task's piece then runs every frame until the
+   task ends, and the plan ends with it. Task 50 by run_nested_desc_random_tasks (150 and 160 too); 60 and 100 run
+   the same steps in every plan; 200 and 210 move about.
+   Name: worked out from what it does (the plan's class and column).
+   Games: Both games.
+   Versions: Japanese. */
 void run_policy_cat6_bucket0(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
         obj->thinkStep[1]++;
         obj->thinkStep[2] = 0;
         obj->thinkStep[3] = 0;
-    case 1:
+    case 1: /* piece 1: choose the task */
         if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)
                 && !select_flag_policy_task(obj) && !select_policy_task_random(obj, 0)) {
             select_vertical_fallback_task(obj);
         }
         break;
-    case 0x32:
-    case 0x96:
-    case 0xA0:
+    case 0x32: /* task 50 */
+    case 0x96: /* task 150 */
+    case 0xA0: /* task 160 */
         if (run_nested_desc_random_tasks(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x3C:
+    case 0x3C: /* task 60 */
         if (run_nested_cond22_0efbd004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x64:
+    case 0x64: /* task 100 */
         if (run_nested_cond13_0feee004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0xC8:
-    case 0xD2:
+    case 0xC8: /* task 200 */
+    case 0xD2: /* task 210 */
         if (run_nested_alt_task1_random(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
@@ -1113,39 +1242,44 @@ void run_policy_cat6_bucket0(DrawObjFull *obj) {
     }
 }
 
-/* The same with run_nested_desc_random_tasks_alt.
-   Both games. */
+/* A fight plan (D_00839BA0: enemy class 6, middle). Piece 1 chooses the task with, in order: as
+   run_policy_cat6_bucket0. The task's piece then runs every frame until the task ends, and the plan ends with it.
+   Task 50 by run_nested_desc_random_tasks_alt (150 and 160 too); 60 and 100 run the same steps in every plan; 200
+   and 210 move about.
+   Name: worked out from what it does (the plan's class and column).
+   Games: Both games.
+   Versions: Japanese. */
 void run_policy_cat6_bucket1(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
         obj->thinkStep[1]++;
         obj->thinkStep[2] = 0;
         obj->thinkStep[3] = 0;
-    case 1:
+    case 1: /* piece 1: choose the task */
         if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)
                 && !select_flag_policy_task(obj) && !select_policy_task_random(obj, 0)) {
             select_vertical_fallback_task(obj);
         }
         break;
-    case 0x32:
-    case 0x96:
-    case 0xA0:
+    case 0x32: /* task 50 */
+    case 0x96: /* task 150 */
+    case 0xA0: /* task 160 */
         if (run_nested_desc_random_tasks_alt(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x3C:
+    case 0x3C: /* task 60 */
         if (run_nested_cond22_0efbd004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x64:
+    case 0x64: /* task 100 */
         if (run_nested_cond13_0feee004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0xC8:
-    case 0xD2:
+    case 0xC8: /* task 200 */
+    case 0xD2: /* task 210 */
         if (run_nested_alt_task1_random(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
@@ -1160,8 +1294,13 @@ void run_policy_cat6_bucket1(DrawObjFull *obj) {
     }
 }
 
-/* run_policy_cat6_bucket0, timed.
-   Both games. */
+/* A fight plan (D_00839BA0: enemy class 6, weak). Piece 1 chooses the task with, in order: the held-item test, task
+   100, select_policy_task_random, else select_vertical_fallback_task; it holds 180 frames first. The task's piece
+   then runs every frame until the task ends, and the plan ends with it. Task 50 by run_nested_desc_random_tasks (150
+   and 160 too); 60 and 100 run the same steps in every plan; 200 and 210 move about.
+   Name: worked out from what it does (the plan's class and column).
+   Games: Both games.
+   Versions: Japanese. */
 void run_policy_cat6_bucket2(DrawObjFull *obj) {
     switch (obj->thinkStep[1]) {
     case 0:
@@ -1170,31 +1309,31 @@ void run_policy_cat6_bucket2(DrawObjFull *obj) {
         obj->thinkStep[3] = 0;
         obj->holdTimer = gOptions.halfRate ? 0x5A : 0xB4;
         obj->stepLimit = gOptions.halfRate ? 0x7FFF : 0xFFFF;
-    case 1:
+    case 1: /* piece 1: choose the task */
         if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)
                 && !select_policy_task_random(obj, 0)) {
             select_vertical_fallback_task(obj);
         }
         break;
-    case 0x32:
-    case 0x96:
-    case 0xA0:
+    case 0x32: /* task 50 */
+    case 0x96: /* task 150 */
+    case 0xA0: /* task 160 */
         if (run_nested_desc_random_tasks(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x3C:
+    case 0x3C: /* task 60 */
         if (run_nested_cond22_0efbd004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0x64:
+    case 0x64: /* task 100 */
         if (run_nested_cond13_0feee004(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
         break;
-    case 0xC8:
-    case 0xD2:
+    case 0xC8: /* task 200 */
+    case 0xD2: /* task 210 */
         if (run_nested_alt_task1_random(obj)) {
             obj->thinkStep[1] = 0xFF;
         }
@@ -1209,8 +1348,11 @@ void run_policy_cat6_bucket2(DrawObjFull *obj) {
     }
 }
 
-/* Clears the step's flags (1 with an item in hand) and keeps get_item_priority_no_actor of it.
-   Both games. */
+/* Before a fight plan starts: clears the fight's flags, sets flag 1 when the partner holds an item, and keeps the
+   item's rank (get_item_priority_no_actor) so a task can stop when the item changes (mask 0x2000).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void snapshot_single_actor_policy_item_status(DrawObjFull *obj) {
     obj->aiFlags = 0;
     *(u32 *)obj->unk104C = 0;
@@ -1220,8 +1362,11 @@ void snapshot_single_actor_policy_item_status(DrawObjFull *obj) {
     obj->unk104C[5] = get_item_priority_no_actor(obj->handItem);
 }
 
-/* Sets flag 2 when the watched thing isn't the one it chose (unk106E).
-   File 1 only. */
+/* Every frame of a fight plan: sets flag 2 when the most dangerous enemy is no longer the one the partner watches,
+   or there is none. Name: worked out from what it does.
+   How the games differ: File 2 calls mark_partner_watching_other in its place.
+   Games: File 1 only.
+   Versions: Japanese. */
 void mark_policy_target_changed(DrawObjFull *obj) {
     if ((u8)obj->dangerEnemy == 0xFF) {
         obj->aiFlags |= 2;
@@ -1231,8 +1376,11 @@ void mark_policy_target_changed(DrawObjFull *obj) {
     }
 }
 
-/* The partner's score: by Player_GetHealthLevel and Player_GetVirusLevel, its status bits 1 and 2 and the item in hand.
-   Both games. */
+/* The partner's risk score for choosing a fight plan: health level 50, 30, 0 or -30 points (levels 0 to 3),
+   virus level 10, 0, -10 or -20, bleeding (status bit 2) -50, poisoned (status bit 1) -10, plus the item in hand's
+   points (get_single_item_signed_policy_score). Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Partner_ScoreRisk(DrawObjFull *obj) {
     s32 v = 0;
 
@@ -1250,8 +1398,11 @@ s32 Partner_ScoreRisk(DrawObjFull *obj) {
     return v;
 }
 
-/* Which of the character's three thresholds n reaches (3, 0, 1; else 2).
-   Both games. */
+/* The partner's risk class from its score n, by its character's three thresholds (D_00839B20, D_00839B24,
+   D_00839B28; character 0: 200, 61, 31): 3 at the first or over, 0 at the second, 1 at the third, else 2. n is
+   unsigned, so a score below 0 counts as huge and gives 3. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Partner_RiskClass(DrawObjFull *obj, u32 n) {
     s32 r;
 
@@ -1267,50 +1418,58 @@ s32 Partner_RiskClass(DrawObjFull *obj, u32 n) {
     return r;
 }
 
-/* Moving step 0x82C8C0.
-   Both games. */
+/* Goal 5 (fight) in the goal table: runs Partner_RunFightThink. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void goal5_target_policy_adapter(DrawObjFull *obj) {
     Partner_RunFightThink(obj);
 }
 
-/* Thinking step 0x82D030.
-   Both games. */
+/* Fight plan for enemy class 2, strong: the same as run_policy_cat1_bucket0. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void policy_cat2_bucket0_thunk(DrawObjFull *obj) {
     run_policy_cat1_bucket0(obj);
 }
 
-/* Thinking step 0x82D350.
-   Both games. */
+/* Fight plan for enemy class 2, weak: the same as run_policy_cat1_random. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void policy_cat2_bucket2_thunk(DrawObjFull *obj) {
     run_policy_cat1_random(obj);
 }
 
-/* Thinking step 0x82D860.
-   Both games. */
+/* Fight plan for enemy class 3, middle: the same as run_policy_cat3_bucket0. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void policy_cat3_bucket1_thunk(DrawObjFull *obj) {
     run_policy_cat3_bucket0(obj);
 }
 
-/* The same.
-   Both games. */
+/* Fight plan for enemy class 3, weak: the same as run_policy_cat3_bucket0. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void policy_cat3_bucket2_thunk(DrawObjFull *obj) {
     run_policy_cat3_bucket0(obj);
 }
 
-/* Thinking step 0x82D030.
-   Both games. */
+/* Fight plan for enemy class 4, strong: the same as run_policy_cat1_bucket0. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void policy_cat4_bucket0_thunk(DrawObjFull *obj) {
     run_policy_cat1_bucket0(obj);
 }
 
-/* Thinking step 0x82D690.
-   Both games. */
+/* Fight plan for enemy class 4, middle: the same as run_policy_cat2_bucket1. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void policy_cat4_bucket1_thunk(DrawObjFull *obj) {
     run_policy_cat2_bucket1(obj);
 }
 
-/* Thinking step 0x82D850.
-   Both games. */
+/* Fight plan for enemy class 4, weak: the same as run_policy_cat1_random. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void policy_cat4_bucket2_thunk(DrawObjFull *obj) {
     policy_cat2_bucket2_thunk(obj);
 }

@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_frommont2.c). BN_from_montgomery. RCOM uses a
    single BN_CTX temporary, takes the word count from mont->nwords and adds the carry of each reduction step in two
    steps instead of rippling it.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -13,6 +14,12 @@
 
 void bn_fix_top(BIGNUM *a);
 
+/* Takes a big number out of Montgomery form, the speed-up form used inside the power sum. Out: 1, or 0 when memory
+   runs out.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. The power sums call it at
+   their end, while the game sets up a secure connection to the online servers.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_frommont2.c BN_from_montgomery
 int BN_from_montgomery(ret, a, mont, ctx)
 BIGNUM *ret;

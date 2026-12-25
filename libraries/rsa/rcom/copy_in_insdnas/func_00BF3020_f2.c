@@ -2,12 +2,16 @@
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > func_00BF3020_f2.c */
 /* insdnas: checks the algorithm object and the random generator, then passes the data to the encrypting update. File
    2's insdnas copy of netdnas's code.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 
 /* likely: B_EncryptUpdate (high; the same C as netdnas's B_EncryptUpdate builds these bytes; that copy has the
    name) */
+/* Scrambles more data: checks the records, then passes the data on. Out: 0, or an error.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BF3020.c func_00BF3020
 s32 func_006C2AE0(BsafeAlgorithmObj *obj, u8 *output, u32 *outLen, u32 maxOutLen, const u8 *input, u32 inputLen,
                   BsafeAlgorithmObj *randomAlg, void *surrender) {

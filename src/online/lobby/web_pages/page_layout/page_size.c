@@ -4,7 +4,9 @@
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
    LICENSES/borrowed-mh1.txt): src/lobby/f/lb_ak.c.
 
-   The names are those projects'; a #define gives the one the game's symbol lists use. */
+   The names are those projects'; a #define gives the one the game's symbol lists use.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 
 #include "capcom/browser.h"
 #include "capcom/html.h"
@@ -12,16 +14,21 @@
 
 void grow_page_size(s32 x, s32 y);
 
-/* Grows the page to reach x, y.
-   File 1 JP/US + File 2 only. */
+/* grow_page_size_to_u16: the same as grow_page_size, below, with the two numbers first cut to 16 bits.
+   Name: worked out from what it does.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 // src: MH1 0x005E2A20
 void grow_page_size_to_u16(s32 x, s32 y) {
     grow_page_size(x & 0xFFFF, y & 0xFFFF);
 }
 
-/* Grows the page to reach x, y, and works out the scroll bars' scale; a page larger than the view gets the bar of that
-   direction.
-   File 1 JP/US + File 2 only. */
+/* grow_page_size: makes a lobby web page big enough to hold something just laid out. In: x and y, how far right and
+   how far down that thing reaches. If the page becomes taller or wider than the screen's view, the scroll bar for
+   that direction is switched on, and the length of its sliding part is worked out (shorter for a longer page).
+   Name: worked out from what it does.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 // src: MH1 0x005E2C00
 void grow_page_size(s32 x, s32 y) {
     if (gBrowserState->pageH < y) {
@@ -40,8 +47,11 @@ void grow_page_size(s32 x, s32 y) {
     }
 }
 
-/* True for a page whose <CSV> block holds the lobby's data, which draws no form fields.
-   File 1 JP/US + File 2 only. */
+/* Page_IsDataPage: says whether the web page just read is one of the four kinds that carry data for the lobby
+   (session, account, server list, result) and not a page to show. Out: 1 for a data page; 0 otherwise.
+   Name: from Monster Hunter 2's decomp.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 s32 Page_IsDataPage(void) {
     switch (gBrowserState->pageMode) {
     case CSV_KIND_SESSION:
@@ -53,9 +63,12 @@ s32 Page_IsDataPage(void) {
     return 0;
 }
 
-/* Sets the page's margins: wide ones at the top and bottom for a page with a front label, else by its style flags. A
-   page with a label, a vertical scroll bar and scroll 1 (both from <GAME-STYLE>) also sets dlgHScrollState.
-   File 1 JP/US + File 2 only. */
+/* Page_SetMargins: sets how much empty space a lobby web page keeps at its four edges. In: frontLabel, not 0 for a
+   page with a title strip (it gets taller top and bottom margins); scroll, a setting from the page. Other pages get
+   margins by their style: narrow ones for a page with a pointer, wider ones without.
+   Name: from Monster Hunter 2's decomp.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 void Page_SetMargins(u8 frontLabel, u8 scroll) {
     gBrowserState->marginTop = 0x10;
     gBrowserState->marginBottom = 0x10;

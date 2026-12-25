@@ -1,6 +1,11 @@
 /* BOTH GAMES | game > player > player_held_until_mashed.c */
-/* GAME.BIN: what interrupts and dispatches the players' actions, enemies that hide or take over a pose from another
-   player, enemy routes between rooms, two waiting screens, effects and loading. */
+/* Players, File 1's catch that needs button mashing (action 1, steps 0xC3 to 0xC8: break free, or a helper comes),
+   the control check of step 0xCD, three questions about a character (can it be disturbed, does its poison work now,
+   taking a partner through a door), three of File 1's enemy saved-pose checks, and the following effects' update.
+   Frames are 30 a second.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -36,13 +41,24 @@ void update_ramp_follow_effect(Obj250L *p, f32 *v);
 #endif
 void func_00829830(DrawObjFull *o, s32 a);
 
-/* Held until the player works the 20 units of unkCDD down (step 0xC6) or another character helps from step 0xC3
-   (step 0xC4).
-   File 1 only. */
+/* The control check of action 1, step 0xC5 (File 1's table D_006DDB30): a character is caught and struggles (step 0xC5
+   plays its struggling animation, hold_action30_descriptor7092c8). The player gets it out by mashing buttons 20 times,
+   or another character comes to help.
+   When it runs: once a frame while the character is in step 0xC5.
+   Steps: first, if any player is in step 0xC3 (going to help) at its piece 2, this character moves to step 0xC4 (freed
+   with help). Piece 0 sets the count of presses needed to 20 (struggle). In pieces 1 and 2 each press takes some off
+   (Player_ReduceMashCount); at 0 the character moves to step 0xC6 (it breaks free); a press that counted sends the step
+   back to piece 1, so the struggling animation starts again.
+   In: o, the caught character. Out: 1 when a helper freed it, else 0.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Player_HeldUntilMashedOrHelped20(DrawObjFull *o) {
     u8 i;
     u8 old;
 
+    /* A helper has arrived (a player in step 0xC3, piece 2): freed with help, step 0xC4. */
     for (i = 0; i < 8; i++) {
         DrawObjFull *p = &gPlayers[i];
 
@@ -51,16 +67,17 @@ s32 Player_HeldUntilMashedOrHelped20(DrawObjFull *o) {
             o->act[1] = 0xC4;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return 1;
         }
     }
     switch (o->act[2]) {
     case 0:
-        o->struggle = 0x14;
+        o->struggle = 0x14; /* 20 presses to break free */
         break;
     case 1:
     case 2:
+        /* Take this frame's presses off; none left: it breaks free (step 0xC6). */
         old = o->struggle;
         Player_ReduceMashCount(o);
         if ((s8)o->struggle <= 0) {
@@ -68,18 +85,27 @@ s32 Player_HeldUntilMashedOrHelped20(DrawObjFull *o) {
             o->act[1] = 0xC6;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
         } else if ((s8)o->struggle != old) {
-            o->act[2] = 1;
+            o->act[2] = 1; /* a press counted: the struggling animation starts again */
         }
         break;
     }
     return 0;
 }
 
-/* As Player_HeldUntilMashedOrHelped20 with 60 units and 1200 frames (600 at
-   double speed), after which step 0xCA follows.
-   File 1 only. */
+/* The control check of action 1, step 0xC8 (D_006DDB30): the harder form of step 0xC5's catch. A hit during step 0xC5
+   moves the character here (by step 0xC7). It needs 60 presses, and the player has 20 seconds: if the count of presses
+   is not used up by then, the character goes to step 0xCA and sinks out of sight and dies (Char_StepSinkToDeath).
+   When it runs: once a frame while the character is in step 0xC8.
+   Steps: a player in step 0xC3 at pieces 0 to 2 frees it (step 0xC4), as in step 0xC5. Piece 0 sets the count to 60 and
+   the time to 600 frames at 30 a second (20 seconds; 1200 sixtieths under the 60-a-second rate). Pieces 1 and 2 take
+   presses off as in step 0xC5 (at 0: step 0xC6, it breaks free) and count the time down.
+   In: o, the caught character. Out: 1 when a helper freed it or the time ran out, else 0.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Player_HeldUntilMashedOrHelped60(DrawObjFull *o) {
     u8 i;
     u8 old;
@@ -87,22 +113,24 @@ s32 Player_HeldUntilMashedOrHelped60(DrawObjFull *o) {
     for (i = 0; i < 8; i++) {
         DrawObjFull *p = &gPlayers[i];
 
+        /* A helper on its way or there (step 0xC3, pieces 0 to 2): freed with help, step 0xC4. */
         if (p->act[0] == 1 && p->act[1] == 0xC3 && p->act[2] < 3) {
             o->act[0] = 1;
             o->act[1] = 0xC4;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return 1;
         }
     }
     switch (o->act[2]) {
     case 0:
-        o->struggle = 0x3C;
-        o->timer3 = gOptions.halfRate ? 0x258 : 0x4B0;
+        o->struggle = 0x3C; /* 60 presses to break free */
+        o->timer3 = gOptions.halfRate ? 0x258 : 0x4B0; /* 20 seconds */
         break;
     case 1:
     case 2:
+        /* Take this frame's presses off; none left: it breaks free (step 0xC6). */
         old = o->struggle;
         Player_ReduceMashCount(o);
         if ((s8)o->struggle <= 0) {
@@ -110,18 +138,19 @@ s32 Player_HeldUntilMashedOrHelped60(DrawObjFull *o) {
             o->act[1] = 0xC6;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             break;
         }
         if ((s8)o->struggle != old) {
-            o->act[2] = 1;
+            o->act[2] = 1; /* a press counted: the struggling animation starts again */
         }
+        /* Time is up: it sinks and dies (step 0xCA). */
         if (o->timer3-- == 0) {
             o->act[0] = 1;
             o->act[1] = 0xCA;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return 1;
         }
         break;
@@ -129,41 +158,59 @@ s32 Player_HeldUntilMashedOrHelped60(DrawObjFull *o) {
     return 0;
 }
 
-/* In sub-step 2: goes on and tells the others when a character is in step 0xC4, waits while one is in 0xC5, 0xC8 or
-   0xC9, and with none of these ends (sub-step 0xFF).
-   File 1 only. */
+/* The control check of action 1, step 0xC3 (D_006DDB30), the helper's side of step 0xC5's catch: a character goes to
+   help a caught one. Only in piece 2 (the helper has arrived and waits) it looks at every player: when one is in step
+   0xC4 (freed with help) the helper goes on to piece 3 and tells the other machines online; while one is still caught
+   (step 0xC5 or 0xC8) or falling in (0xC9) it keeps waiting; when nobody is, it ends (piece 0xFF).
+   When it runs: once a frame while the character is in step 0xC3.
+   In: o, the helper. Out: 1 in piece 2, else 0.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Player_WaitForHelpers(DrawObjFull *o) {
     u8 i;
 
     if (o->act[2] != 2) {
         return 0;
     }
+    /* Look at what every player is doing. */
     for (i = 0; i < 8; i++) {
         DrawObjFull *p = &gPlayers[i];
 
         if (p->act[0] == 1) {
             switch (p->act[1]) {
-            case 0xC4:
-                o->act[2]++;
-                Char_SendUpdate(o, 1);
+            case 0xC4: /* one is being freed: go on */
+                o->act[2]++; /* on to the next piece */
+                Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                 return 1;
-            case 0xC5:
+            case 0xC5: /* one is still caught or falling in: keep waiting */
             case 0xC8:
             case 0xC9:
                 return 1;
             }
         }
     }
-    o->act[2] = 0xFF;
+    o->act[2] = 0xFF; /* nobody is caught: end the step */
     return 1;
 }
 
-/* Reads the controls in a waiting step: the action button and zones first, then step 0xD0 or 0xD1 by direction, or
-   action 3 step 0x14 on controls 0x440.
-   Both games. */
+/* The control check of action 1, step 0xCD, in both games' tables (D_006DDB30, D_0071ED30). In step 0xCD the character
+   holds a looping animation of motion kind 0x27; steps 0xCE and 0xCF lead into it and steps 0xD2 and 0xD3 lead back to
+   it.
+   When it runs: once a frame while the character is in step 0xCD.
+   Steps, first that applies: the action button (doors, zones, pick-ups) and a player's zone checks; right on the stick
+   or pad starts step 0xD0, left starts step 0xD1 (the side rolls, Char_StepSideRoll); an aim button starts action 3,
+   step 0x14 at its piece 1 (an animation, then action 1, step 0x81).
+   In: o, the character. Out: 1 when it started something, else 0 (an aim press also answers 0).
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 Player_ReadControlsWhileWaiting(DrawObjFull *o) {
     u32 f;
 
+    /* The action button and the zone checks come first. */
     if (Char_CheckNothingAfterStickFlick(o)) {
         return 1;
     }
@@ -173,43 +220,55 @@ s32 Player_ReadControlsWhileWaiting(DrawObjFull *o) {
     if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
+    /* Right (8, CTRL_RIGHT): side roll, step 0xD0. */
     f = o->ctrl.cur;
     if (f & 8) {
         o->act[0] = 1;
         o->act[1] = 0xD0;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
+    /* Left (4, CTRL_LEFT): side roll, step 0xD1. */
     if (f & 4) {
         o->act[0] = 1;
         o->act[1] = 0xD1;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
+    /* An aim button: action 3, step 0x14, from its piece 1. */
     if (o->ctrl.pressed & CTRL_AIM_ANY) {
         o->act[0] = 3;
         o->act[1] = 0x14;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
     }
     return 0;
 }
 
 /* NOT USED BY FILE 2: its own is in game/player/player_36_f2.c. */
-/* Whether a character cannot be disturbed now: hidden, out of action, or in one of thirteen motions of action 1.
-   File 1 only. */
+/* Answers whether an enemy must leave this character alone now. The tentacle tip and enemy type 30 use it to let go of
+   the character they hold.
+   Out: 1 when the character is not shown, is dying, dead or down (status bits 0x178), or is in action 1 with one of 13
+   motion kinds (among them 0xA, busy at a door; the full list in docs/VALUES.md "Motion kinds"); else 0.
+   Name: worked out from what it does.
+   How the games differ: File 2's own copy is in player_36_f2.c.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Char_CannotBeDisturbed(DrawObjFull *o) {
+    /* Not shown, or dying, dead or down. */
     if (o->visible == 0) {
         return 1;
     }
     if (o->status & 0x178) {
         return 1;
     }
+    /* In action 1, by what it is doing (its motion kind). */
     if (o->act[0] != 1) {
         return 0;
     }
@@ -232,31 +291,50 @@ s32 Char_CannotBeDisturbed(DrawObjFull *o) {
     return 0;
 }
 
-/* Offline, takes a partner through the door it is at; out of our room it is hidden and its colour fade ended. Then
-   it stands.
-   Both games. */
+/* Offline only: when a partner (a player character played by the game, not player 0) stands at a door, it goes through
+   into the next room and then stands. If that room is not the one shown, the partner is hidden and its colour fade is
+   stopped.
+   When it runs: from the door steps, while a player waits for the screen to fade (player.c, player_3.c,
+   motion_bind_and_door_walk.c).
+   In: o, the partner. Out: nothing.
+   Name: worked out from what it does.
+   How the games differ: File 2 calls Partner_TakeWayToRoom (how 1: go through); File 1 calls func_00829830 at that
+   place (not named yet). The status bit it clears is 0x10000 in File 1, 0x2000000 in File 2.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Npc_TakePartnerThroughDoor(DrawObjFull *o) {
     if (is_session_offline() != 0 && o->atDoor != 0 && o->type == ACTOR_TYPE_PLAYER && o->kind != 0) {
+        /* Through the door into the next room. */
         o->unkBD0 = 0;
         func_00829830(o, 1);
+        /* Not the room on screen: hide it and stop its colour fade. */
         if (o->room != gOptions.room) {
-            o->visible = 0;
+            o->visible = 0; /* not drawn */
             o->flags &= ~0xC000;
             o->fadeStep = 0;
             o->fadeTime = 0;
             o->fadeColor = -1;
         }
+        /* Then it stands (action 1, step 0). */
         o->status &= ~VER(0x10000, 0x2000000);
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
     }
 }
 
-/* Whether a poisoned character gives off its effect: not in flag 0x10000, and only in some motions.
-   File 1 only. */
+/* Answers whether a poisoned character's poison works this frame: only then does the poison take 5 health
+   (Char_UpdateBleedPoison in player.c) and drip its effect on the floor (Effect_SpawnUnderOwnerPeriodically).
+   Out: 1 when the character is poisoned (status bit 2), flag 0x10000 is off (not known yet) and its motion kind is 1,
+   2, 3, 7, 0x22 to 0x24, 0x2E, 0x2F, or 0x1A outside step 0x34 (motion kind 1 is walking, 3 running: docs/VALUES.md
+   "Motion kinds"); else 0.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Char_PoisonGivesOffEffect(DrawObjFull *o) {
     if (!(o->status & 2)) {
         return 0;
@@ -264,11 +342,13 @@ s32 Char_PoisonGivesOffEffect(DrawObjFull *o) {
     if (o->flags & 0x10000) {
         return 0;
     }
+    /* Only in these motion kinds. */
     switch (o->motionKind) {
     case 0x1A:
         if (o->act[1] == 0x34) {
             break;
         }
+        /* fall through: kind 0x1A outside step 0x34 counts */
     case 1:
     case 2:
     case 3:
@@ -283,10 +363,16 @@ s32 Char_PoisonGivesOffEffect(DrawObjFull *o) {
     return 0;
 }
 
-/* Update of a following effect, by its number (0 to 7); any other ends it.
-   Both games. */
+/* Runs one following effect (an effect that stays with a character or thing) once a frame, by its number (unk4, set by
+   Effect_NewFollowing). Number 0, the one Effect_WalkOnFloorWithFollower makes, plays a picture sheet
+   (Eff_StepParentDelayedUvGrid). Numbers 1 to 7 are the seven effects of the scenario "Outbreak", room 0x14: 1 to 4
+   share one update, and 5, 6 and 7 each have their own. Any other number frees the effect.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_StepFollowing(Obj250L *p) {
-    switch (p->unk4) {
+    switch (p->unk4) { /* the effect's number */
     case 0:
         Eff_StepParentDelayedUvGrid(p);
         break;
@@ -311,13 +397,19 @@ void Effect_StepFollowing(Obj250L *p) {
     }
 }
 
-/* Whether an enemy can glide to the pose another player sent: it has one in action 1 with an allowed step (0 to 9
-   and 11 to 13), less than 500 away. Keeps the way there, the turn and whether it is more than 200 away.
-   File 1 only. */
+/* The leechman's saved-pose check (enemy type 27, File 1's gEnemyPoseChecks): whether it can slide to the pose another
+   machine sent (src/game/enemies/common/saved_pose_checks.c says more).
+   Out: 1 when it has a saved pose less than 500 game units away and the saved step is 0 to 9 or 11 to 13 of action 1;
+   else 0. It also keeps the line to the place, how far it must turn, and whether the place is over 200 away (farBand).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Target_UpdateSavedOffset(SavedTargetThing *t) {
     f32 d;
     s32 r = 0;
 
+    /* A pose was sent, in one of the allowed steps. */
     if (t->hasSaved == 1) {
         switch (t->savedKind) {
         case 0:
@@ -333,6 +425,7 @@ s32 Target_UpdateSavedOffset(SavedTargetThing *t) {
         case 11:
         case 12:
         case 13:
+            /* The line to the place, its length and the turn needed; 500 game units or more is too far. */
             Vec3_Sub(t->toTarget, t->savedPos, t->pos);
             d = flvecCalcLength(t->toTarget);
             t->turnError = t->savedYaw - t->yaw;
@@ -351,13 +444,18 @@ s32 Target_UpdateSavedOffset(SavedTargetThing *t) {
     return r;
 }
 
-/* Whether an enemy can glide to the pose another player sent: it has one in action 1 with an allowed step (0, 1 and
-   3 to 14), less than 500 away. Keeps the way there, the turn and whether it is more than 200 away.
-   File 1 only. */
+/* The dog's saved-pose check in File 1 (enemy type 2, gEnemyPoseChecks): as Target_UpdateSavedOffset, with saved steps
+   0, 1 and 3 to 14 of action 1.
+   Name: worked out from what it does.
+   How the games differ: File 2's dog uses Dog_CheckSavedPose.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Target_UpdateSavedOffsetB(SavedTargetThing *t) {
     f32 d;
     s32 r = 0;
 
+    /* A pose was sent, in one of the allowed steps. */
     if (t->hasSaved == 1) {
         switch (t->savedKind) {
         case 0:
@@ -374,6 +472,7 @@ s32 Target_UpdateSavedOffsetB(SavedTargetThing *t) {
         case 12:
         case 13:
         case 14:
+            /* The line to the place, its length and the turn needed; 500 game units or more is too far. */
             Vec3_Sub(t->toTarget, t->savedPos, t->pos);
             d = flvecCalcLength(t->toTarget);
             t->turnError = t->savedYaw - t->yaw;
@@ -392,13 +491,18 @@ s32 Target_UpdateSavedOffsetB(SavedTargetThing *t) {
     return r;
 }
 
-/* Whether an enemy can glide to the pose another player sent: it has one in action 1 with an allowed step (1 to 7),
-   less than 500 away. Keeps the way there, the turn and whether it is more than 200 away.
-   File 1 only. */
+/* The saved-pose check of enemy type 30 in File 1 (gEnemyPoseChecks): as Target_UpdateSavedOffset, with saved steps 1
+   to 7 of action 1.
+   Name: worked out from what it does.
+   How the games differ: File 2's type 30 uses Enemy30_CheckSavedPose.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Target_UpdateSavedOffsetC(SavedTargetThing *t) {
     f32 d;
     s32 r = 0;
 
+    /* A pose was sent, in one of the allowed steps. */
     if (t->hasSaved == 1) {
         switch (t->savedKind) {
         case 1:
@@ -408,6 +512,7 @@ s32 Target_UpdateSavedOffsetC(SavedTargetThing *t) {
         case 5:
         case 6:
         case 7:
+            /* The line to the place, its length and the turn needed; 500 game units or more is too far. */
             Vec3_Sub(t->toTarget, t->savedPos, t->pos);
             d = flvecCalcLength(t->toTarget);
             t->turnError = t->savedYaw - t->yaw;
@@ -426,17 +531,28 @@ s32 Target_UpdateSavedOffsetC(SavedTargetThing *t) {
     return r;
 }
 
-/* Caches a follow effect's parent position and steps its 2x4 UV grid every two frames after a 22-frame delay.
-   Both games. */
+/* Following effect number 0 (Effect_StepFollowing): a see-through picture that appears where the thing it follows is,
+   then plays the 8 pictures of a 2-by-4 sheet (UV: where on the texture the picture is taken from).
+   When it runs: once a frame for that effect.
+   Pieces (step): 0 sets it up at its parent's place, three quarters opaque, and runs straight on; 1 waits 22 frames
+   (about three quarters of a second at 30 a second), then moves to the next picture every 2 frames, left to right, then
+   down a row, back to the first after the eighth; 2 hides it; 3 frees it (also at once when it has no parent). What
+   sets piece 2 is not in this function.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Eff_StepParentDelayedUvGrid(Obj250L *p) {
     UvGridEffect *e = (UvGridEffect *)p;
     Obj250L *parent = e->parent;
 
     if (parent == NULL) {
-        e->step = 3;
+        e->step = 3; /* nothing to follow: free it */
     }
     switch (e->step) {
     case 0:
+        /* Set up: at the parent's place, full size, white, three quarters opaque, shown; first picture of the
+           sheet, 22 frames before it starts. */
         e->flags = 0x2C2C3;
         e->pos = parent->pos;
         e->scaleZ = 1.0f;
@@ -446,7 +562,7 @@ void Eff_StepParentDelayedUvGrid(Obj250L *p) {
         e->colG = 1.0f;
         e->colR = 1.0f;
         e->colA = 0.75f;
-        e->visible = 1;
+        e->visible = 1; /* drawn */
         e->step++;
         e->stepU = 0.5f;
         e->stepV = 0.25f;
@@ -458,7 +574,9 @@ void Eff_StepParentDelayedUvGrid(Obj250L *p) {
         e->uvZero0 = 0.0f;
         e->uvScaleU = 1.0f;
         e->uvScaleV = 1.0f;
+        /* fall through */
     case 1:
+        /* Wait out the delay, then the next picture every 2 frames: across, then down a row, then from the start. */
         if (e->delay != 0) {
             e->delay--;
             return;
@@ -482,11 +600,11 @@ void Eff_StepParentDelayedUvGrid(Obj250L *p) {
         break;
     case 2:
         e->step++;
-        e->visible = 0;
+        e->visible = 0; /* not drawn */
         break;
     case 3:
     default:
-        Effect_Free(p);
+        Effect_Free(p); /* gone */
         break;
     }
 }

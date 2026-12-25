@@ -1,5 +1,9 @@
 /* FILE 1 ONLY | game > enemies > targeting > targeting_f1.c */
-/* Angles, distances and choosing who to attack. */
+/* Enemies choosing a target, File 1: the angle to a point, picking a partner (NPC) as the target, and letting interest
+   fade.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "actord.h"
@@ -16,15 +20,19 @@ extern u8 gBestTargetIndex;
 extern f32 D_0023BEE8;
 extern u32 D_006FB4C0[];
 
-/* match: the angle parameter is declared s16 here (the definition takes s32), which gives the original's argument
-   order. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the angle parameter is
+   declared s16 here (the definition takes s32), which gives the original's argument order. */
 void Vec_StepForward10(f32 *out, s32 unused1, s32 unused2, s16 ang);
 s32 Char_IsOutOfGame(void *o, s32 a);
 f32 Enemy_MeasureNpcDistance(Thing *t, s8 n);
 
-/* The angle, seen from above, from the enemy's heading to the direction of (x, z): positive one way round, negative the
-   other.
-   File 1 only. */
+/* Returns the angle, seen from above, between the way an actor faces and the direction of a point.
+
+   In: a, the actor; x and z, the point on the floor. Out: the angle (0x10000 is a full turn): small one way round, near
+   0x10000 the other way.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s16 Enemy_GetAngleToPoint(Actor *a, f32 x, f32 z) {
     f32 cosA;
     f32 sinA;
@@ -36,6 +44,7 @@ s16 Enemy_GetAngleToPoint(Actor *a, f32 x, f32 z) {
     f32 out[3];
     s16 angle;
 
+    /* The line to the point and the line straight ahead, both on the flat and of length 1. */
     to[0] = x - a->pos[0];
     to[1] = 0.0f;
     to[2] = z - a->pos[2];
@@ -47,6 +56,8 @@ s16 Enemy_GetAngleToPoint(Actor *a, f32 x, f32 z) {
     fwd[2] = out[2];
     flvecNormalize(to);
     flvecNormalize(fwd);
+    /* The angle between the two lines (always 0 to half a turn), then which side the point is on: for one side, count
+       the angle the other way round. */
     angle = flConvertRtoS(flArcCos(flvecInnerProduct(to, fwd)));
     rad = flConvertStoR((u16)a->rot[1]);
     cosA = flCos(rad);
@@ -57,10 +68,14 @@ s16 Enemy_GetAngleToPoint(Actor *a, f32 x, f32 z) {
     return angle;
 }
 
-/* Looks through the ten NPCs for the nearest one that t knows well enough (its interest in the NPC above range)
-   and keeps it as the best target; a nearer one only replaces the first found when t has flag 0x40 or the height
-   between them is under 170.
-   File 1 only. */
+/* Looks for a partner (NPC) for an enemy to go for.
+
+   In: t, the enemy; range, how much interest a partner must hold. Out: nothing; the pick is left in gBestTargetKind (1:
+   a partner), gBestTargetIndex and gBestTargetDist. The first partner with enough interest is taken. A nearer one
+   replaces it only if it is within 170 units of the enemy's height, or the enemy has flag 0x40.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy_PickNpcTarget(Thing *t, s16 range) {
     u8 *npc;
     s16 i;
@@ -93,9 +108,16 @@ void Enemy_PickNpcTarget(Thing *t, s16 range) {
 
 #ifdef NON_MATCHING   /* 25 of 34 instructions differ: the original masks divisorIdx first, adds the group and slot
                          offsets in another order and folds 0xBF8 into the load and the store */
-/* Lowers how well t knows a player (group 0) or NPC (group 1), by a step that shrinks as the divisor grows; it goes
-   back to 0 when it leaves 0 to 0x1FFF.
-   File 1 only. */
+/* Lets an enemy's interest in one player or partner fade.
+
+   In: t, the enemy; unused; divisorIdx picks one of eight speeds (D_006FB4C0); group 0 is players, 1 partners; slot is
+   which one. Out: nothing; the interest drops by 2500 divided by the speed number, plus 1, and never leaves 0 to
+   0x1FFF.
+
+   Not matched yet (see the note above).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy_DecayInterest(Thing *t, s32 unused, u8 divisorIdx, u8 group, u8 slot) {
     t->interest[group][slot] = t->interest[group][slot] - (s16)(0x9C4 / D_006FB4C0[divisorIdx] + 1);
     if (t->interest[group][slot] < 0 || t->interest[group][slot] >= 0x2000) {

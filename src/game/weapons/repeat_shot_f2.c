@@ -24,11 +24,11 @@ static inline void Char_LowerWeapon(DrawObjFull *o, s16 idle, f32 blend) {
    File 2 only. */
 static inline void Char_PickAimHeight(DrawObjFull *o) {
     if (flAbs(o->aimPitch) <= 0x1555) {
-        o->unkBCA[3] = 1;
+        o->aimHeight = 1;
     } else if (o->aimPitch > 0) {
-        o->unkBCA[3] = 0;
+        o->aimHeight = 0;
     } else {
-        o->unkBCA[3] = 2;
+        o->aimHeight = 2;
     }
 }
 
@@ -85,7 +85,7 @@ void Char_StepSixShotsF2(DrawObjFull *o) {
     case 0:
         o->act[2] = 1;
         o->motionKind = 0x80;
-        o->unk_D10 = 1;
+        o->startingMotion = 1;
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
         o->fired = 1;
@@ -94,7 +94,7 @@ void Char_StepSixShotsF2(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         o->contactFlags |= 1;
-        switch (o->unkBCA[3]) {
+        switch (o->aimHeight) {
         case 0:
         case 1:
         case 2:
@@ -133,7 +133,7 @@ void Char_StepSixShotsF2(DrawObjFull *o) {
     case 4:
         o->act[2]++;
         o->contactFlags |= 1;
-        switch (o->unkBCA[3]) {
+        switch (o->aimHeight) {
         case 0:
         case 1:
         case 2:
@@ -170,7 +170,7 @@ void Char_StepSixShotsF2(DrawObjFull *o) {
         if (o->unk1E4 >= end) {
             o->act[2] = 0xC;
             o->contactFlags |= 1;
-            switch (o->unkBCA[3]) {
+            switch (o->aimHeight) {
             case 0:
             case 1:
             case 2:
@@ -203,7 +203,7 @@ void Char_StepWaitForTouchF2(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x80;
-        o->unk_D10 = 1;
+        o->startingMotion = 1;
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
         o->fired = 1;

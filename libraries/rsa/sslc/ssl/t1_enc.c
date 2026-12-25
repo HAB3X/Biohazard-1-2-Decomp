@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > t1_enc.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (t1_enc.c).
    The TLS 1 pseudo-random function (P_MD5 xor P_SHA-1) and the handshake digest for a certificate signature.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/t1_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -66,9 +67,10 @@
 #include "ssl/crypto/hmac/hmac_2.h"
 #include "ssl/ssl/ssl_locl_2.h"
 
-/* SSL-C: the two HMAC contexts are allocated (HMAC_new/HMAC_free)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* TLS: stretches a secret into any number of bytes with one fingerprint method: a chain of keyed fingerprints over
+   the seed, each round giving one fingerprint's worth of output. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_P_hash
 int tls1_P_hash(md, sec, sec_len, seed, seed_len, out, olen)
 EVP_MD *md;
@@ -144,9 +146,11 @@ err:
     return (ret);
 }
 
-/* SSL-C: tls1_PRF returns a status (1 ok, 0 error)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* The key-stretching sum of TLS 1.0: splits the secret in two halves, stretches one with MD5 and one with SHA-1 over
+   the same label and seed, and mixes the two results. All the keys of a connection come from it. Out: 1, or 0 on
+   failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_PRF
 int tls1_PRF(md5, sha1, label, label_len, sec, slen, out1, out2, olen)
 EVP_MD *md5;
@@ -178,6 +182,10 @@ int olen;
     return (1);
 }
 
+/* TLS: finishes a copy of one running fingerprint of the exchange, for the client's proof-of-key message. Out: the
+   fingerprint's length, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_cert_verify_mac
 int tls1_cert_verify_mac(s, in_ctx, out)
 SSL *s;

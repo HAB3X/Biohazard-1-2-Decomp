@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_EXTENSION_create_by_NID: builds an extension for a numeric identifier.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDEA78.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -15,6 +16,10 @@ s32 OBJ_nid2obj(s32);
 
 s32 X509_EXTENSION_create_by_OBJ(s32, s32, s32, s32);
 
+/* Makes a certificate extra from a method number, the "must be understood" mark and its contents. Out: the extra, or
+   0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDEA78.c func_00BDEA78
 s32 X509_EXTENSION_create_by_NID(s32 extension, s32 nid, s32 critical, s32 data) {
     s32 result;

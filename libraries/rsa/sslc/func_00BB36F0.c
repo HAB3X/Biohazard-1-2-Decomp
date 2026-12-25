@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    ERR_remove_state: drops a thread's error ring (0 is the calling thread), and the table once it is empty. Derived
    from SSLeay / OpenSSL (notice below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_remove_state).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -79,6 +80,9 @@ extern void lh_free(LHASH *hash);
 
 extern char D_0071C1B0[];
 
+/* Takes a job's error list out of the table of lists and frees it (the running job when 0 is given).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB36F0.c func_00BB36F0
 void ERR_remove_state(unsigned long pid) {
     ErrorTables *tables = get_common_global();

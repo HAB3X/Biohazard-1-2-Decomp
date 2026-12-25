@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_both_bufs.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_both_bufs.c).
    ssl3_setup_buffers: the SSL 3 read and write record buffers.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/s3_both.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -70,9 +70,9 @@
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 #line 500 /* the line number is part of the binary */
 
-/* SSL-C: the read buffer is allocated by ssl3_alloc_read_buf.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* SSL 3: gets a connection its read area and write area when it has none. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_both_bufs.c ssl3_setup_buffers
 #line 74
 

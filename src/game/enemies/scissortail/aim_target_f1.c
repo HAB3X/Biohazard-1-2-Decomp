@@ -1,5 +1,8 @@
 /* FILE 1 ONLY | game > enemies > scissortail > aim_target_f1.c */
-/* The enemy a character's weapon locks on to when it is raised (not only the scissortail). */
+/* The enemy a character's weapon locks on to when it is raised (not only the scissortail).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -15,7 +18,9 @@
 #ifdef NON_MATCHING   /* 16 of 188 instructions differ: the enemy's and the list entry's registers are swapped */
 /* Aims at the nearest enemy o can see within range, ahead of it and at about its height, and returns it (0: none).
    Offline, a computer partner aims at the enemy it watches (unk1068) instead.
-   File 1 only. */
+   Name: from a community label, not checked against the game.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Char_FindAimTarget(DrawObjFull *o, f32 range) {
     Relation *rel;
     u8 *list;
@@ -44,7 +49,7 @@ s32 Char_FindAimTarget(DrawObjFull *o, f32 range) {
         if (!(t->enemyFlags & 1) && rel[list[i]].dist <= range &&
             ((FlBone **)t->model->blockTable)[t->unk551]->world[3][1] - o->pos[1] <= 300.0f &&
             o->pos[1] - t->pos[1] <= 100.0f && (u8)rel[list[i]].hidden == 0 &&
-            flAbs((s16)(rel[list[i]].angle - o->unk92)) <= (u32)D_006E7810[o->character]) {
+            flAbs((s16)(rel[list[i]].angle - o->rot[1])) <= (u32)D_006E7810[o->character]) {
             o->aimPitchAdd = 0;
             o->aimHeading = *(u16 *)&rel[list[i]].angle;
             o->unkCD8 = 0;

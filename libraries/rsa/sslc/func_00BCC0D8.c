@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    ssl3_finish_mac: adds a handshake message to both running digests.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCC0D8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/types_5.h"
 
@@ -19,6 +20,9 @@ typedef struct {
 
 extern void EVP_DigestUpdate(void *, const void *, u32);
 
+/* Feeds a message of the opening exchange into both running fingerprints.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCC0D8.c func_00BCC0D8
 void ssl3_finish_mac(SSL *s, const void *message, u32 length) {
     EVP_DigestUpdate(s->s3->md5, message, length);

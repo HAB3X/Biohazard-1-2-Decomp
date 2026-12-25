@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxps2_0_adxm_usridle_thrd.c */
 /* CRI ADX on the PS2: the two idle threads' functions.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxps2.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define adxm_border_request adxm_goto_border_flag
 #define adxm_usridle_exit_request adxm_usridle_loop
@@ -25,8 +26,10 @@ int adxm_IsSetupThrdEx(void);
 int adxm_ResumeThread(int threadId);
 void adxm_WakeupThread(int threadId);
 
-/* The user idle thread: runs the user idle servers, and sleeps when they have nothing to do or another thread waits
-   for the end of a step.
+/* The whole life of the job that runs the game's idle functions. It runs them again and again, sleeping when they
+   have nothing to do or when another job has asked it to stop at a handover point, until told to end.
+   adxm_SetupUsrIdleThrd starts it as that job's work; that job is never made in either game.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_usridle_proc
@@ -49,8 +52,11 @@ void adxm_usridle_proc(void *arg) {
     ExitDeleteThread();
 }
 
-/* The middleware idle thread: runs the middleware idle servers, and wakes the user idle thread when they have
-   nothing to do.
+/* The whole life of the library's idle job. It runs the library's idle round again and again. When that has nothing
+   to do, it wakes the game's idle job (if there is one) and sleeps; it also sleeps when asked to stop at a handover
+   point.
+   adxm_SetupMwIdleThrd starts it as the idle job's work.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 void adxm_mwidle_proc(void *arg) {

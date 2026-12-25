@@ -39,6 +39,6 @@ void flmatInit(void *);
 void flmatMul33(void *, const void *, const void *);
 void flvecApplyMat33(void *, const void *, const void *);
 
-void Door_PlaceModelByFirstKeys(DoorTask *t);
+void set_door_slot_pose_from_first_key(DoorTask *t);
 
 #endif

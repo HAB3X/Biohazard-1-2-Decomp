@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > cmp_addinplace.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_addinplace.c).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_addinplace.c
 /*
@@ -12,11 +14,11 @@
 #include "rcom/bsafe.h"
 
 
-/* b += a: b is first grown with zero words to the length of a, then added word by word with the
- * carry, which ripples through the rest of b and, past the top, becomes a new word 1. `i` is the
- * grow target, the loop index and the new length.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Adds the first big number into the second, carrying as it goes and making the second longer when needed. Out: 0, or
+   0x100 (out of memory).
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CMP_AddInPlace(CMPInt *a, CMPInt *b)
 {
     int alen;

@@ -1,6 +1,10 @@
 /* FILE 1 ONLY | game > enemies > placement > update_slots_f1.c */
-/* Room placement maps the enemy type to a slot in D_006D7110.
-   Unlisted types use the default update in slot zero. */
+/* Putting enemies into a room, File 1: which function runs each enemy type every frame. The first table gives, for each
+   enemy type, a place in the second; the second holds the functions. A type not listed uses place 0, the do-nothing
+   enemy.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "enums/enemy_type.h"
 #include "enemy_room_update.h"
@@ -39,13 +43,13 @@ s16 D_006D7040[62] = {
 
 EnemyStep D_006D7110[30] = {
     /* Default */               start_motion_0x64_then_advance,
-    /* Licker */                dispatch_actor_61c3e0_root_with_surface_modes_and_collision_admission_candidate,
+    /* Licker */                Licker_Update,
     /* Zombie */                Zombie_Update,
     /* Dog */                   Dog_Update,
-    /* Rat */                   Enemy_RunActionByParity,
+    /* Rat */                   Rat_Update,
     /* Crow */                  Crow_Update,
     /* Giant bee */             GiantBee_Update,
-    /* Giant spider */          update_actor_6cf0c0_alignment_contacts_state_and_root_motion_candidate,
+    /* Giant spider */          GiantSpider_Update,
     /* Giant moth */            Moth_Update,
     /* Caterpillar */           Caterpillar_Update,
     /* Crowd */                 Crowd_Update,
@@ -67,5 +71,5 @@ EnemyStep D_006D7110[30] = {
     /* Type 58 */               Enemy58_Update,
     /* Severed arms */          SeveredArms_Update,
     /* Type 60 */               Enemy60_Update,
-    /* Typewriter */            StaticProp_InitZoneAndQueue,
+    /* Typewriter */            Typewriter_Update,
 };

@@ -24,7 +24,7 @@ void Enemy18_Init(ActorF2 *o) {
     o->unkC9C = 0;
     o->motion = -1;
     if ((gOptions.scenario == SCENARIO_UNDERBELLY && gOptions.room == 0x20) ||
-        (gOptions.scenario >= 0x15 && gOptions.scenario < 0x18)) {
+        (gOptions.scenario >= SCENARIO_SHOWDOWN_1 && gOptions.scenario < 0x18)) {
         o->unkC55 = 1;
     } else {
         o->unkC55 = 0;
@@ -32,7 +32,7 @@ void Enemy18_Init(ActorF2 *o) {
     if (o->kind == 0x40) {
         o->unk5 = 2;
     } else {
-        o->unk5 = o->unkBD2;
+        o->unk5 = o->def;
     }
     if (o->unk5 != 2 && o->unk4 == 0) {
         if (o->unkBBB >= o->unkBC4 + 1) {
@@ -64,7 +64,7 @@ void Enemy18_Init(ActorF2 *o) {
     *(BodySphere *)o->unkC8C = *D_00720A40[o->unk5];
     *(BodySphere *)o->sphere = *(BodySphere *)o->unkC8C;
     *(BodySphere *)o->prevSphere = *(BodySphere *)o->sphere;
-    o->unkBD4 = D_00720210[o->unk5].crit;
+    o->chaseRange = D_00720210[o->unk5].crit;
     o->unkBD8 = D_00720210[o->unk5].walk;
     o->enemyFlags |= 0x201;
     o->collMask = 0x20FFFF;
@@ -170,7 +170,7 @@ void Enemy18_Update(ActorF2 *o) {
         memset(o->velocity, 0, 12);
     }
     if (o->unk5 == 1) {
-        if (gOptions.scenario == 10) {
+        if (gOptions.scenario == SCENARIO_UNDERBELLY) {
             if (o->noFloor) {
                 *(BodySphere *)o->unkC8C = *D_00720A4C[0];
             } else {

@@ -3,15 +3,19 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_mtime.c). R_mtime_*: the time object of R_time on
    top of the time_mi_* functions; R_mtime_set_all installs them in R_time. Each one copies the 12-byte time to or from
    a scratch whose time follows an 8-byte header.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/r_com.h"
 #include <string.h>
 #include "rcom/time_mi_2.h"
 
-/* The scratch of the time_mi_* functions: an 8-byte header and the time.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Installs the library's own time routines for all five time operations. Out: 0.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_mtime.c R_mtime_set_all
 int R_mtime_set_all(void) {
     R_mtime_set();

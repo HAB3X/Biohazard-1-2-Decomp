@@ -2,12 +2,16 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > evp_lib_iv.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_lib_iv.c).
    EVP_CIPHER_CTX_iv: the context's current IV.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
 #include "ssl/crypto/evp/evp_2.h"
 
+/* Gives where a scrambling record keeps its current starting value.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_lib_iv.c EVP_CIPHER_CTX_iv
 unsigned char *EVP_CIPHER_CTX_iv(ctx)
 EVP_CIPHER_CTX *ctx;

@@ -1,25 +1,18 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > not identified > 00348cb8.c */
 /* From God Hand's decomp (god-hand-decomp, MIT): src/cod/00348cb8.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
+   names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
 
-/* cygnus-2.96 matched TU. */
 
-/* MWSFSVR_CheckForceSvrBdr -- DEAD-HEAD BOUNDARY DEFECT.
- * The declared span starts 8 B too early; the TRUE entry is 0x00348CB8.
- * This body is BYTE-EXACT over 0x00348CB8..end under cygnus-2.96 + c_flags_drop -freorder-blocks.
- * score_candidate against the DECLARED span reports a LEN miss of 2 words.
- * Land it only after the boundary moves:
- *   config/symbol_addrs.txt  +  MWSFSVR_CheckForceSvrBdr = 0x00348CB8; // type:func
- *   scripts/resplat.sh
- * The function then carries the name MWSFSVR_CheckForceSvrBdr. AFTER the resplat, rename it:
- *   sed -i 's/MWSFSVR_CheckForceSvrBdr/MWSFSVR_CheckForceSvrBdr/g' <this file>
- * The name is left as MWSFSVR_CheckForceSvrBdr here so the body stays verifiable against
- * today's monolith.
+/* Runs the movie player's forced server round (mwsfsvr_ExecForceSvrBdr: one pass of the movie player's work, done
+   at once rather than waiting its turn) when the "force a round" switch, number 24 of the movie's record, is 1. Runs
+   when the game pauses a movie or stops its decoding (mwlSfdSleepDecSvr). In: `a0`, the movie's record. Out: the
+   answer mwsfsvr_ExecForceSvrBdr gives, or 1 when the switch is off.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: GODHAND src/cod/00348cb8.c MWSFSVR_CheckForceSvrBdr

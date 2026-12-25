@@ -1,10 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -DTARGET_PS2
 /* BOTH GAMES | libraries > cri > adx > adx_mps2_0_ADXM_ShutdownThrd.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/adx_mps2.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
+   names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "cri/common_11.h"
@@ -51,6 +50,11 @@ void adxm_ShutdownVsyncThrd();
 
 void adxm_ShutdownPreProcedure();
 
+/* Counts one user of the library's background jobs out. The last one stops the four jobs, puts the game's main job
+   back to its old priority, and takes the lock functions away.
+   Name: CRI's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c ADXM_ShutdownThrd
 void ADXM_ShutdownThrd()  {
     if (--adxm_init_level == 0) {

@@ -1,9 +1,10 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > system > DTX_Open_f2.c */
 /* From a matched decomp.me scratch (decomp.me/scratch/pnKT1): pnKT1.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
+   here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 #define NULL ((void *)0)
 
@@ -19,7 +20,9 @@ typedef DTX_OBJ *DTX;
 
 extern DTX_OBJ dtx_clnt[8];
 
-/* Returns data exchange channel id, or null when there is no such channel.
+/* Gives the message link with a given number. (A message link passes small blocks of commands and answers between the
+   two processors.) In: `id`, 0 to 7. Out: the link, or 0 for a number out of range.
+   Name: CRI's, from Monster Hunter's symbol list. No code calls it by name.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME pnKT1.c DTX_Open

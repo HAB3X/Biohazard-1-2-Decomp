@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
    PK_encode_rsa_public_key: PKCS#1 DER encoding of an RSA public key through OP_encode.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBF920.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -11,6 +12,9 @@ extern s32 OP_rsa_pkcs1_public_key_encode(void);
 
 s32 OP_encode(M2C_UNK, s32, s32, s32, s32, s32);
 
+/* Packs an RSA public key in the standard layout, by running the packing script for it.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBF920.c func_00BBF920
 s32 PK_encode_rsa_public_key(s32 key, s32 buffer, s32 length, s32 mode) {
     return OP_encode(0, OP_rsa_pkcs1_public_key_encode(), key, buffer, length, mode);

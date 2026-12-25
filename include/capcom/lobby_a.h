@@ -153,7 +153,7 @@ void Lb_get_comment();
 void Set_equip_idx();
 void Set_userdata();
 void Lb_set_mini_data();
-void flSetRenderState();
+#include "capcom/render_state.h" /* flSetRenderState */
 void InitRenderState();
 void Lbc_set_prim();
 void Lb_put_help();

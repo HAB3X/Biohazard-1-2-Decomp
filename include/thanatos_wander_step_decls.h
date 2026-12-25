@@ -3,6 +3,7 @@
 #define THANATOS_WANDER_STEP_DECLS_H
 
 #include "common.h"
+#include "game_enemies_thanatos_types.h"
 #include "world_state.h"
 #include "thing.h"
 #include "thanatos.h"
@@ -21,11 +22,6 @@
 #include "enums/act_thanatos.h"
 #include "thanatos_f1_decls.h"
 
-/* The next point of its route. */
-typedef struct {
-    u8 pad0[VER(0xC44, 0xC60)];
-    Vec3 goal;              /* 0xC44 / 0xC60 */
-} GoalView;
 extern u8 gFrameStep;
 s32 Enemy_PickTarget(Thing *t, s32 range);
 u32 func_006C21E0(Thing *t);

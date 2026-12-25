@@ -12,13 +12,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy60_Update` | Saves the actor's previous pose, updates its target relation and runs the handler for its action |
-| `Enemy60_Init` | Sets up an enemy when its room is entered: rebuilds its matrix, clears the shape and motion fields and enters the state the room's scenario selects |
-| `Enemy60_Move` | Runs the handler for the actor's current substate |
-| `Enemy60_CountDownStep` | Counts the actor's timer down and, when it runs out, enters its next state |
-| `Enemy60_RunMainAction` | Runs the handler for the actor's current substate |
-| `Enemy60_HideStep` | Hides the actor and sets the flags that keep it out of play |
-| `Enemy60_StartAction` | Starts action act at step step, keeping the old pair in unkBE8, with that step's wait, and tells the others (unkC36 1) |
+| `Enemy60_Update` | Runs one enemy of type 60 for one frame |
+| `Enemy60_Init` | Action 0: sets the enemy up when its room is entered |
+| `Enemy60_RunWaitAction` | Action 1 (wait): runs the current step from its list of steps (gEnemy60WaitSteps; step 0 is Enemy60_CountDownStep) |
+| `Enemy60_CountDownStep` | Action 1, step 0 (wait): counts the wait down, then starts action 2 (appear), step 0 |
+| `Enemy60_RunHiddenAction` | Action 5 (hidden): runs the current step from its list of steps (gEnemy60HiddenSteps; steps 0 and 1 are both Enemy60_HideStep) |
+| `Enemy60_HideStep` | Action 5 (hidden), steps 0 and 1: the enemy is not drawn and is out of play |
+| `Enemy60_StartAction` | Starts an action at a step, from its first piece |
 
 ### [enemy60_steps_f1.c](enemy60_steps_f1.c)
 
@@ -26,11 +26,11 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy60_RunStep` | Runs the function of its current step |
-| `Enemy60_AppearStep` | Starts effect 0x54, an orange light and one of two sounds where it stands; after 10 frames attaches a contact descriptor (the step clears and sets hit bit 0 ... |
-| `Enemy60_UnusedActionThree` | Empty function |
-| `Enemy60_UnusedActionFour` | Empty function |
-| `Enemy60_UnusedStepRead` | Reads its sub-step when it has a target (no effect on the game) |
-| `Enemy60_SetStepTimers` | Sets how long action 1 step 0 waits: ten times a count held in the enemy, or 240 frames when that is 0 |
+| `Enemy60_RunAppearAction` | Action 2 (appear): runs the current step from its list of steps (gEnemy60AppearSteps; step 0 is Enemy60_AppearStep) |
+| `Enemy60_AppearStep` | The enemy appears |
+| `Enemy60_UnusedActionThree` | Does nothing |
+| `Enemy60_UnusedActionFour` | Does nothing |
+| `Enemy60_UnusedStepRead` | Looks at how far through its step the enemy is, and does nothing with the answer |
+| `Enemy60_SetStepTimers` | Sets how long the enemy waits in the first step of action 1 |
 
 Made by `tools/signs.py`.

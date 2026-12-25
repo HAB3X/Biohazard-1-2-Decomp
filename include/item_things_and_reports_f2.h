@@ -59,6 +59,6 @@ void Log_EventRecordWithValues(u16 id, u16 a, u16 b);
 void Items_RunTimers(void);
 void ItemActor_UpdateHeldOrRoom(ItemObj *o);
 void ItemScreen_SetUpItemModel(ItemObj *p, ItemOfSlot *it, s32 kind);
-void Item_ReportTransferF2(ActorF2 *o, s32 from, s32 slot);
+void Item_ReportTransferF2();
 
 #endif

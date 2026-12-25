@@ -18,7 +18,7 @@ Char_TakeStepMove  # try.py: 3 of 75 instructions differ
 Char_TouchZones  # try.py: 114 of 119 instructions differ (112 here)
 Char_UpdateBleedPoison  # File 2 builds its own copy, in char_hits_bleeding_and_head_turn_f2.c
 Item_CanTake  # try.py: 102 of 152 instructions differ (97 here)
-Item_FindCombine  # link: undefined reference to `Item_ClassifyBank199Recipe'
+Item_FindCombine  # link: undefined reference to `Item_FindTapeCombine'
 Item_LoadRoomFile  # try.py: 52 of 66 instructions differ (68 here)
 Char_PlayMotionSet0Events  # try.py: 4622 of 4986 instructions differ (4255 here)
 Char_PlayMotionSet1Events  # try.py: 4870 of 5213 instructions differ (4321 here)
@@ -217,6 +217,7 @@ Placement_CreateRoomEnemies  # File 2's own copy differs: placement_create_f2.c
 Enemy_LoadTargetPriorities  # File 2 builds its own copy, in player_choice_f2.c
 Item_UseOne  # File 2's own copy differs: inventory_10_f2.c
 Char_FindEnemyInView  # File 2's is 216 instructions; not decompiled yet
+Item_RunRemoteOperation  # link: File 2 builds its own copy (the same function, named as in File 1)
 Talk_StartSpeech  # File 2 builds its own copy, in talk_start_and_choose_f2.c
 Talk_CheckInput  # File 2 builds its own copy, in talk_start_and_choose_f2.c
 Talk_UpdateChar  # File 2 builds its own copy, in talk_start_and_choose_f2.c

@@ -5,7 +5,7 @@
 #include "common.h"
 #include "nethttp/cp_http.h"
 
-extern CpHttp *D_0023C248;
+extern CpHttp *gHttpLobbyTransfer; /* the transfer waiting for the lobby server's answer (states 13 and 14) */
 extern signed char D_0068B538[];
 void Browser_InitHeap(void);
 int sceHTTPInit(void);

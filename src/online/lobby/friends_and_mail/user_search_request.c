@@ -2,13 +2,17 @@
 /* NETWK.BIN: asking the lobby server where a user is, by the user's id. The user search asks it about each of its
  * three ids (message_dialogs_f2.c); the member lookup screen asks it too.
  *
- * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/net_downloads.c. */
+ * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/net_downloads.c.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 #include "capcom/lbnet_proto.h"
 
-/* LobbyReq_SearchUser: lobby request, search user.
-   Asks the server to search for the user with the given id (server request 0x6703); done gets the reply. Returns the
-   request's slot, or -1 when none is free.
-   File 1 JP/US + File 2 only. */
+/* LobbyReq_SearchUser: asks the lobby server where another player is (the server's question number 0x6703), for the
+   "find a user" screen (Req: request). The answer comes later, so the request takes one of the "waiting for the server"
+   slots. In: id, the player's id; done, the function to call when the server answers. Out: the slot's number, or -1
+   when every slot is taken and nothing was sent.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00701C10
 int LobbyReq_SearchUser(char *id, void (*done)()) {
     int slot = __cnetSub_Set_BgProcess(1, 0, done);

@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    free_dir: the directory lookup's destructor.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAA998.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/mem.h"
 #include "http/ssleay_091b_types.h"
@@ -50,6 +51,9 @@ typedef struct lookup_dir_st {
     int num_dirs_alloced;
 } BY_DIR;
 
+/* Frees a folder look-up's list of folders.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAA998.c func_00BAA998
 void free_dir(X509_LOOKUP *lu) {
     BY_DIR *a;

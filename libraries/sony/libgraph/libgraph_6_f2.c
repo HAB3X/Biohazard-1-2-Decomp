@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 2 ONLY | libraries > sony > libgraph > libgraph_6_f2.c */
 /* main: Sony and C runtime library code (libgraph).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define _Error _sceMpegError
 
@@ -44,23 +45,29 @@ extern void _copyAddRefImage(int dst, int src, int res);
 
 extern char D_00226630[];
 
-/* Runs the motion compensation of one macroblock: predicts its luma and chroma blocks, then writes the decoded
-   block, the prediction or their sum to the picture.
+/* Finishes one 16-by-16 block of a movie picture. A movie stores most blocks as "like this part of an earlier picture,
+   plus these changes"; this builds the block from those parts.
+   In: `mp`, the movie decoder; `idx`, which of its two work slots.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_6.c _doMC
 void _doMC(Mpeg54A8 *mp, int idx) {
     int i;
 
+    /* Step 1. Fetch the parts of the earlier or later pictures the block is built from, brightness and colour
+       separately. */
     if (mp->rec[idx].busy != 0) {
         for (i = 0; i < mp->rec[idx].count; i++) {
             mp->rec[idx].lumaFn[i](&mp->rec[idx].luma[i]);
             mp->rec[idx].chromaFn[i](&mp->rec[idx].chroma[i]);
         }
     }
+    /* Step 2. A block cannot be both "stored whole" and "skipped": report it. */
     if (mp->rec[idx].intra != 0 && mp->rec[idx].skip != 0) {
         _Error(mp, D_00226630 /* "intra && skip MB" */);
     }
+    /* Step 3. Write the block. Stored whole: copy it as decoded. Skipped: copy the earlier picture's part. Otherwise:
+       the earlier picture's part plus the stored changes. */
     if (mp->rec[idx].intra != 0) {
         _copyRefImage(mp->rec[idx].dst, mp->rec[idx].ipuBuf);
     } else if (mp->rec[idx].skip != 0) {

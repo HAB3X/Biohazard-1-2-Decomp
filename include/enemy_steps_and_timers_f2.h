@@ -72,7 +72,9 @@ void Caterpillar_StepStunned(ActorF2 *o);
 void Thanatos_StepStand(ActorF2 *o);
 void Licker_SetStepTimers(ActorF2 *o);
 
-typedef struct { f32 v[8]; } __attribute__((aligned(16))) BiteSizes;
+typedef struct BiteSizes {
+    f32 v[8];
+} BiteSizes __attribute__((aligned(16)));
 
 extern BiteSizes D_00717D70;
 

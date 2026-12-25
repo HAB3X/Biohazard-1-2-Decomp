@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > files > func_00135AF0_f2.c */
 /* CRI CVFS files: starting a write.
    From a matched decomp.me scratch (decomp.me/scratch/iaKiB).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define NULL	((void *)0)
 
@@ -75,8 +76,10 @@ extern char D_002242D8[];
 
 void cvFsError(const char *msg);
 
-/* Asks the file's device to write nsct sectors from buf, and returns its answer. 0, after an error report, when the
-   handle is NULL or the device cannot write.
+/* Starts a write on an open file. In: `cvfs`, the open file; `nsct`, how many blocks (2,048 bytes each); `buf`, the
+   data. Out: how many blocks the device took on, or 0 on an error (reported on the debug console, a developer's screen
+   no player sees). No code in File 2 calls it.
+   Name: from Digimon World 4's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME iaKiB.c cvFsReqWr

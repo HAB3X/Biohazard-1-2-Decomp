@@ -6,7 +6,7 @@
 
 extern u8 *gLabelFile[]; /* the loaded label file */
 extern u8 gLabelGroupFirst[]; /* each group's first record */
-extern u8 D_005E6C79[]; /* and its last: the next group's first */
+extern u8 gLabelGroupEnd[]; /* and its end: the next group's first (the byte after gLabelGroupFirst[group]) */
 extern char gStrScenarioItem[];
 extern char gItemLabel[];
 typedef struct {

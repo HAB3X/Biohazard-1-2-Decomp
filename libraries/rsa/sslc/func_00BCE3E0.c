@@ -3,10 +3,14 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    SSL_SESSION_hash: hashes a session by the first four bytes of its identifier.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCE3E0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/ssl_records.h"
 
+/* Works out the look-up number of a session from the first four bytes of its identity.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCE3E0.c func_00BCE3E0
 unsigned long SSL_SESSION_hash(SSL_SESSION *a) {
     unsigned long l;

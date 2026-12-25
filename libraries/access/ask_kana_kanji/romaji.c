@@ -3,22 +3,28 @@
    character codes.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "common.h"
 
 extern u16 wdsbuf[];        /* the text widened to 16 bits */
 extern u8 mem[];            /* the next buffer: wdsbuf ends here */
 
-int func_005A3A40(u16 *src, int n, u16 *out, int *cnt);
-int row_cell_to_two_byte_code(int c);
+int to_roman(u16 *src, int n, u16 *out, int *cnt);
+int ask_jis2sjis(int c);
 
-/* Converts args[0] (romaji) into two-byte codes at args[1], NUL-ended; args[-1] says whether the call is 0x0F, which
-   picks the flag put on each byte. Returns 0, or 1 plus the number of characters read before one that could not be
-   converted.
-   match: !(!*src) keeps the byte test as a value, and p moves on before n is taken down.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
-int convert_command_text_to_external_two_byte_romanization(int *args) {
+/* Requests 15 and 16: turn text typed in Latin letters into full-width kana, without converting to words (MH1's name:
+   "R" for romaji, the Latin spelling of Japanese; "strconv", convert a text). In: `args`, the request's values: the
+   letters, then where to put the kana (in the game's Shift-JIS code). The request number, kept just before the values
+   in memory, picks the kind of kana: 15 for katakana, 16 for hiragana. None of the game's request helpers sends 15 or
+   16, so the game never runs this. Out: 0 when all the letters were used; otherwise the position, counted from 1, of
+   the first letter that cannot form a kana.
+   Code note: the test for the text's end and the order of two counting steps are written oddly only so the code
+   rebuilds the game's exact bytes; the game works the same.
+   Name: ACCESS's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+int api_Rstrconv(int *args) {
     u8 *src = (u8 *)args[0];
     u8 *dst = (u8 *)args[1];
     u16 flag;
@@ -30,6 +36,8 @@ int convert_command_text_to_external_two_byte_romanization(int *args) {
     int n;
     u16 c;
 
+    /* Step 1. Copy the letters into a work area, each with 0x4000 added (a typed letter) and 0x100 more for katakana
+       (see to_zenkaku). */
     if (args[-1] == 0xF) {
         flag = 0x4100;
     } else {
@@ -43,8 +51,11 @@ int convert_command_text_to_external_two_byte_romanization(int *args) {
         *p++ = b | flag;
         n++;
     }
+    /* Step 2. Turn the letters into kana a syllable at a time (to_roman). When to_roman answers -1 (one letter left
+       that already makes a kana: a lone "n", or a letter of kind 0xA or 0xB), that kana counts as one letter used and
+       step 3 writes it. Any other answer of 0 or less stops here with that letter's position. */
     for (p = wdsbuf; n > 0; ) {
-        k = func_005A3A40(p, n, out, &cnt);
+        k = to_roman(p, n, out, &cnt);
         if (k <= 0) {
             if (k != -1) {
                 return p - wdsbuf + 1;
@@ -54,8 +65,9 @@ int convert_command_text_to_external_two_byte_romanization(int *args) {
         p += k;
         n -= k;
         q = out;
+        /* Step 3. Write each kana in Shift-JIS. Hiragana "vu" (0x82F2) is written as katakana "vu" (0x8394). */
         while (cnt-- != 0) {
-            c = row_cell_to_two_byte_code(*q++);
+            c = ask_jis2sjis(*q++);
             if (c == 0x82F2) {
                 c = 0x8394;
             }

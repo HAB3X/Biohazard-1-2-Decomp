@@ -1,38 +1,39 @@
 // cc: ee-gcc2.9-991111 -O2
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > netgui > func_002DA8F8.c */
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/sdk/netcnfif/func_002DA8F8.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
-#define D_005E5F40 buf
-#define func_002D9D28 sceNetcnfifInit
-#define func_002DA8F8 sceNetcnfifAllocWorkarea
-#define func_002DB028 sce_call_rpc
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "http/types_5.h"
 
-extern s32 func_002D9D28(void);
-s32 func_002DB028(s32 *, s32 *, s32);
-extern char D_006B9780[];
-extern char D_005E5F40[];
+extern s32 sceNetcnfifInit(void);
+s32 sce_call_rpc(s32 *, s32 *, s32);
+#include "sdk/libnetcnfif.h"
+#include "sdk/sif.h"
+extern sceSifClientData netcnfif_driver; /* the driver's connection record, filled in by sceNetcnfifSetup */
+extern char buf[];        /* the request area (NetcnfifRequest) */
 
 
-/* Sends the driver one number as request 0x65, which tells it where the game's settings record is so the two sides
-   can share it. In: `arg0`, the number.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
-// src: PES6 src/sdk/netcnfif/func_002DA8F8.c func_002DA8F8
-void func_002DA8F8(s32 arg0) {
+/* Gives the network settings driver memory to work in, before the online menus read the saved settings
+   (sceNetcnfifFreeWorkarea takes it back). In: `arg0`, the number the driver is sent: the memory's size.
+   Called by load_netcnf_modules.
+   Name: from Monster Hunter's symbol table.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+// src: PES6 src/sdk/netcnfif/sceNetcnfifAllocWorkarea.c sceNetcnfifAllocWorkarea
+void sceNetcnfifAllocWorkarea(s32 arg0) {
     s32 *entry;
     int value;
     int *entry2;
     int *entry3;
-    func_002D9D28();
+    /* Wipe the request area, then put the number in its first word. The roundabout copy through `value` and the
+       three pointers (places in memory) is how the game's code does it: it changes nothing. */
+    sceNetcnfifInit();
     entry2 = &value;
     value = arg0;
     entry3 = entry2;
-    *(entry = (s32 *)D_005E5F40) = *entry3;
+    *(entry = (s32 *)buf) = *entry3;
     ;
-    func_002DB028((void *)D_006B9780, (void *)D_005E5F40, 0x65);
+    sce_call_rpc(&netcnfif_driver, (void *)buf, NETCNFIF_REQ_ALLOC_WORKAREA);
 }

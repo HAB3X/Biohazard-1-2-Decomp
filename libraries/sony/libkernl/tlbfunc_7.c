@@ -4,13 +4,15 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl.h"
 
 typedef unsigned int u_int;
 
-/* Overwrites one entry of the memory map; the form for interrupt handlers.
+/* Overwrites one entry of the processor's memory map. Form for signal handlers. One built-in request, written in
+   assembly.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tlbfunc.c iSetTLBEntry

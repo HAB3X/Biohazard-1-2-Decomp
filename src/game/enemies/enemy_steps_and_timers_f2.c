@@ -338,11 +338,14 @@ void Enemy12_StepHoldAndBite(ActorF2 *o) {
         Enemy12_ReachForHead(o, 1, 0.0f, 50.0f / gFrameStep);
         if (--o->timer0 > 0) {
             all = 50.0f / gFrameStep;
-            flmatScaleFactor33((f32 *)((FlBone *)((BonesOfModel *)o->model)->bones[3])->local, 1.0f, o->unkC5C - (o->unkC5C - 1.0f) / all * (all - o->timer0), 1.0f);
+            flmatScaleFactor33((f32 *)((FlBone *)((BonesOfModel *)o->model)->bones[3])->local, 1.0f,
+                               o->unkC5C - (o->unkC5C - 1.0f) / all * (all - o->timer0), 1.0f);
         }
         if (sizes.v[who->set] != 1.0f) {
-            flmatScaleFactor33((f32 *)((FlBone *)((BonesOfModel *)o->model)->bones[2])->local, 1.0f, sizes.v[who->set], 1.0f);
-            flmatScaleFactor33((f32 *)((FlBone *)((BonesOfModel *)o->model)->bones[3])->local, 1.0f, 1.0f / sizes.v[who->set], 1.0f);
+            flmatScaleFactor33((f32 *)((FlBone *)((BonesOfModel *)o->model)->bones[2])->local, 1.0f, sizes.v[who->set],
+                               1.0f);
+            flmatScaleFactor33((f32 *)((FlBone *)((BonesOfModel *)o->model)->bones[3])->local, 1.0f,
+                               1.0f / sizes.v[who->set], 1.0f);
         }
         break;
     case 2:

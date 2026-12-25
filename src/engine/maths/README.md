@@ -13,105 +13,112 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | Function | What it does |
 |---|---|
 | `flPS2SinCosFast` | File 2's symbol list starts a second piece at L_poly; the routine runs on into it |
-| `flPS2SinCosFastTail` | The second half of flPS2SinCosFast in File 2 (the sine polynomial); not called on its own |
-| `flSinCos` | Gives the sine and cosine of an angle through the fast VU0 routine |
-| `flmatInit` | m = the identity matrix |
-| `flmatInit33` | The 3x3 part of m becomes the identity; the translation stays |
-| `flmatMakeScale` | m = a matrix that scales by x, y and z |
-| `flmatMakeScale33` | The 3x3 part of m becomes a scale by x, y and z; the translation stays |
-| `flmatMakeTrans` | m = a matrix that moves by x, y and z |
-| `RotateX` | The 3x3 part of m = m \* (rotation by angle about x); the rotation's rows are (1, 0, 0), (0, c, s), (0, -s, c) |
-| `RotateY` | The 3x3 part of m = m \* (rotation by angle about y); the rotation's rows are (c, 0, -s), (0, 1, 0), (s, 0, c) |
-| `RotateZ` | The 3x3 part of m = m \* (rotation by angle about z); the rotation's rows are (c, s, 0), (-s, c, 0), (0, 0, 1) |
-| `flmatRotX33` | The 3x3 part of m = m \* (rotation by angle about x) |
-| `flmatRotY33` | The 3x3 part of m = m \* (rotation by angle about y) |
-| `flmatRotZ33` | The 3x3 part of m = m \* (rotation by angle about z) |
-| `flmatSetXYZ33` | The rotation part of m becomes rotations about x, then y, then z |
-| `flmatSetXZY33` | The rotation part of m becomes rotations about x, then z, then y |
-| `flmatSetYXZ33` | The rotation part of m becomes rotations about y, then x, then z |
-| `flmatSetZYX33` | The rotation part of m becomes rotations about z, then y, then x |
-| `flmatRotXYZ33` | m rotated about x, then y, then z |
-| `flmatRotXZY33` | m rotated about x, then z, then y |
-| `flmatRotZYX33` | m rotated about z, then y, then x |
-| `flmatRotZXY33` | m rotated about z, then x, then y |
-| `flmatMakeLookAt` | m = the view matrix of a camera at eye looking at target, with up as the up direction |
-| `flmatTranspose33` | Transposes the 3x3 part of m |
-| `flmatMul` | dst = lhs \* rhs |
-| `flmatMul2` | m = m \* other |
-| `flmatMul33` | The 3x3 part of dst = lhs \* rhs (3x3); the rest of dst stays |
-| `flmatMul33_2` | The 3x3 part of m = m \* other (3x3) |
-| `flmatInvert` | dst = the inverse of src, a rotation with scale and translation: the 3x3 part transposed and divided by each row's squared length, the translation turned back ... |
-| `flmatCopy` | dst = src, a whole matrix in four 128-bit moves |
-| `flmatBlend` | dst = first \* weightFirst + second \* weightSecond, its rotation made orthonormal again (rows 0 and 1 normalised, row 2 and then row 1 rebuilt from cross ... |
-| `flvecApplyMat33` | out = vec \* (the 3x3 part of m): vec turned by m's rotation |
-| `flvecApplyMat33_2` | vec = vec \* (the 3x3 part of m) |
-| `flvecApplyMatTrans` | out (4 floats) = (vec, 1) \* m, with x, y and z divided by w and out[3] keeping w: a point through a projection |
-| `flvecRotX` | vec turned by angle about the x axis |
-| `flvecRotY` | vec turned by angle about the y axis |
-| `flvecRotZ` | vec turned by angle about the z axis |
-| `flvecCalcLength` | The length of vec |
-| `flvecCalcDistance` | The distance between from and to |
-| `flvecNormalize` | vec = vec / its length |
-| `flvecInnerProduct` | The dot product of lhs and rhs (three components) |
-| `flvecOuterProduct` | out = the cross product lhs x rhs |
-| `flSqrt` | The square root of x, on VU0 |
-| `flQuatCnv` | m = the rotation matrix of quaternion quat (x, y, z, w); quat need not be unit length (a zero quat gives the identity matrix) |
-| `flQuatMul` | out = a \* b, quaternions (x, y, z, w): the turn b followed by a |
+| `flPS2SinCosFastTail` | The second half of File 2's flPS2SinCosFast: the sum of powers and the sine |
+| `flSinCos` | Gives the sine (s) and cosine (c) of angle x, through the fast VU0 routine |
+| `flmatInit` | Sets matrix m to the identity: the matrix that changes nothing (no turn, size 1, no move) |
+| `flmatInit33` | Sets m's 3x3 part to the identity (no turn, size 1) and keeps its move |
+| `flmatMakeScale` | Sets m to a matrix that only sizes things: x, y and z times their scale, no turn, no move |
+| `flmatMakeScale33` | Sets m's 3x3 part to a sizing by x, y and z (no turn) and keeps its move |
+| `flmatMakeTrans` | Sets m to a matrix that only moves things, by x, y and z |
+| `RotateX` | Turns matrix m further by angle about the x axis (a nod up or down): m's 3x3 part becomes m times the turn |
+| `RotateY` | Turns matrix m further by angle about the y axis (a turn left or right): m's 3x3 part becomes m times the turn |
+| `RotateZ` | Turns matrix m further by angle about the z axis (a roll): m's 3x3 part becomes m times the turn |
+| `flmatRotX33` | Turns matrix m further by angle about the x axis (3x3 part only) |
+| `flmatRotY33` | Turns matrix m further by angle about the y axis (3x3 part only) |
+| `flmatRotZ33` | Turns matrix m further by angle about the z axis (3x3 part only) |
+| `flmatSetXYZ33` | Sets m's turn to angle x about the x axis, then y about y, then z about z, from no turn |
+| `flmatSetXZY33` | Sets m's turn to angle x about the x axis, then z about z, then y about y, from no turn |
+| `flmatSetYXZ33` | Sets m's turn to angle y about the y axis, then x about x, then z about z, from no turn |
+| `flmatSetZYX33` | Sets m's turn to angle z about the z axis, then y about y, then x about x, from no turn |
+| `flmatRotXYZ33` | Turns m further: angle x about the x axis, then y about y, then z about z |
+| `flmatRotXZY33` | Turns m further: angle x about the x axis, then z about z, then y about y |
+| `flmatRotZYX33` | Turns m further: angle z about the z axis, then y about y, then x about x |
+| `flmatRotZXY33` | Turns m further: angle z about the z axis, then x about x, then y about y |
+| `flmatMakeLookAt` | Makes the camera's view matrix: a camera at eye looking at target, with up as roughly "up". Drawing puts every point through it to see it from the camera |
+| `flmatTranspose33` | Swaps m's 3x3 part across its diagonal (row 1 becomes column 1 and so on) |
+| `flmatMul` | Multiplies two matrices: dst = lhs \* rhs (lhs's change first, then rhs's) |
+| `flmatMul2` | Multiplies m by other in place: m = m \* other |
+| `flmatMul33` | Multiplies the 3x3 parts only: dst's 3x3 part = lhs's times rhs's; the rest of dst stays |
+| `flmatMul33_2` | Multiplies the 3x3 parts in place: m's 3x3 part = m's times other's |
+| `flmatInvert` | Makes dst the inverse of src: the matrix that undoes it |
+| `flmatCopy` | Copies matrix src to dst, in four 16-byte moves |
+| `flmatBlend` | Mixes two matrices: dst = first \* weightFirst + second \* weightSecond, then makes its turn clean again (rows 0 and 1 made one unit long, row 2 and then row 1 ... |
+| `flvecApplyMat33` | Turns a point by a matrix: out = vec turned and sized by m's 3x3 part (no move) |
+| `flvecApplyMat33_2` | Turns vec in place by m's 3x3 part (no move) |
+| `flvecApplyMatTrans` | Puts a point through a whole matrix: out = vec turned and sized by m's 3x3 part, then moved by its row 3 |
+| `flvecRotX` | Turns vec by angle about the x axis |
+| `flvecRotY` | Turns vec by angle about the y axis |
+| `flvecRotZ` | Turns vec by angle about the z axis |
+| `flvecCalcLength` | Answers vec's length: the distance from 0 to the point |
+| `flvecCalcDistance` | Answers the distance between two points |
+| `flvecNormalize` | Makes vec one unit long, keeping its direction |
+| `flvecInnerProduct` | Answers the dot product of two vectors (x times x plus y times y plus z times z): for two one-unit directions it is the cosine of the angle between them (1 the ... |
+| `flvecOuterProduct` | Makes out the cross product of lhs and rhs: a direction at right angles to both |
+| `flSqrt` | Answers the square root of x, worked out on VU0 |
+| `flQuatCnv` | Turns a quaternion (four numbers x, y, z, w that hold a turn; animations use them) into a matrix with that turn and no move |
+| `flQuatMul` | Multiplies two quaternions: out = a \* b, the turn b followed by the turn a |
 
 ### [engine_util.c](engine_util.c)
 
 | Function | What it does |
 |---|---|
-| `plBMPGetPixelAddressFromImage` | The pixels of the BMP file bmp (its header's offBits on from its start), or NULL with a debug message when bmp does not start with BMP_SIGNATURE |
-| `plmatMakeLookDir` | m = a rotation matrix whose row 0 is dir, row 1 the up direction made square to it, and row 2 the side direction (dir x up), all of unit length; the w column ... |
-| `plvecCalcLength` | The length of a 3-vector, in plain C |
-| `plvecNormalize` | Scales the 3-vector vec to unit length; a zero vector stays zero |
-| `plvecOuterProduct` | dst = the cross product lhs x rhs |
+| `plBMPGetPixelAddressFromImage` | Finds where the pixels start in a BMP picture file held in memory (its header's offBits, in bytes from the file's start), when the game makes a texture from a ... |
+| `plmatMakeLookDir` | Fills m with a turn that faces along dir, with up as the rough "up": row 0 is dir, row 1 up made square to dir, row 2 the side direction, each of length 1 |
+| `plvecCalcLength` | The length of a 3-number vector (the square root of x\*x + y\*y + z\*z), in plain C. Name: from Monster Hunter 1's decomp (mh1-xbox) |
+| `plvecNormalize` | Scales the vector vec to length 1, keeping its direction; a zero vector stays zero |
+| `plvecOuterProduct` | dst = the cross product lhs x rhs: a direction square to both, used to build a turn's side and up directions |
 
 ### [geom.c](geom.c)
 
 | Function | What it does |
 |---|---|
-| `Geom_HeadingTo` | The heading (0x10000 a turn) from a to b, in the x-z plane |
-| `Angle_SinEighthTurns` | sin of an angle in eighths of a turn (a \* pi / 4 radians) |
-| `get_angles_between_characters` | The angles from one character to another |
-| `get_angles_between_bones` | The angles from one character's bone to another's (their positions while they have no bones) |
-| `get_shorter_turn_direction` | Which way is shorter from heading a to heading b: 1 or -1 |
-| `Angle_TurnToward` | Turns \*cur by step towards to: 1 once it is there |
-| `get_yaw_between_points` | The heading from a to b, atan2(dx, dz), as Geom_HeadingTo gives it |
-| `get_pitch_between_points` | The pitch from a to b: atan2(dy, the flat distance) |
-| `Effect_FindModelIndex` | Which loaded effect model id is (-1: none) |
-| `RoomModel_FindRoot` | Which of the room's object models is id (-1: none) |
-| `EffectMovie_Request` | Asks for effect movie id (0x80 instead in scenario 0, room 1) and lets go of the one playing; it starts on the next frame |
-| `EffectMovie_StartRequested` | Starts the movie asked for, once |
-| `draw_message_screen` | The per-frame work while a message is up (installed by MessageScreen_Start/MessageScreen_StartForMessage) |
-| `MessageScreen_Start` | Starts the message screen: clears the effects and installs draw_message_screen as its per-frame render callback |
-| `MessageScreen_StartForMessage` | The same, when a message comes up (compiles to the same code as MessageScreen_Start) |
-| `Vec3_AddScaledDirection` | out = p + s \* the direction of dir |
-| `Angle_Sin16` | The sine of a game angle (0x10000 a turn) |
-| `Angle_Cos16` | The cosine of a 16-bit angle |
-| `find_nearest_point_on_line_3d` | The point on the line through a and b nearest p |
-| `find_nearest_point_on_line` | The point on the line through a and b nearest p (x, z pairs) |
-| `Segment_IsNearPoint` | Whether the segment a-b passes within r of p |
-| `pull_point_into_positive_xz` | Moves b towards a until neither its x nor its z is below 0 (then clamps them) |
-| `Mtx_MakeFacing` | A matrix whose y axis is up and z axis points from to towards from (x = z across y) |
-| `Math_EaseBetween` | Eases from a to b: y at t along the curve (0, 0) (1 - h, h) (1, 1), h = (1 + k) / 2 |
-| `bezier_point_xyz` | The point at t on the quadratic Bezier curve a b c (out) |
-| `bezier_point_xz` | The same in two dimensions |
-| `get_triangle_area_x2` | Twice the signed area of the triangle a, b, c |
-| `NormalClipCheckF3` | Whether p is in the triangle a, b, c: 1 when it is and the triangle turns clockwise, 2 when it is and it turns the other way, 0 when not (or it is flat) |
-| `Polygon_ContainsPoint` | Whether p is inside the n-sided polygon poly: fans it into triangles from the first point and counts the ones p is in, by their winding against the polygon's |
-| `get_turn_side` | The cross product of b - a and c - a: > 0 when c is to the left of a to b |
-| `test_point_in_triangle` | Whether p is in the triangle a b c: 1 inside a clockwise one, 2 an anticlockwise one, 0 not (or a degenerate one) |
-| `Polygon_ContainsPointInt` | Whether p is in the polygon of n points pts (x, z pairs): fans it into triangles from the first point and counts the ones p is in, by their winding against the ... |
-| `Polygon_IsPointInsideOrNear` | Whether p is in the 4-point polygon pts or within r of one of its edges |
-| `Angle_GetTurnStep` | The per-frame turn from heading from to heading to over n frames (the short way round) |
-| `UnitNormalVectorCCW` | The unit normal of triangle b a p (p - b across a - b) into out; 0 when it is flat |
-| `get_triangle_normal` | The unit normal of triangle a b c ((b - c) across (a - c)) into out; 0 when it is flat |
-| `truncate_float` | x with its fraction dropped (towards 0) |
-| `get_matrix_yaw` | The angle between the x axis and where the matrix m turns it |
-| `Geom_UseMovieTexture` | Passes on to Movie_UseTexture, which sets render state 4 from D_00320A34 |
-| `Camera_IsPointOnScreen` | Whether pos is on the screen (640 x 448, depth 0-1) |
+| `Geom_HeadingTo` | Answers the heading from a to b across the floor (a game angle: 0x10000 is a full turn) |
+| `Angle_SinEighthTurns` | Answers the sine of an angle given in eighths of a turn (a times pi / 4 radians; pi radians is half a turn) |
+| `Geom_PitchAndHeadingTo` | Gives the pitch (ang[0]) and heading (ang[1]) from one point to another, with ang[2] 0; ang[3] is left alone |
+| `get_angles_between_characters` | Gives the pitch and heading from one character to another |
+| `get_angles_between_bones` | Gives the pitch and heading from a bone of one character to a bone of another (their own places while they have no bones) |
+| `get_shorter_turn_direction` | Answers which way is the shorter turn from heading a to heading b: 1 or -1 |
+| `Angle_TurnToward` | Turns the angle \*cur by step towards to, the short way round, as a character turns to face something a little each frame |
+| `get_yaw_between_points` | Answers the heading from a to b, as Geom_HeadingTo does |
+| `get_pitch_between_points` | Answers the pitch from a to b: how far up or down b is, against the distance across the floor (a game angle; 0x10000 is a full turn) |
+| `Effect_FindModelIndex` | Answers which of the loaded effect models has number id (-1: none) |
+| `RoomModel_FindRoot` | Answers which of the room's object models has number id (-1: none) |
+| `EffectMovie_Request` | Asks for effect film id (0x80 instead in scenario 0, room 1) and lets go of the one playing; the new one starts on the next frame |
+| `EffectMovie_StartRequested` | Starts the film asked for, once |
+| `draw_message_screen` | The work each frame while a message is up (MessageScreen_Start sets it to run) |
+| `MessageScreen_Start` | Starts the message screen: clears the effects and sets draw_message_screen to run each frame |
+| `MessageScreen_StartForMessage` | The same as MessageScreen_Start, when a message comes up (it compiles to the same code) |
+| `Vec3_AddScaledDirection` | Gives out: the point p moved s game units along the direction dir |
+| `Angle_Sin16` | Answers the sine of a game angle (0x10000 is a full turn) |
+| `Angle_Cos16` | Answers the cosine of a game angle (0x10000 is a full turn) |
+| `find_nearest_point_on_line_3d` | Gives the point on the straight line through a and b nearest to p |
+| `find_nearest_point_on_line` | Gives the point on the straight line through a and b nearest to p, across the floor only (x, z pairs) |
+| `Segment_IsNearPoint` | Answers 1 when the stretch of line from a to b passes within r (game units) of p, 0 when not |
+| `pull_point_into_positive_xz` | Moves b along the line towards a until neither its x nor its z is below 0, then sets any still below 0 to 0 |
+| `Mtx_MakeFacing` | Makes a matrix that turns a model to face from `to` towards `from`: its y axis is `up`, its z axis points from to towards from, and its x axis is square to both |
+| `Math_EaseBetween` | Eases from a to b: answers the value at t (0 to 1) along the curve (0, 0) (1 - h, h) (1, 1), h = (1 + k) / 2 |
+| `bezier_point_xyz` | Gives the point at t (0 to 1) on the smooth curve from a to c that bends towards b (a quadratic Bezier curve) |
+| `bezier_point_xz` | The same as bezier_point_xyz, across the floor only (x, z) |
+| `PointToPoint` | Gives out = a - b (all three parts) |
+| `sub_xz` | Gives out = a - b (x and z only) |
+| `Vec3_Add` | Gives out = a + b |
+| `Vec3_Sub` | Gives out = a - b |
+| `Vec3_Scale` | Gives out = v times s |
+| `get_triangle_area_x2` | Answers twice the area of the triangle a, b, c, with a sign for which way round its points go |
+| `NormalClipCheckF3` | Answers whether p is in the triangle a, b, c: 1 when it is and the triangle's points go clockwise, 2 when it is and they go the other way, 0 when not (or the ... |
+| `Polygon_ContainsPoint` | Answers 1 when p is inside the n-sided polygon poly, 0 when not |
+| `get_turn_side` | Answers which side of the line a to b the point c is on: above 0 when it is to the left (its cross product) |
+| `test_point_in_triangle` | Answers whether p is in the triangle a, b, c: 1 inside a clockwise one, 2 inside an anticlockwise one, 0 not (or the triangle is flat) |
+| `Polygon_ContainsPointInt` | Answers 1 when p is inside the polygon of n points pts (whole x, z numbers: a zone's corners), 0 when not |
+| `coord_minus` | Answers p[i] - v |
+| `Polygon_IsPointInsideOrNear` | Answers 1 when p is inside the polygon pts or within r (game units) of one of its four sides, 0 when not |
+| `Angle_GetTurnStep` | Answers how far to turn each frame to go from heading from to heading to in n frames, the short way round |
+| `UnitNormalVectorCCW` | Gives the direction straight out of the triangle b, a, p, 1 long, into out; answers 0 when the triangle is flat |
+| `get_triangle_normal` | Gives the direction straight out of the triangle a, b, c, 1 long, into out; answers 0 when the triangle is flat |
+| `truncate_float` | Answers x with its fraction dropped (towards 0) |
+| `get_matrix_yaw` | Answers the heading a matrix turns things to: the angle between the x axis and where the matrix turns it (0x10000 is a full turn) |
+| `Geom_UseMovieTexture` | Passes on to Movie_UseTexture, which draws with the film's picture (render state 4 from D_00320A34) |
+| `Camera_IsPointOnScreen` | Answers 1 when the point pos shows on the screen (640 by 448 dots, and not behind the camera or too far), 0 when not |
 
 ### [geom_f2.c](geom_f2.c)
 
@@ -119,29 +126,29 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `MessageScreen_Open` | Opens the message screen: clears the effect work, then starts its drawing and the interface's |
-| `RoomModel_LoadBlockSet` | Copies object id's set of blocks from the room object model into w; the set (-1: no such object) |
-| `RoomModel_FindRootF2` | As SUBMAIN's RoomModel_FindRoot: which of the room's object models is id (-1: none) |
-| `HasBones` | Tells whether the actor's model has a bone set loaded (1) or not (0) |
-| `get_angles_between_bones` | As SUBMAIN's get_angles_between_bones (the angles from one character's bone to another's, their positions while they have no bones), for two active characters ... |
-| `Ground_IntersectLines` | Where the line from p along d crosses the one from q along e, on the ground plane: 1 with it in out (z 0), 0 when either direction is zero or they are parallel |
+| `MessageScreen_Open` | Opens the message screen: clears the per-frame drawing jobs (clear_frame_callbacks), adds the message screen's drawing (draw_message_screen) and starts its ... |
+| `RoomModel_LoadBlockSet` | Finds the room object id in the room's object models (D_0039B740) and copies its set of blocks (each 0x40 bytes, up to 8) into w, marking each one on |
+| `RoomModel_FindRootF2` | Answers which of the room's object models is object id (its place in the list), or -1 when there is none |
+| `HasBones` | Answers 1 when o's model has its bones loaded (the skeleton that poses it), else 0 |
+| `get_angles_between_bones` | Works out the up-and-down and sideways angles from bone `bone` of character o to bone pbone of character p, and writes them to ang (four 2-byte numbers) |
+| `Ground_IntersectLines` | Finds where the line from p along d crosses the line from q along e, flat in the x-y plane (z, the "up" of D_00353200, is left out and set to 0 in out) |
 
 ### [mathf.c](mathf.c)
 
 | Function | What it does |
 |---|---|
-| `flmatScaleVector33` | m = m \* (a scale by the vector scale's x, y and z), in the 3x3 part only |
-| `flvecCopy` | Copies a three-float vector |
-| `flConvertStoR` | A 16-bit angle (0x10000 to a full turn) in radians, from -pi to pi |
-| `flAbs` | The absolute value of x |
-| `flAbsSqrt` | The square root of the absolute value of x |
-| `flArcCos` | The arc cosine of x |
-| `flArcSin` | The arc sine of x, worked out from the arc tangent of x / sqrt(1 - x^2) |
-| `flArcTan` | The arc tangent of x |
-| `flArcTan2` | The arc tangent of y / x, in the right quarter of the circle |
-| `flSin` | The sine of x, on VU0 |
-| `flCos` | The cosine of x, on VU0 |
-| `flFloor` | x rounded down |
-| `flFraction` | The part of x after the decimal point |
+| `flmatScaleVector33` | Scales matrix m (its 3x3 part: turn and size) by scale's x, y and z, one along each axis |
+| `flvecCopy` | Copies a three-number vector (x, y, z) from lpsrc to lpdst |
+| `flConvertStoR` | Turns angle (0x10000 to a full turn) into radians, from minus pi to pi (a half turn either way) |
+| `flAbs` | Answers x without its sign (the absolute value) |
+| `flAbsSqrt` | Answers the square root of x without its sign |
+| `flArcCos` | Answers the angle, in radians, whose cosine is x (acosf) |
+| `flArcSin` | Answers the angle, in radians, whose sine is x, worked out as the arc tangent of x / sqrt(1 - x squared) |
+| `flArcTan` | Answers the angle, in radians, whose tangent (slope) is x (atanf) |
+| `flArcTan2` | Answers the angle, in radians, of the direction (x, y): the arc tangent of y / x, in the right quarter of the circle by the signs of both (atan2f) |
+| `flSin` | Answers the sine of x (radians), worked out on VU0 |
+| `flCos` | Answers the cosine of x (radians), worked out on VU0 |
+| `flFloor` | Answers x rounded down to a whole number (floorf) |
+| `flFraction` | Answers the part of x after the point (for 2.75, 0.75), with x's sign (modff) |
 
 Made by `tools/signs.py`.

@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > files > 00334038_f2.c */
 /* CRI HTCI host files: whether a file is being read.
-   From God Hand's decomp (god-hand-decomp, MIT): src/cod/00334038.c. */
+   From God Hand's decomp (god-hand-decomp, MIT): src/cod/00334038.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef struct HtCiFile {
     signed char used;       /* 0x00 */
@@ -12,7 +14,9 @@ typedef struct HtCiFile {
 
 extern HtCiFile htg_ci_obj[13];
 
-/* 1 when any open file is being read (state 2), else 0.
+/* Says whether any open file on the developer's computer is being read right now (a file's state 2 is "being read").
+   Out: 1 when one is. htCiReqRd asks it before it starts a read.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: GODHAND src/cod/00334038.c htci_is_exec_hn

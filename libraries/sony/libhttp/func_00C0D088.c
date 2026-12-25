@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: Sony's HTTPS layer (libhttps) over SSL-C.
    sceHTTPSSend: sends over TLS; a failure records error -2002.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C0D088.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/client_state.h"
 
@@ -15,9 +16,11 @@ extern int scePrintf(const char *format, ...);
 
 extern const char D_0071AC70[];
 
-/* SSL_write() failed. err = 0x%x\n
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Sends data over a secure (SSL, "https") connection; the data is encrypted on the way out. In: `client`, the
+   connection; `buffer`, `length`, the data. Out: how many bytes went, or a negative number on failure (the
+   connection's SSL error is then set to -2002).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00C0D088.c func_00C0D088
 s32 sceHTTPSSend(HttpClient *client, char *buffer, s32 length) {
     s32 result = SSL_write(client->ssl, buffer, length);

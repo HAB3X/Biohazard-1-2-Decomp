@@ -1,15 +1,40 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > player > held_and_dragged_f2.c */
-/* A character pulled in front of the enemy that caught it (action 5, step 13). */
+/* A character pulled in front of the enemy that caught it (action 5, step 13 of File 2).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "grabbed.h"
 #include "held_and_dragged_f2.h"
 #include "enums/actor_type.h"
 #include "held_and_dragged_f2_names.h"
 
-/* Action 5, step 13: the character is drawn to a spot in front of the enemy and turned round to face it, hurt there
-   again and again, and when the enemy finishes with it either gets up or dies where it is.
-   File 2 only. */
+/* The character is pulled to a spot in front of the enemy and turned round to face it, hurt there again and again,
+   and when the enemy finishes with it either gets up or dies where it is.
+   Runs every frame while the character is in action 5, step 13 (entry 13 of File 2's paired-motion table
+   D_0071EA20); you see it dragged to the enemy and attacked. Which enemy starts this step is not shown here. In: o,
+   the character. Out: nothing.
+   Name: worked out from what it does.
+
+   Pieces (act[2]):
+     0      takes the enemy that hit it as its holder and tells it "caught"
+     1, 2   starts the held animation and the slide to gHeldAndDraggedSpot in front of the enemy (8 frames)
+     3      slides there, turns to face the enemy over 10 frames, the first hit (kind 0x1E)
+     4      hurt (hit kind 0x1F at each mark of the animation) until the enemy sends GRAB_KILL
+     5, 6   gets up (more than 1 health point left)
+     7, 8   dies at gHeldAndDraggedDeathSpot (1 point left)
+     0xFF   stands
+
+   Animations (gHeldAndDraggedMotions, three per motion set, motionGroup), by where this code uses them: 0 held, 1
+   dying, 2 getting up. Spots are in the enemy's own space (its matrix, mtx) in game units; 0x8000 is half a turn;
+   frames at 30 a second (the turn's count is in sixtieths
+   of a second, halved under gOptions.halfRate).
+
+   How the games differ: File 1's table has Char_StepPairedGrab17 at step 13.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_HeldAndDragged(DrawObjFull *o) {
     Vec3 spot;
     Vec3 to;
@@ -17,8 +42,10 @@ void Char_HeldAndDragged(DrawObjFull *o) {
     DrawObjFull *who;
     u8 step = o->act[2];
 
+    /* For this frame: walls do not stop it, its animation moves it its own distance, bit 0x10 (not known yet). */
     o->moveFlags |= 0x19;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    /* Something outside the step asked for a new animation: stand up at once, blending over 10 frames. */
     if (Char_TakeMotionChange(o)) {
         stand_again(o, 10.0f);
         return;
@@ -28,6 +55,8 @@ void Char_HeldAndDragged(DrawObjFull *o) {
         if (by == NULL) {
             o->act[2] = 0xFF;
         }
+        /* Before the end (pieces under 5): stand when the enemy is gone, let go (it left its holding action or was
+           hurt), or, for a player, targets someone else. */
         if (o->act[2] < 5) {
             if (o->type == ACTOR_TYPE_PLAYER) {
                 if (by->targetIndex != o->kind) {
@@ -40,18 +69,19 @@ void Char_HeldAndDragged(DrawObjFull *o) {
         }
     }
     if (o->act[2] != step) {
-        Char_SendUpdate(o, 1);
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
     }
     switch (o->act[2]) {
+    /* Piece 0: find the enemy from the hit record and pair the two (its grab kind 17). */
     case 0:
-        o->act[2]++;
-        o->motionKind = 0xB0;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0xB0; /* what others see it doing: 0xB0, "held by an enemy" */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
         o->grabTimer = 0;
         o->grabSignal = 0;
         o->unkB9D[2] = 0;
-        who = Char_Get(o->hitterType, o->hitterIndex);
+        who = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
         if (who == NULL) {
             stand_again(o, 10.0f);
             return;
@@ -63,16 +93,21 @@ void Char_HeldAndDragged(DrawObjFull *o) {
         who->grabPartner = o->kind;
         who->unkB24 = o;
         who->grabKind = 17;
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0.0f;
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;
         break;
+    /* Pieces 1 and 2: start the held animation (blend 20 frames) and the slide from where it stands to the spot in
+       front of the enemy, over 8 frames (timer2). */
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* runs on into piece 2 */
     case 2:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         o->timer1 = 0;
         o->timer2 = 0;
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, &gHeldAndDraggedMotions[(u8)o->motionGroup * 3]);
         spot = gHeldAndDraggedSpot;
@@ -87,8 +122,10 @@ void Char_HeldAndDragged(DrawObjFull *o) {
         if (o->timer2 != 0) {
             o->timer2--;
         }
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
+    /* Piece 3: keep sliding; when the animation passes its frame 0, turn to face the enemy in equal parts over 10
+       frames (timer1, easeHeading the turn per frame); at the animation's first mark, the first hit. */
     case 3:
         interpolate_position_smooth(o->pos, o->moveSum, o->moveStart, 8 - o->timer2, 8.0f);
         if (o->timer2 != 0) {
@@ -103,9 +140,11 @@ void Char_HeldAndDragged(DrawObjFull *o) {
         }
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 2) {
             Char_TakeHitByKind(o, 0x1E);
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
+    /* Piece 4: another hit at each mark. When the enemy sends GRAB_KILL (99): with more than 1 health point, get up
+       (piece 5); with 1, the dying animation starts at once, at the death spot, facing the enemy, with a cry. */
     case 4:
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 2) {
             Char_TakeHitByKind(o, 0x1F);
@@ -116,10 +155,11 @@ void Char_HeldAndDragged(DrawObjFull *o) {
                 o->act[2] = 5;
             } else {
                 o->act[2] = 7;
-                o->moveFlags |= 2;
+                o->moveFlags |= 2; /* for this frame: it keeps its floor */
+                /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
                 or_primary_motion_track_flags_82(o);
                 Char_StartMotionRef(o, 0.0f, 0.0f, &gHeldAndDraggedMotions[(u8)o->motionGroup * 3 + 1]);
-                request_random_actor_sound_variant(o);
+                request_random_actor_sound_variant(o); /* one of two sounds, at random */
                 to = gHeldAndDraggedDeathSpot;
                 flvecApplyMat33_2(&to, by->mtx);
                 o->pos[0] = to.x + by->mtx[12];
@@ -129,9 +169,11 @@ void Char_HeldAndDragged(DrawObjFull *o) {
             }
         }
         break;
+    /* Pieces 5 and 6: tell the enemy "I got away", play the getting-up animation, then stand. */
     case 5:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         by->grabAnswer = GRAB_ESCAPED;
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, &gHeldAndDraggedMotions[(u8)o->motionGroup * 3 + 2]);
         break;
@@ -140,21 +182,25 @@ void Char_HeldAndDragged(DrawObjFull *o) {
             stand_again(o, 10.0f);
         }
         break;
+    /* Piece 7: the dying animation plays to its end. */
     case 7:
-        o->moveFlags |= 2;
+        o->moveFlags |= 2; /* for this frame: it keeps its floor */
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
+    /* Piece 8: health 0, drop what it holds, start dying (action 4, step 8). Status bits 0x140 and 0x400000: what
+       they are for is not known yet. */
     case 8:
-        o->moveFlags |= 2;
-        o->hp = 0;
+        o->moveFlags |= 2; /* for this frame: it keeps its floor */
+        o->hp = 0; /* no health left */
         o->status |= 0x140;
-        Char_DropHeldItems(o, 0);
-        o->motionKind = 0xA0;
+        Char_DropHeldItems(o, 0); /* drop what it holds */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         start_step(o, 4, 8);
         o->status |= 0x400000;
-        Char_SendUpdate(o, 1);
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0.0f;
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;
@@ -204,7 +250,7 @@ void Char_HeldAtSideOfEnemy(DrawObjFull *o) {
     case 0:
         o->act[2]++;
         o->motionKind = 0xB0;
-        o->unk_D10 = 1;
+        o->startingMotion = 1;
         Char_SaveStart(o);
         o->grabTimer = 0;
         o->grabSignal = 0;

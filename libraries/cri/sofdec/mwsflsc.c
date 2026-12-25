@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsflsc.c */
 /* CRI Sofdec player: playing a list of files without a gap (seamless playing).
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsflsc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 #include "cri/lsc.h"
@@ -11,7 +12,10 @@ extern char D_00221D88[];
 extern char D_00221DB8[];
 extern char D_00221DE8[];
 
-/* Puts a file at the end of the player's list; on an error the player goes to its error state.
+/* Adds a movie file, by name, to the end of a player's queue, for playing files end to end. An invalid player or a
+   missing name is reported; if the queue refuses, the player is marked failed. mwPlyStartFnameLp calls it; no code in
+   either game calls that.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsflsc.c mwPlyEntryFname
@@ -34,7 +38,10 @@ void mwPlyEntryFname(MwsfdPly *ply, const char *fname) {
 
 extern char D_00221E18[];
 
-/* Starts playing the list: linked streams on, reading from the player's own input buffer.
+/* Starts playing the files in a player's queue one after another with no gap. An invalid player is reported as an
+   error. The game's movie code calls it to start each movie: the opening, title, select-screen, ending, game-over
+   and other movies (Movie_PlayOpening, Movie_PlayTitle, Movie_PlayEnding and the rest).
+   Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsflsc.c mwPlyStartSeamless
@@ -45,10 +52,13 @@ void mwPlyStartSeamless(MwsfdPly *ply) {
         MWSFSVM_Error(D_00221E18 /* "E1122634: mwPlyStartSeamless: handle is invalid." */);
         return;
     }
+    /* Tell the decoder each file carries straight on from the last; start the player reading from its own input
+       pipe (its queue of bytes from the disc); set when the reader reads more; start the queue's reading. */
     mwPlyLinkStm(ply, 1);
     mwSfdStartSj(ply, ply->defSj);
     MWSFPLY_SetFlowLimit(ply);
     LSC_Start(ply->lsc);
+    /* Empty the pipe of anything left over, and tell the decoder again where its data comes from. */
     sj = ply->sj;
     if (sj != 0) {
         sj->vtbl->reset(sj);
@@ -59,7 +69,11 @@ void mwPlyStartSeamless(MwsfdPly *ply) {
 extern char D_00221F48[];
 extern char D_00221F78[];
 
-/* Puts file number fid of an AFS archive at the end of the player's list.
+/* Adds one file of an AFS archive (one of the disc's big files that hold many smaller ones) to the end of a player's
+   queue. In: the player; the archive's number; the file's number in it. An invalid player or a failed look-up is
+   reported. The game's movie code calls it before each movie starts, once for each file of the movie (the title
+   movie queues its second file five times).
+   Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsflsc.c mwPlyEntryAfs

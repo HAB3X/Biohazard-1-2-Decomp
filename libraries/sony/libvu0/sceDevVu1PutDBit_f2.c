@@ -2,15 +2,20 @@
 /* FILE 2 ONLY | libraries > sony > libvu0 > sceDevVu1PutDBit_f2.c */
 /* Sony's device library (libdev): whether VU1 stops on the D bit.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission):
-   src/sdk/libvu0/sceDevVu1PutDBit.c. */
-#define sceDevVu1PutDBit func_00102438
+   src/sdk/libvu0/sceDevVu1PutDBit.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define CFC2(value, reg) __asm__ volatile ("cfc2 %0, " reg : "=r" (value))
 #define CTC2(value, reg) __asm__ volatile ("ctc2 %0, " reg : : "r" (value))
 #define VU_FBRST "$vi28"
 
 typedef unsigned int u_int;
 
-/* Sets whether VU1 stops on the D bit (FBRST bit 10).
+/* Switches the second vector unit's "D" debugging stop on or off. A program for the vector unit (VU1, the maths
+   co-processor that prepares 3D shapes for drawing) can carry "D" and "T" marks on its instructions; with the
+   matching stop on, VU1 halts there so a debugger can look. The switch is bit 10 (0x400) of the control slot vi28
+   (VU_FBRST, the switch word of both vector units): CFC2 reads a control slot, CTC2 writes one.
+   In: `bit`, 1 for on, anything else for off.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/sdk/libvu0/sceDevVu1PutDBit.c sceDevVu1PutDBit

@@ -1,41 +1,46 @@
 /* FILE 2 ONLY | game > player > motion events > motion_set_events_f2.c */
 /* File 2's motion events for the characters' motion sets 0 and 1: the sounds, attacks and effects that go with each
-   motion a character plays.
+   animation a character plays.
 
-   MotionEvents_Dispatch (motion_events.c) calls Char_PlayMotionSet0Events for set 0 and Char_PlayMotionSet1Events
-   for set 1 (the set is the character's motionSourceArg). Each looks at the motion number playing on layer 0, then
-   on layer 1, and for each listed motion makes calls like (frame, character, what, extra, speed). A call acts only
-   on the frame the animation crosses: Actor_SoundAtFrame is a footstep or sound on layer 1's animation,
-   Actor_SoundAtMainFrame the same on layer 0's, Actor_RandomSoundAtFrame plays a sound or one of n from a base sound,
-   MotEvent_Attack is
-   the hit of an attack, MotEvent_Effect an effect. After the cases both end with the pass for the motions the two
-   sets share (MotionEvents_005755B0).
+   MotionEvents_Dispatch (motion_events.c) calls Char_PlayMotionSet0Events for set 0 and Char_PlayMotionSet1Events for
+   set 1 (the set is the character's motionSourceArg). Each looks at the animation playing on layer 0, then on layer 1,
+   and for each listed animation makes calls like (frame, character, what, extra, speed). A call acts only on the game
+   frame the animation passes its frame. Both end with the list the two sets share (MotionEvents_005755B0).
 
-   The two functions are about 1,200 lines of switch cases each and nothing else. The numbers are motion ids, frames
-   and sound ids from the game's own data; no table of them is known, so they stay numbers. File 1's versions are in
-   motion_events.c.
+   The two functions are about 1,200 lines of cases each and nothing else. The numbers are animation ids, animation
+   frames and sound ids from the game's own data; no table of them is known, so they stay numbers. File 1's versions
+   are in motion_events.c.
 
-   Reading a case. The comment over each case says what its calls do, counted from the calls; "Same events as motion
-   X" marks a case whose calls match an earlier case of the same switch; "No events of its own" is a motion that only
-   gets the shared pass. Frames are animation frames in hex.
-   - Actor_SoundAtFrame(frame, t, kind, bone, speed): the step sound. Kind 0 picks sound 0 or 1 at random, kind 1
-     picks 2 or 3, kind 2 plays 4, kind 3 plays 5, kind 4 picks 6 or 7 (a player character's own offset is added);
-     bone 0 is the character's position, else the number of the model bone the sound comes from (6, 8 or 9 here).
+   Reading a case. The comment over each case says what its calls do, counted from the calls; "Same events as motion X"
+   marks a case whose calls equal an earlier case of the same switch; "No events of its own" is an animation that only
+   gets the shared list. Frames are animation frames, in hex.
+   - Actor_SoundAtFrame(frame, t, kind, bone, speed): the step sound. Kind 0 picks sound 0 or 1 at random, kind 1 picks
+     2 or 3, kind 2 plays 4, kind 3 plays 5, kind 4 picks 6 or 7 (a player character's own offset is added); bone 0 is
+     the character's position, else the number of the model bone the sound comes from (6, 8 or 9 here).
      Actor_SoundAtMainFrame is the same on layer 0's animation.
-   - MotEvent_Sound(frame, t, n, base, speed): sound `base`, or one of n from it at random. The 52 cases that test
-     `t->unk2 == 0` (the actor's type; 0 is a player character) play MotEvent_Sound for those, and the fixed sound
-     of bank 13 through Actor_RandomSoundAtFrame for every other type.
+   - MotEvent_Sound(frame, t, n, base, speed): sound base, or one of n from it at random. The 52 cases that test
+     t->unk2 == 0 (the actor's type; 0 is a player character) play MotEvent_Sound for those, and the fixed sound of
+     bank 13 through Actor_RandomSoundAtFrame for every other type.
    - MotEvent_Attack(frame, t, what, 0, speed): what 1 is the weapon's hit, 2 fires a shot, 3 sets the hit flag.
    - MotEvent_Effect(frame, t, kind, b, c, speed): an effect of that kind (3 to 6 appear here); b and c are its
-     arguments (kind 6 takes b 0x41, 0x42, 0x81 or 0x82). */
+     arguments (kind 6 takes b 0x41, 0x42, 0x81 or 0x82).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "motionbank.h"
 
-/* Motion events of the characters' motion set 0: the footsteps, sounds, attacks and effects of layer 0's motion,
-   then of layer 1's, then the events sets 0 and 1 share.
-   File 2 only. */
+/* File 2's motion events of motion set 0: the footsteps of the layer-0 animation, then every event of the layer-1
+   animation, then the list sets 0 and 1 share (MotionEvents_005755B0). File 1's copy is in motion_events.c.
+   When the game runs it: once a frame for a character on motion set 0 (MotionEvents_Dispatch, motion_events.c).
+   In: the character; speed, animation frames this frame. Out: nothing.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
+    /* the events of the animation now on layer 0 */
     switch ((u16)t->layers[0].motion) {
     /* 2 step sounds on layer 0's animation. */
     case 0xA0:
@@ -149,6 +154,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         break;
     }
 
+    /* the events of the animation now on layer 1 */
     switch ((u16)t->layers[1].motion) {
     /* 3 step sounds, 3 effects of kind 6. */
     case 0x65:
@@ -1487,13 +1493,19 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         MotEvent_SelectWeaponMotionSet(0x22, t, 5, 0, speed);
         break;
     }
+    /* then the list motion sets 0 and 1 share */
     MotionEvents_005755B0(t, speed);
 }
 
-/* Motion events of the characters' motion set 1: the footsteps, sounds, attacks and effects of layer 0's motion,
-   then of layer 1's, then the events sets 0 and 1 share.
-   File 2 only. */
+/* File 2's motion events of motion set 1, as Char_PlayMotionSet0Events for set 0. File 1's copy is in motion_events.c.
+   When the game runs it: once a frame for a character on motion set 1 (MotionEvents_Dispatch, motion_events.c).
+   In: the character; speed, animation frames this frame. Out: nothing.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
+    /* the events of the animation now on layer 0 */
     switch ((u16)t->layers[0].motion) {
     /* 1 step sound on layer 0's animation. */
     case 0xA0:
@@ -1612,6 +1624,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         break;
     }
 
+    /* the events of the animation now on layer 1 */
     switch ((u16)t->layers[1].motion) {
     /* 2 step sounds, 2 effects of kind 6. */
     case 0x65:
@@ -3036,5 +3049,6 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         MotEvent_SelectWeaponMotionSet(0x22, t, 5, 0, speed);
         break;
     }
+    /* then the list motion sets 0 and 1 share */
     MotionEvents_005755B0(t, speed);
 }

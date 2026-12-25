@@ -1,11 +1,14 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > drawing > work_objects.c */
-/* NETWK.BIN: the work objects of the browser's layers: taking one, giving it back, stepping and drawing them.
+/* NETWK.BIN: the lobby browser's work objects: the things on its screen (dialog boxes, backgrounds, the pointer) that
+   each step and draw themselves every frame. The work area holds 512 slots of 0x80 bytes (NetBsWork). Free slots form a
+   chain (each holds the address of the next); a slot taken for a layer (one level of the screen, drawn in order) joins
+   that layer's list at the front or the back. Each frame a layer's objects step (task) and draw (trans). The browser's
+   other files see an object as a BrowserObj, which names the first 0x70 bytes of a slot.
 
-   The work area holds 512 slots. Free slots form a chain; a slot taken for a layer joins that layer's list at the
-   front or the back, and each frame the layer's objects step (update) and draw (draw). The browser's other files see
-   an object as a BrowserObj, which names the first 0x70 bytes of a slot; a slot is 0x80 bytes (NetBsWork).
+   Mostly from Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/browser_urls.c.
 
-   Mostly from Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/browser_urls.c. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "capcom/common_9.h"
 #include "capcom/browser.h"
 #include "capcom/lobby_globals.h"
@@ -14,8 +17,11 @@
 #include "collection_f2.h"
 
 
-/* Strings the browser's work objects into the free list.
-   File 1 JP/US + File 2 only. */
+/* Links all 512 slots into the free chain, first to last. Runs when the browser starts (Browser_Start) and when it
+   starts again after a failed page (Browser_LeaveRetry).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void BrowserWork_InitFreeList(void) {
     NetBsWork *w;
     s32 i;
@@ -27,11 +33,13 @@ void BrowserWork_InitFreeList(void) {
     }
 }
 
-/* Takes the first work object off the browser's free list and returns it.
-   File 1 JP/US + File 2 only. */
-/* Takes the first work object off the browser's free list; NULL when none is left.
+/* Takes the first slot off the free chain and answers it; 0 when none is left.
+   Name: worked out from what it does.
+
    match: static, so that PageObj_Alloc keeps its arguments in a1 and a2 across the call.
-   File 1 JP/US + File 2 only. */
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 static NetBsWork *BrowserWork_TakeFree(void) {
     NetBsWork **head = &gBrowserWork->freeWorks;
     NetBsWork *w = *head;
@@ -42,16 +50,22 @@ static NetBsWork *BrowserWork_TakeFree(void) {
     return w;
 }
 
-/* Clears work object w and puts it back on the browser's free list.
-   File 1 JP/US + File 2 only. */
+/* Clears slot w and puts it back at the front of the free chain.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void PageObj_ReturnToPool(NetBsWork *w) {
     memset(w, 0, sizeof(NetBsWork));
     w->next = gBrowserWork->freeWorks;
     gBrowserWork->freeWorks = w;
 }
 
-/* Takes a free work object and puts it on layer's list, at the front or (atTail != 0) at the end.
-   File 1 JP/US + File 2 only. */
+/* Takes a free slot for a new object on layer and puts it on that layer's list: at the front, or at the end when atTail
+   is not 0. Answers the object, or 0 when no slot is free. Runs when a dialog box, a background or another browser part
+   is made (DlgBox_Create, DlgBackImg_Create and others).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 BrowserObj *PageObj_Alloc(s32 layer, s32 atTail) {
     NetBsWork *w = BrowserWork_TakeFree();
     NetBsWork *old;
@@ -60,6 +74,7 @@ BrowserObj *PageObj_Alloc(s32 layer, s32 atTail) {
         return 0;
     }
     w->layer = layer;
+    /* At the front: the old first object comes after it; an empty list's last object is this one. */
     if (atTail == 0) {
         old = gBrowserWork->layers[layer];
         w->next = old;
@@ -71,6 +86,7 @@ BrowserObj *PageObj_Alloc(s32 layer, s32 atTail) {
             old->prev = w;
         }
     } else {
+        /* At the end: the old last object comes before it. */
         old = gBrowserWork->tails[layer];
         w->prev = old;
         gBrowserWork->tails[layer] = w;
@@ -84,12 +100,16 @@ BrowserObj *PageObj_Alloc(s32 layer, s32 atTail) {
     return (BrowserObj *)w;
 }
 
-/* Takes work object w off its layer's list and gives it back to the free list.
-   File 1 JP/US + File 2 only. */
+/* Takes object obj off its layer's list, joining its neighbours up, and gives its slot back to the free chain. Runs
+   when a browser part closes (DlgBox_Draw, DlgBackImg_Draw and others, when they end).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void PageObj_Free(BrowserObj *obj) {
     NetBsWork *w = (NetBsWork *)obj;
     NetBsWork *prev = w->prev;
 
+    /* The first in its list: the next one becomes the first. */
     if (prev == 0) {
         NetBsWork *next = w->next;
 
@@ -100,17 +120,22 @@ void PageObj_Free(BrowserObj *obj) {
             next->prev = 0;
         }
     } else if (w->next == 0) {
+        /* The last: the one before becomes the last. */
         gBrowserWork->tails[w->layer] = prev;
         prev->next = 0;
     } else {
+        /* In the middle: link the ones before and after to each other. */
         prev->next = w->next;
         w->next->prev = w->prev;
     }
     PageObj_ReturnToPool(w);
 }
 
-/* Runs the step of every active work object of a layer.
-   File 1 JP/US + File 2 only. */
+/* Runs one step (its task) of every active object on layer, front to back. Runs every frame from the browser's steps
+   (Browser_SetupDialog, BsQuit01_Push1 and others).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void BsWorkMove(s32 layer) {
     NetBsWork *w = gBrowserWork->layers[layer];
 
@@ -124,8 +149,11 @@ void BsWorkMove(s32 layer) {
     }
 }
 
-/* Draws every visible work object of a layer.
-   File 1 JP/US + File 2 only. */
+/* Draws (its trans) every object on layer that is set to show, front to back. Runs every frame when the browser draws
+   (BsBgImgTrans, BsCursorTrans and others).
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void PageObj_DrawLayer(s32 layer) {
     NetBsWork *w = gBrowserWork->layers[layer];
 

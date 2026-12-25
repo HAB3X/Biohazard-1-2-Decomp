@@ -28,7 +28,7 @@ void Enemy35_StepIdle(ActorF2 *o) {
         break;
     case 1:
         if (--o->timer1 < 0) {
-            if (Enemy_PickTarget(o, 250) != 0 && o->unkBF4 > 0x2000 && o->unkBF4 < 0x6000 &&
+            if (Enemy_PickTarget(o, 250) != 0 && o->targetAngle > 0x2000 && o->targetAngle < 0x6000 &&
                 Npc_MayInteractWith((Thing *)o, (DrawObjFull *)who, 0x10000, 8, 180.0f) != 0) {
                 Enemy_SetAction(o, 2, 0);
             }

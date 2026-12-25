@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_NAME_cmp: orders two names by entry count, then entry values and sets, then object identifiers.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDCBB0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef unsigned int size_t;
 
@@ -42,6 +43,10 @@ typedef struct X509_name_st {
     unsigned char reserved_0008[16];
 } X509_NAME;
 
+/* Compares two certificate names part by part: number of parts, then each part's text, grouping and kind. Out: 0
+   when the same.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDCBB0.c func_00BDCBB0
 int X509_NAME_cmp(X509_NAME *a, X509_NAME *b) {
     int i;

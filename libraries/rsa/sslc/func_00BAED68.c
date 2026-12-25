@@ -4,7 +4,8 @@
    d2i_DSAPublicKey: decodes a DSA public key, either a bare INTEGER or the sequence public key, p, q, g
    (write_params then 1).
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAED68.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -55,10 +56,12 @@ extern int asn1_Finish(ASN1_CTX *c);
 
 extern int asn1_GetSequence(ASN1_CTX *c, long *length);
 
-/* @bug: in the sequence form the public key is decoded into ret->p's number, not ret->pub_key's; decoding into a key
+/* Reads a packed DSA public key into a DSA record: either the public number alone or, in the longer form, with the
+   three shared numbers. Out: the record, or nothing with an error noted.
+   @bug: in the sequence form the public key is decoded into ret->p's number, not ret->pub_key's; decoding into a key
    that already has p leaves both members pointing at one number holding p.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAED68.c func_00BAED68
 DSA *d2i_DSAPublicKey(DSA **a, unsigned char **pp, long length) {
     int i = 130;

@@ -1,5 +1,7 @@
 /* FILE 1 ONLY | game > other characters > commands > room2_route_commands_f1.c */
-/* Command states of computer-run characters. */
+/* The life states of NPC models 0xCE and 0xCB, and the steps of the room 1 and room 2 scenes.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -14,6 +16,7 @@
 #include "game_other_characters_commands_decls.h"
 #include "game_other_characters_commands_types.h"
 #include "game_types.h"
+#include "world_state.h"
 
 s32 Npc_GetLifeStatus(Npc *n);
 void Npc_StepRoomScriptInScenario29(Npc *n);
@@ -27,7 +30,6 @@ typedef struct {
     u8 pad2[0xFD2 - 0xFB9];
     u8 phase;
 } CommandsScenView;
-extern s32 D_0048AD94[];
 void Npc_AdvanceScriptPhase(void *t);
 
 /* A non-player character walking a fixed route, as its route task sees it. */
@@ -56,9 +58,12 @@ extern RouteSpot D_006FBB48;        /* where the route starts */
         } \
     } while (0)
 
-/* Runs the room's script while the NPC lives; when it is hurt or dead, sets its state, zeroes its health and sends
-   the change.
-   File 1 only. */
+/* State 2 of NpcCE_Update, every frame: while the character lives it runs its room 1 or room 2 scene
+   (dispatch_room_one_two_script) and its conversation turn. Hurt, it goes to state 3; dead, to state 4 with no
+   health, and the other players are told.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void classify_command_admission_or_tick_room(Npc *n) {
     s32 life = Npc_GetLifeStatus(n);
 
@@ -71,15 +76,16 @@ void classify_command_admission_or_tick_room(Npc *n) {
         n->state = 3;
     } else {
         n->state = 4;
-        n->hp = 0;
+        n->hp = 0; /* no health left */
         queue_actor_message_with_zero_payload(n->slot);
     }
     Npc_SendActionToOthers(n, 0);
 }
 
-/* Phase 0 clears the actor's held action bytes (when held) and makes it visible, then both phases wait for bit 0 of
-   D_0048AD94 and advance the room route script phase.
-   File 1 only. */
+/* Phase 0 of the room 1 scene: the character stands until event flag 0x20 is set, then the scene moves on.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void idle_until_global_bit_then_advance(Actor *t) {
     CommandsScenView *v = (CommandsScenView *)t;
 
@@ -94,21 +100,23 @@ void idle_until_global_bit_then_advance(Actor *t) {
                 v->heldB = 0;
             }
             v->held = 0;
-            t->visible = 1;
+            t->visible = 1; /* drawn */
         }
         v->phase++;
     case 1:
-        if (D_0048AD94[0] & 1) {
+        if (gWorldState.flagBanks[6][1] & 1) {
             Npc_AdvanceScriptPhase(t);
         }
         return;
     }
 }
 
-/* Runs a six-stage route: it appears at the start, walks to each of two waypoints (the next stage begins within 50
-   units
-   of the point), then turns, ends the walk motion and finally stands.
-   File 1 only. */
+/* Phase 2 of the room 2 scene, every frame: the character appears at the route's start facing -0x4000 (a quarter
+   turn) (angles: 0x10000 is a full turn), walks to each of two points (on to the next within 50 game units), then
+   turns to face 0x8000 (half a turn), plays way 0xD and, once that ends, stands.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Npc_StepRoom2Route(RouteNpc *n) {
     RouteWaypoints waypoints = D_006FBB30;
     RouteSpot start = D_006FBB48;
@@ -148,8 +156,10 @@ void Npc_StepRoom2Route(RouteNpc *n) {
     }
 }
 
-/* Saves the actor's position, facing, room and phase into its slot of the saved record table.
-   File 1 only. */
+/* Saves the character's place, facing, room and phase in its saved record, so it is there again next time.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void save_actor_6d6de0_transform(Thing *t) {
     SavedRec *r = &gNpcRecords[FIELD(t, u8, 0xFB5)];
 
@@ -159,9 +169,12 @@ void save_actor_6d6de0_transform(Thing *t) {
     r->phase = FIELD(t, s32, 0x1150);
 }
 
-/* Runs the room script while the NPC lives; when it is hurt or dead, sets its state, zeroes its health and sends
-   the change.
-   File 1 only. */
+/* State 2 of NpcCB_Update, every frame: while the character lives it runs its Decisions, Decisions scene
+   (Npc_StepRoomScriptInScenario29) and its conversation turn. Hurt, it goes to state 3; dead, to state 4 with no
+   health, and the other players are told.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void classify_command_admission_or_tick(Npc *n) {
     s32 life = Npc_GetLifeStatus(n);
 
@@ -174,7 +187,7 @@ void classify_command_admission_or_tick(Npc *n) {
         n->state = 3;
     } else {
         n->state = 4;
-        n->hp = 0;
+        n->hp = 0; /* no health left */
         queue_actor_message_with_zero_payload(n->slot);
     }
     Npc_SendActionToOthers(n, 0);

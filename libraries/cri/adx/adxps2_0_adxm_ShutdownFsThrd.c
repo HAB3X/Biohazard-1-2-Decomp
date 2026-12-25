@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxps2_0_adxm_ShutdownFsThrd.c */
 /* CRI ADX on the PS2: ending the file system thread.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxps2.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define adxm_fs_thid adxm_id_fs
 #include "sdk/libkernl/eekernel.h"
@@ -10,7 +11,11 @@ extern volatile int adxm_fs_thid;
 extern volatile long long adxm_fs_exit_request;
 extern volatile long long adxm_fs_exited;
 
-/* Ends the file system thread: asks it to end, at a high priority and awake, until it has.
+/* Stops the library's file job: sets its "stop" mark and keeps waking it, at a high priority, until it reports it
+   has ended.
+   ADXM_ShutdownThrd calls it (ADXM_ShutdownThrdEx too); the game stops the jobs that way when a movie ends
+   (end_movie_playback).
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_ShutdownFsThrd

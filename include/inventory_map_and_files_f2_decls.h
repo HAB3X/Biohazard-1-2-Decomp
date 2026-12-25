@@ -47,13 +47,6 @@ extern s32 D_0076A718[];
 extern u8 *D_0023BFD0;
 s32 Item_ReservePictureBuffers(void);
 s32 open_map_view();
-extern s32 D_00767128[];
-extern s32 D_00767114[];
-extern s32 D_0076711C[];
-extern s32 D_00767120[];
-extern s32 D_00767124[];
-extern s32 D_0076712C[];
-extern s32 D_00767154[];
 extern s32 D_0076A6EC[];
 
 /* An entry of the item list: its in-use byte, the flag at 0x4D and the pointer at 0x94 to the icon record. */

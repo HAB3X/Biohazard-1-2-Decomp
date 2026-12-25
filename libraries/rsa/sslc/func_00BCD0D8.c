@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    ssl3_renegotiate_check: starts a requested renegotiation once no data is waiting in either direction.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCD0D8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef struct {
     char reserved00[0x8c];
@@ -23,6 +24,10 @@ typedef struct {
 
 extern int SSL_state(SSL *);
 
+/* Starts the fresh key agreement that was asked for, once nothing is waiting to be read or written. Out: 1 when it
+   started.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCD0D8.c func_00BCD0D8
 int ssl3_renegotiate_check(SSL *s) {
     int ret = 0;

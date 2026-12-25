@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > bsafe_ai_gencrypt.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_gencrypt.c).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_gencrypt.c
 /*
@@ -14,15 +15,19 @@
 extern B_AlgorithmInfoTypeVTable bsafe_ai_gencrypt_V_TABLE;
 extern B_AlgorithmInfoType AIT_GenericCrypt;
 
+/* Hands back the descriptor for "a scrambler named at run time". (An algorithm is chosen in this library by passing
+   one of these descriptors, with its settings, to an algorithm record.) Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int AI_GenericCrypt(void **info)
 {
     *info = &AIT_GenericCrypt;
     return 0;
 }
 
-/* An 8-byte entry {data, len}, data a copy of header[0..len) in the pool.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Stores a setting made of bytes and a length, keeping its own copy of the bytes.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int AIT_GenericCryptAddInfo(void *key, BsafeInfoCache *cache, void **header)
 {
     ITEM *entry;

@@ -3,6 +3,7 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/libscf.c.
    The functions below compile to the same bytes as Outbreak's. Everything else of the file is a
    declaration here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 typedef unsigned int u_int;
@@ -34,12 +35,15 @@ extern void GetOsdConfigParam(sceOsdConfigParam *p);
 
 extern char D_002176D2[];
 
-/* the game's label is gConfig.Aspect, 2 bytes in */
+/* The test console's settings record gConfig; the game names its screen-shape byte (two bytes in) D_002176D2. */
 #define gConfig (*(sceScfT10kConfig *)(D_002176D2 - 2))
 
 int IsT10K(void);
 
-/* Returns the console's screen shape setting.
+/* Gives the screen shape chosen in the console's settings: 4:3 (0), full (1) or 16:9 (2). Out: the choice's number. On a
+   developer's test console a fixed value is given.
+   No C file in the tree calls it.
+   Name: from Monster Hunter's symbol table.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libscf.c sceScfGetAspect
@@ -52,7 +56,11 @@ int sceScfGetAspect(void)  {
 	return p.screenType;
 }
 
-/* Returns the console's digital audio output setting.
+/* Gives the digital sound output setting ("S/PDIF", the console's optical sound socket) from the console's settings.
+   Out: 0 when the digital output is on, 1 when it is off. On a developer's test console
+   a fixed value is given.
+   No C file in the tree calls it.
+   Name: from Monster Hunter's symbol table.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libscf.c sceScfGetSpdif
@@ -82,11 +90,15 @@ typedef struct {
 
 void AdjustTime(sceCdCLOCK *t, int min);
 
-/* Turns the clock's time, kept in Japan's time zone, into local time: adds the time zone and summer time.
+/* Turns the console clock's reading, which is always Japan time, into the owner's local time. In: `rtc`, the reading,
+   changed in place.
+   Called by pack_card_timestamp.
+   Name: from Monster Hunter's symbol table.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libscf.c sceScfGetLocalTimefromRTC
 void sceScfGetLocalTimefromRTC(sceCdCLOCK *rtc)  {
+	/* Take off Japan's 540 minutes, add the owner's time zone, and add an hour when summer time is on. */
 	int tz = sceScfGetTimeZone();
 	int st = sceScfGetSummerTime();
 

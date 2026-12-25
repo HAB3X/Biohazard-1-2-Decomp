@@ -1,6 +1,10 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > menus > message_markup.c */
-/* NETWK.BIN: reading the markup tags of a page: the tags that follow one another, one tag's text and what it asks for
-   (File 1 still links its own copies of the first two, in lobby_events_f1.c). */
+/* NETWK.BIN (the online program): reading the markup tags in the lobby's texts (words in angle brackets, such as <BR>,
+   that change how the text after them is shown). The tags, in the order they are tested: DUMMY, BODY, SIZE (a size
+   digit), COLOR (a colour digit), BR (a line break), CENTER, LEFT, RIGHT, END, LF (a number of lines to feed) and C (a
+   short colour tag). File 1 still links its own copies of the first two functions, in lobby_events_f1.c.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
@@ -19,18 +23,26 @@ typedef struct {
 void apply_markup_tag(NetHtmlRun *);
 void copy_markup_tag(void);
 
-/* a lead byte of a two-byte Shift-JIS character
-   File 1 JP/US + File 2 only. */
+/* Answers 1 when c is the first byte of a two-byte Japanese (Shift JIS) character (0x80 to 0x9F, 0xE0 to 0xFF), else 0.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 static inline int is_kanji_lead(u8 c) {
     return (c >= 0x80 && c < 0xA0) || (c >= 0xE0 && c < 0x100);
 }
 
-/* Reads the markup tags that follow one another at the text cursor, stopping after a tag that sets a line break, a feed
-   or the end flag.
-   File 1 JP/US + File 2 only. */
-/* match: the return in the taken arm leaves the branch delay slots empty */
+/* Reads the tags that follow one another at the text cursor (D_0064AF7C) and notes what each asks for in run, stopping
+   after a tag that ends a line (BR, LF) or the text (END). Text that does not start with a tag is left alone. Runs when
+   the lobby splits a text into pieces to draw and when it draws a pop-up menu's help.
+   Name: worked out from what it does.
+
+   match: the return in the taken arm leaves the branch delay slots empty
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void read_markup_tags(NetHtmlRun *run) {
     if (*D_0064AF7C[0] != '\\' && *D_0064AF7C[0] == '<') {
+        /* Stop at a Japanese character or at anything that is not a tag's opening bracket. */
         do {
             u8 c = *D_0064AF7C[0];
 
@@ -45,9 +57,12 @@ void read_markup_tags(NetHtmlRun *run) {
     }
 }
 
-/* Copies the text up to the next closing angle bracket into D_0064A9E0 and steps past the bracket; with no bracket
-   within 0x19 bytes or at a two-byte character it stores the fixed text D_005F2A38 and sets error code 2 in D_0064AF81.
-   File 1 JP/US + File 2 only. */
+/* Copies the tag's text up to its closing bracket (>) into D_0064A9E0 and moves the text cursor past the bracket. A tag
+   with no closing bracket within 25 (0x19) letters, or with a Japanese character in it, is read as END and notes error
+   2 (D_0064AF81). read_markup_tags runs it for each tag.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void copy_markup_tag(void) {
     char *dst = D_0064A9E0;
     u16 n;
@@ -58,6 +73,7 @@ void copy_markup_tag(void) {
     while (1) {
         c = *D_0064AF7C[0];
         *dst = c;
+        /* Not the closing bracket yet: copy it on; too long or a Japanese character: treat the tag as END. */
         if (c != 0x3E) {
             D_0064AF7C[0]++;
             n++;
@@ -87,8 +103,15 @@ void copy_markup_tag(void) {
         (to) = (c) - 'A' + 10;                  \
     }
 
-/* Finds which tag the text in D_0064A9E0 is and records it in run: its flag bit and its colour, size or line count.
-   File 1 JP/US + File 2 only. */
+/* Works out which tag the text in D_0064A9E0 is (the first name of the list at the top of this file found in it) and
+   notes it in run: its bit in run->flags and its size, colour or line count. A digit out of range gives size 5, colour
+   7, or at most 9 lines. Notes the tag's number in D_0064AF82. read_markup_tags runs it for each tag.
+
+   The bits: 1 BODY, 2 SIZE, 4 COLOR or C, 8 BR, 0x10 CENTER, 0x20 LEFT, 0x40 RIGHT, 0x80 END, 0x100 LF.
+   Name: worked out from what it does (Monster Hunter 1's decomp calls its copy Analysis_TagCode).
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 lobby/f/lb_cli.c Analysis_TagCode
 void apply_markup_tag(NetHtmlRun *run) {
     char spare[8];      /* cleared for a colour tag and never read */
@@ -121,6 +144,7 @@ void apply_markup_tag(NetHtmlRun *run) {
         run->flags |= 0x80;
         break;
     case 2:
+        /* SIZE: the size is the hexadecimal digit at letter 5 (0 to 15). */
         run->flags |= 2;
         TAG_DIGIT(run->size, D_0064A9E0[5]);
         if (run->size > 15) {
@@ -128,6 +152,7 @@ void apply_markup_tag(NetHtmlRun *run) {
         }
         break;
     case 3:
+        /* COLOR: the colour is the digit at letter 6. */
         memset(spare, 0, 8);
         run->flags |= 4;
         TAG_DIGIT(run->color, D_0064A9E0[6]);
@@ -136,6 +161,7 @@ void apply_markup_tag(NetHtmlRun *run) {
         }
         break;
     case 10:
+        /* C: the colour is the digit at letter 2. */
         memset(spare, 0, 8);
         run->flags |= 4;
         TAG_DIGIT(run->color, D_0064A9E0[2]);
@@ -144,6 +170,7 @@ void apply_markup_tag(NetHtmlRun *run) {
         }
         break;
     case 9:
+        /* LF: feed the number of lines at letter 3, up to 9. */
         run->flags |= 0x100;
         run->lf = D_0064A9E0[3] - '0';
         if (run->lf > 9) {

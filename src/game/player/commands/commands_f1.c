@@ -1,6 +1,8 @@
 /* FILE 1 ONLY | game > player > commands > commands_f1.c */
-/* GAME.BIN: per-enemy-type update wrappers: refresh the previous position while in one particular state, run the
-   shared step (Quat_AlignToAxis), then the type's own update. */
+/* File 1's walk of an NPC (one of the room's other people) along its route and on into the next room.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "actor.h"
 
@@ -28,8 +30,21 @@
     }
 
 void Npc_WalkRouteToNextRoom(Npc *n);
-/* Walks an NPC to the endpoint of its route and on through the room transfer.
-   File 1 only. */
+/* Walks an NPC to the end of its route and on through the link to the next room; you see a survivor walk off and
+   leave.
+   When the game runs it: once a frame while the NPC follows this command (the NPC kinds' own step tables).
+   In: n, the NPC. Out: nothing. Pieces, by scriptStep[0]:
+     0  find where the route ends (Char_FindPosePlace, for link unk1154); from link 0x10 on, head for the followed
+        player instead
+     1  held in a pair: stop (state 2). Else walk there (way 1), telling the others when the way changes
+     2  near the end (30 game units) or out of the player's room: take the link (read_zone_link_endpoint). Another link
+        follows: go on to its room and tell the others (room message and action kind 2); none: stop (state 2)
+     3  in another room: shown only when that room is ours
+   Walls do not stop it and nothing can hit it on the way. Name: worked out from what it does. Draft: 8 words differ
+   (instructions copied into branch delay slots stay on the fall-through too).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #ifdef NON_MATCHING   /* 8 extra words: instructions copied into branch delay slots are also left on the fall-through */
 void Npc_WalkRouteToNextRoom(Npc *n) {
     u8 sp3F;
@@ -40,7 +55,7 @@ void Npc_WalkRouteToNextRoom(Npc *n) {
     f32 d;
 
     n->status |= 0x1000000;
-    n->moveFlags |= 5;
+    n->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
     n->unk31[1] = 0xFF;
     switch (n->scriptStep[0]) {
     case 0:
@@ -110,9 +125,9 @@ void Npc_WalkRouteToNextRoom(Npc *n) {
         break;
     case 3:
         if (!(n->room == gOptionsRoom[0])) {
-            n->visible = 0;
+            n->visible = 0; /* not drawn */
         } else {
-            n->visible = 1;
+            n->visible = 1; /* drawn */
         }
         break;
     }

@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > items > inventory > inventory_11_f2.c */
-/* Carried items: picking up, swapping, using up, sending to other players. */
+/* Small File 2 item helpers: swapping two counts, spending a placed item 0x2B01, and removing a placed item.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "actor_f2.h"
@@ -18,8 +21,13 @@
 
 void RoomItem_SendRemove(u8 i, u16 item, ItemSlot *slot);
 
-/* Swaps the counts of two item slots. Returns 1.
-   File 2 only. */
+/* A combination kind of File 2's: the two items swap counts, always.
+
+   When it runs: when File 2's player combines two items (Item_Combine, ItemSlot_MovePairQuantity).
+   Out: always 1.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00587A50(ItemSlot *a, ItemSlot *b) {
     s16 count = b->count;
 
@@ -28,9 +36,14 @@ s32 func_00587A50(ItemSlot *a, ItemSlot *b) {
     return 1;
 }
 
-/* Takes one from the count of an item slot that holds item 0x2B01; with none left, hands the slot to
-   RoomItem_SendRemove.
-   File 2 only. */
+/* Spends one of a placed item 0x2B01 (not named yet); with none left, it is taken out of the game and the other
+   players' machines are told (RoomItem_SendRemove).
+
+   When it runs: when an enemy eats the item nearest to it (Enemy_EatNearestItem, player_9_f2.c).
+   In: i, the item slot. Out: nothing. Any other item is left alone.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0058A460(u16 i) {
     ItemSlot *slot = &gRoomItems[i];
     u16 item;
@@ -46,8 +59,14 @@ void func_0058A460(u16 i) {
     }
 }
 
-/* Asks for operation 4 on an item slot in use and lets RoomItem_RemoveSingleUse take its item out of the room.
-   File 2 only. */
+/* Takes a placed item out of the game (RoomItem_RemoveSingleUse) and tells the other players' machines (operation 4).
+
+   When it runs: from func_0058A460 and from room_items_6_f2.c.
+   In: i, the item slot; item and slot, not read. Out: nothing.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomItem_SendRemove(u8 i, u16 item, ItemSlot *slot) {
     if (gRoomItems[i].active != 0) {
         Item_SendOperation(i, 0, 4);

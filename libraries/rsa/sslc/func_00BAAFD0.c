@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_load_cert_file: adds the certificates of a PEM or DER file to the lookup's store and returns how many.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAAFD0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -38,6 +39,10 @@ extern X509 *d2i_X509_bio(BIO *bp, X509 *x509);
 
 extern void X509_free(X509 *a);
 
+/* Loads every certificate in a file into a store. The file may be text-armoured (many certificates) or plain packed
+   bytes (one). Out: how many were loaded; 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAAFD0.c func_00BAAFD0
 int X509_load_cert_file(X509_LOOKUP *ctx, char *file, int type) {
     int ret = 0;

@@ -1,19 +1,21 @@
 /* BOTH GAMES | game > enemies > g mutant > g_mutant.c */
-/* The G-Mutant: its stand, walk and attack steps, the death and stagger helpers and the choice of its next pattern
- * step.
- *
- * It moves by patterns of steps. act[0] is its action, act[1] the step and act[2] where in the step it is. When other
- * code sets act[2] to 0xFF, the step first tells the other players and then runs as act[2] = 0: those switches fall
- * through from case 0xFF into case 0 on purpose. Which function runs each action (the step tables are in the other
- * g_mutant files):
- *
- *   action 1, moving     GMutant_Move: GMutant_StandStep, GMutant_WalkStep, GMutant_PlayMotion7Step,
- *                        GMutant_PlayMotion6Step, GMutant_MoveStep5
- *   action 2, attacking  GMutant_Attack: GMutant_AttackStrike
- *   action 3, hurt       GMutant_Hurt: GMutant_Flinch, GMutant_HurtHard, GMutant_Stagger
- *   action 4, dead       GMutant_Dead: GMutant_DieBySide, GMutant_Die
- *   action 5, following  GMutant_FollowTarget: GMutant_FollowStep2
- *   action 6, gliding    GMutant_StartGlide, GMutant_GlideToSentPose */
+/* The G mutant (enemy type 29): its stand, walk and attack steps, its stagger and death helpers, the choice of its next
+   pattern, and how it lets loose the waiting type 30 enemies (probably the small creatures it brings into the fight).
+
+   It moves by patterns of moves. act[0] is its action, act[1] the step inside it, act[2] the piece of that step (each
+   step does its work over several frames, one piece at a time). A step started at piece 0xFF first tells the other
+   players' machines, then runs on into piece 0 in the same frame. The actions and their steps (the tables are in the
+   step_tables files):
+     action 1, moving     GMutant_Move: GMutant_StandStep, GMutant_WalkStep, GMutant_PlayMotion7Step,
+                          GMutant_PlayMotion6Step, GMutant_MoveStep5
+     action 2, attacking  GMutant_Attack: GMutant_AttackStrike
+     action 3, hurt       GMutant_Hurt: GMutant_Flinch, GMutant_HurtHard, GMutant_Stagger
+     action 4, dead       GMutant_Dead: GMutant_DeathSequence (File 1) or GMutant_DieBySide (File 2), GMutant_Die
+     action 5, following  GMutant_FollowTarget: GMutant_FollowStep2
+     action 6, gliding    GMutant_GlideToSentPose
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -36,6 +38,7 @@
 #include "keeping_players_in_step_decls.h"
 #include "enums/act_g_mutant.h"
 
+/* Functions and data from other files. */
 s32 Enemy_IsRunByThisMachine(Thing *t);
 
 extern s32 gGMutantAttacker;
@@ -43,7 +46,7 @@ extern s32 gGMutantAttacker;
 s32 Enemy_PickTarget(Thing *t, s32 range);
 s32 Enemy_TickEverySecond(Thing *t);
 
-/* A thing that looks for the players (from 0xD10; File 2: 0xD28). */
+/* The G mutant, as the look-behind test reads it (from 0xD10; File 2: 0xD28). */
 typedef struct {
     u8 pad[VER(0xD10, 0xD28)];
     s16 found;          /* 0xD10: it has seen a player */
@@ -58,8 +61,13 @@ s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 
 
 
-/* Tells whether one of the 50 enemies is of type 0x1E and in action 5 (waiting).
-   Both games. */
+/* Tells whether a type 30 enemy waits in the room, hidden (action 5).
+
+   When the game runs it: not known yet (no caller in the C code so far). In: nothing. Out: 1 when one of the 50 enemy
+   places holds a waiting type 30 enemy, 0 when not.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 GMutant_IsOneWaiting(void) {
     s32 found = 0;
     s32 i;
@@ -74,11 +82,15 @@ s32 GMutant_IsOneWaiting(void) {
     return found;
 }
 
-/* Finds the first enemy of type 0x1E that waits in action 5 and gives it a hidden step, a position, a heading and a
-   timer. Returns 1 when there was one.
-   Both games. */
-s32 GMutant_MoveWaitingOne(f32 *pos, s16 yaw,
-                                                                                       s16 countdown) {
+/* Lets loose the first waiting type 30 enemy: it gets hidden step 1 (written in its byte 0xC2B), a place, a heading and
+   a timer before it comes out.
+
+   When the game runs it: not known yet (no caller in the C code so far). In: pos, the place; yaw, the heading;
+   countdown, the frames before it comes out. Out: 1 when there was one, 0 when not.
+
+   Games: Both games.
+   Versions: Japanese. */
+s32 GMutant_MoveWaitingOne(f32 *pos, s16 yaw, s16 countdown) {
     s32 found = 0;
     s32 i;
     Thing *t = gEnemyPool;
@@ -96,8 +108,12 @@ s32 GMutant_MoveWaitingOne(f32 *pos, s16 yaw,
     return found;
 }
 
-/* Puts the G-Mutant in action 1 when this machine does not run its room; returns 1 if it did.
-   Both games. */
+/* When this machine does not run the G mutant's room, it just stands (action 1, step 0).
+
+   In: t, the G mutant. Out: 1 when it was made to stand, 0 when this machine runs it.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 GMutant_IdleIfNotRoomOwner(Thing *t) {
     if ((u8)Enemy_IsRunByThisMachine(t) == 0) {
         t->act[0] = G_MUTANT_ACT_MOVE;
@@ -109,12 +125,17 @@ s32 GMutant_IdleIfNotRoomOwner(Thing *t) {
     return 0;
 }
 
-/* Action 1: looks for a target and starts pattern 0 at its last step for it, otherwise runs the step from the table.
-   Both games. */
+/* Action 1, moving: its attack does not hurt. When a player it is 250 or more interested in becomes its target, it
+   starts to follow them (pattern 0, from the follow pattern's last move); else it runs the step it is in.
+
+   When the game runs it: once a frame while act[0] is 1. In: t, the G mutant. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void GMutant_Move(Thing *t) {
     s32 r;
 
-    t->parts[33] |= 1;
+    t->parts[33] |= 1; /* contact mark 1 on: its body does not hurt */
     r = Enemy_PickTarget(t, 250);
     if (r != 0) {
         ((PatternView *)t)->pattern = 0;
@@ -125,14 +146,19 @@ void GMutant_Move(Thing *t) {
     }
 }
 
-/* Frees every motion layer and plays motion 0, then picks the next step of its pattern when it ends.
-   Both games. */
+/* Action 1, step 0: the G mutant stands (animation 0) to its end, then takes the next move of its pattern.
+
+   When the game runs it: once a frame in that step. In: t, the G mutant. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void GMutant_StandStep(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:
-        t->tellOthers = 0x43;
+        t->tellOthers = 0x43; /* message 0x43 to the other players' machines */
     /* falls through into step 0 */
     case 0:
+        /* Every animation layer back to the first animation set; start standing unless animation 0x6E already plays. */
         t->act[2] = 1;
         for (gLoopIndex = 0; gLoopIndex < t->anims->per; gLoopIndex++) {
             t->layers[gLoopIndex].unk10[0xB] = 0;
@@ -149,18 +175,24 @@ void GMutant_StandStep(Thing *t) {
     }
 }
 
-/* The same with motion 1, at the speed in the shared speed value.
-   Both games. */
+/* Action 1, step 3: as GMutant_StandStep, but it walks (animation 1) at the speed in D_0023BF20 (shared by all enemies;
+   not known yet what sets it).
+
+   When the game runs it: once a frame in that step. In: t, the G mutant. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void GMutant_WalkStep(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:
-        t->tellOthers = 0x43;
+        t->tellOthers = 0x43; /* message 0x43 to the other players' machines */
     /* falls through into step 0 */
     case 0:
         t->act[2] = 1;
         for (gLoopIndex = 0; gLoopIndex < t->anims->per; gLoopIndex++) {
             t->layers[gLoopIndex].unk10[0xB] = 0;
         }
+        /* Start walking unless animation 0x69 already plays; when it does, piece 1 runs at once. */
         if ((u16)t->layers[0].motion != 0x69) {
             GMutant_SetMotion(t, 1, 0, 0.0f, 15.0f);
             break;
@@ -173,13 +205,18 @@ void GMutant_WalkStep(Thing *t) {
     }
 }
 
-/* The same as GMutant_WalkStep, but the animation runs at speed 1, or stands still while the shared speed value is
-   below 1; the name is a guess, and the speed may be an original mistake.
-   Both games. */
+/* Action 1, step 4: as GMutant_WalkStep, but the animation moves at speed 1 while D_0023BF20 is 1 or more, and stands
+   still while it is below 1 (the code passes the answer of the test as the speed). The name is a guess, and the speed
+   may be a mistake in the original game.
+
+   When the game runs it: once a frame in that step. In: t, the G mutant. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void GMutant_WalkStepFlagSpeed(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:
-        t->tellOthers = 0x43;
+        t->tellOthers = 0x43; /* message 0x43 to the other players' machines */
     /* falls through into step 0 */
     case 0:
         t->act[2] = 1;
@@ -198,9 +235,13 @@ void GMutant_WalkStepFlagSpeed(Thing *t) {
     }
 }
 
-/* Returns 10 when the current frame of its motion lies in an open window of the action, and 0 when it does not; the
-   callers use it as the length of a blend.
-   Both games. */
+/* How many frames a change of animation may blend over, from where the G mutant is in its animation now: 10 at the open
+   moments of animations 0x6E and 0x73 (and always in the others), 0 elsewhere (the change is then at once).
+
+   When the game runs it: from GMutant_MoveStep5 and GMutant_FollowStep2. In: t, the G mutant. Out: 10 or 0.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 GMutant_GetStaggerBlendFrames(Thing *t) {
     f32 f;
 
@@ -234,28 +275,37 @@ s32 GMutant_GetStaggerBlendFrames(Thing *t) {
     }
 }
 
-/* Action 2, attacking: runs the step from the table.
-   Both games. */
+/* Action 2, attacking: runs the step it is in, from its list of attack steps.
+
+   When the game runs it: once a frame while act[0] is 2. In: t, the G mutant. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void GMutant_Attack(Thing *t) {
     jtbl_006E0520[t->act[1]](t);
 }
 
-/* Plays motion 7, then picks the next step of its pattern when the animation ends.
-   Both games. */
+/* Plays animation 7 (with its body able to hurt) at the shared speed, then takes the next move of its pattern (in
+   action 1) or chooses its next action.
+
+   When the game runs it: once a frame in action 1, step 6, or action 2, step 0. In: t, the G mutant. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void GMutant_PlayMotion7Step(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:
         t->act[2] = 0;
-        t->tellOthers = 0x41;
+        t->tellOthers = 0x41; /* message 0x41 to the other players' machines */
     /* falls through into step 0 */
     case 0:
-        t->act[2]++;
-        t->parts[33] = 0;
+        t->act[2]++; /* on to the next piece */
+        t->parts[33] = 0; /* its body can hurt now */
         GMutant_SetMotion(t, 7, 0, 0.0f, 10.0f);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, D_0023BF20) > 0) {
-            t->parts[33] |= 1;
+            t->parts[33] |= 1; /* its body stops hurting */
             if (t->act[0] == G_MUTANT_ACT_MOVE) {
                 GMutant_StartNextPatternStep(t);
                 return;
@@ -266,12 +316,16 @@ void GMutant_PlayMotion7Step(Thing *t) {
     }
 }
 
-/* Plays motion 6, then hands over to the next action.
-   Both games. */
+/* Plays animation 6 at the shared speed, then chooses its next action.
+
+   When the game runs it: once a frame in action 2, step 2, or action 3, step 5. In: t, the G mutant. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void GMutant_PlayMotion6Step(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:
-        t->tellOthers = 0x41;
+        t->tellOthers = 0x41; /* message 0x41 to the other players' machines */
     /* falls through into step 0 */
     case 0:
         t->act[2] = 1;
@@ -285,12 +339,18 @@ void GMutant_PlayMotion6Step(Thing *t) {
     }
 }
 
-/* Action 4, dead: sets its flags, runs the step from the table and asks for event 0x59 when its counter runs out.
-   Both games. */
+/* Action 4, dead: nothing can hit it, its body does not hurt, players' aim and partners skip it; it runs the step it is
+   in, and once every second it tells the other players' machines (message 0x59).
+
+   When the game runs it: once a frame while act[0] is 4. In: t, the G mutant. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void GMutant_Dead(Thing *t) {
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->parts[33] |= 1;
-    t->enemyFlags |= 0x201;
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
+    /* the one who last hit it (the number at 0x11C), kept for the death steps */
     gGMutantAttacker = FIELD(t, s32, 0x11C);
     D_006E0550[t->act[1]](t);
     if (Enemy_TickEverySecond(t) != 0) {
@@ -298,9 +358,13 @@ void GMutant_Dead(Thing *t) {
     }
 }
 
-/* When a hit effect is pending and its motion is one of the two reaction motions, steps through an eight-entry motion
-   table and starts the next motion for the side it was hit on.
-   Both games. */
+/* While a hit is waiting to be shown (unkD2C) and it plays one of its two reaction animations, show the hit and start
+   the next of eight reaction animations for the side it was hit on.
+
+   When the game runs it: not known yet (no caller in the C code so far). In: t, the G mutant. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void GMutant_NextStaggerMotion(Thing *t) {
     if (t->unkD2C != 0 && GMutant_IsInStaggerMotion(t) != 0) {
         GMutant_RunHitEffect(t);
@@ -315,9 +379,15 @@ void GMutant_NextStaggerMotion(Thing *t) {
     t->unkD2C = 0;
 }
 
-/* Picks one of four patterns at random when the step is 0xFF, then tries to step the pattern's cursor; the test is the
-   wrong way round, so the cursor goes back to 0 at once and stays there.
-   Both games. */
+/* Moves the G mutant's pattern on a move. At a fresh start (act[1] 0xFF) one of four patterns is picked at random.
+
+   @bug (in the original game): the test is the wrong way round, so the cursor goes back to 0 every time and the pattern
+   never gets past its first move.
+
+   When the game runs it: when it takes its next move. In: t, the G mutant. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void GMutant_StepPatternCursor(Thing *t) {
     PatternView *v = (PatternView *)t;
 
@@ -333,9 +403,14 @@ void GMutant_StepPatternCursor(Thing *t) {
     }
 }
 
-/* Looks behind the G-Mutant, with its heading turned half a circle, for one of the four players; returns the first it
-   notices and waits 180 frames before looking again, else -1.
-   Both games. */
+/* Looks behind the G mutant for a player: it turns its heading half round for the test, looks at the four players in
+   turn (a view 0x5550 wide, about 120 degrees, out to 500 units), and turns back.
+
+   When the game runs it: not known yet (no caller in the C code so far). In: t, the G mutant. Out: the first player it
+   notices (0 to 3), after which it waits 180 frames before looking again; -1 when none (or while it waits).
+
+   Games: Both games.
+   Versions: Japanese. */
 s8 GMutant_LookBehind(Thing *t) {
     ProbeView *v = (ProbeView *)t;
     u8 *p;
@@ -347,7 +422,7 @@ s8 GMutant_LookBehind(Thing *t) {
     p = gPlayers;
     t->rot[1] ^= -0x8000;
     for (gLoopIndex = 0; gLoopIndex < 4; gLoopIndex++) {
-        if (notice_if_run_by_this_machine(t, p, 0x5550, 0x35, 500.0f)) {
+        if (Enemy_NoticesIfRunHere(t, p, 0x5550, 0x35, 500.0f)) {
             v->found = 1;
             v->cooldown = 180;
             v->slot = gLoopIndex;
@@ -360,9 +435,14 @@ s8 GMutant_LookBehind(Thing *t) {
     return -1;
 }
 
-/* Returns, from its share of health left, the percent chance with which the pattern choice keeps step 5 or 6 (a roll
-   of 100 at or above it skips the step).
-   Both games. */
+/* The chance, in percent, that a pattern keeps move 5 or 6, from the G mutant's share of health left: its health is
+   counted down through the three rows of D_0023AD10, and the row where it runs out gives the chance.
+
+   When the game runs it: when it takes its next move. In: t, the G mutant. Out: the chance (a roll of 0 to 99 at or
+   above it skips the move).
+
+   Games: Both games.
+   Versions: Japanese. */
 u8 GMutant_GetKeepChanceFromHealth(Thing *t) {
     s8 left;
 
@@ -378,8 +458,12 @@ u8 GMutant_GetKeepChanceFromHealth(Thing *t) {
     return D_0023AD10[gLoopIndex].id;
 }
 
-/* Tells whether the G-Mutant's current motion is one of two reaction motions.
-   Both games. */
+/* Tells whether the G mutant plays one of its two reaction animations (D_006DF5F0 and D_006DF5F6).
+
+   When the game runs it: from GMutant_NextStaggerMotion. In: t, the G mutant. Out: 1 when it does, 0 when not.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 GMutant_IsInStaggerMotion(Thing *t) {
     u16 id = t->layers[0].motion;
 

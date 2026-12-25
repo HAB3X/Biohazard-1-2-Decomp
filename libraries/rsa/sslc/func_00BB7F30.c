@@ -4,7 +4,8 @@
    cleanup3: drops one reference to an added object (counted in its nid during OBJ_cleanup) and frees the table
    entry.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7F30.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/mem.h"
 #include "nethttp/sslc/asn1.h"
@@ -16,6 +17,9 @@ typedef struct added_obj_st {
     ASN1_OBJECT *obj;
 } ADDED_OBJ;
 
+/* Last pass of emptying the table of added names: frees a name once all four of its entries have been seen.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB7F30.c func_00BB7F30
 void cleanup3(ADDED_OBJ *a) {
     if ((--a->obj->nid) == 0) {

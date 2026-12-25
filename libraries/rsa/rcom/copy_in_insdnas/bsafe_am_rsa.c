@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_am_rsa.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_am_rsa.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_am_rsa.c
@@ -11,7 +12,8 @@
 #include "rcom/alg.h"
 #include "rcom/bsafe_kitype.h"
 
-/* Returns the size of the context, 64 bytes; 7 for a key of more than 2048 bits.
+/* Part of the function table of RSA with a public key: says how much working memory it needs (64 bytes). Out: 0, or
+   7 for a key of more than 2,048 bits.
    Games: File 2 only.
    Versions: Japanese. */
 static int PKCSRSAQuery(unsigned int *contextLen, ITEM *key)
@@ -22,7 +24,8 @@ static int PKCSRSAQuery(unsigned int *contextLen, ITEM *key)
     return 0;
 }
 
-/* Sets up the RSA context with the default modular operations.
+/* Part of the function table of RSA with a public key: sets up the RSA working record with the library's own
+   big-number sums.
    Games: File 2 only.
    Versions: Japanese. */
 static int PKCSRSAInit(ALG_RSAContext *ctx, A_RSA_KEY *info)
@@ -31,7 +34,7 @@ static int PKCSRSAInit(ALG_RSAContext *ctx, A_RSA_KEY *info)
     return ALG_RSAInit(ctx, info);
 }
 
-/* Runs the RSA operation on the input.
+/* Part of the function table of RSA with a public key: does the RSA sum on the data.
    Games: File 2 only.
    Versions: Japanese. */
 static int PKCSRSAUpdate(ALG_RSAContext *ctx, unsigned char *out, unsigned int *outLen, int maxOutLen,
@@ -40,7 +43,7 @@ static int PKCSRSAUpdate(ALG_RSAContext *ctx, unsigned char *out, unsigned int *
     return ALG_RSAUpdate(ctx, out, outLen, maxOutLen, in, inLen, surrender);
 }
 
-/* Ends the operation; it has no more output.
+/* Part of the function table of RSA with a public key: finishes; there is no more output.
    Games: File 2 only.
    Versions: Japanese. */
 static int PKCSRSAFinal(ALG_RSAContext *ctx, void *out, unsigned int *outLen, void *maxOutLen)
@@ -49,7 +52,8 @@ static int PKCSRSAFinal(ALG_RSAContext *ctx, void *out, unsigned int *outLen, vo
     return ALG_RSAFinal(ctx);
 }
 
-/* Returns the output length for an input: rounded up to whole blocks.
+/* Part of the function table of RSA with a public key: says how long the output will be for a given input, rounded
+   up to whole blocks. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 static int PKCSRSAOutputLen(unsigned int *ctx, unsigned int *outLen, unsigned int inLen)
@@ -65,7 +69,8 @@ static int PKCSRSAOutputLen(unsigned int *ctx, unsigned int *outLen, unsigned in
     return 0;
 }
 
-/* Returns the block length, the first word of the context.
+/* Part of the function table of RSA with a public key: gives the block size, which is the key's size in bytes. Out:
+   0.
    Games: File 2 only.
    Versions: Japanese. */
 static int PKCSRSABlockLen(unsigned int *ctx, unsigned int *blockLen)
@@ -74,7 +79,8 @@ static int PKCSRSABlockLen(unsigned int *ctx, unsigned int *blockLen)
     return 0;
 }
 
-/* Makes the resize context destroy the RSA context when it goes.
+/* Part of the function table of RSA with a public key: arranges for the RSA working record to be cleaned up with its
+   memory. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 static int PKCSRSASetContextDestructor(BsafePoolEntry *entry)

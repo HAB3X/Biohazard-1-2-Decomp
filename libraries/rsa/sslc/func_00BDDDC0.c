@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_verify: checks a certificate's signature over its signed part with a public key.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDDDC0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef struct asn1_string_st ASN1_STRING;
 
@@ -23,6 +24,9 @@ typedef struct x509_st {
 
 extern int i2d_X509_CINF(X509_CINF *a, unsigned char **pp);
 
+/* Checks the signature on a certificate with the signer's public key. Out: 1 when good, 0 or less when not.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDDDC0.c func_00BDDDC0
 int X509_verify(X509 *a, EVP_PKEY *r) {
     return ASN1_verify((int (*)())i2d_X509_CINF, a->sig_alg, a->signature, (char *)a->cert_info, r);

@@ -1,9 +1,12 @@
 /* FILE 2 ONLY | menus > inventory map and files > inventory_drawing_f2.c */
-/* Draws the inventory screen (File 2): draw_inventory_screen starts everything (backdrop, player tabs, lists,
-   buttons, counts, virus percent); draw_item_counts and draw_item_count_digits draw the counts, draw_item_atlas_icon
-   one item icon. combine_selected_items also lives here: it reacts to Item_Combine's answer for the slot and the
-   selected storage slot. */
+/* Draws File 2's item screen (the inventory): draw_inventory_screen draws everything (backdrop, player tabs, lists,
+   buttons, counts, the virus percent); draw_item_counts and draw_item_count_digits draw the counts,
+   draw_item_atlas_icon one item icon. combine_selected_items also lives here: it reacts to Item_Combine's answer when
+   the player combines two items. Positions are screen pixels (640 wide).
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "inventory_screens_f2.h"
 #include "ver.h"
 #include "thing.h"
@@ -49,9 +52,12 @@ void draw_item_message(void);
 s32 sprintf(u8 *buf, u8 *fmt, ...);
 void draw_ui_sprites(UiSprite *s, s32 n, u32 color);
 
-/* Draws a row of digit sprites from a zero-terminated string of digit codes, skipping leading zeros; an all-zero
-   string still draws one zero. D_006FEDC0 and D_006FEDC2 hold the row's x and y per index.
-   File 2 only. */
+/* Draws a row of digit pictures (10 by 16 pixels each) from a string of digits, skipping leading zeros; an all-zero
+   string still draws one zero. D_006FEDC0 and D_006FEDC2 hold the row's x and y for each list place idx.
+   draw_item_counts uses it every frame while the item screen is up.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_item_count_digits(s32 idx, s8 *digits) {
     UiSprite s;
     s32 started;
@@ -64,6 +70,7 @@ void draw_item_count_digits(s32 idx, s8 *digits) {
     started = 0;
     s.w = 10;
     s.h = 16;
+    /* One picture a digit, 10 pixels apart, from the first digit that is not 0. */
     while (*digits != 0) {
         if (started != 0 || *digits != 0x30) {
             started = 1;
@@ -73,6 +80,7 @@ void draw_item_count_digits(s32 idx, s8 *digits) {
         digits++;
         s.x += 10;
     }
+    /* All zeros: one 0 in the last place. */
     if (started == 0) {
         s.x -= 10;
         s.id = 0x65;
@@ -80,9 +88,12 @@ void draw_item_count_digits(s32 idx, s8 *digits) {
     }
 }
 
-/* Draws one icon of the item atlas (five icons per row, 0x30 pixels each) from the icon id, n cells
-   wide, at (x, y); mode 1 draws it fully opaque white, any other value half-transparent.
-   File 2 only. */
+/* Draws one item icon from the item icon sheet (texture 0x2604: five icons a row, 48 pixels square), n icons wide, at
+   (x, y); mode 1 draws it solid, any other mode half see-through. Runs every frame while the item screen shows the
+   icon.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_item_atlas_icon(u32 id, s32 b, s32 n, s32 x, s32 y, s32 mode) {
     Sprite2D s;
     s32 tex;
@@ -90,7 +101,7 @@ void draw_item_atlas_icon(u32 id, s32 b, s32 n, s32 x, s32 y, s32 mode) {
     tex = rescache_lookup_current(0x2604);
     if (tex != 0) {
         flReloadTexture(1, &tex);
-        flSetRenderState(4, tex);
+        flSetRenderState(RS_TEXTURE, tex);
         if (mode == 1) {
             s.color = -1;
         } else {
@@ -110,18 +121,23 @@ void draw_item_atlas_icon(u32 id, s32 b, s32 n, s32 x, s32 y, s32 mode) {
 
 #ifdef NON_MATCHING /* combine_selected_items: 121 instructions for 127: the game reads the selected slot D_0038AE32
    again for each use; that came only from declaring it volatile, and nothing shows it is */
-/* Combines the item in *slot with the one in the selected storage slot and reacts to Item_Combine's answer: 0 they do
-   not combine (error sound), 1 a result without losing either (notifies the other players), 2 the item in the slot is
-   used up, 3 the stored item is used up; puts away an item in hand that was used up and tells the other players.
-   File 2 only. */
+/* Combines the item in *slot with the one in the chosen storage slot and acts on Item_Combine's answer: 0 they do not
+   combine (the error sound); 1 both stay (the other players are told); 2 the slot's item is used up; 3 the stored item
+   is used up. An item in hand that was used up is put away, the items are tidied and the other players are told. Runs
+   when the player confirms a combine on the item screen.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void combine_selected_items(DrawObjFull *o, u8 *slot) {
     o->itemA = *slot;
     o->itemB = o->extraItems[D_0038AE32[0]];
     switch (Item_Combine(*slot, o->extraItems[D_0038AE32[0]])) {
     case 0:
+        /* 0: they do not combine. */
         request_bank_zero_sound_event_three();
         break;
     case 1:
+        /* 1: a result that keeps both. */
         play_bank_sound_default(5, 0);
         mark_own_items_changed(o);
         if (o->itemEvents != 0) {
@@ -131,6 +147,7 @@ void combine_selected_items(DrawObjFull *o, u8 *slot) {
         request_bank_zero_sound_event_zero();
         break;
     case 2:
+        /* 2: the slot's item is used up; the stored item moves to the spare place (0x1C). */
         play_bank_sound_default(5, 0);
         if (*slot == o->handItem) {
             ItemSlot_PutAway(*slot);
@@ -149,6 +166,7 @@ void combine_selected_items(DrawObjFull *o, u8 *slot) {
         request_bank_zero_sound_event_zero();
         break;
     case 3:
+        /* 3: the stored item is used up; the slot's item moves to the spare place. */
         play_bank_sound_default(5, 0);
         if (o->extraItems[D_0038AE32[0]] == o->handItem) {
             ItemSlot_PutAway(o->handItem);
@@ -172,8 +190,12 @@ void combine_selected_items(DrawObjFull *o, u8 *slot) {
 }
 #endif
 
-/* Draws the whole inventory screen (backdrop pieces, the player tabs and every list) when a player is selected.
-   File 2 only. */
+/* Draws the whole item screen while a player's items are shown: the backdrop pieces (the two player-coloured ones half
+   see-through), each listed player's tab, the action buttons, the item icons, the counts, the item message, the virus
+   percent, and the item model when one is shown. Runs every frame while the item screen is up.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_inventory_screen(void) {
     UiSprite s;
     s32 i;
@@ -189,6 +211,7 @@ void draw_inventory_screen(void) {
         i = 0;
         pw = &s.w;
         ph = &s.h;
+        /* The five backdrop pieces; pieces 3 and 4 take this player's colour. */
         for (; i < 5; i++) {
             s = *p++;
             if (i == 3 || i == 4) {
@@ -201,8 +224,8 @@ void draw_inventory_screen(void) {
                 draw_ui_sprites(&s, 1, -1);
             }
         }
-        draw_ui_sprites(
-            D_006FE9F0, count_sprites(D_006FE9F0), -1);
+        /* The other backdrop lists; the last piece of the second list moves to x D_0023B208. */
+        draw_ui_sprites(D_006FE9F0, count_sprites(D_006FE9F0), -1);
         q = D_006FEAD0;
         n = count_sprites(q) - 1;
         draw_ui_sprites(q, n, -1);
@@ -211,6 +234,7 @@ void draw_inventory_screen(void) {
         s.x = D_0023B208;
         draw_ui_sprites(&s, 1, -1);
         draw_ui_sprites(D_006FEDE0, 1, -1);
+        /* Each listed player's tab, then the rest of the screen. */
         for (i = 0; i < 4; i++) {
             if (gUiScreen->players[i] != 0xFF) {
                 func_006B5B60(gUiScreen->players[i], i);
@@ -228,9 +252,13 @@ void draw_inventory_screen(void) {
     }
 }
 
-/* Draws, for the local player, the item count next to each of its listed slots (and the extra storage slot),
-   marking the slot of the item in hand. With the selection mode on it draws the grouped counts instead.
-   File 2 only. */
+/* Draws, for the local player, the count beside each listed item that shows one (and beside the spare place), and the
+   mark on the item in hand. While the selection mode is on (gItemSelecting), it draws the counts of the list after the
+   spare place instead; for Cindy, how many items are in each of her three groups of nine. Runs every frame while the
+   item screen is up.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_item_counts(s32 player) {
     InvCell *c;
     s32 i;
@@ -242,6 +270,7 @@ void draw_item_counts(s32 player) {
 
     if (player == gGamePlayerNo[0]) {
         o = &gPlayers[player];
+        /* The player's own list, then the spare place. */
         if (gItemSelecting[0] == 0) {
             c = (InvCell *)((u8 *)gUiScreen + player * 0x720 + 0x20);
             for (i = 0; i < gUiScreen->itemCursor[player]; i++, c++) {
@@ -251,7 +280,7 @@ void draw_item_counts(s32 player) {
                         draw_item_count_digits(i, (s8 *)buf);
                     }
                     held = o->handItem;
-                if (held != 0 && c->id == (u8)held) {
+                    if (held != 0 && c->id == (u8)held) {
                         draw_held_item_marker(i);
                     }
                 }
@@ -268,6 +297,7 @@ void draw_item_counts(s32 player) {
                 }
             }
         } else {
+            /* Choosing: Cindy's three groups, or else the chosen list. */
             c = (InvCell *)((u8 *)gUiScreen + 0x1D38);
             c++;
             if (o->character == CHARACTER_CINDY) {

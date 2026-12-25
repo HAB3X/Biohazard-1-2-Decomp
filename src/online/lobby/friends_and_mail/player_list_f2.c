@@ -1,8 +1,11 @@
 /* FILE 2 ONLY | online > lobby > friends and mail > player_list_f2.c */
-/* NETWK.BIN, File 2: the player list: up to 100 players met online (not the 50-row friend list), which the player
-   can flag. PlayerList_MarkSeen records each player met; the player list screen copies the list for showing, lets the
-   player flag entries and writes the flags back when it closes (PlayerList_Leave). The file also holds the
-   opening of the friends page (FriendPage_Open, FriendPage_BuildRows, FriendRows_Build). */
+/* NETWK.BIN, File 2: the player list, up to 100 players met online (not the 50-row friend list), which the player can
+   flag. PlayerList_MarkSeen records each player met (the chat calls it for each message); the player list screen copies
+   the list for showing, lets the player flag entries and writes the flags back when it closes (PlayerList_Leave). The
+   file also holds the opening of the friends page (FriendPage_Open, FriendPage_BuildRows, FriendRows_Build). A widget
+   is one thing on a lobby screen with its own small task, run each frame in steps. Places are in pixels.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
@@ -45,8 +48,11 @@ void PlayerList_AddShown(F2PlayerView *d, F2SeenPlayer *e);
 s32 count_nonempty_names(u8 *, s32);
 void FriendRows_Build(u8 *owner, s32 kind);
 
-/* Leaves the screen: writes the changed flags back into the player list, by the player id.
-   File 2 only. */
+/* Closes the player list screen: back to the plaza's first screen, and every flag the player changed goes back into the
+   player list, matched by the player's ID (8 letters). Name: worked out from what it does.
+   Runs when the player closes the player list.
+   Games: File 2 only.
+   Versions: Japanese. */
 void PlayerList_Leave(NetF2Work *w) {
     s32 i;
     s32 j;
@@ -59,6 +65,8 @@ void PlayerList_Leave(NetF2Work *w) {
     w->step2 = 0;
     w->step3 = 0;
     w->step4 = 0;
+    /* Each shown player whose flag changed (bit 0x80): copy the flag (without that bit) to the same player in the
+       list. */
     for (i = 0; i < 100; i++) {
         e = &gPlayerListShown[i];
         if (*(flag = &e->flag) & 0x80) {
@@ -72,10 +80,11 @@ void PlayerList_Leave(NetF2Work *w) {
     }
 }
 
-/* Builds the shown player list: adds the players the player flagged, then the others that have been seen.
-   PlayerList_AddShown moves a new entry one place up when it was seen before the one above it, so an unflagged player
-   can end up above a flagged one.
-   File 2 only. */
+/* Opens the player list screen: makes the shown copy of the list, flagged players first and then the others seen, and
+   builds the page. Runs once when the screen opens. Each new entry moves at most one place up (see
+   PlayerList_AddShown), so an unflagged player can end up above a flagged one. Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void PlayerList_BuildShown(F2PlayerView *d) {
     s32 i;
 
@@ -96,13 +105,16 @@ void PlayerList_BuildShown(F2PlayerView *d) {
     PlayerList_Build(d);
 }
 
-/* Steps the player list screen: up and down move the cursor, left or right flags or unflags the chosen player, and
-   cancel leaves the screen (returns 1).
-   File 2 only. */
+/* The player list screen, each frame: up and down move the cursor (7 lines shown), left or right flags or unflags the
+   chosen player, and cancel leaves. Out: 1 when the player leaves, else 0. Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 PlayerList_Step(F2PlayerView *d) {
     s32 n;
 
     Menu_MoveListCursor(&d->top, &d->sel, d->count, 7, 2);
+    /* Left or right (the pad bits 0x40004 and 0x80008): turn the chosen player's flag over and mark it changed
+       (0x80). */
     if (input_pressed(0x40004) != 0 || input_pressed(0x80008) != 0) {
         n = d->sel + d->top;
         if (gPlayerListShown[n].name[0] != 0) {
@@ -113,6 +125,7 @@ s32 PlayerList_Step(F2PlayerView *d) {
             request_bank12_sound_by_event(0);
         }
     }
+    /* Cancel: leave. */
     if (input_pressed(0x10) != 0) {
         request_bank12_sound_by_event(2);
         return 1;
@@ -120,10 +133,14 @@ s32 PlayerList_Step(F2PlayerView *d) {
     return 0;
 }
 
-/* Adds a player to the end of the shown player list, then moves it before the player above it when that one was seen
-   later. */
-/* @bug: the loop never moves its pointers on, so e goes up by one place at most and the list is not fully sorted.
-   File 2 only. */
+/* Adds a player to the end of the shown list, then moves it above the player before it when that one was seen later.
+   Called while the player list is built.
+   Name: worked out from what it does.
+
+   @bug: the loop never moves its pointers on, so e goes up by one place at most and the list is not fully sorted.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void PlayerList_AddShown(F2PlayerView *d, F2SeenPlayer *e) {
     F2SeenPlayer tmp;
     s32 i;
@@ -143,6 +160,7 @@ void PlayerList_AddShown(F2PlayerView *d, F2SeenPlayer *e) {
             prev = &gPlayerListShown[n - 1];
             /* match: the key of the entry before cur is read through a pointer made from cur. */
             kp = (u32 *)((u8 *)cur - 8);
+            /* Swap with the entry above while that one was seen later. */
             do {
                 if (!(e->key < *kp)) {
                     break;
@@ -155,14 +173,18 @@ void PlayerList_AddShown(F2PlayerView *d, F2SeenPlayer *e) {
     }
 }
 
-/* Widget task of the players page: two widgets at the cursor line's height, shown when a player is listed; the first
-   also draws the page's captions, the second scrolls its picture.
-   File 2 only. */
+/* A widget task of the player list page, used for two widgets at the cursor line's height (shown only when the list has
+   players): channel 0 also draws the page's captions; channel 1 is a glowing bar whose picture scrolls. Runs every
+   frame while the page is up. Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void PlayerList_DrawCaptions(NetWidget *w) {
     F2PlayerView *d = w->unk10;
 
     switch (w->step) {
     case 0:
+        /* Step 0: shown only with players listed; the bar (channel 1) gets its colour and scroll speed. Runs on into
+           step 1. */
         w->step++;
         if (d->shown != 0) {
             w->drawn = 1;
@@ -175,8 +197,10 @@ void PlayerList_DrawCaptions(NetWidget *w) {
             w->fadeSpeed = 1;
         }
     case 1:
+        /* Step 1: follow the cursor's line (x 40). */
         w->x = 0x28;
         w->y = D_005E8138[d->sel];
+        /* Channel 0: draw the captions, line by line to the list's last. */
         if (w->channel == 0) {
             NetListLine *l = D_005DC724[0];
 
@@ -192,6 +216,7 @@ void PlayerList_DrawCaptions(NetWidget *w) {
                 l++;
             }
         } else {
+            /* Channel 1: scroll the bar's picture by its speed (0 to 63). */
             w->unk42 = 0;
             w->unk44 = 0x40;
             w->unk46 = 0x40;
@@ -202,8 +227,11 @@ void PlayerList_DrawCaptions(NetWidget *w) {
     }
 }
 
-/* Widget task of a row on the players page: shows the row's mark from the first call on.
-   File 2 only. */
+/* A widget task of a row on the player list page: shows the row's mark from the first frame on. Name: worked out from
+   what it does.
+   Runs every frame for each row of the player list.
+   Games: File 2 only.
+   Versions: Japanese. */
 void PlayerList_ShowRowMark(NetWidget *w) {
     s8 k = w->step;
 
@@ -220,9 +248,11 @@ void PlayerList_ShowRowMark(NetWidget *w) {
 
 void PlayerList_DrawLine(NetWidget *);
 
-/* Builds the players page's widgets: its frame, a line and a mark for each of up to 7 players, the two widgets at the
-   cursor line's height and, with players shown, the menu.
-   File 2 only. */
+/* Builds the player list page's widgets: its frame and title, a mark and a line for each of up to 7 players, the two
+   widgets at the cursor line's height, the menu (when players are listed) and the room header. Runs when the page
+   opens. Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void PlayerList_Build(F2PlayerView *d) {
     NetWidget *w;
     s32 i;
@@ -244,6 +274,7 @@ void PlayerList_Build(F2PlayerView *d) {
             if (n > 7) {
                 n = 7;
             }
+            /* Each of the up to 7 lines: its mark at x 40 and the line's text widget. */
             for (i = 0; i < n; i++) {
                 if ((w = allocate_first_free_overlay_callback()) == NULL) {
                     return;
@@ -255,7 +286,7 @@ void PlayerList_Build(F2PlayerView *d) {
                 w->x = 0x28;
                 w->y = D_005E8118[i];
                 w->task = PlayerList_ShowRowMark;
-                w->unk3 = i;
+                w->index = i;
                 w->unk10 = d;
                 if ((w = allocate_first_free_overlay_callback()) == NULL) {
                     return;
@@ -263,9 +294,10 @@ void PlayerList_Build(F2PlayerView *d) {
                 w->inUse = 1;
                 w->unk30 = 1;
                 w->task = PlayerList_DrawLine;
-                w->unk3 = i;
+                w->index = i;
                 w->unk10 = d;
             }
+            /* The two widgets at the cursor's line, the menu and the header. */
             if ((w = allocate_first_free_overlay_callback()) != NULL) {
                 w->inUse = 1;
                 w->drawn = 0;
@@ -293,14 +325,18 @@ void PlayerList_Build(F2PlayerView *d) {
     }
 }
 
-/* Widget task: a blinking mark beside the list's chosen line.
-   File 2 only. */
+/* A widget task: a mark beside the list's chosen line that glows in and out (a sine, 0x400 a frame of a full turn of
+   0x10000). Name: worked out from what it does.
+   Runs every frame while the player list is up.
+   Games: File 2 only.
+   Versions: Japanese. */
 void PlayerList_DrawCursorMark(NetWidget *w) {
     F2PlayerView *d = w->unk10;
     f32 a;
 
     switch (w->step) {
     case 0:
+        /* Step 0: set it up. Runs on into step 1. */
         w->step++;
         w->unk8 = 0x14;
         w->unk9 = 0;
@@ -308,6 +344,7 @@ void PlayerList_DrawCursorMark(NetWidget *w) {
         w->fadeSpeed = 0;
         w->flags |= 0x80;
     case 1:
+        /* Step 1: follow the cursor and glow; when asked (unk9), start again from full. */
         w->y = D_005E8128[d->sel];
         w->fadeSpeed = (u16)w->fadeSpeed + 0x400;
         w->fadeSpeed = (u16)w->fadeSpeed & 0x7FFF;
@@ -322,9 +359,13 @@ void PlayerList_DrawCursorMark(NetWidget *w) {
     }
 }
 
-/* Widget task: one line of the shown player list: its number, player id, name and flag caption. */
-/* @bug: with nothing shown, the line's x position takes an unset value.
-   File 2 only. */
+/* A widget task: draws one line of the shown player list: its number, the player's ID, name and the flag's caption (lit
+   on the cursor's line). Runs every frame while the page is up. Name: worked out from what it does.
+
+   @bug: with nothing shown, the line's x position takes an unset value.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void PlayerList_DrawLine(NetWidget *w) {
     char buf[64];
     F2PlayerView *d;
@@ -334,10 +375,12 @@ void PlayerList_DrawLine(NetWidget *w) {
 
     w->unk30 = 0;
     d = w->unk10;
-    n = d->top + w->unk3;
+    n = d->top + w->index;
     w->x = 0x28;
-    w->y = D_005E8118[w->unk3];
+    w->y = D_005E8118[w->index];
     w->drawn = 0;
+    /* With players listed: the number at x + 38, the ID at x + 112, the name at x + 216 (16 letters), then the flag
+       caption. */
     if (d->shown != 0) {
         NetListLine *l;
 
@@ -356,7 +399,7 @@ void PlayerList_DrawLine(NetWidget *w) {
         draw_lobby_text(w->x + 0xD8, w->y + 7, 0, buf);
         len = (s16)strlen(buf); /* match: the length is its own local */
         x = w->x + 0xDE + len * 9;
-        if (d->sel == w->unk3) {
+        if (d->sel == w->index) {
             ui_draw_set_color(0xF);
         } else {
             ui_draw_set_color(0);
@@ -366,12 +409,16 @@ void PlayerList_DrawLine(NetWidget *w) {
         ui_draw_set_size(l->size);
         draw_lobby_text(l->x, w->y + 7, l->align, l->text);
     }
+    /* Leave the widget's place just after the name (9 pixels a letter), 8 pixels down. */
     w->x = x;
     w->y += 8;
 }
 
-/* Stores the player's id (8 bytes) and name (16 bytes) in a seen-names entry, clearing the entry first.
-   File 2 only. */
+/* Writes a player's ID (8 letters) and name (16 letters) into a player list entry, clearing it first. Name: worked out
+   from what it does.
+   Called when a player is noted as seen.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline void SeenName(F2SeenPlayer *e, char *id, char *name) {
     memset(e->name, 0, 0xC);
     memset(e->name + 0xC, 0, 0x14);
@@ -381,11 +428,16 @@ static inline void SeenName(F2SeenPlayer *e, char *id, char *name) {
 
 #pragma push
 #pragma optimization_level 4
-/* Records that a player was seen now: a player already in the player list gets the new time, and the return says
-   whether that player is flagged. A new player takes a free entry, or else replaces the unflagged player seen most
-   recently. The player's own id, or a call with skip set, changes nothing and returns 0.
-   File 2 only. */
-/* match: only -O4 allocates the second loop's offset and entry registers as the original does. */
+/* Records that a player was seen now (D_0062E210, the count the list orders by). Runs when a chat message comes in. A
+   player already listed gets the new count; the answer says whether that player is flagged. A new player takes a free
+   entry, or else replaces the unflagged player with the highest count (the one seen last). The player's own ID, or a
+   call with skip set, changes nothing. Out: 1 when the player is listed and flagged, else 0. Name: worked out from what
+   it does.
+
+   match: only -O4 allocates the second loop's offset and entry registers as the original does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 PlayerList_MarkSeen(char *id, char *name, s32 skip) {
     s32 i;
     s32 pick;
@@ -398,12 +450,14 @@ s32 PlayerList_MarkSeen(char *id, char *name, s32 skip) {
     if (skip != 0) {
         return 0;
     }
+    /* Already listed: note the time seen. */
     for (i = 0, e = D_005FE6C0; i < 100; i++, e++) {
         if (strncmp(e->name, id, 8) == 0) {
             e->key = D_0062E210[0];
             return e->flag != 0;
         }
     }
+    /* New: a free entry, else the unflagged entry seen last. */
     for (latest = 0, pick = 0, i = 0; i < 100; i++) {
         e = &D_005FE6C0[i];
         if (e->key == 0) {
@@ -427,15 +481,20 @@ s32 PlayerList_MarkSeen(char *id, char *name, s32 skip) {
 }
 #pragma pop
 
-/* Puts the player list screen back to its first step and clears its state.
-   File 2 only. */
+/* Opens the player list screen (the plaza's second screen 10) at its first step, with its state cleared (0x18 bytes).
+   Runs when the player picks the player list on the plaza or room list menu.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void PlayerList_Reset(NetF2Work *work) {
     work->unk1 = 0xA;
     memset(D_005FE640, 0, 0x18);
 }
 
-/* Runs one frame of the player list screen: the step it is on.
-   File 2 only. */
+/* Runs one frame of the player list screen: step 0 builds it, step 1 runs it. Out: 1 when the player leaves, else 0.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 PlayerList_UiDispatch(void) {
     u8 *step = D_005FE640;
 
@@ -449,8 +508,10 @@ s32 PlayerList_UiDispatch(void) {
     return 0;
 }
 
-/* Makes the friends page the plaza screen's page.
-   File 2 only. */
+/* Opens the friends page (the plaza's second screen 9) at its first step. Name: worked out from what it does.
+   Runs when the player picks the friends page on the plaza menu.
+   Games: File 2 only.
+   Versions: Japanese. */
 void FriendPage_Open(NetF2Work *work) {
     work->unk1 = 9;
     work->step = 0;
@@ -459,8 +520,10 @@ void FriendPage_Open(NetF2Work *work) {
     work->step4 = 0;
 }
 
-/* Builds the friend list page's rows.
-   File 2 only. */
+/* Builds the friend list page's rows. Name: worked out from what it does.
+   Runs when the friends page opens.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 FriendPage_BuildRows(NetF2Work *w, NetF2Dialog *d) {
     d->state++;
     d->step = 0;
@@ -472,8 +535,11 @@ s32 FriendPage_BuildRows(NetF2Work *w, NetF2Dialog *d) {
     return -1;
 }
 
-/* Builds the widgets of a friend list or recipient list, under header 0 or 1.
-   File 2 only. */
+/* Builds the widgets of a friend list or a list of message recipients, under header 0 or 1 (kind). Name: worked out
+   from what it does.
+   Called when the friends page opens and when a mail's recipients are picked from the friend list.
+   Games: File 2 only.
+   Versions: Japanese. */
 void FriendRows_Build(u8 *owner, s32 kind) {
     WidgetDef *d;
     NetWidget *o;
@@ -487,7 +553,7 @@ void FriendRows_Build(u8 *owner, s32 kind) {
         o->drawn = 1;
         o->pic = d->kind;
         o->task = d->fn;
-        o->unk3 = d->chan;
+        o->index = d->chan;
         o->unk10 = owner;
         o->x = D_005EBAC0[d->pos].x;
         o->y = D_005EBAC0[d->pos].y;

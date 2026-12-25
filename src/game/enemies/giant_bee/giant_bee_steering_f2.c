@@ -1,5 +1,9 @@
 /* FILE 2 ONLY | game > enemies > giant bee > giant_bee_steering_f2.c */
-/* Giant bee (type 6), File 2: steering toward a point and bobbing. */
+/* The giant bee (enemy type 6), File 2's own: steering toward a point and bobbing up and down. They are the same as
+   File 1's in giant_bee_steering_f1.c.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -8,30 +12,27 @@
 #include "gamedecl.h"
 #include "enums/floor_kind.h"
 
-/* The bee's own fields, which thing.h does not have yet. */
-typedef struct {
-    u8 thing[0xD40];
-    f32 floorY;              /* 0xD40: the height of the floor below it */
-    u8 padD44[0xD54 - 0xD44];
-    f32 bobSpeed;            /* 0xD54 */
-    f32 bobAccel;            /* 0xD58 */
-    s16 bobTimer;            /* 0xD5C */
-} GiantBee;
-
-
-/* match: the original leaves a second pointer in a1 when it calls flvecRotY, so this file declares it with one more
-   argument and keeps its own declarations of the maths functions instead of including vu0.h. */
+/* Declared here with one more argument than vu0.h gives it; the game plays the same. match: the original leaves a
+   second pointer in a1 when it calls flvecRotY, so this file keeps its own declaration instead of including vu0.h. */
 void flvecRotY(f32 angle, f32 *dst, f32 *src);
 
-/* Returns v; only there for the order in which the caller loads it.
-   File 2 only. */
+/* Returns v as it is. It does nothing in the game (match: it sets the order in which the caller loads its numbers).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline f32 Identity_F32(f32 v) {
     return v;
 }
 
-/* Flies on level in its flight heading and turns that heading toward the given point, unless the point is near or
-   almost straight ahead.
-   File 2 only. */
+/* Flies the bee forward 20 units (gGiantBeeForwardStep) along its flight heading (turnStep) and turns that heading
+   toward a point, by at most about 5.4 degrees (0x3D7) a frame. It does not turn when the point is near (within ten
+   times its set's params[0], at least 50 units) or within about 5 degrees of straight ahead.
+
+   When the game runs it: each frame of a chase or a hover. In: t, the bee; ang, the turn from its flight heading to
+   the point; target, the point. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void GiantBee_SteerTowardPoint(Thing *t, s16 ang, Vec3 *target) {
     Vec3 off;
     f32 dx = target->x - t->pos[0];
@@ -39,42 +40,53 @@ void GiantBee_SteerTowardPoint(Thing *t, s16 ang, Vec3 *target) {
     f32 dist = Math_SafeSqrt(dx * dx + dz * dz);
     f32 lim = t->params[0] * 10;
 
+    /* "Near" is at least 50 units. */
     if (lim < 50.0f) {
         lim = 50.0f;
     }
     if (!(dist < lim) && (ang >= 0x38F || ang < -0x38E)) {
         t->turnStep += S16_ClampAbs(ang, 0x3D7);
     }
-    off = D_006FC1F8;
-    flvecRotY(kTwoPi * (f32)(s32)(u16)t->turnStep / 65536.0f, &off.x, &D_006FC1F8.x);
+    /* Forward along the heading (two pi / 65536 turns the game's angle into radians). */
+    off = gGiantBeeForwardStep;
+    flvecRotY(kTwoPi * (f32)(s32)(u16)t->turnStep / 65536.0f, &off.x, &gGiantBeeForwardStep.x);
     t->pos[0] += off.x;
     t->pos[2] += off.z;
 }
 
-/* Bobs up and down: mode 0 starts it from the given row of its bob tables, any other mode moves it one frame on; it
-   never sinks through the floor and reverses when its timer ends.
-   File 2 only. */
+/* Bobs the bee up and down in the air. Mode 0 starts a bob from row idx of the bob tables (gGiantBeeBobFrames frames
+   per swing, gGiantBeeBobSpeeds the change in speed a frame), starting half way. Any other mode moves it one frame on:
+   its up-and-down speed grows by bobAccel, and bobAccel turns round when the timer runs out. Over a floor it never
+   sinks below the floor height.
+
+   When the game runs it: each frame of a chase, hover or swoop. In: t, the bee; mode; idx, the row (its kind).
+   Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void GiantBee_Bob(Thing *t, s8 mode, s8 idx) {
     f32 vel;
-    GiantBee *bee = (GiantBee *)t;
+    BeeTail *bee = (BeeTail *)t;
 
     if (mode == 0) {
         bee->bobSpeed = 0.0f;
-        bee->bobAccel = D_0023B088[idx];
-        bee->bobTimer = D_0023B080[idx] / 2;
+        bee->bobAccel = gGiantBeeBobSpeeds[idx];
+        bee->bobTimer = gGiantBeeBobFrames[idx] / 2;
         return;
     }
-    /* match: Identity_F32 makes the load of bobAccel come first; a plain sum loads bobSpeed first. */
+    /* One frame on: speed up or slow down, and move. match: Identity_F32 makes the load of bobAccel come first; a
+       plain sum loads bobSpeed first. */
     vel = bee->bobSpeed + Identity_F32(bee->bobAccel);
     bee->bobSpeed = vel;
     t->pos[1] += vel;
     if (t->floorKind != FLOOR_KIND_NONE) {
-        if (t->pos[1] < bee->floorY) {
-            t->pos[1] = bee->floorY;
+        if (t->pos[1] < bee->lowerHeight) {
+            t->pos[1] = bee->lowerHeight;
         }
     }
+    /* Time up: turn the bob round. */
     if (--bee->bobTimer <= 0) {
-        bee->bobTimer = D_0023B080[idx];
+        bee->bobTimer = gGiantBeeBobFrames[idx];
         bee->bobAccel = -bee->bobAccel;
     }
 }

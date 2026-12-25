@@ -1,24 +1,23 @@
 // cc: ee-gcc2.96 -Os -G0
 /* FILE 1 ONLY | libraries > sony > netgui > copy in main > func_00108338_f1.c */
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/ntgui2eu/softkb/func_00108338.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
-#define D_005F76F0 D_0021F5B8
-#define func_00108338 PS2RNA_IsOverflow
-#define func_0019DBD0 scePrintf
 #include "http/m2c.h"
 
-M2C_UNK func_0019DBD0(M2C_UNK *);
-extern char D_005F76F0[];
+M2C_UNK scePrintf(M2C_UNK *);
+extern char D_0021F5B8[];
 
-/* PS2RNA_IsOverflow: prints "PS2RNA_IsOverflow: not implemented" and returns 0.
+/* A stand-in that does nothing. PS2RNA is the PlayStation 2 sound output part of CRI's sound library (the one that
+   plays the game's ADX sound files); in this build its PS2RNA_IsOverflow (by its name, meant to say whether the sound
+   output has overflowed) was never written. It prints "PS2RNA_IsOverflow: not implemented" for developers (D_0021F5B8
+   holds that text) and answers 0.
    Games: File 1 only.
    Versions: Japanese. */
-// src: PES6 src/overlays/ntgui2eu/softkb/func_00108338.c func_00108338
-s32 func_00108338(void) {
-    func_0019DBD0(((void *)D_005F76F0) /* "PS2RNA_IsOverflow: not implemented\n" */);
+// src: PES6 src/overlays/ntgui2eu/softkb/PS2RNA_IsOverflow.c PS2RNA_IsOverflow
+s32 PS2RNA_IsOverflow(void) {
+    scePrintf(((void *)D_0021F5B8) /* "PS2RNA_IsOverflow: not implemented\n" */);
     return 0;
 }

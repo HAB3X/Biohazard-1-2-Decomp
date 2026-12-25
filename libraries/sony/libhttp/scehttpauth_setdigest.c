@@ -2,13 +2,11 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpauth_setdigest.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpauth.c).
    sceHTTPSetDigestAuth: builds the Digest Authorization or Proxy-Authorization header and adds it to the request.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define digestAlg D_00715198
 #define digestQop D_007151A0
-#define digest_ha1 digest_skey
-#define http_md5_hex digest_entity
 #include <stdio.h>
 #include <string.h>
 #include "nethttp/http/scehttp.h"
@@ -16,9 +14,9 @@
 #include "http/scebase64.h"
 #define HTTP_SET_ERR(c, e) do { HTTP_SET_ERROR(c, e); } while (0)
 
-int digest_ha1(struct sceHTTPDigest *au, char *out);
+int digest_skey(struct sceHTTPDigest *au, char *out);
 
-int http_md5_hex(const void *data, unsigned int len, char *out);
+int digest_entity(const void *data, unsigned int len, char *out);
 
 int digest_response(struct sceHTTPDigest *au, char *ha1, char *ha2, char *out, int flags);
 
@@ -26,9 +24,6 @@ extern const char *digestAlg[2];
 
 extern const char *digestQop[2];
 
-/* Appends an "Authorization: Digest ..." header (or Proxy-Authorization)
-   built from au to the request headers. Returns 0, or -1 with client_error
-   set. */
 extern char D_0071A740[];
 
 extern char D_0071A758[];
@@ -61,10 +56,15 @@ extern char D_0071A928[];
 
 extern char D_0071A938[];
 
-/* Adds a "digest" login to a request: it works out the answer from the user name, password and the server's one-time
-   value, and writes the Authorization header that carries it. Out: 0, or -1 on missing details or no memory.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Adds a "digest" login to a request. It works out the answer from the user name, the password and the server's
+   one-time value, and writes it with the other details into an Authorization header. The password itself is never
+   sent.
+   In: `conn`; `au`, the login details; `proxy`, non-zero when the login is for a proxy. Out: 0, or -1 when a detail is
+   missing or memory ran out. A proxy is a go-between server that may ask for its own login. Only a test routine
+   (cp_http.c's http_test_08) calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPSetDigestAuth
 #line 765
 
@@ -77,6 +77,8 @@ int sceHTTPSetDigestAuth(struct sceHTTPClient *conn, struct sceHTTPDigest *au, i
     char resp[33];
     char ncbuf[9];
 
+    /* Step 1. The name, realm, password, one-time value and address must be there, and the two choices (the form of
+       protection, qop, and the algorithm) must be 0, 1 or 2. */
     if (au->username == 0 || au->realm == 0 || au->password == 0 || au->nonce == 0 || au->uri == 0) {
         HTTP_SET_ERR(conn, SCE_HTTP_ERR_INVALID);
         return -1;
@@ -86,6 +88,7 @@ int sceHTTPSetDigestAuth(struct sceHTTPClient *conn, struct sceHTTPDigest *au, i
         return -1;
     }
 
+    /* Step 2. Start the header text: Digest username, realm, nonce, uri. */
     str = sceHTTPLibVStrcat(0, D_0071A898 /* "Digest username=\"" */, au->username, D_0071A8B0 /* "\"," */,
                             D_0071A8B8 /* " realm=\"" */, au->realm, D_0071A8B0 /* "\"," */,
                             D_0071A8C8 /* " nonce=\"" */, au->nonce, D_0071A8B0 /* "\"," */, D_0071A8D8 /* " uri=\"" */,
@@ -95,6 +98,8 @@ int sceHTTPSetDigestAuth(struct sceHTTPClient *conn, struct sceHTTPDigest *au, i
         return -1;
     }
 
+    /* Step 3. Add each optional detail that is set: the algorithm, the form of protection, the request count as eight
+       hexadecimal digits, the client's one-time value, and the server's value to send back unchanged. */
     if (au->algorithm != 0) {
         tmp = sceHTTPLibVStrcat(str, D_0071A8E0 /* " algorithm=" */, digestAlg[au->algorithm - 1], D_0071A8F0 /* "," */,
                                 0);
@@ -139,15 +144,18 @@ int sceHTTPSetDigestAuth(struct sceHTTPClient *conn, struct sceHTTPDigest *au, i
         str = tmp;
     }
 
-    digest_ha1(au, ha1);
+    /* Step 4. Work out the answer: the password half, the body's fingerprint when the form vouches for the body, then
+       the final fingerprint. */
+    digest_skey(au, ha1);
     if (au->qop == 2) {
-        http_md5_hex(au->entity, au->entity_len, ha2);
+        digest_entity(au->entity, au->entity_len, ha2);
     }
     if (digest_response(au, ha1, ha2, resp, 0) != 0) {
         HTTP_SET_ERR(conn, SCE_HTTP_ERR_INVALID);
         goto freeret;
     }
     resp[32] = 0;
+    /* Step 5. Add the answer, and add the header to the request under the name for a server or for a proxy. */
     tmp = sceHTTPLibVStrcat(str, D_0071A928 /* " response=\"" */, resp, D_0071A938 /* "\"" */, 0);
     if (tmp == 0) {
         HTTP_SET_ERR(conn, SCE_HTTP_ERR_NOMEM);
@@ -165,6 +173,7 @@ int sceHTTPSetDigestAuth(struct sceHTTPClient *conn, struct sceHTTPDigest *au, i
     }
     conn->headers = sceHTTPLibCatHeaderList(conn->headers, hdr);
     return 0;
+/* A failure frees the text built so far. */
 freeret:
     if (str != 0) {
         xfree(str);

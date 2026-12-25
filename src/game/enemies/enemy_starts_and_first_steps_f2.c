@@ -105,7 +105,7 @@ void Enemy16_Start(ActorF2 *o) {
     memset(&o->unkBFC, 0, 4);
     memset(&o->timer0, 0, 8);
     o->unkC5C = o->unkBE4;
-    o->unkBD4 = 300.0f;
+    o->chaseRange = 300.0f;
     o->unkBD8 = 400.0f;
     o->unkBF6 = 0x5B;
     o->unkBF8 = 0xB6;
@@ -154,7 +154,7 @@ void Enemy16_StepChase(ActorF2 *o) {
                 o->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(o->pos, o->unkC60) - o->rot[1], o->unkBF8);
                 Enemy_UpdateChaseGoal(o, 1);
             } else {
-                o->rot[1] += S16_ClampAbs(o->unkBF4, o->unkBF8);
+                o->rot[1] += S16_ClampAbs(o->targetAngle, o->unkBF8);
             }
             if (o->unkBBB != 0) {
                 if ((((DrawObjFull *)o)->moveSum[2] > 400.0f && o->targetDist <= 400.0f) ||

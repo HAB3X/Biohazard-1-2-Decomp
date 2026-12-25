@@ -1,14 +1,12 @@
 /* FILE 1 ONLY | game > enemies > g mutant > g_mutant_f1.c */
-/* The G-Mutant, File 1 only.
- *
- *   action 1  GMutant_Move  moving, by patterns of steps
- *   action 2  GMutant_Attack  attacking: GMutant_AttackStrike
- *   action 3  GMutant_Hurt  hurt
- *   action 4  GMutant_Dead  dead
- *   action 5  GMutant_FollowTarget  following its target along the route points
- *   action 6  GMutant_GlideToSentPose  gliding to a stored pose
- *
- * This file holds action 1 step 5, action 5 step 2, action 3 (GMutant_Hurt), the motion step and sending the action. */
+/* The G mutant (enemy type 29), File 1: its strike steps, its hurt action, moving by its animation, telling the other
+   players' machines, and the start of its glide.
+
+   Its actions: 1 moving (by patterns of moves), 2 attacking, 3 hurt, 4 dead, 5 following its target along the route, 6
+   gliding to the place another machine sent.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -24,7 +22,7 @@
 #include "room_variant_step.h"
 #include "enums/act_g_mutant.h"
 
-/* G-Mutant's own fields, which thing.h does not have yet. */
+/* The G mutant as this file reads it: two fields the shared types do not name yet. */
 typedef struct {
     u8 thing[0xC0];
     f32 vel[3];              /* 0xC0: how far it moved this frame */
@@ -32,37 +30,45 @@ typedef struct {
     f32 unk1E8;              /* 0x1E8: the length of its motion */
 } GMutant;
 
+/* Data and functions from other files. */
 extern Thing *gGMutantAttacker; /* who hit it */
 
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed); /* > 0: the motion has ended */
 
-/* Returns its argument; it exists only so the position loads before the velocity, as in the original.
-   File 1 only. */
-/* match: identity helper plus a named local make y and z load the position before the velocity (the original adds in
-   that order) */
+/* Hands back the number it is given. Written this way so it rebuilds the original exactly; the game plays the same.
+   match: with this helper and a named local, y and z read the position before the step, as the original adds them.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline f32 Identity_F32(f32 v) {
     return v;
 }
 
-/* Action 1, step 5: goes on moving until GMutant_GetStaggerBlendFrames says it may change motion, then plays motion 8,
-   blended over the frames it gives. When motion 8 has ended it picks the next action.
-   File 1 only. */
+/* Action 1, step 5: the G mutant strikes while it walks. It walks on along its route until the moment its animation
+   allows a change (GMutant_GetStaggerBlendFrames), then strikes (animation 8, its body able to hurt). When the strike
+   ends, it takes the next move of its pattern, or chooses its next action.
+
+   When the game runs it: once a frame in that step. In: t, the G mutant. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void GMutant_MoveStep5(Thing *t) {
     u32 n;
 
+    /* act[3] holds this step's own piece: 0 wait for the moment to strike, 1 strike. */
     switch (t->act[3]) {
     case 0:
         n = GMutant_GetStaggerBlendFrames(t) & 0xFF;
         if (n != 0) {
             t->act[3]++;
-            t->parts[33] = 0;
+            t->parts[33] = 0; /* its body can hurt now */
             GMutant_SetMotion(t, 8, 0, 0.0f, (f32)n);
         }
         break;
     case 1:
         if (!(t->layers[0].frame < ((GMutant *)t)->unk1E8)) {
-            t->parts[33] |= 1;
+            t->parts[33] |= 1; /* its body stops hurting */
             if (t->act[0] == G_MUTANT_ACT_MOVE) {
                 GMutant_StartNextPatternStep(t);
                 return;
@@ -72,13 +78,18 @@ void GMutant_MoveStep5(Thing *t) {
         }
         break;
     }
-    *(s16 *)t->unkC = 0x7FFF;
-    GMutant_WalkAlongRoute(t);
+    *(s16 *)t->unkC = 0x7FFF; /* 0x7FFF into its second timer (not known yet why) */
+    GMutant_WalkAlongRoute(t); /* it walks on along its route all the while */
 }
 
-/* Action 2, step 1: plays motion 8, then picks the next action. Coming in with phase 0xFF it picks the route point
-   toward its target first and tells the other players.
-   File 1 only. */
+/* Action 2, step 1: the G mutant strikes at its target (animation 8, its body able to hurt), then takes the next move
+   of its pattern or chooses its next action. At a fresh start (piece 0xFF) it first takes the route point towards the
+   target and tells the other players' machines (message 0x41).
+
+   When the game runs it: once a frame in that step. In: t, the G mutant. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void GMutant_AttackStrike(Thing *t) {
     DrawObjFull *target = t->target;
 
@@ -105,8 +116,13 @@ void GMutant_AttackStrike(Thing *t) {
     }
 }
 
-/* Action 3, hurt: marks its set as hit, remembers the attacker and runs the step from the table.
-   File 1 only. */
+/* Action 3, hurt: its body does not hurt, its enemy set is marked as hurt (bit 0x10 of `dead`), the attacker is kept in
+   gGMutantAttacker, and the step it is in runs.
+
+   When the game runs it: once a frame while act[0] is 3. In: t, the G mutant. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void GMutant_Hurt(Thing *t) {
     t->parts[33] |= 1;
     gEnemySets[t->set].dead |= 0x10;
@@ -114,9 +130,14 @@ void GMutant_Hurt(Thing *t) {
     jtbl_006E0530[t->act[1]](t);
 }
 
-/* Action 5, step 2: goes on walking until GMutant_GetStaggerBlendFrames says it may change motion, then plays motion
-   8, blended over the frames it gives. When motion 8 has ended and the wait is over it picks the next step.
-   File 1 only. */
+/* Action 5, step 2: as GMutant_MoveStep5, while it follows its target: it chases along its route until it may change
+   animation, then strikes (animation 8). When the strike has ended and its wait is over, it takes the next move of its
+   follow pattern.
+
+   When the game runs it: once a frame in that step. In: t, the G mutant. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void GMutant_FollowStep2(Thing *t) {
     u32 n;
 
@@ -140,9 +161,15 @@ void GMutant_FollowStep2(Thing *t) {
     GMutant_ChaseAlongRoute(t);
 }
 
-/* Moves the G-Mutant by what its motion moves it this frame, turned and scaled as it is.
-   File 1 only. */
-void GMutant_MoveByMotionStep(Thing *t) {
+/* Moves an enemy by what its animation moves it this frame (rootMove), turned the way it faces and stretched by its
+   size (unless move flag 8 says to keep the animation's own distance), times moveScale. In action 3, step 5 only its
+   heading turns the move. The Queen Leech, Neptune and the caterpillar use it too.
+
+   When the game runs it: once a frame, from those enemies' updates. In: t, the enemy. Out: nothing; pos changes.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+void Enemy_MoveByMotion(Thing *t) {
     GMutant *g = (GMutant *)t;
     f32 m[16];
     f32 s[16];
@@ -171,22 +198,32 @@ void GMutant_MoveByMotionStep(Thing *t) {
     t->pos[2] = pz + g->vel[2];
 }
 
-/* In an online session, tells the other players about the G-Mutant's new action.
-   File 1 only. */
+/* Online, sends the change the G mutant noted this frame (tellOthers) to the other players' machines.
+
+   When the game runs it: not known yet (no caller in the C code so far). In: t, the G mutant. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void GMutant_SendAction(Thing *t) {
     if (is_session_submode_1_or_2() == 1) {
         Enemy_SendChangedMessage(t, t->tellOthers);
     }
 }
 
-/* Returns 0: the test that would let the G-Mutant glide to its stored pose never says yes.
-   File 1 only. */
+/* The test that would let the G mutant glide to a place another machine sent. It always answers 0, so in File 1 it
+   never glides that way.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 GMutant_GlideTestReturnsZero(void) {
     return 0;
 }
 
-/* Starts action 6, the glide to the stored pose.
-   File 1 only. */
+/* Starts action 6, the glide to the place another machine sent. When the game runs it: from the list of glide starts by
+   enemy type (enemy_handlers_f1.c).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void GMutant_StartGlide(Thing *t) {
     t->act[0] = G_MUTANT_ACT_GLIDE_TO_SENT_POSE;
     t->act[1] = 0;

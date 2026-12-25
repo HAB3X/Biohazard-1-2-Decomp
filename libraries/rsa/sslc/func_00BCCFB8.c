@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    ssl3_peek: returns buffered application data without consuming it, reading a record first if none is held.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCCFB8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef unsigned int size_t;
 
@@ -32,6 +33,9 @@ typedef struct ssl3_ctx_st {
 
 extern int ssl3_read(SSL *s, char *buf, int len);
 
+/* Looks at waiting application data on an SSL 3 or TLS connection without taking it. Out: the bytes copied.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCCFB8.c func_00BCCFB8
 int ssl3_peek(SSL *s, char *buf, int len) {
     SSL3_RECORD *rr;

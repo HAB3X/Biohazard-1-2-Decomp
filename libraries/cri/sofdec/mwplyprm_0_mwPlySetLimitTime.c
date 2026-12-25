@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwplyprm_0_mwPlySetLimitTime.c */
 /* CRI Sofdec player: the time limit.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwplyprm.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd.h"
 
@@ -9,7 +10,10 @@
 
 extern char D_00221168[];
 
-/* Sets the time limit in seconds; the condition is in milliseconds.
+/* Sets a movie player's time limit in seconds; the decoder takes it in thousandths of a second. CRI's name says only
+   "limit time"; what the decoder does with it is not known yet. An invalid player is reported as an error. No code in
+   either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlySetLimitTime

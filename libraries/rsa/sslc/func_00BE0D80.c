@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    d2i_X509_REVOKED: decodes one revoked-certificate entry: serial number, date and optional extensions.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE0D80.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -55,6 +56,10 @@ extern X509_REVOKED *X509_REVOKED_new();
 
 extern void X509_REVOKED_free(X509_REVOKED *a);
 
+/* Reads one packed entry of a list of withdrawn certificates, making the record if none is given, and moves the read
+   position past it. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE0D80.c func_00BE0D80
 X509_REVOKED *d2i_X509_REVOKED(X509_REVOKED **a, unsigned char **pp, long length) {
     ASN1_CTX c;

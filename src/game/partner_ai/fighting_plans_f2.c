@@ -1,5 +1,12 @@
 /* FILE 2 ONLY | game > partner ai > fighting_plans_f2.c */
-/* SINGLE.BIN, File 2 only, the computer-controlled partner: whether it changed enemy, and places to fight from. */
+/* SINGLE.BIN, File 2 only, the computer-controlled partners offline: two helpers for the fight (goal 5,
+   Partner_RunFightThink in fighting_plans.c) and the place File 2's partners may go to instead of fighting. You see
+   a partner break off a fight and go and stand at a spot in the room.
+
+   Distances are in game units.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "partner_ai_file2.h"
 #include "enemy_set_routes_f2.h"
 
@@ -8,8 +15,12 @@ typedef struct {
 } Point3;
 
 
-/* Flags the partner (unk1048 & 2) when its watched character isn't the enemy unk106E names.
-   File 2 only. */
+/* Every frame of a fight plan: sets aiFlags bit 2 when the most dangerous enemy (dangerEnemy) is no longer the one
+   the partner watches, or there is none (0xFF). The plan's tasks then end and a new plan is chosen.
+   Name: worked out from what it does.
+   How the games differ: File 1's twin is mark_policy_target_changed (fighting_plans.c).
+   Games: File 2 only.
+   Versions: Japanese. */
 void mark_partner_watching_other(DrawObjFull *o) {
     if ((u8)o->dangerEnemy == 0xFF) {
         o->aiFlags |= 2;
@@ -18,12 +29,16 @@ void mark_partner_watching_other(DrawObjFull *o) {
     }
 }
 
-/* Without a target (0x106E) and with find_nearest_kind7_zone at its place: half the time.
-   File 2 only. */
+/* Whether the partner leaves the fight to go to a place (fight step 4 in Partner_RunFightThink). Answers 1 half the
+   time (a 50 per cent chance) when its timer at 0x106E has run out and a place is near (find_nearest_kind7_zone).
+   The fight sets that timer to 3 to 10 seconds afterwards, so this cannot happen again at once.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_007E3A20(DrawObjFull *o) {
     f32 p[4];
 
     *(Point3 *)p = *(Point3 *)o->pos;
+    /* The timer still runs. */
     if (FIELD(o, u16, 0x106E) != 0) {    /* (File 2; object.h has no field there) */
         return 0;
     }
@@ -33,8 +48,11 @@ s32 func_007E3A20(DrawObjFull *o) {
     return random_number(1) % 100 < 50;
 }
 
-/* Whether height y is within zone z (200 under it at most).
-   File 2 only. */
+/* Whether height y fits zone z: 1 when y lies from 200 game units below its top value up to its bottom value
+   (top - 200 <= y <= bottom; y equal to top always counts).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline s32 ZoneAtHeight(Zone *z, f32 y) {
     s32 r = 0;
 
@@ -52,8 +70,13 @@ static inline s32 ZoneAtHeight(Zone *z, f32 y) {
     return r;
 }
 
-/* The nearest on kind 7 zone of id 4 at pos's height (within 10000); pos moves to its centre.
-   File 2 only. */
+/* The nearest place a File 2 partner may go and stand at: a zone of kind 7 with 4 in its word at 0x4C, switched on,
+   byte 0x3D 0, and at pos's height (ZoneAtHeight), within 10000 game units. pos is moved to the middle of its top
+   (the four corners' average). Answers the zone, or NULL (pos unchanged). Used by the fight
+   (func_007E3A20) and fight action 23 (run_partner_go_to_place_step).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 Zone *find_nearest_kind7_zone(f32 *pos) {
     Zone *z;
     Zone *found = NULL;
@@ -66,8 +89,11 @@ Zone *find_nearest_kind7_zone(f32 *pos) {
 
     best = *(Vec3 *)pos;
     z = gZoneList;
-    py = &at.y;     /* match: the original writes the centre's y and z through two pointers it sets up here */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the original writes the
+       centre's y and z through two pointers it sets up here. */
+    py = &at.y;
     pz = &at.z;
+    /* Every zone of the room: skip the ones that are off, not kind 7 or not of id 4. */
     while (z != NULL) {
         if (z->on == 0) {
             z = z->next;
@@ -85,6 +111,7 @@ Zone *find_nearest_kind7_zone(f32 *pos) {
             z = z->next;
             continue;
         }
+        /* The middle of its top, and its distance from pos; keep the nearest. */
         if (ZoneAtHeight(z, pos[1])) {
             at.x = (z->corner[0][0] + z->corner[1][0] + z->corner[2][0] + z->corner[3][0]) / 4;
             *py = z->top;

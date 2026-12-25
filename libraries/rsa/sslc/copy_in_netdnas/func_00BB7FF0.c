@@ -4,7 +4,8 @@
    (data, short name, long name, number). Returns its number, or 0. RCOM 1.1.0, the crypto library under the overlay's
    SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7FF0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define D_00757B70 f2_D_00743970
@@ -27,9 +28,11 @@ extern int func_006E7EA0();                        /* likely init_added */
 extern ASN1_OBJECT *func_006E89B8(ASN1_OBJECT *o); /* likely OBJ_dup */
 
 /* @bug: when func_006E89B8 fails, the error path frees the four entries of ao before any has been set. */
-/* likely: OBJ_add_object (high; SSLeay's obj_dat.c function, including that error path)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Adds a new method name to the library's table of names, so it can be found by number, by short name, by long name
+   and by its packed form. Out: the name's number, or 0 on failure.
+   likely: OBJ_add_object (high; SSLeay's obj_dat.c function, including that error path)
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB7FF0.c func_00BB7FF0
 int func_006E7FE0(ASN1_OBJECT *obj) {
     ASN1_OBJECT *o;

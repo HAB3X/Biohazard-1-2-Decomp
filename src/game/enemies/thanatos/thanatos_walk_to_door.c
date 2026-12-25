@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > thanatos > thanatos_walk_to_door.c */
-/* Thanatos Tyrant (type 43): walking to the door to the next room (action 8, step 0). */
+/* Thanatos Tyrant (type 43): walking to the door to the next room (action 8, step 0).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -41,7 +47,9 @@ s16 Enemy_TurnTowardPosF2(Thing *t, void *goal, s16 step, u16 view, s8 frames);
 /* Action 8, step 0: walks to the door to the next room, from route point to route point, and starts step 1 when it gets
    there. The first player it notices within 170 becomes its target instead. File 2 calls its own versions of three
    helpers.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Thanatos_WalkToDoorStep(Thing *t) {
     ThanatosDoorLinkView *v = (ThanatosDoorLinkView *)t;
     ThanatosGoalView *g = (ThanatosGoalView *)t;
@@ -53,7 +61,9 @@ void Thanatos_WalkToDoorStep(Thing *t) {
             return;
         }
         t->tellOthers = 0x47;
-        goto start;   /* match: sub-steps 0xFF and 0 share one copy of the block below */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: pieces 0xFF and 0
+           share one copy of the block below. */
+        goto start;
     case 0:
         if (Char_FindPosePlace(v->link, t, &v->saved, &v->savedYaw, 0) == 0) {
             return;
@@ -76,7 +86,7 @@ void Thanatos_WalkToDoorStep(Thing *t) {
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         for (gSharedLoopCounter = 0; gSharedLoopCounter < 4; gSharedLoopCounter++) {
             if (Enemy_NoticesIfRunHere(t, &gPlayers[gSharedLoopCounter],
                     0x4718, VER(0, 0x14),
@@ -91,13 +101,13 @@ void Thanatos_WalkToDoorStep(Thing *t) {
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = 4 / gFrameStep;
             Thanatos_SetMotion(t, 3, 0, 0.0f, 10.0f);
         }
         return;
     case 3:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer0 <= 0) {
             t->act[2] = 1;
             t->rot[1] ^= 0x8000;

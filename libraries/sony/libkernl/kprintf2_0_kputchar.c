@@ -1,10 +1,10 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > kprintf2_0_kputchar.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/kprintf2.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
+   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
+   their code).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl.h"
@@ -12,11 +12,12 @@
 #define SIO_TXFIFO (*(volatile char *)0x1000F180)
 #define SIO_ISR_TX_FULL 0x8000
 
-/* Sends one character out of the console's serial port, waiting while the port is full.
+/* Sends one character out of the console's serial port. In: `c`. Out: `c`.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/kprintf2.c kputchar
 int kputchar(int c)  {
+    /* Wait while the port is still busy with earlier characters. */
     while (SIO_ISR & SIO_ISR_TX_FULL)
         ;
     SIO_TXFIFO = c;

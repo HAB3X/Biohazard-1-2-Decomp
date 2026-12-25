@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_ciph.c).
    ssl_create_cipher_list: builds the ordered cipher list from a rule string of names, aliases and hex identifiers,
    leaving out algorithms that are not available.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/ssl_ciph.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -226,6 +226,11 @@ void load_ciphers();
 
 void ll_append_tail();
 
+/* Builds a connection's list of cipher choices from a rule text such as "ALL:!EXPORT": starts from every choice the
+   library can use, then applies each rule in turn (add, remove, move to the end, delete for good). It also makes the
+   copy sorted by identity. Out: the list, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c ssl_create_cipher_list
 #line 309
 

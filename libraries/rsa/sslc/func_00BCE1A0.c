@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    ssl_get_ciphers_by_id: the connection's cipher list sorted by identifier, or the context's.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCE1A0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef struct stack_st STACK;
 
@@ -20,6 +21,9 @@ typedef struct ssl_st {
     SSL_CTX *ctx;
 } SSL;
 
+/* Gives a connection's list of cipher choices sorted by identity number: its own, or its settings record's.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCE1A0.c func_00BCE1A0
 STACK *ssl_get_ciphers_by_id(SSL *s) {
     if ((s != ((void *)0)) && (s->cipher_list_by_id != ((void *)0))) {

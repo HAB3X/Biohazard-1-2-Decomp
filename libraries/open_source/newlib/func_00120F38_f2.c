@@ -1,26 +1,36 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > open source > newlib > func_00120F38_f2.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libgcc/libgcc_3.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address. Everything else of the file is a
-   declaration here. */
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
+   These are the C library's maths functions. A number with a decimal point is kept in 32 bits (a "float") or 64
+   bits (a "double"): one sign bit (plus or minus), then an exponent (the power of two that scales the number), then
+   the number's digits in binary. The code below reads those stored bits as a whole number to test or change them:
+   in a float, 0x80000000 is the sign bit, 0x7f800000 the exponent and 0x007fffff the digits; a pattern such as
+   0x3ee00000 is the stored form of one number (0.4375).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 #define Math_CosKernel __kernel_cosf
 #define Math_RemPio2 __ieee754_rem_pio2f
 #define Math_SinKernel __kernel_sinf
-#define func_00120F38 isinf
-#define func_00121648 copysignf
 
 typedef union { double value; struct { unsigned int lsw; unsigned int msw; } parts; } ieee_double_shape_type;
 
 #define EXTRACT_WORDS(ix0,ix1,d) do { ieee_double_shape_type ew_u; ew_u.value = (d); (ix0) = ew_u.parts.msw; (ix1) = ew_u.parts.lsw; } while (0)
 
-/* isinf in Outbreak: returns 1 for an infinity, else 0.
+/* Says whether a double-precision number is infinity. It does what the C library's isinf does. Out: 1 when it is, 0
+   when not.
+   Name: the C library's (newlib's, from Sun's fdlibm); Syphon Filter's decomp has the same code.
+   The libgcc double sums (dp_bit.c) use it to spot infinity.
    Games: File 2 only.
    Versions: Japanese. */
-// src: SYPHON src/lib/libgcc/libgcc_3.c func_00120F38
-int func_00120F38(double x)  {
+// src: SYPHON src/lib/libgcc/libgcc_3.c isinf
+int isinf(double x)  {
 	int hx,lx;
+	/* Worked out from the stored bits without any "if": infinity has every exponent bit set (0x7ff00000 in the top
+	   word of a double) and no digits. Any digit in the low word sets one bit in the top word; then 0x7ff00000 less the
+	   top word is 0 only for infinity, and the last line turns "0" into 1 and anything else into 0. */
 	EXTRACT_WORDS(hx,lx,x);
 	hx &= 0x7fffffff;
 	hx |= (unsigned int)(lx|(-lx))>>31;
@@ -28,15 +38,21 @@ int func_00120F38(double x)  {
 	return 1 - (int)((unsigned int)(hx|(-hx))>>31);
 }
 
-/* isnan in Outbreak: returns 1 when x is not a number, else 0. */
 // src: SYPHON src/lib/libgcc/libgcc_3.c Double_IsNaN
+/* Some functions below are written under one name and link under the C library's (the __asm__ part): Double_IsNaN is
+   isnan, Libc_Atanf atanf, Libc_Cosf cosf, Libc_Fabsf fabsf, Libc_Floorf floorf. */
 int Double_IsNaN(double x) __asm__("isnan");
 
-/* Says whether a double-precision number is "not a number" (the C library's isnan).
+/* Says whether a double-precision number is "not a number" (the C library's isnan). Out: 1 when it is, 0 when not.
+   Name: the C library's (newlib's, from Sun's fdlibm); Syphon Filter's decomp has the same code.
+   The libgcc double sums (dp_bit.c) use it to spot "not a number".
    Games: File 2 only.
    Versions: Japanese. */
 int Double_IsNaN(double x)  {
     int hx, lx;
+    /* Worked out from the stored bits without any "if": "not a number" has every exponent bit set and some digits.
+       Any digit in the low word sets one bit in the top word; 0x7ff00000 less the top word then goes below zero only
+       for "not a number", and its sign bit (>> 31) is the answer. */
     EXTRACT_WORDS(hx, lx, x);
     hx &= 0x7fffffff;
     hx |= (unsigned int)(lx | (-lx)) >> 31;
@@ -54,11 +70,13 @@ extern const float aT[];
 
 float Libc_Fabsf(float x) __asm__("fabsf");
 
-/* atanf in Outbreak: the arc tangent of x, in radians. */
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Atanf
 float Libc_Atanf(float x) __asm__("atanf");
 
-/* Works out the arc tangent: the angle whose slope is the given number (the C library's atanf).
+/* Works out the arc tangent: the angle whose slope is the given number (the C library's atanf). In: `x`. Out: the
+   angle in radians, between minus and plus a quarter turn.
+   Name: the C library's (newlib's, from Sun's fdlibm); Syphon Filter's decomp has the same code.
+   The game's angle helper (mathf.c) and the arc tangent and arc cosine routines (libgcc_2.c) call it.
    Games: File 2 only.
    Versions: Japanese. */
 float Libc_Atanf(float x)  {
@@ -66,17 +84,24 @@ float Libc_Atanf(float x)  {
 	float w,s1,s2,z;
 	int ix,hx,id;
 
+	/* Step 1. Read the stored bits. */
 	GET_FLOAT_WORD(hx,x);
 	ix = hx&0x7fffffff;
+	/* A huge number (2 to the power 34 or more, 0x50800000): the answer is a quarter turn, with the number's sign. */
 	if(ix>=0x50800000) {
 	    if(hx>0) return  atanhi[3]+atanlo[3];
 	    else     return -atanhi[3]-atanlo[3];
+	/* A small number (under 0.4375, 0x3ee00000) needs no reduction; a tiny one (under 2 to the power -29,
+	   0x31000000) is its own answer. */
 	} if (ix < 0x3ee00000) {
 	    if (ix < 0x31000000) {
 		if(huge+x>one) return x;
 	    }
 	    id = -1;
 	} else {
+	/* Step 2. Otherwise bring the number down to a small one ("reduce"): the range is cut into four bands (up to 0.6875
+	   (0x3f300000), up to 1.1875 (0x3f980000), up to 2.4375 (0x401c0000), and above), and in each the number is
+	   changed to a small one whose arc tangent differs from the answer by a known angle. */
 	x = Libc_Fabsf(x);
 	if (ix < 0x3f980000) {
 	    if (ix < 0x3f300000) {
@@ -91,10 +116,12 @@ float Libc_Atanf(float x)  {
 		id = 3; x  = -(float)1.0/x;
 	    }
 	}}
+	/* Step 3. A series in the small number. */
 	z = x*x;
 	w = z*z;
 	s1 = z*(aT[0]+w*(aT[2]+w*(aT[4]+w*(aT[6]+w*(aT[8]+w*aT[10])))));
 	s2 = w*(aT[1]+w*(aT[3]+w*(aT[5]+w*(aT[7]+w*aT[9]))));
+	/* Step 4. Add the band's known angle (held in two pieces for accuracy) and put the sign back. */
 	if (id<0) return x - x*(s1+s2);
 	else {
 	    z = atanhi[id] - ((x*(s1+s2) - atanlo[id]) - x);
@@ -107,11 +134,13 @@ float Libc_Atanf(float x)  {
 #define FLT_UWORD_IS_FINITE(x) 1
 #define huge 1.0e30f
 
-/* copysignf in Outbreak: returns x with the sign of y.
+/* Gives the first number with the sign of the second. It does what the C library's copysignf does. In: `x`, `y`.
+   Name: the C library's (newlib's, from Sun's fdlibm); Syphon Filter's decomp has the same code.
+   Who calls it: no C in the tree yet; parts of the game still in assembly may.
    Games: File 2 only.
    Versions: Japanese. */
-// src: SYPHON src/lib/libgcc/libgcc_3.c func_00121648
-float func_00121648(float x, float y)  {
+// src: SYPHON src/lib/libgcc/libgcc_3.c copysignf
+float copysignf(float x, float y)  {
 	unsigned int ix,iy;
 	GET_FLOAT_WORD(ix,x);
 	GET_FLOAT_WORD(iy,y);
@@ -125,11 +154,12 @@ extern float Math_SinKernel(float x, float y, int iy);
 
 extern int Math_RemPio2(float x, float* y);
 
-/* cosf in Outbreak: the cosine of x, in radians. */
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Cosf
 float Libc_Cosf(float x) __asm__("cosf");
 
-/* Works out the cosine of an angle in radians (the C library's cosf).
+/* Works out the cosine of an angle in radians (the C library's cosf). In: `x`. Out: the cosine.
+   Name: the C library's (newlib's, from Sun's fdlibm); Syphon Filter's decomp has the same code.
+   The web browser's page code (back_forward_and_reload.c) and CRI's sound code (ADX_GetCoefficient.c) use cosf.
    Games: File 2 only.
    Versions: Japanese. */
 float Libc_Cosf(float x)  {
@@ -137,9 +167,13 @@ float Libc_Cosf(float x)  {
     int n, ix;
     GET_FLOAT_WORD(ix, x);
     ix &= 0x7fffffff;
+    /* A small angle (up to about a quarter of pi, 0.785 radians: 0x3f490fd8) goes straight to the cosine series. */
     if (ix <= 0x3f490fd8) return Math_CosKernel(x, z);
-    else if (!FLT_UWORD_IS_FINITE(ix)) return x - x;
+    else if (!FLT_UWORD_IS_FINITE(ix)) return x - x; /* fdlibm's "infinity or not a number" test; newlib built this
+                                                       way counts every number as finite (the 1 above), so this line
+                                                       never runs */
     else {
+        /* Otherwise take off whole quarter turns. The number taken off says which series to use and with which sign. */
         n = Math_RemPio2(x, y);
         switch (n & 3) {
         case 0: return Math_CosKernel(y[0], y[1]);
@@ -150,7 +184,10 @@ float Libc_Cosf(float x)  {
     }
 }
 
-/* fabsf in Outbreak: the absolute value of x.
+/* Gives a single-precision number without its sign (the C library's fabsf), by clearing the sign bit (the top bit,
+   0x80000000, which says plus or minus) in its stored form.
+   Name: the C library's (newlib's, from Sun's fdlibm); Syphon Filter's decomp has the same code.
+   The angle routines (Math_RemPio2, __ieee754_atan2f) call it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Fabsf
@@ -161,25 +198,32 @@ float Libc_Fabsf(float x)  {
 	return x;
 }
 
-/* floorf in Outbreak: the largest whole number not above x. */
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Floorf
 float Libc_Floorf(float x) __asm__("floorf");
 
 /* Rounds a single-precision decimal number down to the whole number at or below it (the C library's floorf).
+   Name: the C library's (newlib's, from Sun's fdlibm); Syphon Filter's decomp has the same code.
+   The game's maths helpers (mathf.c) call it.
    Games: File 2 only.
    Versions: Japanese. */
 float Libc_Floorf(float x)  {
     int i0, j0;
     unsigned int i, ix;
+    /* Step 1. Read the stored bits and the exponent: the power of two, from the 8 exponent bits less 127 (0x7f). */
     GET_FLOAT_WORD(i0, x);
     ix = (i0 & 0x7fffffff);
     j0 = (ix >> 23) - 0x7f;
     if (j0 < 23) {
+        /* Under 1 in size: the answer is 0, or -1 (stored as 0xbf800000) for a negative number. The `huge + x > 0`
+           test is always true; fdlibm uses it only to set the processor's note that an answer was rounded. */
         if (j0 < 0) {
             if (huge + x > (float)0.0) {
                 if (i0 >= 0) { i0 = 0; }
                 else if (!FLT_UWORD_IS_ZERO(ix)) { i0 = 0xbf800000; }
             }
+        /* Otherwise find the digit bits after the decimal point (0x007fffff moved down by the exponent). None set:
+           already whole. Some set: clear them, stepping a negative number down by one whole first (0x00800000 moved
+           down by the exponent is one). */
         } else {
             i = (0x007fffff) >> j0;
             if ((i0 & i) == 0) return x;
@@ -188,6 +232,7 @@ float Libc_Floorf(float x)  {
                 i0 &= (~i);
             }
         }
+    /* Too big to have a fraction: already whole. */
     } else {
         return x;
     }

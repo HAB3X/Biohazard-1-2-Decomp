@@ -93,7 +93,7 @@ typedef struct {
     u8 obj;             /* 0x01: its enemy now (0xFF: none) */
     u8 type;            /* 0x02: the enemy type */
     u8 variant;         /* 0x03: which of the type's variants (ThingKind.defs) */
-    u8 flag;            /* 0x04: the scene flag it needs */
+    u8 flag;            /* 0x04: its group: scripts pick enemies by it (copied to Enemy.group) */
     u8 unk5;
     u8 unk6;
     union { u8 target; u8 unk7; };  /* 0x07: who it goes for: & 0xF the number, 0x80 an NPC */
@@ -139,7 +139,10 @@ typedef struct {
     union {
         struct {
             u8 unk43a;
-            u8 staysDead; /* 0x44: 1: once dead it stays dead */
+            u8 respawn;   /* 0x44: after it dies: 1 it fades out and later comes back at one of the room's respawn
+                             points; 2 (two of File 2's respawn steps) it never comes back; 0 the body stays
+                             where it fell and gets up again when its set's timer allows (the dog:
+                             Dog_StartDown, Dog_LieDownAndTwitch) */
         };
         u8 unk43[2];
     };
@@ -239,7 +242,9 @@ typedef struct Enemy {
     u8 unkB94[4];
     u8 set;                          /* 0xB98 / 0xBB0: its row of gEnemySets */
     u8 unkB99;                       /* 0xB99 / 0xBB1: second key of its .epp respawn point (params[9] the first) */
-    u8 always;                       /* 0xB9A / 0xBB2: placed whatever the room's owner; from its set */
+    u8 always;                       /* 0xB9A / 0xBB2: from its set; set, it may walk any route group
+                                        (Enemy_UpdateRouteGoal); at 1 it sends its scenario
+                                        message once online (Enemy_SendScenarioMessageOnce) */
     u8 unkB9B;                       /* 0xB9B / 0xBB3 */
     u8 scripted;                     /* 0xB9C / 0xBB4: 1: it picks no target and tells nobody online */
     s8 routeGroup;                   /* 0xB9D / 0xBB5: which routes it walks */
@@ -255,10 +260,12 @@ typedef struct Enemy {
     s8 unkBA6;                       /* 0xBA6 / 0xBBE */
     u8 unkBA7;                       /* 0xBA7 / 0xBBF */
     u8 unkBA8;                       /* 0xBA8 / 0xBC0 */
-    u8 sceneFlag;                    /* 0xBA9 / 0xBC1: the scene flag it raises */
+    u8 group;                        /* 0xBA9 / 0xBC1: its group, from its set's flag byte: scripts pick enemies
+                                        by it (enemy_zone.c); nothing raises it as a flag. Name: worked out from
+                                        what it does (was sceneFlag) */
     u8 unkBAA;                       /* 0xBAA / 0xBC2 */
     u8 unkBAB;
-    u8 params[10];                   /* 0xBAC / 0xBC4: from its set (unk2F): each type reads its own meaning */
+    u8 params[10];                   /* 0xBAC / 0xBC4: from its set (unk2F): each type uses them its own way */
     u8 unkBB6[4];                    /* 0xBB6 / 0xBCE */
     u16 def;                         /* 0xBBA / 0xBD2: its gThingKinds[kind].defs entry */
     f32 chaseRange;                  /* 0xBBC / 0xBD4: the distance at which it stops chasing */
@@ -302,7 +309,9 @@ typedef struct Enemy {
     u8 toldOthers;                   /* 0xC2C / 0xC4A: (online) */
     u8 unkC2D;
     s16 knockDown;                   /* 0xC2E / 0xC4C: builds up with hits; 1000 knocks it down */
-    s16 unkC30;                      /* 0xC30 / 0xC4E */
+    /* 0xC30 / 0xC4E: frames it keeps the target it has before it may pick another (Enemy_ForgetTargets clears it;
+       Enemy_HoldTargetForRandomFrames rolls it) */
+    s16 targetHoldFrames;
 #ifdef VERSION_F1
     s16 unkC32;                      /* 0xC32 (File 1 only) */
 #else
@@ -354,8 +363,9 @@ typedef struct Enemy {
     u8 unkC8B;                       /* 0xC8B / 0xCA7 */
     s32 sightAngle;                  /* 0xC8C / 0xCA8: half the angle it sees (its set's unk4C, gEnemySightAngles) */
     s32 unkC90;                      /* 0xC90 / 0xCAC: a second angle (its set's unk4D) */
-    /* 0xC94 / 0xCB0: 0x800 it has a target, 0x400 it makes no sound, 0x200 partners ignore it, 0x40 measures
-       distance directly */
+    /* 0xC94 / 0xCB0: 1 players' aim skips it, 0x800 it has a target, 0x400 it makes no sound, 0x200 partners
+       ignore it, 0x40 measures distance directly, 0x20 it has turned on someone who hit it
+       (Enemy_SwitchTargetToAttacker) */
     s32 enemyFlags;
     s8 unkC98;                       /* 0xC98 / 0xCB4 */
     u8 unkC99;
@@ -383,7 +393,7 @@ typedef struct Enemy {
     u8 slideAct[4];                  /* 0xCC2 / 0xCDA: act to restore */
     s16 slideTimer0;                 /* 0xCC6 / 0xCDE */
     s16 slideTimer1;                 /* 0xCC8 / 0xCE0 */
-    u8 unkCCA[1];
+    u8 slideRun;                     /* 0xCCA / 0xCE2: 1 when the slide is long (over 200 units): it runs, not walks */
     u8 slideBlock;                   /* 0xCCB / 0xCE3: nonzero blocks a slide for the giant spider and scissortail */
     u8 color[4];                     /* 0xCCC / 0xCE4: r, g, b, opacity */
     s8 unk_CD0;                      /* 0xCD0 / 0xCE8 */
@@ -411,7 +421,7 @@ typedef struct Enemy {
     s8 unkCEF;                       /* 0xCEF / 0xD07 */
     f32 unkCF0;                      /* 0xCF0 / 0xD08 */
     u8 unkCF4[1];
-    u8 unkCF5;                       /* 0xCF5 / 0xD0D */
+    u8 randomAttack;                 /* 0xCF5 / 0xD0D: (Queen Leech) 1 while a randomly picked attack is under way */
     s16 unkCF6;                      /* 0xCF6 / 0xD0E */
     ThingPush pushA;                 /* 0xCF8 / 0xD10 */
     ThingPush pushB;                 /* 0xD0A / 0xD22 */
@@ -522,7 +532,7 @@ typedef struct Enemy {
 SIZE_CHECK(EnemySet, 0x60);
 #ifdef VERSION_F1_PAL
 SIZE_CHECK(Enemy, 0xDB0);
-OFFSET_CHECK(Enemy, sceneFlag, 0xBC1);
+OFFSET_CHECK(Enemy, group, 0xBC1);
 #else
 SIZE_CHECK(Enemy, VER(0xD90, 0xDB0));
 #endif

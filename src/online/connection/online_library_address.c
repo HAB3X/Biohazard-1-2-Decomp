@@ -1,7 +1,13 @@
 /* BOTH GAMES | online > connection > online_library_address.c */
-/* The online library's local address and AVE TCP environment setting.
-   From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/net/cng01.c. */
+/* The online library's console address and its connection steps over AVE (the network library that drives the
+   PlayStation 2's network adaptor), and clearing the connection settings. An IP address is the number that names a
+   machine on the network.
+
+   From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
+   LICENSES/borrowed-mh1.txt): src/main/net/cng01.c.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "capcom/types_4.h"
 #include "capcom/net_state.h"
@@ -14,33 +20,55 @@
 
 int InetDisconnectAll(s8 *a, s8 *b);
 
-/* Stores this machine's local IP address.
-   Both games. */
+/* Keeps this console's own IP address (a). Runs when the connection comes up (CnInetNetworkAveTcpPoll).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0022E000
 void CpInetSetLocalIpAddr(int a) {
     _local_ip_address = a;
 }
 
-/* Sets the step CnInetNetworkAveTcpPoll runs next (2 skips straight to watching the link, 5 closes).
-   Both games. */
+/* Sets the step CnInetNetworkAveTcpPoll runs next (2 goes straight to watching the link, 5 closes). Runs when the
+   online library starts or cleans up (CnInetNetworkCleanup_online and others).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0022E010
 void CnInetNetworkAveTcpEnvSet(s8 v) {
     ave_env[0] = v;
 }
 
-/* One step of bringing the network up from the menu: 0 starts, 1 waits for the connection, 2 watches the link,
-   3 disconnects; 4 and 5 are the failed and closed states.
-   Both games. */
+/* Runs one step of the network connection and answers the step it is now on. Runs each time the game checks the
+   connection (CnInetNetworkStatusCheck).
+
+   Steps (ave_env[0]):
+     0  clear the connection's state, then go on.
+     1  wait for InetConnectStart's answer: 2 the link is up (keep the console's address), 4 it failed. InetConnectStart
+        always answers 1 in this game, so this step waits for ever; the library starts at step 2 instead.
+     2  watch the link: a problem goes to step 4.
+     3  close every connection (InetDisconnectAll), then put the device's driver back; on to 5.
+     4  failed; 5 closed. Both stay.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+
+   How the games differ: in step 2 File 2 asks CpInetGetStatus; File 1 asks CpInetInterfaceProblem with the device's
+   kind and whether the cable uses DHCP (MyEtherInitMode 1).
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0022E090
 int CnInetNetworkAveTcpPoll(void) {
     switch (ave_env[0]) {
     case 0:
+        /* Step 0: clear the connection's state. */
         InetConnectInitialize();
         ave_env[0]++;
         break;
     case 1:
+        /* Step 1: wait for the link (never reached: see above). */
         switch (InetConnectStart()) {
         case 2:
+            /* Step 2: watch the link. */
             CpInetSetLocalIpAddr(MyIPAddr);
             ave_env[0]++;
             break;
@@ -65,6 +93,7 @@ int CnInetNetworkAveTcpPoll(void) {
 #endif
         break;
     case 3:
+        /* Step 3: close everything, then the device's driver. */
         if (InetDisconnectAll(ave_env + 3, ave_env + 4) != 0) {
             DeviceRollbackDriver();
             ave_env[0] = 5;
@@ -77,16 +106,29 @@ int CnInetNetworkAveTcpPoll(void) {
     return ave_env[0];
 }
 
-/* CngNetPS2ModuleBootInitialize: in-game network library, net PS2 module boot initialize.
-   Loads the network modules and reads the device list at boot, waiting for each step.
-   Both games. */
+/* CngNetPS2ModuleBootInitialize: Cng stands for in-game network library.
+   Loads the network modules (the programs that drive the network hardware) and reads the list of network devices,
+   waiting for each step (DeviceModuleInitialize_blocking). Runs when the game sets up its network side
+   (configure_network_backend).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0022E1B0
 void CngNetPS2ModuleBootInitialize(void) {
     DeviceModuleInitialize_blocking();
 }
 
-/* Clears the online library's device table and connection settings.
-   Both games. */
+/* Clears the online library's device table and the player's connection settings: the device, the server's name, address
+   and port, the dial-up number and login, the name servers (DNS), the user name and password, and the console's
+   address, netmask and gateway (the machine that links the home network to the internet). Runs when the network modules
+   are loaded (DeviceModuleInitialize_blocking).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+
+   How the games differ: File 2 also clears its SNAP settings (MySnapHandle, MySnapPerformance, MySnapRegWeb); File 1
+   clears D_0023BC14.
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0022E1C0
 void InetSramInitialize(void) {
     CurDevice = 0;

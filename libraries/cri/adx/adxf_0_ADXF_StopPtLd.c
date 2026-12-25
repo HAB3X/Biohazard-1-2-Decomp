@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxf_0_ADXF_StopPtLd.c */
 /* CRI ADXF: stopping the loading of an archive list.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxf.h"
 
@@ -10,7 +11,9 @@ extern int adxf_ldptnw_ptid;
 
 void adxf_CloseLdptnwHn(void);
 
-/* Stops the loading of an archive's file list, when one is being loaded.
+/* Stops the loading of an archive's table of contents, if one is being loaded.
+   The game calls it when a movie stops (Movie_StopAndSilence).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_StopPtLd

@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > enemies > queen leech > actions.c */
-/* Queen leech. Choose the next target, play the action and update the joints. */
+/* The Queen Leech (enemy type 19): no functions are left in this file, only types and names once used by them.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -14,6 +17,7 @@
 
 
 
+/* One row of the table of enemy speeds. */
 typedef struct {
     f32 speed;
     f32 col1;
@@ -23,7 +27,7 @@ typedef struct {
 
 
 
-/* The two action tables jtbl_006FB890 and jtbl_006FB8B0 share the sound delay and step timers. */
+/* The Queen Leech's own values in its work area (the offsets are File 1's, then File 2's). */
 typedef struct {
     u8 pad0[VER(0xCD8, 0xCF0)];
     f32 floorHeight; /* 0xCD8 in File 1, 0xCF0 in File 2 */
@@ -38,6 +42,7 @@ typedef struct {
     u8 unkCF5; /* 0xCF5 in File 1, 0xD0D in File 2 */
 } WaitView;
 
+/* One enemy's row in the room's record: its health comes first. */
 typedef struct {
     s16 hp;
     u8 pad2[0x60 - 2];
@@ -60,6 +65,7 @@ extern ThingVec4 **D_006F4CCC[];
 #define QueenLeech_Update QueenLeech_Update
 #endif
 
+/* A turn about three axes, with one spare number. */
 typedef struct {
     s16 v[4];
 } Rot4;
@@ -75,6 +81,7 @@ void QueenLeech_SendActionOnline(Thing *t);
 #define D_006FB8E0 D_0073C9C0
 #endif
 
+/* A place on the floor, sideways and along. */
 typedef struct {
     s16 x, z;
 } EffectOffset;

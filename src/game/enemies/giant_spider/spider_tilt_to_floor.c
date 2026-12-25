@@ -5,7 +5,10 @@
 #include "spider_tilt_to_floor_decls.h"
 
 /* Probes floor height at two points along the spider's heading while on the floor and sets its pitch from the slope.
-   Both games. */
+   Runs every frame from the spider's update; you see it lie flat on its surface.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Spider_TiltToFloor(Thing *t) {
     u8 kindA;
     u8 kindB;

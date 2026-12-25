@@ -1,7 +1,13 @@
 /* FILE 1 ONLY | game > enemies > licker > licker_goal_and_heading_f1.c */
 /* Licker (type 0), File 1: reaching for a goal point (Licker_ReachForGoalStep), moving by the motion's own movement
    and finding
-   which way it faces. */
+   which way it faces.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -35,21 +41,27 @@ typedef struct {
 } GoalModel;
 
 /* Returns v unchanged.
-   match: the identity wrapper keeps the compiler's operand order of the vertical and depth position adds.
-   File 1 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the identity wrapper keeps
+   the compiler's operand order of the vertical and depth position adds. File 1 only.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline f32 Identity_F32(f32 v) {
     return v;
 }
 
-/* Whether bit `bit` of a word is set (it only tests the bit). match: passing the table word through a parameter keeps
-   the compiler's operand order of the bit test.
-   File 1 only. */
+/* Whether bit `bit` of a word is set (it only tests the bit). Written this way so it rebuilds the original exactly;
+   the game plays the same. match: passing the table word through a parameter keeps the compiler's operand order of
+   the bit test. File 1 only.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline s32 IsBitSet(u32 word, s32 bit) {
     return word & (1 << bit);
 }
 
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
-void prepare_actor_61c3e0_goal_distance_scale_and_pitch_blended_action_candidate(DrawObjFull *o, void *goal);
+void Licker_StartReach(DrawObjFull *o, void *goal);
 void Licker_PickIdleStep(DrawObjFull *o, s32 a);
 void Licker_ChangeAction(DrawObjFull *t, s32 a, s32 b);
 
@@ -67,15 +79,17 @@ s32 Geom_HeadingTo(const f32 *a, const f32 *b);
 
 /* Action 1, step 20. Reaches for a fixed goal point (the table entry numbered by act[3]), stretching one bone of
    its model; when the motion ends it rests (step 19) while that event flag is up, else it picks an idle step.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Licker_ReachForGoalStep(DrawObjFull *o) {
     Thing *t = (Thing *)o;
 
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         t->pickup = o->act[3];
-        prepare_actor_61c3e0_goal_distance_scale_and_pitch_blended_action_candidate(
+        Licker_StartReach(
             o, D_006DBCB0 + (t->pickup - 0x85) * 0xC);
         break;
     case 1:
@@ -112,7 +126,9 @@ void Licker_ReachForGoalStep(DrawObjFull *o) {
 
 /* Moves the licker by its motion's movement this frame, turned and scaled as the licker is, and tilted with the
    wall or ceiling it holds on to.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Licker_ApplyMotionMovement(DrawObjFull *o) {
     RootView *v = (RootView *)o;
     f32 rot[16];
@@ -121,17 +137,17 @@ void Licker_ApplyMotionMovement(DrawObjFull *o) {
 
     if (v->posture == 0) {
         flmatInit(rot);
-        Mtx_SetAngles(o->unk90, o->unk92, o->unk94, (Mat44 *)rot);
+        Mtx_SetAngles(o->unk90, o->rot[1], o->unk94, (Mat44 *)rot);
     } else if (o->act[0] == 1 && o->act[1] == 0xF) {
         flmatCopy((Mat44 *)rot, (Mat44 *)o->unk50);
     } else if (v->posture == 1) {
         flmatInit(rot);
-        Mtx_SetAngles(o->unk90, o->unk92, o->unk94, (Mat44 *)rot);
+        Mtx_SetAngles(o->unk90, o->rot[1], o->unk94, (Mat44 *)rot);
         flQuatCnv(v->alignQuat, quat);
         flmatMul33_2(rot, quat);
     } else if (v->posture == 2) {
         flmatInit(rot);
-        Mtx_SetAngles(o->unk90, o->unk92, o->unk94, (Mat44 *)rot);
+        Mtx_SetAngles(o->unk90, o->rot[1], o->unk94, (Mat44 *)rot);
         flQuatCnv(v->alignQuat, quat);
         flmatMul33_2(rot, quat);
     }
@@ -150,7 +166,9 @@ void Licker_ApplyMotionMovement(DrawObjFull *o) {
 }
 
 /* Returns which way it faces: its yaw, or on the ceiling a fixed direction turned by its yaw and its tilt.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s16 Licker_GetFacingAngle(FacingActor *a) {
     Vec3 dir = D_006DBDA0;
     Vec3 target = {0.0f, 0.0f, 0.0f};

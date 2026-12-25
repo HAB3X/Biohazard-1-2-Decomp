@@ -99,7 +99,7 @@ void AlphaHunter_RunAfterTargetF2(Thing *t);
 void AlphaHunter_HopForward(Thing *t);
 void AlphaHunter_BackHop(Thing *t);
 
-/* Turning. */
+/* Attacking. */
 void AlphaHunter_AttackWeakTargetF2(ActorD *a);
 void AlphaHunter_MidRangeAttack(ActorD *a);
 void AlphaHunter_TrackingAttackF2(ActorD *a);

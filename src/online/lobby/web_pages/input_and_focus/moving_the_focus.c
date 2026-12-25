@@ -1,7 +1,9 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > input and focus > moving_the_focus.c */
 /* NETWK.BIN: moves the focus to a page item and scrolls to show it.
    One function, Page_ScrollToItem: it keeps the pointer's place on the screen and
-   the page's scroll position together. */
+   the page's scroll position together.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "web_pages.h"
 #include "capcom/browser.h"
@@ -11,10 +13,22 @@
 
 /* match: optimization level 4, as the page input code next to it (Page_Click, Page_PointAt) */
 #pragma optimization_level 4
-/* Moves the focus to a page item, scrolling the page until the item shows, and returns 1. With scrollToIt 0 it
-   refuses an item below or right of the unscrolled view (the scroll position is not counted): it clears the focus
-   and returns 0.
-   File 1 JP/US + File 2 only. */
+/* Page_ScrollToItem: moves the pointer of the lobby's web page viewer to a link or box on the page, scrolling the
+   page if that thing is off screen.
+
+   In: index, which thing on the page; scrollToIt, 0 to refuse a thing below or to the right of what the unscrolled
+   page shows (the pointer then rests on nothing and the answer is 0). Otherwise the pointer goes 10 dots inside the
+   thing's corner. If that is past the bottom or right edge of the view (0x17C down, 0x248 across), the page scrolls
+   on and the pointer stays at the edge; if it is above or left of the margins, the page scrolls back. Out: 1 when
+   the pointer is on the thing.
+   Name: worked out from what it does.
+
+   @bug: the test for "left of the margin" compares the across place with the top margin (marginTop), not the left
+   one; the fix-up after it uses the left margin. Most likely the original's slip: a page whose two margins differ
+   scrolls back at the wrong place.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 Page_ScrollToItem(u16 index, s8 scrollToIt) {
     if (scrollToIt == 0) {
         if (!(ITEM(index)->y <= 0x19C - gBrowserState->marginBottom)) {

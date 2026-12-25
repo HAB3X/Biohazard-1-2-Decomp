@@ -1,8 +1,9 @@
 // cc: ee-gcc2.96 -O2
 /* FILE 2 ONLY | libraries > cri > sofdec > func_001614A8_f2.c */
 /* CRI Sofdec effects: the offset of the Z values it writes.
-   From a matched decomp.me scratch (decomp.me/scratch/8x5mt). */
-#define mwPlyFxSetOutZoffset func_001614A8
+   From a matched decomp.me scratch (decomp.me/scratch/8x5mt).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef int Sint32;
 typedef Sint32 Bool;
@@ -16,7 +17,10 @@ void MWSFSVM_Error(const char *msg);
 SFX MWSFSFX_GetSfxHn(MWPLY mwply);
 void SFX_SetOutZoffset(SFX sfx, Sint32 z_offset);
 
-/* Sets the offset of a movie's output Z values. Reports an error when the player handle is not valid.
+/* Sets the amount added to a depth movie's depth values (a depth movie stores how far away each point is, so drawn
+   objects can pass in front of it or behind it). An invalid player is reported as an error. No code in File 2 calls
+   it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME 8x5mt.c mwPlyFxSetOutZoffset

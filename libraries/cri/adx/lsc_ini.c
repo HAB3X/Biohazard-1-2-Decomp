@@ -1,10 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -DTARGET_PS2
 /* BOTH GAMES | libraries > cri > adx > lsc_ini.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/lsc_ini.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
+   names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "cri/common_11.h"
@@ -26,10 +25,16 @@ void lsc_EntrySvrInt();
 
 void lsc_DeleteSvrInt();
 
+/* Starts the file queues. The first call clears all the records and the error function; every call is counted. The
+   sound library's start-up (ADXT_Init) and the movie player's start-up (mwPlyInitSfdFx) call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/lsc_ini.c LSC_Init
 void LSC_Init()  {
     Sint32 lock;
 
+    /* Read the library's build text (lsc_build, marked volatile, so the read is kept). The value is not used. */
     lsc_build;
     LSC_LockCrs(&lock);
 
@@ -43,8 +48,14 @@ void LSC_Init()  {
     LSC_UnlockCrs(&lock);
 }
 
+/* Counts one user of the file queues out. The last one frees every queue still in use and clears the records. The sound
+   library's shut-down (ADXT_Finish) and the movie player's (mwPlyFinishSfdFx) call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/lsc_ini.c LSC_Finish
 void LSC_Finish()  {
+    /* temp_v0 and var_s1 are not used. */
     Sint32 temp_v0;
     Sint32 var_s1;
     LSC lsc;

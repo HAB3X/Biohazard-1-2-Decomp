@@ -4,7 +4,8 @@
    dir_ctrl: the directory lookup's control call; adds search directories, with X509_FILETYPE_DEFAULT taking SSLeay's
    default directory and its environment override.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAA860.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -24,6 +25,10 @@ typedef struct lookup_dir_st BY_DIR;
 
 extern int add_cert_dir(BY_DIR *ctx, char *dir, int type);
 
+/* The folder look-up's control function: adds folders of trusted certificates, either the ones named or the standard
+   folder. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAA860.c func_00BAA860
 int dir_ctrl(X509_LOOKUP *ctx, int cmd, char *argp, long argl, char **retp) {
     int ret = 0;

@@ -3,8 +3,12 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    EVP_PKEY_type: the base type (RSA, DSA or DH) of a key type identifier.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA6E0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
+/* Reduces a key-kind number to its basic kind: 6 for RSA, 116 for DSA, 28 for Diffie-Hellman, 0 for unknown.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBA6E0.c func_00BBA6E0
 int EVP_PKEY_type(int type) {
     switch (type) {

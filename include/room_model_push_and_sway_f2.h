@@ -52,6 +52,6 @@ void Model_ClearSlotFlag();
 
 void RoomModel_UpdatePushed(PushedModel *t);
 void RoomModel_StepPushed(ActorF2 *t, RoomObjRec *s);
-void animate_y_translation_child_second_copy(SwayTask *t);
+void ModelTask_MoveByKeys(SwayTask *t);
 
 #endif

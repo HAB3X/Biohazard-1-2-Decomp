@@ -1,6 +1,9 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* FILE 2 ONLY | game > enemies > targeting > targeting_notices_f2.c */
-/* File 2 version of the check whether a character notices a player or NPC. */
+/* Enemies choosing a target, File 2: whether an enemy notices someone.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "options.h"
@@ -20,10 +23,23 @@ f32 Enemy_MeasurePlayerDistance(Thing *t, s8 p);
 f32 Enemy_MeasureNpcDistance(Thing *t, s8 n);
 s32 Coll_IsBlockedOnGrid0(f32 *from, f32 *to, u32 mask, s32 a, u8 *out);
 
-/* Tells whether thing t notices character o: o must be within farLimit and in t's view, and then either a close,
-   flagged player or one the cached target check or the collision grid does not hide. Players that are out of the game
-   or flagged are never noticed.
-   File 2 only. */
+/* Tells whether an enemy notices a player, a partner or another enemy.
+
+   In: t, the enemy; o, the one it might notice; range, how wide the enemy's view is (0: it notices nobody); b is not
+   read; farLimit, how far it can notice. Out: 1 when noticed; 0 when not.
+
+   A player is never noticed when out of the game, when one of two status flags is on (0x400, and 8, which other code
+   counts as one of the two "dying" flags), while playing animation 0x41 (Char2_IsInMotion41; which animation that is
+   is not known yet), or when fully see-through. Otherwise o is noticed when within farLimit, inside the view, and:
+        a player within 300 units with status flag 0x800 on: always, hidden or not (File 1 tests status flag
+        0x20000000 here; what either flag marks is not known yet)
+        any other player: when not hidden from the enemy
+        a partner or enemy: when no wall stands between the two
+
+   How the games differ: File 1's copy is in targeting.c.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 Enemy_Notices(Thing *t, DrawObjFull *o, s32 range, s32 b, f32 farLimit) {
     f32 dist;
     s32 blocked;
@@ -32,22 +48,23 @@ s8 Enemy_Notices(Thing *t, DrawObjFull *o, s32 range, s32 b, f32 farLimit) {
         return 0;
     }
     if (o->type == ACTOR_TYPE_PLAYER) {
-        if (o->status & 0x400) {
+        if (o->status & 0x400) { /* status flag 0x400: not known yet */
             return 0;
         }
         if (Char_IsOutOfGame(o, 0)) {
             return 0;
         }
-        if (o->status & 8) {
+        if (o->status & 8) { /* status flag 8: one of the two "dying" flags */
             return 0;
         }
         if (Char2_IsInMotion41(o)) {
             return 0;
         }
-        if (!(o->fadeColor & 0xFF000000)) {
+        if (!(o->fadeColor & 0xFF000000)) { /* the top byte of fadeColor is how solid it is drawn: 0 is invisible */
             return 0;
         }
     }
+    /* How far o is: measured for a player or partner; for another enemy, the distance the enemy already keeps. */
     switch (o->type) {
     case ACTOR_TYPE_PLAYER:
         dist = Enemy_MeasurePlayerDistance(t, o->kind);

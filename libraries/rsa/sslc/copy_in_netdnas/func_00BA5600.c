@@ -2,7 +2,9 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BA5600.c */
 /* netdnas: allocates a Montgomery context, flagged as one to free. Adapted from SSLeay 0.9.1b, crypto/bn/bn_mont.c
    (BN_MONT_CTX_new). licence: ssleay (see THIRD_PARTY.md)
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -67,10 +69,13 @@
 
 extern void *func_006F09F0(size_t size); /* R_malloc */
 
-/* likely: BN_MONT_CTX_new (high; same instructions as nethttp's BN_MONT_CTX_new; name held: already a symbol of the
-   game)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Makes an empty record for the Montgomery speed-up (a way of writing numbers for one fixed modulus that lets the
+   library multiply and take remainders without slow division). Out: the record, or 0 when memory runs out. SSL-C's
+   BN_MONT_CTX_new: the disc check's list of names it shares with the secure web program (netdnas.lib.txt) gives
+   BN_MONT_CTX_new this address. That list already holds the name, so the C keeps the address name.
+   Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA5600.c func_00BA5600
 BN_MONT_CTX *func_006D5F98(void) {
     BN_MONT_CTX *ret;

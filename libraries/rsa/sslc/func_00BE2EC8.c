@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    i2d_X509: DER encoding of a certificate.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE2EC8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/asn1.h"
 
@@ -26,6 +27,10 @@ extern int i2d_X509_ALGOR(X509_ALGOR *, unsigned char **);
 
 extern int i2d_ASN1_BIT_STRING(ASN1_BIT_STRING *, unsigned char **);
 
+/* Packs a whole certificate: main body, signing method and signature. With no output given it only works out the
+   length. Out: the length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE2EC8.c func_00BE2EC8
 int i2d_X509(X509 *a, unsigned char **pp) {
     int r = 0;

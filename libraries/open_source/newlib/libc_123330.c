@@ -1,10 +1,11 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > newlib > libc_123330.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libc/libc_123330.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
+   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
+   their code).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
 #define D_00489738 _impure_ptr
 
@@ -16,8 +17,10 @@ extern R00123330 *D_00489738;
 
 extern void Newlib_SysExit_Thunk(int);
 
-/* Ends the program in an orderly way: runs the functions registered to run at exit, writes out open files, then
-   stops (the C library's exit).
+/* Ends the program in an orderly way (the C library's exit): runs the functions registered to run at exit, last
+   registered first; writes out open files; then stops. In: `code`, the result to report.
+   Name: from Syphon Filter's decomp; the C library's name is exit. Who calls it: no C in the tree yet; parts of the
+   game still in assembly may.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_123330.c Libc_Exit

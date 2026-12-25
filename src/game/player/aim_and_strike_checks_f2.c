@@ -3,6 +3,7 @@
 /* What File 2's player can do from a weapon held ready: turn, step, let go, fire or strike again. */
 
 #include "common.h"
+#include "enums/character.h"
 #include "enums/actor_type.h"
 #include "aim_and_strike_checks_f2.h"
 #include "ctrl_bits.h"
@@ -146,7 +147,7 @@ s32 Char_CheckAimTurnRight(DrawObjFull *o) {
    when a step started.
    File 2 only. */
 s32 Char_CheckNextStrike(DrawObjFull *o) {
-    ComboTimes *t = D_007293F8[o->unkBCA[3]];
+    ComboTimes *t = D_007293F8[o->aimHeight];
 
     if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o) != 0) {
         return 1;
@@ -163,7 +164,7 @@ s32 Char_CheckNextStrike(DrawObjFull *o) {
         }
         break;
     case 5:
-        if (o->unkBCA[3] == 1 && (o->ctrl.pressed & CTRL_CONFIRM)) {
+        if (o->aimHeight == 1 && (o->ctrl.pressed & CTRL_CONFIRM)) {
             if (((ActorF2 *)o)->motionTracks >= t->from2 && ((ActorF2 *)o)->motionTracks <= t->to2) {
                 o->act[2] = 6;
                 return 1;
@@ -173,7 +174,7 @@ s32 Char_CheckNextStrike(DrawObjFull *o) {
         }
         break;
     case 8:
-        if (o->unkBCA[3] == 1 && (o->ctrl.pressed & CTRL_CONFIRM)) {
+        if (o->aimHeight == 1 && (o->ctrl.pressed & CTRL_CONFIRM)) {
             if (((ActorF2 *)o)->motionTracks >= t->from3 && ((ActorF2 *)o)->motionTracks <= t->to3) {
                 o->act[2] = 9;
                 return 1;
@@ -202,6 +203,10 @@ static inline s32 item_held(u8 item) {
     return gRoomItems[item][0];
 }
 
+/* Games: File 2 only.
+   Versions: Japanese. */
+/* Puts away an item in hand that is gone, and looks up which weapon the character holds.
+   File 2 only. */
 static inline void check_hand_item(DrawObjFull *o) {
     s32 item = o->handItem;
 
@@ -286,21 +291,21 @@ s32 Char_StepReadyWeapon(DrawObjFull *o) {
     }
     if (o->act[1] == 1) {
         switch (o->character) {
-        case 0:
-        case 1:
-        case 5:
+        case CHARACTER_KEVIN:
+        case CHARACTER_MARK:
+        case CHARACTER_ALYSSA:
             switch (o->act[2]) {
             case 0:
                 o->timer2 = gOptions.halfRate ? D_00717600[o->character] / 2.0f : D_00717600[o->character];
                 break;
             case 11:
             case 13:
-                if (o->character == 1) {
+                if (o->character == CHARACTER_MARK) {
                     if (!(gWeapons[(u16)o->weaponKind].flags & 0x10000)) {
                         break;
                     }
                 } else {
-                    if (o->unkBCA[3] != 1) {
+                    if (o->aimHeight != 1) {
                         break;
                     }
                     if (!(gWeapons[(u16)o->weaponKind].flags & 0x800)) {

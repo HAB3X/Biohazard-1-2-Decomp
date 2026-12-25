@@ -1,6 +1,9 @@
 /* BOTH GAMES | game > enemies > giant spider > hit_shapes.c */
 /* The giant spider's shadow and hit spheres come from the pointer pair at
-   0x23B0E8 in File 1 and 0x24A088 in File 2. */
+   0x23B0E8 in File 1 and 0x24A088 in File 2.
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "hit_shapes.h"
 #include "actor_hit_sphere.h"
 #include "thing.h"
@@ -17,8 +20,10 @@ ActorHitSphere D_006FD270[] = {
 
 #ifndef VERSION_F2
 /* In File 2 these are reached through a separate table at D_0073E250.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 Vec4f D_006FD2B0 = { { 0.0f,   0.0f, 0.0f, 120.0f } };
-/* File 1 only. */
+/* Games: File 1 only.
+   Versions: Japanese. */
 Vec4f D_006FD2C0 = { { 0.0f, 120.0f, 0.0f, 120.0f } };
 #endif

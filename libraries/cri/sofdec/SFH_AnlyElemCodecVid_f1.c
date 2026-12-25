@@ -2,6 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyElemCodecVid_f1.c */
 /* CRI Sofdec movies: the video codec of one stream in a movie header.
    From a matched decomp.me scratch (decomp.me/scratch/uzjn7).
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 #define FALSE	(0)
 #define TRUE	(1)
@@ -65,7 +66,11 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Reads the codec of a video stream. 0 when the header has no such stream or it is not video.
+/* Reads how one picture track of a movie is packed, from the movie file's header: a number (what each number stands for
+   is not known yet). Runs as a movie starts, when the movie decoder reads the movie file's header (SFHDS_ProcessHdr).
+   In: the header reader's record; the track's number; where to put the answer. Out: 1 when read; 0 when the header has
+   no such track or it is not a picture track.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME uzjn7.c SFH_AnlyElemCodecVid

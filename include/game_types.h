@@ -3,18 +3,14 @@
 #define GAME_TYPES_H
 
 #include "common.h"
+#include "coll_grid.h"
 
 typedef struct {
     u32 flags;
-    u8 unk4[0x40];
+    u8 unk4;
+    u8 cls;         /* 0x5: the weapon's class (Item_SelectUseAction picks the action by it) */
+    u8 unk6[62];
 } ActionWeaponRow;
-
-typedef struct {
-    u32 info;
-    f32 v[3][3];        /* 0x04 */
-    f32 n[3];           /* 0x28 */
-    f32 d;              /* 0x34 */
-} CollTri;
 
 typedef struct {
     u8 unk0[0xC];
@@ -182,18 +178,20 @@ typedef struct {
     f32 m[16];
 } Pose16;
 
+/* One of the room's switches: a moving part of the room (a door that swings or slides, a part that rises), 0x60
+   bytes, 16 in the room's work area (rooms_route_cursor.c). The same records as DoorSlotEntry (actor_step.h). */
 typedef struct {
     u8 unk0;
-    u8 unk1;            /* 0x01: (D_006ED780) */
+    u8 part;            /* 0x01: the model part its curve moves (D_006ED780) */
     u8 unk2;
-    u8 state;           /* 0x03: 2 running */
-    u8 unk4;            /* 0x04 */
+    u8 state;           /* 0x03: 1 set going, 2 done */
+    u8 runStep;         /* 0x04: 0 still, 1 starting, 2 running (Switch_RunAnimation) */
     u8 unk5;
     u8 model;           /* 0x06: its room model */
-    u8 anim;            /* 0x07: D_006ED840 entry */
-    u8 step;            /* 0x08: in the anim */
-    u8 unk9;            /* 0x09 */
-    u8 unkA;            /* 0x0A */
+    u8 anim;            /* 0x07: its program (D_006ED840 entry) */
+    u8 step;            /* 0x08: in the program */
+    u8 curve;           /* 0x09: the curve it plays (D_006ED8D0 keys, D_006EDD70 sounds) */
+    u8 moveKind;        /* 0x0A: 0 turn, 1 slide sideways, 2 lift, 3 slide forwards */
     u8 unkB;            /* 0x0B */
     s16 frame;          /* 0x0C */
     s16 key;            /* 0x0E: in D_006ED8D0[unk9] */

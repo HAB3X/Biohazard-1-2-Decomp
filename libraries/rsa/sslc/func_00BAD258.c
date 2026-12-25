@@ -4,7 +4,8 @@
    crypto_sslc_digest_update: feeds data into the digest, through HMAC_Update for an HMAC context (type 3) and
    EVP_DigestUpdate otherwise.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAD258.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/rcom_digest.h"
 
@@ -12,6 +13,9 @@ extern void HMAC_Update(HmacContext *ctx, const u8 *data, int length);
 
 extern void EVP_DigestUpdate(void *ctx, const void *data, u32 length);
 
+/* Feeds more data into a fingerprint sum on a working record, keyed or plain. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAD258.c func_00BAD258
 s32 crypto_sslc_digest_update(RcomDigest *ctx, const u8 *data, s32 length) {
     if (ctx->type == 3) {

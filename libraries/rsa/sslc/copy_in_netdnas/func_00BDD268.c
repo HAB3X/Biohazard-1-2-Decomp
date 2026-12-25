@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BDD268.c */
 /* netdnas: shuts a certificate lookup down through its method. Adapted from SSLeay 0.9.1b, crypto/x509/x509_lu.c
    (X509_LOOKUP_shutdown). licence: ssleay (see THIRD_PARTY.md)
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -64,6 +65,9 @@
 
 /* likely: X509_LOOKUP_shutdown (high; same instructions as nethttp's X509_LOOKUP_shutdown; name held: already a
    symbol of the game) */
+/* Shuts a certificate look-up down, through its way's own function. Out: 1, or 0 when it has no way.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD268.c func_00BDD268
 int func_0070C978(X509_LOOKUP *ctx) {
     if (ctx->method == 0) {

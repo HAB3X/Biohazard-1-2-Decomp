@@ -4,6 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define MWSFSEE_ChkSupply func_0015F7F8
@@ -40,6 +41,13 @@ void mwlSfdExecDecSvrPlaying(MwsfdPly *ply);
 
 void mwsfd_CheckFsErr(MwsfdPly *ply);
 
+/* A movie player's own part of the round, by the player's state: while getting ready (state 1) it starts the movie when
+   it can (mwlSfdExecDecSvrPrep); while playing (state 2) it watches for the end (mwlSfdExecDecSvrPlaying); stopped (0),
+   ended (3) and failed (4) need nothing. Then, whatever the state, it checks for disc errors and keeps the decoder fed.
+   Out: always 0. mwsfd_ExecSvrHndl calls it on each round while a movie plays.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c mwSfdExecDecSvrHndl
 int mwSfdExecDecSvrHndl(MwsfdPly *ply)  {
     switch (ply->stat) {
@@ -70,10 +78,16 @@ int SFD_SetConcatPlay(void *sfd);
 void mwsfsvr_SyncStartSst(MwsfdPly *ply);
 int mwsfsvr_StartStream(MwsfdPly *ply);
 
-/* SFD prepared (state 3) and the SST input stopped or its SJ empty: starts SFD.
+/* Starts a movie together with its add-on sound-track player. Once the decoder is on standby (decoder state 3) and the
+   sound-track player is ready too (its state 2) or has no data waiting, it starts the decoder and lifts the pause
+   unless the game asked for one. When the game queued a second movie to follow straight on (`linkReq` 1), it tells the
+   decoder to join it to the end, reporting an error if the decoder refuses. Last it lifts the sound-track player's
+   pause too, unless the game asked for one. mwsfsvr_StartPlayback calls it for a player that has an add-on sound-track
+   player.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mwsfsvr.c mwply_CheckPreparedSst
+// src: DW4 src/cri/mwsfsvr.c mwply_CheckPreparedSst (the same bytes as this function, under the donor's name)
 void mwsfsvr_SyncStartSst(MwsfdPly *ply) {
     MwsfdSst *sst = &ply->sst;
     int st = SFD_GetHnStat(ply->sfd);
@@ -95,10 +109,17 @@ void mwsfsvr_SyncStartSst(MwsfdPly *ply) {
     }
 }
 
-/* Starts the read of the player's file range on its stream; 1, or -1 when the stream is in error or will not start.
+/* Starts reading a player's movie file from the disc: empties the input pipe, points the file reader at the file's
+   stretch (counted in 2,048-byte disc blocks), starts it and plugs the pipe into the decoder (MWSFCRE_SetSupplySj).
+   Out: 1 when started. -1 straight away, doing nothing, when the reader is still busy reading (reader state 2). -1 also
+   when the reader will not start: the player is then marked failed (state 4), the library's error code is set to -102
+   and "E211141 MWSTM_ReqStart: can't start" is reported with the file's name; but MWSTM_ReqStart always answers 1 in
+   this version, so that branch never runs. mwlSfdExecDecSvrPrep calls it when the game has asked for a file to be
+   played.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mwsfsvr.c mwsfsvr_StartStm
+// src: DW4 src/cri/mwsfsvr.c mwsfsvr_StartStm (the same bytes as this function, under the donor's name)
 int mwsfsvr_StartStream(MwsfdPly *ply) {
     SfdSj *sj;
 
@@ -125,8 +146,13 @@ int MWSFSVM_Lock(void);
 void mwsfsvr_UnlockEtc(int lock);
 void mwsfsvr_StartPlayback(MwsfdPly *ply);
 
-/* The server's step for a player still preparing: starts the file read when one is waiting, starts playback, and
-   marks the player prepared once its SFD handle is ready or playing.
+/* A movie player's part of the round while it is getting ready (player state 1). When a file read was asked for, it
+   starts it, holding CRI's library lock (a marker only one job can hold at a time) so no other job changes the
+   library's records meanwhile. Then it starts the movie once the decoder is on standby, and marks the player playing
+   (state 2) when the decoder is playing (decoder state 4) or has already ended (decoder state 6): a movie that ends
+   while still getting ready also passes through playing, where mwlSfdExecDecSvrPlaying marks it ended.
+   mwSfdExecDecSvrHndl calls it on each round while the player gets ready.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: GODHAND src/cod/00348d58.c mwlSfdExecDecSvrPrep

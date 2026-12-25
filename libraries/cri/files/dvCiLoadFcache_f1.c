@@ -1,8 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 1 ONLY | libraries > cri > files > dvCiLoadFcache_f1.c */
 /* CRI DVCI disc files: the cache of file positions.
-   From a matched decomp.me scratch (decomp.me/scratch/OapUZ). */
-#define D_006BE100 dvg_rbuf
+   From a matched decomp.me scratch (decomp.me/scratch/OapUZ).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 #define analysis_flist_003DC6A0 dvci_analysis_flist
 #define NULL 0
 
@@ -19,7 +20,7 @@ typedef struct {
     Sint32 unkC;
 } DVG_FLIST_TBL;
 
-extern s8 D_006BE100[0x1000];
+extern s8 dvg_rbuf[0x1000];
 extern Sint32 dvg_ci_dbg_out_lv;
 extern DVG_FLIST_TBL dvg_flist_tbl;
 const char D_0021E9B0[] = "DVCI: Invalidate filelist buffer pointer.\r\n";
@@ -34,8 +35,11 @@ Sint32 analysis_flist_003DC6A0(Sint8*, Sint8*, Sint32, Sint32, Sint32);
 Sint32 load_flist(s8*, s8*);
 Sint32 search_fstate(Sint8*, Sint32);
 
-/* Loads the list of file names flist and fills fcbuf with each file's position and size, for names up to maxflen
-   long. Returns the bytes used, 0 when an argument or the list is missing.
+/* Loads a list of the disc's files ahead of time, so that opening a file later does not need a slow search of the disc.
+   In: `flist`, the name of the list file; `fcbuf`, `fcsize`, memory for the table of names, positions and sizes;
+   `maxflen`, the longest name. Out: the bytes of the table used; 0 when anything is missing or the list cannot be read.
+   The sound library calls it when the game sets up its list of disc files (ADXPS2_LoadFcacheDvd, ADXPS2_SetFcacheDvd).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME OapUZ.c dvCiLoadFcache
@@ -43,8 +47,10 @@ Sint32 dvCiLoadFcache(Char8* flist, Sint8* fcbuf, Sint32 fcsize, Sint32 maxflen)
     Sint32 maxFiles;
     Sint32 nfiles;
 
-    memset(D_006BE100, 0, sizeof(D_006BE100));
+    /* Step 1. Clear the work area and forget any earlier table. */
+    memset(dvg_rbuf, 0, sizeof(dvg_rbuf));
 
+    /* `dvg_flist_tbl.unk0` is where the table starts; 0 when there is none. */
     if (dvg_flist_tbl.unk0 != 0) {
         dvci_init_flist();
     }
@@ -53,6 +59,7 @@ Sint32 dvCiLoadFcache(Char8* flist, Sint8* fcbuf, Sint32 fcsize, Sint32 maxflen)
         dvci_init_flist();
     }
 
+    /* Step 2. Check the three things needed are there. */
     if (flist == NULL) {
         return 0;
     }
@@ -73,9 +80,10 @@ Sint32 dvCiLoadFcache(Char8* flist, Sint8* fcbuf, Sint32 fcsize, Sint32 maxflen)
         return 0;
     }
 
+    /* Step 3. Read the list file from the disc. */
     memset(fcbuf, 0, fcsize);
 
-    if (load_flist(flist, D_006BE100) == 0) {
+    if (load_flist(flist, dvg_rbuf) == 0) {
         if (dvg_ci_dbg_out_lv == 0) {
             scePrintf(D_0021EA10 /* "DVCI: Can't read filelist file.(%s)\n" */, flist);
         }
@@ -84,7 +92,10 @@ Sint32 dvCiLoadFcache(Char8* flist, Sint8* fcbuf, Sint32 fcsize, Sint32 maxflen)
         return 0;
     }
 
+    /* Step 4. Turn its text into table entries (dvci_analysis_flist, named here by its address), and work out the
+       table's size. Each file needs 8 bytes for its place and size and `maxflen` + 1 bytes for its name, so
+       `maxflen` + 9 bytes in all; 0x1000 is the size of the list file's text area, 4,096 bytes. */
     maxFiles = (Uint32) fcsize / (maxflen + 9);
-    nfiles = analysis_flist_003DC6A0(fcbuf, D_006BE100, 0x1000, maxFiles, maxflen);
+    nfiles = analysis_flist_003DC6A0(fcbuf, dvg_rbuf, 0x1000, maxFiles, maxflen);
     return (((Uint32) fcsize / (maxflen + 9)) * 8) + search_fstate(fcbuf, nfiles) * (maxflen + 1);
 }

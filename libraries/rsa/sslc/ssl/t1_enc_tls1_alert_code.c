@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > t1_enc_tls1_alert_code.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (t1_enc.c).
    tls1_alert_code: the TLS 1 alert number for an alert description, or -1 when none is sent.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/t1_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -66,6 +67,10 @@
 #include "ssl/crypto/hmac/hmac_2.h"
 #include "ssl/ssl/ssl_locl_2.h"
 
+/* TLS: turns the library's general alert number into the number TLS sends; -1 for an alert TLS does not send ("no
+   certificate").
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_alert_code
 int tls1_alert_code(code)
 int code;

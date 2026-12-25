@@ -1,39 +1,38 @@
 // cc: ee-gcc2.9-991111 -O2
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > netgui > func_002DAAE8.c */
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/sdk/netcnfif/func_002DAAE8.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #define dic_name D_006BA840
-#define D_005E7F50 gsd
-#define D_005E7F98 gqd
-#define func_00105250 GetThreadId
-#define func_00109998 sceSifRpcLoop
-#define func_002DAA00 sce_callback
-#define func_002DAAE8 sce_callback_function
 #include "http/m2c.h"
 
 extern void sceSifSetRpcQueue(void *, int);
-s32 func_00105250();
+s32 GetThreadId();
 M2C_UNK sceSifInitRpc(M2C_UNK);
 M2C_UNK sceSifRegisterRpc(M2C_UNK *, M2C_UNK, M2C_UNK *, M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK *);
-M2C_UNK func_00109998(M2C_UNK *);
-extern char dic_name[];
-extern char D_005E7F50[];
-extern char D_005E7F98[];
-extern char func_002DAA00[];
+M2C_UNK sceSifRpcLoop(M2C_UNK *);
+#include "sdk/libnetcnfif.h"
+extern char dic_name[]; /* the service's own memory, where each request from the driver arrives */
+extern char gsd[];      /* the service's record (Sony's "server data") */
+extern char gqd[];      /* the waiting line the requests queue in (Sony's "queue data") */
+extern char sce_callback[];
 
 
-/* Sets up the service that lets the driver on the IOP call back into the game, and then waits on it. It is the body
-   of the library's worker thread.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
-// src: PES6 src/sdk/netcnfif/func_002DAAE8.c func_002DAAE8
-void func_002DAAE8(void) {
+/* The whole life of the card service, the job sce_create_callback_thread starts: it offers the network settings
+   driver a service to call when it needs a memory card file opened, read or closed (sce_callback answers each
+   call), then waits for and answers those calls for ever. "Service" here: a numbered door on the main processor that
+   the second processor (the IOP) can knock on.
+   Name: from Monster Hunter's symbol table.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+// src: PES6 src/sdk/netcnfif/sce_callback_function.c sce_callback_function
+void sce_callback_function(void) {
+    /* Get the request link ready, make this job's waiting line, offer the service under the driver's number, then
+       answer calls for ever. */
     sceSifInitRpc(0);
-    sceSifSetRpcQueue(((void *)D_005E7F98), func_00105250());
-    sceSifRegisterRpc(((void *)D_005E7F50), 0x80001101, func_002DAA00, ((void *)dic_name), 0, 0, ((void *)D_005E7F98));
-    func_00109998(((void *)D_005E7F98));
+    sceSifSetRpcQueue(((void *)gqd), GetThreadId());
+    sceSifRegisterRpc(((void *)gsd), NETCNFIF_SERVICE, sce_callback, ((void *)dic_name), 0, 0, ((void *)gqd));
+    sceSifRpcLoop(((void *)gqd));
 }

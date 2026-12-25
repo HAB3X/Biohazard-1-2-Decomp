@@ -16,13 +16,13 @@ void Caterpillar_ChooseNextF2(ActorF2 *o, s32 how) {
     ((CaterpillarWait *)o)->unkD6E = 0;
     o->unkC4C = 0;
     o->contactFlags |= 1;
-    o->shadowDef = D_249FA0[o->unkBD2];
-    o->hitShape = D_249FA8[o->unkBD2];
-    *(FourFloats *)o->unkC8C = *D_007350C4[0][o->unkBD2];
+    o->shadowDef = D_249FA0[o->def];
+    o->hitShape = D_249FA8[o->def];
+    *(FourFloats *)o->unkC8C = *D_007350C4[0][o->def];
     *(FourFloats *)o->sphere = *(FourFloats *)o->unkC8C;
     *(FourFloats *)o->prevSphere = *(FourFloats *)o->sphere;
     o->unkD70 = 0;
-    if (Caterpillar_IsRoomOwner(o) != 0 && o->unkBD2 == 0 && o->unkD85 == 0 && o->hp < o->unkD7A) {
+    if (Caterpillar_IsRoomOwner(o) != 0 && o->def == 0 && o->unkD85 == 0 && o->hp < o->unkD7A) {
         o->unkD7A = o->hp - 0x4B0;
         if (o->unkD7A < 0) {
             o->unkD7A = 0;

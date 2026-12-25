@@ -1,70 +1,44 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* BOTH GAMES | libraries > sony > libdbc > libdbc.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libdbc/libdbc.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them; for File 2, two
+   #define lines give two messages File 2's names for them. Everything else of the file is a declaration here.
+   libdbc is the layer under the controller, rumble and memory card libraries. The controller ports are worked by a
+   driver (dbcman.irx), a program on the PlayStation 2's second processor (the IOP). Each function here sends the
+   driver a request (a message with a number saying what is wanted) and waits for the answer, which comes back in the
+   same memory. A "connection" (Sony's word: socket) is one open line to one device in one port.
+   The request numbers and records are in include/sdk/libdbc/libdbc_rpc.h. The words these comments use are explained
+   in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define D_004F85C8 cd_base
-#define D_004F85F0 cd_send_data2
-#define D_004F8618 cd_send_data3
-#define D_004F8640 sif_buffer
-#define D_004F88C0 sif_buffer2
-#define D_004F99C0 sif_buffer3
-#define D_004FBAC0 sif_dma_buf
-#define D_004FBB40 link_state_table
-#define D_004FBB80 sema_id
 #ifdef VERSION_F2
 #define D_00223600 D_0022A148
 #define D_00223620 D_0022A168
 #endif
 #include "sdk/libdbc/ee_kernel_types.h"
 #include "sdk/libdbc/sif_rpc_types.h"
-#define DBC_RPC_SIZE     0x280
+#include "sdk/libdbc/libdbc_rpc.h"
 
-typedef struct { void *f0; void *f4; void *f8; void *fC; void *f10; } DbcHdr;
+/* 1 once sceDbcInit has started the layer, 0 before (and after sceDbcEnd). */
+int dbc_started = 0;
 
-typedef struct {
-    DbcHdr h;
-    char name[16];
-    int ret;
-    int a;
-    int b;
-} DbcSock;
+extern SifRpcClientData cd_base;
 
-typedef struct { int x0, x4, x8, xC; unsigned char sdata[0x200]; unsigned char rdata[0x200]; int x410; } DbcSR;
+extern SifRpcClientData cd_send_data2;
 
-typedef struct { int x0, x4, x8; unsigned char data[0x200]; int x20C; } DbcSD;
+extern SifRpcClientData cd_send_data3;
 
-typedef struct { int x0, x4, x8; unsigned char data[0x1084]; } DbcSD2;
+extern int sif_buffer[];
 
-typedef struct { int x0, x4, x8; unsigned char data[0x2084]; } DbcSD3;
+extern DbcSendData2Request sif_buffer2;
 
-typedef struct { int x0, x4, x8; unsigned char data[0x200]; int x20C; } DbcRD;
+extern DbcSendData3Request sif_buffer3;
 
-typedef struct { unsigned char b[64]; } Blk64;
+extern DbcLinkState sif_dma_buf;
 
-int D_002122B8 = 0;
+extern DbcLinkState link_state_table;
 
-extern SifRpcClientData D_004F85C8;
-
-extern SifRpcClientData D_004F85F0;
-
-extern SifRpcClientData D_004F8618;
-
-extern int D_004F8640[];
-
-extern DbcSD2 D_004F88C0;
-
-extern DbcSD3 D_004F99C0;
-
-extern Blk64 D_004FBAC0;
-
-extern Blk64 D_004FBB40;
-
-extern int D_004FBB80;
+extern int sema_id;
 
 extern int DIntr(void);
 
@@ -82,238 +56,266 @@ int sceDbcSetWorkAddr(int addr);
 
 void DPRINT(const char *fmt, ...);
 
-/* Returns the dbcman.irx module version (major << 8 | minor).
+/* Asks the driver for its version; sceDbcInit checks it once at start-up. Out: the version as main number times 256
+   plus the minor number. A failed request is not checked.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcGetModVersion
 int sceDbcGetModVersion(void)  {
-    sceSifCallRpc(&D_004F85C8, 0x80001363, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0);
-    return D_004F8640[0];
+    sceSifCallRpc(&cd_base, DBC_RPC_GET_MOD_VERSION, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0);
+    return sif_buffer[0];
 }
 
-/* Shutdown: if initialised, clears the flag and deletes the semaphore (if valid); returns 1, else 0.
+/* Shuts the layer down. Out: 1 when shut down, 0 when it was not started.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcEnd
 int sceDbcEnd(void)  {
-    if (D_002122B8 == 0) return 0;
-    D_002122B8 = 0;
-    if (D_004FBB80 >= 0) DeleteSema(D_004FBB80);
+    if (dbc_started == 0) return 0;
+    dbc_started = 0;
+    /* Throw away the lock that keeps sends one at a time (sceDbcInit made it). */
+    if (sema_id >= 0) DeleteSema(sema_id);
     return 1;
 }
 
 const char D_00223580[] = "sceDbcSetWorkAddr: rpc error\n";
 
-/* Gives the controller library (libdbc, the layer under the pad library) the memory it shares with the IOP, the
-   console's second processor that the controllers are wired to. In: `addr`, the memory's address. Out: the IOP's
-   answer, or 0 when the request failed.
+/* Tells the driver where the shared "what is plugged in" state is; the driver keeps it up to date there. sceDbcInit
+   calls it once. In: `addr`, the memory. Out: the driver's answer, or 0 when the request failed.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcSetWorkAddr
 int sceDbcSetWorkAddr(int addr)  {
-    D_004F8640[1] = addr;
-    if (sceSifCallRpc(&D_004F85C8, 0x80001304, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
+    /* Word 1 of the request is the memory's address. */
+    sif_buffer[1] = addr;
+    if (sceSifCallRpc(&cd_base, DBC_RPC_SET_WORK_ADDR, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_00223580 /* "sceDbcSetWorkAddr: rpc error\n" */);
         return 0;
     }
-    return D_004F8640[0];
+    return sif_buffer[0];
 }
 
 const char D_002235A0[] = "sceDbcCreateSocket: rpc error\n";
 
-/* Opens a connection ("socket") to the device in one controller port, so the game can talk to that controller. In:
-   `s`, what kind of device and its name; `a`, `b`, the port and slot. Out: the connection's number, or 0 when the
-   library is not started or the request failed.
+/* Opens a connection to the device in one port: a controller (libpad2) or a memory card (libmc2).
+   In: `param`, which port, slot and kind of device, and a name; `buf0`, `buf1`, the two halves of memory where the
+   driver puts the device's readings. Out: the connection's number, or 0 when the layer is not started or the request
+   failed.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcCreateSocket
-int sceDbcCreateSocket(DbcSock *s, int a, int b)  {
+int sceDbcCreateSocket(const DbcSocketParam *param, void *buf0, void *buf1)  {
     int i;
-    DbcSock *p;
-    if (D_002122B8 == 0) return 0;
-    p = (DbcSock *)D_004F8640;
-    p->h.f0 = s->h.f0;
-    p->a = a;
-    p->h.f4 = s->h.f4;
-    p->b = b;
-    p->h.f8 = s->h.f8;
-    p->h.fC = s->h.fC;
-    p->h.f10 = s->h.f10;
-    for (i = 0; i < 16; i++) p->name[i] = s->name[i];
-    if (sceSifCallRpc(&D_004F85C8, 0x80001301, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
+    DbcCreateSocketRequest *p;
+    /* Step 1. The layer must be started. */
+    if (dbc_started == 0) return 0;
+    /* Step 2. Copy the choices, the two memory halves and the 16-letter name into the request. */
+    p = (DbcCreateSocketRequest *)sif_buffer;
+    p->param.flag = param->flag;
+    p->buf0 = buf0;
+    p->param.type = param->type;
+    p->buf1 = buf1;
+    p->param.port = param->port;
+    p->param.slot = param->slot;
+    p->param.number = param->number;
+    for (i = 0; i < 16; i++) p->param.name.c[i] = param->name.c[i];
+    /* Step 3. Send it and wait for the connection's number. */
+    if (sceSifCallRpc(&cd_base, DBC_RPC_CREATE_SOCKET, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_002235A0 /* "sceDbcCreateSocket: rpc error\n" */);
         return 0;
     }
-    return p->ret;
+    return p->socket;
 }
 
 const char D_002235C0[] = "sceDbcDeleteSocket: rpc error\n";
 
-/* Closes a connection to a controller port that sceDbcCreateSocket opened. In: `a`, the connection's number. Out:
-   the IOP's answer, or 0 on failure.
+/* Closes a connection. In: `socket`, the connection's number. Out: the driver's answer, or 0 when the layer is not
+   started or the request failed.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcDeleteSocket
-int sceDbcDeleteSocket(int a)  {
-    if (D_002122B8 == 0) return 0;
-    D_004F8640[0] = a;
-    if (sceSifCallRpc(&D_004F85C8, 0x80001302, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
+int sceDbcDeleteSocket(int socket)  {
+    if (dbc_started == 0) return 0;
+    /* Word 0 of the request is the connection; the answer comes back in word 1. */
+    sif_buffer[0] = socket;
+    if (sceSifCallRpc(&cd_base, DBC_RPC_DELETE_SOCKET, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_002235C0 /* "sceDbcDeleteSocket: rpc error\n" */);
         return 0;
     }
-    return D_004F8640[1];
+    return sif_buffer[1];
 }
 
 const char D_002235E0[] = "sceDbcGetDepNumber: rpc error\n";
 
-/* Asks which kind of device answered on a connection. It first takes a fresh copy of the state the IOP keeps up to
-   date, and refuses (-12) when nothing is connected there. In: `sock`, the connection's number. Out: the device's
-   number, -12 when not connected, 0 when the request failed.
+/* Asks which kind of device is on a connection (the driver's own number for it). In: `sock`, the connection. Out: the
+   number; -12 when nothing is plugged in there; 0 when the request failed.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcGetDepNumber
 int sceDbcGetDepNumber(int sock)  {
-    SyncDCache(&D_004FBAC0, (char *)&D_004FBAC0 + 0x80);
+    /* Step 1. Take a fresh copy of the shared "what is plugged in" state. SyncDCache makes the main processor see the
+       driver's newest writes to those 128 bytes; interruptions are off while the copy is taken, so nothing changes it
+       half way. */
+    SyncDCache(&sif_dma_buf, (char *)&sif_dma_buf + 0x80);
     DIntr();
-    D_004FBB40 = D_004FBAC0;
+    link_state_table = sif_dma_buf;
     EIntr();
-    if (((int *)&D_004FBB40)[sock] != 1) return -12;
-    D_004F8640[0] = sock;
-    if (sceSifCallRpc(&D_004F85C8, 0x80001303, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
+    /* Step 2. Nothing plugged in: say so without asking the driver. */
+    if (link_state_table.linked[sock] != DBC_LINK_CONNECTED) return -12;
+    /* Step 3. Ask the driver and wait. */
+    sif_buffer[0] = sock;
+    if (sceSifCallRpc(&cd_base, DBC_RPC_GET_DEP_NUMBER, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_002235E0 /* "sceDbcGetDepNumber: rpc error\n" */);
         return 0;
     }
-    return D_004F8640[1];
+    return sif_buffer[1];
 }
 
-/* Socket state: 1 if socket `sock` is connected, else 3.
+/* Says whether something is plugged in on a connection, from the shared state alone (no request). In: `sock`, the
+   connection. Out: 1 when plugged in, 3 when not.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcGetConnection
 int sceDbcGetConnection(int sock)  {
-    SyncDCache(&D_004FBAC0, (char *)&D_004FBAC0 + 0x80);
+    /* Take a fresh copy of the shared state, as sceDbcGetDepNumber does. */
+    SyncDCache(&sif_dma_buf, (char *)&sif_dma_buf + 0x80);
     DIntr();
-    D_004FBB40 = D_004FBAC0;
+    link_state_table = sif_dma_buf;
     EIntr();
-    return ((int *)&D_004FBB40)[sock] == 1 ? 1 : 3;
+    return link_state_table.linked[sock] == DBC_LINK_CONNECTED ? 1 : 3;
 }
 
 const char D_00223600[] = "sceDbcInitSocket: rpc error\n";
 
-/* Asks the IOP to set a controller connection up from scratch. In: `a`, the connection's number. Out: the IOP's
-   answer, or 0 on failure.
-   Games: Both games.
+/* Asks the driver to start a connection's device afresh. In: `socket`, the connection. Out: the driver's answer, or 0
+   when the request failed.
+   Games: Both games; File 2 also has its own copy in libdbc_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcInitSocket
-int sceDbcInitSocket(int a)  {
-    D_004F8640[0] = a;
-    if (sceSifCallRpc(&D_004F85C8, 0x80001315, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
+int sceDbcInitSocket(int socket)  {
+    /* Word 0 of the request is the connection; the answer comes back in word 1. */
+    sif_buffer[0] = socket;
+    if (sceSifCallRpc(&cd_base, DBC_RPC_INIT_SOCKET, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_00223600 /* "sceDbcInitSocket: rpc error\n" */);
         return 0;
     }
-    return D_004F8640[1];
+    return sif_buffer[1];
 }
 
 const char D_00223620[] = "sceDbcResetSocket: rpc error\n";
 
-/* Asks the IOP to reset a controller connection, as after a controller was pulled out and put back. In: `a`, the
-   connection's number. Out: the IOP's answer, or 0 on failure.
-   Games: Both games.
+/* Asks the driver to reset a connection, as after a device is pulled out and put back. In: `socket`, the connection.
+   Out: the driver's answer, or 0 when the request failed.
+   Games: Both games; File 2 also has its own copy in libdbc_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcResetSocket
-int sceDbcResetSocket(int a)  {
-    D_004F8640[0] = a;
-    if (sceSifCallRpc(&D_004F85C8, 0x80001316, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
+int sceDbcResetSocket(int socket)  {
+    /* Word 0 of the request is the connection; the answer comes back in word 1. */
+    sif_buffer[0] = socket;
+    if (sceSifCallRpc(&cd_base, DBC_RPC_RESET_SOCKET, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_00223620 /* "sceDbcResetSocket: rpc error\n" */);
         return 0;
     }
-    return D_004F8640[1];
+    return sif_buffer[1];
 }
 
-/* sceDbcGetDeviceStatus (by its message) */
 const char D_00223640[] = "sceDbcGetDeviceStatus: rpc error\n";
 
-/* Asks the IOP for the state of the device on a connection (plugged in, being set up, ready). In: `a`, the
-   connection's number. Out: the state, or 0 on failure.
-   Games: Both games.
+/* Asks the driver for the state of the device on a connection (the driver's own number for it). In: `socket`, the
+   connection. Out: the state, or 0 when the request failed.
+   Games: Both games; File 2 also has its own copy in libdbc_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcGetDeviceStatus
-int sceDbcGetDeviceStatus(int a)  {
-    D_004F8640[0] = a;
-    if (sceSifCallRpc(&D_004F85C8, 0x80001317, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
+int sceDbcGetDeviceStatus(int socket)  {
+    /* Word 0 of the request is the connection; the answer comes back in word 1. */
+    sif_buffer[0] = socket;
+    if (sceSifCallRpc(&cd_base, DBC_RPC_GET_DEV_STATUS, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_00223640 /* "sceDbcGetDeviceStatus: rpc error\n" */);
         return 0;
     }
-    return D_004F8640[1];
+    return sif_buffer[1];
 }
 
-/* RPC 0x1D; reuses the GetDeviceStatus error message. */
-
+/* Asks the driver for the connection already open on a given port and slot. The memory card library uses it to share
+   a port the controller library opened. In: `p`, only its port and slot are read. Out: the connection's number, or -1
+   when the request failed (the failure message is sceDbcGetDeviceStatus's, shared).
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcSearchPortSpecific
-int sceDbcSearchPortSpecific(int *p)  {
-    D_004F8640[2] = 2;
-    D_004F8640[4] = p[2];
-    D_004F8640[5] = p[3];
-    if (sceSifCallRpc(&D_004F85C8, 0x8000131D, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
+int sceDbcSearchPortSpecific(const DbcSocketParam *p)  {
+    /* Word 2 of the request is 2, likely the memory card kind (DBC_TYPE_MEMCARD; the driver's side is not
+       decompiled); words 4 and 5 are the port and slot. */
+    sif_buffer[2] = 2;
+    sif_buffer[4] = p->port;
+    sif_buffer[5] = p->slot;
+    if (sceSifCallRpc(&cd_base, DBC_RPC_SEARCH_PORT, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_00223640 /* "sceDbcGetDeviceStatus: rpc error\n" */);
         return -1;
     }
-    return D_004F8640[1];
+    return sif_buffer[1];
 }
 
 const char D_00223668[] = "sceDbcSRData: rpc error\n";
 
-/* Sends bytes to a controller and gets its reply in one go. In: `a`, `b`, the connection and command; `slen` and
-   `sdata`, how many bytes to send and the bytes; `rlen` and `rdata`, how many to expect and where to put them. Out:
-   the result from the IOP (below 0 is an error, and then nothing is copied back), or 0 when the request failed.
+/* Sends bytes to a device and gets its reply in one go, such as a command to a controller and its answer.
+   In: `socket`, `cmd`, the connection and the command; `slen`, `sdata`, how many bytes to send and the bytes; `rlen`,
+   `rdata`, how many to expect and where to put them. Out: the driver's result (negative is an error, and then nothing
+   is copied back), or 0 when the request failed.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcSRData
-int sceDbcSRData(int a, int b, int *slen, unsigned char *sdata, int *rlen, unsigned char *rdata)  {
-    DbcSR *p = (DbcSR *)D_004F8640;
+int sceDbcSRData(int socket, int cmd, int *slen, unsigned char *sdata, int *rlen, unsigned char *rdata)  {
+    DbcSRDataRequest *p = (DbcSRDataRequest *)sif_buffer;
     int i;
-    p->x0 = a;
-    p->x4 = b;
-    p->x8 = *slen;
-    p->xC = *rlen;
-    for (i = 0; i < *slen; i++) p->sdata[i] = sdata[i];
-    if (sceSifCallRpc(&D_004F85C8, 0x80001318, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
+    /* Step 1. Build the request and copy in the bytes to send. */
+    p->socket = socket;
+    p->cmd = cmd;
+    p->sendLen = *slen;
+    p->recvLen = *rlen;
+    for (i = 0; i < *slen; i++) p->sendData[i] = sdata[i];
+    /* Step 2. Send it and wait. */
+    if (sceSifCallRpc(&cd_base, DBC_RPC_SR_DATA, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_00223668 /* "sceDbcSRData: rpc error\n" */);
         return 0;
     }
-    if (p->x410 >= 0) {
-        *slen = p->x8;
-        *rlen = p->xC;
-        for (i = 0; i < p->xC; i++) rdata[i] = p->rdata[i];
+    /* Step 3. On success copy back the true lengths and the reply. */
+    if (p->result >= 0) {
+        *slen = p->sendLen;
+        *rlen = p->recvLen;
+        for (i = 0; i < p->recvLen; i++) rdata[i] = p->recvData[i];
     }
-    return p->x410;
+    return p->result;
 }
 
 const char D_00223688[] = "sceDbcSendData: rpc error\n";
 
-/* Sends bytes to a controller, for example to switch its rumble motors. It takes the library's lock so only one send
-   runs at a time. In: `a`, `b`, the connection and command; `len`, how many bytes (changed to how many went); `in`,
-   the bytes. Out: the IOP's result, or 0 when the request failed.
+/* Sends bytes to a device and waits until the driver has them. In: `socket`, `cmd`, the connection and the command;
+   `len`, how many bytes (changed to how many went); `in`, the bytes. Out: the driver's result, or 0 when the request
+   failed.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcSendData
-int sceDbcSendData(int a, int b, int *len, unsigned char *in)  {
-    DbcSD *p;
+int sceDbcSendData(int socket, int cmd, int *len, unsigned char *in)  {
+    DbcDataRequest *p;
     int i;
-    WaitSema(D_004FBB80);
-    p = (DbcSD *)D_004F8640;
-    p->x0 = a;
-    p->x4 = b;
-    p->x8 = *len;
+    /* Step 1. Take the layer's lock, so sends go one at a time. */
+    WaitSema(sema_id);
+    /* Step 2. Build the request and copy in the bytes. */
+    p = (DbcDataRequest *)sif_buffer;
+    p->socket = socket;
+    p->cmd = cmd;
+    p->len = *len;
     for (i = 0; i < *len; i++) p->data[i] = in[i];
-    if (sceSifCallRpc(&D_004F85C8, 0x80001319, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
+    /* Step 3. Send it and wait. On failure let go of the lock. */
+    if (sceSifCallRpc(&cd_base, DBC_RPC_SEND_DATA, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_00223688 /* "sceDbcSendData: rpc error\n" */);
-        SignalSema(D_004FBB80);
+        SignalSema(sema_id);
         return 0;
     }
-    if (p->x20C >= 0) *len = p->x8;
-    SignalSema(D_004FBB80);
-    return p->x20C;
+    /* Step 4. Report how many went and let go of the lock. */
+    if (p->result >= 0) *len = p->len;
+    SignalSema(sema_id);
+    return p->result;
 }
 
 const char D_002236A8[] = "libdbc: SendData2 data length too long [%d]\n";
@@ -322,36 +324,40 @@ const char D_002236D8[] = "dbcman : SendData2 BUSY\n";
 
 const char D_002236F8[] = "sceDbcSendData2: rpc error\n";
 
-/* Sends a larger block of bytes (up to 4,224) to a controller without waiting for it to finish. In: as
-   sceDbcSendData. Out: 1 when the send was started; 0 when the block is too long, an earlier send is still going, or
-   the request failed.
+/* Sends a larger block of bytes (up to 4,224, DBC_SEND2_MAX) to a device without waiting for it to finish. The rumble
+   library (libvib) sends its motor settings this way. In: as sceDbcSendData. Out: 1 when the send was started; 0 when
+   the block is too long, an earlier send of this kind is still going, or the request failed.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcSendData2
-int sceDbcSendData2(int a, int b, int *len, unsigned char *in)  {
-    DbcSD2 *p;
+int sceDbcSendData2(int socket, int cmd, int *len, unsigned char *in)  {
+    DbcSendData2Request *p;
     int i;
-    if (*len > 0x1080) {
+    /* Step 1. Refuse a block that is too long. */
+    if (*len > DBC_SEND2_MAX) {
         DPRINT(D_002236A8 /* "libdbc: SendData2 data length too long [%d]\n" */, *len);
         return 0;
     }
-    WaitSema(D_004FBB80);
-    p = &D_004F88C0;
-    p->x0 = a;
-    p->x4 = b;
-    p->x8 = *len;
+    /* Step 2. Take the lock and build the request in this kind's own memory. */
+    WaitSema(sema_id);
+    p = &sif_buffer2;
+    p->socket = socket;
+    p->cmd = cmd;
+    p->len = *len;
     for (i = 0; i < *len; i++) p->data[i] = in[i];
-    if (sceSifCheckStatRpc(&D_004F85F0) == 1) {
+    /* Step 3. An earlier send of this kind still going: give up. */
+    if (sceSifCheckStatRpc(&cd_send_data2) == 1) {
         DPRINT(D_002236D8 /* "dbcman : SendData2 BUSY\n" */);
-        SignalSema(D_004FBB80);
+        SignalSema(sema_id);
         return 0;
     }
-    if (sceSifCallRpc(&D_004F85F0, 0x8000131B, 1, &D_004F88C0, 0x1090, &D_004F88C0, 0x1090, 0, 0) < 0) {
+    /* Step 4. Send the whole request (mode 1: without waiting), and let go of the lock. */
+    if (sceSifCallRpc(&cd_send_data2, DBC_RPC_SEND_DATA2, 1, &sif_buffer2, sizeof(sif_buffer2), &sif_buffer2, sizeof(sif_buffer2), 0, 0) < 0) {
         DPRINT(D_002236F8 /* "sceDbcSendData2: rpc error\n" */);
-        SignalSema(D_004FBB80);
+        SignalSema(sema_id);
         return 0;
     }
-    SignalSema(D_004FBB80);
+    SignalSema(sema_id);
     return 1;
 }
 
@@ -359,63 +365,70 @@ const char D_00223718[] = "libdbc: SendData3 data length too long\n";
 
 const char D_00223740[] = "dbcman : SendData3 BUSY\n";
 
-/* The same as sceDbcSendData2 for blocks up to 8,320 bytes, and it calls `endf` when the send is done. Out: 1 when
-   started, 0 when not.
+/* Sends a block of up to 8,320 bytes (DBC_SEND3_MAX) to a device without waiting, and calls a function when it is
+   done. The memory card library sends card data this way. In: as sceDbcSendData, and `endf`, the function. Out: 1
+   when started; 0 when the block is too long, an earlier send of this kind is still going, or the request failed.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcSendData3
-int sceDbcSendData3(int a, int b, int *len, unsigned char *in, void *endf)  {
-    DbcSD3 *p;
+int sceDbcSendData3(int socket, int cmd, int *len, unsigned char *in, void *endf)  {
+    DbcSendData3Request *p;
     int i;
-    if (*len > 0x2080) {
+    /* Step 1. Refuse a block that is too long. */
+    if (*len > DBC_SEND3_MAX) {
         DPRINT(D_00223718 /* "libdbc: SendData3 data length too long\n" */);
         return 0;
     }
-    WaitSema(D_004FBB80);
-    p = &D_004F99C0;
-    p->x0 = a;
-    p->x4 = b;
-    p->x8 = *len;
+    /* Step 2. Take the lock and build the request in this kind's own memory. */
+    WaitSema(sema_id);
+    p = &sif_buffer3;
+    p->socket = socket;
+    p->cmd = cmd;
+    p->len = *len;
     for (i = 0; i < *len; i++) p->data[i] = in[i];
-    if (sceSifCheckStatRpc(&D_004F8618) == 1) {
+    /* Step 3. An earlier send of this kind still going: give up. */
+    if (sceSifCheckStatRpc(&cd_send_data3) == 1) {
         DPRINT(D_00223740 /* "dbcman : SendData3 BUSY\n" */);
-        SignalSema(D_004FBB80);
+        SignalSema(sema_id);
         return 0;
     }
-    if (sceSifCallRpc(&D_004F8618, 0x8000131C, 1, &D_004F99C0, 0x2090, &D_004F99C0, 0x2090, endf, 0) < 0) {
-        SignalSema(D_004FBB80);
+    /* Step 4. Send the whole request without waiting; `endf` runs when it is done. Let go of the lock. */
+    if (sceSifCallRpc(&cd_send_data3, DBC_RPC_SEND_DATA3, 1, &sif_buffer3, sizeof(sif_buffer3), &sif_buffer3, sizeof(sif_buffer3), endf, 0) < 0) {
+        SignalSema(sema_id);
         return 0;
     }
-    SignalSema(D_004FBB80);
+    SignalSema(sema_id);
     return 1;
 }
 
 const char D_00223760[] = "sceDbcReceiveData: rpc error\n";
 
-/* Reads bytes from a controller, for example which buttons are held. In: `a`, `b`, the connection and command;
-   `len`, how many bytes to ask for (changed to how many came); `out`, where to put them. Out: the IOP's result
-   (below 0 is an error), or 0 when the request failed.
+/* Reads bytes from a device, such as the rumble motors a controller has (sceVibGetProfile). In: `socket`, `cmd`, the
+   connection and the command; `len`, how many bytes to ask for (changed to how many came); `out`, where to put them.
+   Out: the driver's result (negative is an error), or 0 when the request failed.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcReceiveData
-int sceDbcReceiveData(int a, int b, int *len, unsigned char *out)  {
-    DbcRD *p = (DbcRD *)D_004F8640;
+int sceDbcReceiveData(int socket, int cmd, int *len, unsigned char *out)  {
+    DbcDataRequest *p = (DbcDataRequest *)sif_buffer;
     int i;
-    p->x0 = a;
-    p->x4 = b;
-    p->x8 = *len;
-    if (sceSifCallRpc(&D_004F85C8, 0x8000131A, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
+    /* Step 1. Build the request, send it and wait. */
+    p->socket = socket;
+    p->cmd = cmd;
+    p->len = *len;
+    if (sceSifCallRpc(&cd_base, DBC_RPC_RECEIVE_DATA, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_00223760 /* "sceDbcReceiveData: rpc error\n" */);
         return 0;
     }
-    if (p->x20C >= 0) {
-        *len = p->x8;
-        for (i = 0; i < p->x8; i++) out[i] = p->data[i];
+    /* Step 2. On success copy the bytes out. */
+    if (p->result >= 0) {
+        *len = p->len;
+        for (i = 0; i < p->len; i++) out[i] = p->data[i];
     }
-    return p->x20C;
+    return p->result;
 }
 
-/* Debug printf, compiled out in retail.
+/* Would print a message for the game's makers. In the finished library it is empty, so it does nothing.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c DPRINT

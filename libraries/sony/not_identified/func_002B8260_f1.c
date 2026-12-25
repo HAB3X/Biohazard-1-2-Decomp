@@ -1,17 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > sony > not identified > func_002B8260_f1.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B8260.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_002BB2D0 delegate_libmc2_single_cluster_read_through_bulk_cache
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 typedef struct { unsigned short mode; char pad[0x3E]; char name[0x20]; char rest[0x1A0]; } MC2Dirent;
-extern char D_00223430[];
-extern char D_00223438[];
+extern char D_00223430[]; /* the text "." */
+extern char D_00223438[]; /* the text ".." */
 extern int strcmp(const char *, const char *);
 extern unsigned int strlen(const char *);
-extern int func_002BB2D0(int, void *, int, int);
+extern int delegate_libmc2_single_cluster_read_through_bulk_cache(int, void *, int, int);
 extern int _sceMcFatGetNextClust(int, int, int *);
 
 #ifdef NON_MATCHING /* _SearchEntry: 47 words off (159 of 160): without the do while (0) round the whole body the
@@ -26,9 +25,18 @@ extern int _sceMcFatGetNextClust(int, int, int *);
    what Sony wrote there, and a loop that only wraps a return is a trick unless a real macro is shown. Ten more
    plain forms tried here (a result variable, the chain's end as a break / a do-while test / the loop's own test,
    both returns inside the loop after a continue, one tail on a condition): 14 to 58 words by aligned count; levels
-   and pass switches: no gain. docs/KNOWN_GAPS.md. */
-/* Looks for a name among the n entries of a directory that starts at cluster cl; *out gets the entry, *pos its
-   place.
+   and pass switches: no gain. docs/KNOWN_GAPS.md. 
+In plain words: the draft below does not yet rebuild the game's exact bytes, so the game's own compiled copy is
+   used meanwhile. The rest of this note is for programmers. */
+/* Looks for a name in one folder of a memory card, reading the folder a block (1,024 bytes, two entries) at a time.
+   The card library uses it to find a save or folder by name. The folder's first block must start with its "." (this
+   folder) and ".." (the folder above) entries; otherwise the folder counts as damaged. An entry whose mode has bit
+   0x8000 set is in use.
+   In: `idx`, the card; `out`, where to put the entry found; `pos`, where to put its place in the folder; `name`; `cl`,
+   the folder's first block; `n`, how many entries the folder has.
+   Out: 0 when found. 0x81010002 when it is not there. 0x81019002 when the folder is damaged. 0x8101006F on a card
+   error.
+   Name: from Syphon Filter's decomp.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B8260.c _SearchEntry
@@ -39,9 +47,11 @@ int _SearchEntry(int idx, MC2Dirent *out, int *pos, char *name, int cl, int n) {
     int k = 0;
     MC2Dirent *e;
     int i;
+    /* Read the folder block by block. */
     for (;;) {
-        if (!func_002BB2D0(idx, buf, cl, 1)) return 0x8101006F;
+        if (!delegate_libmc2_single_cluster_read_through_bulk_cache(idx, buf, cl, 1)) return 0x8101006F;
         e = buf;
+        /* The first block: check its "." and ".." entries, then search it from the start. */
         if (first) {
             first = 0;
             if (strlen(e->name) >= 0x20) break;
@@ -62,6 +72,7 @@ int _SearchEntry(int idx, MC2Dirent *out, int *pos, char *name, int cl, int n) {
             }
             if (n > 0) n--;
         }
+        /* Follow the chain to the next block: -1 is its end; & 0x7FFFFFFF takes off the "in use" mark. */
         cl = _sceMcFatGetNextClust(idx, cl, &err);
         if (err) return err;
         if (cl == -1) return 0x81010002;

@@ -1,7 +1,10 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | game > not sorted yet > character_common_work.c */
-/* Work every character does, not only the scissortail: the collision sphere, looking for enemies in view, moving by the
-   velocity, the matrix, the item in hand and picking what to aim at. */
+/* Work every character does (players, NPCs, and enemies that share it, such as the scissortail): the collision
+   sphere, the hit list, looking for enemies in view, moving by the velocity, the world matrix, the item in hand,
+   which way another faces, and picking what to aim at.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -40,9 +43,12 @@ s32 apply_item_use_result(DrawObjFull *o, u8 item);
 s8 ItemSlot_CanUseByTypeFlag(u8 item, DrawObjFull *o);
 s32 Char_PickAimTarget(DrawObjFull *o);
 
-/* Keeps last frame's collision sphere (0x1AC), then moves it towards the one it is changing to (0xCB8) over the frames
-   left in 0xCB2.
-   Both games. */
+/* Keeps last frame's collision sphere (0x1AC) and, while a change is under way, moves the sphere one step toward the
+   new one (0xCB8) each frame for the frames left in 0xCB2; on the last frame it takes the new sphere whole.
+   Players_Update and Npcs_RunFrame call it every frame for each player and NPC.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Char_StepCollSphere(DrawObjFull *o) {
     *(F32x4 *)o->unk1BC = *(F32x4 *)o->unk1AC;
     if (o->unkCB1[1] == 0) {
@@ -57,9 +63,12 @@ void Char_StepCollSphere(DrawObjFull *o) {
     *(F32x4 *)o->unk1AC = *(F32x4 *)(u32)o->unkCB8;
 }
 
-/* Queues the character for this frame's later work, unless bit 2 of 0x54A or the game state's unk28 says not: request
-   (1, 0) for an NPC or, online, another player, else (1, 3).
-   Both games. */
+/* Puts a player or NPC on this frame's hit list (register_hit_entry, group 1): an NPC, or online another player,
+   with tag 0; our own player with tag 3. It does nothing while a message scene plays (gGame.msgPlaying) or when move
+   flag 4 says not. Players_Update and Npcs_RunFrame call it every frame.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void Actor_QueueTagged(Actor *o) {
     if (gGame.msgPlaying != 1 && !(o->moveFlags & 4)) {
         if (is_session_offline() == 0 && o->type == ACTOR_TYPE_PLAYER && o->kind != gGame.playerNo) {
@@ -74,10 +83,15 @@ void Actor_QueueTagged(Actor *o) {
 
 /* NOT USED BY FILE 2: its own is not finished yet. */
 #ifdef NON_MATCHING   /* 202 instructions against 209, 170 differ: registers, and where the loop is set up */
-/* The nth enemy in o's view, nearest first, or NULL. It has to be up and about (0xC94 bit 0 clear), within range, at
-   most 300 above and 100 below, in sight, and within half of fov of o's heading: by the direction kept in the
-   relation tables, or with mode 1 by the line from o's bone 11 to the bone others look at.
-   File 1 only. */
+/* Finds the nth enemy a character can see, nearest first, or NULL. The enemy must be up and about (enemy flag 1
+   clear), within range (game units), at most 300 game units above and 100 below, not hidden, and within half of fov
+   of the character's heading (0x10000 a full turn): by the direction kept in the relation tables, or with mode 1 by
+   the line from the character's bone 11 to the bone others look at. Char_UpdateHeadLook and Player_SetStickButtons
+   call it.
+   Name: worked out from what it does.
+   How the games differ: File 2 has its own copy, not yet written as C.
+   Games: File 1 only.
+   Versions: Japanese. */
 Thing *Char_FindEnemyInView(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range) {
     Vec3 eye;
     Vec3 to;
@@ -107,7 +121,7 @@ Thing *Char_FindEnemyInView(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range
             continue;
         }
         if (mode != 1) {
-            if (!(flAbs((s16)(rel[list[i]].angle - o->unk92)) <= flAbs(half))) {
+            if (!(flAbs((s16)(rel[list[i]].angle - o->rot[1])) <= flAbs(half))) {
                 continue;
             }
         } else {
@@ -117,7 +131,7 @@ Thing *Char_FindEnemyInView(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range
             } else {
                 to = *(Vec3 *)t->pos;
             }
-            if (!(flAbs((s16)((s16)Geom_HeadingTo(&eye.x, &to.x) - o->unk92)) <= flAbs(half))) {
+            if (!(flAbs((s16)((s16)Geom_HeadingTo(&eye.x, &to.x) - o->rot[1])) <= flAbs(half))) {
                 continue;
             }
         }
@@ -130,17 +144,19 @@ Thing *Char_FindEnemyInView(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range
 }
 #endif
 
-/* Moves a character by its velocity (0x4E4, in its own frame): turned by its angles, by its x and z scale unless bit 3
-   of 0x54A says not, and times its speed factor. */
-/* likely: Char_ApplyVelocity (high; it only does what the line above says)
-   Both games. */
+/* Moves a character by its velocity (0x4E4, game units a frame in its own frame): turned by its angles, scaled by
+   its width and depth unless move flag 8 says not (the flag is cleared after), and times its speed factor. Many
+   enemy and character updates call it every frame (AlphaHunter_Update, Moth_Update and others).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void Char_RotatedDisplacement(DrawObjFull *o) {
     f32 v[4];
     f32 m[16];
     f32 s[16];
 
     flmatInit(m);
-    Mtx_SetAngles(o->unk90, o->unk92, o->unk94, (Mat44 *)m);
+    Mtx_SetAngles(o->unk90, o->rot[1], o->unk94, (Mat44 *)m);
     if (!(o->moveFlags & 8)) {
         flmatMakeScale(s, o->scale[0], 1.0f, o->scale[2]);
         flmatMul2(m, s);
@@ -155,23 +171,27 @@ void Char_RotatedDisplacement(DrawObjFull *o) {
     o->pos[2] += v[2];
 }
 
-/* The character's world matrix (at 0x50) from its angles and position, its facing (0xA8), and
-   the frame's pushes (0xD8 in its own frame, 0xE4 in the world's) applied.
-   Both games. */
+/* Builds a character's world matrix (0x50) from its angles and position and its facing direction (0xA8), after it
+   adds this frame's pushes (0xD8 in its own frame, 0xE4 in the world's) to its position and clears them; then it
+   tilts it to the ground (Char_TiltToGround). Enemy_UpdateAll, ScriptedEnemy_Update and the player updates call it
+   every frame.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Char_UpdateMatrix(DrawObjFull *o) {
     f32 d[4];
     f32 z[4];
     f32 r[16];
-    f32 *m = (f32 *)((u8 *)o + 0x50);
+    f32 *m = o->mtx;
 
     flmatInit(m);
     flmatInit(r);
-    Mtx_SetAngles(0, o->unk92, 0, (Mat44 *)r);
+    Mtx_SetAngles(0, o->rot[1], 0, (Mat44 *)r);
     z[2] = 1.0f;
     z[0] = 0.0f;
     z[1] = 0.0f;
     flvecApplyMat33((f32 *)&o->unkA8, z, r);
-    Mtx_RotAngles(o->unk90, o->unk92, o->unk94, m);
+    Mtx_RotAngles(o->unk90, o->rot[1], o->unk94, m);
     flvecApplyMat33(d, o->pushLocal, m);
     o->pos[0] += d[0] + o->pushWorld[0];
     o->pos[1] += d[1] + o->pushWorld[1];
@@ -188,8 +208,13 @@ void Char_UpdateMatrix(DrawObjFull *o) {
     m[14] = o->pos[2];
 }
 
-/* Uses the item in hand, as bit 31 of status asked.
-   File 1 only. */
+/* Uses the item in hand when status bit 31 asks (the bit is cleared first). Our own player uses it when
+   apply_item_use_result allows; an NPC first asks whether it may (ItemSlot_CanUseByTypeFlag: 0 plays a refusal
+   sound, 1 needs apply_item_use_result too). The use itself is func_0062CF10. Players_AfterUpdate and
+   Actors_UpdateInOurRoom call it every frame.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Char_UpdateHeldItem(DrawObjFull *o) {
     u8 item = o->handItem;
 
@@ -218,22 +243,30 @@ void Char_UpdateHeldItem(DrawObjFull *o) {
     }
 }
 
-/* Whether p's heading (how 0) or the direction to p (how 1) is within 90 degrees of o's heading.
-   Both games. */
+/* Answers 1 when, with how 0, p faces within a quarter turn (0x4000; 0x10000 a full turn) of o's heading, or with
+   how 1, the direction from o to p is within a quarter turn of o's heading; else 0. The grab steps call it
+   (Char_HeldByZombie, Char_HeldByDog, Char_HeldByLeechman, Char_StepSideDrop and others).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Char_IsInFrontOf(DrawObjFull *o, DrawObjFull *p, s8 how) {
     s16 ang[4];
 
     switch (how) {
     case 0:
-        return (u16)(s16)(p->unk92 - o->unk92 + 0x4000) < 0x8001;
+        return (u16)(s16)(p->rot[1] - o->rot[1] + 0x4000) < 0x8001;
     case 1:
         get_angles_between_characters(o, p, ang);
-        return (u16)(ang[1] - o->unk92 + 0x4000) < 0x8001;
+        return (u16)(ang[1] - o->rot[1] + 0x4000) < 0x8001;
     }
 }
 
-/* Our own player puts the item in hand away: it is remembered in unkC7F, and item event 0x20 (unkD92) is raised.
-   File 1 only. */
+/* For our own player only: records the item in hand as the item in use (useItem, with the player's number in itemA)
+   and raises item event 0x20. The fire steps (Char_StepFire, Char_StepBurstFire, Char_StepStyleShot,
+   Char_StepShotFollowUp), Char_TakePendingHit and motion events (MotEvent_Effect) call it.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Player_PutAwayHandItem(DrawObjFull *o) {
     if (o->type == ACTOR_TYPE_PLAYER && o->kind == gGame.playerNo) {
         o->useItem = o->handItem;
@@ -246,9 +279,14 @@ void Player_PutAwayHandItem(DrawObjFull *o) {
 u8 *func_0063A6B0(DrawObjFull *o, s32 kind, f32 range);
 ActorF2 *Char_PickEnemyInReach(ActorF2 *o, f32 range);
 
-/* Picks what to aim at: the nearest enemy within the weapon's range (its byte 0xA, times 100). For items 0xF to 0x12
-   and 0x135 File 2 looks its own way, and keeps the target's kind with bit 7 set (0xFF: none).
-   File 2 only. */
+/* Picks what a character aims at: the nearest enemy within its weapon's range (the weapon table's byte 0xA times 100
+   game units). Answers the target, or 0 for none. Char_StepReadyWeapon, the aim checks and Npc_WayFireRepeatedly
+   call it when a gun is raised.
+   Name: worked out from what it does.
+   How the games differ: this is File 2's copy: for items 0xF to 0x12 and 0x135 it looks with func_0063A6B0 instead
+   and keeps the target's kind with bit 7 set (0xFF: none). File 1's copy is the one below.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Char_PickAimTarget(DrawObjFull *o) {
     u8 *t;
 
@@ -271,8 +309,11 @@ s32 Char_PickAimTarget(DrawObjFull *o) {
     return (s32)Char_PickEnemyInReach((ActorF2 *)o, 100.0f * gWeapons[(u16)o->weaponKind].unk6[4]);
 }
 #else
-/* Picks what to aim at: the nearest enemy within the weapon's range (its byte 0xA, times 100).
-   File 1 only. */
+/* File 1's copy of Char_PickAimTarget (File 2's is above): the nearest enemy within the weapon's range, by
+   Char_FindAimTarget.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Char_PickAimTarget(DrawObjFull *o) {
     return Char_FindAimTarget(o, 100.0f * gWeapons[(u16)o->weaponKind].unk6[4]);
 }

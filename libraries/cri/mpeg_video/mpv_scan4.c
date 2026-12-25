@@ -2,6 +2,9 @@
 /* BOTH GAMES | libraries > cri > mpeg video > mpv_scan4.c */
 /* CRI MPV movie decoder: setting up its work area.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpv.c.
+   Words used here: a header is the short description in front of each part of a movie (the whole movie, a group of
+   pictures, one picture); the picture decoder (MPV) unpacks a movie's pictures.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/mpv_ob.h" /* Outbreak's layout */
 #include "cri/mps.h"
@@ -10,8 +13,11 @@ extern int mpv_default_cond[MPV_COND_MAX];
 extern MpvLib mpv_lib;
 void mpvlib_AllocLc(void *p, int size);
 
-/* Clears the work area and divides it into the handles, the tables and the shared buffers, and sets the default
-   conditions.
+/* Lays out the picture decoder library's work memory, starting at the first memory place from `work` that is a
+   multiple of 64: the decoder records (992 bytes each), then the tables (0x1520 bytes, 5,408), then the shared work
+   areas. It also sets the default settings. Runs once at start-up, from MPV_Init. In: `nhn`, how many decoders;
+   `work`.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpvlib_InitWork
@@ -32,7 +38,10 @@ void mpvlib_InitWork(int nhn, char *work) {
     mpv_lib.hn = (MpvHn *)base;
 }
 
-/* Sets a picture's attributes to their values before any header has been read.
+/* Puts a picture-details record back to the values it has before any header is read: sizes and counts 0, "whole
+   frame", the usual colour layout, the three display marks unknown (-1), and two spare values (rsv, not known yet)
+   set to 1. Runs from mpvlib_InitHn, when the game makes its movie player.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 void mpv_ResetPicInf(M2vPicAtr *inf) {

@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00B9F450.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: asn1_GetSequence.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00B9F450.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef struct asn1_ctx_st {
     unsigned char *p;
@@ -20,6 +21,10 @@ typedef struct asn1_ctx_st {
 
 extern int ASN1_get_object(unsigned char **pp, long *plength, int *ptag, int *pclass, long omax);
 
+/* Begins the reading of a sequence: reads its head, checks the kind, and works out how much is inside. Out: 1, or 0
+   with the fault recorded.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9F450.c func_00B9F450
 int asn1_GetSequence(ASN1_CTX *c, long *length) {
     unsigned char *q;

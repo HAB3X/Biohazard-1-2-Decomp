@@ -1,14 +1,19 @@
 // cc: ee-gcc2.96 -O2 -G0 -g3
 /* FILE 2 ONLY | libraries > cri > system > UTY_MulDivRound_f2.c */
 /* CRI utilities: a multiplication and a division, rounded.
-   From a matched decomp.me scratch (decomp.me/scratch/IeX9K). */
+   From a matched decomp.me scratch (decomp.me/scratch/IeX9K).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef int Sint32;
 typedef double Float64;
 
 Float64 floor(Float64);
 
-/* value * factor / divident, rounded to the nearest; the largest or smallest number, by sign, when divident is 0.
+/* Works out `value` times `factor` divided by `divident` (the code's spelling of "divisor"), rounded to the nearest
+   whole number. Dividing by 0 gives the largest or the smallest number there is, by the sign the answer would have.
+   Name: CRI's, from Monster Hunter's symbol list. The movie decoder uses it while a movie plays, to turn its time
+   stamps into time codes (sfmpv_Pts2Tc, sfmpv_ReformTc).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME IeX9K.c UTY_MulDivRound

@@ -10,6 +10,7 @@
  * software is freely granted, provided that this notice
  * is preserved.
  * ====================================================
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "libc/math_2.h"
@@ -44,7 +45,10 @@ static const double aT[] = {
 };
 static const double one = 1.0, huge = 1.0e300;
 
-/* Works out the arc tangent of a double-precision number: the angle whose slope is that number.
+/* Works out the arc tangent of a double-precision number: the angle whose slope is that number (the C library's atan).
+   In: `x`. Out: the angle in radians, between minus and plus a quarter turn.
+   Name: the C library's own name (newlib's, from Sun's fdlibm). Who calls it: no C in the tree yet; parts of the
+   game still in assembly may.
    Games: Both games.
    Versions: Japanese. */
 double atan(double x)
@@ -53,8 +57,11 @@ double atan(double x)
     int ix, hx, id;
     unsigned lx;
 
+    /* Step 1. Read the stored bits. */
     GET_HIGH_WORD(hx, x);
     ix = hx & 0x7fffffff;
+    /* A huge number (from 0x44100000, 2 to the power 66): the answer is a quarter turn, with the number's sign. "Not
+       a number" stays so. */
     if (ix >= 0x44100000) {
         GET_LOW_WORD(lx, x);
         if (ix > 0x7ff00000 || (ix == 0x7ff00000 && (lx != 0)))
@@ -64,6 +71,8 @@ double atan(double x)
         else
             return -atanhi[3] - atanlo[3];
     }
+    /* A small number (under 0x3fdc0000, 0.4375) needs no reduction; a tiny one (under 0x3e200000, 2 to the power
+       -29) is its own answer. */
     if (ix < 0x3fdc0000) {
         if (ix < 0x3e200000) {
             if (huge + x > one)
@@ -71,6 +80,9 @@ double atan(double x)
         }
         id = -1;
     } else {
+        /* Step 2. Otherwise reduce: the range is cut into four bands (below 0.6875, below 1.1875, below 2.4375, and
+           above: 0x3fe60000, 0x3ff30000, 0x40038000), and in each the number is changed to a small one whose arc
+           tangent differs from the answer by a known angle. */
         x = fabs(x);
         if (ix < 0x3ff30000) {
             if (ix < 0x3fe60000) {
@@ -90,10 +102,12 @@ double atan(double x)
             }
         }
     }
+    /* Step 3. A series in the small number. */
     z = x * x;
     w = z * z;
     s1 = z * (aT[0] + w * (aT[2] + w * (aT[4] + w * (aT[6] + w * (aT[8] + w * aT[10])))));
     s2 = w * (aT[1] + w * (aT[3] + w * (aT[5] + w * (aT[7] + w * aT[9]))));
+    /* Step 4. Add the band's known angle (held in two pieces for accuracy) and put the sign back. */
     if (id < 0)
         return x - x * (s1 + s2);
     else {

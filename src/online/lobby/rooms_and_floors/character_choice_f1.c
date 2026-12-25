@@ -1,5 +1,7 @@
 /* FILE 1 JP/US ONLY | online > lobby > rooms and floors > character_choice_f1.c */
-/* NETWK.BIN, File 1: the room's character choice: the cursor skips characters another member already plays. */
+/* NETWK.BIN, File 1: the room's character choice: the cursor skips characters another member already plays.
+   Games: File 1 JP/US only.
+   Versions: Japanese. */
 #include "common.h"
 #include "netwk_lobby_screens.h"
 #include "lobby_rooms_and_floors_f1_decls.h"
@@ -35,15 +37,25 @@ typedef struct {
     NetPick pick[4];                /* 0x2C24 */
 } NetPickList;
 
-/* Moves the cursor one step (left goes back, any other direction goes on), passing over the choices another
-   player holds.
-   File 1 JP/US only. */
+/* CharChoice_MoveCursor: moves the cursor on the lobby's "choose your character" list, skipping characters another
+   player in the room has already taken.
+
+   In: list, the screen's notes: the cursor, the choices, and the four players' picks. Left moves back one; any other
+   direction moves on one. Then, as long as the character under the cursor is one that another player in the room
+   holds, it keeps stepping the same way (wrapping round the ends). A character can be written two ways (kind), so
+   the two are brought to the same form (lookup_id_to_byte) before they are compared.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void CharChoice_MoveCursor(NetPickList *list) {
     s32 i;
     s32 cur;
     s32 step;
     s32 taken;
 
+    /* Left (0x40004: the left button or the stick to the left) moves back; anything else moves on. The test of right
+       (0x80008) is made but its answer is not used. */
     if (input_pressed(0x40004) != 0) {
         step = -1;
     } else {
@@ -51,10 +63,14 @@ void CharChoice_MoveCursor(NetPickList *list) {
         step = 1;
     }
     cur = wrap_index_mod((u8 *)list, list->cursor);
+    /* Step until the character under the cursor is free. */
     for (;;) {
         s8 *kind = &list->choice[cur].kind;
         u8 *id = &list->choice[cur].id;
 
+        /* Is it taken? Look at each of the four players' picks. Each side may be written either way (kind 0 or not):
+           when the two ways differ, one side is turned into the other's form first (lookup_id_to_byte); when both
+           are written the second way and their numbers differ, both are turned and compared again. */
         taken = 0;
         for (i = 0; i < 4; i++) {
             NetPickRecord *rec = &list->pick[i].record;
@@ -83,6 +99,7 @@ void CharChoice_MoveCursor(NetPickList *list) {
             }
             taken = 1;
         }
+        /* Free: stop here. Taken: one more step the same way, wrapping round the ends. */
         if (!taken) {
             break;
         }

@@ -1,5 +1,7 @@
 /* FILE 2 ONLY | online > game session > keeping players in step > enemy_action_message_f2.c */
-/* Enemies online, File 2: message 72, which gives an enemy's action, step and health. */
+/* Enemies online, File 2: message 72, which gives an enemy's action, step and health.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "gamedecl.h"
@@ -16,8 +18,14 @@ typedef struct {
 
 ActorF2 *Enemy_FindActiveOfSet(EnemySet *set);  /* the set's enemy, if it is in the room */
 
-/* Message 72, write: puts the enemy's action, step and health in the message; its set keeps the health too.
-   File 2 only. */
+/* Enemy_WriteStepHealthMsg72: writes network message 72, which tells the other consoles what an enemy is doing.
+
+   The message holds the enemy's action (what it is doing: walking, attacking...), the step it has reached in that
+   action, and its health. In: a, the enemy; set, the enemy's entry in the level's list, which keeps the health too.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_WriteStepHealthMsg72(ActorF2 *a, EnemySet *set) {
     s16 hp;
 
@@ -28,9 +36,13 @@ void Enemy_WriteStepHealthMsg72(ActorF2 *a, EnemySet *set) {
     D_0071A006[0] = hp;
 }
 
-/* Message 72, apply: puts a set's enemy in the action and step of the message with its health, and the step starts
-   anew. Returns it or NULL.
-   File 2 only. */
+/* Enemy_ApplyStepHealthMsg72: takes network message 72 from the console that runs an enemy and makes our copy of the
+   enemy do the same: the same action and step, started from the beginning, with the same health. In: set, the
+   enemy's entry in the level's list; msg, the message. Out: the enemy, or NULL (nothing) when that enemy is not in
+   the room on this console.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 ActorF2 *Enemy_ApplyStepHealthMsg72(EnemySet *set, ActMsg *msg) {
     ActorF2 *a;
     s16 hp;

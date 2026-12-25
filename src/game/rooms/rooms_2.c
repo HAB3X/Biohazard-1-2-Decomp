@@ -22,8 +22,8 @@
 #include "game_rooms_decls.h"
 #include "rooms_2_decls.h"
 
-s8 test_record_byte44_equals_one(void *e);
-void prepare_route_cursor(EnemySet *rec, u8 *o, s32 a);
+s8 EnemySet_Respawns(void *e);
+void EnemySet_PlaceInRoom(EnemySet *rec, u8 *o, s32 a);
 
 typedef struct SpawnRow {
     s32 x, y, z;
@@ -34,7 +34,7 @@ typedef struct SpawnWork {
     u8 published;   /* 0x18 */
 } SpawnWork;
 extern SpawnRow *D_006D7270[];
-s32 set_flag_or_sound_on_frame_crossing(s32 frame, void *t, s8 mode, s32 sound);
+s32 Enemy_SetAttackAtFrame(s32 frame, void *t, s8 mode, s32 sound);
 
 typedef struct {
     u8 unk0[8];
@@ -69,8 +69,8 @@ extern CollGrids gCollGrids;
 
 /* Sends the item record's type to the actor command that handles it: 0x193 to the b6 snapshot, 0x3201 to the b8 one;
    returns 1 for those two.
-   match: the two commands are declared with the item index as a second argument, which the original's caller leaves in
-   a1. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the two commands are
+   declared with the item index as a second argument, which the original's caller leaves in a1. */
 void Npc_StartAction1StepB6AndTell(DrawObjFull *o, u8 id);
 void Npc_StartAction1StepB8AndTell(DrawObjFull *o, u8 id);
 
@@ -138,10 +138,10 @@ typedef struct {
 
 s8 *EnemySet_FindRouteList(EnemySet *rec);
 void EnemySet_TakeOffRoute(EnemySet *rec);
-void build_previous_current_next_route_node(EnemySet *o, s8 *ring, s8 at, s8 *out);
-s8 find_nearest_route_point_index_for_neighbor_filters_candidate(f32 *pos, s8 to, s8 a, s8 b);
-s8 sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(f32 *pos, s8 to, s8 a, s8 b, s32 c);
-void seed_record_route_work_timer(EnemySet *rec, u8 *place);
+void Route_RoomsEitherSide(EnemySet *o, s8 *ring, s8 at, s8 *out);
+s8 Route_FindNearestPoint(f32 *pos, s8 to, s8 a, s8 b);
+s8 Route_PickPointNearby(f32 *pos, s8 to, s8 a, s8 b, s32 c);
+void EnemySet_StartRouteWait(EnemySet *rec, u8 *place);
 
 /* Picks the next step (o's byte 0x18) for an enemy set entry that is not enabled (8), marked by bits 1 and 2 of 0x45
    (0x14 to 0x16) or free to walk (its route is set, and step 0xA when D_0048BF88 is set); returns 0.
@@ -150,7 +150,7 @@ s32 Room_ChooseRecordStep(EnemySet *rec, u8 *o) {
     if (rec->released == 0) {
         o[0x18] = 8;
     } else if (rec->dead & 1) {
-        if (test_record_byte44_equals_one(rec)) {
+        if (EnemySet_Respawns(rec)) {
             o[0x18] = 0x14;
         } else {
             o[0x18] = 0x15;
@@ -158,7 +158,7 @@ s32 Room_ChooseRecordStep(EnemySet *rec, u8 *o) {
     } else if (rec->dead & 2) {
         o[0x18] = 0x16;
     } else {
-        prepare_route_cursor(rec, o, 0);
+        EnemySet_PlaceInRoom(rec, o, 0);
         if (D_0048BF88[0] != 0) {
             o[0x18] = 0xA;
         }
@@ -223,19 +223,26 @@ s32 EnemySet_WriteFixedSpawnPositionOnce(EnemySet *r, SpawnWork *w) {
     return 0;
 }
 
-/* For two motions, sets the collision flag and descriptor update the actor needs, using values that depend on its
-   action.
-   File 1 only. */
-void run_frame_events_by_motion(Thing *o) {
+/* The animation events of enemy type 41 (not identified yet): in two of its animations its attack starts on one
+   frame, with a sound that depends on what it is doing (actions 7 and 8 have their own). Enemy_RunMotionEvents runs
+   it once a frame for each such enemy.
+   In: o, the enemy. Out: nothing. The animation speed is not named here: the caller's speed stays where
+   Enemy_SetAttackAtFrame reads it, so the calls below leave it out.
+
+   How the games differ: File 2 has its own copy, Enemy41_PlayMotionEventsF2 (enemy_frames_and_small_tasks_f2.c).
+
+   Games: File 1 only.
+   Versions: Japanese. */
+void Enemy41_PlayMotionEvents(Thing *o) {
     switch ((u16)o->layers[0].motion) {
     case 0xC8:
-        set_flag_or_sound_on_frame_crossing(0x36, o, 0, 0x2A);
+        Enemy_SetAttackAtFrame(0x36, o, 0, 0x2A);
         break;
     case 0x82:
         if (o->act[0] == 7 || o->act[0] == 8) {
-            set_flag_or_sound_on_frame_crossing(0x44, o, 0, 0x3D);
+            Enemy_SetAttackAtFrame(0x44, o, 0, 0x3D);
         } else {
-            set_flag_or_sound_on_frame_crossing(0x44, o, 0, 0x2B);
+            Enemy_SetAttackAtFrame(0x44, o, 0, 0x2B);
         }
         break;
     }
@@ -467,7 +474,7 @@ void EnemySet_TakeOffRoute(EnemySet *rec) {
 
 /* Starts an enemy set on its route: finds its room in the route, picks its first point and publishes its position.
    Both games. */
-void initialize_record_route_from_integer_xyz(EnemySet *rec, RouteEdgeWork *w) {
+void EnemySet_PlaceOnRoute(EnemySet *rec, RouteEdgeWork *w) {
     f32 pos[3];
     s8 tri[3];
     s8 *seq;
@@ -479,25 +486,25 @@ void initialize_record_route_from_integer_xyz(EnemySet *rec, RouteEdgeWork *w) {
         EnemySet_TakeOffRoute(rec);
         return;
     }
-    at = find_signed_byte((s8)rec->room, seq);
+    at = Route_FindRoom((s8)rec->room, seq);
     if (at < 0) {
         EnemySet_TakeOffRoute(rec);
         return;
     }
-    build_previous_current_next_route_node(rec, seq, (s8)rec->unk3B[5], tri);
+    Route_RoomsEitherSide(rec, seq, (s8)rec->unk3B[5], tri);
     p1 = &tri[1];
     if (rec->room == *p1) {
         at = (s8)rec->unk3B[5];
     }
-    build_previous_current_next_route_node(rec, seq, at, tri);
+    Route_RoomsEitherSide(rec, seq, at, tri);
     p2 = &tri[2];
     pos[0] = rec->pos[0];
     pos[1] = rec->pos[1];
     pos[2] = rec->pos[2];
-    w->unk10 = find_nearest_route_point_index_for_neighbor_filters_candidate(pos, *p1, *p2, tri[0]);
-    w->unk16 = sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(pos, *p1, *p2, tri[0],
+    w->unk10 = Route_FindNearestPoint(pos, *p1, *p2, tri[0]);
+    w->unk16 = Route_PickPointNearby(pos, *p1, *p2, tri[0],
                                                                                       (s8)w->unk10);
-    seed_record_route_work_timer(rec, (u8 *)w);
+    EnemySet_StartRouteWait(rec, (u8 *)w);
     write_record_position_flags(rec, pos, 0, (u8)at);
     w->unk18 = 0;
 }
@@ -517,7 +524,7 @@ void Crow_Update(Thing *actor) {
     o->noHit = 0;
     o->syncCode = 0;
     if (o->subFlag != 0) {
-        o->moveFlags |= 0x21;
+        o->moveFlags |= 0x21; /* for this frame: walls do not stop it, it is carried along */
     }
     Enemy_UpdateTargetRelation(actor, o->target);
     Enemy_DecayKnockDown(actor);
@@ -546,7 +553,7 @@ void Crow_Update(Thing *actor) {
     if (o->skipMove == 0) {
         Char_RotatedDisplacement((DrawObjFull *)actor);
     }
-    enqueue_work_pointer_with_tags2_7(actor);
+    Enemy_AddToHittableList(actor);
     Enemy_RunKnockbacks(actor, D_006D7F78, o->nodeWork);
     apply_variant_e_deltas((DrawObjFull *)actor);
     Enemy_SendChangedMessage(actor, o->syncCode);

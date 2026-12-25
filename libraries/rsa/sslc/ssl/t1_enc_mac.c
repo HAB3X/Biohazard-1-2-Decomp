@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > t1_enc_mac.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (t1_enc.c).
    tls1_final_finish_mac: the 12-byte FINISHED value from both handshake digests.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/t1_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -68,6 +69,10 @@
 
 int tls1_PRF();
 
+/* TLS: works out the 12 bytes a closing message carries: the stretching sum over the sender's label and both running
+   fingerprints of the exchange, keyed with the master secret. Out: 12, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_final_finish_mac
 int tls1_final_finish_mac(s, in1_ctx, in2_ctx, str, slen, out)
 SSL *s;

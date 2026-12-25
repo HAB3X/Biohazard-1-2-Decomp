@@ -1,7 +1,10 @@
 /* BOTH GAMES | game > not sorted yet > prompt_jobs_and_helpers.c */
-/* Jobs that ask a yes/no question or offer a choice and then set event or player flags or force a room camera; the
-   random choices of a game; and a few helpers they and others use (the item place for a use, a rotated velocity, a
-   hit motion). */
+/* Jobs (small programs a room script starts that run every frame until they end) that ask a yes/no question or offer
+   a choice and then set event or player flags or force a room camera, mostly for The Hive and Below Freezing Point;
+   the random set-up of a game; and a few helpers others use (the item place for a use, a rotated velocity, a hit
+   motion).
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "contact_basis.h"
@@ -28,12 +31,12 @@
 #include "enums/character.h"
 #include "world_state.h"
 
-s32 Item_LookUpCombination(ItemSlot *it, s32 id, s16 *out);
-/* Returns its argument unchanged; keeps the compiler from folding the value away.
-   Both games. */
+s32 Item_FindComboByKind(ItemSlot *it, s32 id, s16 *out);
+/* Answers v unchanged; Actor_AddRotatedVelocity adds through it so the code rebuilds the same.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 static inline f32 Identity_F32(f32 v) { return v; }
-
-/* Adds the actor's local velocity (0xC0), turned by its three angles (0x90 to 0x94), to its position. */
 
 #define OUR_ACTOR (&gPlayers[gGame.playerNo])
 
@@ -51,39 +54,47 @@ s32 Job_WaitIfPlayerBusy(Job *j, u8 v, s32 mode);
 s32 Player_IsBusyOrFlagged(void);
 s8 Prompt_StepChoice(Job *j, s8 yes, s8 no);
 
-/* Is event flag n set? (The word is read into a local first: that is the original's operand order.)
-   File 1 only. */
+/* Answers whether flag n is set in the flag words flags (the jobs here test event flags with it).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline u32 FlagTest(u32 *flags, u32 n) {
     u32 w = flags[n >> 5];
     return w & (1 << (n & 0x1F));
 }
 
-/* Adds the velocity stored at offset 0xC0, turned by the actor's rotation, to its position.
-   Both games. */
-/* match: Identity_F32 around the y and z velocity loads it before the position, like the original.
-   Both games. */
+/* Moves a character or thing by its own velocity turned by its three angles, once a frame: the throw and fall steps
+   of thrown things and falling poses (Pose_LaunchArc and others) call it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Written this way so it rebuilds the original exactly; the game plays the same. match: Identity_F32 around the y
+   and z velocity loads it before the position, like the original.
+   Games: Both games.
+   Versions: Japanese. */
 void Actor_AddRotatedVelocity(DrawObjFull *o) {
     Mat44 m;
     f32 v[3];
 
     flmatInit((f32 *)&m);
     Mtx_SetAngles(o->rot[0], o->rot[1], o->rot[2], &m);
-    flvecApplyMat33(v, (f32 *)((u8 *)o + 0xC0), (f32 *)&m);
+    flvecApplyMat33(v, o->vel, (f32 *)&m);
     o->pos[0] = o->pos[0] + v[0];
     o->pos[1] += Identity_F32(v[1]);
     o->pos[2] += Identity_F32(v[2]);
 }
 
-/* The slot in o's inventory that goes with room item slot `slot` for a use of `kind` (1 or 0xC), 0xFF for none.
-   @bug: mode is not set for any other kind.
-   Both games. */
+/* Answers which of character o's item places goes with the room item in slot slot for a use of kind 1 (load a
+   weapon) or 0xC (top up from a pile), or 0xFF for none. For 0xC the pile must hold fewer than the room item. The
+   reload step and the weapon load check call it. @bug: mode is not set for any other kind.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 u8 Char_FindItemPlaceForUse(DrawObjFull *o, s32 slot, s32 kind) {
     s16 extra;
     s16 type;
     s16 i;
     s32 mode;
 
-    type = Item_LookUpCombination(&gRoomItems[(u8)slot], kind, &extra);
+    type = Item_FindComboByKind(&gRoomItems[(u8)slot], kind, &extra);
     if (type == 0) {
         return 0xFF;
     }
@@ -128,11 +139,14 @@ void bind_model_slot_to_pose(s32 slot, void *pose);
 void Model_ClearSlotFlag(u8 n);
 void SceneCurve_StepSlotMatrix(void *task);
 
-/* Job: follows two countdowns (D_473160[0] and [1]), each with a flag (args[0], args[1], in player flag block 6), a
-   room model (args[2], args[3]) and a curve task (args[5], args[6]). Each time a countdown goes lower the model's
-   curve 2 starts again; at 0 the task is stopped and the flag is raised as an event flag. The job ends once both
-   flags are set.
-   File 1 only. */
+/* Watches two countdowns (D_473160[0] and [1]), each with an event flag (args[0], args[1]), a room model (args[2],
+   args[3]) and a curve task (kept in args[5], args[6]). Each time a countdown goes lower, its model's curve starts
+   again; at 0 the task stops and the flag is set. The job ends once both flags are set. In Below Freezing Point
+   (scenario 35) room script op 0xD0 (Scr_StartEvent) starts it as job kind 16 (the scenario's table D_006D65A0); it
+   then runs every frame until it ends.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_PlayModelCurvesOnCountdowns(Job *j) {
     s32 *a = j->args;
     s32 done = 0;
@@ -144,6 +158,7 @@ void Job_PlayModelCurvesOnCountdowns(Job *j) {
     s16 *last;
     u8 *w;
 
+    /* First frame: note both countdowns as they are now. */
     if (j->step == 0) {
         j->step = 1;
         ((s16 *)&j->unkC)[0] = cnt[0];
@@ -154,6 +169,7 @@ void Job_PlayModelCurvesOnCountdowns(Job *j) {
     for (i = 0; i < 2; i++, cnt++) {
         p = &a[i];
         if (!(gWorldState.flagBanks[6][(u32)p[0] >> 5] & (1 << (p[0] & 0x1F)))) {
+        /* This countdown has run out: stop its curve task and set its flag. */
         if (*cnt <= 0) {
             task = (ModelCurveTask *)p[5];
             if (task != NULL && task->active == 1 && task->owner == j) {
@@ -164,6 +180,7 @@ void Job_PlayModelCurvesOnCountdowns(Job *j) {
             continue;
         }
         last = (s16 *)((u8 *)j + i * 2 + 0xC);
+        /* It went lower since last frame: start its model's curve again from the start. */
         if (*cnt < *last) {
             slot = (ModelCurveTask **)&p[5];
             task = *slot;
@@ -195,10 +212,14 @@ void Job_PlayModelCurvesOnCountdowns(Job *j) {
 
 extern u32 D_48ACD0[];
 
-/* Job: a yes/no prompt (message args[0]). Yes raises event flag args[1] when event flag 0x207 is set and it is still
-   clear, sets flag args[2] in player flag block 3 and flag args[3] in block 0, and shows text args[0] + 1. A busy
-   player (or gGame.unkBD) ends it at once.
-   File 1 only. */
+/* A yes/no question (message args[0]). Yes sets event flag args[1] (only once event flag 0x207 is set and it is
+   still clear), flag args[2] in player flag block 3 and flag args[3] in player flag block 0, then shows text args[0]
+   + 1. Texts show for 60 frames (2 seconds at 30 a second). While the question is up our player stands still; a busy
+   player ends the job at once. In The Hive (scenario 28) room script op 0xD0 (Scr_StartEvent) starts it as job kind
+   10 (the scenario's table D_006D52D0); it then runs every frame until it ends.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_AskThenSetThreeFlags(Job *j) {
     if (Player_IsBusyOrFlagged()) {
         j->step = 3;
@@ -237,10 +258,15 @@ void Job_AskThenSetThreeFlags(Job *j) {
 #ifdef NON_MATCHING /* Job_AskThenSwapCameras: 146 instructions for 147: the game reads the camera again after the store
    to gForcedCameraTime; only a volatile cast on that read gave it. Tried plain, a u8 cast, the store as s32 / u16 /
    u8, the two lines as an inline helper */
-/* Job: forces room camera args[3] and asks a yes/no question (message args[1]). Yes lets go of camera args[3] if it is
-   the current one, forces camera args[4], raises event flag args[0] and, 40 frames later, shows text args[1] + 1. At
-   the end the current camera is let go if it is args[3] or args[4]. A busy player ends it at once.
-   File 1 only. */
+/* Forces room camera args[3] and asks a yes/no question (message args[1]). Yes lets go of camera args[3], forces
+   camera args[4], sets event flag args[0] and 40 frames (1.3 seconds) later shows text args[1] + 1. At the end the
+   forced camera is let go. While the question is up our player stands still; a busy player ends the job at once. In
+   The Hive (scenario 28) room script op 0xD0 (Scr_StartEvent) starts it as job kind 9 (the scenario's table
+   D_006D52D0); it then runs every frame until it ends. Not finished: a first draft that does not rebuild the
+   original yet (146 instructions for 147), so the game uses the original's code.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_AskThenSwapCameras(Job *j) {
     u32 cur;
 
@@ -290,10 +316,14 @@ void Job_AskThenSwapCameras(Job *j) {
 }
 #endif
 
-/* Job: a yes/no prompt (message args[2]). On yes it checks that every player still in the game is in room 0x21; if
-   not it asks again with message args[3]. Once they are, it raises event flag args[0], player flag args[1] and flag
-   args[2] in player flag block 3. A busy player ends it at once.
-   File 1 only. */
+/* A yes/no question (message args[2]). On yes it checks that every player still in the game is in room 0x21; if not,
+   it asks message args[3] again. Once they all are, it sets event flag args[0], player flag args[1] and flag args[2]
+   in player flag block 3. While the question is up our player stands still; a busy player ends the job at once. In
+   The Hive (scenario 28) room script op 0xD0 (Scr_StartEvent) starts it as job kind 4 (the scenario's table
+   D_006D52D0); it then runs every frame until it ends.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_AskAllInRoomThenSetFlags(Job *j) {
     u32 i;
     s8 all;
@@ -346,9 +376,13 @@ void Job_AskAllInRoomThenSetFlags(Job *j) {
     }
 }
 
-/* Job: a yes/no prompt (message args[4], the next one for character 6); yes sets event flag args[1] and plays sound
-   0x66 at our player.
-   File 1 only. */
+/* A yes/no question (message args[4]; Yoko gets the next message). Yes sets event flag args[1] and plays sound 0x66
+   at our player. While the question is up our player stands still; a busy player ends the job at once. In Below
+   Freezing Point (scenario 35) room script op 0xD0 (Scr_StartEvent) starts it as job kind 1 (the scenario's table
+   D_006D65A0); it then runs every frame until it ends.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void tick_selected_player_request8_message(Job *j) {
     DrawObjFull *p = OUR_ACTOR;
 
@@ -388,9 +422,14 @@ void tick_selected_player_request8_message(Job *j) {
 #ifdef NON_MATCHING
 extern Vec3 D_006D6680;
 
-/* Job: a yes/no prompt (message args[4]); yes plays sound 0x75 and puts player flag args[0] on, no puts it off;
-   20 frames later (at once for no) our player stops waiting and the job ends.
-   File 1 only. */
+/* A yes/no question (message args[4]). Yes plays sound 0x75 and sets player flag args[0]; no clears it. 20 frames
+   (two thirds of a second) after a yes, or at once after a no, our player may move again and the job ends. In Below
+   Freezing Point (scenario 35) room script op 0xD0 (Scr_StartEvent) starts it as job kind 3 (the scenario's table
+   D_006D65A0); it then runs every frame until it ends. Not finished: a first draft that does not rebuild the
+   original yet (one instruction differs), so the game uses the original's code.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_AskYesNoSetPlayerFlag(Job *j) {
     Vec3 at = D_006D6680;
     s32 on = 0;
@@ -431,8 +470,13 @@ void Job_AskYesNoSetPlayerFlag(Job *j) {
 }
 #endif
 
-/* Job: a yes/no prompt (message args[4]) with room camera args[3] forced unless it is 0xFF; yes shows text args[2].
-   File 1 only. */
+/* A yes/no question (message args[4]) with room camera args[3] forced (unless it is 0xFF). Yes shows text args[2].
+   Either way the camera is let go and the job ends. Texts show for 60 frames (2 seconds at 30 a second). In Below
+   Freezing Point (scenario 35) room script op 0xD0 (Scr_StartEvent) starts it as job kind 4 (the scenario's table
+   D_006D65A0); it then runs every frame until it ends.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_AskWithCameraThenText(Job *j) {
     s32 id;
 
@@ -468,15 +512,20 @@ void Job_AskWithCameraThenText(Job *j) {
 
 extern u32 D_48ACD0[]; /* player flag block 3 */
 
-/* Job: claims timed slot 1 and, when the claim is ours, forces room camera 7 and asks message args[4]. Yes sets
-   event flag args[1] and player flag args[3], then 40 frames later event flag args[0]; the job then waits until
-   event flag args[0] is clear again. On the way out it releases the claim and clears flag args[2] in player flag
-   blocks 0 and 3. A cancel (Job_WaitIfPlayerBusy) during the first steps ends it at once; later it only sets
-   unk5, which skips letting go of camera 7 after the 40 frames.
-   File 1 only. */
+/* Takes claim 1 (a claim is a lock so that only one player at a time takes the choice online; it runs out after 300
+   frames (10 seconds)). When it is ours, forces room camera 7 and asks message args[4]. Yes sets event flag args[1]
+   and player flag args[3], then 40 frames (1.3 seconds) later event flag args[0]; the job then waits until event
+   flag args[0] is clear again. On the way out it gives the claim back and clears flag args[2] in player flag blocks
+   0 and 3. A busy player in the first steps ends it at once; later it only skips letting go of camera 7.
+   EventFlagOwner_Set also names it. In Below Freezing Point (scenario 35) room script op 0xD0 (Scr_StartEvent)
+   starts it as job kind 8 (the scenario's table D_006D65A0); it then runs every frame until it ends.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_OfferClaimedChoice(Job *j) {
     u8 step = j->step;
 
+    /* A busy player: early on, end the job; later, only note it (unk5). */
     if (Job_WaitIfPlayerBusy(j, 6, 0)) {
         switch (step) {
         case 0:
@@ -493,10 +542,12 @@ void Job_OfferClaimedChoice(Job *j) {
     }
     switch (j->step) {
     case 0:
+        /* Step 0: ask for claim 1. */
         Claim_RequestOrRelease(1, 1, 300);
         j->step = 1;
         break;
     case 1:
+        /* Step 1: ours (0) asks the question; another player's (1) gives up; 2 is still waiting. */
         switch (classify_timed_claim_slot_against_local(1)) {
         case 0:
             j->step = 2;
@@ -513,18 +564,21 @@ void Job_OfferClaimedChoice(Job *j) {
         }
         break;
     case 2:
+        /* Step 2: wait for the answer; yes goes to 3, no to 6. */
         if (Prompt_StepChoice(j, 3, 6) == 6) {
             Camera_StopAndCancelInteraction(7);
         }
         Prompt_ShowMessageAndConfirm(j->args[4], 1);
         break;
     case 3:
+        /* Step 3: yes. Set the flags and wait 40 frames. */
         EvFlag_PutAsOurs(j->args[1], 1);
         PlayerFlag_Put(j->args[3], 1, j->player);
         j->step = 4;
         j->unkC = 40;
         break;
     case 4:
+        /* Step 4: after the wait, set event flag args[0]. */
         if (--j->unkC < 0) {
             j->step = 5;
             EvFlag_PutAsOurs(j->args[0], 1);
@@ -534,10 +588,12 @@ void Job_OfferClaimedChoice(Job *j) {
         }
         break;
     case 5:
+        /* Step 5: wait until that flag is cleared again, then fall through to the end. */
         if (FlagTest(gWorldState.flagBanks[6], j->args[0])) {
             break;
         }
     case 6:
+        /* Steps 6 and 7: give the claim back (6 only) and clear flag args[2]. */
         Claim_RequestOrRelease(1, 0, 0);
     case 7:
         gWorldState.flags[(u32)j->args[2] >> 5] &= ~(1 << (j->args[2] & 0x1F));
@@ -547,11 +603,15 @@ void Job_OfferClaimedChoice(Job *j) {
     }
 }
 
-/* Job: shows text args[1] and, when our player carries item 0x135, claims timed slot 2 and counts 60 frames down
-   (twice as fast while the claim is pending). Another player's claim, or event flag args[0] already set, ends it;
-   otherwise it then asks message args[1] + 1, and yes shows text args[1] + 2, sets event flag args[0] and uses up
-   the item. Then the claim is released and the job ends.
-   File 1 only. */
+/* Shows text args[1]. When our player carries item 0x135, takes claim 2 (a claim is a lock so that only one player
+   at a time takes the choice online; it runs out after 300 frames (10 seconds)) and waits 60 frames (2 seconds;
+   faster while the claim is not settled). If another player has the claim or event flag args[0] is set, it ends;
+   else it asks message args[1] + 1, and yes shows text args[1] + 2, sets event flag args[0] and uses up the item.
+   EventFlagOwner_Set also names it. In Below Freezing Point (scenario 35) room script op 0xD0 (Scr_StartEvent)
+   starts it as job kind 14 (the scenario's table D_006D65A0); it then runs every frame until it ends.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_OfferItem135Use(Job *j) {
     DrawObjFull *p = OUR_ACTOR;
 
@@ -562,6 +622,7 @@ void Job_OfferItem135Use(Job *j) {
     }
     switch (j->step) {
     case 0:
+        /* Step 0: the text; with the item, ask for claim 2 and fall into step 1 (no item: end). */
         TimedText_ShowMode0(j->args[1], 0x3C);
         if (Actor_HasItem(p, 0x135) == 1) {
             j->step = 1;
@@ -575,6 +636,8 @@ void Job_OfferItem135Use(Job *j) {
             break;
         }
     case 1:
+        /* Step 1: ours goes on (unless the flag is set already); another player's ends it; still waiting counts down
+           faster. */
         switch (classify_timed_claim_slot_against_local(2)) {
         case 0:
             if (FlagTest(gWorldState.flagBanks[6], j->args[0])) {
@@ -591,6 +654,7 @@ void Job_OfferItem135Use(Job *j) {
             break;
         }
     case 2:
+        /* Step 2: after the wait, ask the question. */
         if (--j->unkC < 0) {
             Prompt_StartChoice(j, 1);
             Prompt_ShowMessageAndConfirm(j->args[1] + 1, 1);
@@ -602,6 +666,8 @@ void Job_OfferItem135Use(Job *j) {
         Prompt_ShowMessageAndConfirm(j->args[1] + 1, 1);
         break;
     case 4:
+        /* Step 4: yes. Show the reply, set the flag, use up the item; then fall through to free our player (5), give
+           the claim back (6) and end (7). */
         TimedText_ShowMode0(j->args[1] + 2, 0x3C);
         EvFlag_PutAsOurs(j->args[0], 1);
         Char_ConsumeItemById(p, 0x135);
@@ -615,10 +681,15 @@ void Job_OfferItem135Use(Job *j) {
     }
 }
 
-/* Job: a yes/no prompt (message args[1]); yes sets event flag args[0] and shows text args[2].
-   Both games; in File 2 the message is args[2], yes sets player flag args[1], and either way flag args[0] is
-   cleared.
-   Both games. */
+/* A yes/no question (message args[1]). Yes sets event flag args[0] and shows text args[2] for 60 frames (2 seconds).
+   While the question is up our player stands still; a busy player ends the job at once. In Below Freezing Point
+   (scenario 35) room script op 0xD0 (Scr_StartEvent) starts it as job kind 9 (the scenario's table D_006D65A0); it
+   then runs every frame until it ends. File 2 lists it in its own scenario job table.
+   Name: worked out from what it does (first given by a fan's label list).
+   How the games differ: File 2 asks message args[2]; yes sets player flag args[1] and shows no text; either answer
+   clears player flag args[0].
+   Games: Both games.
+   Versions: Japanese. */
 void tick_message64_then_flag60(Job *j) {
     if (Player_IsBusyOrFlagged()) {
         j->step = 3;
@@ -658,17 +729,22 @@ void tick_message64_then_flag60(Job *j) {
     }
 }
 
-extern u32 D_0048ACD8[], D_0048AD18[], D_0048AD58[];
+extern u32 D_0048AD18[], D_0048AD58[];
 
-/* Job: rolls this game's random choices. gScriptCounters[2] gets one of eight values (D_0023A868) and [1] and [0] are
-   set to 1 and 0; player flags are set for one of eight flags after args[0], one of 0x1C to 0x1E, one of 0x3D to 0x3F
-   and 0x45 plus this player's entry of a random order of four (D_006D6690); offline, event flags 0x70 to 0x72 are
-   set or cleared at random. Bit 24 is set in one player flag word (D_0048ACD8), and offline in two more.
-   File 1 only. */
+/* Rolls this game's random set-up once, then ends: gScriptCounters[2] gets one of eight values (D_0023A868), [1]
+   becomes 1 and [0] 0; it sets player flags for one of eight flags after args[0], one of 0x1C to 0x1E, one of 0x3D
+   to 0x3F, and 0x45 plus this player's entry in a random order of four (D_006D6690). Offline it also sets or clears
+   event flags 0x70 to 0x72 at random. Bit 24 is set in one player flag word (D_0048ACD8), offline in two more. In
+   Below Freezing Point (scenario 35) room script op 0xD0 (Scr_StartEvent) starts it as job kind 5 (the scenario's
+   table D_006D65A0); it then runs every frame until it ends.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_RollRandomScenarioChoices(Job *j) {
     s32 n;
     s32 m;
 
+    /* Pick the counters' values, then the player flags, each at random. */
     n = random_number(0) & 7;
     gScriptCounters[2] = D_0023A868[n];
     gScriptCounters[1] = 1;
@@ -680,7 +756,8 @@ void Job_RollRandomScenarioChoices(Job *j) {
     PlayerFlag_Put((m ^ random_number(0)) % 3 + 0x3D, 1, j->player);
     n = random_number(0);
     PlayerFlag_Put(D_006D6690[(n + random_number(2)) & 0xF][gGame.playerNo] + 0x45, 1, j->player);
-    D_0048ACD8[0] |= 0x1000000;
+    gWorldState.flagBanks[3][2] |= 0x1000000;
+    /* Offline only: the three event flags at random. */
     if (is_session_offline() == 1) {
         EvFlag_PutAsOurs(0x70, random_number(1) & 1);
         EvFlag_PutAsOurs(0x71, random_number(1) & 1);
@@ -691,8 +768,14 @@ void Job_RollRandomScenarioChoices(Job *j) {
     Job_Clear(j);
 }
 
-/* Job: asks for timed claim args[0] and waits for the answer; when it is ours, sets player flag args[1].
-   Both games. */
+/* Takes claim args[0] (a lock so that only one player at a time takes it online; 300 frames, 10 seconds) and waits
+   for the answer; when it is ours, sets player flag args[1]. A busy player gives the claim back and ends it. In
+   Below Freezing Point (scenario 35) room script op 0xD0 (Scr_StartEvent) starts it as job kind 10 (the scenario's
+   table D_006D65A0); it then runs every frame until it ends. File 2 lists it in its own scenario job table.
+   Name: worked out from what it does (first given by a fan's label list).
+   How the games differ: File 2 also stops on four status bits of our player (0x1B0) and sets the flag for player 0.
+   Games: Both games.
+   Versions: Japanese. */
 void tick_record_selected_transition_channel(Job *j) {
     DrawObjFull *p = OUR_ACTOR;
 
@@ -730,10 +813,12 @@ void tick_record_selected_transition_channel(Job *j) {
     }
 }
 
-/* Job: a yes/no prompt (message args[4]) with room camera args[2] forced unless it is 0xFF; yes sets event flag
-   args[1].
-   Both answers clear player flag args[0] and end the job.
-   File 1 only. */
+/* A yes/no question (message args[4]) with room camera args[2] forced (unless it is 0xFF). Yes sets event flag
+   args[1]. Either answer lets the camera go, clears player flag args[0] and ends the job. Room script op 0xD1
+   (Scr_SetupEvent) starts it as event job kind 0 (D_006D67A0); it then runs every frame until it ends.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_AskWithCameraThenFlag(Job *j) {
     s32 id;
 
@@ -765,8 +850,11 @@ void Job_AskWithCameraThenFlag(Job *j) {
     }
 }
 
-/* As Job_AskWithCameraThenFlag, also marking our player as busy with the prompt (code 5).
-   File 1 only. */
+/* As Job_AskWithCameraThenFlag, and our player stands still while the question is up. Room script op 0xD1
+   (Scr_SetupEvent) starts it as event job kind 1 (D_006D67A0); it then runs every frame until it ends.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_AskWithCameraThenFlagBusy(Job *j) {
     s32 id;
 
@@ -801,9 +889,12 @@ void Job_AskWithCameraThenFlagBusy(Job *j) {
     }
 }
 
-/* As Job_AskWithCameraThenFlag, but an event flag that is set already counts as yes, and no sets the
-   player flag instead of clearing it.
-   File 1 only. */
+/* As Job_AskWithCameraThenFlag, but an event flag args[1] that is set already counts as yes, and no sets player flag
+   args[0] instead of clearing it. Room script op 0xD1 (Scr_SetupEvent) starts it as event job kind 2 (D_006D67A0);
+   it then runs every frame until it ends.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void tick_prompt_with_flag64_completion(Job *j) {
     s32 id;
 
@@ -848,9 +939,14 @@ void tick_prompt_with_flag64_completion(Job *j) {
 extern u16 D_006F1730[];
 extern u16 D_006F1770[];
 
-/* 8 words: the original builds the two row addresses in other registers (a0/v1 swapped) and starts the loop counter
-   with `andi s5,zero,0xFF`
-   Both games. */
+/* Picks the motion a character plays when hit: one at random from the four of its hit strength and side (dir 0
+   front, 1 back) that it has and is not playing now; it keeps its current motion when none is left, and 0x1049 for a
+   light hit. The hit and knock-back steps call it. Not finished: a first draft that does not rebuild the original
+   yet (8 words: the two row addresses are in other registers and the loop count starts another way), so the game
+   uses the original's code.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 u16 select_hit_response_motion(DrawObjFull *o,
         u8 dir) {
     u16 cand[4];
@@ -889,8 +985,15 @@ u16 select_hit_response_motion(DrawObjFull *o,
 #endif
 
 #ifndef VERSION_F2
-/* Tracks room 0x18 entries in gScriptCounters and claims slot 0 once the visit threshold is met to set flags.
-   File 1 only. */
+/* Counts the times the players enter room 0x18 (in gScriptCounters[0], room in [1]); once the count reaches
+   gScriptCounters[2] (set by Job_RollRandomScenarioChoices), takes claim 0 (30 frames, 1 second) and, when it is
+   ours, sets event flag args[1] and player flag args[0]. It ends at once offline, once event flag 0x4F is set, or
+   when the player is out of the game or has status bit 8. In Below Freezing Point (scenario 35) room script op 0xD0
+   (Scr_StartEvent) starts it as job kind 6 (the scenario's table D_006D65A0); it then runs every frame until it
+   ends.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_StepRoom18VisitGate(Job *j) {
     DrawObjFull *c = &gPlayers[j->player];
 

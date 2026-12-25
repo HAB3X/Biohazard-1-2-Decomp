@@ -125,12 +125,12 @@ void Enemy44_StepSendParts(ActorF2 *o) {
             o->act[2]++;
         }
         if (Enemy44_AdvanceMotions((Thing *)o, 1.0f) > 0) {
-            func_0070DA60(o);
+            Enemy44_ChooseStep(o);
         }
         break;
     case 4:
         if (Enemy44_AdvanceMotions((Thing *)o, 1.0f) > 0) {
-            func_0070DA60(o);
+            Enemy44_ChooseStep(o);
         }
         break;
     }

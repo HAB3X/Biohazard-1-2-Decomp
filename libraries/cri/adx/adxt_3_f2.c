@@ -2,6 +2,11 @@
 /* FILE 2 ONLY | libraries > cri > adx > adxt_3_f2.c */
 /* CRI ADX player: playing from memory or a stream joint, and silence.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a sound value (a sample) is one
+   measurement of the sound wave (tens of thousands make a second); a channel is one track of a sound, such as the left
+   or the right; a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
+   (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the sound player (ADXT) plays one sound from its start to its end.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define E02080810_ADXT_StartMemIdx_parameter_error D_0021D2E0
 #define E02080812_ADXT_StartSj_parameter_error D_0021CB78
@@ -19,7 +24,10 @@ extern char E02080812_ADXT_StartSj_parameter_error[];
 extern char E02080810_ADXT_StartMemIdx_parameter_error[];
 extern char E8101207_can_t_create_sj_ADXT_StartMemIdx[];
 
-/* Stops the player and plays the data that comes in through a stream joint.
+/* Starts a sound player on sound data that arrives through a pipe (CRI's queue that passes data from one part to the
+   next) the caller supplies. The movie player's sound part (SFADXT_Create) uses it for a movie's sound track. A missing
+   player or pipe is reported as an error.
+   Name: from Digimon World 4's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_StartSj
@@ -36,8 +44,12 @@ void ADXT_StartSj(AdxtObj *adxt, SfdSj *sj) {
     ADXCRS_Unlock();
 }
 
-/* Puts silent ADX blocks (18 bytes for 32 samples of one channel) into the input, in two goes because the ring
-   buffer can wrap. Returns how many samples fitted.
+/* Puts silent ADX blocks into a sound player's input, to fill a gap in a movie's sound. An ADX block is 18 bytes for 32
+   sound values (samples) of one channel; all zeros is silence. The input is a ring: its free room may run to the end of
+   the store and go on again at the start, so the room comes in up to two pieces and the work is done in two goes. In:
+   `adxt`, the sound player; `nch`, how many channels (1 mono, 2 stereo); `nsmpl`, how many sound values of silence.
+   Out: how many sound values of silence went in. The movie player's sound part calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_InsertSilence
@@ -59,24 +71,27 @@ int ADXT_InsertSilence(AdxtObj *adxt, int nch, int nsmpl) {
     flen = nch * 18;
     total = nblk * flen;
     done = 0;
-    sj->vtbl->getChunk(sj, 0, total, &ck);
+    sj->vtbl->getChunk(sj, SJ_LIN_FREE, total, &ck);
     n = ck.len / flen * flen;
     memset(ck.data, 0, n);
     SJ_SplitChunk(&ck, n, &ck, &rest);
-    sj->vtbl->putChunk(sj, 1, &ck);
-    sj->vtbl->ungetChunk(sj, 0, &rest);
+    sj->vtbl->putChunk(sj, SJ_LIN_DATA, &ck);
+    sj->vtbl->ungetChunk(sj, SJ_LIN_FREE, &rest);
     done += n;
-    sj->vtbl->getChunk(sj, 0, total - done, &ck);
+    sj->vtbl->getChunk(sj, SJ_LIN_FREE, total - done, &ck);
     n = ck.len / flen * flen;
     memset(ck.data, 0, n);
     SJ_SplitChunk(&ck, n, &ck, &rest);
-    sj->vtbl->putChunk(sj, 1, &ck);
-    sj->vtbl->ungetChunk(sj, 0, &rest);
+    sj->vtbl->putChunk(sj, SJ_LIN_DATA, &ck);
+    sj->vtbl->ungetChunk(sj, SJ_LIN_FREE, &rest);
     done += n;
     return done / flen * 32;
 }
 
-/* Plays stream no of an ACX file in memory.
+/* Starts playing one sound out of a bundle of sounds held in memory (an "ACX" file, which begins with a table of where
+   each sound starts). In: `adxt`, the sound player; `acx`, the bundle; `no`, the sound's number. No code in File 2
+   calls it.
+   Name: from Digimon World 4's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_StartMemIdx

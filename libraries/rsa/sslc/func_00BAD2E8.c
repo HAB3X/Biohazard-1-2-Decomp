@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BAD2E8.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C: crypto_sslc_dh_key_exch_init.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAD2E8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 #include "nethttp/sslc/crypto_ctx.h"
@@ -15,6 +16,9 @@ M2C_UNK R_EITEMS_add(s32, M2C_UNK, M2C_UNK, M2C_UNK, s32, M2C_UNK, M2C_UNK);
 
 extern s32 R_rand_get_default(void);
 
+/* Gets a Diffie-Hellman key agreement ready with the shared numbers given. Out: 0, or an error number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAD2E8.c func_00BAD2E8
 s32 crypto_sslc_dh_key_exch_init(SslcCryptoCtx *ctx, s32 params) {
     s32 status;

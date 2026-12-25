@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_STORE_CTX_cleanup_ex_data: frees the registered extra-data functions of store contexts.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDDA10.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/types_5.h"
 
@@ -15,6 +16,9 @@ extern s32 D_00719ABC[];
 
 extern void CRYPTO_EX_DATA_FUNCS_free(void *);
 
+/* Drops the reserved extra-data slots of chain-checking records. Out: 1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDDA10.c func_00BDDA10
 s32 X509_STORE_CTX_cleanup_ex_data(void) {
     if (D_00719AB8 != 0) {

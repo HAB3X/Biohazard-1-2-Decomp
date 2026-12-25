@@ -1,10 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -DXPT_TGT_EE -DTARGET_PS2
 /* BOTH GAMES | libraries > cri > adx > adx_mps2_0_adxm_safe_proc.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/adx_mps2.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
+   names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "cri/common_11.h"
@@ -33,6 +32,11 @@ extern Sint64 volatile adxm_safe_exit;
 
 void adxm_safe_trap();
 
+/* The whole life of the library's guard job. It runs at a low priority and only counts; its being there keeps the
+   system from having nothing to run while the lock is held. It ends when told to.
+   Name: CRI's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_safe_proc
 void adxm_safe_proc()  {
     while (adxm_safe_loop == 0) {

@@ -1,29 +1,28 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > loadfile > func_0010EE78.c */
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/sdk/loadfile/func_0010EE78.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_001057C0 GetMemorySize
-#define func_001057D0 _InitTLB
-#define func_0010EE78 InitTLB
-#define func_0010EEB8 InitTLB32MB
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
-extern int func_001057C0(void);
-extern int func_001057D0(void);
-extern long long func_0010EEB8(void);
+extern int GetMemorySize(void);
+extern int _InitTLB(void);
+extern long long InitTLB32MB(void);
 
-/* Sets up the processor's memory map (the table that says which addresses lead to real memory) at start-up. A normal
-   console has 32 MB and gets the map made for it; anything else, such as a developer's machine with more memory,
-   gets the general one. The asm knows it by Sony's name, InitTLB. Out: the set-up routine's result.
+/* Sets up the processor's memory map (its "TLB", the table that tells the processor where each part of the program's
+   memory really is) at start-up. An ordinary console has 32 MB of memory (0x02000000 bytes) and gets the map made
+   for it; any other size, such as a developer's console with more, gets the general one. Out: the chosen set-up's
+   result.
+   Called by TerminateLibrary.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
-// src: PES6 src/sdk/loadfile/func_0010EE78.c func_0010EE78
-long long func_0010EE78(void) {
-    if (func_001057C0() == 0x02000000) {
-        return func_0010EEB8();
+// src: PES6 src/sdk/loadfile/InitTLB.c InitTLB
+long long InitTLB(void) {
+    if (GetMemorySize() == 0x02000000) {
+        return InitTLB32MB();
     } else {
-        return func_001057D0();
+        return _InitTLB();
     }
 }

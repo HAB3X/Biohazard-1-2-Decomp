@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmps_scan5.c */
 /* CRI Sofdec stream splitter: the main loop, one unit (headers and a packet) at a time.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmps.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define MPS_GetPesInf MPS_GetPketHd
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
@@ -28,10 +29,11 @@ void sfmps_SetMpsRaw(SfdPly *hn, MpsHn *mps, unsigned char *data, int len);
 void sfmps_SkipNext(SfdPly *hn, unsigned char *buf, int size, int *skip);
 void Sofdec_increment_picture_count(void *hn);
 
-/* Takes the stream apart a unit at a time until the input runs dry or a unit fails.
+/* Takes the file apart one unit after another until the input runs dry, an output is full, or a unit fails. Out: 0,
+   or an error.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sfmps.c sfmps_Demux
+// src: DW4 src/cri/sfmps.c sfmps_Demux (the same bytes as this function, under the donor's name)
 int sfmps_DecodeSomeUnit(SfdPly *hn) {
     int ret = 0;
     int total = 0;
@@ -59,8 +61,8 @@ int sfmps_DecodeSomeUnit(SfdPly *hn) {
     return ret;
 }
 
-/* One server call of the splitter: nothing once its output has ended. While the handle gets ready, its ready flags
-   and the movie's information are brought up to date too.
+/* One round of the splitter: takes apart what has arrived, and, while the movie is getting ready, brings its marks
+   and details up to date. Nothing is done once its outputs have had their last data.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_ExecServerSub
@@ -77,8 +79,8 @@ int sfmps_ExecServerSub(SfdPly *hn) {
     return ret;
 }
 
-/* Moves the read position of the splitter's input buffer len bytes on.
-   Games: Both games.
+/* Marks `len` bytes of the splitter's input area as used up.
+   Games: Both games; File 2 also has its own copy in sfmps_2_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_RingAddRead
 int sfmps_RingAddRead(SfdPly *hn, int len) {
@@ -90,8 +92,8 @@ int sfmps_RingAddRead(SfdPly *hn, int len) {
     return 0;
 }
 
-/* While the handle gets ready: brings the stream counts, the ready flags, the movie's information and the seek record
-   up to date.
+/* The splitter's extra work while a movie is getting ready: track counts, "ready" marks, the movie's details,
+   switching off what the file lacks, and the jump record.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_ProcPrep
@@ -109,11 +111,12 @@ void sfmps_ProcPrep(SfdPly *hn) {
 /* Outbreak's SFPTS_WritePtsQue takes no `full` out-parameter; the header's prototype has one. */
 int SFPTS_WritePtsQueNoFull(void *sfd, int index, SfdItem *item) __asm__("SFPTS_WritePtsQue");
 
-/* Copies len bytes of elementary stream into the output ring buffer of channel ch (in two pieces when it wraps),
-   queueing the time stamp when there is one. Zero when the ring has no room.
+/* Copies a packet's data into one of the splitter's output ring areas, in two pieces when it goes round the end, and
+   adds its time stamp (if it has one) to that area's list. Out: 1 when copied; 0 when there was no room; an error
+   otherwise.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sfmps.c sfmps_PutEs
+// src: DW4 src/cri/sfmps.c sfmps_PutEs (the same bytes as this function, under the donor's name)
 int sfmps_CopyDstBuft(SfdPly *hn, int ch, unsigned char *data, int len, int pts) {
     SfdBufStat area;
     SfdItem e;
@@ -158,11 +161,12 @@ int sfmps_CopyDstBuft(SfdPly *hn, int ch, unsigned char *data, int len, int pts)
 
 extern int (*const sfmps_CopyPketFn[4])(SfdPly *hn, int stm, unsigned char *data, int len, int pts);
 
-/* Hands the packet data at `data` to the stream object registered for its id or, failing that, to the copy
-   function of its kind. *used is the size taken (set only when it all went in) and *result the handler's answer.
+/* Delivers the data of the packet just read. It goes to a pipe registered for that track if there is one, otherwise
+   to the function for its kind (pictures, sound, other data, filler). In: `data`, `len`, what follows the packet's
+   header; `used`, set to the bytes delivered; `result`, set to 1 when delivered. Out: 0, or an error.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sfmps.c sfmps_PutPes
+// src: DW4 src/cri/sfmps.c sfmps_PutPes (the same bytes as this function, under the donor's name)
 int sfmps_CopyPketData(SfdPly *hn, unsigned char *data, int len, int *used, int *result) {
     SfdMpsPrm *prm;
     MpsPesInf pes;
@@ -212,11 +216,11 @@ int sfmps_CopyPketData(SfdPly *hn, unsigned char *data, int len, int *used, int 
     return ret;
 }
 
-/* Decodes the unit at addr: the headers by MPS_DecHd, then by what they were: an end code, padding to skip,
-   or a packet to copy. *used is the number of bytes to take off the input.
+/* Takes apart the next unit of the file. In: `addr`, `len`, the data in hand; `used`, set to the bytes dealt with;
+   `total`, all the data waiting. Out: 0, or an error.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sfmps.c sfmps_DemuxChunk
+// src: DW4 src/cri/sfmps.c sfmps_DemuxChunk (the same bytes as this function, under the donor's name)
 int sfmps_DecodeOneUnit(SfdPly *hn, unsigned char *addr, int len, int *used, int total) {
     SfdMpsPrm *prm;
     MpsHn *mps;
@@ -231,15 +235,19 @@ int sfmps_DecodeOneUnit(SfdPly *hn, unsigned char *addr, int len, int *used, int
     *used = 0;
     prm = hn->trn[1].hn.mps;
     mps = prm->mps;
+    /* Step 1. Check that more can be taken now. */
     if (sfmps_ChkSupply(hn, addr, len, total) == 0) {
         return ret;
     }
+    /* Step 2. Read the headers at this place; keep a copy of a file header for the jump record. */
     if (MPS_DecHd(mps, addr, len, &hdrLen, &flags) != 0) {
         ret = SFLIB_SetErr(hn, 0xFF000D03);
     }
     if (flags & MPS_SC_SYSHDR) {
         sfmps_SetMpsRaw(hn, mps, addr, len);
     }
+    /* Step 3. By what was found: an end mark that is stepped over (4 bytes); nothing recognised, so skip to the next
+       mark; a packet, whose data is delivered. */
     if (flags == MPS_SC_END && SFCON_IsEndcodeSkip(hn) != 0) {
         Sofdec_increment_picture_count(hn);
         *used = 4;

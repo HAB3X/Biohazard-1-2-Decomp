@@ -2,6 +2,11 @@
 /* BOTH GAMES | libraries > cri > adx > adxac3.c */
 /* CRI ADX decoder: the AC-3 part.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxac3.c.
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); a
+   header is the short description at the front of a sound file (its rate, channels, loop points and so on); the decoder
+   (unpacker) turns packed sound data back into sound values; AHX and AC-3 are two other ways of packing sound (AHX
+   mostly for speech, AC-3 for surround sound).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define adxb_ac3_execfn ac3execfunc
 #include "cri/adxb_ob.h" /* Outbreak's layout */
@@ -10,8 +15,10 @@
 
 extern void (*adxb_ac3_execfn)(AdxbObj *adxb);
 
-/* One decode step of an AC-3 stream, through the registered decoder.
-   Games: Both games.
+/* Does one round of unpacking Dolby Digital sound, through the AC-3 function the game stored, when this unpacker has an
+   AC-3 part. ADXB_ExecHndl runs it on each round of the sound library's work while an AC-3 sound plays.
+   Name: CRI's, from Monster Hunter's symbol list.
+   Games: Both games; File 2 also has its own copy in ADXB_ExecOneAc3_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxac3.c ADXB_ExecOneAc3
 void ADXB_ExecOneAc3(AdxbObj *adxb) {
@@ -20,8 +27,13 @@ void ADXB_ExecOneAc3(AdxbObj *adxb) {
     }
 }
 
-/* AC-3 carries no header ADXB can read: the stream is taken as mono 16-bit 48 kHz in 1536-sample frames.
-   Games: Both games.
+/* Sets a sound unpacker up for Dolby Digital (AC-3) sound, which has no header of CRI's to read: 16-bit sound at
+   48,000 values a second, with no known length. (The "unpacker", ADXB, is the part of CRI's sound library that turns
+   packed sound data into plain sound values; 16-bit: each value takes 16 bits, a number from 0 to 65,535.)
+   ADXB_DecodeHeader runs it when a sound starts playing and turns out to be AC-3. Out: 1, or 0 when this unpacker has
+   no AC-3 part.
+   Name: CRI's, from Monster Hunter's symbol list.
+   Games: Both games; File 1 also has its own copy in ADXB_DecodeHeaderAc3_f1.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxac3.c ADXB_DecodeHeaderAc3
 int ADXB_DecodeHeaderAc3(AdxbObj *adxb, unsigned char *hdr, int size) {

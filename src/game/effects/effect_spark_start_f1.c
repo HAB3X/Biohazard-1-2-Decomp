@@ -1,7 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 ONLY | game > effects > effect_spark_start_f1.c */
-/* Effects: the start of a drifting spark. The file has its own compiler because the game's usual one drops the `& 0`
-   that the original has. */
+/* Effects (File 1): the start of a drifting spark. The file has its own compiler setting because the game's usual
+   one drops the `& 0` the original has.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "crow_actions.h"
@@ -36,9 +38,13 @@ typedef struct {
 } SparkFx;
 
 
-/* Starts a drifting spark: shows it at its start position with two random spins, an upward speed and a random sideways
-   drift, for 5 frames before it fades.
-   File 1 only. */
+/* Starts a drifting spark: it shows at its start point with two random spins, rises at 5 game units a frame, drifts
+   sideways at random (up to 3.5 game units a frame either way) and lives 5 frames (a sixth of a second) before it
+   fades. It is step 0 of the spark effect (jtbl_006D5BE8, Effect_RunSparkStep).
+   @bug: the random drift along z is overwritten at once.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_InitSpark(SparkFx *p) {
     p->active = 1;
     p->unk8 = 1;

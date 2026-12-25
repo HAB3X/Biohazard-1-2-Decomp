@@ -3,20 +3,24 @@
 /* Sony's device library (libdev): writing to VIF1's FIFO.
    From King's Field IV's decomp (Voicedrew11/kfiv-decomp, MIT; its licence is in LICENSE beside this file):
    src/game/libdev/sceDevVif1PutFifo.c.
+   Words used here: a vector unit (VU0, VU1) is one of two small maths processors beside the main one; a VIF is the
+   unit in front of each that unpacks the data sent to it; its line of waiting data (FIFO) holds 16-byte pieces.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "sdk/libdev/common_6.h"
 #include "sdk/libdev/libdev_internal.h"
 
 typedef u32 u_long128 __attribute__((mode(TI)));
 
-/* Writes quadwords to VIF1's FIFO until it is full and returns how many were written.
+/* Pushes data into VIF1's small waiting line, 16 bytes at a time, until it is full. In: the data, and how many 16-byte
+   units. Out: how many were pushed.
    Games: File 2 only.
    Versions: Japanese. */
 // src: KFIV src/game/libdev/sceDevVif1PutFifo.c sceDevVif1PutFifo
-int sceDevVif1PutFifo(u_long128 *source, int quadword_count) {
+int sceDevVif1PutFifo(u_long128 *source, int pieces) {
     int written = 0;
 
-    while (quadword_count--) {
+    while (pieces--) {
         if (LIBDEV_REG32(VIF1_STAT) & VIF_STAT_FIFO_FULL) {
             return written;
         }

@@ -4,12 +4,15 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #define kCopy func_0011DA60
 #include "sdk/sdk_libkernl.h"
 
-/* Copies count bytes as whole words; returns 0.
+/* Copies a block of memory four bytes (one word) at a time. It is made to run inside the console's built-in program,
+   where the ordinary copy functions cannot be called. In: `dst`, to; `src`, from; `count`, how many bytes (count >> 2
+   turns it into words; any last one to three bytes are not copied). Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DDS src/dds1/sdk/libkernl.c kCopy

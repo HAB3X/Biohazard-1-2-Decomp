@@ -1,9 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > sifrpc_3.c */
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/sifrpc.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
+   The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
    here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 typedef unsigned int u_int;
@@ -64,8 +64,8 @@ sceSifServeData *sceSifGetNextRequest(sceSifQueueData *qd);
 
 void sceSifExecRequest(sceSifServeData *sd);
 
-/* The body of a service thread: handles each waiting request in turn, then sleeps until the next one arrives. It
-   does not return.
+/* The whole life of a service's job: carry out every waiting request from the second processor, then sleep until the
+   next one arrives. It never returns. In: `qd`, the service's waiting line.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/sifrpc.c sceSifRpcLoop
@@ -73,8 +73,10 @@ void sceSifRpcLoop(sceSifQueueData *qd)  {
 	sceSifServeData *sd;
 
 	for (;;) {
+		/* Carry out requests until the line is empty. */
 		while ((sd = sceSifGetNextRequest(qd)) != 0)
 			sceSifExecRequest(sd);
+		/* Sleep. _request_call wakes this job when a request arrives. */
 		SleepThread();
 	}
 }

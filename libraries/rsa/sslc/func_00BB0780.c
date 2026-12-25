@@ -3,12 +3,16 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    des_decrypt3: three-key triple DES decryption of one block, the keys in reverse order.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB0780.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/ssleay_091b_types.h"
 
 extern void des_encrypt2(unsigned long *data, des_key_schedule ks, int enc);
 
+/* Unscrambles one block of triple DES: the three steps of scrambling undone in reverse order.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB0780.c func_00BB0780
 void des_decrypt3(unsigned long *data, des_key_schedule ks1, des_key_schedule ks2, des_key_schedule ks3) {
     register unsigned long l;

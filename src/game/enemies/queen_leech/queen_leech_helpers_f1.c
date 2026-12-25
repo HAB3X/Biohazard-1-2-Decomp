@@ -1,5 +1,8 @@
 /* FILE 1 ONLY | game > enemies > queen leech > queen_leech_helpers_f1.c */
-/* Queen leech (type 19), File 1: finding players, sending its action online, starting its tail swing and its glide. */
+/* The Queen Leech (enemy type 19), File 1: finding players, telling the other machines, and starting its glide.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -18,19 +21,29 @@ f32 Enemy_MeasurePlayerDistance(s32 who, s8 p);
 s32 Char2_IsInMotion41(DrawObjFull *o);
 f32 Enemy_GetPlayerDistance(Thing *t, s8 p);
 
-/* Action 1, step 6. Becomes unhittable, then runs the watching step.
-   File 1 only. */
+/* Waiting, step 6: nothing can hit the Queen Leech while it rears up and watches (QueenLeech_WatchPlayersStep).
+
+   What the player sees: after a hit it shrugged off, the Queen Leech rears up and your attacks pass through it.
+   When the game runs it: once a frame in action 1, step 6. In: n, the Queen Leech. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void QueenLeech_WatchPlayersInvulnerable(Npc *n) {
-    n->unk31[1] = 0xFF;
+    n->unk31[1] = 0xFF; /* its no-hit timer (noHitTimer) at 0xFF: nothing can hit it */
     QueenLeech_WatchPlayersStep((Thing *)n);
 }
 
-/* Which of the four players is closest to who, of those in the game and not (as character 2) in motion 0x41; 0xFF when
-   there is none.
-   File 1 only. */
-/* @bug: the status 8 test looks at the closest player so far, not at the one being tested; until one is found it reads
-   player 0xFF, far past the four players.
-   File 1 only. */
+/* Finds the player nearest to an enemy.
+
+   When the game runs it: when a step of the Queen Leech ends and it picks its next target (QueenLeech_ChooseNext).
+   In: who, the enemy. Out: the player's number, 0 to 3; 0xFF when no player counts. A player counts when in the game
+   and not in motion kind 0x41 (what 0x41 is is not known yet).
+
+   @bug (the original's): the status bit 8 test (what bit 8 is is not known yet) looks at the nearest player found so
+   far, not at the one being tested. Until one is found it reads player number 0xFF, far past the four players.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 u8 QueenLeech_FindNearestPlayer(s32 who) {
     u8 best;
     f32 bestd;
@@ -51,9 +64,15 @@ u8 QueenLeech_FindNearestPlayer(s32 who) {
     return best;
 }
 
-/* The number (from 1) of the first player closer than limit, of those in the game, without status 8 and not (as
-   character 2) in motion 0x41; 0 when there is none, 0xFF when another player's console runs this enemy.
-   File 1 only. */
+/* Finds a player nearer than a given distance.
+
+   When the game runs it: from its waiting steps, to see whether someone has come close.
+   In: t, the Queen Leech; limit, the distance. Out: the first such player's number plus 1 (1 to 4); 0 when there is
+   none; 0xFF when another player's machine runs this enemy. A player counts when in the game, without status bit 8,
+   and not in motion kind 0x41 (what 8 and 0x41 are is not known yet).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 QueenLeech_FindPlayerWithin(Thing *t, f32 limit) {
     s16 i;
     DrawObjFull *o;
@@ -72,16 +91,25 @@ s32 QueenLeech_FindPlayerWithin(Thing *t, f32 limit) {
     return 0;
 }
 
-/* In an online session, tells the other players about the queen leech's new action.
-   File 1 only. */
+/* (Online) tells the other players' machines what the Queen Leech is doing, when an action asked for that.
+
+   When the game runs it: at the end of each frame, from QueenLeech_Update. Only in an online game
+   (is_session_submode_1_or_2). In: t, the Queen Leech; its tellOthers holds the message to send (0: none). Out:
+   nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void QueenLeech_SendActionOnline(Thing *t) {
     if (is_session_submode_1_or_2() == 1) {
         Enemy_SendChangedMessage(t, t->tellOthers);
     }
 }
 
-/* Starts action 5 (gliding back to its saved place) at step 0.
-   File 1 only. */
+/* Puts the Queen Leech in action 5, the glide back to its saved place (QUEEN_LEECH_ACT_GLIDE_TO_SAVED_SPOT_STEP is
+   that action's number), from its first piece.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void QueenLeech_StartGlide(Thing *t) {
     t->act[0] = QUEEN_LEECH_ACT_GLIDE_TO_SAVED_SPOT_STEP;
     t->act[1] = 0;

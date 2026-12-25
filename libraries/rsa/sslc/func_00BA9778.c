@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA9778.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    scefd_read: reads from the descriptor with sceRead and sets the retry flag for a temporary failure.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_0010AD30 sceRead
@@ -12,6 +13,10 @@
 #define func_00BD7168 SIO_fd_should_retry
 #include "http/bio_io.h"
 
+/* Reads bytes from a console file through its channel, and marks "try again" when the read should be repeated. Out:
+   the number read.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA9778.c func_00BA9778
 int scefd_read(BIO *bio, char *buffer, int length) {
     int result = 0;

@@ -34,7 +34,7 @@ void Enemy32_ChooseNextAction();
 s16 Geom_HeadingTo();
 s16 S16_ClampAbs(s16 v, s16 lim);
 void Actor_SetAction();
-s32 func_005D9EA0(ActorF2 *o, s32 a, f32 far);
+s8 Enemy32_CheckWallAhead(ActorF2 *o, s32 a, f32 far);
 void Actor_SetTrackRestartMarks();
 void Sound_StartFromBank();
 s32 Room_ActorIsOurs();

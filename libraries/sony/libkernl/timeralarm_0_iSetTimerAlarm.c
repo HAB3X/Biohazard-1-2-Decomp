@@ -1,10 +1,10 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > timeralarm_0_iSetTimerAlarm.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/timeralarm.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
+   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
+   their code).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl.h"
@@ -27,7 +27,9 @@ extern Alarm *freeAlarms;
 
 int AlarmHandler(int counter, int schedule, int actual, Alarm *alarm);
 
-/* Sets an alarm; the form for interrupt handlers.
+/* Sets an alarm. This is SetTimerAlarm in the form for signal handlers, where interruptions are already off.
+   In: `clocks`, how long, in ticks; `callback`, the function to call; `arg`, a value handed to it. Out: the alarm's
+   ticket, or an error number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/timeralarm.c iSetTimerAlarm
@@ -35,11 +37,14 @@ int iSetTimerAlarm(u_long clocks, AlarmCallback callback, void *arg)  {
     Alarm *alarm;
     Alarm *head;
     int counter;
+    /* Step 1. An alarm with no function is no use. */
     if (callback == 0) return KE_ILLEGAL_HANDLER;
+    /* Step 2. Take an alarm record from the free list. None free: give up. */
     head = freeAlarms;
     if (head) freeAlarms = head->next;
     alarm = head;
     if (alarm == 0) return KE_NO_ALARM;
+    /* Step 3. Borrow a stopwatch. None free: put the record back and give up. */
     counter = iAllocTimerCounter();
     if (counter < 0) {
         alarm->next = freeAlarms;
@@ -47,6 +52,7 @@ int iSetTimerAlarm(u_long clocks, AlarmCallback callback, void *arg)  {
         alarm->counter = 0;
         return counter;
     }
+    /* Step 4. Fill in the record, tell the stopwatch to call AlarmHandler when its time is up, and start it. */
     alarm->callback = callback;
     alarm->arg = arg;
     alarm->counter = counter;

@@ -1,13 +1,19 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > reading html > parser.c */
-/* NETWK.BIN: reads a page's HTML: finds each tag in the tag tables and runs what it does, on one pass that
-   measures the tables and one that draws the page.
+/* NETWK.BIN: the built-in web browser's page reader. A web page is text in HTML: words to show, with tags in angle
+   brackets ("<B>", "<TABLE>") that say how to show them. This reads a page, finds each tag in the tag tables and runs
+   what that tag does. It goes over the page three times: a measuring pass (how wide the tables are), a layout pass
+   (where each thing goes) and a drawing pass. Comments in the page ("<!--...-->") carry the lobby's own notes: what
+   kind of page it is (sign up, log in, password change) and the GAME-STYLE list of what the page lets the player do.
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/html_parse.c.
 
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
    LICENSES/borrowed-mh1.txt): src/lobby/f/lb_s23.c.
 
-   Some names are still listed by address or under another name; a #define gives each the name used here. */
+   Some names are still listed by address or under another name; a #define gives each the name used here.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 
 #define gCharClass gParserCharClass
 #define gToUpper gParserToUpper
@@ -136,9 +142,11 @@ void start_parse_pass(s8 measure);
 /* match: these functions are built at -O4; the game's -O3 gives other code. */
 #pragma push
 #pragma optimization_level 4
-/* The next quoted item into dst (at most max characters, CR and LF dropped), moving the parse position past its
-   closing quote; 0 when read, 1 at a tag, -1 at the page's end.
-   File 1 JP/US + File 2 only. */
+/* Reads the next text in double quotes ("...") from the page into dst (at most max letters, line breaks dropped) and
+   moves the reading place past the closing quote. Returns 0 when read, 1 when a tag comes first, -1 at the page's end.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 html_parse.c Html_ReadQuoted
 s32 Html_ReadQuotedText(char *dst, s32 max) {
     u8 *src;
@@ -149,6 +157,8 @@ s32 Html_ReadQuotedText(char *dst, s32 max) {
     src = gHtml->cur;
     count = 0;
 
+    /* Read letter by letter. State 1: before the opening quote; 2: inside; 3: past max, skipping to the closing quote.
+       */
     while ((ch = *src) != 0) {
         switch (state) {
         case 1:
@@ -189,8 +199,11 @@ s32 Html_ReadQuotedText(char *dst, s32 max) {
     return -1;
 }
 
-/* The value of the keyword at text (upper-cased, up to '>') in tbl (size bytes); 0 when none.
-   File 1 JP/US + File 2 only. */
+/* Looks up the word at text (in capitals, up to '>' or 30 letters) in the keyword table tbl (size bytes long). Returns
+   the word's number, or 0 when it is not in the table.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00742450
 u8 lookup_keyword(u8 *text, HtmlKeyword *tbl, u32 size) {
     u8 buf[32];
@@ -198,6 +211,7 @@ u8 lookup_keyword(u8 *text, HtmlKeyword *tbl, u32 size) {
     u16 count;
     u8 ch;
 
+    /* Copy the word in capitals; a two-byte Japanese letter is copied as it is. */
     for (k = 0; k < 30; k++) {
         ch = text[k];
         if (ch == 0) {
@@ -215,6 +229,7 @@ u8 lookup_keyword(u8 *text, HtmlKeyword *tbl, u32 size) {
         }
     }
     buf[k] = 0;
+    /* Compare it with each keyword in the table. */
     count = size / HTML_KEYWORD_SIZE;
     for (k = 0; k < count; k++) {
         if (strncmp(buf, tbl[k].name, tbl[k].size - 1) == 0) {
@@ -224,12 +239,13 @@ u8 lookup_keyword(u8 *text, HtmlKeyword *tbl, u32 size) {
     return 0;
 }
 
-/* Reads a <GAME-STYLE> list, "KEYWORD=ON" ... (enum GameStyleKeyword):
- * what the page lets the player do (HtmlState.pageStyle, a PAGE_STYLE_*
- * bit per keyword), the page's exit number (EXIT=..:n), the back link
- * (BACK=ON:url, or BACK=ON;url;url... chosen by the exit number), the
- * scroll and front label settings.
- * File 1 JP/US + File 2 only. */
+/* Reads a <GAME-STYLE> list: entries like "MOUSE=ON" that say what the page lets the player do (use the pointer,
+   scroll, go back or forward, cancel, reload), each a bit of gHtml->pageStyle. Also the page's exit number (EXIT=ON:n),
+   the back link (BACK=ON:address, or BACK=ON;address;address... picked by the exit number), and the scroll and front
+   label numbers.
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Html_GameStyle(void) {
     char buf[272];
     u8 kind;
@@ -240,12 +256,14 @@ void Html_GameStyle(void) {
     u8 ch;
 
     gHtml->cur += 12;   /* past "<GAME-STYLE>" */
+    /* Each quoted entry in turn, until the list ends. */
     for (;;) {
         memset(buf, 0, sizeof(buf));
         if (Html_ReadQuotedText(buf, sizeof(buf)) != 0) {
             return;
         }
         kind = Html_LookupKeyword(buf, gGameStyleKeywords, sizeof(gGameStyleKeywords));
+        /* The part after "=": ON or OFF. */
         eq = strstr(buf, gStrEquals);
         if (eq == NULL) {
             continue;
@@ -261,6 +279,7 @@ void Html_GameStyle(void) {
             gHtml->pageStyle = (gHtml->pageStyle & ~PAGE_STYLE_POINTER) | turnOn;
             break;
         case GAME_STYLE_SCROLL:
+            /* Scroll: also a number after ':' (which number depends on ON or OFF's length). */
             gHtml->pageStyle = (gHtml->pageStyle & ~PAGE_STYLE_VSCROLL) | (turnOn << 1);
             gHtml->scroll = 0;
             if (turnOn == 1 && eq[3] == ':') {
@@ -279,6 +298,7 @@ void Html_GameStyle(void) {
             gHtml->pageStyle = (gHtml->pageStyle & ~PAGE_STYLE_STATUS_BAR) | (turnOn << 2);
             break;
         case GAME_STYLE_BACK:
+            /* Back: the address to go back to; with ';' a list, picked by the exit number. */
             gHtml->pageStyle = (gHtml->pageStyle & ~PAGE_STYLE_BACK) | (turnOn << 3);
             memset(gHtml->backUrl, 0, sizeof(gHtml->backUrl));
             if (turnOn != 0) {
@@ -324,6 +344,7 @@ void Html_GameStyle(void) {
             gHtml->pageStyle = (gHtml->pageStyle & ~PAGE_STYLE_NO_MSG_ICON) | (turnOn << 9);
             break;
         case GAME_STYLE_EXIT:
+            /* The page's exit number (0 to 9). */
             PAGE_EXIT_NO = 0;
             if (eq[3] == ':') {
                 ch = eq[4];
@@ -345,12 +366,12 @@ void Html_GameStyle(void) {
     }
 }
 
-/* At a '<' or '&' (or inside a tag), looks the upper-cased
- * text up in the tag set: moves *cur past the tag's name, sets the mode
- * (or the comment flag) and calls the tag's handler. 0 when a tag was
- * handled (or an unknown tag skipped), 1 when the text is not a tag, -1
- * on an error.
- * File 1 JP/US + File 2 only. */
+/* At a '<' or '&' (or inside a tag), looks the text up in the current tag set, in capitals. When it is a tag there, it
+   moves *cur past the tag's name, sets the reader's next mode (or marks a comment) and runs the tag's handler. Returns
+   0 when a tag was handled (or an unknown tag skipped), 1 when the text is not a tag, -1 on an error.
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 Html_ParseTag(u8 **cur, HtmlTagSet *set, u8 *text) {
     u8 name[16];
     HtmlTag *tag;
@@ -360,12 +381,14 @@ s32 Html_ParseTag(u8 **cur, HtmlTagSet *set, u8 *text) {
 
     switch (gHtml->parseState) {
     case 0:
+        /* State 0: between tags; only '<' or '&' starts one (runs on into state 1). */
         if (**cur != '<' && **cur != '&') {
             break;
         }
         gHtml->parseState = 1;
         /* falls through: a tag starts here, and is read in the same call */
     case 1:
+        /* State 1: a tag's name: copy up to 13 letters in capitals and look for it. */
         tag = set->tags;
         for (k = 0; k < 13 && (*cur)[k] != 0; k++) {
             name[k] = gToUpper[(*cur)[k]];
@@ -390,6 +413,7 @@ s32 Html_ParseTag(u8 **cur, HtmlTagSet *set, u8 *text) {
                 return 0;
             }
         }
+        /* Not a known tag: skip to its '>'. */
         gHtml->parseState = 0;
         if (i == set->count && **cur != '&') {
             end = strstr(*cur, ">");
@@ -401,6 +425,7 @@ s32 Html_ParseTag(u8 **cur, HtmlTagSet *set, u8 *text) {
         }
         break;
     default:
+        /* Inside a tag (its settings): look for the next known word. */
         tag = set->tags;
         for (k = 0; k < 13 && (*cur)[k] != 0; k++) {
             name[k] = gToUpper[(*cur)[k]];
@@ -427,13 +452,13 @@ s32 Html_ParseTag(u8 **cur, HtmlTagSet *set, u8 *text) {
     return 1;
 }
 
-/* Reads a comment of the page. <!--MMBB-FLAG-PASS-n-->: with 2 or 3
- * the page skips to <!--/MMBB-FLAG-PASS-->. On the second measuring pass (measure 1), a
- * <GAME-STYLE> before the comment's end; on the drawing pass, the page
- * keyword at the comment's start (PAGE_KW_*: the page's kind in pageKind,
- * an access key in accessKey, the <CSV> kind in csvKind) and, with a
- * <CSV> kind, a <CSV> block before the comment's end.
- * File 1 JP/US + File 2 only. */
+/* Reads a comment in the page. <!--MMBB-FLAG-PASS-n-->: with n 2 or 3 the page skips to <!--/MMBB-FLAG-PASS-->. On the
+   layout pass it runs a <GAME-STYLE> list found in the comment. On the drawing pass it reads the page keyword at the
+   comment's start: the page's kind (pageKind), an access key (accessKey), the kind of <CSV> table (csvKind; a CSV table
+   is lines of values split by commas), and with a CSV kind it reads the <CSV> block that follows.
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Html_Comment(void) {
     char id[16];
     s32 skip = 0;
@@ -442,6 +467,7 @@ void Html_Comment(void) {
     s32 ch;
 
     pos = gHtml->cur;
+    /* MMBB-FLAG-PASS: the marker that can skip a part of the page. */
     if (*pos == 'M' && strncmp(pos, gStrFlagPass, 14) == 0) {
         gHtml->cur += 14;   /* past "MMBB-FLAG-PASS" */
         pos = gHtml->cur;
@@ -463,6 +489,7 @@ void Html_Comment(void) {
             }
         }
     } else if (gHtml->measure == HTML_PASS_LAYOUT) {
+        /* Layout pass: look for <GAME-STYLE> before the comment's end. */
         while ((ch = *(pos = gHtml->cur)) != 0) {
             if (ch == '-') {
                 if (strncmp(pos, gStrCommentEnd, 3) == 0) {
@@ -477,6 +504,7 @@ void Html_Comment(void) {
             gHtml->cur++;
         }
     } else if (gHtml->measure == HTML_PASS_DRAW) {
+        /* Drawing pass: what the page keyword says. */
         keyword = lookup_keyword(gHtml->cur, gPageCommentKeywords, sizeof(gPageCommentKeywords));
         switch (keyword) {
         case PAGE_KW_TOP_SIGNUP:
@@ -505,6 +533,7 @@ void Html_Comment(void) {
             gHtml->accessKey = keyword;
             break;
         case PAGE_KW_LOGIN_ID:
+            /* The new login id, on the "sign-up done" page: keep it for the login form. */
             if (gHtml->pageKind == PAGE_KW_COMP_SIGNUP) {
                 gHtml->accessKey = keyword;
                 strncpy(id, (char *)gHtml->cur + gPageCommentKeywords[8].size + 2, 10);
@@ -552,6 +581,7 @@ void Html_Comment(void) {
             gHtml->csvArmed = 1;
             break;
         case PAGE_KW_NONE:
+            /* No keyword: read a <CSV> block when a CSV kind was set. */
             if (gHtml->csvKind == CSV_KIND_NONE) {
                 break;
             }
@@ -575,9 +605,11 @@ void Html_Comment(void) {
 
 #pragma pop
 
-/* Sets the parser and the layout up for a pass over the page (HTML_PASS_*), with black text and blue links on
-   white.
-   File 1 JP/US + File 2 only. */
+/* Sets the reader and the layout up for one pass over the page (HTML_PASS_*): everything back to the start, with black
+   text and blue links on white.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005F1760
 void start_parse_pass(s8 pass) {
     gHtml->parseState = 0;
@@ -630,11 +662,12 @@ void start_parse_pass(s8 pass) {
 /* match: this function comes out at optimisation level 4 only (tried: without it the code differs). */
 #pragma push
 #pragma optimization_level 4
-/* Runs the parser from cur until the page's end (returns 0) or until
- * maxTags tags were handled (1); -1 on an error. Text between tags (in
- * <PRE> with its tabs and newlines) collects in text[], which is laid out
- * when it nears its 128 bytes.
- * File 1 JP/US + File 2 only. */
+/* Reads the page from where it is until the page's end (returns 0) or until maxTags tags have been handled (returns 1,
+   so a big page is read over several frames); -1 on an error. Text between tags collects in text[], which is laid out
+   when it nears its 128 bytes.
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00744490
 s32 Html_ParseSome(u16 maxTags) {
     HtmlTagSet *set;
@@ -644,6 +677,7 @@ s32 Html_ParseSome(u16 maxTags) {
 
     gHtml->tagCount = 0;
     while (*gHtml->cur != 0) {
+        /* Inside a comment: read it, then skip past its "-->". */
         if (gHtml->inComment) {
             Html_Comment();
             gHtml->commentEnd = (char *)strstr(gHtml->cur, gStrCommentEnd /* "-->" */);
@@ -654,6 +688,7 @@ s32 Html_ParseSome(u16 maxTags) {
                 gHtml->cur += strlen((char *)gHtml->cur);
             }
         } else {
+            /* Else try a tag of the current mode's set. */
             set = &gHtmlModeTags[gHtml->mode];
             kind = set->collectText;
             result = Html_ParseTag(&gHtml->cur, set, gHtml->text);
@@ -662,6 +697,8 @@ s32 Html_ParseSome(u16 maxTags) {
                     Html_CloseTables(&gHtml->cur, gHtml->text);
                     return -1;
                 }
+                /* Not a tag, in a mode that keeps text: add the letter. Inside <PRE> (text shown as typed) a line break
+                   ends the line and a tab is four spaces. */
                 if (kind == 1) {
                     ch = *gHtml->cur;
                     if (ch != '\r') {
@@ -705,11 +742,13 @@ s32 Html_ParseSome(u16 maxTags) {
     return 0;
 }
 
-/* Lays out and draws the page in steps (gHtmlParseStep: 0 start, 1 the measuring pass, 2 the second pass, 3 the page's
-   frame, 4 the drawing pass), at most maxTags tags per call. Returns 0 while measuring, 1 while drawing, 2 when done
-   (or with no page). At the end of the drawing pass it draws the page button and gives the page's kind
-   (Page_SetKind).
-   File 1 JP/US + File 2 only. */
+/* Lays out and draws a page in steps (gHtmlParseStep), at most maxTags tags a call. Returns 0 while measuring, 1 while
+   drawing, 2 when done (or with no page). At the end it draws the page's button and tells the browser the page's kind.
+   Steps: 0 start, 1 the measuring pass, 2 the layout pass, 3 the page's frame, 4 the drawing pass. Steps 0, 1 and 3 run
+   on into the next step in the same call.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 Html_Parse(u8 *page, u16 maxTags, u8 inFrame) {
     HtmlLabel label;
     u16 extra;
@@ -720,6 +759,7 @@ s32 Html_Parse(u8 *page, u16 maxTags, u8 inFrame) {
     }
     switch (gHtmlParseStep) {
     case 0:
+        /* Step 0: clear the reader's work and start the measuring pass. */
         gHtml = (HtmlState *)gBrowserWork->imgHeap;
         memset(gHtml, 0, sizeof(HtmlState));
         gHtml->pageWidth = PAGE_VIEW_W;   /* the narrowest page */
@@ -731,6 +771,7 @@ s32 Html_Parse(u8 *page, u16 maxTags, u8 inFrame) {
         gHtmlParseStep = 1;
         /* falls through: the measuring pass starts in the same call */
     case 1:
+        /* Step 1: measure; then start the layout pass at least the screen's width and 380 high. */
         if (Html_ParseSome(maxTags) > 0) {
             return 0;
         }
@@ -745,6 +786,7 @@ s32 Html_Parse(u8 *page, u16 maxTags, u8 inFrame) {
         start_parse_pass(HTML_PASS_LAYOUT);
         /* falls through: the layout pass starts in the same call */
     case 2:
+        /* Step 2: lay out; then start the drawing pass. */
         if (Html_ParseSome(maxTags) > 0) {
             return 0;
         }
@@ -753,6 +795,7 @@ s32 Html_Parse(u8 *page, u16 maxTags, u8 inFrame) {
         start_parse_pass(HTML_PASS_DRAW);
         return 1;
     case 3:
+        /* Step 3: a new page with its GAME-STYLE settings (not inside a frame). */
         if (gHtml->inFrame == 0) {
             Html_NewPage();
             Page_SetStyle(gHtml->pageStyle, (char *)gHtml->backUrl, gHtml->frontLabel, gHtml->scroll);
@@ -760,6 +803,7 @@ s32 Html_Parse(u8 *page, u16 maxTags, u8 inFrame) {
         gHtmlParseStep = 4;
         /* falls through: the drawing pass starts in the same call */
     case 4:
+        /* Step 4: draw; at the end add the page's button and give the page its size and kind. */
         label = gHtmlLabelInit;
         extra = 0;
         if (Html_ParseSome(maxTags) > 0) {
@@ -813,7 +857,9 @@ s32 Html_Parse(u8 *page, u16 maxTags, u8 inFrame) {
 }
 
 /* Sends Html_Parse back to its first step for the next page.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00744D70
 void restart_html_parse(void) {
     gHtmlParseStep = 0;

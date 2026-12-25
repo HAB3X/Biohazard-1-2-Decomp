@@ -4,7 +4,8 @@
    SSLCERT_free: calls the certificate provider's function in slot 2 (SSL-C installs X509_free there, in
    SSLCERT_normal_setup); without one it reports a missing callback.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BABE90.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BB3380 ERR_put_error
@@ -12,6 +13,11 @@
 
 extern RcomApiFunction D_0072043C[];
 
+/* Frees a certificate record. The secure-connection layer does all its certificate work through a table of installed
+   functions, so the certificate code can be swapped; this one calls the table's entry for the job. Does nothing when
+   none is installed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BABE90.c func_00BABE90
 void SSLCERT_free(X509 *cert) {
     typedef void (*Operation)(X509 *cert);

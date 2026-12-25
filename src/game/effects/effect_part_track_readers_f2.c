@@ -1,5 +1,7 @@
 /* FILE 2 ONLY | game > effects > effect_part_track_readers_f2.c */
-/* Effects: reading where a part is, how big it is and how it is turned from its tracks. */
+/* Effects (File 2): reading a part's size, angles and position from its animation tracks.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "effect_parts.h"
@@ -35,9 +37,14 @@ typedef struct SceneObject {
 } SceneObject;
 
 
-/* Samples every channel of one part's tracks at the effect's frame into out: position and scale (the key's value over
-   16) and the three angles as 16-bit turns.
-   File 2 only. */
+/* Reads where an effect's part is at the effect's frame: for each channel of track index of group, its size or
+   position (the key's value over 16, game units for the position) or its angle (0x10000 a full turn). The part
+   placers (Effect_SamplePartPose, Eff_SampleChildTrack) call it each frame.
+   Not finished: a draft that behaves the same but does not rebuild the original yet, so the game uses the original's
+   code.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_SampleTrackPose(SceneObject *obj, PieceChannels *out,
     u32 group, s32 sub) {
     u8 *file = *(u8 **)(obj->animation + 0x1C);

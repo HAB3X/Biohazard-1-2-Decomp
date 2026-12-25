@@ -1,97 +1,22 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libusbkb > libusbkb.c */
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/libusbkb.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here. Its data stays in the game's data.
+   Each function here sends one numbered request to the keyboard driver on the second processor and returns at once;
+   sceUsbKbSync (usbkb_5.c) collects the answer. The record, the request numbers and the sizes are in
+   include/sdk/libusbkb.h. The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define data_001CE5D8 semaid_rpc
-#define data_001E41C0 USBKB
-#define data_001E4260 cdUsbKeybd
-#define data_001E42C0 SDATA
-#define data_001E4300 RDATA
-#define func_001BEF28 rpccall_end
+#include "sdk/libusbkb.h"
 
 typedef unsigned int u_int;
 
-typedef unsigned short u_short;
-
 typedef unsigned char u_char;
-
-typedef void (*sceSifEndFunc)(void *);
-
-typedef struct {
-	void *paddr;
-	u_int pid;
-	int tid;
-	u_int mode;
-	u_int command;
-	void *buff;
-	void *cbuff;
-	sceSifEndFunc func;
-	void *para;
-	void *serve;
-} sceSifClientData;
-
-typedef struct {
-	int rep;			/* 0x00 (0x10): the key-repeat state: 1 or 2 while one repeats */
-	int tick;			/* 0x04 (0x14): vblanks, counted by the INTC 3 handler */
-	int sta;			/* 0x08 (0x18): the repeat's start, SetRepeat's */
-	int interval;			/* 0x0C (0x1C): and its interval */
-	u_short last;			/* 0x10 (0x20): the last key read, the one that repeats */
-	u_short buf[4];			/* 0x12 (0x22): the key-code ring */
-	int wp;				/* 0x1C (0x2C): its write position */
-	int rp;				/* 0x20 (0x30): its read position */
-	int n;				/* 0x24 (0x34): the codes in it */
-} UsbKbRing;
-
-typedef struct {
-	int ledmode;			/* 0x00: SetLEDMode's */
-	int codetype;			/* 0x04: SetCodeType's (< 2) */
-	int arrange;			/* 0x08: SetArrangement's (< 3) */
-	int rmode;			/* 0x0C: SetReadMode's (< 2) */
-	UsbKbRing r;			/* 0x10: reached through its own pointer (addiu 16) */
-} UsbKbDev;
-
-typedef struct {
-	u_int led;			/* 0x00 */
-	u_int mkey;			/* 0x04: the modifier keys */
-	int len;			/* 0x08: the codes */
-	u_short keycode[62];		/* 0x0C */
-} UsbKbData;
-
-typedef struct {
-	int max;			/* 0x00: keyboards the IOP side serves */
-	UsbKbDev *dev;			/* 0x04 */
-	UsbKbData old;			/* 0x08: the last packet read (packet-mode off) */
-	int cmd;			/* 0x90: the pending command */
-	int no;				/* 0x94 */
-	void *result;			/* 0x98 */
-	int intc;			/* 0x9C */
-} UsbKbState;
-
-typedef struct {
-	int max_connect;
-	int now_connect;
-	u_char status[127];
-} UsbKbInfo;
-
-extern UsbKbState data_001E41C0;
-
-extern sceSifClientData data_001E4260;
-
-extern u_char data_001E42C0[16];
-
-extern u_char data_001E4300[144];
-
-extern int data_001CE5D8;
 
 extern int WaitSema(int);
 
 extern int scePrintf(const char *, ...);
-
-extern int sceSifCallRpc(sceSifClientData *, u_int, u_int, void *, int, void *, int, sceSifEndFunc, void *);
 
 extern int DeleteSema(int);
 
@@ -103,14 +28,14 @@ extern int DIntr(void);
 
 extern int EIntr(void);
 
-void func_001BEF28(void *);
+void rpccall_end(void *);
 
 const char D_00238D98[] = "libusbkb.a : RemoveIntcHandler() --> error\n";
 
 const char D_00238DC8[] = "libusbkb.a : DeleteSema() --> error\n";
 
-/* Shuts the USB keyboard library down: removes its interrupt handler and deletes its lock. Out: 0 when all went
-   well, otherwise how many steps failed.
+/* Shuts the USB keyboard library down. Nothing in the game calls it. Out: 0 when all went well, -1 when a step
+   failed. Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbEnd
@@ -118,22 +43,24 @@ int sceUsbKbEnd(void)  {
 	int err = 0;
 	int intr, ret;
 
+	/* Step 1. With interruptions off, stop the key-repeat timer, which runs each time the TV finishes a picture. */
 	intr = DIntr();
-	ret = RemoveIntcHandler(3, data_001E41C0.intc);
+	ret = RemoveIntcHandler(USBKB_INTC_VBLANK_END, USBKB.intc);
 	if (ret == 0)
-		DisableIntc(3);
+		DisableIntc(USBKB_INTC_VBLANK_END);
 	if (intr)
 		EIntr();
 	if (ret < 0) {
 		err = 1;
 		scePrintf(D_00238D98 /* "libusbkb.a : RemoveIntcHandler() --> error\n" */);
 	}
-	if (data_001CE5D8 != -1) {
-		if (DeleteSema(data_001CE5D8) < 0) {
+	/* Step 2. Delete the library's lock; -1 marks the library as stopped. */
+	if (semaid_rpc != -1) {
+		if (DeleteSema(semaid_rpc) < 0) {
 			err++;
 			scePrintf(D_00238DC8 /* "libusbkb.a : DeleteSema() --> error\n" */);
 		} else
-			data_001CE5D8 = -1;
+			semaid_rpc = -1;
 	}
 	if (err)
 		return -1;
@@ -142,140 +69,163 @@ int sceUsbKbEnd(void)  {
 
 const char D_00238DF0[] = "sceUsbKbGetInfo: sceSifCallRpc -> %d\n";
 
-/* Starts asking the IOP (the second processor, which the USB ports are wired to) which keyboards are plugged in. It
-   returns at once; sceUsbKbSync collects the answer. In: `info`, where the answer will go. Out: 0 when the question
-   was sent, -1 when the library is not started, -2 when sending failed.
+/* Starts asking the keyboard driver on the second processor which keyboards are plugged in. sceUsbKbInit and the
+   game's keyboard set-up at start-up call it. It returns at once; sceUsbKbSync collects the answer. In: `info`, where
+   the answer will go. Out: 0 when sent, -1 when the library is not started, -2 when sending failed.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbGetInfo
 int sceUsbKbGetInfo(UsbKbInfo *info)  {
 	int ret;
 
-	if (data_001CE5D8 == -1)
+	if (semaid_rpc == -1)
 		return -1;
-	WaitSema(data_001CE5D8);
-	if ((ret = sceSifCallRpc(&data_001E4260, 1, 1, data_001E42C0, 16, data_001E4300, 144,
-	                         func_001BEF28, 0)) != 0) {
+	/* Take the library's lock; it is freed when the answer arrives. */
+	WaitSema(semaid_rpc);
+	/* Send request 1 without waiting (mode 1): 16 bytes out, the whole 144-byte answer area back. */
+	if ((ret = sceSifCallRpc(&cdUsbKeybd, USBKB_REQ_GET_INFO, SIF_RPCM_NOWAIT, SDATA, USBKB_SDATA_SIZE, RDATA,
+	                         USBKB_RDATA_SIZE,
+	                         rpccall_end, 0)) != 0) {
 		scePrintf(D_00238DF0 /* "sceUsbKbGetInfo: sceSifCallRpc -> %d\n" */, ret);
 		return -2;
 	}
-	data_001E41C0.cmd = 1;
-	data_001E41C0.result = info;
+	/* Remember which question is out and where its answer goes. */
+	USBKB.cmd = USBKB_REQ_GET_INFO;
+	USBKB.result = info;
 	return 0;
 }
 
 const char D_00238E18[] = "sceUsbKbRead: sceSifCallRpc -> %d\n";
 
-/* Starts asking for the keys pressed on one keyboard. The lobby does this every frame while typing is possible. It
-   returns at once; sceUsbKbSync collects the answer. In: `no`, which keyboard; `data`, where the keys will go. Out:
-   0 when sent, -1 not started, -11 no such keyboard, -2 sending failed.
+/* Starts asking for the keys pressed on one keyboard. The game's keyboard reading (UsbKb_Poll) calls it for keyboard
+   0 once the keyboard is set up. It returns at once; sceUsbKbSync collects the answer. In: `no`, which keyboard;
+   `data`, where the keys will go (a UsbKbData). Out: 0 when sent, -1 not started, -11 no such keyboard, -2 sending
+   failed. Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbRead
 int sceUsbKbRead(u_int no, void *data)  {
 	int ret;
 
-	if (data_001CE5D8 == -1)
+	if (semaid_rpc == -1)
 		return -1;
-	if (no >= data_001E41C0.max)
+	if (no >= USBKB.max)
 		return -11;
-	data_001E42C0[0] = no;
-	WaitSema(data_001CE5D8);
-	if ((ret = sceSifCallRpc(&data_001E4260, 2, 1, data_001E42C0, 16, data_001E4300, 80,
-	                         func_001BEF28, 0)) != 0) {
+	SDATA[0] = no;
+	/* Take the library's lock; it is freed when the answer arrives. */
+	WaitSema(semaid_rpc);
+	/* Send request 2 without waiting: byte 0 is the keyboard; an 80-byte report comes back (lights, count, modifier
+	   keys, then the key slots from byte 4). */
+	if ((ret = sceSifCallRpc(&cdUsbKeybd, USBKB_REQ_READ, SIF_RPCM_NOWAIT, SDATA, USBKB_SDATA_SIZE, RDATA, 80,
+	                         rpccall_end, 0)) != 0) {
 		scePrintf(D_00238E18 /* "sceUsbKbRead: sceSifCallRpc -> %d\n" */, ret);
 		return -2;
 	}
-	data_001E41C0.cmd = 2;
-	data_001E41C0.no = no;
-	data_001E41C0.result = data;
+	/* Remember which question is out and where its answer goes. */
+	USBKB.cmd = USBKB_REQ_READ;
+	USBKB.no = no;
+	USBKB.result = data;
 	return 0;
 }
 
 const char D_00238E40[] = "sceUsbKbGetLocation: sceSifCallRpc -> %d\n";
 
-/* Starts asking which USB port (and hub) a keyboard is plugged into. In: `no`, which keyboard; `location`, where the
-   answer will go. Out: as sceUsbKbRead.
+/* Starts asking which USB port a keyboard is plugged into. Nothing in the game calls it. In: `no`, which keyboard;
+   `location`, where the 7-byte answer will go (SetResult_GetLocation copies it). Out: 0 when sent, -1 not started,
+   -11 no such keyboard, -2 sending failed. Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbGetLocation
 int sceUsbKbGetLocation(int no, void *location)  {
 	int ret;
 
-	if (data_001CE5D8 == -1)
+	if (semaid_rpc == -1)
 		return -1;
-	if (no >= data_001E41C0.max)
+	if (no >= USBKB.max)
 		return -11;
-	data_001E42C0[0] = no;
-	WaitSema(data_001CE5D8);
-	if ((ret = sceSifCallRpc(&data_001E4260, 3, 1, data_001E42C0, 16, data_001E4300, 16,
-	                         func_001BEF28, 0)) != 0) {
+	SDATA[0] = no;
+	/* Take the library's lock; it is freed when the answer arrives. */
+	WaitSema(semaid_rpc);
+	/* Send request 3 without waiting: byte 0 is the keyboard; 16 bytes come back. */
+	if ((ret = sceSifCallRpc(&cdUsbKeybd, USBKB_REQ_GET_LOCATION, SIF_RPCM_NOWAIT, SDATA, USBKB_SDATA_SIZE, RDATA, 16,
+	                         rpccall_end, 0)) != 0) {
 		scePrintf(D_00238E40 /* "sceUsbKbGetLocation: sceSifCallRpc -> %d\n" */, ret);
 		return -2;
 	}
-	data_001E41C0.cmd = 3;
-	data_001E41C0.no = no;
-	data_001E41C0.result = location;
+	/* Remember which question is out and where its answer goes. */
+	USBKB.cmd = USBKB_REQ_GET_LOCATION;
+	USBKB.no = no;
+	USBKB.result = location;
 	return 0;
 }
 
 const char D_00238E70[] = "sceUsbKbSetLEDStatus: sceSifCallRpc -> %d\n";
 
-/* Starts setting a keyboard's lights (Num Lock, Caps Lock, Scroll Lock). In: `no`, which keyboard; `led`, one bit
-   per light. Out: as sceUsbKbRead.
+/* Starts switching a keyboard's lock lights on or off. Nothing in the game calls it. In: `no`, which keyboard; `led`,
+   the lights to have on (1 Num Lock, 2 Caps Lock, added together). Out: 0 when sent, -1 not started, -11 no such
+   keyboard, -2 sending failed. Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbSetLEDStatus
 int sceUsbKbSetLEDStatus(int no, u_char led)  {
 	int ret;
 
-	if (data_001CE5D8 == -1)
+	if (semaid_rpc == -1)
 		return -1;
-	if (no >= data_001E41C0.max)
+	if (no >= USBKB.max)
 		return -11;
-	data_001E42C0[0] = no;
-	data_001E42C0[1] = led;
-	WaitSema(data_001CE5D8);
-	if ((ret = sceSifCallRpc(&data_001E4260, 4, 1, data_001E42C0, 16, data_001E4300, 16,
-	                         func_001BEF28, 0)) != 0) {
+	SDATA[0] = no;
+	SDATA[1] = led;
+	/* Take the library's lock; it is freed when the answer arrives. */
+	WaitSema(semaid_rpc);
+	/* Send request 4 without waiting: byte 0 the keyboard, byte 1 the lights; 16 bytes come back. */
+	if ((ret = sceSifCallRpc(&cdUsbKeybd, USBKB_REQ_SET_LED, SIF_RPCM_NOWAIT, SDATA, USBKB_SDATA_SIZE, RDATA, 16,
+	                         rpccall_end, 0)) != 0) {
 		scePrintf(D_00238E70 /* "sceUsbKbSetLEDStatus: sceSifCallRpc -> %d\n" */, ret);
 		return -2;
 	}
-	data_001E41C0.cmd = 4;
-	data_001E41C0.no = no;
-	data_001E41C0.result = 0;
+	/* Remember which request is out; it has no answer to copy. */
+	USBKB.cmd = USBKB_REQ_SET_LED;
+	USBKB.no = no;
+	USBKB.result = 0;
 	return 0;
 }
 
 const char D_00238EA0[] = "sceUsbKbSetLEDMode: sceSifCallRpc -> %d\n";
 
-/* Chooses who works a keyboard's lights: the game, or the library by itself as the lock keys are pressed. In: `no`,
-   which keyboard; `mode`, 0 to 2. Out: as sceUsbKbRead, and -12 for a bad mode.
+/* Chooses who works a keyboard's lock lights. The game's keyboard set-up at start-up asks for mode 2. In: `no`, which
+   keyboard; `mode`, 0, 1 or 2 (sceUsbKbInit sets 1 for every keyboard; what each does is decided in the driver, not
+   in this code). Out: 0 when sent, -1 not started, -11 no such keyboard, -12 bad mode, -2 sending failed.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbSetLEDMode
 int sceUsbKbSetLEDMode(int no, u_int mode)  {
 	int ret;
 
-	if (data_001CE5D8 == -1)
+	if (semaid_rpc == -1)
 		return -1;
-	if (no >= data_001E41C0.max)
+	if (no >= USBKB.max)
 		return -11;
 	if (mode >= 3)
 		return -12;
-	data_001E41C0.dev[no].ledmode = mode;
-	data_001E42C0[0] = no;
-	data_001E42C0[1] = mode;
-	WaitSema(data_001CE5D8);
-	if ((ret = sceSifCallRpc(&data_001E4260, 5, 1, data_001E42C0, 16, data_001E4300, 16,
-	                         func_001BEF28, 0)) != 0) {
+	/* Note the choice in the library's record, then tell the driver. */
+	USBKB.dev[no].ledmode = mode;
+	SDATA[0] = no;
+	SDATA[1] = mode;
+	/* Take the library's lock and send request 5 without waiting: byte 0 the keyboard, byte 1 the mode. */
+	WaitSema(semaid_rpc);
+	if ((ret = sceSifCallRpc(&cdUsbKeybd, USBKB_REQ_SET_LED_MODE, SIF_RPCM_NOWAIT, SDATA, USBKB_SDATA_SIZE, RDATA, 16,
+	                         rpccall_end, 0)) != 0) {
 		scePrintf(D_00238EA0 /* "sceUsbKbSetLEDMode: sceSifCallRpc -> %d\n" */, ret);
 		return -2;
 	}
-	data_001E41C0.cmd = 5;
-	data_001E41C0.no = no;
-	data_001E41C0.result = 0;
+	/* Remember which request is out; it has no answer to copy. */
+	USBKB.cmd = USBKB_REQ_SET_LED_MODE;
+	USBKB.no = no;
+	USBKB.result = 0;
 	return 0;
 }
 
-void func_001BEF28(void *p);
+void rpccall_end(void *p);

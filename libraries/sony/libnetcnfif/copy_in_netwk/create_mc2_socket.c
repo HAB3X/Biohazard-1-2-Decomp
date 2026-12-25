@@ -4,29 +4,38 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
-typedef struct { int state; int x4; int x8; int pad[5]; int x20; int x24; } CtxC868;
-extern CtxC868 D_006B9640;
-extern char D_006B9680[];
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+#include "sdk/libnetcnfif.h"
+extern char netcnfif_card_buffer[];
 extern int sceMc2SearchSocket(int, int);
-extern int sceMc2CreateSocket(CtxC868 *, void *);
+extern int sceMc2CreateSocket(NetcnfifCardLink *, void *);
 
-/* Gets a memory card connection for the network settings library, which keeps connection settings on the card. It
-   reuses one that is already open, or opens one, and counts how many users it has. In: `a`, the port. Out: 0, or -1.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Gets a memory card connection (a "socket": an open line to one card) for the network settings library, which keeps
+   the player's connection settings on a card. my_open calls it before it reads a settings file.
+   In: `a`, the card port (2 for "mc0", 3 for "mc1"). Out: 0, or -1 when no connection could be opened.
+   Name: from Syphon Filter's decomp.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_002BC868.c create_mc2_socket
 int create_mc2_socket(int a) {
     int r, k;
+    /* Step 1. If a connection to that port is already open (the game's own), use it. */
     r = sceMc2SearchSocket(a, 0);
     if (r >= 0) {
-        D_006B9640.x20 = r;
-    } else if (D_006B9640.x4 == -1) {
-        D_006B9640.state = 2;
-        D_006B9640.x4 = a;
-        D_006B9640.x8 = 0;
-        k = sceMc2CreateSocket(&D_006B9640, D_006B9680); if (k < 0) return -1; D_006B9640.x20 = k;
+        netcnfif_card_link.socket = r;
+    /* Step 2. Otherwise, if the library has none of its own, open one on that port, slot 0, with options word 2
+       (what that option switches is not known yet), and keep its number. */
+    } else if (netcnfif_card_link.port == -1) {
+        netcnfif_card_link.flag = 2;
+        netcnfif_card_link.port = a;
+        netcnfif_card_link.slot = 0;
+        k = sceMc2CreateSocket(&netcnfif_card_link, netcnfif_card_buffer);
+        if (k < 0) return -1;
+        netcnfif_card_link.socket = k;
     }
-    D_006B9640.x24++;
+    /* Step 3. Count one more user of the connection. */
+    netcnfif_card_link.users++;
     return 0;
 }

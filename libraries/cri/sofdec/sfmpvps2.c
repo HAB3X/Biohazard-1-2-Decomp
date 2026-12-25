@@ -3,6 +3,7 @@
 /* CRI Sofdec video on the PlayStation 2 (SFMPVP): the input ring that feeds Sony's MPEG library through the IPU, as
    in Sony's own sample code.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpvps2.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define D_ENABLER ((volatile unsigned int *)0x1000F520)
 #define D_ENABLEW ((volatile unsigned int *)0x1000F590)
@@ -25,7 +26,8 @@ extern int sfmpvp_scempeg_useflag;
 extern sceMpeg sfmpvp_bkup_buf;
 int viBufReset(SfdIpuStream *stream);
 
-/* The sector of the ring that a DMA address points into; the address just behind the tag list counts as sector 0.
+/* Says which 2,048-byte block of the movie chip's input ring a copy address points into; the address just past the
+   list of copy orders counts as block 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c getFIFOindex
@@ -36,7 +38,8 @@ int getFIFOindex(SfdIpuStream *stream, int position) {
     return (position - (int)stream->base) / 2048;
 }
 
-/* Writes the control register of DMA channel 3 (data out of the IPU) while DMA is held.
+/* Writes the control value of the fast-copy channel that takes data out of the movie chip, with all fast copying
+   held for the moment so the write is safe.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c sfmpvps2_setD3_CHCR
@@ -48,7 +51,8 @@ void sfmpvps2_setD3_CHCR(unsigned int chcr) {
     EIntr();
 }
 
-/* Writes the control register of DMA channel 4 (data into the IPU) while DMA is held.
+/* Writes the control value of the fast-copy channel that feeds data into the movie chip, with all fast copying held
+   for the moment so the write is safe.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c setD4_CHCR
@@ -60,7 +64,8 @@ void setD4_CHCR(unsigned int chcr) {
     EIntr();
 }
 
-/* Writes a DMA tag: address, kind and size in quadwords.
+/* Writes one copy order for the fast-copy hardware: the address to copy from, the kind of order (carry on, or stop
+   after this), and the size in 16-byte units.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c scTag2
@@ -68,7 +73,7 @@ void scTag2(long long *tag, long long addr, long long id, long long qwc) {
     *tag = (addr << 0x20) | ((unsigned long long) (id << 0x20) >> 4) | ((unsigned long long) (qwc << 0x20) >> 0x20);
 }
 
-/* Adds bytes just written to the ring to its counts.
+/* Adds bytes just written into the movie chip's input ring to its counts.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c viBufEndPut
@@ -79,7 +84,8 @@ void viBufEndPut(SfdIpuStream *stream, int bytes) {
     SignalSema(stream->sema);
 }
 
-/* Takes count bytes back off the end of the ring; hangs if it holds fewer than that.
+/* Takes `count` bytes back off the end of the movie chip's input ring. Out: `count`. If the ring holds fewer bytes
+   than that, the program halts.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c viBufUnput
@@ -95,7 +101,8 @@ int viBufUnput(SfdIpuStream *stream, int count) {
     return count;
 }
 
-/* Stops the transfer to the IPU and keeps the DMA and IPU registers, so that viBufRestartDMA can go on from there.
+/* Stops the feeding of the movie chip and saves the fast-copy and chip register values, so viBufRestartDMA can carry
+   on from exactly there. Out: 1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c viBufStopDMA
@@ -119,7 +126,7 @@ int viBufStopDMA(SfdIpuStream *stream) {
     return 1;
 }
 
-/* Stops the transfer for good and frees the ring's semaphore.
+/* Stops the feeding of the movie chip for good and frees the ring's lock. Out: 1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c viBufDelete
@@ -132,7 +139,8 @@ int viBufDelete(SfdIpuStream *stream) {
     return 1;
 }
 
-/* Rounds the bytes not yet handed to the DMA up to a whole sector, so that they go out too.
+/* Rounds the bytes not yet queued for the movie chip up to a whole 2,048-byte block, so the last of the data goes
+   out too.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c viBufFlush
@@ -142,7 +150,8 @@ void viBufFlush(SfdIpuStream *stream) {
     SignalSema(stream->sema);
 }
 
-/* Sets whether movies are decoded with Sony's MPEG library and the IPU instead of CRI's decoder.
+/* Sets whether movies are decoded by Sony's movie library and the console's movie chip (1), not by CRI's own picture
+   decoder (0). The game's player uses Sony's.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c SFD_SetSceMpeg
@@ -150,7 +159,7 @@ void SFD_SetSceMpeg(int enable) {
     sfmpvp_scempeg_useflag = enable;
 }
 
-/* Starts Sony's MPEG library, if it is used, and clears the kept decoder state.
+/* Starts Sony's movie library, if it is in use, and clears the saved decoder state.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_Init
@@ -161,8 +170,9 @@ void SFMPVP_Init(void) {
     }
 }
 
-/* Writes the first pos bytes of src and then len bytes of data into two areas (buf of size bytes, then dst of cap
-   bytes); gives back the total, or 0 when it does not fit.
+/* Writes two things one after the other (`pos` bytes from `src`, then `len` bytes from `data`) into a space that is
+   itself in two parts (`buf` of `size` bytes, then `dst` of `cap` bytes), splitting wherever the join falls. Out:
+   the bytes written, or 0 when they do not all fit.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c copy2area
@@ -190,7 +200,8 @@ int copy2area(char *buf, int size, char *dst, int cap, char *src, int pos, char 
     return r;
 }
 
-/* Sets up a ring of 2048-byte sectors at base with its DMA tag list at address (used uncached) and its semaphore.
+/* Sets up the movie chip's input ring: 2,048-byte blocks at `base`, a list of copy orders for the fast-copy
+   hardware, a list for time stamps, and a lock. Out: 1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c viBufCreate
@@ -211,7 +222,8 @@ int viBufCreate(SfdIpuStream *stream, void *base, void *address, int sectors, Sf
     return 1;
 }
 
-/* Empties the ring and rewrites its DMA tags: one for each sector and one that leads back to the first.
+/* Empties the movie chip's input ring and writes its copy orders afresh: one for each block and one that leads back
+   to the first. Out: 1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c viBufReset
@@ -241,7 +253,8 @@ int viBufReset(SfdIpuStream *stream) {
     return 1;
 }
 
-/* The free space of the ring, in up to two pieces.
+/* Says where new data can be written in the movie chip's input ring, as up to two pieces. Two blocks are always kept
+   spare.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c viBufBeginPut
@@ -270,8 +283,9 @@ void viBufBeginPut(SfdIpuStream *stream, char **first, int *firstSize, char **se
     SignalSema(stream->sema);
 }
 
-/* Takes the sectors the IPU has read off the ring, and adds the whole sectors written since to the transfer; 0 when
-   the transfer is stopped.
+/* Brings the feeding of the movie chip up to date. Blocks the chip has taken are released from the ring, and whole
+   blocks written since are added to the queue, with the last one's order marked "stop after this". Out: 1; 0 while
+   feeding is stopped.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c viBufAddDMA
@@ -291,12 +305,14 @@ int viBufAddDMA(SfdIpuStream *stream) {
         SignalSema(stream->sema);
         return 0;
     }
+    /* Step 1. Pause the copy and see how far it has got; release the blocks it has passed. */
     setD4_CHCR(5);
     d4chcr = *D4_CHCR;
     index = getFIFOindex(stream, *D4_MADR);
     consume = (index + stream->sectors - stream->headSct) % stream->sectors;
     stream->headSct = (stream->headSct + consume) % stream->sectors;
     stream->queuedSct -= consume;
+    /* Step 2. Count the whole blocks written since; the old last order becomes "carry on". */
     readStart = (stream->headSct + stream->queuedSct) % stream->sectors;
     readN = stream->restBytes / 2048;
     stream->restBytes %= 2048;
@@ -305,6 +321,7 @@ int viBufAddDMA(SfdIpuStream *stream) {
         scTag2((long long *)(stream->uncached + last), (int)((char *)stream->base + 2048 * last), 3, 128);
         isNewData = 1;
     }
+    /* Step 3. Write the new blocks' orders, the last one "stop after this". */
     index = readStart;
     for (i = 0; i < readN; i++) {
         id = (i == readN - 1) ? 0 : 3;
@@ -312,6 +329,7 @@ int viBufAddDMA(SfdIpuStream *stream) {
         index = (index + 1) % stream->sectors;
     }
     stream->queuedSct += readN;
+    /* Step 4. Start the copy again if anything is queued. */
     if (stream->queuedSct) {
         if (isNewData) {
             d4chcr = (d4chcr & 0x0FFFFFFF) | (3 << 28);
@@ -322,8 +340,10 @@ int viBufAddDMA(SfdIpuStream *stream) {
     return 1;
 }
 
-/* Goes on with a transfer stopped by viBufStopDMA: steps back over what was left in the IPU's input buffer, and
-   repairs the tag and the ring's counts when that goes back into the sector before.
+/* Carries on a feed that viBufStopDMA stopped. The movie chip had taken some data in but not yet used it; that data
+   was lost when the chip was stopped, so the copy is stepped back to send it again, with the copy orders and the
+   ring's counts repaired where stepping back crosses a block or the ring's end. The saved register values are then
+   put back. Out: 1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c viBufRestartDMA
@@ -340,6 +360,7 @@ int viBufRestartDMA(SfdIpuStream *stream) {
     int id;
 
     WaitSema(stream->sema);
+    /* Step 1. Work out how far to step back from the chip's saved state. */
     bp = stream->r56 & 0x7F;
     fp = (stream->r56 >> 16) & 0x3;
     ifc = (stream->r56 >> 8) & 0xF;
@@ -347,6 +368,7 @@ int viBufRestartDMA(SfdIpuStream *stream) {
     qwc = stream->r36 + (fp + ifc);
     tadr = stream->r32;
     chcr = stream->r40 | 0x100;
+    /* Step 2. Repair the orders and counts when the step back crosses the ring's start or a block boundary. */
     if (madr < (unsigned int)stream->base) {
         qwc = ((unsigned int)stream->base - madr) >> 4;
         madr += (unsigned int)(stream->sectors * 2048);
@@ -371,6 +393,8 @@ int viBufRestartDMA(SfdIpuStream *stream) {
             stream->queuedSct++;
         }
     }
+    /* Step 3. Put the saved values back: the output copy, the chip's bit position, the input copy, and the chip's
+       control value. */
     if (stream->r44 != 0 && stream->r48 != 0) {
         REG(0x1000B010) = stream->r44;
         REG(0x1000B020) = stream->r48;

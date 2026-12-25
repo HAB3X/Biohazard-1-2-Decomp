@@ -1,3 +1,7 @@
+/* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
+   lists that the code in libraries/cri shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 #ifndef LIBADXE_STRUCTS_H
 #define LIBADXE_STRUCTS_H
 /* Outbreak's layout of the ADX RNA handle (from structs.h; offsets from Outbreak's PS2RNA_SetPlaySw,
@@ -244,32 +248,37 @@ typedef DTR_OBJ* DTR;
 
 // ADXRNA
 
+/* One sound output (ADXRNA): the game's side of a stream of sound sent across to the second processor (the IOP, the
+   console's input/output chip, which drives the sound chip). The sent_ members hold the value last sent across, so
+   ps2rna_sndcbf sends only what changed. */
 typedef struct {
     Sint8 used;
     Sint32 maxnch;
     PS2PSJ psj[2];
     DTR dtr[2];             /* 16 */
     SJ sjo[2];              /* 24 */
-    void* unk20;            /* 32: Outbreak's handle has no unk24, unk28, unk2C */
-    Sint8 unk30;
-    Sint8 unk31;
+    void* iop_id;           /* 32: the second processor's number for this output (PS2RNA_Create). Outbreak's handle
+                               has no unk24, unk28, unk2C here */
+    Sint8 play_sw;          /* 1 playing, 0 not (PS2RNA_SetPlaySw) */
+    Sint8 sent_play_sw;
     Sint8 num_chan;
-    Sint8 unk33;
+    Sint8 sent_num_chan;
     Sint32 sfreq;
-    Sint32 unk38;
+    Sint32 sent_sfreq;
     Sint32 out_vol;
-    Sint32 unk40;
+    Sint32 sent_out_vol;
     Sint32 pan[2];
-    Sint32 unk4C[2];
-    Sint32 unk54;
-    Sint32 unk58;
-    Sint8 unk5C;
-    Sint8 unk5D;
-    Sint8 unk5E;
-    Sint8 unk5F;
+    Sint32 sent_pan[2];
+    Sint32 cmd10_value;     /* the value of command 10; only PS2RNA_Create sets it (to 0) */
+    Sint32 sent_cmd10_value;
+    Sint8 trans_sw;         /* 1 while sound flows across (PS2RNA_SetTransSw) */
+    Sint8 trans_stopped;    /* 1 once the transfers were stopped (PS2RNA_SetTransSw, PS2RNA_Create) */
+    Sint8 sent_discard_sw;
+    Sint8 discard_sw;       /* 1: throw the waiting sound away (PS2RNA_SetDiscardSw) */
     Sint32 unk24;           /* 0x54: cleared by PS2RNA_Create */
-    Sint32 unk28;           /* 0x58: the output joint's size */
-    Sint32 unk2C;           /* 0x5c: the IOP buffer size, here in Outbreak's handle; 96 bytes in all */
+    Sint32 sjo_size;        /* 0x58: the output pipe's whole size, free room and data */
+    Sint32 iop_buf_size;    /* 0x5c: the size of the pipe across to the second processor (0x4000 bytes); the
+                               record is 96 bytes in all */
 } ADXRNA_OBJ;
 
 typedef ADXRNA_OBJ* ADXRNA;
@@ -429,16 +438,16 @@ typedef struct {
 typedef struct {
     /* 0x00 */ Sint8 used;
     /* 0x01 */ Sint8 unk1;
-    /* 0x02 */ Sint8 stat;
+    /* 0x02 */ Sint8 stat;      /* 0 idle, 1 read done, 2 reading, 3 read failed */
     /* 0x03 */ Sint8 unk3;
-    /* 0x04 */ Sint32 unk4;
-    /* 0x08 */ Sint32 unk8;
-    /* 0x0C */ Sint32 unkC;
-    /* 0x10 */ Sint32 unk10;
-    /* 0x14 */ Sint32 unk14;
-    /* 0x18 */ void* unk18;
+    /* 0x04 */ Sint32 fsize;     /* the file's size in bytes */
+    /* 0x08 */ Sint32 nsct;      /* its size in blocks (sectors of 2,048 bytes) */
+    /* 0x0C */ Sint32 pos;       /* the next block to read */
+    /* 0x10 */ Sint32 reqsct;    /* blocks asked for in the read going on */
+    /* 0x14 */ Sint32 rdsct;     /* blocks the last read brought in */
+    /* 0x18 */ void* buf;        /* where the read puts them */
     /* 0x1C */ SRD srd;
-    /* 0x20 */ sceCdlFILE unk20;
+    /* 0x20 */ sceCdlFILE file;  /* the file's place on the disc (lsn: its first block) and size */
     /* 0x44 */ sceCdRMode cdrmode;
 } DVG_CI_OBJ; /* total size: 0x48 */
 

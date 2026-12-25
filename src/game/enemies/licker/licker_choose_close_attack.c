@@ -1,13 +1,20 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | game > enemies > licker > licker_choose_close_attack.c */
-/* Ground slope pitch alignment for the File 1 Licker (type 0). */
+/* Ground slope pitch alignment for the File 1 Licker (type 0).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "licker.h"
 #include "enums/act_licker.h"
 
 #ifdef VERSION_F1
 /* Pitches rot[0] to match the floor slope ahead while walking on the ground.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: BEHAVIOUR (ground slope pitch)
 void Licker_PitchToSlope(Thing *t) {
     Vec3 base;
@@ -67,7 +74,9 @@ void Licker_PitchToSlope(Thing *t) {
 
 /* Selects the licker's attack or reposition step from its posture (floor, wall, ceiling), bearing, and vertical gap.
    File 2 tests other bits of the target's flags and crouches with step 10, not 13.
-   Both games. */
+   Name: from a community label, not checked against the game.
+   Games: Both games.
+   Versions: Japanese. */
 void Licker_ChooseCloseAttack(Thing *t) {
     Thing *target = t->target;
 
@@ -110,7 +119,7 @@ void Licker_ChooseCloseAttack(Thing *t) {
         }
         break;
     case 2:
-        if (t->targetDist < 50.0f && test_actor_target_floor_bit_clear(t) != 0) {
+        if (t->targetDist < 50.0f && Enemy_BothOnUnmarkedFloor(t) != 0) {
             t->act[0] = LICKER_ACT_RUN_ATTACK_ACTION;
             t->act[1] = 2;
         } else if (t->targetAngle < 0x1800 && t->targetAngle > -0x1800 && t->targetDist <= 600.0f) {

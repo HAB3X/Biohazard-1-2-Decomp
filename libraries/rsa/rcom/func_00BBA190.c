@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
    OP_encode: encodes in one call with the caller's context or a temporary one: item codes, the run, then the output.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA190.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/types_5.h"
 
@@ -15,6 +16,10 @@ extern void OP_CTX_set_function(void *, OperationCallback);
 
 extern s32 OP_CTX_code(void *, void *), OP_CTX_run(void *, void *), OP_CTX_encode(void *, void *, s32 *, s32);
 
+/* Writes a packed value by running a writing script: sets a runner up, runs the script (which builds the tree from a
+   list of named values), and writes the tree out. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBA190.c func_00BBA190
 s32 OP_encode(u8 *supplied, void *options, void *operation, void *buffer, s32 *length, s32 mode) {
     int result;

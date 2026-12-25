@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_ciph.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_ciph.c).
    Cipher queries: ordering by identifier, name, validity and effective key bits.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/ssl_ciph.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -67,9 +68,9 @@
 #include "ssl/ssl/ssl_locl_2.h"
 #undef ERR_file_name
 
-/* SSL-C: three stacks, not two (sk_new(NULL) and two comparators)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Compares two cipher choices by their place in the built-in list, for sorting.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c cmp_by_id
 int cmp_by_num(a, b)
 SSL_CIPHER **a, **b;
@@ -90,6 +91,9 @@ SSL_CIPHER **a, **b;
 /* return the actual cipher being used */
 extern char D_0071F540[];
 
+/* Gives a cipher choice's name, such as "RC4-MD5"; "(NONE)" for no choice.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c SSL_CIPHER_get_name
 char *SSL_CIPHER_get_name(c)
 SSL_CIPHER *c;
@@ -100,6 +104,9 @@ SSL_CIPHER *c;
     return (D_0071F540 /* "(NONE)" */);
 }
 
+/* Says whether a cipher choice may be used.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c SSL_CIPHER_get_valid
 int SSL_CIPHER_get_valid(c)
 SSL_CIPHER *c;
@@ -107,9 +114,10 @@ SSL_CIPHER *c;
     return (c->valid);
 }
 
-/* number of bits for symetric cipher
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Gives the real strength of a cipher choice's scrambling key in bits, and through `alg_bits` the key's nominal
+   length. Out: the bits; 0 for no choice.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c SSL_CIPHER_get_bits
 int SSL_CIPHER_get_bits(c, alg_bits)
 SSL_CIPHER *c;

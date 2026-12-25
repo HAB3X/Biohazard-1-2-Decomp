@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -g2
 /* FILE 2 ONLY | libraries > cri > sofdec > func_00179938_f2.c */
 /* CRI Sofdec movies: the file name of one stream in a movie header.
-   From a matched decomp.me scratch (decomp.me/scratch/69UDq). */
+   From a matched decomp.me scratch (decomp.me/scratch/69UDq).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define TRUE	(1)
 
 typedef unsigned char Uint8;
@@ -32,7 +34,11 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Copies the source file name of a stream out with an ending zero byte. 0 when the header has no such stream.
+/* Copies the name of the file one track was made from out of a movie file's header (the part at the start of the file
+   that lists its tracks), with an ending zero byte added. In: `sfh`, the record that holds the header being read;
+   the track's number; where to put the name (12 letters at most). Out: 1 when copied; 0 when the header has no such
+   track. No code in File 2 calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME 69UDq.c SFH_AnlyElemFname

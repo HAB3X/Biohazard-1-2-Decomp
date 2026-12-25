@@ -3,12 +3,16 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    file_free: the file BIO's destructor; closes the stream when the BIO owns it.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA9308.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/ssleay_091b_types.h"
 
 extern int fclose(FILE *);
 
+/* Closes a file channel's file, when the channel was told to, and marks it not open. Out: 1; 0 for no channel.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA9308.c func_00BA9308
 int file_free(BIO *a) {
     if (a == 0) {

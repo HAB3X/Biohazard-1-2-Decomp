@@ -4,7 +4,8 @@
    internal_verify: checks each certificate of the built chain from the root down: signature and validity period,
    reporting through the verify callback.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDF458.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef struct stack_st {
     int num;
@@ -58,6 +59,11 @@ extern ASN1_STRING *X509_get_notBefore(X509 *);
 
 extern ASN1_STRING *X509_get_notAfter(X509 *);
 
+/* Walks a finished chain from the top down and checks each certificate: its signature by the one above, and its
+   dates against the clock. Each fault goes to the checker's callback, which may wave it through. Out: 1 when the
+   chain holds, 0 when not.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDF458.c func_00BDF458
 int internal_verify(X509_STORE_CTX *ctx) {
     int i;

@@ -5,8 +5,10 @@
    frames, shows the line and takes it down after `life` frames. Only one such line is up at a time: a new request
    takes down the line that is up, unless that line's priority number is lower than the new one's (the new request is
    then dropped). The other TimedText_ functions only fix some of the arguments (timed_text_shortcuts.c). What the
-   two text kinds, mode 0 and mode 2, mean is not known (it is the first argument of the text-bank drawing function).
-   */
+   two text kinds, mode 0 and mode 2, are is not known yet (it is the first argument of the text-bank drawing
+   function).
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -46,12 +48,16 @@ typedef struct {
 extern TimedTextTask *D_00476DC0[];     /* the task of the line that is up */
 void Task_ShowTimedSpeechText(void);
 
-/* Starts the task that shows line `text` of text kind `mode`, after `delay` frames and for `life` frames. A line that
-   is up is taken down first; when its priority number is lower than prio, it stays and the new request is dropped.
-   Both games. */
+/* Shows line text of text kind mode at the bottom of the screen, after delay frames and for life frames: the
+   lock-pick messages, item messages and the like. A line already up is taken down first; when its priority number is
+   lower than prio, it stays and the new request is dropped.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void TimedText_Request(s16 text, u8 mode, s16 delay, s16 life, u8 prio) {
     TimedTextTask *t;
 
+    /* a line is up: keep it when it matters more (a lower number), else take it down */
     if ((u8)gGame.unk3A != 0) {
         if (D_00476DC4[0] < prio) {
             return;
@@ -63,6 +69,7 @@ void TimedText_Request(s16 text, u8 mode, s16 delay, s16 life, u8 prio) {
             gGame.unk3A = 0;
         }
     }
+    /* start the new line's task at x 64, y 380 (screen pixels) */
     t = create_callback_task(NULL, Task_ShowTimedSpeechText);
     if (t == NULL) {
         return;

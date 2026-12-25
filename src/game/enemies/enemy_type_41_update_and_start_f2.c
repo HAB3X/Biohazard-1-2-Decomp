@@ -18,8 +18,8 @@ static inline s32 last_scenarios(void) {
 void Enemy41_UpdateB(ActorF2 *o) {
     Enemy41Counters *w = (Enemy41Counters *)o;
 
-    if (o->unkBD2 == 1 || o->unkBD2 == 3) {
-        func_006FDE40(o);
+    if (o->def == 1 || o->def == 3) {
+        Enemy41_Update(o);
         return;
     }
     if (o->room != D_0071A052[o->set].v) {
@@ -204,9 +204,9 @@ void Enemy41_Start(ActorF2 *o) {
     }
     o->unkD3D = 8;
     o->unkD4F = 12;
-    o->shadowDef = D_00719FB0[o->unkBD2];
-    o->hitShape = f2_D_0071A060[o->unkBD2];
-    *(BodySphere *)o->unkC8C = *D_007350E4[0][o->unkBD2];
+    o->shadowDef = D_00719FB0[o->def];
+    o->hitShape = f2_D_0071A060[o->def];
+    *(BodySphere *)o->unkC8C = *D_007350E4[0][o->def];
     *(BodySphere *)o->sphere = *(BodySphere *)o->unkC8C;
     *(BodySphere *)o->prevSphere = *(BodySphere *)o->sphere;
     o->collMask = 0x20FFFF;
@@ -329,9 +329,9 @@ void Enemy41_StartB(ActorF2 *o) {
     }
     o->unkD3D = 8;
     o->unkD4F = 12;
-    o->shadowDef = D_00719FB0[o->unkBD2];
-    o->hitShape = f2_D_0071A060[o->unkBD2];
-    *(BodySphere *)o->unkC8C = *D_007350E4[0][o->unkBD2];
+    o->shadowDef = D_00719FB0[o->def];
+    o->hitShape = f2_D_0071A060[o->def];
+    *(BodySphere *)o->unkC8C = *D_007350E4[0][o->def];
     *(BodySphere *)o->sphere = *(BodySphere *)o->unkC8C;
     *(BodySphere *)o->prevSphere = *(BodySphere *)o->sphere;
     o->collMask = 0x20FFFF;

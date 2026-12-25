@@ -2,6 +2,8 @@
 /* FILE 2 ONLY | libraries > cri > adx > func_0013ED98_f2.c */
 /* CRI PS2RNA sound output: the pan.
    From a matched decomp.me scratch (decomp.me/scratch/ZNG8x).
+   Words used here: a channel is one track of a sound, such as the left or the right.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define PS2RNA_SetOutPan set_PS2RNA_channel_pan_clamped_minus_fifteen_to_fifteen_candidate
 
@@ -42,7 +44,7 @@ typedef struct ps2rna_obj { /* 0x54 bytes */
 
 typedef PS2RNA_OBJ *PS2RNA;
 
-/* Sets a channel's pan, kept within -15 to 15.
+/* Sets how far left or right one channel of a sound output plays, kept within -15 (left) to 15 (right).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME ZNG8x.c PS2RNA_SetOutPan

@@ -1,14 +1,10 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libgraph > func_00192560.c */
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/ntgui2eu/sdk/libcdvd/func_00192560.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define func_00192438 sceGsGetGParam
-#define func_00192560 sceGsSetDefDispEnv
-#define func_0019DBD0 scePrintf
 
 typedef signed short s16;
 typedef unsigned short u16;
@@ -23,8 +19,8 @@ extern struct sceGsDispEnv {
     u64 display;
     u64 bgcolor;
 };
-extern void *func_00192438(void);
-extern int func_0019DBD0(const char *, ...);
+extern void *sceGsGetGParam(void);
+extern int scePrintf(const char *, ...);
 extern s32 checkModelVersion(void);
 typedef struct {
     s16 nSInterlace;
@@ -38,13 +34,16 @@ extern void _GetGsDxDyOffset(s32 mode, s32 *horizontal, s32 *vertical, s32 *disp
 extern const char D_0021A248[];
 
 /* Fills in the settings that tell the graphics chip how to put a picture on the TV: its size, where it sits on the
-   screen and how it is stretched, for the current TV system (NTSC, PAL or progressive). It has the shape of Sony's
-   sceGsSetDefDispEnv. In: `output`, the settings to fill; the colour format; the picture's width and height; a
-   sideways and an up-down shift.
+   screen and how it is stretched. The body is Sony's sceGsSetDefDispEnv; this copy belongs to the network settings
+   screens.
+   In: `output`, the settings to fill; `pixel_storage_format`, the colour format; `width`, `height`, the picture's
+   size; `horizontal_offset`, `vertical_offset`, a shift of the picture on the screen.
+   Step map: (1) read the TV mode and the owner's screen-position setting; (2) set the common values; (3) work out the
+   picture's place for NTSC, PAL or the 480-line progressive mode.
    Games: Both games.
    Versions: Japanese. */
-// src: PES6 src/overlays/ntgui2eu/sdk/libcdvd/func_00192560.c func_00192560
-void func_00192560(struct sceGsDispEnv *output, s16 pixel_storage_format, s16 width, s16 height,
+// src: PES6 src/overlays/ntgui2eu/sdk/libcdvd/sceGsSetDefDispEnv.c sceGsSetDefDispEnv
+void sceGsSetDefDispEnv(struct sceGsDispEnv *output, s16 pixel_storage_format, s16 width, s16 height,
                    s16 horizontal_offset, s16 vertical_offset) {
     enum { GS_FRAME_MODE_FIELD = 0 };
     GsVideoModeState *video_mode_state;
@@ -59,7 +58,9 @@ void func_00192560(struct sceGsDispEnv *output, s16 pixel_storage_format, s16 wi
     u16 interlace;
     u64 display_vertical;
     u64 progressive_width;
-    video_mode_state = func_00192438();
+    /* Step 1. Get the current TV mode. For modes other than NTSC and PAL on a newer console, also read the
+       screen-position adjustment kept in the console's settings; otherwise use none. */
+    video_mode_state = sceGsGetGParam();
     if ((!(((u32)(video_mode_state->wMode - 2)) < 2)) && (checkModelVersion() != 0)) {
         _GetGsDxDyOffset((s16)video_mode_state->wMode, &kernel_horizontal, &kernel_vertical,
                       &kernel_width, &kernel_height);
@@ -69,6 +70,8 @@ void func_00192560(struct sceGsDispEnv *output, s16 pixel_storage_format, s16 wi
         kernel_vertical = 0;
         kernel_horizontal = 0;
     }
+    /* Step 2. Common values: the display setting 0x66 (only the second display circuit on: bit 1 set; bit 0, the
+       first circuit, clear), and the scan type (interlaced by field, interlaced by frame, or not interlaced). */
     display_mode = video_mode_state->wMode;
     interlace = video_mode_state->nSInterlace;
     output->pmode = 0x66;
@@ -80,8 +83,12 @@ void func_00192560(struct sceGsDispEnv *output, s16 pixel_storage_format, s16 wi
     } else {
         output->smode2 = 2;
     }
+    /* Where the picture is in the chip's memory: its colour format and its width in 64-dot units. */
     output->dispfb =
         (((u64)(pixel_storage_format & 15)) << 15) | (((u64)(((width + 63) >> 6) & 63)) << 9);
+    /* Step 3, NTSC (mode 2). The TV line is 2,560 units wide, so the picture is stretched by a whole number to come
+       close to that. The picture's place is the standard starting point (0x27c across; 0x32 down when interlaced, 0x19
+       when not) plus the caller's shift. In frame mode the height is doubled. */
     if (((s16)display_mode) == 2) {
         if (((s16)interlace) == 1) {
             s32 scale;
@@ -113,6 +120,7 @@ void func_00192560(struct sceGsDispEnv *output, s16 pixel_storage_format, s16 wi
                                         (((s64)(height - 1)) << 44))) |
                               (((s64)(((vertical_offset + kernel_vertical) + 0x19) & 0xfff)) << 12);
         }
+    /* Step 3, PAL (mode 3). The same sums with PAL's starting point (0x290 across; 0x48 or 0x24 down). */
     } else if (((s16)display_mode) == 3) {
         if (((s16)interlace) == 1) {
             s32 scale;
@@ -144,6 +152,7 @@ void func_00192560(struct sceGsDispEnv *output, s16 pixel_storage_format, s16 wi
                                         (((s64)(height - 1)) << 44))) |
                               (((s64)(((vertical_offset + kernel_vertical) + 0x24) & 0xfff)) << 12);
         }
+    /* Step 3, 480-line progressive (mode 0x50). The picture is centred in 720 dots and each dot is two units wide. */
     } else if (((s16)display_mode) == 0x50) {
         output->display =
             ((((((u64)((s64)(height - 1))) << 44) |
@@ -153,8 +162,10 @@ void func_00192560(struct sceGsDispEnv *output, s16 pixel_storage_format, s16 wi
                      (((s64)kernel_horizontal) + (((s64)(horizontal_offset * 2)) + 0xe8))) &
                     0xfff))) |
             (((u64)((s64)((width * 2) - 1))) << 32);
+    /* Any other mode is not supported: print a message for developers. */
     } else {
-        func_0019DBD0(D_0021A248);
+        scePrintf(D_0021A248);
     }
+    /* The colour shown outside the picture is black. */
     output->bgcolor = 0;
 }

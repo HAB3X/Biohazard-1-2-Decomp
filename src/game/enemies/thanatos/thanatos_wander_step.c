@@ -5,9 +5,13 @@
 #include "thanatos_wander_step_decls.h"
 
 /* Action 1, step 0: wanders from node to node of the room's route map, turning to the next one when it is within 100.
-   Goes for a target as soon as it has one; now and then stops to wait (action 5), and starts step 4 when Thanatos_ShouldLeaveForTarget
-   says so. Sub-steps 2 and 3 turn it half round when the first node is behind it.
-   Both games. */
+   Goes for a target as soon as it has one; now and then stops to wait (action 5), and starts step 4 when
+   Thanatos_ShouldLeaveForTarget
+   says so. Pieces 2 and 3 turn it half round when the first node is behind it.
+   Runs every frame it is in action 1 (Thanatos_Roam), step 0.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Thanatos_WanderStep(Thing *t) {
     GoalView *g = (GoalView *)t;
     f32 speed;
@@ -32,13 +36,14 @@ void Thanatos_WanderStep(Thing *t) {
                     t->act[2] = 0xFF;
 #endif
                     t->parts[33] = 0;
+                    /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
                     or_primary_motion_track_flags_82(t);
                     Thanatos_SetMotion(t, 4, 0, speed, 10.0f);
                     return;
                 }
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         return;
     }
     switch (t->act[2]) {
@@ -56,7 +61,7 @@ void Thanatos_WanderStep(Thing *t) {
         if ((u16)t->layers[0].motion != 0xC8) {
             Thanatos_SetMotion(t, 3, 0, 0.0f, 10.0f);
         } else {
-            Actor_AdvanceMotionTracks(t, 1.0f);
+            Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         }
 #ifdef VERSION_F2
         t->tellOthers = 0x3B;
@@ -81,11 +86,11 @@ void Thanatos_WanderStep(Thing *t) {
         calm->frames = 30 / gFrameStep;
         t->timer1 += 120 / gFrameStep;
 #endif
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if ((u16)t->layers[0].motion != 0x6E) {
             Thanatos_SetMotion(t, 3, 0, 0.0f, 10.0f);
         } else {
-            Actor_AdvanceMotionTracks(t, 1.0f);
+            Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         }
         break;
     case 1:
@@ -103,7 +108,7 @@ void Thanatos_WanderStep(Thing *t) {
                     t->act[1] = gThanatosRandom & 1;
                     t->act[2] = 0xFF;
                     t->act[3] = 0;
-                    Actor_AdvanceMotionTracks(t, 1.0f);
+                    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
                     return;
                 }
             }
@@ -126,7 +131,7 @@ void Thanatos_WanderStep(Thing *t) {
             t->rot[1] += VER(Enemy_TurnTowardPos, Enemy_TurnTowardPosF2)(t, &g->goal,
                 t->turnSpeed, 0x6AA4, t->unkC84);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (VER(Thanatos_ShouldLeaveForTarget, Thanatos_PickRoomNode)(t) != 0) {
             t->act[0] = THANATOS_ACT_ROAM;
             t->act[1] = 4;
@@ -137,13 +142,13 @@ void Thanatos_WanderStep(Thing *t) {
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = 4 / gFrameStep;
             Thanatos_SetMotion(t, 3, 0, 0.0f, 10.0f);
         }
         return;
     case 3:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer0 <= 0) {
             t->act[2] = 1;
             t->rot[1] ^= 0x8000;

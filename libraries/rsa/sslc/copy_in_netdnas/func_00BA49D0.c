@@ -2,7 +2,9 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BA49D0.c */
 /* netdnas: writes a big number's magnitude as big-endian bytes and returns the length. Adapted from OpenSSL_0_9_2b,
    crypto/bn/bn_lib.c (BN_bn2bin). See THIRD_PARTY.md.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -64,9 +66,12 @@
 
 extern int func_006D4C00(const BIGNUM *number); /* BN_num_bits */
 
-/* likely: BN_bn2bin (high; same instructions as nethttp's BN_bn2bin; name held: already a symbol of the game)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Writes a big number out as bytes, highest byte first. Out: the number of bytes. SSL-C's BN_bn2bin: the disc check's
+   list of names it shares with the secure web program (netdnas.lib.txt) gives BN_bn2bin this address. That list already
+   holds the name, so the C keeps the address name.
+   Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA49D0.c func_00BA49D0
 int func_006D5368(const BIGNUM *number, unsigned char *out) {
     int length, i;

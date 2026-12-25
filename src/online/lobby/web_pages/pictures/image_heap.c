@@ -1,5 +1,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > pictures > image_heap.c */
-/* NETWK.BIN: the heap pictures are unpacked in: setting it up, and zlib's calls to it. */
+/* NETWK.BIN: the heap pictures are unpacked in: setting it up, and zlib's calls to it.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "libc/string_3.h"
@@ -12,22 +14,34 @@ void pool_free(void *opaque, void *p);
 
 extern NetMemCell gImageHeapCells[IMG_HEAP_CELLS];     /* the image heap's cells: used, address, next */
 
-/* zlib's allocation callback: the picture decoder takes its memory from the browser's own pool, not the system's.
-   File 1 JP/US + File 2 only. */
+/* zcalloc: gets memory for unpacking a picture. The lobby's web pages have packed pictures; the unpacking code (the
+   zlib library) asks for its working memory through this, and it comes from the web page viewer's own block of
+   memory, not the console's. In: opaque, the block's notes; items and size, how many pieces and how big.
+   Name: from Monster Hunter 1's symbols.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 // src: MH1-SYM lobby 0x005ED6E0
 void *zcalloc(void *opaque, u32 items, u32 size) {
     return _zlib_calloc(opaque, items, size);
 }
 
-/* zlib's free callback: gives the memory back to that pool.
-   File 1 JP/US + File 2 only. */
+/* zcfree: gives memory got with zcalloc back to that block. In: opaque, the block's notes; p, the memory.
+   Name: from Monster Hunter 1's symbols.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 void zcfree(void *opaque, void *p) {
     pool_free(opaque, p);
 }
 
-/* Empties the image heap (the 64 KiB at NetBrowserWork.imgHeap) and sets it up as one free block: the cell list has a
-   first cell that marks 16 bytes just before the heap as used, linked to a last cell that marks the end of the heap.
-   File 1 JP/US + File 2 only. */
+/* Img_InitHeap: empties the block of memory pictures are unpacked in (64 KB) and makes it one free piece again.
+
+   The block is tracked by a list of up to 64 "cells", each saying where a used piece starts and how long it is. An
+   empty block needs two marker cells: the first marks 16 bytes just before the block as used, the last marks the
+   block's end, and the first points to the last. Everything between is free.
+   Name: from Monster Hunter 2's decomp.
+
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 void Img_InitHeap(void) {
     memset(gImageHeapCells, 0, sizeof(gImageHeapCells));
     gImageHeapCells[IMG_HEAP_LAST_CELL].next = NULL;

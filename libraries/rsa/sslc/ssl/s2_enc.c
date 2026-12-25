@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s2_enc.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_enc.c).
    ssl2_enc_init: sets up the SSL 2 digests and read and write cipher contexts from fresh key material.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/s2_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -64,6 +64,10 @@
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
+/* SSL 2: sets the two scrambling records (reading and writing) up with keys cut from the session's key material.
+   Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_enc.c ssl2_enc_init
 #line 63
 

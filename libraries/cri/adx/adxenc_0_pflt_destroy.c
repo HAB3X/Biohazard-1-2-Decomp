@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxenc_0_pflt_destroy.c */
 /* CRI ADX encoder: giving a prediction filter back.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/string_2.h"
 
@@ -30,7 +31,7 @@ typedef struct PredictFilt {
     char pad140[4];
 } PredictFilt;
 
-/* Frees a prediction filter.
+/* Frees a guess-and-difference worker.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c pflt_destroy

@@ -498,3 +498,27 @@ D_006E0350 = 0x006e0350;
 D_006E0360 = 0x006e0360;
 D_006E0370 = 0x006e0370;
 func_006C4B38 = 0x006c4b38; // type:func
+// phkmalloc's page allocator (libraries/open_source/newlib/copy_in_insdnas/pagealloc_f2.c)
+// src: FREEBSD phkmalloc's map_pages (FreeBSD's malloc.c): the same steps, moving malloc_brk up by whole pages and setting last_index, with a fixed area end in place of brk
+map_pages = 0x006af320; // type:func size:0x78
+// src: FREEBSD phkmalloc's malloc_pages (FreeBSD's malloc.c): the same free_list walk, MALLOC_FIRST/MALLOC_FOLLOW (2/3) page marks, 0xD0 junk fill and px/ifree ending, with running totals added
+malloc_pages = 0x006af398; // type:func size:0x20c
+// src: FREEBSD phkmalloc's malloc_bytes (FreeBSD's malloc.c): the power-of-two chunk size, the page_dir[bits] list, the free bit map and malloc_make_chunks built in
+malloc_bytes = 0x006af5a8; // type:func
+malloc_arena_end = 0x006e0a84;
+malloc_brk = 0x006e0a88;
+malloc_pagesize = 0x006e0a8c;
+malloc_pageshift = 0x006e0a90;
+malloc_pagemask = 0x006e0a94;
+malloc_addr_offset = 0x006e0aa0;
+malloc_origo = 0x006e0aa4;
+last_index = 0x006e0aa8;
+page_dir = 0x006e0aac;
+malloc_ninfo = 0x006e0ab0;
+free_list = 0x006e0ab8;
+malloc_junk = 0x006e0ae4;
+spare_pgfree = 0x006e0ae8;
+malloc_used_bytes = 0x006e0afc;
+malloc_used_pages = 0x006e0b00;
+malloc_peak_bytes = 0x006e0b04;
+malloc_peak_pages = 0x006e0b08;

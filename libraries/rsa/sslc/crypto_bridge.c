@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA's SSL-C, the layer that runs the RCOM crypto component's digests, ciphers and public keys behind
    one context type. Names from the game's symbol lists. Structs and members are named by what the code does with
    them; no header of this layer exists in any source this decomp may use.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <string.h>
 #define ERR_FAILED 0x2711
@@ -92,6 +93,9 @@ int PK_get_info(void *ctx, int what, int a, unsigned int *value);
 
 int PK_get_pubkey(void *ctx, unsigned char *out, unsigned int *out_len, unsigned int max, int a);
 
+/* Starts a fingerprint sum on a working record, as a keyed one when a key is given. Out: 0, or an error number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_digest_init(CryptoCtx *ctx, KeyItem *key) {
     int ret = 0;
     int len;
@@ -119,6 +123,10 @@ end:
     return ret;
 }
 
+/* First half of a Diffie-Hellman key agreement: makes this side's secret and writes out the public number to send,
+   with leading zeros up to the full length. Out: 0, or an error number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_dh_key_exch_phase_1(CryptoCtx *ctx, unsigned char *out, unsigned int *out_len) {
     unsigned int need;
     int ret;
@@ -155,6 +163,10 @@ int crypto_sslc_dh_key_exch_phase_1(CryptoCtx *ctx, unsigned char *out, unsigned
     return ret;
 }
 
+/* Second half of a Diffie-Hellman key agreement: works out the shared secret from the other side's public number.
+   Out: 0, or an error number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_dh_key_exch_phase_2(CryptoCtx *ctx, unsigned char *peer, unsigned int len, unsigned char *out,
                                     unsigned int *out_len) {
     unsigned int need;
@@ -192,8 +204,13 @@ int crypto_sslc_dh_key_exch_phase_2(CryptoCtx *ctx, unsigned char *peer, unsigne
     return ret;
 }
 
-/* match: the four initialisers leave through one `end` label while the success path returns directly; without that
-   the compiler merges the two exits and the code is two instructions shorter. */
+/* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. the four initialisers leave through one `end` label while the success path returns directly;
+   without that the compiler merges the two exits and the code is two instructions shorter. */
+/* Gets an RSA step ready on a working record: finds the key among the given settings and hands it to the
+   standard-filling RSA method. Out: 0, or an error number when the settings, the record or the key are missing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_rsa_public_encrypt_init(CryptoCtx *ctx, void *params) {
     void *found = 0;
     ParamValue *value;
@@ -228,6 +245,10 @@ end:
     return ret;
 }
 
+/* Gets an RSA step ready on a working record: finds the key among the given settings and hands it to the
+   standard-filling RSA method. Out: 0, or an error number when the settings, the record or the key are missing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_rsa_public_decrypt_init(CryptoCtx *ctx, void *params) {
     void *found = 0;
     ParamValue *value;
@@ -262,6 +283,10 @@ end:
     return ret;
 }
 
+/* Gets an RSA step ready on a working record: finds the key among the given settings and hands it to the
+   standard-filling RSA method. Out: 0, or an error number when the settings, the record or the key are missing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_rsa_private_encrypt_init(CryptoCtx *ctx, void *params) {
     void *found = 0;
     ParamValue *value;
@@ -296,6 +321,10 @@ end:
     return ret;
 }
 
+/* Gets an RSA step ready on a working record: finds the key among the given settings and hands it to the
+   standard-filling RSA method. Out: 0, or an error number when the settings, the record or the key are missing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_rsa_private_decrypt_init(CryptoCtx *ctx, void *params) {
     void *found = 0;
     ParamValue *value;
@@ -332,6 +361,9 @@ end:
 
 int crypto_sslc_cipher_ctx_init(CryptoCtx *ctx);
 
+/* Makes the working record for triple DES. Out: 0, or an error number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_3des_ctx_init(CryptoCtx *ctx) {
     int ret = crypto_sslc_cipher_ctx_init(ctx);
 
@@ -343,6 +375,9 @@ int crypto_sslc_3des_ctx_init(CryptoCtx *ctx) {
     return ret;
 }
 
+/* Makes a fresh scrambling working record, freeing any older one. Out: 0, or an error number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_cipher_ctx_init(CryptoCtx *ctx) {
     if (ctx->data != 0) {
         EVP_CIPHER_CTX_free(ctx->data);
@@ -358,6 +393,9 @@ int crypto_sslc_cipher_ctx_init(CryptoCtx *ctx) {
     return EVP_CIPHER_CTX_init(ctx->data) ? 0 : ERR_FAILED;
 }
 
+/* Answers a question about a scrambling record (number 1: the method's block size). Out: 0, or an error number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_cipher_get_info(CryptoCtx *ctx, int id, void *out) {
     int ret = 0;
 
@@ -377,6 +415,9 @@ int crypto_sslc_cipher_get_info(CryptoCtx *ctx, int id, void *out) {
     return ret;
 }
 
+/* Changes a setting of a scrambling record (number 1 only). Out: 0, or an error number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_cipher_set_info(CryptoCtx *ctx, int id, void *in) {
     int ret = 0;
 
@@ -396,6 +437,9 @@ int crypto_sslc_cipher_set_info(CryptoCtx *ctx, int id, void *in) {
     return ret;
 }
 
+/* Makes the working record for single DES. Out: 0, or an error number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_des_ctx_init(CryptoCtx *ctx) {
     int ret = crypto_sslc_cipher_ctx_init(ctx);
 
@@ -407,6 +451,9 @@ int crypto_sslc_des_ctx_init(CryptoCtx *ctx) {
     return ret;
 }
 
+/* Makes a fresh fingerprint working record and ties it to its method. Out: 0, or an error number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_digest_ctx_init(CryptoCtx *ctx) {
     int ret;
 
@@ -423,6 +470,10 @@ int crypto_sslc_digest_ctx_init(CryptoCtx *ctx) {
     return ret;
 }
 
+/* Answers questions about the "no scrambling" method: every size it is asked for is 0. Out: 0, or an error number
+   for an unknown question.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_null_cipher_get_info(CryptoCtx *ctx, int id, int *out) {
     int ret = 0;
 
@@ -434,6 +485,10 @@ int crypto_sslc_null_cipher_get_info(CryptoCtx *ctx, int id, int *out) {
     return ret;
 }
 
+/* Accepts the known settings for the "no scrambling" method and does nothing with them. Out: 0, or an error number
+   for an unknown one.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_null_cipher_set_info(CryptoCtx *ctx, int id) {
     int ret = 0;
 
@@ -443,6 +498,9 @@ int crypto_sslc_null_cipher_set_info(CryptoCtx *ctx, int id) {
     return ret;
 }
 
+/* Answers question number 1 about the "no key agreement" method with 0. Out: 0, or an error number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_null_key_exch_get_info(CryptoCtx *ctx, int id, int *out) {
     int ret = 0;
 

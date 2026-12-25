@@ -2,7 +2,7 @@
 /* Route waits by enemy type. An enemy going through a door uses the second table. */
 #include "common.h"
 
-s16 D_006FD620[64] = {
+s16 gEnemyTypeRouteWait[64] = {
     30, 90, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30,
     30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30,
     30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30,

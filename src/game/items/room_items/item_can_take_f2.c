@@ -1,6 +1,10 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > items > room items > item_can_take_f2.c */
-/* File 2 versions of two shared functions: the floor test ahead of a character and the end of room loading. */
+/* File 2's test for whether a character may pick up an item, with the story items of two scenarios that rule each
+   other out.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -17,10 +21,17 @@
 DrawObjFull *Npc_FindByModel(s32 i);
 
 
-/* Tells whether player or NPC `who` may pick up the item slot: the slot must be in use, the holder must not already
-   carry a flagged copy, and the scene's mutually exclusive items (the 0x296B group and the 0x2971 pair in scene 6, the
-   0x2CEE pair in scene 15) must not already be held.
-   File 2 only. */
+/* Whether character who (0-3 a player, 4 and up a character the computer plays) may pick up the item in slot item.
+
+   What the player sees: the pick-up is refused when the character already carries the same item and the item allows
+   only one (flag 0x8000000), or, in End of the road, when it carries another item of the same group (0x2971 and
+   0x2972; 0x296B, 0x296C and 0x296D), or in Desperate times the other of the pair 0x2CEE and 0x2D1E.
+   Out: 1 yes, 0 no (also when the slot is not in use or the character is missing).
+   Runs before any pick-up or swap, for players and computer partners.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Item_CanTake(u16 who, u8 item) {
     ItemSlot *it = &gRoomItems[item];
     DrawObjFull *o;

@@ -3,13 +3,17 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (dsa_sign_cb.c). dsa_sign_cb and dsa_sign_setup_cb: DSA_sign and
    DSA_sign_setup of SSLeay (crypto/dsa/dsa_sign.c) with BIGNUMs on the stack, the Montgomery context cached and BN_rand
    with a random object.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
 #include "nethttp/sslc-2.1.0/crypto/asn1/asn1.h"
 #include "nethttp/sslc-2.1.0/crypto/dsa/dsa.h"
 #include "rcom/r_rand.h"
+/* Signs a fingerprint with a DSA private key and packs the two numbers of the signature. Out: 1, or 0 with an error
+   noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 30  /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/crypto/dsa/dsa_sign_cb.c dsa_sign_cb

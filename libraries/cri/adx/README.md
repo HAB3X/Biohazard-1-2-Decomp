@@ -59,10 +59,10 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [adx_mps2_0_ADXM_ShutdownThrd.c](adx_mps2_0_ADXM_ShutdownThrd.c) | Both games | `ADXM_ShutdownThrd` |
 | [adx_mps2_0__adxm_lock.c](adx_mps2_0__adxm_lock.c) | Both games | `adxm_lock` |
 | [adx_mps2_0__adxm_unlock.c](adx_mps2_0__adxm_unlock.c) | Both games | `adxm_unlock` |
-| [adx_mps2_0_adxm_ShutdownMwIdleThrd.c](adx_mps2_0_adxm_ShutdownMwIdleThrd.c) | Both games | `adxm_ShutdownMwIdleThrd` |
-| [adx_mps2_0_adxm_ShutdownVsyncThrd.c](adx_mps2_0_adxm_ShutdownVsyncThrd.c) | Both games | `adxm_ShutdownVsyncThrd` |
-| [adx_mps2_0_adxm_goto_mwidle_border.c](adx_mps2_0_adxm_goto_mwidle_border.c) | Both games | `adxm_goto_mwidle_border` |
-| [adx_mps2_0_adxm_goto_svr_border.c](adx_mps2_0_adxm_goto_svr_border.c) | Both games |  |
+| [adx_mps2_0_adxm_ShutdownMwIdleThrd.c](adx_mps2_0_adxm_ShutdownMwIdleThrd.c) | Both games | `adxm_delete_usridle_thrd` |
+| [adx_mps2_0_adxm_ShutdownVsyncThrd.c](adx_mps2_0_adxm_ShutdownVsyncThrd.c) | Both games | `adxm_ShutdownMwIdleThrd` |
+| [adx_mps2_0_adxm_goto_mwidle_border.c](adx_mps2_0_adxm_goto_mwidle_border.c) | Both games | `adxm_goto_usridle_border` |
+| [adx_mps2_0_adxm_goto_svr_border.c](adx_mps2_0_adxm_goto_svr_border.c) | Both games | `adxm_goto_svr_border` |
 | [adx_mps2_0_adxm_safe_proc.c](adx_mps2_0_adxm_safe_proc.c) | Both games | `adxm_safe_proc` |
 | [adx_mps2_0_adxm_safe_trap.c](adx_mps2_0_adxm_safe_trap.c) | Both games | `adxm_safe_trap` |
 | [adx_mps2_0_adxm_vsync_proc.c](adx_mps2_0_adxm_vsync_proc.c) | Both games | `adxm_vsync_proc` |
@@ -112,14 +112,6 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [adxdvd_f2.c](adxdvd_f2.c) | File 2 only | `ADXPS2_IsExistFileDvd`, `ADXPS2_SetDvdLayer`, `ADXPS2_GetDvdLayer`, `ADXPS2_SeekDvd`, `ADXT_SetSrdRmodeSw` |
 | [adxenc.c](adxenc.c) | Both games | `ADXSJE_Finish`, `ADXSJE_Create`, `ADXSJE_ExecServer` |
 | [adxenc_f2.c](adxenc_f2.c) | File 2 only | `ADXSJE_Init`, `ADXSJE_Finish`, `ADXSJE_ExecServer` |
-| [adxenc_0_ADXKEY_CallErrFunc_f1.c](adxenc_0_ADXKEY_CallErrFunc_f1.c) | File 1 only | `ADXKEY_CallErrFunc` |
-| [adxenc_0_ADXKEY_EntryErrFunc_f1.c](adxenc_0_ADXKEY_EntryErrFunc_f1.c) | File 1 only | `ADXKEY_EntryErrFunc` |
-| [adxenc_0_ADXKEY_Finish.c](adxenc_0_ADXKEY_Finish.c) | Both games | `ADXKEY_Finish` |
-| [adxenc_0_ADXKEY_GenerateKey.c](adxenc_0_ADXKEY_GenerateKey.c) | Both games | `ADXKEY_GenerateKey` |
-| [adxenc_0_ADXKEY_GetDefKey.c](adxenc_0_ADXKEY_GetDefKey.c) | Both games | `ADXKEY_GetDefKey` |
-| [adxenc_0_ADXKEY_GetNextKey.c](adxenc_0_ADXKEY_GetNextKey.c) | Both games | `ADXKEY_GetNextKey` |
-| [adxenc_0_ADXKEY_Init.c](adxenc_0_ADXKEY_Init.c) | Both games | `ADXKEY_Init` |
-| [adxenc_0_ADXKEY_NopFunc_f1.c](adxenc_0_ADXKEY_NopFunc_f1.c) | File 1 only | `ADXKEY_NopFunc` |
 | [adxenc_0_ADXSJE_CalcLpInfo.c](adxenc_0_ADXSJE_CalcLpInfo.c) | Both games | `ADXSJE_CalcLpInfo` |
 | [adxenc_0_ADXSJE_ClearAinf.c](adxenc_0_ADXSJE_ClearAinf.c) | Both games | `ADXSJE_ClearAinf` |
 | [adxenc_0_ADXSJE_Destroy.c](adxenc_0_ADXSJE_Destroy.c) | Both games | `ADXSJE_Destroy` |
@@ -171,8 +163,10 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [adxenc_0_pflt_set_rsig_q.c](adxenc_0_pflt_set_rsig_q.c) | Both games | `pflt_set_rsig_q` |
 | [adxenc_1.c](adxenc_1.c) | Both games | `ADXKEY_EntryErrFunc`, `ADXKEY_CallErrFunc`, `ADXKEY_Init`, `ADXKEY_Finish`, `ADXKEY_GenerateKey` and 2 more |
 | [adxenc_1_scan.c](adxenc_1_scan.c) | Both games | `pflt_calc_gain` |
-| [adxenc_2.c](adxenc_2.c) | Both games | `iirflt_get_delay`, `pflt_put_sig`, `adxsje_get_pcm_data`, `adxsje_calc_rsig`, `adxsje_encode_blk` and 6 more |
+| [adxenc_2.c](adxenc_2.c) | Both games | `iirflt_get_delay`, `pflt_put_sig`, `adxsje_get_pcm_data`, `adxsje_calc_rsig`, `adxsje_encode_blk` and 7 more |
+| [adxenc_2_f2.c](adxenc_2_f2.c) | File 2 only | `ADXKEY_NopFunc`, `ADXKEY_EntryErrFunc` |
 | [adxenc_3_f2.c](adxenc_3_f2.c) | File 2 only | `iirflt_init`, `iirflt_destroy`, `ADXSJE_SetExtString` |
+| [adxenc_3_CallErrFunc_f2.c](adxenc_3_CallErrFunc_f2.c) | File 2 only | `ADXKEY_CallErrFunc` |
 | [adxenc_scan.c](adxenc_scan.c) | Both games | `ADXSJE_Init` |
 | [adxenc_scan2.c](adxenc_scan2.c) | Both games | `adxsje_set_rsig` |
 | [adxerrs.c](adxerrs.c) | Both games | `ADXERR_Init`, `ADXERR_Finish`, `ADXERR_EntryErrFunc`, `ADXERR_CallErrFunc1`, `ADXERR_CallErrFunc2` and 2 more |
@@ -192,7 +186,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [adxf_0_ADXF_GetStatRead.c](adxf_0_ADXF_GetStatRead.c) | Both games | `ADXF_GetStatRead` |
 | [adxf_0_ADXF_LoadPartition_f1.c](adxf_0_ADXF_LoadPartition_f1.c) | File 1 only | `ADXF_LoadPartition` |
 | [adxf_0_ADXF_LoadPartitionEx.c](adxf_0_ADXF_LoadPartitionEx.c) | Both games | `ADXF_LoadPartitionEx` |
-| [adxf_0_ADXF_LoadPartitionFmgLongNw_f1.c](adxf_0_ADXF_LoadPartitionFmgLongNw_f1.c) | File 1 only | `ADXF_LoadPartitionFmgLongNw` |
+| [adxf_0_ADXF_LoadPartitionFmgLongNw_f1.c](adxf_0_ADXF_LoadPartitionFmgLongNw_f1.c) | File 1 only | `ADXF_LoadPartitionNw` |
 | [adxf_0_ADXF_LoadPartitionFromAfsFmgLongNw.c](adxf_0_ADXF_LoadPartitionFromAfsFmgLongNw.c) | Both games | `ADXF_LoadPartitionFromAfsFmgLongNw` |
 | [adxf_0_ADXF_LoadPartitionFromAfsNw_f1.c](adxf_0_ADXF_LoadPartitionFromAfsNw_f1.c) | File 1 only | `ADXF_LoadPartitionFromAfsNw` |
 | [adxf_0_ADXF_LoadPartitionNw.c](adxf_0_ADXF_LoadPartitionNw.c) | Both games | `ADXF_LoadPartitionNw` |
@@ -262,9 +256,9 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [adxps2_0_ADXPS2_WakeupMainThrd.c](adxps2_0_ADXPS2_WakeupMainThrd.c) | Both games | `ADXPS2_WakeupMainThrd` |
 | [adxps2_0_adxm_IsSetupThrdEx.c](adxps2_0_adxm_IsSetupThrdEx.c) | Both games | `adxm_IsSetupThrdEx` |
 | [adxps2_0_adxm_ResumeThread.c](adxps2_0_adxm_ResumeThread.c) | Both games | `adxm_ResumeThread` |
-| [adxps2_0_adxm_SetupFsThrd.c](adxps2_0_adxm_SetupFsThrd.c) | Both games | `adxm_SetupUsrVsyncThrd` |
 | [adxps2_0_adxm_SetupMwIdleThrd.c](adxps2_0_adxm_SetupMwIdleThrd.c) | Both games | `adxm_SetupMwIdleThrd`, `adxm_SetupUsrIdleThrd` |
 | [adxps2_0_adxm_SetupSafeThrd.c](adxps2_0_adxm_SetupSafeThrd.c) | Both games | `adxm_SetupSafeThrd` |
+| [adxps2_0_adxm_SetupUsrVsyncThrd.c](adxps2_0_adxm_SetupUsrVsyncThrd.c) | Both games | `adxm_SetupUsrVsyncThrd` |
 | [adxps2_0_adxm_SetupVsyncThrd.c](adxps2_0_adxm_SetupVsyncThrd.c) | Both games | `adxm_SetupVsyncThrd` |
 | [adxps2_0_adxm_ShutdownFsThrd.c](adxps2_0_adxm_ShutdownFsThrd.c) | Both games | `adxm_ShutdownFsThrd` |
 | [adxps2_0_adxm_ShutdownPreProcedure.c](adxps2_0_adxm_ShutdownPreProcedure.c) | Both games | `adxm_ShutdownPreProcedure` |
@@ -297,6 +291,8 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [adxstm_scan4.c](adxstm_scan4.c) | Both games | `ADXSTM_Seek`, `ADXSTM_SetEos` |
 | [adxt.c](adxt.c) | Both games | `ADXT_Destroy`, `ADXT_SetSvrFreq`, `ADXT_SetOutputMono`, `ADXT_SetKeyString`, `ADXT_StartAfs` and 5 more |
 | [adxt_f2.c](adxt_f2.c) | File 2 only | `ADXT_GetHdrLen`, `ADXT_GetFmtBps`, `ADXT_GetOutBalance`, `ADXT_GetOutVol`, `ADXT_GetLpCnt` and 3 more |
+| [adxt_0_ADXRNA_DiscardData.c](adxt_0_ADXRNA_DiscardData.c) | Both games | `ADXRNA_DiscardData` |
+| [adxt_0_ADXRNA_GetOutBalance.c](adxt_0_ADXRNA_GetOutBalance.c) | Both games | `ADXRNA_GetOutBalance`, `ADXRNA_GetBitPerSmpl` |
 | [adxt_0_ADXT_ClearErrCode.c](adxt_0_ADXT_ClearErrCode.c) | Both games | `ADXT_ClearErrCode` |
 | [adxt_0_ADXT_CloseAllHandles.c](adxt_0_ADXT_CloseAllHandles.c) | Both games | `ADXT_CloseAllHandles` |
 | [adxt_0_ADXT_DestroyAll.c](adxt_0_ADXT_DestroyAll.c) | Both games | `ADXT_DestroyAll` |
@@ -309,10 +305,10 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [adxt_0_ADXT_GetDecNumSmpl_f1.c](adxt_0_ADXT_GetDecNumSmpl_f1.c) | File 1 only | `ADXT_GetDecNumSmpl` |
 | [adxt_0_ADXT_GetDefOutVol.c](adxt_0_ADXT_GetDefOutVol.c) | Both games | `ADXT_GetDefOutVol` |
 | [adxt_0_ADXT_GetDefPan.c](adxt_0_ADXT_GetDefPan.c) | Both games | `ADXT_GetDefPan` |
-| [adxt_0_ADXT_GetDrctLvl.c](adxt_0_ADXT_GetDrctLvl.c) | Both games | `ADXRNA_GetOutBalance`, `ADXRNA_GetBitPerSmpl` |
 | [adxt_0_ADXT_GetErrCode.c](adxt_0_ADXT_GetErrCode.c) | Both games | `ADXT_GetErrCode` |
-| [adxt_0_ADXT_GetFilter.c](adxt_0_ADXT_GetFilter.c) | Both games | `ADXT_GetFx` |
+| [adxt_0_ADXT_GetFilter.c](adxt_0_ADXT_GetFilter.c) | Both games | `ADXT_GetFilter` |
 | [adxt_0_ADXT_GetFmtBps_f1.c](adxt_0_ADXT_GetFmtBps_f1.c) | File 1 only | `ADXT_GetFmtBps` |
+| [adxt_0_ADXT_GetFx.c](adxt_0_ADXT_GetFx.c) | Both games | `ADXT_GetFx` |
 | [adxt_0_ADXT_GetHdrLen_f1.c](adxt_0_ADXT_GetHdrLen_f1.c) | File 1 only | `ADXT_GetHdrLen` |
 | [adxt_0_ADXT_GetIbufRemainTime.c](adxt_0_ADXT_GetIbufRemainTime.c) | Both games | `ADXT_GetIbufRemainTime` |
 | [adxt_0_ADXT_GetInputSj.c](adxt_0_ADXT_GetInputSj.c) | Both games | `ADXT_GetInputSj` |
@@ -323,7 +319,6 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [adxt_0_ADXT_GetNumSmpl.c](adxt_0_ADXT_GetNumSmpl.c) | Both games | `ADXT_GetNumSmpl` |
 | [adxt_0_ADXT_GetNumSmplObuf.c](adxt_0_ADXT_GetNumSmplObuf.c) | Both games | `ADXT_GetNumSmplObuf` |
 | [adxt_0_ADXT_GetOutBalance_f1.c](adxt_0_ADXT_GetOutBalance_f1.c) | File 1 only | `ADXT_GetOutBalance` |
-| [adxt_0_ADXT_GetOutMode.c](adxt_0_ADXT_GetOutMode.c) | Both games | `ADXRNA_DiscardData` |
 | [adxt_0_ADXT_GetOutPan.c](adxt_0_ADXT_GetOutPan.c) | Both games | `ADXT_GetOutPan` |
 | [adxt_0_ADXT_GetOutVol_f1.c](adxt_0_ADXT_GetOutVol_f1.c) | File 1 only | `ADXT_GetOutVol` |
 | [adxt_0_ADXT_GetRna.c](adxt_0_ADXT_GetRna.c) | Both games | `ADXT_GetRna` |
@@ -332,7 +327,6 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [adxt_0_ADXT_GetStat_f2.c](adxt_0_ADXT_GetStat_f2.c) | File 2 only | `ADXT_GetStat` |
 | [adxt_0_ADXT_GetStatPause.c](adxt_0_ADXT_GetStatPause.c) | Both games | `ADXT_GetStatPause` |
 | [adxt_0_ADXT_GetStm.c](adxt_0_ADXT_GetStm.c) | Both games | `ADXT_GetStm` |
-| [adxt_0_ADXT_GetSurround.c](adxt_0_ADXT_GetSurround.c) | Both games | `ADXT_GetFilter` |
 | [adxt_0_ADXT_GetTime.c](adxt_0_ADXT_GetTime.c) | Both games | `ADXT_GetTime` |
 | [adxt_0_ADXT_GetTimeReal.c](adxt_0_ADXT_GetTimeReal.c) | Both games | `ADXT_GetTimeReal` |
 | [adxt_0_ADXT_GetTimeSfreq.c](adxt_0_ADXT_GetTimeSfreq.c) | Both games | `ADXT_GetTimeSfreq` |
@@ -345,14 +339,14 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [adxt_0_ADXT_IsReadyPlayStart_f2.c](adxt_0_ADXT_IsReadyPlayStart_f2.c) | File 2 only | `ADXT_IsReadyPlayStart` |
 | [adxt_0_ADXT_Pause.c](adxt_0_ADXT_Pause.c) | Both games | `ADXT_Pause` |
 | [adxt_0_ADXT_SetAutoRcvr.c](adxt_0_ADXT_SetAutoRcvr.c) | Both games | `ADXT_SetAutoRcvr` |
-| [adxt_0_ADXT_SetDefKeyString_f1.c](adxt_0_ADXT_SetDefKeyString_f1.c) | File 1 only | `ADXT_SetDefKeyString` |
+| [adxt_0_ADXT_SetDefKeyString_f1.c](adxt_0_ADXT_SetDefKeyString_f1.c) | File 1 only | `ADXT_SetOutputMono` |
 | [adxt_0_ADXT_SetDrctLvl_f1.c](adxt_0_ADXT_SetDrctLvl_f1.c) | File 1 only | `ADXT_SetDrctLvl` |
-| [adxt_0_ADXT_SetFilter.c](adxt_0_ADXT_SetFilter.c) | Both games | `ADXT_SetFx` |
+| [adxt_0_ADXT_SetFilter.c](adxt_0_ADXT_SetFilter.c) | Both games | `ADXT_SetFilter` |
+| [adxt_0_ADXT_SetFx.c](adxt_0_ADXT_SetFx.c) | Both games | `ADXT_SetFx` |
 | [adxt_0_ADXT_SetKeyString_f1.c](adxt_0_ADXT_SetKeyString_f1.c) | File 1 only | `ADXT_SetKeyString` |
 | [adxt_0_ADXT_SetLpFlg_f1.c](adxt_0_ADXT_SetLpFlg_f1.c) | File 1 only | `ADXT_SetLpFlg` |
 | [adxt_0_ADXT_SetOutMode_f1.c](adxt_0_ADXT_SetOutMode_f1.c) | File 1 only | `ADXT_SetOutMode` |
 | [adxt_0_ADXT_SetOutVol.c](adxt_0_ADXT_SetOutVol.c) | Both games | `ADXT_SetOutVol` |
-| [adxt_0_ADXT_SetSurround.c](adxt_0_ADXT_SetSurround.c) | Both games | `ADXT_SetFilter` |
 | [adxt_0_ADXT_SetTimeMode.c](adxt_0_ADXT_SetTimeMode.c) | Both games | `ADXT_SetTimeMode` |
 | [adxt_0_ADXT_SetTimeOfst.c](adxt_0_ADXT_SetTimeOfst.c) | Both games | `ADXT_SetTimeOfst`, `ADXT_SetLnkSw` |
 | [adxt_0_ADXT_SetTranspose.c](adxt_0_ADXT_SetTranspose.c) | Both games | `ADXT_SetTranspose` |
@@ -366,10 +360,10 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [adxt_0_adxt_start_sj.c](adxt_0_adxt_start_sj.c) | Both games | `adxt_start_sj` |
 | [adxt_0_adxt_time_adjust_trap.c](adxt_0_adxt_time_adjust_trap.c) | Both games | `adxt_time_adjust_trap` |
 | [adxt_1_ADXT_GetDrctLvl_f1.c](adxt_1_ADXT_GetDrctLvl_f1.c) | File 1 only | `ADXT_GetDrctLvl` |
-| [adxt_1_ADXT_GetOutMode_f1.c](adxt_1_ADXT_GetOutMode_f1.c) | File 1 only | `ADXT_GetOutMode` |
-| [adxt_1_ADXT_GetTranspose.c](adxt_1_ADXT_GetTranspose.c) | Both games | `sflib_FinishCs` |
+| [adxt_1_ADXT_GetStatPauseAll_f1.c](adxt_1_ADXT_GetStatPauseAll_f1.c) | File 1 only | `ADXT_GetStatPauseAll` |
 | [adxt_1_ADXT_SetDefKeyString.c](adxt_1_ADXT_SetDefKeyString.c) | Both games | `ADXT_SetDefKeyString` |
-| [adxt_2.c](adxt_2.c) | Both games | `ADXT_GetOutMode`, `ADXT_GetDrctLvl` |
+| [adxt_1_sflib_FinishCs.c](adxt_1_sflib_FinishCs.c) | Both games | `sflib_FinishCs` |
+| [adxt_2.c](adxt_2.c) | Both games | `SFLIB_LockCs`, `ADXT_GetDrctLvl` |
 | [adxt_3_f2.c](adxt_3_f2.c) | File 2 only | `ADXT_StartSj`, `ADXT_InsertSilence`, `ADXT_StartMemIdx` |
 | [adxt_scan.c](adxt_scan.c) | Both games | `ADXT_SetReloadTime`, `ADXT_SetReloadSct` |
 | [adxt_scan2.c](adxt_scan2.c) | Both games | `ADXT_SetOutPan`, `ADXT_SetOutBalance` |
@@ -379,7 +373,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [adxtsvr.c](adxtsvr.c) | Both games | `adxt_trap_entry_lps`, `adxt_eos_entry`, `adxt_set_outpan`, `adxt_nlp_trap_entry`, `adxt_stat_decinfo` and 9 more |
 | [adxwav.c](adxwav.c) | Both games | `ADX_DecodeInfoWav`, `ADXB_ExecOneWav16`, `ADXB_ExecOneWav8`, `ADXB_ExecOneWav4`, `ADXB_CheckWav` and 1 more |
 | [adxwav_scan.c](adxwav_scan.c) | Both games | `ADXB_DecodeHeaderWav` |
-| [ax_rna_f2.c](ax_rna_f2.c) | File 2 only | `func_00139E28` |
+| [ax_rna_f2.c](ax_rna_f2.c) | File 2 only | `dvci_filesize_lower` |
 | [convjobs.c](convjobs.c) | Both games | `ADXPD_Init`, `ADXPD_Finish`, `ADXPD_Create`, `ADXPD_SetCoef`, `ADXPD_SetDly` and 14 more |
 | [func_00BB5A30_f2.c](func_00BB5A30_f2.c) | File 2 only | `func_0012D4B0` |
 | [func_00BB5A30_1_f2.c](func_00BB5A30_1_f2.c) | File 2 only | `func_0012D4E0` |
@@ -390,7 +384,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [func_0013D080_f2.c](func_0013D080_f2.c) | File 2 only | `LSC_GetFlowLimit` |
 | [func_0013ED98_f1.c](func_0013ED98_f1.c) | File 1 only | `PS2RNA_SetOutPan` |
 | [func_0013ED98_f2.c](func_0013ED98_f2.c) | File 2 only | `PS2RNA_SetOutPan` |
-| [func_0019A5A0.c](func_0019A5A0.c) | Both games | `func_0019A5A0` |
+| [func_0019A5A0.c](func_0019A5A0.c) | Both games | `CheckAddress` |
 | [func_00122B00_f2.c](func_00122B00_f2.c) | File 2 only | `ADXB_SetAc3InSj` |
 | [func_00122CB0_f2.c](func_00122CB0_f2.c) | File 2 only | `ADXB_SetAhxInSj` |
 | [func_00130A88_f2.c](func_00130A88_f2.c) | File 2 only | `ADXSTM_GetCurSct` |
@@ -404,18 +398,27 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [lsc_LockCrs.c](lsc_LockCrs.c) | Both games | `LSC_LockCrs` |
 | [lsc_ini.c](lsc_ini.c) | Both games | `LSC_Init`, `LSC_Finish` |
 | [mpvapi_1.c](mpvapi_1.c) | Both games | `PS2RNA_SetTotalNumSmpl`, `MPV_SkipFrmSj` |
-| [mwstm_0_MWSTM_ExecServer.c](mwstm_0_MWSTM_ExecServer.c) | Both games | `ADXRNA_SetTotalNumSmpl` |
-| [obj_0015E830.gcc_g8.c](obj_0015E830.gcc_g8.c) | Both games | `MWSFLIB_SetErrCode` |
-| [obj_0015E830.gcc_g8_1.c](obj_0015E830.gcc_g8_1.c) | Both games | `MWSFLIB_SetErrCode`, `PS2RNA_GetTime` |
-| [obj_001498E0.gcc.c](obj_001498E0.gcc.c) | Both games | `func_00149940`, `func_00149948`, `func_00149988`, `func_00149998` |
+| [mwstm_0_ADXRNA_SetTotalNumSmpl.c](mwstm_0_ADXRNA_SetTotalNumSmpl.c) | Both games | `ADXRNA_SetTotalNumSmpl` |
+| [obj_0015E830.gcc_g8.c](obj_0015E830.gcc_g8.c) | Both games | `PS2RNA_ClearBuf` |
+| [obj_0015E830.gcc_g8_1.c](obj_0015E830.gcc_g8_1.c) | Both games | `PS2RNA_SetPcmType`, `PS2RNA_GetTime` |
+| [obj_001498E0.gcc.c](obj_001498E0.gcc.c) | Both games | `ADXSJD_GetStat`, `ADXSJD_SetInSj`, `ADXSJD_SetOutSj`, `ADXSJD_SetMaxDecSmpl` |
 | [ps2_rna.c](ps2_rna.c) | Both games | `ps2rna_get_psj`, `ps2rna_release_psj`, `ps2rna_rcvcbf`, `PS2RNA_FinishIopSnd`, `PS2RNA_Finish` and 7 more |
 | [ps2_rna_scan.c](ps2_rna_scan.c) | Both games | `PS2RNA_SetTransSw`, `PS2RNA_SetPlaySw`, `PS2RNA_SetDiscardSw`, `PS2RNA_ExecHndl`, `PS2RNA_ExecServer` and 11 more |
-| [ps2_rna_scan2.c](ps2_rna_scan2.c) | Both games | `PS2RNA_FinishIopSnd` |
+| [ps2_rna_scan2.c](ps2_rna_scan2.c) | Both games | `PS2RNA_InitIopSnd` |
 | [ps2rna.c](ps2rna.c) | Both games | `PS2RNA_SetupVoice`, `ps2rna_init_psj`, `ps2rna_finish_psj` |
 | [ps2rna_scan.c](ps2rna_scan.c) | Both games | `PS2RNA_Flush` |
 | [ps2rna_tables_f1.c](ps2rna_tables_f1.c) | File 1 only |  |
 | [ps2rna_tables_f2.c](ps2rna_tables_f2.c) | File 2 only |  |
-| [rna_crs_init.c](rna_crs_init.c) | Both games | `func_0015E788` |
-| [stubDecode_f2.c](stubDecode_f2.c) | File 2 only | `stubDecode`, `NetISetBufferSize` |
+| [rna_crs_init.c](rna_crs_init.c) | Both games | `RNACRS_Init` |
+| [skg_f2.c](skg_f2.c) | File 2 only | `SKG_NopFunc`, `SKG_EntryErrFunc` |
+| [skg_CallErrFunc_f1.c](skg_CallErrFunc_f1.c) | File 1 only | `SKG_CallErrFunc` |
+| [skg_CallErrFunc_f2.c](skg_CallErrFunc_f2.c) | File 2 only | `SKG_CallErrFunc` |
+| [skg_EntryErrFunc_f1.c](skg_EntryErrFunc_f1.c) | File 1 only | `SKG_EntryErrFunc` |
+| [skg_Finish.c](skg_Finish.c) | Both games | `SKG_Finish` |
+| [skg_GenerateKey.c](skg_GenerateKey.c) | Both games | `SKG_GenerateKey` |
+| [skg_GetDefKey.c](skg_GetDefKey.c) | Both games | `SKG_GetDefKey` |
+| [skg_GetNextKey.c](skg_GetNextKey.c) | Both games | `SKG_GetNextKey` |
+| [skg_Init.c](skg_Init.c) | Both games | `SKG_Init` |
+| [skg_NopFunc_f1.c](skg_NopFunc_f1.c) | File 1 only | `SKG_NopFunc` |
 
 Made by `tools/signs.py`.

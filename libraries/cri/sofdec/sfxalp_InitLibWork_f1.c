@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2
 /* FILE 1 ONLY | libraries > cri > sofdec > sfxalp_InitLibWork_f1.c */
 /* CRI Sofdec effects: the work of the alpha part.
-   From a matched decomp.me scratch (decomp.me/scratch/xA8Ur). */
+   From a matched decomp.me scratch (decomp.me/scratch/xA8Ur).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 #define sfxa_work sfxa_lib
 #define MAX_SFXA_HANDLES 0x8
 
@@ -34,7 +36,8 @@ typedef struct {
 
 extern SFXA_LIBWORK sfxa_work;
 
-/* Clears the alpha work and gives it its eight handles.
+/* Clears the see-through part's shared record, with room for 8 see-through records.
+   Name: CRI's, from Monster Hunter's symbol list. Runs once, when the see-through part starts (SFXA_Init).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME xA8Ur.c sfxalp_InitLibWork

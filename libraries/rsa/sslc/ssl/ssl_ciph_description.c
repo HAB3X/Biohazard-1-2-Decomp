@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_ciph.c).
    SSL_CIPHER_description: one printable line for a cipher suite: protocol, key exchange, authentication, cipher with
    its key bits, MAC and the export mark.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/ssl_ciph.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -116,9 +116,12 @@ extern char D_0071F4F0[];
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c SSL_CIPHER_description
 #line 639
 
-/* @bug: an export ephemeral Diffie-Hellman suite is described as "DSA(bits)".
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Writes one line that describes a cipher choice: name, protocol version, key agreement, authentication, scrambling
+   method, fingerprint and whether it is export strength. Out: the text (fresh memory when none is given).
+   @bug: an export ephemeral Diffie-Hellman suite is described as "DSA(bits)".
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+// src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c SSL_CIPHER_description
 char *SSL_CIPHER_description(cipher, buf, len)
 SSL_CIPHER *cipher;
 char *buf;

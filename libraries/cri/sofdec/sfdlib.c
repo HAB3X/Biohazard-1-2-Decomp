@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdlib.c */
 /* CRI Sofdec library: its data, ending it and the error records.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdlib.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define sfbuf_Init SFBUF_Init
 #define sfd_FinishOther sflib_FinishCs
@@ -21,7 +22,9 @@ void sfd_FinishSj(void);
 void sfd_FinishModules(void);
 void sfd_FinishOther(void);
 
-/* The library's version text.
+/* Gives the movie decoder library's version text (CRI's build label, shown only to developers). No code in either game
+   calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c SFD_GetVersionStr
@@ -29,9 +32,13 @@ char *SFD_GetVersionStr(void) {
     return cri_sfd_version;
 }
 
-/* Sets up the library's data: the default conditions, no handles, the clock, the buffers and the elements. */
-/* match: long, as the header has SFD_Init, which passes it on; returning SFTRN_Init's int as int makes the last call a
-   jump.
+/* Sets up the movie decoder library's shared record, in order: clears it, copies in the 100 starting settings new
+   decoders get, keeps the game's start-up values, marks no error, starts the movie clock (`vrate`, the TV's pictures a
+   second), clears the data areas and the round counts, empties all 8 decoder places, and starts the stages. Out: 0, or
+   the stages' error. SFD_Init calls it when the movie library starts.
+   Code note: it gives back a long (a wider whole number) only because the header has SFD_Init pass it on as one, and
+   that is what rebuilds the original byte for byte; the game behaves the same.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sflib_InitLibWork
@@ -53,7 +60,8 @@ long sflib_InitLibWork(SfdInitPrm *prm) {
     return SFTRN_Init(&sfd_lib.trn, prm->modules);
 }
 
-/* Clears the server counts.
+/* Clears the library's round counts: how many rounds have run and the busy mark. sflib_InitLibWork calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sflib_InitResetPara
@@ -64,8 +72,11 @@ void sflib_InitResetPara(SfdLibInf *lib) {
     svr->busy = 0;
 }
 
-/* Destroys the handles still open and shuts the library down; returns the transfer part's error, else the last
-   destroy's result.
+/* Shuts the movie decoder library down: frees every decoder still in use (all 8 places), then the movie clock, the data
+   areas, the stages, the lock, the header part and the pipes. Out: 0, or an error from the stages or from the last
+   decoder freed. mwPlySfdFinish calls it when the movie library shuts down.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in sfdlib_f2.c.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c SFD_Finish
@@ -93,7 +104,8 @@ int SFD_Finish(void) {
     return ret;
 }
 
-/* A new error record is a clear one.
+/* Sets up an error record with nothing in it. sflib_InitLibWork calls it for the library's own record.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sfd_InitErr
@@ -101,7 +113,9 @@ void sfd_InitErr(SfdErrInf *err) {
     sfd_ClearErr(err);
 }
 
-/* Clears an error record.
+/* Clears an error record: no error function, no value for it, no code, both counts at 0. sfd_InitErr calls it, and
+   sfply_InitHn for each new decoder.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sfd_ClearErr
@@ -113,7 +127,9 @@ void sfd_ClearErr(SfdErrInf *err) {
     err->rcvcnt = 0;
 }
 
-/* Keeps the first error of a record and calls its function for each.
+/* Notes an error in an error record. Only the first code is kept (until the record is cleared), but the record's error
+   function, when one is set, is called for every error. SFLIB_SetErr calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sflib_SetErrSub
@@ -126,7 +142,9 @@ void sflib_SetErrSub(SfdErrInf *err, int code) {
     }
 }
 
-/* Sets an error record's function.
+/* Stores the function an error record reports to, and `obj`, a value handed to it with each error. SFD_SetErrFn calls
+   it.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sfd_SetErrFn
@@ -135,7 +153,10 @@ void sfd_SetErrFn(SfdErrInf *err, SfdErrFn func, void *obj) {
     err->obj = obj;
 }
 
-/* 0 for a handle in use, else -1; the handle is kept as the last one checked.
+/* Checks that a decoder record is real and in use (its state is not 0). The record is also remembered as the last one
+   checked, so an error found later can be put on it. Out: 0 when it is, -1 when not. Almost every SFD_ function asks it
+   first.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c SFLIB_CheckHn
@@ -148,7 +169,9 @@ int SFLIB_CheckHn(void *sfd) {
     return hn->stat != 0 ? 0 : -1;
 }
 
-/* Starts the ring buffer stream joints.
+/* Starts CRI's ring pipes (SJRBF: loops of memory one part writes into while another reads out). SFD_Init calls it when
+   the movie library starts.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sfd_InitSj
@@ -156,7 +179,8 @@ void sfd_InitSj(void) {
     SJRBF_Init();
 }
 
-/* Ends the ring buffer stream joints.
+/* Shuts CRI's ring pipes down. SFD_Finish calls it when the movie library shuts down.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sfd_FinishSj
@@ -164,17 +188,22 @@ void sfd_FinishSj(void) {
     SJRBF_Finish();
 }
 
-/* Waits for the next vertical sync and lets the idle thread run meanwhile; the same code as sfd_InitModules, the name
-   in DW4's file.
+/* Waits for the next screen refresh (one sixtieth of a second): wakes the spare-time job (the low-priority thread that
+   does the movie decoding), then puts the main job to sleep until the refresh wakes it. mwsfsvr_ExecForceSvrBdr and
+   mwPlySwitchToIdle call it. Digimon World 4's decomp has the same bytes under the name sfd_InitModules, but this game
+   has a separate sfd_InitModules (in sfdlib_1.c), and this one's two calls show what it does.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sfdlib.c sfd_InitModules
+// src: DW4 src/cri/sfdlib.c sfd_InitModules (the same bytes as this function, under the donor's name)
 void ADXM_WaitVsync(void) {
     ADXPS2_ResumeIdleThrd();
     ADXPS2_SleepMainThrd();
 }
 
-/* Ends the header part.
+/* Shuts the decoder's header part down (SFHDS_Finish). SFD_Finish calls it when the movie library shuts down.
+   Name: from Digimon World 4's decomp.
+   How the games differ: File 2 also has its own copy in sfdlib_2_f2.c.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sfd_FinishModules

@@ -2,6 +2,9 @@
 /* BOTH GAMES | libraries > cri > adx > adxf_0_ADXF_ReadSj32.c */
 /* CRI ADXF: reading into a stream joint.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
+   Words used here: a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
+   (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxf.h"
 #include "cri/adxstm.h"
@@ -30,14 +33,19 @@ struct AdxfHandle {
     int stm_nsct;
 };
 
+/* Error messages: each D_ number is the place in the program's data where one message sits (no name given
+   yet); the message is written out here and quoted again where it is used. */
 const char D_0021BB70[] = "E9040811:'adxf' is NULL.(ADXF_ReadSj32)";
 const char D_0021BB98[] = "E9040812:'nsct'is negative.(ADXF_ReadSj32)";
 const char D_0021BBC8[] = "E9040813:'sj'is NULL.(ADXF_ReadSj32)";
 
 int adxf_read_sj32(AdxfHandle *adxf, int nsct, SfdSj *sj);
 
-/* Starts reading nsct sectors into a stream joint of the caller's. Returns how many sectors will come, 0 while a
-   read is running; -3, after an error report, for a bad argument.
+/* Starts reading blocks of an open file into a pipe the caller supplies. In: `adxf`; `nsct`, how many blocks; `sj`,
+   the pipe. Out: how many blocks will come; 0 while another read is going on; -3 for a missing value or a negative
+   block count.
+   ADXF_ReadSj passes its work on to it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_ReadSj32

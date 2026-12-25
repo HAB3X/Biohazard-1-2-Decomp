@@ -4,6 +4,6 @@
 
 #include "common.h"
 
-extern u8 D_005FFF41[];
+extern u8 gNetPasswordBoxOn[];
 
 #endif

@@ -1,6 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > items > reserve_item_slot_for_player_f2.c */
-/* GAME.BIN (File 2): small per-frame and setup helpers of the room's things, items and tables. */
+/* Items, File 2: reserving an item for the player who is picking it up.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -11,9 +14,14 @@
 #include "enemy.h"
 #include "caterpillar_init_f1.h"
 
-/* Reserves item slot `slot` for the player (player + 1) when the slot is in use and the player's flags do not have
-   0x2000000.
-   File 2 only. */
+/* Reserves an item slot for a player who is picking the item up, unless the player has flag 0x2000000.
+
+   How the games differ: File 1's is ItemSlot_Reserve.
+   No C function calls it yet (its callers are still assembly).
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void reserve_item_slot_for_player(u8 slot, u8 player) {
     ItemSlot *e = &gRoomItems[slot];
 

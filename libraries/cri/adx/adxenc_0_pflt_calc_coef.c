@@ -2,6 +2,9 @@
 /* BOTH GAMES | libraries > cri > adx > adxenc_0_pflt_calc_coef.c */
 /* CRI ADX encoder: the coefficients of both filters.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Words used here: a header is the short description at the front of a sound file (its rate, channels, loop points and
+   so on).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxdcd.h"
 
@@ -33,7 +36,10 @@ typedef struct PredictFilt {
 void iirflt_set_coef(IirFilt *p, short k0, short k1);
 void pflt_set_coef(PredictFilt *f, short k0, short k1);
 
-/* Works out the coefficients from the cutoff frequency and the sample rate and gives them to both filters.
+/* Works out the guess weights from the frequency setting and the sampling rate, and gives them to a
+   guess-and-difference worker and its rebuild worker.
+   adxsje_encode_prep calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c pflt_calc_coef

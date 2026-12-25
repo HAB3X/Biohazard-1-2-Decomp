@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > items > inventory > item_recipes.c */
-/* GAME.BIN, shared by both games: what character 4 can make from a special item. */
+/* What David (character 4) can make with his vinyl tape.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -8,17 +11,27 @@
 #include "game_items_inventory_decls.h"
 #include "enums/item_id.h"
 
-#ifdef VERSION_F2
-#define Item_ClassifyBank199Recipe func_00588960
-#endif
-
+/* David's vinyl tape, and the combination kind its recipes give (17). */
 #define RECIPE_KIT 0x199
 #define COMBINE_CONVERT 0x11
 
-/* While the owner carries a kit with uses left, items `a` can turn item `b` into another one: returns 0x11 with the new
-   id in `result`, or 0.
-   Both games. */
-s16 Item_ClassifyBank199Recipe(ItemSlot *a, ItemSlot *b, s16 *result) {
+/* David's own combinations: with his vinyl tape (item 0x199, at least one length left, among his extra items), some
+   items can be made into weapons.
+
+   What the player sees: David combines two of these items (a knife or a pipe with another thing, for example), and they
+   become one new weapon.
+   When the game runs it: from Item_FindCombine, when David carries both items.
+   In: a and b, the two item slots; result, where the new item's number goes. Out: kind 0x11 (combination kind 17,
+   ItemCombine_UseVinylTape) when the pair is in his list, 0 when not (or he has no tape).
+
+   Pieces: find his tape; pick a's part of the list D_006D6540 (pairs of "other item, new item": the pesticide spray 1
+   pair, the kitchen knife 2, the iron pipe 2, the long pole 1, the wooden stick 2, the concrete piece 1, the lighter 1,
+   the battery 1); look for b there.
+   Name: worked out from what it does (finds David's vinyl tape combinations); one name in both games.
+
+   Games: Both games.
+   Versions: Japanese. */
+s16 Item_FindTapeCombine(ItemSlot *a, ItemSlot *b, s16 *result) {
     s32 hasKit;
     s32 i;
     s16 kind;

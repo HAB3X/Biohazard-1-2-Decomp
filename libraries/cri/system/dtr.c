@@ -1,9 +1,11 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > system > dtr.c */
-/* CRI DTR: copies data from one stream joint to another, between the main memory and the IOP's, by DMA.
+/* CRI DTR (transfers): copies sound data from a pipe in the main processor's memory to a pipe in the second
+   processor's (the IOP, which plays the sound), with the console's memory copier (DMA).
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/dtr.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define ADXMSG_PrintErr scePrintf
+#define ADXMSG_PrintErr scePrintf /* the donor's message printer is Sony's scePrintf in Outbreak */
 #include "cri/string_2.h"
 #include "cri/dtr.h"
 #include "sdk/libkernl.h"
@@ -29,7 +31,9 @@ struct DtrObj {
 extern int dtr_init_cnt;
 DtrObj dtr_obj[32] = {0};
 
-/* The handle's state: 1 while it is copying, 0 when stopped.
+/* Says whether a transfer is switched on. Out: 1 while it is, 0 when stopped.
+   Name: CRI's, from Monster Hunter's symbol list.
+   The sound output's regular work (PS2RNA_ExecHndl) asks it for each sound channel.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dtr.c DTR_GetStat
@@ -40,7 +44,10 @@ signed char DTR_GetStat(DtrObj *dtr) {
 extern char D_0021E560[];
 extern char D_0021E578[];
 
-/* Clears the handles when the first user starts the library.
+/* Starts the transfer part of the library. The first caller clears all 32 transfer records; later callers are only
+   counted. On the way in and out it prints a line for developers ("DTR_Init: in", "DTR_Init: out").
+   Name: CRI's, from Monster Hunter's symbol list.
+   No caller found in the C code.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dtr.c DTR_Init
@@ -53,7 +60,10 @@ void DTR_Init(void) {
     ADXMSG_PrintErr(D_0021E578 /* "DTR_Init: out\n" */);
 }
 
-/* Counts a user of the library out.
+/* Counts one user of the transfer part of the library out. Unlike DTR_Init it clears nothing, even when the count
+   reaches 0.
+   Name: CRI's, from Monster Hunter's symbol list.
+   No caller found in the C code.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dtr.c DTR_Finish
@@ -61,7 +71,10 @@ void DTR_Finish(void) {
     dtr_init_cnt--;
 }
 
-/* Gives a handle back.
+/* Gives a transfer record back, so it can be used again. It holds the library's lock (it stops two parts working on
+   the records at once) while it does.
+   Name: CRI's, from Monster Hunter's symbol list.
+   The sound output calls it when it lets a channel go.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dtr.c DTR_Destroy
@@ -71,7 +84,9 @@ void DTR_Destroy(DtrObj *dtr) {
     SJCRS_Unlock();
 }
 
-/* Starts copying and sets the count of copied bytes to 0.
+/* Switches a transfer on, with its count of bytes copied set to 0.
+   Name: CRI's, from Monster Hunter's symbol list.
+   The sound output's regular work (PS2RNA_ExecHndl) calls it to switch a channel's transfer on.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dtr.c DTR_Start
@@ -80,13 +95,17 @@ void DTR_Start(DtrObj *dtr) {
     dtr->stat = 1;
 }
 
-/* Stops copying: waits for the running DMA and gives both chunks back to their stream joints.
+/* Switches a transfer off. If a copy is in flight it waits for the copier to finish, then hands both pieces of memory
+   back to their pipes: the source's as free room, the destination's as data.
+   Name: CRI's, from Monster Hunter's symbol list.
+   PS2RNA_SetTransSw calls it when the sound output's transfers are switched off.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dtr.c DTR_Stop
 void DTR_Stop(DtrObj *dtr) {
     dtr->stat = 0;
     if (dtr->transfer == 1) {
+        /* Wait: the copier's status for this copy stays 0 or above until the copy is done. */
         while (sceSifDmaStat(dtr->dmaid) >= 0) {
         }
         dtr->sjs->vtbl->putChunk(dtr->sjs, SJ_LIN_FREE, &dtr->cks);

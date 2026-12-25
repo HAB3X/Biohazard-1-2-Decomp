@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfcre_scan5.c */
 /* CRI Sofdec player, creation: making a player.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define mwply_vtbl mwsfd_if
 #define E1122612_mwPlyCreateSofdec_cprm_is_NULL D_002205D0
@@ -39,13 +40,15 @@ void LSC_SetStmHndl(struct LscObj *lsc, void *stm);
 void MWSFCRE_SetCondSfd(MwsfdPly *ply, MwsfdCreInf *cprm, int dispCycle, int dispLatency);
 void MWSFTAG_InitTagInf(void *hn);
 
-/* match: the player's in-use word is `volatile int used` (cri/mwply_ob.h, cri/mwply.h). It is shared between threads:
-   the server function MWSFSVR_DecodeServer (registered with SVM_SetCbSvr, run on the server thread) reads it through
-   this function for every player, while mwPlyCreateSofdec and mwSfdDestroy set and clear it from the caller's thread.
-   No other function using the player changes with it. */
-/* Creates a movie player: finds a free handle, builds its Sofdec decoder, stream joints, stream manager, command
-   list, effects and tag handles, and returns it (null with the reason printed when any step fails). The same code as
-   DW4's mwPlyCreateSofdec; Outbreak's sets less (no sprite callback, picture log or sync flag).
+/* match: the player's in-use mark (`used`) is declared volatile, so the code always reads it fresh from memory: the
+   movie library's background decoding job reads it while this code sets it. Only so do the bytes match. */
+/* Makes a movie player: everything needed to play one movie file with pictures and sound. create_movie_player and
+   Movie_CreateFixedPlayer call it before each movie (the opening, title, select-screen and other movies). In: `cprm`,
+   the settings (largest picture size, data rate, pictures to hold, work memory). Out: the player, stopped, or 0 after
+   an error report. It finds a free player record, then makes the decoder, the two input pipes (queues of bytes), the
+   file reader, the file queue, the picture converter and the extra-data pipe. When there is no free record it stores
+   error code -11 (no free player). It does the same as Digimon World 4's copy, but sets fewer starting values.
+   Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwPlyCreateSofdec
@@ -63,6 +66,7 @@ MwsfdPly *mwPlyCreateSofdec(MwsfdCreInf *cprm) {
     int i;
     struct SfxHn *sfx;
 
+    /* Step 1. Check the settings, find a free player record, and check there is somewhere to get memory. */
     if (cprm == 0) {
         MWSFSVM_Error(E1122612_mwPlyCreateSofdec_cprm_is_NULL);
         return 0;
@@ -87,11 +91,13 @@ MwsfdPly *mwPlyCreateSofdec(MwsfdCreInf *cprm) {
         MWSFSVM_Error(E2053006_mwPlyCreateSofdec_Didnt_set_malloc_free);
         return 0;
     }
+    /* Step 2. Clear the record, set up its memory book-keeping, and keep the settings. */
     if (ply != 0) {
         memset(ply, 0, sizeof(MwsfdPly));
     }
     mwsfcre_InitMemMng(ply, cprm);
     ply->cre = *cprm;
+    /* Step 3. Make the movie decoder and hand it the extra-data area and starting settings. */
     sfd = mwsfcre_CreateSfd(ply, cprm);
     ply->sfd = sfd;
     if (sfd == 0) {
@@ -102,6 +108,7 @@ MwsfdPly *mwPlyCreateSofdec(MwsfdCreInf *cprm) {
     mwsfcre_AttachPicUsrBuf(ply);
     mwsfcre_CalcWorkStmBuf(cprm, &sjb, &sib, &vib, &aib, &adxibuf, &adxwk);
     MWSFCRE_SetCondSfd(ply, cprm, prm->dispCycle, prm->dispLatency);
+    /* Step 4. Make the two input pipes: a ring for files from the disc, and a fixed one for movies in memory. */
     ply->defSj = mwsfcre_CreateSj(ply);
     if (ply->defSj == 0) {
         MWSFSVM_Error(E2013_mwPlyCreate_cant_create_SJ);
@@ -114,6 +121,7 @@ MwsfdPly *mwPlyCreateSofdec(MwsfdCreInf *cprm) {
         mwSfdDestroy(ply);
         return 0;
     }
+    /* Step 5. Set the starting state, and note the sound player the decoder made for the sound track. */
     ply->sjbSize = sjb;
     ply->vtbl = &mwply_vtbl;
     ply->rsvMade = 1;
@@ -127,12 +135,13 @@ MwsfdPly *mwPlyCreateSofdec(MwsfdCreInf *cprm) {
     ply->linkReq = 0;
     ply->linkPrev = 0;
     ply->pause = 0;
-    ply->pad119 = 0;
+    ply->pad119 = 0; /* a byte with no known use yet */
     ply->waitingSvr = 0;
     MWSFSVR_SetHnMwplySvrFlg(ply, 0);
     MWSFSVR_SetHnSfdSvrFlg(ply, 0);
     ply->frmSync = 0;
     ply->numSkipDisp = 0;
+    /* Step 6. Make the file reader and the file queue that feed the ring. */
     ply->stm = MWSTM_Create(ply->defSj);
     if (ply->stm == 0) {
         mwSfdDestroy(ply);
@@ -142,6 +151,7 @@ MwsfdPly *mwPlyCreateSofdec(MwsfdCreInf *cprm) {
     ply->lsc = LSC_Create(ply->defSj);
     ply->nEntry = 0;
     LSC_SetStmHndl(ply->lsc, ply->stm);
+    /* Step 7. Make the picture converter and the pipe for extra tagged information. */
     if (mwsfcre_MallocCompoWork(ply) == -1) {
         mwSfdDestroy(ply);
         return 0;
@@ -160,6 +170,7 @@ MwsfdPly *mwPlyCreateSofdec(MwsfdCreInf *cprm) {
         mwSfdDestroy(ply);
         return 0;
     }
+    /* Step 8. Mark the player as in use. Any failure along the way frees everything made so far. */
     MWSFTAG_InitTagInf(ply);
     ply->used = 1;
     return ply;

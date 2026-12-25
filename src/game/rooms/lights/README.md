@@ -29,6 +29,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `allocate_lighting_primary_record` | Adds a light of the second set from def (0x34 bytes: color on), of the group and kind |
 | `score_light_payload` | How bright light l (from its colour) is at p: its brightest channel, falling off with the distance; -1 without either |
 | `evaluate_cosine_radial_light_weight` | How bright light l (from its colour) is at p: falling off to 0 at l[12] by a quarter cosine, times its brightest channel; -1 without either |
+| `select_top_two_eligible_lights` | The two strongest lights of the second set at p (of the group, or any with 0) become the characters' other two lights (Scene b[1], b[2]); kind 0 lights over ... |
 | `add_rgb_vectors` | Adds two colour vectors and limits each component to 0 to 1 |
 | `publish_global_light_parameter_blocks` | Hands the renderer the enabled lights: command 0x5A gets mode 2's first light moved by unk304, 0x5B and 0x5C get mode 0's second and third as they are; then no ... |
 | `publish_base_lighting_block` | Restores the renderer's first light (mode 2's, moved by unk304) |
@@ -36,7 +37,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `allocate_lighting_auxiliary_record` | A new entry from Light_AllocRecord with src's 0x34 bytes (when given) copied in at 4 and b at 1 |
 | `Weapon_SelectMotionSet` | Selects the held weapon's motion channel table from the player's bank and resets its frame and flags |
 
-Drafts that do not match the game yet: `Lights_Init`, `select_top_two_eligible_lights`.
+Drafts that do not match the game yet: `Lights_Init`.
 
 ### [lights_f1.c](lights_f1.c)
 
@@ -74,6 +75,10 @@ Drafts that do not match the game yet: `LightKey_Interpolate`.
 ### [lights_drafts_f2.c](lights_drafts_f2.c)
 
 **File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `LightKey_Bind` | Written this way so it rebuilds the original exactly; the game plays the same |
 
 ### [lights_light_sets.c](lights_light_sets.c)
 
@@ -121,6 +126,6 @@ Drafts that do not match the game yet: `LightKey_Interpolate`.
 | Function | What it does |
 |---|---|
 | `Identity_S32` | The number itself; it goes second in a sum then |
-| `RoomLight_SetColours` | Runs the curves of a light and, while its bit is set, gives the room its colours; black otherwise |
+| `ColorProg_TickGlobal` | Runs the curves of a light and, while its bit is set, gives the room its colours; black otherwise |
 
 Made by `tools/signs.py`.

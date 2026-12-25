@@ -1,10 +1,10 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libgraph > sceGsResetGraph.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libgraph/sceGsResetGraph.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
+   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
+   their code).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/libgraph_2.h"
@@ -22,15 +22,18 @@ void SetGsCrt(short interlace, short omode, short ffmode);
 extern GsGParam gp;
 
 /* Resets the graphics chip and sets the kind of TV picture. The game calls it at start-up and when it changes screen
-   mode. In: `mode`, 0 for a full reset, 1 to only throw away drawing in progress, 5 for a reset that keeps the video
-   mode; `inter`, interlaced or not; `omode`, NTSC or PAL; `ffmode`, field or frame mode.
-   Games: Both games.
+   mode.
+   In: `mode`, 0 for a full reset, 1 to throw away drawing in progress, 5 to set the TV mode without a reset; `inter`,
+   interlaced or not; `omode`, NTSC or PAL; `ffmode`, field or frame mode.
+   Games: Both games; File 2 also has its own copy in sceGsResetGraph_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libgraph/sceGsResetGraph.c sceGsResetGraph
 void sceGsResetGraph(short mode, short inter, short omode, short ffmode)  {
     GsGParam *g;
 
     switch (mode) {
+    /* Full reset: reset the chip, record the new mode and the chip's version, block all the chip's signals, and remove
+       any "picture finished" function. Then set the TV mode. */
     case 0:
         g = sceGsGetGParam();
         GS_CSR = GS_CSR_RESET;
@@ -47,9 +50,11 @@ void sceGsResetGraph(short mode, short inter, short omode, short ffmode)  {
         }
         SetGsCrt(inter & 1, omode & 0xff, ffmode & 1);
         break;
+    /* Throw away drawing in progress. */
     case 1:
         GS_CSR = GS_CSR_FLUSH;
         break;
+    /* Record the new mode and set the TV mode, with no reset. */
     case 5:
         g = sceGsGetGParam();
         g->ffmode = ffmode ? 1 : 0;
@@ -61,8 +66,9 @@ void sceGsResetGraph(short mode, short inter, short omode, short ffmode)  {
     }
 }
 
-/* Gives the library's record of the current screen mode (interlace, TV system, field or frame mode, chip version).
-   Games: Both games.
+/* Gives the library's record of the current screen mode: interlaced or not, NTSC or PAL, field or frame mode, and the
+   chip's version.
+   Games: Both games; File 2 also has its own copy in sceGsResetGraph_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libgraph/sceGsResetGraph.c sceGsGetGParam
 GsGParam *sceGsGetGParam(void)  {

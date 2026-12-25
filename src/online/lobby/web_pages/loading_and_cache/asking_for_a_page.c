@@ -6,7 +6,9 @@
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/page_input.c.
 
-   The names are those projects'; a #define gives the one the game's symbol lists use. */
+   The names are those projects'; a #define gives the one the game's symbol lists use.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 
 #include "capcom/common_9.h"
 #include "capcom/browser.h"
@@ -22,9 +24,15 @@
 void BsUrlSet(void *work, char *url);
 void To_NetErrorDialog(s32);
 
-/* Posts the user ID (the one typed in the page's form when it differs from the account's) and the connection ID to the
- * page's address. -1 when the form has no room for them.
- * File 1 JP/US + File 2 only. */
+/* Browser_PostLogin: signs the player in to the game's online service through the lobby's web page viewer.
+
+   It sends two things to the page's address: the user id (the one typed into the page's form if that differs from
+   the saved account's, else the saved one) and the connection id. Out: 1 when sent; -1 when the form has no room for
+   them.
+   Name: worked out from what it does.
+
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. File 2 also notes that an answer is awaited. */
 s32 Browser_PostLogin(void) {
     s32 r;
     char *id = gBrowserState->formLoginId;
@@ -40,6 +48,8 @@ s32 Browser_PostLogin(void) {
     if (BrowserForm_Add(gConnectionIdField, gBrowserAccount + 0x11) < 0) {
         return -1;
     }
+    /* Send the form, and mark the page as one of the portal's own (plain: drawn with no frame colour and no back
+       button). File 2 also notes that an answer is awaited (gBrowserAwaitingAnswer). */
     BrowserReq_Post((char **)gBrowserWork->urlWork);
 #ifdef VERSION_F2
     gBrowserState->plain = gBrowserAwaitingAnswer = 1;
@@ -50,24 +60,33 @@ s32 Browser_PostLogin(void) {
 }
 
 
-/* Makes url the page asked for.
-   File 1 JP/US + File 2 only. */
+/* SetNextURL: sets the address of the web page the viewer is to load next. In: url, the address.
+   Name: from Monster Hunter 2's decomp.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 void SetNextURL(char *url) {
     memset(gBrowserState->url, 0, sizeof(gBrowserState->url));
     strcpy(gBrowserState->url, url);
     BsUrlSet(gBrowserWork->urlWork, gBrowserState->url);
 }
 
-/* After the first page failed, goes back to the start address: sends the ids again when it is the session's, else loads
-   it again, and returns 2. Returns 0 on any other page and after the third try (File 2: the second).
-   File 1 JP/US + File 2 only. */
+/* return_to_start_address: when the viewer's very first page failed to load, tries the starting address again.
+
+   It sets that address as the next page first, even when the tries then turn out to be used up. If the address is
+   the sign-in page (gSignInUrl), the ids are sent again; otherwise the page is simply loaded again. Out: 2
+   when it is trying again; 0 when this was not the first page, or the tries are used up (three in File 1, two in
+   File 2).
+   Name: worked out from what it does.
+
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 s32 return_to_start_address(void) {
     if (gBrowserWork->firstPage != 1) {
         return 0;
     }
     SetNextURL((char *)gBrowserWork->startUrl);
     if (++gBrowserWork->tries != BY_GAME(3, 2)) {
-        if (strcmp((char *)gBrowserWork->startUrl, D_008B5BCC) == 0) {
+        if (strcmp((char *)gBrowserWork->startUrl, gSignInUrl) == 0) {
             Browser_PostLogin();
             To_BodyMain_RcvSrc();
         } else {
@@ -78,15 +97,19 @@ s32 return_to_start_address(void) {
     return 0;
 }
 
-/* Reads the page's data again and returns 1 when that worked. Otherwise, and after the third try (File 2: the second),
-   puts up the network error dialog and returns 2.
-   File 1 JP/US + File 2 only. */
+/* retry_page_load: tries once more to read the data of a page that failed. Out: 1 when it worked. Otherwise, or when
+   the tries are used up (three in File 1, two in File 2), it puts up the "network error" box and answers 2.
+   Name: worked out from what it does.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 s32 retry_page_load(void) {
     if (++gBrowserWork->tries != BY_GAME(3, 2)) {
         if (Portal_HandleData() == 1) {
             return 1;
         }
     }
+    /* Give up: the page is nothing, and the viewer's end reason is 3, "the page's data could not be read" (1 is a
+       network fault, 2 a page that never came). */
     gBrowserState->pageMode = CSV_KIND_NONE;
     gBrowserWork->endReason = 3;
     To_NetErrorDialog(0);

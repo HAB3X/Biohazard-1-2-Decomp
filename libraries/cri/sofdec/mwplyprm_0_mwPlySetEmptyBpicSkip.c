@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwplyprm_0_mwPlySetEmptyBpicSkip.c */
 /* CRI Sofdec player: skipping empty B pictures.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwplyprm.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd.h"
 #include "cri/sfd.h"
@@ -10,7 +11,10 @@
 
 extern char D_00221430[];
 
-/* With mode 1, B pictures without data may be skipped (the condition is 0 then, otherwise 1).
+/* Sets whether empty in-between pictures may be skipped. By CRI's names mode 1 allows it; the decoder's setting 7 is
+   given "mode is not 1" (0 for mode 1, else 1), so the decoder counts the other way round. An invalid player is
+   reported as an error. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlySetEmptyBpicSkip

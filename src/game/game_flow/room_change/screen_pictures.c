@@ -44,13 +44,20 @@ typedef struct {
 } SpriteAt;
 
 extern SpritePicW D_006D8F80[];
+/* gNpcIdRecords: one 12-byte row for each NPC character (id, a character number, its health and speed
+   bands, a float), ending with id 999. Its readers settle what it is: this file and the results screens find a row by
+   an NPC's model number (npcModel - 1) for its name, initialize_custom_actor (player_25_f1.c) gives an NPC its health
+   and speed from it, and the title screen's extra characters read their character and model from it. An outside
+   File 2 write-up calls the same table (File 2 0x35A080) the scenario list; the readers show NPC rows, so the name
+   stays. */
 extern Entry358F00 gNpcIdRecords[];        /* ends with id 999 */
 extern SpritePicW gPlayersListRows[];
 s32 Sprite2D_DrawTexRectScreen();
 s32 Sprite2D_DrawRectScreen();
 void RoomChange_DrawSprites(void *pic, SpriteAt *at, s32 n, u32 color, s32 a);
 
-/* match: this function and its neighbours were built with size optimisation off (the default here is on). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: this function and its
+   neighbours were built with size optimisation off (the default here is on). */
 #pragma push
 #pragma optimize_for_size off
 
@@ -58,8 +65,9 @@ void RoomChange_DrawSprites(void *pic, SpriteAt *at, s32 n, u32 color, s32 a);
    entry's kind is not 0.
    Both games. */
 void ScreenSprites_Draw(ScreenSprite *s, s32 n, u32 color, s32 opaque) {
-    /* match: the loop is written with gotos (test at the foot, entered by a jump). The same loop as a while or for is
-       as long but 120 of its 140 words differ (other registers): the compiler does not treat a goto loop as a loop. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the loop is written with
+       gotos (test at the foot, entered by a jump). The same loop as a while or for is as long but 120 of its 140
+       words differ (other registers): the compiler does not treat a goto loop as a loop. */
     u32 tex;
     SpriteBox b;
     SpriteQuad q;

@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > evp_lib.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_lib.c).
    Accessors that are macros in SSLeay: a digest's type, a digest context's size and a cipher context's block size.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/evp/evp_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -67,6 +68,9 @@
 #include "ssl/crypto/evp/evp_2.h"
 #include "ssl/crypto/objects/objects_2.h"
 
+/* Gives a fingerprint method's number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_lib.c EVP_MD_type
 int EVP_MD_type(md)
 EVP_MD *md;
@@ -74,6 +78,9 @@ EVP_MD *md;
     return (md->type);
 }
 
+/* Gives the fingerprint length of the method a working record uses.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_lib.c EVP_MD_CTX_size
 int EVP_MD_CTX_size(ctx)
 EVP_MD_CTX *ctx;
@@ -81,6 +88,9 @@ EVP_MD_CTX *ctx;
     return (ctx->digest->md_size);
 }
 
+/* Gives the block size of the method a scrambling record uses.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_lib.c EVP_CIPHER_CTX_block_size
 int EVP_CIPHER_CTX_block_size(ctx)
 EVP_CIPHER_CTX *ctx;

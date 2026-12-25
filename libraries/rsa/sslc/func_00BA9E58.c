@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    mem_write: appends bytes to the memory BIO's buffer.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA9E58.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -27,6 +28,9 @@ typedef struct bio_st {
 
 extern void BIO_clear_retry_flags(BIO *);
 
+/* Adds bytes to the end of a memory channel's area, growing it. Out: the number added, or -1 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA9E58.c func_00BA9E58
 int mem_write(BIO *b, char *in, int inl) {
     int ret = -1;

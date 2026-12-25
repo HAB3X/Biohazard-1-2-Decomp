@@ -3,13 +3,17 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BN_clear_free: wipes a number's words and its header, then frees whichever of the two the number owns.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA42B0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/mem.h"
 #include "http/ssleay_091b_types.h"
 
 extern void *memset(void *, int, size_t);
 
+/* Wipes a big number's digits to zero, then frees it. Used for secrets.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA42B0.c func_00BA42B0
 void BN_clear_free(BIGNUM *a) {
     int i;

@@ -4,6 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #define data_001D0870 ststbl
@@ -79,8 +80,9 @@ void WaitDma(sceDmaChan *d);
 
 extern char D_00219378[];
 
-/* Waits until a DMA channel has passed an address; after n rounds (0: 0x1000000) it prints a message and pauses
-   the channel.
+/* Waits until a channel's copy has moved past a given address. Once the count of looks runs out, it prints a message
+   for developers and pauses the channel on every later look; it still waits. In: `d`, the channel; `addr`, the
+   address; `n`, how many looks before the message (0 is about 16 million).
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libdma.c WatchDma
@@ -95,7 +97,8 @@ void WatchDma(sceDmaChan *d, void *addr, int n)  {
 	}
 }
 
-/* Turns a pointer into a DMA address: one to the scratchpad gets the SPR bit.
+/* Turns a memory address into the form the fast memory copiers want. Addresses in the processor's fast scratch memory
+   get a mark so the hardware knows to look there. In: `addr`. Out: the address for the hardware.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libdma.c CheckAddress
@@ -110,18 +113,21 @@ void *CheckAddress(void *addr)  {
 	return (void *)a;
 }
 
-/* Checks a DMA environment and sets the DMA controller to it; returns 0, or -1 to -4 for the first setting out of
+/* Applies a set of general settings to the fast memory copiers: which channels feed which, and how copies share time
+   with the processor. In: `env`, the settings. Out: 0 when applied; -1 to -4 naming the first setting that was out of
    range.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libdma.c sceDmaPutEnv
 int sceDmaPutEnv(sceDmaEnv *env)  {
+	/* Step 1. Read the hardware's current values. */
 	u_int ctrl = *D_CTRL;
 	u_int pcr = *D_PCR;
 	u_int sqwc = *D_SQWC;
 	u_int rbor = *D_RBOR;
 	u_int rbsr = *D_RBSR;
 
+	/* Step 2. Check the four numbered choices are in range. */
 	if (env->sts >= 10)
 		return -1;
 	if (env->std >= 10)
@@ -130,6 +136,7 @@ int sceDmaPutEnv(sceDmaEnv *env)  {
 		return -3;
 	if (env->rcycle >= 7)
 		return -4;
+	/* Step 3. Turn each choice into its hardware code and fit it into the control value. */
 	ctrl = (ctrl & ~0x30) | (data_001D0870[env->sts] << 4);
 	ctrl = (ctrl & ~0xc0) | (stdtbl[env->std] << 6);
 	ctrl = (ctrl & ~0x0c) | (mfdtbl[env->mfd] << 2);
@@ -138,10 +145,12 @@ int sceDmaPutEnv(sceDmaEnv *env)  {
 		ctrl = (ctrl & ~0x300) | ((env->rcycle - 1) << 8);
 	} else
 		ctrl &= ~2;
+	/* Step 4. Build the other four values from the settings. */
 	pcr = (env->express << 16) | env->notify;
 	sqwc = (env->tqwc << 16) | env->sqwc;
 	rbor = (u_int)env->rbadr;
 	rbsr = env->rbmsk;
+	/* Step 5. Write all five to the hardware and keep a copy of the settings. */
 	*D_CTRL = ctrl;
 	*D_PCR = pcr;
 	*D_SQWC = sqwc;
@@ -151,7 +160,8 @@ int sceDmaPutEnv(sceDmaEnv *env)  {
 	return 0;
 }
 
-/* Waits until the DMA channel is free, then receives data in chain mode.
+/* Starts a fast memory copy from a chip into memory in "chain" form, after waiting for the channel's last copy to end.
+   In: `d`, the channel.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libdma.c sceDmaRecv
@@ -163,7 +173,8 @@ void sceDmaRecv(sceDmaChan *d)  {
 	d->chcr.STR = 1;
 }
 
-/* Waits until the DMA channel is free, then receives size quadwords at addr in interleave mode.
+/* Starts a fast memory copy from a chip into memory in "interleave" form (stripes with gaps between). In: `d`, the
+   channel; `addr`, where to put the data; `size`, in 16-byte units.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libdma.c sceDmaRecvI
@@ -178,8 +189,9 @@ void sceDmaRecvI(sceDmaChan *d, void *addr, int size)  {
 	d->chcr.STR = 1;
 }
 
-/* Waits until a DMA channel has passed an address (mode 0), or returns at once whether it is still before it (mode
-   1).
+/* Waits until a channel's copy has moved past an address, or checks whether it has. In: `d`, the channel; `addr`;
+   `mode`, 0 to wait, 1 to check; `timeout`, how many looks before WatchDma's message and pause. Out: when
+   checking, 1 while the copy is still before the address; when waiting, 0.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libdma.c sceDmaWatch
@@ -190,21 +202,25 @@ int sceDmaWatch(sceDmaChan *d, void *addr, int mode, int timeout)  {
 	return 0;
 }
 
-/* Stops a DMA channel, with interrupts off and DMA suspended meanwhile; returns the channel's old control
-   register.
+/* Pauses the copy running on one channel. The hardware needs all copying held for a moment while one channel is
+   stopped. In: `d`, the channel. Out: the channel's control value from before the pause, for sceDmaRestart.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libdma.c sceDmaPause
 u_int sceDmaPause(sceDmaChan *d)  {
+	/* Step 1. Interruptions off. */
 	int eie = DIntr();
 	u_int enabler = *D_ENABLER;
 	u_int chcr;
 
+	/* Step 2. Hold all copying, if it is not held already. */
 	if (!(enabler & 0x10000))
 		*D_ENABLEW = enabler | 0x10000;
 	*D_CTRL;
+	/* Step 3. Stop this channel. */
 	chcr = *(volatile u_int *)&d->chcr;
 	*(u_int *)&d->chcr = chcr & ~0x100;
+	/* Step 4. Put the "hold" switch back as it was, and allow interruptions again. */
 	*D_ENABLEW = enabler;
 	if (eie)
 		EIntr();

@@ -54,6 +54,7 @@
 #include "game_items_decls.h"
 #include "game_player_push_and_scripted_decls.h"
 #include "shared_decls.h"
+#include "sliding_model.h"
 #include "menus_inventory_map_and_files_decls.h"
 #include "motionm.h"
 #include "room_model_turn.h"
@@ -78,22 +79,6 @@ typedef struct {
     s32 unk18;
 } RenderWorkView;
 
-/* What a sliding actor moves with (its 0xC40). */
-typedef struct ActorSlideRoot {
-    u8 pad0[0x4C];
-    s32 unk4C;
-    s32 unk50;
-    s32 unk54;
-    Vec3 unk58;
-} ActorSlideRoot;
-
-/* The members of a sliding actor that object.h does not name yet. */
-typedef struct {
-    u8 pad0[0x115];
-    u8 unk115;
-    u8 pad116[0xC40 - 0x116];
-    ActorSlideRoot *unkC40;
-} SlideView;
 
 typedef struct {
     u8 pad0[2];
@@ -307,7 +292,7 @@ void tick_surface_mark(Obj250L *e) {
     switch (e->act[0]) {
     case 0:
         e->act[0]++;
-        e->visible = 1;
+        e->visible = 1; /* drawn */
         e->unk1F8 = ((RenderWorkView *)e->unk1F4)->unk18;
         e->timer0 = VER(0xF0, 0x96);
     case 1:
@@ -348,7 +333,7 @@ void Effect_RunStepOrEndIfTargetGone(Obj250L *e) {
    File 1 only. */
 void Effect_ShowAndRunStep1(Obj250L *e) {
     e->act[0] = 1;
-    e->visible = 1;
+    e->visible = 1; /* drawn */
     func_005426E0(e);
 }
 
@@ -420,7 +405,7 @@ void Effect_RunStepByType(Obj250L *e) {
 /* Shows an effect, clears its movement, loads its time from its data and runs step 1.
    Both games. */
 void Effect_StartWithNoMotion(Obj250L *e) {
-    e->visible = 1;
+    e->visible = 1; /* drawn */
     e->act[0] = 1;
     e->act[2] = 0;
     e->act[3] = 0;
@@ -528,7 +513,7 @@ void Shot_FreeWhenHit(DrawObjFull *o) {
     switch (o->act[0]) {
     case 0:
         o->act[0]++;
-        o->visible = 1;
+        o->visible = 1; /* drawn */
     case 1:
         if (o->hitPending != 0) {
             o->act[0]++;
@@ -672,7 +657,7 @@ s32 Char_ItemStepRepeatUseBroad(DrawObjFull *o) {
             o->act[1] = 8;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return 1;
         }
         if (!(f & CTRL_AIM_ANY)) {
@@ -680,7 +665,7 @@ s32 Char_ItemStepRepeatUseBroad(DrawObjFull *o) {
             o->act[1] = 8;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return 1;
         }
         if (gRoomItems[o->handItem].count == 0) {
@@ -688,7 +673,7 @@ s32 Char_ItemStepRepeatUseBroad(DrawObjFull *o) {
             o->act[1] = 8;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return 1;
         }
     }
@@ -717,7 +702,7 @@ s32 Char_ItemStepRepeatUseNarrow(DrawObjFull *o) {
             o->act[1] = 8;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return 1;
         }
         if (!(f & CTRL_AIM_ANY)) {
@@ -725,7 +710,7 @@ s32 Char_ItemStepRepeatUseNarrow(DrawObjFull *o) {
             o->act[1] = 8;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return 1;
         }
         if (gRoomItems[o->handItem].count == 0) {
@@ -733,7 +718,7 @@ s32 Char_ItemStepRepeatUseNarrow(DrawObjFull *o) {
             o->act[1] = 8;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return 1;
         }
     }
@@ -768,7 +753,7 @@ s32 Char_ItemStepLeaveOnControl(DrawObjFull *o) {
             o->act[1] = 0;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             Char_RunAction(o);
             return 1;
         }
@@ -786,28 +771,28 @@ s32 Char_StartOwnSpecialStep(DrawObjFull *o) {
         o->act[1] = VER(0x14, 0x1E);
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     case CHARACTER_MARK:
         o->act[0] = 2;
         o->act[1] = VER(0x15, 0x1F);
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     case CHARACTER_JIM:
         o->act[0] = 2;
         o->act[1] = VER(0x16, 0x20);
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     case CHARACTER_GEORGE:
         o->act[0] = 2;
         o->act[1] = VER(0x17, 0x21);
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     case CHARACTER_DAVID:
         if (Char_HasItem198(o)) {
@@ -815,7 +800,7 @@ s32 Char_StartOwnSpecialStep(DrawObjFull *o) {
             o->act[1] = VER(0x18, 0x22);
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return 1;
         }
         break;
@@ -824,14 +809,14 @@ s32 Char_StartOwnSpecialStep(DrawObjFull *o) {
         o->act[1] = VER(0x19, 0x23);
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     case CHARACTER_YOKO:
         o->act[0] = 2;
         o->act[1] = VER(0x1A, 0x24);
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
 #ifdef VERSION_F2
         o->act[3] = 0;
 #endif
@@ -841,7 +826,7 @@ s32 Char_StartOwnSpecialStep(DrawObjFull *o) {
         o->act[1] = VER(0x1B, 0x25);
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     return 0;
@@ -857,21 +842,21 @@ void Char_EndItemUse(DrawObjFull *o) {
             o->act[1] = 1;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
         } else {
             Player_UpdateGunElevation(o, 1);
             o->act[0] = 2;
             o->act[1] = 9;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
         }
     } else {
         o->act[0] = 2;
         o->act[1] = 7;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
     }
 }
 
@@ -1007,7 +992,9 @@ void Job_SpawnPoseShot(Job *j) {
     f32 m[16];
     Vec3 pos = gPoseShotPosition;
 
-    switch (j->step) {    /* match: a one-case switch gives the original's branch over the return */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch gives the
+       original's branch over the return. */
+    switch (j->step) {
     case 0:
         flmatInit(m);
         Shot_CreateFromItem(0, m, &pos, 0);
@@ -1016,7 +1003,7 @@ void Job_SpawnPoseShot(Job *j) {
     }
 }
 
-/* Makes the effects that the job's five numbers name (0 means none) from three tables, then ends the job.
+/* Makes the effects that the job's five numbers name (0: none) from three tables, then ends the job.
    File 1 only. */
 void Job_SpawnListedEffects(Job *job) {
     s32 i;
@@ -1103,24 +1090,30 @@ void str_play_sub(s32 *tbl, u16 msg, u8 n, s32 a) {
     }
 }
 
-/* Starts the sliding action when bit 0 of D_0048ADDC is set: stops the slide's speed, starts three looping sounds
-   and plays sound 0x7A.
-   File 1 only. */
+/* Action 1 of the sliding model (sliding_model_f1.c): waits until the room's switch starts it, then starts a slide.
+
+   What the player sees: once bit 0 of D_0048ADDC is set (by the room's script; which switch that is is not known
+   yet), the sliding piece of the room starts to move, with three looping sounds and sound 0x7A.
+   When the game runs it: once a frame while the sliding model is in action 1.
+   In: o, the sliding model. Out: nothing; when it starts, the model is in action 2 (slide).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void start_sliding(DrawObjFull *o) {
-    SlideView *v = (SlideView *)o;
+    SlidingModel *s = (SlidingModel *)o; /* the same object, as the sliding model's own type */
 
     if (D_0048ADDC[0] & 1) {
-        o->act[0] = 2;
+        o->act[0] = 2; /* action 2: slide */
         o->act[1] = 0;
         o->act[3] = 0;
-        v->unk115 &= 0xFE;
-        Sound_StartFromBank(o, 0x20, 1);
+        s->contactFlags &= 0xFE; /* contact flag 1 off: it takes part in hits and collision again */
+        Sound_StartFromBank(o, 0x20, 1); /* three sounds from its sound bank */
         Sound_StartFromBank(o, 0x21, 1);
         Sound_StartFromBank(o, 0x22, 1);
-        v->unkC40->unk54 = 0;
-        v->unkC40->unk50 = 0;
-        v->unkC40->unk4C = 0;
-        v->unkC40->unk58 = D_006D5F38;
+        s->bound->unk54 = 0;
+        s->bound->unk50 = 0;
+        s->bound->unk4C = 0;
+        s->bound->unk58 = D_006D5F38;
         request_bank2_sound_remapped(o->pos, 0x7A);
     }
 }
@@ -1417,7 +1410,7 @@ void Job_SpawnEffectOnRoomPlayers(Job *j) {
         *py += m[13];
         *pz += m[14];
         if ((e = Effect_SpawnStandard(0, &at, 0, 0x1F, 0, 0x1A193)) != NULL) {
-            e->visible = 0;
+            e->visible = 0; /* not drawn */
             e->target = p;
             e->kind = 0x16;
             e->unk4 = 0;
@@ -1700,8 +1693,10 @@ u8 trace_contact_surface(f32 *from, f32 *to, f32 *hit, Mat44 *basis) {
    or 0x2A, effect 0x66 or (at a random size of 1 to 1.5) 0x73 that last 15, effect 0x78 at a random size, the
    delayed sample effect, o's effect group for the weapon that hit it, the bursts of 0x72 to 0x75, the 0x8F cloud, or
    three effects 0 within 16 of pos.
-   match: the pointers to p.y and p.z are set before the loop of kind 12.
-   File 1 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the pointers to p.y and p.z
+   are set before the loop of kind 12. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_SpawnContactByKind(DrawObjFull *o, Mat44 *m, f32 *pos, s32 kind) {
     Vec3 p;
     s32 i;
@@ -1784,7 +1779,7 @@ void Effect_NewHiddenPerPlayer(void) {
         e = Effect_Alloc(NULL, 0, 1);
         if (e != NULL) {
             e->active = 1;
-            e->visible = 0;
+            e->visible = 0; /* not drawn */
             e->update = func_005B9E50;
 #ifdef VERSION_F2
             e->draw = Actor_DrawByKind;
@@ -1822,7 +1817,7 @@ void Effect_SpawnCeilingDebris(DrawObjFull *o) {
 
             Effect_SelectVariant(e, 0x7E, 0);
             e->active = 1;
-            e->visible = 0;
+            e->visible = 0; /* not drawn */
             e->update = Effect_UpdateTumblingFragment;
             e->draw = D_00341EB0;
             e->kind = 0x24;
@@ -1848,8 +1843,10 @@ void Effect_SpawnCeilingDebris(DrawObjFull *o) {
 /* A door breaking: on the room model's matrix, effect 0x54 at D_006D7DE0 (turned with it), effect 0x52 100 up with
    its sound 0xBC there, and ten pieces of effect 0x53 at random places in front of it, each starting at a random
    time.
-   match: the pointers to at.y and at.z, and the locals in this order, give the original's registers.
-   File 1 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the pointers to at.y and
+   at.z, and the locals in this order, give the original's registers. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_SpawnDoorBreak(u8 model) {
     Vec3 at = D_006D7DE0;
     Mat44 *pose;

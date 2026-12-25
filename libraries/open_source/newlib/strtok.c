@@ -4,6 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define _impure_ptr D_001EBD70
 #define strtok_r func_0010C558
@@ -18,10 +19,15 @@
 #include "libc/reent_2.h"
 
 
-/* Cuts a text into pieces at separator characters, one piece per call, keeping its place inside the library.
-   Games: Both games.
+/* Splits a text into pieces at any of the given separator characters, one piece for each call (the C library's
+   strtok). In: `s`, the text on the first call and 0 on later calls; `delim`, the separators. Out: the next piece, or
+   0 when there are no more.
+   Name: the C library's own name, as ICO's decomp has it. The start-up code uses it to read the build's date stamp
+   (Build_MakeStamp, gameinit.c).
+   Games: Both games; File 2 also has its own copy in libc_11_f2.c.
    Versions: Japanese. */
 // src: ICO sce/libc/string/strtok.c strtok
 int strtok(int s, int sep) {
+    /* The C library's working record keeps, 0x5C bytes in, where the last cut ended. */
     return strtok_r(s, sep, (int)_impure_ptr + 0x5C);
 }

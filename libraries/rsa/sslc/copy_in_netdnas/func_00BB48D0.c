@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BB48D0.c */
 /* netdnas: clears and frees a digest context.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the shared donor headers' names for what this file uses; a comment gives the likely name */
 #define func_001C48E8 memset
@@ -11,6 +12,9 @@
 
 /* likely: EVP_MD_CTX_free (high; same instructions as nethttp's EVP_MD_CTX_free; name held: already a symbol of the
    game) */
+/* Wipes and frees a fingerprint working record's state.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB48D0.c func_00BB48D0
 void func_006E4D98(RcomEvpDigest *ctx) {
     if (ctx->state) {

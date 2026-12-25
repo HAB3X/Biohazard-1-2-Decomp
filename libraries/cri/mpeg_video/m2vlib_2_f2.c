@@ -2,8 +2,9 @@
 /* FILE 2 ONLY | libraries > cri > mpeg video > m2vlib_2_f2.c */
 /* CRI M2V movie decoder: freeing a handle and setting conditions.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/m2vlib.c.
+   Words used here: error numbers starting 0xFF are CRI's (listed in libraries/README.md).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define mpvhook_MbCbFn invoke_installed_M2V_default_noop_hook_or_zero_candidate
 #include "cri/m2v_ob.h" /* Outbreak's layout */
 #include "cri/mpv.h"
 
@@ -11,7 +12,10 @@ extern M2vLibWork m2vlib_libwork;
 
 void m2vlib_SetCondAll(int no, M2vCondFn fn);
 
-/* Frees a decoder handle (state 1); an invalid one is an error.
+/* Gives a movie decoder's record back, when a movie ends. A record that is not a valid decoder is reported as error
+   0xFF030201 (CRI's code for "bad decoder record"). The picture decoder reaches it through its hook table (filled by
+   mpv_InstallHooks).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2v_Destroy
@@ -20,11 +24,14 @@ void m2v_Destroy(M2vObj *hn) {
         M2VERR_SetCode(0, 0xFF030201);
         return;
     }
-    hn->stat = 1;
+    hn->stat = 1; /* free */
 }
 
-/* Sets condition no of a decoder or, without a handle, of every decoder and of the library. Condition 8 is a
-   function and gets the empty one when fn is 0.
+/* File 2's copy of m2v_SetCond (m2vlib.c): sets one of a movie decoder's numbered hooks, functions the decoder runs at
+   set moments while it unpacks a picture. In: `hn`, the decoder's record, or 0 for the library and every decoder in
+   use; `no`, which hook (0 to 15); `fn`, the function, or 0. Hook 8 gets mpvhook_MbCbFn when 0 is given. A bad record
+   is reported as error 0xFF030202. The picture decoder reaches it through its hook table (filled by mpv_InstallHooks).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2v_SetCond

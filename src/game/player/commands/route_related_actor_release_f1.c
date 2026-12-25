@@ -1,7 +1,11 @@
 // cc: mwcps2-3.0.3-020716 -O3 -str readonly
 /* FILE 1 ONLY | game > player > commands > route_related_actor_release_f1.c */
-/* GAME.BIN (File 1 only): functions whose switch jump tables use `addi` (the trapping add), so this unit builds with
-   mwcps2-3.0.3-020716 like the other addi units. */
+/* File 1's control check for a character held up on a partner's shoulder: it lets go when the partner stops or when
+   you press a button. Built with the compiler mwcps2-3.0.3-020716 like the other files whose switch tables use the
+   `addi` instruction.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -12,30 +16,45 @@
 #include "player_movement.h"
 #include "enums/actor_type.h"
 
-/* Handles the request of a related (linked) actor: enters action 0xAD when there is no linked actor, when that
-   actor's action is not 1, or when it is in action 0xA2, 0xB5 or 0xDD; in actions 0xA3 to 0xAB, when one of the
-   buttons 0xE3F is pressed, it either announces the state (online) or sets the linked actor back to action 0xA2.
-   Returns 1 when it acted.
-   File 1 only. */
-/* match: the link's action is tested with a one-case switch (the other arm sits after the rest), and `return 1` is
-   shared after the if/else. */
+/* The control check of steps 0xA3 to 0xAD, while a character in danger is held up on a partner's shoulder (it entered
+   through step 0xAC: Char_HandleJointRequest).
+   What the player sees: you walk as a pair until the partner lets go, or you press a button to let go yourself.
+   When the game runs it: once a frame in those steps.
+   In: o, the character held up. Out: 1 when it let go or acted, else 0.
+   Steps:
+     1. No partner (Char_GetLinked): let go (step 0xAD at sub-step 0xFF).
+     2. Zones and idle, for a player.
+     3. Already letting go (step 0xAD): nothing more.
+     4. The partner is not in action 1, or is in step 0xA2, 0xB5 or 0xDD: let go (step 0xAD).
+     5. In steps 0xA3 to 0xAB, any direction or action button pressed (mask 0xE3F): online, send the partner request
+        kind 4 and let go; offline, put the partner into step 0xA2 at once.
+   Name: worked out from what it does.
+   Code note: the partner's action is tested with a one-case switch (the other arm sits after the rest), and `return 1`
+   is shared after the if/else (match).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Actor_CheckReleaseFromLink(DrawObjFull *o) {
     DrawObjFull *link = Char_GetLinked(o);
 
+    /* step 1: no partner: let go */
     if (link == NULL) {
         o->act[0] = 1;
         o->act[1] = 0xAD;
         o->act[2] = 0xFF;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
+    /* step 2: zones and idle */
     if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
+    /* step 3: already letting go */
     if (o->act[1] == 0xAD) {
         return 0;
     }
+    /* step 4: the partner has stopped holding it up */
     switch (link->act[0]) {
     case 1:
         switch (link->act[1]) {
@@ -46,7 +65,7 @@ s32 Actor_CheckReleaseFromLink(DrawObjFull *o) {
             o->act[1] = 0xAD;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return 1;
         }
         break;
@@ -55,9 +74,10 @@ s32 Actor_CheckReleaseFromLink(DrawObjFull *o) {
         o->act[1] = 0xAD;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
+    /* step 5: a button pressed lets go */
     switch (o->act[1]) {
     case 0xA3:
     case 0xA4:
@@ -73,13 +93,13 @@ s32 Actor_CheckReleaseFromLink(DrawObjFull *o) {
                 o->unkC64 = 2;
                 o->unkC65 = 4;
                 o->unkC66 = Char_GetNetId(link);
-                Char_SendUpdate(o, 8);
+                Char_SendUpdate(o, 8); /* (online) tell the other players' machines (update kind 8) */
                 o->unkC64 = 0;
                 o->act[0] = 1;
                 o->act[1] = 0xAD;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
             } else {
                 link->act[0] = 1;
                 link->act[1] = 0xA2;

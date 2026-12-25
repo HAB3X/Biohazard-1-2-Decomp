@@ -1,6 +1,8 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > scripts > tick_actor_follow_target_f2.c */
-/* GAME.BIN, File 2: item use, two target-following steps and the room object grid lookup. */
+/* GAME.BIN, File 2: Thanatos (the big boss) keeping on its target.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "game.h"
 #include "item.h"
@@ -13,14 +15,18 @@ extern void *volatile gThanatosTarget;
 extern void (*D_24A288[1])(ActorF2 *a);
 void Thanatos_ChooseNext(void);
 
-/* Keeps an actor on its target: copies the target's position to the actor's vector at 0xC60 while the byte at
-   0xD84 is clear, runs the handler for the current step, and sets player flag 0x50 outside the Showdown
-   scenarios (SCENARIO_SHOWDOWN_1 to 3).
-   File 2 only. */
+/* Keeps Thanatos on its target each frame: with no target it picks the next; otherwise it copies the target's
+   position (while byte 0xD84 is clear), runs the step of its current action, and outside the Showdown scenarios
+   sets player flag 0x50.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Thanatos_FollowTarget(ActorF2 *a) {
     void *target = a->target;
 
-    gThanatosTarget = target;   /* match: volatile, so the target is read back from the global */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: volatile, so the target is
+       read back from the global. */
+    gThanatosTarget = target;
     if (target == NULL) {
         Thanatos_ChooseNext();
         return;

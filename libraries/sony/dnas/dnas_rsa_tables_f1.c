@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US ONLY | libraries > sony > dnas > dnas_rsa_tables_f1.c */
 /* NETDNAS.BIN: RSA SSL-C, RCOM, Medius, and DNAS protocol/ASN.1 tables and strings.
-   Games: File 1 only (its Japanese and US discs). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese; the USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0 and ref/rcom-1.1.0 ASN.1, cipher, and protocol tables
 
 extern unsigned int D_00754B78[];

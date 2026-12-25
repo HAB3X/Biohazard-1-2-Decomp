@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_NAME_delete_entry: removes a name entry and closes the gap in the set numbers. Derived from SSLeay / OpenSSL
    (notice below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* PAL X509_NAME_delete_entry, adapted from SSLeay 0.9.1b, crypto/x509/x509name.c.
  * See THIRD_PARTY.md. */
@@ -79,10 +80,12 @@ typedef struct X509_name_st {
 
 extern char *sk_delete(STACK *stack, int index);
 
-/* @bug: the renumbering loop lowers the set number of the entry before the removed one on every pass, not the
+/* Takes the part at a given place out of a certificate name and renumbers the groups after it. Out: the part, or 0
+   for a bad place.
+   @bug: the renumbering loop lowers the set number of the entry before the removed one on every pass, not the
    numbers of the entries after it.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDF920.c func_00BDF920
 X509_NAME_ENTRY *X509_NAME_delete_entry(X509_NAME *name, int index) {
     X509_NAME_ENTRY *removed;

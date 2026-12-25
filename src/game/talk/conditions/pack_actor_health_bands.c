@@ -1,7 +1,8 @@
 /* BOTH GAMES | game > talk > conditions > pack_actor_health_bands.c */
-/* GAME.BIN: first-half functions that behave like the original but do not match yet. Each is guarded by NON_MATCHING
-   with what
-   differs; the original assembly still builds. */
+/* GAME.BIN: the health codes File 1's talk conditions 0x28 to 0x2A compare (one number packing a counter's range, a
+   health step and bleeding or poison), and talk condition 0x09 (a non-player character out of the game).
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -11,13 +12,19 @@
 #include "options.h"
 #include "game.h"
 
-/* Reads a value through a call so the original's load order comes out (see the match notes).
-   Both games. */
+/* Gives back the number it is handed; TalkCond_NpcOutOfGame reads c->not through it so the code rebuilds the same.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 static inline s32 Identity_S32(s32 v) { return v; }
 
-/* Adds the health step to a code: none below 2 percent, then 3, 6 or 9 up to 20, 50 and above.
-   match: the early returns give the original's branch layout.
-   File 1 only. */
+/* Adds a health step to a health code: nothing below 2% of full health, 3 below 20%, 6 below 50%, 9 above. The
+   packers below use it.
+   Name: worked out from what it does.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the early returns give the
+   original's branch layout.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline s32 AddHealthBand(s32 code, s32 pct) {
     if (pct < 2) {
         return code;
@@ -31,8 +38,13 @@ static inline s32 AddHealthBand(s32 code, s32 pct) {
     return code + 9;
 }
 
-/* Packs the actor's health band and a few flags into one code.
-   File 1 only. */
+/* Makes the second health code for talk condition 0x28: 0x100 plus 0, 1 or 2 for the character's counter at 0xD14
+   (below 400, below 600, above; what it counts is not known yet), plus 3, 6 or 9 for its health (from 2%, 20% and
+   50% of full health; nothing below 2%), plus 0x10 when it is bleeding (status bit 1) or else 0x20 when poisoned
+   (bit 2).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 pack_actor_health_d14_and_hundred(DrawObjFull *o) {
     s32 code;
     s32 pct;
@@ -54,8 +66,12 @@ s32 pack_actor_health_d14_and_hundred(DrawObjFull *o) {
     return code;
 }
 
-/* Packs the actor's health band and a few flags into one code (second variant).
-   File 1 only. */
+/* Makes the third health code for talk condition 0x29: 0x200 plus 0, 1 or 2 for the counter at 0xD14 (below 200,
+   below 800, above), plus 3, 6 or 9 for its health (from 2%, 20% and 50% of full health; nothing below 2%), plus
+   0x10 when it is bleeding (status bit 1) or else 0x20 when poisoned (bit 2).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 pack_actor_health_d14_hundred(DrawObjFull *o) {
     s32 code;
     s32 pct;
@@ -77,8 +93,12 @@ s32 pack_actor_health_d14_hundred(DrawObjFull *o) {
     return code;
 }
 
-/* Packs the actor's health band and a few flags into one code (third variant).
-   File 1 only. */
+/* Makes the fourth health code for talk condition 0x2A: 0x300 plus 0, 1 or 2 for the counter at 0xD14 (below 400,
+   below 800, above), plus 3, 6 or 9 for its health (from 2%, 20% and 50% of full health; nothing below 2%), plus
+   0x10 when it is bleeding (status bit 1) or else 0x20 when poisoned (bit 2).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 pack_actor_health_hundred(DrawObjFull *o) {
     s32 code;
     s32 pct;
@@ -104,12 +124,14 @@ s32 pack_actor_health_hundred(DrawObjFull *o) {
 #include "batch_gameplay_step.h"
 extern DrawObjFull *gNpcList;
 
-/* Condition: finds the NPC with the given model and is true when it is out of game (or in game, with the not
-   flag); false when there is no such NPC.
-   Both games. */
-/* match: the second test reads c->not through an identity inline (Identity_S32): that gives the original's xor
-   against zero and its two exits with filled delay slots.
-   Both games. */
+/* Talk condition 0x09: finds the non-player character with model c->arg and answers 1 when it is out of the game
+   (c->not 1) or still in it (c->not 0); 0 when there is no such character.
+   Name: worked out from what it does.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the second test reads c->not
+   through an identity inline (Identity_S32): that gives the original's xor against zero and its two exits with
+   filled delay slots.
+   Games: Both games.
+   Versions: Japanese. */
 s32 TalkCond_NpcOutOfGame(TalkCond *c) {
     DrawObjFull *p;
 

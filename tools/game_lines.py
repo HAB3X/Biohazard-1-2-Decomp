@@ -5,12 +5,17 @@ its file is for, with the releases that build it.
     python3 -I tools/game_lines.py            # counts them
     python3 -I tools/game_lines.py --mark     # writes the line where it is missing and corrects a wrong one
     python3 -I tools/game_lines.py --check    # changes nothing; fails when a line is missing or wrong
+    python3 -I tools/game_lines.py --mark --split   # also rewrites the older endings as the split pair
 
-The ending is a pair of lines, `Games: Both games.` (or `File 1 only.`, `File 2 only.`, or a finer one such as
-`File 1 PAL only.`; docs/VERSIONS.md) and then `Versions: ...`, which a person writes on from `Versions: Japanese.` to
-say in words what differs between versions; it may run over several lines. The older ending, the games line alone as
-the last line (`Both games.`), is still accepted where it is right. --mark writes the pair, and never changes the
-words after `Versions:`.
+The ending is a pair of lines: `Games: Both games.` (or `File 1 only.`, `File 2 only.`), then `Versions: ...`, which
+says in plain words which releases build it: `Versions: Japanese.`, or `Versions: Japanese; not in File 1's PAL
+release.` where some releases leave it out (docs/VERSIONS.md). Region words never go on the Games line. A person writes
+on after `Versions:` to say what differs in the code; it may run over several lines, and the check needs only that the
+words name each release that differs (its game and region, and its revision when that matters). The older endings are
+still accepted where they are right: the pair with a finer games line (`Games: File 1 JP/US + File 2 only.`) and the
+games line alone as the last line (`Both games.`). --mark writes the split pair where the ending is missing or wrong;
+`--mark --split` also rewrites the older endings. Neither changes a person's words after `Versions:`, except to replace
+the bare `Japanese.` or to add a sentence that names the releases that differ.
 It comes from what the build reads, so it needs no disc: what each game compiles of a file (the preprocessor), what each
 game's programs contain (config/<ELF>/functions.tsv, under the names of the symbol lists), what a game does not build
 from a shared file (config/<ELF>/<program>.shared_skip.txt), and for each release what its build defines and which
@@ -237,15 +242,78 @@ def is_line(words):
 
 GAMES_WORD, VERSIONS_WORD = "Games: ", "Versions: "
 REGION_WORDS = {"JP": "Japanese", "US": "USA", "PAL": "PAL"}
+# the words a person may use for a region in the Versions line
+REGION_SAID = {"JP": r"Japan(?:ese)?", "US": r"USA?|America(?:n)?", "PAL": r"PAL|Europe(?:an)?"}
 SKIP_NOTE = re.compile(r"\s*/\* NOT USED BY FILE [12]\b")     # tools/skipped.py's note: it keeps the line alone
+
+
+def games_only(releases):
+    """The Games line for these releases: `Both games.`, `File 1 only.` or `File 2 only.`. Region words go on the
+    Versions line."""
+    return versions.line(versions.having({r.game for r in versions.RELEASES if r.name in releases}))
+
+
+def odd_ones(releases):
+    """{game: (left out?, [Release])} of the releases the Versions line has to name: for a game whose Japanese release
+    builds it, the releases that leave it out (left out? True); for any other game, the ones that build it. A game
+    whose every release builds it, or none does, is not listed."""
+    out = {}
+    for game in versions.CONFIG:
+        mine = versions.of_game(game)
+        have = [r for r in mine if r.name in releases]
+        if have and len(have) < len(mine):
+            japanese = any(r.region == "JP" for r in have)
+            out[game] = (japanese, [r for r in mine if (r in have) != japanese])
+    return out
+
+
+def region_names(chosen, game):
+    """`USA 1.01 and PAL` for some releases of a game: a region with every revision chosen goes by its name alone."""
+    parts = []
+    for region in versions.REGIONS:
+        of_region = [r for r in versions.of_game(game) if r.region == region]
+        have = [r for r in of_region if r in chosen]
+        if have and len(have) == len(of_region):
+            parts.append(REGION_WORDS[region])
+        else:
+            parts += [f"{REGION_WORDS[region]} {r.revision.removeprefix('v')}" for r in have]
+    return ", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else parts[0]
+
+
+def differences(releases):
+    """The plain words on the releases that differ from their games as a whole: `not in File 1's PAL release`."""
+    both = len({r.game for r in versions.RELEASES if r.name in releases}) > 1
+    out = []
+    for game, (left_out, chosen) in odd_ones(releases).items():
+        whose = f"File {game[1]}'s " if both else "the "
+        noun = "releases" if len(chosen) > 1 else "release"
+        said = f"{whose}{region_names(chosen, game)} {noun}"
+        out.append(f"not in {said}" if left_out else f"{said} only")
+    return out
 
 
 def versions_now(releases):
     """What --mark writes after `Versions:`: Japanese while the Japanese discs are the ones every match is checked
-    against; for what no Japanese release builds, the regions that do. A person adds what differs."""
-    regions = [r.region for r in versions.RELEASES if r.name in releases]
-    said = ["JP"] if "JP" in regions else list(dict.fromkeys(regions))
-    return VERSIONS_WORD + ", ".join(REGION_WORDS[region] for region in said) + "."
+    against, then which other releases differ. A person adds what differs in the code."""
+    japanese = any(r.region == "JP" and r.name in releases for r in versions.RELEASES)
+    words = "; ".join([*(["Japanese"] if japanese else []), *differences(releases)])
+    return VERSIONS_WORD + words[0].upper() + words[1:] + "."
+
+
+def names_the_differences(words, releases):
+    """Whether a Versions line's words name every release odd_ones() lists: its game (when the Games line says both)
+    and its region, with the revision when not every revision of the region is listed. The words are a person's, so
+    only the names are checked."""
+    both = len({r.game for r in versions.RELEASES if r.name in releases}) > 1
+    for game, (_, chosen) in odd_ones(releases).items():
+        if both and not re.search(rf"\bFile {game[1]}\b", words):
+            return False
+        for r in chosen:
+            whole_region = all(other in chosen for other in versions.of_game(game) if other.region == r.region)
+            if not re.search(rf"\b(?:{REGION_SAID[r.region]})\b", words) or \
+                    not whole_region and r.revision.removeprefix("v") not in words:
+                return False
+    return True
 
 
 def words_of(row):
@@ -262,9 +330,44 @@ def pair_at(block):
     return None
 
 
+def versions_words(block, at):
+    """The words after `Versions:` of a comment whose pair starts on row `at`."""
+    return " ".join(filter(None, map(words_of, block[at + 1:]))).removeprefix(VERSIONS_WORD)
+
+
+def ends_right(block, releases):
+    """Whether a comment already ends right for these releases, in any form the check accepts: the split pair
+    (`Games: Both games.`, then a Versions line that names the releases that differ), the pair with a finer games line
+    (`Games: File 1 JP/US + File 2 only.`), or the older games line alone as the last line."""
+    at = pair_at(block)
+    if at is None:
+        return ended(block, versions.line(releases)) == block
+    said = words_of(block[at]).removeprefix(GAMES_WORD)
+    return said == versions.line(releases) or \
+        said == games_only(releases) and names_the_differences(versions_words(block, at), releases)
+
+
+def lead_of(block):
+    """(indent, what starts a row inside the comment) of a /* */ comment."""
+    indent = block[0][:len(block[0]) - len(block[0].lstrip())]
+    star = len(block) > 1 and block[1].lstrip().startswith("*") and not block[1].lstrip().startswith("*/")
+    return indent, indent + (" * " if star else "   ")
+
+
 def with_pair(rows, lead, says, versions_says, close=" */"):
     """Comment rows with the pair after them; `close` ends the last row."""
     return [*rows, f"{lead}{GAMES_WORD}{says}", f"{lead}{versions_says}{close}"]
+
+
+def with_row(block, words):
+    """The lines of a comment with one more row of words at its end."""
+    indent, lead = lead_of(block)
+    if block[0].lstrip().startswith("//"):
+        return [*block, f"{indent}// {words}"]
+    inner = block[-1].rstrip().removesuffix("*/").rstrip()
+    if not inner.strip():                                    # the closing */ stands on its own line
+        return [*block[:-1], lead + words, block[-1]]
+    return [*block[:-1], inner, f"{lead}{words} */"]
 
 
 def releases_of(d):
@@ -274,27 +377,15 @@ def releases_of(d):
     return frozenset(r.name for r in versions.RELEASES if r.game in d.games)
 
 
-def ended(block, says, pair=True, versions_says=VERSIONS_WORD + "Japanese."):
-    """The lines of a comment that ends by saying `says`: left as they are when they already do, with the pair
-    (`Games: says` and a `Versions:` line) or with `says` alone as the last line; otherwise ended with the pair, in
-    place of a wrong ending. pair=False writes `says` alone (the notes of tools/skipped.py)."""
-    if pair and not SKIP_NOTE.match(block[0]):
-        at = pair_at(block)
-        if at is not None:
-            row = block[at]
-            return [*block[:at], row[:row.index(GAMES_WORD)] + GAMES_WORD + says, *block[at + 1:]]
-        alone = ended(block, says, pair=False)
-        if alone == block:
-            return block
-        return paired(block, says, versions_says)
-    indent = block[0][:len(block[0]) - len(block[0].lstrip())]
+def ended(block, says):
+    """The lines of a comment that ends with `says` alone as its last line (the older ending, kept by the notes of
+    tools/skipped.py): left as they are when they already do, otherwise with `says` in place of a wrong last line."""
+    indent, lead = lead_of(block)
     if block[0].lstrip().startswith("//"):
         keep = block[:-1] if is_line(block[-1].strip().removeprefix("//").strip()) else block
         return [*keep, f"{indent}// {says}"]
     inner = block[-1].rstrip().removesuffix("*/").rstrip()
     words = inner.strip().removeprefix("/*").removeprefix("*").strip()
-    star = len(block) > 1 and block[1].lstrip().startswith("*") and not block[1].lstrip().startswith("*/")
-    lead = indent + (" * " if star else "   ")
     if is_line(words):
         return [*block[:-1], (f"{indent}/* " if len(block) == 1 else lead) + f"{says} */"]
     if not inner.strip():                                    # the closing */ stands on its own line
@@ -303,15 +394,33 @@ def ended(block, says, pair=True, versions_says=VERSIONS_WORD + "Japanese."):
     return [*block[:-1], inner, f"{lead}{says} */"]
 
 
+def split_ending(block, releases):
+    """The lines of a comment ended with the split pair: `Games:` with the games only, then a Versions line that names
+    the releases that differ. A person's words after `Versions:` stay; when they do not name those releases, the
+    default `Versions: Japanese.` is replaced, or other words get a sentence after them."""
+    at = pair_at(block)
+    if at is None:
+        return paired(block, games_only(releases), versions_now(releases))
+    row = block[at]
+    out = [*block[:at], row[:row.index(GAMES_WORD)] + GAMES_WORD + games_only(releases), *block[at + 1:]]
+    if names_the_differences(versions_words(out, at), releases):
+        return out
+    row = out[at + 1]
+    if versions_words(out, at) == "Japanese.":
+        start = row.index(VERSIONS_WORD)
+        out[at + 1] = row[:start] + versions_now(releases) + row[start + len(words_of(row)):]
+        return out
+    sentence = "; ".join(differences(releases))
+    return with_row(out, sentence[0].upper() + sentence[1:] + ".")
+
+
 def paired(block, says, versions_says):
     """The lines of a comment that has no right ending, ended with the pair; a wrong games line goes."""
-    indent = block[0][:len(block[0]) - len(block[0].lstrip())]
+    indent, lead = lead_of(block)
     if block[0].lstrip().startswith("//"):
         keep = block[:-1] if is_line(words_of(block[-1])) else block
         return with_pair(keep, f"{indent}// ", says, versions_says, close="")
     inner = block[-1].rstrip().removesuffix("*/").rstrip()
-    star = len(block) > 1 and block[1].lstrip().startswith("*") and not block[1].lstrip().startswith("*/")
-    lead = indent + (" * " if star else "   ")
     if not inner.strip():                                    # the closing */ stands on its own line
         rows = block[:-2] if is_line(words_of(block[-2])) else block[:-1]
         return [*with_pair(rows, lead, says, versions_says, close=""), block[-1]]
@@ -322,9 +431,21 @@ def paired(block, says, versions_says):
     return with_pair([*block[:-1], inner], lead, says, versions_says)
 
 
-def marked(text, defined, stats=None):
+def ending(block, releases, split=False):
+    """The lines of a comment, ended right for these releases. A form the check accepts is left as it is unless
+    `split` asks for the split pair; anything else gets the split pair. A note of tools/skipped.py keeps the line
+    alone."""
+    if SKIP_NOTE.match(block[0]):
+        return ended(block, versions.line(releases))
+    if not split and ends_right(block, releases):
+        return block
+    return split_ending(block, releases)
+
+
+def marked(text, defined, stats=None, split=False):
     """The file's text with the line at the end of each function's or table's comment. stats counts what had to
-    change: `new` comments, lines `added` to a comment, wrong lines `corrected`."""
+    change: `new` comments, lines `added` to a comment, wrong lines `corrected`. split: also rewrite the older forms
+    the check accepts as the split pair."""
     lines = text.split("\n")
     stats = collections.Counter() if stats is None else stats
     places = collections.defaultdict(set)                    # (first, end, new comment?) -> releases
@@ -340,17 +461,17 @@ def marked(text, defined, stats=None):
         if not releases:
             sys.exit(f"game_lines: no release builds what is at line {first + 1}: is it under an #if no release defines, "
                      "or in a program no disc of its game has?")
-        says = versions.line(releases)
         if new:
             code = lines[first]
             indent = code[:len(code) - len(code.lstrip())]
-            lines[first:first] = [f"{indent}/* {GAMES_WORD}{says}", f"{indent}   {versions_now(releases)} */"]
+            lines[first:first] = [f"{indent}/* {GAMES_WORD}{games_only(releases)}",
+                                  f"{indent}   {versions_now(releases)} */"]
             stats["new"] += 1
         else:
-            ending = ended(lines[first:end], says, versions_says=versions_now(releases))
-            if ending != lines[first:end]:
+            out = ending(lines[first:end], releases, split)
+            if out != lines[first:end]:
                 stats["corrected" if says_a_game(lines[first:end]) else "added"] += 1
-            lines[first:end] = ending
+            lines[first:end] = out
     return "\n".join(lines)
 
 
@@ -368,7 +489,10 @@ def main():
     what = ap.add_mutually_exclusive_group()
     what.add_argument("--mark", action="store_true")
     what.add_argument("--check", action="store_true")
+    ap.add_argument("--split", action="store_true", help="with --mark: rewrite the older endings as the split pair")
     args = ap.parse_args()
+    if args.split and not args.mark:
+        ap.error("--split goes with --mark")
     listed, skipped = what_games_have()
     texts, found = {}, {}
     for path in csource.project_files():
@@ -379,7 +503,7 @@ def main():
     data = {path: tables(path, texts[path]) for path in texts if signs.signs_it(path)}
     old, stats = [], collections.Counter()
     for path in texts:
-        new = marked(texts[path], found[path] + data.get(path, []), stats)
+        new = marked(texts[path], found[path] + data.get(path, []), stats, args.split)
         if new != texts[path]:
             old.append(path)
             if args.mark:

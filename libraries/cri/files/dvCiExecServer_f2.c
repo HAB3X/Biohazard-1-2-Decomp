@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 2 ONLY | libraries > cri > files > dvCiExecServer_f2.c */
 /* CRI DVCI disc files: the server.
-   From a matched decomp.me scratch (decomp.me/scratch/Uip4u). */
+   From a matched decomp.me scratch (decomp.me/scratch/Uip4u).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define dvCiExecHndl dvci_update_handle_from_request_state
 #define DVG_CI_MAX_OBJ 40
 
@@ -22,7 +24,8 @@ extern DVG_CI_OBJ dvg_ci_obj[DVG_CI_MAX_OBJ];
 s32 SVM_TestAndSet(s32*);
 void dvCiExecHndl(DVG_CI);
 
-/* Runs the step of every open file. Does nothing when it is already running.
+/* Does one round of work for every open file on the game disc. If it is called again while a round is running, the
+   second call does nothing.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME Uip4u.c dvCiExecServer

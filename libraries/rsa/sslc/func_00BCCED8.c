@@ -4,7 +4,8 @@
    ssl3_read: reads application data, trying once more as a handshake when the first attempt was interrupted by
    renegotiation.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCCED8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 extern int *__errno(void);
 
@@ -30,6 +31,10 @@ extern int ssl3_read_bytes(SSL *s, int type, char *buf, int len);
 
 extern int ssl3_renegotiate_check(SSL *s);
 
+/* Reads application data from an SSL 3 or TLS connection. Out: the bytes read; 0 or less when nothing came or on an
+   error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCCED8.c func_00BCCED8
 int ssl3_read(SSL *s, char *buf, int len) {
     int ret;

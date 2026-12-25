@@ -1,13 +1,16 @@
 /* FILE 2 ONLY | game > rooms > door_slot_motion_f2.c */
-/* Door slot motion, File 2.
+/* Doors that move as a character goes through them (File 2).
 
-   File 2's side of the door slots described in door_slot_motion_f1.c. It matches the swinging task and the function
-   that starts the sliding task; the sliding task itself and the rest of the door code are still assembly. The drafts
-   show what they do:
-   - start_door_slide_along_z_task starts the task that slides a door's model along its own z;
-   - the draft that sets a slot's pose from the first segment of its curve;
-   - the draft that picks a slot's program from the door zone;
-   - the task that swings the door (it matches). */
+   File 2's side of the door slots described in door_slot_motion_f1.c (a door slot is the record of a door's moving
+   model; a task is a small job the game runs once a frame). The swinging task and the start of the sliding task
+   rebuild the original; the sliding task itself and the rest of the door code are still assembly. Here:
+   - start_door_slide_along_z_task starts the task that slides a door's model forwards (along its own z);
+   - a draft that puts a slot's model at the first part of its curve;
+   - a draft that picks a slot's program from the door zone;
+   - the task that swings the door.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -18,8 +21,11 @@
 #include "door_slot_tasks.h"
 #include "enums/actor_type.h"
 
-/* For a player (type 0), starts the task that slides door model `model` along its own z; `set` picks the curve.
-   File 2 only. */
+/* For a player (type 0), starts the task that slides door model `model` forwards (along its own z); `set` picks the
+   curve.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void start_door_slide_along_z_task(Character *o, u8 model, u8 set) {
     DoorCurveTask *t;
 
@@ -33,11 +39,13 @@ void start_door_slide_along_z_task(Character *o, u8 model, u8 set) {
     }
 }
 
-/* Sets a door slot's pose from the first segment of its curve at the slot's time, without stepping the slot: the model
-   slot's matrix is turned, slid or lifted by the curve's value, as the slot's mode says.
-   File 2 only. */
+/* Puts a door slot's model where the first part of its curve puts it at the slot's time, without moving the slot on:
+   the model is turned, slid or lifted by the curve's value, as the slot's mode says.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #ifdef NON_MATCHING   /* 120 instructions against 192: the original copies the matrix in every arm */
-void Door_PlaceModelByFirstKeys(DoorSlot *t) {
+void set_door_slot_pose_from_first_key(DoorSlot *t) {
     Mat44 *saved = &D_00470090.partMtx[t->model];
     DoorCurveKey *key = D_006ED8D0[t->curve];
     f32 value;
@@ -89,7 +97,9 @@ void Door_PlaceModelByFirstKeys(DoorSlot *t) {
    Unlike the File 1 draft it takes no character: the zone alone decides.
    @bug: for any other kind of zone the original does not stop; it goes on with whatever the model and set registers
    held (this draft returns instead).
-   File 2 only. */
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #ifdef NON_MATCHING   /* 109 instructions against 109, 98 differ: the original keeps the program list in v1 */
 void start_door_slot_program_from_zone(u8 id) {
     DoorSlot *slot = &((RoomDoorTables *)&D_00470090)->doorSlot[id];
@@ -135,12 +145,16 @@ void start_door_slot_program_from_zone(u8 id) {
 }
 #endif
 
-/* Swings the door's model about the vertical axis by the curve of the character's motion group, asking for the
-   curve's sounds as the frames pass. The swing ends when the last key passes or, for set 1, when the character's
-   status asks for it (bit 0x04000000); the task then lets go of the slot. match: the character's motion group is read
-   as an unsigned byte; the rotation is built in a plain f32 array that is passed as a Mat44; the room's matrices are
-   read through a Room pointer in the last step.
-   File 2 only. */
+/* A task that swings the door's model about the up-down line by the curve the character's motion group picks,
+   playing the curve's sounds as the frames pass. The swing ends when the last key passes or, for set 1, when the
+   character's status asks for it (bit 0x04000000); the task then lets go of the slot.
+
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the character's motion group
+   is read as an unsigned byte; the turn is built in a plain f32 array passed as a Mat44 (a 4x4 grid of numbers that
+   places a model); the room's matrices are read through a Room pointer in the last step.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void task_swing_door_slot(DoorCurveTask *t) {
     DoorSoundCue **schedules;
     DoorSoundCue *sounds;

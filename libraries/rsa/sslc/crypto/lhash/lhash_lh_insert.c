@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > lhash > lhash_lh_insert.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (lhash.c).
    The hash table's insert and delete, its growth step and the lookup of a key's chain slot.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/lhash/lhash.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -86,9 +86,10 @@ LHASH_NODE **getrn();
 
 #endif
 
-/* SSL-C: lh->error is cleared on entry and counts a failed allocation of the node.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Puts an entry into a look-up table, growing the table when it is getting full. Out: the older entry it replaced,
+   or nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/lhash/lhash.c lh_insert
 #line 190
 
@@ -131,6 +132,10 @@ char *data;
     return (ret);
 }
 
+/* Takes an entry out of a look-up table, shrinking the table when it is getting empty. Out: the entry removed, or
+   nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/lhash/lhash.c lh_delete
 #line 231
 
@@ -165,6 +170,9 @@ char *data;
     return (ret);
 }
 
+/* Grows a look-up table by one slot, moving across the entries that now belong in the new slot.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/lhash/lhash.c expand
 #line 321
 
@@ -223,6 +231,10 @@ void expand(lh) LHASH *lh;
 
 void contract();
 
+/* Finds the place in a look-up table where an entry is, or where it would go. Out: that place; the entry's look-up
+   number goes in `rhash`.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/lhash/lhash.c getrn
 LHASH_NODE **getrn(lh, data, rhash)
 LHASH *lh;

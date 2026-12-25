@@ -2,18 +2,22 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > pk_rsa_get.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_rsa_get.c).
    pk_rsa_get: the RSA method's properties: the exponentiation method's name and the modulus length.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/pk_rsa_impl.h"
 #include "rcom/bn_me.h"
 
+/* The text "-", given when there is no power-sum method; the address name is all the tree has. */
 extern char D_0071D408[];
 
-/* The getInfoFn of the RSA method. 258: the method name of the modular exponentiation context `which`
- * (0 the modulus, N the CRT context of factor N, limited to primeCount), "-" when there is none;
- * 259: the length of the modulus in bytes; otherwise 2.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Gives a detail of an RSA record, by number: 258 the name of a power-sum method (of the whole key, or of one secret
+   prime; "-" for none); 259 the key's size in bytes. Out: 0, or 2 for an unknown detail.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/pk_rsa_get.c pk_rsa_get
 int pk_rsa_get(PK_CTX *ctxArg, int type, int which, void *out) {
     RsaImpl *rsa;

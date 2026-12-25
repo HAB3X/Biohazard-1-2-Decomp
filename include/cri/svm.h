@@ -1,3 +1,7 @@
+/* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
+   lists that the code in libraries/cri shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* CRI SVM (server manager): the critical section, error reporting and the server functions the CRI
  * libraries register per server type; src/cri/svm.c. */
 #ifndef DW4_CRI_SVM_H
@@ -35,7 +39,7 @@ void SVM_UnlockVar(void);
 void SVM_UnlockSync(void);
 void SVM_UnlockDev(void);
 void SVM_UnlockThrd(void);
-void SVM_UnlockUsr(void);
+void SVM_UnlockEtc(void);
 int SVM_GetLockType(void);
 void SVM_CallErr(const char *format, ...);
 void SVM_CallErr1(const char *msg);

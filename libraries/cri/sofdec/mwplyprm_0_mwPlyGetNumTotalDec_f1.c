@@ -4,6 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
 #include "cri/sfd_ob.h" /* Outbreak's layout */
@@ -15,7 +16,9 @@ void MWSFD_GetPlyInf(MwsfdPly *ply, SfdPlyInf *inf);
 
 extern char D_002212A8[];
 
-/* Returns how many frames have been decoded, or 0 for an invalid player.
+/* Gives how many pictures a movie player has decoded. 0 with an error report for an invalid player. No code in File 1
+   calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetNumTotalDec

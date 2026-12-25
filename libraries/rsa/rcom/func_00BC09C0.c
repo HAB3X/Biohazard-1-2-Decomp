@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
    R_get_locked_mem_functions: reads back the locked malloc and free functions; each output may be null.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC09C0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -11,6 +12,9 @@ extern s32 D_00718684;
 
 extern s32 D_00718688;
 
+/* Gives the two registered functions for memory that holds secrets.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC09C0.c func_00BC09C0
 void R_get_locked_mem_functions(s32 *mallocOut, s32 *freeOut) {
     if (mallocOut != NULL) {

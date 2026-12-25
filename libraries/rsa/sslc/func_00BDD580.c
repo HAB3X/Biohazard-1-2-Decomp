@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_STORE_add_lookup: the store's lookup for a method, adding one on first use.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDD580.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef struct stack_st {
     int num;
@@ -32,6 +33,10 @@ extern X509_LOOKUP *X509_LOOKUP_new(X509_LOOKUP_METHOD *method);
 
 extern void X509_LOOKUP_free(X509_LOOKUP *ctx);
 
+/* Gives a store one more way of finding certificates, unless it has that way already. Out: the look-up record, or
+   nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD580.c func_00BDD580
 X509_LOOKUP *X509_STORE_add_lookup(X509_STORE *v, X509_LOOKUP_METHOD *m) {
     int i;

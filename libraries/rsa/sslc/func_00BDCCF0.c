@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_NAME_hash: the first four bytes of the MD5 of the DER name, as a little-endian word.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDCCF0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/mem.h"
 
@@ -15,6 +16,10 @@ typedef struct X509_name_st X509_NAME;
 
 extern int i2d_X509_NAME(X509_NAME *a, unsigned char **pp);
 
+/* Works out the look-up number of a certificate name: the first four bytes of the MD5 fingerprint of its packed
+   form.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDCCF0.c func_00BDCCF0
 unsigned long X509_NAME_hash(X509_NAME *x) {
     unsigned long ret = 0;

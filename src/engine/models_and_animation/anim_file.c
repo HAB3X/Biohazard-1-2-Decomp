@@ -1,6 +1,8 @@
 /* BOTH GAMES | engine > models and animation > anim_file.c */
 /* Motion files: the size the keys of a chunk's curves take once converted.
-   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/anim_file.c. */
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/anim_file.c.
+   Games: Both games.
+   Versions: Japanese. */
 /* The donor's names for symbols the game's lists name otherwise. */
 #define Anim_ChunkKeySize plGetMotionSizeFromAAN
 
@@ -11,8 +13,16 @@
 #include "capcom/anim_file.h"
 #include "capcom/engine_util.h"
 
-/* The bytes the keys of chunk's curve records take once converted.
-   Both games. */
+/* Anim_ChunkKeySize: works out how much memory one part of an animation file will need once it is unpacked.
+
+   An animation is stored as "curves": for each moving part of a body, a list of "keys" (a value at a moment in
+   time). There are six ways a key can be stored (as decimal numbers or as small whole numbers; joined by straight
+   lines, by smooth curves, or a mix), each with its own size. In: chunk, the part of the file. Out: the bytes all
+   its keys will take: for each curve, its number of keys times the size of its kind of key.
+   Name: from Monster Hunter 2's decomp.
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x002F5380
 // src: MH1 0x0018F260
 s32 Anim_ChunkKeySize(AnimFileChunk *chunk) {

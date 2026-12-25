@@ -2,6 +2,9 @@
 /* BOTH GAMES | libraries > cri > adx > adxenc_0_ADXSJE_SetAinfOutputVol.c */
 /* CRI ADX encoder (ADXSJE): the default volume.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Words used here: a header is the short description at the front of a sound file (its rate, channels, loop points and
+   so on).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxenc.h"
 
@@ -62,7 +65,9 @@ struct AdxEnc {
     short outpan[2];        /* 0x2EA */
 }; /* size 0x2F0 */
 
-/* Sets the default volume; the first such value adds a 36-byte part to the header.
+/* Sets the volume the header asks for. The first such setting adds a 36-byte extra information block to the header.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetAinfOutputVol

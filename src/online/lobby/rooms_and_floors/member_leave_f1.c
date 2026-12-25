@@ -1,6 +1,11 @@
 /* FILE 1 JP/US ONLY | online > lobby > rooms and floors > member_leave_f1.c */
-/* NETWK.BIN: a player joining or leaving the room: the member list takes the joiner, or moves up past the leaver,
-   and the lobby is told who is in. */
+/* NETWK.BIN (File 1): a player joining or leaving the room the player is in. The member list (four places) takes the
+   joiner, or moves up past the leaver; the room's maker then tells the lobby server the room's new roster word (each
+   member's character in 4 bits, a bit for where the game's files come from, and one more setting), and the room's
+   characters in the 3D lobby come and go. The login (LobbyLogin_RunStep) sets both up as the handlers of the server's
+   join and leave events.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release (it has no online play). */
 #include "common.h"
 #include "netwk_front.h"
 #include "collection_f2.h"
@@ -15,10 +20,13 @@
 
 int cnLBS_Get_RoomLeaveUser(char *name);
 
-/* Takes a player who joins our room: when one of the members already plays the same character, tells the joiner 1
-   (refused); otherwise tells it 0, puts it in the first free member place and, in a room of our own, sends the new
-   roster word to the lobby and brings in its avatar.
-   File 1 JP/US only. */
+/* A player asks to join the room (on front end screen 13, or screen 4 when D_008B90A3 is set): when a member already
+   plays the same character, the room's maker tells the joiner 1 (refused); otherwise it tells them 0, puts them in the
+   first free member place and, on screen 13, sends the new roster word to the server and brings in the joiner's
+   character in the 3D lobby.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void Room_TakeJoiner(void) {
     s32 answer[2];
     struct {
@@ -40,6 +48,7 @@ void Room_TakeJoiner(void) {
     s16 *kind;
     s32 j;
 
+    /* Only on the room screen (13, or 4). */
     if (D_008B90A3[0] == 0) {
         if (gNetFront[0] != 13) {
             return;
@@ -49,10 +58,12 @@ void Room_TakeJoiner(void) {
             return;
         }
     }
+    /* The joiner's id, handle and details. */
     cnLBS_Get_RoomLeaveUser(joiner.name);
     from = joiner.mini;
     memcpy(&me.mini, from, sizeof(me.mini));
     answer[0] = 0;
+    /* A member who plays the same character (compared by id, or by the character it stands for): refuse. */
     for (i = 0, kind = &me.mini.kind, id = &me.mini.id; i < 4; i++) {
         if (SHIFTED(i)->rec[0].name[0] == 0) {
             continue;
@@ -94,11 +105,13 @@ void Room_TakeJoiner(void) {
         }
         return;
     }
+    /* The room's maker tells the joiner they may join (0). */
     if (D_0062EB7E[0] != 0) {
         answer[1] = 0;
         cnLBS_Send_ChatBinaryTU(joiner.name, answer, 8, 0);
     }
     roster = D_0062FCF0[0];
+    /* Put them in the first free place; their character's 4 bits go into the roster word. */
     for (j = 0; j < 4; j++) {
         at = SHIFTED(j);
         if (at->rec[0].name[0] == 0) {
@@ -110,9 +123,11 @@ void Room_TakeJoiner(void) {
             break;
         }
     }
+    /* On screen 13: the maker sends the roster word (with the files' source and D_00306645), and the joiner's character
+       comes in. */
     if (D_008B90A3[0] == 0) {
         if (D_0062EB7E[0] != 0) {
-            roster |= D_003065A1[0] == 2 ? 0x20000 : 0x10000;
+            roster |= gHardDiskState[0] == 2 ? 0x20000 : 0x10000;
             roster |= D_00306645[0] << 20;
             cnLBS_Set_RoomProperty(roster, 0);
         }
@@ -120,9 +135,12 @@ void Room_TakeJoiner(void) {
     }
 }
 
-/* Takes the member who left off the list, moving the ones below up a place. In a room of our own it then sends the
-   new roster word to the lobby.
-   File 1 JP/US only. */
+/* A player left the room (on front end screen 13, or 4 when D_008B90A3 is set): takes them off the member list, moving
+   the ones below up a place. On screen 13 the room's maker then sends the new roster word to the server, and the
+   leaver's character leaves the 3D lobby.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void Room_RemoveLeaver(void) {
     struct {
         u8 unused[16];             /* match: the frame keeps 0x10 bytes below the name */
@@ -145,6 +163,7 @@ void Room_RemoveLeaver(void) {
         return;
     }
     cnLBS_Get_RoomLeaveUser(leaver.name);
+    /* Find the leaver and clear their place. */
     for (i = 0; i < 4; i++) {
         at = SHIFTED(i);
         if (strcmp(at->rec[0].name, leaver.name) == 0) {
@@ -167,10 +186,12 @@ void Room_RemoveLeaver(void) {
         strcpy(to->rec[0].unk288, from->rec[0].unk288);
         memcpy(to->rec[0].info, from->rec[0].info, 0xF0);
     }
+    /* The last place is now free. */
     memset(VIEW->rec[3].name, 0, 8);
     memset(VIEW->rec[3].unk288, 0, 0x10);
     memset(VIEW->rec[3].info, 0, 0xF0);
     roster = 0;
+    /* On screen 13: the maker sends the roster word again; the leaver's character goes. */
     if (D_008B90A3[0] == 0) {
         if (D_0062EB7E[0] != 0) {
             for (i = 0; i < 4; i++) {
@@ -178,7 +199,7 @@ void Room_RemoveLeaver(void) {
                     roster |= (((NetMiniData *)VIEW->rec[i].info)->id & 0xF) << (i * 4);
                 }
             }
-            roster |= D_003065A1[0] == 2 ? 0x20000 : 0x10000;
+            roster |= gHardDiskState[0] == 2 ? 0x20000 : 0x10000;
             roster |= D_00306645[0] << 20;
             cnLBS_Set_RoomProperty(roster, 0);
         }

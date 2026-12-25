@@ -1,6 +1,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > input and focus > choosing_an_item.c */
 /* NETWK.BIN: choosing an item of the browser's page.
-   PageObj_Activate decides by the item's type whether it can take the focus. */
+   PageObj_Activate decides by the item's type whether it can take the focus.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "netwk_browser.h"
 #include "online_lobby_network_settings_decls.h"
@@ -27,10 +29,20 @@ int strcmp(const u8 *, const u8 *);
         return 1; \
     }
 
-/* Gives page item number item the focus when it can be chosen: 1 when it did. With scrollToIt set it plays the
-   moved-cursor sound and scrolls the item into view; with 0 an item below or right of the unscrolled view is
-   refused.
-   File 1 JP/US + File 2 only. */
+/* PageObj_Activate: tries to put the pointer of the lobby's web page viewer on one thing on the page.
+
+   Only some things can be pointed at: links, buttons, boxes to type in. In: item, the thing's number; scrollToIt,
+   not 0 to play the "cursor moved" sound and scroll the page so the thing shows (0 refuses a thing that is off the
+   unscrolled view). The thing's type (the PAGE_OBJ_ list in capcom/browser.h) decides: submit and reset buttons, page
+   buttons, boxes to type in, password boxes, radio buttons and check boxes (types 3 to 7, 11 and 12) always; a
+   drop-down list (8) only for its part of kind 11; a picture (13) only when it is an image map or a form's image
+   button (kinds 3 and 5); struck-out or underlined text (17, 18) only when it leads somewhere; a link (2) unless it
+   is the second half of the link just before it (same target). FOLLOW_ITEM also marks the pointer as on a link,
+   even when the page does not move. Out: 1 when the pointer is now on the thing; 0 when not.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 PageObj_Activate(u16 item, s32 scrollToIt) {
     NetBsLink *link = (NetBsLink *)gBrowserWork->pageObj[item];
     NetBsLink *prev;

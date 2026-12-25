@@ -2,6 +2,9 @@
 /* BOTH GAMES | libraries > cri > adx > adxf_0_ADXF_Stop.c */
 /* CRI ADXF: stopping a read.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
+   Words used here: a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
+   (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxf.h"
 #include "cri/adxstm.h"
@@ -31,14 +34,18 @@ struct AdxfHandle {
     int stm_nsct;
 };
 
+/* Error messages: each D_ number is the place in the program's data where one message sits (no name given
+   yet); the message itself is quoted where it is used. */
 extern char D_0021BCD8[];
 extern char D_0021BD00[];
 
 void adxf_SetCmdHstry(int id, int kind, int prm0, int prm1, int prm2);
 void adxf_CloseSjStm(AdxfHandle *adxf);
 
-/* Stops the read and waits until it has stopped. Returns the read position; negative, after an error report, without
-   a handle or a stream.
+/* Stops the read on an open file and waits until it has stopped. Out: the file's read position; -3 without a file,
+   -1 without a disc reader (both reported).
+   ADXF_Close, ADXF_Seek and ADXF_StopPtLd call it, and so does one game function not named yet.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_Stop
@@ -48,6 +55,7 @@ int ADXF_Stop(AdxfHandle *adxf) {
         ADXERR_CallErrFunc1(D_0021BCD8 /* "E9040822:'adxf' is NULL.(ADXF_Stop)" */);
         return -3;
     }
+    /* A file already stopped needs nothing; one whose read has finished is simply marked stopped. */
     if (adxf->stat != 1) {
         if (adxf->stat == 3) {
             adxf->stat = 1;
@@ -56,6 +64,8 @@ int ADXF_Stop(AdxfHandle *adxf) {
                 ADXERR_CallErrFunc1(D_0021BD00 /* "E9040823:'adxf->stm' is NULL.(ADXF_Stop)" */);
                 return -1;
             }
+            /* Otherwise stop the reader, note how many blocks came, drop the temporary pipe, and mark the file
+               stopped. */
             ADXSTM_Stop(adxf->stm);
             ADXCRS_Lock();
             adxf->rdsct = ADXSTM_Tell(adxf->stm) - adxf->ofst;

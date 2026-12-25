@@ -18,39 +18,39 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `mc_read_file` | Reads the save's file into mc->buf: 0 done, 1 error |
 | `mc_mkdir` | Makes the save directory (an existing one is fine), then sets its attributes when the save's layout asks for it (McJob.setAttributes) |
 | `mc_create_file` | Creates the file mc->path: 0 done, 1 failed, -1 while busy |
-| `mc_write_file` | Writes mc->size bytes at mc->buf to the file mc->path |
+| `mc_write_file` | Writes mc->size bytes from mc->buf into the file mc->path |
 | `mc_delete_file` | Deletes the file mc->path |
 | `mc_format` | Formats the card: 0 done, 1 failed, -1 while busy |
-| `mc_unformat` | Unformats the card |
-| `mc_delete_dir` | Deletes the save directory: its files one at a time (while deleteFiles is set), then the directory |
-| `mc_get_dir` | Lists the directory mc->path into mc->buf: 0 done, 1 the call or the command failed, -1 while busy |
+| `mc_unformat` | Unformats the card (wipes it back to blank) |
+| `mc_delete_dir` | Deletes the save's folder: first its files one at a time (when deleteFiles is set), then the folder itself |
+| `mc_get_dir` | Lists the folder mc->path into mc->buf (up to 256 entries; the count goes in mc->count) |
 | `McActInit` | File 2 also keeps the layout's fifth file's name (the directory it works in) |
 | `McActMain` | Runs one step of the current memory card job |
 | `McActStopSet` | Ends the current memory card job (the result is not used) |
-| `mc_act_stop` | Job 0: idle |
-| `mc_act_return` | Ends the memory card job once its result is set (a result of -1 means still running) |
+| `mc_act_stop` | Job 0: no job |
+| `mc_act_return` | Ends the memory card job once its result is set (a result of -1: still running) |
 | `McActCheckSet` | Starts job 1 (check the card in port 0) |
-| `mc_act_check` | Job 1: checks the card in each port in turn |
+| `mc_act_check` | Job 1: checks the card in each port in turn, one port per finished check, so the game always knows whether a card is there |
 | `McActLoadSet` | Starts job 2: load the save from the card in port into buf |
-| `mc_act_load` | Job: checks that the save file is there with the right size and reads it |
+| `mc_act_load` | Job 2: loads the save |
 | `McActSave0Set` | Starts job 3: check for the save and read it into buf |
-| `mc_act_read_or_check_room` | Job (File 2): reads the save file if there is one, and if not, checks that the card has room to make it |
-| `mc_act_save0` | Job 3: load the save (with flags 0 only check it's there) |
+| `mc_act_read_or_check_room` | Job 3 in File 2: reads the save when there is one (with flags 0 it only checks it is there); when there is none, it checks the card has room to make one |
+| `mc_act_save0` | Job 3 in File 1: reads the save when there is one (with flags 0 it only checks it is there); when there is none, it answers whether the card has room to make ... |
 | `McActSaveSet` | Starts job 4, which writes each used file of the save layout to the card (mc_act_save) |
-| `mc_act_save` | Job 4: writes the save: the directory, then each of the layout's files (replacing one of the wrong size) |
+| `mc_act_save` | Job 4: writes the save |
 | `McActFormatSet` | Starts job 5: format the card in port |
-| `mc_act_format` | Job 5: formats the card; the result is 0 when done, MC_BROKEN when it failed |
-| `mc_act_unformat` | Job 6: unformats the card; the result is 0 when done, MC_BROKEN when it failed |
-| `mc_act_delete` | Job 7: deletes a save: checks the card, finds the save's file and deletes its directory |
-| `mc_act_remove` | Memory card job that deletes the save directory and reports success or failure |
+| `mc_act_format` | Job 5: formats the card |
+| `mc_act_unformat` | Job 6: unformats the card |
+| `mc_act_delete` | Job 7: deletes a save: checks the card, finds the save's file and deletes its folder |
+| `mc_act_remove` | Job 8: deletes the save's folder |
 | `McActListSet` | Starts job 9: list the directory dir of the card in port into buf |
-| `mc_act_list` | Job step: lists the directory once the card is there; the result is the number of entries |
+| `mc_act_list` | Job 9: lists a folder once the card is there |
 | `McActResult` | Returns the result code of the current memory card job |
 | `McActConChk` | The state of the card in a port: 0 none, 1 ok, 2 just put in, 3 unformatted |
 | `McActNewClr` | Forgets which ports had a card put in |
-| `McActNewChk` | Nonzero when the card in a port was changed since McActNewClr |
-| `compute_card_clusters_needed` | Takes the file offsets and sizes from a packed file (a count, then {offset, size} pairs) into the current layout's files 1-4 (File 2: 0-3) and returns the ... |
-| `fill_card_icon_sys` | When the layout uses file 4, fills in the save's icon.sys (file 4 in File 1, file 0 in File 2): title, icon file names, background and lights |
+| `McActNewChk` | Answers non-zero when a card was put into port since McActNewClr, else 0 |
+| `compute_card_clusters_needed` | Works out how much card room the save needs and keeps it in the layout |
+| `fill_card_icon_sys` | Fills in the save's icon file (icon.sys: what the PS2's own card screen shows for the save): its title, the icon models' file names, and the icon's background ... |
 | `close_card_sockets` | Deletes each port's sceMc2 socket and ends the library |
 
 ### [card_sockets_f1.c](card_sockets_f1.c)
@@ -59,7 +59,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `MemcardInit` | Clears the memory card work and opens a card socket for each port |
+| `MemcardInit` | MemcardInit: gets the memory card slots ready when the game starts |
 
 ### [card_sockets_f2.c](card_sockets_f2.c)
 
@@ -67,46 +67,46 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `MemcardInit` | Clears the memory card work and opens a card socket for each port |
+| `MemcardInit` | MemcardInit: gets the memory card slots ready when the game starts |
 
 ### [save_data.c](save_data.c)
 
 | Function | What it does |
 |---|---|
-| `BcdToDec` | Binary-coded decimal to a number |
-| `pack_card_timestamp` | The console's clock (BCD) as a save stamp: weekday, second, minute, hour, day, month, year |
-| `fill_save_header` | Copies the options and the autosave switch into the save image's header |
-| `reset_save_image` | Clears the first 64 KB of the save image's sections and copies the game records to their start |
-| `write_suspended_game_to_save` | Copies the suspended game, and whether there is one, into the save image |
-| `write_update_patch_to_save` | Copies the update patch and its header into the save image |
-| `build_save_image` | Builds the save image in buf1 (time stamp, options, game records, suspended game, update patch) and scrambles it |
-| `read_options_from_save` | Puts the saved options back and applies them, with the autosave switch and whether there is a suspended game |
-| `read_game_records_from_save` | Puts the saved game records back |
-| `read_suspended_game_from_save` | Puts the saved suspended game back |
-| `read_update_patch_from_save` | Puts the saved update patch and its header back |
-| `unscramble_and_read_save_image` | Unscrambles the save image in buf2 and puts each of its sections back; -1 when it is not a good save |
-| `clear_suspended_game_from_menus` | Clears the suspended game when the save screen was opened from the boot check or the title menus (modes 0 and 1); the other modes keep it |
-| `scramble_save_image` | Scrambles the save image: header (magic 0x6756, key, sum of the plain halfwords), then each halfword xored with a key that steps through key \* 0xB0 mod 0xFF53 |
-| `unscramble_save_image` | Unscrambles the save image: 0 good, -1 not a save, -2 the sum is wrong |
+| `BcdToDec` | Turns a number the console's clock gives in BCD (each half of the byte is one decimal digit: 0x59 is 59) into a plain number |
+| `pack_card_timestamp` | Writes when the save is made into its heading: the console's clock (or, when the clock cannot be read, the time the card was opened), turned to local time: ... |
+| `fill_save_header` | Copies the options (16 bytes) and the autosave switch into the save's heading; the suspended game marker is cleared until write_suspended_game_to_save sets it |
+| `reset_save_image` | Clears the first 64 KB (65,536 bytes) of the save's sections and copies the game records (16,948 bytes) to their start |
+| `write_suspended_game_to_save` | Copies the suspended game (28,672 bytes), the start-up details that go with it (48 bytes) and whether there is one into the save |
+| `write_update_patch_to_save` | Copies the update patch (32 KB) and its heading (64 bytes) into the save |
+| `build_save_image` | Builds the whole save in buf1: the time it was saved, the options, the game records, the suspended game and the update patch, then scrambles it with its check ... |
+| `read_options_from_save` | Puts the saved options back and applies them, with the autosave switch and whether the save has a suspended game |
+| `read_game_records_from_save` | Puts the saved game records (16,948 bytes) back |
+| `read_suspended_game_from_save` | Puts the saved suspended game and its start-up details back, and marks whether one was loaded |
+| `read_update_patch_from_save` | Puts the saved update patch and its heading back |
+| `unscramble_and_read_save_image` | Reads a save loaded into buf2: unscrambles it and checks its check sum, then puts each section back (options, game records, suspended game, update patch) |
+| `clear_suspended_game_from_menus` | Throws the suspended game away when the save screen was opened from the start-up card check or the title menus (modes 0 and 1); from the other screens (modes 2 ... |
+| `scramble_save_image` | Scrambles the save so it cannot be read or changed by hand: writes the heading (the mark 0x6756, the key, the check sum of the plain contents), then changes ... |
+| `unscramble_save_image` | Undoes scramble_save_image and checks the result |
 
 ### [save_screens.c](save_screens.c)
 
 | Function | What it does |
 |---|---|
 | `Card_SetUpScreenF2` | Clears the card work area in the load buffer, lays out its sub-buffers and places the screen's text |
-| `Card_SetUpScreen` | Clears the card work area in the load buffer, lays out its sub-buffers and places the screen's text |
-| `SaveScreen_Overwrite` | Saves over what is on the card: takes the card's extra sections over first, asks before writing or formatting |
-| `SaveScreen_LoadTakeOver` | Loads the save from the card and, after asking, takes its extra sections over |
+| `Card_SetUpScreen` | Opens a memory card screen (File 1): clears the card screens' work (in a part of the work memory that depends on whether a game is running), splits it into its ... |
+| `SaveScreen_Overwrite` | File 2's save that writes over what is on the card |
+| `SaveScreen_LoadTakeOver` | File 2's load that takes over the card's extra sections: it reads the save from the card and, after asking, takes its extra sections into the game |
 | `SaveScreen_RunF2` | File 2's save screen runner, once a frame: first picks the screen for the work's mode (0 to 5) and kind and shows the card message and the yes/no choice, then ... |
-| `SaveScreen_Run` | File 1's save screen runner, once a frame: first picks the screen for the work's mode (0 to 4) and kind, then runs it; returns 0 when the screen ends |
-| `SaveScreen_CheckMemoryCard` | Save-data screen, mode 0 (boot): check the memory card in slot 1 |
-| `SaveScreen_Loading` | Screen 3: loading: reads the save, asks, loads it and takes it in |
-| `SaveScreen_LoadAndRewrite` | File 1's screen 7: checks the card and loads the save |
-| `SaveScreen_LoadFromSelect` | File 1's screen 6: loads the save from the select screen |
+| `SaveScreen_Run` | File 1's memory card screens, once a frame |
+| `SaveScreen_CheckMemoryCard` | The memory card check when the game starts (screen 1): it looks at the card in slot 1 and, when a save is there, loads it ("loaded" shows for 60 frames) |
+| `SaveScreen_Loading` | Screen 3 (both games), loading: checks the card, asks before loading, loads the save and takes it into the game (restore_loaded_save) |
+| `SaveScreen_LoadAndRewrite` | File 1's screen 7, from the select screen's suspended game question: checks the card and loads the save |
+| `SaveScreen_LoadFromSelect` | File 1's screen 6: the select screen's load |
 | `decide_button_pressed` | 1 when the decide button (0x20) is pressed: the menu buttons in mode 3, otherwise the work's own |
-| `func_001C4810` | File 2's screen 2, saving (case 2 of SaveScreen_RunF2; File 1's is SaveScreen_Saving): checks the card, asks, formats as needed, writes and signs the save ... |
-| `SaveScreen_LoadFlags` | Loads the flag block from the card and takes its flag sets over |
-| `SaveScreen_Rewrite` | Loads the save block from the card, asks, and writes it back |
+| `SaveScreen_SavingF2` | File 2's screen 2, saving (case 2 of SaveScreen_RunF2; File 1's is SaveScreen_Saving) |
+| `SaveScreen_LoadFlags` | File 2: loads the flag block from the card and takes its flag sets into the game |
+| `SaveScreen_Rewrite` | File 2: loads the save block from the card, asks, and writes it back |
 | `draw_card_screen_message` | File 2's form of draw_card_message, for the card screen on show: it also takes the %t mark, and draws every line of the text that follows |
 | `draw_save_summary_panel` | Draws the panel about the save being asked about: who, what it holds, three comment lines and the play time |
 | `SaveScreen_AskQuitUnsaved` | File 1's screen 8: asks whether to leave without saving |
@@ -120,9 +120,9 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `SaveScreen_CheckedSave` | File 2's screen 5 (its screen runner is SaveScreen_RunF2): saving: checks the card, asks before writing or formatting, then writes the save |
-| `SaveScreen_Saving` | File 1's screen 2: saving: checks for a save to replace, asks, formats or deletes as needed, and writes |
-| `SaveScreen_ConfirmedSave` | File 1's screen 5: saving with the player's confirmation: checks the card, asks one of three questions, then formats and writes |
-| `SaveScreen_AutomaticSave` | File 1's screen 4: the automatic save: reads the save first, then writes it back; failures turn it off |
+| `SaveScreen_CheckedSave` | File 2's saving screen (screen 5; its runner is SaveScreen_RunF2): checks the memory card, asks before making a new save or formatting the card, then writes ... |
+| `SaveScreen_Saving` | SaveScreen_Saving: the "save your game" screen, one frame at a time |
+| `SaveScreen_ConfirmedSave` | File 1's screen 5: the save the game makes when the player turns the automatic save on |
+| `SaveScreen_AutomaticSave` | File 1's screen 4: the automatic save, made without asking when it is on |
 
 Made by `tools/signs.py`.

@@ -70,7 +70,7 @@ s32 Switch_GetStatus();
 void Zombie_SubstepTryDoor(ActorF2 *o);
 void Zombie_ChooseWanderStep(ActorF2 *o);
 void Scissortail_StepComeOut(ActorF2 *o);
-void Scissortail_PickStepVariantF2(ActorF2 *o);
+void Scissortail_PickStepVariantF2();
 void Thanatos_StepBreakIn(ActorF2 *o);
 void Caterpillar_StepWatchForPrey(ActorF2 *o);
 s32 Enemy18_PlaceOnTarget(ActorF2 *o);

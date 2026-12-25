@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_clnt.c).
    ssl2_set_certificate: decodes and verifies the server's certificate and stores it in a new certificate set on the
    session.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/s2_clnt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -74,9 +74,10 @@
 #endif
 #line 799 /* the line number is part of the binary */
 
-/* loads in the certificate from the server
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* SSL 2: takes in the certificate the server sent: unpacks it, checks it against the trusted store, and keeps it
+   (and its public key) for the session. Out: 1 when accepted; 0 or less with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_clnt.c ssl2_set_certificate
 #line 952
 

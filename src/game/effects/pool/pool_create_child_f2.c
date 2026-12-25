@@ -1,7 +1,8 @@
 // cc: mwcps2-3.0b52-030722 -O3 -str readonly
 /* FILE 2 ONLY | game > effects > pool > pool_create_child_f2.c */
-/* The pool of effects (File 2): File 2's own function that starts an effect; it drops an effect whose id has no
-   definition. */
+/* The effect pool (File 2): making a new effect, and placing its parts each frame from their animation tracks.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -27,9 +28,13 @@ void Effect_FindDefinition(s32 unused, void **out, s32 n);
 void Effect_InitParts(Obj250L *p, EffectDef *def, EffectPartDef *parts, s32 mask);
 extern u8 Effect_DrawQueuedPart[];
 
-/* Creates a effect for a child effect with its own offset and an optional parent matrix; a resource without a
-   track header is dropped again.
-   File 2 only. */
+/* Makes a new effect: takes a slot for effect id from the pool, picks its variant, finds its definition, and sets
+   its update, its draw, its offset ofs, its flags (plus 0x2000 and 0x8000) and, when m is given, a copy of the
+   matrix it follows; then sets up its parts (mask picks which). Returns the effect, or NULL when no slot is free or
+   the variant has no definition (0xFF or more). Most effect starters call it (Effect_SpawnSurfaceEffect and others).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 Obj250L *Effect_Spawn(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update) {
     void *def[2];
     Obj250L *p;
@@ -57,9 +62,13 @@ Obj250L *Effect_Spawn(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 fla
     return p;
 }
 
-/* Samples one child part's scale, translation and angles from the effect's scene track and places them in the part's
-   transform (File 2 turns the translation in place); returns 1, or 0 when there is no part or no track id.
-   File 2 only. */
+/* Places one part of an effect for this frame: reads the part's size, angles and position from track id of the
+   effect's animation, fades its channels, turns the position by the matrix the effect follows (and by the camera's
+   for a part with flag 0x80000), and adds the effect's offset. Returns 1 when it placed the part, 0 when there is no
+   part or id is 0. The effect updates call it each frame for every part.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Effect_SamplePartPose(Obj250L *e, void *part, s32 id) {
     ChildXform *p = part;
     SampledXform x;
@@ -96,9 +105,14 @@ s32 Effect_SamplePartPose(Obj250L *e, void *part, s32 id) {
 }
 
 
-/* Samples a child part's tracks and applies the parent effect's offset, scale, angle and camera-offset flags (File 2
-   scales the translation too, before turning it in place).
-   File 2 only. */
+/* Places one part of an effect for this frame, like Effect_SamplePartPose, with the effect's flags deciding the
+   extras: 8 full colour, 0x100 channel 11's fade, else the normal fade; 1 adds a second offset; 4 scales position
+   and size by the effect's size words; 2 adds the effect's own angles; 0x20 moves the part toward the camera.
+   Returns 1 when it placed the part, 0 when there is no part or id is 0. The falling and simple effect updates call
+   it each frame for every part.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags) {
     SampledXform x;
     PieceTrackSetA *a;

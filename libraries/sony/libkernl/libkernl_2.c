@@ -4,9 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define _sceSDC _sceIDC
 #include "sdk/common_12.h"
 #include "sdk/newlib_stat_2.h"
 #include "sdk/sdk_libgcc_3.h"
@@ -18,31 +18,30 @@ extern s32 DIntr(void);
 
 extern s32 EIntr(void);
 
-extern void _sceSDC(void *start, void *end);
+extern void _sceIDC(void *start, void *end);
 
-// src: SMT3 src/smt3/sdk/libkernl.c SyncDCache
-void SyncDCache(void *start, void *end) __asm__("InvalidDCache");
-
-/* Writes a range of the processor's data cache out to real memory, so that hardware reading the memory directly sees
-   the latest values. Interrupts are held off while it runs.
+/* Throws away the processor's fast copy of a stretch of memory (its cache), so that its next reads fetch real memory:
+   needed after other hardware, such as the second processor, has written there directly. In: `start`, `end`, the
+   stretch.
    Games: Both games.
    Versions: Japanese. */
-void SyncDCache(void *start, void *end)  {
+// src: SMT3 src/smt3/sdk/libkernl.c SyncDCache (the same bytes as this function, under the donor's name)
+void InvalidDCache(void *start, void *end)  {
     u32 status;
 
+    /* Hold off interruptions while it runs, if they were on. */
     EE_READ_STATUS(status);
     status &= EE_STATUS_EIE;
     if (status != 0) {
         DIntr();
     }
-    _sceSDC(EE_ADDR_PTR(EE_ADDR(start) & ~63U),
+    /* Round both ends to the cache's 64-byte lines and let _sceIDC do the work. */
+    _sceIDC(EE_ADDR_PTR(EE_ADDR(start) & ~63U),
              EE_ADDR_PTR(EE_ADDR(end) & ~63U));
     if (status != 0) {
         EIntr();
     }
 }
-
-extern void _sceIDC(void *start, void *end);
 
 void InvalidDCache(void *start, void *end);
 

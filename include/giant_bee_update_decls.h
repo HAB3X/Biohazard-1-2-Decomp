@@ -11,6 +11,7 @@
 extern u16 gOptionsScenario[];
 extern u16 gOptionsRoom[];
 extern f32 D_0047092C[];
+extern void (*gGiantBeeActionsF2[])(Thing *t);
 #endif
 
 #endif

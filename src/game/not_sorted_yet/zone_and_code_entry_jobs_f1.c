@@ -1,6 +1,8 @@
 /* FILE 1 ONLY | game > not sorted yet > zone_and_code_entry_jobs_f1.c */
-/* GAME.BIN (File 1): a job that runs a zone for our player, the code entry's cell writer (its menus are in
-   code_entry_menus_f1.c), what touching a door or pick-up does, and a job that gives a player an event. */
+/* File 1's jobs of Below Freezing Point that run a zone for our player and give a player an event, and the code
+   entry's cell writer (its menus are in code_entry_menus_f1.c).
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -22,8 +24,11 @@ void Zone_RunKindCallback(u8 *proxy);
 void Job_Clear(void *j);
 
 /* Hands the kind-1 zone with id 0 to this machine's player (stores the player in it), runs the zone's function and
-   ends the job.
-   File 1 only. */
+   ends the job. The raw address 0x48BF7D it reads is gGamePlayerNo (our player's number). It is row 13 of
+   D_006D65A0, the job table of Below Freezing Point (scenario 35); it runs every frame while the job lives.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_RunKind1ZoneForLocalPlayer(void *job) {
     PlayerBytes v = D_0023A878;
     u8 *proxy;
@@ -48,7 +53,8 @@ extern u8 D_0023A860[2];
 extern u8 D_0023A864[2];
 
 /* The two-byte character code step places after the pair's first one.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline u16 DigitCode(const u8 *pair, u8 step) {
     u16 hi = pair[0] << 8;
     u16 code = hi | pair[1];
@@ -56,14 +62,17 @@ static inline u16 DigitCode(const u8 *pair, u8 step) {
     return code + step;
 }
 
-/* match: built as -O4,s */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: built as -O4,s */
 #pragma push
 #pragma optimization_level 4
 #pragma optimize_for_size on
 
 /* Fills the four cells of the code line: the selected one in the highlight style, each with the glyph code of its
-   digit (digits from 10 up use the second table).
-   File 1 only. */
+   digit (digits from 10 up use the second table). The code entry menus (tick_four_alphanumeric_code_menu and the
+   others in code_entry_menus_f1.c) call it every frame.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void CodeEntry_WriteCellsWithLetters(CodeEntry *e) {
     s32 i;
     CodeLine *line = D_0070E2A4[0];
@@ -91,11 +100,17 @@ void CodeEntry_WriteCellsWithLetters(CodeEntry *e) {
 #include "zone_and_code_entry_jobs_f1_decls.h"
 
 s32 Char_IsOutOfGame(DrawObjFull *p, s32 a);
-/* A job that decides which player an event belongs to and sets the event and player flags for that player; then, if
-   another player is still in the game in room 20, it sets that player's flags. With first argument 0x18 player 0
-   gets the event 3 times in 4 and nobody otherwise; with others the first of players 1 and 2 who is in the game and
-   in one of five rooms gets it. Ends at once when event flag 47 is set.
-   File 1 only. */
+/* Decides which player an event belongs to and sets its flags: with first argument 0x18, player 0 gets it 3 times in
+   4 (event flag args[3], player flags args[4] and 0x85, and flag bank 3's bit args[2]) and nobody otherwise; with
+   any other, the first of players 1 and 2 who is still in the game and in one of the five rooms of D_0023A880 gets
+   it (event flag args[3] with its owner, player flags args[4] and 0x85 plus the player). Then, if another player is
+   still in the game in room 0x14, it sets player flags 0x8B and 0x88 plus that player's character (and 0x54 when the
+   owner is not player 0) and takes the owner's args[4] flag back. It ends at once when event flag 0x4F is set (flag
+   bank 6, word 2, bit 0x8000). It is row 19 of D_006D65A0, the job table of Below Freezing Point (scenario 35); it
+   runs every frame while the job lives.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_GiveEventToPlayer(Job *j) {
     s32 who = 0;
     s32 i;

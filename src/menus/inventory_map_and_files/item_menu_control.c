@@ -1,9 +1,15 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | menus > inventory map and files > item_menu_control.c */
-/* GAME.BIN: the controls of the item page of the in-game menu: the carried items and the bag of a character, and the
-   item box. */
+/* GAME.BIN: the buttons of the item page of the in-game menu: moving over the items a character carries and over their
+   bag (the extra items some characters hold, such as Cindy's and Yoko's), and the box of actions that opens on an item
+   (use, combine, hand over, swap, store and the rest). Words: a "cell" is one square of the item grid; a "part" is the
+   half of the page the cursor is in (the carried items or the bag); the buttons are read from gMenu and named in
+   ctrl_bits.h (CTRL_CONFIRM, CTRL_MENU_CANCEL, the CTRL_MENU_ directions and page buttons, CTRL_MENU_CLOSE).
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
+#include "ctrl_bits.h"
 #include "ver.h"
 #include "options.h"
 #include "object.h"
@@ -44,17 +50,23 @@ enum {
     gUiScreen->step = BOXSTEP_AGAIN;                                            \
     place_inventory_cursor((menu)->boxRow, &(menu)->boxRow, gUiScreen->sel, 0, 0)
 
-/* Ends the inventory screen's selection mode.
-   Both games. */
+/* Ends the picking of an item on the item screen.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 static void end_item_selection(void) {
     gItemSelecting[0] = 0;
 }
 
-/* Returns the index of the first empty slot of one group in an actor's extra item bytes, or -1 when the group is
-   full: groups 0 to 2 have three slots each (from 1, 10 and 19), group 3 is the single slot 28.
-   Both games. */
-/* match: the group number arrives in the second parameter, which then walks the slots, as in the original; the
-   original's default path would read the number as an address. */
+/* Finds the first empty slot of one group of a character's extra items (their bag). Groups 0 to 2 have three slots each
+   (from 1, 10 and 19); group 3 is the single slot 28. Out: the slot, or -1 when the group is full.
+   Name: worked out from what it does.
+
+   match: the group number arrives in the second parameter, which then walks the slots, as in the original; the
+   original's default path would read the number as an address.
+
+   Games: Both games.
+   Versions: Japanese. */
 static s32 find_free_extra_item_slot(DrawObjFull *o, u8 *group) {
     u8 *slots;
     s32 i;
@@ -86,14 +98,22 @@ static s32 find_free_extra_item_slot(DrawObjFull *o, u8 *group) {
     return -1;
 }
 
-/* Runs the item box, a frame: a bag's items with the actions for each (gItemActionLists), and the carried items one is
-   combined with, swapped with, stored from or moved to. `cell` is the cell the cursor is on. Returns 1 while the box
-   stays, 0 when it is to close.
-   Both games. */
-/* match: the gotos join the ends of the steps where the game joins them. */
+/* Runs the box of actions on an item for one frame, while it is open on the item page: the list of what can be done
+   with the item (gItemActionLists), and then, for some actions, picking the other item (to combine with, swap with,
+   store into Alyssa's bag or move). In: cell, the cell the cursor is on. Out: 1 while the box stays open, 0 when it is
+   to close.
+     Step map (gUiScreen->step): START opens the list; ACTION moves over it and runs the chosen action; COMBINE, SWAP,
+     STORE and MOVE pick the other item; HAND_OVER and USE wait for the action to end; MESSAGE waits for cancel; CONFIRM
+     asks a question; AGAIN goes back to the list.
+   Name: worked out from what it does.
+
+   match: the gotos join the ends of the steps where the game joins them.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 ItemMenu_RunBox(InvCell *cell) {
     u8 what;
-    UiScreen *menu;
+    Menu *menu;
     DrawObjFull *c;
     u8 *list;
     InvCell *mineCell;
@@ -116,37 +136,41 @@ s32 ItemMenu_RunBox(InvCell *cell) {
     c = &gPlayers[gUiScreen->sel];
     switch (gUiScreen->step) {
     case BOXSTEP_START:
+        /* START: open the list on its first action (the fourth on an empty bag row). */
         gUiScreen->step++;
-        gUiScreen->unk303C = 0;
+        gUiScreen->actionRow = 0;
         if (IS_ON_EMPTY_ROW(c, menu)) {
-            gUiScreen->unk303C = 3;
+            gUiScreen->actionRow = 3;
         }
-        gItemChoice[0] = gUiScreen->unk303C;
+        gItemChoice[0] = gUiScreen->actionRow;
         break;
     case BOXSTEP_ACTION:
+        /* ACTION: count the actions, move up and down the list. */
         n = 0;
         list = gItemActionLists[gItemPopupKind[0]];
         for (p = list; *p != 0xFF; p++) {
             n++;
         }
-        what = list[(s32)gUiScreen->unk303C];
+        what = list[(s32)gUiScreen->actionRow];
         if (IS_ON_EMPTY_ROW(c, menu)) {
-            gUiScreen->unk303C = 3;
+            gUiScreen->actionRow = 3;
         } else {
-            if ((menu->repeat & 2) && (s32)gUiScreen->unk303C < n - 1) {
-                gUiScreen->unk303C++;
+            if ((menu->repeat & 2) && (s32)gUiScreen->actionRow < n - 1) {
+                gUiScreen->actionRow++;
                 request_bank_zero_sound_event_two();
                 return 1;
             }
-            if ((menu->repeat & 1) && (s32)gUiScreen->unk303C > 0) {
-                gUiScreen->unk303C--;
+            if ((menu->repeat & 1) && (s32)gUiScreen->actionRow > 0) {
+                gUiScreen->actionRow--;
                 request_bank_zero_sound_event_two();
                 return 1;
             }
         }
-        gItemChoice[0] = gUiScreen->unk303C;
+        gItemChoice[0] = gUiScreen->actionRow;
         ran = 0;
-        if (menu->pad & 0x20) {
+        /* Confirm: refuse an empty cell (except swap and store); David's combine moves the item instead; else run the
+           action and go to its step. */
+        if (menu->pressed & CTRL_CONFIRM) {
             gItemCursor.unk5 = 0;
             if (cell->present == 0 && what != 8 && what != 10) {
                 request_bank_zero_sound_event_three();
@@ -180,6 +204,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
                 request_bank_zero_sound_event_four();
             }
             gUiScreen->unk3044 = 2;
+            /* By the action chosen. */
             switch (what) {
             case 0:
             case 1:
@@ -210,6 +235,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
                 }
                 break;
             case 5:
+                /* Action 5: show the item's model for 120 frames. */
                 gUiScreen->unk3046 = 120;
                 gItemModelShown[0] = 1;
                 break;
@@ -224,6 +250,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
                 menu->boxItem = 0;
                 break;
             case 9:
+                /* Action 9: run the bag's action on the row and close. */
                 clear_item_message();
                 gItemCursor.unk5 = 0;
                 gItemCursor.target = 1;
@@ -240,10 +267,11 @@ s32 ItemMenu_RunBox(InvCell *cell) {
                 break;
             }
         }
-        if (menu->pad & 0x10) {
+        /* Cancel: back to the item cells, the box closes. */
+        if (menu->pressed & CTRL_MENU_CANCEL) {
             clear_item_message();
             gUiScreen->unk3046 = 0;
-            if (gMenu.sel == 14) {
+            if (gMenu.listKind == 14) {
                 gBoxPickEnded[0] = 1;
             }
             menu->partStep--;
@@ -255,6 +283,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
         }
         break;
     case BOXSTEP_COMBINE:
+        /* COMBINE: the cursor picks the item to combine with; confirm combines, cancel goes back. */
         if (move_bounded_byte_cursor(menu, &gUiScreen->slot, gUiScreen->itemCursor[gUiScreen->sel]) == 1) {
             request_bank_zero_sound_event_two();
         }
@@ -264,13 +293,13 @@ s32 ItemMenu_RunBox(InvCell *cell) {
         } else {
             gItemCellB[0] = &gUiScreen->items[gUiScreen->sel][gUiScreen->slot];
         }
-        if (menu->pad & 0x10) {
+        if (menu->pressed & CTRL_MENU_CANCEL) {
             gUiScreen->step = BOXSTEP_ACTION;
             gItemMessageShown[0] = 0;
             request_bank_zero_sound_event_one();
             break;
         }
-        if (cell->present != 0 && (menu->pad & 0x20)) {
+        if (cell->present != 0 && (menu->pressed & CTRL_CONFIRM)) {
             gItemCursor.unk5 = 0;
             if (c->character == CHARACTER_CINDY) {
                 gItemCursor.target = BAG_ROW(gUiScreen->slot);
@@ -312,6 +341,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
         }
         break;
     case BOXSTEP_HAND_OVER:
+        /* HAND_OVER: show the help text until the character's hand-over action ends, then close. */
         if (c->act[0] != 1 || c->act[1] == 0x25) {
             gUiScreen->step = BOXSTEP_ACTION;
             gUiScreen->unk3044 = 0;
@@ -321,6 +351,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
         draw_text_at_cursor(get_inventory_action_help_text_unchecked(14));
         break;
     case BOXSTEP_USE:
+        /* USE: show the help text until the use action is done, then close. */
         if (run_item_action_handler(3, c, &c->extraItems[gUiScreen->unk306B])) {
             gUiScreen->step = BOXSTEP_ACTION;
             goto close;
@@ -328,55 +359,59 @@ s32 ItemMenu_RunBox(InvCell *cell) {
         draw_text_at_cursor(get_inventory_action_help_text_unchecked(15));
         break;
     case BOXSTEP_MESSAGE:
-        if (menu->pad & 0x10) {
+        /* MESSAGE: a message shows until cancel. */
+        if (menu->pressed & CTRL_MENU_CANCEL) {
             gUiScreen->step = BOXSTEP_ACTION;
             request_bank_zero_sound_event_one();
         }
         break;
     case BOXSTEP_CONFIRM:
+        /* CONFIRM: a yes/no question; confirm acts on the answer, cancel goes back. */
         if (gUiScreen->unk303F == 11) {
-            if ((menu->repeat & 1) && gUiScreen->unk303D == 1) {
-                gUiScreen->unk303D = 0;
+            if ((menu->repeat & 1) && gUiScreen->questionCursor == 1) {
+                gUiScreen->questionCursor = 0;
                 request_bank_zero_sound_event_two();
                 return 1;
             }
-            if ((menu->repeat & 2) && gUiScreen->unk303D == 0) {
-                gUiScreen->unk303D = 1;
+            if ((menu->repeat & 2) && gUiScreen->questionCursor == 0) {
+                gUiScreen->questionCursor = 1;
                 request_bank_zero_sound_event_two();
                 return 1;
             }
         }
-        if (menu->pad & 0x20) {
+        if (menu->pressed & CTRL_CONFIRM) {
             if (gUiScreen->unk303F == 11) {
                 gItemCursor.unk5 = 0;
-                gItemCursor.target = gUiScreen->unk303D;
+                gItemCursor.target = gUiScreen->questionCursor;
                 run_item_action_handler(2, c, &c->extraItems[gUiScreen->unk3071 + 1]);
             } else {
                 run_item_action_handler(2, c, &c->items[gItemCursor.item]);
             }
             request_bank_zero_sound_event_zero();
             gUiScreen->unk3048 = 1;
-            if (gUiScreen->unk303D == 0) {
+            if (gUiScreen->questionCursor == 0) {
                 gUiScreen->step++;
             }
             gItemCursor.depth = 1;
-        } else if (menu->pad & 0x10) {
+        } else if (menu->pressed & CTRL_MENU_CANCEL) {
             request_bank_zero_sound_event_one();
             gUiScreen->step++;
             gItemCursor.depth = 1;
         }
         break;
     case BOXSTEP_AGAIN:
+        /* AGAIN: back to the list. */
         gItemPopupOpen[0] = 1;
         gUiScreen->step = BOXSTEP_ACTION;
         break;
     case BOXSTEP_SWAP:
+        /* SWAP: the cursor picks the item to swap with. */
         end_item_selection();
         move_item_cursor(menu, gUiScreen->itemCursor[gUiScreen->sel], &menu->boxItem);
         place_inventory_cursor(menu->boxItem, &menu->boxItem, gUiScreen->sel, 0, 0);
         gItemCellA[0] = &gUiScreen->items[gUiScreen->sel][menu->boxItem];
         gItemCellB[0] = &gUiScreen->storage[menu->boxRow + 1];
-        if (menu->pad & 0x20) {
+        if (menu->pressed & CTRL_CONFIRM) {
             mine = c->items[menu->boxItem];
             other = c->extraItems[menu->boxRow + 1];
             if (mine != 0 && mine == c->handItem) {
@@ -401,7 +436,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
             gUiScreen->unk306E = 0;
             return 1;
         }
-        if (menu->pad & 0x10) {
+        if (menu->pressed & CTRL_MENU_CANCEL) {
             request_bank_zero_sound_event_one();
         back:
             start_item_selection();
@@ -414,10 +449,11 @@ s32 ItemMenu_RunBox(InvCell *cell) {
         }
         break;
     case BOXSTEP_STORE:
+        /* STORE: the cursor picks the item to put into Alyssa's bag (items 300 to 302 are handled apart). */
         end_item_selection();
         move_item_cursor(menu, gUiScreen->itemCursor[gUiScreen->sel], &menu->boxItem);
         place_inventory_cursor(menu->boxItem, &menu->boxItem, gUiScreen->sel, 0, 0);
-        if (menu->pad & 0x20) {
+        if (menu->pressed & CTRL_CONFIRM) {
             mine = c->items[menu->boxItem];
             if (mine == 0) {
                 other = c->extraItems[BAG_ROW(menu->boxRow)];
@@ -482,12 +518,13 @@ s32 ItemMenu_RunBox(InvCell *cell) {
                 return 1;
             }
         }
-        if (menu->pad & 0x10) {
+        if (menu->pressed & CTRL_MENU_CANCEL) {
             BACK_TO_ROWS(menu);
             request_bank_zero_sound_event_one();
         }
         break;
     case BOXSTEP_MOVE:
+        /* MOVE: the cursor picks where to move the item (David). */
         end_item_selection();
         gBoxPickEnded[0] = 0;
         if (move_bounded_byte_cursor(menu, &gUiScreen->slot, gUiScreen->itemCursor[gUiScreen->sel]) == 1) {
@@ -496,7 +533,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
         place_inventory_cursor(gUiScreen->slot, &gUiScreen->slot, gUiScreen->sel, 0, 1);
         gItemCellA[0] = &gUiScreen->items[gUiScreen->sel][gUiScreen->slot];
         gItemCellB[0] = &gUiScreen->storage[menu->boxRow + 1];
-        if (menu->pad & 0x20) {
+        if (menu->pressed & CTRL_CONFIRM) {
             gItemCursor.target = gUiScreen->slot;
             run_item_action_handler(4, c, &c->extraItems[menu->boxRow + 1]);
             gItemMessageShown[0] = 0;
@@ -505,7 +542,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
             gItemCellA[0] = &gUiScreen->storage[0];
             goto done;
         }
-        if (menu->pad & 0x10) {
+        if (menu->pressed & CTRL_MENU_CANCEL) {
             request_bank_zero_sound_event_one();
             gItemMessageShown[0] = 0;
             gBoxTargetRow[0] = 0;
@@ -516,10 +553,11 @@ s32 ItemMenu_RunBox(InvCell *cell) {
         break;
     }
     return 1;
+/* The box closes. */
 close:
     gItemMessageShown[0] = 0;
     clear_item_message();
-    gUiScreen->part = 0;
+    gUiScreen->unk1 = 0;
     gUiScreen->unk3046 = 0;
     return 0;
 }
@@ -555,14 +593,14 @@ enum {
 
 /* Goes to the page before or after when one of the shoulder buttons asks for it; leaves the function.
    Both games. */
-#define CHANGE_PAGE()          \
-    if (menu->pad & 0x400) {   \
-        menu->changePage = 1;  \
-        return;                \
-    }                          \
-    if (menu->pad & 0x800) {   \
-        menu->changePage = 2;  \
-        return;                \
+#define CHANGE_PAGE()                            \
+    if (menu->pressed & CTRL_MENU_NEXT_PAGE) {   \
+        menu->changePage = 1;                    \
+        return;                                  \
+    }                                            \
+    if (menu->pressed & CTRL_MENU_PREV_PAGE) {   \
+        menu->changePage = 2;                    \
+        return;                                  \
     }
 
 /* Opens the list of actions of the chosen item.
@@ -586,9 +624,10 @@ enum {
     gItemCellA[0] = &gUiScreen->storage[gItemRequestRow[0] + 1];            \
     start_item_selection()
 
-/* Keeps the inventory screen's owner on the selected player, unless the current owner is still one of its four
-   listed players.
-   Both games. */
+/* Keeps the item screen on the player picked, unless the character shown is still one of its four listed players.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 static void reset_selected_player_if_unlisted(void) {
     u8 sel;
     s32 i;
@@ -608,19 +647,29 @@ static void reset_selected_player_if_unlisted(void) {
     }
 }
 
-/* Whether what is in a cell takes the next one as well.
-   Both games. */
+/* Says whether an item is a wide one, drawn across two cells side by side: the top bit (0x80) of a cell's first byte
+   (present). Out: not 0 for a wide item, 0 for an ordinary one.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 static inline s32 takes_two_cells(u8 present) {
     return present & 0x80;
 }
 
-/* Runs the item page of the in-game menu, a frame: the cursor over the carried items and over the bag, and the actions
-   of the item chosen.
+/* Runs the item page of the in-game menu for one frame: the cursor over the carried items and over the bag, and the box
+   of actions of the item chosen (ItemMenu_RunBox).
+     Step map (gMenu.part, then gMenu.partStep): START picks where the cursor starts; ITEMS: CURSOR moves over the
+     carried items, ITEM has the box open, ROWS has an item picked up; BAG: CURSOR moves over the bag, ITEM has the box
+     open, ROWS moves over the bag's cells, ROW_ITEM has a cell's box open.
+   Name: worked out from what it does.
+
    match: the count goes up before the cell is found, and most ends of a step leave the function at once.
-   Both games. */
+
+   Games: Both games.
+   Versions: Japanese. */
 void ItemMenu_Run(void) {
     s32 last;
-    UiScreen *menu;
+    Menu *menu;
     s32 before;
     DrawObjFull *owner;
     InvCell *cell;
@@ -640,6 +689,8 @@ void ItemMenu_Run(void) {
     menu = &gMenu;
     switch (gMenu.part) {
     case PART_START:
+        /* START: clear the page's state and put the cursor on the carried items (picking one up at once when the
+           character's motion kind is 9). */
         memset(gItemSelection, 0, 0x5C);
         memset(gUiScreen, 0, 0x3138);
         gUiScreen->sel = gGamePlayerNo[0];
@@ -686,6 +737,7 @@ void ItemMenu_Run(void) {
         end_item_selection();
         return;
     case PART_ITEMS:
+        /* ITEMS: the carried items. */
         gItemPagePart[0] = 0;
         register_menu_draw();
         shown = gUiScreen->sel;
@@ -704,14 +756,15 @@ void ItemMenu_Run(void) {
         }
         switch (menu->partStep) {
         case PARTSTEP_CURSOR:
-            if (menu->pad & 0x8010) {
+            /* The cursor moves over the items; confirm opens the box; across the edge goes to the bag. */
+            if (menu->pressed & (CTRL_MENU_CLOSE | CTRL_MENU_CANCEL)) {
                 close_status_menu();
                 return;
             }
             CHANGE_PAGE();
             before = gItemCursor.item;
             move_item_cursor(menu, gUiScreen->itemCursor[gUiScreen->sel], &gItemCursor.item);
-            if ((menu->pad & 2) && before == gItemCursor.item && gUiScreen->sel == gGamePlayerNo[0]) {
+            if ((menu->pressed & CTRL_MENU_DOWN) && before == gItemCursor.item && gUiScreen->sel == gGamePlayerNo[0]) {
                 menu->part = PART_BAG;
                 menu->partStep = PARTSTEP_CURSOR;
                 menu->boxRow = 0;
@@ -719,8 +772,8 @@ void ItemMenu_Run(void) {
                 request_bank_zero_sound_event_two();
                 return;
             }
-            if ((menu->pad & 0xC) && before == gItemCursor.item) {
-                next = find_next_listed_player(menu->pad);
+            if ((menu->pressed & (CTRL_MENU_LEFT | CTRL_MENU_RIGHT)) && before == gItemCursor.item) {
+                next = find_next_listed_player(menu->pressed);
                 if (next != -1 && next != gUiScreen->sel) {
                     gUiScreen->sel = next;
                     reset_item_screen_state();
@@ -730,7 +783,7 @@ void ItemMenu_Run(void) {
             place_inventory_cursor(gItemCursor.item, &menu->itemRow, gUiScreen->sel, 0, 0);
             CHOOSE_CARRIED();
             SHOW_CHOSEN_MODEL();
-            if (menu->pad & 0x20) {
+            if (menu->pressed & CTRL_CONFIRM) {
                 if (gUiScreen->sel != gGamePlayerNo[0]) {
                     if (gItemCellA[0]->present != 0) {
                         if (get_session_mode_byte() == 0) {
@@ -766,7 +819,7 @@ void ItemMenu_Run(void) {
                         return;
                     }
                 }
-            } else if ((menu->pad & 0x100) && gUiScreen->sel == gGamePlayerNo[0]) {
+            } else if ((menu->pressed & 0x100) && gUiScreen->sel == gGamePlayerNo[0]) {
                 if ((kind = ItemMenu_GetCellListKind(menu->itemRow, NULL)) != 0) {
                     if (ItemMenu_RowHasValue(kind, 6) && Char_ItemActionBlocked(c, 6) == 0) {
                         c->useItem = gItemCellA[0]->id;
@@ -791,6 +844,7 @@ void ItemMenu_Run(void) {
             }
             return;
         case PARTSTEP_ITEM:
+            /* The box is open on an item: run it; when it closes, back to the cursor. */
             CHOOSE_CARRIED();
             SHOW_CHOSEN_MODEL();
             present = cell->present;
@@ -803,24 +857,25 @@ void ItemMenu_Run(void) {
                        selected_cell_differs(present, id, content)) {
                 gItemMessageShown[0] = 0;
                 clear_item_message();
-                gUiScreen->part = 0;
+                gUiScreen->unk1 = 0;
                 gUiScreen->unk3046 = 0;
                 menu->partStep = PARTSTEP_CURSOR;
                 gItemPopupOpen[0] = 0;
             }
             break;
         case PARTSTEP_ROWS:
+            /* An item is picked up: move it, or put it down. */
             if (D_0048C014[0] < 2) {
                 last = gItemCursor.item;
                 if (last != 4) {
                     move_item_cursor(menu, gUiScreen->itemCursor[gUiScreen->sel], &gItemCursor.item);
-                    if ((menu->pad & 2) && c->character >= CHARACTER_YOKO && gItemCursor.item >= 2 &&
+                    if ((menu->pressed & CTRL_MENU_DOWN) && c->character >= CHARACTER_YOKO && gItemCursor.item >= 2 &&
                         last == gItemCursor.item) {
                         gItemCursor.item = 4;
                         request_bank_zero_sound_event_two();
                         return;
                     }
-                } else if (menu->pad & 1) {
+                } else if (menu->pressed & CTRL_MENU_UP) {
                     gItemCursor.item = last - 1;
                     request_bank_zero_sound_event_two();
                     return;
@@ -882,10 +937,10 @@ void ItemMenu_Run(void) {
                     }
                 }
             } else if (gUiScreen->canTake != 0 && D_00723F96[0] != 0) {
-                if ((menu->pad & 4) && menu->answer == 0) {
+                if ((menu->pressed & CTRL_MENU_LEFT) && menu->answer == 0) {
                     menu->answer = 1;
                     play_bank_sound_default(11, 0);
-                } else if ((menu->pad & 8) && menu->answer == 1) {
+                } else if ((menu->pressed & CTRL_MENU_RIGHT) && menu->answer == 1) {
                     menu->answer = 0;
                     play_bank_sound_default(11, 0);
                 }
@@ -895,6 +950,7 @@ void ItemMenu_Run(void) {
         }
         break;
     case PART_BAG:
+        /* BAG: the character's extra items. */
         gItemModelShown[0] = 0;
         gBoxPickEnded[0] = 1;
         ItemMenu_FillCells(gUiScreen->sel);
@@ -906,11 +962,11 @@ void ItemMenu_Run(void) {
             place_inventory_cursor(menu->boxRow, &menu->boxRow, gUiScreen->sel, 1, 0);
             gItemCellA[0] = &gUiScreen->storage[gItemRequestRow[0]];
             gUiScreen->unk306B = gItemRequestRow[0];
-            if (menu->pad & 0x8010) {
+            if (menu->pressed & (CTRL_MENU_CLOSE | CTRL_MENU_CANCEL)) {
                 close_status_menu();
                 return;
             }
-            if (menu->pad & 0x20) {
+            if (menu->pressed & CTRL_CONFIRM) {
                 if ((list = ItemMenu_GetCellListKind(menu->boxRow, (u8 *)1)) != 0) {
                     if (owner->character >= CHARACTER_DAVID) {
                         menu->partStep = PARTSTEP_ROWS;
@@ -932,13 +988,13 @@ void ItemMenu_Run(void) {
                     request_bank_zero_sound_event_three();
                 }
                 return;
-            } else if (menu->pad & 1) {
+            } else if (menu->pressed & CTRL_MENU_UP) {
                 menu->part = PART_ITEMS;
                 menu->partStep = PARTSTEP_CURSOR;
                 request_bank_zero_sound_event_two();
                 return;
             } else {
-                empty_context_callback(owner, menu->pad, menu->repeat);
+                empty_context_callback(owner, menu->pressed, menu->repeat);
             }
             return;
         case PARTSTEP_ITEM:
@@ -949,6 +1005,7 @@ void ItemMenu_Run(void) {
             }
             break;
         case PARTSTEP_ROWS:
+            /* The cursor is on the bag's cells (Yoko's and Cindy's bags have rows). */
             CHANGE_PAGE();
             gItemPagePart[0] = 2;
             gBagRowCount[0] = gBagSizes[owner->character];
@@ -964,7 +1021,7 @@ void ItemMenu_Run(void) {
             if (owner->character >= CHARACTER_YOKO && gItemCellA[0] != NULL) {
                 gItemModelShown[0] = 1;
             }
-            if (menu->pad & 0x10) {
+            if (menu->pressed & CTRL_MENU_CANCEL) {
                 menu->partStep = PARTSTEP_CURSOR;
                 menu->boxRow = 0;
                 gItemModelShown[0] = 0;
@@ -972,7 +1029,7 @@ void ItemMenu_Run(void) {
                 gUiScreen->unk306E = 0;
                 request_bank_zero_sound_event_one();
                 return;
-            } else if (menu->pad & 0x20) {
+            } else if (menu->pressed & CTRL_CONFIRM) {
                 switch (owner->character) {
                 case CHARACTER_YOKO:
                     list = 10;
@@ -1005,6 +1062,7 @@ void ItemMenu_Run(void) {
             }
             return;
         case PARTSTEP_ROW_ITEM:
+            /* A cell's box is open: run it; when it closes, back to the cells. */
             gItemModelShown[0] = 0;
             if (owner->character >= CHARACTER_YOKO && gItemCellA[0] != NULL) {
                 gItemModelShown[0] = 1;
@@ -1024,7 +1082,7 @@ void ItemMenu_Run(void) {
                 gItemCellB[0] = NULL;
                 gItemMessageShown[0] = 0;
                 clear_item_message();
-                gUiScreen->part = 0;
+                gUiScreen->unk1 = 0;
                 gUiScreen->unk3046 = 0;
                 gItemPopupOpen[0] = 0;
             }

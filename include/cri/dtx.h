@@ -1,3 +1,7 @@
+/* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
+   lists that the code in libraries/cri shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* CRI DTX: a data exchange between the EE and an IOP-side server over SIF DMA and RPC; each exchange
  * hands the send callback a buffer to fill and the receive callback the IOP's answer; src/cri/dtx.c. */
 #ifndef DW4_CRI_DTX_H

@@ -2,10 +2,11 @@
 /* BOTH GAMES | libraries > cri > files > cvfs_0_cvFsExecServer.c */
 /* CRI file system (CVFS): the server step.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cvfs.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_cvfs.h"
 
-/* Runs the server function of every device that has one.
+/* Does one round of work for every device that has work to do between calls, such as carrying on a read.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsExecServer

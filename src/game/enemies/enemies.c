@@ -1,6 +1,8 @@
 /* BOTH GAMES | game > enemies > enemies.c */
-/* GAME.BIN: when the current actor is an enemy of type 19 (0x13), an object is put at its bone 17, with that
-   bone's matrix. */
+/* The Queen Leech: keeping something fixed to one bone of its body.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -14,11 +16,16 @@
 #include "rusted_rods.h"
 #include "enums/actor_type.h"
 
-/* The world matrix of bone 17 of p's model. */
+/* The place and turn of bone 17 of p's skeleton, as the drawing code keeps it. */
 #define BONE_17(p) (((Mat44 **)((u8 *)(p)->model + 0x820))[17])
 
-/* When the current actor is a thing of kind 0x13, puts o at its bone 17, with that bone's matrix.
-   Both games. */
+/* Puts an object on bone 17 of the Queen Leech, turned as the bone is.
+
+   When the game runs it: once a frame for an object that rides on the Queen Leech.
+   In: o, the object. Out: nothing. Nothing happens when there is no Queen Leech (an enemy of kind 0x13) in the room.
+
+   Games: Both games.
+   Versions: Japanese. */
 void QueenLeech_AttachAtBone(DrawObjFull *o) {
     DrawObjFull *p;
 

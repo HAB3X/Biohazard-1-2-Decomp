@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > sofdec > sfxcnv_f2.c */
 /* CRI Sofdec effects: the colour adjustment table.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfxcnv.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 
@@ -15,7 +16,9 @@ struct SfxCnvTbl {
     void *table;
 };
 
-/* Builds the table that adjusts the colours of a YCbCr 4:2:2 picture.
+/* Builds the colour correction table for the half-width-colour layout.
+   Name: CRI's, from Monster Hunter's symbol list. sfxcnv_MakeTable calls it when a movie needs this table, before its
+   pictures are copied.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxcnv.c sfxcnv_MakeYuv422ColAdjTbl

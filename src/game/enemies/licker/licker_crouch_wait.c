@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > licker > licker_crouch_wait.c */
-/* Licker (type 0): action 1, the step in which it crouches and waits (Licker_CrouchWaitStep). */
+/* Licker (type 0): action 1, the step in which it crouches and waits (Licker_CrouchWaitStep).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -25,7 +31,9 @@ void Licker_SetMotion(DrawObjFull *o, s32 motion,
 
 /* Action 1, step 13 (File 2: step 10). Crouches (motion 4, or 5 on the ceiling; blended in after motion 0x21) until
    its wait ends, then picks the next action.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Licker_CrouchWaitStep(DrawObjFull *o) {
     CrouchAlignView *v = (CrouchAlignView *)o;
     f32 blend = 0.0f;
@@ -33,7 +41,7 @@ void Licker_CrouchWaitStep(DrawObjFull *o) {
 
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         if (o->motion == 0x21) {
             blend = 22.0f;
         }
@@ -46,7 +54,7 @@ void Licker_CrouchWaitStep(DrawObjFull *o) {
             Licker_SetMotion(o, 5, blend);
             break;
         }
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
         frames = o->timer1 - 1;
@@ -54,7 +62,7 @@ void Licker_CrouchWaitStep(DrawObjFull *o) {
         if ((s16)frames < 0) {
             Licker_ChooseNextAction(o);
         }
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         break;
     case 2:
         o->act[2] = 1;
@@ -67,7 +75,7 @@ void Licker_CrouchWaitStep(DrawObjFull *o) {
             Licker_SetMotion(o, 5, 22.0f);
             break;
         }
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 10:
         o->act[2] = 0;

@@ -2,7 +2,9 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_load.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_load.c).
    op_push_pop: the coder's push and pop opcode.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define op_pop_args op_pop
@@ -15,11 +17,15 @@ int op_push_args(OpCtx *ctx, unsigned int *operands, int n);
 
 int op_pop_args(OpCtx *ctx, unsigned int *operands, int n);
 
-/* The push/pop opcode: mode 0 push, 1 pop, otherwise 2. */
-/* Writes or reads register (reg & 0xF): mode 0 writes the low 16 bits with (highByte << 8 | lowByte),
- * mode 1 the high 16 bits, mode 2 takes the next code word. Without bit 0x80 in reg: error 2.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* The script step "push or pop": mode 0 saves registers on the script's stack (a pile of saved values, last in, first
+   out), mode 1 takes them back; any other mode is refused. (A script is a list of steps the library's packer runs to
+   write or read keys and certificates in their standard packed form. Registers are the script runner's numbered slots
+   for values; the present item is the packed value the script is at.) Out: 0; 2 for another mode; or the push's or
+   pop's error.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/op_load.c op_push_pop
 int op_push_pop(OpCtx *ctx, int mode, unsigned int operand1, unsigned int operand2, unsigned int operand3) {
     int ret;

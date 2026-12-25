@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmps.c */
 /* CRI Sofdec stream splitter (SFMPS): takes the movie's system stream apart into video, audio and user data.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmps.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mps_ob.h" /* Outbreak's layout */
@@ -19,8 +20,11 @@ int sfmps_ExecCopySj(SfdSj *sj, unsigned char *data, int len);
 void sfmps_GetStmNum(SfdPly *hn, int *audio, int *video);
 void sfmps_SetCustomPketLen(SfdPly *hn);
 
-/* Closes the stream splitter module.
-   Games: Both games.
+/* Shuts the splitter's file-format library (CRI's MPS, which reads the MPEG movie format) down; step 1 ("Finish") of
+   stage 1's table. Out: 0.
+   Runs when the game shuts the movie library down (SFTRN_Finish).
+   Name: CRI's, from Monster Hunter's symbol list.
+   Games: Both games; File 2 also has its own copy in sfd_mps_1_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c SFMPS_Finish
 int SFMPS_Finish(void) {
@@ -28,16 +32,24 @@ int SFMPS_Finish(void) {
     return 0;
 }
 
-/* The stream splitter's share of one server call.
-   Games: Both games.
+/* Gives the splitter (stage 1, which sorts a movie file into pictures, sound and other data) its turn of work; step 2
+   of its table.
+   Runs over and over while a movie plays, through stage 1's table of steps.
+   Name: CRI's, from Monster Hunter's symbol list.
+   Games: Both games; File 2 also has its own copy in sfd_mps_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c SFMPS_ExecServer
 int SFMPS_ExecServer(SfdPly *hn) {
     return sfmps_ExecServerSub(hn);
 }
 
-/* How many bytes to pass over before the next start code: a whole sector of zeros, or all bytes up to the first start
-   code.
+/* Works out how many bytes of movie data the splitter should step over to reach the next mark it understands. (A movie
+   file is made of packs, blocks of a set size; each pack holds packets of picture, sound or other data. Each pack,
+   packet and the file's end begin with a 4-byte mark: the bytes 0, 0, 1 and a kind.) A whole pack of zeros is skipped
+   at once; else everything up to the first pack, packet or end mark. The last 1 to 3 bytes at the very end of the input
+   area, too few to hold a mark, are skipped as well.
+   Runs while a movie plays (sfmps_DecodeOneUnit), when the splitter meets data it does not understand.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_SkipNext
@@ -66,7 +78,9 @@ void sfmps_SkipNext(SfdPly *hn, unsigned char *buf, int size, int *skip) {
     *skip = count;
 }
 
-/* Whether n bytes at p are all zero.
+/* Says whether `n` bytes are all zero (1) or not (0).
+   Runs while a movie plays (sfmps_SkipNext).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_IsZero
@@ -81,8 +95,10 @@ int sfmps_IsZero(unsigned char *p, int n) {
     return 1;
 }
 
-/* Whether pos is the end of the splitter's input buffer; never when the supply has an extra size or p0 but no data
-   pointer.
+/* Says whether a place is the very end of the splitter's input area (1) or not (0). When the input pipe (CRI's data
+   holder, see libraries/README.md) has no data block but does have a size or a start set, it is not the end.
+   Runs while a movie plays (sfmps_SkipNext).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_IsEndOfRingBuf
@@ -95,7 +111,10 @@ int sfmps_IsEndOfRingBuf(SfdPly *hn, unsigned char *pos) {
     return pos == (unsigned char *)in->buf + in->size;
 }
 
-/* Puts data into a stream joint and, when it went in, calls the callback.
+/* Writes data into a pipe (CRI's data holder, see libraries/README.md) and, when it all went in, calls a function to
+   say so. Out: 1 when written, 0 when there was no room.
+   No C code calls it; one function still in assembly in the game calls it.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_PutAndNotify
@@ -108,8 +127,10 @@ int sfmps_PutAndNotify(SfdSj *sj, int (*cb)(void *obj, int arg), void *obj, int 
     return ret;
 }
 
-/* The video stream to play when none is chosen yet: the one just met (dflt), or stream 2 when condition 59 is 2 and
-   the movie announces two or more video streams.
+/* Chooses the picture track to play when the game has chosen none, by setting 59: at 2, track 2 when the file has two
+   or more picture tracks; at any other value, or with fewer tracks, the default track the caller gives. Out: the track.
+   Runs while a movie plays, as the splitter meets picture data (sfmps_CopyVideo).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_AutoVchPlay
@@ -131,8 +152,12 @@ int sfmps_AutoVchPlay(SfdPly *hn, int dflt) {
     return dflt;
 }
 
-/* Takes in a packet of a private stream: a CRI header is read, anything else goes to the user data output. A header
-   that was found goes there as stream 0, with the 18 bytes before it.
+/* Takes in a packet of "other data". If it holds the movie's own header, the header is read, the packet length the
+   header gives is noted (sfmps_SetCustomPketLen), and the header is passed to the extra output with the 18 bytes before
+   it, the packet's own heading. Anything else goes to the extra output as it is. Out: 1 when dealt with, 0 when the
+   output had no room.
+   Runs while a movie plays, as the splitter meets "other data" (through the splitter's table of packet kinds).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_CopyPrvate
@@ -149,7 +174,11 @@ int sfmps_CopyPrvate(SfdPly *hn, int id, unsigned char *data, int len) {
     return sfmps_PutUoch(hn, id, data, len);
 }
 
-/* Writes data into a stream joint, in up to two pieces, when it has room for all of it.
+/* Writes data into a pipe (CRI's data holder, see libraries/README.md), in up to two pieces (the second when the first
+   runs to the end of the pipe's memory), but only when the pipe has room for all of it. A second piece that does not
+   all fit is counted in sfmps_short_writes. Out: 1 when written, 0 when not.
+   Runs while a movie plays (sfmps_PutUoch, sfmps_PutAndNotify).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_CopySj
@@ -171,7 +200,9 @@ int sfmps_CopySj(SfdSj *sj, unsigned char *data, int len) {
     return 1;
 }
 
-/* Writes one piece of data into a stream joint and gives back how many bytes fitted.
+/* Writes one piece of data into a pipe. Out: how many bytes fitted.
+   Runs while a movie plays (sfmps_CopySj).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_ExecCopySj
@@ -184,7 +215,9 @@ int sfmps_ExecCopySj(SfdSj *sj, unsigned char *data, int len) {
     return ck.len;
 }
 
-/* Takes in a padding packet: it is dropped.
+/* Takes in a packet of filler: it is thrown away. Out: 1.
+   Runs while a movie plays, as the splitter meets filler (through the splitter's table of packet kinds).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_CopyPadding
@@ -192,7 +225,10 @@ int sfmps_CopyPadding(void) {
     return 1;
 }
 
-/* Whether a start code ends the stream: an end code does, unless the handle is set to pass over it.
+/* Says whether a mark really ends the movie: an end mark does, unless end-to-end play or a setting says to step over
+   it. Out: 1 or 0.
+   Runs while a movie plays (sfmps_ChkSupply).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_IsEffectiveEndcode
@@ -206,7 +242,10 @@ int sfmps_IsEffectiveEndcode(SfdPly *hn, int kind) {
     return 1;
 }
 
-/* Sets the ended flag of the splitter's three output buffers and flushes the video part.
+/* Marks the splitter's three output areas (sound, pictures, extra data) as having (or not having) their last data, and
+   tells the picture decoder to finish what it holds.
+   Runs once as the movie's data ends (sfmps_ChkSupply).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 void sfmps_SetTermDst(SfdPly *hn, int value, int endcode) {
@@ -218,8 +257,12 @@ void sfmps_SetTermDst(SfdPly *hn, int value, int endcode) {
     SFMPVP_Flush(hn, endcode);
 }
 
-/* Whether the splitter may take more input now: 0 when an end code or the end of the supply ended the stream, and 0
-   when a pack header starts at addr but less than a whole sector is there.
+/* Decides whether the splitter can take in more data now. It answers 0 when the movie has ended (an end mark that
+   counts, or the supply has run dry), and also while less than a whole pack is in hand at a pack's start. On meeting an
+   end mark it also notes the total read so far (+4 bytes, the end mark itself), once. In: the data in the first piece;
+   `total`, all the data waiting. Out: 1 to go on, 0 to wait or stop.
+   Runs while a movie plays (sfmps_DecodeOneUnit).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: GODHAND src/cod/0034f4c0.c sfmps_ChkSupply

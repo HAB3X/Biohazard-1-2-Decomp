@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > rcom_extra_nsa.c */
 /* netdnas: big number helpers of the RSA RCOM library's modular exponentiation: the exponent's window table, the trial
    quotient of a division and the shift right (the bodies are the library's own).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #define CMP_BitLengthOfCMPInt func_0071CD90
 #define CMP_ComputeWindowTable func_0071E0D0
@@ -37,11 +38,11 @@
 
 
 // src: OPENBN ref/rcom-1.1.0 CMP_ComputeWindowTable
-/* Scans the exponent from the top with CMP_GetBitsAtIndex and stores (bits used, window value) for
- * each window in a new array; *maxWindow gets the largest window value. 0x104 when *table is not 0,
- * 0x100 when the allocation fails.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Cuts a power into windows from the top: for each, how many bits it used and its value. Out: 0 with a freshly taken
+   table; 0x104 when a table was already given; 0x100 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+// src: OPENBN ref/rcom-1.1.0 CMP_ComputeWindowTable
 int CMP_ComputeWindowTable(CMPInt *e, int *wbits, unsigned int **table,
                            int *tableLen, int *maxWindow)
 {
@@ -93,12 +94,11 @@ int CMP_ComputeWindowTable(CMPInt *e, int *wbits, unsigned int **table,
 }
 
 // src: OPENBN ref/rcom-1.1.0 CMP_EstimateMSWQuotient
-/* One trial quotient word for CMP_ModularReduce: divides the two leading words of the remainder by
- * the leading word of the modulus (on scratch copies of their top words) and returns q and
- * prod = q * modulus; both are 0 when the remainder is not longer than the modulus. The returns of
- * CMP_ShiftRightByCMPWords and of the last CMP_Multiply are not checked.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Makes one guess at the next piece of a long division's quotient, from the top pieces of the remainder and the
+   divisor, and gives the guess times the divisor for the caller to check and subtract. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+// src: OPENBN ref/rcom-1.1.0 CMP_EstimateMSWQuotient
 int CMP_EstimateMSWQuotient(CMPInt *rem, CMPInt *modulus, CMPInt *q, CMPInt *prod)
 {
     CMPInt topRem;
@@ -168,6 +168,10 @@ int CMP_EstimateMSWQuotient(CMPInt *rem, CMPInt *modulus, CMPInt *q, CMPInt *pro
  * 0-63 bits.
    Games: File 1 only.
    Versions: Japanese. */
+/* Moves a big number down by a number of bits, in place. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+// src: OPENBN ref/rcom-1.1.0 CMP_ShiftRightByBits
 int CMP_ShiftRightByBits(int bits, CMPInt *x)
 {
     int remBits;

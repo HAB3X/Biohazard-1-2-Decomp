@@ -12,29 +12,29 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `Ave_SifBindRpc` | Creates the RPC semaphore if needed and binds to the network library's RPC server, retrying until it is there |
-| `Ave_SifCallRpc` | Calls the network library through RPC, waiting for the answer, or without waiting when non-blocking calls are on |
-| `Ave_SifCallRpcNb` | Starts a non-blocking RPC call to the network library; returns AVE_ERR_RPC when the previous one is still running or the call fails |
+| `Ave_SifBindRpc` | Ave_SifBindRpc: links the game to the network program ("AVE") on the console's second processor (Ave: AVE TCP network module; Sif: processor link (SIF); Rpc: ... |
+| `Ave_SifCallRpc` | Ave_SifCallRpc: asks the network program to do one thing and waits for its answer (Ave: AVE TCP network module; Sif: processor link (SIF); Rpc: remote call ... |
+| `Ave_SifCallRpcNb` | Ave_SifCallRpcNb: asks the network program to do one thing without waiting for the answer; the game looks for it later |
 
 ### [ave_rpc_receive.c](ave_rpc_receive.c)
 
 | Function | What it does |
 |---|---|
-| `Ave_TcpRecv` | Reads up to len bytes (at most 970 at a time) from a TCP socket into buf and returns the count |
+| `Ave_TcpRecv` | Ave_TcpRecv: takes the bytes that have arrived on one internet connection |
 
 ### [ave_rpc_semaphore.c](ave_rpc_semaphore.c)
 
 | Function | What it does |
 |---|---|
-| `Ave_SifCallRpcSemaWait` | Waits for the semaphore that guards the network RPC buffer |
-| `Ave_SifCallRpcSemaSignal` | Releases the semaphore that guards the network RPC buffer |
-| `Ave_TcpClose` | Asks the network library to close a TCP socket and returns its result |
+| `Ave_SifCallRpcSemaWait` | Ave_SifCallRpcSemaWait: waits for a turn with the block of memory the game shares with the network program (Ave: AVE TCP network module; Sif: processor link ... |
+| `Ave_SifCallRpcSemaSignal` | Ave_SifCallRpcSemaSignal: gives the turn back, so the next part of the game waiting can go (Ave: AVE TCP network module; Sif: processor link (SIF); Rpc: remote ... |
+| `Ave_TcpClose` | Ave_TcpClose: asks the network program to close one internet connection (Ave: AVE TCP network module) |
 
 ### [ave_tcp_send.c](ave_tcp_send.c)
 
 | Function | What it does |
 |---|---|
-| `Ave_TcpSend` | Sends len bytes on a TCP socket, at most 970 per call, and returns the last call's result |
+| `Ave_TcpSend` | Ave_TcpSend: sends a run of bytes over one internet connection (Ave: AVE TCP network module) |
 
 ### [ave_wrap.c](ave_wrap.c)
 
@@ -65,7 +65,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `Ave_DhcpInit` | Starts the DHCP client of the wrapper (AVE_FN_DHCP_INIT) |
 | `Ave_DhcpDisp` | Stops the DHCP client of the wrapper (AVE_FN_DHCP_DISP) |
 | `Ave_DhcpTimer` | Returns the state of the DHCP client (AVE_FN_DHCP_TIMER); seen: the connect steps take 3 as address obtained and negative as failed |
-| `Ave_DhcpReleaseNb` | Gives the leased address back (AVE_FN_DHCP_RELEASE_NB); dhcpArg is sent as given (seen: 5) |
+| `Ave_DhcpReleaseNb` | When the PlayStation 2 goes online, the network lends it an address (its number on the network) for a while; the service that lends addresses is called DHCP. ... |
 | `Ave_DnsDisp` | Stops the resolver (AVE_FN_DNS_DISP) |
 | `Ave_DnsGetTicket` | Starts looking up host name name (copied with at most 511 characters and always terminated; AVE_FN_DNS_GET_TICKET) |
 | `Ave_DnsReleaseTicket` | Frees DNS request id (AVE_FN_DNS_RELEASE_TICKET) |
@@ -77,250 +77,250 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `Ave_GetOpt` | Reads option number option of TCP connection sock (AVE_FN_GET_OPT) |
-| `Ave_TcpStat` | Reads the state of TCP connection sock (AVE_FN_TCP_STAT) |
-| `Ave_PppStatus` | Reads the status of the PPP connection (AVE_FN_PPP_STATUS) and copies it to \*out (AveInfo: phase, speed, error, the DNS servers PPP was given) |
-| `Ave_PppGetUsbDeviceId` | Reads the USB device id of the PPP (modem) device (AVE_FN_PPP_GET_USB_DEVICE_ID) into \*out |
-| `Ave_DhcpGetDns` | Reads what DHCP gave for name resolution (AVE_FN_DHCP_GET_DNS): copies the domain name string to domain and the two DNS server addresses to \*primaryDns and ... |
+| `Ave_GetOpt` | Reads option number option of connection sock (AVE_FN_GET_OPT) |
+| `Ave_TcpStat` | Reads the state of connection sock (AVE_FN_TCP_STAT): its state, the room left to send and the bytes waiting to be read, into \*state, \*sendSpace and \*recvLen |
+| `Ave_PppStatus` | Reads the dial-up link's state (AVE_FN_PPP_STATUS) into \*out: its phase, speed, error, and the DNS servers it was given |
+| `Ave_PppGetUsbDeviceId` | Reads the USB id of the dial-up device (the modem; AVE_FN_PPP_GET_USB_DEVICE_ID) into \*out |
+| `Ave_DhcpGetDns` | Reads what DHCP gave for name lookup (AVE_FN_DHCP_GET_DNS): the domain name into domain and the two DNS server addresses into \*primaryDns and \*secondaryDns |
 | `Ave_DhcpGetGateway` | Reads the router (gateway) address DHCP gave into \*out (AVE_FN_DHCP_GET_GATEWAY) |
-| `Ave_DhcpGetIfInfo` | Reads the address and netmask DHCP gave, and a third word (seen: its caller drops it), into \*address, \*netmask and \*broadcast (AVE_FN_DHCP_GET_IF_INFO) |
-| `Ave_DnsInit` | Starts the resolver with domain name domain (an empty string when NULL) and the DNS servers primaryDns and secondaryDns (AVE_FN_DNS_INIT) |
-| `Ave_DgGetDeviceInfoNum` | Asks the AVE module how many device records it has for the network devices (AVE_FN_DG_GET_DEVICE_INFO_NUM) and, when the result is not negative, stores the ... |
-| `Ave_DgGetOption` | Reads interface option number option (AVE_FN_DG_GET_OPTION) |
-| `Ave_DhcpRequestNb` | Starts a DHCP request without waiting for the answer (AVE_FN_DHCP_REQUEST_NB) |
+| `Ave_DhcpGetIfInfo` | Reads the address and netmask DHCP gave, and a third word (its caller drops it), into \*address, \*netmask and broadcast (AVE_FN_DHCP_GET_IF_INFO) |
+| `Ave_DnsInit` | Starts name lookup with domain name domain (an empty one when NULL) and the DNS servers primaryDns and secondaryDns (AVE_FN_DNS_INIT) |
+| `Ave_DgGetDeviceInfoNum` | Asks the AVE module how many network device records it has (AVE_FN_DG_GET_DEVICE_INFO_NUM) and, when the result is not below 0, stores the first word of the ... |
+| `Ave_DgGetOption` | Reads the network adapter's option number option (AVE_FN_DG_GET_OPTION) |
+| `Ave_DhcpRequestNb` | Starts a DHCP request (asking the network for an address) without waiting for the answer (AVE_FN_DHCP_REQUEST_NB) |
 
 ### [byte_swap_buffer.c](byte_swap_buffer.c)
 
 | Function | What it does |
 |---|---|
-| `swapb` | Reverses the order of n bytes in a buffer |
+| `swapb` | swapb: turns a run of bytes back to front (the first byte becomes the last) |
 
 ### [byte_swap_halfword.c](byte_swap_halfword.c)
 
 | Function | What it does |
 |---|---|
-| `CngNetSwapByteU16` | Returns a 16-bit value with its two bytes swapped |
+| `CngNetSwapByteU16` | CngNetSwapByteU16: turns a two-byte number round |
 
 ### [cnlbsh.c](cnlbsh.c)
 
 | Function | What it does |
 |---|---|
-| `write_col_numeric` | Writes the width lowest decimal digits of value at out (no terminator) |
+| `write_col_numeric` | write_col_numeric: writes a number as text with a fixed count of digits, filling with zeros in front (5 digits: "00042") |
 
 ### [connect_disconnect_step.c](connect_disconnect_step.c)
 
 | Function | What it does |
 |---|---|
-| `prot_02` | Disconnects, a step a call; returns NET_STEP_STOPPED and goes back to the first protocol step when done, 0 before |
-| `InetDisconnectAll` | Takes the network down, a step a call (step and timer are the caller's): closes the session's socket, waits for the interface, lets DNS go, takes the route and ... |
+| `prot_02` | Connection handler 2, the disconnect: one step a call |
+| `InetDisconnectAll` | Takes the network down, one step a call (step and timer belong to the caller) |
 
 ### [connection_setup.c](connection_setup.c)
 
 | Function | What it does |
 |---|---|
-| `InetConnectInitialize` | Clears the network connection state and marks the socket as unset |
-| `LobbyToMcsInitSocket` | Stores the lobby's socket for the online session and sets its TCP options |
-| `LobbyToMcsInit` | Starts the online session after the lobby: stores the number of players and our player number, the line speed (from PPP for modem devices, else 99900 bps) in ... |
-| `InetDnsSetAll` | Empties both host-name caches and starts the DNS resolver with the servers set by hand, or else the ones PPP or DHCP gave |
-| `InetConnectStart` | Returns 1 |
+| `InetConnectInitialize` | Clears the connection's state (the first 16 of InetSys's 18 bytes, the game's numbers, the 4,096-byte buffer, the modem status and ConnWork) and marks the ... |
+| `LobbyToMcsInitSocket` | Keeps sock, the connection to the lobby server, for the online game session and sets two of its TCP options: 0x2008 to 1 and 0x2001 to 0 (what the two options ... |
+| `LobbyToMcsInit` | Gets the online game session ready after the lobby: keeps the number of players (num) and this console's player number (me), the line speed in hundreds of bits ... |
+| `InetDnsSetAll` | Starts the name lookup with two name servers: the ones the player set by hand (MyDns1, MyDns2), or else the ones the modem link (PPP) or the cable's DHCP gave |
+| `InetConnectStart` | Always answers 1 |
 
 ### [cpinet_connect.c](cpinet_connect.c)
 
 | Function | What it does |
 |---|---|
-| `InetConnectAll` | Runs one step of the network connection routine (InetConnectAllCore runs one handler per call) and returns the step's result: 0 while it is busy, else ... |
+| `InetConnectAll` | InetConnectAll: does one small piece of the work of connecting the console to the internet |
 
 ### [cpinet_dns_ticket.c](cpinet_dns_ticket.c)
 
 | Function | What it does |
 |---|---|
-| `CpInetDnsGetTicket` | Asks the network library for a DNS ticket; any failure is returned as -1 |
-| `CpInetDnsReleaseTicket` | Gives a DNS ticket back to the network library; any failure is returned as -1 |
+| `CpInetDnsGetTicket` | CpInetDnsGetTicket: starts looking up a server's internet address from its name (a "DNS" lookup) and gives back a ticket number to ask for the answer with ... |
+| `CpInetDnsReleaseTicket` | CpInetDnsReleaseTicket: gives a lookup ticket back when the answer has been read or is no longer wanted (CpInet: network layer) |
 
 ### [cpinet_http_tables.c](cpinet_http_tables.c)
 
 | Function | What it does |
 |---|---|
-| `CpInetHttpInitialize` | Creates the HTTP layer's two semaphores the first time, and clears its tables and error codes |
+| `CpInetHttpInitialize` | CpInetHttpInitialize: gets the web-page part of the network layer ready (CpInet: network layer) |
 
 ### [cpinet_layers.c](cpinet_layers.c)
 
 | Function | What it does |
 |---|---|
-| `CpInetPppFinish` | Finishes the PPP connection and marks the interface as stopping |
-| `CpInetPppCleanup` | Releases the PPP module and clears its started flag |
-| `CpInetNdgInitialize` | Starts the Ethernet (NDG) layer and sets its started flag |
-| `CpInetNdgPolling` | Asks the Ethernet (NDG) layer whether the link is up |
-| `CpInetNdgFinish` | Stops the Ethernet (NDG) link and marks the interface as stopping |
-| `CpInetNdgCleanup` | Releases the Ethernet (NDG) layer and clears its started flag |
-| `CpInetDhcpInitialize` | Starts the DHCP module and sets its started flag |
-| `CpInetDhcpRequestNb` | Starts a DHCP request without waiting for the answer; the two values go straight to the AVE call |
-| `CpInetDhcpGetGateway` | Reads the gateway (router) address that DHCP assigned into \*out |
-| `CpInetTcpDelayCloseReset` | Resets the count of TCP sockets closing with a delay |
+| `CpInetPppFinish` | Ends the dial-up connection and marks the connection as stopping |
+| `CpInetPppCleanup` | Lets go of the dial-up part and notes it as no longer started |
+| `CpInetNdgInitialize` | Starts the network cable's layer and notes it as started |
+| `CpInetNdgPolling` | Asks the network cable's layer whether the link is up yet; not 0 is up |
+| `CpInetNdgFinish` | Stops the network cable's link and marks the connection as stopping |
+| `CpInetNdgCleanup` | Lets go of the network cable's layer and notes it as no longer started |
+| `CpInetDhcpInitialize` | Starts the DHCP part and notes it as started |
+| `CpInetDhcpRequestNb` | Asks the network for an address for this console without waiting for the answer ("Nb", non-blocking: the game goes on and looks for the answer later) |
+| `CpInetDhcpGetGateway` | Reads the gateway address DHCP gave (the machine that links the home network to the internet) into \*out |
+| `CpInetTcpDelayCloseReset` | Sets the count of TCP connections closing after a delay back to 0 |
 
 ### [cpinet_ndg_up.c](cpinet_ndg_up.c)
 
 | Function | What it does |
 |---|---|
-| `CpInetNdgIfUp` | Marks the Ethernet (NDG) interface as up, with no problem |
+| `CpInetNdgIfUp` | CpInetNdgIfUp: notes that the network cable connection has come up (CpInet: network layer; Ndg: Ethernet (NDG)) |
 
 ### [cpinet_own.c](cpinet_own.c)
 
 | Function | What it does |
 |---|---|
-| `CpInetTcpAbort` | Aborts a TCP socket; AVE's result is passed back unchanged |
-| `CpInetTcpDelete` | Deletes \*sock (when open) and marks it closed |
-| `http_wait_thread` | The HTTP thread's pause between polls |
-| `CpInetHttpSignalThread` | Waits 64 ticks to let the HTTP thread run |
+| `CpInetTcpAbort` | CpInetTcpAbort: cuts one internet connection off at once, without the polite goodbye a normal close sends (CpInet: network layer) |
+| `CpInetTcpDelete` | CpInetTcpDelete: frees an internet connection's slot after it has been closed (CpInet: network layer) |
+| `http_wait_thread` | http_wait_thread: the web page fetcher's short rest between two looks at the network (64 ticks of the alarm clock), so the rest of the game can run |
+| `CpInetHttpSignalThread` | CpInetHttpSignalThread: despite the name, it only waits: 64 ticks (lines the TV draws), so the web page fetcher's own job gets a turn while this one sleeps ... |
 
 ### [cpinet_sleep.c](cpinet_sleep.c)
 
 | Function | What it does |
 |---|---|
-| `al_cbfunc` | The alarm handler: wakes the thread whose id arg points to |
-| `CpInetDelayThread` | Sleeps for ms ticks of the alarm clock; al_cbfunc wakes the thread |
+| `al_cbfunc` | al_cbfunc: the alarm that ends a wait started by CpInetDelayThread, below |
+| `CpInetDelayThread` | CpInetDelayThread: makes the network code wait for a short time without holding the rest of the game up (CpInet: network layer) |
 
 ### [cpinet_startup.c](cpinet_startup.c)
 
 | Function | What it does |
 |---|---|
-| `CpInetInitialize` | Resets the network interface state and binds to the network library's RPC server |
+| `CpInetInitialize` | CpInetInitialize: gets the network layer ready before the console goes online (CpInet: network layer) |
 
 ### [cpinet_tcp_and_ppp.c](cpinet_tcp_and_ppp.c)
 
 | Function | What it does |
 |---|---|
-| `CpInetTcpInitialize` | Brings the network interface up for the device in use: its type (NET_DEV_\*) and driver pick the pair passed to Ave_TcpInitialize |
-| `CpInetPppInitialize` | Starts the PPP module and sets its initialised flag |
-| `CpInetTcpGetOption` | Reads a TCP socket's two options into buf; returns the first error |
-| `CpInetTcpSetOption` | Sets a TCP socket's options from buf; returns the first error |
-| `CpInetTcpGetStatus` | Asks the IOP for a socket's state and maps its code (-1, 0..10) to the game's 0..11 |
-| `CpInetPppGetStatus` | Reads the IOP's PPP status into o and maps its phase (0..9) and detail (0..13) codes to the game's numbering |
+| `CpInetTcpInitialize` | Brings the network up for the adapter in use: its type (NET_DEV_\*: a modem or another dial-up device, or an Ethernet adapter) and its driver pick the pair of ... |
+| `CpInetPppInitialize` | Starts the dial-up (PPP) module and notes that it is started |
+| `CpInetTcpGetOption` | Reads two options of connection sock (AVE options 0x2008 and 0x2001, 4 bytes each) into buf; answers the first error, else the second read's result |
+| `CpInetTcpSetOption` | Sets the same two options of connection sock from buf; answers the first error, else the second write's result |
+| `CpInetTcpGetStatus` | Asks the IOP for connection sock's state, with the room left to send and the bytes waiting (in st[2] and st[3]) |
+| `CpInetPppGetStatus` | Reads the dial-up link's state into o: its addresses, its phase (0 to 9; any other code becomes 8), its speed and its error (0 to 13; any other code becomes 11) |
 
 ### [cpinet_tcp_close.c](cpinet_tcp_close.c)
 
 | Function | What it does |
 |---|---|
-| `CpInetTcpClose` | Closes a TCP socket, sets the handle to -1 and returns any error |
+| `CpInetTcpClose` | CpInetTcpClose: closes one internet connection (CpInet: network layer) |
 
 ### [cpinet_tcp_receive.c](cpinet_tcp_receive.c)
 
 | Function | What it does |
 |---|---|
-| `CpInetTcpRecv` | Receives up to len bytes from a TCP socket into buf; AVE's result is passed back unchanged |
+| `CpInetTcpRecv` | CpInetTcpRecv: takes the bytes that have arrived on one internet connection |
 
 ### [device_and_session_start.c](device_and_session_start.c)
 
 | Function | What it does |
 |---|---|
-| `DeviceModuleInitialize_blocking` | Sets up the network devices at start-up: resets all network settings, loads the AVE TCP module, copies Sony's device list into the device table when its module ... |
-| `CngNetMcsP2PInit` | Sets up the three message buffers of a peer-to-peer session (8 KiB each) and resets its state |
-| `CngSessionStart_online` | Joins the session the server set up: the members in order, ourselves, and the mcs session on its socket |
+| `DeviceModuleInitialize_blocking` | DeviceModuleInitialize_blocking: gets the network devices ready when the online side starts |
+| `CngNetMcsP2PInit` | CngNetMcsP2PInit: gets the link between the players' consoles ready for a new online game: three empty message stores of 8 KB each (received, to send, and ... |
+| `CngSessionStart_online` | CngSessionStart_online: starts the online game's session once the lobby server has put the players together (Cng: in-game network library) |
 
 ### [ipstr.c](ipstr.c)
 
 | Function | What it does |
 |---|---|
-| `parse_ipv4_string` | "a.b.c.d" with one to three digits in each part: a \| b &lt;&lt; 8 \| c &lt;&lt; 16 \| d &lt;&lt; 24, or 0 for anything else |
+| `parse_ipv4_string` | parse_ipv4_string: turns an internet address written as text, such as "192.168.0.1", into one four-byte number |
 
 ### [mcs_session_attend.c](mcs_session_attend.c)
 
 | Function | What it does |
 |---|---|
-| `mcsls_r0_init` | Moves the online session to status 1 |
-| `mcsls_r0_wait_attend` | Sends the attendance sync command every 30 frames until all players have joined |
-| `mcsls_r0_pingpong` | Eight rounds of pings with every player, then each player's best, worst and average round trip (ours: over the others) |
+| `mcsls_r0_init` | Moves the session on to waiting for the players to attend (status 1, MCSLS_ST_WAIT_ATTEND) |
+| `mcsls_r0_wait_attend` | Waits for every player to attend: sends this console's attend mark (sync flag 0) on its first poll and then every 30th (step 0 runs on into step 1), until ... |
+| `mcsls_r0_pingpong` | Sends eight rounds of pings, one round at a time, each when every player still in has answered the last |
 
 ### [mcs_session_drop.c](mcs_session_drop.c)
 
 | Function | What it does |
 |---|---|
-| `mcsls_syssend_command_drop2` | Puts a player-drop message (a system message of 3 bytes) into the receive queue as if the system had sent it: which player dropped and who is the host now |
-| `mcsls_get_error_code` | Returns the session's error code: the critical error's plus 100 when there is one, else the plain one |
-| `mcsls_critical_error` | Records a critical session error with the given code |
-| `CCnNetMsg_CnShareMSGDAT` | Copies a message queue's record (its 20-byte header, not the bytes it holds) |
-| `CCnNetMsg_Construct` | Copies a message queue's record, so that a reader can look ahead without moving the original |
+| `mcsls_syssend_command_drop2` | mcsls_syssend_command_drop2: tells this console's own game that a player has dropped out of the online game |
+| `mcsls_get_error_code` | mcsls_get_error_code: gives the number of the error that ended the online game, for the error screen and the game's report to the lobby (record_battle_result) ... |
+| `mcsls_critical_error` | mcsls_critical_error: records a serious error that ends the online game, such as a broken message (mcsls: keeping online players in step) |
+| `CCnNetMsg_CnShareMSGDAT` | CCnNetMsg_CnShareMSGDAT: copies a message list's 20-byte notes (where it is and how far it has been read), not the messages themselves |
+| `CCnNetMsg_Construct` | CCnNetMsg_Construct: makes a second set of notes for a message list, so a reader can look ahead without moving the original's place (CCnNetMsg: in-game network ... |
 
 ### [mcs_session_start.c](mcs_session_start.c)
 
 | Function | What it does |
 |---|---|
-| `mcsls_r0_wait_start` | Once the start hold is released (mcsls_run_game_move, called straight after mcsls_init), tells the others once (sync flag 2), then waits until every live ... |
-| `mcsls_r0_start_init` | Marks the session as past its start-up and moves it to status 5 (running) |
-| `mcsls_r0_game_move` | Sends the queued app messages once enough time has passed since the last send; tries again next time when the send window has no room |
-| `mcsls_app_push_is_ready` | Tells whether the send queue has room for n bytes of application data |
-| `mcsls_app_push` | Appends an app message (n bytes, tagged with our player number) to the outgoing queue; error 5 when it does not fit |
-| `mcsls_app_que_send` | Moves waiting app messages (up to 200 bytes, splitting a longer one into fragments) into app data packets, when the send window and our own queue have room |
-| `mcsls_app_que_recv_is_stock` | Tells whether any live player has received data waiting |
-| `mcsls_calc_master_id` | Returns the index of the first live player, who acts as the master, or -1 |
-| `mcsls_app_que_recv_rot` | Moves the next packet of each player's received queue to the game's queue, joining a fragmented one, and drops a player who left once its last packet is taken; ... |
-| `mcsls_app_pull` | Takes the next tagged piece of application data from the receive queue: \*data points at it inside the queue and \*tag gets its 4-bit tag |
-| `mcsls_app_purge` | Drops the application data already read from the receive queue and moves what is left to the front |
-| `mcsls_r0_user_drop` | Empty handler for a player dropping out |
-| `mcsls_r0_error` | Empty handler for an error |
-| `mcsls_r0_close` | Empty handler for closing the session |
-| `mcsls_send` | Sends the queued bytes to the server, as many whole packets as mcsls_send_size_get allows; a keep-alive packet first when nothing has gone out for a second or ... |
-| `mcsls_recv` | Reads what came in on the session's socket: each message's head byte gives its length and the next its sender (low 4 bits) and kind (high 4) |
+| `mcsls_r0_wait_start` | The session's start: once the start hold is let go (mcsls_run_game_move, right after mcsls_init), tells the others once (sync flag 2), then waits until every ... |
+| `mcsls_r0_start_init` | Marks the session as past its start and moves it to status 5 (the game is running) |
+| `mcsls_r0_game_move` | Sends the queued game messages, at most every fifteenth of a second; when the send window has no room it tries again the next frame |
+| `mcsls_app_push_is_ready` | Says whether the send queue has room for n more bytes of game messages (during a game, also no more than 200 bytes waiting) |
+| `mcsls_app_push` | Adds a game message (n bytes) to the send queue, behind a 2-byte head with our player number (top 4 bits) and its length; a full queue is error 5 (the ... |
+| `mcsls_app_que_send` | Moves waiting game messages into one packet (200 bytes at most) and sends it, when the sending budget, the server connection's buffer and our own receive queue ... |
+| `mcsls_app_que_recv_is_stock` | Says whether any live player has packets waiting in their receive queue |
+| `mcsls_calc_master_id` | Finds the master player: the first one still in the game |
+| `mcsls_app_que_recv_rot` | Hands each player's next waiting packet on to the game's receive queue, joining the pieces of a long message, and lets a player who left go once their last ... |
+| `mcsls_app_pull` | Takes the next game message from the game's receive queue: \*data points at it inside the queue and \*tag gets its 4-bit tag (the sender's player number) |
+| `mcsls_app_purge` | Removes the game messages already read from the receive queue and moves what is left to the front |
+| `mcsls_r0_user_drop` | The handler for a player dropping out: does nothing |
+| `mcsls_r0_error` | The handler for an error: does nothing |
+| `mcsls_r0_close` | The handler for closing the session: does nothing |
+| `mcsls_send` | Sends what is waiting for the server, as many whole packets as mcsls_send_size_get allows; first a keep-alive packet (kind 0xF0) when nothing has gone out for ... |
+| `mcsls_recv` | Reads what came in from the server and sorts it |
 
 ### [mcs_session_state.c](mcs_session_state.c)
 
 | Function | What it does |
 |---|---|
-| `mcsls_set_status` | Moves the online session to a status and clears its step counters |
-| `mcsls_set_error` | Records an error code and moves the session to the error status, unless it is already there |
-| `mcsls_send_size_get` | How many bytes of whole packets in q fit the socket's free send window (keeping 7,682 bytes spare), at most 200; a 40-byte packet in it is reported as error 5 |
+| `mcsls_set_status` | mcsls_set_status: moves the online game's session to a new state (connecting, running, error...) and starts that state from its first step: the step, the ... |
+| `mcsls_set_error` | mcsls_set_error: records what went wrong with the online game and puts the session in its error state (mcsls: keeping online players in step) |
+| `mcsls_send_size_get` | mcsls_send_size_get: works out how much of the waiting data can be sent to the other players right now (mcsls: keeping online players in step) |
 
 ### [mcs_session_sync.c](mcs_session_sync.c)
 
 | Function | What it does |
 |---|---|
-| `mcsls_check_syncflag` | Returns 1 when every live player has sent sync flag `flag`. For flag 4 the session's needed sync level n counts instead: 1 when exactly the player count less n ... |
-| `mcsls_send_command_syncfrag` | Sends the session command that tells the other players this player reached a sync point |
-| `mcsls_send_command_ping` | Sends the session ping command with an id and the current network time |
-| `mcsls_send_command_app_data` | Queues an app data packet (length, tag with our player number, data) for ourselves and sends it to the others; a 40-byte packet is padded by one byte and its ... |
+| `mcsls_check_syncflag` | Answers 1 when every player still in the session has sent sync flag `flag`, else 0 |
+| `mcsls_send_command_syncfrag` | Tells the other players this console has reached sync point `flag` (command 3, tag 0x90 and our player number) and marks the flag as sent for our own player; ... |
+| `mcsls_send_command_ping` | Sends a ping (command 7, tag 0x20 and our player number) with its number id and the session's clock (mcsls_w.time), and keeps id to match the answer |
+| `mcsls_send_command_app_data` | Sends n bytes of game data with its tag to the other players, and also puts a copy in our own player's queue of received data, so this console reads its own ... |
 
 ### [mcs_session_update.c](mcs_session_update.c)
 
 | Function | What it does |
 |---|---|
-| `CCnNetMsgBob_CnReadU16` | Reads a 16-bit value from a byte-swapped message |
+| `CCnNetMsgBob_CnReadU16` | Reads a 16-bit value from a byte-swapped message (its bytes in the other order) |
 | `CCnNetMsgBob_CnReadU8` | Reads one byte from a byte-swapped message |
-| `mcsls_get_execute_state` | Returns 1 while the session is still starting up, and 0 once the game is running |
-| `mcsls_run_game_move` | Releases the session's start hold, which mcsls_r0_wait_start waits on |
+| `mcsls_get_execute_state` | Answers 1 while the session is still starting up, 0 once the game runs |
+| `mcsls_run_game_move` | Lets the session start: clears the hold that mcsls_r0_wait_start waits on |
 | `mcsls_preinit` | Readies the session before it starts; it does nothing |
-| `mcsls_move` | One frame of the session: the clock, receiving, the current state's step, sending, ageing the byte counters each second and watching for a stalled session or a ... |
-| `mcsls_init` | Sets up the mcs session over sock for num players (we are me): the state cleared, every player alive, the byte queues and the clocks |
+| `mcsls_move` | One frame of the session, run each frame of an online game (CngNetMcsP2PPoll): moves the clock on, takes in what came, runs the current state's step, sends, ... |
+| `mcsls_init` | Sets the mcs session up over the network link sock for num players (this console is me): every state cleared, every player marked as still in the game, the ... |
 
 ### [message_buffer_append.c](message_buffer_append.c)
 
 | Function | What it does |
 |---|---|
-| `CngNet_MSG_Write` | Appends n bytes to a message, and raises a session error when they do not fit |
+| `CngNet_MSG_Write` | CngNet_MSG_Write: adds bytes to the end of a network message that is being built (CngNet: in-game network library) |
 
 ### [message_buffer_big_endian.c](message_buffer_big_endian.c)
 
 | Function | What it does |
 |---|---|
-| `CngNet_MSGBOB_ReadU16` | Reads a 16-bit value from a message and swaps its bytes |
+| `CngNet_MSGBOB_ReadU16` | CngNet_MSGBOB_ReadU16: reads the next two-byte number from a network message ("BOB": byte order big, the network's order) |
 
 ### [message_buffer_float.c](message_buffer_float.c)
 
 | Function | What it does |
 |---|---|
-| `CngNet_MSG_WriteFloat32` | Appends a float to a message |
-| `CngNet_MSG_ReadFloat32` | Reads a float from a message |
+| `CngNet_MSG_WriteFloat32` | CngNet_MSG_WriteFloat32: adds a number with a decimal point (a "float", four bytes) to a network message being built (CngNet: in-game network library) |
+| `CngNet_MSG_ReadFloat32` | CngNet_MSG_ReadFloat32: reads the next number with a decimal point (four bytes) from a network message (CngNet: in-game network library) |
 
 ### [message_buffer_read_write.c](message_buffer_read_write.c)
 
 | Function | What it does |
 |---|---|
-| `CngNet_MSG_Read` | Reads n bytes from a message into dst, and raises a session error when fewer are left |
-| `CngNet_MSG_ReadTop` | Moves a message's read position back to the start |
-| `CngNet_MSG_WriteU8` | Appends one byte to a message |
-| `CngNet_MSG_ReadU8` | Reads one byte from a message |
-| `CngNet_MSG_ReadU32` | Reads a 32-bit value from a message |
-| `CngNet_MSG_WriteU16` | Appends a 16-bit value to a message |
-| `CngNet_MSG_ReadU16` | Reads a 16-bit value from a message |
+| `CngNet_MSG_Read` | CngNet_MSG_Read: reads the next bytes from a network message (CngNet: in-game network library) |
+| `CngNet_MSG_ReadTop` | CngNet_MSG_ReadTop: goes back to the start of a network message, so it can be read again from the beginning (CngNet: in-game network library) |
+| `CngNet_MSG_WriteU8` | CngNet_MSG_WriteU8: adds a one-byte number to a network message being built |
+| `CngNet_MSG_ReadU8` | CngNet_MSG_ReadU8: reads the next one-byte number from a network message |
+| `CngNet_MSG_ReadU32` | CngNet_MSG_ReadU32: reads the next four-byte number from a network message, bytes in the PlayStation 2's own order |
+| `CngNet_MSG_WriteU16` | CngNet_MSG_WriteU16: adds a two-byte number to a network message being built, bytes in the PlayStation 2's own order |
+| `CngNet_MSG_ReadU16` | CngNet_MSG_ReadU16: reads the next two-byte number from a network message, bytes in the PlayStation 2's own order |
 
 ### [net_connection.c](net_connection.c)
 
@@ -328,162 +328,162 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 |---|---|
 | `InetDnsCacheInitialize` | Empties the cache of the last eight host names InetDnsGetIPAddress looked up |
 | `InetDnsGetIPAddress` | Resolves name to an address, a step a call: a dotted address or one of the last eight looked up at once, else a DNS query |
-| `_device_check` | For an Ethernet device, checks for a device change; if there is one, the interface is down and AVE accepts the new device, its id is stored in the device's ... |
+| `_device_check` | Checks the network adapter each frame of connecting |
 | `InetConnectAllCore` | Logs (InetDbgPrint, compiled out) and runs the connection handler for \*handler (NET_HANDLER_\*: prot_00 to prot_02), passing it the connection's step, ... |
-| `prot_00` | One frame of the dial-up (PPP) connection, a modem or PPPoE on an Ethernet adaptor; a static or DHCP Ethernet connection is handed to prot_01 |
-| `prot_01` | One frame of the Ethernet connection, static or DHCP: brings TCP and Ethernet up, sets the address (static) or waits for DHCP's lease, adds the default route, ... |
+| `prot_00` | One frame of the dial-up (PPP) connection, by a modem or PPPoE on an Ethernet adapter |
+| `prot_01` | One frame of the Ethernet connection, with a fixed address or by DHCP. Starts the network code and the Ethernet link, sets the address (fixed) or waits for ... |
 
 ### [net_devices.c](net_devices.c)
 
 | Function | What it does |
 |---|---|
-| `DeviceGetOptionalStatus` | The device in use, for the lobby: its vendor and product ids, whether the USB keyboard is ready, and for modem-type devices (types 2 and 3) the link speed / ... |
-| `DeviceSelectInitialize` | When no device is in use, clears the device list and sets both counts to -1, so the next DeviceUpdateStatus reads it again |
-| `DeviceRollbackDriver` | Releases the Ethernet device in use and remembers that it did |
+| `DeviceGetOptionalStatus` | Tells the lobby about the device in use, at login (LobbyLogin_RunStep): its maker and product numbers, whether the USB keyboard is ready (1) or not (0), and ... |
+| `DeviceSelectInitialize` | Clears the list of devices when none is in use, so the next DeviceUpdateStatus reads them again: the first 32 bytes of the list become 255 and both counts -1 ... |
+| `DeviceRollbackDriver` | Takes the Ethernet driver in use back out, when the connection is closed (shutdown_net_interface) or from CnInetNetworkAveTcpPoll, and notes that it did ... |
 
 ### [net_if.c](net_if.c)
 
 | Function | What it does |
 |---|---|
-| `CpInetTcpOpen` | Opens a TCP connection to dest's address and port (Ave_TcpOpen) |
-| `CpInetPppSetOption` | Sets AVE PPP option 1 (4 bytes) from \*src |
-| `CpInetPppGetUsbDeviceID` | Returns the USB device id of the modem from AVE (Ave_PppGetUsbDeviceId) when that call returns 1, else -1 |
-| `CpInetNdgSetConfig` | Sets the interface's address and netmask from the pair in addrMask (Ave_Ifconfig), with the broadcast address worked out from them |
-| `CpInetNdgGetStatus` | Reads AVE interface option 8 (4 bytes) into buf |
-| `CpInetDhcpGetIfInfo` | Reads the address and netmask DHCP got into the pair in addrMask; the broadcast address AVE also gives is dropped |
-| `CpInetDhcpGetDns` | Reads the domain name DHCP gave into domain and the two DNS servers into dnsServers |
-| `CpInetDhcpReleaseNb` | Gives the address DHCP lent (the first of addrMask) back to the server (Ave_DhcpReleaseNb); the game passes 5 as dhcpParam |
-| `CpInetDevSelect` | Tells the AVE module to use the device with this id (Ave_DgSelectDevice) |
-| `CpInetPppIfUp` | Marks the PPP interface as up, with no problem |
+| `CpInetTcpOpen` | Opens a TCP connection to dest's address and port |
+| `CpInetPppSetOption` | Sets the dial-up connection's option 1 (4 bytes) from \*src; the dial-up passes 10 |
+| `CpInetPppGetUsbDeviceID` | Answers the USB modem's device number from AVE, or -1 when AVE cannot give one |
+| `CpInetNdgSetConfig` | Sets the console's network address and netmask (which addresses count as the same network) from the pair in addrMask, with a broadcast address (the address ... |
+| `CpInetNdgGetStatus` | Reads the cable connection's status (AVE's interface option 8, 4 bytes) into buf |
+| `CpInetDhcpGetIfInfo` | Reads the address and netmask DHCP gave the console into the pair in addrMask; the third value AVE gives (a broadcast address) is dropped |
+| `CpInetDhcpGetDns` | Reads the name servers DHCP gave (the computers that turn a name, such as a web site's, into the number needed to reach it): the network's own name into domain ... |
+| `CpInetDhcpReleaseNb` | Hands back the address the network lent the console |
+| `CpInetDevSelect` | Tells AVE to use the network device with this number |
+| `CpInetPppIfUp` | Notes the dial-up connection as up, with no problem |
 
 ### [net_interface_ave.c](net_interface_ave.c)
 
 | Function | What it does |
 |---|---|
-| `CpInetTerminate` | Clears the pending network event, the connection state and the error-check switch, then forgets the AVE wrapper's RPC binding (Ave_SifUnBindRpc) |
-| `common_error` | Passes an AVE result code through unchanged; the CpInet calls return their AVE result through it |
-| `CpInetTcpNbCallEnd` | Returns nonzero when the AVE wrapper has no RPC call in flight (Ave_SifCallRpcEnd), taken as an s16 |
+| `CpInetTerminate` | Shuts the network layer down when the game leaves online play: clears the kept device change, marks the connection down, turns problem checks back on and drops ... |
+| `common_error` | Passes AVE's answer through unchanged; the CpInet calls hand AVE's answer back through it |
+| `CpInetTcpNbCallEnd` | Answers nonzero when AVE has no request still running on the IOP, so CpInetInterfaceProblem never waits on a busy driver |
 | `CpInetInterfaceProblemEnable` | Turns CpInetInterfaceProblem's checks on (enable nonzero) or off |
-| `CpInetInterfaceProblem` | Checks the connection and returns its problem code (0 for none, else NET_IF_ERR_\*) |
-| `CpInetTcpTerminate` | Takes the AVE interface down, clears its started flag, marks the interface down (NET_IF_DOWN) and forgets any connection problem |
-| `CpInetTcpSend` | Sends len bytes of data on sock |
-| `CpInetDnsInitialize` | Starts the resolver with the domain name and two DNS servers (Ave_DnsInit) and marks DNS started |
-| `CpInetDnsDispose` | Stops the resolver and clears its started flag |
-| `CpInetDnsLookUp` | Asks for lookup id's answer; on success the address is in \*addr |
-| `CpInetPppGetDns` | Reads the PPP link's details (Ave_PppStatus) into out[0-5]: the local address, a second address-sized word, the two DNS servers and two more words |
-| `CpInetPppGetATScript` | Gives the modem chat scripts for a device: the first and second scripts (the second is always empty) |
-| `CpInetPppIfDown` | Clears the connected flag and marks the interface closed (NET_IF_CLOSED) |
-| `CpInetNdgStart` | Starts the Ethernet link in link mode phyMode and marks the interface connecting (NET_IF_CONNECTING) |
-| `CpInetNdgIfDown` | Clears the interface's address (Ave_Ifdown), clears the connected flag and marks the interface closed (NET_IF_CLOSED) |
-| `CpInetRouteAdd` | Adds a route to dest through gateway (the Ethernet steps pass 0 and the gateway DHCP gave) and marks the route set |
-| `CpInetRouteDel` | Deletes the route to dest through gateway and clears the route flag |
-| `CpInetDhcpDispose` | Stops AVE's DHCP client and clears its started flag |
-| `CpInetDhcpTimer` | Returns AVE's DHCP state: negative on a failure, 3 once an address is bound (seen: the LAN steps wait for 3) |
-| `CpInetDevChanged` | Checks for a device change (AVE has a new device record) |
-| `CpInetDevGetStatus` | Forgets the kept device change and reads AVE's device record (Ave_DgGetDeviceInfo): the device's id into \*deviceId; the other two words are dropped |
-| `wait_http_static_sema` | Takes the socket layer's lock (a semaphore) |
-| `signal_http_static_sema` | Releases the socket layer's lock |
-| `CpInetInterfaceGetStatus` | Returns the network interface status |
-| `CpInetGetStatus` | Returns the network interface's problem code (0 when there is none); CpInetInterfaceGetStatus gives its status |
+| `CpInetInterfaceProblem` | Checks that the connection still works and answers its problem code (0 for none, else NET_IF_ERR_\*) |
+| `CpInetTcpTerminate` | Stops AVE's network part when the game disconnects, marks it not started and the connection down, and forgets any kept problem |
+| `CpInetTcpSend` | Sends len bytes of data on AVE connection sock |
+| `CpInetDnsInitialize` | Starts AVE's name lookup with the network's domain name and two DNS servers (number addresses), and marks DNS started |
+| `CpInetDnsDispose` | Stops AVE's name lookup when the game disconnects or the disc check ends, and marks DNS not started |
+| `CpInetDnsLookUp` | Asks whether lookup id has its answer yet; when it has, the address is in \*addr |
+| `CpInetPppGetDns` | Reads the dial-up link's details (Ave_PppStatus) into out[0] to out[5]: the console's address, a second word of the same size, the two DNS servers and two more ... |
+| `CpInetPppGetATScript` | Gives the two modem scripts for a device (the second is always empty) |
+| `CpInetPppIfDown` | Marks the dial-up connection closed when the game hangs up: clears the "connected" flag and sets the status to NET_IF_CLOSED. Answers 0 |
+| `CpInetNdgStart` | Starts the Ethernet link in link mode phyMode (the cable's speed setting) and marks the connection as connecting |
+| `CpInetNdgIfDown` | Closes the Ethernet connection when the game disconnects: clears the console's address (Ave_Ifdown), clears the "connected" flag and marks it closed |
+| `CpInetRouteAdd` | Adds a route to dest through gateway (the connection steps pass 0, every address, and the gateway the router gave) and marks the route set |
+| `CpInetRouteDel` | Deletes the route to dest through gateway when the game disconnects, and marks the route not set |
+| `CpInetDhcpDispose` | Stops AVE's DHCP part (the one that asks the router for an address) and marks it not started |
+| `CpInetDhcpTimer` | Answers AVE's DHCP state: negative on a failure, 3 once the router has given an address (the cable connection steps wait for 3) |
+| `CpInetDevChanged` | Checks for a device change (AVE has a new device record: a cable or adaptor plugged in or out) |
+| `CpInetDevGetStatus` | Forgets the kept device change and reads AVE's device record (Ave_DgGetDeviceInfo): the device's id goes in deviceId; the other two words are not kept |
+| `wait_http_static_sema` | Takes the socket layer's lock (a semaphore: only one job at a time may hold it), waiting if another job has it |
+| `signal_http_static_sema` | Gives the socket layer's lock back so a waiting job can take it |
+| `CpInetInterfaceGetStatus` | Answers the connection's status (down, started, connecting, connected, closed or stopping: NET_IF_\*); the connection steps read it while they connect and ... |
+| `CpInetGetStatus` | Answers the connection's kept problem code (0 when there is none); the screens that watch the connection read it to show "connection lost". ... |
 
 ### [net_path_and_log.c](net_path_and_log.c)
 
 | Function | What it does |
 |---|---|
-| `SlashToBackslash` | Turns every '/' of a path into a backslash |
-| `InetDbgPrint` | The network code's log, compiled out: it does nothing |
+| `SlashToBackslash` | SlashToBackslash: changes every "/" in a file's path into "\", the form the console's disc code wants |
+| `InetDbgPrint` | InetDbgPrint: does nothing |
 
 ### [net_sockets.c](net_sockets.c)
 
 | Function | What it does |
 |---|---|
-| `sceNetGlueHtons` | htons(): x's low 16 bits with the two bytes swapped |
-| `sceNetGlueInetAton` | inet_aton(): \*out = ipaddr_from_string(str) |
+| `sceNetGlueHtons` | sceNetGlueHtons: turns a two-byte number round for the network (the internet's standard "htons") |
+| `sceNetGlueInetAton` | sceNetGlueInetAton: turns an internet address written as text ("192.168.0.1") into the four-byte number the network code uses (the internet's standard ... |
 
 ### [net_sockets_bsd.c](net_sockets_bsd.c)
 
 | Function | What it does |
 |---|---|
-| `ipaddr_from_string` | inet_addr(): the dotted-quad address in str, in network order |
-| `sceNetGlueInetAddr` | The address of host, in network order: a dotted address directly, otherwise a DNS lookup (sceNetGlueGethostbyname) |
-| `CpInetHttpResolvCacheInitialize` | Empties the cache of the last eight host names sceNetGlueGethostbyname looked up, holding the socket lock |
-| `__sceNetGlueErrnoLoc` | Returns the address of the socket error number |
-| `__sceNetGlueHErrnoLoc` | Returns the address of the host lookup error number |
-| `sceNetGlueAbortResolver` | Does nothing and returns -1: aborting a lookup is not supported |
-| `sceNetGlueThreadInit` | Does nothing and returns 0 |
-| `sceNetGlueThreadTerminate` | Does nothing and returns 0 |
-| `sceNetGlueAbort` | Asks for socket fd to be cancelled: the next wait in sceNetGlueConnect, sceNetGlueRecv or sceNetGlueGethostbyname fails with ECONNABORTED. Returns 0, or -1 for ... |
-| `sceNetGlueSocket` | socket(): takes a free one of the three socket slots and marks it opened |
-| `sceNetGlueConnect` | connect(): opens an AVE TCP connection for socket fd and polls it (at most 16800 times, waiting between polls) while AVE's state is 2 or 3 |
-| `sceNetGlueGethostbyname` | gethostbyname(): from the cache, or a DNS request polled (until it answers, fails or a socket is closed) whose answer is cached; the hostent, or NULL with the ... |
-| `sceNetGlueRecv` | recv(): polls until data is waiting or the peer has closed, then reads at most len bytes |
-| `sceNetGlueSend` | send(): polls (at most 16800 times, waiting between polls) while the socket is busy (state 2 or 3), then sends len bytes |
-| `sceNetGlueShutdown` | close(): aborts and deletes fd's AVE TCP connection, and just frees a socket that never connected |
+| `ipaddr_from_string` | Turns an address written as four numbers with dots ("192.168.0.1") into one 32-bit number, the four numbers in the order the network sends them |
+| `sceNetGlueInetAddr` | The number address of host: read directly when host is written as numbers with dots, else looked up by DNS (sceNetGlueGethostbyname) |
+| `CpInetHttpResolvCacheInitialize` | Empties the cache of the last eight names looked up (2,464 bytes: eight slots of 308), holding the socket lock |
+| `__sceNetGlueErrnoLoc` | Gives where the last socket error number is kept, so Sony's and RSA's libraries can read why a call failed |
+| `__sceNetGlueHErrnoLoc` | Gives where the last name lookup's error number is kept |
+| `sceNetGlueAbortResolver` | Does nothing and answers -1: stopping a name lookup this way is not supported (sceNetGlueAbort does it) |
+| `sceNetGlueThreadInit` | Does nothing and answers 0: these sockets need no set-up per job |
+| `sceNetGlueThreadTerminate` | Does nothing and answers 0 |
+| `sceNetGlueAbort` | Asks socket fd to stop: its next wait in sceNetGlueConnect, sceNetGlueRecv or sceNetGlueGethostbyname gives up with the error "connection aborted". Sony's web ... |
+| `sceNetGlueSocket` | Opens a socket: takes the first free one of the three slots and marks it opened |
+| `sceNetGlueConnect` | Connects socket fd to the computer at addr (its address and port, the numbered door on that computer): opens an AVE connection and polls it while AVE says it ... |
+| `sceNetGlueGethostbyname` | Looks the server name up and answers its address record (a "hostent", the form Sony's library reads), or NULL with the lookup error set |
+| `sceNetGlueRecv` | Receives up to len bytes from socket fd into buf |
+| `sceNetGlueSend` | Sends len bytes from data on socket fd |
+| `sceNetGlueShutdown` | Closes socket fd: a slot that never connected is just freed; a connected one has its AVE connection stopped and deleted first |
 
 ### [netdev_dial_parameter.c](netdev_dial_parameter.c)
 
 | Function | What it does |
 |---|---|
-| `_reset_dialtype` | Switches to the other dial type after a failed attempt; returns 0 when it did, -1 once both have been tried |
+| `_reset_dialtype` | _reset_dialtype: after a telephone modem call has failed, switches to the other way of dialling (tones or pulses) for one more try |
 
 ### [netdev_dial_type.c](netdev_dial_type.c)
 
 | Function | What it does |
 |---|---|
-| `_decide_dialtype` | Fixes the dial type to the one that worked |
+| `_decide_dialtype` | _decide_dialtype: remembers which way of dialling worked |
 
 ### [netdev_load_driver.c](netdev_load_driver.c)
 
 | Function | What it does |
 |---|---|
-| `DeviceLoadDriver2` | Unloads the USB device searcher; for an Ethernet device then loads its adapter's driver and AVE's wrapper module, and starts the network library |
+| `DeviceLoadDriver2` | DeviceLoadDriver2: loads the driver program for the network device the player's console uses |
 
 ### [netdev_load_selected_driver.c](netdev_load_selected_driver.c)
 
 | Function | What it does |
 |---|---|
-| `DeviceLoadDriver` | Unloads the USB device searcher and loads the modules the selected device needs: for a modem or another PPP device its driver, AVE's PPP and wrapper; for ... |
+| `DeviceLoadDriver` | DeviceLoadDriver: loads the driver programs the player's network device needs, before connecting |
 
 ### [netdev_ppp_recognition.c](netdev_ppp_recognition.c)
 
 | Function | What it does |
 |---|---|
-| `_reset_recognize` | Moves the PPP connection parameter on (1, 3, 2, 0, then 1 again) after a failed attempt; returns -1 once it is back at PppRecognize, so every value has been ... |
+| `_reset_recognize` | _reset_recognize: after a telephone modem log-in has failed, moves on to the next way of proving who the player is to the internet provider |
 
 ### [netdev_rpc_init.c](netdev_rpc_init.c)
 
 | Function | What it does |
 |---|---|
-| `DeviceUpdateStatus` | Re-reads the USB device list when the count changed: asks the IOP's device searcher for the count, then for each of the 32 USB places its answer (vendor id, ... |
-| `bind_rpc_blocking` | Binds client to the IOP's RPC server id, retrying until the server is there |
-| `rpc_initialize` | Starts the network library |
+| `DeviceUpdateStatus` | DeviceUpdateStatus: looks again at which USB network devices are plugged in, in case the player has plugged one in or pulled one out |
+| `bind_rpc_blocking` | bind_rpc_blocking: links the game to a helper program on the console's second processor, trying again and again until that program is there |
+| `rpc_initialize` | rpc_initialize: gets the network layer ready (CpInetInitialize), which talks to the network helper program by remote calls (RPC: asking a program on the ... |
 
 ### [netdev_search_module.c](netdev_search_module.c)
 
 | Function | What it does |
 |---|---|
-| `search_sif_call_rpc` | Sends a command to the device search RPC server and returns its result, or -1 on failure |
-| `set_device_no` | Fills out from the table entry for this USB vendor and product (the modems, then the Ethernet adaptors), with the given status; marks it unknown when neither ... |
+| `search_sif_call_rpc` | search_sif_call_rpc: sends a command to the small program on the console's second processor that looks for USB network devices (sif: processor link (SIF); rpc: ... |
+| `set_device_no` | set_device_no: works out what a plugged-in USB network device is |
 
 ### [netppp.c](netppp.c)
 
 | Function | What it does |
 |---|---|
-| `CpInetPppStart` | Builds the AVE PPP start request from the dial-up settings in arg and starts the connection |
+| `CpInetPppStart` | Starts a dial-up connection: copies the player's dial-up settings in arg (whether it is PPPoE, the line, the modem's dialling scripts, the login name and ... |
 
 ### [netstate.c](netstate.c)
 
 | Function | What it does |
 |---|---|
-| `CpInetTcpConnected` | Tells whether the network interface is connected (NET_IF_CONNECTED) |
+| `CpInetTcpConnected` | CpInetTcpConnected: says whether the console is connected to the network right now (CpInet: network layer) |
 
 ### [network_modules.c](network_modules.c)
 
 | Function | What it does |
 |---|---|
-| `module_unload_00232D00` | Stops and unloads an IOP module, retrying each step until it succeeds |
-| `module_load_00232F60` | Loads (and with `result` starts) a module: `tries` times at most, 0 for until it loads |
-| `module_loadhigh` | Loads module `path` with `args` through the high-memory loader, up to `tries` times (0: forever), until its start code is no error; \*id gets its module number |
+| `module_unload_00232D00` | Stops module id on the IOP, then unloads it, trying each step again until it works |
+| `module_load_00232F60` | Loads the module in file path, with len bytes of args for it; with result given it also starts it and keeps its start answer there |
+| `module_loadhigh` | Loads and starts the module in file path through the high-memory loader (gHighLoaderPath), passing the path and its len bytes of args in one buffer of 251 ... |
 
 ### [network_wrapper_short_f2.c](network_wrapper_short_f2.c)
 
@@ -491,33 +491,33 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `flush_dma_and_frames` | Waits for the DMA to end, runs Frame_RunSystemFrames(1) and empties the list of textures in video memory |
+| `flush_dma_and_frames` | flush_dma_and_frames: lets the graphics hardware finish and then forgets every picture in video memory (dma: DMA copy) |
 
 ### [online_library_address.c](online_library_address.c)
 
 | Function | What it does |
 |---|---|
-| `CpInetSetLocalIpAddr` | Stores this machine's local IP address |
-| `CnInetNetworkAveTcpEnvSet` | Sets the step CnInetNetworkAveTcpPoll runs next (2 skips straight to watching the link, 5 closes) |
-| `CnInetNetworkAveTcpPoll` | One step of bringing the network up from the menu: 0 starts, 1 waits for the connection, 2 watches the link, 3 disconnects; 4 and 5 are the failed and closed ... |
-| `CngNetPS2ModuleBootInitialize` | Loads the network modules and reads the device list at boot, waiting for each step |
-| `InetSramInitialize` | Clears the online library's device table and connection settings |
+| `CpInetSetLocalIpAddr` | Keeps this console's own IP address (a) |
+| `CnInetNetworkAveTcpEnvSet` | Sets the step CnInetNetworkAveTcpPoll runs next (2 goes straight to watching the link, 5 closes) |
+| `CnInetNetworkAveTcpPoll` | Runs one step of the network connection and answers the step it is now on |
+| `CngNetPS2ModuleBootInitialize` | Loads the network modules (the programs that drive the network hardware) and reads the list of network devices, waiting for each step ... |
+| `InetSramInitialize` | Clears the online library's device table and the player's connection settings: the device, the server's name, address and port, the dial-up number and login, ... |
 
 ### [online_library_start.c](online_library_start.c)
 
 | Function | What it does |
 |---|---|
-| `CnInetNetworkInitialize_online` | Switches the online network library on and sets its status to 2 |
+| `CnInetNetworkInitialize_online` | CnInetNetworkInitialize_online: switches the game's online library on, as play goes online (CnInet: in-game network) |
 
 ### [online_library_start_stop.c](online_library_start_stop.c)
 
 | Function | What it does |
 |---|---|
-| `CnInetNetworkCleanup_online` | Switches the online network library off and sets its status to 5 |
-| `CnInetNetworkStatusCheck` | Polls the network library's status; returns -1 when it is off |
-| `CngNet_MSG_Init` | Sets up a message over a buffer of the given size and empties it |
-| `CngNet_MSG_Clear` | Empties a message: both the read and write positions go to zero |
-| `CngNet_MSG_GetReadSize` | Returns how many unread bytes a message holds |
+| `CnInetNetworkCleanup_online` | CnInetNetworkCleanup_online: switches the game's online library off, as play leaves online (CnInet: in-game network) |
+| `CnInetNetworkStatusCheck` | CnInetNetworkStatusCheck: asks how the online connection is doing (CnInet: in-game network) |
+| `CngNet_MSG_Init` | CngNet_MSG_Init: gets a network message ready: points it at the memory it will be built in and empties it (CngNet: in-game network library) |
+| `CngNet_MSG_Clear` | CngNet_MSG_Clear: empties a network message: nothing written, nothing read (CngNet: in-game network library) |
+| `CngNet_MSG_GetReadSize` | CngNet_MSG_GetReadSize: says how many bytes of a network message have been written but not yet read (CngNet: in-game network library) |
 
 ### [p2p_poll_f2.c](p2p_poll_f2.c)
 
@@ -525,60 +525,60 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CngNetMcsP2PPoll` | Runs the peer-to-peer session each frame: waits for the network, sets the player order, then keeps it up |
+| `CngNetMcsP2PPoll` | CngNetMcsP2PPoll: keeps an online game's link between the players' consoles going, once a frame |
 
 ### [packet_queue_commands.c](packet_queue_commands.c)
 
 | Function | What it does |
 |---|---|
-| `AQGetFreeNode` | The first free node of the list's pool, 0 when there is none |
-| `CngNetAQdataToObj` | Reads one received command from m into a free node of the list the mode's top bit picks; 0 when it is full |
-| `CngNetAQcommandExec` | Takes the next queued command that is due from list a or b (b when bit 7 of mode is set) and returns it, or 0 when none is due |
-| `AQListHasRoom` | 1 while the list that flag's top bit picks has room |
-| `CngNetAQcommandSort` | Sorts a command list by packet time |
-| `MakePointerList` | The list's nodes in order, into v |
-| `UpdateAQcommandList` | Relinks the list in v's order |
-| `AQQuickSort` | Quick-sorts an array of command nodes |
-| `AQQuickSortSub` | Sorts v[lo..hi] by packet time (quicksort around the middle element) |
+| `AQGetFreeNode` | Answers the first free node in the list's pool (0 when all are in use; bit 0x20 of a node's flag marks it in use) |
+| `CngNetAQdataToObj` | Reads one received command from the message m and puts it at the end of list a, or list b when bit 7 of mode is set |
+| `CngNetAQcommandExec` | Takes the next command that is due from list a, or list b when bit 7 of mode is set, and answers it (0 when none is due by now) |
+| `AQListHasRoom` | Answers 1 while the list that flag's bit 7 picks has room for another command, else 0 |
+| `CngNetAQcommandSort` | Puts a command list in order of time stamp, earliest first: makes a list of its nodes (at most 256), sorts that and links the nodes again in the new order |
+| `MakePointerList` | Copies the list's nodes, in chain order, into v, for the sort |
+| `UpdateAQcommandList` | Links the list's nodes again in v's order: the first is the head, the last the tail, each linked to its neighbours |
+| `AQQuickSort` | Sorts n command nodes by time stamp, earliest first (a quick sort: split the list around a middle value, then sort each side the same way) |
+| `AQQuickSortSub` | Sorts v[lo] to v[hi] by time stamp around the middle node's time: moves the earlier ones left and the later ones right, then sorts each side the same way |
 
 ### [packet_queue_send_receive.c](packet_queue_send_receive.c)
 
 | Function | What it does |
 |---|---|
-| `CngNetAQPacketSend` | Builds the queued data into a packet |
-| `CngNetAQImageTrans` | Copies the queued send data into the outgoing message |
-| `CngNetAQPacketReceive` | Receives one message and returns a code for what arrived (0 for none) |
-| `CngNetAQDataSearch` | Returns the unread part of the receive message, or 0 when it is all read |
-| `CngNetAQDataTrans2Work` | Reads one received command from the queue's message into a free node of one of w's two lists: the top bit of mode picks list b, else list a (CngNetAQdataToObj ... |
-| `CngReceiveBuffAdjust` | Moves the unread bytes of a receive message to the start of its buffer |
-| `CngNetAQIsHost` | Tells whether this machine is the session's host |
-| `CngNetAQConnectIdGet` | Returns this machine's connection id in the session |
-| `CngNetAQJoinNumGet` | Returns the number of players that have joined the session |
-| `CngNetAQBuffCheck` | Returns how empty the command buffer is, from 0 (full) to 5 (empty) |
-| `CngNetAQBuffInit` | Sets up the buffer of commands to send, with the size of one entry, and clears it |
-| `CngNetAQSendBuffInit` | Sets up the send buffer and clears it |
-| `CngNetAQHostIPSet` | Sets the host's address to connect to, when one is given |
-| `CngNetAQDropOutSet` | Sets how many polls may pass without a send before CngNetAQPacketReceive reports the link as dropped, and restarts that count |
-| `CngNetAQNetTimeGet` | Returns the session time in milliseconds |
-| `CngNetAQDisconnectUserIDGet` | Returns the id of the player who last disconnected |
+| `CngNetAQPacketSend` | Builds the queued commands into one packet |
+| `CngNetAQImageTrans` | Copies the packet just built (the send buffer, up to its end) into the outgoing message |
+| `CngNetAQPacketReceive` | Receives one message from the session and answers what came: 0 nothing; 1 game data (added to the receive message); 4 a player left (their id kept in ... |
+| `CngNetAQDataSearch` | Answers where the unread part of the receive message starts, or 0 when it is all read |
+| `CngNetAQDataTrans2Work` | Reads one received command from the queue's message into list b of w when mode's top bit is set, else list a |
+| `CngReceiveBuffAdjust` | Moves the unread bytes of a receive message to the start of its buffer, making room for the next message |
+| `CngNetAQIsHost` | Answers whether this console hosts the online game (CngIsHost) |
+| `CngNetAQConnectIdGet` | Answers this console's number in the session (CngGetConnectID) |
+| `CngNetAQJoinNumGet` | Answers how many players have joined the session |
+| `CngNetAQBuffCheck` | Answers how much room is left in the buffer of commands to send, from 0 (full) to 5 (empty) |
+| `CngNetAQBuffInit` | Sets up the buffer of commands to send (size bytes at buf, each command esize bytes) and clears it |
+| `CngNetAQSendBuffInit` | Sets up the send buffer (size bytes at buf, where packets are built) and clears it |
+| `CngNetAQHostIPSet` | Sets the host's address (its IP, as text) to connect to, when one is given |
+| `CngNetAQDropOutSet` | Sets how many polls may pass without a send before CngNetAQPacketReceive reports the link as dropped (n), and restarts that count |
+| `CngNetAQNetTimeGet` | Answers the session's clock in milliseconds (its seconds times 1,000) |
+| `CngNetAQDisconnectUserIDGet` | Answers the id of the player who last left the session |
 
 ### [packet_queue_session.c](packet_queue_session.c)
 
 | Function | What it does |
 |---|---|
-| `CngNetAQSendBuffReset` | Rewinds the send buffer, and the command buffer when its position was unset |
-| `CngNetAQSessionInit_online` | Starts the online session of a command queue |
-| `CngNetAQSessionExit` | Leaves the session of a command queue |
-| `CngNetAQSessionExit_online` | Leaves the online session of a command queue |
-| `CngNetAQSessionWait` | Returns 1 when the session is running (status 3), and 0 otherwise |
-| `CngNetAQSessionCheck` | Checks whether the session is running (calls CngNetAQSessionWait) |
-| `CngNetAQPoll` | Runs the session a step and counts it; 1 while the session is running (state 3) |
+| `CngNetAQSendBuffReset` | CngNetAQSendBuffReset: empties the store of data waiting to be sent to the other players, ready for the next frame's data |
+| `CngNetAQSessionInit_online` | CngNetAQSessionInit_online: starts the online game's session, the link between the players' consoles (Cng: in-game network library; AQ: online packet queue) |
+| `CngNetAQSessionExit` | CngNetAQSessionExit: leaves the game's session (Cng: in-game network library; AQ: online packet queue) |
+| `CngNetAQSessionExit_online` | CngNetAQSessionExit_online: leaves the online game's session and switches off the code that runs it (Cng: in-game network library; AQ: online packet queue) |
+| `CngNetAQSessionWait` | CngNetAQSessionWait: asks whether the online game's session is up and running; it does not wait, despite its name (Cng: in-game network library; AQ: online ... |
+| `CngNetAQSessionCheck` | CngNetAQSessionCheck: asks the same question as CngNetAQSessionWait (is the session running?) and gives the same answer (Cng: in-game network library; AQ: ... |
+| `CngNetAQPoll` | Does one frame's work of the online game's session, and adds one to the count of frames since our data last went out (dropPolls) |
 
 ### [packet_queue_swap.c](packet_queue_swap.c)
 
 | Function | What it does |
 |---|---|
-| `AQSwap` | Swaps two node pointers |
+| `AQSwap` | AQSwap: swaps two entries of the list of network packets waiting to be sent (AQ: online packet queue) |
 
 ### [saved_options_copy_f2.c](saved_options_copy_f2.c)
 
@@ -586,7 +586,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `copy_saved_option_bytes` | Copies the 16 saved option bytes to dst |
+| `copy_saved_option_bytes` | copy_saved_option_bytes: copies the player's 16 saved option settings (one byte each) to where the caller wants them |
 
 ### [session_exit_f1.c](session_exit_f1.c)
 
@@ -594,80 +594,80 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CngExitSession` | Empty function; leaving a session needs nothing in File 1 |
-| `CngExitSession_online` | Shuts the online network library down |
-| `CngNetMcsP2PPoll` | Runs the peer-to-peer session each frame: waits for the network, sets the player order, then keeps it up |
+| `CngExitSession` | CngExitSession: does nothing (Cng: in-game network library) |
+| `CngExitSession_online` | CngExitSession_online: switches the game's online library off as play leaves online (Cng: in-game network library) |
+| `CngNetMcsP2PPoll` | CngNetMcsP2PPoll: keeps an online game's link between the players' consoles going, once a frame |
 
 ### [session_getters.c](session_getters.c)
 
 | Function | What it does |
 |---|---|
-| `CngIsHost` | Tells whether this machine hosts the session |
-| `CngGetConnectID` | Returns this machine's connection id |
-| `CngGetSessionInfo` | Returns a pointer to the session's join count |
-| `CngHostIPSet` | Copies the host's IP address string into the session |
-| `CngSessionTimeGet` | Returns the session's current time |
-| `CngNetAQInit` | Sets up the receive and send messages and the peer-to-peer session of a command queue |
-| `CngNetAQDataPut` | Appends a command to the buffer of commands to send; 0 when it is empty or does not fit |
-| `CngNetAQPacketMake` | Builds the packet to send from the buffered commands: all of them when they fit, else the most urgent first; urgent ones that do not fit stay for next time |
-| `CngNetTimeGet` | Seconds since the first call, from hardware timer 1, which the first call starts counting horizontal blanks |
+| `CngIsHost` | Answers whether this console hosts the online game (s->isHost) |
+| `CngGetConnectID` | Answers this console's number in the session (s->me) |
+| `CngGetSessionInfo` | Answers where the session's join count is (s->num), for CngNetAQJoinNumGet |
+| `CngHostIPSet` | Copies the host's address (its IP, as text) into the session |
+| `CngSessionTimeGet` | Answers the session's clock in seconds (s->elapsed) |
+| `CngNetAQInit` | Sets the command queue q up: its receive and send messages (8,192 bytes each, in aq_receive_buff and aq_send_buff; the queue itself is its receive message, its ... |
+| `CngNetAQDataPut` | Adds one command (a message to the other players) to the queue of commands to send: copies pkt into the next slot (each slot is q->esize bytes) and marks it ... |
+| `CngNetAQPacketMake` | Builds the packet to send from the queued commands, each rounded up to 4 bytes |
+| `CngNetTimeGet` | Answers the seconds since its first call, from the console's timer 1 |
 
 ### [session_message_seek.c](session_message_seek.c)
 
 | Function | What it does |
 |---|---|
-| `CCnNetMsg_CnReadSeek` | Skips n bytes of a message, and raises a session error when fewer are left |
+| `CCnNetMsg_CnReadSeek` | CCnNetMsg_CnReadSeek: skips part of a network message that is being read |
 
 ### [session_message_setup.c](session_message_setup.c)
 
 | Function | What it does |
 |---|---|
-| `tmplCCnNetMsg_CnClear` | Sets up a message over a buffer and empties it |
+| `tmplCCnNetMsg_CnClear` | tmplCCnNetMsg_CnClear: gets a network message ready to be written |
 
 ### [session_message_write.c](session_message_write.c)
 
 | Function | What it does |
 |---|---|
-| `CCnNetMsg_CnWrite` | Appends n bytes to a message |
+| `CCnNetMsg_CnWrite` | CCnNetMsg_CnWrite: adds data to the end of a message |
 
 ### [session_messages.c](session_messages.c)
 
 | Function | What it does |
 |---|---|
-| `CnInetStreamRecv` | Receives up to 900 bytes (and no more than the free space) into the message buffer; returns the byte count |
-| `CnInetMcsInitialize` | Stores the session socket and empties the 1 KB receive buffer |
-| `CnInetMcsReceive` | Pulls whole packets from the mcs socket into out (at most max bytes): type-1 packets (>= 12 bytes) get a 2-byte header (their length and a type mark) in front, ... |
-| `CnInetCheckMcsPacket2` | Looks at the first packet in the receive queue: returns 0 = incomplete, -1 = bad, 1 = whole packet marked 40, 2 = whole packet; len gets the packet size |
-| `CCnNetMsg_CnGetReadSize` | Returns how many unread bytes a message holds |
-| `CCnNetMsg_CnGetMsgSize` | Returns the number of bytes written to a message |
-| `CCnNetMsg_CnGetBuffSizeLeft` | Returns how many more bytes fit in a message |
-| `CCnNetMsg_CnGetReadTopPtr` | Returns a pointer to the next unread byte of a message |
-| `CCnNetMsgBob_Construct` | Copies the 20-byte header of one message to another |
-| `CCnNetMsgBob_CnGetReadSize` | Returns how many unread bytes a byte-swapped message holds |
-| `CCnNetMsg_CnReadTop` | Moves a message's read position back to the start |
-| `CCnNetMsg_CnClear` | Empties a message |
-| `CCnNetMsg_CnRead` | Copies the next n bytes of a message into dst |
-| `CCnNetMsg_CnWriteU16` | Appends a 16-bit value to a message |
-| `CCnNetMsg_CnWriteU8` | Appends one byte to a message |
-| `CCnNetMsg_CnWriteNetTime` | Appends the network time to a message |
-| `CCnNetMsg_CnReadU16` | Reads a 16-bit value from a message |
-| `CCnNetMsg_CnReadU8` | Reads one byte from a message |
-| `CCnNetMsg_CnReadNetTime` | Reads the network time from a message |
-| `CCnNetMsg_CnPurgeData` | Drops the first n bytes (the read position if n &lt;= 0) and moves the rest to the front |
-| `CpInetTcpSelect2` | The socket's state (CpInetTcpGetStatus): nonzero when it is ready for kind (0 connected, 2 readable, 3 writable; -6 when reading or writing a socket that is ... |
+| `CnInetStreamRecv` | Receives up to 900 bytes from the socket into the message, no more than it has room for, and answers the byte count (below 0 for a socket error) |
+| `CnInetMcsInitialize` | Remembers the session's socket and empties its 1,024-byte receive buffer |
+| `CnInetMcsReceive` | Takes every whole packet that has come in from the server into out (at most max bytes): a type-1 packet (12 bytes or more) gets a 2-byte front (its length and ... |
+| `CnInetCheckMcsPacket2` | Looks at the first packet waiting in the receive buffer without taking it, and sets len to its size in bytes |
+| `CCnNetMsg_CnGetReadSize` | Answers how many unread bytes a message holds |
+| `CCnNetMsg_CnGetMsgSize` | Answers how many bytes have been written into a message |
+| `CCnNetMsg_CnGetBuffSizeLeft` | Answers how many more bytes fit in a message |
+| `CCnNetMsg_CnGetReadTopPtr` | Answers the place of a message's next unread byte |
+| `CCnNetMsgBob_Construct` | Copies a message's 20-byte header (its buffer, sizes and read place) into another, so the copy can read ahead without moving the first one |
+| `CCnNetMsgBob_CnGetReadSize` | Answers how many unread bytes a header copy (CCnNetMsgBob_Construct) still has |
+| `CCnNetMsg_CnReadTop` | Moves a message's read place back to its start and clears its extra word |
+| `CCnNetMsg_CnClear` | Empties a message and clears its extra word |
+| `CCnNetMsg_CnRead` | Copies the next n bytes of a message into dst and moves the read place on |
+| `CCnNetMsg_CnWriteU16` | Adds a 2-byte number to the end of a message |
+| `CCnNetMsg_CnWriteU8` | Adds one byte to the end of a message |
+| `CCnNetMsg_CnWriteNetTime` | Adds the network time (a 4-byte decimal number, the session's shared clock) to a message |
+| `CCnNetMsg_CnReadU16` | Reads the next 2-byte number from a message |
+| `CCnNetMsg_CnReadU8` | Reads the next byte from a message |
+| `CCnNetMsg_CnReadNetTime` | Reads the network time (a 4-byte decimal number) from a message |
+| `CCnNetMsg_CnPurgeData` | Drops the first n bytes of a message (all it has read when n is 0 or less) and moves the rest to the front; a message with nothing left is emptied |
+| `CpInetTcpSelect2` | Answers 1 when the socket is ready for kind: 0 connected, 2 something to read, 3 room to send (kind 1 never is) |
 
 ### [session_state_get.c](session_state_get.c)
 
 | Function | What it does |
 |---|---|
-| `CngSessionStatGet` | Returns the session's state: 0 idle to 3 running, 5 error |
+| `CngSessionStatGet` | CngSessionStatGet: asks how the online game session is doing |
 
 ### [session_traffic.c](session_traffic.c)
 
 | Function | What it does |
 |---|---|
-| `CngGetTrafficLevel` | Returns 1 when the session is running, past its start-up and has room for 700 more bytes, and 3 otherwise |
-| `CngSendMsg` | Pushes a message into the session's send queue; returns 0 when the session is not running |
-| `CngRecvMsg` | The next message from the session into out, with its sender in \*id: a member leaving is taken out of the member list (4), game data is appended (1); 32 after a ... |
+| `CngGetTrafficLevel` | CngGetTrafficLevel: says whether the online game can send more data right now (Cng: in-game network library) |
+| `CngSendMsg` | CngSendMsg: puts a message in the line of data waiting to be sent to the other players (Cng: in-game network library) |
+| `CngRecvMsg` | CngRecvMsg: takes the next message that has arrived from the other players |
 
 Made by `tools/signs.py`.

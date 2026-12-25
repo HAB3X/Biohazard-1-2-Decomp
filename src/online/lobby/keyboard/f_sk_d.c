@@ -1,7 +1,13 @@
 // cc: mwcps2-3.0b38-030307 -O4,s -str readonly
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > keyboard > f_sk_d.c */
-/* Drawing the on-screen keyboard (Capcom's DispSoftkeyboard) and its second key box, which marks the key that stands
-   for the palette shown. Names: Capcom's, from Monster Hunter's symbol list. */
+/* Drawing the on-screen keyboard the online screens use for typing names, chat and mail (Capcom's DispSoftkeyboard),
+   and its second key box, which marks the key for the board shown (a board, "palette" in Capcom's names, is one set of
+   letters: hiragana, katakana, the alphabet and so on).
+
+   Names: Capcom's, from Monster Hunter's symbol list.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "keyboard_functions.h"
@@ -10,9 +16,12 @@
 #include "engine_maths_decls.h"
 
 
-/* disp_keybase2: draw key base 2.
-   Draws a box round the key that stands for the palette shown, unless the key cursor is on that key already.
-   File 1 JP/US + File 2 only. */
+/* Draws a see-through box (in color) round the key that picks the board shown, so the player sees which board is up;
+   nothing when the key cursor is already on that key. y and x are where the keyboard is on screen (dots).
+   DispSoftkeyboard runs it each frame the keyboard is open.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void disp_keybase2(s16 y, s32 color, f32 x) {
     SkQuad q;
     SoftKeyboard *kbd;
@@ -22,6 +31,7 @@ void disp_keybase2(s16 y, s32 color, f32 x) {
     s8 idx;
     s32 colBase;
 
+    /* The cursor is on that key: its own box shows it already. */
     if (lpSKey->skbActive == 1 && lpSKey->offGrid == 0 && col == lpSKey->col && row == lpSKey->row) {
         return;
     }
@@ -31,6 +41,7 @@ void disp_keybase2(s16 y, s32 color, f32 x) {
     idx = *(s8 *)((u8 *)kbd->layout->grid + (colBase + row));
     key = kbd->layout->cursors + idx;
     q.color = color;
+    /* The key's box, scaled with the keyboard's width. */
     q.x0 = (s32)(x + key->x * kbd->keyScale);
     q.x1 = (s32)(x + kbd->keyScale * (key->x + key_size_tbl[key->kind].width));
     q.y0 = y + key->y;
@@ -38,10 +49,13 @@ void disp_keybase2(s16 y, s32 color, f32 x) {
     Browser_EmitSolidRect(&q, -0x1C);
 }
 
-/* key_mask_check: key mask check.
-   Whether a key is drawn as refused: no key at all, a palette key whose palette the input mode bars, or, in a name, a
-   character yn_mask_char_check refuses. (File 2 has its own copy, SoftKeyboard_IsKeyRefused.)
-   File 1 JP/US only. */
+/* Answers 1 when a key is drawn as refused (a blank in the barred colour): no key at all, a board key whose board the
+   input mode bars, or, in a name, a letter yn_mask_char_check refuses; else 0. File 2 has its own copy,
+   SoftKeyboard_IsKeyRefused.
+   Called every frame for each key of the on-screen keyboard.
+   Name: from Monster Hunter 1's symbols.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 #ifndef VERSION_F2
 static inline s32 key_mask_check(KbdKey *key) {
     s32 refused = 0;
@@ -68,13 +82,17 @@ static inline s32 key_mask_check(KbdKey *key) {
     ((key)->ch.code == 0 || ((key)->ch.b[0] == 1 && (lpSKey->barredBoards & (1 << lpSKey->keyIdx))))
 #endif
 
-/* DispSoftkeyboard: display the soft keyboard (Capcom's name, from Monster Hunter; ported from mh1-xbox
-   src/main/sk/sk_nm.c, MIT licence: LICENSES/borrowed-mh1.txt).
-   Draws the whole on-screen keyboard: its frame, the text line's box, the key boxes, the key cursor (pulsing, in the
-   barred colour on a key the input mode refuses), the mark on the palette's key, each key's glyph (a refused key shows
-   a blank in the barred colour), the free keys' or phrases' texts, then the text being typed and the kanji
-   candidates. scale 0 draws it full size, otherwise at 0.8 of its width.
-   File 1 JP/US + File 2 only. */
+/* Each frame the on-screen keyboard is open: draws it whole. scale 0 draws it full size, else at 0.8 of its width (a
+   smaller keyboard for some screens). Runs from the screens that type (the web pages' forms, chat, mail, names).
+
+   Step map: the frame (488 by 104 dots); the line for the text being typed (lit when the cursor is on it); a box for
+   each key; the key cursor, which pulses (barred colour on a key the input mode refuses); the mark on the board's key;
+   each key's letter (a refused key shows a blank in the barred colour); the twelve free phrase keys' texts; then the
+   text being typed and the kanji choices (kanji: Chinese characters picked from the typed sounds).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void DispSoftkeyboard(s32 scale) {
     KbdKey *cur;
     SkQuad q;
@@ -102,6 +120,7 @@ void DispSoftkeyboard(s32 scale) {
 
     x = lpSKey->x;
     y = lpSKey->y;
+    /* Full size, or 0.8 of the width. */
     if (scale == 0) {
         lpSKey->keyScale = 1.0f;
     } else {
@@ -109,12 +128,14 @@ void DispSoftkeyboard(s32 scale) {
     }
     x = x * lpSKey->keyScale;
     q.x0 = x;
+    /* The frame behind the whole keyboard: 488 dots wide (scaled), 104 high. */
     q.x1 = x + 488.0f * lpSKey->keyScale;
     q.y0 = y - 4;
     q.y1 = q.y0 + 0x68;
     q.color = lpSKey->kindConf->boxColor;
     Browser_EmitSolidRect(&q, -0x1C);
 
+    /* The text line's box, 20 dots high, 6 dots in from each side; lit when the cursor is on it. */
     q.x0 += (s16)(6.0f * lpSKey->keyScale);
     q.x1 -= (s16)(6.0f * lpSKey->keyScale);
     q.y0 = y;
@@ -128,6 +149,7 @@ void DispSoftkeyboard(s32 scale) {
 
     q.color = lpSKey->kindConf->keyColor;
     layout = lpSKey->layout;
+    /* A box behind each key. */
     box = layout->cursors;
     for (i = layout->nBoxes; i != 0; i--, box++) {
         q.x0 = x + box->x * lpSKey->keyScale;
@@ -138,6 +160,7 @@ void DispSoftkeyboard(s32 scale) {
     }
     SetFilterMode(0);
 
+    /* The key cursor: it pulses once every 64 frames (about 2 seconds), more or less see-through on a sine wave. */
     if (lpSKey->offGrid == 0 || hk_cursor_check() == 1) {
         cur = lpSKey->key;
         SetBlendingMode(1);
@@ -152,11 +175,13 @@ void DispSoftkeyboard(s32 scale) {
         disp_keybase(y, color, x);
     }
     SetBlendingMode(1);
+    /* The mark round the board's own key. */
     disp_keybase2(y, lpSKey->kindConf->cursorColor | 0xD0000000, x);
     SetBlendingMode(0);
     SoftkeyTextureSet();
     SetFilterMode(1);
 
+    /* Each key's letter from the font picture, centred on its key; a refused key shows a blank. */
     pos = lpSKey->layout->cursors;
     key = lpSKey->layout->keys;
     for (i = 0; i < (layout = lpSKey->layout)->nKeys; i++, pos++, key++) {
@@ -199,6 +224,7 @@ void DispSoftkeyboard(s32 scale) {
         emit_scaled_sprite_with_depth(&spr, -0x1B);
     }
 
+    /* The twelve free phrase keys' texts (16 bytes each), when the layout has them. */
     text = (char *)layout->extra;
     if (text != 0 && lpSKey->freeKeysFailed == 0) {
         label = layout->cursors + 12;
@@ -213,6 +239,7 @@ void DispSoftkeyboard(s32 scale) {
     }
     /* match: `y + 0` (an offset of 0, as the next line has -1) makes y an int that is converted to the s16 argument
        again, as the original does */
+    /* Last, the text being typed and the kanji choices. */
     kbd_disp_input(2.0f + (14.0f + x) / lpSKey->keyScale, y + 0);
     kbd_Disp_KouhoGun(2.0f + (14.0f + x) / lpSKey->keyScale, y - 1);
 }

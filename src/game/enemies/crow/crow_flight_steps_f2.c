@@ -112,7 +112,7 @@ void Crow_StepFlyAtTarget(ActorF2 *o) {
                 turn = Geom_HeadingTo(o->pos, c->home) - o->rot[1];
             } else {
                 d = o->targetDist;
-                turn = o->unkBF4;
+                turn = o->targetAngle;
             }
             if (!(d <= 125.0f) && (turn >= 0x38F || turn <= -0x38F)) {
                 o->unk9A = S16_ClampAbs(turn, o->unkBF8);

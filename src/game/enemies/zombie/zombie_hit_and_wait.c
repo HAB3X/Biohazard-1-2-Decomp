@@ -1,7 +1,13 @@
 /* BOTH GAMES | game > enemies > zombie > zombie_hit_and_wait.c */
 /* Zombie (type 1): Zombie_ReactToHit, which answers a hit and picks the next reaction (both games), and
    Zombie_SetWait, which sets the wait before the next move (File 1's NON_MATCHING draft; the original assembly
-   still builds). */
+   still builds).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -20,7 +26,7 @@
 /* File 2's own copies of three helpers Zombie_ReactToHit calls, under their File 2 names. */
 #define Zombie_EnterHitReaction Zombie_StartHurtStep
 #define Zombie_IsHitStrongerThan Zombie_IsStrongerHit
-#define Enemy_HasNoHealthAndSetFlagged Zombie_IsDeadAndFlaggedB
+#define Zombie_IsDeadToRespawn Zombie_IsDeadToRespawnB
 #endif
 
 /* An enemy as the hit-reaction code sees it. */
@@ -40,7 +46,7 @@ s32 Zombie_IsInHitStep(HitEnemy *t);
 s32 Zombie_IsHitStrongerThan(HitEnemy *t);
 s32 Zombie_IsInDownedStep(HitEnemy *t);
 s32 Zombie_HasFinishedActionFourMotion(Thing *t);
-s32 Enemy_HasNoHealthAndSetFlagged(HitEnemy *t);
+s32 Zombie_IsDeadToRespawn(HitEnemy *t);
 void Enemy_StartReactionTimerAtStep(HitEnemy *t, u8 motion);
 void Enemy_SendChangedMessage(void *t, s8 n);
 void Knockback_StartRandomPair(u8 *args, u8 *slots);
@@ -57,7 +63,9 @@ void Knockback_StartRandomPair(u8 *args, u8 *slots);
 
 /* Reacts to a hit on an enemy that is in a hit-reaction action: reports the hit, takes its damage and picks its next
    reaction from its action and step. Always returns 1.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Zombie_ReactToHit(HitEnemy *t) {
     HitEnemy *held;
     void (*handler)(HitEnemy *, u8);
@@ -139,7 +147,7 @@ s32 Zombie_ReactToHit(HitEnemy *t) {
         case 8:
             if (t->act[2] < 5) {
                 REPORT_HIT(t);
-                t->hp = 0;
+                t->hp = 0; /* no health left */
                 result = 1;
                 Zombie_EnterHitReaction(t);
             } else {
@@ -206,7 +214,7 @@ s32 Zombie_ReactToHit(HitEnemy *t) {
             motion = 8;
         } else if (t->unk4 == 9) {
             motion = 9;
-        } else if (Enemy_HasNoHealthAndSetFlagged(t) != 0) {
+        } else if (Zombie_IsDeadToRespawn(t) != 0) {
             if (t->unkBA3 == 1) {
                 motion = 0xB;
             } else {
@@ -240,7 +248,7 @@ typedef struct {
     u8 pad0[4];
     u8 unk4;                /* 0x04 */
     u8 pad5[3];
-    u8 act[4];              /* 0x08: action, its step and sub-steps */
+    u8 act[4];              /* 0x08: action, its step and pieces */
     s16 unkC;               /* 0x0C: a second countdown */
     s16 timer;              /* 0x0E: frames to wait */
     u8 pad10[0x9A - 0x10];
@@ -259,7 +267,8 @@ extern u8 gFrameStep;           /* frames per game frame */
    File 1 only. */
 /* REG-ONLY, 95 words off, confidence high: asm read in full; the divisions by the frame-rate byte and the signed
    remainders compile to different shift and compare sequences; next: try the remainders on s32 temporaries
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 #ifdef NON_MATCHING
 void Zombie_SetWait(WaitEnemy *t) {
     u8 step;

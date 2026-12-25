@@ -1,3 +1,7 @@
+/* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
+   lists that the code in libraries/cri shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* CRI SFD: the Sofdec playback library. The SFD handle is passed as `void *sfd`; every SFD file reads
  * it as the one handle object, SfdPly (sfdply.h). This header holds the handle's parts. */
 /* Outbreak's layout of the SFD types whose offsets its older Sofdec has elsewhere (from dw4/cri/sfd.h, offsets

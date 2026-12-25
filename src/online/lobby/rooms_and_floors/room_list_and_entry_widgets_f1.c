@@ -1,5 +1,9 @@
 /* FILE 1 JP/US ONLY | online > lobby > rooms and floors > room_list_and_entry_widgets_f1.c */
-/* NETWK.BIN, File 1: the widgets built from a front end screen's table, the member list and its blinking arrow. */
+/* NETWK.BIN (the online program), File 1: widgets (the small moving pictures and texts the lobby's screens are made of)
+   for the lobby's screens: those built from a screen's table, the member list's, and the arrow that blinks while a
+   message waits. Each widget has a task that runs every frame (at 30 a second) while its screen is up.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release (it has no online play). */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "capcom/sk_g.h"
@@ -8,13 +12,18 @@
 #include "netwk_ver.h"
 #include "netwk_lobby_screens.h"
 
-/* Builds the widgets of a front end screen kind from its table (picture, place, task) and adds the screen's header.
-   File 1 JP/US only. */
+/* Builds the widgets of front end screen kind from its table (each row: picture, place, task), then adds the screen's
+   header and turns on the dark backing pass. Runs when such a screen opens.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void Screen_BuildKindWidgets(s8 kind) {
     NetRowDef *d;
     NetWidget *o;
 
     clear_overlay_callback_pool();
+    /* One widget for each row of the screen's table, until the row with no picture (below 0); stop when no widget is
+       free. */
     for (d = D_0023B7D0[kind]; d->unk0 >= 0; d++) {
         o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == 0) {
@@ -24,7 +33,7 @@ void Screen_BuildKindWidgets(s8 kind) {
         o->drawn = 1;
         o->pic = d->unk0;
         o->task = (void *)d->unk8;
-        o->unk3 = d->unk5;
+        o->index = d->unk5;
         o->x = D_005E9710[d->unk2].a;
         o->y = D_005E9710[d->unk2].b;
     }
@@ -34,8 +43,10 @@ void Screen_BuildKindWidgets(s8 kind) {
 
 void BlinkArrow_Run(u8 *);
 
-/* Starts the blinking arrow widget (BlinkArrow_Run).
-   File 1 JP/US only. */
+/* Starts the blinking arrow widget (BlinkArrow_Run) with picture 0x39. Runs when the member list or a joined room's
+   screen opens.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void func_005AB360(void) {
     u8 *t = allocate_first_free_overlay_callback();
 
@@ -49,15 +60,19 @@ void func_005AB360(void) {
     }
 }
 
-/* The blinking arrow: while the front end's flag is set it flips between two pictures every 12 frames, and plays a
-   sound once when the flag came with a request for it.
-   File 1 JP/US only. */
+/* The arrow that tells the player a message is waiting: while the front end's mark (gNetFront byte 0x981) is set it
+   flips between pictures 0x39 and 0x3A every 12 frames (0.4 seconds), and plays sound 3 once when the mark came with a
+   sound request (byte 0x983). Without the mark it shows picture 0x39. Runs every frame.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void BlinkArrow_Run(u8 *obj) {
     s8 *w = (s8 *)obj;
     s8 *f = (s8 *)gNetFront;
 
     switch (w[4]) {
     case 0:
+        /* Step 0: no message yet. When one comes, start blinking and play the sound when asked. */
         if (f[0x981] != 0) {
             w[4] = 1;
             w[8] = 0xC;
@@ -71,6 +86,7 @@ void BlinkArrow_Run(u8 *obj) {
         }
         break;
     case 1:
+        /* Step 1: blinking. Stop when the message is gone; else flip the picture every 12 frames. */
         if (f[0x981] == 0) {
             w[4] = 0;
             *(s16 *)(w + 0x22) = 0x39;
@@ -85,9 +101,11 @@ void BlinkArrow_Run(u8 *obj) {
 
 void MemberList_DrawWidgets(NetWidget *o);
 
-/* Builds the member list's widgets: its three text widgets, the menu, the blinking arrow, the header and the chat row
-   markers.
-   File 1 JP/US only. */
+/* Builds the member list screen's widgets: its three text widgets, the menu, a caption, the blinking arrow, the header
+   and the chat row markers. Runs when the member list opens on a floor of the lobby.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void MemberList_BuildWidgets(u8 *w) {
     NetWidget *o;
     s32 i;
@@ -113,9 +131,12 @@ void MemberList_BuildWidgets(u8 *w) {
     enable_special_black_overlay_pass();
 }
 
-/* The member list's widgets: with kind 0 the floor's name and how many of its members are marked; with kind 1 the
-   chat window's arrow.
-   File 1 JP/US only. */
+/* The member list's widgets, each frame. Widget 0 writes the floor's line (its number and name) and how many of its
+   members are marked out of all of them, then the chat rows. Widget 1 is the chat window's arrow, hidden while the chat
+   has the cursor. Step 2 frees the widget.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void MemberList_DrawWidgets(NetWidget *o) {
     char buf[80];
     NetListLine *line;
@@ -126,10 +147,12 @@ void MemberList_DrawWidgets(NetWidget *o) {
 
     switch (o->step) {
     case 0:
+        /* Step 0 runs on into step 1, the drawing step. */
         o->step++;
         /* fallthrough */
     case 1:
         kind = o->channel;
+        /* Widget 0: the floor's line, then "marked of all" from each member's mark (0x9D bytes per member). */
         if (kind == 0) {
             line = D_005DDFC0[0];
             ui_draw_set_size(line[0].size);
@@ -148,6 +171,7 @@ void MemberList_DrawWidgets(NetWidget *o) {
             draw_lobby_text(line[1].x, line[1].y, line[1].align, buf);
             ChatWindow_DrawRows(0);
         } else if ((u8)(s32)kind == 1) {
+            /* Widget 1: the chat window's arrow (picture 0x35). */
             if (gChatFocus[0] != 0) {
                 o->drawn = 0;
             } else {
@@ -157,6 +181,7 @@ void MemberList_DrawWidgets(NetWidget *o) {
         }
         break;
     case 2:
+        /* Step 2: the screen is closing: free the widget. */
         release_overlay_callback_record(o);
         break;
     }

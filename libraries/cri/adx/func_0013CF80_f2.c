@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > adx > func_0013CF80_f2.c */
 /* CRI LSC stream lists: how much of a stream was read.
    From a matched decomp.me scratch (decomp.me/scratch/DUqSq).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define NULL 0
 
@@ -50,8 +51,11 @@ extern char D_0021F058[];
 
 void LSC_CallErrFunc(const Char8 *format, ...);
 
-/* The sectors read of the stream with the id stm_id. 0, after an error report, when the list is NULL or has no such
-   stream.
+/* Gives how many 2,048-byte blocks have been read of the entry with a given number in a file queue. `unk38` is the
+   queue's 16 entries; each entry's `unk0` is its number and `unk1C` its count of blocks read. Out: the count; 0 with an
+   error report when the queue is missing or has no such entry. The movie player's file queue (MWSFLSC_GetStmRdSct)
+   calls it.
+   Name: from a Capcom game's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME DUqSq.c LSC_GetStmRdSct

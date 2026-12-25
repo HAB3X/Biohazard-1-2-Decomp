@@ -4,7 +4,8 @@
    BN_mod_inverse: the inverse of a modulo n by the extended Euclidean algorithm, using six of the context's scratch
    numbers; returns 0 when a and n are not coprime.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA3E40.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef struct bignum_st {
     unsigned long *d;
@@ -38,6 +39,10 @@ extern int BN_set_word(BIGNUM *a, unsigned long w);
 
 extern void BN_free(BIGNUM *a);
 
+/* Finds the number that, multiplied by `a`, leaves remainder 1 when divided by `n` (the "inverse" that key sums
+   need). Out: the number, or nothing when there is none.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA3E40.c func_00BA3E40
 BIGNUM *BN_mod_inverse(BIGNUM *in, BIGNUM *a, BIGNUM *n, BN_CTX *ctx) {
     BIGNUM *A;

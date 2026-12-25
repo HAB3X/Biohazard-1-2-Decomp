@@ -1,0 +1,18 @@
+// cc: ee-gcc2.96 -O2 -G0
+/* FILE 2 ONLY | libraries > cri > sofdec > sfuo_0_SFUO_Seek_f2.c */
+/* CRI movie player (Sofdec), File 2 only: an empty step of one of its parts.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
+
+/* File 2's copy of SFUO_Seek: the "Seek" step of the movie player's user-data output (in other parts this step moves
+   its reading place). Here it does nothing and answers 0 (done). The movie player reaches it only through the part's
+   table of steps; no code calls it by name.
+   Name: CRI's, from Monster Hunter's symbol list, which names File 1's copy (at 0x00178A60 in File 1's program; File
+   2's sits 0x80 bytes earlier). The src line below names a Syphon Filter function only because that one is also empty:
+   the same bytes.
+   Games: File 2 only.
+   Versions: Japanese. */
+// src: SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit (an empty function with the same bytes)
+int SFUO_Seek(void) {
+    return 0;
+}

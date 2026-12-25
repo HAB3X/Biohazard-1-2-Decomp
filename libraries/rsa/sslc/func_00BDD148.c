@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BDD148.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_NAME_ENTRY_get_oid_buf: prints the identifier of a name entry into a buffer; null when it cannot.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/types_5.h"
 
@@ -13,6 +14,10 @@ typedef struct {
 
 extern s32 i2t_ASN1_OBJECT_ex(char *dest, s32 size, void *object);
 
+/* Writes which part of a name an entry is, as dotted numbers, into the caller's memory. Out: that memory, or 0 on
+   failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD148.c func_00BDD148
 char *X509_NAME_ENTRY_get_oid_buf(NameEntry *entry, char *dest, s32 size) {
     dest[0] = 0;

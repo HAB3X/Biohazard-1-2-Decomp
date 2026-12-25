@@ -59,8 +59,8 @@ s32 PlayerList_UiDispatch(void);
 #endif
 #ifdef VERSION_F2
 void Room_EnterScreen(void);
-void func_005AA770();
-void func_005AA7C0();
+void RoomMake_OnRoomMadeAnswer();
+void RoomMake_OnRoomSettingsAnswer();
 #endif
 #ifdef VERSION_F2
 s32 CharChoice_AllTaken();

@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_rbuf.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_rbuf.c).
    ssl3_alloc_read_buf: grows or allocates the SSL 3 read buffer, keeping the current packet pointer inside it.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/s3_pkt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -85,9 +85,9 @@
  * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_ILLEGAL_PARAMETER);
  */
 
-/* SSL-C: not in SSLeay 0.9.0b: grows or allocates s->s3->rbuf.buf
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* SSL 3: makes the read area at least `len` bytes, moving what it holds. Out: 1, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_rbuf.c ssl3_alloc_read_buf
 #line 90
 

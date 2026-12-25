@@ -1,3 +1,7 @@
+/* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
+   libraries/sony shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* <zport.h>: the switch between the matching build (Metrowerks 3.0b52 and ee-gcc, scored by
  * sccheck) and a native port (-DZ_PORT=1; docs/native-port-scope.md section 9). With Z_PORT 0 --
  * the PS2 build, the only one this tree scores -- every macro here is the tokens the source spelt

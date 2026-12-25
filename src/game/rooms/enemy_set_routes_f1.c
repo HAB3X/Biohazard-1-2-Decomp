@@ -61,22 +61,23 @@ void start_enemy_set_route(EnemySet *rec, EnemySetRouteWork *place) {
     RelocRecord *r;
 
     if ((seq = EnemySet_FindRouteList(rec)) != NULL) {
-        at = find_signed_byte(rec->room, seq);
+        at = Route_FindRoom(rec->room, seq);
         if (at >= 0) {
-            build_previous_current_next_route_node((u8 *)rec, seq, at, node);
+            Route_RoomsEitherSide((u8 *)rec, seq, at, node);
             r = (RelocRecord *)Epp_LookUpRespawnPoint(rec->room,
                                                                                 gWorldState.roomVariant[rec->room],
                                                                                 rec->params[9]);
             if (r != NULL) {
-                /* match: p1 and p2 keep the nodes' addresses in registers; node[1] and node[2] do not. */
+                /* Written this way so it rebuilds the original exactly; the game plays the same. match: p1 and p2
+                   keep the nodes' addresses in registers; node[1] and node[2] do not. */
                 p2 = &node[2];
                 p1 = &node[1];
                 pos[0] = r->pos[0];
                 pos[1] = r->pos[1];
                 pos[2] = r->pos[2];
                 place->nearestPoint =
-                    find_nearest_route_point_index_for_neighbor_filters_candidate(pos, *p1, *p2, node[0]);
-                place->endPoint = sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(
+                    Route_FindNearestPoint(pos, *p1, *p2, node[0]);
+                place->endPoint = Route_PickPointNearby(
                     pos, *p1, *p2, node[0], (s8)place->nearestPoint);
                 place->wait = *(s16 *)&rec->unk3Ba[1] * 30;
                 rec->dead &= 0xFC;
@@ -88,7 +89,7 @@ void start_enemy_set_route(EnemySet *rec, EnemySetRouteWork *place) {
 
 /* The gate of an enemy set walking along a route to room `to`: counts its wait down. While the wait still runs, or when
    the route has no door to `to`, answers 0. When the wait has run out it answers 1 (go on), or -1 and reloads the
-   wait when the next door's edge has one of two flags set (the code treats them as "blocked"; their meaning is not
+   wait when the next door's edge has one of two flags set (the code treats them as "blocked"; what they are for is not
    known).
    File 1 only. */
 s32 poll_enemy_set_door_gate(EnemySet *rec, EnemySetRouteWork *t, s8 to) {
@@ -127,7 +128,8 @@ s32 poll_enemy_set_two_way_door(EnemySet *rec, EnemySetRouteWork *place, s8 to) 
         return 0;
     }
     if (--place->wait <= 0) {
-        /* match: the value is cut to 16 bits once, as the original does, before it goes to both calls. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the value is cut to
+           16 bits once, as the original does, before it goes to both calls. */
         aux = (s16)get_enemy_type_route_value(rec);
         place->wait = EnemySet_RouteWaitValue(rec);
         Switch_HoldCounter(rec->room, edgeBack, aux);

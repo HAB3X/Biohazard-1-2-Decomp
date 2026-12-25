@@ -12,59 +12,59 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `AccountForm_SetText` | Stores one text of the account form; a text longer than a short field is cut to it |
+| `AccountForm_SetText` | Stores one text an account page handed back (from its list of values, Html_Csv) in its field of gBrowserAccount: kind picks the field (1, 2, 4 to 18; 3, 19 and ... |
 
 ### [back_forward_and_reload.c](back_forward_and_reload.c)
 
 | Function | What it does |
 |---|---|
-| `Page_Navigate` | The page's pad, stick and keys, each frame |
-| `historyForward` | Opens the next page of the history, or shows this one again when there is none |
-| `Browser_GoBack` | Goes back in the history: shows the page again when there is nowhere to go, else opens the page before |
-| `Page_ReloadOrShow` | Asks for the page again when the browser may reload it and no style wait is running; with nothing to ask for, shows the page as it is |
-| `Page_ScrollInput` | Scrolls a page that has the right scroll bar (PAGE_STYLE_VSCROLL): by 20 when the pointer, moved by the left stick or by the directions and arrow keys, is at ... |
-| `Page_DragScroll` | Drags a scroll bar's thumb with the pointer while confirm is held |
+| `Page_Navigate` | Moves the pointer or the focus on a lobby web page |
+| `historyForward` | Opens the next page in the history (after the player went back), or shows this page again when there is none |
+| `Browser_GoBack` | Goes back in the history: opens the page before, or shows this page again when there is nowhere to go |
+| `Page_ReloadOrShow` | Asks the server for the page again, when the page may be reloaded and no style wait is running; with nothing to ask for, shows the page as it is |
+| `Page_ScrollInput` | Scrolls a lobby web page that has the right scroll bar (PAGE_STYLE_VSCROLL) |
+| `Page_DragScroll` | Drags a scroll bar's thumb (the bar's movable block) with the pointer while confirm is held |
 
 ### [choosing_an_item.c](choosing_an_item.c)
 
 | Function | What it does |
 |---|---|
-| `PageObj_Activate` | Gives page item number item the focus when it can be chosen: 1 when it did |
+| `PageObj_Activate` | PageObj_Activate: tries to put the pointer of the lobby's web page viewer on one thing on the page |
 
 ### [drawing_the_focus.c](drawing_the_focus.c)
 
 | Function | What it does |
 |---|---|
-| `Page_DrawFocus` | Marks the focused item: a button gets its skin piece (by its shape, in the cursor's colour), anything else a blinking frame cut off at the foot |
+| `Page_DrawFocus` | Marks the item the player has picked on a lobby web page, every frame while the pointer is drawn: an image button gets its skin picture (by its shape, in the ... |
 
 ### [item_under_the_pointer.c](item_under_the_pointer.c)
 
 | Function | What it does |
 |---|---|
-| `Page_PointAt` | Puts the focus on the page item under the pointer; over a scroll bar or over no item the focus stays as it was |
+| `Page_PointAt` | Page_PointAt: works out what the pointer of the lobby's web page viewer is resting on |
 
 ### [links_and_forms.c](links_and_forms.c)
 
 | Function | What it does |
 |---|---|
 | `Select_ListClick` | A click while drop-down list i is open |
-| `Link_Follow` | Follows the link of object i (its s1) |
-| `Form_Submit` | Sends the form that holds the button, object number button |
-| `Portal_HandleData` | Acts on a data page's reply by its kind (BrowserState.pageMode) once its result is "OK". A session reply (1, 2) posts the connection id and the user id to the ... |
+| `Link_Follow` | Follows the link the player clicked (page object i; its address is in s1) |
+| `Form_Submit` | Sends the form that holds the button the player pressed (page object number button) |
+| `Portal_HandleData` | Acts on the answer of a portal data page, by its kind (BrowserState.pageMode), once its result is "OK": - a session answer (1, 2) sends the connection id and ... |
 
 ### [list_cursor_and_entries.c](list_cursor_and_entries.c)
 
 | Function | What it does |
 |---|---|
-| `List_MoveCursor` | Moves the dialog's chosen line (BrowserSub.dlgCursor) up or down from the pad, the stick or the arrow keys, keeps it in 1..arg0 and calls play_cursor_sound ... |
-| `parse_list_entry_fields` | Reads a list entry's name and text from a comma-separated record, and sets the entry's state from the digit after them |
-| `Html_Csv` | Reads the quoted texts of a page's &lt;CSV> block (the parse position is on "&lt;CSV>") into the account form's store, by the block's kind: the session's or the ... |
+| `List_MoveCursor` | Moves a page dialog's chosen line (BrowserSub.dlgCursor) up or down from the pad, the stick or the arrow keys, keeps it between 1 and arg0 (the line count) and ... |
+| `parse_list_entry_fields` | Reads list entry n's name (12 letters at most) and text (244 bytes at most) from a comma-separated record, then sets its state from the digit after them: '0' ... |
+| `Html_Csv` | Reads the quoted texts of a page's &lt;CSV> block (the reader is on "&lt;CSV>") into the account form's store, by the block's kind: the session's or the account's ... |
 
 ### [moving_the_focus.c](moving_the_focus.c)
 
 | Function | What it does |
 |---|---|
-| `Page_ScrollToItem` | Moves the focus to a page item, scrolling the page until the item shows, and returns 1 |
+| `Page_ScrollToItem` | Page_ScrollToItem: moves the pointer of the lobby's web page viewer to a link or box on the page, scrolling the page if that thing is off screen |
 
 ### [pointer_and_keys_f2.c](pointer_and_keys_f2.c)
 
@@ -72,27 +72,27 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `close_open_select_list` | Closes the open select list: puts the pointer 10 below the top of the list's field in view and plays the cancel sound |
-| `Select_Down` | Moves the open list's cursor down a row (DROPLIST_ROW_H); at the last row shown, scrolls a list of more than DROPLIST_ROWS options (listTop, its first option ... |
-| `Select_Up` | Moves the open list's cursor up a row; at the first row shown, scrolls the list back |
-| `check_pointer_move_allowed` | -1 when a key or button has already moved the choice: the Enter key or an arrow key was down last frame, an arrow key is down now, a direction button was held ... |
+| `close_open_select_list` | Closes the open select list: puts the pointer 10 pixels below the top of the list's field and plays the cancel sound |
+| `Select_Down` | Moves the open list's cursor down a row |
+| `Select_Up` | Moves the open list's cursor up a row; at the first row shown, the list scrolls back instead, until its first choice |
+| `check_pointer_move_allowed` | Answers -1 when a key or button has already moved the choice this frame: Enter or an arrow key was down last frame, an arrow key is down now, a direction ... |
 
 ### [reading_the_pad.c](reading_the_pad.c)
 
 | Function | What it does |
 |---|---|
-| `Browser_ReadPad` | Copies this frame's buttons from the first pad, and sets each stick's tilt (3 from 126 on, 2 from 90, 1 from 40, else 0) and its direction: 4 less its angle in ... |
+| `Browser_ReadPad` | Browser_ReadPad: reads the controller for the lobby's web browser (the pages from Capcom's server that the online lobby shows) (Pad: controller) |
 
 ### [scrolling_and_pointer.c](scrolling_and_pointer.c)
 
 | Function | What it does |
 |---|---|
-| `reset_pointer_and_dialog` | Puts the pointer at (150, 100), with no drag and no dialog |
-| `Page_PointerScroll` | A click of the pointer on the page's scroll bars (no drop-down list open): an arrow scrolls by 20 and is drawn pressed, the track before or after the thumb ... |
-| `Page_Clamp` | Keeps the scroll position within the page (the view is PAGE_VIEW_W by PAGE_VIEW_H) and the pointer within the screen's margins |
-| `ScrollXY` | Scrolls the page by (dx, dy), closing an open drop-down list |
-| `move_page_by_pad` | A move by the pad (BMOVE_\*): scrolls the page by (dx, dy), or the open drop-down list by dy lines |
-| `Page_Click` | A click of the pointer on the page, below the scroll bars: picks from an open drop-down list, or acts on the object under the pointer (a text box opens the ... |
-| `Form_Reset` | A form's reset button: finds the form the button belongs to and empties every text and password box of it |
+| `reset_pointer_and_dialog` | Puts the pointer at (150, 100) with no drag and no dialog open |
+| `Page_PointerScroll` | A click (confirm) of the pointer on the page's scroll bars, when no drop-down list is open |
+| `Page_Clamp` | Keeps the view inside the page (it cannot scroll past the top, the bottom or the sides) and the pointer inside the screen's margins (x to 630, y to 438) |
+| `ScrollXY` | Scrolls the page by (dx, dy) screen dots and closes any open drop-down list |
+| `move_page_by_pad` | A move by the scroll bars' arrows (BMOVE_\*): scrolls the page by (dx, dy) pixels, or an open drop-down list by dy lines |
+| `Page_Click` | A click (confirm or Enter) of the pointer on the page itself, below the scroll bars |
+| `Form_Reset` | A form's reset button: finds the form the button belongs to (the last form start before it) and empties every text and password box of that form |
 
 Made by `tools/signs.py`.

@@ -3,10 +3,14 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    ssl_cipher_ptr_id_cmp: the same ordering for a stack of cipher pointers.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCE138.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/ssleay_091b_types.h"
 
+/* Compares two cipher choices by identity number, for sorting a list of them.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCE138.c func_00BCE138
 int ssl_cipher_ptr_id_cmp(SSL_CIPHER **ap, SSL_CIPHER **bp) {
     long l;

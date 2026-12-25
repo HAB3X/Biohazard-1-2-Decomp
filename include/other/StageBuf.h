@@ -1,3 +1,6 @@
+/* Declarations shared by library code whose maker is not known.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* include/other/StageBuf.h - a 0x94-byte staging record over a caller-supplied buffer (src/cod/0035f*).
  *
  * The init routine aligns the buffer start up to 32 bytes and carves three

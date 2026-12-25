@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > bsafe_cbc.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_cbc.c).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_cbc.c
 /*
@@ -21,12 +23,23 @@ typedef struct CbcContext {
     unsigned int len;
 } CbcContext;
 
+/* One of the routines of the usual chaining rule (each block is mixed with the scrambled block before it), which the
+   library calls from a list: says how much working memory it needs (16 bytes). Out: 0.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CBCQuery(unsigned int *contextLen)
 {
     *contextLen = 16;
     return 0;
 }
 
+/* One of the routines of the usual chaining rule (each block is mixed with the scrambled block before it), which the
+   library calls from a list: takes its three blocks of memory and copies the starting value into two of them. Out: 0,
+   or 16 when memory runs out.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CBCInit(CbcContext *ctx, void *unused, ITEM *info)
 {
     unsigned int len = info->len;
@@ -45,6 +58,12 @@ int CBCInit(CbcContext *ctx, void *unused, ITEM *info)
     return 0;
 }
 
+/* One of the routines of the usual chaining rule (each block is mixed with the scrambled block before it), which the
+   library calls from a list: scrambles every whole block of the data, first mixing each with the scrambled block before
+   it (the starting value for the first). Out: 0.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int CBCEncryptUpdate(CbcContext *ctx, A_BlockCipherAlga *ops, void *algCtx,
                             unsigned char *output, unsigned int *outputLen,
                             const unsigned char *input, unsigned int inputLen)
@@ -81,6 +100,12 @@ static int CBCEncryptUpdate(CbcContext *ctx, A_BlockCipherAlga *ops, void *algCt
     return 0;
 }
 
+/* One of the routines of the usual chaining rule (each block is mixed with the scrambled block before it), which the
+   library calls from a list: unscrambles every whole block of the data, then takes out the mix with the scrambled block
+   before it. It keeps each scrambled input block, because the next block needs it. Out: 0.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int CBCDecryptUpdate(CbcContext *ctx, A_BlockCipherAlga *ops, void *algCtx,
                             unsigned char *output, unsigned int *outputLen,
                             const unsigned char *input, unsigned int inputLen)
@@ -117,12 +142,22 @@ static int CBCDecryptUpdate(CbcContext *ctx, A_BlockCipherAlga *ops, void *algCt
     return 0;
 }
 
+/* One of the routines of the usual chaining rule (each block is mixed with the scrambled block before it), which the
+   library calls from a list: ends a message by going back to the starting value. Out: 0.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CBCFinal(CbcContext *ctx)
 {
     T_memcpy(ctx->ivWork, ctx->iv, ctx->len);
     return 0;
 }
 
+/* One of the routines of the usual chaining rule (each block is mixed with the scrambled block before it), which the
+   library calls from a list: gives the block size. Out: 0, or 11 when it has not been set.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CBCGetBlockLen(CbcContext *ctx, unsigned int *blockLen)
 {
     unsigned int len = ctx->len;
@@ -132,12 +167,22 @@ int CBCGetBlockLen(CbcContext *ctx, unsigned int *blockLen)
 
 static int CBCContextDestructor(CbcContext *ctx);
 
+/* One of the routines of the usual chaining rule (each block is mixed with the scrambled block before it), which the
+   library calls from a list: arranges for its memory to be freed when its working record (the memory it keeps while it
+   runs) is freed. Out: 0.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CBCSetContextDestructor(BsafePoolEntry *entry)
 {
     entry->destructor = (BsafeDestructorFn)CBCContextDestructor;
     return 0;
 }
 
+/* Wipes and frees the usual chaining rule's three blocks of memory. Out: 0.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int CBCContextDestructor(CbcContext *ctx)
 {
     if (ctx == 0)
@@ -157,6 +202,12 @@ static int CBCContextDestructor(CbcContext *ctx)
     return 0;
 }
 
+/* One of the routines of the usual chaining rule (each block is mixed with the scrambled block before it), which the
+   library calls from a list: sets a new starting value of the same length, used from the next message on. Out: 0, or 6
+   for another length.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CBCResetIV(CbcContext *ctx, ITEM *info)
 {
     if (ctx->len != info->len)

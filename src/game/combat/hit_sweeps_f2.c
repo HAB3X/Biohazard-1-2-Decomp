@@ -12,7 +12,7 @@
     (t)->hitPower = (h)->rec->power;                                                                      \
     (t)->hitWeapon = (h)->rec->weapon;                                                                    \
     (t)->hitFlags = (h)->rec->hitFlags;                                                                   \
-    (t)->unk151 = (h)->rec->unk1B;                                                                        \
+    (t)->healFlags = (h)->rec->healFlags;                                                                        \
     Hit_RollReactionFlag((t), h);                                                              \
     (t)->hitForce = (h)->rec->force;                                                                      \
     (t)->hitStrength = strength;                                                                          \

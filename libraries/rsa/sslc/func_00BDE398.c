@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_NAME_oneline: formats a name as /type=value pairs, escaping unprintable bytes, into buf or a new buffer.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDE398.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -67,6 +68,11 @@ typedef struct X509_name_st {
     unsigned char reserved_0008[16];
 } X509_NAME;
 
+/* Writes a certificate name on one line, as "/C=JP/O=.../CN=...", into the caller's memory or fresh memory.
+   Characters that cannot be shown are written as
+   nd two hexadecimal digits. Out: the text, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDE398.c func_00BDE398
 char *X509_NAME_oneline(X509_NAME *a, char *buf, int len) {
     X509_NAME_ENTRY *ne;

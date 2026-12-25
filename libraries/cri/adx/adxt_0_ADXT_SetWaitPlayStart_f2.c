@@ -2,14 +2,16 @@
 /* FILE 2 ONLY | libraries > cri > adx > adxt_0_ADXT_SetWaitPlayStart_f2.c */
 /* CRI ADX player: waiting before the start.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   Words used here: the sound player (ADXT) plays one sound from its start to its end.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define E02080830_ADXT_SetWaitPlayStart_parameter_error D_00223CD0
 #include "cri/cri_adxt.h"
 #include "cri/adxerrs.h"
 
 extern char E02080830_ADXT_SetWaitPlayStart_parameter_error[];
 
-/* Switches on or off that the player waits, once ready, until it is told to start.
+/* Sets whether a sound player, once ready, waits to be told before it starts sounding. Used to start sound and picture
+   together. A missing player is reported as an error.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetWaitPlayStart

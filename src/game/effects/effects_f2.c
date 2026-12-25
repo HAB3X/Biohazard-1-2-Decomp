@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > effects > effects_f2.c */
-/* Effects: the effect on a joint, a drifting spark or fragment, and setting up and fading their parts. */
+/* File 2's effects: an effect on a character's joint, falling effects, a drifting spark or fragment, and setting up
+   and fading their parts.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "effect.h"
 #include "thing.h"
@@ -24,7 +27,8 @@
 #include "game_effects_pool_decls.h"
 #include "game_effects_shared_types.h"
 
-/* match: declared with more arguments, as collision_and_npc_movement.c needs; this file keeps its own declaration. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: declared with more
+   arguments, as collision_and_npc_movement.c needs; this file keeps its own declaration. */
 
 typedef struct ChildTrackPart ChildTrackPart;
 s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags);
@@ -35,10 +39,13 @@ s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags);
 s32 Grid_FirstTriangleHit(
     const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 unused4, s32 unused5, f32 *kind);
 
-/* Updates an effect on a joint of its character for one frame: takes the joint's matrix (for kind 3 only its
-   position), samples every part's transform and ages it by 2; returns 1 when its time runs out and it starts
-   again, 0 otherwise, and -1 while it is hidden.
-   File 2 only. */
+/* Runs one frame of an effect fixed to a joint of its character (the model works and joint effects call it): it
+   takes the joint's matrix (kind 3: only its place), reads every part's pose and ages the effect. Returns 1 when its
+   time runs out (it starts again with 59 and 30 left), 0 otherwise, and -1 while it is hidden.
+   Timers count in 60ths of a second, 2 a frame.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Effect_UpdateOnJoint(Obj250L *e) {
     f32 **nodes;
     f32 *node;
@@ -71,38 +78,46 @@ s32 Effect_UpdateOnJoint(Obj250L *e) {
     return 0;
 }
 
-/* Runs the effect's step from jtbl_007179C8: func_0055FC60, Effect_WaitThenFall, Effect_UpdateFalling.
-   File 2 only. */
+/* Runs one frame of a falling effect by its action, through jtbl_007179C8: 0 func_0055FC60 (set up), 1
+   Effect_WaitThenFall, 2 Effect_UpdateFalling. Nothing in the C calls it by name.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0055FC40(Obj250L *e) {
     jtbl_007179C8[e->act[0]](e);
 }
 
-/* Step 0: goes to step 1 hidden; with a count in byte 5, shrinks its scale by a fifth for each and sets bit 0x100 of
-   0x23E.
-   File 2 only. */
+/* Sets a falling effect up (its action 0): hidden, on to action 1; with a count in byte 5 it is shrunk by a fifth
+   for each and gets bit 0x100 of unk23E.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0055FC60(Obj250L *e) {
     e->act[0] = 1;
     e->act[1] = 0;
     e->act[2] = 0;
-    e->visible = 0;
+    e->visible = 0; /* not drawn */
     if (e->unk5 != 0) {
         e->scale = 1.0f - D_002491B0 * (f32)(u32)e->unk5;
         e->unk23E |= 0x100;
     }
 }
 
-/* Counts down an effect's timer; below zero, shows the effect and runs its last step (2).
-   File 2 only. */
+/* Runs action 1 of a falling effect: counts timer0 (frames) down; when it runs out the effect shows and starts to
+   fall (action 2, Effect_UpdateFalling).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_WaitThenFall(Obj250L *e) {
     if (--e->timer0 < 0) {
         e->act[0] = 2;
-        e->visible = 1;
+        e->visible = 1; /* drawn */
         Effect_UpdateFalling(e);
     }
 }
 
-/* Returns an effect to the pool.
-   File 2 only. */
+/* Gives effect e back to the pool. Nothing in the C calls it by name (it sits in an effect's action table).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_ReturnToPool(Obj250L *e) {
     Effect_Free(e);
 }
@@ -133,22 +148,25 @@ typedef struct {
     f32 unkF0;          /* 0xF0 */
 } SparkFxF2;
 
-/* Runs the spark's step from jtbl_00717CE8: func_00563740, Effect_UpdateDriftingFragment, Effect_Release.
-   File 2 only. */
+/* Runs one frame of a drifting spark by its action, through jtbl_00717CE8: 0 func_00563740 (start), 1
+   Effect_UpdateDriftingFragment, 2 Effect_Release. Eff_SpawnAtItemSlotOffset sets it as the update.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00563720(Obj250L *e) {
     jtbl_00717CE8[e->act[0]](e);
 }
 
-/* Starts a drifting spark, as File 1's Effect_InitSpark: shown at its start with two random spins, for 5 frames
-   before it fades. With an owner, its drift (backwards and up, a little at random) is turned by the owner's matrix;
-   without one it drifts sideways at random and up.
-   File 2 only. */
+/* Starts a drifting spark (File 1's Effect_InitSpark): shown at its start with two random spins, for 5 frames before
+   it fades. With an owner its drift (backwards and up, a little at random) is turned by the owner's matrix; without
+   one it drifts sideways at random and up, 5 game units a frame.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00563740(SparkFxF2 *p) {
     f32 m[16];
     Vec3 v;
     u8 *owner;
 
-    p->visible = 1;
+    p->visible = 1; /* drawn */
     p->act[0] = 1;
     p->act[1] = 0;
     p->pos = p->start;
@@ -175,9 +193,11 @@ void func_00563740(SparkFxF2 *p) {
     p->unkF0 = D_002491C0;
 }
 
-/* Moves a drifting spark or fragment one frame (turning, moving and speeding up); after its life it fades out, and it
-   ends when it has faded or hits the scene.
-   File 2 only. */
+/* Moves a drifting spark or fragment one frame: it turns, moves and speeds up; after its life it fades out, and it
+   ends (action 2, hidden) when it has faded or hits the room's walls or floor.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_UpdateDriftingFragment(ActorM *a) {
     f32 normal[4];
     f32 hit[3];
@@ -198,18 +218,21 @@ void Effect_UpdateDriftingFragment(ActorM *a) {
         if (a->unk214 < 0.0f) {
             a->unk214 = 0.0f;
             a->act[0] = 2;
-            a->visible = 0;
+            a->visible = 0; /* not drawn */
         }
     }
     if (Grid_FirstTriangleHit(a->prevPos, a->pos, hit, normal, 0, 0, kind) != 0) {
         a->act[0] = 2;
-        a->visible = 0;
+        a->visible = 0; /* not drawn */
     }
 }
 
-/* Sets a new effect's model and resets its three scale values, its colour, its two float parameters and the
-   diagonal of its matrix to 1.
-   File 2 only. */
+/* Gives a new effect its model and resets its three sizes, its colour, two more values and the diagonal of its
+   matrix to 1. Effect_AllocForId calls it as an effect is made.
+   Name: worked out from what it does.
+   How the games differ: File 1's Effect_ResetScaleAndColour does not touch the matrix.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_ResetModelAndScale(Obj250L *e, s16 model) {
     e->unk23A = model;
     e->velocity[2] = 1.0f;
@@ -227,11 +250,15 @@ void Effect_ResetModelAndScale(Obj250L *e, s16 model) {
     e->mtxCopy.m[0][0] = 1.0f;
 }
 
-/* match: optimization level 4, for the registers. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: optimization level 4, for
+   the registers. */
 #pragma push
 #pragma optimization_level 4
-/* Adds delta to every channel of an effect's parts and keeps each channel between 0 and 1.
-   File 2 only. */
+/* Fades an effect's parts by adding delta to each of their channels, kept between 0 and 1 (0 gone, 1 full). The
+   fade-out updates call it once a frame.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_AdjustPartFade(RenderWork *job, f32 delta) {
     s16 idx;
     RenderChild **list = job->list;

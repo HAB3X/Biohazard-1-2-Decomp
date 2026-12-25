@@ -1,6 +1,8 @@
 /* BOTH GAMES | game > not sorted yet > contact_sweep_tracked_point.c */
-/* The sweep of a tracked point of an actor's skeleton (or its own bone) from where the contact record last saw it
-   to where it is now, against the room and the characters; the first hit is recorded. */
+/* How an attack's hit points and hit lines are tested each frame: each moves from where it was last frame to where
+   it is now, against the characters and the room; the first hit is kept.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "contact_basis.h"
@@ -31,12 +33,14 @@
 #include "contact_sweep_tracked_point_f2_names.h"
 #endif
 
-/* Returns its argument unchanged; keeps the compiler from folding the value away.
-   File 1 only. */
+/* Gives back v unchanged. It is there only for the build: see Contact_SweepTrackedPoint's note.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline s32 Identity_S32(s32 v) { return v; }
 
-/* Returns its argument unchanged; keeps the compiler from folding the value away.
-   File 1 only. */
+/* Gives back v unchanged. It is there only for the build: see Contact_SweepTrackedPoint's note.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline f32 Identity_F32(f32 v) { return v; }
 
 s32 query_grid_a_radius_contact_with_fixed_two_by_two_neighborhood_candidate(f32 r, f32 *prev, f32 *cur, f32 *hit,
@@ -46,17 +50,20 @@ s32 Grid_FirstTriangleHit(f32 *prev, f32 *cur, f32 *a, f32 *b, s32 c, s32 d,
 extern u8 gDoorOpen[];
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/effects_npc_walk_and_room_cells_f2.c. */
-/* Sweeps the point `ref` (on the actor's skeleton, or its own bone) from where the record last saw it to where it is
-   now:
-   against the actor grid (kind 1,
-           twice with different masks) and then the scene grid (kind 2); a hit sets rec->hit and *hit, an
-   actor of type 9 is told the hit position,
-           normal and the scene hit kind 0x81. Returns 1 or 2 for the grid a-contact kinds that
-   the caller reacts to, 0 otherwise.
-   match: Identity_F32 around the first addend and Identity_S32 around the bone offset are identity inlines (load order,
-           address sum order);
-   found is tested with `& 0xFF`; the vector copies are struct assignments through casts.
-   File 1 only. */
+/* Moves one hit point of an attack (a ball on the actor's body, or on one of its bones) from where it was last frame
+   to where it is now, and tests that path: first against the characters (Hit_SweepBall), then, when the attack hits
+   the room, against the room grid twice (doors and walls, then other room parts) and against the room's triangles.
+   The first hit is kept (rec->hit 1 for the grid, 2 for a triangle), *hit is set, and a hit effect starts unless the
+   attack's record turns it off. Answers 1 for a door that is not open, 2 for another room part (out gets the part's
+   number), else 0. An enemy in action 3 tests nothing. Attacks_UpdateInProgress calls it every frame for each hit
+   point of an attack in progress.
+   Name: worked out from what it does (first given by a fan's label list).
+   How the games differ: File 2's copy is in effects_npc_walk_and_room_cells_f2.c.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: Identity_F32 around the
+   first addend and Identity_S32 around the bone offset are identity inlines (load order, address sum order); found
+   is tested with `& 0xFF`; the vector copies are struct assignments through casts.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
         SweepRef *ref, u32 *out, s32 *hit) {
     u8 kind;
@@ -76,7 +83,7 @@ s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
         return 0;
     }
     if (p->bone == 0xFFFF) {
-        flvecApplyMat33(&cur.x, p->v, (f32 *)((u8 *)a + 0x50));
+        flvecApplyMat33(&cur.x, p->v, a->mtx);
         cur.x += Identity_F32(a->pos[0]);
         cur.y += a->pos[1];
         cur.z += a->pos[2];
@@ -161,9 +168,13 @@ s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
     return ret;
 }
 
-/* As Contact_SweepSegment, with the segment's
-   margin passed to the test against the characters, and without the debug line.
-   Both games. */
+/* Tests one hit line of an attack (a line of len game units from a point on the actor's body or a bone) against the
+   room grid, the room's triangles and then the characters, with the line's margin added for the characters. It
+   answers 1 or 2 as Contact_SweepTrackedPoint does, and counts the hit. Attacks_UpdateInProgress calls it every
+   frame for each hit line of an attack in progress.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 Contact_SweepSegmentWithMargin(SegHit *h, SegOwner *o, SegMarginHolder *d, s32 *k, s32 *done) {
     SegMarginDef *s = d->seg;
     f32 *m;

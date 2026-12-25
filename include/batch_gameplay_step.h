@@ -106,9 +106,9 @@ typedef struct {
     u8 pad550[0xCDD - 0x550];
     s8 cdd;
     u8 padCDE[0xF78 - 0xCDE];
-    u32 heldBtns;
+    u32 pressedBtns;      /* 0xF78: buttons pressed this frame (ctrl.pressed) */
     u8 padF7C[4];
-    u32 edgeBtns;
+    u32 heldBtns;         /* 0xF80: buttons held (ctrl.cur) */
     u8 padF84[0xFF0 - 0xF84];
     u8 lockDir;
 } CddActorView;
@@ -123,10 +123,10 @@ typedef struct {
     f32 frame0;
     u8 pad1E8[0x520 - 0x1E8];
     s16 clip;
-    u8 pad522[0xF78 - 0x522];
-    u32 heldBtns;
+    u8 pad522[CHR_VER(0xF78, 0xF88) - 0x522];   /* the controls: 0xF78, File 2 0xF88 */
+    u32 pressedBtns;      /* 0xF78: buttons pressed this frame (ctrl.pressed) */
     u8 padF7C[4];
-    u32 edgeBtns;
+    u32 heldBtns;         /* 0xF80: buttons held (ctrl.cur) */
 } MoveCtrlView;
 
 typedef struct {

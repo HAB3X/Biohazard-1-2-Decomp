@@ -1,5 +1,9 @@
 /* FILE 1 JP/US ONLY | online > lobby > rooms and floors > room_steps_f1.c */
-/* NETWK.BIN, File 1: steps of the room screens (File 2 has the same steps in its room_steps_f2.c, with other data). */
+/* NETWK.BIN, File 1: steps of the lobby's room screens: entering a room, asking the server for its lists, the quick
+   entry's choice of room, and deleting a saved friend. File 2 has the same steps in its room_steps_f2.c, with other
+   data. Timers count frames.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "collection_f2.h"
@@ -16,16 +20,20 @@
 
 void cnLBS_Read_RoomMemberList(u8, void (*)());
 void Lobby_AskRoomTimeLeft(u16, void (*)());
-void LobbyReq_Level2Name(u16, void (*)());
+void LobbyReq_RoomPlayers(u16, void (*)());
 void cnLBS_Read_MatchEntryJoinUser(u16, void (*)());
 void cnLBS_Read_RoomJoinInfo(u16, void (*)());
 
-/* Enters the room screen (screen 4) and asks the server for the chosen room's members, its name and three more
-   lists.
-   File 1 JP/US only. */
+/* Opens the room screen (screen 4) for the chosen room (gLobbyFloor) and asks the server for five of its lists: the
+   members, the players, the time left, who has entered its match, and its join information; each answer has its own
+   callback. Runs once when the player enters a room.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void Room_EnterScreen(void) {
     s32 id;
 
+    /* Screen 4 from its first step, with a fresh background. */
     gNetFrontStep[0] = 0;
     gNetFrontStep2[0] = 0;
     gNetFront[0] = 4;
@@ -33,6 +41,7 @@ void Room_EnterScreen(void) {
     gNetFrontStep4[0] = 0;
     Lb_mix_init_member();
     NetFront_ResetBackground((u8 *)gNetFront);
+    /* Reset the room's own state: its counts, waits and time left. */
     D_0062E684[0] = 0;
     D_0062E682[0] = 0;
     D_0062EB7D[0] = 1;
@@ -41,16 +50,20 @@ void Room_EnterScreen(void) {
     D_0062E680[0] = 1;
     gRoomRestTime[0] = 0;
     D_0062EB7F[0] = 0;
+    /* The five requests. */
     id = gLobbyFloor[0];
     cnLBS_Read_RoomMemberList(id, handle_room_member_slots_answer);
-    LobbyReq_Level2Name(id, handle_room_user_count_answer);
+    LobbyReq_RoomPlayers(id, handle_room_user_count_answer);
     Lobby_AskRoomTimeLeft(id, func_005B3DB0);
     cnLBS_Read_MatchEntryJoinUser(id, handle_match_entry_answer);
     cnLBS_Read_RoomJoinInfo(id, handle_room_join_info_answer);
 }
 
-/* Moves to screen part 2 and asks for the room's lists: members, name and two more.
-   File 1 JP/US only. */
+/* Goes to the room screen's second part (step 2) and asks the server again for four of the room's lists: the members,
+   the players, the time left and who has entered its match. Runs when the room screen needs fresh lists.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void Room_RequestLists(void) {
     s32 id;
 
@@ -67,17 +80,22 @@ void Room_RequestLists(void) {
     D_0062E680[0] = 1;
     gRoomRestTime[0] = 0;
     D_0062EB7F[0] = 0;
+    /* The four requests. */
     id = gLobbyFloor[0];
     cnLBS_Read_RoomMemberList(id, RoomMembers_TakeAllRooms);
-    LobbyReq_Level2Name(id, RoomMembers_TakeAnswer);
+    LobbyReq_RoomPlayers(id, RoomMembers_TakeAnswer);
     Lobby_AskRoomTimeLeft(id, handle_room_count_answer);
     cnLBS_Read_MatchEntryJoinUser(id, MatchEntry_TakeJoinAnswer);
 }
 
-/* Picks the room to enter by itself: a waiting room (state 3) with the chosen scenario's bits whose mark (attribute
-   bit 16 or 17) fits options byte 0x11, and where none of the members' 4-bit values in the attribute's low 12 bits
-   equals the work's unkC; else an open room (state 1). After a set number of frames without either, gives up.
-   File 1 JP/US only. */
+/* The quick entry's choice of room, made for the player: first a waiting room (state 3) for the chosen scenario
+   (attribute bits 20 to 23 against gOptions.unkB5) whose mark fits (attribute bit 17 only when options byte 0x11 is 2,
+   bit 16 only when it is not) and where none of its members' 4-bit values (the attribute's low 12 bits) equals the
+   work's unkC; else an open room (state 1). With neither, it counts down its tries (unk970) and gives up at the end.
+   Runs every frame while quick entry looks for a room.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void QuickEntry_PickRoom(NetFrontWork *w) {
     s32 i;
     s32 j;
@@ -87,6 +105,7 @@ void QuickEntry_PickRoom(NetFrontWork *w) {
 
     D_0062EAFC[0] = 0;
     w->unk456 = 1;
+    /* First pass: a waiting room that fits. */
     for (i = 0; i < D_0062DCC2[0]; i++) {
         r = &PlazaInfo[i];
         if (r->status != 3) {
@@ -102,6 +121,7 @@ void QuickEntry_PickRoom(NetFrontWork *w) {
         } else if ((r->prop & 0x10000) && gOptions.unk10[1] == 2) {
             continue;
         }
+        /* Skip a room where one of the members already has this value. */
         bits = r->prop & 0xFFF;
         /* match: the test reads the count through the table, not through r; with r->joined the count and r swap
            registers */
@@ -115,6 +135,7 @@ void QuickEntry_PickRoom(NetFrontWork *w) {
         if (found) {
             continue;
         }
+        /* Found: join it (step 2). */
         gLobbyFloor[0] = r->number;
         w->step2 = 2;
         w->step3 = 0;
@@ -122,6 +143,7 @@ void QuickEntry_PickRoom(NetFrontWork *w) {
         return;
     }
     for (i = 0; i < D_0062DCC2[0]; i++) {
+        /* Second pass: any open room (step 3). */
         if (PlazaInfo[i].status == 1) {
             gLobbyFloor[0] = PlazaInfo[i].number;
             w->step2 = 3;
@@ -130,6 +152,7 @@ void QuickEntry_PickRoom(NetFrontWork *w) {
             return;
         }
     }
+    /* Nothing yet: one try fewer; out of tries, step 4. */
     if (--w->unk970 < 0) {
         w->step2 = 4;
         w->step3 = 0;
@@ -151,8 +174,12 @@ typedef struct {
     s32 wait;                       /* 0x18 */
 } SavedMemberMenu;
 
-/* The delete question of the friend list: asks, removes the friend, saves, and moves the cursor back.
-   File 1 JP/US only. */
+/* The friend list's "delete this friend?" question. On yes it removes the friend from the list of 50 (the rows after it
+   move up), leaves the room's match, saves the network file to the memory card, enters the match again, and moves the
+   cursor back onto the list; then "deleted" (message -0x7D) for 76 frames. Runs every frame while the question is up.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void SavedMembers_StepDelete(u8 *w, SavedMemberMenu *m) {
     s32 r;
     s32 pos;
@@ -160,6 +187,8 @@ void SavedMembers_StepDelete(u8 *w, SavedMemberMenu *m) {
 
     switch (m->sub) {
     case 0:
+        /* Step 0: open the yes/no box with the cursor on "no", and copy the friend's id and name for it; wait 16
+           frames. */
         m->sub++;
         w[0x43C] = 1;
         m->wait = 0x10;
@@ -174,6 +203,7 @@ void SavedMembers_StepDelete(u8 *w, SavedMemberMenu *m) {
         }
         break;
     case 2:
+        /* Step 2: cancel goes back to the list; confirm takes the answer; left and right move the cursor. */
         if (input_cancel_pressed() != 0) {
             request_bank12_sound_by_event(2);
             w[0x456] = 1;
@@ -191,6 +221,7 @@ void SavedMembers_StepDelete(u8 *w, SavedMemberMenu *m) {
         }
         break;
     case 3:
+        /* Step 3: after 8 frames close the box; yes goes on to step 4, no to the closing step. */
         m->wait--;
         if (m->wait < 0) {
             m->wait = 6;
@@ -205,6 +236,7 @@ void SavedMembers_StepDelete(u8 *w, SavedMemberMenu *m) {
         }
         break;
     case 4:
+        /* Step 4: remove the row: the rows after it move up one and the last row is cleared. */
         /* match: the row and the one after it as two locals (in one expression the sum adds the other way) */
         pos = m->top + m->cursor;
         next = pos + 1;
@@ -215,6 +247,7 @@ void SavedMembers_StepDelete(u8 *w, SavedMemberMenu *m) {
         copy_temp_friends_to_cnfile();
         break;
     case 5:
+        /* Step 5: leave the match, save, and enter the match again; a failure puts the old list back. */
         switch (m->part) {
         case 0:
             m->part++;
@@ -267,6 +300,7 @@ void SavedMembers_StepDelete(u8 *w, SavedMemberMenu *m) {
         }
         break;
     case 6:
+        /* Step 6: one friend fewer: keep the cursor and the first row shown inside the list, then the message. */
         switch (m->part) {
         case 0:
             m->part++;

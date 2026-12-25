@@ -125,7 +125,7 @@ void Thanatos_StepDie(ActorF2 *o);
 void Enemy_StepDropToFloor(ActorF2 *o);
 void Crow_CheckDiveEnd(ActorF2 *o);
 void Enemy_CheckDiveEnd(ActorF2 *o);
-void TentacleTip_RespawnF2(ActorF2 *o);
+void TentacleTip_RespawnF2();
 void TentacleTip_MoveByRoot(ActorF2 *o);
 void Zombie_StepLunge(ActorF2 *o);
 void Zombie_PickHeadTurn(ActorF2 *o, s32 track);

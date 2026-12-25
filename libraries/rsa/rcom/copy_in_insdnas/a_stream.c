@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > a_stream.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (a_stream.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/a_stream.c
@@ -14,9 +15,11 @@
 
 #include "rcom/asn.h"
 
-/* Grows ctx->buffer by growAmount + 50 bytes, then, unless the stream is at its end (ctx->full),
- * reads from the source into the new space; a short read sets ctx->full. *outBuf and *outLen get the
- * buffer and its length.
+/* Makes an unpacking job's input memory bigger and reads more input into the new room, unless the input has already
+   ended; a short read notes the end. Out: 0, or an error.
+   Name: RCOM's own name, from its published source (a_stream.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int _A_FlushStreamFlushExtended(AsnStream *ctx, unsigned char **outBuf, unsigned int *outLen,

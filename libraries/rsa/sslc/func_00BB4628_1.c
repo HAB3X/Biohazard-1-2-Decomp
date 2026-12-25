@@ -3,10 +3,14 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    EVP_CIPHER_CTX_cipher: the context's cipher, its first word.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB4628.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/types_5.h"
 
+/* Gives the scrambling method a working record uses.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB4628.c func_00BB4628
 s32 EVP_CIPHER_CTX_cipher(s32 *context) {
     return *context;

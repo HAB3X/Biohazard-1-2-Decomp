@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    ssl3_get_server_done: receives SERVER-DONE.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD2990.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -13,9 +14,11 @@ extern void ssl3_send_alert(SSL *s, int level, int desc);
 
 extern long ssl3_get_message(SSL *s, int st1, int stn, int mt, long max, int *ok);
 
-/* @bug: a message with a body sends a fatal decode alert but still returns success. SSLeay does the same.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* SSL 3: reads the server's "I have sent everything" message of the opening exchange. Out: 1 when it came; 0 or less
+   while more data is needed.
+   @bug: a message with a body sends a fatal decode alert but still returns success. SSLeay does the same.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD2990.c func_00BD2990
 int ssl3_get_server_done(SSL *s) {
     int ok;

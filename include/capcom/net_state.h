@@ -16,7 +16,7 @@
 #define NET_DRV_SMAP 5              /* the network adaptor */
 #define NET_DRV_LANEGG 6
 
-/* NetDevice.driver for a modem: the numbers are the modem's own, and 5 means another modem here than for Ethernet. */
+/* NetDevice.driver for a modem: the numbers are the modem's own, and 5 is another modem here than for Ethernet. */
 #define NET_MODEM_CXTMDM 2          /* a Conexant modem */
 #define NET_MODEM_OSTMDM 4          /* an OnlineStation (Suntac) modem */
 #define NET_MODEM_CXTMDM_B 5        /* a second Conexant kind: the same dial script as NET_MODEM_CXTMDM */

@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA7608.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_mod_exp2_mont.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA7608.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -38,10 +39,12 @@ extern void BN_MONT_CTX_free(BN_MONT_CTX *mont);
 
 extern int BN_MONT_CTX_set_word(BN_MONT_CTX *mont, BIGNUM *modulus, BN_CTX *ctx);
 
-/* @bug: with both exponents zero the 1 is put in a temporary, rr is never written and the two BN_CTX temporaries are
+/* Works out two power sums multiplied together in one go: `a1` to the power `p1` times `a2` to the power `p2`,
+   remainder taken by `m`. Out: 1, or 0 on failure.
+   @bug: with both exponents zero the 1 is put in a temporary, rr is never written and the two BN_CTX temporaries are
    not given back.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA7608.c func_00BA7608
 int BN_mod_exp2_mont(BIGNUM *rr, BIGNUM *a1, BIGNUM *p1, BIGNUM *a2, BIGNUM *p2, BIGNUM *m, BN_CTX *ctx,
                      BN_MONT_CTX *in_mont) {

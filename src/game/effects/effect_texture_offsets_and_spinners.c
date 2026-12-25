@@ -1,6 +1,8 @@
 /* BOTH GAMES | game > effects > effect_texture_offsets_and_spinners.c */
 /* Effects: sampled texture offsets, surface effects at a bone, falling spinners, trails that follow a parent, and
-   effects that fade on an event flag. */
+   effects that fade on an event flag.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -20,10 +22,6 @@
 #include "game_effects_types.h"
 #include "game_types.h"
 #include "game_effects_decls.h"
-
-/* partIds and parts as one table. */
-
-/* A scene track's channel: where its keys are, how many, and what it drives. */
 
 /* A group of channels (the count is the byte at 7). */
 typedef struct TrackGroup {
@@ -66,9 +64,12 @@ f32 Key_Interpolate(void *keys, s32 frame, s32 n);
 void Effect_UpdateStandard(Obj250L *e);
 void Effect_AdjustPartFade(Obj250L *e, f32 delta);
 
-/* The texture offsets of a scene effect: the u and v channels of a track group, each key value over 4096 reduced to
-   its fractional part.
-   Both games. */
+/* Gives a scene effect its texture offsets for this frame: reads the u and v channels (kinds 9 and 10) of a track
+   group at the effect's time, each key value over 4096 and cut to its fraction. EnemySet_RecordRoomChangeAndTell
+   calls it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_SampleTextureOffsets(Obj250L *p, TextureOffsets *uv, u16 track, s32 group) {
     u8 *data = *(u8 **)((u8 *)p->unk1F4 + 0x1C);
     TrackGroup *g;
@@ -93,9 +94,13 @@ void Effect_SampleTextureOffsets(Obj250L *p, TextureOffsets *uv, u16 track, s32 
 }
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/effects_npc_walk_and_room_cells_f2.c. */
-/* Puts surface effect `kind` (dust, a splash) where a model node, moved by the offset rot when given, stands over
-   the floor: in mode 0 only on a kind 0x81 floor, in mode 1 on any. vel, when given, sets its scale or speed (0xB4).
-   File 1 only. */
+/* Starts surface effect kind (dust, a splash) on the floor under a model's bone (moved by rot when given): in mode 0
+   only on a kind 0x81 floor, in mode 1 on any floor. vel, when given, sets its speed. An enemy's motion event starts
+   it on the right frame (Enemy_SpawnFloorEffectAtFrame).
+   Name: worked out from what it does.
+   How the games differ: File 2 uses its own copy in effects_npc_walk_and_room_cells_f2.c.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_SpawnSurfaceEffectAtBone(Actor *o, s32 node, f32 *rot, f32 *vel, s32 kind, s32 mode) {
     EffectBoneModel *model = (EffectBoneModel *)o->model;
     f32 pos[3];
@@ -128,9 +133,14 @@ void Effect_SpawnSurfaceEffectAtBone(Actor *o, s32 node, f32 *rot, f32 *vel, s32
 }
 
 /* NOT USED BY FILE 2: its own is in game/effects/effect_random_yaw_and_spinner_f2.c. */
-/* Update of a falling, spinning effect: it waits a random 0 to 4 frames, then turns by a fixed random step while
-   moving along its velocity and gravity; when its horizontal flight ends it gets a new random fall speed.
-   File 1 only. */
+/* Runs one frame of a falling, spinning effect: it waits a random 0 to 4 frames, then turns by a fixed random step
+   (up to 0x800 of 0x10000 a turn a frame) while it moves along its speed and gravity; when its sideways flight ends
+   it gets a new random fall speed. It ends when its time runs out. Nothing in the C calls it by name.
+   Timers count in 60ths of a second, 2 a frame.
+   Name: worked out from what it does.
+   How the games differ: File 2 uses its own copy in effect_random_yaw_and_spinner_f2.c.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_UpdateFallingSpinner(Obj250L *p) {
     EffectSpinFx *fx = (EffectSpinFx *)p;
     EffectPartTable *table;
@@ -144,7 +154,7 @@ void Effect_UpdateFallingSpinner(Obj250L *p) {
         p->act[0]++;
         p->act[1] = random_number(1) % 5;
         p->kind = 0x12;
-        p->visible = 0;
+        p->visible = 0; /* not drawn */
         p->flags |= 0x8000;
         p->unk1F8 = *(s32 *)((u8 *)p->unk1F4 + 0x18);
         p->pos.x = p->ofs[0];
@@ -160,7 +170,7 @@ void Effect_UpdateFallingSpinner(Obj250L *p) {
             break;
         }
         p->act[0] = 2;
-        p->visible = 1;
+        p->visible = 1; /* drawn */
     case 2:
         if (p->timer1 < 0) {
             Effect_ReleaseParts(p);
@@ -194,21 +204,23 @@ void Effect_UpdateFallingSpinner(Obj250L *p) {
     }
 }
 
-/* Update of an effect that copies the matrix and position of the effect it follows while that one is alive and of
-   kind 0xF, adding effect 0x10 at the followed position each frame; otherwise it ends.
-   Both games. */
+/* Runs one frame of a trail: while the effect it follows is alive and of kind 0xF it copies its matrix and place and
+   adds effect 0x10 there each frame; then it ends. Effect_NewFollowing1A starts it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_UpdateTrailAfterParent(Obj250L *e) {
     Obj250L *parent;
 
     switch (e->act[0]) {
     case 0:
         e->act[0] = 1;
-        e->visible = 1;
+        e->visible = 1; /* drawn */
     case 1:
         parent = e->target;
         if (parent->active == 0 || parent->unk4 != 0xF) {
             e->act[0] = 2;
-            e->visible = 0;
+            e->visible = 0; /* not drawn */
             return;
         }
         e->mtxCopy = parent->mtxCopy;
@@ -226,9 +238,14 @@ void Effect_UpdateTrailAfterParent(Obj250L *e) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/effects/effect_random_yaw_and_spinner_f2.c. */
-/* Updates an effect that samples its parts until its time is below 0 and then frees it; the first call places it
-   at its offset and, with the random-yaw flag, gives it a random heading.
-   File 1 only. */
+/* Runs one frame of a simple effect: on its first frame it is placed at its offset (with a random heading when bit
+   0x80 is set); then its parts' poses are read each frame until its time runs out, and it is freed.
+   Effect_WaitThenStart and the splash and burst starters use it.
+   Timers count in 60ths of a second, 2 a frame.
+   Name: worked out from what it does.
+   How the games differ: File 2 uses its own copy in effect_random_yaw_and_spinner_f2.c.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_UpdateSimple(Obj250L *p) {
     EffectPartTable *table;
     void *part;
@@ -237,7 +254,7 @@ void Effect_UpdateSimple(Obj250L *p) {
 
     if (p->act[0] == 0) {
         p->act[0]++;
-        p->visible = 1;
+        p->visible = 1; /* drawn */
         p->unk1F8 = *(s32 *)((u8 *)p->unk1F4 + 0x18);
         p->pos.x = p->ofs[0];
         p->pos.y = p->ofs[1];
@@ -262,8 +279,12 @@ void Effect_UpdateSimple(Obj250L *p) {
     p->timer2 += 2;
 }
 
-/* Waits for an event flag, plays a sound, then fades the effect out at an accelerating rate and releases it.
-   File 1 only. */
+/* Runs one frame of an effect that stays until an event flag is set (the flag number in timer3, bank 6): then it
+   plays sound 0xC4 and fades out faster and faster over up to 30 frames (1 second), and is freed.
+   spawn_fade_effect51 starts it.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_UpdateThenFadeOnEventFlag(Obj250L *e) {
     Effect_UpdateStandard(e);
     if (e->act[3] == 0) {

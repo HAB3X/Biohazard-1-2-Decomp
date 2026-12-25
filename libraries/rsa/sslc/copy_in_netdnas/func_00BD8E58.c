@@ -3,7 +3,8 @@
 /* netdnas: removes a session from the context's cache under the context lock; sessions with no identifier are left
    alone. The source path is ./ssl/ssl_sess.c. SSL-C 2.1.0, the overlay's SSL library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD8E58.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_00708B00 func_006F8238
@@ -21,10 +22,11 @@ struct ssl_session_st {
 
 extern char D_007793C8[]; /* "./ssl/../ssl/ssl_sess.c" */
 
-/* likely: SSL_CTX_remove_session (high; ref/sslc-2.1.0's ssl_sess.c function: the context lock around the removal
+/* Takes a session out of the store of saved sessions, with the library's lock held. Out: 1 when it was there.
+   likely: SSL_CTX_remove_session (high; ref/sslc-2.1.0's ssl_sess.c function: the context lock around the removal
    that func_00708928 calls without it)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD8E58.c func_00BD8E58
 s32 func_00708A70(struct ssl_ctx_st *ctx, struct ssl_session_st *session) {
     s32 removed;

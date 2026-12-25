@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfx.c */
 /* CRI SFX (conversion of decoded frames for display): the library's work, a handle's start values and its tag block.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfx.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 #include "cri/sud.h"
@@ -25,7 +26,8 @@ typedef struct SfxLib {
 extern SfxLib sfx_libwork;
 void SFXSET_SetTblPtn(SfxHn *hn, int value);
 
-/* Clears the library's work, with room for 8 handles, and sets up the colour conversion.
+/* Clears the picture converter's shared record, with room for 8 converters, and sets up the colour conversion.
+   Name: CRI's, from Monster Hunter's symbol list. Runs once, when the game starts the movie library (SFX_Init).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c sfx_InitLibWork
@@ -34,13 +36,14 @@ void sfx_InitLibWork(void) {
     sfx_libwork.maxhn = 8;
     SFX_SetCcirFx(1);
     CFT_Init();
-    CFT_Ycc420rgbToArgb8888();
+    CFT_InitYcc420plnToArgb8888();
 }
 
-/* match: the in-use word is `volatile int used` in the handle (cri/sfx_ob.h): the same library
-   declares the identical flag volatile in its player handles (MwsfdPly, cri/mwply_ob.h), where the server thread reads
-   it. God Hand's and DW4's decomps needed a volatile read at the same places; no other function changes with it. */
-/* The first free handle, or 0.
+/* Finds a free picture converter record (the memory that holds one converter). Out: the record, or 0.
+   Code note: the record's in-use word is read as `volatile` (read from memory every time), as the movie player's own
+   records are; only that rebuilds the original program, and God Hand's and Digimon World 4's decomps needed the same.
+   Name: CRI's, from Monster Hunter's symbol list. Runs when a movie opens and the movie player makes its picture
+   converter (SFX_Create).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c sfx_SearchFreeHn
@@ -59,7 +62,9 @@ SfxHn *sfx_SearchFreeHn(void) {
     return 0;
 }
 
-/* Clears a handle and takes its four conversion tables, 1 KB each, from its work memory.
+/* Clears a picture converter record and gives it its four conversion tables, 1,024 bytes each, from its work memory.
+   Name: CRI's, from Monster Hunter's symbol list. Runs when a movie opens and the movie player makes its picture
+   converter; only machine code not yet turned into C calls it.
    Games: Both games.
    Versions: Japanese. */
 void sfx_InitHn(SfxHn *hn, int work, int wksize) {
@@ -83,7 +88,9 @@ void sfx_InitHn(SfxHn *hn, int work, int wksize) {
     hn->compo = 0;
 }
 
-/* Gives a handle a conversion table of the caller's; kind 100 says so.
+/* Gives a converter one conversion table supplied by the game, and notes that its tables are the game's own.
+   Name: CRI's, from Monster Hunter's symbol list. The movie player calls it (MWSFD_SetSfxCnvTbl) when the game hands in
+   its own tables.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c SFX_SetCnvTable
@@ -93,9 +100,13 @@ void SFX_SetCnvTable(SfxHn *hn, int index, int value) {
 }
 
 // src: DW4 src/cri/sfx.c SFX_SetTagInf
-/* SFX_SetTagInf stands in godhand/cod/0035fc88.c. */
+/* SFX_SetTagInf, which stores the tagged information (see SFX_GetTagInf), is in this folder's 0035fc88.c; its code
+   came from God Hand's decomp. */
 
-/* The tag block set by SFX_SetTagInf; none and size 0 if there is no valid one.
+/* Gives the tagged information (a piece of extra data the movie carries with its pictures, found by its name tag) set
+   with SFX_SetTagInf: where it is and how long; nothing and 0 when none is valid.
+   Name: CRI's, from Monster Hunter's symbol list. The movie player asks it while a movie plays (mwsfsfx_SetSfxInfTag,
+   MWSFD_GetAinfFx).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c SFX_GetTagInf
@@ -111,12 +122,14 @@ void SFX_GetTagInf(SfxHn *hn, char **data, int *size) {
     *size = zinf->size;
 }
 
-/* Whether the picture's user data says that its fields are stored apart.
-   Games: Both games.
+/* Says whether the present picture's extra data marks it as stored in two separate half-images.
+   Name: CRI's, from Monster Hunter's symbol list. The movie player asks it for each picture while a movie plays
+   (MWSFD_IsFrmDivField).
+   Games: Both games; File 2 also has its own copy in sfx_f2.c.
    Versions: Japanese. */
-// src: DW4 src/cri/sfx.c SFX_GetExtFlag
+// src: DW4 src/cri/sfx.c SFX_GetExtFlag (the same bytes as this function, under the donor's name)
 int SFX_GetTypeDivField(SfxHn *hn) {
-    int *sud = hn->sud; /* match: both words are read through a pointer to the pair. */
+    int *sud = hn->sud; /* Code note: both words are read from one place, as the original program does. */
 
     return SUD_AnalyTypeDivField((char *)sud[0], sud[1]);
 }

@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    OBJ_create_objects: registers objects from lines of "oid shortname long name" read from a BIO, returning how many.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB8648.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define _ctype_ D_002193E8
@@ -24,6 +25,10 @@ extern int BIO_gets(BIO *bp, char *buf, int size);
 
 extern int OBJ_create(char *oid, char *sn, char *ln);
 
+/* Reads lines of "numbers short-name long-name" from a data channel and adds each as a method name. Out: how many
+   were added.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB8648.c func_00BB8648
 int OBJ_create_objects(BIO *in) {
     char buf[512];

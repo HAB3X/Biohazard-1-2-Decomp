@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > enemies > regis licker > regis_licker_flinch_f2.c */
-/* Regis Licker (type 20), File 2: two of its reaction steps and the choice between attacking and moving. */
+/* The Regis Licker (enemy type 20), File 2: two of its recoils from a hit, and going on after one.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -16,12 +19,15 @@ void RegisLicker_AfterHitStep(DrawObjFull *o);
 
 void RegisLicker_SetStepTimers(Thing *t);
 
-/* Action 3, step 1. Plays reaction motion 0xE, then goes on by its health.
-   File 2 only. */
+/* Hurt, step 1: the Regis Licker recoils (animation 0xE); when the animation ends it goes on by its health
+   (RegisLicker_AfterHitStep).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void RegisLicker_FlinchSecondStep(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         RegisLicker_StartMotion(o, 0xE, 0.0f);
         break;
     case 1:
@@ -32,12 +38,14 @@ void RegisLicker_FlinchSecondStep(DrawObjFull *o) {
     }
 }
 
-/* Action 3, step 2. Plays reaction motion 0xF, then goes on by its health.
-   File 2 only. */
+/* Hurt, step 2: the Regis Licker recoils harder (animation 0xF); when the animation ends it goes on by its health.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void RegisLicker_FlinchThirdStep(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         RegisLicker_StartMotion(o, 0xF, 0.0f);
         break;
     case 1:
@@ -48,8 +56,13 @@ void RegisLicker_FlinchThirdStep(DrawObjFull *o) {
     }
 }
 
-/* Picks action 2 (step 3) when its attack timer is set, else action 1; resets the step bytes first.
-   File 2 only. */
+/* Sends the Regis Licker on after a hit: to the three slashes (action 2, step 3) when its timer0 is running, else to
+   idling (action 1, step 0) with the step's wait set. (Online) the other players are told.
+
+   How the games differ: File 1's is RegisLicker_ResumeAfterHit.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void RegisLicker_ChooseAttackOrMove(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -63,5 +76,5 @@ void RegisLicker_ChooseAttackOrMove(Thing *t) {
         t->act[1] = 0;
         RegisLicker_SetStepTimers(t);
     }
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }

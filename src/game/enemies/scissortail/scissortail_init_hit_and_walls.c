@@ -1,0 +1,378 @@
+/* BOTH GAMES | game > enemies > scissortail > scissortail_init_hit_and_walls.c */
+/* The scissortail: setting it up, what a hit does to it, picking a variant of its step, and testing a step sideways
+   along a wall.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
+
+#include "common.h"
+#include "ver.h"
+#include "enemy_knock.h"
+#include "object.h"
+#include "enemy.h"
+#include "game.h"
+#include "options.h"
+#include "thing.h"
+#include "gamedecl.h"
+#include "vu0.h"
+#include "scissortail_surface.h"
+#include "scissortail_init_hit_and_walls_decls.h"
+#include "enums/act_scissortail.h"
+#include "enums/scenario.h"
+
+#ifdef VERSION_F1
+/* Action 0: sets a scissortail up.
+
+   When the game runs it: on its first frame in the room.
+   In: enemy, the scissortail. Out: nothing; it starts in one of three ways:
+        the room's script asks for a hidden start: put away (action 5), not drawn
+        the room's record says it is dead: lying dead (action 4, step 3)
+        otherwise: active (action 1), with full health if it had none
+   A scissortail that starts on a wall (posture 1) is put against the nearest wall; with no wall near, it starts on the
+   floor.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+void Scissortail_Init(Thing *enemy) {
+    ScissortailSurfaceView *t = (ScissortailSurfaceView *)enemy;
+    u8 floorKind;
+
+    Mtx_SetAngles(t->e.rot[0], t->e.rot[1], t->e.rot[2], (Mat44 *)t->e.mtx);
+    t->e.visible = 1;
+    t->shadowReady = 1;
+    t->drawAlpha = 1.0f;
+    t->routeDone = 0;
+    t->e.motion = -1;
+    /* Its shadow, hit shapes and body sphere, by which of the three kinds it is (def 0, 1, anything else). */
+    if (t->e.def == 0) {
+        t->e.shadowDef = D_006DE8A8[0];
+        t->e.hitShape = D_006DE960[0];
+        *(ThingVec4 *)t->e.prevSphere = *(ThingVec4 *)t->e.sphere = t->baseSphere = *D_006DE9A0[0];
+    } else if (t->e.def == 1) {
+        t->e.shadowDef = D_006DE8A8[1];
+        t->e.hitShape = D_006DE960[1];
+        *(ThingVec4 *)t->e.prevSphere = *(ThingVec4 *)t->e.sphere = t->baseSphere = *D_006DE9A0[1];
+    } else {
+        t->e.shadowDef = D_006DE8A8[2];
+        t->e.hitShape = D_006DE960[2];
+        *(ThingVec4 *)t->e.prevSphere = *(ThingVec4 *)t->e.sphere = t->baseSphere = *D_006DE9A0[2];
+    }
+    t->e.enemyFlags |= 4;
+    t->e.enemyFlags |= 0x201;
+    t->e.collMask = 0x20FFFF;
+    t->floorFlags = 0;
+    t->shadowKind = 3;
+    t->shadowAlpha = 0x19;
+    t->recoilFlag = 0;
+    t->extraFlag = 0;
+    t->e.chaseRange = 180.0f;
+    t->farRange = 700.0f;
+    memset(t->e.prevAct, 0, 4);
+    memset(t->timersClear, 0, 8);
+    t->curItem = 0;
+    t->e.timer3 = 600 / gFrameStep;
+    /* In the "Outbreak" scenario's room 0x12 it gets a fourth body sphere and loses enemy flags 0xC0. */
+    if (gOptions.scenario == SCENARIO_OUTBREAK && gOptions.room == 0x12) {
+        *(ThingVec4 *)t->e.prevSphere = *(ThingVec4 *)t->e.sphere = t->baseSphere = *D_006DE9A0[3];
+        t->e.enemyFlags &= ~0xC0;
+        t->e.hasGoal = 1;
+    } else {
+        t->e.enemyFlags |= 0xC0;
+        t->e.hasGoal = 0;
+    }
+    t->e.turnSpeed = 0x16C; /* how fast it turns */
+    t->e.turnSpeed2 = 0x2D8;
+    /* On a wall: lean its body to the wall's slope and stand on the wall. Otherwise "up" is straight up. */
+    if (t->e.posture == 1) {
+        if (Scissortail_ProbeNearestWall((Thing *)t, (Vec3 *)t->normal, (Vec3 *)t->point) != 0) {
+            Quat_AlignToAxis(t->tilt, t->normal, (s8)t->e.posture);
+            Vec3_Add(t->e.pos, t->point, t->normal);
+        } else {
+            t->e.posture = 0;
+        }
+    } else {
+        t->normal[0] = 0.0f;
+        t->normal[1] = 1.0f;
+        t->normal[2] = 0.0f;
+    }
+    t->floorY2 = Coll_GetFloorHeight(t->e.pos, &floorKind, 0xFF);
+    if (t->startHidden != 0) {
+        t->e.act[0] = 5;
+        t->e.act[1] = t->startHidden - 1;
+        t->e.act[2] = 0;
+        t->e.act[3] = 0;
+        t->e.visible = 0;
+    } else if (gEnemySetsDead[t->e.set * 0x60] & 3) {
+        D_0071A050[t->e.set * 0x60] = 0;
+        t->e.posture = 0;
+        t->e.act[0] = 4;
+        t->e.act[1] = 3;
+        t->e.act[2] = 5;
+        t->e.act[3] = 0;
+    } else {
+        t->e.act[0] = 1;
+        t->e.act[1] = 0;
+        t->e.act[2] = 0;
+        t->e.act[3] = 0;
+        if (t->e.hp <= 0) {
+            t->e.hp = t->e.maxHp;
+        }
+        Scissortail_SetStepTimers((Thing *)t);
+        t->e.tellOthers = 7;
+    }
+    Scissortail_StartMotionForAction((Thing *)t);
+}
+#endif
+
+#ifdef VERSION_F1
+/* Answers a hit on a scissortail.
+
+   What the player sees: the hit's effect and the scissortail's cry; it lets go of a character it holds; it flinches,
+   falls off its wall, or just shakes from the blow.
+   When the game runs it: from the scissortail's update, on a frame in which it was hit.
+   In: t, the scissortail. Out: 0 when a weak hit during a grab did nothing more than free the victim; 2 when it only
+   shakes; 1 when it starts a hurt step.
+
+   Which hurt step (action 3): 0 or 1 for a light or middling hit; 4 when hit in the air during a leap; 5 when hit while
+   it holds someone; "posture + 2" for a hard hit or one that kills or knocks it down.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+s32 Scissortail_TakeHit(Thing *t) {
+    Thing *src;
+    s8 resp;
+
+    /* Who hit it. If it had just touched someone, that touch is off and the attacker is told (answer 6). */
+    src = Enemy_FindAttacker(t);
+    t->partner = src;
+    if (t->grabAnswer == 1) {
+        t->grabAnswer = 0;
+        src->grabAnswer = 6;
+    }
+    gHitEffects[t->hitKind](t, 0x24);
+    request_spatial_actor_sound_bank12((DrawObjFull *)t, 6, 0);
+    if (t->damage > 0) {
+        Player_ClearFrameCounterD2C((DrawObjFull *)src);
+    }
+    /* Take the damage off; the room's record of this enemy notes 1 (dead) or 2. */
+    resp = Enemy_ApplyHitDamage(t, src, 1000);
+    if (resp == 1) {
+        gEnemySetsDead[t->set * 0x60] = 1;
+    } else if (resp == 2) {
+        gEnemySetsDead[t->set * 0x60] = 2;
+    }
+    t->prevAct[0] = t->act[0];
+    t->prevAct[1] = t->act[1];
+    /* While attacking: it stops hurting what it touches. */
+    if (t->act[0] == SCISSORTAIL_ACT_RUN_ATTACK_ACTION) {
+        t->contactFlags |= 1;
+        if (t->act[1] == 3) {
+            if (t->act[2] < 5) {
+                if (t->found != NULL) {
+                    ((Thing *)t->found)->grabAnswer = 6;
+                }
+                Net_ReportHit((DrawObjFull *)t);
+                if (t->hitStrength == 0) {
+                    return 0;
+                }
+                t->act[0] = SCISSORTAIL_ACT_RUN_HURT_ACTION;
+                t->act[1] = 5;
+            } else {
+                Knockback_StartRandomPair(D_0023ACB0, (Knock *)t->unkCD8);
+                return 2;
+            }
+        } else if ((t->act[1] == 1 || t->act[1] == 2) && !(t->pos[1] <= t->unkD28)) {
+            t->act[0] = SCISSORTAIL_ACT_RUN_HURT_ACTION;
+            t->act[1] = 4;
+        } else if (resp != 0) {
+            t->act[0] = SCISSORTAIL_ACT_RUN_HURT_ACTION;
+            t->act[1] = t->padBA3 + 2;
+        } else {
+            t->act[0] = SCISSORTAIL_ACT_RUN_HURT_ACTION;
+            t->act[1] = 0;
+        }
+    /* Already hurt: from the flinch steps a telling hit starts the fall; otherwise it only shakes. */
+    } else if (t->act[0] == SCISSORTAIL_ACT_RUN_HURT_ACTION) {
+        if (resp != 0 && (t->act[1] == 0 || t->act[1] == 1)) {
+            t->act[0] = SCISSORTAIL_ACT_RUN_HURT_ACTION;
+            t->act[1] = t->padBA3 + 2;
+        } else {
+            Knockback_StartRandomPair(D_0023ACB0, (Knock *)t->unkCD8);
+            return 2;
+        }
+    /* Down on the ground: only a killing hit in step 1 starts a new hurt step; otherwise it only shakes. */
+    } else if (t->act[0] == SCISSORTAIL_ACT_RUN_DOWN_ACTION) {
+        if (resp == 1 && t->act[1] == 1) {
+            t->act[0] = SCISSORTAIL_ACT_RUN_HURT_ACTION;
+            t->act[1] = t->padBA3 + 2;
+        } else {
+            Knockback_StartRandomPair(D_0023ACB0, (Knock *)t->unkCD8);
+            return 2;
+        }
+    } else {
+        /* Any other action. (A hit in step 5 also makes it forget its interest in the players.) */
+        if (t->act[1] == 5) {
+            memset(t->interest, 0, 0x28);
+        }
+        if (t->act[0] == SCISSORTAIL_ACT_RUN_MOVE_ACTION && t->act[1] == 0xF) {
+            Knockback_StartRandomPair(D_0023ACB0, (Knock *)t->unkCD8);
+            return 2;
+        }
+        if (resp != 0) {
+            t->act[0] = SCISSORTAIL_ACT_RUN_HURT_ACTION;
+            t->act[1] = t->padBA3 + 2;
+        } else {
+            t->act[0] = SCISSORTAIL_ACT_RUN_HURT_ACTION;
+            switch (t->hitStrength) {
+            case 0:
+                t->act[1] = 0;
+                break;
+            case 1:
+                t->act[1] = 1;
+                break;
+            case 2:
+                t->act[1] = t->padBA3 + 2;
+                break;
+            }
+        }
+    }
+    t->act[2] = 0;
+    t->act[3] = 0;
+    return 1;
+}
+#endif
+
+#ifdef VERSION_F2
+/* Picks the variant (act[3]) of the action and step the scissortail is starting.
+
+   In: t, the scissortail. Out: nothing; act[3] is set:
+        action 1, steps 0 and 4: 0 to 2 at random; step 3: 0 or 1 at random; step 5: 0 to 2 at random, but only when
+        it plays animation 3, 4 or 5
+        action 2, step 1: 1 when the target is over 300 game units away, else 0
+        action 3, step 0: 2 or 3 at random when it plays animation 3, 4 or 5; else 0 or 1
+        action 4, step 3: 0 to 7 at random
+   Name: worked out from what it does.
+
+   How the games differ: File 1's copy also has a case for action 1, step 9.
+
+   Games: File 2 only.
+   Versions: Japanese. */
+void Scissortail_PickStepVariantF2(Thing *t) {
+    if (t->act[0] == 1) {
+        switch (t->act[1]) {
+        case 0:
+            t->act[3] = random_number(1) % 3;
+            break;
+        case 3:
+            t->act[3] = random_number(1) & 1;
+            break;
+        case 4:
+            t->act[3] = random_number(1) % 3;
+            break;
+        case 5:
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: motions 3 and 4
+               as one range; three plain tests, or 3 to 5, compile another way. */
+            if ((u32)(t->motion - 3) <= 1 || t->motion == 5) {
+                t->act[3] = random_number(1) % 3;
+            }
+            break;
+        }
+    } else if (t->act[0] == SCISSORTAIL_ACT_RUN_ATTACK_ACTION) {
+        if (t->act[1] == 1) {
+            if (t->targetDist > 300.0f) {
+                t->act[3] = 1;
+            } else {
+                t->act[3] = 0;
+            }
+        }
+    } else if (t->act[0] == 3 && t->act[1] == 0) {
+        if (t->motion >= 3 && t->motion < 6) {
+            t->act[3] = (random_number(1) & 1) + 2;
+        } else {
+            t->act[3] = random_number(1) & 1;
+        }
+    } else if (t->act[0] == 4 && t->act[1] == 3) {
+        t->act[3] = random_number(1) & 7;
+    }
+}
+#endif
+
+/* Tests whether the scissortail cannot step sideways along the surface it clings to, and if so turns it away.
+
+   In: t, the scissortail; yaw, the way it faces; side, which way (0 and 2 one way, 1 and 3 the other; the two pairs put
+   the test line on opposite sides of the surface); normal, the surface's facing. Out: 0 when the step is fine; 1 when
+   it is not, in which case a new step has been started here.  The step is not fine
+   when the place beside it is below the floor's height, or when no surface is found there. Then, from steps 4 to 7 it
+   goes to step 8 of action 1; from any other step to step 3, with act[3] saying which way to turn.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
+s32 Scissortail_CannotStepSideways(Thing *t, s16 yaw, s8 side, f32 *normal) {
+    s32 kind;
+    Vec3 dir = D_006DE7C0;
+    Vec3 end;
+    Vec3 hit;
+    Vec3 nrm;
+    f32 m[16];
+    s16 turn;
+
+    /* The point one body-width to the side, on the surface it clings to. */
+    Vec3_Scale(&dir.x, &dir.x, ((ScissortailSurfaceView *)t)->scaleZ);
+    switch (side) {
+    case 0:
+        turn = yaw + 0x4000;
+        break;
+    case 1:
+        turn = yaw - 0x4000;
+        break;
+    case 2:
+        turn = yaw + 0x4000;
+        break;
+    case 3:
+        turn = yaw - 0x4000;
+        break;
+    }
+    flvecRotY(&dir.x, VER_LABEL(kTwoPi, D_00239D30) * (f32)(turn & 0xFFFF) / 65536.0f);
+    flQuatCnv(((ScissortailSurfaceView *)t)->tilt, m);
+    flvecApplyMat33_2(&dir.x, m);
+    Vec3_Add(&dir.x, &dir.x, t->pos);
+    if (dir.y < ((ScissortailSurfaceView *)t)->floorY2) {
+        if (t->act[1] >= 4 && t->act[1] < 8) {
+            Scissortail_SetAction(t, 1, 8);
+        } else {
+            Scissortail_SetAction(t, 1, 3);
+            t->act[3] = (side & 1) ^ 1;
+        }
+        return 1;
+    }
+    /* Look for a surface there: a short line across where the wall should be. */
+    if (side < 2) {
+        dir.x += ((ScissortailSurfaceView *)t)->normal[0] * (150.0f * ((ScissortailSurfaceView *)t)->scaleX);
+        dir.z += ((ScissortailSurfaceView *)t)->normal[2] * (150.0f * ((ScissortailSurfaceView *)t)->scaleZ);
+        end = dir;
+        end.x -= normal[0] * (150.0f * ((ScissortailSurfaceView *)t)->scaleX);
+        end.z -= normal[2] * (150.0f * ((ScissortailSurfaceView *)t)->scaleZ);
+    } else {
+        dir.x -= ((ScissortailSurfaceView *)t)->normal[0] * (150.0f * ((ScissortailSurfaceView *)t)->scaleX);
+        dir.z -= ((ScissortailSurfaceView *)t)->normal[2] * (150.0f * ((ScissortailSurfaceView *)t)->scaleZ);
+        end = dir;
+        dir.x += normal[0] * (150.0f * ((ScissortailSurfaceView *)t)->scaleX);
+        dir.z += normal[2] * (150.0f * ((ScissortailSurfaceView *)t)->scaleZ);
+    }
+    if (Grid_ShortenSegment(&dir.x, &end.x, &hit.x, &nrm.x, -1, 0, &kind) != 1) {
+        if (t->act[1] >= 4 && t->act[1] < 8) {
+            Scissortail_SetAction(t, 1, 8);
+        } else {
+            Scissortail_SetAction(t, 1, 3);
+            t->act[3] = (side & 1) ^ 1;
+        }
+        return 1;
+    }
+    return 0;
+}

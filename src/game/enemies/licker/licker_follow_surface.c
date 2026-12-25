@@ -1,6 +1,12 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > enemies > licker > licker_follow_surface.c */
-/* The licker going round the edges of the surface it clings to. */
+/* The licker going round the edges of the surface it clings to.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -16,8 +22,10 @@
 #define MOTION_CRAWL_LEFT 11
 #define TURN_STEP VER(15, 12)
 
-/* Remembers what the licker was doing and starts turning onto another surface, at the given sub-step.
-   Both games. */
+/* Remembers what the licker was doing and starts turning onto another surface, at the given piece.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 static inline void start_surface_turn(Thing *t, s32 step) {
     SpiderTail *v = (SpiderTail *)t;
 
@@ -30,7 +38,9 @@ static inline void start_surface_turn(Thing *t, s32 step) {
 }
 
 /* Turns the licker along the line between two points; when it crawls sideways, a quarter turn off it.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 static inline void face_along(Thing *t, f32 *from, f32 *to) {
     if (t->motion == MOTION_CRAWL_RIGHT) {
         t->rot[1] = Geom_HeadingTo(from, to) + 0x4000;
@@ -43,7 +53,11 @@ static inline void face_along(Thing *t, f32 *from, f32 *to) {
 
 /* Follows the surface the licker clings to round a corner, or goes back to the last place that held it.
    Both games. */
-/* match: `goto align` as in GiantSpider_FollowSurfaceEdge: the three probes share one end. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: `goto align` as in
+   GiantSpider_FollowSurfaceEdge: the three probes share one end.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Licker_FollowSurfaceEdge(Thing *t) {
     SpiderTail *v = (SpiderTail *)t;
     s32 kind;

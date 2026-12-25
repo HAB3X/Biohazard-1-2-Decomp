@@ -157,7 +157,7 @@ void Stream_StopChannel(s32 n);
 u16 take_material_slot(void);
 u8 * take_node_block(void);
 s32 test_any_room_owner_by_session_mode(s32 player);
-s32 test_scene_record_in_active_group(EnemySet *e);
+s32 EnemySet_IsInPlayersArea(EnemySet *e);
 void unpause_three_nonnull_stream_channels(void);
 void update_all_controllers(void);
 void zero_motion_stores_reset_id_map(void);
@@ -200,14 +200,14 @@ void func_680090(u8 *file, s32 size);   /* RoomLight_Load */
 void func_6814A0(void);                 /* instantiate_default_lighting_handles */
 s32 func_743F50(s8 *a, s8 *b, u8 *data, s32 size, s32 bufSize);
 void init_boot_graphics_and_image(void);   /* system init: graphics, IOP modules, ... */
-s32 lookup_scene_auxiliary_resource_index(void);
+s32 Room_GetSpeechVariant(void);
 s32 project_and_emit_gouraud_line(WorldLine *l);
 void read_snd_file_and_install_bank(const char *name, u32 slot);
 void reset_scene_auxiliary_work_pools(void);
 s32 run_system_frame_step(void);   /* per-frame work */
 char *strtok(char *s, const char *delim);
 extern s8 DP_end, DP_cnt, DP_r_no, DR_NO_0;
-extern char *D_002167B0[];
+extern char *gScenarioNamesJapanese[];
 extern s16 D_002167D0[];        /* bits set at start, -1 terminated */
 extern u32 D_002167F0[];    /* blend flags of each source factor */
 extern u32 D_00216820[];    /* and of each destination factor */
@@ -337,7 +337,7 @@ extern void *D_0029B0A8[4];      /* work areas */
 extern char D_0029B480[];
 extern char D_0029BC80[];
 extern char D_0029C480[];
-extern char D_002F87F0[];
+extern char gVersionStamp[];     /* the game's version stamp: a date and time, set at start-up (gameinit.c) */
 extern u8 D_003063A0[];   /* (in a structure not mapped yet) */
 extern s32 D_003065C4[];   /* (Options) */
 extern u8 D_003065D0[];     /* (Options) */
@@ -362,12 +362,12 @@ extern char kTexSuffix[];   /* ".TEX" */
 #ifdef VERSION_F2
 void D_00594220(Task *t);
 s32 func_001DBDC0(Task *t);
-extern s32 D_0021CC10[2][5];    /* two sprite descriptions */
-extern char D_002472C0[];
-extern char D_002472D0[];
-extern char D_00247470[];
-extern char D_002474A0[];
-extern s16 D_00313884[];
+extern s32 gBootNoticeSprites[2][5];    /* two sprite descriptions */
+extern char kEffectFileNamePattern[];
+extern char kEffectDefFileNamePattern[];
+extern char kEventListFileName[];
+extern char kSpecialItemMessagesFileName[];
+extern s16 gBootNoticeScreen[];
 #endif
 
 extern AxisLine D_00216930[3];      /* the unit axes */

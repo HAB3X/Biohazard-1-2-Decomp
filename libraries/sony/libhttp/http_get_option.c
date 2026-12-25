@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > http_get_option.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): sceHTTPGetOption. Returns 0, or -1 with the client's error set for an
    unknown option or a null destination. Written from the original code.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include <stdarg.h>
 #include "http/scehttp_2.h"
 
@@ -38,16 +39,19 @@
         break; \
     }
 
-/* Reads one setting of a web connection: the browser name it sends, the method, the address, the proxy, the headers,
-   the timeouts and so on. In: `conn`; `option`, which setting; then where to put its value or values. Out: 0, or -1
-   for an unknown setting.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Reads one setting of a web connection. In: `conn`; `option`, which setting; then where to put its value or values.
+   Out: 0, or -1 for a setting it does not know.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPGetOption(struct sceHTTPClient *conn, int option, ...) {
     va_list ap;
     int ret;
 
     va_start(ap, option);
+    /* One case for each setting: the browser name sent, the protocol version, the method, the address, the proxy, the
+       extra headers, the body to send, the three time limits, whether requests and opens wait, the game's functions
+       for "finished", "data arrived", "opened" and "progress", the helper jobs' size and priority, the SSL switches,
+       the keep-alive values, the block size, and where received data is written. */
     switch (option) {
     case SCE_HTTP_OPT_USER_AGENT:
         GET1(char *, conn->user_agent)

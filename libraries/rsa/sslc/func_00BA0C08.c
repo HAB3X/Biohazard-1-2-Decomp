@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA0C08.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: ASN1_verify; code derived from SSLeay / OpenSSL.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* PAL ASN1_verify, adapted from SSLeay 0.9.1b, crypto/asn1/a_verify.c.
  * See THIRD_PARTY.md. */
@@ -76,6 +77,11 @@
 
 extern int EVP_VerifyFinal(RcomEvpDigest *ctx, unsigned char *signature, unsigned int size, EVP_PKEY *key);
 
+/* Checks the signature on a packed record: finds the fingerprint method the signature names, packs the record,
+   fingerprints the bytes, and checks the signature against that with the signer's public key. Out: 1 when good, 0 or
+   less when not.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA0C08.c func_00BA0C08
 int ASN1_verify(int (*encode)(char *, unsigned char **), X509_ALGOR *algorithm, ASN1_STRING *signature, char *data,
                 EVP_PKEY *key) {

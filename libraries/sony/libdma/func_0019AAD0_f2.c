@@ -2,7 +2,9 @@
 /* FILE 2 ONLY | libraries > sony > libdma > func_0019AAD0_f2.c */
 /* Sony's DMA library (libdma): sceDmaRecvN.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission):
-   src/overlays/ntgui2eu/sdk/libusbkb/func_0019AAD0.c. */
+   src/overlays/ntgui2eu/sdk/libusbkb/func_0019AAD0.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef struct {
     volatile int chcr;
@@ -17,16 +19,19 @@ typedef struct {
 void WaitDma(DmaChan *d);
 unsigned int CheckAddress(void *addr);
 
-/* Waits for the channel, then starts a plain transfer of qwc quadwords to addr: chcr gets its mode and direction
-   bits cleared and its start bit (0x100) set.
+/* Starts a fast memory copy of one plain block from a chip into memory, after waiting for the channel's last copy to
+   end. In: `d`, the channel; `addr`, where to put the data; `qwc`, its size in 16-byte units.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_0019AAD0.c func_0019AAD0
 void sceDmaRecvN(DmaChan *d, void *addr, int qwc) {
+    /* Step 1. Turn the address into the form the hardware wants. */
     unsigned int madr = CheckAddress(addr);
     int chcr;
 
+    /* Step 2. Wait for the channel to be free. */
     WaitDma(d);
+    /* Step 3. Set the address and size, choose the plain form and the "into memory" direction, and start. */
     if (d->madr != 0xFFFFFFFF) {
         d->madr = madr;
     }

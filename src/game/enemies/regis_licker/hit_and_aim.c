@@ -1,35 +1,50 @@
 /* BOTH GAMES | game > enemies > regis licker > hit_and_aim.c */
-/* Regis Licker (type 20): taking hits and aiming its tongue slash by pitch. */
+/* The Regis Licker (enemy type 20): what a hit does to it, and aiming its tongue slash up or down at the target.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "regis_licker.h"
 #include "crow_actions.h"
 #include "enums/act_regis_licker.h"
 
-/* Base axis for pulling a victim and offset for aiming the tongue. */
+/* Straight down (the direction a held victim hangs), and where the tongue slash starts from the licker: 50 down and 50
+   forward. */
 RegisVec3 D_006D64F0 = { { 0.0f, -1.0f, 0.0f } };
 RegisVec3 D_006D6500 = { { 0.0f, -50.0f, 50.0f } };
 
-/* match: passes a zero third argument in $a2 to request_spatial_actor_sound_bank12 */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: passes a zero third argument
+   in $a2 to request_spatial_actor_sound_bank12 */
 
-/* Applies hit damage to the Regis Licker, frees any grabbed victim, triggers knockback or flinch and marks 500-HP
-   thresholds in timer0.
-   Both games. */
+/* Answers a hit on the Regis Licker.
+
+   What the player sees: the hit's effect and the licker's cry; it lets go of a character it holds; it flinches, shakes,
+   or dies.
+   When the game runs it: from the licker's update, on a frame in which it was hit.
+   In: t, the licker. Out: 0 when the hit only freed a victim (or the licker is already down); 2 when it only shakes; 1
+   when it starts a hurt step or starts to die. Each time its health drops past another 500 points, timer0 is set: its
+   next move will be the three slashes.
+
+   Games: Both games.
+   Versions: Japanese. */
 u8 RegisLicker_TakeHit(Thing *t) {
     Thing *attacker;
     s16 oldHp;
     s8 res;
 
+    /* Who hit it. If it had just touched someone, that touch is off and the attacker is told (answer 6). */
     attacker = Enemy_FindAttacker(t);
     t->attacker = attacker;
     if (t->grabAnswer == 1) {
         t->grabAnswer = 0;
         attacker->grabAnswer = 6;
     }
-    gHitEffects[t->hitKind](t, 0x14);
-    request_spatial_actor_sound_bank12(t, 6, 0);
+    gHitEffects[t->hitKind](t, 0x14); /* the effect for this kind of hit */
+    request_spatial_actor_sound_bank12(t, 6, 0); /* its cry (sound 6) */
     if (t->damage > 0) {
         Player_ClearFrameCounterD2C((DrawObjFull *)attacker);
     }
+    /* Take the damage off; note a 500-point step; a kill is written into the room's record. */
     oldHp = t->hp;
     res = (s8)Enemy_ApplyHitDamage(t, attacker, 1000);
     if (t->hp > 0 && (oldHp / 500) != (t->hp / 500)) {
@@ -40,6 +55,8 @@ u8 RegisLicker_TakeHit(Thing *t) {
     }
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
+    /* While attacking: it stops hurting what it touches. Holding a victim (step 2): early on it lets go (returns 0);
+       later it only shakes (returns 2). Otherwise: die, or the hurt step for this hit's strength. */
     if (t->act[0] == REGIS_LICKER_ACT_RUN_ATTACK_ACTION) {
         t->contactFlags |= 1;
         if (t->act[1] == 2) {
@@ -60,6 +77,7 @@ u8 RegisLicker_TakeHit(Thing *t) {
             t->act[0] = REGIS_LICKER_ACT_RUN_HURT_ACTION;
             t->act[1] = t->hitStrength;
         }
+    /* Already hurt: die, or only shake. Already down: nothing. Idle: die, or the hurt step for this hit's strength. */
     } else if (t->act[0] == REGIS_LICKER_ACT_RUN_HURT_ACTION) {
         if (t->hp <= 0) {
             t->act[0] = 4;
@@ -82,9 +100,19 @@ u8 RegisLicker_TakeHit(Thing *t) {
     return 1;
 }
 
-/* Aims the Regis Licker's tongue slash by pitch toward the target's bone, blending motions 4 and 250 for mid-angles
-   and setting its reach scale at 0xC40.
-   Both games. */
+/* Aims the Regis Licker's tongue slash at its target, up or down.
+
+   What the player sees: the licker lashes at the character with its tongue; the lash points higher or lower to suit
+   where the character is, and stretches to reach.
+   In: t, the licker. Out: nothing; the slash's animation is started, and the tongue's stretch is kept at 0xC40. How it
+   aims: the angle up or down from the slash's starting point to one bone of the target picks the animation: 3 for a
+   shallow angle, 4 for a steep one, and for an angle in between a mix of animation 4 and animation 250, in proportion
+   (the step then goes to piece 2, which plays the mix).
+
+   How the games differ: each game has its own function for starting an animation.
+
+   Games: Both games.
+   Versions: Japanese. */
 void RegisLicker_AimTongueSlash(Thing *t) {
     s16 ang[4];
     RegisVec3 from;
@@ -95,6 +123,8 @@ void RegisLicker_AimTongueSlash(Thing *t) {
     f32 dist;
     s16 i;
 
+    /* The slash starts 50 down and 50 forward of the licker. Measure the angle and the distance from there to the
+       target's bone; the stretch is the distance (plus 100) over 450, up to a limit. */
     flvecRotY(off.v, kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f);
     Vec3_Add(from.v, t->pos, off.v);
     to = *(RegisVec3 *)((RegisBones *)target->model)->aimBone->world[3];

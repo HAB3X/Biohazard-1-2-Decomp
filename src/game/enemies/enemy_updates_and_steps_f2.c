@@ -71,7 +71,7 @@ void Enemy11_Update(ActorF2 *o) {
 void Thanatos_Update(ActorF2 *o) {
     BreathWait *w = (BreathWait *)o;
 
-    if (o->unkBD2 != 0) {
+    if (o->def != 0) {
         Thanatos_UpdateScripted(o);
         return;
     }

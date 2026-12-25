@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BAE9C0.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: d2i_DSAPrivateKey.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAE9C0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -55,6 +56,10 @@ extern int asn1_Finish(ASN1_CTX *c);
 
 extern int asn1_GetSequence(ASN1_CTX *c, long *length);
 
+/* Reads a packed DSA private key (a version number, the three shared numbers, the public and the private number)
+   into a DSA record. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAE9C0.c func_00BAE9C0
 DSA *d2i_DSAPrivateKey(DSA **a, unsigned char **pp, long length) {
     int i = 130;

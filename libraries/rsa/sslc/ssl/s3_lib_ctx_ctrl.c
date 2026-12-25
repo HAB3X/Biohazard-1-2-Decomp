@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_lib.c).
    ssl3_ctx_ctrl: the SSL 3 context controls: temporary RSA and DH keys by export length, and extra chain
    certificates.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/s3_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -89,6 +89,11 @@ int ssl3_set_tmp_dh();
 
 int ssl3_set_tmp_rsa();
 
+/* SSL 3: the settings record's control function: ask whether a temporary RSA key is needed, set the temporary RSA or
+   Diffie-Hellman key or the function that makes one, and add an extra certificate to send. Out: 1, or 0 with an
+   error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 729 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_ctx_ctrl

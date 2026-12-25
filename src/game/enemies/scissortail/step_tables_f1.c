@@ -1,10 +1,13 @@
 /* FILE 1 ONLY | game > enemies > scissortail > step_tables_f1.c */
-/* The first table selects an action. The following tables select a step within that action. */
+/* The first table selects an action. The following tables select a step within that action.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "scissortail_steps.h"
 
 /* Actions. */
 EnemyStep D_006DE5C0[6] = {
-    initialize_actor_655560_variant_resources_bounds_support_and_entry_state_candidate,
+    Scissortail_Init,
     Scissortail_RunMoveAction,
     Scissortail_RunAttackAction,
     Scissortail_RunHurtAction,
@@ -40,8 +43,8 @@ EnemyStep D_006DE5E0[20] = {
 EnemyStep jtbl_006DE630[4] = {
     Scissortail_AttackTarget,
     func_00626050,
-    func_006263D0,
-    func_00626880,
+    Scissortail_LeapDownAttack,
+    Scissortail_GrabTarget,
 };
 
 /* After a hit. */

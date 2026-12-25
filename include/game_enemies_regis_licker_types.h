@@ -43,28 +43,28 @@ typedef struct RegisInitView {
     s32 unk1D8;             /* 0x1D8 */
     u8 pad1DC[0x520 - 0x1DC];
     s16 unk520;             /* 0x520 */
-    u8 pad522[0x544 - 0x522];
-    s16 health;             /* 0x544 */
-    u8 pad546[0x551 - 0x546];
+    u8 pad522[VER(0x544, 0x540) - 0x522];   /* File 2's offsets follow its Thing layout */
+    s16 health;             /* 0x544 / 0x540 */
+    u8 pad546[VER(0x551, 0x54D) - VER(0x546, 0x542)];
     s8 unk551;              /* 0x551 */
     s8 lookBone;            /* 0x552 */
     s8 castsShadow;         /* 0x553 */
-    u8 pad554[0xB98 - 0x554];
-    u8 set;                 /* 0xB98: its gEnemySets entry */
-    u8 padB99[0xBE8 - 0xB99];
+    u8 pad554[VER(0xB98, 0xBB0) - VER(0x554, 0x550)];
+    u8 set;                 /* 0xB98 / 0xBB0: its gEnemySets entry */
+    u8 padB99[VER(0xBE8, 0xBFC) - VER(0xB99, 0xBB1)];
     u8 unkBE8[4];           /* 0xBE8 */
-    u8 padBEC[0xC36 - 0xBEC];
+    u8 padBEC[VER(0xC36, 0xC54) - VER(0xBEC, 0xC00)];
     s8 unkC36;              /* 0xC36 */
-    u8 padC37[0xC70 - 0xC37];
+    u8 padC37[VER(0xC70, 0xC8C) - VER(0xC37, 0xC55)];
     Vec4 unkC70;            /* 0xC70 */
     s8 unkC80;              /* 0xC80 */
-    u8 padC81[0xC94 - 0xC81];
+    u8 padC81[VER(0xC94, 0xCB0) - VER(0xC81, 0xC9D)];
     u32 flagsC94;           /* 0xC94 */
-    u8 padC98[0xCE8 - 0xC98];
+    u8 padC98[VER(0xCE8, 0xD00) - VER(0xC98, 0xCB4)];
     s8 unkCE8;              /* 0xCE8 */
-    u8 padCE9[0xCFC - 0xCE9];
+    u8 padCE9[VER(0xCFC, 0xD14) - VER(0xCE9, 0xD01)];
     s8 unkCFC;              /* 0xCFC */
-    u8 padCFD[0xD00 - 0xCFD];
+    u8 padCFD[VER(0xD00, 0xD18) - VER(0xCFD, 0xD15)];
 } RegisInitView;
 
 #endif

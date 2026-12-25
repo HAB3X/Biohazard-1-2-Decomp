@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > not sorted yet > item_follow_bone_basis.c */
-/* Not sorted yet: an attached item that follows one of a character's bones. */
+/* An item's model kept on one of a character's bones, and (File 1) an item moved along two key curves during a
+   motion.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -12,8 +15,12 @@
 #include "item_follow_bone_basis_decls.h"
 
 
-/* Aligns an attached item's matrix and position to a normalized bone basis and scaled offset on character o.
-   Both games. */
+/* Keeps an item's model in a character's hand: it takes the bone's matrix (with its size taken out), adds a fixed
+   offset (D_006D7918) scaled by the character's size, mirrored for bone 0xF, and turns the item half a turn when the
+   effect asks (unk4). Char_ShowHeldItem calls it every frame.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Item_FollowBoneBasis(DrawObjFull *o, void *fx, s32 bone) {
     f32 world[3];
     Vec3 off = D_006D7918;
@@ -50,10 +57,14 @@ void Item_FollowBoneBasis(DrawObjFull *o, void *fx, s32 bone) {
 
 #ifdef VERSION_F1
 /* Callback task of a motion of character 2 (action 1, step 0xB6 or 0x40, motion 0x125): creates item object 0x193 at
-   an offset turned to the character's facing, then moves it each frame (twice at the half rate) along two key curves,
-   one for its turn about X and one for its height, showing it from frame 0x62; frees it and itself at the end or
-   when the motion stops.
-   File 1 only. */
+   an offset turned to the character's facing, then moves it each frame (twice at the half rate) along two key
+   curves, one for its turn about X and one for its height, showing it from frame 0x62; frees it and itself at the
+   end or when the motion stops. The keys are in 60ths of a second, so it runs two keys' worth each frame at 30
+   frames a second; frame 0x62 is about 1.6 seconds in. create_class_two_actor_callback starts it.
+   Name: worked out from what it does.
+   How the games differ: File 2 has its own copy, not yet written as C.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Task_MoveItemAlongKeyCurves(SwingItemTask *task) {
     DrawObjFull *owner;
     s32 n;

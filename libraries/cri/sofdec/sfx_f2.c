@@ -2,17 +2,19 @@
 /* FILE 2 ONLY | libraries > cri > sofdec > sfx_f2.c */
 /* CRI Sofdec effects: the divided fields mark of a frame.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfx.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define SFX_GetTypeDivField func_0017D348
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 #include "cri/sud.h"
 
-/* Whether the user data of the handle's movie marks the frame as divided fields.
+/* Says whether the present picture's extra data marks it as stored in two separate half-images.
+   Name: CRI's, from Monster Hunter's symbol list, which names File 1's copy. The movie player asks it for each picture
+   while a movie plays (MWSFD_IsFrmDivField).
    Games: File 2 only.
    Versions: Japanese. */
-// src: DW4 src/cri/sfx.c SFX_GetExtFlag
+// src: DW4 src/cri/sfx.c SFX_GetExtFlag (the same bytes as this function, under the donor's name)
 int SFX_GetTypeDivField(SfxHn *hn) {
-    /* match: a pointer to the pair, so that both words are read from its address */
+    /* Code note: both words are read from one place, as the original program does. */
     int *sud = hn->sud;
     return SUD_AnalyTypeDivField((char *)sud[0], sud[1]);
 }

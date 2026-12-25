@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > files > dvCiGetStat_f2.c */
 /* CRI DVCI disc files: a file's state.
    From a matched decomp.me scratch (decomp.me/scratch/4AwyM).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define htCiGetStat dvCiGetStat
 #define htci_call_errfn dvci_call_errfn
@@ -27,14 +28,14 @@ typedef struct {
     /* 0x01 */ Sint8 unk1;
     /* 0x02 */ Sint8 stat;
     /* 0x03 */ Sint8 unk3;
-    /* 0x04 */ Sint32 unk4;
-    /* 0x08 */ Sint32 unk8;
-    /* 0x0C */ Sint32 unkC;
-    /* 0x10 */ Sint32 unk10;
-    /* 0x14 */ Sint32 unk14;
-    /* 0x18 */ Sint32 unk18;
+    /* 0x04 */ Sint32 fsize;
+    /* 0x08 */ Sint32 nsct;
+    /* 0x0C */ Sint32 pos;
+    /* 0x10 */ Sint32 reqsct;
+    /* 0x14 */ Sint32 rdsct;
+    /* 0x18 */ Sint32 buf;
     /* 0x1C */ SRD srd;
-    /* 0x20 */ sceCdlFILE unk20;
+    /* 0x20 */ sceCdlFILE file;
     /* 0x44 */ char pad44[4];
 } DVG_CI_OBJ;
 
@@ -52,7 +53,10 @@ extern char D_0021E868[];
 
 void htci_call_errfn(void *obj, const char *msg);
 
-/* The state of a file's read. Idle, after an error report, when the handle is NULL.
+/* Gives the state of a read on a file on the developer's computer. A missing file record is reported as an error and
+   counts as idle. htCiStopTr calls it while it waits for a read to stop. The file is named after the disc device's
+   function it was first taken for; the code is the developer's-computer version.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME 4AwyM.c htCiGetStat

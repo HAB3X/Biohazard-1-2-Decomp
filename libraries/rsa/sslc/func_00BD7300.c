@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BD7300.c */
 /* NETHTTP.BIN: library code: load_ciphers.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD7300.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -30,6 +31,10 @@ extern char D_0071F418[];
 
 extern char D_0071F420[];
 
+/* Looks up, once, the scrambling and fingerprint methods the cipher choices use, by name, and keeps them in two
+   tables.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD7300.c func_00BD7300
 void load_ciphers(void) {
     init_ciphers = 0;

@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    SSLCERT_NAME_ENTRY_get_info: reads one name entry through provider slot 26 and hands back the type, bytes and
    length of its object and value; each output may be null.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BB3380 ERR_put_error
@@ -11,6 +12,12 @@
 
 extern RcomApiFunction D_0072049C[];
 
+/* Gives the kind, bytes and length of both halves of one part of a certificate name (which part it is, and its
+   text). The secure-connection layer does all its certificate work through a table of installed functions, so the
+   certificate code can be swapped; this one calls the table's entry for the job. Out: the entry's answer, or 0 when
+   none is installed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAC678.c func_00BAC678
 s32 SSLCERT_NAME_ENTRY_get_info(X509_NAME_ENTRY *entry, s32 *objectType, const u8 **objectData, s64 *objectLength,
                                 s32 *valueType, const u8 **valueData, s64 *valueLength) {

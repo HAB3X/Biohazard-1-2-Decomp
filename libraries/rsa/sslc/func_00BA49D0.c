@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BN_bn2bin: writes the number's magnitude as big-endian bytes and returns the byte count. Derived from SSLeay /
    OpenSSL (notice below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from OpenSSL_0_9_2b, crypto/bn/bn_lib.c (BN_bn2bin). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -66,6 +67,9 @@
 
 extern int BN_num_bits(const BIGNUM *n);
 
+/* Writes a big number out as bytes, highest byte first. Out: the number of bytes.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA49D0.c func_00BA49D0
 int BN_bn2bin(const BIGNUM *number, unsigned char *out) {
     int length, i;

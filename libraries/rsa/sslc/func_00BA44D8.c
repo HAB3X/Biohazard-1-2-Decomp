@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BN_CTX_new: allocates and initialises a context of scratch numbers.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA44D8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/mem.h"
 
@@ -16,6 +17,9 @@ typedef struct {
 
 extern void BN_CTX_init(BN_CTX *);
 
+/* Makes a pool of 12 scratch big numbers that the bigger sums borrow from. Out: the pool, or nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA44D8.c func_00BA44D8
 BN_CTX *BN_CTX_new(void) {
     BN_CTX *ctx = (BN_CTX *)R_malloc(sizeof(BN_CTX));

@@ -1,7 +1,9 @@
 /* FILE 1 ONLY | game > enemies > neptune shark > neptune_shark_hit_f1.c */
-/* Mutant shark Neptune (type 26), File 1: its start position, taking a hit (Neptune_TakeHit, Neptune_Flinch) and
-   starting
-   its idle and attack actions. */
+/* The mutant shark Neptune (enemy type 26), File 1: where it starts its leap, what a hit does to it, its death, and
+   starting its move and attack actions.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -25,18 +27,26 @@ extern void *D_0023BFA8; /* who hit it */
 void Enemy_RunHitReaction(Thing *t, s32 a);
 void Player_CountHit(void *o);
 u16 return_cached_target_bearing_relative(Thing *t, void *o);
-void start_motion_and_activate_banks(Thing *t, s32 motion, s32 a, s32 b, f32 start);
 s32 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 
-/* Puts the shark at its start: level with the player in z, or at a random point along the pool two times in three,
-   facing across the pool.
-   File 1 only. */
-#ifdef NON_MATCHING /* 9 words: the random numbers are in other registers, an argument is set an instruction later */
+/* Puts the hidden shark where its leap starts.
+
+   What the player sees: the shark that waits out of sight comes up at one side of the pool (x = 450), level with its
+   target, or (two times in three) at a random place along the pool (z = 5700 to 7600, in steps of 100), facing across
+   (a quarter turn).
+   When the game runs it: before its leap. In: t, the shark. Out: nothing.
+
+   Not matched yet: the compiler's output differs from the original in 9 places. The C says what the original does;
+   the game itself uses the original's code.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+#ifdef NON_MATCHING /* 9 places differ: the random numbers are kept elsewhere, and one value is set a step later */
 void Neptune_PickStartPosition(Thing *t) {
     u32 pick;
     u32 n;
 
-    FIELD(t, u32, 0x38) = 0x43E10000;
+    FIELD(t, u32, 0x38) = 0x43E10000; /* pos[0], x = 450.0, written as the four bytes that hold 450.0 */
     t->pos[2] = gNeptuneTarget->pos[2];
     t->rot[1] = 0x4000;
     pick = ((random_number(1) & 0xFFFF) % 3U) & 0xFFFF;
@@ -47,20 +57,32 @@ void Neptune_PickStartPosition(Thing *t) {
 }
 #endif
 
-/* Action 3, steps 0 to 2. Flinches from a hit: motion 0xC, or 0xD after the hardest (step 2), then starts over.
-   File 1 only. */
+/* Action 3, steps 0 to 2: the shark flinches from a hit.
+
+   What the player sees: the shark recoils; harder for the strongest hits (step 2).
+   When the game runs it: once a frame in action 3.
+   In: t, the shark. Out: nothing; when the animation ends it gets ready for its next attack.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Neptune_Flinch(Thing *t) {
     s32 motion;
 
     switch (t->act[2]) {
+    /* Piece 0: the hit landed on this machine (Neptune_TakeHit set the step here): run the usual reaction to a hit
+       (its effect and sound), then go straight on into piece 0xFF. Piece 0xFF: the step was started some other way,
+       such as by another player's machine. */
     case 0:
         Enemy_RunHitReaction(t, t->kind);
     case 0xFF:
         if (t->act[2] == 0xFF) {
+            /* (online) tell the others its place, health and the hit that struck it (message 0x3E) */
             t->tellOthers = 0x3E;
         }
         t->act[2] = 1;
+        /* How fast it turns away: D_0023B0B0 has one turn speed for each side it can be hit on (hitWhere, 0 to 3). */
         t->turnStep = D_0023B0B0[t->hitWhere];
+        /* Steps 0 and 1 use row 0xC of its animations (the flinch), step 2 row 0xD (the hard flinch). */
         switch (t->act[1]) {
         case 0:
         case 1:
@@ -70,10 +92,12 @@ void Neptune_Flinch(Thing *t) {
             motion = 0xD;
             break;
         }
-        /* match: one argument more than the function takes, as in the original */
-        start_motion_and_activate_banks(t, motion, 0xA, 0, 0.0f);
+        /* Start it, fading in over 10 frames. The call passes one value more than Neptune_StartMotion uses; the game
+           plays the same. match: the original passes it too. */
+        Neptune_StartMotion(t, motion, 0xA, 0, 0.0f);
         break;
     case 1:
+        /* Piece 1: play the flinch to its end. */
         if (Actor_AdvanceMotionTracks(t, 1.0f) != 0) {
             Neptune_ResetForNextAttack(t);
         }
@@ -81,8 +105,16 @@ void Neptune_Flinch(Thing *t) {
     }
 }
 
-/* Starts action 1 at step 0, or at step 1 for the second kind of shark.
-   File 1 only. */
+/* Puts the shark in action 1 (move): step 0 (wait hidden) for kind 0, step 1 (swim the route) for the other kind.
+   There are two kinds of Neptune; the room's set-up gives each its kind (unk4). Kind 0 waits out of sight and leaps
+   out at its target; kind 1 swims a route round the pool.
+
+   When the game runs it: at set-up (Neptune_Init), and when the shark has finished an attack or a flinch
+   (Neptune_ResetForNextAttack).
+   In: t, the shark. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Neptune_StartIdleAction(Thing *t) {
     if (t->unk4 == 0) {
         t->act[0] = NEPTUNE_SHARK_ACT_MOVE;
@@ -97,8 +129,14 @@ void Neptune_StartIdleAction(Thing *t) {
     }
 }
 
-/* Starts action 1 at step 0, or action 2 at step 1 for the second kind of shark.
-   File 1 only. */
+/* Kind 0 (the shark that waits out of sight) goes back to waiting hidden (action 1, step 0); kind 1 (the one that swims
+   a route) attacks (action 2, step 1: lunge and bite).
+
+   When the game runs it: from Neptune_SwimAndSpotTarget, when the shark has spotted a target. In: t, the shark.
+   Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Neptune_StartIdleOrAttackAction(Thing *t) {
     if (t->unk4 == 0) {
         t->act[0] = NEPTUNE_SHARK_ACT_MOVE;
@@ -113,24 +151,33 @@ void Neptune_StartIdleOrAttackAction(Thing *t) {
     }
 }
 
-/* Takes a hit: remembers the attacker and the side it came from (unkB1F, in quarter turns), takes the damage off and
-   starts action 3 at the step for how hard it was (hitStrength). Returns 0, with action 4 started, when the hit kills
-   it.
-   File 1 only. */
+/* Answers a hit on the shark.
+
+   What the player sees: the hit's effect on the shark; it flinches, or dies.
+   When the game runs it: from Neptune_Update, on a frame in which the shark was hit.
+   In: t, the shark. Out: 0 when the hit killed it (action 4 is started); 1 otherwise.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Neptune_TakeHit(Thing *t) {
     s8 result;
 
+    /* Who hit it (D_0023BFA8 keeps the attacker for this file), and from which side, in quarter turns (0 to 3). */
     D_0023BFA8 = Enemy_FindAttacker(t);
     t->attacker = D_0023BFA8;
     t->hitWhere = (u16)((u32)(u16)(return_cached_target_bearing_relative(t, D_0023BFA8) & 0xC000) >> 14);
+    /* For 8 ticks (timer2, here by its old name unk10) its own attack cannot touch anyone (contact flag 1, unk115). */
     *(s16 *)t->unk10 = 8 / gFrameStep;
     ((Neptune *)t)->unk115 |= 1;
+    /* Take the damage off: result is 1 when this hit killed it (and 2 when its count of hits towards a knock-down
+       reached 1000; the shark does nothing more for that). */
     result = Enemy_ApplyHitDamage(t, D_0023BFA8, 1000);
-    gHitEffects[t->hitKind](t, 0x1A);
-    gEnemySets[t->set].hp = t->hp;
-    Player_ClearFrameCounterD2C(D_0023BFA8);
+    gHitEffects[t->hitKind](t, 0x1A); /* the effect for this kind of hit, on an enemy of type 0x1A (Neptune) */
+    gEnemySets[t->set].hp = t->hp; /* the room's record of this enemy keeps its health */
+    Player_ClearFrameCounterD2C(D_0023BFA8); /* (what this counter of the attacker's counts is not known yet) */
+    /* Killed: die and float (action 4), and count the kill for the attacker. */
     if (result == 1) {
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         t->act[0] = NEPTUNE_SHARK_ACT_DIE_AND_FLOAT;
         t->act[1] = 0;
         t->act[2] = 0xFF;
@@ -138,6 +185,7 @@ s32 Neptune_TakeHit(Thing *t) {
         Player_CountHit(D_0023BFA8);
         return 0;
     }
+    /* Not killed: by the hit's strength, nothing (0), flinch (1) or the hard flinch (2). */
     switch (t->hitStrength) {
     case 0:
         break;
@@ -157,51 +205,66 @@ s32 Neptune_TakeHit(Thing *t) {
     return 1;
 }
 
-/* In an online session, tells the other players about the shark's new action.
-   File 1 only. */
+/* (Online) tells the other players' machines what the shark is doing, when an action asked for that.
+
+   When the game runs it: at the end of each frame, from Neptune_Update. Only in an online game
+   (is_session_submode_1_or_2). In: t, the shark; its tellOthers holds the message to send (0: none). Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Neptune_SendActionOnline(Thing *t) {
     if (is_session_submode_1_or_2() == 1) {
         Enemy_SendChangedMessage(t, t->tellOthers);
     }
 }
 
-/* Action 4: plays its death motion (14 then 15), counts a kill for the target and floats up 20 units after 50
-   frames.
-   File 1 only. */
+/* Action 4: the shark dies and floats.
+
+   What the player sees: the shark thrashes, goes still, and after 50 frames floats up 20 units to lie on the water.
+   When the game runs it: once a frame in action 4.
+   In: t, the shark. Out: nothing.
+
+   It does two things at once, each with its own counter: act[2] plays the dying animation (14) and then the floating
+   one (15); act[3] waits 50 frames (1), lifts the body (2) and then holds it (3 and up).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Neptune_DieAndFloat(Thing *t) {
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     switch (t->act[2]) {
+    /* Piece 0 (killed on this machine): the usual reaction to a hit, and one more kill counted for the target; then
+       straight on into piece 0xFF, the start. */
     case 0:
         Enemy_RunHitReaction(t, t->kind);
         Player_CountHit(gNeptuneTarget);
-        /* fall through */
     case 0xFF:
         if (t->act[2] == 0xFF) {
-            t->tellOthers = 0x46;
+            t->tellOthers = 0x46; /* (online) tell the others it died, and the hit that killed it (message 0x46) */
         }
         t->act[2] = 1;
         t->act[3] = 1;
         t->hp = -1;
-        gEnemySets[t->set].hp = -1;
+        gEnemySets[t->set].hp = -1; /* the room's record: dead */
         t->timer0 = 50;
         t->shadowDef = NULL;
-        start_motion_and_activate_banks(t, 14, 10, 0, 0.0f);
+        Neptune_StartMotion(t, 14, 10, 0, 0.0f);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, D_00239D14) != 0) {
             t->act[2] = 99;
-            start_motion_and_activate_banks(t, 15, 10, 0, 0.0f);
+            Neptune_StartMotion(t, 15, 10, 0, 0.0f);
         }
         break;
     default:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
     switch (t->act[3]) {
     case 0:
         break;
     case 1:
+        /* The wait is over: set the lift's speed, its change each frame, and the height to stop at (20 units up). */
         if (--t->timer0 <= 0) {
             t->act[3]++;
             t->accel[0] = D_00239CF0;
@@ -210,7 +273,7 @@ void Neptune_DieAndFloat(Thing *t) {
         }
         break;
     case 2:
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         t->pos[1] += t->accel[0];
         t->vel[1] += t->accel[1];
         if (t->accel[2] <= t->pos[1]) {
@@ -219,7 +282,7 @@ void Neptune_DieAndFloat(Thing *t) {
         }
         break;
     default:
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         break;
     }
 }

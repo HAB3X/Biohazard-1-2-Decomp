@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB2368.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: DSA_free_internal.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB2368.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -31,6 +32,10 @@ M2C_UNK R_free(void *);
 
 extern char D_0071C160[];
 
+/* The real work of freeing a DSA key record: counts one user out and, when nobody is left, wipes and frees every
+   number in it.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB2368.c func_00BB2368
 void DSA_free_internal(void *dsa) {
     s32 p;

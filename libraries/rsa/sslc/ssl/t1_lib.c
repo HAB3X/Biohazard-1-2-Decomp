@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > t1_lib.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (t1_lib.c).
    Small functions of the TLS 1 method: session timeout, the base method and freeing a connection.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/t1_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -76,6 +77,9 @@ long tls1_default_timeout();
 
 extern SSL_METHOD TLSv1_data;
 
+/* Gives how long a TLS session stays usable: 2 hours, in seconds.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_lib.c tls1_default_timeout
 long tls1_default_timeout() {
     /* 2 hours, the 24 hours mentioned in the TLSv1 spec
@@ -83,11 +87,17 @@ long tls1_default_timeout() {
     return (60 * 60 * 2);
 }
 
+/* Gives the base function table for TLS 1 connections.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_lib.c tlsv1_base_method
 SSL_METHOD *tlsv1_base_method() {
     return (&TLSv1_data);
 }
 
+/* Frees a connection's TLS state (the same as SSL 3's).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_lib.c tls1_free
 void tls1_free(s) SSL *s;
 {

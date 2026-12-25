@@ -1,10 +1,10 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > sifcmd_0__sceSifSendCmd.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/sifcmd.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
+   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
+   their code).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define _data_table D_0023D498
@@ -22,9 +22,12 @@ extern sceSifCmdState _data_table;
 
 unsigned int isceSifSetDma(sceSifDmaData *transfers, int count);
 
-/* Sends a small command packet to the IOP, optionally with a block of data copied alongside it. In: `cid`, the
-   command's number; `mode`, set when called from an interrupt handler; `packet`, `size`, the packet; `src`, `dest`,
-   `len`, the extra data. Out: a number for the transfer, 0 when it could not be queued.
+/* Sends a short message to the second processor, with an optional block of data alongside. All requests to the disc
+   drive, sound, controllers and network start as one of these.
+   In: `cid`, the kind of message; `mode`, switches (called from a signal handler; data needs writing out of the
+   processor's fast copy first); `packet`, `size`, the message; `src`, `dest`, `len`, the data, where it goes on the
+   other side, and its length.
+   Out: a ticket for the transfer, or 0 when the message is the wrong size or the link is full.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c _sceSifSendCmd
@@ -34,10 +37,13 @@ unsigned int _sceSifSendCmd(unsigned int cid, int mode, void *packet, int size, 
     sceSifCmdHdr *hdr = packet;
     int count;
 
+    /* Step 1. Refuse a message that is too small or too big. */
     if (size < SIF_CMD_PACKET_MIN || size > SIF_CMD_PACKET_MAX) {
         return 0;
     }
     count = 0;
+    /* Step 2. If there is data, list it as the first thing to send and note its length and destination in the message.
+       If asked, write it out of the processor's fast copy so the link sends the latest values. */
     if (len > 0) {
         hdr->dsize = len;
         transfers[0].data = (unsigned int)src;
@@ -53,14 +59,17 @@ unsigned int _sceSifSendCmd(unsigned int cid, int mode, void *packet, int size, 
         hdr->dsize = 0;
         hdr->dest = 0;
     }
+    /* Step 3. List the message itself, addressed to the other side's arrival area, and fill in its kind and size. */
     transfers[count].data = (unsigned int)packet;
     transfers[count].addr = (unsigned int)_data_table.iopbuf;
     transfers[count].size = size;
     hdr->cid = cid;
     hdr->psize = size;
     transfers[count].mode = SIF_DMA_PACKET;
+    /* Step 4. Write the message out of the fast copy too. */
     sceSifWriteBackDCache(packet, size);
     count++;
+    /* Step 5. Hand the list to the link, in the form for signal handlers or the ordinary one. */
     if (mode & SIF_CMD_M_INTR) {
         return isceSifSetDma(transfers, count);
     }

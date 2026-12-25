@@ -1,10 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -DXPT_TGT_EE -DTARGET_PS2
 /* BOTH GAMES | libraries > cri > adx > adx_inis_0_adxt_exec_fssvr.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/adx_inis.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
+   names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "cri/common_11.h"
@@ -26,6 +25,10 @@
 
 Sint32 adxt_exec_fssvr(void* object);
 
+/* The file round in the form the round list wants: does one round of file work. Out: 0.
+   Name: CRI's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_inis.c adxt_exec_fssvr
 Sint32 adxt_exec_fssvr(void* object)  {
     ADXT_ExecFsSvr();

@@ -2,8 +2,13 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00B9F0E0.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: asn1_get_length.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00B9F0E0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
+/* Reads the length field of a packed item: one byte for short lengths, a count byte and that many bytes for long
+   ones, or the mark for "open-ended". Out: 1, or 0 on a bad field.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9F0E0.c func_00B9F0E0
 int asn1_get_length(unsigned char **pp, int *inf, long *rl, int max) {
     unsigned char *p = *pp;

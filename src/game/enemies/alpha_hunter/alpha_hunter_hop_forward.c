@@ -5,26 +5,29 @@
 
 /* Action 1, step 6. A hop: plays the take-off, leaves the ground on frame 18 at 20 a frame along its heading and 32
    up, falls until it lands, plays the landing and chooses what to do next.
-   Both games. */
+   Runs every frame it is in action 1 (AlphaHunter_RunMoveAction), step 6.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void AlphaHunter_HopForward(Thing *t) {
     f32 floorY;
     u8 kind;
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         VER(AlphaHunter_ChangeMotion, AlphaHunter_ChangeMotionF2)(t, 4);
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         break;
     case 1:
-        t->noHitTimer = 0xFF;
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 18.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->unkCC = 20.0f * Angle_Sin16(t->rot[1]);
             t->unkD0 = 32.0f;
             t->unkD4 = 20.0f * Angle_Cos16(t->rot[1]);
-            t->noFloor = 1;
+            t->noFloor = 1; /* it is not put on the floor */
         }
         break;
     case 2:
@@ -34,7 +37,7 @@ void AlphaHunter_HopForward(Thing *t) {
         t->postureQuat = *gHunterPoseSources[0]->pose;
         t->quat = t->postureQuat;
         t->prevQuat = t->quat;
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
 #ifdef VERSION_F2
         if (t->layers[0].frame < 30.0f) {
             t->noHitTimer = 0xFF;
@@ -43,7 +46,7 @@ void AlphaHunter_HopForward(Thing *t) {
         Vec3_Add(t->pos, t->pos, &t->unkCC);
         t->unkD0 += D_00239E3C;
         if (t->unkD0 <= 0.0f) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 3:
@@ -53,12 +56,12 @@ void AlphaHunter_HopForward(Thing *t) {
         t->postureQuat = *gHunterPoseSources[0]->pose;
         t->quat = t->postureQuat;
         t->prevQuat = t->quat;
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->pos, &t->unkCC);
         t->unkD0 += D_00239E3C;
         floorY = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
         if (!(floorY < t->pos[1])) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->pos[1] = floorY;
             t->noFloor = 0;
             VER(AlphaHunter_ChangeMotion, AlphaHunter_ChangeMotionNoBlendF2)(t, 5);

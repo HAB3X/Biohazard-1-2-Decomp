@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA1ED8.c */
 /* NETHTTP.BIN: library code: buffer_free.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA1ED8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/mem.h"
 #include "http/ssleay_091b_types.h"
@@ -18,6 +19,9 @@ typedef struct bio_f_buffer_ctx_struct {
     int obuf_off;
 } BIO_F_BUFFER_CTX;
 
+/* Frees a holding channel's two holding areas. Out: 1; 0 for no channel.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA1ED8.c func_00BA1ED8
 int buffer_free(BIO *a) {
     BIO_F_BUFFER_CTX *b;

@@ -303,7 +303,7 @@ void Enemy_PublishNetMessage(ActorF2 *o) {
         to = 3;
         break;
     case 0x21:
-        if (o->unkBD2 == 0) {
+        if (o->def == 0) {
             to = 3;
         }
         break;

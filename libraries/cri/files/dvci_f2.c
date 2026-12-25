@@ -4,10 +4,10 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #define dvCiExecHndl dvci_update_handle_from_request_state
-#define dvg_ci_obj D_00203260
 #include "cri/common_11.h"
 #include "cri/cri_srd_2.h"
 #include "cri/dvci_sub.h"
@@ -25,7 +25,9 @@ extern Sint32 dvci_execserver_enter_flg;
 
 extern DVG_CI_OBJ dvg_ci_obj[DVG_CI_MAX_OBJ];
 
-/* Hands an error message to the function the application registered, if any.
+/* Hands an error message from the game disc device to the registered error function, if there is one. The disc device's
+   functions call it on each error.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvci_call_errfn
@@ -35,7 +37,8 @@ void dvci_call_errfn(void* obj, const Char8* msg)  {
     }
 }
 
-/* Moves every open disc file handle on one step; does nothing when it is already running.
+/* Does one pass of work for every open file on the game disc. If it is called again while a pass is running, the
+   second call does nothing. dvCiStopTr runs it while it waits for a read to stop.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvCiExecServer
@@ -60,7 +63,8 @@ void dvCiExecServer()  {
 
 extern char D_00225468[];
 
-/* Returns a handle's status; reports an error and returns 0 without a handle.
+/* Gives the state of an open file on the game disc: 0 idle, 1 read finished, 2 reading, 3 failed. A missing record is
+   reported as an error and gives 0.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvCiGetStat

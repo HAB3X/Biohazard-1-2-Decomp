@@ -202,7 +202,7 @@ void Enemy41_StepGoToSpot(ActorF2 *o) {
             return;
         }
         o->rot[1] += o->unk9A;
-        o->unkBF4 = Geom_HeadingTo(o->unkD20, o->pos);
+        o->targetAngle = Geom_HeadingTo(o->unkD20, o->pos);
         if (o->unkC9F != 0) {
             o->unk96 += step_actor_heading_to_point(o, o->unkD20, o->unkBF8, 0xE38, 0, o->unk96);
         } else {
@@ -356,7 +356,7 @@ void Enemy41_StepGoToDoorSpot(ActorF2 *o) {
             return;
         }
         o->rot[1] += o->unk9A;
-        o->unkBF4 = Geom_HeadingTo(o->unkD20, o->pos);
+        o->targetAngle = Geom_HeadingTo(o->unkD20, o->pos);
         if (o->unkC9F != 0) {
             o->unk96 += step_actor_heading_to_point(o, o->unkD20, o->unkBF8, 0xE38, 0, o->unk96);
         } else {
@@ -510,7 +510,7 @@ void Enemy41_StepGoToSpotB(ActorF2 *o) {
             return;
         }
         o->rot[1] += o->unk9A;
-        o->unkBF4 = Geom_HeadingTo(o->unkD20, o->pos);
+        o->targetAngle = Geom_HeadingTo(o->unkD20, o->pos);
         if (o->unkC9F != 0) {
             o->unk96 += step_actor_heading_to_point(o, o->unkD20, o->unkBF8, 0xE38, 0, o->unk96);
         } else {
@@ -664,7 +664,7 @@ void Enemy41_StepGoToDoorSpotB(ActorF2 *o) {
             return;
         }
         o->rot[1] += o->unk9A;
-        o->unkBF4 = Geom_HeadingTo(o->unkD20, o->pos);
+        o->targetAngle = Geom_HeadingTo(o->unkD20, o->pos);
         if (o->unkC9F != 0) {
             o->unk96 += step_actor_heading_to_point(o, o->unkD20, o->unkBF8, 0xE38, 0, o->unk96);
         } else {

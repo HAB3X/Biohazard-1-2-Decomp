@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp).
    sceHTTPLibCleanUpThreads: terminates and frees both worker threads and deletes the four semaphores.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C09FD0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00C09FD0 sceHTTPLibCleanUpThreads
@@ -14,11 +15,14 @@ extern s32 sceNetGlueThreadTerminate(s32 thread);
 
 extern s32 TerminateThread(s32 thread), DeleteThread(s32 thread), DeleteSema(s32 semaphore);
 
-/* @bug: after deleting semaphore 3 it writes -1 to slot 2 again, so slot 3 keeps the deleted semaphore's identifier.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Stops and removes a web connection's two helper jobs and deletes its four locks. In: `client`, the connection. Out:
+   0.
+   @bug: after deleting lock 3 it writes -1 (none) to place 2 again, so place 3 keeps the deleted lock's number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00C09FD0.c func_00C09FD0
 s32 sceHTTPLibCleanUpThreads(HttpClient *client) {
+    /* Step 1. Each helper job: tell the network layer, stop it, delete it and free its memory. */
     if (client->worker[1] != -1) {
         sceNetGlueThreadTerminate(client->worker[1]);
         TerminateThread(client->worker[1]);
@@ -33,6 +37,7 @@ s32 sceHTTPLibCleanUpThreads(HttpClient *client) {
         xfree(client->stack[0]);
     }
     client->worker[0] = -1;
+    /* Step 2. Delete each lock that exists. */
     if (client->semaphore[0] != -1) {
         DeleteSema(client->semaphore[0]);
     }

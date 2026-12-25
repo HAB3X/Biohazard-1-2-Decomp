@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_lib_keymat.c).
    ssl2_generate_key_material: derives the SSL 2 session keys by hashing the master key, a counter, the challenge and
    the connection identifier with MD5.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/s2_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -67,9 +68,10 @@
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
-/* SSL-C: through the EVP API, not MD5_* directly.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* SSL 2: makes the connection's key material by MD5 over the master key, a counter digit, the client's challenge and
+   the server's connection number, 16 bytes a round.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib_keymat.c ssl2_generate_key_material
 void ssl2_generate_key_material(s) SSL *s;
 {

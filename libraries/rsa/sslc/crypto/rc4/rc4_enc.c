@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > rc4 > rc4_enc.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rc4_enc.c).
    RC4: encrypts or decrypts a stream with the key's running state.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/rc4/rc4_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -64,6 +65,9 @@
 #include "ssl/crypto/rc4/rc4.h"
 #include "ssl/crypto/rc4/rc4_locl.h"
 
+/* Scrambles or unscrambles data with RC4: each byte is mixed with the next byte of a stream made from the key.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rc4/rc4_enc.c RC4
 void RC4(key, len, indata, outdata) RC4_KEY *key;
 unsigned long len;

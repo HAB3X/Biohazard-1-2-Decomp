@@ -1,13 +1,20 @@
 /* BOTH GAMES | engine > memory > frame_memory.c */
-/* A frame allocator (fms): memory is taken from either end of one area and given back by returning to a saved frame. */
+/* A simple way of handing out memory, used for things that are all thrown away together (a level's data, a menu's
+   pictures). One block is used up from its bottom and from its top. Nothing is given back piece by piece: a "frame"
+   notes how far the block was used at some moment, and going back to the frame frees everything taken since. ("fms"
+   is Capcom's prefix for it.)
+   Games: Both games.
+   Versions: Japanese. */
 #include "system.h"
 
 #define ALIGN_UP(x, a) (~((a) - 1) & ((x) + (a) - 1))
 
-/* fmsInitialize: frame memory allocator, initialize.
-   Sets up heap over size bytes (rounded up to align) from start, both ends aligned to align, with nothing allocated.
-   Returns 1.
-   Both games. */
+/* fmsInitialize: sets up an empty block to hand memory out of (fms: frame memory allocator). In: heap, the block's
+   notes; mem and size, where the block is and how big; align, a power of two every address handed out must divide by.
+   Out: always 1.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x001831C0
 // src: MH1-SYM 0x0016ABB0
 s32 fmsInitialize(LinearHeap *heap, u32 mem, u32 size, s32 align) {
@@ -21,9 +28,12 @@ s32 fmsInitialize(LinearHeap *heap, u32 mem, u32 size, s32 align) {
     return 1;
 }
 
-/* Takes size bytes (rounded up to the heap's alignment) from the bottom of a linear heap, or from its top when
-   fromTop is set; returns 0 when it is full.
-   Both games. */
+/* fmsAllocMemory: hands out a piece of the block. In: heap, the block's notes; size, how many bytes (rounded up to
+   the block's alignment); fromTop, 0 to take it from the bottom, not 0 from the top. Out: the piece's address; 0
+   when the block has no room.
+   Name: from Auto Modellista's symbols.
+   Games: Both games.
+   Versions: Japanese. */
 u32 fmsAllocMemory(LinearHeap *heap, u32 size, s32 fromTop) {
     u32 p;
 
@@ -40,21 +50,26 @@ u32 fmsAllocMemory(LinearHeap *heap, u32 size, s32 fromTop) {
     return p;
 }
 
-/* fmsGetFrame: frame memory allocator, get frame.
-   Records a heap's current position (the bottom or the top, by slot) in a mark.
-   Both games. */
+/* fmsGetFrame: notes how far the block is used right now, to come back to later (fms: frame memory allocator). In:
+   heap, the block's notes; slot, 0 for the bottom end or 1 for the top; mark, where to keep the note. Out: always 1.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0016AC90
 s32 fmsGetFrame(LinearHeap *heap, s32 slot, u32 *mark) {
-    /* match: lo and hi lie side by side and slot indexes them as an array, as in the original; choosing between
+    /* Note the end in use (the bottom one for slot 0, the top for 1) and which end it is.
+       match: lo and hi lie side by side and slot indexes them as an array, as in the original; choosing between
        the two members takes two instructions more (tried) */
     mark[0] = (&heap->lo)[slot];
     mark[1] = slot;
     return 1;
 }
 
-/* fmsReleaseFrame: frame memory allocator, release frame.
-   Puts a heap's position back to a mark, freeing everything allocated since.
-   Both games. */
+/* fmsReleaseFrame: goes back to a note made by fmsGetFrame, freeing everything taken from that end since (fms: frame
+   memory allocator). In: heap, the block's notes; mark, the note.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0016ACB0
 void fmsReleaseFrame(LinearHeap *heap, u32 *mark) {
     (&heap->lo)[mark[1]] = mark[0];     /* match: as in fmsGetFrame */

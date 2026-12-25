@@ -1,5 +1,9 @@
 /* FILE 1 ONLY | game > player > recovery_prompt_f1.c */
-/* The room script can offer to cure the lead player's poison. */
+/* Three room jobs of File 1: a new game's random flags, the first visit of a room pair (where a Leechman comes and
+   goes), and the script's offer to cure this player's poison.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "actor_motion_step.h"
 #include "batch_gameplay_step.h"
@@ -10,15 +14,22 @@
 #include "gamedecl.h"
 #include "game_player_f1_decls.h"
 #include "recovery_prompt_f1_decls.h"
+#include "world_state.h"
 
 /* The room pair table (see Room_StartPairCurveOnce); the fourth byte says how a new game seeds the pair's flag:
    0 not at all, 1 as a player flag, 2 in player flag blocks 6 and 7, 3 rolled to 0 or 1 first. */
 
-/* Job: rolls this game's random flags. Player flags args[1] and args[2] are each set at random, then one of
-   0x40 to 0x42 (or none). Each of the 34 room pairs then seeds flag 0x60 + its index as its table byte says; the
-   loop is written with goto because that is the shape that matches. Bit 14 is set in one player flag word
-   (D_0048ACD8), and offline in two more.
-   File 1 only. */
+/* Rolls a new game's random flags, so each play differs: player flags args[1] and args[2] are each set at random
+   (one chance in two), then one of flags 0x40 to 0x42 (or none). Each of the 34 room pairs then seeds its flag (0x60
+   plus its number) as its table byte says (see the table above). Bit 0x4000 is set in flag word 2 of bank 3, and
+   offline in two more words (D_0048AD18, D_0048AD58).
+   Runs once, as step 0 of a room job (File 1's job table D_006D52D0); which scenario starts it is not shown here.
+   In: j, the job. Out: nothing.
+   Name: worked out from what it does.
+   Code note (match): the loop is written with goto, the shape that rebuilds the original.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_RollRoomPairFlags(Job *j) {
     s32 k;
     u32 i;
@@ -56,7 +67,7 @@ loop: {
     i++;
 test:
     if (i < 0x22) goto loop;
-    D_0048ACD8[0] |= 0x4000;
+    gWorldState.flagBanks[3][2] |= 0x4000;
     if (is_session_offline() == 1) {
         D_0048AD18[0] |= 0x4000;
         D_0048AD58[0] |= 0x4000;
@@ -67,13 +78,18 @@ test:
 void bind_model_slot_to_pose(s32 slot, void *pose);
 void CurveTask_StepSlotMatrix(void *t);
 
-/* The first time room pair (room, other) is entered in the current room, raises the pair's event flag (0x60 + its
-   index in D_006D5240), starts its model's curve task (curve 0 or 1, by player flag 0x60 + index) and plays sound
-   0x29 + that kind. Returns the kind, or 2 when the flag was already set or the room is not ours. When the pair is
-   not in the table the kind is never set and the original returns whatever was in the register.
-   @bug: when no task can be made the sound call still reads the task's pose through a NULL pointer.
-   File 1 only. */
-/* match: the flag word is read into a local first. */
+/* The first time room pair (room, other) is used in the current room: raises the pair's event flag (0x60 plus its
+   number in D_006D5240), starts its model's curve task (curve 0 or 1, by flag 0x60 plus the number in bank 0) and
+   plays sound 0x29 plus that kind. Answers the kind, or 2 when it was used before or the room is not ours. When the
+   pair is not in the table the kind is never set and the original answers whatever was in the register.
+   Runs when a Leechman comes out of, goes into or leaves by a place (Leechman_EmergeAtSpawnPoint,
+   Leechman_EnterAtPlace, Leechman_LeaveRoomStep); you see that place's model move. In: room, other. Out: as above.
+   Name: worked out from what it does.
+   @bug: when no task can be made the sound call still reads the task's place through a NULL pointer.
+   Code note (match): the flag word is read into a local first.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s8 Room_StartPairCurveOnce(s8 room, s8 other) {
     s8 kind;
     u32 i;
@@ -83,6 +99,7 @@ s8 Room_StartPairCurveOnce(s8 room, s8 other) {
     u32 w;
     RoomPairSeed *p = D_006D5240;
 
+    /* Find the pair in the table. */
     for (i = 0; i < 34; p++, i++) {
         if (room == p->room && other == p->other) {
             model = p->model;
@@ -90,6 +107,7 @@ s8 Room_StartPairCurveOnce(s8 room, s8 other) {
             break;
         }
     }
+    /* Not used before (bank 7) and in our room: mark it used, start the model's curve and the sound. */
     if (model != -1) {
     bit = 1 << ((i + 0x60) & 0x1F);
     w = gWorldState.flagBanks[7][(s32)(i + 0x60) >> 5];
@@ -115,9 +133,18 @@ s8 Room_StartPairCurveOnce(s8 room, s8 other) {
     return kind;
 }
 
-/* args[1] is the question. Show args[2] after curing poison or args[3] if
-   the player is already clear of it when the job runs.
-   File 1 only. */
+/* The script asks this machine's player a question (args[1]); one answer (step 2) cures the poison (Char_Recover 3)
+   and shows text args[2] for 60 frames (2 seconds at 30 frames a second). A player who is not poisoned is shown text
+   args[3] instead and the job ends. While the question is up the player's reaction 5 plays.
+   Runs as step 8 of a room job (File 1's job table D_006D52D0), every frame until it ends; you see the question and
+   its answer box. In: j, the job. Out: nothing.
+   Name: worked out from what it does.
+
+   Steps (j->step): 0 asks; 1 waits for the answer (Prompt_StepChoice moves on to 2 or 3); 2 cures and runs on into 3;
+   3 ends the job and the reaction.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_AskThenRecoverPlayer(Job *j) {
     Character *o = &gPlayers[gGame.playerNo];
 

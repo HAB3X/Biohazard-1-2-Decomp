@@ -1,5 +1,7 @@
 /* BOTH GAMES | game > not sorted yet > shot_step_drop_below_floor.c */
-/* GAME.BIN: actor turns and waits, effects and shots an actor makes, room points and the release of the NPC models. */
+/* A shot step that throws a thing from its owner and lets it fall until it is below the floor.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -17,8 +19,12 @@
 void Shot_HideAndFree(void *w);
 void func_00548520(s32 owner, void *w, s32 a, s32 b, s32 c);
 
-/* Launches a shot's pose effect by its owner's action, steps its velocity, and frees it once it drops below floor.
-   Both games. */
+/* Launches a shot's pose effect by its owner's action, steps its velocity, and frees it once it drops below floor. A
+   shot step: Shot_Update runs it every frame. It falls by 1 game unit a frame more each frame (0.5 in 60ths), and
+   plays the owner's bank-12 sound 9 when it lands.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Shot_StepDropBelowFloor(LaunchPoseWork *e) {
     Enemy *o = e->owner;
     u8 floorKind;

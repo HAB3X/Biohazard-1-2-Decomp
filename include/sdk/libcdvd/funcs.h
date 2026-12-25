@@ -1,3 +1,7 @@
+/* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
+   libraries/sony shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games (no C file includes it by name; kept for reference). Versions: Japanese. */
 #ifndef FFX_FUNCS_H
 #define FFX_FUNCS_H
 
@@ -403,7 +407,7 @@ void func_00123CD0(void);
 u8 func_00124468(void);
 void func_00124478(u8 v);
 u8 func_00124488(void);
-s32 *func_00124498(void);
+s32 *ADXB_Finish(void);
 void func_001244A8(u8 v);
 u8 TkGetTGS(void);
 u8 *TkGetFFXCofingAdrs(void);
@@ -1165,7 +1169,7 @@ char *func_0016FAC8(int i);
 char *func_0016FAF8(int i);
 char *func_0016FB28(int i);
 char *func_0016FB58(int i);
-char *func_0016FB88(int i);
+char *SFMPV_Start(int i);
 char *func_0016FBB8(int i);
 char *func_0016FBE8(int i);
 char *func_0016FC18(int i);

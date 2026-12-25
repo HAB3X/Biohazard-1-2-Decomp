@@ -20,7 +20,7 @@ typedef struct NetWidget {
     u8 inUse;                    /* 0x00: set when in use */
     u8 drawn;                    /* 0x01: set when drawn */
     u8 channel;                 /* 0x02: its channel (0x4C closes every channel's widgets) */
-    s8 unk3;                    /* 0x03 */
+    s8 index;                   /* 0x03: its number among the widgets its maker made (a row, a line, a choice) */
     s8 step;                    /* 0x04 */
     u8 unk5[3];
     s8 unk8;                    /* 0x08 */

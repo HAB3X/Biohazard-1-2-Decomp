@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdtrn_scan.c */
 /* CRI Sofdec elements (SFTRN): building a handle's chain of elements and calling them.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdtrn.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
@@ -15,8 +16,12 @@ void sftrn_ConnTrnBufA(SfdPly *hn, int from, int to);
 void sftrn_ConnTrnBufU(SfdPly *hn, int from, int to);
 void sftrn_ConnBufTrn(SfdPly *hn, int from, int to);
 
-/* Connects the elements from the supply on, by what comes first: a system stream, video alone, audio alone or user data
-   alone. Turns off the parts that are missing; -1 when there is nothing to play.
+/* Joins a movie decoder's stages into a chain, starting from the input, by what comes first in this decoder: stage 1,
+   the splitter (a full movie file: input to area 0); else stage 2, the picture decoder alone (input to area 1); else
+   stage 3, the sound alone (input to area 2); else stage 8, the extra output alone (input to area 7). What the chain
+   lacks is switched off (settings 5, pictures, and 6, sound). Out: 0, or -1 when there is no stage to start from.
+   Runs when the game sets up a movie player (SFTRN_InitHn).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdtrn.c sftrn_BuildAll
@@ -47,7 +52,10 @@ int sftrn_BuildAll(SfdPly *hn, SfdTrnConfig *config) {
     return 0;
 }
 
-/* Connects the system part to the video, the audio and the user output, and turns off what is missing.
+/* Joins the splitter (stage 1, fed from area 0) to the picture side (area 1), the sound side (area 2) and the extra
+   output (area 7), for whichever of them this decoder has; pictures or sound it lacks are switched off.
+   Runs when the game sets up a movie player (sftrn_BuildAll).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdtrn.c sftrn_BuildSystem
@@ -73,7 +81,11 @@ void sftrn_BuildSystem(SfdPly *hn, SfdTrnConfig *config) {
     }
 }
 
-/* Calls one function of each of a handle's elements, until one fails.
+/* Calls one numbered function of every stage a movie decoder has, stopping at the first that fails. The numbers are the
+   places in each stage's table of steps (listed at sftrn_CallTrEntry in sfdtrn.c); callers use 2 (a turn of work), 3
+   (Create), 4 (Destroy) and 13 (Seek). Out: 0, or its error.
+   Runs while a movie plays (2), and when a movie player is made (3) or freed (4).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdtrn.c SFTRN_CallTrSetup
@@ -95,7 +107,11 @@ int SFTRN_CallTrSetup(void *sfd, int k) {
     return r;
 }
 
-/* Calls one function of one element; 0 when the handle has no such element.
+/* Calls one numbered function of one stage of a movie decoder, with two values. The numbers are the places in each
+   stage's table of steps (listed at sftrn_CallTrEntry in sfdtrn.c), such as 6 Start, 7 Stop, 8 Pause, 11 GetRead. Out:
+   the function's answer; 0 when the decoder has no such stage.
+   Runs while a movie plays: to start, stop or pause the sound, and to take each new picture to show.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdtrn.c SFTRN_CallTrtTrif

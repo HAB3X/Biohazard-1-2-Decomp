@@ -2,13 +2,18 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmpv_scan4.c */
 /* CRI Sofdec video: seeking.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 int sfmpv_ReprocessShc(SfdPly *player, SfdMpv *mpv, int *ok);
 
-/* After a seek, decodes the kept sequence header again and sets where decoding may start: at a sequence header, or
-   also at a group of pictures when the header was there and condition 48 allows it.
+/* The picture stage's part of a jump (step 13 of its table): reads the kept picture-track header again, sets the trust
+   state to 2 (the first pictures may be built on pictures before the jump, see sfmpv_UpdateDefect), and sets the marks
+   decoding may begin at: kind 192 (sequence start or end); or, when a header was kept and setting 48 is on, kind 200
+   (also a group of pictures). Out: 0, or an error.
+   Runs from SFD_Seek, which nothing in either game calls.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFMPV_Seek

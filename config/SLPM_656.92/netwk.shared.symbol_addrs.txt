@@ -156,7 +156,7 @@ ChatBinary_OnReceive = 0x0054D4D0; // type:func
 // src: BEHAVIOUR answer callback: on success moves the second step on, else sets it to 7
 FrontEnd_OnAnswerSubStepOr7 = 0x0054D840; // type:func
 // src: BEHAVIOUR lobby callback: someone else left the room
-Room_OtherLeftCallback = 0x0054DA20; // type:func
+Annex_AddArrivingMember = 0x0054DA20; // type:func
 // src: BEHAVIOUR a member leaving the room: removes it from the member list and the records
 RoomMember_Leave = 0x0054DB10; // type:func
 // src: BEHAVIOUR answer callback: with 0 copies the personal record (LobbyRecord_CopyPersonal), else the server message
@@ -362,7 +362,7 @@ cnLBS_LobbyEntry = 0x0055A080; // type:func
 cnLBS_Read_RoomCount = 0x0055A250; // type:func
 // src: BEHAVIOUR copies out the number of rooms
 Cnet_GetRoomCount = 0x0055A2C0; // type:func
-LobbyReq_Level2Name = 0x0055A320; // type:func
+LobbyReq_RoomPlayers = 0x0055A320; // type:func
 // src: BEHAVIOUR cnlbs.c description: joined users of a room from its table entry (n - 1); body copies CnetSys_w.room[idx - 1].ja
 Lobby_ReadRoomJoinedUsers = 0x0055A390; // type:func
 cnLBS_Read_RoomStatus = 0x0055A480; // type:func
@@ -411,7 +411,7 @@ RoomRule_RequestCaption = 0x0055BA30; // type:func
 RoomRule_RequestChoiceCount = 0x0055BAB0; // type:func
 // src: BEHAVIOUR asks which choice one of a room's rules has now
 RoomRule_RequestChoice = 0x0055BB30; // type:func
-LobbyReq_Level1SetGroupInfo = 0x0055BBB0; // type:func
+RoomRule_RequestEditable = 0x0055BBB0; // type:func
 // src: BEHAVIOUR asks the server for the name of one choice of a room's rule (sends LOBBY_CMD_RULE_CHOICE_NAME, 0x6608)
 RoomRule_RequestChoiceName = 0x0055BC30; // type:func
 // src: BEHAVIOUR asks for the values of one choice of a room's rule (0x660E)
@@ -502,7 +502,7 @@ __cnet_CheckCheckSum = 0x00560920; // type:func
 __cnet_SendSet_ChatMessage = 0x005609F0; // type:func
 cnLBS_Get_ChatBinary = 0x00560B40; // type:func
 __cnet_SendSet_ChatBinaryTU = 0x00560D30; // type:func
-func_00560F80 = 0x00560E30; // type:func
+PageObj_DoNothing = 0x00560E30; // type:func
 // src: BEHAVIOUR starting.c description: clears the browser's work and loads its first pictures; mode 1 starts it with the page view on (marked not used by File 2)
 Browser_Start = 0x00560E40; // type:func
 // src: BEHAVIOUR body: ImgCache_Clear, HttpTaskCleanup, load_font_and_start_text_list(7); called when the lobby leaves the browser screens
@@ -852,7 +852,7 @@ bs_url_dot_dot_slash = 0x00576700; // type:func
 Url_ResolveRelative = 0x00576760; // type:func guess
 BsUrlParse = 0x00576930; // type:func
 _my_tolower = 0x00576BE0; // type:func
-// src: BEHAVIOUR the place in the scheme list (D_0023B5F8) of the scheme an address starts with, -1 for none
+// src: BEHAVIOUR the place in the scheme list (gUrlSchemeList) of the scheme an address starts with, -1 for none
 Url_FindScheme = 0x00576C20; // type:func
 bs_url_cmp_list = 0x00576CD0; // type:func
 BsUrlSchemeGet = 0x00576D50; // type:func
@@ -1291,7 +1291,7 @@ FAskRom_Open = 0x00595480; // type:func
 FAskRom_Read = 0x005954B0; // type:func
 FAskRom_Write = 0x00595530; // type:func
 FAskRom_Seek = 0x005955A0; // type:func
-func_0059A980 = 0x005956B0; // type:func
+reset_typing_engine = 0x005956B0; // type:func
 disp_select = 0x00595990; // type:func
 current_makedisp = 0x00595A60; // type:func
 first_makedisp = 0x00595B00; // type:func
@@ -1313,11 +1313,13 @@ can_handaku = 0x00596490; // type:func
 srch_ucode = 0x00596510; // type:func
 getbit = 0x00596560; // type:func
 g2jodo = 0x005965A0; // type:func
-test_character_pair_class_against_owned_compressed_bitset = 0x005965D0; // type:func guess
+// src: MH1 0x0023FF40
+goku_connect = 0x005965D0; // type:func
 setu_end = 0x005966F0; // type:func
 dic_open = 0x00596900; // type:func
 dic_close = 0x005969F0; // type:func
-func_0059BD30 = 0x00596A60; // type:func
+// src: MH1 0x002403F0
+dic_snssyn = 0x00596A60; // type:func
 main_snssyn = 0x00596C50; // type:func guess
 set_synref = 0x00596E90; // type:func
 exist_synref = 0x00596FB0; // type:func
@@ -1415,17 +1417,26 @@ clear_hchar = 0x0059A3D0; // type:func
 free_hchar = 0x0059A410; // type:func
 free_hchar_one = 0x0059A490; // type:func
 henkan = 0x0059A530; // type:func
-func_0059FBE0 = 0x0059A910; // type:func
-func_0059FC90 = 0x0059A9C0; // type:func
-func_0059FD00 = 0x0059AA30; // type:func
-func_0059FDA0 = 0x0059AAD0; // type:func
-build_base_chain = 0x0059B000; // type:func guess
-append_base_chain_to_slot_word4 = 0x0059B0C0; // type:func guess
-append_literal_base_with_all_ones_key = 0x0059B110; // type:func guess
+// src: MH1 0x002448E0
+concat_bslen = 0x0059A910; // type:func
+// src: MH1 0x00244990
+muhenkan = 0x0059A9C0; // type:func
+// src: MH1 0x00244A10
+fl_check = 0x0059AA30; // type:func
+// src: MH1 0x00244AB0
+ch_check = 0x0059AAD0; // type:func
+// src: MH1 0x00245000
+make_chmem = 0x0059B000; // type:func
+// src: MH1 0x002450D0
+hchar_addchmem = 0x0059B0C0; // type:func
+// src: MH1 0x00245120
+add_dummy_chmem = 0x0059B110; // type:func
 bs_check = 0x0059B1A0; // type:func guess
 make_bsmem = 0x0059B310; // type:func
-insert_extended_by_length = 0x0059B4A0; // type:func guess
-merge_extended_chain = 0x0059B510; // type:func guess
+// src: MH1 0x002454F0
+ins_bsmem = 0x0059B4A0; // type:func
+// src: MH1 0x00245560
+hchar_addbsmem = 0x0059B510; // type:func
 unify_bsmem = 0x0059B570; // type:func
 bunsetu_len = 0x0059B5F0; // type:func
 save_fst_bslen = 0x0059B650; // type:func
@@ -1474,13 +1485,16 @@ is_jisknj = 0x0059D440; // type:func
 is_jiskig = 0x0059D450; // type:func
 meantosjis = 0x0059D4A0; // type:func
 ask_sjis2jis = 0x0059D5B0; // type:func
-row_cell_to_two_byte_code = 0x0059D670; // type:func guess
+// src: MH1 0x002478F0
+ask_jis2sjis = 0x0059D670; // type:func
 init_univmem = 0x0059D750; // type:func
 alloc_mem = 0x0059D790; // type:func
 free_mem = 0x0059D7C0; // type:func
-alloc_base_from_comp_pool = 0x0059D7E0; // type:func guess
+// src: MH1 0x00247AE0
+alloc_chmem = 0x0059D7E0; // type:func
 alloc_bsmem = 0x0059D810; // type:func
-alloc_temp_suffix_path = 0x0059D840; // type:func guess
+// src: MH1 0x00247B40
+alloc_pwmem = 0x0059D840; // type:func
 alloc_khmem = 0x0059D870; // type:func
 alloc_klmem = 0x0059D8A0; // type:func
 free_pwmemlist = 0x0059D8D0; // type:func
@@ -1496,23 +1510,28 @@ bs_ctd = 0x0059DD70; // type:func
 ignore_syn = 0x0059DE30; // type:func
 setu_point = 0x0059DE70; // type:func
 ktu_match = 0x0059E090; // type:func
-adjust_rank_midrange_class_pairs = 0x0059E1E0; // type:func guess
-adjust_transition_rank_for_high_raw_code_classes_and_base_shape = 0x0059E2E0; // type:func guess
+// src: MH1 0x00248580
+syn_match = 0x0059E1E0; // type:func
+// src: MH1 0x00248680
+josi_match = 0x0059E2E0; // type:func
 setu_match = 0x0059E4E0; // type:func guess
 kh_priority = 0x0059E6C0; // type:func
 is_alphanum = 0x0059E6F0; // type:func
 is_num = 0x0059E710; // type:func
 is_alpha = 0x0059E730; // type:func
 is_paren = 0x0059E750; // type:func
-func_005A3A40 = 0x0059E770; // type:func
+// src: MH1 0x00248B30
+to_roman = 0x0059E770; // type:func
 ToUpper = 0x0059EAC0; // type:func
 getrda2 = 0x0059EAF0; // type:func
-func_005A3EC0 = 0x0059EBF0; // type:func
+// src: MH1 0x00248FD0
+getrda1 = 0x0059EBF0; // type:func
 add_kana_buf = 0x0059ED20; // type:func
 bytesin_kana_buf = 0x0059EED0; // type:func
 count_byte_kana_buf = 0x0059EF10; // type:func
 api_funcent = 0x0059EF50; // type:func
-convert_command_text_to_external_two_byte_romanization = 0x0059EFA0; // type:func guess
+// src: MH1 0x002493B0
+api_Rstrconv = 0x0059EFA0; // type:func
 api_henkan = 0x0059F110; // type:func
 get_kouhostr = 0x0059F200; // type:func
 api_movekh = 0x0059F270; // type:func
@@ -2369,7 +2388,7 @@ D_005E1A30 = 0x005E0950;
 D_005E1A40 = 0x005E0960;
 D_005E1A50 = 0x005E0970;
 // src: BEHAVIOUR main's copy of the USB keyboard's state (usbkb.c memcpys UsbKbData there); Page_ScrollInput reads its key
-D_003226C0 = 0x0032FE00;
+gUsbKbLastRead = 0x0032FE00;
 D_005E1A60 = 0x005E0980;
 D_005E1A70 = 0x005E0990;
 gErrorPageHead = 0x005E09A0;
@@ -2423,12 +2442,12 @@ f2_D_005E51B0 = 0x005E51B0;
 f2_D_005E51E0 = 0x005E51E0;
 f2_D_005E51F0 = 0x005E51F0;
 f2_D_005E5210 = 0x005E5210;
-D_005E6700 = 0x005E5250;
-D_005E6740 = 0x005E5290;
+gNetPageLines = 0x005E5250;
+gNetPageLineCounts = 0x005E5290;
 f2_D_005E52D0 = 0x005E52D0;
 f2_D_005E52E0 = 0x005E52E0;
 f2_D_005E52F0 = 0x005E52F0;
-D_005E67F0 = 0x005E5340;
+gNetPageTexts = 0x005E5340;
 f2_D_005E53A0 = 0x005E53A0;
 f2_D_005E53E0 = 0x005E53E0;
 f2_D_005E5440 = 0x005E5440;
@@ -2443,16 +2462,17 @@ D_005E69E4 = 0x005E5534;
 D_005E69E6 = 0x005E5536;
 D_005E69E8 = 0x005E5538;
 D_005E69EA = 0x005E553A;
-D_005E6AA0 = 0x005E55F0;
+gNetTextColours = 0x005E55F0;
 D_005E6BC0 = 0x005E5660;
 D_005E6C00 = 0x005E56A0;
 gLabelGroups = 0x005E56F0;
 gLabelGroupFirst = 0x005E5718;
-D_005E6C79 = 0x005E5719;
+gLabelGroupEnd = 0x005E5719;
 f2_D_005E5730 = 0x005E5730;
 D_005E6C91 = 0x005E57A1;
 f2_D_005E5850 = 0x005E5850;
-D_005E6EA0 = 0x005E59B0;
+// src: MH1
+prmtab = 0x005E59B0;
 rmspec = 0x005E5A20;
 dic_name = 0x005E5A50;
 asc2jis = 0x005E5AD0;
@@ -2464,18 +2484,26 @@ D_005E7354 = 0x005E5E64;
 bitpool = 0x005E5E70;
 cntab = 0x005E6250;
 offsetmap = 0x005E6420;
-D_005E7A28 = 0x005E6538;
+// src: MH1
+num_chars = 0x005E6538;
 D_005E7A30 = 0x005E6540;
 title = 0x005E6550;
-D_005E7A70 = 0x005E6580;
-D_005E7B70 = 0x005E6680;
-D_005E8170 = 0x005E6C80;
-D_005E8172 = 0x005E6C82;
-D_005E8230 = 0x005E6D40;
-D_005E8248 = 0x005E6D58;
+// src: MH1
+pluswd = 0x005E6580;
+// src: MH1
+pword = 0x005E6680;
+// src: MH1
+pwordmap = 0x005E6C80;
+// src: BEHAVIOUR srch_pword reads it as pwordmap one place on: the next group's first entry in pword
+pwordmap_next = 0x005E6C82;
+// src: MH1
+null_chmem = 0x005E6D40;
+// src: MH1
+kouho_rest = 0x005E6D58;
 D_005E824D = 0x005E6D5D;
 rmtype = 0x005E6D70;
-D_0034ABEC = 0x005E6E6C;
+// src: MH1
+api_func = 0x005E6E6C;
 tab_2to3 = 0x005E6F70;
 roma_tbl = 0x005E6F90;
 D_005E8484 = 0x005E6F94;
@@ -3050,7 +3078,7 @@ f2_D_005F6BA0 = 0x005F6BA0;
 f2_D_005F6BC0 = 0x005F6BC0;
 jtbl_005F7FA0 = 0x005F6BE0;
 D_005F80E0 = 0x005F6C18;
-D_005F80F0 = 0x005F6C30;
+kSoftKeyboardPictureFile = 0x005F6C30;
 gStrScenarioItem = 0x005F6C70;
 jtbl_005F8190 = 0x005F6CD0;
 D_005F81A8 = 0x005F6CE8;
@@ -3661,11 +3689,11 @@ f2_D_005FE688 = 0x005FE688;
 gRecipientDialog = 0x005FE6A0;
 // src: BEHAVIOUR netwk_arealist.h declares NetAreaList[] at this address; the join-room screens index it by 0x14A8 per room
 gNetAreaList = 0x005FF6E0;
-D_005FFF41 = 0x005FF6E1;
+gNetPasswordBoxOn = 0x005FF6E1;
 D_005FFF42 = 0x005FF6E2;
 D_005FFF52 = 0x005FF6F2;
 D_005FFF92 = 0x005FF732;
-D_005FFF94 = 0x005FF734;
+gNetAreaCount = 0x005FF734;
 D_005FFFD8 = 0x005FF778;
 D_005FFFDA = 0x005FF77A;
 D_005FFFDB = 0x005FF77B;
@@ -3791,7 +3819,7 @@ gModalCloseId = 0x0062E22D;
 D_0062E66E = 0x0062E22E;
 D_0062E66F = 0x0062E22F;
 f2_D_0062E230 = 0x0062E230;
-D_0062E673 = 0x0062E233;
+gNetMenuPartsClose = 0x0062E233;
 f2_D_0062E234 = 0x0062E234;
 D_0062E674 = 0x0062E238;
 f2_D_0062E239 = 0x0062E239;
@@ -3799,7 +3827,7 @@ D_0062E676 = 0x0062E23A;
 D_0062E677 = 0x0062E23B;
 f2_D_0062E23C = 0x0062E23C;
 f2_D_0062E23E = 0x0062E23E;
-f2_D_0062E23F = 0x0062E23F;
+gFriendCheckWaiting = 0x0062E23F;
 D_0062E680 = 0x0062E244;
 // src: BEHAVIOUR the server-message block flag: ServerMessage_BlockOnScreens and RoomScreen_NoteUpdate raise it; latch_mode_3_4_13_event waits while it is set (read-names2)
 gServerMessageBlocked = 0x0062E245;
@@ -4104,8 +4132,8 @@ D_0068771C = 0x0066E430;
 D_00687898 = 0x0066E5AC;
 D_0068789C = 0x0066E5B0;
 D_006878A0 = 0x0066E5B4;
-D_006878A4 = 0x0066E5B8;
-D_006878A8 = 0x0066E5BC;
+gUserSearchCount = 0x0066E5B8;
+gUserSearchResults = 0x0066E5BC;
 f2_D_00670027 = 0x00670027;
 f2_D_006700C9 = 0x006700C9;
 f2_D_006700E7 = 0x006700E7;
@@ -4180,7 +4208,8 @@ hash_tab = 0x00680CE0;
 node_tab = 0x00680E20;
 D_00693CB8 = 0x00681E18;
 D_00693CC0 = 0x00681E20;
-D_00694580 = 0x006826E0;
+// src: MH1
+entbuf = 0x006826E0;
 D_00694588 = 0x006826E8;
 D_00694590 = 0x006826F0;
 hchar = 0x006827C0;
@@ -4212,7 +4241,7 @@ f2_D_00696863 = 0x00696863;
 f2_D_00696864 = 0x00696864;
 f2_D_00696873 = 0x00696873;
 f2_D_00696874 = 0x00696874;
-// src: BEHAVIOUR mail_account_screens_decls.h: the account screens' own 0xC-byte state; AccountScreens_Restart clears it, run_account_screens_frame runs on it (read-names)
+// src: BEHAVIOUR account_screens_decls.h: the account screens' own 0xC-byte state; AccountScreens_Restart clears it, run_account_screens_frame runs on it (read-names)
 gAccountScreensState = 0x00696DF0;
 kouho_work = 0x00696E00;
 gKbdCandText = 0x00696E01;
@@ -4293,18 +4322,19 @@ D_006B8620 = 0x006A76B0;
 D_006B8624 = 0x006A76B4;
 D_006B8628 = 0x006A76B8;
 D_006B862C = 0x006A76BC;
-D_006B8640 = 0x006A76C0;
+netcnfif_card_service_stack = 0x006A76C0;
 f2_D_006A8170 = 0x006A8170;
-D_006B9640 = 0x006A86C0;
-D_006B9660 = 0x006A86E0;
-D_006B9680 = 0x006A8700;
-D_006B9780 = 0x006A8800;
+netcnfif_card_link = 0x006A86C0;
+netcnfif_card_socket = 0x006A86E0;
+netcnfif_card_buffer = 0x006A8700;
+// src: BEHAVIOUR the connection record to the network settings driver: sceNetcnfifSetup binds it and every request is sent through it
+netcnfif_driver = 0x006A8800;
 buf = 0x006A8840;
 D_006BA840 = 0x006A98C0;
 gcallback = 0x006AA8C0;
-D_006BB844 = 0x006AA8C4;
-D_006BB848 = 0x006AA8C8;
-D_006BB84C = 0x006AA8CC;
+gcallback_open = 0x006AA8C4;
+gcallback_read = 0x006AA8C8;
+gcallback_close = 0x006AA8CC;
 gsd = 0x006AA8D0;
 gqd = 0x006AA918;
 table = 0x006AA940;
@@ -4390,9 +4420,9 @@ MatchPlayer_Get = 0x007D6990; // type:func
 gPersonalData = 0x00867C60;
 gAccountTexts = 0x00867E30;
 D_008B5BC1 = 0x00867E41;
-D_008B5BCC = 0x00867E4C;
-D_008B8EE0 = 0x0086BB90;
-D_008B8F00 = 0x0086BBB0;
+gSignInUrl = 0x00867E4C;
+gChosenAccount = 0x0086BB90;
+gBadLobbyServers = 0x0086BBB0;
 D_008B8FD0 = 0x0086BC80;
 D_008B8FE0 = 0x0086BC90;
 // src: BEHAVIOUR the lobby record (0x9C bytes, File 2 0xA4): LobbyRecord_Clear and NetMenu_EraseLogin clear it, the server id is at 6 (read-names2)
@@ -4445,7 +4475,7 @@ __cnet_SendSet_PersonalDataAge = 0x00558E70;
 _cnet_RecvFromLbs_AnswerPersonalDataRegisted = 0x00558F80; // type:func
 // src: BEHAVIOUR starts burst job 2, which reads what val asks for about every plaza
 Lbs_StartPlazaBurst = 0x00559210; // type:func
-LobbyReq_Level0Kind = 0x00559340; // type:func
+LobbyReq_PlazaName = 0x00559340; // type:func
 cnLBS_Read_PlazaJoinUser = 0x005594B0; // type:func
 // src: BEHAVIOUR cnlbs.c description: copies out the number of players in a plaza; body copies CnetSys_w.plaza[idx - 1].ja
 Lobby_ReadPlazaJoinedUsers = 0x00559520; // type:func
@@ -4767,7 +4797,7 @@ D_00696DD0 = 0x00696DD0;
 // File 2 addresses of symbols shared C names, read from File 2's code (online branch)
 D_005FE670 = 0x005FE670;
 // File 2 addresses of symbols shared C names, read from File 2's code (online branch)
-D_006AE400 = 0x006AE400;
+gFriendCheckJob = 0x006AE400;
 // src: BEHAVIOUR compares the room's scenario bits with the disc's and checks the room is open
 check_room_scenario_matches = 0x005A91E0; // type:func guess
 acknowledge_room_error = 0x005A9A30; // type:func guess
@@ -4894,10 +4924,10 @@ D_005E97D8 = 0x005E8228;
 Match_TakeRoomMembers = 0x005B6410; // type:func
 func_823FD0 = 0x007D67E0;
 func_823FF0 = 0x007D6830;
-D_008B90A7 = 0x0086BD57;
-D_008B90A8 = 0x0086BD58;
-D_008B90AA = 0x0086BD5A;
-D_008B90AB = 0x0086BD5B;
+gMatchEntrySub = 0x0086BD57;
+gMatchEntryId = 0x0086BD58;
+gMatchEntryKind = 0x0086BD5A;
+gMatchRule = 0x0086BD5B;
 // File 2 addresses of symbols shared C names, read from File 2's code (online branch)
 on_logout_answer = 0x005C8110; // type:func
 // File 2 addresses of symbols shared C names, read from File 2's code (online branch)
@@ -4935,7 +4965,7 @@ f2_D_00671A24 = 0x00671A24;
 f2_D_006354A0 = 0x006354A0;
 // src: BEHAVIOUR NetCnfWork pointer
 gNetCnfWork = 0x0024B4E4;
-f2_D_006AE420 = 0x006AE420;
+gFriendTimers = 0x006AE420;
 // src: BEHAVIOUR the symbol list already has this name
 load_overlay_4_or_6 = 0x001A9030; // type:func
 // src: BEHAVIOUR the downloaded files' rows: Download_TakeFiles and Download_KeepFiles copy each row's data out, 64-byte aligned (read-names2)

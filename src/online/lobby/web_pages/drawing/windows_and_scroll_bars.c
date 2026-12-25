@@ -1,11 +1,17 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > drawing > windows_and_scroll_bars.c */
-/* NETWK.BIN: draws the browser's dialog box, the status bar under the page, and the two scroll bars.
+/* NETWK.BIN: draws the lobby browser's dialog box, the status bar under the page, and the two scroll bars. (The online
+   lobby shows web pages from Capcom's server in its own browser.)
 
-   Each is an object (BrowserObj) with an update that picks its state and a draw that follows it. The dialog box is one
-   object: its state says what it shows. BDLG_BOX_LOADING and _LOADING_SMALL are not dialogs but the pulsing loading
-   mark (a strip at the bottom right in the small case); the other states are the real dialog layouts, drawn by their
-   own functions. The status bar shows the page's title, the page's address or the text of what the pointer is on. The
-   scroll bars draw an arrow at each end, a track and, when the page is larger than the view, the thumb. */
+   Each is an object (BrowserObj) with an update that picks its state and a draw that follows it; the browser runs both
+   every frame. The dialog box is one object: its state says what it shows. BDLG_BOX_LOADING and _LOADING_SMALL are not
+   dialogs but the pulsing loading mark (a strip at the bottom right in the small case); the other states are the real
+   dialog layouts, drawn by their own functions. The status bar shows the page's title, the page's address or the text
+   of what the pointer is on. The scroll bars draw an arrow at each end, a track and, when the page is larger than the
+   view, the thumb (the part that shows where you are). Positions and sizes are in screen pixels (the screen is 640 by
+   448).
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 
 #include "common.h"
 #include "capcom/browser.h"
@@ -35,11 +41,13 @@
 #define SCROLL_BAR_WIDTH 16
 #define VIEW_RIGHT 624              /* the right edge of the page view, where the vertical bar starts */
 
-/* Picks the dialog box object's state and rectangle from the kind of box asked for (NetBrowserWork.dlgBoxKind,
-   BDLG_KIND_*): the loading mark, in the middle or small at the bottom right, one of the dialog layouts, or the end of
-   the box (BOBJ_STATE_FREE). Kinds 9 and 10 (no name yet) give box state 6;
-   every other kind not listed gives the message box.
-   File 1 JP/US + File 2 only. */
+/* Picks the dialog box's state and rectangle from the kind of box asked for (NetBrowserWork.dlgBoxKind, BDLG_KIND_*):
+   the loading mark, in the middle or small at the bottom right; one of the dialog layouts; or the end of the box
+   (BOBJ_STATE_FREE). Kinds 9 and 10 (no name yet) give box state 6; every other kind not listed gives the message box,
+   60 pixels in from each edge. Runs every frame while the browser is open. Name: from Monster Hunter 2's decomp (the
+   code does what its DlgBox_Update does).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void DlgBox_Update(BrowserObj *obj) {
     switch (gBrowserWork->dlgBoxKind) {
     case BDLG_KIND_NONE:
@@ -111,9 +119,15 @@ void DlgBox_Update(BrowserObj *obj) {
 #define GLOW_STEP 15
 #endif
 
-/* The dialog box's pulse: glow runs up to 255 and back down in steps of GLOW_STEP, glowDir giving the direction.
+/* The dialog box's pulse: glow runs up to 255 and back down by GLOW_STEP a frame, glowDir giving the direction, so the
+   box's edge brightens and dims. Name: worked out from what it does.
+
+   How the games differ: File 2 steps by 40, File 1 by 15.
+
    match: it must be inline; as a plain function DlgBox_Draw no longer matches.
-   File 1 JP/US + File 2 only. */
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 static inline void PulseWindow(BrowserObj *obj) {
     switch (obj->glowDir) {
     default:
@@ -136,8 +150,11 @@ static inline void PulseWindow(BrowserObj *obj) {
 }
 
 #ifdef VERSION_F2
-/* The loading mark's pulse in File 2: as PulseWindow, but glow never passes 255 or 0.
-   File 2 only. */
+/* The loading mark's pulse in File 2: as PulseWindow, but glow never passes 255 or 0. Name: worked out from what it
+   does.
+   Called every frame while the loading mark shows.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline void PulseWindowClamped(BrowserObj *obj) {
     s32 glow;
 
@@ -173,10 +190,17 @@ static inline void PulseWindowClamped(BrowserObj *obj) {
 #endif
 
 /* Draws the dialog box by its state (BDLG_BOX_*): nothing when hidden; the pulsing loading mark (states 1 and 2, a
-   texture strip, shown in 600-frame rounds); the five dialog layouts (states 3 to 7), each drawn by its own function
-   while the box's glow pulses; or, in state BOBJ_STATE_FREE, frees the box and counts it in freedObjs.
-   File 1 JP/US + File 2 only. */
+   strip of the page texture, shown in rounds of 600 frames); the five dialog layouts (states 3 to 7), each drawn by its
+   own function while the box's glow pulses; or, in state BOBJ_STATE_FREE, frees the box and counts it in freedObjs.
+   Runs every frame while the browser is open. Name: from Monster Hunter 2's decomp (the code does what its DlgBox_Draw
+   does).
+
+   How the games differ: File 2's loading mark uses PulseWindowClamped; File 1's uses PulseWindow.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void DlgBox_Draw(BrowserObj *obj) {
+    /* First the glow, for the dialog layouts. */
     switch (obj->state) {
     default:
         break;
@@ -196,6 +220,7 @@ void DlgBox_Draw(BrowserObj *obj) {
         break;
     case BDLG_BOX_LOADING:
     case BDLG_BOX_LOADING_SMALL:
+        /* The loading mark: a 224 by 32 strip at (336, 362), as bright as the glow (grey from black to white). */
         if (obj->blink++ > 600) {
             obj->blink = 0;
         }
@@ -234,13 +259,17 @@ void DlgBox_Draw(BrowserObj *obj) {
     }
 }
 
-/* Draws the vertical scroll bar: its two arrows, its track and, when the page can scroll, its thumb. It draws only when
-   the page has scroll bars and is not a plain page.
-   File 1 JP/US + File 2 only. */
+/* Draws the vertical scroll bar at the view's right edge: its two arrows (each drawn pressed while held), its track
+   and, when the page can scroll, its thumb, placed by how far down the page the view is. It draws only when the page
+   has scroll bars and is not a plain page. Runs every frame while the browser is open. Name: from Monster Hunter 2's
+   decomp (the code does what its DlgVScroll_Draw does).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void DlgVScroll_Draw(BrowserObj *obj) {
     s16 x;
     s16 length;
 
+    /* Hidden draws nothing; freed frees the object. */
     switch (obj->state) {
     case BOBJ_STATE_HIDDEN:
         return;
@@ -261,6 +290,7 @@ void DlgVScroll_Draw(BrowserObj *obj) {
             Page_DrawWidget(SKIN_VSCROLL_UP_PRESSED, x, gBrowserState->marginTop, 16.0f, 16.0f, 0);
         }
         Page_DrawWidget(SKIN_VSCROLL_TRACK, x, gBrowserState->marginTop + SCROLL_BAR_WIDTH, 16.0f, 380.0f, 0);
+        /* The thumb: the view's place on the page, scaled to the bar's length (shorter with a status bar). */
         if (gBrowserState->vScroll != 0) {
             if ((gBrowserState->style & PAGE_STYLE_STATUS_BAR) >> 2) {
                 length = PAGE_VIEW_H - gBrowserState->marginTop - gBrowserState->marginBottom;
@@ -272,6 +302,7 @@ void DlgVScroll_Draw(BrowserObj *obj) {
         } else {
             length = PAGE_VIEW_H - gBrowserState->marginTop - gBrowserState->marginBottom;
         }
+        /* The down arrow, at the bar's end. */
         if ((gBrowserState->style & PAGE_STYLE_STATUS_BAR) >> 2) {
             if (obj->state != BOBJ_STATE_SECOND_PRESSED) {
                 Page_DrawWidget(SKIN_VSCROLL_DOWN, x, gBrowserState->marginTop + length + SCROLL_BAR_WIDTH,
@@ -290,10 +321,13 @@ void DlgVScroll_Draw(BrowserObj *obj) {
     }
 }
 
-/* Draws the bar under the page (when the page has a status bar): the page item's title, or the word for "address"
-   and the page's current address, or the item's status text (the text of what the pointer is on), by the object's
-   state (BDLG_STATUS_TITLE, _URL, _TARGET). Draws nothing while the pointer is hidden by a dialog.
-   File 1 JP/US + File 2 only. */
+/* Draws the bar under the page (when the page has a status bar): the page item's title, or the word for "address" and
+   the page's current address, or the item's status text (the text of what the pointer is on), by the object's state
+   (BDLG_STATUS_TITLE, _URL, _TARGET). The texts are 20 or 16 pixels high. Draws nothing while the pointer is hidden by
+   a dialog. Runs every frame while the browser is open. Name: from Monster Hunter 2's decomp (the code does what its
+   DlgStatus_Draw does).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void DlgStatus_Draw(BrowserObj *obj) {
     switch (obj->state) {
     case BOBJ_STATE_HIDDEN:
@@ -338,9 +372,12 @@ void DlgStatus_Draw(BrowserObj *obj) {
 
 }
 
-/* Draws the horizontal scroll bar: its two arrows, its track and, when the page can scroll, its thumb. It draws only
-   when the page has scroll bars and is not a plain page.
-   File 1 JP/US + File 2 only. */
+/* Draws the horizontal scroll bar under the view: its two arrows (each drawn pressed while held), its 584-pixel track
+   and, when the page can scroll sideways, its thumb, placed by how far across the page the view is. It draws only when
+   the page has scroll bars and is not a plain page. Runs every frame while the browser is open. Name: from Monster
+   Hunter 2's decomp (the code does what its DlgHScroll_Draw does).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void DlgHScroll_Draw(BrowserObj *obj) {
     s16 y;
 

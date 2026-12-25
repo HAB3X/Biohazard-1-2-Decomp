@@ -57,7 +57,9 @@
     f32 hitDir[3];                   /* 0x12C: the direction of the hit */
     s32 damage;                      /* 0x138: this frame's damage */
     s8 hitStop;                      /* 0x13C: frames both stand still after the hit (the name is a guess) */
-    u8 unk13D;                       /* 0x13D: 0x80 and up: a strong hit (Char_TakePendingHit) */
+    /* 0x13D: which step of the hurt action (action 3) the hit starts: Char_TakePendingHit copies it to act[1]. 0x80
+       and up: a strong hit, which starts action 5 instead */
+    u8 hurtStep;
     u8 hitMotion;                    /* 0x13E: which reaction (the name is a guess) */
     u8 hitPending;                   /* 0x13F: it has a hit to answer */
     u8 hitStrength;                  /* 0x140: 0 to 2: row of the reaction motions */

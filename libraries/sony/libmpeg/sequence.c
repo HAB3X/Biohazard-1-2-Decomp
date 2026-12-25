@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define _setFieldPointers _initRefImages
@@ -56,22 +57,29 @@ int _setPictureSize(_sceMpegPicture *picture, int width, int height)  {
     return 1;
 }
 
-/* sequence_header(): the sizes and rates, and the quantiser matrices loaded into the IPU from the
- * stream or from the defaults.
+/* Reads the movie's main header: the picture size, the data rate, and the two "quantiser" tables that say how coarsely
+   picture detail was stored. In: `dec`, the decoder.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/sequence.c _sequenceHeader
 void _sequenceHeader(_sceMpegDecoder *dec)  {
     unsigned int bits;
 
+    /* Step 1. Width and height (12 bits each); a height over 2,800 is reported. Of the 32 bits read, the top 12 are
+       the width (>> 20), the next 12 the height (>> 8, & 0xfff keeps 12 bits); the last 8 (picture shape and picture
+       rate) are not kept. */
     dec->first_picture_structure = 0;
     bits = _ipuGetBits(dec, 32);
     dec->h_size = bits >> 20;
     dec->v_size = (bits >> 8) & 0xfff;
     if (dec->v_size > 2800) _sceMpegError(dec, "vertical size > 2800");
+    /* Step 2. The data rate (the top 18 of the 30 bits, >> 12) and the size of player memory the movie expects
+       (10 bits, & 0x3ff, after one check bit, >> 1). */
     bits = _ipuGetBits(dec, 30);
     dec->bit_rate = bits >> 12;
     dec->vbv_buffer_size = (bits >> 1) & 0x3ff;
+    /* Step 3. The table for pictures stored whole: the movie's own, loaded by the chip straight from the data, or the
+       standard one. */
     if ((dec->load_intra_quantiser_matrix = _ipuGetBits(dec, 1)) != 0) {
         _sceMpegWaitIpuIdle(dec);
         _ipuCommand(dec, IPU_SETIQ_INTRA);
@@ -79,6 +87,7 @@ void _sequenceHeader(_sceMpegDecoder *dec)  {
     } else {
         _loadQuantMatrix(dec, IPU_SETIQ_INTRA, _defaultIntraMatrix);
     }
+    /* Step 4. The same for pictures stored as changes. */
     if ((dec->load_non_intra_quantiser_matrix = _ipuGetBits(dec, 1)) != 0) {
         _sceMpegWaitIpuIdle(dec);
         _ipuCommand(dec, IPU_SETIQ_NON_INTRA);
@@ -86,11 +95,13 @@ void _sequenceHeader(_sceMpegDecoder *dec)  {
     } else {
         _loadQuantMatrix(dec, IPU_SETIQ_NON_INTRA, _defaultNonIntraMatrix);
     }
+    /* Step 5. Any extensions; then size the decoder's picture memory for this movie. */
     _extensionAndUserData(dec);
     _initSeq(dec->mp);
 }
 
-/* Sizes the pictures for the sequence just parsed and lays the three frame buffers out when they change.
+/* Sizes the decoder's pictures for the movie whose header was just read, and lays out its picture memory when the size
+   has changed. In: `mp`, the movie.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/sequence.c _initSeq
@@ -99,6 +110,8 @@ void _initSeq(sceMpeg *mp)  {
     int width, height;
     unsigned int bytes;
 
+    /* Step 1. The older MPEG-1 format has none of MPEG-2's choices: fill in the fixed values (whole frames only;
+       colour layout 1, colour at half the detail each way; colour system 5, the standard TV colour sums). */
     if (!dec->mpeg2) {
         dec->progressive_sequence = 1;
         dec->chroma_format = 1;
@@ -107,13 +120,20 @@ void _initSeq(sceMpeg *mp)  {
         dec->frame_pred_frame_dct = 1;
         dec->matrix_coefficients = 5;
     }
+    /* Step 2. The size in 16-by-16 blocks, rounded up: add 15, then >> 4 (divide by 16). An interlaced movie's height
+       is rounded up to a multiple of 32 dots (+ 31, >> 5) and doubled back into blocks (<< 1), so it has an even
+       number of blocks, one half for each interlaced half. */
     dec->mb_width = (dec->h_size + 15) >> 4;
     dec->mb_height = dec->mpeg2 && !dec->progressive_sequence ? (dec->v_size + 31) >> 5 << 1 : (dec->v_size + 15) >> 4;
     height = dec->mb_height << 4;
     width = dec->mb_width << 4;
+    /* Step 3. Same size as before: nothing more to do. */
     if (width == mp->width && height == mp->height) {
         return;
     }
+    /* Step 4. Take back the old picture memory and get three pictures' worth, each starting on a 64-byte boundary
+       (the size of one line of the processor's cache). One picture takes 384 bytes for each 16-by-16 block of 256
+       dots: width * height * 384 >> 8 (divide by 256). */
     mp->width = width;
     mp->height = height;
     bytes = (unsigned int)(width * 384 * height) >> 8;
@@ -121,6 +141,8 @@ void _initSeq(sceMpeg *mp)  {
     dec->frame_buffers[0] = _sceMpegAlalcAlloc(dec, &dec->alalc, bytes, 64);
     dec->frame_buffers[1] = _sceMpegAlalcAlloc(dec, &dec->alalc, bytes, 64);
     dec->frame_buffers[2] = _sceMpegAlalcAlloc(dec, &dec->alalc, bytes, 64);
+    /* Step 5. Point the nine picture records at that memory: three whole frames, and three each of top and bottom
+       halves at half height. */
     _setFieldPointers(&dec->pictures[0], &dec->pictures[1], &dec->pictures[2], &dec->pictures[3], &dec->pictures[4],
                       &dec->pictures[5], &dec->pictures[6], &dec->pictures[7], &dec->pictures[8],
                       dec->frame_buffers[0], dec->frame_buffers[1], dec->frame_buffers[2], width, height);
@@ -139,8 +161,8 @@ void _setFieldPointers(_sceMpegPicture *p0, _sceMpegPicture *p1, _sceMpegPicture
                        _sceMpegPicture *p4, _sceMpegPicture *p5, _sceMpegPicture *p6, _sceMpegPicture *p7,
                        _sceMpegPicture *p8, char *buffer0, char *buffer1, char *buffer2, int width, int height);
 
-/* Sends a 64-byte matrix to the IPU and loads it with `command`, with the stream's DMA stopped
- * around it.
+/* Loads one 64-value "quantiser" table into the movie chip from memory. In: `dec`, the decoder; `command`, which of
+   the chip's two tables; `matrix`, the values.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/sequence.c _loadQuantMatrix
@@ -148,11 +170,17 @@ void _loadQuantMatrix(_sceMpegDecoder *dec, unsigned int command, unsigned char 
     sceMpegCbData cbdata;
     int intr;
 
+    /* Step 1. Ask the game to pause the flow of movie data, since the chip's input is needed. */
     cbdata.type = sceMpegCbStopDMA;
     _sceMpegDispatchMpegCallback(dec->mp, &cbdata);
+    /* Step 2. Wait for the chip and give it command 0 (writing 0 to its command word, 0x10002000), which empties
+       what it holds of the movie data, so the next bytes it takes are the table's. */
     _sceMpegWaitIpuIdle(dec);
     *(volatile unsigned int *)0x10002000 = 0;
     _sceMpegWaitIpuIdle(dec);
+    /* Step 3. Feed the 64 bytes to the chip through copy channel 4: its memory address (0x1000B410), its count, 4
+       units of 16 bytes (0x1000B420), and 0x101 into its control word (0x1000B400) to start it. Then give the "load
+       table" command. */
     intr = DIntr();
     *(volatile unsigned int *)0x1000B410 = (unsigned int)matrix & 0x0FFFFFFF;
     *(volatile unsigned int *)0x1000B420 = 4;
@@ -162,12 +190,13 @@ void _loadQuantMatrix(_sceMpegDecoder *dec, unsigned int command, unsigned char 
     }
     _ipuCommand(dec, command);
     _sceMpegWaitIpuIdle(dec);
+    /* Step 4. Ask the game to restart the flow. */
     cbdata.type = sceMpegCbRestartDMA;
     _sceMpegDispatchMpegCallback(dec->mp, &cbdata);
 }
 
-/* sequence_extension(): the stream is MPEG-2, so the IPU leaves MPEG-1 mode and the sizes and
- * rates gain their high bits.
+/* Reads the header extension that marks a movie as MPEG-2, and the extra bits it adds to the size and rate. In: `dec`,
+   the decoder.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/sequence.c _sequenceExtension
@@ -175,8 +204,13 @@ void _sequenceExtension(_sceMpegDecoder *dec)  {
     unsigned int bits;
     unsigned int profileLevel, bitRateExt, hSizeExt, vSizeExt, vbvExt;
 
+    /* Step 1. The movie is MPEG-2: tell the chip. */
     dec->mpeg2 = 1;
     _ipuSetMpeg1(0);
+    /* Step 2. Read 28 bits: from the top, 8 bits of profile and level (which MPEG-2 features and how large a movie it
+       uses), 1 bit "whole frames only" (progressive), 2 bits of colour layout (only 1, colour at half the detail each
+       way, called 4:2:0, is supported), 2 bits each to add to the width and height, 12 bits to add to the data rate,
+       and a check bit. Then 16 more bits, whose top 8 add to the player memory size. */
     bits = _ipuGetBits(dec, 28);
     bitRateExt = (bits >> 1) & 0xfff;
     dec->chroma_format = (bits >> 17) & 3;
@@ -186,9 +220,13 @@ void _sequenceExtension(_sceMpegDecoder *dec)  {
     dec->progressive_sequence = (bits >> 19) & 1;
     profileLevel = bits >> 20;
     vbvExt = _ipuGetBits(dec, 16) >> 8;
+    /* Step 3. Report a profile and level this library does not support. It takes 0x48 (main profile, main level: TV
+       size), 0x58 (simple profile, main level) and 0x44 (main profile, high level). */
     if (profileLevel != 0x48 && profileLevel != 0x58 && profileLevel != 0x44) {
         _sceMpegError(dec, "Unsupported profile/level");
     }
+    /* Step 4. Add the high bits to the width and height (above their 12 bits), the data rate (above its 18 bits) and
+       the player memory size (above its 10 bits). */
     dec->h_size = (hSizeExt << 12) | (dec->h_size & 0xfff);
     dec->v_size = (vSizeExt << 12) | (dec->v_size & 0xfff);
     dec->bit_rate += bitRateExt << 18;
@@ -201,14 +239,17 @@ void _sequenceExtension(_sceMpegDecoder *dec)  {
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/sequence.c _sequenceDisplayExtension
 void _sequenceDisplayExtension(_sceMpegDecoder *dec)  {
-    _ipuGetBits(dec, 3); /* video_format */
+    /* Step 1. The TV system (3 bits, not kept); then, if a bit says so, three 8-bit colour descriptions, of which only
+       the colour system is kept. */
+    _ipuGetBits(dec, 3); /* the TV system */
     if (_ipuGetBits(dec, 1)) {
         _ipuGetBits(dec, 8); /* colour_primaries */
         _ipuGetBits(dec, 8); /* transfer_characteristics */
         dec->matrix_coefficients = _ipuGetBits(dec, 8);
     }
+    /* Step 2. The display width and height, 14 bits each, with a check bit between. */
     dec->display_h_size = _ipuGetBits(dec, 14);
-    _ipuGetBits(dec, 1); /* marker_bit */
+    _ipuGetBits(dec, 1); /* the check bit */
     dec->display_v_size = _ipuGetBits(dec, 14);
 }
 
@@ -244,7 +285,10 @@ void _pictureTemporalScalableExtension(_sceMpegDecoder *dec)  {
     _sceMpegError(dec, "_pictureTemporalScalableExtension is not supported");
 }
 
-/* The default DMA callbacks: stop and restart the IPU with the state at *(mp + 0x40) + 0x68.
+/* The library's own way of pausing the flow of movie data into the chip, used when the game has not supplied one. It
+   has sceIpuStopDMA store where the flow stopped, so it can carry on later. The place for that is the decoder's
+   ipu_dma_env: the word 0x40 bytes into the game's movie record is its decoder (mp->sys), and ipu_dma_env is 0x68
+   (104) bytes into that. Out: 1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/sequence.c _sceMpegDefaultStopDMA
@@ -253,8 +297,8 @@ int _sceMpegDefaultStopDMA(sceMpeg *mp, sceMpegCbData *cbdata, void *anyData) {
     return 1;
 }
 
-/* The library's own answer to "carry on feeding the IPU" when the game has not supplied one: it restarts the movie
-   data flow from where it was paused. Out: 1.
+/* The library's own way of carrying on the flow of movie data that was paused, used when the game has not supplied
+   one. It reads back what _sceMpegDefaultStopDMA stored, from the same place (0x40, then 0x68 bytes in). Out: 1.
    Games: Both games.
    Versions: Japanese. */
 int _sceMpegDefaultRestartDMA(sceMpeg *mp, sceMpegCbData *cbdata, void *anyData) {

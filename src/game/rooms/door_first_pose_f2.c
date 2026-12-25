@@ -13,7 +13,7 @@ static inline f32 F32_Sum(f32 a, f32 b) {
 
 /* Puts the model of a door where the first two keys of its curve have it, turned, moved along either side, or raised.
    File 2 only. */
-void Door_PlaceModelByFirstKeys(DoorTask *t) {
+void set_door_slot_pose_from_first_key(DoorTask *t) {
     RoomModelMats *room = &D_00470090;
     DoorKey *key;
     f32 y;

@@ -3,6 +3,7 @@
 /* Whom a shot may hit in File 2. */
 
 #include "common.h"
+#include "object.h"
 #include "enums/actor_type.h"
 #include "shot_may_hit_f2.h"
 
@@ -22,7 +23,7 @@ s32 Shot_MayHit(ShotWho *s, ActorF2 *o) {
     }
     if ((D_491366[0] & 2) && (who & 2)) {
         if (o->type == ACTOR_TYPE_PLAYER) {
-            if (o->unkBB8 & 0x20) {
+            if (((DrawObjFull *)o)->status & 0x20) {
                 if (!((who | 5) & 2)) {
                     return 0;
                 }
@@ -46,7 +47,7 @@ s32 Shot_MayHit(ShotWho *s, ActorF2 *o) {
         }
     } else {
         if (o->type == ACTOR_TYPE_PLAYER) {
-            if (o->unkBB8 & 0x20) {
+            if (((DrawObjFull *)o)->status & 0x20) {
                 if (!(who & 2)) {
                     return 0;
                 }

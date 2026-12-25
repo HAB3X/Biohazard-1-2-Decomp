@@ -1,9 +1,12 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | menus > inventory map and files > menu_setup_and_item_actions.c */
-/* The menu's state setup, its sprite drawing and item action dispatch, and the pool of position records (where the
-   other players were last seen, for the map). */
+/* The in-game menu's setup, its sprite drawing and its item action dispatch, the item message, the room message files,
+   and the pool of 64 position records (the marks the map shows in its rooms, 8 bytes each).
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
+#include "capcom/render_state.h"
 #include "world_state.h"
 #include "options.h"
 #include "game.h"
@@ -30,17 +33,19 @@ extern u8 gPlayers[0x8800];
 #else
 extern u8 gPlayers[0x8700];
 #endif
-extern u8 gMenu[0x3444];
 extern u8 *gMapDefinition;
 extern u8 gPositionRecords[0x200];
 extern u8 (*D_006FFEB0[])(DrawObjFull *o, u8 *a);
 void draw_menu_page(void);
 void String_CopyInverted();
 
-/* Clears a work area and resets the pointers and flags of the first player's state.
-   Both games. */
+/* Clears the in-game menu's state (gMenu) and the item notices, and points gUiScreen and gMapDefinition at their work
+   areas. Runs when a game is set up (game_setup.c).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void init_in_game_menu(void) {
-    memset(gMenu, 0, sizeof(gMenu));
+    memset(&gMenu, 0, sizeof(gMenu));
     D_00720890[0] = 0;
     gGame.unk63 = 1;
     gGame.unkBC = 1;
@@ -50,15 +55,21 @@ void init_in_game_menu(void) {
     D_00720790[0] = 0;
 }
 
-/* Clears the scene text counter and its first byte.
-   Both games. */
+/* Takes the item message off the screen: clears its timer and its text. The item screens run it when a question
+   closes.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void clear_item_message(void) {
     D_00723EE0[0] = 0;
     D_00723EE4[0] = 0;
 }
 
-/* Once: MenuPage_SetShown 1 and the per-frame hook draw_menu_page.
-   Both games. */
+/* Starts drawing the menu every frame (draw_menu_page becomes a render hook) and marks the menu page shown; only once
+   until it is taken off again. Runs when the in-game menu opens.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void register_menu_draw(void) {
     if (gMenuDrawRegistered[0] == 0) {
         MenuPage_SetShown(1);
@@ -71,10 +82,14 @@ void register_menu_draw(void) {
 
 #pragma optimize_for_size off
 
-/* Draws n sprites in color.
-   Both games. */
+/* Draws n menu sprites in colour: a sprite of kind 0 is a picture from the menu's icon sheet (gMenuIcons; flip mirrors
+   it left to right), any other kind a plain box. The menu screens run it every frame for their pieces.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void draw_ui_sprites(UiSprite *s, s32 n, u32 color) {
-    /* match: the loop is written with gotos because that form compiles to the original. */
+    /* One pass for each of the n sprites. match: the loop is written with gotos because that form compiles to the
+       original. */
     u32 tex;
     MenuSpriteBox b;
     SpriteQuad q;
@@ -82,24 +97,24 @@ void draw_ui_sprites(UiSprite *s, s32 n, u32 color) {
     SpritePic *d;
     s32 i;
 
-    /* the original's loop jumps to its test first (a goto loop, not a rotated while) */
     i = 0;
     goto test;
 loop: {
+    /* A picture: its texture, then the rectangle from the icon sheet. */
     if (s->kind == 0) {
         d = &gMenuIcons[s->id];
-        tex = ((u32 *)gMenu)[d->tex + 0x32D4 / 4];
+        tex = gMenu.tex[d->tex];
         qp = &q;
         if (tex != 0) {
             set_blend_mode(4, 5);
 #ifdef VERSION_F2
-            flSetRenderState(0x63, 0);
+            flSetRenderState(RS_TEX_FILTER, 0);
 #else
-            flSetRenderState(0x63, 0x10000);
+            flSetRenderState(RS_TEX_FILTER, 0x10000);
 #endif
-            flSetRenderState(0x6C, 0);
+            flSetRenderState(RS_ZWRITE, 0);
             flReloadTexture(1, &tex);
-            flSetRenderState(4, tex);
+            flSetRenderState(RS_TEXTURE, tex);
             qp->x = s->x;
             qp->y = s->y;
             qp->w = s->w;
@@ -111,6 +126,7 @@ loop: {
                 qp->v0 = d->v;
                 qp->v1 = d->v + d->h - 1;
             } else {
+                /* A plain box in the colour. */
                 qp->u0 = d->u;
                 qp->u1 = d->u + d->w - 1;
                 qp->v0 = d->v;
@@ -135,15 +151,18 @@ test:
     }
 #ifdef VERSION_F2
     /* File 2 turns state 0x63 back on once, after the sprites. */
-    flSetRenderState(0x63, 0x10000);
+    flSetRenderState(RS_TEX_FILTER, 0x10000);
 #endif
 }
 
 #pragma pop
 
-/* Runs handler i for o; an item event it left (unkD92) is passed on (Char_SendUpdate 7) and
-   cleared. Returns the handler's result.
-   Both games. */
+/* Runs item action i (equip, use, combine and the like, from the table D_006FFEB0) for character o, then sends the
+   other players any change it made to the character's items (Char_SendUpdate kind 7). Answers the action's result. Runs
+   when the player picks an action on the item screen.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 u8 run_item_action_handler(s32 i, DrawObjFull *o, u8 *a) {
     u8 r = D_006FFEB0[i](o, a);
 
@@ -155,8 +174,11 @@ u8 run_item_action_handler(s32 i, DrawObjFull *o, u8 *a) {
 }
 
 /* NOT USED BY FILE 2: its own is in menus/inventory_map_and_files/files_and_map_f2.c. */
-/* For our own player: item event 0x80 and gItemsCombined set.
-   File 1 only. */
+/* For the local player's character only: marks its items as changed (item event 0x80) and sets gItemsCombined. Runs
+   after a combine. File 2 has its own in files_and_map_f2.c.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void mark_own_items_changed(DrawObjFull *o) {
     if ((u8 *)o == &gPlayers[gGame.playerNo * 0x10E0]) {
         o->itemEvents |= 0x80;
@@ -164,22 +186,30 @@ void mark_own_items_changed(DrawObjFull *o) {
     }
 }
 
-/* Clears the pool of 64 position records.
-   File 1 only. */
+/* Clears all 64 position records (the map's marks). Runs when a game is set up (game_setup.c).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void clear_position_records(void) {
     memset(gPositionRecords, 0, sizeof(gPositionRecords));
 }
 
-/* Keeps v (scaled down by gOptions.unkC) and 0x80 bytes of text from src, ending it with 0.
-   Both games. */
+/* Shows an item message: keeps its time v (frames at 60 a second, halved when the game runs at 30) and up to 127 bytes
+   of its text. The item actions use it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void set_item_message(void *src, s32 v) {
     D_00723EE0[0] = v >> gOptions.halfRate;
     memcpy(D_00723EE4, src, 0x80);
     D_00723EE4[0x7F] = 0;
 }
 
-/* The record of D_0023BFC4's four whose first byte is id; NULL when none (or no records).
-   Both games. */
+/* Answers the room message block (of the four loaded, 0x1084 bytes each) whose first byte is id; NULL when none is or
+   nothing is loaded. The item notices and the item screen use it for a scenario item's texts.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 u8 *find_room_message_block(u8 id) {
     u8 *p = D_0023BFC4;
     s32 i;
@@ -198,8 +228,11 @@ u8 *find_room_message_block(u8 id) {
 #ifdef VERSION_F2
 void decode_ff_xor_message_string(char *text, void *a);
 #endif
-/* String_CopyInverted with a and the text src[from..to) as a string.
-   Both games. */
+/* Decodes the inverted text src[from] to src[to - 1] into a (each byte XOR 0xFF). The file pages use it for document
+   titles.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void decode_message_text_range(void *a, u8 *src, s32 from, s32 to) {
     char buf[256];
     s32 n = to - from;
@@ -213,8 +246,12 @@ void decode_message_text_range(void *a, u8 *src, s32 from, s32 to) {
 #endif
 }
 
-/* Like set_window_text_en for the Japanese text: the text after the marker line gets a bar in front of it.
-   Both games. */
+/* Sets a message window's text from an inverted text, in Japanese: when the player owns the current flag and the text's
+   first line is the marker line (D_0070DBB8), only the rest of the text is shown, in another form (D_0070DBC8). Like
+   set_window_text_en for the other language. The files and map screen (files_and_map_f1.c) uses it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void set_window_text_jp(TextWindow *window, char *id) {
     char text[128];
     char line[128];
@@ -241,9 +278,11 @@ void set_window_text_jp(TextWindow *window, char *id) {
     strcpy(window->text, text);
 }
 
-/* Clears bit 0x80 of the first of gPositionRecords's 0x40 entries that has it with id in its byte
-   1.
-   Both games. */
+/* Takes one mark off the map: clears the in-use bit (0x80) of the first of the 64 position records with this id in its
+   second byte. files_and_map_3.c and item_message_files_f1.c use it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void deactivate_first_position_record(s32 id) {
     u8 *e = gPositionRecords;
     s32 i;

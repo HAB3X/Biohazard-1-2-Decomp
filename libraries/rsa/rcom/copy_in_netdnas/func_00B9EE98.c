@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00B9EE98.c */
 /* netdnas: writes a time into an ASN.1 UTCTime string, through the installed time encoder.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -70,6 +71,10 @@ extern u32 strlen(const char *text);
 
 /* likely: ASN1_UTCTIME_set (high; same instructions as nethttp's ASN1_UTCTIME_set; name held: already a symbol of
    the game) */
+/* Fills a packed text value with a date and time. Out: the value, or 0 when no time is given or it cannot be
+   written.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9EE98.c func_00B9EE98
 ASN1_STRING *func_006CF830(ASN1_STRING *value, const HttpsTime *time) {
     if (!time) {

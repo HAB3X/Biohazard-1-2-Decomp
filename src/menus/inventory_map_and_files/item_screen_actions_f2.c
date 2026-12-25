@@ -5,6 +5,8 @@
 
 #include "uiscreen.h"
 #include "common.h"
+#include "capcom/render_state.h"
+#include "ctrl_bits.h"
 #include "files_background.h"
 #include "inventory_screens_f2.h"
 #include "object.h"
@@ -19,7 +21,6 @@
 #include "player_movement.h"
 #include "menus_collection_decls.h"
 
-extern FilesBackground *gFilesBackground;
 
 typedef struct {
     u8 pad0[0x74];
@@ -56,13 +57,17 @@ void remember_far_player_position(s32 p) {
     }
 }
 
-/* Item confirm screen, kind A (the item screen asks it for the first of the two kinds of confirmation; the one that
-   also refreshes the local player's notice): confirm sends the item to the selected player and closes the screen,
-   cancel just closes it. Returns 0 on cancel and 1 otherwise.
-   File 2 only. */
-s32 run_item_confirm_screen_a(UiScreen *scr, Choice *c) {
+/* The item screen's confirm question, kind A (giving an item to the chosen player). Confirm (pad bit 0x20) hands the
+   item over when it is still there (ItemNotice_SendOrShow, last argument 0), with the yes sound, and closes the item
+   screen; the other player's notice and this character's voice follow. Cancel (pad bit 0x10) closes only the question.
+   Runs every frame while the question is up; answers 0 on cancel, else 1.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
+s32 run_item_confirm_screen_a(Menu *menu, Choice *c) {
     gItemModelShown[0] = 1;
-    if (scr->pad & 0x20) {
+    /* Confirm: hand the item over if it is still in the room's table, else the "no" sound. */
+    if (menu->pressed & 0x20) {
         if (gRoomItems[c->item].used != 0) {
             ItemNotice_SendOrShow(gGamePlayerNo[0], gUiScreen->sel, c->id, c->item, 0);
             request_bank_zero_sound_event_zero();
@@ -77,7 +82,8 @@ s32 run_item_confirm_screen_a(UiScreen *scr, Choice *c) {
         }
         close_status_menu();
     }
-    if (scr->pad & 0x10) {
+    /* Cancel: back to the item screen. */
+    if (menu->pressed & 0x10) {
         request_bank_zero_sound_event_one();
         D_00389744[0]--;
         clear_item_message();
@@ -86,12 +92,16 @@ s32 run_item_confirm_screen_a(UiScreen *scr, Choice *c) {
     return 1;
 }
 
-/* Item confirm screen, kind B: like kind A but with the helper's last argument 1 and no refresh of the local player's
-   notice. Returns 0 on cancel and 1 otherwise.
-   File 2 only. */
-s32 run_item_confirm_screen_b(UiScreen *scr, Choice *c) {
+/* The item screen's confirm question, kind B: as kind A (run_item_confirm_screen_a), but the hand-over helpers get 1 as
+   their last argument and this character says nothing. Runs every frame while the question is up; answers 0 on cancel,
+   else 1.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
+s32 run_item_confirm_screen_b(Menu *menu, Choice *c) {
     gItemModelShown[0] = 1;
-    if (scr->pad & 0x20) {
+    /* Confirm: hand the item over if it is still there, else the "no" sound. */
+    if (menu->pressed & 0x20) {
         if (gRoomItems[c->item].used != 0) {
             ItemNotice_SendOrShow(gGamePlayerNo[0], gUiScreen->sel, c->id, c->item, 1);
             request_bank_zero_sound_event_zero();
@@ -105,7 +115,8 @@ s32 run_item_confirm_screen_b(UiScreen *scr, Choice *c) {
         }
         close_status_menu();
     }
-    if (scr->pad & 0x10) {
+    /* Cancel: back to the item screen. */
+    if (menu->pressed & 0x10) {
         request_bank_zero_sound_event_one();
         D_00389744[0]--;
         clear_item_message();
@@ -114,30 +125,56 @@ s32 run_item_confirm_screen_b(UiScreen *scr, Choice *c) {
     return 1;
 }
 
-/* Online pickup of a room item (step 0 asks the server for the chosen item, 1 waits for the answer or the timeout, 2
-   and 3 let the player pick the slot to put it in). Returns 0 when it ends and 1 while it runs.
-   File 2 only. */
-s32 run_room_item_take_request(UiScreen *scr, Choice *c) {
+/* run_room_item_take_request: picking an item up off the floor in a game where the items are shared between
+   players, so the game must ask before it hands one over.
+
+   What the player sees: after choosing an item lying in the room, a short wait, then the question "pick this item
+   up?", then their own bag to choose where the item goes.
+   When the game runs it: every frame while that choice is open on the item screen.
+   In: menu, the item screen's buttons; c, the choice (c->item is the item on the floor).
+   Out: 1 while the choice is still going, 0 when it is over (taken, refused, timed out or cancelled).
+
+   The steps (the step number is kept in D_00389745):
+     0  ask: send "I want this item" and start a 20 second timer
+     1  wait for the answer; "no" or the timer running out ends the choice
+     2  the question "pick this item up?"; backing out tells the others the item is free again
+     3  the player's own bag: pick the slot, then the item is taken
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. File 1's copy is in files_and_map_f1.c; it differs only in where two remembered bytes are
+   kept. */
+s32 run_room_item_take_request(Menu *menu, Choice *c) {
     DrawObjFull *o = &gPlayers[gGamePlayerNo[0]];
 
     switch (D_00389745[0]) {
     case 0:
+        /* Step 0. Note which item the character wants and send the request (kind 1: "I want it"). unk310D is 1
+           while a request is open. */
         o->pickUpItem = c->item;
         clear_answer_and_send_item_message(o, 1, o->pickUpItem);
         gUiScreen->unk310D = 1;
+        /* The wait is 20 seconds: 0x258 (600) frames when the game draws 30 pictures a second, 0x4B0 (1200) when it
+           draws 60. */
         o->timer0 = gOptionsHalfRate[0] ? 0x258 : 0x4B0;
+        /* Remember whose bag was on screen, go to step 1, and clear the remembered cursor place. */
         D_0038AE31[0] = gUiScreen->sel;
         D_00389745[0]++;
         D_0038AE33[0] = 0;
         break;
     case 1:
+        /* Step 1: waiting for the answer (o->serverAnswer: 0 none yet, 1 yes, 2 no). */
         D_0038AE31[0] = gUiScreen->sel;
+        /* An answer to some earlier request does not count: throw it away. */
         if (o->serverAnswer != 0 && o->serverAnswerTo != o->requestId) {
             o->serverAnswer = 0;
         }
+        /* Yes: go on to the question (step 2). */
         if (o->serverAnswer == 1) {
             D_00389745[0]++;
         }
+        /* Count the timer down. Keep waiting while there is time left and the answer is not "no"; otherwise the
+           choice is over. (After a "yes" the wait simply carries on into step 2 next frame.) */
         if (--o->timer0 != 0) {
             if (o->serverAnswer != 2) {
                 break;
@@ -145,14 +182,18 @@ s32 run_room_item_take_request(UiScreen *scr, Choice *c) {
         }
         return 0;
     case 2:
+        /* Step 2: the question "pick this item up?". update_item_prompt runs it and answers 1 when the player
+           backed out: then send kind 2 ("I no longer want it") and end the choice. */
         D_0038AE31[0] = gUiScreen->sel;
         if (update_item_prompt(o, 0) == 1) {
             clear_answer_and_send_item_message(o, 2, o->pickUpItem);
             gUiScreen->unk310D = 0;
             return 0;
         }
+        /* Remember where the cursor is. On the confirm button, show the player's own bag with the cursor on its
+           first slot and go to step 3. (D_00723EA0 holds the buttons pressed this frame in the in-game menu.) */
         D_0038AE33[0] = gItemCursor[0];
-        if (D_00723EA0[0] & 0x20) {
+        if (D_00723EA0[0] & CTRL_CONFIRM) {
             gUiScreen->sel = gGamePlayerNo[0];
             gUiScreen->cursor = 0;
             gItemCursor[0] = 0;
@@ -161,14 +202,18 @@ s32 run_room_item_take_request(UiScreen *scr, Choice *c) {
         }
         break;
     case 3:
-        if (move_bounded_byte_cursor(scr, &gUiScreen->cursor, gUiScreen->itemCursor[gUiScreen->sel]) == 1) {
+        /* Step 3: the player's own bag. Move the cursor up to the last slot of the bag, with the cursor sound when
+           it moved, and put the cursor picture there. */
+        if (move_bounded_byte_cursor(menu, &gUiScreen->cursor, gUiScreen->itemCursor[gUiScreen->sel]) == 1) {
             request_bank_zero_sound_event_two();
         }
         /* match: the original reads the player number before the cursor; the inline makes the call load it first. */
         place_inventory_cursor(gUiScreen->cursor, &gUiScreen->cursor, gUiScreen->sel, 0, 0);
         gItemRequestRow[0] = gUiScreen->cursor;
         gItemCursor[0] = gUiScreen->cursor;
-        if (D_00723EA0[0] & 0x20) {
+        /* Confirm: take the item into that slot (update_item_prompt, mode 1), close the request, and send the
+           other players the change to this character's items if there is one to send. */
+        if (D_00723EA0[0] & CTRL_CONFIRM) {
             update_item_prompt(o, 1);
             gUiScreen->unk310D = 0;
             if (o->itemEvents != 0) {
@@ -177,19 +222,24 @@ s32 run_room_item_take_request(UiScreen *scr, Choice *c) {
             }
             return 0;
         }
-        if (D_00723EA0[0] & 0x10) {
+        /* Cancel: send kind 2 ("I no longer want it") and end the choice. */
+        if (D_00723EA0[0] & CTRL_MENU_CANCEL) {
             clear_answer_and_send_item_message(o, 2, o->pickUpItem);
             gUiScreen->unk310D = 0;
             return 0;
         }
         break;
     }
+    /* Still going: call again next frame. */
     return 1;
 }
 
-/* Returns the next player in the menu's player list after the selected one (forward when pad bit 8 is held, else
-   backward, skipping empty entries), or -1 when there is none.
-   File 2 only. */
+/* Answers the next player in the item screen's list of four after the chosen one: forward when pad bit 8 (right) is
+   held, else backward, skipping empty places (0xFF); -1 when there is none. Runs when the player turns to another
+   character's items.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 find_next_listed_player(u16 buttons) {
     u8 *selp;
     s32 me;
@@ -199,12 +249,14 @@ s32 find_next_listed_player(u16 buttons) {
 
     s = gUiScreen;
     selp = &s->sel;
+    /* Where the chosen player is in the list. */
     for (me = 0; me < 4; me++) {
         if (s->players[me] == *selp) {
             break;
         }
     }
     k = me;
+    /* Right: step forward round the list; else step back. */
     if (buttons & 8) {
         for (n = 0; n < 4; n++) {
             k = (k + 1) & 3;
@@ -229,9 +281,12 @@ s32 find_next_listed_player(u16 buttons) {
     return -1;
 }
 
-/* While byte 0 of the work block is 0, draws the model of the selected item: the screen's extra cell when the
-   local player's motion kind is 9, else the cell gItemCellA points at, when that cell is in use.
-   File 2 only. */
+/* Draws the chosen item's 3D model on the item screen, lit by the screen's three lights from a fixed camera: the item
+   in the screen's extra cell (0x1CA0) when the local player's motion is 9, else the cell gItemCellA points at. It draws
+   nothing while byte 0 of the screen's state is set or the cell is empty. Runs every frame while the item screen is up.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_item_screen_item_model(void) {
     u8 buf[592];
     UiScreen *ui = gUiScreen;
@@ -243,16 +298,17 @@ void draw_item_screen_item_model(void) {
         } else {
             sel = gItemCellA[0];
         }
+        /* Set the drawing up (depth writes, a clear, the fixed camera, the lights), then draw the model. */
         if (sel[0] != 0) {
-            flSetRenderState(0x6C, (void *)1);
+            flSetRenderState(RS_ZWRITE, 1);
             Sprite2D_FillScreenRect(0, 0);
             Camera_SetFixedView();
-            flSetRenderState(0x63, 0);
-            flSetRenderState(0x67, (void *)-1);
-            flSetRenderState(0xE, (void *)-1);
-            flSetRenderState(0x5A, D_00740B10);
-            flSetRenderState(0x5B, D_00740B78);
-            flSetRenderState(0x5C, D_00740BE0);
+            flSetRenderState(RS_TEX_FILTER, 0);
+            flSetRenderState(RS_COLOR2, -1);
+            flSetRenderState(RS_COLOR, -1);
+            flSetRenderState(RS_LIGHT(0), (u32)D_00740B10);
+            flSetRenderState(RS_LIGHT(1), (u32)D_00740B78);
+            flSetRenderState(RS_LIGHT(2), (u32)D_00740BE0);
             ItemScreen_SetUpItemModel(buf, sel, sel[0x4D] != 0, 0);
             RoomItem_DrawF2(buf);
             Camera_SendToRenderer();

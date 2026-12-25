@@ -1,6 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > player > player_head_look_f2.c */
-/* Where the heads of the characters turn to look. File 1's is in player.c. */
+/* File 2's choice of where a character's head looks each frame. File 1's is in player.c.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "enums/actor_type.h"
@@ -13,18 +16,33 @@
 #include "player_head_look_f2.h"
 
 /* A turn in radians, and ANG with it written out: Char_UpdateHeadLook divides by the plain number, not by kTwoPi (the
-   linker keeps one copy of both).
-   File 2 only. */
+   linker keeps one copy of both). */
 #define TWO_PI 6.2831855f
 #define ANG_LITERAL(r) ((s16)(0.5f + 65536.0f * (r) / TWO_PI) & 0xFFFF)
 
 
-/* Turns the head for a frame, by mode: 0 back to the motion's own turn, 1 at the nearest enemy in view within 1000,
-   another one after a while, 2 at the room's point, 4 at a place or a character for a number of frames, 5 by the left
-   stick, 6 at this machine's player. A hurt or held character's head goes back (mode 0), and motion 0x6B of a player
-   puts it straight at once.
-   match: the head's three turns are one struct; as three variables they take the registers of o and the bones.
-   File 2 only. */
+/* Decides where a character's head looks this frame and turns it there (File 2's copy of player.c's).
+
+   What the player sees: characters glance at the nearest monster in front of them, look at a point the room sets,
+   follow a script's target, or look at your own character; your character can look about with the left stick.
+   When the game runs it: once a frame for each character (Players_AfterUpdate with mode 1, the NPC talk with mode 6,
+   and the scripted looks). In: o, the character; mode, where to look. Out: nothing. Modes:
+     0  back to the animation's own head turn
+     1  at the nearest monster in view within 1000 game units, in front (less than a quarter turn to either side);
+        after a wait, another one
+     2  along the room's look point, 170 units up
+     4  at a script's target for lookFrames frames
+     5  by the left stick
+     6  at this machine's player character (File 1 looks at the room's middle)
+   The head goes back (mode 0) while status 0x40000000, 0x40 or 8 (dying) is set. A player playing motion 0x6B on its
+   second layer looks straight ahead at once. While an animation turns the head itself (its flags 0x18), a player with
+   no target looks straight ahead, Jim and Alyssa keep looking in motion 0x64 when FINE, and the others go back.
+   Name: worked out from what it does.
+   Code note (match): the head's three turns are one struct; as three variables they take the registers of o and the
+   bones.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
     f32 m[4][4];
     s16 ang[3];
@@ -48,20 +66,24 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
     s32 div;
     f32 rate = gOptions.halfRate ? 6 : 12;
 
+    /* D_0023BB98 1 with D_0048BF88 off: no head looks at all */
     if (D_0023BB98 == 1 && D_0048BF88[0] == 0) {
         return;
     }
     bones = ACTOR_BONES(o);
+    /* status 0x40000000, 8 (dying) or 0x40: back to the animation's own turn */
     if (o->status & 0x40000000) {
         mode = 0;
     }
     if (o->status & 0x48) {
         mode = 0;
     }
+    /* a player in motion 0x6B on the second layer: head straight at once */
     if (o->type == ACTOR_TYPE_PLAYER && o->motionTracks[1].motion == 0x6B) {
         Char_ResetHeadLook(o);
         return;
     }
+    /* the animation turns the head itself (its flags 0x18) */
     if (((s8 *)o->unk204)[0xD] & 0x18) {
         if (o->type == ACTOR_TYPE_PLAYER) {
             if (o->lookAt == NULL) {
@@ -96,11 +118,12 @@ turn:
     turn.x = ANG_LITERAL(bones[0x15]->cur[1][0]);
     turn.y = ANG_LITERAL(bones[0x15]->cur[1][1]);
     turn.z = ANG_LITERAL(bones[0x15]->cur[1][2]);
+    /* forget a target that is gone */
     if (t != NULL && (t->active == 0 || t->model == NULL)) {
         o->lookAt = NULL;
     }
     switch (mode) {
-    case 0:
+    case 0: /* back to the animation's own turn */
         if (o->lookMode != 0) {
             o->lookMode = 0;
             if (D_0048BF88[0] != 0) {
@@ -124,7 +147,7 @@ turn:
             }
         }
         break;
-    case 1:
+    case 1: /* the nearest monster in view */
         near = (DrawObjFull *)Char_FindEnemyInView(o, 1, -0x8000, 0, 1000.0f);
         if (o->lookMode == 0) {
             if (o->lookTime != 0) {
@@ -159,7 +182,7 @@ turn:
             d.z = to.z - eye.z;
             dir = Geom_HeadingTo(&eye.x, &to.x);
             dist = flvecCalcLength(&d.x);
-            a = flAbs((s16)((s16)dir - o->unk92));
+            a = flAbs((s16)((s16)dir - o->rot[1]));
             if (a > flAbs(16384.0f)) {
                 o->lookTime = 0;
                 o->lookWait = 0;
@@ -214,7 +237,7 @@ turn:
         o->lookMode = 1;
         Char_TurnHead(o, ang);
         break;
-    case 2:
+    case 2: /* along the room's look point */
         if (o->lookMode == 2 && o->lookTime != 0) {
             o->lookTime--;
             o->headAngle[0] += o->lookStep[0];
@@ -230,10 +253,10 @@ turn:
         Actor_GetPartPosition(o, 0x15, &from.x);
         Geom_PitchAndHeadingTo(ang, &from.x, &tgt.x);
         ang[0] = -ang[0];
-        ang[1] = ang[1] - o->unk92;
+        ang[1] = ang[1] - o->rot[1];
         o->lookMode = 2;
         break;
-    case 4:
+    case 4: /* a script's target, for lookFrames frames */
         if (o->lookFrames > 0) {
             o->lookTime = o->lookFrames;
             o->lookTime = (gOptions.halfRate ? o->lookTime / 2 : o->lookTime) + 1;
@@ -269,7 +292,7 @@ turn:
         }
         Char_UpdateHeadLook(o, 0);
         break;
-    case 5:
+    case 5: /* by the left stick */
         if (o->lookMode != 5) {
             o->lookMode = 5;
             o->lookTime = 1;
@@ -281,7 +304,7 @@ turn:
         ang[2] = 0.5f + 65536.0f * bones[0x15]->bind[1][2] / TWO_PI;
         Char_TurnHead(o, ang);
         break;
-    case 6:
+    case 6: /* this machine's player character */
         if (o->unkFAB == 0) {
             Char_UpdateHeadLook(o, 0);
             break;
@@ -300,7 +323,7 @@ turn:
         Actor_GetPartPosition(o, 0x15, &from.x);
         Geom_PitchAndHeadingTo(ang, &from.x, &tgt.x);
         ang[0] = -ang[0];
-        ang[1] = ang[1] - o->unk92;
+        ang[1] = ang[1] - o->rot[1];
         if (o->lookMode != 6) {
             o->lookTime = 10;
         }

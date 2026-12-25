@@ -144,9 +144,9 @@ void Enemy_ResetShapesAndDecide(ActorF2 *o) {
     ((ActorAltF2 *)o)->unkD6E = 0;
     o->unkC4C = 0;
     o->contactFlags |= 1;
-    o->shadowDef = D_00719FB0[o->unkBD2];
-    o->hitShape = f2_D_0071A060[o->unkBD2];
-    *(BodySphere *)o->unkC8C = *D_007350E4[0][o->unkBD2];
+    o->shadowDef = D_00719FB0[o->def];
+    o->hitShape = f2_D_0071A060[o->def];
+    *(BodySphere *)o->unkC8C = *D_007350E4[0][o->def];
     *(BodySphere *)o->sphere = *(BodySphere *)o->unkC8C;
     *(BodySphere *)o->prevSphere = *(BodySphere *)o->sphere;
     if (func_00708890(o)) {

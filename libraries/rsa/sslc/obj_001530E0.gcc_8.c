@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > obj_001530E0.gcc_8.c */
 /* NETHTTP.BIN: SSL-C's EVP_md5: returns that algorithm's method table.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/cvfs/obj_001530E0.gcc.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 int MD5_Final();
 int MD5_Init();
@@ -16,6 +17,9 @@ void *D_00716A98[18] = {
     0, (void *)0x40, (void *)0x60, 0, 0, 0,
 };
 
+/* Gives the method record for the MD5 fingerprint, signed with RSA.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/cvfs/obj_001530E0.gcc.c func_001530E0
 void *EVP_md5(void) {
     return D_00716A98;

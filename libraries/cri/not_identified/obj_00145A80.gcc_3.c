@@ -2,16 +2,19 @@
 /* BOTH GAMES | libraries > cri > not identified > obj_00145A80.gcc_3.c */
 /* CRI's memory copies: MEM_Copy8.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/adx/obj_00145A80.gcc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define func_00145E38 MEM_Copy8
 #include "cri/mcp.h"
 
 void *func_00145DA8__as_memcpy(void *dst, const void *src, int n) __asm__("memcpy");
 
-/* Copies n bytes: the PS2 version is a plain memcpy.
+/* Copies `n` bytes from `src` to `dst`. CRI's library has this copy for memory that starts on a multiple of 8 bytes (an
+   "8-byte-aligned" place); in this build it simply hands the work to memcpy, the C library's "copy these bytes"
+   (func_00145DA8__as_memcpy is memcpy, named after Devil May Cry 3's address for it). Runs from MEM_CopySq8.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
-// src: DMC3 src/lib/cri/adx/obj_00145A80.gcc.c func_00145E38
-void func_00145E38(void *dst, void *src, int n) {
+// src: DMC3 src/lib/cri/adx/obj_00145A80.gcc.c func_00145E38 (the same bytes as this function, under the donor's name)
+void MEM_Copy8(void *dst, void *src, int n) {
     func_00145DA8__as_memcpy(dst, src, n);
 }

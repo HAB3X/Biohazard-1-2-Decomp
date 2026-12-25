@@ -12,20 +12,20 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `dispatch_actor_60bd20_primary_one_target` | Updates the actor's contact, looks for a target in phases 4 to 7, shows it on its first frame, and runs the handler for its current phase |
-| `Enemy30_Idle` | Plays motion 0, counts down its wait, picks a random step when the wait runs out and reacts to a target |
-| `Enemy30_IdleTwoPart` | Idles in motion 1 until a target comes into range or the wait ends, then plays motion 2 and picks a step at random |
-| `Enemy30_ApproachStep` | Starts motion 3, counts down the actor's wait, and chooses its approach or contact state when the wait runs out or the target is close |
-| `Enemy30_TurnToTargetStep` | Starts motion 3, turns the actor toward its target each frame, and chooses its approach or contact state when the wait runs out or it faces the target |
-| `Enemy30_Attack` | Shows the actor on its first frame at its resource scale and runs the handler for its current phase |
-| `Enemy30_RunHurtAction` | Marks the actor's set, shows it on its first frame at its resource scale, and runs the handler for its current phase |
-| `Enemy30_PlayHurtMotion` | Starts a motion chosen by the actor's substate argument, then picks its next move from health, counters or target when the animation ends |
-| `Enemy30_Recoil` | Starts the recoil motion, turns the actor away from the player that hit it, then picks its next state from its health when the animation ends |
-| `Enemy30_Die` | Shows the actor on its first frame and runs the handler for its current phase |
-| `Enemy30_GetUp` | Starts motion 0xF, turns the actor around and clears its counters, then returns it to primary state 1 when the animation ends |
-| `Enemy30_FallDown` | Starts motion 0x11, then hands the actor on to its health-based exit when the animation ends |
-| `Enemy30_Recover` | Starts motion 0x12 and clears the actor's counters, then chooses its approach or contact state when the animation ends |
-| `Enemy30_SetStepTimers` | Sets the timers an enemy starts its action and step with: action 1 steps 1 to 7 and action 3 step 0; then picks the motion variant |
+| `Enemy30_RunMoveAction` | Action 1, moving: what enemy type 30 does each frame while it moves about |
+| `Enemy30_Idle` | Action 1, step 1: the enemy idles (animation 0) for a number of loops, then does something else at random |
+| `Enemy30_IdleTwoPart` | Action 1, step 2: the enemy idles another way (animation 1) for a number of loops, then plays animation 2 and does something else at random |
+| `Enemy30_ApproachStep` | Action 1, step 5: the enemy walks (animation 3) towards its target, turning as it goes, until its wait runs out or it is within 150 game units |
+| `Enemy30_TurnToTargetStep` | Action 1, step 7: the enemy turns (animation 3) until it faces its target, within 0x800 (about 11 degrees) either side, or its wait runs out |
+| `Enemy30_Attack` | Action 2, attacking: shows the enemy at full height as a step starts and runs the current attack step |
+| `Enemy30_RunHurtAction` | Action 3, hurt: marks its enemy set as hurt (bit 0x10 of `dead`), shows the enemy at full height as a step starts, and runs the current hurt step |
+| `Enemy30_PlayHurtMotion` | Action 3, step 0: the enemy flinches |
+| `Enemy30_Recoil` | Action 3, step 1: the enemy is thrown back (animation 0xC), facing the one who hit it (partner) |
+| `Enemy30_Die` | Action 4, down and dying: shows the enemy at full height as a step starts and runs the current step |
+| `Enemy30_GetUp` | Action 4, step 1: the enemy gets up (animation 0xF), turned half round, and goes back to standing and waiting (action 1, step 4) |
+| `Enemy30_FallDown` | Action 4, step 4: the enemy falls down (animation 0x11), then lies and gets up or dies, by its health |
+| `Enemy30_Recover` | Action 4, step 5: the enemy gets up (animation 0x12) and chooses what to do about its target |
+| `Enemy30_SetStepTimers` | Set how long the step that is starting lasts (timer1, in frames), then choose its variant |
 
 ### [enemy30_actions_f2.c](enemy30_actions_f2.c)
 
@@ -33,43 +33,61 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `FlagTest` | Is event flag n set? (The word is read into a local first: that is the original's operand order.) |
-| `Enemy30_UpdateF2` | Per-frame update of an actor: saves its position and rotation, clears its transient flags, updates its target relation and timers, runs the handler of its ... |
-| `Enemy30_GlideToSentPoseF2` | Moves the actor to its saved position and heading over 20 frames, playing motion 4 (far) or 3 (near), then puts its saved action back |
-| `Enemy_StepHiddenReturn` | State handler for a hidden enemy that comes back for its target: step 0 hides it with no health and clears its set's byte 0x2A, step 1 waits for byte 0xC48 and ... |
-| `pick_random_step` | Remembers the current action and step, enters action 1 and picks the next step: 1 or 3 after step 2, otherwise one of four ids from a table |
-| `seed_actor_variant` | Seeds the fourth action byte for the current action: 0 or 1 at random for action 1 step 6, a distance class (0 to 2) for action 2 step 0, the low nibbles of ... |
-| `update_swinging_turn` | Turns the actor toward `yaw` by a clamped amount, with a sideways yaw bias that swings back and forth: a countdown flips its direction each time it runs out |
-| `Enemy30_HideInFlaggedRooms` | The same check as Licker_HideInFlaggedRooms, kept by another unit of the original program |
+| `FlagTest` | Answers whether event flag n is on |
+| `Enemy30_UpdateF2` | Runs one frame of enemy type 30 in File 2: what the game does for it before and after its action |
+| `Enemy30_GlideToSentPoseF2` | Action 1, step 8 (online): the enemy slides over 20 frames to the place and heading another player's machine sent, walking (animation 3) or, more than 200 ... |
+| `Enemy30_ComeBackF2` | Action 5: the enemy waits hidden, without health, to come back, then goes for someone or stands |
+| `Enemy30_PickRandomStep` | Picks the enemy's next step of action 1 (moving about) and starts it, keeping the old action and step: after step 2, step 1 or 3 at random; after any other, ... |
+| `Enemy30_PickActionDetail` | Sets the detail byte of the enemy's new step (act[3]): 0 or 1 at random in action 1, step 6; for the leap (action 2, step 0), how far the target is (0 to 2: ... |
+| `Enemy30_SwingTurn` | Turns the enemy towards a direction, swinging from side to side as it goes; a count flips the swing's side each time it runs out |
+| `Enemy30_HideInFlaggedRooms` | Hides the enemy in rooms whose event flag says so: the same check as Licker_HideInFlaggedRooms, in a second copy the original program keeps for type 30 |
 
 ### [enemy30_chase_and_roam.c](enemy30_chase_and_roam.c)
 
 | Function | What it does |
 |---|---|
-| `tick_chase_turn` | Runs at its target in swinging turns; picks the next state when the timer ends or the target is within 150 |
-| `Enemy30_StandAndWait` | Stands with motion 0 until the timer ends; coming from action 4 step 1 it is first moved by a fixed offset turned to its heading |
-| `tick_roam` | Roams in swinging turns around a random bias until the timer ends, unless a target comes within 250 |
+| `Enemy30_ChaseTurn` | Action 1, step 6: the enemy runs at its target (animation 4), weaving from side to side as it goes, until its wait runs out or it is within 150 game units |
+| `Enemy30_StandAndWait` | Action 1, step 4: the enemy stands (animation 0) until its wait runs out, then chooses again |
+| `Enemy30_Roam` | Action 1, step 3: the enemy roams (animation 3), weaving round a random direction, until its wait runs out; then it does something else at random |
+
+### [enemy30_glide_shrink_and_turn.c](enemy30_glide_shrink_and_turn.c)
+
+| Function | What it does |
+|---|---|
+| `IdS32` | Hands back the number it is given |
+| `Enemy30_GlideToSentPose` | Action 1, step 8 (online): the enemy slides over 20 frames to the place and heading another player's machine sent (see saved_pose_checks.c), walking (animation ... |
+| `Enemy30_ShrinkAway` | Action 4, step 3: the dead enemy shrinks into the floor over one second (its height scale runs down to 0), then goes into hiding (action 5) |
+| `Enemy30_ShrinkAwayKeepHealth` | Action 4, step 7: as Enemy30_ShrinkAway, but its health is left as it is |
+| `Enemy30_ComeBack` | Action 5: the enemy waits hidden, without health, to come back |
+| `Enemy30_PickRandomStep` | Picks the enemy's next step of action 1 (moving about) and starts it, keeping the old action and step (prevAct) |
+| `Enemy30_SwingTurn` | Turns the enemy towards a direction, swinging from side to side as it goes (a weaving walk) |
+
+### [enemy30_lie_down.c](enemy30_lie_down.c)
+
+| Function | What it does |
+|---|---|
+| `Enemy30_LieDown` | Action 4, step 0: the enemy lies on the floor (animation 0xE), then gets up or dies, by its health |
 
 ### [flight.c](flight.c)
 
 | Function | What it does |
 |---|---|
-| `set_category_scale` | Gives the enemy the size stored for its category, the same on all three axes |
-| `Enemy30_Init` | Start hidden unless the record already has a saved action |
-| `set_flight_rate` | The height above the landing threshold and then the playback rate share a field |
-| `start_flight` | Starts a flight: turns the enemy's heading into a ground step and uses its sideways and forward parts as the flight velocity |
-| `reset_flight_record` | Brings the enemy back into play: visible, at full health, at its category size, marked as having entered and not dead, and records the change |
-| `move_in_flight` | Moves the enemy one frame along its flight velocity, after pulling the velocity down by the enemy's weight |
-| `Type30_BallisticEntry` | Use the flight time to set the playback rate, then switch to motion 7 on landing |
-| `Type30_JumpAndAttach` | Try to attach to the target during the jump |
-| `update_attachment` | Steps the enemy that is attached to a target: it moves on when the target is inactive or hit hard, and lets go (health 0) when the target is in its grab state |
-| `Type30_LatchAndRelease` | The last action byte packs the attachment in two nibbles |
-| `Type30_PickFreeSlot` | Facing the same way opens slots 3 through 9 |
-| `set_attachment_pitch` | Turns the attachment axis to the target's heading and tilts the enemy's pitch to face along it |
-| `Enemy30_PlaceSlotsOnBones` | The last four slots lie midway between two bones |
-| `Enemy30_OnHit` | Its hit handler: finds who hit it, shows the hit effect and plays sound 6, takes the damage (marking its set beaten when that kills it), then picks the step: ... |
-| `Type30_LeapAtTarget` | Action 2, step 0: leaps toward its target, attaches in mid-air when a target bone slot opens, or lands into action 1 step 4 |
-| `Type30_FallFromTarget` | Action 3, step 2: falls backward from the held partner to the floor with motion 13, then enters action 4 at step 0 or step 3 by health |
+| `set_category_scale` | Gives the enemy the size its type's table sets (Enemy_GetScale), the same across, up and along |
+| `Enemy30_Init` | Action 0: sets enemy type 30 up on its first frame |
+| `set_flight_rate` | Sets up a jump's timing: init_vertical_flight_frames works out how many frames the jump takes from its height above the landing point (never less than ... |
+| `start_flight` | Starts a jump: turns "step" (a move forward, measured from the enemy) the way the enemy faces and keeps its two floor parts as the jump's speed |
+| `reset_flight_record` | The enemy comes (back) into play: drawn, at full health, at its type's size, no longer counted dead in its room record, marked as having come in, and the other ... |
+| `move_in_flight` | Moves the enemy one frame along its jump: gravity (unkD0) pulls its up-down speed down first |
+| `Enemy30_JumpIn` | Action 1, step 0: the enemy jumps into the room |
+| `Enemy30_JumpAndLatch` | Action 2, step 2: the enemy jumps at its target with sound 0x15 and latches on if it touches a character on the way and a free place on that character's body ... |
+| `update_attachment` | One frame of holding on to a character (piece 1 of Enemy30_HoldOn) |
+| `Enemy30_HoldOn` | Action 2, step 1: the enemy holds on to a character and bites, then jumps off |
+| `Enemy30_PickFreeSlot` | Looks for a free place on the target's body to cling to: the free place nearest the enemy |
+| `set_attachment_pitch` | Tilts the enemy (rot[0]) to lie along a line on the target's body, so that it clings flat to an arm or the back |
+| `Enemy30_PlaceSlotsOnBones` | Keeps a clinging enemy on its place on the target's body: places 0 to 5 follow one bone (a bone is one moving part of the model), places 6 to 9 sit midway ... |
+| `Enemy30_OnHit` | What happens when enemy type 30 is hit: it takes the damage and reacts |
+| `Enemy30_LeapAtTarget` | Action 2, step 0: the enemy crouches and leaps at its target; it latches on in the air when it touches a character with a free place on its body, else it lands ... |
+| `Enemy30_FallOffTarget` | Action 3, step 2: the enemy is thrown off the character it held and falls to the floor (animation 13), then lies down (action 4 step 0, Enemy30_LieDown) or, ... |
 
 ### [flight_offsets.c](flight_offsets.c)
 
@@ -83,20 +101,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 **File 2 only.**
 
-### [tick_offset_start.c](tick_offset_start.c)
-
-| Function | What it does |
-|---|---|
-| `tick_offset_start` | Plays motion 0xE, then picks the exit its health allows; coming from action 3, substate 1 or 2, it first moves by a fixed offset turned to its heading |
-
 ### [type_30_falls_f2.c](type_30_falls_f2.c)
 
 **File 2 only.**
 
 | Function | What it does |
 |---|---|
-| `Enemy30_FallWithEffectsStep` | Starts motion 0x10 with linked effects, then moves the actor to action 4, substate 3 when the animation ends |
-| `Enemy30_FallOtherWayStep` | Starts motion 0x13 with linked effects, then moves the actor to action 4, substate 7 when the animation ends |
+| `Enemy30_FallWithEffectsStep` | Action 4, step 2 (File 2): the dead enemy falls one way (animation 0x10) with its death effects, then lies dead (step 3) |
+| `Enemy30_FallOtherWayStep` | Action 4, step 6 (File 2): as Enemy30_FallWithEffectsStep, but it falls the other way (animation 0x13) and then fades (step 7) |
 
 ### [type_30_held_motions_f1.c](type_30_held_motions_f1.c)
 
@@ -104,39 +116,20 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `tick_actor_60bd20_primary_four_effect` | Starts motion 0x10 with linked effects, then moves the actor to action 4, substate 3 when the animation ends |
-| `tick_actor_60bd20_primary_effect` | Starts motion 0x13 with linked effects, then moves the actor to action 4, substate 7 when the animation ends |
+| `Enemy30_FallWithEffectsStep` | Action 4, step 2: the dead enemy falls one way (animation 0x10) with its death effects, then lies dead (step 3) |
+| `Enemy30_FallOtherWayStep` | Action 4, step 6: as Enemy30_FallWithEffectsStep, but it falls the other way (animation 0x13) and then fades (step 7) |
 
 ### [type_30_motion_and_target.c](type_30_motion_and_target.c)
 
 | Function | What it does |
 |---|---|
-| `switch_motion_with_action_blend` | Starts motion, blending by 10 in action 1 (except from motions 7, 0xC and 0xF) and, in action 2, from motion 8; the same motion just runs on |
-| `choose_approach_or_contact_step` | Picks what to do about its target |
-| `set_action_and_step_keeping_previous` | Starts action act at step step, keeping the old pair in unkBE8, with that step's wait, and tells the others (unkC36 1) |
-| `init_vertical_flight_frames` | Starts a jump or fall: from its upward speed v (0xD04), the height h to fall and the gravity step, works out how many frames it takes (unkE) |
-| `select_action_4_step_by_hp` | After a hit that knocked it down (step 0 or 4): action 4 at step 2 or 6 when it is dead, 1 or 5 when it is alive |
-| `select_action_4_by_hp_or_knockdown` | After a hit: dead it starts action 4 at step 7, and alive but worn down (unkC2E at 1000) at step 4; otherwise it picks what to do about its target |
-| `derive_ballistic_duration_and_step` | Starts a jump that rises for n whole frames: n from the speed v, the height h and the gravity step, the upward speed (0xD04) n times the step |
-
-### [type_30_setup_and_drop_f1.c](type_30_setup_and_drop_f1.c)
-
-**File 1 only.**
-
-| Function | What it does |
-|---|---|
-| `Enemy30_Init` | Sets up a 0x60BD20-group actor: its rotation matrix, shadow, collision and look state and the scale of its category, then action 1 when its saved state is set, ... |
-
-### [type_30_shrink_timer.c](type_30_shrink_timer.c)
-
-| Function | What it does |
-|---|---|
-| `Enemy30_GlideToSentPose` | Glides an enemy to the pose another player sent over 20 frames, walking with motion 3 (4 when it is more than 200 away), then takes over the action and timers ... |
-| `tick_shrink_timer` | Shrinks a dead enemy away over a second (its height scale runs to 0), then moves it to action 5 |
-| `tick_fade_timer` | As tick_shrink_timer, without clearing its health |
-| `Enemy30_ComeBack` | An enemy hidden without health until its state byte is set again; when its timer then ends it goes for a target within 250 or stands |
-| `pick_random_step` | Remembers the current action, picks the next step (a table entry, or 1 or 3 in step 2), and restarts the action |
-| `update_swinging_turn` | Turns the actor towards a yaw relative to its heading, with a bias that swings to the other side every two seconds; the step of both follows from the limit |
+| `switch_motion_with_action_blend` | Start an animation for enemy type 30 |
+| `choose_approach_or_contact_step` | Choose what enemy type 30 does about its target, then start that step |
+| `set_action_and_step_keeping_previous` | Start action `act` at step `step`: remember the old pair (prevAct), set the new step's wait and tell the other players' machines |
+| `init_vertical_flight_frames` | Start a jump or a fall |
+| `Enemy30_GetUpOrDie` | After a fall, choose how it gets up or dies, by its health |
+| `select_action_4_by_hp_or_knockdown` | After a flinch: when it has no health left or is worn down (knockDown 1000 or more), it falls down (action 4, step 4) if alive, or dies (step 7) |
+| `derive_ballistic_duration_and_step` | Start a jump that goes up and comes down to the same height |
 
 ### [type_30_switch_motion_f2.c](type_30_switch_motion_f2.c)
 
@@ -144,7 +137,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `switch_motion_with_action_blend` | Starts the given motion with a blend that fits the actor's action, or ticks its animation when the motion is already playing |
+| `switch_motion_with_action_blend` | Start an animation for enemy type 30 (File 2's copy of the one in type_30_motion_and_target.c) |
 
 ### [type_30_update_and_seed_f1.c](type_30_update_and_seed_f1.c)
 
@@ -152,7 +145,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy30_Update` | The enemy's frame: keeps its old position and angles, looks at its target, answers a hit, runs the function of its current action, moves it and tells the ... |
-| `seed_actor_variant` | Picks act[3], the variant of the current action and step: at random for action 1 step 6 and action 4 steps 3 and 7, by the distance to its target for action 2 ... |
+| `Enemy30_Update` | Enemy type 30's whole frame |
+| `Enemy30_PickActionDetail` | Choose act[3], the variant of the step that is starting: action 1, step 6 (the chase): which side it weaves to first, at random; action 2, step 0 (the leap): ... |
 
 Made by `tools/signs.py`.

@@ -1,7 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BA46D0.c */
 /* netdnas: copies a big number. Adapted from OpenSSL_0_9_2b, crypto/bn/bn_lib.c (BN_copy). See THIRD_PARTY.md.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -64,7 +66,12 @@
 extern BIGNUM *func_006D4F60(BIGNUM *number, int words); /* bn_expand2 */
 extern void *memcpy(void *dst, const void *src, unsigned int length);
 
-/* likely: BN_copy (high; same instructions as nethttp's BN_copy; name held: already a symbol of the game) */
+/* Copies one big number into another. Out: the destination, or 0 when memory runs out. SSL-C's BN_copy: the disc
+   check's list of names it shares with the secure web program (netdnas.lib.txt) gives BN_copy this address. That list
+   already holds the name, so the C keeps the address name.
+   Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA46D0.c func_00BA46D0
 BIGNUM *func_006D5068(BIGNUM *to, const BIGNUM *from) {
     if (to == from) {

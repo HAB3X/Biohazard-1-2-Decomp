@@ -2,6 +2,10 @@
 /* BOTH GAMES | libraries > cri > adx > adxenc_scan2.c */
 /* CRI ADX encoder (ADXSJE): packing a block of 4-bit samples.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); a
+   channel is one track of a sound, such as the left or the right; the sound player (ADXT) plays one sound from its
+   start to its end.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #ifndef VERSION_F2    /* File 2 lists pflt_get_rsig itself */
 #define pflt_get_rsig func_0012E290
@@ -90,8 +94,12 @@ struct AdxEnc {
 
 short pflt_get_rsig(PredictFilt *f, int i);
 
-/* Quantizes channel ch's block: the filter residuals, scaled to 16 bits, become 4-bit nibbles (4681 = 32768 / 7 per
-   step, rounded half away from zero) packed big-end first into e->sdata[ch]; recon gets the dequantized samples.
+/* Lays one channel's packed block out as bytes. For each sound value: scale its difference to full range, cut it
+   down to 4 bits (rounded, from -8 to 7), note what the sound player will
+   rebuild from it (the 4 bits times the scale, brought to full range again), and pack the 4 bits into the output
+   bytes, two values to a byte.
+   adxsje_encode_blk calls it for each channel of each block.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_set_rsig

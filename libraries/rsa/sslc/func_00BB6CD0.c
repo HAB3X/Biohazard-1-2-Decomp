@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    MD2_Final: pads, appends the checksum block and writes the 16-byte digest.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB6CD0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -11,9 +12,10 @@ extern void *memset(void *, int, size_t);
 
 extern void md2_block(MD2_CTX *c, unsigned char *d);
 
-/* @bug: the closing memset wipes the local pointer c (sizeof(c)), not the context. SSLeay does the same.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Finishes an MD2 sum: adds the closing filling and the check block, and writes the 16-byte fingerprint.
+   @bug: the closing memset wipes the local pointer c (sizeof(c)), not the context. SSLeay does the same.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB6CD0.c func_00BB6CD0
 void MD2_Final(unsigned char *md, MD2_CTX *c) {
     int i;

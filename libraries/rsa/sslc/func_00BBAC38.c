@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    pem_pwd_def_cb: SSLeay's default passphrase prompt, repeated until at least four characters are typed.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBAC38.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -36,6 +37,10 @@ extern int EVP_read_pw_string(char *buf, int length, char *prompt, int verify);
 
 extern char *EVP_get_pw_prompt(void);
 
+/* The stock way of asking for the password of a scrambled key file: asks until at least 4 characters are given. Out:
+   the password's length, or -1 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBAC38.c pem_pwd_def_cb
 int pem_pwd_def_cb(char *buf, int num, int w) {
     int i;

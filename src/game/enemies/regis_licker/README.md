@@ -12,32 +12,32 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `RegisLicker_TakeHit` | Applies hit damage to the Regis Licker, frees any grabbed victim, triggers knockback or flinch and marks 500-HP thresholds in timer0 |
-| `RegisLicker_AimTongueSlash` | Aims the Regis Licker's tongue slash by pitch toward the target's bone, blending motions 4 and 250 for mid-angles and setting its reach scale at 0xC40 |
+| `RegisLicker_TakeHit` | Answers a hit on the Regis Licker |
+| `RegisLicker_AimTongueSlash` | Aims the Regis Licker's tongue slash at its target, up or down |
 
 ### [regis_licker.c](regis_licker.c)
 
 | Function | What it does |
 |---|---|
-| `RegisLicker_RunIdleAction` | Action 1 (idle): runs the step in act[1]: 0 idle, 1 turn to face the target, 2 wait unhittable |
-| `RegisLicker_IdleStep` | Action 1, step 0 |
-| `RegisLicker_WaitInvulnerableStep` | Action 1, step 2 |
-| `RegisLicker_RunAttackAction` | Action 2 (attacking): runs the step in act[1] |
-| `RegisLicker_PitchedAttackStep` | Action 2, step 0 |
-| `RegisLicker_RunHurtAction` | Action 3 (hurt): marks its enemy set as hurt and runs the step in act[1] |
-| `RegisLicker_Flinch` | Action 3, step 0 |
-| `RegisLicker_RunDownAction` | Action 4 (down): makes it unhittable and runs the step in act[1] (File 2 also sets castsShadow) |
+| `RegisLicker_RunIdleAction` | Action 1: idle |
+| `RegisLicker_IdleStep` | Idle, step 0: the Regis Licker rests |
+| `RegisLicker_WaitInvulnerableStep` | Idle, step 2: the Regis Licker waits out its start delay |
+| `RegisLicker_RunAttackAction` | Action 2: attacking |
+| `RegisLicker_PitchedAttackStep` | Attack, step 0: the tongue slash, aimed up or down at the target |
+| `RegisLicker_RunHurtAction` | Action 3: hurt |
+| `RegisLicker_Flinch` | Hurt, step 0: the Regis Licker flinches, with one of three animations (0xB to 0xD, picked when the step started); when the animation ends it goes on by its ... |
+| `RegisLicker_RunDownAction` | Action 4: down |
 
 ### [regis_licker_actions.c](regis_licker_actions.c)
 
 | Function | What it does |
 |---|---|
-| `RegisLicker_SetAction` | Starts an action at a step: remembers the old action, sets the step's timers and tells the others |
-| `RegisLicker_StartMotion` | Starts a motion from a frame, blending -16 into motion 6 and 10 frames in action 1; a motion that is playing already plays on |
-| `RegisLicker_SetStepTimers` | Sets what a step starts with: a wait of one second (60 frames) when it goes from attacking back to idling, and a random variant (0 to 2) for the reaction step |
-| `RegisLicker_AfterHitStep` | Goes on after a hit: with no health left it starts dying (action 4, step 0), otherwise it picks what to do next |
-| `RegisLicker_StartFirstMotion` | Starts the motion of a Regis Licker that has just been set up: lying dead (motion 0x11) in action 4, else motion 0 |
-| `RegisLicker_TripleSlash` | Action 2, step 3: chains motions 8, 9 and 10 with paired hit descriptors (0x58/0x84, then 0x59/0x85) |
+| `RegisLicker_SetAction` | Starts an action and step from their beginning |
+| `RegisLicker_StartMotion` | Plays one of the Regis Licker's animations: starts it if it is not the one playing, otherwise moves it on by one frame |
+| `RegisLicker_SetStepTimers` | Sets what a new step starts with: a wait of one second when the licker goes from the aimed slash back to idling, and one of three variants at random for the ... |
+| `RegisLicker_AfterHitStep` | Sends the Regis Licker on after a hit: with no health left it starts to die (action 4, step 0); otherwise it chooses its next action |
+| `RegisLicker_StartFirstMotion` | Starts the first animation of a Regis Licker that has just been set up: lying dead (0x11) if it starts dead (action 4), else its resting animation (0) |
+| `RegisLicker_TripleSlash` | Attack, step 3: three slashes in a row |
 
 ### [regis_licker_actions_f2.c](regis_licker_actions_f2.c)
 
@@ -45,21 +45,22 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `RegisLicker_CollapseStep` | Action 4, step 0 |
-| `RegisLicker_StartMotion` | Starts a motion from a frame, blending -16 into motion 6 and 10 frames in action 1; a motion that is playing already plays on |
-| `RegisLicker_StartFirstMotion` | Starts the motion of a Regis Licker that has just been set up: lying dead (motion 0x11) in action 4, else motion 0 |
+| `RegisLicker_CollapseStep` | Down, step 0: the Regis Licker collapses |
+| `RegisLicker_StartMotion` | Plays one of the Regis Licker's animations: starts it if it is not the one playing, otherwise moves it on by one frame |
+| `RegisLicker_StartFirstMotion` | Starts the first animation of a Regis Licker that has just been set up: lying dead (0x11) if it starts dead (action 4), else its resting animation (0) |
 
 ### [regis_licker_anchor_task.c](regis_licker_anchor_task.c)
 
 | Function | What it does |
 |---|---|
-| `Task_CopyTargetAnchor` | A task the Regis Licker starts while it holds a victim: each frame of the owner's motion 0x15F or 0x160 it copies the target's anchor matrix into the owner's ... |
+| `IdU32` | Returns the number it is given |
+| `Task_CopyTargetAnchor` | Keeps a caught victim fixed to the Regis Licker's tongue while the holding animations play |
 
 ### [regis_licker_choose_next_action.c](regis_licker_choose_next_action.c)
 
 | Function | What it does |
 |---|---|
-| `RegisLicker_ChooseNextAction` | Chooses the Regis Licker's next action from its damage threshold counter, target height, facing angle and range |
+| `RegisLicker_ChooseNextAction` | Chooses the Regis Licker's next action and step |
 
 ### [regis_licker_flinch_f2.c](regis_licker_flinch_f2.c)
 
@@ -67,9 +68,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `RegisLicker_FlinchSecondStep` | Action 3, step 1 |
-| `RegisLicker_FlinchThirdStep` | Action 3, step 2 |
-| `RegisLicker_ChooseAttackOrMove` | Picks action 2 (step 3) when its attack timer is set, else action 1; resets the step bytes first |
+| `RegisLicker_FlinchSecondStep` | Hurt, step 1: the Regis Licker recoils (animation 0xE); when the animation ends it goes on by its health (RegisLicker_AfterHitStep) |
+| `RegisLicker_FlinchThirdStep` | Hurt, step 2: the Regis Licker recoils harder (animation 0xF); when the animation ends it goes on by its health |
+| `RegisLicker_ChooseAttackOrMove` | Sends the Regis Licker on after a hit: to the three slashes (action 2, step 3) when its timer0 is running, else to idling (action 1, step 0) with the step's ... |
 
 ### [regis_licker_init_f1.c](regis_licker_init_f1.c)
 
@@ -77,13 +78,24 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `RegisLicker_Init` | Sets the Regis Licker up: its matrix, shadow and draw flags, then its first action: lying dead, waiting as long as its set says, or standing |
+| `RegisLicker_Init` | Action 0: sets a Regis Licker up |
 
-### [regis_licker_pull_held_victim.c](regis_licker_pull_held_victim.c)
+### [regis_licker_init_f2.c](regis_licker_init_f2.c)
+
+**File 2 only.**
 
 | Function | What it does |
 |---|---|
-| `RegisLicker_PullHeldVictim` | Action 2, step 2: holds the snared victim in motion 6 while scaling its tongue, then finishes the pull in motion 7 |
+| `RegisLicker_InitF2` | Action 0: sets a Regis Licker up |
+
+### [regis_licker_pull_held_victim_f1.c](regis_licker_pull_held_victim_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `RegisLicker_TongueSnare` | Action 2, step 1: the Regis Licker shoots its tongue at its target |
+| `RegisLicker_PullHeldVictim` | Action 2, step 2: the Regis Licker holds a caught victim and pulls them in |
 
 ### [regis_licker_related_actor_motion_f1.c](regis_licker_related_actor_motion_f1.c)
 
@@ -91,37 +103,41 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `RegisLicker_RecoilA` | Starts the related actor's motion 0xE, then finishes its reaction by its health when the animation ends |
-| `RegisLicker_RecoilB` | Starts the related actor's motion 0xF, then finishes its reaction by its health when the animation ends |
-| `RegisLicker_ResumeAfterHit` | Saves the related actor's action and moves it to action 2 or to action 1, substate 0, as its wait says |
+| `RegisLicker_RecoilA` | Hurt, step 1: the Regis Licker recoils (animation 0xE); when the animation ends it goes on by its health (RegisLicker_AfterHitStep) |
+| `RegisLicker_RecoilB` | Hurt, step 2: the Regis Licker recoils harder (animation 0xF); when the animation ends it goes on by its health |
+| `RegisLicker_ResumeAfterHit` | Sends the Regis Licker on after a hit: to the three slashes (action 2, step 3) when its timer0 is running, else to idling (action 1, step 0) with the step's ... |
 
 ### [regis_licker_snare.c](regis_licker_snare.c)
 
 | Function | What it does |
 |---|---|
-| `RegisLicker_TryCloseSnare` | Checks whether a target below the Regis Licker is within 100 units and starts the tongue snare (action 2, step 1) |
+| `RegisLicker_TryCloseSnare` | Lets the Regis Licker shoot its tongue at a target that is close below it |
 
-### [regis_licker_tongue_snare.c](regis_licker_tongue_snare.c)
+### [regis_licker_tongue_snare_f2.c](regis_licker_tongue_snare_f2.c)
+
+**File 2 only.**
 
 | Function | What it does |
 |---|---|
-| `RegisLicker_TongueSnare` | Action 2, step 1: shoots its tongue toward the target's bone with motion 5, rotates the head bone toward the goal and switches to step 2 if the target is snared |
+| `RegisLicker_TongueSnareF2` | Action 2, step 1: the Regis Licker shoots its tongue at its target |
+| `RegisLicker_PullHeldVictimF2` | Action 2, step 2: the Regis Licker holds a caught victim and pulls them in |
 
 ### [regis_licker_turn_and_motion.c](regis_licker_turn_and_motion.c)
 
 | Function | What it does |
 |---|---|
-| `RegisLicker_TurnToFaceTargetStep` | Action 1, step 1 |
-| `RegisLicker_TickBlendedMotion` | Plays one frame of the Regis Licker's motion with two layers: both advance, layer 0 is mixed in by its blend position, and the model's root movement is used up |
-| `RegisLicker_TryCloseSnare` | Checks whether a target below the Regis Licker is within 100 units and starts the tongue snare (action 2, step 1) |
+| `RegisLicker_TurnToFaceTargetStep` | Idle, step 1: the Regis Licker turns to face its target |
+| `RegisLicker_TickBlendedMotion` | Plays one frame of an animation that runs on two layers at once and mixes them |
+| `RegisLicker_TryCloseSnare` | Lets the Regis Licker shoot its tongue at a target that is close below it |
 
 ### [regis_licker_update.c](regis_licker_update.c)
 
 | Function | What it does |
 |---|---|
-| `RegisLicker_CollapseStep` | Action 4, step 0 |
-| `RegisLicker_Update` | Runs the Regis Licker for one frame: keeps its old angles, looks at its target, answers a hit, runs the function of its current action, moves it and tells the ... |
-| `RegisLicker_FallToFloorStep` | Action 4, step 0 |
+| `MaskedBits` | Returns the bits of "set" that are also in "mask". Written this way so it rebuilds the original exactly; the game plays the same |
+| `RegisLicker_CollapseStep` | Down, step 0: the Regis Licker collapses |
+| `RegisLicker_Update` | Runs the Regis Licker for one frame |
+| `RegisLicker_FallToFloorStep` | Down, step 0 (the other way of dying): the Regis Licker falls from where it hangs |
 
 ### [step_tables_f1.c](step_tables_f1.c)
 

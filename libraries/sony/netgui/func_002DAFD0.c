@@ -1,34 +1,31 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > netgui > func_002DAFD0.c */
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/sdk/netcnfif/func_002DAFD0.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define D_003B3200 g_sema_callrpc
-#define func_00105370 DeleteSema
-#define func_002DAFD0 sce_delete_sema
-extern int D_003B3200;
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+extern int g_sema_callrpc;
 int DIntr(void);
 void EIntr(void);
-void func_00105370(int);
+void DeleteSema(int);
 
 
-/* Deletes the lock that keeps requests to the driver one at a time, with interrupts held off while the library
-   forgets it. Out: 0.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
-// src: PES6 src/sdk/netcnfif/func_002DAFD0.c func_002DAFD0
-int func_002DAFD0(void) {
+/* Deletes the lock that keeps requests to the network settings driver one at a time. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+// src: PES6 src/sdk/netcnfif/sce_delete_sema.c sce_delete_sema
+int sce_delete_sema(void) {
+    /* With interruptions off, take the lock's number and mark it gone; then delete it. */
     int intr = DIntr();
-    int sema = D_003B3200;
+    int sema = g_sema_callrpc;
 
-    D_003B3200 = -1;
+    g_sema_callrpc = -1;
     if (intr) {
         EIntr();
     }
     if (sema >= 0) {
-        func_00105370(sema);
+        DeleteSema(sema);
     }
     return 0;
 }

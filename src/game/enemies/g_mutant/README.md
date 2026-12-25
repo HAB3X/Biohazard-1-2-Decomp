@@ -16,29 +16,29 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `GMutant_DeathSequence` | Records the kill, sets scenario 0x23 flag 28, zeroes hit points, and plays the two-part death motion sequence from D_006E0680 or D_006E0688 |
+| `GMutant_DeathSequence` | Action 4: the G mutant dies |
 
 ### [g_mutant.c](g_mutant.c)
 
 | Function | What it does |
 |---|---|
-| `GMutant_IsOneWaiting` | Tells whether one of the 50 enemies is of type 0x1E and in action 5 (waiting) |
-| `GMutant_MoveWaitingOne` | Finds the first enemy of type 0x1E that waits in action 5 and gives it a hidden step, a position, a heading and a timer |
-| `GMutant_IdleIfNotRoomOwner` | Puts the G-Mutant in action 1 when this machine does not run its room; returns 1 if it did |
-| `GMutant_Move` | Action 1: looks for a target and starts pattern 0 at its last step for it, otherwise runs the step from the table |
-| `GMutant_StandStep` | Frees every motion layer and plays motion 0, then picks the next step of its pattern when it ends |
-| `GMutant_WalkStep` | The same with motion 1, at the speed in the shared speed value |
-| `GMutant_WalkStepFlagSpeed` | The same as GMutant_WalkStep, but the animation runs at speed 1, or stands still while the shared speed value is below 1; the name is a guess, and the speed ... |
-| `GMutant_GetStaggerBlendFrames` | Returns 10 when the current frame of its motion lies in an open window of the action, and 0 when it does not; the callers use it as the length of a blend |
-| `GMutant_Attack` | Action 2, attacking: runs the step from the table |
-| `GMutant_PlayMotion7Step` | Plays motion 7, then picks the next step of its pattern when the animation ends |
-| `GMutant_PlayMotion6Step` | Plays motion 6, then hands over to the next action |
-| `GMutant_Dead` | Action 4, dead: sets its flags, runs the step from the table and asks for event 0x59 when its counter runs out |
-| `GMutant_NextStaggerMotion` | When a hit effect is pending and its motion is one of the two reaction motions, steps through an eight-entry motion table and starts the next motion for the ... |
-| `GMutant_StepPatternCursor` | Picks one of four patterns at random when the step is 0xFF, then tries to step the pattern's cursor; the test is the wrong way round, so the cursor goes back ... |
-| `GMutant_LookBehind` | Looks behind the G-Mutant, with its heading turned half a circle, for one of the four players; returns the first it notices and waits 180 frames before looking ... |
-| `GMutant_GetKeepChanceFromHealth` | Returns, from its share of health left, the percent chance with which the pattern choice keeps step 5 or 6 (a roll of 100 at or above it skips the step) |
-| `GMutant_IsInStaggerMotion` | Tells whether the G-Mutant's current motion is one of two reaction motions |
+| `GMutant_IsOneWaiting` | Tells whether a type 30 enemy waits in the room, hidden (action 5) |
+| `GMutant_MoveWaitingOne` | Lets loose the first waiting type 30 enemy: it gets hidden step 1 (written in its byte 0xC2B), a place, a heading and a timer before it comes out |
+| `GMutant_IdleIfNotRoomOwner` | When this machine does not run the G mutant's room, it just stands (action 1, step 0) |
+| `GMutant_Move` | Action 1, moving: its attack does not hurt |
+| `GMutant_StandStep` | Action 1, step 0: the G mutant stands (animation 0) to its end, then takes the next move of its pattern |
+| `GMutant_WalkStep` | Action 1, step 3: as GMutant_StandStep, but it walks (animation 1) at the speed in D_0023BF20 (shared by all enemies; not known yet what sets it) |
+| `GMutant_WalkStepFlagSpeed` | Action 1, step 4: as GMutant_WalkStep, but the animation moves at speed 1 while D_0023BF20 is 1 or more, and stands still while it is below 1 (the code passes ... |
+| `GMutant_GetStaggerBlendFrames` | How many frames a change of animation may blend over, from where the G mutant is in its animation now: 10 at the open moments of animations 0x6E and 0x73 (and ... |
+| `GMutant_Attack` | Action 2, attacking: runs the step it is in, from its list of attack steps |
+| `GMutant_PlayMotion7Step` | Plays animation 7 (with its body able to hurt) at the shared speed, then takes the next move of its pattern (in action 1) or chooses its next action |
+| `GMutant_PlayMotion6Step` | Plays animation 6 at the shared speed, then chooses its next action |
+| `GMutant_Dead` | Action 4, dead: nothing can hit it, its body does not hurt, players' aim and partners skip it; it runs the step it is in, and once every second it tells the ... |
+| `GMutant_NextStaggerMotion` | While a hit is waiting to be shown (unkD2C) and it plays one of its two reaction animations, show the hit and start the next of eight reaction animations for ... |
+| `GMutant_StepPatternCursor` | Moves the G mutant's pattern on a move |
+| `GMutant_LookBehind` | Looks behind the G mutant for a player: it turns its heading half round for the test, looks at the four players in turn (a view 0x5550 wide, about 120 degrees, ... |
+| `GMutant_GetKeepChanceFromHealth` | The chance, in percent, that a pattern keeps move 5 or 6, from the G mutant's share of health left: its health is counted down through the three rows of ... |
+| `GMutant_IsInStaggerMotion` | Tells whether the G mutant plays one of its two reaction animations (D_006DF5F0 and D_006DF5F6) |
 
 ### [g_mutant_f1.c](g_mutant_f1.c)
 
@@ -46,14 +46,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `GMutant_MoveStep5` | Action 1, step 5: goes on moving until GMutant_GetStaggerBlendFrames says it may change motion, then plays motion 8, blended over the frames it gives |
-| `GMutant_AttackStrike` | Action 2, step 1: plays motion 8, then picks the next action |
-| `GMutant_Hurt` | Action 3, hurt: marks its set as hit, remembers the attacker and runs the step from the table |
-| `GMutant_FollowStep2` | Action 5, step 2: goes on walking until GMutant_GetStaggerBlendFrames says it may change motion, then plays motion 8, blended over the frames it gives |
-| `GMutant_MoveByMotionStep` | Moves the G-Mutant by what its motion moves it this frame, turned and scaled as it is |
-| `GMutant_SendAction` | In an online session, tells the other players about the G-Mutant's new action |
-| `GMutant_GlideTestReturnsZero` | Returns 0: the test that would let the G-Mutant glide to its stored pose never says yes |
-| `GMutant_StartGlide` | Starts action 6, the glide to the stored pose |
+| `Identity_F32` | Hands back the number it is given |
+| `GMutant_MoveStep5` | Action 1, step 5: the G mutant strikes while it walks |
+| `GMutant_AttackStrike` | Action 2, step 1: the G mutant strikes at its target (animation 8, its body able to hurt), then takes the next move of its pattern or chooses its next action |
+| `GMutant_Hurt` | Action 3, hurt: its body does not hurt, its enemy set is marked as hurt (bit 0x10 of `dead`), the attacker is kept in gGMutantAttacker, and the step it is in ... |
+| `GMutant_FollowStep2` | Action 5, step 2: as GMutant_MoveStep5, while it follows its target: it chases along its route until it may change animation, then strikes (animation 8) |
+| `Enemy_MoveByMotion` | Moves an enemy by what its animation moves it this frame (rootMove), turned the way it faces and stretched by its size (unless move flag 8 says to keep the ... |
+| `GMutant_SendAction` | Online, sends the change the G mutant noted this frame (tellOthers) to the other players' machines |
+| `GMutant_GlideTestReturnsZero` | The test that would let the G mutant glide to a place another machine sent |
+| `GMutant_StartGlide` | Starts action 6, the glide to the place another machine sent |
 
 ### [g_mutant_f2.c](g_mutant_f2.c)
 
@@ -61,25 +62,26 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `GMutant_MoveStep5` | Action 1, step 5: goes on moving until GMutant_GetStaggerBlendFrames says it may change motion, then plays motion 8, blended over the frames it gives |
-| `GMutant_AttackStrike` | Action 2, step 1: plays motion 8, then picks the next action |
-| `GMutant_Hurt` | Action 3, hurt: marks its set as hit, remembers the attacker and runs the step from the table |
-| `GMutant_Stagger` | Action 3, step 4: is held back by a hit: plays one of eight motions, taken in turn from the table for the side it was hit on, until the wait is over, then ... |
-| `GMutant_FollowTarget` | Action 5, following: sets where it walks to and runs the step: straight at its target, or to the next route point toward it while the target is hidden (a new ... |
-| `GMutant_FollowStep2` | Action 5, step 2: goes on walking until GMutant_GetStaggerBlendFrames says it may change motion, then plays motion 8, blended over the frames it gives |
-| `GMutant_MoveByMotionStep` | Moves the G-Mutant by what its motion moves it this frame, turned and scaled as it is |
-| `GMutant_SendAction` | In an online session, tells the other players about the G-Mutant's new action |
-| `GMutant_CanGlideToSentPose` | Measures the vector from the G-Mutant to the stored point and the heading difference, and says whether it should glide there: yes when the point is less than ... |
-| `GMutant_GlideTestReturnsZero` | Returns 0: the test that would let the G-Mutant glide to its stored pose never says yes |
-| `GMutant_StartGlide` | Starts action 6, the glide to the stored pose |
+| `Identity_F32` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `GMutant_MoveStep5` | Action 1, step 5: the G mutant strikes while it walks |
+| `GMutant_AttackStrike` | Action 2, step 1: the G mutant strikes at its target (animation 8, its body able to hurt), then takes the next move of its pattern or chooses its next action |
+| `GMutant_Hurt` | Action 3, hurt: its body does not hurt, its enemy set is marked as hurt (bit 0x10 of `dead`), the attacker is kept in gGMutantAttacker, and the step it is in ... |
+| `GMutant_Stagger` | Action 3, step 4: the G mutant is held back by hits |
+| `GMutant_FollowTarget` | Action 5, following: where it walks to, then the step it is in |
+| `GMutant_FollowStep2` | Action 5, step 2: as GMutant_MoveStep5, while it follows its target: it chases along its route until it may change animation, then strikes (animation 8) |
+| `Enemy_MoveByMotion` | Moves an enemy by what its animation moves it this frame (rootMove), turned the way it faces and stretched by its size (unless move flag 8 says to keep the ... |
+| `GMutant_SendAction` | Online, sends the change the G mutant noted this frame (tellOthers) to the other players' machines |
+| `GMutant_CanGlideToSentPose` | Tells whether the G mutant should glide to the place another machine sent: yes when the place is less than 500 units away (the byte at 0xCCA notes whether it ... |
+| `GMutant_GlideTestReturnsZero` | The test that would let the G mutant glide to a place another machine sent |
+| `GMutant_StartGlide` | Starts action 6, the glide to the place another machine sent |
 
 ### [g_mutant_choose_next.c](g_mutant_choose_next.c)
 
 | Function | What it does |
 |---|---|
-| `GMutant_ChooseNext` | Picks the next action, with its shadow and drawing values back to normal: action 5 when its follow timer is set, else action 1 with nothing remembered about ... |
-| `GMutant_SyncSecondTrack` | Brings the second motion layer over to the motion of the first |
-| `GMutant_CanAct` | Tells whether it may act: no news for the other players waits to be sent and, online, this machine runs its room |
+| `GMutant_ChooseNext` | The G mutant chooses its next action |
+| `GMutant_SyncSecondTrack` | Keeps the G mutant's second animation layer on the same animation as the first |
+| `GMutant_CanAct` | Tells whether this machine may move the G mutant now: nothing waits to be sent to the other players' machines, and, online, this machine runs the room it is in |
 
 ### [g_mutant_hit_effect_f2.c](g_mutant_hit_effect_f2.c)
 
@@ -87,7 +89,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `GMutant_RunHitEffect` | The G-Mutant, File 2: its own version of the function that runs the effect of the hit it took and resets the record the attacker keeps for the hit (File 1's ... |
+| `GMutant_RunHitEffect` | Runs the effect of the hit the G mutant took (blood, sparks and the like, from the list of hit effects; 0x1D is its enemy type, 29), then clears a counter the ... |
 
 ### [g_mutant_hurt_and_glide_f1.c](g_mutant_hurt_and_glide_f1.c)
 
@@ -95,10 +97,11 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `GMutant_Flinch` | Action 3, step 0: flinches from a hit with one of eight motions, taken in turn from the table for the side it was hit on, then picks the next action |
-| `GMutant_HurtHard` | Action 3, step 1: a harder hit: plays motion 0xF or 0x10, by the side it was hit on, then picks the next action |
-| `GMutant_StartFollowPattern` | Starts action 5 at the next step of its pattern (a new random pattern after the 0xFF that ends one), with a random wait and the next route point in the ... |
-| `GMutant_GlideToSentPose` | Action 6: glides over 20 frames to the pose that was stored for it (motion 3 from far away, else motion 2), then goes back to what it was doing |
+| `Identity_S16` | Hands back the number it is given |
+| `GMutant_Flinch` | Action 3, step 0: the G mutant flinches from a hit with one of eight animations, taken in turn from the list for the side it was hit on, then chooses its next ... |
+| `GMutant_HurtHard` | Action 3, step 1: a harder hit |
+| `GMutant_StartFollowPattern` | Starts action 5, following its target, at the next move of its follow pattern (D_006E0730) |
+| `GMutant_GlideToSentPose` | Action 6: the G mutant glides for 20 frames to the place and heading another player's machine sent (animation 3 when it is far, else animation 2), then goes ... |
 
 ### [g_mutant_hurt_and_glide_f2.c](g_mutant_hurt_and_glide_f2.c)
 
@@ -106,21 +109,22 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `GMutant_Flinch` | Action 3, step 0: flinches from a hit with one of eight motions, taken in turn from the table for the side it was hit on, then picks the next action |
-| `GMutant_HurtHard` | Action 3, step 1: a harder hit: plays motion 0xF or 0x10, by the side it was hit on, then picks the next action |
-| `GMutant_DieBySide` | Action 4, all steps but 1: dies |
-| `GMutant_Die` | Action 4, step 1: dies as in GMutant_DieBySide, with motion 0x13 |
-| `GMutant_StartFollowPattern` | Starts action 5 at the next step of its pattern (a new random pattern after the 0xFF that ends one), with a random wait and the next route point in the ... |
-| `GMutant_GlideToSentPose` | Action 6: glides over 20 frames to the pose that was stored for it (motion 3 from far away, else motion 2), then goes back to what it was doing |
+| `Identity_S16` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `GMutant_Flinch` | Action 3, step 0: the G mutant flinches from a hit with one of eight animations, taken in turn from the list for the side it was hit on, then chooses its next ... |
+| `GMutant_HurtHard` | Action 3, step 1: a harder hit |
+| `GMutant_DieBySide` | Action 4, every step but 1: the G mutant dies |
+| `GMutant_Die` | Action 4, step 1: the G mutant dies |
+| `GMutant_StartFollowPattern` | Starts action 5, following its target, at the next move of its follow pattern (D_006E0730) |
+| `GMutant_GlideToSentPose` | Action 6: the G mutant glides for 20 frames to the place and heading another player's machine sent (animation 3 when it is far, else animation 2), then goes ... |
 
 ### [g_mutant_pattern_choice.c](g_mutant_pattern_choice.c)
 
 | Function | What it does |
 |---|---|
-| `GMutant_SetMotion` | Starts a motion with the motion banks of one variation on its layers |
-| `GMutant_RunHitEffect` | Runs the effect of the hit it took and resets the record the attacker keeps for the hit |
-| `GMutant_StartNextPatternStep` | Starts the next pattern step with a random wait and a route node ahead |
-| `GMutant_IsInDeathRouteStep` | Tells whether it is in step 2 at phase 2 or 3, or in step 4 at phase 0 or 1 |
+| `GMutant_SetMotion` | Start one of the G mutant's animations: each of its animation layers is first set to the animation set its variation uses (D_006E0690), then the animation ... |
+| `GMutant_RunHitEffect` | Runs the effect of the hit the G mutant took (from the list of hit effects; 0x1D is its enemy type, 29), calls effect_family_noop (which does nothing), and ... |
+| `GMutant_StartNextPatternStep` | The G mutant takes the next move of its pattern (D_006E0710: each row lists moves such as stand and walk) |
+| `GMutant_IsInDeathRouteStep` | Tells whether the G mutant is in step 2 at piece 2 or 3, or in step 4 at piece 0 or 1 |
 
 ### [g_mutant_set_motion_f2.c](g_mutant_set_motion_f2.c)
 
@@ -128,7 +132,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `GMutant_SetMotion` | Starts a motion with the motion banks of one variation on its layers, or only plays it on if it is playing already |
+| `GMutant_SetMotion` | Start one of the G mutant's animations |
 
 ### [g_mutant_stagger_and_follow_f1.c](g_mutant_stagger_and_follow_f1.c)
 
@@ -136,16 +140,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `GMutant_Stagger` | Action 3, step 4: is held back by a hit: plays one of eight motions, taken in turn from the table for the side it was hit on, until the wait is over, then ... |
-| `GMutant_Die` | Action 4, step 1: dies as in GMutant_DieBySide, with motion 0x13 |
-| `GMutant_FollowTarget` | Action 5, following: sets where it walks to and runs the step: straight at its target, or to the next route point toward it while the target is hidden (a new ... |
-| `GMutant_CanGlideToSentPose` | Measures the vector from the G-Mutant to the stored point and the heading difference, and says whether it should glide there: yes when the point is less than ... |
+| `GMutant_Stagger` | Action 3, step 4: the G mutant is held back by hits |
+| `GMutant_Die` | Action 4, step 1: the G mutant dies |
+| `GMutant_FollowTarget` | Action 5, following: where it walks to, then the step it is in |
+| `GMutant_CanGlideToSentPose` | Tells whether the G mutant should glide to the place another machine sent: yes when the place is less than 500 units away (the byte at 0xCCA notes whether it ... |
 
 ### [g_mutant_swell_joints.c](g_mutant_swell_joints.c)
 
 | Function | What it does |
 |---|---|
-| `GMutant_SwellJoint` | Moves joint no's swelling on by a frame and scales its bone: it waits, takes the first key of its three tracks, then goes from key to key and round again |
+| `GMutant_SwellJoint` | Moves one joint's swelling on by a frame and stretches its bone to match |
 
 ### [hit_shapes.c](hit_shapes.c)
 
@@ -167,13 +171,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `GMutant_Init` | Initializes a G-Mutant instance: picks an active player target, builds its initial matrix and collision capsules, clears its work buffers, and starts action 4 ... |
-| `GMutant_HeavyHitSequence` | Plays the heavy-hit motion sequence from D_006E0650 or D_006E065E (by hit side) until sentinel 0x7FFF, clearing accumulated stun on recovery |
-| `GMutant_WalkAlongRoute` | Walks along its route nodes, advancing to the next node within 40 units and turning toward its current waypoint until the pattern timer expires |
-| `GMutant_ChaseAlongRoute` | Follows its target along route waypoints, pivoting in place with motion 4 or 5 when the waypoint lies outside its forward cone and switching to action 2 when ... |
-| `GMutant_StaggerSequence` | Steps through the stagger motion pairs in D_006E0670 until sentinel 0x7FFF, holding on step 2 for a difficulty-scaled timer before resuming |
-| `GMutant_TakeHit` | Applies an incoming hit: determines the hit side, doubles weak-point damage, updates enemy set health, and selects death (action 4), flinch/stagger (action 3), ... |
-| `GMutant_RunPendingCues` | Services pending cue bits in cueMask: bit 0 spawns room-local pose work, bit 1 starts the next reaction motion from D_0023ACD8 or D_0023ACE0, and bit 2 ... |
+| `GMutant_Init` | Action 0: set up the G mutant as it is placed in the room |
+| `GMutant_HeavyHitSequence` | Action 3, steps 2 and 6: a heavy hit |
+| `GMutant_WalkAlongRoute` | Action 1, steps 1 and 2: the G mutant moves (animation 2 in step 1, animation 3 in step 2) from route point to route point towards its goal, turning towards ... |
+| `GMutant_ChaseAlongRoute` | Action 5, steps 0 and 1: the G mutant follows its target from route point to route point |
+| `GMutant_StaggerSequence` | Action 3, step 3: the G mutant staggers |
+| `GMutant_TakeHit` | The G mutant takes a hit |
+| `GMutant_RunPendingCues` | Runs the G mutant's waiting hit cues, one mark of cueMask each: 1  a silent shot from bone 59 of its body (kind 6 in File 1, 2 in File 2), and a short burst; 2 ... |
 
 ### [step_tables_f1.c](step_tables_f1.c)
 

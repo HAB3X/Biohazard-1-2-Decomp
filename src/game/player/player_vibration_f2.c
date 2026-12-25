@@ -1,7 +1,11 @@
 // cc: mwcps2-3.0.3-020716 -O3 -str readonly
 /* FILE 2 ONLY | game > player > player_vibration_f2.c */
-/* GAME.BIN (File 2): functions whose switch jump tables use `addi` (the trapping add), so this unit builds with
-   mwcps2-3.0.3-020716 like the other addi units. */
+/* Shaking this player's controller when something happens to the character. The file builds with the older compiler
+   mwcps2-3.0.3-020716, whose switch tables use `addi` (an add that stops the program on overflow), as the original
+   does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -12,10 +16,19 @@
 s32 is_locally_controlled_actor(ActorD *a);
 s32 Char_GetHeldWeaponKind(ActorD *a);
 
-/* Starts a controller vibration pattern for the local player by selector: 3 by the actor's value at 0x138 (0xC9 and
-   0x2BC thresholds), 4 and 6 to 8 fixed patterns, 5 from the held weapon's row.
-   File 2 only. */
-/* match: the three-way pattern is one ternary chain feeding a single call, as the original does. */
+/* Shakes the controller (pad 0) when the character is this machine's own player, by what happened (selector):
+     3     a hit: shake 1 for damage under 201, 2 under 700, else 3
+     4     shake 4
+     5     the held weapon's shake, from its row of D_00726F98 (0: none)
+     6-8   shakes 1, 2 and 3
+   Runs when the character is hurt (Char_TakeHitByKind, Char_TakePendingHit), bleeds or is poisoned
+   (Char_UpdateBleedPoison), mashes or breaks free in a hold, takes a health item's effect, is hit by a door, and in
+   Char_StepStyleShotF2; you feel the controller shake. In: a, the character; selector, as above. Out: nothing.
+   Name: worked out from what it does.
+   Code note (match): the three-way choice for selector 3 is one chain of ?: feeding one call, as the original does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Player_StartVibration(ActorD *a, s32 selector) {
     u8 pattern;
     s32 weapon;

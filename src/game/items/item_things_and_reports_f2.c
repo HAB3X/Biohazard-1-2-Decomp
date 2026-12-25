@@ -124,7 +124,7 @@ void ItemScreen_SetUpItemModel(ItemObj *p, ItemOfSlot *it, s32 kind) {
     Mat_ScaleAll(p->mat, scale);
     flmatRotXZY33(p->mat, D_002491B4 * (f32)(s32)(u16)rx / 65536.0f, 0.0f, D_002491B4 * (f32)(s32)(u16)rz / 65536.0f);
     flmatInit(&turn);
-    flmatRotY33(&turn, D_002491B4 * (f32)(s32)gUiScreen->unk6 / 65536.0f);
+    flmatRotY33(&turn, D_002491B4 * (f32)(s32)gUiScreen->itemSpin / 65536.0f);
     flmatMul33_2(p->mat, &turn);
     p->pos[0] = D_0024920C;
     p->pos[1] = -27.0f + y;
@@ -133,29 +133,4 @@ void ItemScreen_SetUpItemModel(ItemObj *p, ItemOfSlot *it, s32 kind) {
     p->rot[1] = 0;
     p->rot[0] = 0;
     p->scale[0] = p->scale[1] = p->scale[2] = 1.0f;
-}
-
-/* Counts an item given or taken for the end screen, by the machine that runs the character, and notes who gave it.
-   File 2 only. */
-void Item_ReportTransferF2(ActorF2 *o, s32 from, s32 slot) {
-    s32 n;
-
-    if (from != 0) {
-        n = (u8)from;
-        if (gPlayers[n - 1].status & 0x3F0) {
-            return;
-        }
-        if (is_locally_controlled_actor(o) == 1) {
-            gItemsGivenCount[0]++;
-            Log_EventRecordWithValues(0xB, gRoomItemId[(u8)slot].id,
-                                      ((gPlayers[n - 1].character & 0xF) << 12) | (gPlayers[n - 1].npcModel & 0xFFF));
-        }
-        if (is_locally_controlled_actor(&gPlayers[n - 1]) == 1) {
-            gItemsTakenCount[0]++;
-            Log_EventRecordWithValues(0xA, gRoomItemId[(u8)slot].id,
-                                      (u16)(((o->set & 0xF) << 12) | (((DrawObjFull *)o)->npcModel & 0xFFF)));
-        }
-    } else if (is_locally_controlled_actor(o) == 1) {
-        Log_EventRecordWithValues(0x20, gRoomItemId[(u8)slot].id, 0);
-    }
 }

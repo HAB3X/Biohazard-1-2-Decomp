@@ -1,18 +1,13 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* BOTH GAMES | libraries > sony > libusbkb > usbkb_5.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/usbkb/usbkb_5.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here. The record and the request numbers are in
+   include/sdk/libusbkb.h.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
-#define D_0048AB18 semaid_rpc
-#define D_004F5780 USBKB
-#define D_004F5820 cdUsbKeybd
-
-extern int D_0048AB18;
-
-extern char D_004F5820[];
+#include "sdk/libusbkb.h"
 
 extern void WaitSema(int);
 
@@ -20,24 +15,25 @@ extern void SignalSema(int);
 
 extern int SetResult(void);
 
-extern int sceSifCheckStatRpc(void *);
-
-/* Collects the answer to the question last sent to the keyboard driver. In: `mode`, 0 to wait for it, 1 to check
-   without waiting; `out`, where to put the result of the request. Out: 0 when the answer was collected, 1 when it is
-   not in yet, -1 when the library is not started, -11 for a bad mode.
+/* Collects the answer to the request last sent to the keyboard driver. The game's keyboard set-up and reading call it
+   after each request. In: `mode`, 0 to wait for the answer, 1 to check without waiting; `out`, where to put the
+   request's result (SetResult copies the answer and gives it). Out: 0 when the answer was collected, 1 when it is not
+   in yet, -1 when the library is not started, -11 for a bad mode. Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_5.c sceUsbKbSync
 int sceUsbKbSync(int mode, int *out)  {
-    if (D_0048AB18 == -1) return -1;
+    if (semaid_rpc == -1) return -1;
     switch (mode) {
+    /* Waiting form: the lock is free once the answer has arrived; take it, copy the answer, free it again. */
     case 0:
-        WaitSema(D_0048AB18);
+        WaitSema(semaid_rpc);
         *out = SetResult();
-        SignalSema(D_0048AB18);
+        SignalSema(semaid_rpc);
         return 0;
+    /* Checking form: 0 from sceSifCheckStatRpc says the request is no longer out. */
     case 1:
-        if (sceSifCheckStatRpc(D_004F5820) == 0) {
+        if (sceSifCheckStatRpc(&cdUsbKeybd.rpcd) == 0) {
             *out = SetResult();
             return 0;
         }
@@ -46,77 +42,60 @@ int sceUsbKbSync(int mode, int *out)  {
     return -11;
 }
 
-#include "libgcc/types_7.h"
-
 void iSignalSema(int);
 
-/* Runs when the keyboard driver on the IOP has answered. It frees the library's lock so the answer can be collected
-   and the next question sent.
+/* Runs when the keyboard driver has answered (the library hands it to sceSifCallRpc). Frees the library's lock, so the
+   answer can be collected and the next request sent. Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_5.c rpccall_end
 void rpccall_end(void)  {
-    iSignalSema(D_0048AB18);
+    iSignalSema(semaid_rpc);
 }
 
-typedef int (*Fn223410)(void);
+typedef int (*UsbKbAnswerStep)(void);
 
-/* One keyboard's key repeat state, counted up once per vertical blank while a key is held. */
-typedef struct {
-    int state;
-    int count;
-    int unk8;
-    int unkC;
-} KbdRepeat;
-
-typedef struct {
-    char unk0[0x10];
-    KbdRepeat repeat;
-    char unk20[0x18];
-} KbdDevice;
-
-typedef struct {
-    int device_count;
-    KbdDevice *devices;
-    char pad[0x88];
-    int mode;
-    int f94;
-    int f98;
-} G223410;
-
-extern G223410 D_004F5780;
-
+/* The answer-copying steps, one per request number (1 GetInfo, 2 Read, 3 GetLocation, 4 SetLEDStatus, 5 SetLEDMode);
+   entry 0 is not used. Name: from Syphon Filter's decomp (Monster Hunter's list has RESULT_FUNC at the same place). */
 extern void * const dat_0048AB00[6];
 
-/* Finishes the request that was last sent: it runs the step that copies that kind of answer to where the game asked
-   for it, then marks the library as having no request open. Out: the step's result, 0 when there was no request.
+/* Finishes the request that was last sent: runs the step that copies that kind of answer to where the game asked for
+   it, then marks the library as having no request out. sceUsbKbSync calls it. Out: the step's result; 0 when there
+   was no request. Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_5.c SetResult
 int SetResult(void)  {
     int r = 0;
-    int m = D_004F5780.mode;
-    if (m >= 1 && m <= 5) r = ((Fn223410*)dat_0048AB00)[m]();
-    D_004F5780.mode = 0;
-    D_004F5780.f98 = 0;
+    int m = USBKB.cmd;
+    /* Requests 1 to 5 have a step; request 6 (sceUsbKbClearRbuf) has none. */
+    if (m >= USBKB_REQ_GET_INFO && m <= USBKB_REQ_SET_LED_MODE) r = ((UsbKbAnswerStep *)dat_0048AB00)[m]();
+    /* No request out, and no place for an answer. */
+    USBKB.cmd = 0;
+    USBKB.result = 0;
     return r;
 }
 
-/* The vertical blank interrupt: advances the repeat counter of every keyboard that is repeating a key.
+/* Runs each time the TV finishes a picture (60 times a second; sceUsbKbInit sets it up). Moves on the key-repeat timer
+   of every keyboard that has a key held and repeat switched on. Out: 0. Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_5.c vblank_e_handler
 int vblank_e_handler(void) {
     int i;
 
-    for (i = 0; i < D_004F5780.device_count; i++) {
-        KbdRepeat *repeat = &D_004F5780.devices[i].repeat;
+    for (i = 0; i < USBKB.max; i++) {
+        UsbKbRepeat *repeat = &USBKB.dev[i].repeat;
 
-        if (repeat->unk8 > 0 && repeat->unkC > 0 && repeat->state != 0 && repeat->state >= 0 && repeat->state < 3) {
-            repeat->count++;
+        /* Count one TV picture when a delay and an interval are set and a key is waiting (1) or repeating (2). */
+        if (repeat->delay > 0 && repeat->interval > 0 && repeat->state != 0 && repeat->state >= 0 && repeat->state < 3) {
+            repeat->timer++;
         }
     }
-    __asm__ __volatile__("sync"); /* match: end of an interrupt handler */
+    /* match: end of an interrupt handler. In plain words: this runs as an interruption (a short job the hardware
+       starts at each new picture), so it lets every memory write finish ("sync") and lets interruptions in again
+       ("ei") before it returns. */
+    __asm__ __volatile__("sync");
     __asm__ __volatile__("ei");
     return 0;
 }

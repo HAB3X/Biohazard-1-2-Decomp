@@ -1,13 +1,11 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > newlib > libc_124058.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libc/libc_124058.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define D_00489738 _impure_ptr
 #define Newlib_Smakebuf __smakebuf
 #define Newlib_Sseek __sseek
 
@@ -26,7 +24,7 @@ typedef struct {
 
 extern struct stat { int st_dev; unsigned int st_mode; int a, b; long st_size; char rest[0x50]; };
 
-extern struct _reent *D_00489738;
+extern struct _reent *_impure_ptr;
 
 extern void __sinit(struct _reent *);
 
@@ -43,12 +41,23 @@ extern int __srefill(FILE *);
 extern fpos_t Newlib_Sseek(void *, fpos_t, int);
 
 #define POS_ERR (-(fpos_t)1)
-#define CHECK_INIT(fp) do { if ((fp)->_data == 0) (fp)->_data = D_00489738; if (!(fp)->_data->__sdidinit) __sinit((fp)->_data); } while (0)
+#define CHECK_INIT(fp) do { if ((fp)->_data == 0) (fp)->_data = _impure_ptr; if (!(fp)->_data->__sdidinit) __sinit((fp)->_data); } while (0)
 #define HASUB(fp) ((fp)->_ub._base != 0)
 #define FREEUB(fp) { if ((fp)->_ub._base != (fp)->_ubuf) _free_r(fp->_data, (char *)(fp)->_ub._base); (fp)->_ub._base = 0; }
 
-/* Moves the read/write position in a file (the C library's fseek), keeping what is already read into memory when the
-   new position lies inside it.
+/* Moves the read/write position in a file (the C library's fseek). When the new position lies inside what is already
+   read into memory, only the pointers move and nothing is read from the disc. In: `fp`, the file; `offset`; `whence`,
+   what the offset counts from: 0 the start, 1 the present position, 2 the end. Out: 0, or -1 on failure.
+   Step map: 1 checks; 2 turn "from here" into "from the start"; 3 can the quick way be used; 4 where is the target; 5
+   is it inside the read-ahead; 6 otherwise move to the start of the 1,024-byte block that holds it and read on; 7
+   the plain way.
+   The file record's marks (newlib's names): 0x4 reading, 0x8 writing, 0x10 both, 0x2 no holding memory, 0x20 end of
+   file reached, 0x100 always add at the end, 0x400 the quick way checked and allowed, 0x800 the quick way not
+   allowed, 0x1000 the position is known, 0x2000 the holding memory was changed by the program. In a file's details,
+   0170000 picks out the kind of file and 0100000 is an ordinary file. Error 29: the file cannot move; 22: bad value.
+   "Read-ahead": the part of the file already read into memory.
+   Name: from Syphon Filter's decomp; the C library's name is fseek. The online code's security library (SSL) moves
+   within its files with it.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_124058.c Libc_Fseek
@@ -60,6 +69,7 @@ int Libc_Fseek(register FILE *fp, long offset, int whence)  {
     struct stat st;
     int havepos;
 
+    /* Step 1. A file being added to has its pending writes sent first. A file that cannot seek gives error 29. */
     CHECK_INIT(fp);
     ptr = fp->_data;
     if (fp->_flags & 0x100 && fp->_flags & 0x8)
@@ -68,6 +78,8 @@ int Libc_Fseek(register FILE *fp, long offset, int whence)  {
         ptr->_errno = 29;
         return -1;
     }
+    /* Step 2. An offset from the present position is turned into one from the start. The true position allows for what
+       is read ahead or waiting to be written. */
     switch (whence) {
     case 1:
         fflush(fp);
@@ -97,6 +109,8 @@ int Libc_Fseek(register FILE *fp, long offset, int whence)  {
         return -1;
     }
 
+    /* Step 3. The quick way needs holding memory, a file open for reading only, and an ordinary disc file. Otherwise
+       use the plain way. */
     if (fp->_bf._base == 0)
         Newlib_Smakebuf(fp);
     if (fp->_flags & (0x8 | 0x10 | 0x2 | 0x800))
@@ -113,6 +127,7 @@ int Libc_Fseek(register FILE *fp, long offset, int whence)  {
         fp->_flags |= 0x400;
     }
 
+    /* Step 4. The target position, counted from the start; from the end needs the file's size. */
     if (whence == 0)
         target = offset;
     else {
@@ -121,6 +136,7 @@ int Libc_Fseek(register FILE *fp, long offset, int whence)  {
         target = st.st_size + offset;
     }
 
+    /* Step 5. Work out which stretch of the file the read-ahead holds. */
     if (!havepos) {
         if (fp->_flags & 0x1000)
             curoff = fp->_offset;
@@ -145,6 +161,7 @@ int Libc_Fseek(register FILE *fp, long offset, int whence)  {
         n += fp->_r;
     }
 
+    /* The target is inside it: move the pointers and finish. */
     if ((fp->_flags & 0x2000) == 0 &&
         target >= curoff && target < curoff + n) {
         register int o = target - curoff;
@@ -157,6 +174,8 @@ int Libc_Fseek(register FILE *fp, long offset, int whence)  {
         return 0;
     }
 
+    /* Step 6. Seek to the start of the 1,024-byte block that holds the target, read that block, and step forward to
+       the target. */
     curoff = target & ~(fp->_blksize - 1);
     if ((*seekfn)(fp->_cookie, curoff, 0) == POS_ERR)
         goto dumb;
@@ -173,6 +192,7 @@ int Libc_Fseek(register FILE *fp, long offset, int whence)  {
     }
     return 0;
 
+/* Step 7. The plain way: send pending writes, ask the system to seek, and empty the read-ahead. */
 dumb:
     if (fflush(fp) || (*seekfn)(fp->_cookie, offset, whence) == POS_ERR)
         return -1;

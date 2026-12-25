@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    OBJ_dup: a heap copy of a dynamic object with its names and encoding; a static object is returned as it is.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB89C8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -20,6 +21,10 @@ extern size_t strlen_call(const char *);
 
 extern ASN1_OBJECT *ASN1_OBJECT_new(void);
 
+/* Makes a full copy of a method-name record; a built-in one is given back as it is. Out: the copy, or nothing with
+   an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB89C8.c func_00BB89C8
 ASN1_OBJECT *OBJ_dup(ASN1_OBJECT *o) {
     ASN1_OBJECT *r;

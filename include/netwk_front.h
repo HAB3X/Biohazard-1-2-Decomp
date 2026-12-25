@@ -96,7 +96,7 @@ typedef struct NetFrontWork {
 #endif
     s8 unk546;                      /* 0x546 */
     u8 unk547[0x5C8 - 0x547];
-    u8 unk5C8[0x8D0 - 0x5C8 + BY_GAME(0, 0xC)]; /* 0x5C8 */
+    u8 serverMessage[0x8D0 - 0x5C8 + BY_GAME(0, 0xC)]; /* 0x5C8: the server's last message (gNetFrontServerMessage) */
     u8 unk8D0[0x20];                /* 0x8D0 */
     u8 unk8F0[0x910 - 0x8F0];
     u8 chatRowFlag[0x10];           /* 0x910: per chat row shown, its log entry's unkE80 (D_0062EB40: the row's button
@@ -134,15 +134,19 @@ typedef struct NetFrontWork {
     u8 unk981;                      /* 0x981: a message is waiting */
     s8 unk982;                      /* 0x982: frames it shows, counted up to 0 */
     u8 unk983[0xF0A - 0x983 + NETFRONT_US(BY_GAME(0x50, 0x70))];
-    char unkF0A[0xF26 - 0xF0A];     /* 0xF0A */
-    char unkF26[0xFA6 - 0xF26];     /* 0xF26 */
-    u8 unkFA6;                      /* 0xFA6 */
-    u8 unkFA7;                      /* 0xFA7 */
-    u16 unkFA8;                     /* 0xFA8: the three levels of the lobby chosen (LobbyReq_EnterLevels) */
-    u16 unkFAA;                     /* 0xFAA */
-    u16 unkFAC;                     /* 0xFAC */
+    char memberId[0xF26 - 0xF0A];   /* 0xF0A: the member ID the user search typed or picked (8 bytes), then that
+                                       member's saved comment (at 0xF12) */
+    char messageText[0xFA6 - 0xF26]; /* 0xF26: the message the user search sends to that member */
+    s8 lobbyListOpen;               /* 0xFA6: 1 while the lobby list is up, so a screen that returns goes back to it
+                                       (gLobbyListOpen); signed, as the screens that test it read it */
+    u8 requestResult;               /* 0xFA7: a member request's answer (gMemberRequestResult): 0 waiting, 1 failed,
+                                       2 done */
+    u16 foundLevel;                 /* 0xFA8: where the member search found the member: the lobby level, */
+    u16 foundArea;                  /* 0xFAA: the area in it */
+    u16 foundFloor;                 /* 0xFAC: and the floor (0: no floor) (cnLBS_Get_SerchUserPlace) */
     u8 unkFAE;
-    u8 unkFAF;                      /* 0xFAF */
+    u8 foundPlaceKind;              /* 0xFAF: what kind of place the member is in (gMemberFoundPlaceKind); 3 lets
+                                       us follow them */
 } NetFrontWork;
 
 /* One entry of PlazaInfo: what a lobby level's list shows (0x15C bytes). The game copies a room's entry of the

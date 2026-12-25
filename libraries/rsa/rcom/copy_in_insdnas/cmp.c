@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > cmp.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp.c
@@ -14,7 +15,8 @@
 #include "rcom/cmp.h"
 #include "rcom/bsafe.h"
 
-/* Swaps the headers of two CMPInts (the buffers change owner) through a CMPInt temporary.
+/* Swaps two big numbers by swapping their records; the digit memory changes owner and nothing is copied. (CMP is the
+   scrambler library's own big-number code: whole numbers of any length held as 64-bit pieces, lowest first.) Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_SwapContents(CMPInt *a, CMPInt *b)
@@ -33,7 +35,7 @@ int CMP_SwapContents(CMPInt *a, CMPInt *b)
     return 0;
 }
 
-/* Copies src into dst (source first); dst grows as needed and does not shrink.
+/* Copies one big number into another, which grows if it must. Out: 0, or an error when memory runs out.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_Move(CMPInt *src, CMPInt *dst)
@@ -49,8 +51,7 @@ int CMP_Move(CMPInt *src, CMPInt *dst)
     return 0;
 }
 
-/* Compares two magnitudes: 1 if a > b, -1 if a < b, 0 if equal; the length first, then the words
- * from the most significant.
+/* Compares two big numbers. Out: 1 when the first is larger, -1 when smaller, 0 when equal.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_Compare(CMPInt *a, CMPInt *b)
@@ -76,9 +77,8 @@ int CMP_Compare(CMPInt *a, CMPInt *b)
     return -1;
 }
 
-/* dst = a + b: adds the longer operand and the shorter one word by word with the carry; a final
- * carry becomes a new word 1. The first reallocation does not keep the contents, the second one
- * (for the carry word) does.
+/* Adds two big numbers piece by piece, carrying as it goes; a carry out of the top makes the answer one piece
+   longer. Out: 0, or an error when memory runs out.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_Add(CMPInt *a, CMPInt *b, CMPInt *dst)
@@ -149,7 +149,7 @@ int CMP_Add(CMPInt *a, CMPInt *b, CMPInt *dst)
     return 0;
 }
 
-/* x += word, rippling the carry through the higher words and growing by one word past the top.
+/* Adds one 64-bit number to a big number in place, carrying upwards. Out: 0, or an error when memory runs out.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_AddCMPWord(unsigned long word, CMPInt *x)
@@ -178,9 +178,8 @@ int CMP_AddCMPWord(unsigned long word, CMPInt *x)
     return 0;
 }
 
-/* dst = a - b with a >= b (0x109 when a is shorter than b or a borrow is left). The first word is
- * unrolled, then the words of b; the tail of a is copied when there is no borrow, otherwise the
- * borrow is rippled and the length trimmed. Equal lengths go through CMP_RecomputeLength.
+/* Subtracts the second big number from the first, which must not be the smaller. Out: 0; 0x109 when the answer would
+   be negative.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_Subtract(CMPInt *a, CMPInt *b, CMPInt *dst)
@@ -246,7 +245,8 @@ int CMP_Subtract(CMPInt *a, CMPInt *b, CMPInt *dst)
     return 0;
 }
 
-/* Subtracts one word in place, rippling the borrow; 0x109 when it goes past the top.
+/* Subtracts one 64-bit number from a big number in place, borrowing upwards. Out: 0; 0x109 when the answer would be
+   negative.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_SubtractCMPWord(unsigned long word, CMPInt *x)
@@ -293,7 +293,7 @@ int CMP_SubtractCMPWord(unsigned long word, CMPInt *x)
     }
 }
 
-/* Returns the length of x in bits; 0 when it has no words, 1 for the value 0.
+/* Gives a big number's length in bits; 1 for the value 0, and 0 for a number with no pieces at all.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_BitLengthOfCMPInt(CMPInt *x)
@@ -318,7 +318,7 @@ int CMP_BitLengthOfCMPInt(CMPInt *x)
     return 0;
 }
 
-/* Returns bit bitIndex of x in *out; 0 past the top.
+/* Reads one bit of a big number; bits past its top read as 0. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_GetBit(int bitIndex, CMPInt *x, int *out)
@@ -333,7 +333,7 @@ int CMP_GetBit(int bitIndex, CMPInt *x, int *out)
     return 0;
 }
 
-/* Clears bit bitIndex and trims the length; does nothing past the top.
+/* Clears one bit of a big number and trims its length. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_ClearBit(int bitIndex, CMPInt *x)
@@ -348,8 +348,8 @@ int CMP_ClearBit(int bitIndex, CMPInt *x)
     return 0;
 }
 
-/* Sets bit bitIndex, growing the buffer when the word is beyond the length (the counterpart of
- * CMP_ClearBit).
+/* Sets one bit of a big number, making it longer when the bit lies past its top. Out: 0, or an error when memory
+   runs out.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_SetBit(int bitIndex, CMPInt *x)

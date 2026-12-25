@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > x509 > x509_serial_buf.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509_serial_buf.c).
    X509_get_serialNumber_buf: prints a certificate's serial number into a buffer.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -12,6 +13,9 @@
 #include "ssl/crypto/x509/x509_2.h"
 #include "ssl/crypto/objects/objects_2.h"
 
+/* Copies a certificate's serial number into the caller's memory. Out: that memory, or nothing when it does not fit.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_serial_buf.c X509_get_serialNumber_buf
 char *X509_get_serialNumber_buf(x, buf, len)
 X509 *x;

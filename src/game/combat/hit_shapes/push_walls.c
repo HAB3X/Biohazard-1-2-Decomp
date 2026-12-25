@@ -27,7 +27,8 @@ typedef struct {
 
 void push_players_behind_wall(PushWall *wall);
 
-/* match: declared as bytes; as an array of PushWall the store of `on` takes one more instruction */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: declared as bytes; as an
+   array of PushWall the store of `on` takes one more instruction */
 extern u8 gPushWalls[0x40];
 
 /* Turns on a wall of the given kind where actor *obj stands.

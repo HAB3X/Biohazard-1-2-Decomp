@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    i2a_ASN1_INTEGER: prints an integer's bytes as hex, with a backslash line break every 35 bytes.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB5160.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 extern const char *D_00716A00;
 
@@ -22,6 +23,10 @@ const char D_0071C1F8[] = "00";
 
 const char D_0071C200[] = "\\\n";
 
+/* Writes a whole number to a data channel as hexadecimal text, 35 bytes to a line with a backslash at each line
+   break. Out: the number of characters, or -1 on a failed write.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB5160.c func_00BB5160
 int i2a_ASN1_INTEGER(BIO *bp, ASN1_STRING *a) {
     unsigned int i;

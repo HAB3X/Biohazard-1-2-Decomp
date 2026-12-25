@@ -3,19 +3,23 @@
 
 #include "zombie_lie_then_get_up_decls.h"
 
-/* Action 4 (down): lies in its waiting motion; when its enemy set's timer runs out it gets up (action 4, step 3). A
-   zombie with no health left waits until its set is ready to respawn, then comes back with full health.
-   Both games. */
+/* Action 4 (down): lies in its waiting motion; when its enemy set's timer runs out it gets up (action 4 step 3,
+   Zombie_GetUpNoBlend). A zombie with no health left waits until its set is ready to respawn, then comes back with full
+   health.
+   Runs every frame it is in action 4 (Zombie_Downed), step 2.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_LieThenGetUp(Thing *t) {
-    t->enemyFlags |= 0x201;
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->moveFlags = 4;
     if (t->hp <= 0) {
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
     gEnemySets[t->set].dead &= 0xF7;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->posture = 1;
         Enemy_ForgetTargets(t);
         if (t->act[3] != 0) {
@@ -23,7 +27,7 @@ void Zombie_LieThenGetUp(Thing *t) {
         } else {
             Zombie_SetMotion(t, VER(0x33, 0x13), 0);
         }
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         if (t->hp <= 0) {
             t->act[2] = 3;
         }
@@ -34,13 +38,13 @@ void Zombie_LieThenGetUp(Thing *t) {
         }
         if (Enemy_IsRunByThisMachine(t) && t->timer1 < 0) {
             gEnemySets[t->set].dead = 0;
-            Enemy_EnterAction(t, 4, 3);
+            Enemy_EnterAction(t, 4, 3); /* to Zombie_GetUpNoBlend */
         } else {
             if (--t->timer0 < 0) {
                 t->act[2] = 2;
             }
         }
-        Actor_AdvanceMotionTracks(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         return;
     case 2:
         if (t->timer1 >= 0) {
@@ -62,8 +66,8 @@ void Zombie_LieThenGetUp(Thing *t) {
         if (Enemy_IsRunByThisMachine(t)) {
             if (t->timer1 < 0) {
                 gEnemySets[t->set].dead = 0;
-                Enemy_EnterAction(t, 4, 3);
-                Actor_AdvanceMotionTracks(t, 0.0f);
+                Enemy_EnterAction(t, 4, 3); /* to Zombie_GetUpNoBlend */
+                Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
                 break;
             }
         }
@@ -87,7 +91,7 @@ void Zombie_LieThenGetUp(Thing *t) {
                 Enemy_SetEventCode(t, 3);
             }
         }
-        Actor_AdvanceMotionTracks(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 5:
         t->act[2] = 3;

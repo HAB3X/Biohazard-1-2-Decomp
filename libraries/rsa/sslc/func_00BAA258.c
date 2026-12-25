@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BAA258.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    sock_read: receives with sceNetGlueRecv and sets the retry flag for a temporary failure.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BA28D8 BIO_set_retry_read
@@ -12,6 +13,10 @@
 #define func_00C043E8 __sceNetGlueErrnoLoc
 #include "http/bio_io.h"
 
+/* Reads bytes from the network through a channel, and marks "try again" when nothing was ready yet. Out: the number
+   read.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAA258.c func_00BAA258
 int sock_read(BIO *bio, char *buffer, int length) {
     int result = 0;

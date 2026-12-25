@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bio > bss_file.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_file.c).
    SSL-C's BIO_open_file, the file BIO's constructor and the getter listed as BN_get_default_exp_table.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* 03-Dec-1997 rdenny@dc3.com Fix bug preventing use of stdin/stdout with binary data (e.g. asn1parse -inform DER <
    xxx) under Windows */
 
@@ -85,9 +86,9 @@ int MS_CALLBACK file_new();
 
 extern BIO_METHOD D_0071B500;
 
-/* SSL-C: BIO_new_file goes through BIO_open_file, which uses BIO_ctrl command 136.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Opens a named file on a file channel, in the given mode (read, write and so on). Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c BIO_open_file
 int BIO_open_file(bio, filename, mode)
 BIO *bio;
@@ -108,11 +109,17 @@ char *mode;
     return (ret);
 }
 
+/* Gives a ready-made table of the library. (The name is a guess; the code only gives the table's address.)
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c BIO_s_file
 BIO_METHOD *BN_get_default_exp_table() {
     return (&D_0071B500);
 }
 
+/* Sets a new file channel up as not yet open.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c file_new
 int MS_CALLBACK file_new(bi)
 BIO *bi;

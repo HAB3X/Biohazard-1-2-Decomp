@@ -2,7 +2,9 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BB39C0.c */
 /* netdnas: attaches a data string to the newest error. Adapted from SSLeay 0.9.0b, crypto/err/err.c
    (ERR_set_error_data). licence: ssleay (see THIRD_PARTY.md)
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -65,8 +67,13 @@
 
 #include "http/error_state.h"
 
-/* likely: ERR_set_error_data (high; same instructions as nethttp's ERR_set_error_data; name held: already a symbol
-   of the game) */
+/* Attaches an extra text to the newest error in the list. Most likely SSL-C's ERR_set_error_data: SSLeay's function has
+   the same steps.
+   @bug: when the newest error is in place 0, the text goes to the last place while its mark goes to place 0, so the two
+   do not match (SSLeay does the same).
+   Runs during the DNAS check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB39C0.c func_00BB39C0
 void func_006E3E88(char *data, int flags) {
     ERR_STATE *state = func_006E3CB0();

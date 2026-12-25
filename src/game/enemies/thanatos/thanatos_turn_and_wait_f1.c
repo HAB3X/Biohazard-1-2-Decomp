@@ -1,5 +1,11 @@
 /* FILE 1 ONLY | game > enemies > thanatos > thanatos_turn_and_wait_f1.c */
-/* Thanatos Tyrant (type 43). Its actions are listed at the top of thanatos_f1.c. */
+/* Thanatos Tyrant (type 43). Its actions are listed at the top of thanatos_f1.c.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -22,7 +28,9 @@ extern Thing *gThanatosTarget;
 void Vec3_Sub();
 
 /* Action 1, step 1: turns round with motion 7, then waits for a target (action 5).
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Thanatos_TurnAndWaitStep(Thing *t) {
     t->parts[33] |= 1;
     switch (t->act[2]) {
@@ -37,12 +45,12 @@ void Thanatos_TurnAndWaitStep(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = 2 / gFrameStep;
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer0 <= 0) {
             t->act[0] = THANATOS_ACT_WAIT;
             t->act[1] = 0;
@@ -54,10 +62,11 @@ void Thanatos_TurnAndWaitStep(Thing *t) {
     }
 }
 
-/* Starts action 7 (sub-step 0xFF) at the place and heading it has saved (0xD14, 0xD4C). In rooms 0x50 and 0x56 a table
+/* Starts action 7 (piece 0xFF) at the place and heading it has saved (0xD14, 0xD4C). In rooms 0x50 and 0x56 a table
    picks step 0 or 1; elsewhere it is step 0.
-   File 1 only. */
-void dnas2_WorkerThread(Thing *t) {
+   Games: File 1 only.
+   Versions: Japanese. */
+void func_006C0840(Thing *t) {
     t->act[0] = THANATOS_ACT_RUN_TARGET_ACTION;
     t->act[1] = 0;
     t->act[2] = 0xFF;
@@ -83,7 +92,9 @@ void dnas2_WorkerThread(Thing *t) {
 }
 
 /* Whether its route point (goalPos) is the place saved at 0xD14.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 u8 Thanatos_IsRouteSetToSavedPlace(Thing *t) {
     if (FIELD(t, f32, 0xD14) != (t->goalPos)[0]) {
         return 0;
@@ -95,7 +106,9 @@ u8 Thanatos_IsRouteSetToSavedPlace(Thing *t) {
 }
 
 /* Whether its route point (goalPos) is where to stand for the door it is heading for (0xABC).
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 u8 Thanatos_IsRouteSetToDoor(Thing *t) {
     if (t->standPos[0] != (t->goalPos)[0]) {
         return 0;
@@ -107,7 +120,9 @@ u8 Thanatos_IsRouteSetToDoor(Thing *t) {
 }
 
 /* Action 5, waiting: goes for a target as soon as it has one, else runs the function of its current step.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Thanatos_Wait(Thing *t) {
     if (Enemy_PickTarget(t, 0xFA) != 0) {
         Thanatos_PickSpottedAction(t);
@@ -137,7 +152,9 @@ s32 Enemy_FindNextRouteDoorPose(DrawObjFull *o, s8 *edge, s16 *frame, Vec3 *pos)
    room. 0 when
    it is not ours to run, is in room 0x56, knows a player (over 250) or has no door to go to; 1 for the same number (and
    in any room but 0x50), 2 when the door's is higher, 3 when it is lower.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Thanatos_CompareFloorWithDoor(Thing *t) {
     V6C0BE0 *v = (V6C0BE0 *)t;
     s16 i;
@@ -183,7 +200,9 @@ s32 Thanatos_CompareFloorWithDoor(Thing *t) {
 #endif
 
 /* Action 7: runs the function of its current step, or picks another action when it has no target.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Thanatos_RunTargetAction(Thing *t) {
     Thing *target = t->target;
 
@@ -197,7 +216,9 @@ void Thanatos_RunTargetAction(Thing *t) {
 }
 
 /* Which of the four players it would notice within 500 behind it (turned half round for the test), or -1.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s8 Thanatos_FindPlayerBehind(Thing *t) {
     DrawObjFull *p = gPlayers;
 
@@ -215,7 +236,9 @@ s8 Thanatos_FindPlayerBehind(Thing *t) {
 
 /* When the saved action is 1, 5 or 6, works out the way and the turn to the saved place, and whether it is more than
    200 away. Returns 1 when it is less than 500 away.
-   File 1 only. */
+   Name: from a community label, not checked against the game.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 test_actor_6f18a0_cached_target_range(Thing *t) {
     SavedTargetThing *v = (SavedTargetThing *)t;
     f32 d;

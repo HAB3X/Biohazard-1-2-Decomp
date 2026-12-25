@@ -1,20 +1,37 @@
 // cc: mwcps2-3.0b52-030722 -O4 -str readonly
 /* FILE 2 ONLY | game > enemies > targeting > hit_effect_f2.c */
-/* Select the effect for a hit and place it at the point of contact. */
+/* Enemies being hit, File 2: which effect (blood, sparks and so on) shows where the hit landed.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "enemy_hit.h"
 #include "enums/enemy_type.h"
 #include "vu0.h"
 
-/* Shows the effect of a hit on an enemy: builds a matrix facing back along the hit direction (flat), picks the effect
-   from the hit kind, changed for some enemy types by the weapon or how they reacted, and spawns it at the hit point.
-   File 2 only. */
+/* Shows the effect of a hit on an enemy, where the hit landed.
+
+   What the player sees: a spurt or spark at the point of the hit, facing back the way the hit came from.
+   When the game runs it: when an enemy answers a hit of any kind but 0 (through the table gHitEffects).
+   In: t, the enemy; enemyType is not read. Out: nothing.
+
+   Which effect: the hit's kind, changed for some enemies:
+        any enemy but the zombie: kind 9 becomes 3
+        zombie: kind 9 becomes 7; so does kind 3 on a hard hit (strength 2) with hit animation 0
+        giant spider, type 0x12, scissortail: kinds 1 and 3 become 8
+        types 0xC, 0xD, 0x23, 0x33: all but 6, 10 and 13 become 5 (14 for weapons 11 and 15)
+        type 0x21: weapons 12, 13 and 14 give 12
+        Thanatos (when its "def" value is set): all but 6 become 11 (12 for hit animation 4)
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_ShowHitEffect(Thing *t, u8 enemyType) {
     f32 up[4];
     f32 dir[3];
     Mat44 m;
     s32 effect;
 
+    /* A set of directions (matrix) that faces back along the hit, kept level. */
     dir[0] = -1.0f * t->hitDir[0];
     dir[1] = -1.0f * t->hitDir[1];
     dir[2] = -1.0f * t->hitDir[2];
@@ -22,7 +39,8 @@ void Enemy_ShowHitEffect(Thing *t, u8 enemyType) {
     up[0] = 0.0f;
     up[1] = 1.0f;
     up[2] = 0.0f;
-    /* match: the cast keeps the compiler from saving the address of dir[1] across flmatInit. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the cast keeps the
+       compiler from saving the address of dir[1] across flmatInit. */
     ((f32 *)dir)[1] = 0.0f;
     Mat_MakeBasisZAxisZY(&m, dir, up);
 
@@ -67,5 +85,5 @@ void Enemy_ShowHitEffect(Thing *t, u8 enemyType) {
         }
         break;
     }
-    Effect_SpawnContactByKind((s32)t, &m, t->hitPos, effect);
+    Effect_SpawnContactByKind((s32)t, &m, t->hitPos, effect); /* start the effect at the point of the hit */
 }

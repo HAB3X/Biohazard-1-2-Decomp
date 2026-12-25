@@ -1,3 +1,7 @@
+/* Declarations for RSA's secure-connection library (SSL-C, which grew out of SSLeay): the names, record layouts and
+   function lists that the code in libraries/rsa shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* crypto/err/err_locl.h */
 /* SSL-C: helpers of the error queue shared by the err units (static in
  * SSLeay's err.c) */

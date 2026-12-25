@@ -1,3 +1,6 @@
+/* Declarations for the C library: the standard names, record layouts and function lists that C programs share.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* newlib's malloc statistics, as its malloc.h declares them. */
 #ifndef NEWLIB_MALLINFO_H
 #define NEWLIB_MALLINFO_H

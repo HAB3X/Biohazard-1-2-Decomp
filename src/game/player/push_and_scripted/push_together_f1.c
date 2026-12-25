@@ -1,14 +1,18 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 1 ONLY | game > player > push and scripted > push_together_f1.c */
-/* GAME.BIN: pushing a heavy object of the room, alone or several characters together. */
+/* File 1's push of a heavy object in the room (a box or a shelf), alone or with other characters pushing too.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "gamedecl.h"
 #include "grabbed.h"
 #include "push_together_f1.h"
 
-/* How many others push the same object with this character.
-   File 1 only. */
+/* How many other characters push the same object with this one, in the same step.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline u8 count_helpers(DrawObjFull *o) {
     u8 i;
     u8 n = 0;
@@ -24,11 +28,11 @@ static inline u8 count_helpers(DrawObjFull *o) {
     return n;
 }
 
-/* Status bit: leads the push. */
+/* Status bit: this character leads the push (it moves the object; the others follow it). */
 #define PUSH_LEADER 0x4000000
 
-/* Moves the pushed object the way its pusher goes, by the pusher's step.
-   File 1 only. */
+/* Moves the pushed object the way its pusher faces, by the pusher's step this frame. Pushes go only along the room's
+   four main directions (headings 0, 0x4000, 0x8000, 0xC000: a quarter turn each, 0x10000 a full turn). */
 #define MOVE_LOAD(object)                                                   \
     switch ((u16)o->rot[1]) {                                               \
     case 0:                                                                 \
@@ -45,8 +49,7 @@ static inline u8 count_helpers(DrawObjFull *o) {
         break;                                                              \
     }
 
-/* Keeps a helper as far along as the one who leads the push.
-   File 1 only. */
+/* Keeps a helper level with the character who leads the push, along the push's direction. */
 #define KEEP_LEVEL_WITH(lead)                                               \
     switch ((u16)o->rot[1]) {                                               \
     case 0:                                                                 \
@@ -63,17 +66,35 @@ static inline u8 count_helpers(DrawObjFull *o) {
         break;                                                              \
     }
 
-/* Pushes an object of the room, together with whoever pushes it too: more hands push faster. The character with status
-   bit PUSH_LEADER leads: it moves the object with it, 50 units a push; the others keep level with it.
-   File 1 only. */
+/* A character pushes a heavy object in the room, together with whoever pushes it too.
+
+   What the player sees: the character leans into the object and shoves it one step (50 game units); with more
+   hands the animation plays faster (one frame more a frame for each helper). The push sound plays at the object.
+   When the game runs it: once a frame while the character is in this push step (File 1's step table,
+   game_extra_tables_f1.c).
+   In: o, the character; o->pushObject, the object's slot in gRoomObjects. Out: nothing. A change of animation from
+   outside, or the object gone, ends the push: the character stands again.
+
+   Pieces (act[2]):
+     0  start (runs on into 1)
+     1  the leader counts the push on the room's grid, starts the push animation, tells the others and moves the
+        object; a helper starts the same animation at the leader's frame and keeps level with it
+     2  play on: the leader moves the object until 50 game units are covered, then tells the others; a helper follows
+        until the leader's step changes
+     3  done: wait for the next step
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Char_PushTogether(DrawObjFull *o) {
     u8 slot;
     u8 i;
     u8 helpers;
     DrawObjFull *p;
 
+    /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
     o->moveFlags |= 0xD;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
         o->status &= ~PUSH_LEADER;
         stand_again(o, 10.0f);
@@ -87,37 +108,42 @@ void Char_PushTogether(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 8;
-        o->unk_D10 = 1;
+        o->motionKind = 8; /* what others see it doing: number 8 (not named yet) */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_ClearStart(o);
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0.0f;
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;
+        /* runs on into piece 1 */
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         if (o->status & PUSH_LEADER) {
             Grid_CountPush(o->pushObject, o->rot[1]);
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
             Char_StartMotionRef(o, 0.0f, 10.0f, (MotRef *)D_006DC380);
-            Actor_SetTrackRestartMarks(o);
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             o->moveSum[2] = o->rootMove[2];
-            Char_SendUpdate(o, 9);
-            request_bank2_sound_unremapped(gRoomObjects[o->pushObject].pos, 0x1B, Grid_GetParameter5(o->pushObject));
+            Char_SendUpdate(o, 9); /* (online) tell the other players' machines (update kind 9) */
+            request_bank2_sound_unremapped(gRoomObjects[o->pushObject].pos, 0x1B, Grid_GetPushSound(o->pushObject));
             MOVE_LOAD(gRoomObjects[o->pushObject]);
         } else {
             for (i = 0; i < gCharacterCount; i++) {
                 p = &gPlayers[i];
                 if (p->status & PUSH_LEADER) {
                     if (o->pushObject == p->pushObject) {
+                        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
                         or_primary_motion_track_flags_82(o);
                         Char_StartMotionRef(o, *(f32 *)p->motionTracks, 10.0f, (MotRef *)D_006DC380);
-                        Actor_SetTrackRestartMarks(o);
+                        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
                         o->moveSum[2] = p->moveSum[2];
                         KEEP_LEVEL_WITH(p);
                     }
                 }
             }
+            /* The animation must not move it this frame. */
             o->rootMove[0] = 0.0f;
             o->rootMove[1] = 0.0f;
             o->rootMove[2] = 0.0f;
@@ -125,13 +151,13 @@ void Char_PushTogether(DrawObjFull *o) {
         break;
     case 2:
         helpers = count_helpers(o);
-        Actor_AdvanceMotionTracks(o, 1.0f + helpers);
+        Actor_AdvanceMotionTracks(o, 1.0f + helpers); /* move the animation on by one frame */
         if (o->status & PUSH_LEADER) {
             o->moveSum[2] += o->rootMove[2];
             if (o->moveSum[2] >= 50.0f) {
                 o->rootMove[2] -= o->moveSum[2] - 50.0f;
-                o->act[2]++;
-                Char_SendUpdate(o, 9);
+                o->act[2]++; /* on to the next piece */
+                Char_SendUpdate(o, 9); /* (online) tell the other players' machines (update kind 9) */
                 return;
             }
             MOVE_LOAD(gRoomObjects[o->pushObject]);
@@ -141,7 +167,8 @@ void Char_PushTogether(DrawObjFull *o) {
                 if ((p->status & PUSH_LEADER) && o->pushObject == p->pushObject) {
                     KEEP_LEVEL_WITH(p);
                     if (o->act[1] != p->act[1] || o->act[2] != p->act[2]) {
-                        o->act[2]++;
+                        o->act[2]++; /* on to the next piece */
+                        /* The animation must not move it this frame. */
                         o->rootMove[0] = 0.0f;
                         o->rootMove[1] = 0.0f;
                         o->rootMove[2] = 0.0f;
@@ -149,6 +176,7 @@ void Char_PushTogether(DrawObjFull *o) {
                     }
                 }
             }
+            /* The animation must not move it this frame. */
             o->rootMove[0] = 0.0f;
             o->rootMove[1] = 0.0f;
             o->rootMove[2] = 0.0f;

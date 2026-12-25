@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    rsa_sign_ASN1_OCTET_STRING_cb: signs data wrapped as a DER OCTET STRING with the private key.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD56E8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -21,6 +22,9 @@ extern int RSA_private_encrypt(int flen, unsigned char *from, unsigned char *to,
 
 extern int i2d_ASN1_OCTET_STRING(ASN1_STRING *a, unsigned char **pp);
 
+/* Signs a fingerprint with an RSA private key, packed as a plain byte string. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD56E8.c func_00BD56E8
 int rsa_sign_ASN1_OCTET_STRING_cb(int type, unsigned char *m, unsigned int m_len, unsigned char *sigret,
                                   unsigned int *siglen, RSA *rsa) {

@@ -8,85 +8,85 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 ## Files here
 
+### [account_list_marker_f1.c](account_list_marker_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `switch_account_marker` | switch_account_marker: picks the picture for the marker beside the chosen account in the lobby's account lists |
+
 ### [account_page_f2.c](account_page_f2.c)
 
 **File 2 only.**
 
 | Function | What it does |
 |---|---|
-| `AccountPage_Draw` | Draws the account page of the account chosen in the menu: its text, the account's name centred at the top and its two amounts with their labels |
+| `AccountPage_Draw` | AccountPage_Draw: draws the page that shows one of the player's online accounts |
+
+### [account_screens.c](account_screens.c)
+
+| Function | What it does |
+|---|---|
+| `cnLbc_Init_NgServerId` | Forgets which accounts have been tried already: clears the tried list and its count |
+| `AccountList_Build` | Builds the list of up to ten accounts |
+| `AccountList_ChooseCurrent` | Makes the account the list's cursor (D_008B90A4) is on the chosen one, with its settings text, and returns 1 |
+| `AccountScreens_Restart` | Starts the account screens again from their first state |
+| `arm_screen_state1_mode7` | Starts the account screens again at state 1 (the next account) |
+| `AccountPage_StartSecondMode` | Starts the account web page in its second mode (the support page, gBrowserKeepAccount 2) |
+| `set_substate5_with_val` | Sends the account screens to state 5 (leave), with v as the reason: 0 the connection failed, 1 the player did nothing for too long, 2 no account is left |
+| `AccountScreens_FirstState` | State 0 of the account screens |
+| `MailScreen_NextAccount` | State 1 of the account screens: moves on to the next account after one failed, by why the screens opened: tries the next account, opens the account menu when ... |
+| `AccountScreens_NextAndWait` | State 2 of the account screens: moves to state 3 and starts the count of frames the player may do nothing |
+| `AccountScreens_RunMenu` | State 3 of the account screens: runs the account menu |
+| `AccountScreens_OpenPage` | State 4 of the account screens: once the fade has ended it stops the film and the music, clears the widgets (the small screen parts) and starts the account web ... |
+| `AccountScreens_Leave` | State 5 of the account screens: leaves them |
+| `AccountFolder_RunMenu` | The account menu's list: up and down move the cursor through the accounts; confirm (0x20) opens the chosen one when its total is not 0 (else a refusal sound); ... |
+| `confirm_leave_account_menu` | The question "leave?" with Yes and No, before leaving the account menu: Yes leaves (the list then answers -2), No or cancel goes back to the list |
+| `build_menu_node_list` | Makes the account menu's widgets (the small screen parts that draw and run it) from their table, then the screen header and the black backdrop |
+| `register_render_callback` | Makes the widget that draws the account page (AccountPage_Draw) |
+| `AccountPage_Draw` | Draws the page of the account the menu's cursor is on: its text (by the account's column in the menu), its name centred at the top, and its two numbers (used ... |
+| `AccountPage_Start` | Starts the account web page: sends the lobby to the page screen (6) and clears the page's steps |
+| `AccountPage_Run` | Runs the account web page each frame: starts the built-in web browser on the sign-in page (mode 1), the support page (mode 2) or the default page, runs it, and ... |
+| `run_account_screens_frame` | Runs one frame of the account screens by their state (see the top of the file), then runs the widgets |
+| `run_account_menu_step` | Runs the account menu's current step: 0 starts it, 1 builds it, 2 the list, 3 the wait for a notice and 4 the leave question |
+| `wait_for_account_notice` | Shows a notice (message -0x65) for about five seconds (316 frames); the confirm button closes it after the first half second |
+| `AccountMenu_BuildStep` | Account menu, step 1: builds the menu's widgets and, after 21 frames, moves on to the list (or to the notice when one is asked for) |
+| `AccountMenu_Start` | Starts the account menu: makes its widgets and the account page's widget |
 
 ### [front_prefs.c](front_prefs.c)
 
 | Function | What it does |
 |---|---|
-| `save_personal_data_and_load_dictionary` | Saves a copy of the personal data, runs its steps (LobbyPage_RunBrowserStep) and, if the data changed, sends it to the server; then shows message 0x14 for up ... |
+| `save_personal_data_and_load_dictionary` | Runs the personal data step of the lobby's start-up every frame (step 9 of run_startup_step, after login) |
 
 ### [lobby_server_connect.c](lobby_server_connect.c)
 
 | Function | What it does |
 |---|---|
-| `receive_lobby_packet` | Reads one lobby message from sock: the 12 header bytes into hdr, then the payload (hdr bytes 4-5, big-endian, long) into data, part by part when it is longer ... |
-| `LobbyConnect_Reset` | Clears the state of the steps that connect to the lobby server |
-| `poll_lobby_connect` | Runs one step of the connection to the lobby server; returns 1 once it is connected, 0 while it is still working and -1 on failure |
-| `LobbyServer_Connect` | Connects to the lobby server of the chosen account: reads the account's "host:port" text, looks the host up, opens the connection and waits up to 20 seconds ... |
-| `LobbyConnect_ResetRetries` | Clears the retry counters of the connection to the game server |
-| `LobbyConnect_StepStart` | Connection step 0: counts the attempt, resets the wait counters and closes the old socket |
-| `LobbyConnect_StepOpenSocket` | Connection step 1: opens a connection to the game server's address and waits 300 frames for it; after more than three tries it gives up (step 99) |
-| `LobbyConnect_StepStartMessages` | Connection step 3: starts the lobby's message exchange on the new socket (LobbyToMcsInit) and allows 1,800 frames for the server's challenge |
-| `LobbyConnect_StepAnswerChallenge` | Connection step 4: waits for the server's challenge (message 0x1031) and answers it with the account's secret text encoded with the server's number |
-| `LobbyConnect_StepAdvance` | Connection step 5: moves on to the next step |
-| `LobbyConnect_StepStartGame` | Connection step 6: the connection is ready, so it starts the game from the lobby |
-| `LobbyConnect_StepFailed` | Connection failed (step 99): sets the lobby's avatars, widgets and keyboard up again and returns the account screens to their first state |
-| `LobbyConnect_RunStep` | Runs the connection step the retry counter names; returns 1 after the last step (6) has run |
-| `LobbyServer_WaitConnect` | Waits for the TCP connection to open, stepping back to retry after a pause when it fails or takes too long |
+| `receive_lobby_packet` | Reads one lobby message from sock: the 12 header bytes into hdr, then the body (its length is header bytes 4 and 5, high byte first) into data, part by part ... |
+| `LobbyConnect_Reset` | Clears the state of LobbyServer_Connect's steps (8 bytes), so the next connection starts from its first step |
+| `poll_lobby_connect` | Runs one step of the connection to the lobby server, a frame at a time: answers 1 once it is connected, 0 while it is still working and -1 on failure |
+| `LobbyServer_Connect` | Connects to the lobby server of the chosen account, one step a frame: reads the account's "host:port" text, looks the host up, opens the connection and waits ... |
+| `LobbyConnect_ResetRetries` | Clears the game-server connection's step and retry counters (8 bytes), so the next connection starts from step 0 |
+| `LobbyConnect_StepStart` | Connection step 0: counts the attempt (on to step 1), resets the wait counters and closes any old socket |
+| `LobbyConnect_StepOpenSocket` | Connection step 1: when its wait runs out, opens a connection to the game server's address and waits 300 frames for it (step 2 watches it); after three tries ... |
+| `LobbyConnect_StepStartMessages` | Connection step 3: starts the lobby's message exchange on the new socket (LobbyToMcsInit) and allows 1,800 frames (1 minute) for the server's challenge |
+| `LobbyConnect_StepAnswerChallenge` | Connection step 4: waits for the server's challenge (message 0x1031) and answers it with the account's secret text, encoded with the number the server sent ... |
+| `LobbyConnect_StepAdvance` | Connection step 5: moves on to step 6 |
+| `LobbyConnect_StepStartGame` | Connection step 6: the connection is ready, so it starts the game from the lobby; the match begins |
+| `LobbyConnect_StepFailed` | Connection failed (step 99): sets the lobby's avatars (the players' figures), widgets and keyboard up again and sends the account screens back to their first ... |
+| `LobbyConnect_RunStep` | Runs the connection step the step counter (gInetRetry.a) names, one a frame while a match starts: 0 start, 1 open, 2 wait for it to open, 3 start the messages, ... |
+| `LobbyServer_WaitConnect` | Connection step 2: waits for the connection to open (on to step 3) |
 
 ### [lobby_values_for_other_parts.c](lobby_values_for_other_parts.c)
 
 | Function | What it does |
 |---|---|
-| `Lobby_GetTimeLimit` | Stores the match time limit: 54,000 frames (15 minutes) in File 1; File 2 stores the value of a variable instead |
-| `Match_TakeRoomMembers` | Hands the room's member data to the match: clears netaq's entries and adds one for each member, then stores the room's three list settings and its rule for the ... |
-| `func_005BE100` | Returns the second lobby flag byte when the first is set, otherwise the third |
-| `func_005BE130` | Returns the fourth lobby flag byte (File 1 only) |
-
-### [mail_account_screens.c](mail_account_screens.c)
-
-| Function | What it does |
-|---|---|
-| `cnLbc_Init_NgServerId` | Forgets which accounts have been tried already: clears the list and its count |
-| `AccountList_Build` | Builds the list of up to ten accounts |
-| `AccountList_ChooseCurrent` | Makes the account chosen in the list the current one and returns 1 |
-| `AccountScreens_Restart` | Starts the account screens again from their first state |
-| `arm_screen_state1_mode7` | Starts the account screens again at their second state |
-| `AccountPage_StartSecondMode` | Starts the account web page in its second mode |
-| `set_substate5_with_val` | Sets the screen's state to 5 and stores a value for it |
-| `AccountScreens_FirstState` | First state of the account screens |
-| `MailScreen_NextAccount` | Moves the mail screen on to the next stored account, by why the screen opened: tries the next account, opens the account menu when there is a choice, or ends ... |
-| `AccountScreens_NextAndWait` | Moves the account screens to their next state and starts a wait: 5 minutes of frames in File 1, a stored length in File 2 |
-| `AccountScreens_RunMenu` | Account screens, state 3: runs the account menu |
-| `AccountScreens_OpenPage` | Account screens, state 4: waits until the sound has stopped, then clears the widgets and starts the account web page in its second mode |
-| `AccountScreens_Leave` | Account screens, state 5: leaves them for a reason (set_substate5_with_val: 0 the connection failed, 1 the idle count ran out) |
-| `AccountFolder_RunMenu` | The account folder menu: moves the cursor through the accounts; confirm opens the chosen one when its total is not zero, cancel switches to the leave question |
-| `confirm_leave_account_menu` | Asks yes or no before leaving the account menu: yes leaves (the folder menu then returns -2), no goes back to the folder list |
-| `build_menu_node_list` | Makes the account menu's widgets from their table, then the screen header and the black backdrop |
-| `register_render_callback` | Makes the widget that draws the account page (AccountPage_Draw) |
-| `AccountPage_Draw` | Draws the account page of the account chosen in the menu: its text, the account's name centred at the top and its two amounts with their labels |
-| `AccountPage_Start` | Starts the account web page: sets the account screens to the page state and clears the page's steps |
-| `AccountPage_Run` | Runs the account web page: starts the built-in web browser on the address of the account (the page for mode 1 or mode 2), runs it each frame and, when it ends, ... |
-| `run_account_screens_frame` | Runs one frame of the account screens by their state, then runs the widgets |
-| `run_account_menu_step` | Runs the account menu's current step: 0 lists the accounts, 1 builds the menu, 2 the folder menu, 3 the wait and 4 the leave question; -1 when there is no step |
-| `wait_for_account_notice` | Waits about five seconds, cut short by the confirm button after half a second |
-| `AccountMenu_BuildStep` | Account menu, step 1: builds the menu's widgets and, after 21 frames, moves on (to the wait step when asked) |
-| `AccountMenu_Start` | Starts the account menu: lists the accounts of the first kind (1 or 3) and then those of the second kind (2 or 3) for the two-column menu, then builds the ... |
-
-### [mail_account_screens_f1.c](mail_account_screens_f1.c)
-
-**File 1 only.**
-
-| Function | What it does |
-|---|---|
-| `switch_account_marker` | Picks the marker's picture by which of the two lists the chosen account is in (File 1 only) |
+| `Lobby_GetTimeLimit` | Lobby_GetTimeLimit: gives the lobby's idle limit, how long you may sit in the lobby without pressing a button, in frames (30 a second) |
+| `Match_TakeRoomMembers` | Match_TakeRoomMembers: hands the list of players in a lobby room over to the game about to start |
+| `func_005BE100` | func_005BE100: gives one of two lobby settings: D_0062E6C9 when D_0062E6C8 is set, D_0062E6CA when not |
+| `func_005BE130` | func_005BE130: gives the lobby setting D_0062E6CB. What it is is not known, so the function keeps its address name |
 
 ### [name_entry_f2.c](name_entry_f2.c)
 
@@ -94,10 +94,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Mailbox_StepBlockSender` | Blocks the sender of the mail picked: asks yes or no, then adds the name to the refused senders (D_008B5440), whose mail is dropped; says so when the name is ... |
-| `WriteMail_StepConfirmSend` | Asks yes or no (message -0x7A) before the mail is sent; on yes runs send_mail_to_targets |
-| `send_mail_to_targets` | Sends the written mail to each of the three recipients in turn, shows how many arrived and waits for a button; returns 1 when finished |
-| `WriteMail_StepConfirmRemoveRecipient` | Asks yes or no (message -0x78) before the chosen recipient is removed; on yes empties that recipient |
+| `Mailbox_StepBlockSender` | The mailbox's "refuse mail from this sender?" question |
+| `WriteMail_StepConfirmSend` | The write-mail screen's "send this mail?" question (message -0x7A); on yes it shows "sending" (message 0x5C) and sends the mail (send_mail_to_targets) |
+| `send_mail_to_targets` | Sends the written mail to each of the three recipients that has an id, one after another, waiting for the server's answer each time; then shows the result text ... |
+| `WriteMail_StepConfirmRemoveRecipient` | The write-mail screen's "remove this recipient?" question (message -0x78); on yes it empties the chosen recipient |
 
 ### [online_results_and_rankings_short.c](online_results_and_rankings_short.c)
 
@@ -112,11 +112,11 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `LobbyList_Show` | Puts up the lobby list: its widgets, its header and the black background |
 | `RoomList_DrawWidgets` | The room list's widgets: the cursor bar and marks (by unk2), and with unk2 0 the selected floor's name and number under their captions |
 | `handle_lobby_enter_answer` | The answer to entering a lobby: opens the room list, or goes back to the first step |
-| `init_dir3_room_frontend` | Starts the room front end for the third floor kind (the other game's copy): clears its step bytes, the area and floor, the lobby records and the selection, and ... |
+| `init_dir3_room_frontend` | Resets the lobby front end for the room list (screen 2 in File 2): zeroes the step counters, the area, the floor, the lobby records and the selection, and ... |
 | `switch_front_subscreen` | Goes to step 4 of the room list, at the place how names, and closes every dialog and the keyboard |
 | `show_lobby_message` | Shows a dialog (unk15) in step 4 of the room list |
 | `run_lobby_subscreen` | A frame of the room list: unless FrontEnd_HandleRequests takes it, runs the screen unk1 names |
-| `run_room_list_phase` | Runs the room list's step unkE |
+| `run_room_list_phase` | Runs the room list's step unkE. Name: worked out from what it does |
 | `run_room_entry_steps` | Runs the step unkF of step 3 of the room list |
 | `select_room_as_host` | The first step of making a room: asks the server for the one picked and waits |
 | `RoomEntry_ReadRules` | Reads the chosen plaza's room rules from the server, then copies the rooms found into the room list and fills the scenario pick list |
@@ -161,11 +161,11 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `advance_download_sub_step` | The file download's answer (Download_StepFiles in lobby_entry_f2.c): moves its sub-step on |
-| `func_005AA770` | Request 0xC's answer: moves the screen's step (gNetFrontStep3) on |
-| `func_005AA7C0` | Request 0xE's answer: moves the screen's step on |
-| `advance_lobby_sub_step` | Moves the screen's sub-step on |
-| `func_005D2EA0` | As func_005AA770, for another screen |
-| `func_005D2EF0` | As func_005AA7C0, for another screen |
+| `advance_download_sub_step` | advance_download_sub_step: the server has answered a file download request: moves the download on to its next part (gNetDownloadSubStep) |
+| `RoomMake_OnRoomMadeAnswer` | RoomMake_OnRoomMadeAnswer: the server has answered "make my room" (request 0xC) for the player's new room (Room_Make, room_join_and_create_steps.c) |
+| `RoomMake_OnRoomSettingsAnswer` | RoomMake_OnRoomSettingsAnswer: the server has answered "set my room's settings" (request 0xE: the disc and the game mode) for the player's new room (Room_Make) |
+| `advance_lobby_sub_step` | advance_lobby_sub_step: the server has answered: moves the lobby screen's smaller step counter on (gNetFrontSubStep, the step inside the screen's current step) |
+| `QuickEntry_OnRoomMadeAnswer` | QuickEntry_OnRoomMadeAnswer: RoomMake_OnRoomMadeAnswer's twin (request 0xC, "make my room") for the room that quick entry makes (QuickEntry_MakeRoom, ... |
+| `QuickEntry_OnRoomSettingsAnswer` | QuickEntry_OnRoomSettingsAnswer: RoomMake_OnRoomSettingsAnswer's twin (request 0xE, "set my room's settings") for the room that quick entry makes ... |
 
 Made by `tools/signs.py`.

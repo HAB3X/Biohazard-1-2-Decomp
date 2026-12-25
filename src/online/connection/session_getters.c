@@ -1,7 +1,12 @@
 /* BOTH GAMES | online > connection > session_getters.c */
-/* Online session getters and the packet queue's set-up.
-   From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/net/cng05.c. */
+/* The in-game network library's small pieces (Cng: Capcom's code for the link between the players' consoles during an
+   online game): reading the session's notes (host or not, this console's number, the players joined, the host's
+   address, the session's clock), and the command queue that gathers the game's messages to the other players each frame
+   and packs them into one packet (a block of data sent over the network). From Monster Hunter's decomp (mh1-xbox, MIT
+   licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors; LICENSES/borrowed-mh1.txt):
+   src/main/net/cng05.c.
+   Games: Both games.
+   Versions: Japanese. */
 #include "capcom/types_4.h"
 #include "cngnet.h"
 #include "capcom/aqcmd.h"
@@ -13,49 +18,66 @@
 
 int CngNet_MSG_Init();
 
-/* CngIsHost: in-game network library, is host.
-   Tells whether this machine hosts the session.
-   Both games. */
+/* CngIsHost: Cng stands for in-game network library.
+   Answers whether this console hosts the online game (s->isHost). CngNetAQIsHost asks it.
+   Called during an online game when the code needs to know who hosts it.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0022E860
 s8 CngIsHost(CNGP2P *s) {
     return s->isHost;
 }
 
-/* CngGetConnectID: in-game network library, get connect ID.
-   Returns this machine's connection id.
-   Both games. */
+/* CngGetConnectID: Cng stands for in-game network library.
+   Answers this console's number in the session (s->me). CngNetAQConnectIdGet asks it.
+   Called during an online game when the code needs this console's number.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0022E870
 int CngGetConnectID(CNGP2P *s) {
     return s->me;
 }
 
-/* Returns a pointer to the session's join count.
-   Both games. */
+/* Answers where the session's join count is (s->num), for CngNetAQJoinNumGet.
+   Called during an online game when the code counts the players.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0022E880
 u8 *CngGetSessionInfo(CNGP2P *s) {
     return (u8 *)&s->num;
 }
 
-/* CngHostIPSet: in-game network library, host IP set.
-   Copies the host's IP address string into the session.
-   Both games. */
+/* CngHostIPSet: Cng stands for in-game network library.
+   Copies the host's address (its IP, as text) into the session. CngNetAQHostIPSet uses it before joining.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0022E890
 void CngHostIPSet(CNGP2P *s, char *ip) {
     strcpy(s->ip, ip);
 }
 
-/* CngSessionTimeGet: in-game network library, session time get.
-   Returns the session's current time.
-   Both games. */
+/* CngSessionTimeGet: Cng stands for in-game network library.
+   Answers the session's clock in seconds (s->elapsed). CngNetAQNetTimeGet asks it.
+   Called every frame of an online game.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0022E8A0
 f32 CngSessionTimeGet(CNGP2P *s) {
     return s->elapsed;
 }
 
-/* CngNetAQInit: in-game network library, net online packet queue set up.
-   Sets up the receive and send messages and the peer-to-peer session of a command queue. The queue is passed as its
-   receive message, which is its first member.
-   Both games. */
+/* CngNetAQInit: Cng stands for in-game network library, AQ for online packet queue.
+   Sets the command queue q up: its receive and send messages (8,192 bytes each, in aq_receive_buff and aq_send_buff;
+   the queue itself is its receive message, its first member) and its session link (CngNetMcsP2PInit). The online game's
+   start (func_00821B50) runs it.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0022E8B0
 void CngNetAQInit(CNGAQ *q) {
     q->x1CC = 0;
@@ -64,9 +86,14 @@ void CngNetAQInit(CNGAQ *q) {
     CngNetMcsP2PInit(&q->p2p);
 }
 
-/* CngNetAQDataPut: in-game network library, net online packet queue data put.
-   Appends a command to the buffer of commands to send; 0 when it is empty or does not fit.
-   Both games. */
+/* CngNetAQDataPut: Cng stands for in-game network library, AQ for online packet queue.
+   Adds one command (a message to the other players) to the queue of commands to send: copies pkt into the next slot
+   (each slot is q->esize bytes) and marks it with this console's number (the low 5 bits of its flags). Answers 1, or 0
+   when pkt is empty, has no player, length or id, is longer than a slot, or the queue is full. The online game's
+   message code (enqueue_outgoing_net_message) uses it whenever it has something to tell the others.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0022E900
 int CngNetAQDataPut(CNGAQ *q, AQPKT *pkt) {
     AQPKT *slot = (AQPKT *)q->cmdNext;
@@ -78,12 +105,14 @@ int CngNetAQDataPut(CNGAQ *q, AQPKT *pkt) {
     u8 flags;
     u16 esz;
 
+    /* Refuse an empty command, or one with no player, length or id. */
     if (pkt == 0) {
         return 0;
     }
     if (pkt->pl == 0 || (len = pkt->len) == 0 || pkt->id == 0) {
         return 0;
     }
+    /* Refuse when the queue is full or the command does not fit a slot; else copy its body. */
     esz = q->esize;
     if ((u32)((u8 *)slot + esz) > (u32)(q->cmdBuf + q->cmdSize)) {
         return 0;
@@ -94,12 +123,14 @@ int CngNetAQDataPut(CNGAQ *q, AQPKT *pkt) {
     } else {
         return 0;
     }
+    /* Copy its heading; its length now counts the heading too. */
     slot->pl = pkt->pl;
     slot->kind = pkt->kind;
     slot->len = pkt->len + AQPKT_HEAD_SIZE;
     slot->time = pkt->time;
     slot->id = pkt->id;
     slot->x0A = pkt->x0A;
+    /* The flags' top 3 bits stay; the low 5 become this console's number (0 when it has none). */
     flags = pkt->flags & 0xE0;
     cid = CngNetAQConnectIdGet(q) & 0xFF;
     if (cid != 0xFF) {
@@ -108,6 +139,7 @@ int CngNetAQDataPut(CNGAQ *q, AQPKT *pkt) {
         idv = 0;
     }
     slot->flags = flags | idv;
+    /* On to the next slot; the bytes to send grow by the length rounded up to 4. */
     q->cmdNext = q->cmdNext + q->esize;
     len = slot->len;
     if (len % 4 != 0) {
@@ -118,11 +150,14 @@ int CngNetAQDataPut(CNGAQ *q, AQPKT *pkt) {
     return 1;
 }
 
-/* CngNetAQPacketMake: in-game network library, net online packet queue packet make.
-   Builds the packet to send from the buffered commands: all of them when they fit, else the most urgent first;
-   urgent ones that do not fit stay for next time. A command's byte 2 is its kind (the low 4 bits its urgency, 4 the
-   most), byte 3 its length.
-   Both games. */
+/* CngNetAQPacketMake: Cng stands for in-game network library, AQ for online packet queue.
+   Builds the packet to send from the queued commands, each rounded up to 4 bytes. When they all fit (q->ssize bytes)
+   they all go in order. Otherwise the most urgent go first (urgency, the low 4 bits of a command's byte 2, from 4 down
+   to 1); an urgency 4 command that does not fit is kept for the next packet, a less urgent one is dropped. Answers 0
+   when nothing was queued, else 1. CngNetAQPacketSend runs it each time it sends (once a frame during an online game).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0022EAA0
 int CngNetAQPacketMake(CNGAQ *q) {
     int pri;
@@ -133,11 +168,13 @@ int CngNetAQPacketMake(CNGAQ *q) {
     u8 *p;
     u8 *dst;
 
+    /* Clear the packet; nothing queued: nothing to send. */
     memset(q->sbuf, 0, q->ssize);
     if (q->cnt == 0) {
         return 0;
     }
     p = q->cmdBuf;
+    /* Everything fits: copy every command in order and empty the queue. */
     if ((u32)q->bytes <= q->ssize) {
         while (p < q->cmdNext) {
             len = p[3];
@@ -151,6 +188,7 @@ int CngNetAQPacketMake(CNGAQ *q) {
         q->bytes = 0;
         q->cnt = 0;
     } else {
+        /* Too much: copy by urgency, most urgent first, while there is room. */
         for (pri = 4; pri > 0; pri--) {
             p = q->cmdBuf;
             while (p <= q->cmdNext) {
@@ -179,6 +217,8 @@ int CngNetAQPacketMake(CNGAQ *q) {
             }
         }
     }
+    /* Move the urgent commands left over to the front of the queue, for the next packet; none left: the queue's
+       position is cleared (CngNetAQSendBuffReset puts it back at the start). */
     if (first != 0) {
         dst = q->cmdBuf;
         while (first < q->cmdNext) {
@@ -196,22 +236,28 @@ int CngNetAQPacketMake(CNGAQ *q) {
     return 1;
 }
 
-/* CngNetTimeGet: in-game network library, net time get.
-   Seconds since the first call, from hardware timer 1, which the first call starts counting horizontal blanks. Its
-   count is at 0x10000800 and its mode at 0x10000810. The code scales the count by 1.0256, so about 15600 blanks make
-   a second. A step in which the 16-bit count wrapped round is not added.
-   Both games. */
+/* CngNetTimeGet: Cng stands for in-game network library.
+   Answers the seconds since its first call, from the console's timer 1. The first call sets the timer to count
+   horizontal blanks (the TV draws a picture line by line; a blank comes after each line: mode 0x83 at 0x10000810, the
+   count at 0x10000800). Each call adds the count since the last call, scaled by D_00239C80 (1.0256) / 16,000, so about
+   15,600 blanks make a second; a call in which the 16-bit count wrapped round adds nothing. The session code
+   (CngNetMcsP2PPoll and the session start) uses it for its clock.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x002303F0
 f32 CngNetTimeGet(void) {
     s32 now;
     s32 d;
 
+    /* The first call: start timer 1 counting. */
     if (m_bTimerInitialized == 0) {
         HW_REG32(0x10000810) = 0;
         HW_REG32(0x10000800) = 0;
         HW_REG32(0x10000810) = 0x83;
         m_bTimerInitialized = 1;
     }
+    /* Add the time since the last call. */
     now = HW_REG32(0x10000800);
     d = now - old_time;
     old_time = now;

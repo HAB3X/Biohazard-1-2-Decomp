@@ -153,3 +153,10 @@ gGameOwnCharOut = 0x0048C007;
 gLobbyRecord = 0x008B90A0;
 // src: BEHAVIOUR the room player table: 128 rooms x 4 player bytes, first byte 0 when none; apply_room_table_update writes it, get_room_first_player reads it (read-names2)
 gRoomPlayers = 0x00825810;
+gChosenAccount = 0x008B8EE0; // guess
+gBadLobbyServers = 0x008B8F00; // guess
+gSignInUrl = 0x008B5BCC; // guess
+gMatchEntryId = 0x008B90A8; // guess
+gMatchEntryKind = 0x008B90AA; // guess
+gMatchEntrySub = 0x008B90A7; // guess
+gMatchRule = 0x008B90AB; // guess

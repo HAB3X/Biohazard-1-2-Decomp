@@ -11,14 +11,6 @@
 #include "game.h"
 #include "actor_f2.h"
 
-/* A respawn point of a room. */
-typedef struct {
-    u8 kind;            /* 0x00 */
-    u8 variant;         /* 0x01 */
-    u16 yaw;            /* 0x02 */
-    s32 pos[3];         /* 0x04 */
-} RespawnSpot;
-
 extern u8 gFrameStep;
 extern u16 gOptionsRoom[];
 extern EnemyRowByte D_0071A074[];    /* by set: how it died */

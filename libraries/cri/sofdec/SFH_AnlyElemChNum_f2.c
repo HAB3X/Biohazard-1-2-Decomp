@@ -3,7 +3,9 @@
 /* From a matched decomp.me scratch (decomp.me/scratch/K2NYI): K2NYI.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 #define FALSE (0)
 #define TRUE (1)
@@ -30,8 +32,11 @@ typedef struct {
 SFD_AUDIO_STREAM_HEADER *getElemInfPtr(Sfh sfh, Sint32 stream_id);
 Sint32 chkStmId(Sint32 stream_id);
 
-/* Reads an audio stream's number of channels from a Sofdec header. Returns 0 for another kind of stream or an
-   unknown one.
+/* Reads the number of channels (1 mono, 2 stereo) of one sound track from a movie file's header. Runs as a movie
+   starts, when the movie decoder reads the movie file's header (SFHDS_ProcessHdr). In: the header reader's record; the
+   track's number; where to put the answer. Out: 1 when read; 0 when the header has no such track or it is not a sound
+   track.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME K2NYI.c SFH_AnlyElemChNum

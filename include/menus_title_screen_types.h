@@ -55,7 +55,7 @@ typedef struct {
     s16 sel;            /* 0x204: entry being highlighted */
     s16 blink;          /* 0x206 */
     u8 unk208[4];
-    s32 unk20C;         /* 0x20C */
+    s32 entryCount;     /* 0x20C: entries on the main menu: 5, or 6 with the hard disk install */
     s32 demo;           /* 0x210: attract movie to play next */
     u8 unk214[0x224 - 0x214];
 #ifdef VERSION_F2
@@ -85,7 +85,7 @@ typedef struct {
     s32 unkB4;
     s32 file[35];       /* 0xB8: the save files listed (-1: none) */
     s32 score[35];      /* 0x144: capped at 9999 */
-    s32 unk1D0[35];     /* 0x1D0 */
+    s32 scenarioNo[35]; /* 0x1D0: the scenario number of each listed file (-1: none) */
     s32 files;          /* 0x25C */
     s32 cur;            /* 0x260 */
     f32 fx[35];         /* 0x264: the wheel's turn */
@@ -156,10 +156,10 @@ typedef struct {
     s16 extraBarStep[35];
 #endif
     s32 scroll;         /* 0x83A8: item list scroll (File 2: 0x8574) */
-    s32 unk83AC[35];    /* 0x83AC: per file, the percentage of its items found */
-    u8 unk8438[35][8];  /* 0x8438 */
-    s32 unk8550;        /* 0x8550: from gBootInfoTitleCursor */
-    s32 unk8554;        /* 0x8554: copied from the byte at 0x2F88B1 */
+    s32 eventsFoundPercent[35];    /* 0x83AC: per file, the percentage of its events found */
+    u8 costumeSlotUsed[35][8]; /* 0x8438: per file, which of its eight costume slots hold anything */
+    s32 titleCursor;    /* 0x8550: the title cursor, kept while the lists are rebuilt */
+    s32 bootFlags;      /* 0x8554: gBootInfo.flags, kept while the lists are rebuilt */
     s32 movieTimer;     /* 0x8558 */
     s32 movieStep;      /* 0x855C */
     s32 idle;           /* 0x8560 */
@@ -231,9 +231,9 @@ typedef struct {
     u8 unk13C[0x188 - 0x13C];
 #ifdef VERSION_F2
     u8 f2_unk188[0x198 - 0x190];    /* File 2's offsets from here */
-    s32 hits0;                      /* 0x198: get_hits_per_100_shots(0), here func_350660 */
+    s32 hits0;                      /* 0x198: Records_GetClearRate(0), here func_350660 */
     s32 hits1;                      /* 0x19C: the same for 1 */
-    s32 perShot0;                   /* 0x1A0: get_count_per_shot(0), here func_350B80 */
+    s32 perShot0;                   /* 0x1A0: Records_GetAverageVirusPercent(0), here func_350B80 */
     s32 perShot1;                   /* 0x1A4: the same for 1 */
     u8 f2_unk1A8[0x624 - 0x1A8];
 #endif

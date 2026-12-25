@@ -51,7 +51,7 @@ enum NetRoute {
     NET_ROUTE_PARTY_READY = 0x01,   /* 6910: the quest party is complete */
     NET_ROUTE_SERVER_CLOSE = 0x02,  /* 6003, and an error in 61A0's reply: the server closes the session */
     NET_ROUTE_SHORT_MAIL = 0x03,    /* 6705: a short mail arrived */
-    NET_ROUTE_6706 = 0x04,          /* 6706, meaning unknown */
+    NET_ROUTE_6706 = 0x04,          /* 6706, not known yet */
     NET_ROUTE_DEPART_CANCEL = 0x05, /* 6004: the departure for a quest is cancelled */
     NET_ROUTE_DEPART_ERROR = 0x06,  /* 6005: the same, with the server's text */
     NET_ROUTE_SERVER_LEAVE = 0x07,  /* 6007: the server sends the player out of the lobby, with a text */
@@ -61,7 +61,7 @@ enum NetRoute {
     NET_ROUTE_CHAT_MESSAGE = 0x0B,  /* 6702: a chat message */
     NET_ROUTE_CHAT_TELL = 0x0C,     /* 670C: a message to the player alone */
     NET_ROUTE_TOWN_MSG = 0x0D,      /* 6708 and 670E: a town message */
-    NET_ROUTE_6202 = 0x0F,          /* 6202, meaning unknown */
+    NET_ROUTE_6202 = 0x0F,          /* 6202, not known yet */
     NET_ROUTE_LEVEL0_NAME = 0x10,   /* 6204 */
     NET_ROUTE_LEVEL0_VALUES = 0x11, /* 6205 */
     NET_ROUTE_LEVEL0_STATE = 0x12,  /* 6206 */
@@ -70,11 +70,11 @@ enum NetRoute {
     NET_ROUTE_LEVEL1_VALUES = 0x15, /* 6303 */
     NET_ROUTE_LEVEL1_STATE = 0x16,  /* 6304 */
     NET_ROUTE_LEVEL1_TEXT = 0x17,   /* 6308: the recruiting text */
-    NET_ROUTE_630B = 0x18,          /* 630B, meaning unknown */
+    NET_ROUTE_630B = 0x18,          /* 630B, not known yet */
     NET_ROUTE_LEVEL1_COLOR = 0x19,  /* 630D */
     NET_ROUTE_LEVEL1_USER_IN = 0x1A,  /* 6411: a user entered the town */
     NET_ROUTE_LEVEL1_USER_OUT = 0x1B, /* 6410: a user left it */
-    NET_ROUTE_640F = 0x1C,          /* 640F, meaning unknown */
+    NET_ROUTE_640F = 0x1C,          /* 640F, not known yet */
     NET_ROUTE_LEVEL2_NAME = 0x1D,   /* 6402 */
     NET_ROUTE_LEVEL2_VALUES = 0x1E, /* 6403 */
     NET_ROUTE_LEVEL2_STATE = 0x1F,  /* 6404 */
@@ -85,10 +85,10 @@ enum NetRoute {
     NET_ROUTE_LEVEL2_USER_IN = 0x24,  /* 6503: a user entered the quest room */
     NET_ROUTE_LEVEL2_USER_OUT = 0x25, /* 6502: a user left it */
     NET_ROUTE_LEVEL2_MEMBERS = 0x26,  /* 6412 and 6506: the room's members */
-    NET_ROUTE_6414 = 0x27,          /* 6414, meaning unknown */
+    NET_ROUTE_6414 = 0x27,          /* 6414, not known yet */
     NET_ROUTE_USER_IN_KIND4 = 0x29,  /* LobbyNotify_UserInOut's kind 4, which no caller passes */
     NET_ROUTE_USER_OUT_KIND5 = 0x2A, /* its kind 5, likewise */
-    NET_ROUTE_6890 = 0x2B,          /* 6890, meaning unknown */
+    NET_ROUTE_6890 = 0x2B,          /* 6890, not known yet */
     NET_ROUTE_USER_CARD = 0x2C,     /* 6191 */
     NET_ROUTE_SERVER_MESSAGE = 0x2D, /* 6010: a text from the server */
     NET_ROUTE_USER_CARD_PART = 0x2E, /* 6193 */
@@ -1273,7 +1273,7 @@ void LobbyMsg_ReadU16Str(void *num, void *str);
 void LobbyMsg_ReadU16U8b(void *num, void *byte);
 void LobbyMsg_ReadU16Str2(void *num, void *str);
 void LobbyMsg_ReadU16U8b2(void *num, void *byte);
-s32 LobbyReq_Level0Kind(u16 id, void (*onReply)(NetMsg, NetMsg *));
+s32 LobbyReq_PlazaName(u16 id, void (*onReply)(NetMsg, NetMsg *));
 s32 NetList0_GetKind(u16 id, u8 *out);
 void LobbyReply_Level0Kind(void);
 
@@ -1680,7 +1680,7 @@ s32 LobbyPkt_Level1SetText(s8 *src, u16 n);
 void LobbyReply_Level1SetText(void);
 s32 LobbyPkt_Level1SetColor(s32 value);
 void LobbyReply_Level1SetColor(void);
-s32 LobbyReq_Level1SetGroupInfo(u16 value, u8 *bytes, void (*onReply)(NetMsg, NetMsg *));
+s32 RoomRule_RequestEditable(u16 value, u8 *bytes, void (*onReply)(NetMsg, NetMsg *));
 s32 RoomRule_AskEditable(u16 value, u8 *bytes);
 void LobbyReply_Level1SetGroupInfo(void);
 s32 LobbyReq_Level1SettingsEnd(void (*onReply)(NetMsg, NetMsg *));
@@ -1706,7 +1706,7 @@ void LobbyReply_Level2Values(void);
 s32 LobbyReq_Level2State(u16 id, void (*onReply)(NetMsg, NetMsg *));
 s32 NetList2_GetByte(u16 id, u8 *out);
 void LobbyReply_Level2State(void);
-s32 LobbyReq_Level2Name(u16 id, void (*onReply)(NetMsg, NetMsg *));
+s32 LobbyReq_RoomPlayers(u16 id, void (*onReply)(NetMsg, NetMsg *));
 s32 NetList2_GetName(u16 id, char *dst);
 void LobbyReply_Level2Name(void);
 s32 LobbyReq_Level2Text(u16 id, void (*onReply)(NetMsg, NetMsg *));

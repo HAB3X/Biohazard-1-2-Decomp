@@ -650,7 +650,7 @@ void select_top_two_eligible_lights(f32 *p, s32 group) {
     f32 m;
 
     CLEAR(best, 8);
-    *(LightPair *)idx = *(LightPair *)&D_0023AE8C;
+    *(ChosenLights *)idx = *(ChosenLights *)&D_0023AE8C;
     if (p == NULL) {
         return;
     }

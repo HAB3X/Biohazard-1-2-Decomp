@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA5648.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_MONT_CTX_init.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA5648.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -20,6 +21,9 @@ typedef struct {
 
 extern void BN_init(s32);
 
+/* Clears a Montgomery speed-up record.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA5648.c func_00BA5648
 void BN_MONT_CTX_init(s32 mont) {
     ((MontCtx *)mont)->ri = 0;

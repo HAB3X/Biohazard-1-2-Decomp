@@ -1,6 +1,9 @@
 /* FILE 2 ONLY | game > not sorted yet > effect_drops_and_sound_tasks_f2.c */
-/* File 2's effect starters (on the floor, at a point, around a point, scaled and tinted) and the small tasks that
-   drop an effect or play a sound when an effect drops or reaches a stage. */
+/* File 2's effect starters (on the water, at a bone, at a point, around a point, scaled and tinted) and the small
+   shot steps and room sound tasks that drop a thing or play a sound when triggered, when an effect drops through a
+   height or reaches a stage.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -114,17 +117,21 @@ typedef struct {
 } FollowTask;
 extern f32 D_00239CCC;
 
-/* A task that drops an effect 51 units a frame. When it is below the floor it plays sound 1 where it landed and
-   ends.
-   File 2 only. */
+/* Drops a thing straight down 51 game units a frame from below its owner (Effect_StartBelowActor sets it there on
+   its first frame). Once it is below the floor it plays bank-12 sound 1 at that spot and ends. It is a shot step:
+   Shot_Update runs it every frame.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00553FE0(FallTask *t) {
     Thing *owner = t->owner;
     u8 kind;
 
     switch (t->state) {
+    /* first frame: start below the owner (falls through) */
     case 0:
         t->state++;
         Effect_StartBelowActor(t);
+    /* every frame: fall 51 game units; under the floor, play the sound and end */
     case 1:
         t->pos[1] -= 51.0f;
         t->floor = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
@@ -140,9 +147,11 @@ void func_00553FE0(FallTask *t) {
     }
 }
 
-/* A task that plays a sound each time it is triggered, at most once every quarter of a second, and ends when its
-   event flag is set.
-   File 2 only. */
+/* Plays bank-2 sound 0x36 at its place each time something triggers it, at most once every 15 frames (half a second
+   at 30 a second), and ends when its event flag (gWorldState.flagBanks[6]) is set. It is a shot step: Shot_Update
+   runs it every frame.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_005540D0(FlagSoundFx *fx) {
     s16 id;
     u32 word;
@@ -150,7 +159,7 @@ void func_005540D0(FlagSoundFx *fx) {
     switch (fx->state) {
     case 0:
         fx->state++;
-        fx->visible = 1;
+        fx->visible = 1; /* drawn */
         fx->wait = 0;
         break;
     }
@@ -170,13 +179,15 @@ void func_005540D0(FlagSoundFx *fx) {
     }
 }
 
-/* A task that plays one of two sounds, picked at random, each time it is triggered and ends when its time is up.
-   File 2 only. */
+/* Plays bank-2 sound 0x88 or 0x89, picked at random, at its place each time something triggers it, and ends when its
+   timer (frames, 30 a second) runs out. It is a shot step: Shot_Update runs it every frame.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_005541A0(SoundFx *fx) {
     switch (fx->state) {
     case 0:
         fx->state++;
-        fx->visible = 1;
+        fx->visible = 1; /* drawn */
         break;
     }
     if (fx->trigger != 0) {
@@ -190,19 +201,24 @@ void func_005541A0(SoundFx *fx) {
     }
 }
 
-/* A task that follows an effect and, the first time its height falls to the watched level, plays one of two sounds
-   where it is.
-   File 2 only. */
+/* A room sound task that follows an effect (found by its kind): each time the effect's height falls through the
+   watched level, it plays one of two bank-2 sounds (sound or sound + 1, at random) where the effect is.
+   Task_StartRoomSoundA and Task_StartRoomSoundB start it through the code at 0x005AAE20; it then runs every frame.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Task_SoundWhenEffectDrops(FollowTask *t) {
     Obj250L *fx;
     Vec3 at;
 
     switch (t->state) {
+    /* first frame: find the effect (falls through) */
     case 0:
         fx = Effect_FindByKind(t->id);
         t->owner = fx;
         t->prevY = fx->pos.y;
         t->state++;
+    /* every frame: play a sound when the effect drops through the level */
     case 1:
         fx = t->owner;
         flmatGetTrans((f32 *)&at, (f32 *)fx->mtx);
@@ -220,13 +236,17 @@ void Task_SoundWhenEffectDrops(FollowTask *t) {
     }
 }
 
-/* A task that follows an effect and plays one of two sounds when the effect's stage counter reaches the watched
-   number.
-   File 2 only. */
+/* A room sound task that follows an effect (found by its kind): while the effect's stage counter (bytes 0xF6) equals
+   the watched number, it plays one of two bank-2 sounds (sound or sound + 1, at random). Task_StartRoomSoundA and
+   Task_StartRoomSoundB start it through the code at 0x005AAE20; it then runs every frame.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Task_SoundAtEffectStage(FollowTask *t) {
     Vec3 at;
 
     switch (t->state) {
+    /* first frame: find the effect (falls through) */
     case 0:
         t->owner = Effect_FindByKind(t->id);
         t->state++;
@@ -242,8 +262,12 @@ void Task_SoundAtEffectStage(FollowTask *t) {
     }
 }
 
-/* Starts effect 0x41 at a bone of the actor at the actor's own height, scaled by `scale` unless that is 1.
-   File 2 only. */
+/* Starts effect 0x41 under a bone of an actor: at the bone's place across the floor, at the actor's own height,
+   scaled by scale unless that is 1. Actor_StartBoneEffectOnFrame (an animation event) and three other pieces of code
+   (0x005EC680, 0x005ED090, 0x0067C850) call it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_Spawn41AtBone(Actor *o, s32 bone, f32 scale) {
     f32 at[3];
     Obj250L *fx;
@@ -261,8 +285,12 @@ void Effect_Spawn41AtBone(Actor *o, s32 bone, f32 scale) {
     }
 }
 
-/* Puts effect 0x89 just above the floor below a point, but only where that floor is of kind 0x81.
-   File 2 only. */
+/* Starts effect 0x89 on the water below a point: it looks down from 300 game units above the point for a floor of
+   kind 0x81 (water) and, only if it finds water, starts the effect 2 game units above it with the default tint.
+   Enemy_SpawnFloorEffectAtFrame (an animation event), RustedRods_StartDropAhead and the code at 0x0058DBF0 call it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void spawn_surface_effect89(f32 *pos) {
     Vec3 p;
     u8 kind;
@@ -282,9 +310,13 @@ void spawn_surface_effect89(f32 *pos) {
     }
 }
 
-/* Puts a tinted effect (0x1E, 300 frames) just above the floor of kind 0x81 below a point, when the character
-   stands at or below that floor.
-   File 2 only. */
+/* Starts a tinted effect 0x1E on the water below a point, when the character stands no higher than the water: it
+   looks down from 200 game units above the point for a floor of kind 0x81 (water), starts the effect 3 game units
+   above it, keeps it 300 frames (10 seconds at 30 a second) and then fades it. Character motion events call it
+   (MotEvent_Effect), and so does Effect_HitOnRandomBodyPart.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_SpawnTintedAtSurface(DrawObjFull *t, f32 *pos) {
     Vec3 p;
     u8 kind;
@@ -308,8 +340,12 @@ void Effect_SpawnTintedAtSurface(DrawObjFull *t, f32 *pos) {
     }
 }
 
-/* Starts an effect like Effect_SpawnWithDelay and then scales it and tints it, each only when asked.
-   File 2 only. */
+/* Starts an effect as Effect_SpawnWithDelay does, then scales it when scale is not 1, and tints it when a tint is
+   given (its fourth number, when not 1, sets the effect's size too). The code at 0x00653900, 0x0065CA90, 0x00709870
+   and 0x00710D60 calls it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_StartScaledAndTinted(s32 id, Mat44 *m, f32 *ofs, s16 life, f32 scale, f32 *tint) {
     Obj250L *fx;
 
@@ -331,9 +367,12 @@ void Effect_StartScaledAndTinted(s32 id, Mat44 *m, f32 *ofs, s16 life, f32 scale
     }
 }
 
-/* Starts effect `id` at an offset from a matrix, or at the origin. A `life` other than 0 delays the start by that
-   many frames. Returns the effect.
-   File 2 only. */
+/* Starts effect id at an offset from a matrix's place (no offset when ofs is NULL). A life other than 0 holds the
+   start back by that many frames (30 a second). Answers the effect, or NULL when the pool is full.
+   Effect_StartScaledAndTinted and Effect_SpawnScaled call it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 Obj250L *Effect_SpawnWithDelay(s32 id, Mat44 *m, f32 *ofs, s16 life) {
     f32 zero[3] = {0.0f, 0.0f, 0.0f};
     Obj250L *fx;
@@ -349,8 +388,11 @@ Obj250L *Effect_SpawnWithDelay(s32 id, Mat44 *m, f32 *ofs, s16 life) {
     return fx;
 }
 
-/* Starts effect 0x6D at a point and, with it, a second effect that waits a random 0 to 9 frames.
-   File 2 only. */
+/* Starts effect 0x6D at a point and, with it, effect 0x75 (kind 0x35, run by Effect_UpdateFragmentShower), which waits
+   a random 0 to 9 frames. The code at 0x0062AF50 and 0x0062B160 calls it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_StartPairAtPoint(f32 *pos) {
     Obj250L *fx;
 
@@ -358,7 +400,7 @@ void Effect_StartPairAtPoint(f32 *pos) {
         Effect_UpdateStandard);
     if ((fx = Effect_AllocForId(0x75)) != NULL) {
         fx->active = 1;
-        fx->visible = 0;
+        fx->visible = 0; /* not drawn */
         fx->update = Effect_UpdateFragmentShower;
         fx->draw = Actor_DrawByKind;
         fx->kind = 0x35;
@@ -367,8 +409,11 @@ void Effect_StartPairAtPoint(f32 *pos) {
     }
 }
 
-/* Starts three effects around a point: one 30 units above it and two at it, the second held back for 3 frames.
-   File 2 only. */
+/* Starts three effects at a point: 0x87 30 game units above it and two of 0x92 at it, the second held back for 3
+   frames (0.1 seconds). The code at 0x006825F0 calls it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_StartThreeAroundPoint(f32 *pos) {
     Vec3 high;
     Obj250L *fx;

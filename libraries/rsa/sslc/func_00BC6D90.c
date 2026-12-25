@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BC6D90.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    d2i_RSAPublicKey: decodes a PKCS#1 public key into an RSA object, making one when the caller has none.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BBF988 PK_decode_rsa_public_key
@@ -11,9 +12,10 @@
 #define func_00BC67C8 RSA_new
 #include "http/rsa_encoding.h"
 
-/* @bug: *input is not advanced past the key, unlike SSLeay's d2i functions.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Reads a packed RSA public key into an RSA record, making it if none is given. Out: the record, or 0.
+   @bug: *input is not advanced past the key, unlike SSLeay's d2i functions.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC6D90.c func_00BC6D90
 struct rsa_st *d2i_RSAPublicKey(struct rsa_st **owner, u8 **input, long length) {
     u64 consumed;

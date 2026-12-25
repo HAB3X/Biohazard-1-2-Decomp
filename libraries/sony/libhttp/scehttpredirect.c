@@ -2,18 +2,18 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpredirect.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpredirect.c). HTTP redirection: the Location headers of a response
    and the redirection option of a connection.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/scehttp_2.h"
 
-/* Enables redirection (up to count times) through option 3, or 4 if flag
-   is set. */
-/* Points a connection at a new address after the server answered "this page has moved". In: `uri`, the new address;
-   `flag`, set when it is a proxy's address. Out: 0, or -1.
-   Detail: Returns a NULL-terminated array with copies of the values of the "Location" headers (case-insensitive) of
-   the response.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Points a connection at a new address, for following a server's "this page has moved" answer. It also marks the
+   connection so the next request asks for a fresh copy (see prepare_headers). In: `conn`; `uri`, the new address;
+   `flag`, which address to change: 0 the page's own (sceHTTPSetOption's setting 3, SCE_HTTP_OPT_URI), anything else
+   the proxy's (setting 4, SCE_HTTP_OPT_PROXY; a proxy is a go-between server). Out: 0, or -1 on failure. Nothing in
+   the game's C calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpredirect.c sceHTTPSetRedirection
 #line 59
 
@@ -22,7 +22,9 @@ int sceHTTPSetRedirection(struct sceHTTPClient *conn, struct sceHTTPParsedURI *u
     int result;
 
     if (conn == 0 || uri == 0) {
-        HTTP_SET_ERROR(conn, SCE_HTTP_ERR_INVALID);  /* @bug: conn may be NULL here */
+        /* @bug (a mistake in Sony's code, kept because the game has it): when conn is 0 (no connection), this still
+           writes the error into it, which writes to memory address 0. */
+        HTTP_SET_ERROR(conn, SCE_HTTP_ERR_INVALID);
         return -1;
     }
     option_id = flag ? 4 : 3;

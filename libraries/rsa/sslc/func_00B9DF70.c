@@ -2,12 +2,17 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00B9DF70.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: ASN1_INTEGER_get.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00B9DF70.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/ssleay_091b_types.h"
 #define V_ASN1_INTEGER 2
 #define V_ASN1_NEG_INTEGER 0x102
 
+/* Gives a packed whole number as an ordinary number. Out: the number; 0 for none; all ones in 32 bits when it is too
+   big to fit.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9DF70.c func_00B9DF70
 long ASN1_INTEGER_get(const ASN1_STRING *value) {
     int negative = 0;

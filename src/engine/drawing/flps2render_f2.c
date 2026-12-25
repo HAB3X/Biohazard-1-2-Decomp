@@ -2,32 +2,54 @@
 /* FILE 2 ONLY | engine > drawing > flps2render_f2.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
    src/anniversary/sf33rd/AcrSDK/ps2/flps2render.c. Gs_InitRenderState is the same code as in flps2render_f1.c. */
-#define flInitPhaseFinished func_001A0970   /* File 2's symbol list names the function by its address (sys_f2.c) */
+#define flInitPhaseFinished Gs_FinishInitPhaseF2   /* File 2's own copy (sys_f2.c) */
 #include "capcom/flps2render.h"
 #include "capcom/foundaps2.h"
 
 // src: SF3 src/anniversary/sf33rd/AcrSDK/ps2/flps2render.c flPS2InitRenderState
 /* Gs_InitRenderState: graphics chip, set up render state.
-   Sets the GS drawing state to its start values (alpha, test, depth buffer, scissor, fog colour and texture filter for
-   context 2), the frame's texture scale (the screen size rounded up to a power of two) and the identity matrix.
-   File 2 only. */
+   Puts the drawing settings (the "render state": how the graphics chip draws, such as how see-through things mix
+   and what hides what) back to their starting values.
+
+   What the player sees: nothing by itself; it is why the first picture after start-up, or after the screen mode
+   changes, is drawn correctly.
+   When the game runs it: when the picture is first switched on and whenever the graphics are set up again.
+   The "GS" is the PlayStation 2's graphics chip. The name in the original code is flPS2InitRenderState.
+   In: nothing. Out: always 1.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Gs_InitRenderState() {
     s32 wk0;
 
+    /* Mark the graphics set-up as under way (flInitPhaseStarted; flInitPhaseFinished below marks it done, and the
+       drawing code waits for that). */
     flInitPhaseStarted();
+    /* Send the chip the settings the game keeps (flSystemRenderOperation, the game's record of its drawing
+       settings): how see-through things mix with what is behind them, which dots are left out, the depth test (what
+       is in front of what), the area that may be drawn on (the whole screen), the fog colour and how pictures are
+       smoothed. The chip keeps two sets of settings, one for each of two drawing jobs it can switch between; the 2
+       given to the first four calls is "both sets". */
     flPS2SendRenderState_ALPHA(flSystemRenderOperation, 2);
     flPS2SendRenderState_TEST(flSystemRenderOperation, 2);
     flPS2SendRenderState_ZBUF(flSystemRenderOperation, 2);
     flPS2SendRenderState_SCISSOR(0, 0, flWidth, flHeight, 2);
     flPS2SendRenderState_FOGCOL(flFogColor);
     Gs_QueueTexFilter(flSystemRenderOperation, 0U);
+    /* No forced see-through value on the dots drawn (flPs2FBA, the chip's FBA setting: 0 is off). */
     flPs2FBA = 0;
     flInitPhaseFinished();
 
+    /* The chip can only hold pictures whose sides are powers of two (64, 128, 256, 512...). Find the smallest such
+       size the screen fits in (640 wide fits in 1024) and keep how much of it the screen fills (640 / 1024), across
+       and then down. Drawing the whole screen as a picture uses these two numbers. */
     for (wk0 = 0; flWidth > (1 << wk0); wk0++) {}
     flPS2FrameTexScaleX = (f32)flWidth / (f32)(1 << wk0);
     for (wk0 = 0; flHeight > (1 << wk0); wk0++) {}
     flPS2FrameTexScaleY = (f32)flHeight / (1 << wk0);
+    /* Fill in the "identity matrix": the table of 16 numbers (1 down the diagonal, 0 elsewhere) that moves, turns
+       and scales nothing. Other code copies it when it wants to start from "no change". */
     flPS2INITMATRIX.m._11 = 1.0f;
     flPS2INITMATRIX.m._12 = 0.0f;
     flPS2INITMATRIX.m._13 = 0.0f;

@@ -5,14 +5,6 @@
 #include "common.h"
 #include "thing.h"
 
-/* The suspend question's state, in the menu state at gMenu. */
-typedef struct {
-    u8 step;               /* 0x0: 0 set-up, 1 asking, 2 saving, 3 done */
-    u8 choice;             /* 0x1: the answer under the cursor, 0 yes and 1 no */
-    u8 unk2[0x33C1 - 2];
-    u8 autosave;           /* 0x33C1: gAutosaveOn when the save started */
-} SuspendMenu;
-
 extern u8 gHasSuspendedGame[];
 
 extern char D_0070DFF0[];   /* "YES/" */
@@ -71,9 +63,9 @@ s32 SaveScreen_RunF2(void);
 void Card_SetUpScreenF2(s32 a, s32 b);
 void SuspendedGame_Clear(void);
 void clear_extra_save_block(void);
-void EnemySet_StepCounter(s32 n);
-void register_unique_render_callback_up(void (*draw)());
-void unregister_render_callback(void (*draw)());
+void EnemySet_StepCounter();
+void register_unique_render_callback_up();
+void unregister_render_callback();
 void draw_yes_no_question();
 void build_save_summary_text(void);
 #endif

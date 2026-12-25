@@ -12,12 +12,12 @@ void spawn_menu_widgets_from_table(s32 id, s32 unk38, void *obj, s32 unkB);
 s32 cursor_nav_byte(u8*, s32, s32);
 s32 input_pressed(s32);
 void request_modal_close_by_id_or_all_marker(s8);
-extern u16 D_006AE418[], D_006AE41A[];
+extern u16 gFriendCheckSlot[], D_006AE41A[];
 extern s16 D_005EBAEC[], D_005EBAF0[];
 typedef struct { u8 unk0[8]; s8 on; u8 unk9; s16 frames; } F2Mark;
 typedef struct { u8 step; u8 unk1[3]; s32 timer; } F2SendState;
-extern F2Mark f2_D_006AE420[];
-extern F2SendState D_006AE400[];
+extern F2Mark gFriendTimers[];
+extern F2SendState gFriendCheckJob[];
 extern NetF2Friend tmp_friend_data[];
 
 #endif

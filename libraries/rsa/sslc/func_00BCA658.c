@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    ssl3_send_finished: builds the FINISHED handshake message from both digests (once, in state a) and sends it.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCA658.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef struct SSL SSL;
 
@@ -41,6 +42,10 @@ extern struct SSL {
 
 extern int ssl3_do_write(SSL *, int);
 
+/* SSL 3: sends this side's closing message of the opening exchange. It carries a fingerprint of the whole exchange,
+   so each side can tell nobody tampered with it.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCA658.c func_00BCA658
 int ssl3_send_finished(SSL *s, int a, int b, unsigned char *sender, int slen) {
     unsigned char *p;

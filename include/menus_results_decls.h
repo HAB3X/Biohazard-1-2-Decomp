@@ -67,30 +67,30 @@ u8 func_00350C40(void);
 s32 func_34E4B0(u16 stage);
 extern u32 D_0024AB30;
 extern u32 D_0024AB34;
-extern SglPos D_0024AB38;
-extern u32 D_0024AB3C;
-extern StatsCopy D_0024AB40;
-extern s32 D_0038ADD4[];
+extern SglPos gStatsTitlePlace;
+extern u32 gStatsTitleColour;
+extern StatsCopy gResultsRankLetters;
+extern s32 gResultsPointsTotal[];
 extern u8 D_0038AE15[];
-extern u8 D_0038AE25[];
-extern u8 D_0038AE26[];
-extern u8 D_0038AE27[];
+extern u8 gResultsPointsMarked[];
+extern u8 gResultsTimeMarked[];
+extern u8 gResultsRankNo[];
 extern u8 D_0047C8E0[];
 extern u16 D_0047C8F8[];
 extern u8 D_00490109[];                 /* facts collected */
 extern s32 D_004912B8[];                /* the play time in frames */
 extern s8 D_00491347[];
-extern u32 D_007EE7F0[];
-extern u32 D_007EE7F4[];
-extern u32 D_007EE7F8[];
-extern u32 D_007EE7FC[];
-extern SglSprite D_007EE830[];
-extern SglSprite D_007EE940[];          /* the stats page's pictures, one at a time */
+extern u32 gResultsColours[];
+extern u32 gResultsHeadingColour[];
+extern u32 gResultsMarkedColour[];
+extern u32 gResultsGreyColour[];
+extern SglSprite gStatsFrameSprites[];
+extern SglSprite gStatsPageSprites[];          /* the stats page's pictures, one at a time */
 extern SglSprite D_007EEAC0[];
 extern SglSprite D_007EEACC[];
-extern SglSprite D_007EEAD8[];
-extern SglSprite D_007EEB1C[];
-extern SglSprite D_007EEB28[];
+extern SglSprite gStatsFixedSprites[];
+extern SglSprite gStatsTimeMarkSprite[];
+extern SglSprite gStatsPointsMarkSprite[];
 extern SglSprite D_007EEBB0[];
 extern SglSprite D_007EEBC8[];
 extern SglSprite D_007EEE20[];          /* the arrow up */
@@ -105,7 +105,7 @@ extern char gResultsNamePercentFullWidthFmt[]; /* "%s    %3d％": full-width per
 extern char gResultsNumberFmt[];
 extern char gResultsNumberPaddedFmt[];
 extern char gResultsNumberSpaceFmt[];
-extern char gResultsPeopleFmt[];               /* "    %1d人": the kanji means "people" */
+extern char gResultsPeopleFmt[];               /* "    %1d人": the kanji is "people" */
 extern char gResultsPercentFmt[];
 extern char gResultsPercentFullWidthFmt[];     /* "%d％": the percent sign is the full-width Japanese one */
 extern char gResultsPointsFmt[];

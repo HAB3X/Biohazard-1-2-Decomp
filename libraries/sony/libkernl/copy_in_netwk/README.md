@@ -10,6 +10,6 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | File | Game | Functions |
 |---|---|---|
-| [func_001A7420.c](func_001A7420.c) | Both games | `func_001A7420` |
+| [func_001A7420.c](func_001A7420.c) | Both games | `sceNetcnfifConvAuthname` |
 
 Made by `tools/signs.py`.

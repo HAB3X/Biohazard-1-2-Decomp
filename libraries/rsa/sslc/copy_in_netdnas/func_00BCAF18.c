@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BCAF18.c */
 /* netdnas: classifies a certificate and key: 0 RSA, 2 DSA, 3 or 4 Diffie-Hellman signed with RSA or DSA, -1
    otherwise. Adapted from OpenSSL_0_9_2b, ssl/s3_both.c (ssl_cert_type). See THIRD_PARTY.md.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -70,6 +71,10 @@ extern s32 func_006DC508(X509 *cert);
 
 /* likely: ssl_cert_type (high; same instructions as nethttp's ssl_cert_type; name held: already a symbol of the
    game) */
+/* Checks that a private key belongs to a certificate, by the kind of key and by comparing it with the certificate's
+   public key. Out: the kind of use the pair is good for, or -1 when they do not fit.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCAF18.c func_00BCAF18
 s32 func_006FAED0(X509 *cert, EVP_PKEY *key) {
     EVP_PKEY *pubkey;

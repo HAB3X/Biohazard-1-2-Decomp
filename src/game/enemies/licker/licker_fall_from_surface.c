@@ -1,6 +1,12 @@
 /* BOTH GAMES | game > enemies > licker > licker_fall_from_surface.c */
 /* Licker (type 0): action 3, the step in which it falls from the surface it was knocked off
-   (Licker_FallFromSurfaceStep). */
+   (Licker_FallFromSurfaceStep).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -45,19 +51,21 @@ void Char_BounceHeadingOffWall(Actor *o, f32 *v);
 void Licker_StartFall(DrawObjFull *o, f32 height, f32 speed);
 /* Action 3, step 4. Falls from the surface it was knocked off (motion 0x26, then 0x27 while it falls) until its
    timer ends or it reaches the floor, then goes down (action 4).
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Licker_FallFromSurfaceStep(DrawObjFull *o) {
     HopView *v = (HopView *)o;
     f32 height;
 
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Licker_SetMotion(o, 0x26, 0.0f);
         return;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             v->unkBA5 = 1;
             height = o->pos[1] - (D_00239E80 + v->surfaceOfs);
             v->dropHeight = height;
@@ -68,7 +76,7 @@ void Licker_FallFromSurfaceStep(DrawObjFull *o) {
             Char_BounceHeadingOffWall(&o->actor, v->refVec);
             Licker_StartFall(o, v->dropHeight, -10.0f);
             Licker_SetMotion(o, 0x27, 0.0f);
-            Actor_SetTrackRestartMarks(o);
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         }
         return;
     case 2:
@@ -79,33 +87,36 @@ void Licker_FallFromSurfaceStep(DrawObjFull *o) {
             o->pos[1] = D_00239E80 + v->surfaceOfs;
             Licker_ChangeAction(o, 4, 0);
         }
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
 
 /* Action 3, step 3. Is knocked off the wall or ceiling it holds on to: plays motion 0x24, is pushed away from the
    surface, falls and lands.
-   Both games. */
+   Runs every frame it is in action 3 (Licker_RunHurtAction), step 3.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Licker_KnockedOffSurfaceStep(DrawObjFull *o) {
     HopView *v = (HopView *)o;
 
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Licker_SetMotion(o, 0x24, 0.0f);
         break;
-    case 1:
-        Actor_AdvanceMotionTracks(o, 1.0f);
+    case 1: /* at frame 8 it is pushed off, straight out from the surface */
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         if (!(o->motionTracks[0].frame < 8.0f)) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             o->timer0 = 16 / gFrameStep;
             Vec3_Scale(o->forward, v->refVec, 5.0f * gFrameStep);
             v->fallSpeed = 0.0f;
             v->gravity = gFrameStep;
         }
         break;
-    case 2:
+    case 2: /* flies off, turning to face down, then starts falling to the floor (motion 0x25) */
         v->fallSpeed -= v->gravity;
         Vec3_Add(o->pos, o->pos, o->forward);
         if (--o->timer0 > 0) {
@@ -121,10 +132,10 @@ void Licker_KnockedOffSurfaceStep(DrawObjFull *o) {
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             f32 height;
 
-            o->act[2]++;
-            v->unkBA5 = 1;
+            o->act[2]++; /* on to the next piece */
+            v->unkBA5 = 1; /* it is not put on the floor */
             Licker_SetMotion(o, 0x25, 0.0f);
-            Actor_SetTrackRestartMarks(o);
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             height = o->pos[1] - (31.3f + v->surfaceOfs);
             v->dropHeight = height;
             if (height == 0.0f) {
@@ -135,14 +146,14 @@ void Licker_KnockedOffSurfaceStep(DrawObjFull *o) {
             Licker_StartFall(o, v->dropHeight, v->fallSpeed);
         }
         break;
-    case 3:
-        v->unkBA5 = 1;
+    case 3: /* falls until it reaches the floor, then is down (action 4, step 0) */
+        v->unkBA5 = 1; /* it is not put on the floor */
         v->fallSpeed -= v->gravity;
         o->pos[1] += v->fallSpeed;
         if (--o->timer1 < 0 || o->pos[1] <= 31.3f + v->surfaceOfs) {
-            Licker_ChangeAction(o, 4, 0);
+            Licker_ChangeAction(o, 4, 0); /* to Licker_FallDownStep */
         }
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         break;
     }
 }

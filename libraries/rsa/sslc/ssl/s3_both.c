@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_both.c).
    ssl3_get_message: receives one handshake message of the expected type into the handshake buffer, used by both
    sides in SSL 3 and TLS.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/s3_both.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -74,6 +74,11 @@
                (((unsigned long)(c)[1])<<8)| \
                ((unsigned long)(c)[2]), (c)+=3)
 
+/* SSL 3: reads one whole message of the opening exchange: the 4-byte head (kind and length), then the body, feeding
+   both into the running fingerprints. In: the two step numbers, the kind expected (-1 for any), the longest body
+   allowed. Out: the body's length with `ok` set to 1; on an error or while more data is needed `ok` is 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 80 /* the line number is part of the binary */
 #line 163 /* the line number is part of the binary */
 #line 289 /* the line number is part of the binary */

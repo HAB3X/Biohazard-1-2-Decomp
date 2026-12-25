@@ -1,10 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > sifrpc_0__sceRpcGetFPacket2.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/sifrpc.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
+   names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/sif.h"
@@ -14,8 +13,8 @@
 
 sceSifRpcRendPkt *_sceRpcGetFPacket(sceSifRpcState *state);
 
-/* Picks the answer packet reserved for a given client, or the next one from the ring when the number is out of
-   range.
+/* Picks the reply message reserved for one asker, or the next spare one when the number is out of range. In: `state`,
+   the link's record; `index`, the asker's number. Out: the message.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c _sceRpcGetFPacket2

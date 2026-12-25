@@ -1,6 +1,12 @@
 /* BOTH GAMES | game > enemies > gamma hunter > gamma_hunter_choose_action.c */
 /* Gamma hunter (type 23), both games: choosing its next action, starting an action and a motion, and starting to
-   move about. */
+   move about.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -21,7 +27,9 @@ s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed); /* > 0: the motion has ended 
 
 /* Picks the next action toward its target: idles when the target holds too little of its interest, otherwise walks
    on or attacks a target that is in reach, turning first when the target is well to the side.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GammaHunter_ChooseAction(Thing *t) {
     DrawObjFull *p = t->target;
     f32 dy;
@@ -125,11 +133,13 @@ void GammaHunter_ChooseAction(Thing *t) {
         t->act[1] = 5;
     }
     GammaHunter_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* Starts the given action at the given step and sets that step's timers.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GammaHunter_StartAction(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -138,12 +148,14 @@ void GammaHunter_StartAction(Thing *t, s32 act, s32 step) {
     t->act[2] = 0;
     t->act[3] = 0;
     GammaHunter_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* Starts a motion, blending into it for a time that depends on the action and on the motion before it; a motion
    that is already playing plays on.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GammaHunter_PlayMotion(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
     s16 cur = t->motion;
@@ -168,14 +180,17 @@ void GammaHunter_PlayMotion(Thing *t, s32 motion, f32 start) {
                 blend = -4.0f;
             } else if (motion == 0x11) {
                 blend = -14.0f;
+                /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
                 or_primary_motion_track_flags_82(t);
             } else if (motion == 0x12) {
                 blend = -16.0f;
+                /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
                 or_primary_motion_track_flags_82(t);
             }
         } else if (t->act[0] == GAMMA_HUNTER_ACT_HURT && t->act[1] == 3) {
             if (motion == 0x2B) {
                 blend = -16.0f;
+                /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
                 or_primary_motion_track_flags_82(t);
             } else if (cur == 0x29 && motion == 0x33) {
                 blend = 10.0f;
@@ -187,14 +202,19 @@ void GammaHunter_PlayMotion(Thing *t, s32 motion, f32 start) {
         Enemy_StartMotion(t, motion, start, blend);
 #endif
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/gamma_hunter/gamma_hunter_f2.c. */
 /* Starts action 1: at step 0 (a pause), or, when it was already in step 0, at step 1 (walking) with a chance of 7
    in 10 in water and 9 in 10 on land.
-   File 1 only. */
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in gamma_hunter_f2.c.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void GammaHunter_StartMoving(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -220,5 +240,5 @@ void GammaHunter_StartMoving(Thing *t) {
     t->act[0] = GAMMA_HUNTER_ACT_MOVE;
     t->act[1] = t->nextStep;
     GammaHunter_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }

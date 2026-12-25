@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > items > items_2.c */
-/* The per-frame passes over the object lists. */
+/* Items: the moving parts of a carried weapon (a draft), and loading a weapon's motion file.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -24,9 +27,20 @@
 
 f32 interpolate_key_pairs_and_mark_end(KeyPair *k, s32 t, s32 n, s32 *end);
 void Item_StepWeaponParts(ItemObj *o);
-/* regalloc; the original reads v[1..3] through address registers and doesn't fold w - 1 into the address */
+/* Not finished: this C plays the same but does not rebuild the original byte for byte yet. match: the original reads
+   v[1..3] through address registers and does not fold w - 1 into the address. */
 #ifdef NON_MATCHING
-/* File 1 only. */
+/* Moves the moving parts of a carried weapon for one frame.
+   When the game runs it: once a frame, as the update of items whose kind has moving parts (File 1's item update
+   table); it runs the normal item update first (ItemActor_Update).
+   In: o, the item object. Out: nothing. While a player holds the item with status flag 0x200, or nobody owns it, every
+   part sits in its rest place. While its animation runs (anim 1), each of up to six parts is placed from its six
+   curves (three for position, three for turn); the animation frame goes up by 2 a call, and the animation ends when
+   all six parts have run out of curve.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Item_StepWeaponParts(ItemObj *o) {
     s32 b;
     s32 c;
@@ -128,8 +142,13 @@ void Item_StepWeaponParts(ItemObj *o) {
 }
 #endif
 
-/* Loads weapon w's data for player kind (when it holds something).
-   Both games. */
+/* Loads the motion file of weapon w (data/rom/motion/weapon/wpNN.wmd) for player kind, into that player's 0x800-byte
+   area (D_00713FC0). A player with nothing in its hand gets an empty area.
+   Runs when a player's weapon changes (load_actor_weapon_sound_bank_sync and queue_actor_weapon_sound_bank in
+   scenario.c).
+
+   Games: Both games.
+   Versions: Japanese. */
 void func_00682750(s32 kind, s32 w) {
     char name[256];
     u8 *buf = D_00713FC0[kind];

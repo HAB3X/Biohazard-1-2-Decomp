@@ -28,11 +28,11 @@ typedef struct AQLIST {
    from its time on. */
 #define AQPKT_HEAD_SIZE 12
 typedef struct AQPKT {
-    u16 pl;                 /* 0x00 MH1's name; 0 means no command */
+    u16 pl;                 /* 0x00 MH1's name; 0: no command */
     u8 kind;                /* 0x02 */
     u8 len;                 /* 0x03 data bytes (the head's 12 are added once it is queued to send) */
     u32 time;               /* 0x04 */
-    u16 id;                 /* 0x08 0 means no command */
+    u16 id;                 /* 0x08 0: no command */
     u8 x0A;                 /* 0x0A */
     u8 flags;               /* 0x0B top 3 bits: flags (0x20 in use); low 5 bits: the sender's connect id */
     u8 data[0xF4];          /* 0x0C */

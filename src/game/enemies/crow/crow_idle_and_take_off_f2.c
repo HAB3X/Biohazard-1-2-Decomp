@@ -1,9 +1,15 @@
 /* FILE 2 ONLY | game > enemies > crow > crow_idle_and_take_off_f2.c */
 /* The crow's idle and take-off steps for File 2, which File 1 keeps in crow.c. Which step each function runs (act[0] is
- * 1, moving; act[1] is the step):
- *   step 0 Crow_MoveStep0F2, 1 Crow_MoveStep1F2, 2 Crow_MoveStep2F2, 6 Crow_MoveStep6F2, 7 Crow_TakeOffStepF2,
- *   10 Crow_ClimbAwayStepF2.
- * Crow_ApplyVelocityAndPush moves the crow each frame. */
+   1, moving; act[1] is the step):
+     step 0 Crow_MoveStep0F2, 1 Crow_MoveStep1F2, 2 Crow_MoveStep2F2, 6 Crow_MoveStep6F2, 7 Crow_TakeOffStepF2,
+     10 Crow_ClimbAwayStepF2.
+   Crow_ApplyVelocityAndPush moves the crow each frame.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -41,16 +47,18 @@ typedef struct {
 
 /* Action 1, step 0: stands in motion 0 until its timer runs out and then moves on to another step. When it notices
    someone it waits out a reaction time and goes for them if they are still there; a set timer sends it off at once.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_MoveStep0F2(Thing *t) {
     s16 n;
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer1 = Enemy_RandomWaitFrames();
         Crow_SetMotion(t, 0, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (t->timer3 != 0) {
@@ -66,7 +74,7 @@ void Crow_MoveStep0F2(Thing *t) {
             break;
         }
         if (Enemy_PickTarget(t, 0xFA)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = Enemy_RollWaitFrames(t->waitRow);
         }
         break;
@@ -84,21 +92,23 @@ void Crow_MoveStep0F2(Thing *t) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
 
 /* Action 1, step 1: as step 0, but plays motion 1 once instead of waiting for a timer.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_MoveStep1F2(Thing *t) {
     s16 n;
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Crow_SetMotion(t, 1, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (t->timer3 != 0) {
@@ -110,7 +120,7 @@ void Crow_MoveStep1F2(Thing *t) {
             break;
         }
         if (Enemy_PickTarget(t, 0xFA)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = Enemy_RollWaitFrames(t->waitRow);
         }
         break;
@@ -128,21 +138,23 @@ void Crow_MoveStep1F2(Thing *t) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
 
 /* Action 1, step 2: as step 1, with motion 2.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_MoveStep2F2(Thing *t) {
     s16 n;
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Crow_SetMotion(t, 2, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (t->timer3 != 0) {
@@ -154,7 +166,7 @@ void Crow_MoveStep2F2(Thing *t) {
             break;
         }
         if (Enemy_PickTarget(t, 0xFA)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = Enemy_RollWaitFrames(t->waitRow);
         }
         break;
@@ -172,22 +184,24 @@ void Crow_MoveStep2F2(Thing *t) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
 
 /* Action 1, step 6: as step 0, with motion 6.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_MoveStep6F2(Thing *t) {
     s16 n;
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer1 = Enemy_RandomWaitFrames();
         Crow_SetMotion(t, 6, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (t->timer3 != 0) {
@@ -203,7 +217,7 @@ void Crow_MoveStep6F2(Thing *t) {
             break;
         }
         if (Enemy_PickTarget(t, 0xFA)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = Enemy_RollWaitFrames(t->waitRow);
         }
         break;
@@ -221,24 +235,27 @@ void Crow_MoveStep6F2(Thing *t) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
 
 /* Action 1, step 7: the crow takes off. It plays motion 7 up to frame 20 and goes on to step 8.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_TakeOffStepF2(Thing *t) {
-    /* match: stored through an integer address, so the later byte stores do not share its register. */
-    *(u8 *)((s32)t + 0xC9E) = 1;
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: stored through an
+       integer address, so the later byte stores do not share its register. */
+    t->skipRootMotion = 1;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Crow_SetMotion(t, 7, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 20.0f)) {
             t->skipRootMotion = 0;
             Crow_StartActionF2(t, 1, 8);
@@ -249,20 +266,22 @@ void Crow_TakeOffStepF2(Thing *t) {
 
 /* Action 1, step 10: climbs away until it is high above its floor value, easing its tilt back, then goes to action
    5, step 3 (hidden).
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_ClimbAwayStepF2(Thing *t) {
     s16 n;
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->noFloor = 1;
+        t->act[2]++; /* on to the next piece */
+        t->noFloor = 1; /* it is not put on the floor */
         t->unkCC = 0.0f;
         t->unkD4 = 0.0f;
         t->unkD0 = 2.5f;
         break;
     case 1:
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         if (!(t->pos[1] < (f32)0x5DC + t->pushB.unk6)) {
             t->act[0] = 5;
             t->act[1] = 3;
@@ -272,8 +291,9 @@ void Crow_ClimbAwayStepF2(Thing *t) {
         }
         Crow_MoveByMotionStepF2(t);
         /* @bug: the sum of the limit 0x6A4 and the height offset is tested for non-zero, so it is always true and the
-           else branch never runs; a comparison of the crow's height with that sum was probably meant.
-           match: the implicit test gives the compare operand order of the original. */
+           else branch never runs; a comparison of the crow's height with that sum was probably intended.
+           Written this way so it rebuilds the original exactly; the game plays the same. match: the implicit test
+           gives the compare operand order of the original. */
         if ((f32)0x6A4 + t->pushB.unk6) {
             t->pos[1] += t->unkD0;
             n = t->rot[0] - 0x400;
@@ -302,14 +322,16 @@ void Crow_ClimbAwayStepF2(Thing *t) {
                 t->rot[2] = 0;
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
 
 /* Moves the crow by its velocity turned to its heading plus its push, clears both and copies its new position into
    its matrix.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_ApplyVelocityAndPush(StepView *t) {
     f32 *m = t->mtx;
     f32 turned[3];

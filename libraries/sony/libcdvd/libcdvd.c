@@ -4,6 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define data_001D5F88 sceCdPoffCbfunc
@@ -15,9 +16,8 @@ void *sceCdCallback(void (*func)(int));
 
 int PowerOffCB(void);
 
-/* Sets the function to run when the player presses the power button, so the game can save or close files first. In:
-   `func`, the function; `addr`, a value handed to it. Out: the function that was set before. It also remembers the
-   program's data base register ($gp), which the function needs when it is called from an interrupt.
+/* Sets the function to run when the player presses the console's power button, so the game can save or close files
+   first. In: `func`, the function; `addr`, a value handed to it. Out: the function that was set before.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libcdvd.c sceCdPOffCallback
@@ -25,8 +25,11 @@ void *sceCdPOffCallback(void (*func)(void *), void *addr)  {
 	void *old;
 	int oldi;
 
+	/* Step 1. First use: register the library's own power-button function with the message link. */
 	if (_icmd_bind < 0)
 		PowerOffCB();
+	/* Step 2. With interruptions off, swap in the new function and value, and save the caller's data base register for
+	   the call. */
 	oldi = DIntr();
 	old = data_001D5F88;
 	data_001D5F90 = addr;
@@ -37,8 +40,8 @@ void *sceCdPOffCallback(void (*func)(void *), void *addr)  {
 	return old;
 }
 
-/* Runs when the console says the power button was pressed. If the game set a power-off function it calls it,
-   switching to the game's data base register ($gp) for the call and back afterwards.
+/* Runs when the second processor reports that the power button was pressed. Calls the game's power-button function, if
+   one is set, with the game's data base register in place. In: `data`, the message (not used).
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libcdvd.c _sceCd_Poff_Intr

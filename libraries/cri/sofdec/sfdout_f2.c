@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > sofdec > sfdout_f2.c */
 /* CRI Sofdec video output: its prepared and ended flags.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdout.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define SFTRN_SetTermFlg func_00177920
 #define sfvom_IsPrepEnd Sofdec_return_one_output_admission_leaf_178ED8_candidate
@@ -11,7 +12,10 @@
 int sfvom_IsTerm(SfdPly *hn);
 int sfvom_IsPrepEnd(SfdPly *hn);
 
-/* Marks the video output as ended once its input buffer has ended and sfvom_IsTerm agrees.
+/* Marks the picture-output stage (stage 6) as ended, once its input area has had its last data and the last picture's
+   time has passed. A stage already marked is left alone. SFVOM_ExecServer runs it at the start of each of the stage's
+   rounds.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdout.c sfvom_ChkTermFlg
@@ -22,7 +26,9 @@ void sfvom_ChkTermFlg(SfdPly *hn) {
     }
 }
 
-/* Marks the video output as prepared once its input buffer is prepared and sfvom_IsPrepEnd agrees.
+/* Marks the picture-output stage (stage 6) as ready, once its input area is ready and the stage itself has nothing to
+   wait for. A stage already marked is left alone. SFVOM_ExecServer runs it at the end of each of the stage's rounds.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdout.c sfvom_ChkPrepFlg

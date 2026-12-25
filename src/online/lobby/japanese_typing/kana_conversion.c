@@ -1,19 +1,17 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > japanese typing > kana_conversion.c */
-/* NETWK.BIN: starting a conversion of typed kana into kanji on the lobby's Japanese keyboard, and counting the
-   candidates.  The player types kana (or romaji that the keyboard turns into kana) into the keyboard's `kana` text.
-   The convert key (hk_key_henkan, keyboard/other_keys_and_romaji.c) runs cmd_henkan: it asks the ASK engine
-   (include/ask_engine.h) for the candidates of the first clause, counts them (get_kouho_suu) and has the first page
-   of candidates loaded (load_first_page_of_choices, kanji_candidates.c). The no-conversion key (hk_key_muhenkan)
-   runs cmd_muhenkan, which goes back from kanji to plain hiragana. On a symbol board the same code lists symbols
-   instead of kanji: cmd_henkan then starts the symbol list, handle_convert_key is what the convert key itself does
-   (hk_key_space, the soft keyboard's space key and its convert command call it: it starts the conversion, or in a
-   name input mode with symbol mode off it enters the letters as typed) and kbd_yn_kigou_kakutei puts the chosen
-   symbol into the text. sk_conv_init clears all of this when the keyboard opens and after each chat line.
-   kata_kouho_set runs after every change to the clause (conversion start, revert, clause move) and puts the engine's
-   cursor back on the candidate the clause had. Names: Capcom's, from Monster Hunter's symbol list, where its
-   keyboard has the same functions in the same order. Capcom's words: henkan = convert, muhenkan = no conversion,
-   kouho = candidate, kigou = symbol, yn_ = Capcom's prefix on the keyboard's name and symbol checks
-   (docs/GLOSSARY.md), kakutei = settle, kata = katakana, hira = hiragana, bun (bunsetu) = clause. */
+/* NETWK.BIN: turning typed kana into kanji on the lobby's Japanese keyboard (Japanese is written in kana, sound
+   letters, and kanji, picture letters; one reading can have many kanji, so the player picks one). The player types kana
+   (or romaji, Latin letters, which the keyboard turns into kana) into the keyboard's kana text. The convert key
+   (hk_key_henkan) runs cmd_henkan: it asks the ASK engine (include/ask_engine.h, the conversion dictionary) for the
+   candidates of the first clause, counts them (get_kouho_suu) and loads the first page of them
+   (load_first_page_of_choices, kanji_candidates.c). The no-conversion key (hk_key_muhenkan) runs cmd_muhenkan, which
+   goes back to plain hiragana. On a symbol board the same code lists symbols instead. sk_conv_init clears all of this
+   when the keyboard opens and after each chat line. Names: Capcom's, from Monster Hunter's symbol list, where its
+   keyboard has the same functions in the same order. Capcom's words: henkan = convert, muhenkan = no conversion, kouho
+   = candidate, kigou = symbol, yn_ = the keyboard's name and symbol checks (docs/GLOSSARY.md), kakutei = settle, kata =
+   katakana, hira = hiragana, bun (bunsetu) = clause.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #include "common.h"
 #include "libc/string_3.h"
 #include "src/online/lobby/japanese_typing/ask_engine.h"
@@ -21,31 +19,32 @@
 
 extern char gSymbolStartText[];     /* the text a symbol board copies into the typed kana when conversion starts */
 
-/* sk_conv_init: soft keyboard, conversion init.
-   Clears the keyboard's conversion state (candIdx to the end of clauseAfter) and its candidate lines, then starts the
-   conversion dictionary (comkan_init). Runs when the keyboard opens and after each chat line is sent. The parameter
-   is not used.
-   File 1 JP/US + File 2 only. */
+/* Clears the keyboard's conversion state (candIdx to the end of clauseAfter) and its candidate lines, then starts the
+   conversion dictionary (comkan_init). Runs when the keyboard opens and after each chat line is sent; the parameter is
+   not used.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void sk_conv_init(char *unused) {
     memset(&lpSKey->candIdx, 0, SK_CONVERSION_SIZE);
     memset(kouhogun, 0, CAND_LINES_SIZE);
     comkan_init();
 }
 
-/* cmd_henkan: Japanese typing command, kanji conversion.
-   Command, henkan (convert).
-   Starts converting the typed kana. On a symbol board it copies the symbol board's text into the kana and counts the
-   symbols to pick from. Otherwise it first walks the kana two bytes at a time: where a pair starts with N or n and the
-   pair after it does not start with Y or y, the pair is replaced by the two bytes of the kana ん (n) in the pair's
-   kana form (nn_tbl, indexed by the form number that follows the letter), then it makes the kana full width and asks
-   the engine for the candidates of the first clause. It does nothing when nothing is typed and no conversion is
-   running. Last it puts the engine's cursor back on the clause's candidate (kata_kouho_set) and marks the keyboard as
-   converting and off the grid.
-   File 1 JP/US + File 2 only. */
+/* cmd_henkan: cmd_ stands for Japanese typing command, henkan for kanji conversion.
+   Starts converting the typed kana, when the player presses the convert key. On a symbol board it copies the board's
+   text into the kana and counts the symbols. Otherwise (and only when something is typed or a conversion runs) it fixes
+   each lone "n" into the kana n, makes the kana full width and asks the engine for the first clause's candidates. Last
+   it puts the engine's cursor back on the clause's candidate (kata_kouho_set) and marks the keyboard as converting and
+   off the letter grid. handle_convert_key calls it.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void cmd_henkan(void) {
     char *p = lpSKey->kana;
     s8 c;
 
+    /* A symbol board: its starting text and the symbol count. */
     if (lpSKey->symbolMode != 0) {
         strcpy(p, gSymbolStartText);
         lpSKey->clause[0] = 0;
@@ -55,6 +54,7 @@ void cmd_henkan(void) {
         if (lpSKey->converting == 0 && (u8)lpSKey->kana[0] == 0) {
             return;
         }
+        /* Two bytes a letter: an n not followed by y becomes the kana n, in the letter's kana form (nn_tbl). */
         while ((s8)p[0] != 0) {
             c = p[2];
             if ((s8)p[0] == 'N' || (s8)p[0] == 'n') {
@@ -64,22 +64,25 @@ void cmd_henkan(void) {
             }
             p += 2;
         }
+        /* Full width, then the engine's first clause and its candidate count. */
         Han2zen(lpSKey->kana, lpSKey->kanaWide);
         lpSKey->candCount = apiask_19_Henkan(lpSKey->kanaWide, lpSKey->clause, lpSKey->clauseAfter);
     }
+    /* The cursor back on the clause's candidate; converting, off the grid. */
     kata_kouho_set();
     lpSKey->clauseBefore[0] = 0;
     lpSKey->converting = 1;
     lpSKey->offGrid = 1;
 }
 
-/* cmd_muhenkan: Japanese typing command, no conversion.
-   Command, muhenkan (no conversion).
-   Steps the conversion back to plain hiragana: when the clause has more than one candidate, it asks the engine for the
-   clause in hiragana, makes katakana the first candidate again, recounts the candidates and loads the first page.
-   Otherwise, when the engine's value for the candidate is 1, it moves on to the next candidate and does the same
+/* cmd_muhenkan: cmd_ stands for Japanese typing command, muhenkan for no conversion.
+   Steps the conversion back to plain hiragana, when the player presses the no-conversion key: when the clause has more
+   than one candidate it asks the engine for the clause in hiragana, puts the cursor back, recounts the candidates and
+   loads their first page; else, when the engine's value is 1, it moves on to the next candidate and does the same
    recount and reload. Does nothing on a symbol board.
-   File 1 JP/US + File 2 only. */
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void cmd_muhenkan(void) {
     if (lpSKey->symbolMode == 0) {
         if (lpSKey->candCount > 1) {
@@ -97,13 +100,13 @@ void cmd_muhenkan(void) {
     }
 }
 
-/* handle_convert_key: handle the convert key.
-   What the convert key does. In a name input mode (sk_yn_check says 1) with symbol mode off it acts as Enter: it
-   enters the letters as typed (sk_speaking) and plays sound 1. Otherwise it starts the conversion with cmd_henkan,
-   counts the candidates again (cmd_henkan has already done it for a symbol board), loads the first page of candidates
-   and plays sound 0. Callers: the space key (hk_key_space, softkbd_key_space), the soft keyboard's convert command,
-   and the F6, F7 and Henkan keys and sk_yn_kigou_func when symbol mode is on.
-   File 1 JP/US + File 2 only. */
+/* What the convert key does. In a name input mode (sk_yn_check answers 1) with symbol mode off it acts as Enter: it
+   enters the letters as typed (sk_speaking) and plays sound 1. Otherwise it starts the conversion (cmd_henkan), counts
+   the candidates again, loads their first page and plays sound 0. The space key (hk_key_space, softkbd_key_space), the
+   soft keyboard's convert command, and the F6, F7 and Henkan keys and sk_yn_kigou_func in symbol mode call it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void handle_convert_key(void) {
     if (sk_yn_check() == 1 && lpSKey->symbolMode == 0) {
         sk_speaking();
@@ -116,11 +119,12 @@ void handle_convert_key(void) {
     }
 }
 
-/* kbd_yn_kigou_kakutei: keyboard, symbol settle (kakutei = settle).
-   Settles the chosen candidate (the clause) into the typed text: inserts it at the cursor, moves the cursor on and
-   clears the kana and the conversion mark. Does nothing without a clause or when no conversion is running. Its one
-   caller is sk_yn_kigou_func, on a symbol board.
-   File 1 JP/US + File 2 only. */
+/* Settles the chosen symbol (the clause) into the typed text: inserts it at the cursor, moves the cursor on and clears
+   the kana and the converting mark. Does nothing without a clause or a conversion. sk_yn_kigou_func calls it on a
+   symbol board.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void kbd_yn_kigou_kakutei(void) {
     int r;
 
@@ -134,13 +138,14 @@ void kbd_yn_kigou_kakutei(void) {
     }
 }
 
-/* kata_kouho_set: katakana candidate set.
-   Runs after every change to the clause (conversion start, revert to hiragana, clause move). It asks the engine to
-   convert the first clause to katakana (apiask_37_FirstHenkanToKata; the library's own words), then steps through the
-   candidates until the text the clause had before the change comes up again or the list comes round, so that the
-   engine's cursor is back on the candidate the player had. It overwrites the clause and candValue. Does nothing on a
-   symbol board.
-   File 1 JP/US + File 2 only. */
+/* kata_kouho_set: kata stands for katakana, kouho for candidate.
+   Puts the engine's cursor back on the candidate the clause had. It runs after every change to the clause (conversion
+   start, back to hiragana, clause move): it asks the engine for the clause in katakana (apiask_37_FirstHenkanToKata),
+   then steps through the candidates until the clause's old text comes up again, the list ends, or it comes round to the
+   start (at most CAND_STEP_LIMIT steps). It overwrites the clause and candValue. Does nothing on a symbol board.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void kata_kouho_set(void) {
     char typed[sizeof(lpSKey->clause)];
     char converted[sizeof(lpSKey->clause)];
@@ -149,11 +154,13 @@ void kata_kouho_set(void) {
     if (lpSKey->symbolMode != 0) {
         return;
     }
+    /* Note the clause's text, go to katakana and take the first candidate. */
     strcpy(typed, lpSKey->clause);
     apiask_37_FirstHenkanToKata(lpSKey->clause, lpSKey->clauseAfter);
     lpSKey->candValue = apiask_21_NextKouho(lpSKey->clause, lpSKey->clauseAfter);
     strcpy(converted, lpSKey->clause);
     if (strcmp(lpSKey->clause, typed) != 0 && lpSKey->candValue != 0) {
+        /* Step on until the old text, the list's end, or back to the first. */
         for (i = 0; i < CAND_STEP_LIMIT; i++) {
             lpSKey->candValue = apiask_21_NextKouho(lpSKey->clause, lpSKey->clauseAfter);
             if (strcmp(lpSKey->clause, typed) == 0) {
@@ -170,13 +177,16 @@ void kata_kouho_set(void) {
     }
 }
 
-/* get_kouho_suu: get kouho (candidate) count.
-   Counts the candidates of the clause: on a symbol board it is the number of symbols to pick from
-   (SYMBOLS_NAME_FIRST_INPUT or SYMBOLS_OTHER_INPUT, by the input mode); otherwise it steps the engine through the
-   candidates until the typed text comes up again (the count then includes it) or the second candidate comes up again
-   (the list has come round: the count is set to 1 and the engine's value to 0). It leaves the engine's cursor moved,
-   and overwrites candValue (kata_kouho_set and the callers put the cursor back). It is at least 1.
-   File 1 JP/US + File 2 only. */
+/* Answers how many candidates the clause has, at least 1. On a symbol board it is the number of symbols
+   (SYMBOLS_NAME_FIRST_INPUT or SYMBOLS_OTHER_INPUT, by the input mode). Otherwise it steps the engine through the
+   candidates until the typed text comes up again (counted), the list ends, or the second candidate comes up again (the
+   list came round: the count is then 1 and the engine's value 0). It leaves the engine's cursor moved and overwrites
+   candValue (kata_kouho_set and the callers put the cursor back). cmd_henkan, cmd_muhenkan and handle_convert_key ask
+   it.
+   Called when the player converts kana to kanji or moves between clauses.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 get_kouho_suu(void) {
     char typed[sizeof(lpSKey->clause)];
     char second[sizeof(lpSKey->clause)];
@@ -185,6 +195,7 @@ s32 get_kouho_suu(void) {
     s32 i;
     s32 count;
 
+    /* A symbol board: the number of symbols. */
     if (lpSKey->symbolMode != 0) {
         if (lpSKey->inputMode == SK_INPUT_NAME_FIRST) {
             count = SYMBOLS_NAME_FIRST_INPUT;
@@ -192,12 +203,14 @@ s32 get_kouho_suu(void) {
             count = SYMBOLS_OTHER_INPUT;
         }
     } else {
+        /* Else count candidates: note the clause and take the next one. */
         strcpy(typed, lpSKey->clause);
         count = 0;
         lpSKey->candValue = apiask_21_NextKouho(converted, reading);
         strcpy(second, converted);
         count++;
         if (strcmp(converted, typed) != 0 && lpSKey->candValue != 0) {
+            /* Step on, counting, until the typed text, the list's end, or back to the second. */
             for (i = 0; i < CAND_STEP_LIMIT; i++) {
                 lpSKey->candValue = apiask_21_NextKouho(converted, reading);
                 count++;

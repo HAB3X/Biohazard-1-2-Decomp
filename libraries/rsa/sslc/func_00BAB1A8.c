@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_load_crl_file: adds the revocation lists of a PEM or DER file to the lookup's store and returns how many.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAB1A8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -38,6 +39,10 @@ extern X509 *d2i_X509_CRL_bio(BIO *bp, X509 *x509);
 
 extern void X509_CRL_free(X509 *a);
 
+/* Loads every list of withdrawn certificates in a file into a store, text-armoured or plain. Out: how many were
+   loaded; 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAB1A8.c func_00BAB1A8
 int X509_load_crl_file(X509_LOOKUP *ctx, char *file, int type) {
     int ret = 0;

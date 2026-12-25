@@ -1,7 +1,9 @@
 /* BOTH GAMES | game > not sorted yet > character_steps_and_update_lists.c */
-/* Small character steps and update lists that have no part of their own yet: the linked lists and large actors whose
-   update functions run each frame, the motions of action 0x25, the NPC's break-off checks, motion set 4's events, the
-   hand-over of an item, and two render mask bits. */
+/* Small character steps and update lists that have no part of their own yet: running the task, shot and large-actor
+   lists each frame, the motions of action 0x25, the item-action break-off checks, motion set 4's events, handing
+   over an item, and two render mask bits.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -103,8 +105,10 @@ void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed);
 void MotEvent_Footstep(s32 frame, DrawObjFull *o, s32 se, f32 speed);
 void MotEvent_Sound(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed);
 
-/* Calls the update function of every object on one linked list.
-   Both games. */
+/* Runs every task for this frame: calls the update of each one on the task list (gTaskFirst). The play loop calls it
+   every frame (Game_UpdateFrame), and so does a message (cutscene) while it plays (GamePhase_PlayMessage).
+   Games: Both games.
+   Versions: Japanese. */
 void func_005437C0(void) {
     Updatable *o;
 
@@ -113,8 +117,11 @@ void func_005437C0(void) {
     }
 }
 
-/* Calls the update function of each of the four large actors that is active.
-   Both games. */
+/* Runs the update of each of the four large actors that is in use. The play loop calls it every frame
+   (Game_UpdateFrame), and so does a message (cutscene) while it plays.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void run_four_active_large_callbacks(void) {
     Actor1F0 *o;
     s32 i;
@@ -126,66 +133,82 @@ void run_four_active_large_callbacks(void) {
     }
 }
 
-/* Plays the motion D_006D54B0 of action 0x25 and stays in it.
-   File 1 only. */
+/* Plays motion D_006D54B0 of action 0x25 and stays in it. It is row 215 of the character step table jtbl_006DED10,
+   run every frame while a character is in that step.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void actor_phase_sequence_motion02fc(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->castsShadow = 0;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x25;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->act[2]++;
+        o->motionKind = 0x25; /* what others see it doing: number 0x25 (not named yet) */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->act[2]++; /* on to the next piece */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D54B0);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 2:
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
 
-/* Plays the motion D_006D54B8 of action 0x25 and stays in it.
-   File 1 only. */
+/* Plays motion D_006D54B8 of action 0x25 and stays in it. It is row 216 of the character step table jtbl_006DED10,
+   run every frame while a character is in that step.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void actor_phase_sequence_motion02fd(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->castsShadow = 0;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x25;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->act[2]++;
+        o->motionKind = 0x25; /* what others see it doing: number 0x25 (not named yet) */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->act[2]++; /* on to the next piece */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D54B8);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 2:
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
 
-/* Calls the update function of every object on one linked list.
-   Both games. */
+/* Runs every shot for this frame: calls the update of each one on the shot list (gShotFirst). The play loop calls it
+   every frame (Game_UpdateFrame).
+   Games: Both games.
+   Versions: Japanese. */
 void func_00551FF0(void) {
     Updatable *o;
 
@@ -194,9 +217,12 @@ void func_00551FF0(void) {
     }
 }
 
-/* Breaks off the actor's action: for a zone, for a pressed 0x20 or 0x10, and (to action 2, substate 9) once control 8
-   or both controls of 0x440 are let go; returns 1 when it did.
-   File 1 only. */
+/* Breaks off the actor's action: for a zone, for a pressed 0x20 or 0x10, and (to action 2, substate 9) once control
+   8 or both controls of 0x440 are let go; returns 1 when it did. The item-action step (Char_RunItemActionStep) asks
+   it every frame.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Char_StepAimCheck(DrawObjFull *o) {
     u32 f;
 
@@ -208,7 +234,7 @@ s32 Char_StepAimCheck(DrawObjFull *o) {
         o->act[1] = 9;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     f = o->ctrl.pressed;
@@ -227,14 +253,17 @@ s32 Char_StepAimCheck(DrawObjFull *o) {
         o->act[1] = 9;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     return 0;
 }
 
-/* As Char_StepAimCheck, with control 4.
-   File 1 only. */
+/* The same as Char_StepAimCheck, but it watches control 4. The item-action step (Char_RunItemActionStep) asks it
+   every frame.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Npc_BreakOffAction4(DrawObjFull *o) {
     u32 f;
 
@@ -246,7 +275,7 @@ s32 Npc_BreakOffAction4(DrawObjFull *o) {
         o->act[1] = 9;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     f = o->ctrl.pressed;
@@ -265,14 +294,17 @@ s32 Npc_BreakOffAction4(DrawObjFull *o) {
         o->act[1] = 9;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     return 0;
 }
 
-/* The heading (0x10000 a turn) that matrix m turns the y axis to, seen from above.
-   Both games. */
+/* The heading (0x10000 a turn) that matrix m turns the y axis to, seen from above. Effect_StartLocalFlight uses it
+   to aim an effect the way its matrix faces.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Mat_GetHeading(f32 *m) {
     f32 v[3];
     f32 out[3];
@@ -284,8 +316,11 @@ s32 Mat_GetHeading(f32 *m) {
     return (u16)flConvertRtoS(flArcTan2(out[2], out[0]));
 }
 
-/* Moves an action on to step 1 with its speeds and its timer cleared.
-   File 1 only. */
+/* Moves an action on to step 1 with its speeds and its timer cleared. It is the first of the six phase handlers in
+   D_006D5FF0.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void initialize_sliding_wait_phase(DrawObjFull *o) {
     o->act[1] = 1;
     o->vel[0] = 0.0f;
@@ -295,17 +330,23 @@ void initialize_sliding_wait_phase(DrawObjFull *o) {
     o->timer0 = 0;
 }
 
-/* Whether o holds item id (Char_FindItemSlot finds a slot).
-   Both games. */
+/* Whether o holds item id (Char_FindItemSlot finds a slot). Answers 1 or 0. Job_OfferItem135Use asks it before it
+   offers the item.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Actor_HasItem(void *o, s32 id) {
     return Char_FindItemSlot(o, id) != 0;
 }
 
 #ifndef VERSION_F2 /* File 2 has its own copy of this function */
 
-/* Plays the footsteps, sounds and effects of seven motions of a character's second layer as their listed frames pass;
-   motion 0x125 also makes a class two callback on its first frame.
-   File 1 only. */
+/* Plays the footsteps, sounds and effects of seven motions of a character's second layer as their listed frames
+   pass; motion 0x125 also makes a class two callback on its first frame. The motion-event runners call it every
+   frame for a character's second animation layer (Char_RunMotionEvents, MotionEvents_Dispatch).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void MotionEvents_Set4(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 0x65:
@@ -358,8 +399,10 @@ void MotionEvents_Set4(DrawObjFull *o, f32 speed) {
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/motion_set9_and_room_records_f2.c. */
 /* Task of a character handing over an item (action 1 step 0x24): makes the item, says the character's line when it
-   is not our player, and removes the item when the action ends.
-   File 1 only. */
+   is not our player, and removes the item when the action ends. Runs every frame while the hand-over lasts.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void tick_item_action_nine_task(
     ItemVoiceTask *task) {
     DrawObjFull *p = task->who;
@@ -394,14 +437,20 @@ void tick_item_action_nine_task(
     }
 }
 
-/* Clears bit n + 28 of D_003938E8.
-   Both games. */
+/* Clears bit n + 28 of D_003938E8. Jobs that slide two door models use it (Job_SlideTwoDoorSlots,
+   Job_SlideModelSlotPair), and so do script ops.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void Render_ClearUpperMaskBit(s32 n) {
     D_003938E8[0] &= ~(0x1000 << (n + 0x10));
 }
 
-/* Sets bit n + 28 of D_003938E8.
-   Both games. */
+/* Sets bit n + 28 of D_003938E8. Jobs that slide two door models use it (Job_SlideTwoDoorSlots,
+   Job_SlideModelSlotPair), and so do script ops.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void Render_SetUpperMaskBit(s32 n) {
     D_003938E8[0] |= 0x1000 << (n + 0x10);
 }

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_ai_cfb.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_cfb.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_cfb.c
@@ -21,7 +22,11 @@ typedef struct {
     /* 0x08 */ unsigned int transferSize;
 } CFBParams; /* size = 0x0C */
 
-/* Returns the algorithm info type CFB.
+/* Hands back the descriptor for "the chaining rule that turns a block scrambler into a stream". (An algorithm is
+   chosen in this library by passing one of these descriptors, with its settings, to an algorithm record.) Out: 0.
+   Name: RCOM's own name, from its published source (bsafe_ai_cfb.c of RCOM 1.1.0), whose code has the same bytes.
+   File 2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check
+   (DNAS), before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int AI_CFB(void **info)
@@ -30,8 +35,10 @@ int AI_CFB(void **info)
     return 0;
 }
 
-/* Copies the IV (header: pointer, length) and the number of bits per step into the pool and registers them under
- * key, and under AIT_INIT_VECTOR for RESET_IV.
+/* Stores the stream-style chaining rule's settings: its starting value and how many bits it handles at a step.
+   Name: RCOM's own name, from its published source (bsafe_ai_cfb.c of RCOM 1.1.0), whose code has the same bytes.
+   File 2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check
+   (DNAS), before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int AIT_CFBAddInfo(void *key, BsafeInfoCache *cache, unsigned int *header)

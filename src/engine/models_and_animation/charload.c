@@ -1,7 +1,14 @@
 /* BOTH GAMES | engine > models and animation > charload.c */
-/* Loading a character's model and textures: textures 0x1000 + 8 * kind (0x1100 for the high
-   detail ones, unk54D == 1), models in gCharacterModelSlots[kind], what they hold in D_003BB520[kind]. */
+/* Loading what the game draws: a character's model (the 3D shape) and textures (the pictures wrapped on it), the model
+   of what a character holds, the scenario's effects, and a room's objects, effects and collision (the walls and floor
+   the characters bump into). Characters' textures are asset key 0x1000 + 8 * kind (0x1100 for the high detail ones),
+   their models go in gCharacterModelSlots[kind] and what they hold in D_003BB520[kind]. An asset key is the number a
+   loaded picture or model is filed under, so it can be found and freed later. The game reads either loose files or
+   archives (one big file holding many: gOptions.useArchives).
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "ver.h"
 #include "effect_data.h"
 #include "sce.h"
@@ -65,22 +72,26 @@ void initialize_and_relocate_collision_grid(u8 *walls);
 void initialize_and_relocate_floor_grid_b(u8 *ground);
 s32 load_room_collision_files(u8 room, u8 a, u8 b);
 
-/* The render state models are loaded under.
-   Both games. */
+/* Sets the drawing settings that models are loaded under.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PAL-SERVER 0x001CF360 GUESS (confidence: high)
 void set_model_load_render_state(void) {
-    flSetRenderState(0x15, 2);
-    flSetRenderState(1, 0x800);
-    flSetRenderState(0x12, 0x8000);
-    flSetRenderState(0xC, 0);
-    flSetRenderState(0x66, 1);
-    flSetRenderState(0x62, 1);
-    flSetRenderState(0, 0);
-    flSetRenderState(2, 0);
+    flSetRenderState(RS_MATERIAL_STATE, 2);
+    flSetRenderState(RS_LIGHTING, 0x800);
+    flSetRenderState(RS_FOG_ON, 0x8000);
+    flSetRenderState(RS_SCISSOR, 0);
+    flSetRenderState(RS_FADE_ON, 1);
+    flSetRenderState(RS_UV_SCROLL, 1);
+    flSetRenderState(RS_CULL, 0);
+    flSetRenderState(RS_SPECULAR, 0);
 }
 
-/* The character's textures.
-   Both games. */
+/* Picks which textures a character uses, by kind and costume.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void select_actor_texture_list(DrawObjFull *obj, u8 kind, u8 costume) {
     u32 arg;
 
@@ -100,8 +111,10 @@ void select_actor_texture_list(DrawObjFull *obj, u8 kind, u8 costume) {
     load_texture_list_file((costume << 16) | kind, obj->kind * 8 + 0x1000);
 }
 
-/* The held item's model (only for characters whose kind has one).
-   Both games. */
+/* Makes room for the model of what a character holds (only for kinds that have one).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PAL-SERVER 0x001CF570 GUESS (confidence: medium)
 void reserve_held_item_model_slot(DrawObjFull *obj, u8 kind) {
     Slot1468 *m;
@@ -109,14 +122,14 @@ void reserve_held_item_model_slot(DrawObjFull *obj, u8 kind) {
     D_003BB520[obj->kind][0] = 0;
     /* match: reading unkC through an s32 view of the entry; the member access compiles differently. */
     if (((s32 *)&D_003559A0[kind])[3] != 0) {
-        flSetRenderState(0x15, 2);
-        flSetRenderState(1, 0x800);
-        flSetRenderState(0x12, 0x8000);
-        flSetRenderState(0x62, 1);
-        flSetRenderState(0xC, 0);
-        flSetRenderState(0x66, 1);
-        flSetRenderState(2, 0);
-        flSetRenderState(0, 0);
+        flSetRenderState(RS_MATERIAL_STATE, 2);
+        flSetRenderState(RS_LIGHTING, 0x800);
+        flSetRenderState(RS_FOG_ON, 0x8000);
+        flSetRenderState(RS_UV_SCROLL, 1);
+        flSetRenderState(RS_SCISSOR, 0);
+        flSetRenderState(RS_FADE_ON, 1);
+        flSetRenderState(RS_SPECULAR, 0);
+        flSetRenderState(RS_CULL, 0);
         D_003BB520[obj->kind][0] = 1;
         m = (Slot1468 *)&D_003BB520[obj->kind][4];
         m->buf = record_pool_reserve(0x20, 1);
@@ -124,14 +137,19 @@ void reserve_held_item_model_slot(DrawObjFull *obj, u8 kind) {
     }
 }
 
-/* The character's model.
-   Both games. */
+/* Loads a character's model, by kind and costume, from loose files; the high detail model also gets room for the held
+   item's model.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void load_character_model(DrawObjFull *obj, u8 kind, u8 costume) {
     s32 n;
     Slot1468 *m;
     s32 high = obj->form;
     u32 arg = kind;
 
+    /* File its textures under the character's asset key (high detail: 0x1100 + 8 * kind); a computer-run character
+       (npcModel) uses its own model number. */
     if (gOptions.useArchives == 0) {
         if (obj->npcModel != 0) {
             n = 0;
@@ -155,6 +173,7 @@ void load_character_model(DrawObjFull *obj, u8 kind, u8 costume) {
         n++;
     }
     n |= kind << 16;
+    /* The character's model slot: set its tables up, then load the model. */
     m = &gCharacterModelSlots[obj->kind];
     m->buf = record_pool_reserve(0x20, n);
     m->blocks = (u32 *)m->blockTable;
@@ -170,7 +189,9 @@ void load_character_model(DrawObjFull *obj, u8 kind, u8 costume) {
 
 /* Loads a model by its file name (build_texture_file_name; id -1: the current texture id base): the .AMO file sets the
    model up (1), the .AHI file its motion (2). The sum of what was loaded.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 load_model_by_file_name(u32 arg, s32 id, Slot1468 *m, u32 flags) {
     char path[256];
     s32 loaded = 0;
@@ -213,7 +234,9 @@ s32 load_model_by_file_name(u32 arg, s32 id, Slot1468 *m, u32 flags) {
 }
 
 /* Sets a model up from its data (and its motion, when there is one).
-   Both games. */
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 build_model_from_raw_sections(Slot1468 *m, s32 mode, void *model, void *motion, s16 *tex) {
     load_model_materials(m, model, tex);
     func_001B1D30(m);
@@ -232,7 +255,9 @@ extern char D_002476E0[];
 void decode_motion_file_20_groups(u16 *file, void *set, s32 size, s32 a);
 
 /* Loads kind's motion set file into its place unless it is already filled.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void load_character_motion_set_if_empty(u8 kind) {
     char name[128];
     u8 *buf;
@@ -247,13 +272,17 @@ void load_character_motion_set_if_empty(u8 kind) {
 }
 #else
 /* Left empty in the release.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void load_character_motion_set_if_empty(u8 kind) {
 }
 #endif
 
 /* Loads the scenario's effects model (ef%02d) and data file (efdata%02d.bin) into the effects slot (key 0x2000).
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PAL-SERVER 0x001D0040 GUESS (confidence: high)
 void load_scenario_effects(void) {
     char name[32];
@@ -262,15 +291,15 @@ void load_scenario_effects(void) {
     s32 n;
 
     set_current_asset_registry_key(0x2000);
-    flSetRenderState(0x15, 2);
-    flSetRenderState(1, 0);
-    flSetRenderState(0x12, 0);
-    flSetRenderState(0x62, 1);
-    flSetRenderState(0xC, 0);
-    flSetRenderState(0x66, 0);
-    flSetRenderState(2, 0);
-    flSetRenderState(0x12, 0);
-    flSetRenderState(0, 0);
+    flSetRenderState(RS_MATERIAL_STATE, 2);
+    flSetRenderState(RS_LIGHTING, 0);
+    flSetRenderState(RS_FOG_ON, 0);
+    flSetRenderState(RS_UV_SCROLL, 1);
+    flSetRenderState(RS_SCISSOR, 0);
+    flSetRenderState(RS_FADE_ON, 0);
+    flSetRenderState(RS_SPECULAR, 0);
+    flSetRenderState(RS_FOG_ON, 0);
+    flSetRenderState(RS_CULL, 0);
     p = &D_00389750;
     D_00389750.buf = record_pool_reserve(0x400, 4);
     D_00389750.unk818 = NULL;
@@ -300,20 +329,22 @@ void load_scenario_effects(void) {
 
 void load_slot_small_model(u8 *t, u8 slot, u16 id);
 /* Sets up the render states and loads the small model for a slot into the model at t + 0x70.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void load_slot_small_model(u8 *t, u8 slot, u16 id) {
     Slot1468 *m;
     s32 i = slot;
 
     set_current_asset_registry_key(0x3000 + i * 8);
-    flSetRenderState(0x15, 2);
-    flSetRenderState(1, 0x800);
-    flSetRenderState(0x12, 0x8000);
-    flSetRenderState(0x62, 0);
-    flSetRenderState(0xC, 1);
-    flSetRenderState(0x66, 0);
-    flSetRenderState(2, 0);
-    flSetRenderState(0, 0);
+    flSetRenderState(RS_MATERIAL_STATE, 2);
+    flSetRenderState(RS_LIGHTING, 0x800);
+    flSetRenderState(RS_FOG_ON, 0x8000);
+    flSetRenderState(RS_UV_SCROLL, 0);
+    flSetRenderState(RS_SCISSOR, 1);
+    flSetRenderState(RS_FADE_ON, 0);
+    flSetRenderState(RS_SPECULAR, 0);
+    flSetRenderState(RS_CULL, 0);
     m = (Slot1468 *)(t + 0x70);
     m->buf = record_pool_reserve(8, 0xB);
     m->blocks = (u32 *)(t + 0x890);
@@ -327,7 +358,9 @@ void load_slot_small_model(u8 *t, u8 slot, u16 id) {
 }
 
 /* Loads the room's object textures (asset key 0x2A00) when the game reads loose files, not archives.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PAL-SERVER 0x001D1640 GUESS (confidence: medium)
 void load_room_object_textures(u16 room) {
     if (gOptions.useArchives == 0) {
@@ -336,20 +369,22 @@ void load_room_object_textures(u16 room) {
 }
 
 /* The room's object model (objS%02d, textures 0x2A00).
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void load_room_object_model(u8 room) {
     char name[256];
     Slot1468 *m;
 
     set_current_asset_registry_key(0x2A00);
-    flSetRenderState(0x15, 2);
-    flSetRenderState(1, 0x800);
-    flSetRenderState(0x12, 0x8000);
-    flSetRenderState(0xC, 0);
-    flSetRenderState(0x66, 1);
-    flSetRenderState(0x62, 1);
-    flSetRenderState(0, 0x20);
-    flSetRenderState(2, 0);
+    flSetRenderState(RS_MATERIAL_STATE, 2);
+    flSetRenderState(RS_LIGHTING, 0x800);
+    flSetRenderState(RS_FOG_ON, 0x8000);
+    flSetRenderState(RS_SCISSOR, 0);
+    flSetRenderState(RS_FADE_ON, 1);
+    flSetRenderState(RS_UV_SCROLL, 1);
+    flSetRenderState(RS_CULL, 0x20);
+    flSetRenderState(RS_SPECULAR, 0);
     m = &D_0039A3D0;
     m->buf = record_pool_reserve(0x240, 8);
     m->unk818 = NULL;
@@ -362,7 +397,9 @@ void load_room_object_model(u8 room) {
 }
 
 /* Loads the room's texture list from loose files into buffer a or b; load_room_objects loads the rest.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void load_room_texture_list(u8 room, u8 a, u8 b) {
     u8 old;
 
@@ -376,7 +413,9 @@ void load_room_texture_list(u8 room, u8 a, u8 b) {
 #pragma push
 #pragma opt_propagation off
 /* Loads the models and textures of a room's objects, or the saved ones when the session flag is set.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void load_room_objects(u8 room, u8 a, u8 b) {
     s32 i;
     Slot1468 *m;
@@ -400,13 +439,17 @@ void load_room_objects(u8 room, u8 a, u8 b) {
 #pragma opt_propagation off
 #pragma opt_loop_invariants off
 /* Reads the room's effects file (e%03d%02d%02d.bin) into a RoomEffects block; prints "ROOM EFFECT OVER!!" when it is
-   too big (File 1: more than 0x8000 bytes, File 2: 0x5000).
-   Both games.
+   too big.
+   Name: worked out from what it does.
+
+   How the games differ: the limit is 0x8000 bytes in File 1, 0x5000 in File 2.
+
    match: two optimiser switches for this function (the original needs both): with propagation on, the compiler
    writes &D_0036397C's members absolutely (the original keeps the block's address in s4); with loop invariants on, it
    moves the START mask out of the wait loop into a saved register (the original tests it with andi). The model
    pointer is stored twice, once by its absolute address and once through e, as the original does.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void load_room_effects(u8 room, u8 a, u8 b) {
     char name[272];
     RoomEffects *e;
@@ -417,13 +460,13 @@ void load_room_effects(u8 room, u8 a, u8 b) {
     Slot1468 *m;
 
     set_current_asset_registry_key(gRoomAssetBank * 0x30 + 0x2100);
-    flSetRenderState(0x15, 0);
-    flSetRenderState(1, 0);
-    flSetRenderState(0x12, 0);
-    flSetRenderState(0x62, 0);
-    flSetRenderState(0xC, 0);
-    flSetRenderState(0x66, 1);
-    flSetRenderState(2, 0);
+    flSetRenderState(RS_MATERIAL_STATE, 0);
+    flSetRenderState(RS_LIGHTING, 0);
+    flSetRenderState(RS_FOG_ON, 0);
+    flSetRenderState(RS_UV_SCROLL, 0);
+    flSetRenderState(RS_SCISSOR, 0);
+    flSetRenderState(RS_FADE_ON, 1);
+    flSetRenderState(RS_SPECULAR, 0);
     m = &D_0038E774;
     if (gOptions.useArchives == 0) {
         m->buf = record_pool_reserve(0x400, 7);
@@ -484,7 +527,6 @@ void load_room_effects(u8 room, u8 a, u8 b) {
 }
 #pragma pop
 
-/* The room's hit data (w%03d%02d%02d.bin walls, g... ground); 1 and 2 say which loaded. */
 /* The model slot of what a character holds. */
 typedef struct {
     u8 ready;           /* 0x000 */
@@ -503,7 +545,9 @@ extern u8 D_003B9490[][0x824];      /* per character: what they hold (byte 0: lo
 extern HeldEntry D_00355A40[];      /* (SUBMAIN.BIN) */
 
 /* Load the model of what a character holds into that character's slot.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void load_held_item_model(u8 held, u8 model) {
     Slot1468 *dst;
     u8 *slot = D_003B9490[held];
@@ -512,14 +556,14 @@ void load_held_item_model(u8 held, u8 model) {
     entry = &D_00355A40[model];
     slot[0] = 0;
     if (entry->packets != 0) {
-        flSetRenderState(0x15, 2);
-        flSetRenderState(1, 0x800);
-        flSetRenderState(0x12, 0x8000);
-        flSetRenderState(0x62, 1);
-        flSetRenderState(0xC, 0);
-        flSetRenderState(0x66, 1);
-        flSetRenderState(2, 0);
-        flSetRenderState(0, 0);
+        flSetRenderState(RS_MATERIAL_STATE, 2);
+        flSetRenderState(RS_LIGHTING, 0x800);
+        flSetRenderState(RS_FOG_ON, 0x8000);
+        flSetRenderState(RS_UV_SCROLL, 1);
+        flSetRenderState(RS_SCISSOR, 0);
+        flSetRenderState(RS_FADE_ON, 1);
+        flSetRenderState(RS_SPECULAR, 0);
+        flSetRenderState(RS_CULL, 0);
         slot[0] = 1;
         dst = (Slot1468 *)(slot + 4);
         dst->buf = record_pool_reserve(0x20, 3);
@@ -530,7 +574,9 @@ void load_held_item_model(u8 held, u8 model) {
 
 /* Loads a room's two collision files, the walls and then the floor, from loose files or the archive into the buffer
    at D_003065FC[0], and sets each up; returns 1 for the walls plus 2 for the floor.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PAL-SERVER 0x001CD160 GUESS (confidence: high)
 s32 load_room_collision_files(u8 room, u8 a, u8 b) {
     char id[256];
@@ -583,12 +629,18 @@ s32 load_room_collision_files(u8 room, u8 a, u8 b) {
 }
 
 /* Loads a room's paired data files (collision data).
-   Both games. */
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void room_collision_load_adapter(u8 room, u8 a, u8 b) {
     load_room_collision_files(room, a, b);
 }/* Loads the model of a held item, its textures already cached for the room's enemies or NPCs;
    1 when it was built. */
-/* Both games. */
+/* Loads the model of a held item, model, from its file, with the textures already loaded for it (texture sets 1 for
+   keys 0x1200 to 0x13FF, 2 for 0x1400 to 0x17FF). kind -1 uses the current asset key. Returns 1 when it loaded, else 0.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 load_held_item_model_file(s32 model, s32 kind, Slot1468 *slot, s32 flags) {
     char path[256];
     char *file;
@@ -604,6 +656,7 @@ s32 load_held_item_model_file(s32 model, s32 kind, Slot1468 *slot, s32 flags) {
             return 0;
         }
     }
+    /* Build the file's name and read it. */
     file = build_texture_file_name(kind, model, 1, 0);
     if (file == NULL) {
         return 0;
@@ -612,6 +665,7 @@ s32 load_held_item_model_file(s32 model, s32 kind, Slot1468 *slot, s32 flags) {
     strcat(path, D_002380B8);
     buf = gTextureLoadBuffer;
     if (gfx_decode_image_dispatch(path, buf, 1, 0) > 0) {
+        /* Which texture set its key belongs to; set the model up with that set's textures. */
         group = 0;
         if (kind >= 0x1200 && kind < 0x1400) {
             group = 1;
@@ -632,7 +686,9 @@ s32 load_held_item_model_file(s32 model, s32 kind, Slot1468 *slot, s32 flags) {
 
 /* Sets up the screen that lists the files: its model and picture in the work area after the frame's
    buffers.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void load_file_list_screen_model(void) {
     char model[32];
     char picture[32];
@@ -641,15 +697,15 @@ void load_file_list_screen_model(void) {
     s32 language;
 
     set_current_asset_registry_key(0x2400);
-    flSetRenderState(0x15, 2);
-    flSetRenderState(1, 0);
-    flSetRenderState(0x12, 0);
-    flSetRenderState(0x62, 1);
-    flSetRenderState(0xC, 0);
-    flSetRenderState(0x66, 0);
-    flSetRenderState(2, 0);
-    flSetRenderState(0x12, 0);
-    flSetRenderState(0, 0);
+    flSetRenderState(RS_MATERIAL_STATE, 2);
+    flSetRenderState(RS_LIGHTING, 0);
+    flSetRenderState(RS_FOG_ON, 0);
+    flSetRenderState(RS_UV_SCROLL, 1);
+    flSetRenderState(RS_SCISSOR, 0);
+    flSetRenderState(RS_FADE_ON, 0);
+    flSetRenderState(RS_SPECULAR, 0);
+    flSetRenderState(RS_FOG_ON, 0);
+    flSetRenderState(RS_CULL, 0);
     memset(model, 0, sizeof(model));
     language = gOptionsScenario[0];
     sprintf(model, D_00238310, language);
@@ -682,21 +738,23 @@ extern u8 *gOptionsWorkMemory;          /* the load buffer (Options) */
 void load_model_picture_sets(u8 *data);
 
 /* Loads model n (by number, or by name when the named files are in use) into its slot, then its picture file.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void load_object_model_with_pictures(u8 n) {
     char path[256];
     Slot1468 *m;
     u8 *load;
 
     set_current_asset_registry_key(0x2A00);
-    flSetRenderState(0x15, 2);
-    flSetRenderState(1, 0x800);
-    flSetRenderState(0x12, 0x8000);
-    flSetRenderState(0xC, 0);
-    flSetRenderState(0x66, 1);
-    flSetRenderState(0x62, 1);
-    flSetRenderState(0, 0x20);
-    flSetRenderState(2, 0);
+    flSetRenderState(RS_MATERIAL_STATE, 2);
+    flSetRenderState(RS_LIGHTING, 0x800);
+    flSetRenderState(RS_FOG_ON, 0x8000);
+    flSetRenderState(RS_SCISSOR, 0);
+    flSetRenderState(RS_FADE_ON, 1);
+    flSetRenderState(RS_UV_SCROLL, 1);
+    flSetRenderState(RS_CULL, 0x20);
+    flSetRenderState(RS_SPECULAR, 0);
     m = (Slot1468 *)&D_39B740;
     ((Slot1468 *)&D_39B740)->buf = record_pool_reserve(0x240, 8);
     ((Slot1468 *)&D_39B740)->unk818 = NULL;

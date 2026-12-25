@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    EVP_PKEY_copy_parameters: copies the DSA parameters p, q and g from one key to another of the same type.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA358.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -35,6 +36,9 @@ typedef struct evp_pkey_st {
 
 extern int EVP_PKEY_missing_parameters(EVP_PKEY *pkey);
 
+/* Copies the shared numbers of one DSA key into another of the same kind. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBA358.c func_00BBA358
 int EVP_PKEY_copy_parameters(EVP_PKEY *to, EVP_PKEY *from) {
     if (to->type != from->type) {

@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    d2i_X509_EXTENSION: decodes an extension; a critical flag written as false is remembered so it is encoded again.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE1E10.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -52,6 +53,10 @@ extern X509_EXTENSION *X509_EXTENSION_new();
 
 extern void X509_EXTENSION_free(X509_EXTENSION *a);
 
+/* Reads a packed certificate extra, making the record if none is given, and moves the read position past it. Out:
+   the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE1E10.c func_00BE1E10
 X509_EXTENSION *d2i_X509_EXTENSION(X509_EXTENSION **a, unsigned char **pp, long length) {
     int i;

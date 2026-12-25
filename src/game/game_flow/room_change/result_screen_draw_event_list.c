@@ -4,9 +4,12 @@
 
 #include "result_screen_draw_event_list_decls.h"
 
-/* Draws a page of the events list: its panels, a heading with the completion rate, and up to eight event names from
-   the first one shown.
-   Both games. */
+/* Draws a page of the results screen's events list once a frame while you look at it (ResultScreen_RunOnline calls
+   it): the panels, arrows when there are events above or below, the completion rate heading (a percentage), then up
+   to eight event names from the first one shown.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void ResultScreen_DrawEventList(void) {
     char text[64];
     s32 item;
@@ -29,6 +32,7 @@ void ResultScreen_DrawEventList(void) {
     s32 page;
 #endif
 
+    /* The shared frame and this page's panels; an arrow up when events are above, down when more are below. */
     ResultScreen_DrawFrame();
     ScreenSprites_Draw(D_006DA0B0, 1, 0xFFB712FF, 0);
     ScreenSprites_Draw(D_006DA0BC, 8, 0xFF2006C0, 0);
@@ -62,12 +66,14 @@ void ResultScreen_DrawEventList(void) {
         set_active_font_cursor_xy(left, top);
     }
 #else
+    /* The heading: the completion rate in percent. */
     sprintf(text, D_0070ABD0, Score_GetEventsFoundPercent() & 0xFF);
     pos += 2;
     set_active_font_cursor_xy(D_006DA2C0[0], D_006DA2C2[0]);
 #endif
     draw_text_at_cursor(text);
     set_font_square_size(0x12);
+    /* Up to eight event names; -1 ends the list early. */
     i = gResultWork->first;
     page = gResultWork->page;
     end = i + 8;

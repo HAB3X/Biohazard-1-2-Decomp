@@ -3,7 +3,9 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/libc/mlock.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define lock_count call_count
 #define lock_owner __malloc_lock_owner
 
@@ -15,7 +17,9 @@ extern int __sce_sema_id;
 extern int lock_owner;
 extern int lock_count;
 
-/* Takes the heap's lock; the thread that holds it can take it again.
+/* Takes the lock on the C library's memory pool, so two jobs cannot change it at once. The job that already holds it
+   may take it again; the lock counts how many times. WaitSema is the system's call to wait until a lock is free.
+   Name: newlib's own name, as SOCOM II's decomp has it. Every malloc, free, realloc and memalign takes it first.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/libc/mlock.c __malloc_lock
@@ -31,7 +35,10 @@ void __malloc_lock(struct _reent *ptr) {
 	}
 }
 
-/* Gives the heap's lock back when every __malloc_lock has had its __malloc_unlock.
+/* Lets go of the lock on the C library's memory pool. The lock is free again once the job has let go as many times as
+   it took it. SignalSema is the system's call that frees a lock.
+   Name: newlib's own name, as SOCOM II's decomp has it. Every malloc, free, realloc and memalign lets go with it
+   when done.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/libc/mlock.c __malloc_unlock

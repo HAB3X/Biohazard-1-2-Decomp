@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    ssl3_do_write: writes the rest of the buffered handshake message; 1 when all of it went, 0 for a partial write.
    Derived from SSLeay / OpenSSL (notice below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -76,6 +77,10 @@ typedef struct {
 
 extern s32 ssl3_write_bytes(HttpsHandshake *state, s32 type, const void *buffer, s32 length);
 
+/* SSL 3: sends what is left of the message being built. Out: 1 when all of it went, -1 on an error, 0 when more is
+   left.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD4A88.c func_00BD4A88
 s32 ssl3_do_write(HttpsHandshake *state, s32 type) {
     s32 written = ssl3_write_bytes(state, type, state->initBuffer->data + state->offset, state->remaining);

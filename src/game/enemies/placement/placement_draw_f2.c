@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > enemies > placement > placement_draw_f2.c */
-/* File 2: drawing the room's enemies (Enemies_DrawAll). */
+/* Drawing the room's enemies, File 2.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "actor_f2.h"
 #include "object.h"
@@ -8,9 +11,16 @@
 extern DrawObjFull *gEnemyList;
 s8 Camera_IsPointInRangeLongReach(f32 *pos, s8 range, s32 alive);
 
-/* Draws the room's enemies: runs the draw function of each active, visible one that is not off screen, and notes
-   which were drawn.
-   File 2 only. */
+/* Draws the room's enemies.
+
+   When the game runs it: once a frame, in the drawing part of the frame.
+   Out: nothing; each enemy that is in use, visible and near enough to the camera has its draw function run and is
+   marked "drawn"; the others are marked "not drawn". Nothing is drawn while the camera's switch 2 is on.
+
+   How the games differ: File 2's distance test also takes into account whether the enemy is alive.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemies_DrawAll(void) {
     DrawObjFull *o;
     ThingDef *defs;

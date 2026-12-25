@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    OBJ_NAME_init: creates the object-name table once.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7688.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef struct lhash_node_st {
     char *data;
@@ -58,6 +59,9 @@ extern unsigned long obj_name_hash(ADDED_OBJ *ca);
 
 extern int obj_name_cmp(ADDED_OBJ *ca, ADDED_OBJ *cb);
 
+/* Makes the table of named methods on first use. Out: 1 when the table exists.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB7688.c func_00BB7688
 int OBJ_NAME_init(void) {
     if (D_00716FC0 != ((void *)0)) {

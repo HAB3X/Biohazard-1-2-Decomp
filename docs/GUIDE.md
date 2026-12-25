@@ -1,7 +1,103 @@
 # Guide to the game's parts
 
-One section for each part of the game: what it does, where to start reading, the tables it reads, and what a modder can
-change.
+This page has two halves. The first is for someone who has never read code: what this project is and how to read a
+file in it. The second has one section for each part of the game: what it does, where to start reading, the tables it
+reads, and what a modder can change.
+
+## New here? Read this first
+
+**What this project is.** Biohazard Outbreak and Outbreak File 2 came on discs that hold programs: long lists of
+instructions for the PlayStation 2. Nobody outside Capcom has the text the programmers wrote. This project writes that
+text again, in the programming language C, so that people can read how the games work, fix them and build on them. The
+test is strict: when our C is turned back into a program, it must come out the same as the disc's, byte for byte.
+
+**How the code is arranged.** The code is in files, and the files are in folders by subject. [src/](../src/README.md) is
+the way in. Most people want `src/game/`, which holds the playing of the game: the enemies, the characters, the items
+and the rooms. Every folder has a page (README.md) that lists its files and says in a sentence what each function does.
+
+**What a file looks like.** A file opens with a comment that says what the file is about and explains the words it
+uses. Then come the functions. A function is one small job with a name, such as `Crow_TakeOffStep` (a crow takes off).
+Above every function a comment says, in everyday words:
+
+- what it does in the game, and what the player sees;
+- when the game runs it;
+- what goes in and what comes out;
+- which game it is for (File 1, File 2 or both) and which versions.
+
+Inside the function, a comment in `/* ... */` sits above or beside each step and says what the step does and why. You can
+read only the comments and still follow the function. The lines between them are the C itself.
+
+**Things you will see again and again.**
+
+| You see | What it is |
+|---|---|
+| `/* ... */` | a comment: words for people; the program ignores them |
+| `0x1F`, `0xFF` | a number written in base 16 ("hex"), which programmers use for flags and memory places. `0x10` is 16, `0xFF` is 255 |
+| a frame | one picture on the screen. The game draws 30 or 60 a second, and does a little of everything once each frame |
+| an actor | anything that stands in a room and moves: a character, a computer-run person or an enemy |
+| `act[0]`, `act[1]`, `act[2]` | what an actor is doing: its action (walking about, attacking, hurt, dead), the step of that action, and how far through the step it is |
+| a motion | an animation, known by its number |
+| a flag | a yes/no note kept as one bit of a number. `|=` switches a flag on, `&= ~` switches it off, `&` asks whether it is on |
+| `o->hp`, `t->pos` | one fact about an actor: `o` or `t` is the actor, and the word after the arrow is the fact (its health, its position) |
+| `unk54`, `D_0071A030`, `func_005CB470` | something nobody has named yet: a fact, a table or a function known only by where it sits in memory |
+| `match:` | a note that a line is written in an odd way because only that way rebuilds the original program |
+| `@bug` | a mistake in the original game, kept on purpose so the rebuilt program stays the same |
+| `#ifdef VERSION_F2` | the lines that follow are for File 2 only (up to `#else` or `#endif`) |
+| `VER(a, b)` | a number that differs between the games: `a` in File 1, `b` in File 2 |
+
+[GLOSSARY.md](GLOSSARY.md) explains every other word, including the programmers' words (pointer, buffer, loop, matrix
+and so on).
+
+**Where to begin reading.**
+
+1. [Follow one enemy](FOLLOW_ONE_ENEMY.md) walks through the giant moth from the room loading to the moth dying.
+2. Then open a small, fully explained file, for example
+   [src/game/player/hurt/hurt.c](../src/game/player/hurt/hurt.c) (characters falling, getting up and dying) or
+   [src/game/enemies/leechman/leechman_down_steps_f1.c](../src/game/enemies/leechman/leechman_down_steps_f1.c)
+   (the Leech Man getting back up).
+3. To find one thing by name, run `python3 -I tools/where.py Crow_TakeOffStep`; part of a name works too.
+
+Not every file is explained to this standard yet. Where a file's comments are thin, its folder's README.md still says
+what each function does.
+
+## Playing the game (game)
+
+**What it does.** Everything that happens once a scenario has started: the players' characters, the computer-run
+partners and other people, the enemies, the items, the rooms and the scripts that run each room's events.
+
+**How it runs.** The room's actors are kept in lists. Once a frame the game goes through them and calls each actor's own
+function, which looks at the actor's action and step (`act[0]`, `act[1]`) and calls the function for that step. So an
+enemy is a set of small step functions (stand, walk, attack, flinch, die), and reading an enemy is reading its steps.
+
+**Where to start.**
+
+| To find | Open |
+|---|---|
+| One enemy from start to finish | [FOLLOW_ONE_ENEMY.md](FOLLOW_ONE_ENEMY.md), then the enemy's folder under `src/game/enemies/` (its README.md lists the steps) |
+| What all enemies share: noticing players, picking a target, waiting | `src/game/enemies/targeting/`, `enemies/common_update/` |
+| Which enemies a room gets, and their health | `src/game/enemies/placement/` |
+| A player's character moving and acting | `src/game/player/player.c` and the files beside it |
+| A character getting hurt, falling and dying | `src/game/player/hurt/` (start with `hurt.c`) |
+| The partners the computer plays offline | `src/game/partner_ai/` |
+| Other computer-run people and their scripted jobs | `src/game/other_characters/` |
+| Items on the floor and in the inventory, mixing herbs | `src/game/items/` |
+| Weapons: aiming, firing, reloading | `src/game/weapons/` |
+| A room's event script and its commands | `src/game/scripts/`, with every command listed in [SCRIPT_OPCODES.md](SCRIPT_OPCODES.md) |
+| Rooms: walls and floors, doors, lights | `src/game/rooms/` |
+| Starting a game, changing rooms, flags, results | `src/game/game_flow/` |
+| Spoken lines and when they are said | `src/game/talk/` |
+| Code nobody has sorted yet | `src/game/not_sorted_yet/` |
+
+**The facts it keeps.** Three big records hold most of the state, and the comments name them often:
+- the actor's own record: `Character` (include/character.h) for people and `Enemy` (include/enemy.h) for enemies. The
+  facts every actor has (position, heading, health, action) are in include/actor_fields.h;
+- `gWorldState` (include/world_state.h): the scenario's flags, where each player is, and what each room remembers;
+- `gEnemySets` (include/enemy.h): one row for each place an enemy can appear, and what is remembered about that enemy
+  while the players are in another room.
+
+**What a modder can change.** Without the PC port: the numbers in the tables (waits, speeds, damage, health by
+difficulty; [src/README.md](../src/README.md) lists where the difficulty numbers are) and the room scripts on the disc.
+Needs the PC port: new enemies, new actions and anything that changes the size of a record.
 
 ## Files, memory and saves (engine)
 
@@ -125,8 +221,7 @@ pictures (netwk.tex).
 ## Hit shapes, pushing actors apart and the push wall (game/combat/hit_shapes)
 
 **What it does.** Every frame, each character, partner, NPC and enemy registers itself in a list of at most 32 (a kind: 1
-character or NPC, 2 enemy; and a mask of the kinds it checks itself against). `Actors_UpdatePushing` (the lead will
-rename it Actors_UpdatePushing) then does four things: it builds each actor's hit
+character or NPC, 2 enemy; and a mask of the kinds it checks itself against). `Actors_UpdatePushing` then does four things: it builds each actor's hit
 shape (a sphere or a capsule, from its shadow definition and bones), keeps the shape for the shadow code, finds the actors
 whose shapes overlap and pushes the lighter one away (weights: human players 10, partners 2 to 9, NPC 30 in File 1 and 90 in
 File 2, enemies by type), and finally runs the push wall. The push wall is one wall that Queen Leech sets while it is in the

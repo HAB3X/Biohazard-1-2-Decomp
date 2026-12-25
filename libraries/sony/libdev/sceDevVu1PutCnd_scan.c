@@ -1,6 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2
 /* BOTH GAMES | libraries > sony > libdev > sceDevVu1PutCnd_scan.c */
 /* Sony libdev: VU1 context access.
+   Words used here: a vector unit (VU0, VU1) is one of two small maths processors beside the main one; a VIF is the
+   unit in front of each that unpacks the data sent to it; its line of waiting data (FIFO) holds 16-byte pieces.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 /* Sony SDK / C runtime code; source adapted from crashwoc-decomp-ps2 (src/sdk/sce/devvu1.c). */
 
@@ -31,6 +34,7 @@ int sceVuCheckBusy(void);
 void sceVu0MemWriteQ(u_short addr, void *data);
 u_short sceDevVu1GetTpc(void);
 
+/* Where VU1's registers show up in VU0's memory, in 16-byte places. */
 #define VU1_VF_ADDR       0x400 /* VU1 VF00..VF31 */
 #define VU1_VI_ADDR       0x420 /* VU1 VI00..VI15 */
 #define VU1_STATUS_ADDR   0x430
@@ -43,8 +47,8 @@ u_short sceDevVu1GetTpc(void);
 #define VU1_TPC_ADDR      0x43A /* VU1 TPC, mapped into VU0 register space */
 u_short sceDevVu1GetTpc(void);
 
-/* Puts back what sceDevVu1GetCnd saved, so VU1 is exactly as it was. In: `cnd`, the saved values. Out: 1 when done,
-   0 when VU1 is busy.
+/* Puts back what sceDevVu1GetCnd saved, so VU1 is exactly as it was. In: `cnd`, the saved values. Out: 1 when done, 0
+   when a vector unit is busy.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/sdk/libdev/sceDevVu1PutCnd.c sceDevVu1PutCnd
@@ -52,14 +56,18 @@ int sceDevVu1PutCnd(sceDevVu1Cnd *cnd) {
     Vu1RegData data;
     u_int i;
 
+    /* Step 1. Only while both vector units are idle. */
     if (sceVuCheckBusy()) {
         return 0;
     }
+    /* Step 2. Its 32 vector registers (each four numbers with a fraction part). */
     for (i = 0; i < 32; i++) {
         data.qword = cnd->vf[i];
         sceVu0MemWriteQ(VU1_VF_ADDR + i, &data);
     }
-    data.qword = 0;
+    /* Step 3. Its seven single values: the status flags, the result flags of its last sum (mac), the clipping flags, the
+       random number (r), and the I, Q and P results. */
+    data.qword = 0;     /* the unused parts of each 16-byte write are 0 */
     data.dword[0] = cnd->status;
     sceVu0MemWriteQ(VU1_STATUS_ADDR, &data);
     data.dword[0] = cnd->mac;
@@ -74,6 +82,7 @@ int sceDevVu1PutCnd(sceDevVu1Cnd *cnd) {
     sceVu0MemWriteQ(VU1_Q_ADDR, &data);
     data.dword[0] = cnd->p;
     sceVu0MemWriteQ(VU1_P_ADDR, &data);
+    /* Step 4. Its 16 whole-number registers. */
     for (i = 0; i < 16; i++) {
         data.dword[0] = cnd->vi[i];
         sceVu0MemWriteQ(VU1_VI_ADDR + i, &data);

@@ -1,5 +1,8 @@
 /* FILE 1 ONLY | game > game flow > room change > results_f1.c */
-/* File 1's results screen after a scenario (phase 13): its pictures, the list of events and the save notice. */
+/* File 1's end of a scenario (phase 13): offline only the save picture and the memory card save screen; online the
+   results screen first (players, stats and events pages; the players page is in results_players_f1.c).
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -36,16 +39,22 @@
 #include "result_screen_draw_event_list_decls.h"
 #include "game_phase_show_results_decls.h"
 
-/* Releases the error picture (resource 0x4000).
-   File 1 only. */
+/* Frees the error picture (resource 0x4000) and packs memory. Nothing in the C calls it; it sits with the results
+   code.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void ErrorPicture_Release(void) {
     release_assets_by_key_range(0x4000, 1);
     flCompact();
 }
 
-/* Loads the results screen's six pictures (result.tex) as resources 0x2600 to 0x2605 and clears the bytes that say
-   what is loaded.
-   File 1 only. */
+/* Loads the results screen's six pictures from result.tex into resources 0x2600 to 0x2605 and keeps their slots. It
+   also marks the files screen, the item messages and the map as not loaded (the results reuse their memory) and
+   loads the item message files again. ResultScreen_Init calls it as the online results screen opens.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void ResultScreen_LoadPictures(void) {
     u8 *buf;
     u8 *end;
@@ -71,9 +80,12 @@ void ResultScreen_LoadPictures(void) {
     }
 }
 
-/* Sets up the results screen's work: its pictures, then the event list, the special items and the new facts files
-   one after the other.
-   File 1 only. */
+/* Sets up the online results screen as it opens (step 1 of GamePhase_ShowResultsOnline): clears its work (0x540
+   bytes in the script buffer), loads the pictures, then reads the three text files one after the other: evelist.dat
+   (the list of events), spitem.dat (the special items) and newfact.dat (the new facts).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void ResultScreen_Init(void) {
     s32 n;
 
@@ -90,8 +102,11 @@ void ResultScreen_Init(void) {
     func_34BBC0(0);
 }
 
-/* Draws the results screen: its background and border, its sprites, the page mark and two lines of text.
-   File 1 only. */
+/* Draws what every results page shares: the dark backdrop and border, the panels, the mark of the page you are on
+   and the two lines of text at the top. Each page's draw function calls it first, once a frame.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void ResultScreen_DrawFrame(void) {
     flSetRenderState(0x6C, 0);
     ScreenSprites_Draw(D_006D98A8, 1, 0x30000060, 0);
@@ -112,17 +127,23 @@ void ResultScreen_DrawFrame(void) {
     draw_text_at_cursor(gResultWork->lineB);
 }
 
-/* Releases resource 0x2600, the picture SaveNotice_Draw shows.
-   File 1 only. */
+/* Frees resource 0x2600, the picture SaveNotice_Draw shows, and packs memory. The results phases call it after the
+   picture has faded out.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void SaveNotice_ReleasePicture(void) {
     release_assets_by_key_range(0x2600, 1);
     flCompact();
 }
 
-/* Draws the picture in resource 0x2600 (probably the save picture, or in session mode 1 results picture 0, as the
-   results pictures are loaded first) and, in session mode 1 while saving is offered, the two lines that say the game
-   can be continued from LOAD GAME.
-   File 1 only. */
+/* Draws the picture in resource 0x2600 full screen, once a frame while the save screen runs. It is the save picture
+   (save.tm2) offline; online it is results picture 0, as the results pictures are loaded first. Online, while saving
+   is offered and D_008B90A3 is 0, it also writes the two lines that say the game can be continued from LOAD GAME
+   next time, at x 70, y 360 pixels.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void SaveNotice_Draw(void) {
     u32 tex;
 
@@ -154,11 +175,24 @@ void SaveNotice_Draw(void) {
     }
 }
 
-/* Phase 13 in session mode 1: loads the results files and pictures, shows the results screen and the save notice,
-   fades and goes on to phase 15.
-   File 1 only. */
+/* Phase 13 in online play: the player sees the results screen (players, stats and events pages) until it closes,
+   then the save picture fades in, the memory card save screen runs, the picture fades out and the game leaves for
+   the title screen (phase 15). Runs once a frame from GamePhase_ShowResults.
+   Step map (the step lives in D_0023AAD0->step; step2 counts frames, 30 a second):
+   0 stop the fades and clear the screen;
+   1 set up the results screen and run on into 2;
+   2 run it until it closes;
+   3-4 wait a frame each, then load the save picture, start area fade 10 and wait 10 frames (a third of a second);
+   5 set up the save screen;
+   6 run it until it returns 0, then start fade 9;
+   7 a third of a second later release the picture;
+   8 leave the game.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GamePhase_ShowResultsOnline(void) {
     switch (D_0023AAD0->step) {
+    /* Stop the fades, clear the backdrop and show the black bars. */
     case 0:
         LevelFade_Stop();
         Fade_ResetAll();
@@ -167,9 +201,11 @@ void GamePhase_ShowResultsOnline(void) {
         func_1CFC50();
         D_0023AAD0->step++;
         break;
+    /* Set up the results screen, then run on into step 2. */
     case 1:
         ResultScreen_Init();
         D_0023AAD0->step++;
+    /* Run the results screen until the player closes it. */
     case 2:
         if (ResultScreen_RunOnline() != 0) {
             D_0023AAD0->step++;
@@ -182,6 +218,7 @@ void GamePhase_ShowResultsOnline(void) {
             D_0023AAD0->step2 = 1;
         }
         break;
+    /* Load the save picture and start fading it in. */
     case 4:
         if (--D_0023AAD0->step2 == 0) {
             SaveNotice_LoadPicture();
@@ -190,6 +227,7 @@ void GamePhase_ShowResultsOnline(void) {
             D_0023AAD0->step++;
         }
         break;
+    /* Faded in: set up the memory card save screen. */
     case 5:
         if (--D_0023AAD0->step2 == 0) {
             func_1C0940(2, 1);
@@ -197,6 +235,7 @@ void GamePhase_ShowResultsOnline(void) {
         }
         SaveNotice_Draw();
         break;
+    /* Run the save screen until it is done, then start the fade out. */
     case 6:
         if (func_1C0C20() == 0) {
             D_0023AAD0->step++;
@@ -205,6 +244,7 @@ void GamePhase_ShowResultsOnline(void) {
         }
         SaveNotice_Draw();
         break;
+    /* Faded out: free the picture. */
     case 7:
         if (--D_0023AAD0->step2 == 0) {
             Fade_ResetAll();

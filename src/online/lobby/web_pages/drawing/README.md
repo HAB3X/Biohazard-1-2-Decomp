@@ -12,45 +12,45 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Html_NewPage` | Starts a new page |
-| `stockMetaRefresh` | &lt;META>'s refresh: goes to url after secs seconds, counted in 30 frames each; 0 waits one second |
-| `stockBgColor` | The page's background colour; black on a page shown plain |
-| `stockBaseURL` | &lt;BASE HREF>'s address: keeps it and has relative links read against it |
-| `Draw_Cmd` | Makes a page object of kind `kind` (enum PageObjKind) from one of the HTML layout's draw commands: the first free slot of gBrowserWork->obj (none free: the ... |
-| `Draw_Title` | The page's title, at the bottom left, cut to PAGE_TITLE_MAX characters (its end replaced by " ...") |
-| `Draw_Text` | A run of text in the given colour and size (nothing for a lone space, single- or double-byte) |
-| `Draw_LinkText` | A link: its text, and href, where it goes |
-| `Draw_Submit` | A form's submit button, with its label |
-| `Draw_Reset` | A form's reset button, with its label |
-| `Draw_InputImage` | A form's image button (name, image src, alt text); nothing for an empty box or a hidden page |
-| `Draw_PageButton` | A page button, with its label |
-| `Draw_TextInput` | A text box: name, value and maxlen |
-| `Draw_PasswordInput` | A password box, as the text box above |
-| `Draw_SelectBegin` | A drop-down list's start (its name) |
-| `Draw_Option` | One option of the list: its text, its value and whether it is selected |
-| `Draw_SelectEnd` | The list's end: its box on the page |
-| `Draw_Rule` | A horizontal rule |
-| `Draw_Radio` | A radio button, 20 by 20 pixels: checked, name, value, access key |
-| `Draw_Checkbox` | A check box, 20 by 20 pixels: checked, name, value, access key |
-| `stockBgImage` | The page's background image; none for an empty name, and nothing at all on a hidden page |
-| `Draw_Image` | An image (src, alt text); nothing for an empty box or a hidden page |
-| `Draw_ImageMap` | An image map, or one area of it (src, href, alt text; key is the access key code, with the bit 0x80 for a map's area) |
-| `Draw_Anchor` | A named place in the page, kept as "#name" |
-| `Draw_Cell` | A table cell: its background image, then its fill inside the border and the border itself (bcolor) |
-| `Draw_Table` | A table: its background image, then the table itself |
-| `Draw_StruckText` | Struck-out text (with href when it is a link) |
-| `Draw_UnderlinedText` | Underlined text (with href when it is a link) |
-| `Draw_FormBegin` | A form's start: its action and whether it posts |
-| `Draw_Hidden` | A form's hidden value (name, value) |
-| `set_csv_block_kind` | Sets the kind of the page's &lt;CSV> block, keeping the one before; kinds 1, 2, 4 and 5 show the page plain |
-| `Page_SetStyle` | Sets the page's style flags (PAGE_STYLE_\*), its message and its mode, then its margins; no reload for 30 frames |
-| `Disp_Start_PullDown` | Starts a &lt;SELECT>'s list, with no option measured yet; drawn on the drawing pass outside a frame |
-| `IsSpace` | Tells whether c is white space, by the character class table: bit 1 of a character's class |
-| `add_dropdown_option_text` | Skips the white space at the start of an option's text and cuts it off at the end, remembers the longest text of the list and, when this is the drawing pass ... |
-| `Disp_Title` | &lt;/TITLE>: the text read so far is the page's title; shown on the drawing pass outside a frame |
-| `pushTableImage` | Puts a background on the stack of the open tables and cells, on the drawing pass; the 16th and later ones share the last entry |
-| `pullTableImage` | Takes a background off the stack of the open tables and cells |
-| `Disp_TABLE_Line` | Draws the box of a table or cell with the background on top of the stack; only on the drawing pass and outside a frame |
+| `Html_NewPage` | Starts a new, empty page |
+| `stockMetaRefresh` | A page that moves on by itself (HTML's &lt;META> refresh): keeps the address url and opens it after secs seconds (30 frames each; 0 waits one second) |
+| `stockBgColor` | Sets the page's background colour; a page shown plain always gets black |
+| `stockBaseURL` | Keeps the page's base address (HTML's &lt;BASE HREF>): links that give only part of an address are read from it |
+| `Draw_Cmd` | Adds one object to the page: a text, link, box, button, list, picture, table or form part (kind, one of PageObjKind) |
+| `Draw_Title` | Adds the page's title at the bottom left of the screen, cut to PAGE_TITLE_MAX letters (the end becomes " ...") |
+| `Draw_Text` | Adds a run of text in the given colour and size |
+| `Draw_LinkText` | Adds a link: its text, and href, the address it opens |
+| `Draw_Submit` | Adds a form's send button, with its label |
+| `Draw_Reset` | Adds a form's clear button, with its label |
+| `Draw_InputImage` | Adds a form's picture button (name, picture address, caption) |
+| `Draw_PageButton` | Adds a page button, with its label |
+| `Draw_TextInput` | Adds a text box: its name, what it shows and its longest length (maxlen, at most 255) |
+| `Draw_PasswordInput` | Adds a password box, as Draw_TextInput does a text box |
+| `Draw_SelectBegin` | Starts a drop-down list (its name) |
+| `Draw_Option` | Adds one option of the open list: its text, its value and whether it is chosen |
+| `Draw_SelectEnd` | Ends the open list and gives it its box on the page |
+| `Draw_Rule` | Adds a straight line across the page |
+| `Draw_Radio` | Adds an option button (only one of a group can be on), 20 by 20 pixels: on or off, name, value, access key |
+| `Draw_Checkbox` | Adds a tick box, 20 by 20 pixels: ticked or not, name, value, access key |
+| `stockBgImage` | Sets the page's background picture; an empty name gives none |
+| `Draw_Image` | Adds a picture (its address and caption) |
+| `Draw_ImageMap` | Adds a picture with links on it, or one linked area of it (picture address, link, caption; key is the access key number, with the bit 0x80 for an area) |
+| `Draw_Anchor` | Adds a named place on the page (kept as "#name") that links can scroll to |
+| `Draw_Cell` | Adds a table cell: its background picture, then its fill inside the border, then the border (colour bcolor) |
+| `Draw_Table` | Adds a table: its background picture, then the table itself |
+| `Draw_StruckText` | Adds crossed-out text (with href when it is a link) |
+| `Draw_UnderlinedText` | Adds underlined text (with href when it is a link) |
+| `Draw_FormBegin` | Starts a form: the address it sends to (action) and whether it sends by POST. Name: from Monster Hunter 2's decomp |
+| `Draw_Hidden` | Adds a form's hidden value (a name and value the form sends without showing) |
+| `set_csv_block_kind` | Sets the kind of the page's data block (HTML's &lt;CSV>: the data a portal page hands the game) and keeps the kind before it |
+| `Page_SetStyle` | Sets the page's look: its style marks (PAGE_STYLE_\*), its message and its mode, then its margins |
+| `Disp_Start_PullDown` | Starts a drop-down list (HTML's &lt;SELECT>), with no option measured yet |
+| `IsSpace` | Answers whether letter c is white space (bit 1 of its entry in the letter kind table) |
+| `add_dropdown_option_text` | Adds one option of a drop-down list: skips the white space at the start of its text, notes the longest text of the list and, on the drawing pass outside a ... |
+| `Disp_Title` | The end of the page's title (HTML's &lt;/TITLE>): the text read so far becomes the title, added on the drawing pass outside a frame |
+| `pushTableImage` | Puts a table's or cell's background picture on the stack (the list of the tables and cells open now, newest on top), on the drawing pass |
+| `pullTableImage` | Takes the newest background picture off the stack of open tables and cells |
+| `Disp_TABLE_Line` | Adds the box of a table or cell as the page reader closes it, taking its background picture off the stack |
 
 ### [bars_menu_and_pointer.c](bars_menu_and_pointer.c)
 
@@ -76,136 +76,136 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `BsCursorTrans` | Draws layer 8's objects: the pointer |
 | `DlgPointer_Create` | Makes the pointer (mode 1): 20 by 20 at 150, 100 |
 | `DlgPointer_Update` | The pointer's step: its look follows the state dlgPointerState |
-| `DlgPointer_Draw` | Draws the pointer, or the focus |
+| `DlgPointer_Draw` | Draws the pointer, or the focus (the frame round the link or box the player will pick) |
 | `BsDialogTrans` | Draws the dialog box's layer of page objects |
 | `DlgBox_Create` | Makes the dialog box (mode 1): 213 by 128 at 213, 128 |
-| `DlgInput_Draw` | Draws the text box of the keyboard dialog and, when the keyboard closes, takes what was typed: into the page's text or password box, or, for a registration ... |
+| `DlgInput_Draw` | Draws the soft keyboard's text box and, when the keyboard closes, takes what was typed: into the page's text or password box, or, for a sign-up field, into the ... |
 
 ### [border_and_fade.c](border_and_fade.c)
 
 | Function | What it does |
 |---|---|
-| `draw_page_frame_and_fade` | Draws the frame around the page: plain borders, or the title bar and its buttons, then any fade |
+| `draw_page_frame_and_fade` | Draws the frame around the page every frame the browser shows a page (from its steps, such as Browser_CloseAllDialogs): plain borders, or the title bar, the ... |
 
 ### [dialog_boxes.c](dialog_boxes.c)
 
 | Function | What it does |
 |---|---|
-| `BrowserDlg_DrawMsgBox` | The message box of the network save and of the kept login: it asks (dialog kind 4 or 6 in BDLG_MODE_CHOICE, with the chosen line lit), then shows the result or ... |
-| `BrowserDlg_DrawYesNo` | The yes/no box of the registration: its question (text 0) and the two buttons, Yes and No (texts 1 and 2) |
-| `BrowserDlg_DrawOk` | The one-button box of the registration: its text (3) and the OK button (4) |
-| `BrowserDlg_DrawQuestion` | A yes/no box of the registration that asks text 5 (dialog kind 9) or text 6 (kind 10), with the buttons of texts 1 and 2 |
-| `BrowserDlg_DrawPortalTop` | The leave dialog |
-| `Page_TileImage` | Tiles the page texture in slot texSlot over the object's rectangle, from its top left corner, row by row; the tiles of the last column and row are cut to the ... |
+| `BrowserDlg_DrawMsgBox` | Draws the message box of the network save and of the kept login |
+| `BrowserDlg_DrawYesNo` | Draws the registration's yes/no box: its question (text 0 of string table 7) and the two buttons, Yes and No (texts 1 and 2), 84 by 32 pixels each, with the ... |
+| `BrowserDlg_DrawOk` | Draws the registration's one-button box: its text (text 3 of string table 7) and the OK button (text 4) |
+| `BrowserDlg_DrawQuestion` | Draws a yes/no box of the registration that asks text 5 (dialog kind 9) or text 6 (kind 10) of string table 7, with the buttons of texts 1 and 2 |
+| `BrowserDlg_DrawPortalTop` | Draws the leave dialog |
+| `Page_TileImage` | Tiles a page picture (texture slot texSlot) over a page object's rectangle, from its top left corner, row by row, as the background of a table or cell ... |
 
 ### [draw_list.c](draw_list.c)
 
 | Function | What it does |
 |---|---|
-| `TransReset` | Empties the list of draw callbacks |
-| `TransSet` | Adds a draw callback to the list (up to 0x80) unless it is there already |
+| `TransReset` | TransReset: empties the list of things the lobby's web page viewer draws each frame (room for 128 drawing functions) |
+| `TransSet` | TransSet: adds a drawing function to that list, unless it is already on it or the list is full (128) |
 
 ### [one_line_of_text.c](one_line_of_text.c)
 
 | Function | What it does |
 |---|---|
-| `Page_DrawTextLine` | Draws one line of text at (x, y) in half the brightness of the colour (0xAARRGGBB; the alpha is replaced), at the given size |
-| `Prim_Sprite` | Draws a part of the current texture (u0, v0 to u1, v1) in the rectangle at (x, y) of size w, h, at the far plane (zMax), x scaled to the screen's width; always ... |
+| `Page_DrawTextLine` | Draws one line of text at (x, y) on the 640 by 448 screen, every frame its box or bar is up (dialog boxes, the status bar) |
+| `Prim_Sprite` | Draws part of the current picture (from texel u0, v0 to u1, v1; a texel is one pixel of the picture) into the screen rectangle at x, y of size w, h, behind ... |
 
 ### [page_background.c](page_background.c)
 
 | Function | What it does |
 |---|---|
-| `DlgBackImg_Update` | Looks through the page's objects for its background image and takes its size once it has loaded |
-| `DlgBackImg_Draw` | Draws the page's background: the plain picture first, unless the page's style has none, then the image tiled over the screen |
+| `DlgBackImg_Update` | Finds the page's background image and takes its picture and size once it has loaded, every frame while a page is up |
+| `DlgBackImg_Draw` | Draws the page's background every frame: the browser's plain picture over the whole screen first (unless the page's style has bit 0x200, ... |
 
 ### [page_layers.c](page_layers.c)
 
 | Function | What it does |
 |---|---|
-| `BsBgImgTrans` | Draws layer 0, the page's background picture |
-| `DlgBackImg_Create` | Makes the object that shows the page's background picture (mode 1) |
-| `BsPageObjTrans` | Draws layer 1, the page's objects |
-| `DlgPage_Create` | Makes the object that draws the page itself (mode 1) |
-| `DlgPage_Update` | Keeps the page's drawing object shown, or closes it when the browser asks for it to go |
+| `BsBgImgTrans` | BsBgImgTrans: draws the back layer of the lobby's web page viewer: the page's background picture |
+| `DlgBackImg_Create` | DlgBackImg_Create: makes the page viewer's background piece, the object that shows the web page's background picture behind the page |
+| `BsPageObjTrans` | BsPageObjTrans: draws the second layer: the things on the page (text, pictures, links) |
+| `DlgPage_Create` | DlgPage_Create: makes the page viewer's page piece, the object that draws the page's text, pictures and links |
+| `DlgPage_Update` | DlgPage_Update: each frame, keeps the page's piece shown, or frees it (BOBJ_STATE_FREE) when the viewer has asked for the page to go |
 
 ### [page_objects_and_small_menu.c](page_objects_and_small_menu.c)
 
 | Function | What it does |
 |---|---|
-| `DlgPage_Draw` | The page's draw task: draws the items' backgrounds from the last one, then the items in order, shading the chosen one |
-| `DlgMenu_Draw` | The menu window's draw task: its frame, its three lines and a box around the chosen one |
+| `DlgPage_Draw` | Draws the web page the player is looking at, every frame: first every item's background (from item 499 down to 1, so the first items' backgrounds end on top), ... |
+| `DlgMenu_Draw` | Draws the lobby web browser's small menu: a window 200 dots wide and 110 high with three choices (back to the page, leave, close; lines 0 to 2 of the browser's ... |
 
 ### [queueing_the_passes.c](queueing_the_passes.c)
 
 | Function | What it does |
 |---|---|
-| `MoveAndTransSet` | Each frame: sets the background colour (the page's own, or black while a dialog or fade has the screen) and queues the browser's draw layers in order: ... |
+| `MoveAndTransSet` | MoveAndTransSet: decides what the lobby's web page viewer draws this frame, and in which order |
 
 ### [rectangles_and_sprites.c](rectangles_and_sprites.c)
 
 | Function | What it does |
 |---|---|
-| `Prim_DrawRect` | Fills the rectangle from x0, y0 to x1, y1 |
-| `Prim_DrawSprite` | Draws a part of texture tex (u0, v0 to u1, v1) in the rectangle x0, y0 to x1, y1 |
+| `Prim_DrawRect` | Prim_DrawRect: fills a rectangle on the lobby's web page with one colour (a table cell's background, a rule) |
+| `Prim_DrawSprite` | Prim_DrawSprite: draws a picture, or a part of one, on the lobby's web page |
 
 ### [shapes.c](shapes.c)
 
 | Function | What it does |
 |---|---|
-| `BsDrawTriangle` | Draws a flat triangle in color, untextured |
-| `run_browser_draw_callbacks` | Sets the render state the browser draws with and runs each of its gDrawCallbackCount draw callbacks |
-| `Draw_RectClipped` | Draws a filled rectangle in color from its top left to its bottom right corner, each corner first clamped to the 640 x 448 screen |
-| `Draw_TriClipped` | Draws a filled triangle in color through the three points, unless it is off the screen: nothing is drawn when the third point is left of or above the screen, ... |
-| `Page_DrawMark` | Draws one small mark from the browser's first texture at (x, y): the pointer (PAGE_WIDGET_POINTER, or _POINTER_ACTIVE over something it can act on; both 3 ... |
-| `Page_DrawWidget` | Draws a browser widget of the given kind (enum PageWidget) at (x, y), w by h, from the browser's textures, tinted by color (0: untinted): the status bar, a ... |
-| `Page_DrawImage` | Draws page texture id whole at x, y, w by h |
-| `drawDialogMenu` | Draws the dialog frame: four 32 pixel corners and the stretched edges and middle between them |
-| `Draw_VLineClipped` | Clips the rectangle to the screen and, unless it is off it, draws it one pixel wider and taller: a vertical line |
-| `Draw_HLineClipped` | Clips the rectangle from (x0, y0) to (x1, y1) to the screen (chopLine) and, unless it is off the screen, draws it in color one pixel taller |
-| `Page_DrawFrame` | Draws a frame thickness pixels thick in color around the rectangle from (x0, y0) to (x1, y1), clipped to the page view: the corners are kept inside the page's ... |
-| `Page_DrawThinFrame` | Draws a one-pixel frame in color around the rectangle from (x0, y0) to (x1, y1), its corners kept inside the page's margins |
-| `chopLine` | Clips the rectangle with corners (\*x0, \*y0) and (\*x1, \*y1) to the 640 x 448 screen in place and returns 1, or returns 0 when it lies wholly off the screen (its ... |
-| `drawScreenFilter` | Darkens the whole screen with a half-transparent black rectangle |
+| `BsDrawTriangle` | Draws a flat triangle of one colour (no picture) through three points |
+| `run_browser_draw_callbacks` | Draws the browser each frame: sets the drawing settings it uses (see-through blending on, no depth), runs each of its gDrawCallbackCount drawing functions in ... |
+| `Draw_RectClipped` | Draws a filled rectangle of one colour from its top left to its bottom right corner, each corner first kept on the 640 by 448 screen |
+| `Draw_TriClipped` | Draws a filled triangle of one colour through three points, unless it is off the screen: nothing is drawn when the third point is left of or above the screen, ... |
+| `Page_DrawMark` | Draws one small mark from the browser's first picture at (x, y): the pointer (its active look when over something it can act on; both 3 pixels up and left of ... |
+| `Page_DrawWidget` | Draws one piece of the browser's look at (x, y), w wide and h high, cut from the browser's pictures and tinted by color (0: no tint): the status bar, a text ... |
+| `Page_DrawImage` | Draws a loaded page picture whole at (x, y), stretched to w by h |
+| `drawDialogMenu` | Draws a dialog box's frame: four 32-pixel corners, with the edges and the middle stretched between them |
+| `Draw_VLineClipped` | Draws a vertical line one pixel wide: keeps the rectangle on the screen (chopLine) and, unless it is off it, draws it one pixel wider and taller |
+| `Draw_HLineClipped` | Draws a horizontal line one pixel high: keeps the rectangle from (x0, y0) to (x1, y1) on the screen (chopLine) and, unless it is off it, draws it one pixel ... |
+| `Page_DrawFrame` | Draws a frame, thickness pixels thick, around a rectangle, kept inside the page view (the page's margins and its 584 by 380 view); nothing is drawn when the ... |
+| `Page_DrawThinFrame` | Draws a one-pixel frame around a rectangle, its corners kept inside the page's margins |
+| `chopLine` | Keeps a rectangle (its corners at \*x0, \*y0 and \*x1, \*y1) on the 640 by 448 screen, moving its edges in place |
+| `drawScreenFilter` | Darkens the whole screen with a half see-through black rectangle, to dim the page behind a dialog (draw_page_frame_and_fade calls it) |
 | `Page_DrawObjBack` | Draws a page object's background, before the objects themselves (DlgPage_Draw calls it for each object, last to first), when it lies on the page view: a ... |
-| `Page_DrawObj` | Draws one page object if it lies on the page view (text may start up to 40 pixels above it) and sets its visible byte to say so |
-| `Page_DrawDropList` | Draws the open drop-down list of the select object at listObjIdx: it places the scroll thumb from listTop (clamping both at the ends), draws the box above or ... |
+| `Page_DrawObj` | Draws one page object when it lies on the page view (text may start up to 40 pixels above it), and notes whether it was drawn (visible) |
+| `Page_DrawDropList` | Draws an open drop-down list (the select object at listObjIdx) while the player picks from it |
 
 ### [text_colours.c](text_colours.c)
 
 | Function | What it does |
 |---|---|
-| `Browser_InitTextColors` | Sets up the page's text colour table, starting with white |
-| `Browser_ColorSlot` | The browser's text colour as a palette slot: finds the one already made for color (0 means 1) and flag, else makes one in a free slot (2 to 15); 1 if none is ... |
+| `Browser_InitTextColors` | Browser_InitTextColors: sets up the colours of a lobby web page's text |
+| `Browser_ColorSlot` | Browser_ColorSlot: finds the font colour set for a colour a web page asks for, making one if needed |
 
 ### [windows_and_scroll_bars.c](windows_and_scroll_bars.c)
 
 | Function | What it does |
 |---|---|
-| `DlgBox_Update` | Picks the dialog box object's state and rectangle from the kind of box asked for (NetBrowserWork.dlgBoxKind, BDLG_KIND_\*): the loading mark, in the middle or ... |
-| `PulseWindow` | The dialog box's pulse: glow runs up to 255 and back down in steps of GLOW_STEP, glowDir giving the direction |
+| `DlgBox_Update` | Picks the dialog box's state and rectangle from the kind of box asked for (NetBrowserWork.dlgBoxKind, BDLG_KIND_\*): the loading mark, in the middle or small at ... |
+| `PulseWindow` | The dialog box's pulse: glow runs up to 255 and back down by GLOW_STEP a frame, glowDir giving the direction, so the box's edge brightens and dims |
 | `PulseWindowClamped` | The loading mark's pulse in File 2: as PulseWindow, but glow never passes 255 or 0 |
-| `DlgBox_Draw` | Draws the dialog box by its state (BDLG_BOX_\*): nothing when hidden; the pulsing loading mark (states 1 and 2, a texture strip, shown in 600-frame rounds); the ... |
-| `DlgVScroll_Draw` | Draws the vertical scroll bar: its two arrows, its track and, when the page can scroll, its thumb |
+| `DlgBox_Draw` | Draws the dialog box by its state (BDLG_BOX_\*): nothing when hidden; the pulsing loading mark (states 1 and 2, a strip of the page texture, shown in rounds of ... |
+| `DlgVScroll_Draw` | Draws the vertical scroll bar at the view's right edge: its two arrows (each drawn pressed while held), its track and, when the page can scroll, its thumb, ... |
 | `DlgStatus_Draw` | Draws the bar under the page (when the page has a status bar): the page item's title, or the word for "address" and the page's current address, or the item's ... |
-| `DlgHScroll_Draw` | Draws the horizontal scroll bar: its two arrows, its track and, when the page can scroll, its thumb |
+| `DlgHScroll_Draw` | Draws the horizontal scroll bar under the view: its two arrows (each drawn pressed while held), its 584-pixel track and, when the page can scroll sideways, its ... |
 
 ### [work_objects.c](work_objects.c)
 
 | Function | What it does |
 |---|---|
-| `BrowserWork_InitFreeList` | Strings the browser's work objects into the free list |
-| `BrowserWork_TakeFree` | Takes the first work object off the browser's free list; NULL when none is left |
-| `PageObj_ReturnToPool` | Clears work object w and puts it back on the browser's free list |
-| `PageObj_Alloc` | Takes a free work object and puts it on layer's list, at the front or (atTail != 0) at the end |
-| `PageObj_Free` | Takes work object w off its layer's list and gives it back to the free list |
-| `BsWorkMove` | Runs the step of every active work object of a layer |
-| `PageObj_DrawLayer` | Draws every visible work object of a layer |
+| `BrowserWork_InitFreeList` | Links all 512 slots into the free chain, first to last |
+| `BrowserWork_TakeFree` | Takes the first slot off the free chain and answers it; 0 when none is left |
+| `PageObj_ReturnToPool` | Clears slot w and puts it back at the front of the free chain |
+| `PageObj_Alloc` | Takes a free slot for a new object on layer and puts it on that layer's list: at the front, or at the end when atTail is not 0 |
+| `PageObj_Free` | Takes object obj off its layer's list, joining its neighbours up, and gives its slot back to the free chain |
+| `BsWorkMove` | Runs one step (its task) of every active object on layer, front to back |
+| `PageObj_DrawLayer` | Draws (its trans) every object on layer that is set to show, front to back |
 
 ### [work_objects_of_the_page.c](work_objects_of_the_page.c)
 
 | Function | What it does |
 |---|---|
-| `Page_AllocObjs` | Empties the page's texture list and takes up to 500 work objects for the page's items |
+| `Page_AllocObjs` | Page_AllocObjs: gets a blank page ready in the lobby's web page viewer |
 
 Made by `tools/signs.py`.

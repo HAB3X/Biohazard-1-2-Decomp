@@ -4,9 +4,16 @@
 
 #include "player_become_zombie_decls.h"
 
-/* Takes a player out of play: releases its room ownership and held grid object, then starts its down action (dropping
-   its held items), and announces the state when the player is local.
-   Both games. */
+/* A player's virus gauge is full: the character dies and is out of play (its gauge set to the maximum). Runs from the
+   item screen, the map and the online messages when that happens.
+   Steps: for another machine's player, it leaves its room, drops its item claims and lets go of any push box or floor
+   grid it held. Then (once: status bit 4) it is set down, drops what it holds and starts dying (motionKind 0xA0,
+   "dying"): action 4, step 0 when it was free to fall at once (in our room with flag 0x100, or elsewhere in a normal
+   action 1 step), else action 4, step 8 with status bit 0x1000. This machine's own player tells the others.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Player_BecomeZombie(DrawObjFull *o) {
     u8 area;
 
@@ -52,22 +59,22 @@ void Player_BecomeZombie(DrawObjFull *o) {
         }
         if (o->room == gOptions.room) {
             if (o->flags & 0x100) {
-                Char_DropHeldItems(o, 0);
-                o->motionKind = 0xA0;
+                Char_DropHeldItems(o, 0); /* drop what it holds */
+                o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
                 o->act[0] = 4;
                 o->act[1] = 0;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
             } else {
                 o->status |= VER(0x1000, 0x400000);
-                Char_DropHeldItems(o, 0);
-                o->motionKind = 0xA0;
+                Char_DropHeldItems(o, 0); /* drop what it holds */
+                o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
                 o->act[0] = 4;
                 o->act[1] = 8;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
                 o->status |= VER(0x1000, 0x400000);
             }
         } else {
@@ -87,23 +94,23 @@ void Player_BecomeZombie(DrawObjFull *o) {
                 case 10:
                 case 11:
                 case 21:
-                    Char_DropHeldItems(o, 0);
-                    o->motionKind = 0xA0;
+                    Char_DropHeldItems(o, 0); /* drop what it holds */
+                    o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
                     o->act[0] = 4;
                     o->act[1] = 0;
                     o->act[2] = 0;
                     o->act[3] = 0;
-                    Char_SaveStart(o);
+                    Char_SaveStart(o); /* remember where it stands as this begins */
                     break;
                 default:
                     o->status |= VER(0x1000, 0x400000);
-                    Char_DropHeldItems(o, 0);
-                    o->motionKind = 0xA0;
+                    Char_DropHeldItems(o, 0); /* drop what it holds */
+                    o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
                     o->act[0] = 4;
                     o->act[1] = 8;
                     o->act[2] = 0;
                     o->act[3] = 0;
-                    Char_SaveStart(o);
+                    Char_SaveStart(o); /* remember where it stands as this begins */
                     o->status |= VER(0x1000, 0x400000);
                     break;
                 }
@@ -112,19 +119,19 @@ void Player_BecomeZombie(DrawObjFull *o) {
                 break;
             default:
                 o->status |= VER(0x1000, 0x400000);
-                Char_DropHeldItems(o, 0);
-                o->motionKind = 0xA0;
+                Char_DropHeldItems(o, 0); /* drop what it holds */
+                o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
                 o->act[0] = 4;
                 o->act[1] = 8;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
                 o->status |= VER(0x1000, 0x400000);
                 break;
             }
         }
         if (is_locally_controlled_actor(o) == 1) {
-            announce_own_player_left_room(o->kind);
+            announce_own_player_left_room(o->kind); /* tell the other players' machines it has left its room */
             Char_SendOwnUpdate(o, 1);
             Char_SendOwnUpdate(o, 7);
         }

@@ -12,15 +12,20 @@ extern u8 D_006DBCB0[];
 extern Vec3 D_006DBDA0;
 
 extern Vec3 gEnemySpeedsColumn1[];
-s8 Licker_SteerOffSurface(Thing *t);
-extern void (*D_006DBBC0[])(Thing *t);
+s8 Licker_SteerOffSurface();
+extern void (*gLickerMoveSteps[])(Thing *t);
 s32 advance_track_and_extract_motion(DrawObjFull *o, u16 layer, f32 speed);
 extern u32 D_0048ADA0[];
 void Licker_SetStepTimers(Thing *t);
-extern void (*jtbl_006DBC20[])(Thing *t);
-extern void (*jtbl_006DBC30[])(Thing *t);
-extern void (*jtbl_006DBC50[])(Thing *t);
-extern void (*jtbl_006DBC80[])(Thing *t);
+/* The step tables. File 2's (F2) are typed by its own enemy record. */
+extern void (*gLickerAttackStepsF2[])(ActorD *a);
+extern void (*gLickerHurtStepsF2[])(ActorD *a);
+extern void (*gLickerDownStepsF2[])(ActorD *a);
+extern void (*gLickerHiddenStepsF2[])(ActorD *a);
+extern void (*gLickerAttackSteps[])(Thing *t);
+extern void (*gLickerHurtSteps[])(Thing *t);
+extern void (*gLickerDownSteps[])(Thing *t);
+extern void (*gLickerHiddenSteps[])(Thing *t);
 void Licker_ReactToTarget(Thing *t);
 extern f32 gEnemySpeedsColumn2[][3];
 void Licker_ChooseLieStepByHealth(Thing *t);
@@ -30,7 +35,7 @@ u8 Licker_TickBlendedMotion(DrawObjFull *o, f32 speed);
 extern Vec3 D_0071D9F0;
 extern Vec3 D_0071DA00;
 extern f32 kWheelTwoPi;
-extern void (*D_0071D880[])(Thing *);
+extern void (*gLickerMoveSteps[])(Thing *);
 s8 Licker_SteerOffSurface();
 void Licker_BuildMatrixAndMove(Thing *t);
 extern Vec3 D_006DBCD8;
@@ -38,9 +43,5 @@ extern Vec3 D_006DBD80;
 extern Vec3 D_006DBD90;
 extern Vec3 D_006DB674[];
 extern f32 D_006DB67C[][3];
-extern void (*jtbl_0071D8C0[])(ActorD *a);
-extern void (*jtbl_0071D8D0[])(ActorD *a);
-extern void (*jtbl_0071D8F0[])(ActorD *a);
-extern void (*jtbl_0071D920[])(ActorD *a);
 
 #endif

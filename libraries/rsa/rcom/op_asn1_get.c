@@ -2,21 +2,23 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_asn1_get.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0 (op_asn1_get.c). op_asn1_get: reads fields of the current BER item into the registers of
    the RCOM interpreter.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <string.h>
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 
-/*
- * Mode 0: class and constructed bit, length and tag into the registers named
- * by op1, op2, op3. Mode 1: the integer value of the item into register `op1`, read
- * from a 16-byte copy when `op2` is non-zero (the item is then marked as long
- * form, tag = 2).
- */
-/* @bug: when asked to read through a copy, it sets tag 2 on the original item instead of the copy, so the copy keeps
-   its own tag.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* The script step "read from the present item": in mode 0 puts its class, its kind number and its other mark bits into
+   registers; in mode 1 reads its value as a whole number into a register. (A script is a list of steps the library's
+   packer runs to write or read keys and certificates in their standard packed form. Registers are the script runner's
+   numbered slots for values; the present item is the packed value the script is at.) Out: 0, or an error.
+   @bug: when asked to read through a copy, it sets kind 2 (whole number) on the original item instead of the copy, so
+   the original is changed and the copy keeps its own kind.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/rcom/op_asn1_get.c op_asn1_get
 int op_asn1_get(OpCtx *ctx, int mode, unsigned int op1, unsigned int op2, unsigned int op3) {
     BER_ITEM *rec;

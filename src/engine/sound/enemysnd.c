@@ -3,7 +3,9 @@
    of each of the room's (up to four) enemy types, one step a call: load_enemy_sounds_step does one step, and
    clear_enemy_sound_state starts over. The files are staged for the sound driver by stage_enemy_sound_bank_data
    (sebank.c). The file tables below are by enemy type. The types list uses 0 for "none", so its numbers
-   are not known to be include/enums/enemy_type.h's (where 0 is the Licker); the case numbers stay as plain numbers. */
+   are not known to be include/enums/enemy_type.h's (where 0 is the Licker); the case numbers stay as plain numbers.
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
 #include "options.h"
 #include "enemy_sound_files.h"
@@ -19,15 +21,26 @@ void flSndJointSet(u8 *snd);
 #define ENEMY_SOUND_WAVE_AREA 0xC0000
 #define ALIGN_64(address) (((u32)(address) + 0x3F) & ~0x3F)
 
-/* Clears the enemy sound state table.
-   Both games. */
+/* clear_enemy_sound_state: starts the loading of enemy sounds over from its first step.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void clear_enemy_sound_state(void) {
     memset(gEnemySoundLoadStep, 0, sizeof(gEnemySoundLoadStep));
 }
 
-/* Loads the sounds of the enemy types in types (four at most, 0 for none), one step a call: the common bank first.
-   Returns 0 while there is more to do, 1 when done, -1 when a file is missing or there are no types.
-   Both games. */
+/* load_enemy_sounds_step: loads the sounds of the enemies in the room being entered, one step a call.
+
+   What the player hears: the growls, steps and cries of this room's kinds of enemy. When the game runs it: again and
+   again while a room loads, until it answers 1. In: types, the room's enemy kinds, four at most, 0 for none. Step 0
+   loads the two files of sounds all enemies share (enemy.tq and enemy.tsb). Steps 1 to 4 each load the sound file of
+   one of the kinds; kinds 2, 3 and 4 (the dog and the rat among them) pick one of two files at random, so they do
+   not always sound the same; kinds 58 (0x3A) and up take their file from a second list (gEnemySoundFilesHigh).
+   Out: 0 more to do; 1 finished; -1 a file is missing or the room has no enemies.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 load_enemy_sounds_step(u8 *types) {
     char name[256];
     s32 tsbSize;
@@ -38,6 +51,8 @@ s32 load_enemy_sounds_step(u8 *types) {
     u8 *buf;
 
     switch (gEnemySoundLoadStep[0]) {
+    /* Step 0: no enemies at all: stop. Else get the sound player ready, then load the shared files enemy.tq and
+       enemy.tsb one after the other and hand them to the sound player. */
     case 0:
         if (types[0] == 0) {
             return -1;
@@ -62,12 +77,15 @@ s32 load_enemy_sounds_step(u8 *types) {
     case 1:
     case 2:
     case 3:
+    /* Steps 1 to 4: the file of kind number step - 1 (none for an empty place). */
     case 4:
         type = types[gEnemySoundLoadStep[0] - 1];
         if (type == 0) {
             gEnemySoundLoadStep[0]++;
             break;
         }
+        /* Choose the file's name: the second list for kinds 58 and up, one of two at random for kinds 2 to 4, else
+           the kind's own file. */
         if (type >= 0x3A) {
             sprintf(name, gDirAndNameFmt, gSoundDirectory, gEnemySoundFilesHigh[type]);
         } else if (type == 2) {
@@ -79,6 +97,7 @@ s32 load_enemy_sounds_step(u8 *types) {
         } else {
             sprintf(name, gDirAndNameFmt, gSoundDirectory, gEnemySoundFiles[type].name);
         }
+        /* Load it into the work memory, 16 KB (0x4000 bytes) in, and hand it to the sound player. */
         buf = (u8 *)gOptions.workMemory + 0x4000;
         if (gfx_decode_image_dispatch(name, buf, 1, 0) <= 0) {
             return -1;

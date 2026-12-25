@@ -1,6 +1,9 @@
 /* BOTH GAMES | game > enemies > placement > placement_save_room.c */
-/* Keeping the room's enemies in their enemy sets when the player leaves the room (Enemy_SaveRoomToSets), and making
-   an enemy node for a cutscene or scripted prop (Enemy_AllocModelNode). */
+/* The room's enemies: writing them back into the room's record when the player leaves, and making an enemy for a
+   scripted scene.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -12,9 +15,13 @@
 
 
 
-/* Leaving a room (not as a guest online): each enemy's place, health and target go back into its enemy set, for
-   when the room is entered again.
-   Both games. */
+/* Writes every enemy's place, heading, health, posture and target back into the room's record, so the room is the same
+   when it is entered again.
+
+   When the game runs it: when the player leaves a room. Not when online.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy_SaveRoomToSets(void) {
     Thing *t;
     EnemySet *e;
@@ -42,9 +49,17 @@ void Enemy_SaveRoomToSets(void) {
     }
 }
 
-/* Allocates an enemy node for a cutscene or scripted prop, loads its textures and model, shows all of its parts, and
-   starts the phase-fraction task for kind 0x1B (File 1; File 2 takes the size from the descriptor, not the form).
-   Both games. */
+/* Makes an enemy for a scripted scene or a scripted prop.
+
+   In: slot, which model slot to load into; kind, the enemy type; def and form, which variant. Out: the enemy (not yet
+   in use or drawn; its update function is ScriptedEnemy_Update); NULL when the pool is empty. It loads the enemy's
+   textures, model and data, shows all its parts at full colour, and for the Leech Man (type 0x1B, File 1) starts the
+   task that makes its body pulse.
+
+   How the games differ: File 2 takes the size from the variant (def), File 1 from the form.
+
+   Games: Both games.
+   Versions: Japanese. */
 Thing *Enemy_AllocModelNode(u8 slot, u8 kind, s32 def,
         u8 form) {
     Thing *t;
@@ -54,7 +69,7 @@ Thing *Enemy_AllocModelNode(u8 slot, u8 kind, s32 def,
         return NULL;
     }
     t->active = 0;
-    t->visible = 0;
+    t->visible = 0; /* not drawn */
     t->type = ACTOR_TYPE_ENEMY;
     t->kind = kind;
     t->modelSlot = slot;

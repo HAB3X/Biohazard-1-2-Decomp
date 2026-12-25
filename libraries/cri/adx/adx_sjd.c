@@ -1,6 +1,12 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adx_sjd.c */
 /* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/dol/adx/adx_sjd.c.
+   Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a channel is one track of a sound,
+   such as the left or the right; a header is the short description at the front of a sound file (its rate, channels,
+   loop points and so on); a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free
+   room (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the decoder (unpacker) turns packed sound data back into sound
+   values; the error numbers and texts are CRI's (listed in libraries/README.md).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define fn_8004559C ADXB_GetFormat
 #define fn_800455B8 ADXB_DecodeHeader
@@ -184,7 +190,18 @@ void adxsjd_decode_prep(AdxSjdHandle *adxt);
 
 extern char D_0021C9D0[];
 extern char D_0021C9F0[];
-// src: FZERO src/dol/adx/adx_sjd.c fn_80041EF8
+
+/* The first stage of decoding a sound: waits for enough data to arrive, then reads the sound's header. In: `adxt`, the
+   decoder. The fn_ names below are the donor's; the #define lines at the top of this file give each its Outbreak
+   name: fn_800455B8 is ADXB_DecodeHeader (reads the header), fn_8004559C ADXB_GetFormat (gives the format number),
+   fn_80047464 ADXERR_CallErrFunc2 (reports an error), fn_800589BC SJ_SplitChunk (cuts a piece of data in two).
+   Format numbers: 2 SPSD, 4 AU, 10 and 11 AHX speech, 15 AC-3, 20 a format not named in this code.
+   Decoder states: 2 decoding, 4 failed. ADXSJD_ExecHndl runs it on each round of the sound library's work while a
+   sound starts.
+   Name: CRI's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese. */
+// src: FZERO src/dol/adx/adx_sjd.c fn_80041EF8 (the same bytes as this function, under the donor's name)
 void adxsjd_decode_prep(AdxSjdHandle *adxt) {
     void *adxb;
     SJ *sj;
@@ -195,11 +212,14 @@ void adxsjd_decode_prep(AdxSjdHandle *adxt) {
 
     sj = adxt->input;
     adxb = adxt->decoder;
+    /* Step 1. Look at the data waiting. Under 16 bytes: wait. */
     sj->interface->get_chunk(sj, 1, 0x1000, &ck);
     if (ck.len < 0x10) {
         sj->interface->unget_chunk(sj, 1, &ck);
         return;
     }
+    /* Step 2. Have the unpacker read the header. Not all of it there yet: wait. A format it cannot read: report an
+       error and mark the decoder failed. */
     hdrlen = fn_800455B8(adxb, ck.data, ck.len);
     if (hdrlen == 0 || hdrlen > ck.len) {
         sj->interface->unget_chunk(sj, 1, &ck);
@@ -211,6 +231,7 @@ void adxsjd_decode_prep(AdxSjdHandle *adxt) {
         adxt->status = 4;
         return;
     }
+    /* Step 3. Note the header's length and a few things by format. */
     adxt->header_length = hdrlen;
     if (fn_8004559C(adxb) == 4) {
         adxt->wait_for_input = 1;
@@ -218,6 +239,8 @@ void adxsjd_decode_prep(AdxSjdHandle *adxt) {
     if (fn_8004559C(adxb) == 2) {
         memcpy(adxt->spsd_info, ck.data, (ck.len < 0x40) ? ck.len : 0x40);
     }
+    /* Step 4. For the formats that read their own data, leave everything in the pipe. Otherwise use up the header and
+       keep the rest. */
     fmt = fn_8004559C(adxb);
     if (fmt == 10 || fmt == 11 || fmt == 20 || fmt == 15) {
         sj->interface->unget_chunk(sj, 1, &ck);
@@ -226,5 +249,6 @@ void adxsjd_decode_prep(AdxSjdHandle *adxt) {
         sj->interface->put_chunk(sj, 0, &ck);
         sj->interface->unget_chunk(sj, 1, &ck2);
     }
+    /* Step 5. Move on to the decoding stage. */
     adxt->status = 2;
 }

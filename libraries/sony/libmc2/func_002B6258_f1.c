@@ -1,20 +1,22 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > sony > libmc2 > func_002B6258_f1.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B6258.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
-#define func_002B5948 sceMc2ChmodAsync
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 extern void sceMc2Sync2(int a, int b, int* result);
-extern int func_002B5948(int a, int b, unsigned short c, int d);
+extern int sceMc2ChmodAsync(int a, int b, unsigned short c, int d);
 
-/* Runs sceMc2ChmodAsync and waits for its result.
+/* Changes a file's mode bits (such as "may not be copied") on the memory card and waits until it is done. Out: 0, or
+   an error code.
+   Name: from Syphon Filter's decomp. No code in the game calls it; it comes with the library.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int sceMc2Chmod(int a, int b, int c, int d) {
-    int r = func_002B5948(a, b, c, d);
+    /* Start the job; if it started, wait for its result. */
+    int r = sceMc2ChmodAsync(a, b, c, d);
     if (r != 0)
         return r;
     sceMc2Sync2(0, 0, &r);

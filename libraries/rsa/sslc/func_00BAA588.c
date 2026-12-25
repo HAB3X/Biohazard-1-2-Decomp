@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BUF_MEM_free: wipes and frees a buffer.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAA588.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/mem.h"
 
@@ -17,6 +18,9 @@ typedef struct buf_mem_st {
     int max;
 } BUF_MEM;
 
+/* Wipes and frees a growing memory area.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAA588.c func_00BAA588
 void BUF_MEM_free(BUF_MEM *a) {
     if (a == 0) {

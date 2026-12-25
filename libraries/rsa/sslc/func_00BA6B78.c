@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA6B78.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    bn_add_words: r = a + b over n words, returning the carry. Derived from SSLeay / OpenSSL (notice below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_asm.c (bn_add_words).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -63,6 +64,9 @@
  * [including the GNU Public Licence.]
  */
 
+/* Adds two rows of digits of the same length. Out: the carry left over (0 or 1).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA6B78.c func_00BA6B78
 unsigned long bn_add_words(unsigned long *r, unsigned long *a, unsigned long *b, int n) {
     unsigned long c, l, t;

@@ -2,11 +2,20 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > rc2_enc_cbc.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (rc2_enc.c).
    RC2_cbc_encrypt: RC2 in cipher block chaining mode, updating the IV.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc-2.1.0/crypto/rc2/rc2.h"
 #include "ssl/crypto/rc2/rc2_locl.h"
 
+/* Scrambles or unscrambles data with the RC2 block scrambler (a standard scrambler that works 8 bytes at a time) and
+   the usual chaining (each block mixed with the scrambled block before it); the starting value is updated for the next
+   call.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/rc2_enc.c RC2_cbc_encrypt
 void RC2_cbc_encrypt(in, out, length, ks, iv, encrypt) unsigned char *in;
 unsigned char *out;

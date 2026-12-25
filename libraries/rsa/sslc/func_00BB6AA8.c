@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    md2_block: MD2's transform of one 16-byte block, updating the state and checksum.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB6AA8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -46,6 +47,9 @@ unsigned int S[256] = {
     219, 153, 141,  51, 159,  17, 131,  20,
 };
 
+/* The heart of MD2: stirs one 16-byte block into the running state through a fixed table of 256 numbers.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB6AA8.c func_00BB6AA8
 void md2_block(MD2_CTX *c, unsigned char *d) {
     register unsigned int t;

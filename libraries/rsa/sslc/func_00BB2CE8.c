@@ -3,10 +3,15 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    EVP_EncodeBlock: base64 of a block, padded with '=' and ended with a zero; returns the character count.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB2CE8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 extern unsigned char D_00716938[65];
 
+/* Turns a block of bytes into base-64 text, three bytes to four characters, with "=" filling at the end. Out: the
+   number of characters.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB2CE8.c func_00BB2CE8
 int EVP_EncodeBlock(unsigned char *t, unsigned char *f, int dlen) {
     int i;

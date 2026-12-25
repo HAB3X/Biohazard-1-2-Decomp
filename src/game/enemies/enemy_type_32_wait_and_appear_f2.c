@@ -95,7 +95,7 @@ void Enemy32_StepLieInWait(ActorF2 *o) {
         } else if (((u8 *)o)[0x11B] & 1) {
             o->contactFlags |= 1;
             Actor_SetAction(o, 1, 8);
-        } else if ((s8)func_005D9EA0(o, 1, 450.0f) != 0) {
+        } else if ((s8)Enemy32_CheckWallAhead(o, 1, 450.0f) != 0) {
             o->contactFlags |= 1;
             Actor_SetAction(o, 1, 8);
         }
@@ -142,7 +142,7 @@ void Enemy32_StepLieInWaitForFlag(ActorF2 *o) {
         } else if (EvFlag_IsSet(o->unkC55 + 0x7B)) {
             o->contactFlags |= 1;
             Actor_SetAction(o, 1, 8);
-        } else if ((s8)func_005D9EA0(o, 1, 350.0f) != 0) {
+        } else if ((s8)Enemy32_CheckWallAhead(o, 1, 350.0f) != 0) {
             o->contactFlags |= 1;
             Actor_SetAction(o, 1, 8);
         } else {

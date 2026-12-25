@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > t1_enc_setup_key_block.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (t1_enc.c).
    TLS 1's key block setup and record MAC.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/t1_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -73,8 +73,13 @@ int tls1_generate_key_block();
 
 /* @bug: when the second allocation or the generation fails, the buffers already allocated are leaked. SSLeay does
    the same.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+/* TLS: finds the scrambling and fingerprint methods of the agreed cipher, works out how much key material they need,
+   and makes it. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+// src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_setup_key_block
 int tls1_setup_key_block(s)
 SSL *s;
 {
@@ -159,6 +164,10 @@ err2:
     return (0);
 }
 
+/* TLS: works out the check fingerprint of one record as a keyed fingerprint over the record's running number, kind,
+   version, length and data. Out: the fingerprint's length, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_mac
 int tls1_mac(ssl, md, send)
 SSL *ssl;

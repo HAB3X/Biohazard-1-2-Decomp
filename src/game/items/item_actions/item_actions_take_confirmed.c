@@ -1,6 +1,8 @@
 /* BOTH GAMES | game > items > item actions > item_actions_take_confirmed.c */
-/* GAME.BIN, shared by both games: taking the room item a player confirmed, into the hand or in place of one
-   carried. */
+/* Picking up the item the player chose: into a free slot, or combined with or swapped for an item already carried.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -34,8 +36,8 @@ void ItemPosition_Record(void *unused, u8 slot);
 void Char_AddItem(DrawObjFull *o, u8 slot);
 s8 get_resource_template_signed_byte(u8 item);
 
-/* Sets the event flag of an item that has one, when our own character gets it. A macro: the original reads the
-   item's id from its slot again for each call. */
+/* When our own character gets an item that sets a story flag (item flag 0x10), sets that flag. A macro: the original
+   looks the item up again for each use. */
 #define FLAG_ITEM_OBTAINED(o, item)                                                 \
     if (is_locally_controlled_actor(o) == 1 && ItemSlot_TestFlags(item, 0x10)) {    \
         s8 flag = get_resource_template_signed_byte(item);                          \
@@ -44,9 +46,22 @@ s8 get_resource_template_signed_byte(u8 item);
         }                                                                           \
     }
 
-/* Takes the room item `o` confirmed: straight into a free slot when `held` is 0, else combined with or swapped for
-   the carried item `held`. Returns 0 when there is no room for it.
-   Both games. */
+/* Character o takes the room item it chose to pick up (o->pickUpItem), after the player confirmed.
+
+   What the player sees: with held 0, the item goes into a free slot (a large item needs two); with held set, the item
+   is combined with the carried item held (a stack merge, kind 3) or swapped for it, and the old item is left on the
+   floor. Each way has its own sound.
+   When the game runs it: when the pick-up step ends with the player's yes.
+   In: held, the carried item chosen for the swap (0: none). Out: 0 when there is no room (or o is an NPC), 1 otherwise
+   (also when the pick-up failed).
+
+   Pieces: no held item: check room (the four slots, or for Yoko and Cindy the extra places when the cursor is past the
+   four), pick up, then give. A held item: try to combine first (always online with D_0048C015[0] 1); else check room
+   and swap with a lying item, or with one another player has. Then give the item and set its story flag.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 Item_TakeConfirmed(DrawObjFull *o, u8 held) {
     ItemSlot *slot = &gRoomItems[o->pickUpItem];
     u32 needed;
@@ -58,6 +73,7 @@ s32 Item_TakeConfirmed(DrawObjFull *o, u8 held) {
     if (o->type == ACTOR_TYPE_NPC) {
         return 0;
     }
+    /* No carried item chosen: check room, pick it up, then give it. */
     if (held == 0) {
         if (gItemCursor[0] < 4 || o->character < CHARACTER_YOKO) {
             needed = ItemSlot_TestFlags(slot->index, 0x20000) ? 2 : 1;
@@ -77,6 +93,8 @@ s32 Item_TakeConfirmed(DrawObjFull *o, u8 held) {
         remove_resource_position_marker(o, slot->index);
         goto give;
     }
+    /* A carried item chosen: combine first when the pair merges stacks (kind 3), or always when two or more play and
+       D_0048C015[0] is 1. Each case runs on into the next: 2 also takes the map marker off, 1 and 2 play the sound. */
     if ((D_0048C014[0] >= 2 && D_0048C015[0] == 1) || Item_GetCombineKind(held, slot->index) == 3) {
         switch (Item_CombineRoomAndHeld(o, 0, (u8)slot->owner, held,
                                                                                             slot->index)) {
@@ -90,12 +108,14 @@ s32 Item_TakeConfirmed(DrawObjFull *o, u8 held) {
             return 1;
         }
     }
+    /* Swap: the slots the old item frees must make room for the new one. */
     needed = ItemSlot_TestFlags(slot->index, 0x20000) ? 2 : 1;
     freed = ItemSlot_TestFlags(held, 0x20000) ? 2 : 1;
     room = Char_GetItemRoom(o);
     if (room + freed < needed) {
         return 0;
     }
+    /* A lying item: swap, and mark where the old one now lies. One another player has: swap with them. */
     if (slot->owner == 0) {
         if (Item_SwapRoomItemAndLog(o, 0, slot->index, held) == 0) {
             return 1;
@@ -116,6 +136,7 @@ s32 Item_TakeConfirmed(DrawObjFull *o, u8 held) {
         goto swapped;
     }
 give:
+    /* Into the extra places when the cursor is past the four (Yoko and Cindy), else the four slots. */
     if (gItemCursor[0] >= 4 && o->character >= CHARACTER_YOKO) {
         Char_AddExtraItem(o, slot->index);
     } else {
@@ -128,8 +149,9 @@ swapped:
     return 1;
 }
 
-/* 8 words off (both switch operand registers): the original sign-extends the recipe's answer once for the switch
-   and again in each case, which this compiler only does with the odd (s8)(u8) */
+/* Not finished: this C plays the same but does not rebuild the original byte for byte yet. match: 8 words off (both
+   switch operand registers): the original sign-extends the recipe's answer once for the switch and again in each
+   case, which this compiler only does with the odd (s8)(u8). */
 #ifdef NON_MATCHING
 
 void Char_TidyItems(DrawObjFull *o);
@@ -137,8 +159,13 @@ s32 Char_LetGoOfItem(DrawObjFull *o, u8 slot);
 void report_item_transfer(DrawObjFull *o, s32 owner, s32 item);
 void show_local_player_obtained_item_text(s32 item, u8 slot);
 
-/* Takes `item` away from the player who had it (`owner` is their number plus one).
-   Both games. */
+/* Takes the item away from the player who had it (owner: their number + 1): out of a downed player's left-behind list,
+   or out of their slots.
+   Used by Item_CombineRoomAndHeld.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 static inline void take_from_owner(DrawObjFull *o, s32 owner, u8 item) {
     DrawObjFull *other;
 
@@ -146,16 +173,22 @@ static inline void take_from_owner(DrawObjFull *o, s32 owner, u8 item) {
         Item_RemoveFromBankList((u8)owner - 1, item);
         Item_RegroupBankList((u8)owner - 1);
     } else {
-        o->motionKind = 0x3E;
+        o->motionKind = 0x3E; /* what others see it doing: number 0x3E (not named yet) */
         other = &gPlayers[(u8)owner - 1];
         Char_LetGoOfItem(other, item);
         Char_TidyItems(other);
     }
 }
 
-/* Combines the room item `item` with the carried item `held`. `mode` 0 is our own character's request and 1 another
-   player's. Returns 0 when the two do not combine, -1 when the request is not ours to run.
-   Both games. */
+/* Combines the room item item with the carried item held (owner: the player who had the room item, number + 1).
+   In: mode 0: run on o's own machine only; mode 1: on the others only. Out: 0 when they do not combine; 1 the stacks
+   merged and the room item is left: o picks it up when it has room; 2 the room item was used up into held; -1 when o
+   is not a player or this machine skips it. Except in mode 1, o notes the combine (event 0x100) for the others.
+   Runs when a pick-up merges with a carried item (Item_TakeConfirmed), and on the others' machines.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 s8 Item_CombineRoomAndHeld(DrawObjFull *o, u8 mode, s32 owner,
                                                                               u8 held, u8 item) {
     s8 result = 0;
@@ -182,7 +215,7 @@ s8 Item_CombineRoomAndHeld(DrawObjFull *o, u8 mode, s32 owner,
         return 0;
     case 1:
         result = (s8)kind;
-        o->motionKind = 0x3E;
+        o->motionKind = 0x3E; /* what others see it doing: number 0x3E (not named yet) */
         if (Char_GetItemRoom(o) == 0) {
             if (owner != 0) {
                 ItemSlot_RemoveActor(item);

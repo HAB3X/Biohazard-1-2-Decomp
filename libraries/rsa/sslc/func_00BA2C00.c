@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA2C00.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BIO_read.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA2C00.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/types_5.h"
 
@@ -30,6 +31,10 @@ extern void ERR_put_error(unsigned long lib, unsigned long operation, unsigned l
 
 #define BIO_READ_ERROR(reason) ERR_put_error(32, 105, reason, 0, 0)
 
+/* Reads from a data channel, through the kind's own function, telling any watcher function before and after. Out:
+   the bytes read; 0 or -1 when nothing came; -2 when the channel cannot read or is not set up.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA2C00.c func_00BA2C00
 s32 BIO_read(Bio *bio, char *output, long size) {
     s32 result;

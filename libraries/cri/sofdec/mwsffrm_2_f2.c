@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > sofdec > mwsffrm_2_f2.c */
 /* CRI Sofdec player: a frame in the Sofdec library's form.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsffrm.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
@@ -12,8 +13,9 @@ typedef struct SfdFrmInfWords {
 int mwl_convBufFmtToSFD(unsigned int ptype);
 int mwl_convPtypeToSFD(unsigned int ptype);
 
-/* Fills a Sofdec frame record from the player's frame: the buffer, its format and size, the picture type and its
-   time.
+/* Turns the player's record of a picture back into the decoder's form: memory, layout, size, position in blocks,
+   type, time and counts. No code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwl_convFrmInfToSFD

@@ -31,7 +31,7 @@ void Enemy12_Update(ActorF2 *o) {
     target = o->target;
     if (target != NULL) {
         o->targetDist = Enemy_MeasureTargetDistance(o, target);
-        o->unkBF4 = Enemy_GetTargetAngle(o, target);
+        o->targetAngle = Enemy_GetTargetAngle(o, target);
     }
     if ((u8)o->hitPending != 0) {
         hit = Enemy_ReactToHitAndRelease(o);
@@ -67,7 +67,7 @@ void Enemy35_Update(ActorF2 *o) {
     target = o->target;
     if (target != NULL) {
         o->targetDist = Enemy_MeasureTargetDistance(o, target);
-        o->unkBF4 = Enemy_GetTargetAngle(o, target);
+        o->targetAngle = Enemy_GetTargetAngle(o, target);
     }
     Enemy_DecayKnockDown(o);
     if ((u8)o->hitPending != 0) {
@@ -468,44 +468,6 @@ void Enemy_CheckDiveEnd(ActorF2 *o) {
     }
 }
 
-/* Comes back after it died: hidden until its time is up, then it stands at the room's respawn point and starts action
-   5, step 1. With no point left it stays away (0xFF).
-   File 2 only. */
-void TentacleTip_RespawnF2(ActorF2 *o) {
-    RespawnPoint *at;
-
-    o->moveFlags |= 1;
-    o->noFloor = 1;
-    switch (o->act[2]) {
-    case 0:
-        o->act[2]++;
-        o->visible = 0;
-        o->unkCE4 = o->unkCE5 = o->unkCE6 = 0xFF;
-        o->scaleX = o->scaleY = o->scaleZ = Enemy_GetScale(o);
-        if (D_0071A074[o->set].v == 2) {
-            o->act[2] = 0xFF;
-        }
-        break;
-    case 1:
-        if (--o->timer1 < 0) {
-            at = (RespawnPoint *)Epp_LookUpRespawnPoint(gOptions.room, gOptions.roomVariant, o->unkBCD);
-            if (at != NULL) {
-                o->pos[0] = at->pos[0];
-                o->pos[1] = at->pos[1];
-                o->pos[2] = at->pos[2];
-                o->rot[1] = at->yaw;
-                o->unkC48 = 2;
-                D_0071A05A[o->set].v = 2;
-                Enemy_SendChangedMessage(o, 0x32);
-                TentacleTip_StartActionSavingOld(o, 5, 1);
-            } else {
-                o->act[2] = 0xFF;
-            }
-        }
-        break;
-    }
-}
-
 /* Moves it by its motion's root, turned by its heading and stretched by its scale; in action 2, step 0 by its reach.
    File 2 only. */
 void TentacleTip_MoveByRoot(ActorF2 *o) {
@@ -574,8 +536,8 @@ void Zombie_PickHeadTurn(ActorF2 *o, s32 track) {
             return;
         }
         if (track != 0) {
-            if (target == NULL || !(o->enemyFlags & 0x800) || !(o->targetDist < 2000.0f) || o->unkBF4 >= 0x6000 ||
-                o->unkBF4 < -0x5FFF) {
+            if (target == NULL || !(o->enemyFlags & 0x800) || !(o->targetDist < 2000.0f) || o->targetAngle >= 0x6000 ||
+                o->targetAngle < -0x5FFF) {
                 head->headTurnOn = 0;
                 on = 0;
             } else {
@@ -586,7 +548,7 @@ void Zombie_PickHeadTurn(ActorF2 *o, s32 track) {
         }
         if (on) {
             head->headTurn[0] = 0;
-            head->headTurn[1] = o->unkBF4;
+            head->headTurn[1] = o->targetAngle;
             head->headTurn[2] = 0;
         } else {
             head->headTurn[0] = 0;

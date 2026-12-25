@@ -1,12 +1,17 @@
 /* BOTH GAMES | game > enemies > gamma hunter > motion_sounds.c */
-/* The Gamma Hunter's sounds: which ones each of its motions plays, and on which frame. */
+/* The Gamma Hunter's sounds: which ones each of its motions plays, and on which frame.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "gamma_hunter_motion_sounds.h"
 
 /* Plays the sounds of the motion the Gamma Hunter is in as their frames pass. Its steps, falls and cries have another
    sound in water; three motions pick at random whether, or when, it calls. In File 2 three of the falls also start an
    effect.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GammaHunter_PlayMotionEvents(Thing *t, f32 speed) {
     FloorSounds step = gGammaHunterStepSounds;
     FloorSounds stepB = gGammaHunterStepSoundsB;

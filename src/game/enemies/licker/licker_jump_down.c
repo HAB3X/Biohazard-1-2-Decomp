@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > licker > licker_jump_down.c */
-/* Licker (type 0): action 1, the step in which it jumps down to the floor (Licker_JumpDownStep). */
+/* Licker (type 0): action 1, the step in which it jumps down to the floor (Licker_JumpDownStep).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -45,19 +51,21 @@ void Licker_StartFall(DrawObjFull *o, f32 height, f32 speed);
 
 /* Action 1, step 14 (File 2: step 11). Jumps down to the floor: motion 0x12, then 0x13 stretched to the length of
    the fall, lands in motion 0x14 and picks the next action.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Licker_JumpDownStep(DrawObjFull *o) {
     DropView *v = (DropView *)o;
     f32 height;
 
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Licker_SetMotion(o, 0x12, 0.0f);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             v->unkBA5 = 1;
             Licker_SetMotion(o, 0x13, 0.0f);
             height = o->pos[1] - v->surfaceOfs;
@@ -74,7 +82,7 @@ void Licker_JumpDownStep(DrawObjFull *o) {
         v->fallSpeed -= v->gravity;
         o->pos[1] += v->fallSpeed;
         if (Actor_AdvanceMotionTracks(o, 20.0f / (f32)o->timer1) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             v->posture = 0;
             Char_BounceHeadingOffWall(&o->actor, v->refVec);
             o->pos[1] = v->surfaceOfs;

@@ -1,10 +1,10 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > cri > sofdec > mwsfsfx_1_f1.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsfx.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
+   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
+   their code).
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
 #define SFX_MakeTblZ16 SFX_MakeTblZ32
@@ -19,11 +19,16 @@ extern char D_00221BE8[];
 
 extern char D_00221C18[];
 
-/* MWSFD_MakeTblZ32 in Outbreak: builds the 32-bit Z table from a decoded movie frame. */
-// src: DW4 src/cri/mwsfsfx.c MWSFD_MakeTblZ16
-void MWSFD_MakeTblZ16(MwsfdPly *ply, MwsfdFrm *frm) __asm__("MWSFD_MakeTblZ32");
-
-void MWSFD_MakeTblZ16(MwsfdPly *ply, MwsfdFrm *frm)  {
+/* Builds the table that turns a depth movie's values into 4-byte depth values for the screen's depth memory, from one
+   decoded picture. (A depth movie stores how far away each point is, so drawn objects can pass in front of or behind
+   it.) The define line at the top of the file turns the donor's SFX_MakeTblZ16 call into SFX_MakeTblZ32, so this
+   builds the 4-byte table. An invalid player, or a picture record with no picture in it, is reported as an error. No
+   code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   Games: File 1 only.
+   Versions: Japanese. */
+// src: DW4 src/cri/mwsfsfx.c MWSFD_MakeTblZ16 (the same bytes as this function, under the donor's name)
+void MWSFD_MakeTblZ32(MwsfdPly *ply, MwsfdFrm *frm)  {
     SfxFrame prm;
     void *sfx;
 

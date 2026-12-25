@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdana.c */
 /* CRI Sofdec: finding out from the start of a stream what it holds.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdana.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mps_ob.h" /* Outbreak's layout */
@@ -53,7 +54,9 @@ unsigned char *sfcre_SerachMpaAau(SfdMpaHdr *hdr, unsigned char *p, int size);
 void sfcre_ReadAauHdr(SfdMpaHdr *hdr, unsigned char *p);
 int sfcre_AnalyMpv(unsigned char *buf, int size, SfdAnaInf *inf);
 
-/* Clears the description of a stream.
+/* Clears a description of a movie file (what it holds: pack size, picture size, data rate, sound channels and so on),
+   ready to be filled in. sfcre_AnalyCreInf calls it first, each time the movie player looks at a new file.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_SetDflCreInf
@@ -74,8 +77,13 @@ void sfcre_SetDflCreInf(SfdAnaInf *inf) {
     inf->sfreq = 0;
 }
 
-/* Describes a system stream: the size of its packs, its bit rate, its audio and its video. 0 when the data is not
-   one.
+/* Describes a movie file that holds pictures and sound mixed together (an MPEG system stream: the data cut into equal
+   "packs", each holding packets of picture or sound). It finds the pack size; when the packs are evenly spaced it also
+   takes the data rate (the file states it in steps of 50 bytes a second, so it is multiplied by 50 to give bytes a
+   second), then the movie's own header, the sound details and the picture details. Out: 1 when the data is such a file
+   (also when the packs are uneven: the pack size is then -1 and nothing else is filled in); 0 when it is not.
+   sfcre_AnalyCreInf calls it first.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_AnalyMps
@@ -101,7 +109,11 @@ int sfcre_AnalyMps(unsigned char *buf, int size, SfdAnaInf *inf) {
     return 1;
 }
 
-/* The distance between pack headers, from the first three; 0 with fewer, -1 when they are not evenly spaced.
+/* Finds the size of a movie file's packs by measuring between the first three pack marks (each pack starts with a
+   4-byte mark). Out: the size in bytes; 0 when fewer than three marks are found; -1 when the two gaps differ, or when
+   the first mark is not a whole number of packs from the start. When the size is found, the file's stated data rate (in
+   steps of 50 bytes a second) is passed back too. sfcre_AnalyMps calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_AnalyPackSiz
@@ -139,7 +151,10 @@ int sfcre_AnalyPackSiz(unsigned char *buf, int size, int *muxRate) {
     return gap;
 }
 
-/* Looks for the Sofdec header in the first four packs and takes the bit rate from it.
+/* Looks for the movie's own header (Sofdec's labelled block) at the start of each of the first four packs and, when it
+   is there and valid, takes the data rate from it (bytes a second), in place of the one the packs state. sfcre_AnalyMps
+   calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_AnalySfh
@@ -168,7 +183,9 @@ void sfcre_AnalySfh(unsigned char *buf, int size, SfdAnaInf *inf) {
     }
 }
 
-/* Reads up to 2 KiB as a Sofdec header.
+/* Copies up to 2,048 bytes into a header record and has the header reader (SFHDS_ProcessHdr) go through them.
+   sfcre_AnalySfh calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_ProcessHdr
@@ -180,7 +197,10 @@ void sfcre_ProcessHdr(unsigned char *p, int size, SfdHdrInf *hdr) {
     SFHDS_ProcessHdr(hdr);
 }
 
-/* Looks for ADX or MPEG audio in the audio packets of a system stream.
+/* Finds out what kind of sound a movie file carries. It goes from packet to packet; a packet whose kind number is 0xC0
+   to 0xDF (192 to 223, the numbers MPEG gives sound packets) is looked inside, for an ADX header or for MPEG sound. The
+   search stops at the first one found. sfcre_AnalyMps calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_AnalyAudio
@@ -216,7 +236,9 @@ void sfcre_AnalyAudio(unsigned char *buf, int size, SfdAnaInf *inf) {
     }
 }
 
-/* Finds the next start code of a kind; 0 when there is none.
+/* Finds the next mark of a given kind in movie data (each pack and each packet starts with a 4-byte mark: 0, 0, 1 and a
+   kind number). Out: where it is, or 0 when there is none. sfcre_AnalyPackSiz and sfcre_AnalyAudio call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_SearchMpsDelim
@@ -231,7 +253,10 @@ unsigned char *sfcre_SearchMpsDelim(unsigned char *p, int size, int kind) {
     return 0;
 }
 
-/* Where a packet's data starts.
+/* Says where the data inside a packet begins, after the packet's own header, by having a splitter (MPS) read that
+   header. When no splitter can be made, it just skips the packet header's fixed first 6 bytes (fewer when the data is
+   shorter). sfcre_AnalyAudio calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_GetPketData
@@ -249,7 +274,9 @@ unsigned char *sfcre_GetPketData(unsigned char *pes, int size) {
     return pes + consumed;
 }
 
-/* Looks for an ADX header at each of the four byte positions.
+/* Looks for an ADX sound header in a stretch of data, trying each of the four possible starting bytes in turn (0, 2, 1,
+   3), since ADX headers sit on 4-byte steps. Out: 1 when found, else 0. sfcre_AnalyAudio and sfcre_AnalyCreInf call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_AnalyAdx
@@ -266,7 +293,10 @@ int sfcre_AnalyAdx(unsigned char *buf, int size, SfdAnaInf *inf) {
     return sfcre_AnalyAdxAlign4(buf + 3, size - 3, inf) != 0;
 }
 
-/* Looks for an ADX header at every fourth byte of the first 2 KiB and takes the channels and the rate from it.
+/* Looks for an ADX sound header at every fourth byte of the first 2,048 bytes of data (copied to a store first), and
+   takes the number of channels (byte 7) and the sampling rate (bytes 8 to 11, sound values a second) from it. Out: 1
+   when found, else 0. sfcre_AnalyAdx calls it four times.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_AnalyAdxAlign4
@@ -290,7 +320,10 @@ int sfcre_AnalyAdxAlign4(unsigned char *buf, int size, SfdAnaInf *inf) {
     return 0;
 }
 
-/* The bit rate of the first MPEG audio frame, in bits per second; -1 when there is none.
+/* Gives the data rate of the first MPEG sound frame in a stretch of data, in bits a second (the frame's header gives it
+   in thousands of bits a second); -1 when there is no frame or its rate is not allowed. No code in either game calls
+   it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c SFCRE_AnalyMpaBitrate
@@ -308,7 +341,10 @@ int SFCRE_AnalyMpaBitrate(unsigned char *p, int size) {
     return kbps * 1000;
 }
 
-/* The size in bytes of the first MPEG audio frame; -1 when there is none.
+/* Gives the size in bytes of the first MPEG sound frame in a stretch of data: sound values a frame times the data rate,
+   divided by 8 times the sampling rate; -1 when there is no frame or its rate is not allowed. No code in either game
+   calls it.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c SFCRE_AnalyAauSiz
@@ -326,7 +362,11 @@ int SFCRE_AnalyAauSiz(unsigned char *p, int size) {
     return sfana_mpa_frame_samples[hdr.layer] * kbps * 1000 / (sfana_mpa_sfreqs[hdr.sfreq] * 8);
 }
 
-/* Looks for an MPEG audio frame and takes the channels and the rate from a layer II one at the first sampling rate.
+/* Looks for an MPEG sound frame in a stretch of data. Only one kind is described: layer 2 (MPEG-1 Audio Layer II, the
+   usual MPEG sound in movies; the header's layer code 2) with a data rate given and a sampling rate of 44,100 values a
+   second (the header's first rate code); for it, the number of channels and the rate are filled in. The frame's header
+   is kept either way. Out: 1 when a frame was found, 0 when none. sfcre_AnalyAudio and sfcre_AnalyCreInf call it.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfana_ChkMpa
@@ -344,7 +384,11 @@ int sfana_ChkMpa(unsigned char *buf, int size, SfdAnaInf *inf) {
     return 1;
 }
 
-/* Finds the next MPEG audio frame with usable values and reads its header.
+/* Finds the next MPEG sound frame whose header holds usable values, and reads that header. A frame starts with the byte
+   0xFF followed by a byte whose top 5 bits are all 1 (the frame's start mark); usable is a layer code other than 0, a
+   data-rate code other than 15 and a sampling-rate code other than 3 (those three are not allowed). Out: where the
+   frame is, or 0. sfana_ChkMpa, SFCRE_AnalyMpaBitrate and SFCRE_AnalyAauSiz call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_SerachMpaAau
@@ -360,7 +404,9 @@ unsigned char *sfcre_SerachMpaAau(SfdMpaHdr *hdr, unsigned char *p, int size) {
     return 0;
 }
 
-/* Splits an MPEG audio frame header into its fields.
+/* Splits the 4-byte header of an MPEG sound frame into its separate values: layer, data-rate code, sampling-rate code,
+   channel mode and the rest. sfcre_SerachMpaAau calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_ReadAauHdr
@@ -382,8 +428,14 @@ void sfcre_ReadAauHdr(SfdMpaHdr *hdr, unsigned char *p) {
     hdr->emphasis = b3 & 3;
 }
 
-/* The first sequence header with a valid frame rate gives the picture size, the bit rate and the decoder's buffer
-   size.
+/* Finds the first usable picture-track header (MPEG's sequence header, kind 64) in a stretch of data. A header is
+   skipped when its shape code (the top half of byte 7) is 0, when its picture-rate code is not 1 to 8, or when its
+   check bit (in byte 10) is not set. From a usable one it takes the picture size in pixels, the data rate when not yet
+   known (the header gives it in steps of 400 bits a second; times 50 gives bytes a second), the pictures a second
+   (times 1,000: 29,970 for 29.97) and the holding store the decoder needs (in steps of 2,048 bytes). Out: 0 when the
+   search runs into the end with no header left to look at; otherwise 1, either after a usable header or when the data
+   ran out after unusable ones. sfcre_AnalyMps and sfcre_AnalyCreInf call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_AnalyMpv

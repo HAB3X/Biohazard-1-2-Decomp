@@ -5,65 +5,6 @@
 #include "common.h"
 #include "enemy_starts_and_deaths_f2.h"
 
-/* Sets up a regis licker: its shapes and its first step, or its death when its set was dead.
-   File 2 only. */
-void RegisLicker_InitF2(ActorF2 *o) {
-    Mtx_SetAngles(o->rot[0], o->rot[1], o->rot[2], (Mat44 *)o->mtx);
-    o->visible = 1;
-    o->castsShadow = 0;
-    o->moveScale = 1.0f;
-    o->unkC9C = 0;
-    o->motion = -1;
-    o->shadowDef = D_249C10[0];
-    o->hitShape = D_249C14[0];
-    *(FourFloats *)o->unkC8C = *D_249C18[0];
-    *(FourFloats *)o->sphere = *(FourFloats *)o->unkC8C;
-    *(FourFloats *)o->prevSphere = *(FourFloats *)o->sphere;
-    o->enemyFlags |= 0x40;
-    o->enemyFlags |= 0x201;
-    o->collMask = 0x20FFFF;
-    o->collMask2 = 0;
-    o->unk54D = 4;
-    o->lookBone = 14;
-    o->unkD00 = 0;
-    o->unkD14 = 0;
-    ((u8 *)o)[0xF6] = 0;
-    memset(&o->unkBFC, 0, 4);
-    memset(&o->timer0, 0, 8);
-    o->timer0 = 0;
-    if (o->hp <= 0 || (gEnemySetsDead[o->set].v & 1)) {
-        o->act[0] = 4;
-        o->act[1] = 1;
-        o->act[2] = 3;
-        o->act[3] = 0;
-        o->hp = 0;
-    } else if (gEnemySetsStartDelay[o->set].v > 0) {
-        o->timer1 = (s16)gEnemySetsStartDelay[o->set].v * 60 / gFrameStep;
-        o->act[0] = 1;
-        o->act[1] = 2;
-        o->act[2] = 0;
-        o->act[3] = 0;
-        o->unkC54 = 1;
-    } else {
-        o->act[0] = 1;
-        o->act[1] = 0;
-        o->act[2] = 0;
-        o->act[3] = 0;
-        RegisLicker_SetStepTimers((Thing *)o);
-        o->unkC54 = 1;
-    }
-    if (gOptionsScenario[0] >= 21 && gOptionsScenario[0] < 24) {
-        if (o->hp <= 0) {
-            o->pos[1] = 300.0f;
-        } else {
-            o->pos[1] = 611;
-        }
-    }
-    gEnemySetsStartDelay[o->set].v = 0;
-    *(Vec3 *)o->prevPos = *(Vec3 *)o->pos;
-    RegisLicker_StartFirstMotion(o);
-}
-
 /* Sets up enemy type 45: its shapes, its marks, and its first step by the room, by whether its set was dead, and by its
    kind.
    File 2 only. */
@@ -269,9 +210,9 @@ void Enemy44_Start(ActorF2 *o) {
     o->unkBC6 = o->unkBC7 = 0xFF;
     ((u8 *)o)[0xBC8] = ((u8 *)o)[0xBC9] = 0;
     m->unkD42 = m->unkD44 = 0;
-    func_0070DE90(o);
+    Enemy44_SetStepTimer(o);
     o->unkC54 = 1;
-    func_0070E9D0(o);
+    Enemy44_StartMotions(o);
 }
 
 /* Dies: goes through its last motion turning dark, lies there, and fades out.

@@ -1,7 +1,11 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* FILE 1 ONLY | menus > inventory map and files > menu_sprite_packets_f1.c */
-/* File 1's menu sprite packets (alpha mode, texture, geometry), the backdrop sprite drawing and the item pickup
-   prompt. */
+/* File 1's item menu: the drawing of the files page's backdrop sprites (a draft that does not match yet, kept with its
+   four packet builders), the "pick this item up?" question and the item model shown in the menu. A packet is a list of
+   commands for the graphics chip; a sprite is a flat picture drawn as a box. The matching copies of the four builders
+   are in files_and_map_f1.c.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -83,9 +87,12 @@ extern FileBgDraw *gFilesBackground;
 
 static void write_dma_tag(u32 *p, u32 n);
 
-/* Sets the alpha blend for the item message: mode selects the clamp/test setup, blend (0 to 5) the ALPHA register
-   value.
-   File 1 only. */
+/* Writes the start of a backdrop sprite's packet: the copy header and the chip's test settings for mode (0 the first
+   sprite of a frame; 1 the same kind as the last sprite; 2 and 3 a change of kind), then blend (0 to 5), the way the
+   sprite mixes with what is behind it (the chip's ALPHA setting). Answers the packet's next free place. Name: worked
+   out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 static u64 *append_sprite_blend_state(u64 *p, u32 blend, s32 mode) {
     switch (mode) {
     case 0:
@@ -167,9 +174,12 @@ static u64 *append_sprite_blend_state(u64 *p, u32 blend, s32 mode) {
     return p;
 }
 
-/* Writes the TEX0 and TEX1 registers for a picture of width w and height h at texture base tbp, with its
-   palette at cbp, optionally preceded by a texture flush; the log2 sizes are worked out from w and h.
-   File 1 only. */
+/* Writes the chip's picture settings for a w by h dot picture at tbp in its memory, with its palette (colour list) at
+   cbp: first a picture flush (flush 1, so the chip forgets the last picture) or not, then the picture's size as powers
+   of two and filter (0 sharp, 1 smooth). Answers the packet's next free place. Name: worked out from what it does
+   (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 static u64 *append_sprite_texture_setup(u64 *p, s32 tbp, s32 cbp, s32 w, s32 h, s32 flush, s32 filter) {
     s32 tw;
     s32 th;
@@ -177,6 +187,7 @@ static u64 *append_sprite_texture_setup(u64 *p, s32 tbp, s32 cbp, s32 w, s32 h, 
 
     th = 0;
     tw = 0;
+    /* The width and height as powers of two (up to 2 to the 10th, 1,024, across). */
     if (w > 0x200) {
         tw = 10;
     } else {
@@ -218,8 +229,13 @@ static u64 *append_sprite_texture_setup(u64 *p, s32 tbp, s32 cbp, s32 w, s32 h, 
     return p + 4;
 }
 
-/* Appends the draw packet for one item message sprite's geometry and returns the next packet.
-   File 1 only. */
+/* Writes the box of one sprite: its corners on screen and in the picture (s[0] to s[7], in sixteenths of a dot), s[9]
+   as its colour and s[8] as its depth (append_background_sprite fills s[8] from the sprite's colour and s[9] from its
+   depth, so one of those two names is wrong). When uv is given it gets where the picture corners were written, so they
+   can be moved later (the scrolling). Answers the packet's next free place. Name: worked out from what it does (first
+   given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 static u64 *append_sprite_geometry(u64 *p, s32 *s, void **uv) {
     p[0] = 0x8001 | ((u64)0x64000000 << 32);
     p[1] = 0x535310;
@@ -235,9 +251,10 @@ static u64 *append_sprite_geometry(u64 *p, s32 *s, void **uv) {
     return p + 8;
 }
 
-/* write_dma_tag: write DMA copy tag.
-   Fills in a DMA header for n quadwords: a cnt tag and a DIRECT command.
-   File 1 only. */
+/* Writes the 4-word header of a block of n quadwords (16-byte pieces) for the graphics chip: a "copy n" tag for the DMA
+   (the chip's copier) and a "pass straight to the chip" (DIRECT) command. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 static void write_dma_tag(u32 *p, u32 n) {
     p[0] = n | 0x10000000;
     p[1] = 0;
@@ -245,9 +262,11 @@ static void write_dma_tag(u32 *p, u32 n) {
     p[3] = n | 0x51000000;
 }
 
-/* Appends one sprite of the files background to its draw packet: the alpha mode, the texture upload and the textured
-   quad, scaled to the screen width.
-   File 1 only. */
+/* Adds one sprite of the files page's backdrop to its packet: the blend and test settings (only what changed since the
+   last sprite), the picture settings and the box, scaled to the screen's width over 640. The backdrop's draw calls it
+   for each sprite, every frame. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void append_background_sprite(FileBgSprite *spr) {
     FileBgDraw *bg;
     FileBgPart *part;
@@ -275,6 +294,8 @@ void append_background_sprite(FileBgSprite *spr) {
     w = part->w;
     h = part->h;
     cbp = bg->cbp + spr->clut;
+    /* The first sprite: full settings, sharp picture. Later ones: only what changed from the last sprite, smooth
+       picture. */
     if (bg->frame == 0) {
         prev->blend = spr->blend;
         prev->mode = 0;
@@ -293,6 +314,8 @@ void append_background_sprite(FileBgSprite *spr) {
         body = (tag = append_sprite_blend_state(p, spr->blend, mode)) + 2;
         end = append_sprite_texture_setup(body, tbp, cbp, w, h, spr->flush, 1);
     }
+    /* The box: its place on screen (in the middle of the chip's 4096-dot area, in sixteenths of a dot), its picture
+       corners (swapped across when flipped), colour and depth. */
     scale = (f32)D_00281DBC[0] / 640.0f;
     offX = (0x1000 - D_00281DBC[0]) / 2;
     offY = (0x1000 - D_00281DC0[0]) / 2;
@@ -304,8 +327,8 @@ void append_background_sprite(FileBgSprite *spr) {
     box[5] = spr->v * 16;
     box[6] = box[4] + (spr->tw - 1) * 16;
     box[7] = box[5] + spr->th * 16;
-    box[8] = spr->color;
-    box[9] = spr->depth;
+    box[8] = spr->depth;
+    box[9] = spr->color;
     if (spr->flipU != 0) {
         s32 t = box[4];
         box[4] = box[6];
@@ -316,16 +339,27 @@ void append_background_sprite(FileBgSprite *spr) {
         uv += bg->uvSlot;
     }
     end = append_sprite_geometry(end, box, uv);
+    /* Close the packet with its size and move the cursor on. */
     write_dma_tag((u32 *)tag, (u32)((u8 *)end - (u8 *)body) >> 4);
     bg->cursor = end;
     bg->frame++;
 }
 #endif
 
-/* The item pickup prompt. Mode 0 returns 1 when the player cancels it (cancel pressed, and confirm not), and 0
-   otherwise.
-   Mode 1 gives the player the chosen item through the pickup route, clears the pending pickup and ends the prompt.
-   File 1 only. */
+/* update_item_prompt: the question "pick this item up?" that comes up when the player's bag is open on an item
+   lying in the room.
+
+   What the player sees: the item screen with the found item waiting. The player either takes it into a slot or
+   backs out, and the item stays on the floor.
+   When the game runs it: the item screen calls it with mode 0 every frame while the question is up, and with mode 1
+   once, when the player has chosen to take the item.
+   In: o, the player's character; mode, 0 or 1 as above.
+   Out, mode 0: 1 when the player backed out (the question is over), 0 while it is still up.
+   Out, mode 1: always 1; the item has been taken.
+
+   Games: File 1 only.
+   Versions: Japanese. File 2's copy is in item_pickup_prompt_f2.c; it differs only in where the two stage bytes
+   are kept. */
 s32 update_item_prompt(DrawObjFull *o, s32 mode) {
     s32 item;
     u8 picked;
@@ -333,7 +367,11 @@ s32 update_item_prompt(DrawObjFull *o, s32 mode) {
 
     switch (mode) {
     case 0:
+        /* A call to an empty function (it has no name yet); the game still makes it. */
         func_005C3950(o, 0);
+        /* D_0048C014 is the question's stage. While it is under 2, the player's own buttons count: the cancel
+           button (the same button as "run"), pressed without the confirm button, backs out. Backing out tells the
+           other players, by network message 2, that this item is free again. */
         if (D_0048C014[0] < 2) {
             flags = o->ctrl.pressed;
             if (!(flags & CTRL_CONFIRM)) {
@@ -344,17 +382,24 @@ s32 update_item_prompt(DrawObjFull *o, s32 mode) {
                 return 0;
             }
         }
-        if (D_00723EA0[0] & 0x10) {
+        /* The menu's own reading of the buttons (D_00723EA0 is gMenu.pressed under its older name) also has the
+           cancel button: back out the same way. */
+        if (D_00723EA0[0] & CTRL_MENU_CANCEL) {
             clear_answer_and_send_item_message(o, 2, o->pickUpItem);
             return 1;
         }
         break;
     case 1:
+        /* A sound for the take: sound 5 when D_0048C015 is 1, else sound 8 (which sound each is has not been
+           checked by ear). */
         if (D_0048C015[0] == 1) {
             play_bank_sound_default(5, 0);
         } else {
             play_bank_sound_default(8, 0);
         }
+        /* Take the item into the slot the cursor is on. If that slot held another item and still holds it afterwards
+           (the swap did not happen), tell the others that item is free. Then free the found item's claim too, and
+           put the question's stage back to 0: the question is over. */
         picked = o->items[gItemCursor[0]];
         item = picked;
         Item_TakeConfirmed(o, picked);
@@ -368,8 +413,12 @@ s32 update_item_prompt(DrawObjFull *o, s32 mode) {
     return 0;
 }
 
-/* Sets up the model slot that shows an item: its bone matrices, scale, tilt and turn from the item's properties.
-   File 1 only. */
+/* Sets up the model slot that shows an item in the menu: its bones' matrices from the room model, its scale, its tilt
+   and the spin you turn it by (itemSpin; angles are in 0x10000 a full turn), all from the item's own settings, and its
+   place (raised by the item's height, 100 game units back). The menu calls it when it shows an item. Name: worked out
+   from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void setup_item_preview_model(ModelSlotActor *o, ItemRef *item, s8 mode) {
     Mat44 m;
     u16 id;
@@ -402,7 +451,7 @@ void setup_item_preview_model(ModelSlotActor *o, ItemRef *item, s8 mode) {
     flmatRotXZY33((f32 *)&o->base, (D_00239D30 * (f32)(s32)(u16)rx) / 65536.0f, 0.0f,
                   (D_00239D30 * (f32)(s32)(u16)rz) / 65536.0f);
     flmatInit((f32 *)&m);
-    flmatRotY33(&m, (D_00239D30 * (f32)(s32)gUiScreen->unk6) / 65536.0f);
+    flmatRotY33(&m, (D_00239D30 * (f32)(s32)gUiScreen->itemSpin) / 65536.0f);
     flmatMul33_2((f32 *)&o->base, (f32 *)&m);
     o->unk200 = D_00239D3C;
     o->unk204 = -27.0f + yoff;

@@ -1,6 +1,8 @@
 /* FILE 1 ONLY | game > not sorted yet > slot_item_and_counter_jobs_f1.c */
-/* File 1's jobs that slide two model slots by keyframes, put flags by an item count, watch a room counter's alarm,
-   and spawn a list of effects with a sound. */
+/* File 1's room jobs that slide two room models by keyframes, set flags by an item count and who is here, watch a
+   room counter's alarm, and start a list of effects with a sound.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -76,8 +78,12 @@ extern s8 D_00477968[][0x10E0]; /* gPlayers[0].character */
 /* Job: starts two Task_SlideModelSlotKeyframes tasks on the model slots from resource args[2] on, and raises player
    flag args[1] while it runs. When the first moves are done it sets upper scene render mask bit args[3], when the
    second are done it clears it, and after the third it waits and then lowers the flag and ends. Event flag args[4]
-   stops it and its tasks early. The wait is 600 or 1200 frames kept in a byte, so it is really 88 or 176.
-   File 1 only. */
+   stops it and its tasks early. The wait is 600 or 1200 frames kept in a byte, so it is really 88 or 176. At normal
+   play that wait is 88 frames (about 3 seconds at 30 a second), and each task waits 120 frames (4 seconds) between
+   its moves. It is row 0 of the job tables D_00708230 and D_00708290; it runs every frame while the job lives.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_SlideModelSlotPair(Job *j) {
     s16 i;
     s16 delay;
@@ -163,8 +169,12 @@ void Job_SlideModelSlotPair(Job *j) {
 
 /* Job: counts our player's items 0x138. With player flag 0x1000 it raises player flag 0x40 for none or 0x41 for any;
    otherwise 0x40 for one and 0x41 for two or more, and for none it raises 0x43 to 0x46 when both characters of our
-   character's pair are here and active, or 0x42 when not. Then it raises event flag 0x9E and ends.
-   File 1 only. */
+   character's pair are here and active, or 0x42 when not. Then it raises event flag 0x9E and ends. Item 0x138 is
+   ITEM_DAYLIGHT; the character pairs are 0 and 2, 1 and 4, 5 and 6, 3 and 7. It is row 16 of the job table
+   D_00708230; it runs every frame while the job lives.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_PutFlagsByItemCountAndPair(Job *j) {
     s32 here[8];
     s8 n;
@@ -196,7 +206,8 @@ void Job_PutFlagsByItemCountAndPair(Job *j) {
                     here[PLAYERS[i].character] = 1;
                 }
             }
-            /* match: the original reads the character through its own symbol at gPlayers[0].character. */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: the original
+               reads the character through its own symbol at gPlayers[0].character. */
             if (is_session_offline() == 1) {
                 who = D_00477968[0][0];
             } else {
@@ -243,9 +254,12 @@ void Job_PutFlagsByItemCountAndPair(Job *j) {
 }
 
 /* Job: watches room counter gRoomCounters[row][col]. Each change plays sound 0xCB; when it first drops to 0xA0 or
-   below it raises event flag 0xA0, at 0x50 or below 0xA1, and at 0 flag 0xA2 (each with sound 0xCC), after which
-   the job ends.
-   File 1 only. */
+   below it raises event flag 0xA0, at 0x50 or below 0xA1, and at 0 flag 0xA2 (each with sound 0xCC), after which the
+   job ends. Sounds 0xCB and 0xCC are bank 2. It is row 17 of the job table D_00708230; it runs every frame while the
+   job lives.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_WatchRoomCounterAlarm(CounterJob *j) {
     CounterArgs *a = (CounterArgs *)((u8 *)j + 0x60);
     s16 v;

@@ -1,5 +1,7 @@
 /* FILE 1 ONLY | game > other characters > commands > commands_approach_scenario29_f1.c */
-/* GAME.BIN (File 1 only) */
+/* A walk step of the Decisions, Decisions room 0x50 scene.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -16,8 +18,11 @@ typedef struct {
     u8 padFB9[0x1124 - 0xFB9];
     Vec3 goal;
 } ApproachGoalView;
-/* Walks the NPC to a fixed position and, once it is within 50 units, moves the room script on.
-   File 1 only. */
+/* Phase 1 of the Decisions, Decisions room 0x50 scene, every frame: the character walks to a fixed place
+   (D_006FBB58); within 50 game units the scene moves on.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void approach_scenario29_fixed_position(Thing *t) {
     ApproachGoalView *g = (ApproachGoalView *)t;
     Vec3 v;
@@ -36,7 +41,7 @@ void approach_scenario29_fixed_position(Thing *t) {
             g->sub = 0;
         }
         g->mode = 1;
-        t->visible = 1;
+        t->visible = 1; /* drawn */
     }
     if (50.0f <= Char_GetDistance(t, &g->goal.x)) {
         return;

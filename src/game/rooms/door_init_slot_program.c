@@ -1,5 +1,14 @@
 /* BOTH GAMES | game > rooms > door_init_slot_program.c */
-/* Rooms. */
+/* Doors that move by themselves: starting a door's animation.
+
+   Words used here: a room has a few "door slots", one for each door that can be animated (breaking open, for example).
+   A slot's "program" is a short list of numbers that says which animation the door plays and which model part it uses,
+   step by step.
+
+   The two games' code is the same.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -23,27 +32,34 @@
 #include "room_model_task.h"
 #include "game_flow_flags_and_messages_decls.h"
 
-/* An enemy set's work on its way between rooms. */
+/* Tables of the door programs. */
+extern u8 *D_006ED840[]; /* the programs: for each, its list of numbers */
+extern u8 D_006ED780[][2]; /* for each number in a program, two bytes; the first is the model part to use */
 
-/* The room's animated textures and such (D_00470090). */
-extern u8 *D_006ED840[];        /* the switch animations */
-extern u8 D_006ED780[][2];
+/* Starts a door slot's program.
 
-/* Samples an enemy set's arrival point, sends packet 0x3A to other players, and refreshes its active enemy.
-   Both games. */
+   What the player sees: the door begins its own animation.
+   When the game runs it: when something starts a door moving.
+   In: slot, which of the room's door slots.
+   Out: nothing; the slot is set up at the first step of its program. If the room has no door zone with this id, nothing
+   happens.
 
-/* Chooses a room door slot's program sequence from its door zone, binds its pose, and primes step 1.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void start_door_slot_program_from_zone(u8 slot) {
-    DoorSlotEntry *s = &((DoorSlotWork *)D_00470090)->entries[slot];
+    DoorSlotEntry *s = &((DoorSlotWork *)D_00470090)->entries[slot]; /* the slot's own record in the room's work area */
+    /* the trigger zone that belongs to this door (zone kind 0 or 2), or nothing */
     DoorRec *z = (DoorRec *)Zone_FindDoor(slot);
-    u8 model;
-    u8 var;
-    u8 *seq;
-    u16 f;
+    u8 model; /* which model the door uses */
+    u8 var; /* which variant of door it is */
+    u8 *seq; /* the program's list of numbers */
+    u16 f; /* the room's fourth number in the world state: one bit for each door slot */
 
     if (z != NULL) {
-        /* @bug: leaves model and var uninitialized unless z->kind is 0 or 2, and s->prog unchanged for var 2. */
+        /* The zone says which model and variant. The two kinds of door zone keep them in different places. @bug (in the
+           original game): for any other kind of zone, "model" and "var" are never given a value and hold whatever was
+           in memory; and for variant 2 the program number is left as it was. Whether any room runs into this is not
+           known. */
         switch (z->kind) {
         case 0:
             model = z->model0;
@@ -54,6 +70,7 @@ void start_door_slot_program_from_zone(u8 slot) {
             var = z->var2;
             break;
         }
+        /* The variant picks the program: 0x10 for variant 0, 0x1C for variants 1 and 3. */
         switch (var) {
         case 0:
             s->prog = 0x10;
@@ -63,15 +80,18 @@ void start_door_slot_program_from_zone(u8 slot) {
             s->prog = 0x1C;
             break;
         }
-        bind_model_slot_to_pose(model, &s->pose);
+        bind_model_slot_to_pose(model, &s->pose); /* the model's pose is now kept in the slot */
         s->doorModel = model;
-        s->active = 1;
-        s->visible = 1;
-        seq = D_006ED840[s->prog];
+        s->active = 1; /* the slot is in use */
+        s->visible = 1; /* and is drawn */
+        seq = D_006ED840[s->prog]; /* the program's list of numbers */
+        /* Take the first two numbers of the program: the animation to play, then the model part to use. */
         s->step = 0;
         s->motion = seq[s->step];
         s->step++;
         s->model = D_006ED780[seq[s->step]][0];
+        /* The slot's flags: the second program number times 4, plus 2 when this slot's bit is set in the room's fourth
+           number (what that bit records is not known yet). */
         f = gWorldState.rooms[gOptionsScenario[1]][3];
         if (f & (1 << slot)) {
             s->flags9 = (seq[s->step] << 2) + 2;

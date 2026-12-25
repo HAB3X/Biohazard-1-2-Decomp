@@ -4,6 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define adxt_def_svrfreq D_001FDCD8
@@ -32,6 +33,10 @@ extern Sint32 adxt_def_svrfreq;
 #else
 #endif
 
+/* Sets how many rounds a second the library takes itself to be run at.
+   Name: CRI's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_tlk.c ADXT_SetDefSvrFreq
 void ADXT_SetDefSvrFreq(Sint32 freq)  {
     adxt_def_svrfreq = freq;

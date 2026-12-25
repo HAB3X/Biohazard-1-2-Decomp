@@ -1,5 +1,7 @@
 /* BOTH GAMES | game > game flow > game setup > model_release.c */
-/* Giving back memory when a room is left: the room's models, the NPC models and the model and texture caches. */
+/* Giving back memory when a room is left: the room's models, the NPC models and the model and texture caches.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "game_setup.h"
@@ -39,17 +41,24 @@ void release_model_alt_status_gate(void *model);
 extern u8 D_0039A3D0[];
 extern u8 D_0070E4D0[];
 
-/* Releases the room's model and the object model, then assets 0x1800 to 0x1FFF.
-   Both games. */
+/* Frees the room's model and the object model, then assets 0x1800 to 0x1FFF, as the players leave a room
+   (Room_ClearForLeaving).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Room_ReleaseModels(void) {
     release_model_parts_keep_motion(D_004700F0);
     release_model_parts_keep_motion(D_0038E774);
     release_assets_by_key_range(0x1800, 0x800);
 }
 
-/* Releases the models of the 10 NPCs (and the models the held ones carry), assets 0x1600 to 0x17FF and the model
-   caches (4 modes, or 1 when told so), then compacts memory.
-   Both games. */
+/* Frees the models of the 10 NPCs (and the models of what the held ones carry), assets 0x1600 to 0x17FF and the
+   model caches, then packs memory. keepOne 0 clears caches of mode 4, else of mode 1 only (func_005BB110). Runs as
+   the players leave a room (Room_ClearForLeaving) and before the next message's (cutscene's) data loads
+   (Msg_ReleaseForNext).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Npcs_ReleaseModels(s32 keepOne) {
     Npc *npc = gNpcPool;
     s32 i;
@@ -80,9 +89,11 @@ void Npcs_ReleaseModels(s32 keepOne) {
     flCompact();
 }
 
-/* Releases the models and textures that mode 1, 4 or 2 covers (and for 4 and 2 the enemy motions), then compacts
-   memory.
-   Both games. */
+/* Frees the cached models and textures of one group, then packs memory: mode 1 frees group flags 1, mode 4 flags 5,
+   mode 2 flags 7 (modes 4 and 2 also free the enemy motions); other modes do nothing. a is passed on to the two
+   cache clears. Runs as a room is left or a scene's caches are cleared.
+   Games: Both games.
+   Versions: Japanese. */
 void func_005BB110(s32 mode, s32 a) {
     u8 flags;
 
@@ -107,9 +118,12 @@ void func_005BB110(s32 mode, s32 a) {
     flCompact();
 }
 
-/* In mode 1 releases three models and assets 0x1800 to 0x1FFF and sets three ids to 0xFF; does nothing in other
-   modes.
-   Both games. */
+/* Only when D_0023BB98 is 1: frees the room's model, the object model and the model at D_0039A3D0, assets 0x1800 to
+   0x1FFF, packs memory and marks the three ids D_0070E4D0 to D_0070E4D2 empty (0xFF). Msg_LoadResources calls it
+   before a message's (cutscene's) resources load.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Room_ReleaseSpecialModels(void) {
     if (D_0023BB98 == 1) {
         release_model_parts_keep_motion(D_004700F0);

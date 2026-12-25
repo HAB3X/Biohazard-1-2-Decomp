@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA9810.c */
 /* NETHTTP.BIN: library code: scefd_write.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA9810.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -22,6 +23,10 @@ M2C_UNK BIO_clear_retry_flags(void *);
 
 s32 SIO_fd_should_retry(s32);
 
+/* Writes bytes to a console file through its channel, and marks "try again" when the write should be repeated. Out:
+   the number written.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA9810.c func_00BA9810
 s32 scefd_write(void *bio, s32 data, s32 length) {
     s32 written;

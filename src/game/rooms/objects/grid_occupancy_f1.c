@@ -1,5 +1,15 @@
 /* FILE 1 ONLY | game > rooms > objects > grid_occupancy_f1.c */
-/* Objects in the room, the grid they stand on, and pushing them. */
+/* GAME.BIN (File 1 only): room objects players push (boxes, cabinets) and the squares of the room's grid that people
+   stand on.
+
+   - Grid_EnableById puts an object back in the room (a script can take one away and bring it back).
+   - Grid_RebuildOccupancy marks which grid squares players, NPCs and enemies stand on, so an object is
+     not pushed onto someone.
+   - The four push counters: a player pushing from one side (Grid_CountPush, Grid_DecayPush), and a second player
+     claiming a side to help (Grid_ClaimSecondaryDirection, Grid_ClearSecondaryClaim).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -17,41 +27,22 @@
 #include "game_rooms_objects_types.h"
 #include "game_rooms_objects_f1_decls.h"
 
-/* One of the room's grid objects (0x3C bytes each, 32 of them). */
-typedef struct {
-    s8 used;            /* 0x00 */
-    u8 room;            /* 0x01 */
-    u8 pad2[0x1A - 2];
-    u8 sides;           /* 0x1A: which sides it is reached from */
-    u8 unk1B;
-    s8 push;            /* 0x1C: how long it has been pushed */
-    u8 move;            /* 0x1D: the way it is pushed */
-    u8 unk1E;           /* 0x1E: the way it is claimed from the second input */
-    u8 pad1F[0x24 - 0x1F];
-    s32 flags;          /* 0x24 */
-    void *obj;          /* 0x28: its thing */
-    u8 pad2C[0x3C - 0x2C];
-} GridPart3C;
+extern RoomExtraSlot gRoomObjects[32];
 
-extern GridPart3C gRoomObjects[];
-
-GridPart3C *Grid_FindById(s8 id);
-void Grid_MakeActor(GridPart3C *o);
-
-
-/* The front of every actor record (players, NPCs, things): in use, visible, and where it stands. */
-
+RoomExtraSlot *Grid_FindById(s8 id);
+void Grid_MakeActor(RoomExtraSlot *o);
 
 extern FootprintOffsets D_006E5880;     /* the eight points around an actor that count as its footprint (x, z) */
-extern u32 D_00710C00[][3];             /* the room grid's cells in use this frame: a bit per row cell */
-extern u32 D_00711080[96][3];           /* the room grid's cells the room itself takes */
-extern f32 D_00395EA4[];                /* the room's floor height */
+extern u32 D_00710C00[][3];             /* the grid's squares taken this frame: 96 rows of 96 bits, one per square */
+extern u32 D_00711080[96][3];           /* the grid's squares the room itself takes (walls, fixed furniture) */
+extern f32 D_00395EA4[];                /* the height of the grid's floor, in game units */
+/* gNpcPool, gEnemyPool: the NPC and enemy records, read here only for their front part (Occupant) */
 extern u8 gNpcPool[10][0x1170];
 extern u8 gEnemyPool[50][0xD90];
 
-/* match: a macro, not a function: the original writes the marking out for each list. It works on the caller's
-   offsets, k, cell, probe, pz and row. */
-/* Marks the grid cells under an actor's footprint, when it stands near the floor. */
+/* Marks the grid squares under one character's footprint (eight points round it), when it stands on the grid's floor
+   level (less than 50 game units above it). Written as a macro because the original repeats the code for each list
+   of characters. match: it uses the caller's offsets, k, cell, probe, pz and row. */
 #define MARK_OCCUPIED_CELLS(actor)                                                                                  \
     do {                                                                                                            \
         Occupant *o = (Occupant *)(actor);                                                                          \
@@ -69,11 +60,13 @@ extern u8 gEnemyPool[50][0xD90];
         }                                                                                                           \
     } while (0)
 
-/* Marks the grid object with the given id as placed and, when it belongs to the current room and has no thing yet,
-   makes its thing; then rebuilds the collision.
-   File 1 only. */
+/* Puts room object id back in the room: marks it placed (flag 1); when it is in the player's room and has no model
+   yet, makes one; then rebuilds the room's walls so characters bump into it. Called by room scripts.
+   Name: from a community label (not checked against the game).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Grid_EnableById(s8 id) {
-    GridPart3C *o;
+    RoomExtraSlot *o;
 
     o = Grid_FindById(id);
     if (o == NULL || o->used == 0) {
@@ -86,9 +79,11 @@ void Grid_EnableById(s8 id) {
     Grid_AddAllCollision();
 }
 
-/* Each frame, starts the combined room grid from the room's own cells and adds the cells every player, NPC and thing
-   stands on.
-   File 1 only. */
+/* Rebuilds which grid squares are taken: first the room's own (D_00711080), then every square a player, NPC or enemy
+   stands on. Grid_ClassifyPush runs it each time it checks a push, so a box is not pushed onto someone.
+   Name: from a community label (not checked against the game).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Grid_RebuildOccupancy(void) {
     FootprintOffsets offsets = D_006E5880;
     s32 i;
@@ -98,8 +93,10 @@ void Grid_RebuildOccupancy(void) {
     f32 *pz;
     s32 *row;
 
-    memcpy(D_00710C00, D_00711080, 0x480);
-    /* match: pointers to probe z and the cell column, set with the first loop's counter */
+    memcpy(D_00710C00, D_00711080, 0x480); /* 96 rows x 12 bytes */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: pointers to probe z and
+       the cell column, set with the first loop's counter */
+    /* the 8 players, the 10 NPCs and the 50 enemies */
     for (i = 0, pz = &probe[2], row = &cell[1]; i < 8; i++) {
         MARK_OCCUPIED_CELLS(&gPlayers[i]);
     }
@@ -111,11 +108,14 @@ void Grid_RebuildOccupancy(void) {
     }
 }
 
-/* Claims the object's secondary direction for the heading angle when the session mode allows it and the object is
-   free (neither flag 0x10 nor 0x20): returns 1 when the claim is held.
-   File 1 only. */
+/* A second player asks to help push room object id from the side it faces (angle: its facing, 0x10000 a full turn).
+   Only in the session modes that allow it (is_session_submode_1_or_2), and only while the object is free of flags
+   0x10 and 0x20. Out: 1 when this player holds the claim on that side (it took it, or already had it), else 0.
+   Name: from a community label (not checked against the game).
+   Games: File 1 only.
+   Versions: Japanese. */
 s8 Grid_ClaimSecondaryDirection(u8 id, u16 angle) {
-    GridPart3C *o;
+    RoomExtraSlot *o;
     s8 r;
     u8 m;
 
@@ -130,24 +130,27 @@ s8 Grid_ClaimSecondaryDirection(u8 id, u16 angle) {
     if (o->flags & 0x30) {
         return 0;
     }
+    /* the side faced, rounded to a quarter turn, as one bit; only a side the object can be pushed from */
     m = (1 << (((s32)angle + 0x2000) / 0x4000 & 3)) & o->sides;
     if (m != 0) {
-        if (o->unk1E == 0) {
-            o->unk1E = m;
+        if (o->helperSide == 0) { /* no claim yet: take it */
+            o->helperSide = m;
             r = 1;
         }
-        if (o->unk1E == m) {
+        if (o->helperSide == m) {
             r = 1;
         }
     }
     return r;
 }
 
-/* Counts one more frame of a push on the object's primary direction for the heading angle (quarter turns, rounded),
-   latching the direction on the first frame.
-   File 1 only. */
+/* Counts one more frame of a player pushing room object id from the side it faces (angle, 0x10000 a full turn). The
+   first frame fixes the push direction; pushes from another side do not count. Runs every frame a player pushes.
+   Name: from a community label (not checked against the game).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Grid_CountPush(u8 id, u16 angle) {
-    GridPart3C *o;
+    RoomExtraSlot *o;
     u8 m;
 
     o = &gRoomObjects[id & 0x1F];
@@ -156,28 +159,32 @@ void Grid_CountPush(u8 id, u16 angle) {
     }
     m = (1 << (((s32)angle + 0x2000) / 0x4000 & 3)) & o->sides;
     if (o->move == 0) {
-        o->move = m;
+        o->move = m; /* first frame: this side is the push direction */
     }
     if (o->move == m) {
-        o->push++;
+        o->push++; /* one more frame of pushing */
     }
 }
 
-/* Clears an active room grid slot's secondary direction claim.
-   File 1 only. */
+/* Lets go of the second player's claim on room object slot (see Grid_ClaimSecondaryDirection).
+   Name: from a community label (not checked against the game).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Grid_ClearSecondaryClaim(u8 slot) {
-    GridPart3C *s = &gRoomObjects[slot & 0x1F];
+    RoomExtraSlot *s = &gRoomObjects[slot & 0x1F];
 
     if (s->used != 0) {
-        s->unk1E = 0;
+        s->helperSide = 0;
     }
 }
 
-/* Lets the object's push count run down by one frame; when it reaches zero (or flag 2 is set) clears flag 2 and the
-   latched direction.
-   File 1 only. */
+/* Takes one frame off room object id's push count; a push step runs it as the player's push ends. When the count
+   reaches 0, or the object has finished moving (flag 2), the push is over: flag 2 and the push direction are cleared.
+   Name: from a community label (not checked against the game).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Grid_DecayPush(u8 id) {
-    GridPart3C *o;
+    RoomExtraSlot *o;
 
     o = &gRoomObjects[id & 0x1F];
     if (o == NULL || o->used == 0) {

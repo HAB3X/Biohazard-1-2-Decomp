@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxenc_1_scan.c */
 /* CRI ADX encoder: the gain of a block.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 #ifndef VERSION_F2    /* File 2 lists AdxGainDataMax itself */
 #define AdxGainDataMax D_001FACD8
 #endif
@@ -33,8 +35,10 @@ typedef struct PredictFilt {
 
 extern int AdxGainDataMax;
 
-/* The gain that fits the block's largest residual into 3 bits and a sign, from 1 to AdxGainDataMax, and the factor
-   that scales that residual to 32767.
+/* Works out a block's scale: the number that the 4-bit differences are multiplied by, chosen so the block's largest
+   difference just fits. It also works out the factor that brings the differences to full range for rounding.
+   adxsje_calc_rsig calls it for each block.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c pflt_calc_gain

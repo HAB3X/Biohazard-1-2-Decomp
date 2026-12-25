@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_REVOKED_new: allocates a revoked-certificate entry.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE19A8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -21,6 +22,9 @@ typedef struct X509_revoked_st {
     int sequence;
 } X509_REVOKED;
 
+/* Makes an empty entry for a list of withdrawn certificates. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE19A8.c func_00BE19A8
 X509_REVOKED *X509_REVOKED_new() {
     X509_REVOKED *ret = (void *)0;

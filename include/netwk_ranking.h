@@ -25,9 +25,9 @@ typedef struct {
     u8 unk3[5];
     s32 pointsRank;                 /* 0x8: the rank in the points view, 0 for none */
     s32 timeRank;                   /* 0xC: the rank in the time view, 0 for none */
-    s32 points;                     /* 0x10: the points; 0 means no record in the points view */
+    s32 points;                     /* 0x10: the points; 0: no record in the points view */
     s32 pointsChar;                 /* 0x14: the character played in the points view */
-    s32 frames;                     /* 0x18: the time, in frames; 0 means no record in the time view */
+    s32 frames;                     /* 0x18: the time, in frames; 0: no record in the time view */
     s32 timeChar;                   /* 0x1C: the character played in the time view */
     NetRankMates pointsMates;       /* 0x20: who the points were made with */
     NetRankMates timeMates;         /* 0x71: who the time was made with */

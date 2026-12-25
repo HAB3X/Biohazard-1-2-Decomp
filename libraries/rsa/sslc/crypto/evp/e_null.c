@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > e_null.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (e_null.c).
    The null cipher's set-up and copy, and the getter EVP_rc4, whose object is the RC4 method.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/evp/e_null.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -83,11 +84,17 @@ void null_cipher();
 
 extern EVP_CIPHER D_007168D8;
 
+/* Gives the method record for RC4 with a 128-bit key.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_null.c EVP_enc_null
 EVP_CIPHER *EVP_rc4() {
     return (&D_007168D8);
 }
 
+/* Sets the "no scrambling" method up: there is nothing to prepare.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_null.c null_init_key
 void null_init_key(ctx, key, iv, enc) EVP_CIPHER_CTX *ctx;
 unsigned char *key;
@@ -99,6 +106,9 @@ int enc;
     ctx->cipher_data_size = 0;
 }
 
+/* The "no scrambling" method: copies the data across unchanged.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_null.c null_cipher
 void null_cipher(ctx, out, in, inl) EVP_CIPHER_CTX *ctx;
 unsigned char *out;

@@ -1,9 +1,14 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > reading html > tag_attributes.c */
-/* NETWK.BIN: reads a tag's attributes: the text after the '=', numbers, lengths, colours, font sizes and keywords.
+/* NETWK.BIN: reads a tag's attributes on a lobby web page (in <FONT SIZE="+1">, SIZE is the attribute and +1 its
+   value): the text after the '=', numbers, lengths, colours, font sizes and keywords. The page reader (the HTML parser)
+   calls these while it lays out a page the server sent.
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/html_attr_readers.c.
 
-   Some names are still listed by address or under another name; a #define gives each the name used here. */
+   Some names are still listed by address or under another name; a #define gives each the name used here.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 
 #define gCharClass gAttrCharClass
 #define gToUpper gAttrToUpper
@@ -15,6 +20,8 @@
 #include "tag_attributes_decls.h"
 
 extern char gHtmlHash[];
+/* The colour names a page may use, with the length of each name (counting its end mark) and its red, green and blue
+   (0 to 255 each); get_numeric_parameter5 reads it. */
 HtmlColor gHtmlColorNames[148] = {
     { "ALICEBLUE", 10, 0xF0, 0xF8, 0xFF },
     { "ANTIQUEWHITE", 13, 0xFA, 0xEB, 0xD7 },
@@ -166,6 +173,8 @@ HtmlColor gHtmlColorNames[148] = {
     { NULL, 0, 0, 0, 0 },
 };
 
+/* What each byte is to the page reader, by its number (HTML_CHAR_*): 1 the first byte of a two-byte Japanese letter,
+   2 a space or tab, 4 a byte that ends an unquoted value (a line end, a space, '"' or '>'). */
 u8 gCharClass[256] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x04, 0x00, 0x00, 0x04, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -185,6 +194,7 @@ u8 gCharClass[256] = {
     0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x00, 0x00, 0x00,
 };
 
+/* Each byte's value as a hex digit, plus 1 ('0' is 1, 'F' and 'f' are 16); 0 for any other byte. */
 u8 gHexDigitValues[256] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -204,6 +214,7 @@ u8 gHexDigitValues[256] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
+/* Each byte in capitals ('a' to 'z' become 'A' to 'Z'); line ends (bytes 0x0A and 0x0D) become spaces. */
 u8 gToUpper[256] = {
     0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x20, 0x0B, 0x0C, 0x20, 0x0E, 0x0F,
     0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F,
@@ -226,9 +237,13 @@ u8 gToUpper[256] = {
 #pragma push
 /* match: the attribute readers below come out at optimisation level 4 only. */
 #pragma optimization_level 4
-/* Reads the attribute value at *cur into buf (size bytes), Shift-JIS pairs whole; leaves *cur at the quote or
-   delimiter that ends it.
-   File 1 JP/US + File 2 only. */
+/* Copies an attribute's value (the text after its '=') into buf, at most size bytes, keeping two-byte Japanese letters
+   (Shift-JIS) whole. The page reader calls it for each attribute whose text it keeps, such as a link's address. A
+   quoted value ends at the closing quote; an unquoted one at a space, a line end, '"' or '>'. In: cur, where the reader
+   is; buf and size. Out: buf; *cur left on the character that ended the value. Name: from Monster Hunter 1's symbol
+   table.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 src/lobby/html_attr_readers.c get_tag_in_parameter
 void get_tag_in_parameter(u8 **cur, char *buf, s32 size) {
     u8 *pos;
@@ -244,8 +259,10 @@ void get_tag_in_parameter(u8 **cur, char *buf, s32 size) {
         if (n > size - 3) {
             break;
         }
+        /* The reading's states: 0 expect '=', 1 a quote or not, 2 inside quotes, 3 unquoted. */
         switch (state) {
         case 0:
+            /* State 0: no '=' leaves the value empty. */
             if (ch == '=') {
                 state = 1;
             } else {
@@ -262,6 +279,7 @@ void get_tag_in_parameter(u8 **cur, char *buf, s32 size) {
             }
             break;
         case 2:
+            /* State 2 (quoted): copy up to the closing quote; a Shift-JIS lead byte takes its second byte with it. */
             if (gCharClass[(u8)ch] & HTML_CHAR_SJIS_LEAD) {
                 *buf = ch;
                 pos++;
@@ -279,6 +297,7 @@ void get_tag_in_parameter(u8 **cur, char *buf, s32 size) {
             n++;
             break;
         case 3:
+            /* State 3 (unquoted): copy up to a character that ends a value. */
             charClass = gCharClass[(u8)ch];
             if (charClass & HTML_CHAR_SJIS_LEAD) {
                 *buf = ch;
@@ -304,9 +323,12 @@ end:
     *cur = pos;
 }
 
-/* Reads the attribute value at *cur into buf (size bytes) upper-cased, for keywords; leaves *cur at the quote or
-   delimiter that ends it.
-   File 1 JP/US + File 2 only. */
+/* Copies an attribute's value into buf in capitals, at most size bytes, for keywords (ALIGN=center becomes CENTER). The
+   page reader calls it for attributes it compares with a word list. A quoted value ends at the closing quote; an
+   unquoted one at a space, a line end, '"' or '>'. Out: buf; *cur left on the character that ended the value. Name:
+   from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007490E0 (the code of Html_ReadAttrKeyword)
 void get_tag_in_parameter2(u8 **cur, char *buf, s32 size) {
     u8 *pos;
@@ -322,6 +344,7 @@ void get_tag_in_parameter2(u8 **cur, char *buf, s32 size) {
         if (n > size - 2) {
             break;
         }
+        /* The same states as get_tag_in_parameter: 0 expect '=', 1 a quote or not, 2 quoted, 3 unquoted. */
         switch (state) {
         case 0:
             if (ch == '=') {
@@ -366,9 +389,12 @@ end:
     *cur = pos;
 }
 
-/* Reads the value of <META CONTENT=...> into buf (size bytes): it ends at `"` or `;`; leaves *cur at the quote or
-   delimiter that ends it.
-   File 1 JP/US + File 2 only. */
+/* Copies the value of <META CONTENT=...> into buf, at most size bytes: it ends at '"' or ';' (CONTENT="5; URL=..."
+   keeps "5", the wait before the page's timed reload). Out: buf; *cur left on the character that ended it. Name: from
+   Monster Hunter 1's symbol table.
+   Called when the browser reads a page's <META CONTENT=...> (a timed reload).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00749220
 // src: MH1-SYM lobby 0x00601BC0
 void get_tag_in_parameter3(u8 **cur, char *buf, s32 size) {
@@ -384,6 +410,7 @@ void get_tag_in_parameter3(u8 **cur, char *buf, s32 size) {
         if (n > size - 2) {
             break;
         }
+        /* States: 0 expect '=', 1 skip an opening quote, 2 copy to '"' or ';'. */
         switch (state) {
         case 0:
             if (ch == '=') {
@@ -416,8 +443,12 @@ end:
     *cur = pos;
 }
 
-/* A colour: "#RRGGBB" or a colour name (gHtmlColorNames); -1 when unknown.
-   File 1 JP/US + File 2 only. */
+/* Turns a colour attribute into one number, 0xRRGGBB (red, green, blue, 0 to 255 each): "#RRGGBB" in hex, or a colour
+   name from gHtmlColorNames (in any case). Out: the colour, or -1 for an unknown name. Name: from Monster Hunter 1's
+   decomp.
+   Called when the browser reads a colour in a page (the body, a font, a table cell or row).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 get_numeric_parameter5(char *str) {
     char buf[256];
     s32 j;
@@ -429,6 +460,7 @@ s32 get_numeric_parameter5(char *str) {
     HtmlColor *entry;
 
     len = strlen(str);
+    /* "#": read the hex digits (gHexDigitValues gives each its value plus 1; 0 for anything else, which is skipped). */
     if (strncmp(str, gHtmlHash, 1) == 0) {
         str++;
         for (i = 1; i < len; str++, i++) {
@@ -440,6 +472,7 @@ s32 get_numeric_parameter5(char *str) {
         }
         return rgb;
     }
+    /* A name: put it in capitals and find it in the list. */
     len = strlen(str);
     for (j = 0; j < len; j++) {
         buf[j] = gToUpper[(u8)str[j]];
@@ -454,8 +487,11 @@ s32 get_numeric_parameter5(char *str) {
     return -1;
 }
 
-/* A number: the decimal digits of str (other characters are skipped).
-   File 1 JP/US + File 2 only. */
+/* Turns an attribute's text into a whole number from its digits (other characters are skipped, so "1a2" is 12). Name:
+   from Monster Hunter 1's symbol table.
+   Called when the browser reads a table cell's size or span.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 get_numeric_parameter2(char *str) {
     u8 *pos = (u8 *)str;
     s32 len;
@@ -473,9 +509,11 @@ s32 get_numeric_parameter2(char *str) {
     return n;
 }
 
-/* A length: "N" pixels, or "N%" of whole (of the page's 584 when whole is
- * 0).
- * File 1 JP/US + File 2 only. */
+/* Turns a width or height attribute into pixels: "N" is N pixels; "N%" is N per cent of whole (of the page's width, 584
+   pixels, when whole is 0). Name: from Monster Hunter 2's decomp.
+   Called when the browser reads a table, cell or rule width.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 Html_ParseLength(char *str, s32 whole) {
     s32 len;
     s32 i;
@@ -483,6 +521,7 @@ s32 Html_ParseLength(char *str, s32 whole) {
 
     len = strlen(str);
     n = 0;
+    /* No '%': the digits are the pixels. */
     if ((u8)str[len - 1] != '%') {
         for (i = 0; i < len; str++, i++) {
             if (*(u8 *)str <= '9' && *(u8 *)str >= '0') {
@@ -491,6 +530,7 @@ s32 Html_ParseLength(char *str, s32 whole) {
             }
         }
     } else {
+        /* '%': read the digits before it, then take that share. */
         for (i = 0; i < len - 1; str++, i++) {
             if (*(u8 *)str <= '9' && *(u8 *)str >= '0') {
                 n *= 10;
@@ -506,9 +546,11 @@ s32 Html_ParseLength(char *str, s32 whole) {
     return n;
 }
 
-/* <FONT SIZE=...>: "+N" or "-N" counts from 3, held to 7 and to 1; a bare digit is taken as it is (0, 8 and 9 too);
-   anything else keeps the current size.
-   File 1 JP/US + File 2 only. */
+/* Turns <FONT SIZE=...> into a text size from 1 to 7: "+N" or "-N" counts from 3 (held to 7 and to 1); a bare digit is
+   taken as it is (0, 8 and 9 too); anything else keeps the current size. Name: from Monster Hunter 2's decomp.
+   Called when the browser reads <FONT SIZE=...>.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00749710
 s32 Html_ParseFontSize(char *str) {
     u8 *chars = (u8 *)str;
@@ -535,8 +577,12 @@ s32 Html_ParseFontSize(char *str) {
     return size;
 }
 
-/* Skips spaces and tabs at pos, but only while the line is still empty and no text flag (such as PRE) is set.
-   File 1 JP/US + File 2 only. */
+/* Skips spaces and tabs at pos, but only at the start of a line and when no text flag (such as PRE, text kept as typed)
+   is set, so a line never starts with blanks. Out: the first character after them. Name: from Monster Hunter 2's
+   decomp.
+   Called while the browser lays out a page's text.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007497D0
 u8 *Html_SkipSpaces(u8 *pos) {
     u8 ch;
@@ -549,8 +595,11 @@ u8 *Html_SkipSpaces(u8 *pos) {
     return pos;
 }
 
-/* The value of a keyword: word upper-cased and looked up in table (size bytes of HtmlKeyword), or 0.
-   File 1 JP/US + File 2 only. */
+/* Finds a keyword's value: puts word in capitals and looks it up in table (size bytes of entries). Out: the word's
+   value, or 0 when it is not in the table. Name: from Monster Hunter 2's decomp.
+   Called when the browser reads a keyword setting such as ALIGN or VALIGN.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00749840
 u8 Html_LookupKeyword(char *word, HtmlKeyword *table, u32 size) {
     char buf[256];

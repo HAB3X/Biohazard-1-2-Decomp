@@ -4,7 +4,8 @@
    SSLCERT_NAME_from_binary: calls the certificate provider's function in slot 22 (SSL-C installs d2i_X509_NAME
    there, in SSLCERT_normal_setup); without one it reports a missing callback and returns 0.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAC4D0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BB3380 ERR_put_error
@@ -12,6 +13,11 @@
 
 extern RcomApiFunction D_00720488[];
 
+/* Reads a certificate name from packed bytes. The secure-connection layer does all its certificate work through a
+   table of installed functions, so the certificate code can be swapped; this one calls the table's entry for the
+   job. Out: the entry's answer, or 0 when none is installed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAC4D0.c func_00BAC4D0
 X509_NAME *SSLCERT_NAME_from_binary(X509_NAME **name, u8 **input, long length) {
     typedef X509_NAME *(*Operation)(X509_NAME **name, u8 **input, long length);

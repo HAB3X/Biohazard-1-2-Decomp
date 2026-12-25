@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > stream joint > sjx_send_iop.c */
 /* CRI joint exchange between the EE and the IOP (SJX): what goes to the other side.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sjx.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define SJX_MAX_OBJ 32
 #define SJX_MAX_SEND 128
@@ -32,10 +33,12 @@ typedef struct SjxList {
 
 extern SjxObj sjx_obj[SJX_MAX_OBJ];
 
-/* Fills the list to send with the waiting chunks of all links, up to 128: the same code as sjx_sndcbf.
+/* Fills in the next message with the waiting stretches of all pipe links, up to 128. The same code as sjx_sndcbf, but
+   nothing uses this copy: SJX_Init registers sjx_sndcbf.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sjx.c sjx_sndcbf
+// src: DW4 src/cri/sjx.c sjx_sndcbf (the same bytes as this function, under the donor's name)
 void sjx_sndcbf_iop(void *obj, void *buf, int size) {
     SjxList *list = buf;
     SjxObj *sjx;
@@ -61,7 +64,8 @@ void sjx_sndcbf_iop(void *obj, void *buf, int size) {
                 break;
             }
             entry[n].busy = 0;
-            /* match: the handle is stored before the line. */
+            /* Code note: the link's other-side name is stored before the line number, the order the original program
+               uses. */
             entry[n].sjx = (void *)sjx->iopsjx;
             entry[n].line = sjx->line;
             entry[n].ck = ck;

@@ -2,12 +2,15 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > evp_md_init.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_md_init.c).
    EVP_MD_CTX_init: sizes and clears a digest context's state.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
 #include "nethttp/sslc-2.1.0/crypto/evp/evp.h"
 
+/* Gives a fingerprint working record the memory its method needs. Out: 1, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_md_init.c EVP_MD_CTX_init
 #line 11
 

@@ -3,9 +3,11 @@
 /* The public calls of File 2's memory card library (libmc2), written from the disassembly. An asynchronous call
    hands one request to the card worker thread; the library takes one request at a time. Built as the rest of the
    library is (libmc2_own.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #include "sdk/libmc2.h"
+#include "sdk/libdbc/libdbc_rpc.h"
 
 /* Error codes the calls return. */
 #define MC2_ERR_NOT_INITIALISED 0x81018001
@@ -16,14 +18,6 @@
 #define MC2_ERR_BAD_PARAMETER 0x81010016
 #define MC2_ERR_NO_FREE_SOCKET 0x81010017
 #define MC2_ERR_NAME_TOO_LONG 0x8101005B
-
-/* The first 0x10 bytes of what sceMc2CreateSocket is given; only the two words it checks are known. */
-typedef struct Mc2SocketParam {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-} Mc2SocketParam;
 
 /* The kernel's semaphore and thread parameters (include/kernel.h, which ee-gcc 2.9 cannot compile). */
 typedef struct Mc2Sema {
@@ -47,15 +41,6 @@ typedef struct Mc2Thread {
     char *option;
     s32 unk24[15];
 } Mc2Thread;
-
-/* What sceDbcSearchPortSpecific is given; only the port and slot are set. */
-typedef struct DbcPortQuery {
-    s32 unk0;
-    s32 unk4;
-    s32 port;
-    s32 slot;
-    s32 unk10[8];
-} DbcPortQuery;
 
 extern s32 D_00216010;     /* the library is initialised */
 extern s32 D_0026B1A0[];   /* the worker thread, then its wake and done semaphores */
@@ -84,26 +69,30 @@ s32 DeleteThread(s32 id);
 void scePrintf(const char *format, ...);
 u32 strlen(const char *s);
 char *strcpy(char *to, const char *from);
-s32 sceDbcSearchPortSpecific(DbcPortQuery *query);
 s32 func_00181E00(s32 a, s32 b);
 s32 func_00182858(s32 socket);
 s32 func_001877C0(void);
-s32 func_001885A0(Mc2SocketParam *param, void *work);
+s32 func_001885A0(sceMc2SocketParam *param, void *work);
 s32 func_001886F0(s32 socket);
 s32 func_00188758(s32 port);
 s32 func_001887A0(s32 socket);
 
-/* Creates the library's semaphores and worker thread and opens the card driver; `mode` is not read. File 1's
-   symbol list calls this function sceMc2Init.
+/* Starts the memory card library (File 2's copy of sceMc2Init). The game calls it once at start-up, before any save or
+   load. It makes the worker job that does the slow card work, so the game can keep drawing.
+   In: `mode` is not used. Out: 0 when started. MC2_ERR_NO_RESOURCE when a lock or the lowest layer could not be made.
+   MC2_ERR_NO_THREAD when the worker job could not be made.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00180848(s32 mode) {
     Mc2Thread thread;
     Mc2Sema sema;
 
+    /* Step 1. Started already: shut it down first, then start afresh. */
     if (D_00216010 == 1) {
         sceMc2End();
     }
+    /* Step 2. Make three locks: one that guards the job slot, one the worker sleeps on until a job is asked for, and
+       one the asker sleeps on until the job is done. Any failure shuts everything down again. */
     D_0026B1A0[0] = -1;
     D_0026B1A0[1] = -1;
     D_0026B1A0[2] = -1;
@@ -135,6 +124,7 @@ s32 func_00180848(s32 mode) {
         sceMc2End();
         return MC2_ERR_NO_RESOURCE;
     }
+    /* Step 3. No job waiting. Describe the worker job and make it. */
     D_0026AC80.unk4 = 0;
     thread.entry = func_00181B18;
     thread.stack = D_0026B1C0;
@@ -148,6 +138,7 @@ s32 func_00180848(s32 mode) {
         sceMc2End();
         return MC2_ERR_NO_THREAD;
     }
+    /* Step 4. Start the three layers under the library, then start the worker and mark the library started. */
     if (func_00187730() == 0) {
         D_00216010 = 1;
         sceMc2End();
@@ -160,7 +151,8 @@ s32 func_00180848(s32 mode) {
     return 0;
 }
 
-/* Stops the worker thread, deletes its semaphores and closes the library.
+/* Shuts the memory card library down. Out: 0 when done. 0x81018001 when it was not started. 0x81010010 when a card job
+   is still running.
    Games: File 2 only.
    Versions: Japanese. */
 s32 sceMc2End(void) {
@@ -190,16 +182,17 @@ s32 sceMc2End(void) {
     return 0;
 }
 
-/* Takes a socket for a memory card port and returns its handle.
+/* Opens a connection to a memory card slot. The game needs one before it can look at or use the card there. In: the
+   port and slot wanted, and memory for the card's data. Out: the connection's number, or an error code.
    Games: File 2 only.
    Versions: Japanese. */
-s32 sceMc2CreateSocket(Mc2SocketParam *param, void *work) {
+s32 sceMc2CreateSocket(sceMc2SocketParam *param, void *work) {
     s32 socket;
 
     if (D_00216010 == 0) {
         return MC2_ERR_NOT_INITIALISED;
     }
-    if ((u32)(param->unk4 - 2) >= 2 || param->unk8 != 0) {
+    if ((u32)(param->port - 2) >= 2 || param->slot != 0) {
         return MC2_ERR_BAD_PARAMETER;
     }
     socket = func_001885A0(param, work);
@@ -210,7 +203,8 @@ s32 sceMc2CreateSocket(Mc2SocketParam *param, void *work) {
     return func_001887A0(socket);
 }
 
-/* Gives back the socket of the port with handle `port`.
+/* Closes a memory card connection. In: `a`, its number. Out: 0 when closed. 0x81018001 library not started. 0x81010010
+   a card job is running. 0x81018002 no such connection.
    Games: File 2 only.
    Versions: Japanese. */
 s32 sceMc2DeleteSocket(s32 port) {
@@ -228,11 +222,13 @@ s32 sceMc2DeleteSocket(s32 port) {
     return func_001886F0(socket) != 0 ? 0 : MC2_ERR_BAD_PORT;
 }
 
-/* The handle of the socket on a port and slot.
+/* Finds the connection already open on a port and slot, and makes it usable for memory card work. In: `a`, `b`, the
+   port and slot. Out: the connection's number. 0x81018001 library not started. 0x81010010 a card job is running.
+   0x81018002 nothing open there.
    Games: File 2 only.
    Versions: Japanese. */
 s32 sceMc2SearchSocket(s32 port, s32 slot) {
-    DbcPortQuery query;
+    DbcSocketParam query; /* only the port and slot are set */
     s32 found;
 
     if (D_00216010 == 0) {
@@ -253,10 +249,13 @@ s32 sceMc2SearchSocket(s32 port, s32 slot) {
     return found;
 }
 
-/* Asks the worker to format the card.
+/* Starts the job of formatting a memory card (job 3) and returns at once. sceMc2CheckAsync says when it is done. In:
+   `port`, the card connection. Out: 0 when started. MC2_ERR_NOT_INITIALISED, MC2_ERR_BAD_PORT or MC2_ERR_BUSY when it
+   could not start.
    Games: File 2 only.
    Versions: Japanese. */
 s32 sceMc2FormatAsync(s32 port) {
+    /* Step 1. The library must be started and the connection must exist. */
     if (D_00216010 == 0) {
         return MC2_ERR_NOT_INITIALISED;
     }
@@ -264,11 +263,13 @@ s32 sceMc2FormatAsync(s32 port) {
     if (port < 0) {
         return MC2_ERR_BAD_PORT;
     }
+    /* Step 2. Take the lock on the job slot. A job already there: let go and refuse. */
     WaitSema(D_0026B1AC);
     if (D_0026AC80.unk4 != 0) {
         SignalSema(D_0026B1AC);
         return MC2_ERR_BUSY;
     }
+    /* Step 3. Write the job down, wake the worker, and let go of the lock. */
     D_0026AC80.unk0 = port;
     D_0026AC80.unk4 = 3;
     SignalSema(D_0026B1A0[1]);
@@ -276,10 +277,12 @@ s32 sceMc2FormatAsync(s32 port) {
     return 0;
 }
 
-/* Asks the worker to remove the card's format.
+/* Starts the job of wiping a memory card's formatting (job 4) and returns at once. In: `port`, the card connection.
+   Out: 0 when started. MC2_ERR_NOT_INITIALISED, MC2_ERR_BAD_PORT or MC2_ERR_BUSY when it could not start.
    Games: File 2 only.
    Versions: Japanese. */
 s32 sceMc2UnformatAsync(s32 port) {
+    /* Step 1. The library must be started and the connection must exist. */
     if (D_00216010 == 0) {
         return MC2_ERR_NOT_INITIALISED;
     }
@@ -287,11 +290,13 @@ s32 sceMc2UnformatAsync(s32 port) {
     if (port < 0) {
         return MC2_ERR_BAD_PORT;
     }
+    /* Step 2. Take the lock on the job slot. A job already there: let go and refuse. */
     WaitSema(D_0026B1AC);
     if (D_0026AC80.unk4 != 0) {
         SignalSema(D_0026B1AC);
         return MC2_ERR_BUSY;
     }
+    /* Step 3. Write the job down, wake the worker, and let go of the lock. */
     D_0026AC80.unk0 = port;
     D_0026AC80.unk4 = 4;
     SignalSema(D_0026B1A0[1]);
@@ -299,7 +304,9 @@ s32 sceMc2UnformatAsync(s32 port) {
     return 0;
 }
 
-/* Asks the worker for the card's type, free space and format state.
+/* Starts the job of asking a memory card about itself: whether one is in, its kind, whether it is formatted and how
+   much room is free. It returns at once; sceMc2CheckAsync says when the answer is in. Out: 0 when the job was started,
+   or an error code.
    Games: File 2 only.
    Versions: Japanese. */
 s32 sceMc2GetInfoAsync(s32 port, s32 info) {
@@ -323,11 +330,15 @@ s32 sceMc2GetInfoAsync(s32 port, s32 info) {
     return 0;
 }
 
-/* Asks the worker for one file's directory entry.
+/* Starts the job of looking up one file's details on a memory card: name, dates, size (job 14). The save screens use
+   it to check that a save exists. It returns at once. In: `port`, the card connection; `name`, the file; `entry`,
+   where the details go. Out: 0 when started; MC2_ERR_NAME_TOO_LONG for a name of 128 characters or more; the other
+   MC2_ERR_ codes as sceMc2FormatAsync.
    Games: File 2 only.
    Versions: Japanese. */
 s32 sceMc2SearchFileAsync(s32 port, const char *name, s32 entry) {
     char unused[0x200]; /* match: the original's frame reserves 0x200 bytes it never touches */
+    /* Step 1. The checks. */
     if (D_00216010 == 0) {
         return MC2_ERR_NOT_INITIALISED;
     }
@@ -338,11 +349,13 @@ s32 sceMc2SearchFileAsync(s32 port, const char *name, s32 entry) {
     if (strlen(name) >= 0x80) {
         return MC2_ERR_NAME_TOO_LONG;
     }
+    /* Step 2. Take the lock on the job slot. A job already there: let go and refuse. */
     WaitSema(D_0026B1AC);
     if (D_0026AC80.unk4 != 0) {
         SignalSema(D_0026B1AC);
         return MC2_ERR_BUSY;
     }
+    /* Step 3. Write the job down, wake the worker, and let go of the lock. */
     D_0026AC80.unk0 = port;
     D_0026AC80.unk4 = 0xE;
     strcpy(D_0026AC80.unk41C, name);
@@ -352,10 +365,13 @@ s32 sceMc2SearchFileAsync(s32 port, const char *name, s32 entry) {
     return 0;
 }
 
-/* Asks the worker to read `size` bytes of a file from `offset` into `buffer`.
+/* Starts the job of reading from a file on a memory card (job 5): this is how a save is loaded. It returns at once;
+   sceMc2CheckAsync says when the data is in. In: `port`, the card connection; `name`, the file; `buffer`, where the
+   data goes; `offset`, where in the file to start; `size`, how many bytes. Out: 0 when started, or an MC2_ERR_ code.
    Games: File 2 only.
    Versions: Japanese. */
 s32 sceMc2ReadFileAsync(s32 port, const char *name, s32 buffer, s32 offset, s32 size) {
+    /* Step 1. The checks. */
     if (D_00216010 == 0) {
         return MC2_ERR_NOT_INITIALISED;
     }
@@ -366,11 +382,13 @@ s32 sceMc2ReadFileAsync(s32 port, const char *name, s32 buffer, s32 offset, s32 
     if (strlen(name) >= 0x80) {
         return MC2_ERR_NAME_TOO_LONG;
     }
+    /* Step 2. Take the lock on the job slot. A job already there: let go and refuse. */
     WaitSema(D_0026B1AC);
     if (D_0026AC80.unk4 != 0) {
         SignalSema(D_0026B1AC);
         return MC2_ERR_BUSY;
     }
+    /* Step 3. Write the job down, wake the worker, and let go of the lock. */
     D_0026AC80.unk0 = port;
     D_0026AC80.unk4 = 5;
     strcpy(D_0026AC80.unk41C, name);
@@ -382,10 +400,13 @@ s32 sceMc2ReadFileAsync(s32 port, const char *name, s32 buffer, s32 offset, s32 
     return 0;
 }
 
-/* Asks the worker to write `size` bytes from `buffer` into a file at `offset`.
+/* Starts the job of writing to a file on a memory card (job 6): this is how the game is saved. It returns at once;
+   sceMc2CheckAsync says when it is done. In: `port`, the card connection; `name`, the file; `buffer`, the data;
+   `offset`, where in the file to start; `size`, how many bytes. Out: 0 when started, or an MC2_ERR_ code.
    Games: File 2 only.
    Versions: Japanese. */
 s32 sceMc2WriteFileAsync(s32 port, const char *name, s32 buffer, s32 offset, s32 size) {
+    /* Step 1. The checks. */
     if (D_00216010 == 0) {
         return MC2_ERR_NOT_INITIALISED;
     }
@@ -396,11 +417,13 @@ s32 sceMc2WriteFileAsync(s32 port, const char *name, s32 buffer, s32 offset, s32
     if (strlen(name) >= 0x80) {
         return MC2_ERR_NAME_TOO_LONG;
     }
+    /* Step 2. Take the lock on the job slot. A job already there: let go and refuse. */
     WaitSema(D_0026B1AC);
     if (D_0026AC80.unk4 != 0) {
         SignalSema(D_0026B1AC);
         return MC2_ERR_BUSY;
     }
+    /* Step 3. Write the job down, wake the worker, and let go of the lock. */
     D_0026AC80.unk0 = port;
     D_0026AC80.unk4 = 6;
     strcpy(D_0026AC80.unk41C, name);
@@ -412,10 +435,12 @@ s32 sceMc2WriteFileAsync(s32 port, const char *name, s32 buffer, s32 offset, s32
     return 0;
 }
 
-/* Asks the worker to create a file.
+/* Starts the job of creating an empty file on a memory card (job 7) and returns at once. In: `port`, the card
+   connection; `name`, the file. Out: 0 when started, or an MC2_ERR_ code.
    Games: File 2 only.
    Versions: Japanese. */
 s32 sceMc2CreateFileAsync(s32 port, const char *name) {
+    /* Step 1. The checks. */
     if (D_00216010 == 0) {
         return MC2_ERR_NOT_INITIALISED;
     }
@@ -426,11 +451,13 @@ s32 sceMc2CreateFileAsync(s32 port, const char *name) {
     if (strlen(name) >= 0x80) {
         return MC2_ERR_NAME_TOO_LONG;
     }
+    /* Step 2. Take the lock on the job slot. A job already there: let go and refuse. */
     WaitSema(D_0026B1AC);
     if (D_0026AC80.unk4 != 0) {
         SignalSema(D_0026B1AC);
         return MC2_ERR_BUSY;
     }
+    /* Step 3. Write the job down, with the mode bits of an ordinary file, wake the worker, and let go of the lock. */
     D_0026AC80.unk0 = port;
     D_0026AC80.unk4 = 7;
     strcpy(D_0026AC80.unk41C, name);
@@ -440,10 +467,12 @@ s32 sceMc2CreateFileAsync(s32 port, const char *name) {
     return 0;
 }
 
-/* Asks the worker to delete a file.
+/* Starts the job of deleting a file from a memory card (job 8) and returns at once. In: `port`, the card connection;
+   `name`, the file. Out: 0 when started, or an MC2_ERR_ code.
    Games: File 2 only.
    Versions: Japanese. */
 s32 sceMc2DeleteAsync(s32 port, const char *name) {
+    /* Step 1. The checks. */
     if (D_00216010 == 0) {
         return MC2_ERR_NOT_INITIALISED;
     }
@@ -454,11 +483,13 @@ s32 sceMc2DeleteAsync(s32 port, const char *name) {
     if (strlen(name) >= 0x80) {
         return MC2_ERR_NAME_TOO_LONG;
     }
+    /* Step 2. Take the lock on the job slot. A job already there: let go and refuse. */
     WaitSema(D_0026B1AC);
     if (D_0026AC80.unk4 != 0) {
         SignalSema(D_0026B1AC);
         return MC2_ERR_BUSY;
     }
+    /* Step 3. Write the job down, wake the worker, and let go of the lock. */
     D_0026AC80.unk0 = port;
     D_0026AC80.unk4 = 8;
     strcpy(D_0026AC80.unk41C, name);
@@ -467,7 +498,8 @@ s32 sceMc2DeleteAsync(s32 port, const char *name) {
     return 0;
 }
 
-/* Asks the worker for up to `count` directory entries from `offset`; `found` gets how many there were.
+/* Starts the job of listing the files in a folder of the memory card. The save screens use it to find the game's
+   saves. It returns at once. Out: 0 when started, or an error code.
    Games: File 2 only.
    Versions: Japanese. */
 s32 sceMc2GetDirAsync(s32 port, const char *name, s32 offset, s32 count, s32 entries, s32 found) {
@@ -498,10 +530,12 @@ s32 sceMc2GetDirAsync(s32 port, const char *name, s32 offset, s32 count, s32 ent
     return 0;
 }
 
-/* Asks the worker to make a directory.
+/* Starts the job of making a folder on a memory card (job 11) and returns at once. Each game keeps its saves in a
+   folder of its own. In: `port`, the card connection; `name`, the folder. Out: 0 when started, or an MC2_ERR_ code.
    Games: File 2 only.
    Versions: Japanese. */
 s32 sceMc2MkdirAsync(s32 port, const char *name) {
+    /* Step 1. The checks. */
     if (D_00216010 == 0) {
         return MC2_ERR_NOT_INITIALISED;
     }
@@ -512,11 +546,13 @@ s32 sceMc2MkdirAsync(s32 port, const char *name) {
     if (strlen(name) >= 0x80) {
         return MC2_ERR_NAME_TOO_LONG;
     }
+    /* Step 2. Take the lock on the job slot. A job already there: let go and refuse. */
     WaitSema(D_0026B1AC);
     if (D_0026AC80.unk4 != 0) {
         SignalSema(D_0026B1AC);
         return MC2_ERR_BUSY;
     }
+    /* Step 3. Write the job down, with the mode bits of a folder, wake the worker, and let go of the lock. */
     D_0026AC80.unk0 = port;
     D_0026AC80.unk4 = 0xB;
     strcpy(D_0026AC80.unk41C, name);
@@ -526,10 +562,12 @@ s32 sceMc2MkdirAsync(s32 port, const char *name) {
     return 0;
 }
 
-/* Asks the worker to change a file's mode.
+/* Starts the job of changing an entry's mode bits on a memory card (job 13) and returns at once. In: `port`, the card
+   connection; `name`, the entry; `mode`, the new bits. Out: 0 when started, or an MC2_ERR_ code.
    Games: File 2 only.
    Versions: Japanese. */
 s32 sceMc2ChmodAsync(s32 port, const char *name, u16 mode) {
+    /* Step 1. The checks. */
     if (D_00216010 == 0) {
         return MC2_ERR_NOT_INITIALISED;
     }
@@ -540,11 +578,13 @@ s32 sceMc2ChmodAsync(s32 port, const char *name, u16 mode) {
     if (strlen(name) >= 0x80) {
         return MC2_ERR_NAME_TOO_LONG;
     }
+    /* Step 2. Take the lock on the job slot. A job already there: let go and refuse. */
     WaitSema(D_0026B1AC);
     if (D_0026AC80.unk4 != 0) {
         SignalSema(D_0026B1AC);
         return MC2_ERR_BUSY;
     }
+    /* Step 3. Write the job down, wake the worker, and let go of the lock. */
     D_0026AC80.unk0 = port;
     D_0026AC80.unk4 = 0xD;
     strcpy(D_0026AC80.unk41C, name);

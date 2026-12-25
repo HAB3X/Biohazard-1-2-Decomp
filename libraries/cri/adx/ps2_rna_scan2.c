@@ -4,9 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define PS2RNA_FinishIopSnd initialize_remote_PS2RNA_service_through_RPC_0c_candidate
 #include "cri/structs_ob.h" /* Outbreak's layout */
 #include "cri/common_11.h"
 #include "cri/dtr_2.h"
@@ -23,7 +23,13 @@
 
 extern ;
 
-// src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_FinishIopSnd
-void PS2RNA_FinishIopSnd()  {
-    DTX_CallUrpc(12, /* Outbreak's request number */  NULL, 0, NULL, 0);
+/* Tells the second processor's sound program (the console's smaller chip, which plays the sound) to get ready: request
+   12, sent through DTX_CallUrpc. PS2RNA_Init runs it when the sound output starts; PS2RNA_FinishIopSnd (ps2_rna.c)
+   sends 13 to shut it down.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   Games: Both games.
+   Versions: Japanese. */
+// src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_FinishIopSnd (the same code, with another number)
+void PS2RNA_InitIopSnd()  {
+    DTX_CallUrpc(PS2RNA_RPC_INIT_SND, NULL, 0, NULL, 0);
 }

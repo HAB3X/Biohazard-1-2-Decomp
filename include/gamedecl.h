@@ -136,7 +136,7 @@ void func_005437C0(void);
 void *create_callback_task(void *owner, void *fn);
 void run_four_active_large_callbacks(void);
 void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out);
-void reset_pool_of_64_records(void);
+void ItemActor_ResetPool(void);
 void func_00566D90(void);
 void ItemSlot_ClearAllReservations(void);
 void ItemSlot_PutAway(u8 slot);
@@ -152,11 +152,11 @@ void Effect_SpawnGlint(f32 *pos, s16 *wait);
 void Msg_TickCue(void);
 void ItemMenu_CloseStatus(void);
 void GamePhase_Playing(void);
-f32 find_floor_with_local_scratch(const f32 *p, u8 *sub, s32 want);
+f32 Coll_GetFloorSubKind(const f32 *p, u8 *sub, s32 want);
 s32 Coll_SweepSphereContacts(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *q,
         u32 mask, u32 mask2, s32 thing);
 void func_005E8600(void);
-void Route_ResetPointRecords(void);   /* (game/rooms/rooms.c) clears the nodes */
+void Nav_ResetNodes(void);   /* (game/rooms/rooms.c) clears the nodes */
 void Player_ForceDead(s32 a);
 void Players_Update(void);
 void Players_AfterUpdate(void);

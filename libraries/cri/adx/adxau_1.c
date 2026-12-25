@@ -2,10 +2,17 @@
 /* BOTH GAMES | libraries > cri > adx > adxau_1.c */
 /* CRI ADX decoder: the 8-bit samples of AU files.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxau.c.
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); a
+   channel is one track of a sound, such as the left or the right; the decoder (unpacker) turns packed sound data back
+   into sound values.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 
-/* One decode step of 8-bit samples: each becomes a 16-bit one; two channels go to their own buffers.
+/* Does one round of "unpacking" 8-bit AU sound: each 8-bit value is widened to 16 bits. Two-channel sound is also
+   split into its left and right areas.
+   ADXB_ExecOneAu runs it each round for 8-bit AU sound.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxau.c ADXB_ExecOneAu8
@@ -19,6 +26,8 @@ void ADXB_ExecOneAu8(AdxbObj *adxb) {
 
     buf = &adxb->dp;
     src = (unsigned char *)buf->ibuf;
+    /* Step 1. When the unpacker has data to work on: ask the caller where the sound should go and how much room
+       there is, and take the smallest of the room, the space to the end of the sound memory, and the data in hand. */
     if (adxb->stat == 1) {
         if (ADXPD_GetStat(adxb->xpd) == 0) {
             adxb->getwrfunc(adxb->getwrobj, &buf->wpos, &buf->nroom, &buf->lp_nsmpl);
@@ -30,6 +39,7 @@ void ADXB_ExecOneAu8(AdxbObj *adxb) {
                 n = buf->niblk;
             }
             dst = buf->pcmbuf + buf->wpos;
+            /* Step 2. Copy that many sound values, each shifted up 8 bits. */
             if (adxb->nch == 2) {
                 dst2 = buf->pcmbuf + (buf->pcmbdist + buf->wpos);
                 for (i = 0; i < n; i++) {
@@ -46,6 +56,7 @@ void ADXB_ExecOneAu8(AdxbObj *adxb) {
             adxb->ndeclen = n * adxb->nch;
         }
     }
+    /* Step 3. Tell the caller how much was produced, and mark the round as finished. */
     if (adxb->stat == 2) {
         adxb->addwrfunc(adxb->addwrobj, adxb->ndeclen, adxb->ndecsmpl);
         adxb->stat = 3;

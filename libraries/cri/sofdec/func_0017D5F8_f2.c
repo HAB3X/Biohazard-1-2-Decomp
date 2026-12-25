@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -g2
 /* FILE 2 ONLY | libraries > cri > sofdec > func_0017D5F8_f2.c */
 /* CRI Sofdec effects: the tag information of the Z part.
-   From a matched decomp.me scratch (decomp.me/scratch/G0aB2). */
+   From a matched decomp.me scratch (decomp.me/scratch/G0aB2).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define NULL ((void *)0)
 
 typedef signed char Sint8;
@@ -33,7 +35,10 @@ typedef struct {
 
 typedef SFXZ_OBJ *SFXZ;
 
-/* Gives where the tag information is and its length; NULL and 0 unless its state is 1.
+/* Gives where a depth movie's tag information is and its length in bytes. (A depth movie stores how far away each
+   point is; its tag information is the extra data that comes with it, such as the range of depths.) It gives nothing
+   and 0 unless the record's status is 1, set when that data has been read in. No code in File 2 calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME G0aB2.c SFXZ_GetTagInf

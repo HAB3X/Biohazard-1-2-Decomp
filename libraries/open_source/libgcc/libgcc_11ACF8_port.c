@@ -1,9 +1,10 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > libgcc > libgcc_11ACF8_port.c */
 /* From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's permission): src/lib/libgcc/libgcc_11ACF8.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
+   here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
 typedef int SItype;
 
@@ -33,12 +34,15 @@ typedef double DFtype;
 // src: SYPHON src/lib/libgcc/libgcc_11ACF8.c Libgcc_Floatdidf
 DFtype Libgcc_Floatdidf(DItype u) __asm__("__floatdidf");
 
-/* Turns a 64-bit whole number into a double-precision decimal number. libgcc's own name for it is __floatdidf.
+/* Turns an 8-byte whole number into a double (a decimal number stored in 8 bytes). The compiler (the program that
+   turns our C into machine code) puts a call to it wherever C code does that; the game never calls it by name.
+   Name: from Syphon Filter's decomp; libgcc's own name for it is __floatdidf.
    Games: Both games.
    Versions: Japanese. */
 DFtype Libgcc_Floatdidf(DItype u)  {
   DFtype d;
 
+  /* Convert the high half, scale it up by 2 to the power 32 (in two steps of 65,536), and add the low half. */
   d = (SItype) (u >> WORD_SIZE);
   d *= HIGH_HALFWORD_COEFF;
   d *= HIGH_HALFWORD_COEFF;

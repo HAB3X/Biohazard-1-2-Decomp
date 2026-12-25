@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BE1210.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: d2i_X509_CRL_INFO.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE1210.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -88,6 +89,10 @@ extern void X509_REVOKED_free(X509_REVOKED *a);
 
 extern void X509_CRL_INFO_free(X509_CRL_INFO *a);
 
+/* Reads the packed main body of a list of withdrawn certificates, making the record if none is given, and moves the
+   read position past it. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE1210.c func_00BE1210
 X509_CRL_INFO *d2i_X509_CRL_INFO(X509_CRL_INFO **a, unsigned char **pp, long length) {
     int i;

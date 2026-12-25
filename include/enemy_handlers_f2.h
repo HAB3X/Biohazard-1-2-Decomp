@@ -35,7 +35,7 @@ void Licker_EnterStepF(ActorF2 *a);
 void Zombie_StartStep25(ActorF2 *a);
 void Dog_EnterStep8(ActorF2 *a);
 void Enemy_EmptyHandlerD(Thing *t);
-void Crow_EnterStepD(ActorF2 *a);
+void Crow_StartSlideToSavedPose(ActorF2 *a);
 void GiantSpider_EnterStep8(ActorF2 *a);
 void Enemy16_EnterStep7(ActorF2 *a);
 void func_0065B640(ActorF2 *a);

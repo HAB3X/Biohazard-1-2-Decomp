@@ -4,6 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "libgcc/libgcc2.h"
 
@@ -30,7 +31,8 @@ typedef union {
 #define __ll_lowpart(t) ((USItype)(t) % __ll_B)
 #define __ll_highpart(t) ((USItype)(t) / __ll_B)
 
-/* compiled here like the original; its read-only data is linked at the game's copy (D_0021A120) */
+/* For each byte value 0 to 255, how many binary digits it needs (count_leading_zeros below uses it to find a number's
+   top 1 bit). Compiled here as in the original; the link uses the game's copy (D_0021A120). */
 static const unsigned char __clz_tab[256] = {
     0, 1, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
     6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
@@ -105,7 +107,14 @@ static const unsigned char __clz_tab[256] = {
         (r) = __r0;                                                                                \
     } while (0)
 
-/* Divides one 64-bit whole number by another and also gives the remainder. The work is done in 32-bit halves.
+/* Divides one 8-byte whole number with no sign by another and also gives the remainder. The processor's own divide
+   handles 4 bytes, so the work is done in 4-byte halves, as in long division on paper. In: `n`, the number; `d`, what
+   to divide by; `rp`, where to put the remainder (0 to skip it). Out: the answer. __umoddi3 below calls it; the game
+   never calls it by name.
+   Words: a bit is one binary digit (a 4-byte half holds 32). Shifting moves every digit up some places, as
+   multiplying by 2 once per place. The processor's divide step needs the divisor's top digit to be 1, so both numbers
+   are shifted up by the same amount first and the remainder is shifted back down at the end.
+   Name: libgcc's own name, as Shadow Tower Abyss's decomp has it.
    Games: Both games.
    Versions: Japanese. */
 static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
@@ -116,6 +125,7 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
     USItype q0, q1;
     USItype b, bm;
 
+    /* Step 1. Split both numbers into high and low halves. */
     nn.ll = n;
     dd.ll = d;
 
@@ -124,16 +134,14 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
     n0 = nn.s.low;
     n1 = nn.s.high;
 
+    /* Case A. The divisor fits in 32 bits. */
     if (d1 == 0) {
+        /* A1. The answer fits in 32 bits too: shift both so the divisor's top bit is set (the divide step needs that),
+           then one divide step. */
         if (d0 > n1) {
-            /* 0q = nn / 0D */
-
             count_leading_zeros(bm, d0);
 
             if (bm != 0) {
-                /* Normalize, i.e. make the most significant bit of the
-                   denominator set.  */
-
                 d0 = d0 << bm;
                 n1 = (n1 << bm) | (n0 >> (SI_TYPE_SIZE - bm));
                 n0 = n0 << bm;
@@ -141,28 +149,21 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
 
             udiv_qrnnd(q0, n0, n1, n0, d0);
             q1 = 0;
-
-            /* Remainder in n0 >> bm.  */
+        /* A2. The answer needs both halves: two divide steps, high half first. */
         } else {
-            /* qq = NN / 0d */
-
             if (d0 == 0)
-                d0 = 1 / d0; /* Divide intentionally by zero.  */
+                d0 = 1 / d0; /* divide by zero on purpose, as libgcc does, so dividing by 0 acts as it does for 4-byte numbers */
 
             count_leading_zeros(bm, d0);
 
             if (bm == 0) {
-                /* From (n1 >= d0) /\ (the most significant bit of d0 is set),
-                   conclude (the most significant bit of n1 is set) /\ (the
-                   leading quotient digit q1 = 1).
-
-                   This special case is necessary, not an optimization.
-                   (Shifts counts of SI_TYPE_SIZE are undefined.)  */
+                /* no shift needed: the divisor's top bit is already 1, so the high half of the answer is 1. This case must be
+                   handled apart, because shifting a 4-byte number by 32 places does not work */
 
                 n1 -= d0;
                 q1 = 1;
             } else {
-                /* Normalize.  */
+                /* shift both so the divisor's top bit is 1 */
 
                 b = SI_TYPE_SIZE - bm;
 
@@ -174,44 +175,38 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
                 udiv_qrnnd(q1, n1, n2, n1, d0);
             }
 
-            /* n1 != d0...  */
+            /* the high half is now smaller than the divisor, so the next divide step fits */
 
             udiv_qrnnd(q0, n0, n1, n0, d0);
-
-            /* Remainder in n0 >> bm.  */
         }
 
+        /* The remainder is shifted back down. */
         if (rp != 0) {
             rr.s.low = n0 >> bm;
             rr.s.high = 0;
             *rp = rr.ll;
         }
+    /* Case B. The divisor needs more than 32 bits. */
     } else {
+        /* B1. It is bigger than the number: the answer is 0 and the remainder is the number itself. */
         if (d1 > n1) {
-            /* 00 = nn / DD */
-
             q0 = 0;
             q1 = 0;
 
-            /* Remainder in n1n0.  */
+            /* the remainder is the whole number */
             if (rp != 0) {
                 rr.s.low = n0;
                 rr.s.high = n1;
                 *rp = rr.ll;
             }
+        /* B2. Otherwise the answer fits in 32 bits. With no shift needed it is 0 or 1. Otherwise: shift, one divide
+           step by the divisor's high half, then correct the guess by one if it was too big. */
         } else {
-            /* 0q = NN / dd */
-
             count_leading_zeros(bm, d1);
             if (bm == 0) {
-                /* From (n1 >= d1) /\ (the most significant bit of d1 is set),
-                   conclude (the most significant bit of n1 is set) /\ (the
-                   quotient digit q0 = 0 or 1).
+                /* no shift needed: both top bits are 1, so the answer is 0 or 1. Handled apart for the same reason as above */
 
-                   This special case is necessary, not an optimization.  */
-
-                /* The condition on the next line takes advantage of that
-                   n1 >= d1 (true due to program flow).  */
+                /* the test below may assume n1 >= d1: the code only gets here when that holds */
                 if (n1 > d1 || n0 >= d0) {
                     q0 = 1;
                     sub_ddmmss(n1, n0, n1, n0, d1, d0);
@@ -227,7 +222,7 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
                 }
             } else {
                 USItype m1, m0;
-                /* Normalize.  */
+                /* shift both so the divisor's top bit is 1 */
 
                 b = SI_TYPE_SIZE - bm;
 
@@ -247,7 +242,7 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
 
                 q1 = 0;
 
-                /* Remainder in (n1n0 - m1m0) >> bm.  */
+                /* the remainder: what is left, shifted back down */
                 if (rp != 0) {
                     sub_ddmmss(n1, n0, n1, n0, m1, m0);
                     rr.s.low = (n1 << b) | (n0 >> bm);
@@ -258,13 +253,16 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
         }
     }
 
+    /* Step 2. Put the two halves of the answer together. */
     ww.s.low = q0;
     ww.s.high = q1;
     return ww.ll;
 }
 
-/* Gives the remainder when one unsigned 64-bit whole number is divided by another. The compiler calls it for `%` on
-   64-bit numbers.
+/* Gives the remainder when one 8-byte whole number with no sign is divided by another. The compiler calls it wherever
+   C code takes the remainder (the % sign) of two such numbers; the game never calls it by name. (The compiler is the
+   program that turns our C into machine code.)
+   Name: libgcc's own name, as Shadow Tower Abyss's decomp has it.
    Games: Both games.
    Versions: Japanese. */
 // src: STA src/sce/libgcc/_umoddi3.c __umoddi3

@@ -1,6 +1,14 @@
 /* BOTH GAMES | engine > files and disc > overlays.c */
-/* Code overlays: parts of the program (GAME, NETWK, NETDNAS, NETHTTP...) loaded into three fixed memory ranges when
-   needed. load_overlay reads one, applies its patches and starts it; is_overlay_loaded says which are in. */
+/* Code overlays: parts of the program (GAME, NETWK, NETDNAS, NETHTTP and others, the .BIN files in PROG) that the game
+   reads from the disc into one of three fixed memory ranges only when it needs them, since all of them would not fit at
+   once. load_overlay reads one, applies its patches and starts it; is_overlay_loaded says which are in.
+
+   The overlay numbers (also in task.c): 0 SUBMAIN, 1 DEMO, 2 GAME, 3 NETWK (these at 0x540000), 4 NETDNAS, 5 NETHTTP
+   (at 0x6C0000), 6 EDITOR, 7 NETAQ, 8 SINGLE (at 0x820000). File 2 has 6 INSDNAS (at 0x6C0000), no 7, 8 SINGLE and 9
+   NETAQ.
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "cri.h"
 #include "sce.h"
 #include "ps2mem.h"
@@ -37,8 +45,12 @@ extern s8 gOverlayMid;              /* overlay at 0x6C0000 */
 extern u8 gLastNetOverlay[];     /* the network overlay last loaded (4 to 6), also the one to come back to */
 
 
-/* Copy a loaded overlay to where it runs and start it.
-   Both games. */
+/* Copies an overlay just read from the disc to the address it runs at and starts it (MWo3_Init clears its empty data
+   and runs its start-up code). Answers 1 when done, 0 when the file is not an overlay (it must start with "MWo") or is
+   empty. load_overlay runs it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 load_mwo_image_and_init(OvlHeader *h) {
     s32 size;
     u32 load;
@@ -56,13 +68,17 @@ s32 load_mwo_image_and_init(OvlHeader *h) {
     return 1;
 }
 
-/* Read a whole file from the disc into buf.
-   Both games. */
+/* Reads a whole file from the disc into buf, waiting until it is open and then until it is read (no other work goes on
+   meanwhile). Always answers 1. load_overlay runs it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 read_whole_file_polled(const char *name, void *buf) {
     char path[2048];
     ADXF adxf;
 
     strcpy(path, name);
+    /* Try to open the file until it opens, read all its sectors (2,048 bytes each), wait until the read is done. */
     while ((adxf = ADXF_Open(path, NULL)) == NULL) {
     }
     ADXF_ReadNw(adxf, ADXF_GetFsizeSct(adxf), buf);
@@ -72,10 +88,19 @@ s32 read_whole_file_polled(const char *name, void *buf) {
     return 1;
 }
 
-/* Loads the program overlay with the given number into its slot (task.c lists the numbers). Number 0 is SUBMAIN: it
-   also clears the slot records. NETDNAS (and File 2's INSDNAS) loads only while GAME doesn't cover its range, NETHTTP
-   only with NETWK.
-   Both games. */
+/* Loads overlay ovl (the numbers are at the top of this file) into its memory range and notes it there. Runs when the
+   game moves between its big parts: start-up, the title, the game itself, the online screens.
+
+   Overlay 0 is SUBMAIN: loading it also notes the three ranges as empty. NETDNAS (and File 2's INSDNAS) loads only when
+   GAME is not in, since GAME also covers their range; NETHTTP loads only with NETWK. An overlay already in is not
+   loaded again.
+   Name: worked out from what it does.
+
+   How the games differ: File 1 reads each overlay by its name from gOverlayPaths; File 2 reads "BIN\N.DAT", with N the
+   overlay's number. The numbers of the last three differ (see the top of this file).
+
+   Games: Both games.
+   Versions: Japanese. */
 void load_overlay(u32 ovl) {
     s8 *slot;
     void *buf;
@@ -84,6 +109,7 @@ void load_overlay(u32 ovl) {
     char path[32];
 #endif
 
+    /* Pick the overlay's range, and leave when it cannot or need not be loaded. */
     switch (ovl) {
     case 0:
         gOverlayLow = -1;
@@ -102,6 +128,7 @@ void load_overlay(u32 ovl) {
         }
         break;
     case 4:
+        /* NETDNAS (File 2 also INSDNAS): only while DEMO, NETWK or nothing is in the lowest range. */
 #ifdef VERSION_F2
     case 6:
 #endif
@@ -111,6 +138,7 @@ void load_overlay(u32 ovl) {
         slot = &gOverlayMid;
         break;
     case 5:
+        /* NETHTTP: only with NETWK. */
         if (gOverlayLow != 3) {
             return;
         }
@@ -125,6 +153,7 @@ void load_overlay(u32 ovl) {
         }
         break;
     }
+    /* Read the file to its place, start it and patch it; note it in its range when it started. */
     buf = PS2_RAM(gOverlayAddrs[ovl]);
 #ifdef VERSION_F2
     sprintf(path, D_0022A798, ovl);
@@ -138,8 +167,11 @@ void load_overlay(u32 ovl) {
     }
 }
 
-/* Is overlay `id` loaded in range `slot` (0: 0x540000, 1: 0x820000, 2: the network overlay last loaded)?
-   Both games. */
+/* Answers 1 when overlay id is in the range slot names (0 the one at 0x540000, 1 the one at 0x820000, 2 the network
+   overlay last loaded), else 0. The text, save and online code asks it before calling code that lives in an overlay.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 is_overlay_loaded(s32 id, s32 slot) {
     switch (slot) {
     case 0:
@@ -161,15 +193,21 @@ s32 is_overlay_loaded(s32 id, s32 slot) {
     return 0;
 }
 
-/* Loads overlay 4 (NETDNAS) and records it as the one to come back to.
-   File 1 only. */
+/* Loads overlay 4 (NETDNAS, the online disc check) and notes it as the network overlay to come back to. Runs before the
+   disc check, from the title and the network screens.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void load_netdnas_overlay(void) {
     load_overlay(4);
     gLastNetOverlay[0] = 4;
 }
 
-/* Loads overlay 5 (NETHTTP) and records it as the one to come back to.
-   Both games. */
+/* Loads overlay 5 (NETHTTP, the web pages) and notes it as the network overlay to come back to. Runs when the network
+   screens open the web pages.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void load_overlay_5_and_record(void) {
     load_overlay(5);
     gLastNetOverlay[0] = 5;

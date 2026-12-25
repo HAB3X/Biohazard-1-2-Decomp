@@ -1,6 +1,12 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > enemies > licker > licker_hidden_and_react_f2.c */
-/* Licker (type 0), File 2: waiting hidden for its enemy set's signal, picking an idle step and reacting to a target. */
+/* Licker (type 0), File 2: waiting hidden for its enemy set's signal, picking an idle step and reacting to a target.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 /* Licker (type 0). */
 
 #include "common.h"
@@ -20,24 +26,26 @@ void Licker_SetMotionF2(Thing *o, s32 motion, f32 start);
 
 /* Action 5, step 4. Stays hidden until its enemy set is released, then shows (motion 6) for a number of seconds set
    by the room, tells the others and hides again.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Licker_HiddenSignalStep(Thing *t) {
     s32 left;
 
-    t->moveFlags |= 5;
-    t->noFloor = 1;
+    t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 0;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 0; /* not drawn */
         t->posture = 0;
         break;
     case 1:
         if (gEnemySets[t->set].released != 0) {
-            t->act[2]++;
-            t->visible = 1;
+            t->act[2]++; /* on to the next piece */
+            t->visible = 1; /* drawn */
             Licker_SetMotionF2(t, 6, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             t->timer1 = t->params[5] * 60 / gFrameStep;
         }
         break;
@@ -45,22 +53,24 @@ void Licker_HiddenSignalStep(Thing *t) {
         left = t->timer1 - 1;
         t->timer1 = left;
         if ((s16)left < 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             FIELD(t, u8, 0xC48) = 6;
             gEnemySets[t->set].hiddenStep = 6;
             Enemy_SendChangedMessage(t, 0x32);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     case 3:
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         break;
     }
 }
 
 /* Starts an idle step of action 1: from the plain idle it picks at random one of four idle steps (0 to 3), then
    sets the step's timers and tells the others.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Licker_PickIdleStep(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -97,7 +107,9 @@ void Licker_PickIdleStep(Thing *t) {
 
 /* The licker picks its next action toward its target, idling when the target interests it too little and turning to
    face it first when it is well to the side.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Licker_ReactToTarget(Thing *t) {
     s8 pick;
 

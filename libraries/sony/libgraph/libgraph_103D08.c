@@ -1,14 +1,13 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* BOTH GAMES | libraries > sony > libgraph > libgraph_103D08.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libgraph/libgraph_103D08.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
-#define D_00485EE0 dch
 
-/* Fills a block of memory with zeros, one byte at a time. In: `arg0`, the block; `arg1`, how many bytes.
+/* Fills a block of memory with zeros, one byte at a time. In: the block, and how many bytes.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_103D08.c memclr
@@ -29,16 +28,16 @@ void memclr(signed char *arg0, int arg1)  {
 
 #include "libgcc/types_7.h"
 
-extern const unsigned int D_00485EE0[10];
+extern const unsigned int dch[10];
 
-/* Gives the hardware address of one of the ten DMA channels (the console's fast memory copiers, see
-   libraries/README.md). In: `arg0`, the channel's number, 0 to 9. Out: its address, or 0 for a number out of range.
+/* Gives the hardware address of one of the console's ten fast memory copiers (DMA channels). In: the channel's number,
+   0 to 9. Out: its address, or 0 for a number out of range.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_103D08.c sceDmaGetChan
 int sceDmaGetChan(unsigned int arg0)  {
     if (arg0 < 10) {
-        return ((int*)D_00485EE0)[arg0];
+        return ((int*)dch)[arg0];
     }
     return 0;
 }

@@ -5,22 +5,8 @@
 #include "common.h"
 #include "map_view.h"
 #include "object.h"
+#include "inventory_ui_screen.h"
 
-/* The menu's copy of the controls. */
-typedef struct {
-    u8 unk0[0x32C0];
-    u16 pressed;        /* 0x32C0: buttons pressed this frame */
-    u16 held;           /* 0x32C2 */
-    u16 repeat;         /* 0x32C4 */
-    s16 rx;             /* 0x32C6: the sticks */
-    s16 lx;             /* 0x32C8 */
-    s16 ry;             /* 0x32CA */
-    s16 ly;             /* 0x32CC */
-    u16 rmag;           /* 0x32CE */
-    u16 lmag;           /* 0x32D0 */
-} MenuPadView;
-
-extern MenuPadView gMenu;
 extern MapView *gMapDefinition;
 extern DrawObjFull gPlayers[8];
 

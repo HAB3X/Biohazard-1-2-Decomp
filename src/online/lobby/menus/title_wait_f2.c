@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | online > lobby > menus > title_wait_f2.c */
 /* NETWK.BIN, File 2: step 0 of the boot network task (NetTask_WaitThenStartOnline in boottask_f2.c): wait 30 frames,
-   then start the online side. Afterwards the task goes on to step 1, NetTask_Frame. */
+   then start the online side. Afterwards the task goes on to step 1, NetTask_Frame.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "options.h"
@@ -14,9 +16,9 @@
 
 typedef struct {
     u8 unk0[8];
-    u8 unk8;                        /* 0x8: the task's step (1 once the online side has started) */
-    u8 unk9;                        /* 0x9: the wait's own step: 0 sets the count, 1 counts it down */
-    u8 unkA;                        /* 0xA: frames still to wait */
+    u8 taskStep;                     /* 0x8: the task's step (1 once the online side has started) */
+    u8 waitStep;                     /* 0x9: the wait's own step: 0 sets the count, 1 counts it down */
+    u8 waitFrames;                   /* 0xA: frames still to wait */
 } F2StartTask;
 
 #define START_WAIT_FRAMES 30
@@ -28,26 +30,36 @@ typedef struct {
 void LobbyRecord_Clear(void);
 void *memset(void *, s32, u32);
 
-/* Waits 30 frames, then starts the online side: sets the cleanup callback of slot 4, loads the font and its text list
-   and the assets, sets NETAQ's network mode (only the first time), starts the keyboard and the lobby dictionary,
-   clears the account list, the settings file and D_00672AB0, and gives the browser its work area in the work memory.
-   File 2 only. */
+/* Lobby_WaitThenStartOnline: after a short pause, gets everything ready for going online.
+
+   When the game runs it: once a frame as the first step of the task that runs the online side. It waits 30 frames.
+   Then it loads the lobby's letters and pictures, sets the network's mode (the first time only), gets the on-screen
+   keyboard and the lobby's word list ready, wipes the list of accounts, the connection settings and the lobby's
+   notes, gives the web page viewer its block of memory, and moves the task to its next step.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Lobby_WaitThenStartOnline(F2StartTask *t) {
-    switch (t->unk9) {
+    switch (t->waitStep) {
     case 0:
-        t->unkA = START_WAIT_FRAMES;
-        t->unk9++;
+        t->waitFrames = START_WAIT_FRAMES;
+        t->waitStep++;
         break;
     case 1:
-        if (--t->unkA == 0) {
-            t->unk9 = 0;
-            t->unkA = 0;
+        /* Count down; at 0, start the online side. */
+        if (--t->waitFrames == 0) {
+            t->waitStep = 0;
+            t->waitFrames = 0;
+            /* Mark the session (set_session_byte_3243CD), move the task on, and name the job that runs when the
+               task ends (stopping the lobby's every-frame jobs). */
             set_session_byte_3243CD();
-            t->unk8++;
+            t->taskStep++;
             set_callback_slot_cleanup(4, Lobby_ClearFrameCallbacksF2);
             load_font_and_start_text_list(7);
             begin_immediate_text_list();
             load_named_assets_pair();
+            /* D_0023C270: the "network mode set" mark. */
             if (D_0023C270 == 0) {
                 configure_network_backend();
                 D_0023C270 = 1;
@@ -58,6 +70,7 @@ void Lobby_WaitThenStartOnline(F2StartTask *t) {
             memset(gAccountList, 0, ACCOUNT_LIST_SIZE);
             memset(CNFile, 0, NET_CNF_FILE_SIZE);
             Browser_SetWorkArea((u8 *)(gOptions.workMemory + BROWSER_AREA_OFFSET));
+            /* D_00313879: a mark of the online side, not named yet. Then wipe the lobby's 32 KB of notes. */
             D_00313879[0] = 1;
             memset(D_00672AB0, 0, LOBBY_WORK_SIZE);
         }

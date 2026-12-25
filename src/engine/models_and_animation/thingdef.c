@@ -1,7 +1,11 @@
 /* BOTH GAMES | engine > models and animation > thingdef.c */
-/* Two getters over a thing's entry in its kind's table (thing definition), then most of the file: the room's sounds
-   and reverb. They are set up from the room data, run once a frame, and ended when the player leaves the room. The
-   file name covers only the two getters; the sound code sits here because it follows them in the program. */
+/* Two small readers of a thing's entry in its kind's table (its thing definition: the fixed details of one kind of
+   enemy or object), then most of the file: the room's own sounds (up to four, such as a machine's hum, a fire or an
+   alarm) and the room's reverb (the echo that makes a hall sound big). The sounds are set up from the room's data when
+   it loads, run once a frame, and ended when the player leaves the room. The file's name covers only the two readers;
+   the sound code sits here because it follows them in the program.
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
 #include "enemy.h"
 #include "thing.h"
@@ -55,21 +59,35 @@ extern u8 D_395890[];
 extern void (*D_002170D0[])(RoomSound *s);
 s32 copy_sound_source_position(void *obj, f32 *pos);
 
-/* Tells whether byte 6 of the actor's resource definition is set.
-   Both games. */
+/* Answers 1 when byte 6 of the thing's definition is set (its use is not known yet), else 0. The code that puts a
+   room's enemies in place (Placement_CreateRoomEnemies) asks it.
+   Runs when a room's enemies are put in place.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 test_thing_def_flag_nonzero(Thing *t) {
     return gThingKinds[t->kind].defs[t->def].unk6 != 0;
 }
 
-/* Returns the variant byte of the actor's resource definition.
-   Both games. */
+/* Answers the variant byte of the thing's definition (which look or kind of that enemy it is). The code that puts a
+   room's enemies in place (Placement_CreateRoomEnemies) reads it.
+   Runs when a room's enemies are put in place.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s8 read_thing_variant_signed(Thing *t) {
     return gThingKinds[t->kind].defs[t->def].variant;
 }
 
-/* Sets the room's up to four sounds up from the room data, and the reverb; hangs when a sound's kind has no function.
-   Returns 0.
-   Both games. */
+/* Sets up the room's sounds (up to four, from the room's data) and its reverb, as the room finishes loading
+   (Room_FinishLoading). Each sound in use gets its kind (low 4 bits) and the function that runs that kind each frame.
+   The game stops dead (an endless loop) when a kind has no function, which points to bad room data. Answers 0.
+   Name: worked out from what it does (first given by a fan's label list).
+
+   How the games differ: File 2 leaves out the sounds marked to loop (bit 0x8000).
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 init_room_sound_records_and_cue(void) {
     RoomSound *s;
     RoomSoundDef *d;
@@ -79,6 +97,7 @@ s32 init_room_sound_records_and_cue(void) {
     for (i = 0; i < 4; i++) {
         s = &gRoomSounds[i];
         d = &D_003941A0.amb[i];
+        /* Start each place empty, then take the room's sound when it has one. */
         s->active = 0;
         s->unk4[3] = 0;
         s->unk4[2] = 0;
@@ -94,15 +113,18 @@ s32 init_room_sound_records_and_cue(void) {
             s->unk2 = d->unk2;
             s->kind = d->unk4 & 0xF;
             s->def = d;
+            /* The function for this kind of sound; the place it sounds from is copied from the room's data. */
             s->fn = D_002170D0[s->kind];
             s->unk38 = d->unk1;
             *(Vec3 *)s->pos = *(Vec3 *)d->pos;
+            /* No function for this kind: stop here for good (bad room data). */
             if (s->fn == NULL) {
                 for (;;) {
                 }
             }
         }
     }
+    /* The room's reverb: its depth (0x300 when the room gives none), delay and feedback. */
     depth = D_003941A0.reverbDepth;
     if (depth == 0) {
         depth = 0x300;
@@ -111,8 +133,10 @@ s32 init_room_sound_records_and_cue(void) {
     return 0;
 }
 
-/* Once a frame: runs the function of each of the room's sounds.
-   Both games. */
+/* Each frame while the game plays (Game_UpdateFrame): runs the function of each of the room's sounds that is going.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void service_active_room_sounds(void) {
     RoomSound *s;
     s32 i;
@@ -124,23 +148,35 @@ void service_active_room_sounds(void) {
     }
 }
 
-/* Clears one 0x3C-byte room sound work record.
-   Both games. */
+/* Clears one room sound's record (60 bytes). The sound code (service_room_sound_retrigger) uses it when a sound ends.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void clear_one_room_sound_work_record(void *p) {
     memset(p, 0, sizeof(RoomSound));
 }
 
-/* Leaving the room: the sounds that don't loop play their end, then all are cleared.
-   File 1 only. */
+/* As the player leaves a room (a room change, a message scene, the game's end): each of the room's sounds that is going
+   and does not loop gets its ending played, from where it is; then all four are forgotten, so the next room starts
+   silent.
+   Runs when the player leaves a room, a message scene starts or the game ends.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void RoomSounds_EndAndClear(void) {
-    f32 pos[4];
+    f32 pos[4];     /* where a moving sound source is right now */
     s32 i;
     RoomSound *s;
     s32 k;
 
     for (i = 0; i < 4; i++) {
         s = &gRoomSounds[i];
+        /* Only sounds that are going and are not loops have an ending to play. */
         if (s->active != 0 && s->loop == 0) {
+            /* Ask for the ending (sound number unk2 + 1 of sound bank 2), heard from where the sound is. Kind 0 is
+               a sound with a fixed place: the place in its definition if it has one, else its own. Kind 2 is tied
+               to a thing that can move: use where that thing is now, or no place if it cannot be found. Other
+               kinds have no ending. */
             k = s->kind;
             if (k == 0) {
                 if (s->def != NULL) {
@@ -157,11 +193,16 @@ void RoomSounds_EndAndClear(void) {
             }
         }
     }
+    /* Forget all four. */
     memset(gRoomSounds, 0, sizeof(gRoomSounds));
 }
 
-/* Where an object is, by its type: the position of types 0-3 and 9, type 5's at 0x70; 0 (and zeros) for the rest.
-   Both games. */
+/* Copies where an object is into pos, for a sound that follows it: the position of object types 0 to 3 and 9, and type
+   5's own place (at byte 0x70). Answers 1, or 0 for any other type (pos is then all zeros). The room sound code uses it
+   to play a sound from a moving thing.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 copy_sound_source_position(void *obj, f32 *pos) {
     DrawObjFull *o = obj;
     s32 found = 1;

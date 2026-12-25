@@ -6,9 +6,12 @@
 #include "alpha_hunter_take_hit_decls.h"
 
 /* Answers a hit on the alpha hunter: notes the attacker and the side the hit came from (turning round first when it
-   was in motion 0x1C and high enough), plays the hit effect, applies the damage and starts a hurt, strong hurt, down or
-   knockback by its action. On a kill it marks its enemy set dead. Returns 1.
-   Both games. */
+   was in motion 0x1C and high enough), plays the hit effect, applies the damage and starts a hurt, strong hurt, down
+   or knockback by its action. On a kill it marks its enemy set dead. Returns 1. AlphaHunter_Update calls it every
+   frame the alpha hunter has a hit to answer.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 AlphaHunter_TakeHit(Thing *t) {
     Thing *src;
     s32 resp;
@@ -94,7 +97,7 @@ s32 AlphaHunter_TakeHit(Thing *t) {
         VER(AlphaHunter_StartHurt, AlphaHunter_StartHurtF2)(t);
     }
     if ((u8)resp == 1) {
-        if (gEnemySets[t->set].staysDead == 1) {
+        if (gEnemySets[t->set].respawn == 1) {
             sub = 4;
         } else if (t->posture == 1) {
             sub = 2;

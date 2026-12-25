@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_get_pubkey_parameters: fills in missing key parameters from the first key in the chain that has them.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDE270.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -23,6 +24,10 @@ typedef struct x509_st X509;
 
 extern EVP_PKEY *X509_get_pubkey(X509 *x);
 
+/* Fills in the shared numbers a DSA key in a chain lacks, copying them down from the first certificate above it that
+   has them. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDE270.c func_00BDE270
 int X509_get_pubkey_parameters(EVP_PKEY *pkey, STACK *chain) {
     EVP_PKEY *ktmp = (void *)0;

@@ -1,107 +1,122 @@
 // cc: ee-gcc2.9-991111-01+as210 -O2 -G0
 /* FILE 2 ONLY | libraries > sony > libdev > Dk271AF8_f2.c */
-/* From Bokura no Kazoku's decomp (conor-sometimes/bokura-no-kazoku-decomp, used with the author's permission): src/Dk271AF8.cpp.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address. Everything else of the file is a
-   declaration here.
+/* Sony's device library (libdev), File 2's own copies of some of Dk271AF8.c's debugging aids: VU0's "D" and "T"
+   stops, and pausing, carrying on and feeding the two VIFs. The code is the same as there.
+   From Bokura no Kazoku's decomp (conor-sometimes/bokura-no-kazoku-decomp, used with the author's permission):
+   src/Dk271AF8.cpp.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
-#define func_00272758 classify_VIF0_status
-#define func_00272A88 classify_VIF1_status
 #include "sdk/common_2.h"
+#include "sdk/libdev/libdev_internal.h"
 
-typedef int u128 __attribute__((mode(TI)));
-
-#define HWREG(a) (*(volatile u32 *)(a))
+/* VU0's control settings, read and written in the plain "cfc2"/"ctc2" spelling of Bokura's code. */
 #define CFC2(r, vi) asm volatile("cfc2 %0, $" #vi : "=r"(r))
 #define CTC2(r, vi) asm volatile("ctc2 %0, $" #vi : : "r"(r))
 
-s32 func_00272758(void);
+int classify_VIF0_status(void);
+int classify_VIF1_status(void);
 
-s32 func_00272A88(void);
-
-/* Sets whether VU0 stops on the D bit (FBRST bit 2).
+/* Lets VU0's program stop at its "D" marks, or stops it doing so. In: 1 for on, anything else for off.
    Games: File 2 only.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00271D48
-void func_00101F00(s32 a)  { u32 r; CFC2(r, vi28); if (a == 1) r |= 4; else r &= ~4; CTC2(r, vi28); }
+void sceDevVu0PutDBit(s32 on) {
+    u32 r;
 
-/* Sets whether VU0 stops on the T bit (FBRST bit 3).
+    CFC2(r, vi28);
+    if (on == 1) r |= VU0_D_STOPS_ON;
+    else r &= ~VU0_D_STOPS_ON;
+    CTC2(r, vi28);
+}
+
+/* Lets VU0's program stop at its "T" marks, or stops it doing so. In: 1 for on, anything else for off.
    Games: File 2 only.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00271D78
-void func_00101F30(s32 a)  { u32 r; CFC2(r, vi28); if (a == 1) r |= 8; else r &= ~8; CTC2(r, vi28); }
+void sceDevVu0PutTBit(s32 on) {
+    u32 r;
 
-/* Halts VIF0: mode 0 is a forced break (FBRST bit 1), mode 1 a stop (bit 2). Returns 0 in states 0 and 1.
+    CFC2(r, vi28);
+    if (on == 1) r |= VU0_T_STOPS_ON;
+    else r &= ~VU0_T_STOPS_ON;
+    CTC2(r, vi28);
+}
+
+/* Halts VIF0 (the unit in front of VU0). In: 0 to halt at once, 1 to halt after the piece it is on. Out: 1 when
+   asked to halt, 0 when it was idle or stopped already.
    Games: File 2 only.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272680
-int sceDevVif0Pause(int mode)  {
-    int s = func_00272758();
+int sceDevVif0Pause(int mode) {
+    int s = classify_VIF0_status();
     if (s == 0) return 0;
     if (s == 1) return 0;
-    if (mode == 0) HWREG(0x10003810) = 2;
-    else if (mode == 1) HWREG(0x10003810) = 4;
+    if (mode == 0) LIBDEV_REG32(VIF0_FBRST) = VIF_FBRST_FORCE_BREAK;
+    else if (mode == 1) LIBDEV_REG32(VIF0_FBRST) = VIF_FBRST_STOP;
     return 1;
 }
 
-/* Cancels VIF0's stall (FBRST bit 3). Returns 0 and does nothing unless VIF0 is in state 1.
+/* Lets VIF0 carry on after a halt. Out: 1 when it was stopped and now carries on, 0 otherwise.
    Games: File 2 only.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_002726E8
-int sceDevVif0Continue(void)  {
-    if (func_00272758() != 1) return 0;
-    HWREG(0x10003810) = 8;
+int sceDevVif0Continue(void) {
+    if (classify_VIF0_status() != 1) return 0;
+    LIBDEV_REG32(VIF0_FBRST) = VIF_FBRST_CARRY_ON;
     return 1;
 }
 
-/* Writes quadwords to VIF0's FIFO and returns how many were written.
+/* Pushes data into VIF0's line of waiting data, 16 bytes at a time. In: the data, and how many 16-byte pieces.
+   Out: how many it pushed: always all of them (see the @bug).
    Games: File 2 only.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272928
-int sceDevVif0PutFifo(u128 *p, int n)  {
+int sceDevVif0PutFifo(LibdevUint128 *p, int n) {
     int i = 0;
     while (n--) {
-        /* @bug: this is VIF1's "FIFO full" bit; VIF0's count field ends at bit 27, so the loop never stops early. */
-        if (HWREG(0x10003800) & 0x10000000) return i;
-        *(volatile u128 *)0x10004000 = *p++;
+        /* @bug: VIF1's "line full" bit. VIF0's line is shorter and never sets it, so this never stops the push. */
+        if (LIBDEV_REG32(VIF0_STAT) & VIF_STAT_FIFO_FULL) return i;
+        *(volatile LibdevUint128 *)VIF0_FIFO = *p++;
         i++;
     }
     return i;
 }
 
-/* Halts VIF1: mode 0 is a forced break (FBRST bit 1), mode 1 a stop (bit 2). Returns 0 in states 0 and 1.
+/* Halts VIF1 (the unit in front of VU1). In: 0 to halt at once, 1 to halt after the piece it is on. Out: 1 when
+   asked to halt, 0 when it was idle or stopped already.
    Games: File 2 only.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_002729B0
-int sceDevVif1Pause(int mode)  {
-    int s = func_00272A88();
+int sceDevVif1Pause(int mode) {
+    int s = classify_VIF1_status();
     if (s == 0) return 0;
     if (s == 1) return 0;
-    if (mode == 0) HWREG(0x10003C10) = 2;
-    else if (mode == 1) HWREG(0x10003C10) = 4;
+    if (mode == 0) LIBDEV_REG32(VIF1_FBRST) = VIF_FBRST_FORCE_BREAK;
+    else if (mode == 1) LIBDEV_REG32(VIF1_FBRST) = VIF_FBRST_STOP;
     return 1;
 }
 
-/* Cancels VIF1's stall (FBRST bit 3). Returns 0 and does nothing unless VIF1 is in state 1.
+/* Lets VIF1 carry on after a halt. Out: 1 when it was stopped and now carries on, 0 otherwise.
    Games: File 2 only.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272A18
-int sceDevVif1Continue(void)  {
-    if (func_00272A88() != 1) return 0;
-    HWREG(0x10003C10) = 8;
+int sceDevVif1Continue(void) {
+    if (classify_VIF1_status() != 1) return 0;
+    LIBDEV_REG32(VIF1_FBRST) = VIF_FBRST_CARRY_ON;
     return 1;
 }
 
-/* Writes quadwords to VIF1's FIFO until it is full and returns how many were written.
+/* Pushes data into VIF1's line of waiting data, 16 bytes at a time, until the line is full. In: the data, and how
+   many 16-byte pieces. Out: how many it pushed.
    Games: File 2 only.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272CB0
-int sceDevVif1PutFifo(u128 *p, int n)  {
+int sceDevVif1PutFifo(LibdevUint128 *p, int n) {
     int i = 0;
     while (n--) {
-        if (HWREG(0x10003C00) & 0x10000000) return i;
-        *(volatile u128 *)0x10005000 = *p++;
+        if (LIBDEV_REG32(VIF1_STAT) & VIF_STAT_FIFO_FULL) return i;
+        *(volatile LibdevUint128 *)VIF1_FIFO = *p++;
         i++;
     }
     return i;

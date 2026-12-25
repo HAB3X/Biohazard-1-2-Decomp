@@ -4,17 +4,11 @@
 
 #include "common.h"
 #include "map_view.h"
+#include "inventory_ui_screen.h"
 #include "menus_inventory_map_and_files_types.h"
 #include "sprite2d.h"
 
-/* The menu's state, as far as its four textures. */
-typedef struct {
-    u8 unk0[0x32D4];
-    u32 tex[4];         /* 0x32D4 (D_00723EB4) */
-} MenuTexView;
-
-extern MenuTexView gMenu;
-/* Its textures, by themselves. */
+/* The menu's four pictures by themselves (the same memory as gMenu.tex). */
 extern u32 D_00723EB4[];
 extern AtlasEntry gMenuIcons[];
 

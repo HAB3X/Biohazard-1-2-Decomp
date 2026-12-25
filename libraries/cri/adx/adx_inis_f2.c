@@ -3,10 +3,12 @@
 /* CRI ADX: the work of its main thread.
    From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
    src/anniversary/cri/libadxe/adx_inis.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "cri/lsc_2.h"
 
-/* Runs one step of the LSC part, which plays files one after the other. Always 0.
+/* The main round in the form the round list wants: does one round for the file-queue readers. Out: 0.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_inis.c adxt_exec_main_thrd

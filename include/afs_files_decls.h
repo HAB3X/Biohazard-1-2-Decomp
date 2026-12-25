@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-extern char D_005F80F0[];
+extern char kSoftKeyboardPictureFile[];
 extern u8 *gOptionsWorkMemory[];
 
 #endif

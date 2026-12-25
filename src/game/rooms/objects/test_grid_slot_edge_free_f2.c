@@ -1,5 +1,9 @@
 /* FILE 2 ONLY | game > rooms > objects > test_grid_slot_edge_free_f2.c */
-/* GAME.BIN, File 2: script conditions, the talk state and the room objects' free sides. */
+/* GAME.BIN, File 2: whether a room object can be pushed one way (File 1's copy is Grid_IsPushAllowed in
+   objects.c).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "actor_f2.h"
 #include "object.h"
@@ -8,10 +12,13 @@
 #include "game_rooms_objects_decls.h"
 extern RoomObjRec gRoomObjects[];
 
-/* Tests the grid edge next to a room object in the direction the mask picks (1, 2, 4 or 8, of the sides the object
-   allows): 1 when the object can go there, 0 when not, when it is not in use, is flagged 0x10, has someone on it (0x19)
-   or has nothing at 0x25.
-   File 2 only. */
+/* Whether room object number id can be pushed one square the way sides picks (1, 2, 4 or 8, one of the sides it
+   is pushed from): 1 yes, 0 no.
+   No when it is not in use, locked (flag 0x10 or byte 0x19 set), its kind cannot be pushed (byte 0x25), or the
+   squares beyond that side are not free. It builds the grid of taken squares first (Grid_RebuildOccupancyF2).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 Grid_IsSideFree(s32 id, s32 sides) {
     s8 free;
     RoomObjRec *r;

@@ -1,5 +1,10 @@
 /* BOTH GAMES | engine > starting up > scenario.c */
-/* Loading a scenario's files: its sound bank, environment and movie archives, room scripts. */
+/* Loading a scenario's files when a scenario or room starts: its sound banks (the sets of sound effects and voices),
+   the environment and movie archives (big files holding many), the room's lighting, scripts (the room's events),
+   computer-run characters (NPCs), messages, routes and enemy placements, the lobby's pictures and the characters'
+   speech. Each loader reads loose files or, in the release, the archives (gOptions.useArchives).
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
 #include "world_state.h"
 #include "options.h"
@@ -53,13 +58,16 @@ void decode_npc_set_file_to_spawns(void);
 void rescache_alloc_load_variantA(s32 tex, s32 addr);
 void refresh_spk_spm_resource_tables(void);
 
-/* Left empty in the release.
-   Both games. */
+/* Does nothing (left empty in the release).
+   Games: Both games.
+   Versions: Japanese. */
 void func_001AB970(u16 scenario) {
 }
 
-/* The scenario's common sound bank.
-   Both games. */
+/* Loads the scenario's common sound bank into slot 1.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void load_scenario_common_sound_bank_slot1(u16 scenario) {
     char name[128];
 
@@ -67,8 +75,10 @@ void load_scenario_common_sound_bank_slot1(u16 scenario) {
     read_snd_file_and_install_bank(name, 1);
 }
 
-/* Loads the room's lighting: its light sets, then its lights.
-   Both games. */
+/* Loads the room's lighting: its light sets, then its lights, from loose files or the archive; then applies them.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void load_room_lighting(void) {
     char name[256];
     u8 *buf = (u8 *)gOptions.workMemory;
@@ -76,6 +86,7 @@ void load_room_lighting(void) {
     s32 n;
     char *path;
 
+    /* Loose files: the light sets, then the lights. */
     if (gOptions.useArchives == 0) {
         sprintf(name, D_00238910, D_00238930, opt->scenario, opt->scenario, opt->room, opt->roomVariant);
         path = name;
@@ -89,6 +100,7 @@ void load_room_lighting(void) {
             func_680090(buf, n);
         }
     } else {
+        /* The archive: the same two files. */
         sprintf(name, D_00238990, opt->scenario, opt->room, opt->roomVariant);
         n = read_room_file(name, buf);
         if (n != 0) {
@@ -103,8 +115,10 @@ void load_room_lighting(void) {
     func_6814A0();
 }
 
-/* The scenario's environment archive.
-   Both games. */
+/* Opens the scenario's environment archive.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void load_scenario_env_archive(s32 scenario) {
     char name[16];
 
@@ -118,7 +132,8 @@ void load_scenario_env_archive(s32 scenario) {
    for it. 0 when the file isn't there. */
 /* Loads voice bank `kind` from its archive into the player's voice buffer and waits for it; 0 when the
    archive is not there.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 /* match: with the size in a local and opt_propagation off the offset stays a multiply. */
 s32 request_voice_archive_member(s32 player, s32 kind) {
     char name[256];
@@ -143,8 +158,10 @@ s32 request_voice_archive_member(s32 player, s32 kind) {
 #ifdef VERSION_F2
 s32 func_34E4B0(u16 scenario);
 
-/* The scenario's movie archive: partition 2, one of five.
-   File 2 only. */
+/* Opens the scenario's movie archive (partition 2, one of five).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void load_scenario_movie_archive(void) {
     char name[16];
     s32 n = func_34E4B0(gOptions.scenario);
@@ -158,8 +175,10 @@ void load_scenario_movie_archive(void) {
     }
 }
 #else
-/* The scenario's movie archive.
-   File 1 only. */
+/* Opens the scenario's movie archive.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void load_scenario_movie_archive(void) {
     char name[16];
 
@@ -168,8 +187,10 @@ void load_scenario_movie_archive(void) {
 }
 #endif
 
-/* The room script, from loose files or (the release) the AFS archives.
-   Both games. */
+/* Loads the room's script (its events), from loose files or the archive.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PAL-SERVER 0x001D3240 GUESS (confidence: high)
 void load_room_script(void) {
     char name[128];
@@ -193,8 +214,10 @@ void load_room_script(void) {
     }
 }
 
-/* Offline: the scenario's single-player script.
-   Both games. */
+/* Loads the scenario's script for offline play.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void load_single_player_script(void) {
     char name[128];
     Options *opt = &gOptions;
@@ -225,10 +248,15 @@ typedef struct {
     f32 x, y, z;
 } NpcPos;
 
-/* The room's NPC placements (r%03d.npc).
-   match: the record is written through gNpcRecords[k] and only the per-mode fields through s (a pointer to the
-   same record); with s for every field the compiler loads -1 first and the temporaries swap (33 words off).
-   Both games. */
+/* Reads the scenario's NPC file (r%03d.npc: where each computer-run character stands and what it does) into the 64 NPC
+   records, gNpcRecords. The file holds groups of entries; each entry fills one record, with the fields of its mode.
+   Name: worked out from what it does (first given by a fan's label list).
+
+   match: the record is written through gNpcRecords[k] and only the per-mode fields through s (a pointer to the same
+   record); with s for every field the compiler loads -1 first and the temporaries swap (33 words off).
+
+   Games: Both games.
+   Versions: Japanese. */
 void decode_npc_set_file_to_spawns(void) {
     NpcEntry *e;
     char name[256];
@@ -253,6 +281,7 @@ void decode_npc_set_file_to_spawns(void) {
             return;
         }
     }
+    /* For each group, each entry, at most 64 in all. */
     ngroups = (u32)(file[0] >> 1) >> 2;
     for (k = 0, g = 0; g < ngroups; g++) {
         grp = (u32 *)((u8 *)file + file[g * 2]);
@@ -263,6 +292,7 @@ void decode_npc_set_file_to_spawns(void) {
             }
             e = (NpcEntry *)((u8 *)grp + grp[1 + j]);
             s = &gNpcRecords[k];
+            /* The fields every mode has: kind, place, flags. */
             gNpcRecords[k].a = e->a;
             gNpcRecords[k].b = e->b;
             gNpcRecords[k].c = e->c;
@@ -289,6 +319,7 @@ void decode_npc_set_file_to_spawns(void) {
                 gNpcRecords[k].mode = e->mode = 0;
             }
 #endif
+            /* The fields of the entry's mode (only some kinds keep their mode; the others are made mode 0). */
             switch (e->mode) {
             case 0:
                 s->unk54 = e->unk2C;
@@ -311,8 +342,10 @@ void decode_npc_set_file_to_spawns(void) {
     }
 }
 
-/* The character's weapon sound bank (slot kind + 8) and voice bank (slot kind + 4).
-   File 1 only. */
+/* Loads a character's weapon sound bank (slot kind + 8) and voice bank (slot kind + 4), waiting until they are in.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void load_actor_weapon_sound_bank_sync(DrawObjFull *obj) {
     char name[128];
     s32 item = obj->handItem;
@@ -328,8 +361,11 @@ void load_actor_weapon_sound_bank_sync(DrawObjFull *obj) {
     }
 }
 
-/* The same, loaded at once (enqueue_sound_bank_load).
-   File 1 only. */
+/* Loads a character's weapon and voice sound banks, as load_actor_weapon_sound_bank_sync, without waiting
+   (enqueue_sound_bank_load).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void queue_actor_weapon_sound_bank(DrawObjFull *obj) {
     char name[128];
     s32 item = obj->handItem;
@@ -346,7 +382,9 @@ void queue_actor_weapon_sound_bank(DrawObjFull *obj) {
 }
 
 /* Loads the actor's voice sound bank (named by its voice number) into bank slot 4 plus the actor's kind.
-   File 1 only. */
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void load_actor_voice_bank_slot4_plus(DrawObjFull *obj) {
     char name[128];
 
@@ -354,8 +392,10 @@ void load_actor_voice_bank_slot4_plus(DrawObjFull *obj) {
     read_snd_file_and_install_bank(name, obj->kind + 4);
 }
 
-/* The room's messages.
-   Both games. */
+/* Loads the room's messages (the text shown on screen).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void load_scenario_message_binary(void) {
     char name[128];
     Options *opt = &gOptions;
@@ -382,8 +422,10 @@ void load_scenario_message_binary(void) {
     }
 }
 
-/* The room's r%02d.rtp.
-   Both games. */
+/* Loads the room's route file (r%02d.rtp: the paths characters walk).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void load_scenario_rtp_route_buffer(void) {
     char name[48];
 
@@ -395,8 +437,10 @@ void load_scenario_rtp_route_buffer(void) {
     gfx_decode_image_dispatch(name, gOptions.rtp, 0x10001, 0);
 }
 
-/* The room's enemy placements.
-   Both games. */
+/* Loads the room's enemy placements (where enemies start).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void load_scenario_enemy_placement_epp(void) {
     char name[256];
     s8 *buf = gOptions.emSet;
@@ -415,7 +459,9 @@ void load_scenario_enemy_placement_epp(void) {
 #endif
 
 /* Loads the files gLobbyPictureFiles names into the resource cache (0x4000..) when they aren't there.
-   Both games. */
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void load_missing_lobby_textures(void) {
     s32 buf;
     s32 i;
@@ -433,7 +479,9 @@ void load_missing_lobby_textures(void) {
 
 /* Loads the lobby picture lobby_r%03d.tm2 of room func_34B0C0(c) into the cache entry after those, replacing what
    is there.
-   File 1 only. */
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void replace_lobby_room_texture_key(s32 a, s32 b, s32 c) {
     char name[128];
     s32 buf;
@@ -451,7 +499,9 @@ void replace_lobby_room_texture_key(s32 a, s32 b, s32 c) {
 
 /* Loads the pictures of up to four entries of gLobbyPlayerPictureFiles listed in list (-1: none) into the entries
    after that.
-   Both games. */
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void load_lobby_player_textures(s32 a, s32 b, s8 *list) {
     s32 buf = gOptionsWorkMemory[0];
     s32 i = 0;
@@ -467,7 +517,9 @@ void load_lobby_player_textures(s32 a, s32 b, s8 *list) {
 }
 
 /* The status screen's textures (the "cockpit") and the room's item pictures.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void StatusScreen_LoadTextures(void) {
     char name[256];
     s32 buf = gOptions.workMemory;
@@ -500,22 +552,30 @@ void StatusScreen_LoadTextures(void) {
 #define SPM_FILES 0x5C000
 #define SPM_FILE_SIZE VER(0x5C00, 0x8000)
 
-/* The room's speech data for the scene variant lookup_scene_auxiliary_resource_index picks: per character (and a shared
+/* The room's speech data for the scene variant Room_GetSpeechVariant picks: per character (and a shared
    one, slot 4) sp%02d%02d%02d.bin and spm...bin, at fixed places in gOptions.speech.
    Both games: File 2 also loads an NPC partner's own file (character + 9, except model 0x5A's), refuses a file that
    does not fit its place, and then marks the character as having no speech. */
 #ifndef VERSION_F2
-/* match: the buffer is an address kept as an integer, so `buf + 0x4A000` builds the constant in a register of its own;
-   `path` is a second pointer to name (the original keeps it in a saved register for the decode calls) */
-/* Loads the room's sp and spm speech files into their places in gOptions.speech and binds their tables.
-   File 1.
-   File 1 only. */
+/* Loads the speech files of the room's speech set: for each character its sp file and spm file, and the common ones,
+   into gOptions.speech, and binds their tables. Nothing happens when the set has not changed.
+
+   How the games differ: File 2's copy leaves a character without speech when its file is missing or too big.
+
+   match: the buffer is an address kept as an integer, so `buf + 0x4A000` builds the constant in a register of its own;
+   `path` is a second pointer to name (the original keeps it in a saved register for the decode calls) */ /* Loads the
+   room's sp and spm speech files into their places in gOptions.speech and binds their tables. File 1.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+/* Games: File 1 only.
+   Versions: Japanese. */
 void refresh_spk_spm_resource_tables(void) {
     char name[128];
     s32 i;
     u32 buf;
     Options *o = &gOptions;
-    s32 v = lookup_scene_auxiliary_resource_index();
+    s32 v = Room_GetSpeechVariant();
     char *path;
 
     if (gWorldState.speechPlayed == v) {
@@ -525,6 +585,7 @@ void refresh_spk_spm_resource_tables(void) {
     if (v < 0) {
         return;
     }
+    /* Each character's sp file, then the common one (place 4). */
     for (buf = (u32)gOptions.speech + SPK_FILES, i = 0, path = name; i < (s32)gCharacterCount;
          i++, buf += SPK_FILE_SIZE) {
         if (gOptions.useArchives == 0) {
@@ -545,6 +606,7 @@ void refresh_spk_spm_resource_tables(void) {
     if (gfx_decode_image_dispatch(path, (u8 *)(buf + 4 * SPK_FILE_SIZE), 0x10001, 0) > 0) {
         bind_actor_or_common_spk_subtables((u8 *)(buf + 4 * SPK_FILE_SIZE), 0, 4);
     }
+    /* Each character's spm file, then the common one. */
     for (i = 0, buf = (u32)gOptions.speech + SPM_FILES; i < (s32)gCharacterCount; i++, buf += SPM_FILE_SIZE) {
         if (gOptions.useArchives == 0) {
             sprintf(name, D_00238800, o->scenario, o->scenario, v, gPlayers[i].character);
@@ -567,19 +629,28 @@ void refresh_spk_spm_resource_tables(void) {
     gWorldState.speechPlayed = v;
 }
 #else
-/* match: the second character loop has its own index, buffer and pointer (in the original they sit in other saved
-   registers than the first loop's); the NPC model test is a u16 copy */
-/* Loads the room's sp and spm speech files into their places in gOptions.speech and binds their tables; a missing or
-   oversized character file leaves the character without speech.
-   File 2.
-   File 2 only. */
+/* Loads the speech files of the room's speech set: for each character its sp file and spm file, and the common ones,
+   into gOptions.speech, and binds their tables. A missing or too big character file leaves the character without
+   speech. Nothing happens when the set has not changed.
+
+   How the games differ: File 1's copy is the one above, without this check.
+
+   match: the second character loop has its own index, buffer and pointer (in the original they sit in other saved
+   registers than the first loop's); the NPC model test is a u16 copy */ /* Loads the room's sp and spm speech files
+   into their places in gOptions.speech and binds their tables; a missing or oversized character file leaves the
+   character without speech. File 2.
+
+   Games: File 2 only.
+   Versions: Japanese. */
+/* Games: File 2 only.
+   Versions: Japanese. */
 void refresh_spk_spm_resource_tables(void) {
     char name[128];
     char *path;
     s32 i;
     u32 buf;
     Options *o = &gOptions;
-    s32 v = lookup_scene_auxiliary_resource_index();
+    s32 v = Room_GetSpeechVariant();
     u8 *kind;
     s32 ch;
     s32 n;
@@ -673,14 +744,18 @@ void refresh_spk_spm_resource_tables(void) {
 /* Loads the two named files D_00238D40 (slot 1) and D_00238D48 (slot 12) */
 // src: PAL-SERVER GUESS (the name)
 /* Loads two fixed sound banks, into slots 1 and 12.
-   Both games. */
+   Name: worked out from what it does (first given by the PAL server project's labels).
+   Games: Both games.
+   Versions: Japanese. */
 void load_named_assets_pair(void) {
     read_snd_file_and_install_bank(D_00238D40, 1);
     read_snd_file_and_install_bank(D_00238D48, 0xC);
 }
 
 /* Loads the selected lobby sound bank into slot 12, then starts the reverb effect with the 0x2500 setting.
-   File 1 only. */
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void load_lobby_sound_bank(void) {
     char name[128];
 

@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > x509 > x509_lu_1.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509_lu.c).
    X509_OBJECT_free_contents: frees the certificate a store object holds.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/x509/x509_lu.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -66,9 +67,9 @@
 #include "ssl/crypto/lhash/lhash_2.h"
 #include "ssl/crypto/x509/x509_2.h"
 
-/* SSL-C: only X509_LU_X509, freed with X509_free.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Frees what a store entry holds.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_lu.c X509_OBJECT_free_contents
 void X509_OBJECT_free_contents(a) X509_OBJECT *a;
 {

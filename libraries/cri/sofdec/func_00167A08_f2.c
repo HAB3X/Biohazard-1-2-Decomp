@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2
 /* FILE 2 ONLY | libraries > cri > sofdec > func_00167A08_f2.c */
 /* CRI Sofdec buffers: the room of a ring buffer.
-   From a matched decomp.me scratch (decomp.me/scratch/yBF2f). */
+   From a matched decomp.me scratch (decomp.me/scratch/yBF2f).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define SFBUF_RingGetRoomSiz func_00167A08
 
 typedef signed char Sint8;
@@ -24,10 +26,13 @@ typedef struct {
 
 Sint32 SFBUF_RingGetWrite(SFPLY sfd, Sint32 buf_index, SfdBufRingSub* ring_sub);
 
-/* How many bytes can be written to a ring buffer: the two free pieces SFBUF_RingGetWrite gives, added up.
+/* Says how many bytes can be written to one of a movie decoder's ring areas. (A ring area is memory used round and
+   round: after its end, writing goes on from its start again. So the free room can be in two pieces, one up to the
+   end and one back at the start; this adds them up.) No code in File 2 calls it.
+   Name: worked out from what it does (the game's own symbol is still func_00167A08).
    Games: File 2 only.
    Versions: Japanese. */
-// src: DECOMPME yBF2f.c SFBUF_RingGetDataSiz
+// src: DECOMPME yBF2f.c SFBUF_RingGetDataSiz (the same bytes as this function, under the donor's name)
 Sint32 SFBUF_RingGetRoomSiz(SFPLY sfd, Sint32 buf_index) {
     SfdBufRingSub ring_sub;
     SFBUF_RingGetWrite(sfd, buf_index, &ring_sub);

@@ -1,27 +1,42 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 ONLY | engine > memory cards > card_sockets_f1.c */
-/* Opening the memory cards at start-up (MemcardInit): a libmc2 socket for each port, then reads the clock. */
+/* Opening the memory cards at start-up (MemcardInit): a libmc2 socket for each port, then reads the clock.
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "sce.h"
 #include "mcjob.h"
 #include "engine_memory_cards_f1_decls.h"
 #include "card_sockets_f1_decls.h"
 
-/* Clears the memory card work and opens a card socket for each port.
-   File 1 only. */
+/* MemcardInit: gets the memory card slots ready when the game starts.
+
+   What the player sees: nothing; afterwards the game can check, load and save on the memory card. When the game runs
+   it: once, while starting up. It wipes the memory card code's notes, starts Sony's memory card library (trying
+   until it starts), opens a line to each slot the game uses (only one: the count of slots is set to 1), and reads the
+   console's clock so saves can be dated.
+
+   File 2's form is in card_sockets_f2.c.
+   Name: from Monster Hunter 1's symbols.
+   Games: File 1 only.
+   Versions: Japanese. */
 void MemcardInit(void) {
     sceMc2SocketParam p;
     s32 i;
     McJob *mc = &MemcardWork;
 
+    /* Wipe the notes, use one slot, and start the library, trying until it starts. */
     memset(mc, 0, sizeof(McJob));
     MemcardWork.ports = 1;
     while (sceMc2Init(0) < 0) {
     }
+    /* Open a line to each slot used: options 2, port i + 2 and no multitap place (0), in the numbering of Sony's
+       memory card library. */
     for (i = 0; i < mc->ports; i++) {
-        p.type = 2;
+        p.flag = 2;
         p.port = i + 2;
         p.slot = 0;
         gCardSockets[i] = sceMc2CreateSocket(&p, gCardSocketBufs[i]);
     }
+    /* Read the console's clock, for dating saves. */
     sceCdReadClock(gCardOpenClock);
 }

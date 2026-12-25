@@ -1,8 +1,13 @@
 /* FILE 1 ONLY | menus > inventory map and files > file_reader_page_f1.c */
-/* GAME.BIN (File 1 only): the file reader page of the in-game menu and the virus percentage counter. File 2's
-   versions have another layout. */
+/* GAME.BIN (File 1 only): the in-game menu's file pages (the documents found in the scenario: their list and the reader
+   that shows one, page by page), the special item list page, and the virus percentage counter. File 2's versions have
+   another layout. Places are in pixels on the 640 by 448 screen.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
+#include "capcom/render_state.h"
+#include "ctrl_bits.h"
 #include "world_state.h"
 #include "uiscreen.h"
 #include "options.h"
@@ -22,9 +27,6 @@
 
 /* A 12-byte entry of the UI atlas tables (draw_ui_sprites). */
 
-#define LIST ((ListView *)gUiScreen)
-
-extern FileListMenu gMenu;
 extern s8 D_00720BA4[];
 extern u8 *D_0023BFB4;
 
@@ -37,9 +39,12 @@ s32 fptodp(f32 v);
 s32 strlen(void *s);
 void String_CopyInverted();
 
-/* Draws the open file's text page: the title, the page counter, then the page body with its line breaks and the
-   <c0> and <c1> colour tags, and the arrows for the neighbouring pages.
-   File 1 only. */
+/* Draws the open file's text page: the title, the page counter ("2/5"), then the page's text with its line breaks and
+   colour tags (<c0> grey, <c1> green), and the arrows when there is a page before or after. Runs every frame while a
+   file is open in the menu. Pages longer than 255 bytes are not drawn. The text is 20 pixels a line in Japanese, 18 in
+   other languages. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_file_text_page(void) {
     char line[256];
     char text[256];
@@ -60,18 +65,20 @@ void draw_file_text_page(void) {
     s32 tx;
     s32 ty;
 
+    /* The line height: 20 pixels in Japanese (language 0), 18 otherwise. */
     if (gOptions.language == 0) {
         height = 0x14;
     } else {
         height = 0x12;
     }
     base = D_0023BFB4;
-    entry = LIST->pages;
-    for (i = 0; i < LIST->page; i++) {
+    /* Find this page's text in the file: from its start to the next page's start (or the end of the text bank). */
+    entry = gUiScreen->pages;
+    for (i = 0; i < gUiScreen->page; i++) {
         entry++;
     }
-    if (i == LIST->page_count - 1) {
-        end = (s32)LIST->bank_end - (s32)base;
+    if (i == gUiScreen->pageCount - 1) {
+        end = (s32)gUiScreen->bankEnd - (s32)base;
     } else {
         end = entry[1];
     }
@@ -83,7 +90,8 @@ void draw_file_text_page(void) {
         set_active_font_palette_index(0);
         set_font_square_size(height);
         set_active_font_cursor_xy(0x90, 0x88);
-        sprintf(line, D_0070DDF8, LIST->title);
+        /* The title, then the page counter at the top right. */
+        sprintf(line, D_0070DDF8, gUiScreen->title);
         draw_text_at_cursor(line);
         if (gOptions.language == 0) {
             set_font_square_size(height);
@@ -94,13 +102,14 @@ void draw_file_text_page(void) {
             x = 0x1D8;
             y = 0x78;
         }
-        sprintf(line, D_0070DE00, LIST->page + 1, LIST->page_count);
+        sprintf(line, D_0070DE00, gUiScreen->page + 1, gUiScreen->pageCount);
         n = strlen(line) - 3;
         if (n > 0) {
             x -= n * (height / 2);
         }
         set_active_font_cursor_xy(x, y);
         draw_text_at_cursor(line);
+        /* Copy the page's text out and turn it the right way (String_CopyInverted). */
         memcpy(line, (u8 *)(start + (s32)base), len);   /* match: the offset is added first */
         line[len] = 0;
         set_font_square_size(height);
@@ -118,6 +127,8 @@ void draw_file_text_page(void) {
         line[0] = 0;
         dst = line;
         chars = strlen(src);
+        /* Draw the text a run at a time: a line break moves down a line; <c0> and <c1> change the colour. A 4-letter
+           tag counts as one step of this loop, so the loop goes 3 bytes past the text's end for each tag. */
         for (pos = 0; pos < chars; pos++) {
             if (*src == '\n') {
                 *dst = 0;
@@ -152,18 +163,22 @@ void draw_file_text_page(void) {
         }
         *dst = 0;
         draw_text_at_cursor(line);
-        if (LIST->page != 0) {
+        /* The arrows to the pages before and after. */
+        if (gUiScreen->page != 0) {
             draw_ui_sprites(D_006FF188, 1, -1);
         }
-        if (LIST->page != LIST->page_count - 1) {
+        if (gUiScreen->page != gUiScreen->pageCount - 1) {
             draw_ui_sprites(D_006FF194, 1, -1);
         }
     }
 }
 
-/* Draws the file reader page: the frame, then the open file's icon and text, or else up to six names from the
-   text bank at D_0023BFB4 with the selection bars on the chosen row and the scroll arrows.
-   File 1 only. */
+/* Draws the file list page each frame: the frame, then the open file (its icon and text page) when one is open (menu
+   step 3), or else up to six file names from the text bank (D_0023BFB4) from the scroll place, with the selection bars
+   on the chosen row and the scroll arrows. A file shows only when its flag is set (found) or developer switch 0x5B is
+   on. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_file_reader_page(void) {
     UiSprite s;
     u8 text[256];
@@ -188,8 +203,9 @@ void draw_file_reader_page(void) {
     s.x = D_0023B20C;
     draw_ui_sprites(&s, 1, -1);
     draw_ui_sprites(D_006FF060, count_sprites(D_006FF060), -1);
+    /* A file is open: its icon and its text page. */
     if (gMenu.step == 3) {
-        append_file_icon_sprite(LIST->unk3108);
+        append_file_icon_sprite(gUiScreen->unk3108);
         enqueue_file_icon_packet();
         draw_file_text_page();
         return;
@@ -204,20 +220,22 @@ void draw_file_reader_page(void) {
         i = 0;
         py = &s.y;
         p++;
+        /* Each file in the bank: the found ones count; those from the scroll place are drawn, six at most, with the
+           bars on the chosen row. */
         for (; i < count; i++) {
             size = *p;
             if (disabled_feature_query_zero(0x5B) != 0 || FlagBank_Test(i) != 0) {
-                if (shown >= LIST->scroll) {
-                    if (shown > LIST->scroll + 5) {
+                if (shown >= gUiScreen->scroll) {
+                    if (shown > gUiScreen->scroll + 5) {
                         break;
                     }
                     decode_message_text_range(text, base, p[2], p[3]);
                     set_active_font_cursor_xy(0x90, *ys++);
                     draw_text_at_cursor((char *)text);
-                    if (shown == LIST->row + LIST->scroll) {
+                    if (shown == gUiScreen->row + gUiScreen->scroll) {
                         for (j = 0; j < 3; j++) {
                             s = D_006FF1B0[j];
-                            *py = D_006FF1E0[LIST->row];
+                            *py = D_006FF1E0[gUiScreen->row];
                             draw_ui_sprites(&s, 1, -1);
                         }
                     }
@@ -226,19 +244,23 @@ void draw_file_reader_page(void) {
             }
             p = (s32 *)(base + size);
         }
-        if (LIST->scroll != 0) {
+        /* The arrows: up when the list is scrolled, down when there are more files below. */
+        if (gUiScreen->scroll != 0) {
             draw_ui_sprites(D_006FF170, 1, -1);
         }
-        if (shown < LIST->count && shown != 0) {
+        if (shown < gUiScreen->entryCount && shown != 0) {
             draw_ui_sprites(D_006FF17C, 1, -1);
         }
     }
 }
 
 
-/* Draws the selected player's virus percentage as sprite digits, unless the player's flag 0x1000 is set or the
-   item message textures are missing.
-   File 1 only. */
+/* Draws the chosen player's virus percentage at the bottom right of the item screen ("12.34%"), as picture digits: the
+   whole part 14 by 24 pixels, the dot and the fraction 10 by 16. Runs every frame while the item screen is up. Not
+   drawn when the player's flag 0x1000 is set or the four number pictures (0x2600 to 0x2603) are not loaded. Name:
+   worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Inventory_DrawVirusPercent(void) {
     UiSprite s;
     u8 text[32];
@@ -255,12 +277,13 @@ void Inventory_DrawVirusPercent(void) {
     s8 c;
 
     if (D_0048C024[0] == 0 && !(D_00477974[gGamePlayerNo[0]].flags & 0x1000)) {
-        flSetRenderState(0x6C, 1);
+        flSetRenderState(RS_ZWRITE, 1);
         if (gMenuDrawRegistered[0] == 0) {
             queue_menu_background(1);
         }
-        flSetRenderState(0x6C, 0);
+        flSetRenderState(RS_ZWRITE, 0);
         set_blend_mode(4, 5);
+        /* Find the four number pictures; without them draw nothing. */
         D_00723EB4[0] = rescache_lookup_current(0x2600);
         D_00723EB8[0] = rescache_lookup_current(0x2601);
         D_00723EBC[0] = rescache_lookup_current(0x2602);
@@ -269,6 +292,7 @@ void Inventory_DrawVirusPercent(void) {
             return;
         }
         draw_ui_sprites(D_006FEDEC, 1, -1);
+        /* The percentage as text, right-aligned in 6 places (14 pixels each). */
         sprintf(text, D_0070DE08, fptodp(Player_GetVirusPercent()));
         len = strlen(text);
         x = 0x214;
@@ -285,6 +309,8 @@ void Inventory_DrawVirusPercent(void) {
         ph = &s.h;
         py = &s.y;
         /* match: the sprite's members are written through pointers set before the loop. */
+        /* Each digit as a picture (picture 0x26 + the digit; the dot is 0x30); after the dot they are smaller. Then the
+           % sign (picture 0x31). */
         for (; i < len; i++) {
             c = text[i];
             if (c == '.') {
@@ -314,61 +340,95 @@ void Inventory_DrawVirusPercent(void) {
         s.id = 0x31;
         *px = x;
         draw_ui_sprites(&s, 1, -1);
-        flSetRenderState(0x6C, 1);
+        flSetRenderState(RS_ZWRITE, 1);
     }
 }
 
-/* Runs one step of the file reader page: sets the list up (step 0), waits for its entries (1), moves the selection
-   and scrolls after row 5 and opens the chosen file (2), and turns the pages of the open file (3).
-   File 1 only. */
+/* update_file_reader_page: the file list and the file reader, one frame at a time.
+
+   What the player sees. The third page of the in-game menu: the list of files (the documents found in the scenario).
+   Six rows fit on screen; up and down move the highlight and scroll the list. Confirm opens the highlighted file to
+   read; left and right then turn its pages, and cancel goes back to the list.
+
+   When the game runs it. Once every frame while this page of the menu is open (gameplay_ui_update_dispatch calls
+   it). Name: worked out from what it does.
+
+   The steps (MenuListStep, kept in gMenu.step):
+     0 SET_UP   count the files found, highlight the first row          -> 1
+     1 WAIT     nothing to show until a file is found; cancel closes    -> 2
+     2 BROWSE   move the highlight, scroll, change page, open or close  -> 3
+     3 SHOWN    a file is open: turn its pages; cancel goes back        -> 2
+
+   It is the twin of update_special_item_list_page (special_item_list_page.c). Two things differ: the count comes
+   from count_found_files and is taken once, at step 0; and step 3 can turn pages. File 2's version of this page is
+   update_file_pages_menu (item_screen_f2.c).
+
+   Nothing comes out: the function changes the menu's memory and plays the menu sounds.
+   Games: File 1 only.
+   Versions: Japanese. */
 void update_file_reader_page(void) {
     u8 *row_ptr;
     s16 *scroll_ptr;
     u32 repeat;
     s16 *scroll_ptr2;
-    ListView *list2;
+    UiScreen *list2;
     u8 *row_ptr2;
-    ListView *list;
+    UiScreen *list;
     s32 step;
-    FileListMenu *menu = &gMenu;
+    Menu *menu = &gMenu;
 
+    /* The menu shuts by itself when the character whose items are shown can no longer use it. Then there is nothing
+       to do. */
     if (close_menu_if_not_usable() != 1) {
         step = menu->step;
-        if (step == 1 || step == 2) {
-            if (menu->pressed & 0x400) {
-                menu->turn = 1;
+        /* While waiting or browsing, the two page buttons ask for the menu's next or previous page. */
+        if (step == MENULIST_STEP_WAIT || step == MENULIST_STEP_BROWSE) {
+            if (menu->pressed & CTRL_MENU_NEXT_PAGE) {
+                menu->changePage = MENU_PAGE_NEXT;
                 return;
             }
-            if (menu->pressed & 0x800) {
-                menu->turn = 2;
+            if (menu->pressed & CTRL_MENU_PREV_PAGE) {
+                menu->changePage = MENU_PAGE_PREVIOUS;
                 return;
             }
         }
         switch (step) {
         default:
             return;
-        case 0:
+        case MENULIST_STEP_SET_UP:
+            /* Step 0: the highlight goes to the first row of an unscrolled list, and the files found are counted.
+               D_00720BA4 is a mark all three list pages set here; what reads it is not known. Nor is the use of
+               unk3074 and unk3075. */
             D_00720BA4[0] = 1;
-            LIST->unk3074 = 0;
-            LIST->unk3075 = 0;
-            LIST->row = 0;
-            LIST->count = (u8)count_found_files();
-            LIST->scroll = 0;
+            gUiScreen->unk3074 = 0;
+            gUiScreen->unk3075 = 0;
+            gUiScreen->row = 0;
+            gUiScreen->entryCount = (u8)count_found_files();
+            gUiScreen->scroll = 0;
             menu->step++;
             return;
-        case 1:
-            if (LIST->count != 0) {
+        case MENULIST_STEP_WAIT:
+            /* Step 1: with a file to show, go on to browsing. With none, the close button and cancel shut the
+               menu. */
+            if (gUiScreen->entryCount != 0) {
                 menu->step++;
                 break;
             }
-            if (menu->pressed & 0x8010) {
+            if (menu->pressed & (CTRL_MENU_CLOSE | CTRL_MENU_CANCEL)) {
                 close_status_menu();
             }
             break;
-        case 2:
+        case MENULIST_STEP_BROWSE:
+            /* Step 2: the player is looking through the list. repeat holds the directions pressed this frame, and
+               again every so often while one is held down. */
             repeat = menu->repeat;
-            if (repeat & 1) {
-                list = LIST;
+            /* match: the row and the scroll are written through pointers of their own, and the list's address is
+               cast to its own type; without both, the compiler keeps the values in other registers than the game
+               does. */
+            if (repeat & CTRL_MENU_UP) {
+                /* Up: move the highlight up a row; on the top row, scroll the list up by one instead. Each plays
+                   the cursor sound. */
+                list = (UiScreen *)gUiScreen;
                 row_ptr = &list->row;
                 if (list->row != 0) {
                     *row_ptr = list->row - 1;
@@ -382,57 +442,66 @@ void update_file_reader_page(void) {
                     return;
                 }
             }
-            if (repeat & 2) {
-                list2 = LIST;
+            if (repeat & CTRL_MENU_DOWN) {
+                /* Down: above the bottom row the highlight moves down, unless it is already on the last file. On
+                   the bottom row the list scrolls down, unless its last file is showing. */
+                list2 = (UiScreen *)gUiScreen;
                 row_ptr2 = &list2->row;
-                if (list2->row != 5) {
-                    if (list2->row != list2->count - 1) {
+                if (list2->row != MENULIST_LAST_ROW) {
+                    if (list2->row != list2->entryCount - 1) {
                         *row_ptr2 = list2->row + 1;
                         request_bank_zero_sound_event_two();
                         return;
                     }
                 } else {
                     scroll_ptr2 = &list2->scroll;
-                    if (list2->scroll + 5 != list2->count - 1) {
+                    if (list2->scroll + MENULIST_LAST_ROW != list2->entryCount - 1) {
                         *scroll_ptr2 = list2->scroll + 1;
                         request_bank_zero_sound_event_two();
                         return;
                     }
                 }
             }
-            if (menu->pressed & 0x8010) {
+            /* The close button or cancel shuts the menu. */
+            if (menu->pressed & (CTRL_MENU_CLOSE | CTRL_MENU_CANCEL)) {
                 close_status_menu();
                 return;
             }
-            if (menu->pressed & 0x20) {
-                LIST->page = 0;
+            /* Confirm opens the highlighted file at its first page (step 3), with the confirm sound. The file's
+               place in the whole list is its row on screen plus the rows scrolled past. */
+            if (menu->pressed & CTRL_CONFIRM) {
+                gUiScreen->page = 0;
                 menu->step++;
-                open_found_file(LIST->row + LIST->scroll);
+                open_found_file(gUiScreen->row + gUiScreen->scroll);
                 request_bank_zero_sound_event_zero();
                 return;
             }
             break;
-        case 3:
-            if (menu->pressed & 0x8000) {
+        case MENULIST_STEP_SHOWN:
+            /* Step 3: a file is open. The close button shuts the menu; cancel goes back to the list (step 2) with
+               the "back" sound. */
+            if (menu->pressed & CTRL_MENU_CLOSE) {
                 close_status_menu();
                 return;
             }
-            if (menu->pressed & 0x10) {
+            if (menu->pressed & CTRL_MENU_CANCEL) {
                 menu->step--;
                 request_bank_zero_sound_event_one();
                 return;
             }
-            if (menu->repeat & 8) {
-                if (LIST->page != LIST->page_count - 1) {
-                    LIST->page++;
-                    play_bank_sound_default(0xA, 0);
+            /* Right turns to the next page, unless this is the last one. Sound 10 is the page turn. */
+            if (menu->repeat & CTRL_MENU_RIGHT) {
+                if (gUiScreen->page != gUiScreen->pageCount - 1) {
+                    gUiScreen->page++;
+                    play_bank_sound_default(10, 0);
                     return;
                 }
             }
-            if (menu->repeat & 4) {
-                if (LIST->page != 0) {
-                    LIST->page--;
-                    play_bank_sound_default(0xA, 0);
+            /* Left turns back a page, unless this is the first one. */
+            if (menu->repeat & CTRL_MENU_LEFT) {
+                if (gUiScreen->page != 0) {
+                    gUiScreen->page--;
+                    play_bank_sound_default(10, 0);
                 }
             }
             break;
@@ -440,9 +509,11 @@ void update_file_reader_page(void) {
     }
 }
 
-/* Draws the file list page: the frame, then either the chosen entry's name and description or up to six names of
-   the list from the scroll position with the selection bars and the scroll arrows.
-   File 1 only. */
+/* Draws the special item list page each frame: the frame, then either the chosen item's name and description (menu step
+   3) or up to six names from the scroll place with the selection bars on the chosen row, and the scroll arrows. Without
+   developer switch 0x5B, the list holds only the items found (gWorldState.files). Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_special_item_list_page(void) {
     UiSprite s;
     UiSprite *q;
@@ -464,8 +535,9 @@ void draw_special_item_list_page(void) {
     s.x = D_0023B20A;
     draw_ui_sprites(&s, 1, -1);
     draw_ui_sprites(D_006FF060, count_sprites(D_006FF060), -1);
+    /* An item is open: its name and description. */
     if (gMenu.step == 3) {
-        id = LIST->row + LIST->scroll;
+        id = gUiScreen->row + gUiScreen->scroll;
         if (disabled_feature_query_zero(0x5B) == 0) {
             id = gWorldState.files[id];
         }
@@ -476,14 +548,15 @@ void draw_special_item_list_page(void) {
         set_active_font_cursor_xy(0x8C, 0xB4);
         draw_text_at_cursor((char *)copy_special_item_description(id));
     } else {
-        if (LIST->count == 0) {
+        /* The list: six names at most from the scroll place. */
+        if (gUiScreen->entryCount == 0) {
             return;
         }
         set_font_square_size(0x14);
         ys = D_006FF160;
         k = 0;
-        count = LIST->count;
-        i = LIST->scroll;
+        count = gUiScreen->entryCount;
+        i = gUiScreen->scroll;
         py = &s.y;
         for (; i < count; k++, i++) {
             if (k < 6 && i < count) {
@@ -493,16 +566,17 @@ void draw_special_item_list_page(void) {
                 } else {
                     draw_text_at_cursor((char *)SpecialItem_CopyName(gWorldState.files[i]));
                 }
-                if (k == LIST->row) {
+                if (k == gUiScreen->row) {
                     for (j = 0; j < 3; j++) {
                         s = D_006FF1B0[j];
-                        *py = D_006FF1E0[LIST->row];
+                        *py = D_006FF1E0[gUiScreen->row];
                         draw_ui_sprites(&s, 1, -1);
                     }
                 }
             }
         }
-        if (LIST->scroll != 0) {
+        /* The arrows: up when the list is scrolled, down when there are more below. */
+        if (gUiScreen->scroll != 0) {
             draw_ui_sprites(D_006FF170, 1, -1);
         }
         if (k > 6) {
@@ -510,6 +584,6 @@ void draw_special_item_list_page(void) {
         }
     }
     draw_menu_border();
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
     set_blend_mode(4, 5);
 }

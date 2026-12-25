@@ -3,6 +3,7 @@
 /* Sony's kernel library (libkernl): the memory of the sound processor.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission):
    src/sony/libkernl/iopheap.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "sdk/sif.h"
 #define IH_QUERY_MEM_SIZE 5
@@ -15,7 +16,8 @@ extern sceSifClientData cd;
 extern unsigned int rdata[16];
 extern unsigned int sdata[16];
 
-/* The size of the sound processor's memory. 0 before the heap server is bound, 0xFFFFFFFF when the call fails.
+/* Asks how much memory the second processor has in all. Out: the size in bytes; 0 when the memory service is not
+   connected; 0xFFFFFFFF when the request could not be sent.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifQueryMemSize
@@ -29,7 +31,8 @@ unsigned int sceSifQueryMemSize(void) {
     return rdata[0];
 }
 
-/* The largest free block. 0 before the heap server is bound, 0xFFFFFFFF when the call fails.
+/* Asks for the size of the biggest free block of the second processor's memory. The game checks it before loading
+   sound data. Out: the size in bytes; 0 when not connected; 0xFFFFFFFF when the request could not be sent.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifQueryMaxFreeMemSize
@@ -43,7 +46,8 @@ unsigned int sceSifQueryMaxFreeMemSize(void) {
     return rdata[0];
 }
 
-/* All the free memory together. 0 before the heap server is bound, 0xFFFFFFFF when the call fails.
+/* Asks how much of the second processor's memory is free in all. Out: the size in bytes; 0 when not connected;
+   0xFFFFFFFF when the request could not be sent.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifQueryTotalFreeMemSize
@@ -57,7 +61,8 @@ unsigned int sceSifQueryTotalFreeMemSize(void) {
     return rdata[0];
 }
 
-/* Where the block that holds addr begins. 0 before the heap server is bound, 0xFFFFFFFF when the call fails.
+/* Asks where the block of the second processor's memory that holds a given address starts. In: `addr`. Out: the start
+   address; 0 when not connected; 0xFFFFFFFF when the request could not be sent.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifQueryBlockTopAddress

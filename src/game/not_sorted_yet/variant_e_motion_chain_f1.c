@@ -1,5 +1,8 @@
 /* FILE 1 ONLY | game > not sorted yet > variant_e_motion_chain_f1.c */
-/* GAME.BIN: actor turns and waits, effects and shots an actor makes, room points and the release of the NPC models. */
+/* File 1's crow helpers: a chain of three motions, the move and matrix after a frame's pushes, and a look ahead for
+   walls while it flies.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -17,24 +20,26 @@
 #include "game_not_sorted_yet_f1_decls.h"
 void Crow_SetMotion(DrawObjFull *o, s32 motion, f32 start);
 
-/* A variant E actor's chain of three motions (0x11, 0x14, 0x17): each one starts the next when its animation ends,
-   and the last one changes the actor's action to 4.
-   File 1 only. */
+/* A crow step: it plays three motions one after another (0x11, 0x14, 0x17), each starting when the last one ends,
+   then starts action 4. It is row 6 of the crow's step table jtbl_006D8000, run every frame.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void tick_variant_e_stand_sequence(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Crow_SetMotion(o, 0x11, 0.0f);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             Crow_SetMotion(o, 0x14, 0.0f);
         }
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             Crow_SetMotion(o, 0x17, 0.0f);
         }
         break;
@@ -48,17 +53,20 @@ void tick_variant_e_stand_sequence(DrawObjFull *o) {
 
 /* Applies the pending deltas of a variant E actor: builds its matrix from its three angles (the turn-angle builder
    unless its first state byte is 2), moves the position by the local delta turned by the matrix plus the world
-   delta, clears both deltas and writes the new position into the matrix.
-   File 1 only. */
+   delta, clears both deltas and writes the new position into the matrix. Crow_Update calls it every frame (and File
+   2's Enemy_RunFrameSavingPlace for its enemy).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void apply_variant_e_deltas(DrawObjFull *o) {
     f32 moved[3];
     Mat44 *m = (Mat44 *)o->unk50;
 
     flmatInit(m->m[0]);
     if (o->act[0] == 2) {
-        Mtx_RotAngles(o->unk90, o->unk92, o->unk94, m);
+        Mtx_RotAngles(o->unk90, o->rot[1], o->unk94, m);
     } else {
-        Actor_BuildRotationFromTurns(o->unk90, o->unk92, o->unk94, m);
+        Actor_BuildRotationFromTurns(o->unk90, o->rot[1], o->unk94, m);
     }
     flvecApplyMat33(moved, o->pushLocal, m->m[0]);
     o->pos[0] += moved[0] + o->pushWorld[0];
@@ -73,8 +81,11 @@ void apply_variant_e_deltas(DrawObjFull *o) {
 
 /* Traces a segment of `length` forward from a variant E actor's position, turned by its pitch and its heading plus
    yawOffset, against the room; when it hits, returns 1 with the surface normal in `normal` and the hit point in
-   `hit`.
-   File 1 only. */
+   `hit`. Length is in game units and the turns are 0x10000 a full turn. The crow's flying steps call it to look
+   ahead (Crow_RoamFlyStep, Crow_ChaseFlyStep, Crow_DivePeckStep, Crow_DiveLatchStep).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 probe_variant_e_forward(DrawObjFull *o, f32 *normal, f32 *hit, s16 yawOffset, f32 length) {
     s32 kind;
     f32 point[3];
@@ -82,7 +93,7 @@ s32 probe_variant_e_forward(DrawObjFull *o, f32 *normal, f32 *hit, s16 yawOffset
     f32 end[3];
     Mat44 m;
     s16 pitch = o->unk90;
-    s16 yaw = o->unk92 + yawOffset;
+    s16 yaw = o->rot[1] + yawOffset;
 
     forward[2] = length;
     forward[1] = 0;

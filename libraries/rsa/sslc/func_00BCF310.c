@@ -4,7 +4,8 @@
    SSL_use_certificate: sets this connection's certificate, giving it its own certificate set first if it shares the
    context's.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCF310.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 #include "http/ssl_lifetime.h"
@@ -17,6 +18,9 @@ extern void ssl_cert_free(Cert *);
 
 extern int ssl_set_cert(Cert *, CertInput *);
 
+/* Gives a connection the certificate it shows to the other side. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCF310.c func_00BCF310
 int SSL_use_certificate(SSL *ssl, CertInput *x) {
     Cert *c;

@@ -1,29 +1,14 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > access > ask kana kanji > imed_2.c */
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): the edit window's width and the typing buffers.
    C from Monster Hunter's decomp (mh1-xbox, MIT licence, Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imed.c; MH1's names stay; where Outbreak's symbol lists use
-   another name, a #define maps it.
+   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imed.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
-#define cinpc_buf D_0023C1A4
-#define e_ustr D_0023C18C
-#define einpc_buf D_0023C1A0
-#define ekana_buf D_0023C198
-#define kana_len D_0023C194
-#define p_ustr D_0023C190
-#define pinpc_buf D_0023C1AC
-#define pkana_buf D_0023C19C
-#define qinpc_buf D_0023C1A8
-
-typedef struct KANA {
-    u16 ch;         /* 0x00 */
-    u16 pad;
-    s32 n;          /* 0x04 number of input chars */
-} KANA;
-
+#include "access/ime_types.h"
 extern u8 kana_ustr[39];
 extern KANA kana_buf[39];
 extern u16 inpc_buf[100];
@@ -32,17 +17,23 @@ extern KANA *ekana_buf, *pkana_buf;
 extern u8 *e_ustr, *p_ustr;
 extern int kana_len;
 
-/* Returns the width of the edit window.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Gives the width of the typing line: 72 (0x48) half-width characters (the narrow forms; a kanji takes two).
+   into_editing asks for it when the engine gets ready for a new text.
+   Name: ACCESS's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023F1B0
 int nwin_length() {
     return 0x48;
 }
 
-/* Empties the typing buffers: every pointer into them goes back to the start.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Empties the typing areas: the area of letters typed (inpc_buf) and the area of kana formed from them (kana_buf).
+   init_edit0 runs it when the engine gets ready for a new text, accepts a line, converts, or closes the dictionary.
+   Each area has markers for where typing is, where the cursor is and where it ends; every marker goes back to the
+   area's start.
+   Name: ACCESS's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023F1C0
 void init_roman(void) {
     kana_len = 0;

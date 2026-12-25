@@ -3,13 +3,17 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BN_CTX_free: wipes the context's scratch numbers and frees the context if it was allocated.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA4558.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/mem.h"
 #include "http/ssleay_091b_types.h"
 
 extern void BN_clear_free(BIGNUM *a);
 
+/* Wipes and frees a pool of scratch big numbers.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4558.c func_00BA4558
 void BN_CTX_free(BN_CTX *c) {
     int i;

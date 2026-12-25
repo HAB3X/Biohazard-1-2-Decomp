@@ -33,7 +33,7 @@ u8 D_00568530[64] = {
     0, 0, 0, 0,
 };
 
-u16 D_00568C10[8] = {
+u16 gButtonCode[8] = {
     256, 256, 8, 16, 512, 0, 0, 0,
 };
 
@@ -88,7 +88,7 @@ s16 D_0056AC20[24] = {
     320, 188, 480, 188, 320, 236, 480, 236, 130, 414, 320, 414,
 };
 
-u8 D_0055A400[160] = {
+u8 gPuzzleFrameItems[160] = {
     23, 0, 0, 0, 232, 0, 230, 0, 16, 0, 16, 0,
     23, 0, 0, 1, 136, 1, 230, 0, 16, 0, 16, 0,
     25, 0, 0, 0, 232, 0, 134, 1, 16, 0, 16, 0,
@@ -122,16 +122,16 @@ char D_0056BF10[16] = "%7d%s";
 
 char D_0056BF60[16] = "%7d";
 
-char D_0056C070[32] = "demo/file2_010.adx";
+char kTitleMusicFileF2[32] = "demo/file2_010.adx";
 
-char D_0056C0B0[32] = "demo/file2demo01.adx";
+char kAttractMusicFile1F2[32] = "demo/file2demo01.adx";
 
-char D_0056C0D0[32] = "demo/file2demo02.adx";
+char kAttractMusicFile2F2[32] = "demo/file2demo02.adx";
 
-char D_0056C110[32] = "demo/opening.adx";
+char kOpeningMusicFileF2[32] = "demo/opening.adx";
 
-char D_00560F70[16] = "\216\143\202\350\201\100\045\144\225\252\045\062\144\225\142";
+char kInstallTimeLeftFormat[16] = "\216\143\202\350\201\100\045\144\225\252\045\062\144\225\142";
 
-char D_00560F80[16] = "\214\273\215\335\201\100\045\063\144\201\223";
+char kInstallPercentFormat[16] = "\214\273\215\335\201\100\045\063\144\201\223";
 
 char D_0056CA20[16] = "%s%4d%s";

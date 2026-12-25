@@ -1,7 +1,10 @@
 // cc: ee-gcc2.96 -O2 -g2
 /* FILE 2 ONLY | libraries > cri > adx > func_00134CE0_f2.c */
 /* CRI ADX expander: giving it mono data.
-   From a matched decomp.me scratch (decomp.me/scratch/w9tY9). */
+   From a matched decomp.me scratch (decomp.me/scratch/w9tY9).
+   Words used here: a channel is one track of a sound, such as the left or the right.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define ADXPD_EntryMono configure_idle_ADX_predictor_mono_input_count_and_output_candidate
 #define NULL ((void *)0)
 
@@ -36,8 +39,9 @@ struct _adx_xpdobj {
 typedef struct _adx_xpdobj ADX_XPDOBJ;
 typedef ADX_XPDOBJ *ADXPD;
 
-/* Gives an idle expander nblk blocks of mono data and the buffer to expand them into. 1 when taken, 0 when it is
-   busy.
+/* Gives an idle expanding worker blocks of one-channel data and the area to expand them into. Out: 1 when taken, 0 when
+   the worker is busy. No code in File 2 calls it.
+   Name: from Auto Modellista's symbol table (another Capcom game; CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME w9tY9.c ADXPD_EntryMono

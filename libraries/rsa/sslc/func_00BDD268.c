@@ -3,10 +3,14 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_LOOKUP_shutdown: runs the method's shutdown; 1 when it has none, 0 without a method.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDD268.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/ssl_records.h"
 
+/* Shuts a certificate look-up down, through its way's own function. Out: 1, or 0 when it has no way.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD268.c func_00BDD268
 int X509_LOOKUP_shutdown(X509_LOOKUP *ctx) {
     if (ctx->method == 0) {

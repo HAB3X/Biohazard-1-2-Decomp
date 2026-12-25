@@ -1,5 +1,15 @@
 /* BOTH GAMES | game > enemies > scissortail > scissortail_dispatch.c */
-/* Scissortail (type 36). */
+/* Scissortail (type 36).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
+   the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
+   pieces are numbered from 0.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -62,7 +72,11 @@ s32 Grid_ShortenSegment(const f32 *from,
 
 /* Updates the actor's contact, looks for a target in phases 4 to 8, shows it on its first frame, and runs the
    handler for its current phase.
-   File 1 only. */
+   Runs every frame it is in action 1 in File 1.
+   File 1: Steps: the 20 in D_006DE5E0 (step_tables_f1.c, numbered there).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_RunMoveAction(Thing *t) {
     if (t->unkC37 == 0) {
         Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0x19);
@@ -72,7 +86,7 @@ void Scissortail_RunMoveAction(Thing *t) {
         Scissortail_CheckRoom12Gate(t);
     }
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
         t->color[0] = 0xFF;
@@ -82,13 +96,16 @@ void Scissortail_RunMoveAction(Thing *t) {
 }
 
 /* Starts motion 7, then picks the actor's base state when the animation ends, or reacts to a target.
-   File 1 only. */
+   Runs every frame it is in action 1 (Scissortail_RunMoveAction), step 1 in File 1.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_PlayMotion7ThenIdle(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(t, 7);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
@@ -105,10 +122,14 @@ void Scissortail_PlayMotion7ThenIdle(Thing *t) {
 }
 
 /* On the first step shows the actor at full colour, then runs the handler for its sub-action from jtbl_006DE630.
-   Both games. */
+   Where it sits: action 2 in File 1, and row 2 of D_0071F660 in File 2.
+   Steps: None, listed at Scissortail_RunMoveAction above.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Scissortail_RunAttackAction(Thing *t) {
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
         t->color[0] = 0xFF;
@@ -119,12 +140,18 @@ void Scissortail_RunAttackAction(Thing *t) {
 
 /* NOT USED BY FILE 2: its own is in game/player/player_36_f2.c. */
 /* While the actor has a target, plays attack motion 0x12 with its contact descriptor, then picks its response.
-   File 1 only. */
+   Where it sits: action 2 (Scissortail_RunAttackAction), step 0 in File 1, and row 2 of D_0071F660, step 0 in File 2.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in player_36_f2.c.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_AttackTarget(Thing *t) {
     if (t->target != NULL) {
         switch (t->act[2]) {
         case 0:
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->parts[33] &= 0xFE;
             Scissortail_StartMotion(t, 0x12);
             Sound_StartFromBank(t, 0x17, 1);
@@ -140,11 +167,15 @@ void Scissortail_AttackTarget(Thing *t) {
 
 /* Sets bit 0x10 of the actor's set record, on the first step shows it at full colour, then runs the reaction handler
    for its sub-action.
-   File 1 only. */
+   Runs every frame it is in action 3 in File 1.
+   Steps: None, listed at Scissortail_RunMoveAction above.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_RunHurtAction(Thing *t) {
     gEnemySets[t->set].dead |= 0x10;
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
         t->color[0] = 0xFF;
@@ -154,11 +185,14 @@ void Scissortail_RunHurtAction(Thing *t) {
 }
 
 /* Plays a reaction motion (0x1C + act[3]), then picks the next action by health.
-   File 1 only. */
+   Runs every frame it is in action 3 (Scissortail_RunHurtAction), step 0 in File 1.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_Flinch(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(t, t->act[3] + 0x1C);
         break;
     case 1:
@@ -171,10 +205,14 @@ void Scissortail_Flinch(Thing *t) {
 
 /* On the first step shows the actor at full colour and clears its alignment mode (0xBA3), then runs the recovery
    handler for its sub-action.
-   File 1 only. */
+   Runs every frame it is in action 4 in File 1.
+   Steps: None, listed at Scissortail_RunMoveAction above.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_RunDownAction(Thing *t) {
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->posture = 0;
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
@@ -186,10 +224,14 @@ void Scissortail_RunDownAction(Thing *t) {
 
 /* Sets the actor's 0x301 flags, on the first step restores its full colour, then runs the handler for its sub-action
    from jtbl_006DE680.
-   File 1 only. */
+   Runs every frame it is in action 5 in File 1.
+   Steps: None, listed at Scissortail_RunMoveAction above.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_RunReturnAction(Thing *t) {
-    t->moveFlags |= 5;
-    t->noHitTimer = 0xFF;
+    t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x301;
     if (t->act[2] == 0) {
         t->color[2] = 0xFF;
@@ -202,29 +244,32 @@ void Scissortail_RunReturnAction(Thing *t) {
 
 /* Waits in motion 0x29 until the actor has a target and a surface ahead to attach to, then plays motion 0xA, tells the
    other consoles and moves to action 1, sub-action 2.
-   File 1 only. */
+   Runs every frame it is in action 5 (Scissortail_RunReturnAction), step 0 in File 1.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_WaitToPounce(Thing *t) {
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->visible = 1;
-        t->act[2]++;
+        t->visible = 1; /* drawn */
+        t->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(t, 0x29);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Scissortail_FindTarget(t) &&
             (s8)Scissortail_ClingToWall(t)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Enemy_ForgetTargets(t);
             t->tellOthers = 7;
         } else {
-            Actor_AdvanceMotionTracks(t, 1.0f);
+            Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         }
         break;
     case 2:
-        t->act[2]++;
-        t->skipRootMotion = 1;
+        t->act[2]++; /* on to the next piece */
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         Scissortail_StartMotion(t, 0xA);
         t->unkC2B = 0;
         D_0071A05A[t->set * 0x60] = 0;
@@ -232,11 +277,11 @@ void Scissortail_WaitToPounce(Thing *t) {
         break;
     case 3:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->skipRootMotion = 1;
+            t->skipRootMotion = 1; /* its animation does not move it this frame */
             Scissortail_SetAction(t, 1, 2);
             t->act[2] = 1;
             Scissortail_StartMotion(t, 8);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
             t->posture = 1;
             Quat_AlignToAxis(
                 (f32 *)((u8 *)t + 0xD18), (f32 *)((u8 *)t + 0xD00), (s8)t->posture);
@@ -251,6 +296,8 @@ void Scissortail_WaitToPounce(Thing *t) {
 
 /* Sets the timers an enemy starts its action and step with: actions 1 and 2 by step, action 4 steps 0 and 3 (-1 when
    dead) and action 5 step 6 by the difficulty; then picks the motion variant.
+   Called by Scissortail_Init, Scissortail_ReactToTarget, Scissortail_SetAction and 2 others.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Scissortail_SetStepTimers(Thing *t) {
@@ -310,10 +357,13 @@ void Scissortail_SetStepTimers(Thing *t) {
     Scissortail_PickVariant(t);
 }
 
-/* Puts an actor on the surface under it: traces from its position along its support direction (100 units sideways, 1
-   up or down) and, when the hit surface is solid, moves the actor to the hit plus its support direction and makes
+/* Puts an actor on the surface under it: traces from its position along its support direction (100 game units sideways,
+   1 up or down) and, when the hit surface is solid, moves the actor to the hit plus its support direction and makes
    that its previous position too.
-   Both games. */
+   Called by Scissortail_FollowSurfaceEdge and Scissortail_StepSurfaceTurn.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void snap_actor_to_support(DrawObjFull *o) {
     s32 kind;
     f32 hit[3];
@@ -333,14 +383,20 @@ void snap_actor_to_support(DrawObjFull *o) {
     }
 }
 
-/* Starts action 1, step 0x13 without saving where it starts.
-   File 1 only. */
+/* Starts action 1, step 19 without saving where it starts.
+   Held in row 36 of gEnemySlideStarts, which Enemy_StartSlideToSavedPose runs.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_StartAction1Step13(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0x13);
 }
 
 /* Plays the sounds of the 65dcb0 actor's primary motions as their listed frames pass.
-   File 1 only. */
+   Called by Enemy_RunMotionEvents.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_PlayMotionEvents(Thing *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x65:

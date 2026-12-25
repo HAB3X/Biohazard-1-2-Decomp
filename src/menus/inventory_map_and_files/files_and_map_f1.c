@@ -4,6 +4,8 @@
    cycles through. */
 
 #include "common.h"
+#include "capcom/render_state.h"
+#include "ctrl_bits.h"
 #include "world_state.h"
 #include "files_background.h"
 #include "thing.h"
@@ -22,13 +24,14 @@
 #include "engine_text_decls.h"
 #include "menus_decls.h"
 #include "menus_inventory_map_and_files_types.h"
+#include "map_state.h"
 #include "capcom/lobby_f.h"
 #include "player_movement.h"
 #include "menus_collection_decls.h"
 #include "inventory_map_and_files_f1_decls.h"
 
 extern u8 gOptionsVramKind[16];
-extern u8 gMapScreen[];
+extern MapState gMapScreen;
 
 
 extern u8 gItemRequestRow[];
@@ -60,7 +63,8 @@ void String_CopyInverted();
 /* Loads the menu's two icon pictures (D_0070D9E0 for the item icons, D_0070DA10 for the file icons) into the memory at
    D_00306620 the first time and sets up their image packets, then the files screen background; returns 0 while that
    memory is not ready.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 load_menu_icon_images(void) {
     s32 buf;
 
@@ -72,7 +76,7 @@ s32 load_menu_icon_images(void) {
         return 0;
     }
     buf = (D_00306620[0] + 0x3F) / 64 * 64;
-    memset(gMapScreen, 0, 0xD4);
+    memset(&gMapScreen, 0, sizeof(MapState));
     if (D_0048C00C[0] == 0) {
         gfx_decode_image_dispatch(D_0070D9E0, (void *)buf, 1, 0);
     }
@@ -86,7 +90,8 @@ s32 load_menu_icon_images(void) {
 }
 
 /* Appends upload packets for an item icon's palettes, one 16 by 16 block each, and returns the next packet.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 u32 *append_item_icon_clut_upload_reference(u8 *o, u32 *p) {
     u32 i = 0;
     s32 dbp = *(s32 *)(o + 0x3C);
@@ -99,7 +104,8 @@ u32 *append_item_icon_clut_upload_reference(u8 *o, u32 *p) {
 }
 
 /* Appends upload packets for a file's palettes, one 16 by 16 block each, and returns the next packet.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 u32 *append_file_clut_upload_reference(u8 *o, u32 *p) {
     u32 i = 0;
     s32 dbp = *(s32 *)(o + 0xC8);
@@ -113,8 +119,11 @@ u32 *append_file_clut_upload_reference(u8 *o, u32 *p) {
 
 /* Sets the alpha blend for the item message: mode selects the clamp/test setup, blend (0 to 5) the ALPHA register
    value.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 u64 *append_sprite_blend_state(u64 *p, u32 blend, s32 mode) {
+    /* The packet's header (a DMA tag and a GIF tag: what follows goes to the GS), then for modes 0, 2 and 3 the depth
+       and alpha test setting (register 0x47, TEST); mode 1 leaves the test alone. */
     switch (mode) {
     case 0:
         ((u32 *)p)[0] = 0x10000004;
@@ -159,6 +168,7 @@ u64 *append_sprite_blend_state(u64 *p, u32 blend, s32 mode) {
         p += 6;
         break;
     }
+    /* The blend setting (how the picture mixes with what is behind it): one of six values. */
     switch (blend) {
     case 0:
         p[0] = 0xA1 | ((u64)0x80 << 32);
@@ -197,7 +207,8 @@ u64 *append_sprite_blend_state(u64 *p, u32 blend, s32 mode) {
 
 /* Writes the TEX0 and TEX1 registers for a picture of width w and height h at texture base tbp, with its
    palette at cbp, optionally preceded by a texture flush; the log2 sizes are worked out from w and h.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 u64 *append_sprite_texture_setup(u64 *p, s32 tbp, s32 cbp, s32 w, s32 h, s32 flush, s32 filter) {
     s32 tw;
     s32 th;
@@ -247,12 +258,14 @@ u64 *append_sprite_texture_setup(u64 *p, s32 tbp, s32 cbp, s32 w, s32 h, s32 flu
 }
 
 /* match: only optimisation level 4 gives the original's instructions for this function.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 #pragma push
 #pragma optimization_level 4
 /* Keeps spark i of the files background inside its box, x 522 to 580 and y 334 to 392: a spark that reaches an edge is
    put back on it and turns round on that axis.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void bounce_spark_in_box(s32 i) {
     FilesBackground *bg = gFilesBackground;
 
@@ -275,17 +288,18 @@ void bounce_spark_in_box(s32 i) {
 }
 #pragma pop
 
-/* 78 words off, two instructions short: the original works out &spr.depth and &spr.y once before the loop and keeps
+/* 78 words off, two instructions short: the original works out &spr.color and &spr.y once before the loop and keeps
    them in t9 and t8 across the calls; the rest is the same code in other saved registers */
 #ifdef NON_MATCHING
 extern FileBgSprite D_006FFB70[4];
 extern s32 D_006FFC10[8];
 void Menu_MoveVirusSparks(void);
 
-/* Queues the files screen's four background sprites (D_006FFB70) after Menu_MoveVirusSparks, unless D_0048C00E is clear or
-   this player's flag 0x1000 is set: the second with the picture for the virus level (D_006FFC10), the third once at
-   each of the first tintSteps sparks, the others as they are.
-   File 1 only. */
+/* Queues the files screen's four background sprites (D_006FFB70) after Menu_MoveVirusSparks, unless D_0048C00E is
+   clear or this player's flag 0x1000 is set: the second with the picture for the virus level (D_006FFC10), the third
+   once at each of the first tintSteps sparks, the others as they are.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Menu_DrawVirusPicture(void) {
     FilesBackground *bg = gFilesBackground;
     FileBgSprite *t;
@@ -304,7 +318,7 @@ void Menu_DrawVirusPicture(void) {
         switch (i) {
         case 1:
             spr = *t;
-            spr.depth = D_006FFC10[bg->virusLevel];
+            spr.color = D_006FFC10[bg->virusLevel];
             append_background_sprite(&spr);
             break;
         case 2:
@@ -325,7 +339,8 @@ void Menu_DrawVirusPicture(void) {
 
 /* Clears a 0x800-byte record and fills it with a snapshot of the three inventory menu data blocks, the first capped
    at 0x5C0 bytes.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void MapData_SaveSnapshot(void *buf) {
     void **blocks;
     Restore *r;
@@ -346,23 +361,40 @@ void MapData_SaveSnapshot(void *buf) {
 }
 
 /* Copies three blocks of inventory menu data from a record into their work areas.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void MapData_LoadSnapshot(Restore *r) {
     memcpy(gMapData[0], r->src0, r->len);
     memcpy(D_007209A8[0], r->src1, 0x80);
     memcpy(gPositionRecords, r->src2, 0x200);
 }
 
-/* Puts the message text into the speaker line. When the local player is the speaker and the first line says
-   "same time", only the text after that line is kept.
-   File 1 only. */
-void set_window_text_en(TextWindow *window, char *id) {
-    char text[64];
-    char line[64];
-    char *eol;
+/* set_window_text_en: puts a short text into a message window's name line.
 
+   What the player sees: the line of a window that names something. One special case: the text can start with a
+   marker line (the fixed text D_0070DBA8, noted as "same time"). The player whose own action brought the window up
+   does not see that marker line; everyone else does.
+   The "_en" in the name sets it apart from set_window_text_jp (menu_setup_and_item_actions.c), which does the same
+   job with other marker texts; "en" for English is our guess.
+   When the game runs it: when such a window is filled in.
+   In: window, the window to fill; id, the text as stored. The game stores these texts scrambled (every bit of every
+   letter flipped), so they cannot be read straight off the disc.
+   Out: nothing; window->speaker holds the text.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+void set_window_text_en(TextWindow *window, char *id) {
+    char text[64];      /* the text, unscrambled */
+    char line[64];      /* a copy cut off after its first line */
+    char *eol;          /* where the first line ends */
+
+    /* Unscramble the text. */
     String_CopyInverted(id, text);
+    /* Did this console's player cause it? flagOwner says, for each event in the level, which player set it off
+       (player number + 1); D_00360010 holds the number of the event in question. */
     if (gWorldState.flagOwner[D_00360010[0]] == gGamePlayerNo[0] + 1) {
+        /* Cut a copy at the end of its first line (0xA is the "new line" character) and compare that line with the
+           marker. If it is the marker, keep only what comes after it. */
         strcpy(line, text);
         eol = strchr(line, 0xA);
         if (eol != NULL) {
@@ -378,10 +410,11 @@ void set_window_text_en(TextWindow *window, char *id) {
 
 /* Handles the item confirmation screen: confirm applies the item and closes it, cancel closes it; returns 0 on
    cancel and 1 otherwise.
-   File 1 only. */
-s32 run_item_confirm_screen_a(UiScreen *scr, Choice *c) {
+   Games: File 1 only.
+   Versions: Japanese. */
+s32 run_item_confirm_screen_a(Menu *menu, Choice *c) {
     gItemModelShown[0] = 1;
-    if (scr->pad & 0x20) {
+    if (menu->pressed & 0x20) {
         if (gRoomItems[c->item].used != 0) {
             route_item_notice_to_peers(gGamePlayerNo[0], gUiScreen->sel,
                     c->id, c->item, 0);
@@ -397,7 +430,7 @@ s32 run_item_confirm_screen_a(UiScreen *scr, Choice *c) {
         }
         close_status_menu();
     }
-    if (scr->pad & 0x10) {
+    if (menu->pressed & 0x10) {
         request_bank_zero_sound_event_one();
         D_00389744[0]--;
         clear_item_message();
@@ -408,10 +441,11 @@ s32 run_item_confirm_screen_a(UiScreen *scr, Choice *c) {
 
 /* Handles the second item confirmation screen: confirm applies the item and closes it, cancel closes it; returns 0
    on cancel and 1 otherwise.
-   File 1 only. */
-s32 run_item_confirm_screen_b(UiScreen *scr, Choice *c) {
+   Games: File 1 only.
+   Versions: Japanese. */
+s32 run_item_confirm_screen_b(Menu *menu, Choice *c) {
     gItemModelShown[0] = 1;
-    if (scr->pad & 0x20) {
+    if (menu->pressed & 0x20) {
         if (gRoomItems[c->item].used != 0) {
             route_item_notice_to_peers(gGamePlayerNo[0], gUiScreen->sel,
                     c->id, c->item, 1);
@@ -426,7 +460,7 @@ s32 run_item_confirm_screen_b(UiScreen *scr, Choice *c) {
         }
         close_status_menu();
     }
-    if (scr->pad & 0x10) {
+    if (menu->pressed & 0x10) {
         request_bank_zero_sound_event_one();
         D_00389744[0]--;
         clear_item_message();
@@ -435,32 +469,55 @@ s32 run_item_confirm_screen_b(UiScreen *scr, Choice *c) {
     return 1;
 }
 
-/* Steps of the item pickup choice that goes through the server: step 0 records the item and sends the request, then
-   waits up to 600 or 1200 frames; step 1 waits for the server's answer; step 2 shows the prompt, where cancel withdraws
-   the request; step 3 moves the cursor over the player's items and gives the chosen one on confirm. Returns 0 when the
-   choice ends.
-   File 1 only. */
-s32 run_room_item_take_request(UiScreen *scr, Choice *c) {
+/* run_room_item_take_request: picking an item up off the floor in a game where the items are shared between
+   players, so the game must ask before it hands one over.
+
+   What the player sees: after choosing an item lying in the room, a short wait, then the question "pick this item
+   up?", then their own bag to choose where the item goes.
+   When the game runs it: every frame while that choice is open on the item screen.
+   In: menu, the item screen's buttons; c, the choice (c->item is the item on the floor).
+   Out: 1 while the choice is still going, 0 when it is over (taken, refused, timed out or cancelled).
+
+   The steps (the step number is kept in D_00389745):
+     0  ask: send "I want this item" and start a 20 second timer
+     1  wait for the answer; "no" or the timer running out ends the choice
+     2  the question "pick this item up?"; backing out tells the others the item is free again
+     3  the player's own bag: pick the slot, then the item is taken
+
+   Games: File 1 only.
+   Versions: Japanese. File 2's copy is in item_screen_actions_f2.c; it differs only in where two remembered bytes
+   are kept. */
+s32 run_room_item_take_request(Menu *menu, Choice *c) {
     DrawObjFull *o = &gPlayers[gGamePlayerNo[0]];
 
     switch (D_00389745[0]) {
     case 0:
+        /* Step 0. Note which item the character wants and send the request (kind 1: "I want it"). unk310D is 1
+           while a request is open. */
         o->pickUpItem = c->item;
         clear_answer_and_send_item_message(o, 1, o->pickUpItem);
         gUiScreen->unk310D = 1;
+        /* The wait is 20 seconds: 0x258 (600) frames when the game draws 30 pictures a second, 0x4B0 (1200) when it
+           draws 60. */
         o->timer0 = gOptionsHalfRate[0] ? 0x258 : 0x4B0;
+        /* Remember whose bag was on screen, go to step 1, and clear the remembered cursor place. */
         D_00389741[0] = gUiScreen->sel;
         D_00389745[0]++;
         D_00389743[0] = 0;
         break;
     case 1:
+        /* Step 1: waiting for the answer (o->serverAnswer: 0 none yet, 1 yes, 2 no). */
         D_00389741[0] = gUiScreen->sel;
+        /* An answer to some earlier request does not count: throw it away. */
         if (o->serverAnswer != 0 && o->serverAnswerTo != o->requestId) {
             o->serverAnswer = 0;
         }
+        /* Yes: go on to the question (step 2). */
         if (o->serverAnswer == 1) {
             D_00389745[0]++;
         }
+        /* Count the timer down. Keep waiting while there is time left and the answer is not "no"; otherwise the
+           choice is over. (After a "yes" the wait simply carries on into step 2 next frame.) */
         if (--o->timer0 != 0) {
             if (o->serverAnswer != 2) {
                 break;
@@ -468,14 +525,18 @@ s32 run_room_item_take_request(UiScreen *scr, Choice *c) {
         }
         return 0;
     case 2:
+        /* Step 2: the question "pick this item up?". update_item_prompt runs it and answers 1 when the player
+           backed out: then send kind 2 ("I no longer want it") and end the choice. */
         D_00389741[0] = gUiScreen->sel;
         if (update_item_prompt(o, 0) == 1) {
             clear_answer_and_send_item_message(o, 2, o->pickUpItem);
             gUiScreen->unk310D = 0;
             return 0;
         }
+        /* Remember where the cursor is. On the confirm button, show the player's own bag with the cursor on its
+           first slot and go to step 3. (D_00723EA0 holds the buttons pressed this frame in the in-game menu.) */
         D_00389743[0] = gItemCursor[0];
-        if (D_00723EA0[0] & 0x20) {
+        if (D_00723EA0[0] & CTRL_CONFIRM) {
             gUiScreen->sel = gGamePlayerNo[0];
             gUiScreen->cursor = 0;
             gItemCursor[0] = 0;
@@ -484,14 +545,18 @@ s32 run_room_item_take_request(UiScreen *scr, Choice *c) {
         }
         break;
     case 3:
-        if (move_bounded_byte_cursor(scr, &gUiScreen->cursor, gUiScreen->itemCursor[gUiScreen->sel]) == 1) {
+        /* Step 3: the player's own bag. Move the cursor up to the last slot of the bag, with the cursor sound when
+           it moved, and put the cursor picture there. */
+        if (move_bounded_byte_cursor(menu, &gUiScreen->cursor, gUiScreen->itemCursor[gUiScreen->sel]) == 1) {
             request_bank_zero_sound_event_two();
         }
         /* match: the original reads the player number before the cursor; the inline makes the call load it first. */
         place_inventory_cursor(gUiScreen->cursor, &gUiScreen->cursor, gUiScreen->sel, 0, 0);
         gItemRequestRow[0] = gUiScreen->cursor;
         gItemCursor[0] = gUiScreen->cursor;
-        if (D_00723EA0[0] & 0x20) {
+        /* Confirm: take the item into that slot (update_item_prompt, mode 1), close the request, and send the
+           other players the change to this character's items if there is one to send. */
+        if (D_00723EA0[0] & CTRL_CONFIRM) {
             update_item_prompt(o, 1);
             gUiScreen->unk310D = 0;
             if (o->itemEvents != 0) {
@@ -500,19 +565,22 @@ s32 run_room_item_take_request(UiScreen *scr, Choice *c) {
             }
             return 0;
         }
-        if (D_00723EA0[0] & 0x10) {
+        /* Cancel: send kind 2 ("I no longer want it") and end the choice. */
+        if (D_00723EA0[0] & CTRL_MENU_CANCEL) {
             clear_answer_and_send_item_message(o, 2, o->pickUpItem);
             gUiScreen->unk310D = 0;
             return 0;
         }
         break;
     }
+    /* Still going: call again next frame. */
     return 1;
 }
 
 /* Returns the next player in the menu's player list (forward when button bit 3 is held, else backward, skipping
    empty entries) after the selected one, or -1 when there is none.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 find_next_listed_player(u16 buttons) {
     u8 *selp;
     s32 me;
@@ -555,7 +623,8 @@ s32 find_next_listed_player(u16 buttons) {
 /* When byte 0 of the menu state is 0: picks the record at 0x1CA0 of the menu state (or gItemCellA when the local
    player's byte 0x54F is not 9), and if its first byte is set draws it with the shared render states and packet
    helpers.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_item_screen_item_model(void) {
     u8 buf[592];
     UiScreen *ui = gUiScreen;
@@ -568,15 +637,15 @@ void draw_item_screen_item_model(void) {
             sel = gItemCellA[0];
         }
         if (sel[0] != 0) {
-            flSetRenderState(0x6C, (void *)1);
+            flSetRenderState(RS_ZWRITE, 1);
             Sprite2D_FillScreenRect(0, 0);
             Camera_SetFixedView();
-            flSetRenderState(0x63, 0);
-            flSetRenderState(0x67, (void *)-1);
-            flSetRenderState(0xE, (void *)-1);
-            flSetRenderState(0x5A, D_006FFD00);
-            flSetRenderState(0x5B, D_006FFD68);
-            flSetRenderState(0x5C, D_006FFDD0);
+            flSetRenderState(RS_TEX_FILTER, 0);
+            flSetRenderState(RS_COLOR2, -1);
+            flSetRenderState(RS_COLOR, -1);
+            flSetRenderState(RS_LIGHT(0), (u32)D_006FFD00);
+            flSetRenderState(RS_LIGHT(1), (u32)D_006FFD68);
+            flSetRenderState(RS_LIGHT(2), (u32)D_006FFDD0);
             setup_item_preview_model(buf, sel, sel[0x4D] != 0, 0);
             RoomItem_Draw(buf);
             Camera_SendToRenderer();

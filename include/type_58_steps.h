@@ -18,7 +18,7 @@ void Enemy58_InitShown(Thing *t);
 void Enemy_HideAndZeroHealth(Thing *t);
 
 /* Intact behavior by variant. */
-void actor_6d75d0_variant_callback_original(Thing *t);
+void Enemy58_DoNothing(Thing *t);
 void Enemy58_ShowIntactModel(Thing *t);
 
 /* Hit response by variant. */
@@ -27,7 +27,7 @@ void Enemy58_TakeHit(Thing *t);
 /* Destruction. */
 void Enemy58_DestroyStep(Thing *t);
 void Enemy58_BreakWithLight(Thing *t);
-void Enemy58_BreakWithLightB(Thing *t);
+void Enemy58_BreakWithLightAndVanish(Thing *t);
 
 /* Recovery. */
 void Enemy58_RestoreStep(Thing *t);

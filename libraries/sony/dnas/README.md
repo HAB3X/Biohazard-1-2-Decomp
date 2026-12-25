@@ -16,7 +16,7 @@ Built into NETDNAS.BIN, the disc check installer (File 2). A file whose name end
 
 | File | Game | Functions |
 |---|---|---|
-| [dnas2.c](dnas2.c) | Both games | `func_006C0080`, `func_006C0130`, `_sce_dnas2_symbol15`, `_sce_dnas2_symbol20`, `_sce_dnas2_symbol19` and 11 more |
+| [dnas2.c](dnas2.c) | Both games | `DnasErrSub`, `dnas2_EndRequest`, `dnas2_EndCancelledRequest`, `_sce_dnas2_symbol15`, `_sce_dnas2_symbol20` and 12 more |
 | [dnas2_api.c](dnas2_api.c) | Both games | `sceDNAS2AuthInstall`, `sceDNAS2AuthDataDownload`, `sceDNAS2AuthDataDownload2`, `func_006C1F38`, `sceDNAS2Shutdown` and 7 more |
 | [dnas_extra_tables_f1.c](dnas_extra_tables_f1.c) | File 1 only |  |
 | [dnas_extra_tables_f2.c](dnas_extra_tables_f2.c) | File 2 only |  |
@@ -25,7 +25,7 @@ Built into NETDNAS.BIN, the disc check installer (File 2). A file whose name end
 | [dnas_rsa_tables_f2.c](dnas_rsa_tables_f2.c) | File 2 only |  |
 | [dnasmsg.c](dnasmsg.c) | Both games | `func_006C5388`, `func_006C54D8`, `func_006C5530`, `func_006C55C0` |
 | [dnasmsg_parse.c](dnasmsg_parse.c) | Both games | `func_006C6D80`, `func_006C6E50`, `func_006C53E8` |
-| [dnasnet.c](dnasnet.c) | Both games | `func_006CA308`, `func_006CA340`, `func_006CA3B8`, `func_006CA3F8`, `func_006CB408` and 4 more |
+| [dnasnet.c](dnasnet.c) | Both games | `dnasnet_TimeoutAlarm`, `dnasnet_StartTimeout`, `dnasnet_StopTimeout`, `dnasnet_CreateSema`, `dnasnet_RecvAllSsl` and 4 more |
 | [donor_netdnas_f2.c](donor_netdnas_f2.c) | File 2 only | `func_006B4CB8`, `func_006B4CD8` |
 
 Made by `tools/signs.py`.

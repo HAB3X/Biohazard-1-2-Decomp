@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    MD5: one-shot MD5, into md or a static buffer.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7608.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 extern unsigned char D_00720710[16];
 
@@ -28,6 +29,9 @@ extern void MD5_Update(MD5_CTX *c, unsigned char *data, unsigned int len);
 
 extern void MD5_Final(unsigned char *md, MD5_CTX *c);
 
+/* Works out the MD5 fingerprint of a block of data in one call. Out: where the 16 bytes were put.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB7608.c func_00BB7608
 unsigned char *MD5(unsigned char *d, unsigned int n, unsigned char *md) {
     MD5_CTX c;

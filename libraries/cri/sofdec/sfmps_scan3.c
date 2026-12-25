@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmps_scan3.c */
 /* CRI Sofdec stream splitter: handing on video and audio packets.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmps.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
@@ -15,11 +16,15 @@ enum {
 int sfmps_AutoVchPlay(SfdPly *hn, int dflt);
 int sfmps_CopyDstBuft(SfdPly *hn, int ch, unsigned char *data, int len, int pts);
 
-/* Sends the packets of one stream id (0xBC to 0xFF) to a stream joint of the caller's, and calls cb for each packet
-   that went in.
+/* Sends the packets of one track of a movie file (track numbers 0xBC to 0xFF, 68 numbers) to a pipe of the caller's
+   (CRI's data holder, see libraries/README.md), bypassing the usual stages, and has a function called for each packet
+   delivered. Numbers outside that range are ignored. Out: 0, or CRI's error 0xFF000171 for an invalid decoder record.
+   The movie library calls it for its add-on sound-track player (MWSFD_SetElementOutSjd).
+   Name: CRI's, from Monster Hunter's symbol list (Digimon World 4's decomp, from another build, calls the same bytes
+   SFD_SetStmObject).
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sfmps.c SFD_SetStmObject
+// src: DW4 src/cri/sfmps.c SFD_SetStmObject (the same bytes as this function, under the donor's name)
 int SFD_SetElementOutSj(SfdPly *hn, int id, void *object, int (*cb)(void *obj, int arg), void *cbObj) {
     SfdMpsPrm *prm;
 
@@ -35,8 +40,14 @@ int SFD_SetElementOutSj(SfdPly *hn, int id, void *object, int (*cb)(void *obj, i
     return 0;
 }
 
-/* Hands one video packet to the video buffer, when it belongs to the chosen video stream (condition 29, or the one
-   sfmps_AutoVchPlay picks). A change of stream waits for a sequence or group header.
+/* Takes in one packet of picture data. It is passed to the picture decoder's input area only if it belongs to the
+   picture track being played: the one the game chose, else the one sfmps_AutoVchPlay picks. Setting 29 is a track the
+   game asks to switch to (-1: none). The switch is made when a packet of the first track comes in (or, with setting 55
+   on, when the track number drops below the last one seen), and only at a mark where a picture sequence begins: the 4
+   bytes 0, 0, 1 and then 0xB3 (sequence start) or 0xB8 (group of pictures start). Out: 1 when dealt with (also when
+   ignored), 0 when there was no room yet.
+   Runs while a movie plays, for each picture packet (through the splitter's table of packet kinds).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_CopyVideo
@@ -58,6 +69,7 @@ int sfmps_CopyVideo(SfdPly *hn, int stm, unsigned char *data, int len, int pts) 
     if (prm->firstVid == -1) {
         prm->firstVid = stm;
     }
+    /* Step 1. A switch of track the game asked for (setting 29), made only where a picture sequence begins. */
     sel = SFSET_GetCond(hn, 29);
     if (sel != -1) {
         if (SFSET_GetCond(hn, 55) != 0 ? stm < prm->lastVid : stm == prm->firstVid) {
@@ -71,10 +83,14 @@ int sfmps_CopyVideo(SfdPly *hn, int stm, unsigned char *data, int len, int pts) 
     if (prm->videoCh != stm) {
         return 1;
     }
+    /* Step 2. Not the track being played: drop it. Else put it in the movie chip's input ring first (when Sony's
+       decoder is in use). */
     len = SFMPVP_Put(hn, data, len);
     if (len <= 0) {
         return 0;
     }
+    /* Step 3. Put it in the picture input area. With no room, take it back from the decoder's feed; else look in it
+       for the start of a picture. */
     ret = sfmps_CopyDstBuft(hn, mps->bufOut[SFMPS_OUT_VIDEO], data, len, pts);
     if (ret != 1) {
         SFMPVP_Unput(hn, len);
@@ -84,8 +100,13 @@ int sfmps_CopyVideo(SfdPly *hn, int stm, unsigned char *data, int len, int pts) 
     return ret;
 }
 
-/* Hands one audio packet to the audio buffer, with its time stamp counted from the first, when it belongs to the
-   chosen audio stream (condition 30, or the first one seen).
+/* Takes in one packet of sound data. It is passed to the sound's input area only if it belongs to the sound track being
+   played: the one the game chose, or the first one met. Setting 30 is a track the game asks to switch to (-1: none),
+   made when a packet of the first track comes in (or, with setting 55 on, when the track number drops below the last
+   one seen). Its time stamp is counted from the earliest one seen. Out: 1 when dealt with (also when ignored), 0 when
+   there was no room yet.
+   Runs while a movie plays, for each sound packet (through the splitter's table of packet kinds).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_CopyAudio

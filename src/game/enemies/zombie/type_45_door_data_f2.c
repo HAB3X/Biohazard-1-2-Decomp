@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > enemies > zombie > type_45_door_data_f2.c */
-/* Type 45 uses these local offsets when moving to the door and attacking. */
+/* Type 45 uses these local offsets when moving to the door and attacking.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 
 f32 D_0071CD40[3] = { 0.0f, 0.0f, -40.0f };

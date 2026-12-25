@@ -1,8 +1,13 @@
 /* FILE 1 ONLY | menus > inventory map and files > item_screen_icons_f1.c */
-/* File 1's item screen: the item and file icon buffers, the icons, counts and action buttons, the item combine and
-   the page cycle, and draw_inventory_screen, which draws it all. */
+/* File 1's item screen (the screen the player opens to see, use and combine their items): the picture buffers of the
+   map and file screens, the item icons, the counts beside them and the buttons of what can be done with an item, the
+   item combine, the page cycle, and draw_inventory_screen, which draws it all each frame. An icon is a small picture of
+   an item; the atlas is the one big picture all icons are cut from.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
+#include "capcom/render_state.h"
 #include "map_view.h"
 #include "object.h"
 #include "ver.h"
@@ -19,42 +24,15 @@
 #include "menus_decls.h"
 #include "shared_decls.h"
 #include "menus_inventory_map_and_files_types.h"
+#include "map_state.h"
 #include "enemy_ai.h"
 #include "game_player_decls.h"
 #include "menus_collection_f1_decls.h"
 #include "game_items_inventory_decls.h"
 #include "enums/character.h"
 
-/* The file icon upload buffer; it sits in the same object, 0xA0 bytes on. */
-typedef struct {
-    u8 pad0[0xA0];
-    u32 clutCount;          /* 0xA0: how many 256-colour tables */
-    s32 start;              /* 0xA4: where the buffer begins */
-    u8 *clut;               /* 0xA8: the tables, 4 bytes per colour (alpha last) */
-    u8 *packets[2];         /* 0xAC: the two upload packet lists */
-    u8 *packetEnd[2];       /* 0xB4: where each list ends */
-    s32 unkBC;
-    s32 unkC0;
-    s32 clutBase;           /* 0xC4 */
-    s32 unkC8;
-    s32 used;               /* 0xCC: bytes of the buffer in use */
-    s32 unkD0;
-} FileIconBuf;
-
-extern ItemIconBuf gMapScreen;
-extern s32 D_00720AA4[];
-extern s32 D_00720AAC[];
-extern s32 D_00720AB0[];
-extern s32 D_00720AB4[];
+extern MapState gMapScreen;
 extern s32 gImagePacketBase[];
-extern s32 D_00720ABC[];
-extern s32 D_00720AE4[];
-extern s32 D_00720B34[];
-extern s32 D_00720B38[];
-extern s32 D_00720B3C[];
-extern s32 D_00720B40[];
-extern s32 D_00720B44[];
-extern s32 D_00720B48[];
 
 /* match: the callee reads only its first two arguments; passing the packet start as a third one puts it in a2, as the
    original has it, and makes the `addiu a1,a2,0x50` come early. */
@@ -62,26 +40,12 @@ u32 *append_item_icon_clut_upload_reference(u8 *o, u32 *p, u8 *start);
 u32 *append_file_clut_upload_reference(u8 *o, u32 *p, u8 *start);
 
 
-/* A map's entry. Left and top are -1, with unk4C, for a map that is not placed in the world. */
-typedef struct {
-    u8 pad0[0x48];
-    s16 size;               /* 0x48 */
-    s16 left;               /* 0x4A */
-    s16 unk4C;
-    s16 top;                /* 0x4E */
-    u8 pad50[0x5C - 0x50];
-} MapDef;
 
-typedef struct {
-    u8 pad0[0x78];
-    MapDef *defs;           /* 0x78 */
-} ItemScreenIconsMapData;
 
 /* The sub-page numbers of the item screen: current and previous. */
 
 
 /* One entry of the icon atlas table (8 bytes): the picture's size is at +6 and +7. */
-extern SubpageView gMenu;
 extern u8 D_00723FA0[];
 extern u8 D_00720BE5[];
 extern u8 D_00720790[];
@@ -137,29 +101,31 @@ void draw_text_at_cursor(u8 *text);
 /* Lays out the map screen's picture upload buffer from `base`: two GS packet lists (one per display buffer) that upload
    the picture's colour tables, whose alpha is halved first in video mode 2; returns the first free address, aligned to
    64 bytes. `clutBase` is the GS address the colour tables go to.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 setup_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clutBase) {
     s32 n;
     u8 *alpha;
     u8 a;
     s32 aligned;
     s32 listSize;
-    ItemIconBuf *buf = &gMapScreen;
+    MapState *buf = &gMapScreen;
     u8 *slot;
     u8 *end;
     s32 i;
 
     gImagePacketBase[0] = base;
-    D_00720AA4[0] = 0x30;
-    D_00720AAC[0] = 0x75;
-    D_00720AB0[0] = 0x900;
-    D_00720AB4[0] = 2;
-    D_00720AE4[0] = 0x28;
-    aligned = (base + D_00720AB0[0] * D_00720AAC[0] + 0x3F) & ~0x3F;
-    D_00720ABC[0] = aligned;
-    end = (u8 *)((aligned + (D_00720AB4[0] << 10) + 0x3F) & ~0x3F);
+    gMapScreen.width = 0x30;
+    gMapScreen.rows = 0x75;
+    gMapScreen.stride = 0x900;
+    gMapScreen.nclut = 2;
+    gMapScreen.unk44 = 0x28;
+    aligned = (base + gMapScreen.stride * gMapScreen.rows + 0x3F) & ~0x3F;
+    gMapScreen.clut = (u8 *)aligned;
+    end = (u8 *)((aligned + (gMapScreen.nclut << 10) + 0x3F) & ~0x3F);
     if (D_0048C00C[0] == 0) {
-        for (alpha = buf->clut, alpha += 3, n = 0; n < (s32)(buf->clutCount << 8); n++, alpha += 4) {
+        for (alpha = buf->clut, alpha += 3, n = 0; n < (s32)(buf->nclut << 8); n++, alpha += 4) {
             a = *alpha;
             if (a != 0) {
                 if (a == 0xFF) {
@@ -173,9 +139,9 @@ s32 setup_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clutBase)
             }
         }
     }
-    listSize = (buf->clutCount * 0x90 + 0x9F + buf->unk44 * 0x120) & ~0x3F;
-    buf->clutBase = clutBase;
-    buf->unk3C = clutBase + 0x20;
+    listSize = (buf->nclut * 0x90 + 0x9F + buf->unk44 * 0x120) & ~0x3F;
+    buf->tbp = clutBase;
+    buf->tbp2 = clutBase + 0x20;
     for (i = 0; i < 2; i++) {
         u8 *list = end;
 
@@ -196,42 +162,44 @@ s32 setup_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clutBase)
         *(s64 *)(list + 0x48) = 8;
         *(s32 *)(slot + 0x28) = (s32)append_item_icon_clut_upload_reference((u8 *)buf, (u32 *)(list + 0x50), list);
     }
-    buf->unk30 = 0;
-    buf->unk34 = (s32)buf->packetEnd[0];
-    buf->used = (s32)end - buf->start;
-    buf->unk50 = buf->unk4;
-    buf->unk58 = 0;
-    buf->unk5C = 0;
-    buf->unk60 = -2;
-    buf->unk64 = 0;
-    buf->unk68 = 0x80808080;
+    buf->side = 0;
+    buf->cursor = buf->pktEnd[0];
+    buf->used = (s32)end - (s32)buf->pixels;
+    buf->spriteW = buf->width;
+    buf->spriteX = 0;
+    buf->spriteY = 0;
+    buf->spriteZ = -2;
+    buf->palette = 0;
+    buf->rgba = 0x80808080;
     return (s32)end;
 }
 
 /* The same for the file screen's picture: its sizes, the halved palette alpha and the two packet lists; returns the
    first free address after the buffer, aligned to 64 bytes.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clutBase) {
     s32 n;
     u8 *alpha;
     u8 a;
     s32 aligned;
     s32 listSize;
-    FileIconBuf *buf = (FileIconBuf *)&gMapScreen;
+    MapState *buf = &gMapScreen;
     u8 *slot;
     u8 *end;
     s32 i;
 
-    D_00720B44[0] = base;
-    D_00720B34[0] = 0x80;
-    D_00720B38[0] = 7;
-    D_00720B3C[0] = 0x4000;
-    D_00720B40[0] = 7;
-    aligned = (base + D_00720B3C[0] * D_00720B38[0] + 0x3F) & ~0x3F;
-    D_00720B48[0] = aligned;
-    end = (u8 *)((aligned + (D_00720B40[0] << 10) + 0x3F) & ~0x3F);
+    gMapScreen.filePixels = (u8 *)base;
+    gMapScreen.fileHeight = 0x80;
+    gMapScreen.fileRows = 7;
+    gMapScreen.fileStride = 0x4000;
+    gMapScreen.fileNclut = 7;
+    aligned = (base + gMapScreen.fileStride * gMapScreen.fileRows + 0x3F) & ~0x3F;
+    gMapScreen.fileClut = (u8 *)aligned;
+    end = (u8 *)((aligned + (gMapScreen.fileNclut << 10) + 0x3F) & ~0x3F);
     if (D_0048C00C[0] == 0) {
-        for (alpha = buf->clut, alpha += 3, n = 0; n < (s32)(buf->clutCount << 8); n++, alpha += 4) {
+        for (alpha = buf->fileClut, alpha += 3, n = 0; n < (s32)(buf->fileNclut << 8); n++, alpha += 4) {
             a = *alpha;
             if (a != 0) {
                 if (a == 0xFF) {
@@ -245,9 +213,9 @@ s32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clut
             }
         }
     }
-    listSize = (buf->clutCount * 0x90 + 0x1BF) & ~0x3F;
-    buf->clutBase = clutBase;
-    buf->unkC8 = clutBase + 0x40;
+    listSize = (buf->fileNclut * 0x90 + 0x1BF) & ~0x3F;
+    buf->fileTbp = clutBase;
+    buf->fileTbp2 = clutBase + 0x40;
     for (i = 0; i < 2; i++) {
         u8 *list = end;
 
@@ -268,29 +236,31 @@ s32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clut
         *(s64 *)(list + 0x48) = 8;
         *(s32 *)(slot + 0xB4) = (s32)append_file_clut_upload_reference((u8 *)buf, (u32 *)(list + 0x50), list);
     }
-    buf->unkD0 = 0;
-    buf->unkBC = 0;
-    buf->unkC0 = (s32)buf->packetEnd[0];
-    buf->used = (s32)end - buf->start;
+    buf->fileReady = 0;
+    buf->fileSide = 0;
+    buf->fileCursor = (u32 *)buf->filePktEnd[0];
+    buf->fileUsed = (s32)end - (s32)buf->filePixels;
     return (s32)end;
 }
 
 /* Puts player's place on the view's map in out (x, y); 0 when no map is loaded or the map is not placed.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 MapView_ProjectPlayer(MapView *view, s32 player, f32 *out) {
-    ItemScreenIconsMapData *map = (ItemScreenIconsMapData *)&gMapScreen;
-    MapDef *def;
+    MapState *map = &gMapScreen;
+    MapFloor *def;
     s16 left;
 
     /* match: this test reads through the global, the rest through map */
-    if (((ItemScreenIconsMapData *)&gMapScreen)->defs == NULL) {
+    if (gMapScreen.floors == NULL) {
         return 0;
     }
-    def = map->defs;
+    def = map->floors;
     def += view->floor;
     view->zoom = def->size;
     left = def->left;
-    if (left == -1 && def->unk4C == -1 && def->top == -1) {
+    if (left == -1 && def->height == -1 && def->top == -1) {
         return 0;
     }
     out[0] = view->floorScale * (view->zoom * ((gPlayers[player].pos[0] - left) / 100.0f));
@@ -301,39 +271,43 @@ s32 MapView_ProjectPlayer(MapView *view, s32 player, f32 *out) {
 /* Steps the current sub-page forward (input 1) or back (input 2) with wrap-around over 0..2: remembers the old page,
    resets the state of the page it leaves, plays sound 2 of bank 0 and clears the view's unk33C0. Input 0 only clears
    unk33C0.
-   File 1 only. */
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void cycle_ui_subpage(void) {
-    SubpageView *v = &gMenu;
+    Menu *v = &gMenu;
 
     switch (D_00723FA0[0]) {
     case 0:
         break;
     case 1:
-        v->prev = v->cur;
-        if (v->cur == 2) {
-            v->cur = 0;
+        v->lastPage = v->page;
+        if (v->page == 2) {
+            v->page = 0;
         } else {
-            v->cur++;
+            v->page++;
         }
         reset_ui_state_for_previous_subpage();
         request_bank_zero_sound_event_two();
         break;
     case 2:
-        v->prev = v->cur;
-        if (v->cur == 0) {
-            v->cur = 2;
+        v->lastPage = v->page;
+        if (v->page == 0) {
+            v->page = 2;
         } else {
-            v->cur--;
+            v->page--;
         }
         reset_ui_state_for_previous_subpage();
         request_bank_zero_sound_event_two();
         break;
     }
-    v->unk33C0 = 0;
+    v->changePage = 0;
 }
 
 /* Shows the "obtained <item>" line, centred, when the item went to the local player.
-   File 1 only. */
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void show_local_player_obtained_item_text(s32 item, u8 slot) {
     s32 name;
     s32 x;
@@ -355,7 +329,9 @@ void show_local_player_obtained_item_text(s32 item, u8 slot) {
 
 /* Draws one icon of the item atlas (five icons per row, 0x30 pixels each) from the icon id, n cells
    wide, at (x, y); mode 1 draws it fully opaque white, any other value half-transparent.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_item_atlas_icon(u32 id, s32 b, s32 n, s32 x, s32 y, s32 mode) {
     Sprite2D s;
     s32 tex;
@@ -363,7 +339,7 @@ void draw_item_atlas_icon(u32 id, s32 b, s32 n, s32 x, s32 y, s32 mode) {
     tex = rescache_lookup_current(0x2604);
     if (tex != 0) {
         flReloadTexture(1, &tex);
-        flSetRenderState(4, tex);
+        flSetRenderState(RS_TEXTURE, tex);
         if (mode == 1) {
             s.color = -1;
         } else {
@@ -384,7 +360,9 @@ void draw_item_atlas_icon(u32 id, s32 b, s32 n, s32 x, s32 y, s32 mode) {
 /* For an entry in use whose record (the pointer at 0x94) names an icon (its byte 1 is not 0xFF): draws that icon with
    append_consecutive_item_icon_uploads, or with draw_item_atlas_icon when the entry's byte 0x4D is
    set. The sixth parameter is passed on unchanged.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_item_icon_entry(s32 unused, s32 x, s32 y, u8 *e, s32 unused2, s32 mode) {
     u8 *d;
     s32 id;
@@ -411,7 +389,9 @@ void draw_item_icon_entry(s32 unused, s32 x, s32 y, u8 *e, s32 unused2, s32 mode
 /* Draws a row of digit sprites from a zero-terminated string of digit codes, skipping leading
    zeros; an all-zero string still draws one zero. D_006FEDC0 and D_006FEDC2 hold the row's x and y
    per index.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_item_count_digits(s32 idx, s8 *digits) {
     UiSprite s;
     s32 started;
@@ -442,7 +422,9 @@ void draw_item_count_digits(s32 idx, s8 *digits) {
 
 /* Draws, for the local player, the item count next to each of its listed slots (and the extra storage slot),
    marking the slot of the item in hand. With the selection mode on it draws the grouped counts instead.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_item_counts(s32 player) {
     InvCell *c;
     s32 i;
@@ -516,7 +498,9 @@ void draw_item_counts(s32 player) {
 
 /* Draws the item action popup: a background and a label for each action of the open menu, and a highlight behind the
    chosen one.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_item_action_buttons(void) {
     UiSprite row;
     UiSprite highlight;
@@ -569,8 +553,11 @@ void draw_item_action_buttons(void) {
     }
 }
 
-/* Draws the whole inventory screen (backdrop pieces, the player tabs and every list) when a player is selected.
-   File 1 only. */
+/* Draws the whole item screen when a player is picked: the backdrop pieces, the player tabs, each player's list, the
+   action buttons, the icons, the counts, the message line, the virus meter and the turning item model.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_inventory_screen(void) {
     UiSprite s;
     s32 i;
@@ -586,6 +573,7 @@ void draw_inventory_screen(void) {
         i = 0;
         pw = &s.w;
         ph = &s.h;
+        /* The backdrop: pieces 3 and 4 show the player's own colours. */
         for (; i < 5; i++) {
             s = *p++;
             if (i == 3 || i == 4) {
@@ -607,11 +595,13 @@ void draw_inventory_screen(void) {
         s.x = D_0023B208;
         draw_ui_sprites(&s, 1, -1);
         draw_ui_sprites(D_006FEDE0, 1, -1);
+        /* Each player's item list. */
         for (i = 0; i < 4; i++) {
             if (gUiScreen->players[i] != 0xFF) {
                 func_006B5B60(gUiScreen->players[i], i);
             }
         }
+        /* Then the buttons, icons, counts, message, virus meter and item model. */
         draw_item_action_buttons();
         send_item_icon_packets();
         draw_item_counts(gGamePlayerNo[0]);
@@ -626,7 +616,9 @@ void draw_inventory_screen(void) {
 
 /* Like open_file_by_number, but it counts only the entries whose byte-bank flag is set (the feature 0x5B query always
    returns 0 here, so that branch is the one that runs): selects the n-th such entry.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void open_found_file(s32 n) {
     s32 i;
     s32 *p;
@@ -672,7 +664,9 @@ void open_found_file(s32 n) {
 
 /* Selects entry n of the bank at D_0023BFB4 (each entry holds the offset of the next) and hands its
    text range to decode_message_text_range; returns 0 when no bank is loaded.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 open_file_by_number(s32 n) {
     s32 *p;
     s32 i;

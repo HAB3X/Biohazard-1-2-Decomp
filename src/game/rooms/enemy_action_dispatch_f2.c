@@ -3,26 +3,31 @@
 
    - run_enemy_action_handler runs the handler that the enemy's current action names (the table gEnemyActionHandlers)
      and passes the event on to the other players;
-   - tick_enemy_wait_step is the step of an enemy that waits: it counts the wait down and ticks the animation. */
+   - tick_enemy_wait_step is the step of an enemy that waits: it counts the wait down and ticks the animation.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "actor_steps_f2.h"
 
 /* Runs the handler for an enemy's action and passes its event on; an enemy that has been hit goes to action 2 first
    when this machine owns the room.
-   File 2 only. */
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void run_enemy_action_handler(Thing *t) {
     t->moveFlags = 0x17;
     t->noHitTimer = 0;
     t->tellOthers = 0;
-    t->enemyFlags |= 0x201;
-    t->noFloor = 1;
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
+    t->noFloor = 1; /* it is not put on the floor */
     if (Enemy_IsRunByThisMachine(t) != 0 && t->hitPending != 0) {
         t->act[0] = 2;
         t->act[1] = 0;
         t->act[2] = 0xFF;
         t->act[3] = 0;
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = 0xFF; /* nothing can hit it */
     }
     gEnemyActionHandlers[t->act[0]](t);
     Enemy_SendChangedMessage(t, t->tellOthers);
@@ -30,14 +35,16 @@ void run_enemy_action_handler(Thing *t) {
 
 /* Counts down an enemy's wait step. When the wait runs out the enemy hands its control over (bit 0x800 of its enemy
    flags) or goes on to step 1 of its action; every call also ticks its animation at the speed of its speed row.
-   File 2 only. */
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void tick_enemy_wait_step(Thing *t) {
-    if (--FIELD(t, s16, 0xC) < 0) {
+    if (--t->timer0 < 0) {
         if (t->enemyFlags & 0x800) {
             Zombie_StartWander(t);
         } else {
             t->act[2] = 1;
         }
     }
-    Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
+    Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
 }

@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > x509 > x509_v3.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509_v3.c).
    Extension list size, extension accessors and the compare function of the extension method table.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/x509/x509_v3.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -79,6 +79,9 @@ int xem_cmp();
 
 #endif
 
+/* Counts the extras in a list of certificate extras; 0 for no list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_v3.c X509v3_get_ext_count
 int X509v3_get_ext_count(x)
 STACK *x;
@@ -89,6 +92,9 @@ STACK *x;
     return (sk_num(x));
 }
 
+/* Gives the name of a certificate extra.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_v3.c X509_EXTENSION_get_object
 ASN1_OBJECT *X509_EXTENSION_get_object(ex)
 X509_EXTENSION *ex;
@@ -99,6 +105,9 @@ X509_EXTENSION *ex;
     return (ex->object);
 }
 
+/* Gives the contents of a certificate extra.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_v3.c X509_EXTENSION_get_data
 ASN1_OCTET_STRING *X509_EXTENSION_get_data(ex)
 X509_EXTENSION *ex;
@@ -109,6 +118,9 @@ X509_EXTENSION *ex;
     return (ex->value);
 }
 
+/* Says whether a certificate extra is marked "must be understood".
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_v3.c X509_EXTENSION_get_critical
 int X509_EXTENSION_get_critical(ex)
 X509_EXTENSION *ex;
@@ -119,6 +131,9 @@ X509_EXTENSION *ex;
     return (ex->critical);
 }
 
+/* Compares two extra-handling records by number, for sorting.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_v3.c xem_cmp
 int xem_cmp(a, b)
 X509_EXTENSION_METHOD **a, **b;

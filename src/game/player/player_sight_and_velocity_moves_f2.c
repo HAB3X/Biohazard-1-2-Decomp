@@ -1,5 +1,10 @@
 /* FILE 2 ONLY | game > player > player_sight_and_velocity_moves_f2.c */
-/* GAME.BIN, File 2: sight tests and the moves of an actor with a velocity and an acceleration. */
+/* File 2's sight tests (is a wall between two actors?) and the steps that move a monster by a velocity and an
+   acceleration (the crow's take-off pieces). Distances are in game units; angles are 0x10000 to a full turn; frames
+   are 30 a second.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "ver.h"
 #include "actor_f2.h"
@@ -10,13 +15,17 @@
 #include "sight_and_velocity_moves_f2_decls.h"
 #include "enums/actor_type.h"
 s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
-void func_006F7500(ActorF2 *a, s32 motion, f32 start);
+void Enemy_SetMotion(Thing *t, s32 motion, f32 start);
 s8 Actor_AdvanceMotionTracks(ActorF2 *a, f32 speed);
 void Actor_SetTrackRestartMarks(ActorF2 *a);
 
-/* Returns whether the straight path from a point 20 units above the actor to the other actor is blocked on the first
-   collision grid.
-   File 2 only. */
+/* Answers whether a wall stands between two actors: 1 when the straight line from 20 game units above actor a's feet to
+   actor b's position is blocked on the room's first collision grid (Coll_IsBlockedOnGrid0, collision mask 0x20FFFF),
+   else 0. Used for sight tests; its callers are not in C yet. Players and others are tested the same way.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 Actor_IsLineBlocked(ActorF2 *a, ActorF2 *b) {
     Vec3 from;
     s32 hit;
@@ -31,9 +40,11 @@ s8 Actor_IsLineBlocked(ActorF2 *a, ActorF2 *b) {
     }
 }
 
-/* Returns whether the straight path from a point 20 units above the actor to the other actor is blocked on the first
-   collision grid.
-   File 2 only. */
+/* The same sight test as Actor_IsLineBlocked, a second copy in the program: 1 when the line from 20 game units above
+   actor a to actor b is blocked on the first collision grid, else 0. Its callers are not in C yet.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 func_00708A50(ActorF2 *a, ActorF2 *b) {
     Vec3 from;
     s32 hit;
@@ -48,44 +59,60 @@ s8 func_00708A50(ActorF2 *a, ActorF2 *b) {
     }
 }
 
-/* Moves the actor by its velocity (0xD18) and the velocity by its acceleration (0xCC); when the animation ends, turns
-   it half a circle and starts the next motion.
-   File 2 only. */
+/* Piece 5 of the crow's take-off step (step 0xE, func_006F4D40), once a frame: moves the crow by its velocity (unkD18)
+   and changes the velocity by its acceleration (unkCC), then checks the floor under it. When the animation ends, it
+   turns the crow half round (0x8000, half of a full turn of 0x10000), starts motion 7 (blending over 20 animation
+   frames) and puts it into action 1, step 8.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_StepKnockedBack(ActorF2 *a) {
     Vec3_Add(a->pos, a->pos, &a->unkD18);
     Vec3_Add(&a->unkD18, &a->unkD18, (f32 *)&a->unkCC);
     Actor_CheckSpecialFloor(a);
     if (Actor_AdvanceMotionTracks(a, 1.0f) == 1) {
-        a->rot[1] = a->rot[1] + 0x7FFF + 1; /* match: adding 0x8000 in one step takes 1 instruction more */
-        func_006F7500(a, 7, 20.0f);
-        Actor_SetTrackRestartMarks(a);
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: adding 0x8000 in one
+           step takes 1 instruction more. */
+        a->rot[1] = a->rot[1] + 0x7FFF + 1;
+        Enemy_SetMotion((Thing *)a, 7, 20.0f);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         Enemy_EnterActionStep(a, 1, 8);
     }
 }
 
-/* Moves the actor by its velocity (0xD18) and the velocity by its acceleration (0xCC) and tips it by its pitch step;
-   when the count at 0xE runs out it levels the actor, sets new vectors and starts motion 12.
-   File 2 only. */
+/* Piece 4 of the crow's take-off step (step 0xE, func_006F4D40), once a frame: plays the animation on, moves the crow
+   by its velocity and changes the velocity by its acceleration, checks the floor, and tips it forward by its pitch step
+   (unk98). When its timer runs out (timer1, counted in frames at 30 a second), it goes on to the next piece: levels the
+   crow, stops it, sets its acceleration on the up axis to the fixed amount D_2491B0 and starts motion 12.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_StepThrown(ActorF2 *a) {
-    Actor_AdvanceMotionTracks(a, 1.0f);
+    Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
     Vec3_Add(a->pos, a->pos, &a->unkD18);
     Vec3_Add(&a->unkD18, &a->unkD18, (f32 *)&a->unkCC);
     Actor_CheckSpecialFloor(a);
     a->rot[0] += a->unk98;
     if (--a->timer1 <= 0) {
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->rot[0] = 0;
         Vec3_Set((f32 *)&a->unkCC, 0.0f, D_2491B0, 0.0f);
         Vec3_Set(&a->unkD18, 0.0f, 0.0f, 0.0f);
-        func_006F7500(a, 12, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Enemy_SetMotion((Thing *)a, 12, 0.0f);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
     }
 }
 
-/* Sends the actor to func_0070D990 when gNavNodeCount is not above 0 or it is within 500 units of the fixed point;
-   otherwise
-   starts step 4 when the point is within a quarter turn ahead of its heading, else step 5.
-   File 2 only. */
+/* Picks how a monster heads for the fixed point D_00750850: when the room has no way points (gNavNodeCount) or the
+   monster is already within 500 game units of the point, it runs func_0070D990 instead; otherwise it starts step 4 of
+   action 1 when the point lies within a quarter turn (0x4000) either side of its heading, else step 5. Its callers are
+   not in C yet.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_ChooseApproachStep(ActorF2 *a) {
     s16 diff;
 

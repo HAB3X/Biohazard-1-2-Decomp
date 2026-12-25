@@ -2,7 +2,7 @@
 /* SINGLE.BIN: initialized offline scenario UI and AI data tables. */
 #include "common.h"
 
-u32 D_007EE7F0[4] = {
+u32 gResultsColours[4] = {
     0x80FFFFFFU, 0x80FFCAB3U, 0x8000FF1EU, 0x80444444U,
 };
 

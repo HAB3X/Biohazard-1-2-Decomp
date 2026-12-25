@@ -2,6 +2,10 @@
 /* BOTH GAMES | libraries > cri > adx > adxenc.c */
 /* CRI ADX encoder (ADXSJE): ending the library, taking an encoder and the server.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a channel is one track of a sound,
+   such as the left or the right; a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes:
+   free room (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxdcd.h"
 #include "cri/adxenc.h"
@@ -69,7 +73,12 @@ AdxEnc adxsje_obj[8] = {0};
 int ADXKEY_Finish(void);
 PredictFilt *pflt_create(int nsmpl);
 
-/* Ends the key part and clears the 8 encoders.
+/* Shuts the sound packers down: the key part, and all 8 packer records. (A packer turns plain sound into ADX; the
+   game itself has no use for it.)
+   ADXT_InsertHdrSfa calls it when it has written a movie sound track's header; that is the packer's only use in the
+   game.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in adxenc_f2.c.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_Finish
@@ -78,8 +87,11 @@ void ADXSJE_Finish(void) {
     memset(adxsje_obj, 0, sizeof(adxsje_obj));
 }
 
-/* Takes a free encoder for nch input streams and one output stream, with the defaults: 4-bit ADX at 44100 Hz in 18-byte
-   blocks, a cutoff of 500 and no loop. 0 when all 8 are taken.
+/* Makes a sound packer with the usual settings: 4-bit ADX at 44,100 values a second in 18-byte blocks. In: `nch`,
+   the channels; `in`, the pipes the plain sound comes from; `out`, the pipe the ADX goes to. Out: the packer, or 0
+   when all 8 are in use.
+   ADXT_InsertHdrSfa makes one to write a movie sound track's header.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_Create
@@ -138,7 +150,10 @@ AdxEnc *ADXSJE_Create(int nch, SfdSj **in, SfdSj *out) {
     return e;
 }
 
-/* One server step of every encoder in use.
+/* Does one round of work for every sound packer in use.
+   ADXT_InsertHdrSfa runs it until the header is written.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in adxenc_f2.c.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_ExecServer

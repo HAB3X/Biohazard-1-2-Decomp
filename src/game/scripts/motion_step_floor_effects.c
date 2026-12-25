@@ -5,10 +5,13 @@
 
 #include "motion_step_floor_effects_decls.h"
 
-/* Motion step (act[2] 0xFF, 0 to 3): starts motion 5 or 0x17 by the motion now playing, and at frame 110 of 0x17
-   puts effect 0x81 on the floor under two bones of its model; then hands over to Enemy_RecoverFromHit unless feature
-   0x27 is off. Alongside (act[3]), motion D_0070958E swaps its shadow from frame 104 to frame 284.
-   Both games. */
+/* Motion step (act[2] 0xFF, 0 to 3): starts motion 5 or 0x17 by the motion now playing, and at frame 110 of 0x17 puts
+   effect 0x81 on the floor under two bones of its model; then hands over to Enemy_RecoverFromHit unless feature 0x27 is
+   off. Alongside (act[3]), motion D_0070958E swaps its shadow from frame 104 to frame 284. Runs every frame while the
+   enemy is in this action; you see dust rise under its feet.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Scr_MotionStepSpawningFloorEffects(Thing *t) {
     Mat44 m;
     f32 *bone;
@@ -37,14 +40,14 @@ void Scr_MotionStepSpawningFloorEffects(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Enemy_StartMotionForSet(t, 0x17, 0, 0.0f, 10.0f);
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 110.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             VER(t->unkD6D[0], ((LeapsView *)t)->landed) = 1;
             flmatInit(&m);
             bone = FIELD(t->model, f32 *, 0x8C4);

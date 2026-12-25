@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
    PK_CTX_free: runs the methods' destructor, frees the parameter list and the context if it was allocated.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBDD68.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BBFDA0 R_EITEMS_free
@@ -11,6 +12,9 @@
 #include "http/types_5.h"
 #include "http/key_object.h"
 
+/* Frees a public-key working record, letting its set of methods tidy up first.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBDD68.c func_00BBDD68
 void PK_CTX_free(KeyObject *key) {
     const KeyMethods *methods = key->methods;

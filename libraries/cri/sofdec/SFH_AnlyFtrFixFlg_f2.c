@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > sofdec > SFH_AnlyFtrFixFlg_f2.c */
 /* CRI Sofdec movies: the fix flag of one video stream in a movie header.
    From a matched decomp.me scratch (decomp.me/scratch/d4sgW).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define SFH_FTR_FIX_FLAG 0x1
 #define FALSE	(0)
@@ -61,7 +62,11 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Reads the fix flag of a video stream's feature data. 0 when the header has no such stream or no feature data.
+/* Reads the "fixed" mark of one picture track from a movie file's header: the lowest of the yes-or-no marks packed into
+   one byte of the track's details (what it marks as fixed is not known yet). Runs as a movie starts, when the movie
+   decoder reads the movie file's header (SFHDS_ProcessHdr). In: the header reader's record; the track's number; where
+   to put the answer. Out: 1 when read; 0 when the header has no such track or the track carries no such details.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME d4sgW.c SFH_AnlyFtrFixFlg

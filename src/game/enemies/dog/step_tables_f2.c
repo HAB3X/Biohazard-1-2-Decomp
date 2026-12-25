@@ -1,8 +1,15 @@
 /* FILE 2 ONLY | game > enemies > dog > step_tables_f2.c */
-/* The first table selects an action. The following tables select a step within that action. */
+/* The dog's step tables, File 2. Each frame the dog runs one function: gDogActions picks its action by act[0], and
+   that action's table picks the step by act[1]. dog_f2.c's file top says what each step does; func_ names are
+   steps not turned into C yet.
+
+   The names are worked out from what each holds.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "dog_steps.h"
 
-/* Actions. */
+/* The actions: 0 set-up, 1 moving, 2 attacking, 3 hurt, 4 down, 5 hidden. */
 EnemyStep gDogActions[6] = {
     Dog_StartF2,
     Dog_RunMoveActionF2,
@@ -12,8 +19,8 @@ EnemyStep gDogActions[6] = {
     (EnemyStep)Dog_RunHiddenActionF2,
 };
 
-/* Movement. */
-EnemyStep D_0071C590[9] = {
+/* Action 1, moving: its 9 steps. */
+EnemyStep gDogMoveSteps[9] = {
     Dog_SearchIdleStepF2,
     Dog_RoamStepF2,
     Dog_ReactToTargetStep,
@@ -25,8 +32,8 @@ EnemyStep D_0071C590[9] = {
     Dog_GlideToSentPose,
 };
 
-/* After a hit. */
-ActorDStep jtbl_0071C5D0[5] = {
+/* Action 3, hurt: its 5 steps. */
+ActorDStep gDogHurtStepsF2[5] = {
     Dog_FlinchF2,
     Dog_TurnBackToAttackerStepF2,
     (ActorDStep)Dog_RecoilStepF2,
@@ -34,14 +41,18 @@ ActorDStep jtbl_0071C5D0[5] = {
     Dog_StepBallisticRecoilF2,
 };
 
-/* Down. */
-ActorDStep jtbl_0071C5F0[6] = {
-    Dog_PlayHurtMotionF2, Dog_LieDownAndTwitchF2,          Dog_GetUpStepF2,
-    Dog_PlayFallMotion,   (ActorDStep)Dog_LieDownStepF2, Dog_FadeAwayStepF2,
+/* Action 4, down: its 6 steps. */
+ActorDStep gDogDownStepsF2[6] = {
+    Dog_PlayHurtMotionF2,
+    Dog_LieDownAndTwitchF2,
+    Dog_GetUpStepF2,
+    Dog_PlayFallMotion,
+    (ActorDStep)Dog_LieDownStepF2,
+    Dog_FadeAwayStepF2,
 };
 
-/* Hidden. */
-ActorDStep jtbl_0071C610[5] = {
+/* Action 5, hidden: its 5 steps. */
+ActorDStep gDogHiddenStepsF2[5] = {
     Dog_WaitForSignalStepF2,
     (ActorDStep)Dog_WakeUpStep,
     (ActorDStep)Dog_WaitOutDelayStep,

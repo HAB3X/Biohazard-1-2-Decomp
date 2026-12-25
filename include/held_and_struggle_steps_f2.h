@@ -58,7 +58,6 @@ s32 Char_CheckBackAway();
 s32 Char_CheckTurn();
 
 void Char_StepThrownDown(DrawObjFull *o);
-void Struggle_RunStepF2(DrawObjFull *o);
 s32 Char_CheckStruggleFree(DrawObjFull *o);
 s32 Char_CheckHeldByMany(DrawObjFull *o);
 s32 Char_AnswerHitByMotion(DrawObjFull *o);

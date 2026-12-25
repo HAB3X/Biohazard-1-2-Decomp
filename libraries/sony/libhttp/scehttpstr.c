@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpstr.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp).
    The HTTP library's string helpers: allocating copies and concatenation, case-blind comparison and decimal parsing.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <ctype.h>
 #include <stdarg.h>
@@ -14,17 +15,23 @@
 
 extern char _ctype_[];
 
-/* The PS2 library's upper case, through newlib's table (open-bn's Linux build uses glibc's).
-   match: as an inline function; a macro leaves the second conversion in a branch.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Gives the capital of a small letter; any other character comes back unchanged. Used for comparing texts without
+   regard to capitals.
+   It looks the character up in the C library's table of character kinds (_ctype_); _L marks a small letter, and
+   taking 0x20 (32) off turns a small letter into its capital ("a" is 97, "A" is 65).
+   match: (for programmers) written as an inline function: as a macro the code differs.
+   Name: worked out from what it does (open-bn's source reads glibc's __ctype_toupper table here).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static __inline__ int to_upper(int c) {
     return ((_ctype_ + 1)[c] & _L) ? c - 0x20 : c;
 }
 
-/* strdup with xmalloc; 0 for a NULL s.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Makes a copy of a text in newly got memory. Out: the copy (the caller frees it), or 0 when no text was given or
+   memory ran out.
+   Name: Sony's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrsave
 char *sceHTTPLibStrsave(const char *s) {
     char *buf;
@@ -40,9 +47,11 @@ char *sceHTTPLibStrsave(const char *s) {
     return buf;
 }
 
-/* Returns a copy of at most n bytes of s, NUL-terminated.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Makes a copy of the first `n` characters of a text (or all of it when it is shorter) in newly got memory, with an
+   end mark. Out: the copy, or 0 when no text was given or memory ran out.
+   Name: Sony's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrnsave
 char *sceHTTPLibStrnsave(const char *s, unsigned int n) {
     unsigned int len;
@@ -70,10 +79,12 @@ char *sceHTTPLibStrnsave(const char *s, unsigned int n) {
     return buf;
 }
 
-/* Appends s1 to s0, reallocating s0 (or copying s1 if s0 is NULL).
- * Returns s0 unchanged if s1 is NULL, empty or s0 itself, 0 on failure.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Adds one text onto the end of another, growing the first one's memory to fit. In: `s0`, the first text (0 to start
+   with a copy of the second); `s1`, the text to add. Out: the joined text, which may have moved; `s0` unchanged when
+   there is nothing to add; 0 when memory ran out.
+   Name: Sony's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrcatsave
 char *sceHTTPLibStrcatsave(char *s0, const char *s1) {
     if (s1 == 0 || *s1 == 0 || s1 == s0) {
@@ -100,10 +111,11 @@ char *sceHTTPLibStrcatsave(char *s0, const char *s1) {
     return s0;
 }
 
-/* Returns a new string made of s followed by the NULL-terminated list of
- * arguments, and frees s.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Joins any number of texts into one new text. In: `s`, the first text (may be 0; it is freed), then the others, ended
+   by 0. Out: the new text, or 0 when memory ran out.
+   Name: Sony's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibVStrcat
 char *sceHTTPLibVStrcat(char *s, ...) {
     va_list ap;
@@ -112,6 +124,7 @@ char *sceHTTPLibVStrcat(char *s, ...) {
     char *r;
     char *q;
 
+    /* Step 1. Start with a copy of the first text. */
     r = s;
     va_start(ap, s);
     first = r;
@@ -123,6 +136,7 @@ char *sceHTTPLibVStrcat(char *s, ...) {
             return 0;
         }
     }
+    /* Step 2. Add each further text in turn. A failure frees what was built. */
     while ((q = va_arg(ap, char *)) != 0) {
         r = sceHTTPLibStrcatsave(acc, q);
         if (r == 0) {
@@ -132,15 +146,20 @@ char *sceHTTPLibVStrcat(char *s, ...) {
         acc = r;
     }
     va_end(ap);
+    /* Step 3. Free the first text, now that it has been copied. */
     if (r != 0 && first != 0) {
-        xfree(first);  /* @bug: with no varargs this frees and returns s */
+        /* @bug: when no texts follow the first, `r` is the first text itself, so this frees it and the caller gets
+           back memory that was just handed back. */
+        xfree(first);
     }
     return r;
 }
 
-/* Compares two texts ignoring capitals. Out: 0 when equal, otherwise the difference at the first place they differ.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Compares two texts ignoring capitals. Out: 0 when equal, otherwise the difference between the first two characters
+   that differ.
+   Name: Sony's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrcasecmp
 int sceHTTPLibStrcasecmp(const char *s1, const char *s2) {
     const char *p1 = s1;
@@ -163,9 +182,11 @@ int sceHTTPLibStrcasecmp(const char *s1, const char *s2) {
     }
 }
 
-/* Compares s1 with the prefix s2, ignoring case; 0 if s1 starts with s2.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Says whether one text starts with another, ignoring capitals. In: `s1`, the text; `s2`, the start to look for. Out:
+   0 when it does, otherwise the difference at the first place they differ.
+   Name: Sony's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrcasesub
 int sceHTTPLibStrcasesub(const char *s1, const char *s2) {
     unsigned int len;
@@ -187,9 +208,11 @@ int sceHTTPLibStrcasesub(const char *s1, const char *s2) {
     return 0;
 }
 
-/* Compares s1 with the prefix s2; 0 if s1 starts with s2.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Says whether one text starts with another, capitals counting. In: `s1`, the text; `s2`, the start to look for. Out:
+   0 when it does, otherwise the difference at the first place they differ.
+   Name: Sony's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrsub
 int sceHTTPLibStrsub(const char *s1, const char *s2) {
     unsigned int len;
@@ -211,9 +234,11 @@ int sceHTTPLibStrsub(const char *s1, const char *s2) {
     return 0;
 }
 
-/* Parses a decimal number into a 64-bit value and stores the end in *end.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Reads a number written in ordinary digits, as large as about nine million million million (the most 8 bytes hold).
+   In: `p`, the text; `end`, where to put the place the digits stopped. Out: the number, 0 when there are no digits.
+   Name: Sony's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrtodi
 long long sceHTTPLibStrtodi(const char *p, const char **end) {
     long long val = 0;

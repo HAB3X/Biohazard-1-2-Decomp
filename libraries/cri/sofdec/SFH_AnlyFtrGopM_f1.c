@@ -2,6 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyFtrGopM_f1.c */
 /* CRI Sofdec movies: the GOP M value of one video stream in a movie header.
    From a matched decomp.me scratch (decomp.me/scratch/wWd1r).
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 #define FALSE	(0)
 #define TRUE	(1)
@@ -60,8 +61,12 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Reads M of a video stream's picture groups: -1 when it is 0x40 or more. 0 when the header has no such stream or no
-   feature data.
+/* Reads how far apart the reference pictures are in one picture track ("M" of its picture groups); -1 when the header's
+   value is 64 or more, which stands for "not fixed". Reference pictures are the ones stored whole or built from one
+   earlier picture; the pictures between them are built from the two either side. Runs as a movie starts, when the movie
+   decoder reads the movie file's header (SFHDS_ProcessHdr). In: the header reader's record; the track's number; where
+   to put the answer. Out: 1 when read; 0 when the header has no such track or the track carries no such details.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME wWd1r.c SFH_AnlyFtrGopM

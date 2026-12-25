@@ -1,10 +1,10 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > sony > libmc2 > func_002BBE18_f1.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002BBE18.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here. */
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
+   names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 typedef struct { int x8; int xC; int x10; int x14; } Sub;
 typedef struct { int used; int sock; Sub s; int x18; } SBBBB0;
 typedef struct { int x0, x4, x8, xC, x10, x14, x18, x1C, x20, x24; } PBBBB0;
@@ -23,23 +23,30 @@ extern int scePrintf(const char *, ...);
 
 extern char D_002234A8[];
 
-/* Sends command 6 with the card's geometry; returns the answer's result, or 0 when the geometry is not known.
+/* Tells the card driver the card's measurements (card command 6), so it lays the card out the same way the library
+   does. In: `i`, the card connection. Out: the driver's answer, or 0 when no card answers or the measurements are not
+   known.
+   Name: Sony's, from Viewtiful Joe's symbol list. Reading a card's details calls it.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BBE18.c _sceMcCoreWriteBack
 int _sceMcCoreWriteBack(int i) {
     LBBBB0 l;
+    /* Step 1. Nothing plugged in: give up. Measurements not read yet: print a message for developers and give up. */
     if (sceDbcGetConnection(D_0026DDC8[i].sock) == 3) return 0;
     if (D_0026DDC8[i].s.x8 == 0 || D_0026DDC8[i].s.xC == 0) {
         scePrintf(D_002234A8 /* "** PANIC!\n" */);
         return 0;
     }
+    /* Step 2. Fill in the request: page size, pages in an erase-block, page count, and the numbers of the last two
+       erase-blocks. */
     D_0026DE00.x8 = D_0026DDC8[i].s.x8;
     D_0026DE00.xC = D_0026DDC8[i].s.xC;
     D_0026DE00.x10 = D_0026DDC8[i].s.x10;
     D_0026DE00.x14 = D_0026DDC8[i].s.x10 / D_0026DDC8[i].s.xC - 1;
     D_0026DE00.x18 = D_0026DDC8[i].s.x10 / D_0026DDC8[i].s.xC - 2;
     D_0026DE00.x24 = D_0026DDC8[i].s.x14;
+    /* Step 3. Send it, trying until it is taken, and wait for the answer. */
     l.a = 0x2080;
     memset(D_0026FE80, 0, 0x100);
     D_002122A4 = 6;

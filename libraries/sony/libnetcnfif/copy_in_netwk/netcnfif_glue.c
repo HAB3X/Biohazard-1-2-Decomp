@@ -6,39 +6,51 @@
    The rest stop the library's callback thread and wait for its requests to the IOP.
    Comes from Sony's PlayStation 2 SDK (libnetcnfif and its sample callbacks); written here from the game's code, not
    copied from Sony's source.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "common.h"
 
 int delete_mc2_socket(void);
 int sceNetcnfifDeleteCallbackThread(void);
 int sce_sync(int mode);
 
-/* Closes the memory card file libnetcnfif was reading: frees its socket.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* The "close a file" step the network settings driver uses for memory cards: drops the library's use of the card
+   connection. Out: 0.
+   No C code calls it by name: the card service runs it through its step record (sce_callback, callE).
+   Name: from Syphon Filter's decomp.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 my_close(void) {
     delete_mc2_socket();
     return 0;
 }
 
-/* Stops the thread that runs libnetcnfif's memory card callbacks.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Stops the card service, the job that serves the network settings driver's memory card requests
+   (sceNetcnfifCreateMc2Thread starts it). Out: 0.
+   Name: an earlier name with no recorded evidence (COMMUNITY in the symbol list).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 delete_netcnf_cb_worker(void) {
     sceNetcnfifDeleteCallbackThread();
     return 0;
 }
 
-/* Waits for libnetcnfif's last request to end (mode 0), or checks it (mode 1: 1 while it runs, 0 once done).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Collects the network settings driver's answer to the last request. In: `mode`, 0 to wait for it, 1 to check. Out: 0
+   when the answer is in, 1 when not yet, -1 when no request is out, -101 for any other mode (sce_sync).
+   Called by sceNetcnfifLoadEntryAuto.
+   Name: from Monster Hunter's symbol table.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int sceNetcnfifSync(int mode) {
     return sce_sync(mode);
 }
 
-/* 1 while libnetcnfif's last request runs, 0 once it has ended.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Says whether the network settings driver is still working on the last request. Out: 1 while it is, 0 when the answer
+   is in, -1 when no request is out.
+   Called by load_netcnf_modules, yn_netcnf_get_num, yn_netcnf_get_list, yn_netcnf_net_allload and others.
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int sceNetcnfifCheck(void) {
     return sce_sync(1);
 }

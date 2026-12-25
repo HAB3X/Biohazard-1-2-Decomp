@@ -5,59 +5,6 @@
 #include "common.h"
 #include "thanatos_strike_and_die_f2.h"
 
-/* Sometimes goes for a player at once: its target when that one stands over 100 units above or below it, else the first
-   in its list it can go for, less often while its waits run. Returns 1 when it does (action 2, step 3).
-   File 2 only. */
-s32 Thanatos_ScriptedTryRetarget(ActorF2 *o) {
-    s8 r;
-    s16 i;
-    s16 busy;
-    f32 dy;
-
-    if ((u8)func_006DE5A0() == 0) {
-        return 0;
-    }
-    if (o->unkD68 != 0) {
-        return 0;
-    }
-    if ((random_number(1) & 0xF) < 8 && Enemy_CanTargetPlayerF2(o, (s16)D_0024B298->kind == 1) != 0) {
-        dy = D_0024B298->pos[1] - o->pos[1];
-        if (dy > 100.0f || dy < -100.0f) {
-            o->act[0] = 2;
-            o->act[1] = 3;
-            o->act[2] = 0xFF;
-            o->act[3] = 0;
-            return 1;
-        }
-    }
-    for (i = 0, busy = 0; i < 4; i++) {
-        if (o->unkC00[i] != 0) {
-            busy = 7;
-        }
-    }
-    if ((random_number(1) & 0xF) < 8 - busy) {
-        for (i = 0; i < 4; i++) {
-            r = Enemy_CanTargetPlayerF2(o, o->unkBCE[i]);
-            if (r == -1) {
-                continue;
-            }
-            if (r == 1) {
-                break;
-            }
-        }
-        if (r == 1) {
-            o->targetIndex = o->unkBCE[i];
-            o->target = D_0024B298 = (ActorF2 *)&gPlayers[o->unkBCE[i]];
-            o->act[0] = 2;
-            o->act[1] = 3;
-            o->act[2] = 0xFF;
-            o->act[3] = 0;
-            return 1;
-        }
-    }
-    return 0;
-}
-
 /* Dies: marks its set, plays its fall, turned round when it was in the middle of a turn, then its last motion; after a
    second and a half it sets the event flag for it.
    File 2 only. */

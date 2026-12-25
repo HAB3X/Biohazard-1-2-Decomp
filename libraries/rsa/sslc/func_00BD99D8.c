@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BD99D8.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: sk_dup.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD99D8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -22,6 +23,9 @@ s32 R_realloc(s32, s32, M2C_UNK);
 
 void *sk_new(s32);
 
+/* Makes a copy of a list (the list itself; the entries are shared). Out: the copy, or nothing when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD99D8.c func_00BD99D8
 void *sk_dup(void *stack) {
     s32 data;

@@ -2,13 +2,16 @@
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > func_00BED380_f2.c */
 /* insdnas: records a block and its destructor in a pool, growing the pool's list ten entries at a time. File 2's
    insdnas copy of netdnas's code.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 
 extern void func_006C8E58(void *p); /* T_free, held by netdnas's copy */
 
-/* likely: B_MemoryPoolAdoptHelper (high; the same C as netdnas's B_MemoryPoolAdoptHelper builds these bytes; that
+/* Adds a block and its clean-up function to a pool's list, which grows as needed. Out: 0, or an error. This is the
+   copy inside the game's DNAS program (the disc and network check), which carries its own copy of the library.
+   likely: B_MemoryPoolAdoptHelper (high; the same C as netdnas's B_MemoryPoolAdoptHelper builds these bytes; that
    copy has the name)
    Games: File 2 only.
    Versions: Japanese. */

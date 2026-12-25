@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    md_ctrl: the digest random generator's control call: clone, release, reseed count and reseed from the system
    clock.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the shared headers below still use these donor placeholders */
 #define D_00C3F240 md_rand_sha1
@@ -28,6 +29,10 @@ extern enum {
     BYTE_SOURCE_RESEED = 16
 };
 
+/* The control function of the library's random-number source that is built on fingerprint sums: start it, wipe it,
+   stir bytes in, and answer questions about it. Out: 0, or 1 for an unknown command.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC6428.c func_00BC6428
 s32 md_ctrl(HttpsByteSource *source, s32 operation, void *argument) {
     PalRandomState *state;

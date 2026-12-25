@@ -84,9 +84,15 @@ static inline void start_way(Npc *n, s32 way) {
     n->way = way;
 }
 
-/* Waits in way 9 until a character who is not dead is within 300 units, then goes to it in way 0xC, and waits again when that
-   ends.
-   File 2 only. */
+/* An NPC goes to someone it is looking for, when they are near.
+
+   In: a, the NPC. Out: nothing.
+        step 0: take up the "looking" pose (state value 9). If the one it wants is within 300 units and not dead in
+                the room's record, note their place and start walking to it (state value 0xC)
+        step 1: when that move is over, tell the other players and go back to step 0
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Npc_WaitForCharacterWithin300(Npc *n) {
     DrawObjFull *p;
 

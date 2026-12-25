@@ -10,14 +10,12 @@
  * software is freely granted, provided that this notice
  * is preserved.
  * ====================================================
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "libc/math_2.h"
 #include "libc/ieee_words.h"
 #include "libc/newlib_math.h"
-
-/* The symbol lists call it Math_AcosKernel; the code is fdlibm's logarithm, byte for byte. */
-#define __ieee754_log Math_AcosKernel
 
 // src: DW4 src/newlib/e_log.c __ieee754_log
 /* match: macros, not static const: the original's constants sit only in the literal pool */
@@ -33,7 +31,10 @@
 #define Lg7 1.479819860511658591e-01
 #define zero 0.0
 
-/* Works out the natural logarithm of a double-precision number.
+/* Works out the natural logarithm of a double-precision number. newlib's routine behind log. In: `x`. Out: the
+   logarithm; minus infinity for 0; "not a number" for a negative number.
+   Name: newlib's own name. The C library's log hands its work to it (the CRI movie player's sound speed setting uses
+   log).
    Games: Both games.
    Versions: Japanese. */
 double __ieee754_log(double x)
@@ -42,6 +43,7 @@ double __ieee754_log(double x)
     int k, hx, i, j;
     unsigned lx;
 
+    /* Step 1. Special values: zero, negative, and very small numbers (scaled up first, with the scaling remembered). */
     EXTRACT_WORDS(hx, lx, x);
 
     k = 0;
@@ -56,12 +58,15 @@ double __ieee754_log(double x)
     }
     if (hx >= 0x7ff00000)
         return x + x;
+    /* Step 2. Split the number into a power of two and a part near 1. The answer is that power times log 2, plus the
+       log of the part. */
     k += (hx >> 20) - 1023;
     hx &= 0x000fffff;
     i = (hx + 0x95f64) & 0x100000;
     SET_HIGH_WORD(x, hx | (i ^ 0x3ff00000));
     k += (i >> 20);
     f = x - 1.0;
+    /* Step 3. A part very close to 1 needs only a short series. */
     if ((0x000fffff & (2 + hx)) < 3) {
         if (f == zero) {
             if (k == 0)
@@ -79,6 +84,7 @@ double __ieee754_log(double x)
             return dk * ln2_hi - ((R - dk * ln2_lo) - f);
         }
     }
+    /* Step 4. Otherwise a longer series in a changed variable that converges faster. */
     s = f / (2.0 + f);
     dk = (double)k;
     z = s * s;
@@ -89,6 +95,8 @@ double __ieee754_log(double x)
     t2 = z * (Lg1 + w * (Lg3 + w * (Lg5 + w * Lg7)));
     i |= j;
     R = t2 + t1;
+    /* Step 5. Put the pieces together in the order that loses the fewest digits. Log 2 is held in two pieces for
+       accuracy. */
     if (i > 0) {
         hfsq = 0.5 * f * f;
         if (k == 0)

@@ -1,10 +1,10 @@
 // cc: ee-gcc2.96 -O2 -G0 -DTARGET_PS2 -fno-optimize-sibling-calls
 /* BOTH GAMES | libraries > cri > adx > adx_mps2_0_adxm_goto_svr_border.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/adx_mps2.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
+   names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
+   Words used here: a loop is a stretch of a sound that plays again and again, as music does.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "cri/common_11.h"
@@ -39,11 +39,15 @@ void adxm_WakeupThread(Sint32 tid);
 
 extern char D_0021C138[];
 
-/* match: this file's cc line has -fno-optimize-sibling-calls (lead ruling 2026-12-23: a per-function setting). With
-   sibling calls the compiler tail-calls adxm_SuspendThread and lays the loop out differently (62 words for 54); its
-   neighbour adxm_goto_mwidle_border tail-calls, so the setting is this function's, not the original file's. A plain
-   call, a cast call with return, a return at the end, -g, -g3 and -freorder-blocks do not help; a dead store after the
-   last call also matches but is a trick. */
+/* Lets one of the library's background jobs run until it reaches its next handover point (the place in its loop where
+   it clears adxm_goto_border_flag, the "get to the border" mark), then puts it back to sleep. In: `tid`, the job;
+   `priority`, the priority to leave it with. It wakes the job at most 200,000,000 times; if the job has still not
+   got there, an internal error is reported.
+   Code note: this file's first line turns one compiler setting off (lead ruling 2026-12-23); only then does the code
+   rebuild the game's exact bytes. The game works the same.
+   Name: CRI's, from Monster Hunter's symbol list.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_goto_svr_border
 void adxm_goto_svr_border(Sint32 tid, Sint32 priority)  {
     Sint32 var_s0;

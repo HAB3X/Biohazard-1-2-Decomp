@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_CINF_free: frees a certificate's signed part.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE0BD0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/mem.h"
 #include "http/ssleay_091b_types.h"
@@ -40,6 +41,9 @@ extern void X509_EXTENSION_free(X509_EXTENSION *a);
 
 extern void X509_NAME_free(X509_NAME *a);
 
+/* Frees the main body of a certificate with all its parts.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE0BD0.c func_00BE0BD0
 void X509_CINF_free(X509_CINF *a) {
     if (a == 0) {

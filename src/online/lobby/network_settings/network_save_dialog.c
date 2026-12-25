@@ -1,10 +1,17 @@
 // cc: mwcps2-3.0b38-030307 -O3
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > network settings > network_save_dialog.c */
-/* NETWK.BIN: the dialog that saves the network settings to the memory card (the same code as Monster Hunter's
-   network save dialog): opening and closing the dialog, and the step that runs the memory card screen. */
+/* The memory card steps of the network settings screens: making, loading and saving the network settings file (the
+   connection settings the player sets up for online play) on a memory card. It is the same code as Monster Hunter's
+   network save dialog. Each step function runs once a frame through net_common_w.sub, starts card jobs and shows the
+   card's messages (Ncm_mssage_disp_req with a message number). A card job answers 0 when it worked, or one of the MC_
+   results in mcjob.h: no card, not formatted, no save, no room, a bad save, a broken card. Most questions are yes/no
+   (net_yesno_operation_move): one answer gives up (the function answers -1), the other starts over.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "common.h"
 #include "task.h"
 #include "engine_memory_cards_decls.h"
+#include "mcjob.h"
 #include "network_save_dialog_decls.h"
 #include "sprite2d.h"
 
@@ -16,14 +23,18 @@ typedef struct {
     u16 colLo;
 } SpriteDef;                        /* 0x14 */
 
-/* Returns its argument unchanged.
-   File 1 JP/US + File 2 only. */
+/* Answers its argument unchanged (it makes the compiler treat the value as worked out).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 static inline s32 Value(s32 v) {
     return v;
 }
 
-/* Draws count sprite definitions, shifting each down by dy and trimming one pixel off the right texture edge.
-   File 1 JP/US + File 2 only. */
+/* Draws count of the dialog's pictures, each moved down by dy and one pixel narrower on the right of its texture.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Sprites_DrawShifted(SpriteDef *def, s32 count, long dy) {
     Sprite2D d;
     s32 i;
@@ -50,13 +61,16 @@ void Sprites_DrawShifted(SpriteDef *def, s32 count, long dy) {
    and by the card job's answer writes the settings, or asks first (yes/no) whether to overwrite, to format the card or
    to try again; each refusal or failure shows its message and starts over or gives up. Returns 1 when saved, -1 when
    the player gave up, 0 while working.
-   File 1 JP/US only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 NetFile_Create(void) {
     s32 r = 0;
     s32 error;
 
     switch (net_common_w.sub) {
     case 0:
+        /* Step 0: start: load the save icon and start the save. */
         net_common_w.sub = 2;
         net_common_w.unk3 = 0;
         Net_McWorkInit();
@@ -70,12 +84,13 @@ s32 NetFile_Create(void) {
         net_common_w.sub++;
         break;
     case 2:
+        /* Step 2: after 20 frames, the card's answer picks the next step. */
         Ncm_mssage_disp_req(8);
         if (net_common_w.timer == 0 || --net_common_w.timer <= 0) {
             error = run_card_job();
             net_common_w.wait = error;
             switch (error) {
-            case -251:
+            case MC_BAD_SAVE:
             case 0:
                 net_common_w.sub++;
                 net_common_w.timer = 0x14;
@@ -83,7 +98,7 @@ s32 NetFile_Create(void) {
                 Ncm_spr_D_MENU_set(0, 2);
                 start_card_check();
                 break;
-            case -253:
+            case MC_NO_SAVE:
                 net_common_w.unk3 = 0;
                 net_common_w.sub = 4;
                 net_common_w.timer = 0x14;
@@ -92,27 +107,27 @@ s32 NetFile_Create(void) {
                 Ncm_spr_kill(0x200000);
                 save_net_settings((void *)NET_FILE_BUFFER);
                 break;
-            case -255:
+            case MC_NO_CARD:
                 net_common_w.sub = 10;
                 net_common_w.timer = 0x14;
                 net_common_w.yesNo = 1;
                 Ncm_spr_D_MENU_set(0, 2);
                 break;
-            case -254:
+            case MC_UNFORMATTED:
                 net_common_w.sub = 40;
                 net_common_w.timer = 0x14;
                 net_common_w.yesNo = 1;
                 Ncm_spr_D_MENU_set(0, 2);
                 start_card_check();
                 break;
-            case -252:
+            case MC_NO_ROOM:
                 net_common_w.sub = 20;
                 net_common_w.timer = 0x14;
                 net_common_w.yesNo = 1;
                 Ncm_spr_D_MENU_set(0, 2);
                 start_card_check();
                 break;
-            case -256:
+            case MC_BROKEN:
                 net_common_w.sub = 60;
                 net_common_w.timer = 0x14;
                 net_common_w.yesNo = 1;
@@ -122,6 +137,7 @@ s32 NetFile_Create(void) {
         }
         break;
     case 3:
+        /* Step 3: check the card; a save is there: write over it? Yes writes, no stops (step 50). */
         if (step_card_check() == 0) {
             net_common_w.sub = 10;
             net_common_w.timer = 0x14;
@@ -164,6 +180,7 @@ s32 NetFile_Create(void) {
         }
         break;
     case 4:
+        /* Step 4: write the settings. */
         Ncm_mssage_disp_req(9);
         if (net_common_w.timer == 0 || --net_common_w.timer <= 0) {
             switch (run_card_job()) {
@@ -172,15 +189,15 @@ s32 NetFile_Create(void) {
                 net_common_w.sub++;
                 net_common_w.timer = 0x3C;
                 break;
-            case -254:
+            case MC_UNFORMATTED:
                 net_common_w.unk3 = 0;
                 net_common_w.sub = 40;
                 net_common_w.timer = 0x14;
                 net_common_w.yesNo = 1;
                 Ncm_spr_D_MENU_set(0, 2);
                 break;
-            case -255:
-            case -256:
+            case MC_NO_CARD:
+            case MC_BROKEN:
                 net_common_w.unk3 = 0;
                 net_common_w.sub = 30;
                 net_common_w.timer = 0x14;
@@ -191,6 +208,7 @@ s32 NetFile_Create(void) {
         }
         break;
     case 5:
+        /* Steps 5 and 6: the done messages (confirm skips them after a moment). */
         Ncm_mssage_disp_req(0xA);
         if (--net_common_w.timer > 0) {
             if (net_common_w.timer < 0xB && is_confirm_pressed() != 0) {
@@ -213,6 +231,7 @@ s32 NetFile_Create(void) {
         }
         break;
     case 7:
+        /* Step 7: saved. */
         r = 1;
         break;
     case 9:
@@ -226,6 +245,7 @@ s32 NetFile_Create(void) {
         }
         break;
     case 10:
+        /* Steps 10-12: no card: give up, or put one in and start over. */
         net_common_w.cursor = -0xFF;
         Ncm_mssage_disp_req(0x66);
         Ncm_menu_disp_req(4);
@@ -261,6 +281,7 @@ s32 NetFile_Create(void) {
         }
         break;
     case 20:
+        /* Steps 20-22: no room on the card. */
         if (step_card_check() == 0) {
             net_common_w.sub = 10;
             net_common_w.timer = 0x14;
@@ -306,6 +327,7 @@ s32 NetFile_Create(void) {
         }
         break;
     case 30:
+        /* Steps 30-32: the write failed. */
         if (net_common_w.wait == 0) {
             Ncm_mssage_disp_req(0x8D);
         } else {
@@ -348,6 +370,7 @@ s32 NetFile_Create(void) {
         }
         break;
     case 40:
+        /* Steps 40-47: the card is not formatted: format it, then write. */
         if (step_card_check() == 0) {
             net_common_w.sub = 10;
             net_common_w.timer = 0x14;
@@ -397,7 +420,7 @@ s32 NetFile_Create(void) {
                 net_common_w.unk79 = net_common_w.unkD;
                 save_net_settings((void *)NET_FILE_BUFFER);
                 break;
-            case -256:
+            case MC_BROKEN:
                 net_common_w.sub = 45;
                 net_common_w.timer = 0x3C;
                 break;
@@ -445,6 +468,7 @@ s32 NetFile_Create(void) {
         r = -1;
         break;
     case 49:
+        /* Steps 49-53: the save was not written over. */
         Ncm_mssage_disp_req(0x6A);
         if (--net_common_w.timer <= 0) {
             net_common_w.sub = 51;
@@ -495,6 +519,7 @@ s32 NetFile_Create(void) {
         r = -1;
         break;
     case 60:
+        /* Steps 60-62: the card is damaged. */
         Ncm_mssage_disp_req(0x75);
         Ncm_menu_disp_req(4);
         if (net_common_w.timer == 0 || --net_common_w.timer <= 0) {
@@ -529,6 +554,7 @@ s32 NetFile_Create(void) {
         }
         break;
     case 70:
+        /* Steps 70-73: another card error. */
         if (--net_common_w.timer <= 0) {
             net_common_w.sub++;
             net_common_w.timer = 0x14;
@@ -583,24 +609,30 @@ s32 NetFile_Create(void) {
 }
 
 /* Always 1; NetFile_SaveToCard passes it 0.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 func_00591C00(s32 unused) {
     return 1;
 }
 
 /* Empty.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void func_00591C10(void) {
 }
 
 /* Empty.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void func_00591C20(void) {
 }
 
-/* Loads the network settings file from the memory card in slot 1 and, when its flags are valid, takes it as the
-   settings (CNFile); a card error shows its message first. Returns 1 when done, -1 after an error, 0 while working.
-   File 1 JP/US only. */
+/* Loads the network settings file from the memory card in slot 1, a step a frame. When its flags are good the game
+   takes it as its network settings (CNFile). A card error shows its message first. Answers 1 when done, -1 after an
+   error, 0 while working.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 NetFile_Load(void) {
     s32 r = 0;
     s32 error;
@@ -608,6 +640,7 @@ s32 NetFile_Load(void) {
 
     switch (net_common_w.sub) {
     case 0:
+        /* Step 0: start: read the card. */
         net_common_w.timer = 0x14;
         net_common_w.sub++;
         net_common_w.unk3 = 0;
@@ -625,6 +658,7 @@ s32 NetFile_Load(void) {
         net_common_w.sub = 2;
         break;
     case 2:
+        /* Step 2: the card's answer. */
         Ncm_mssage_disp_req(8);
         if (net_common_w.timer != 0) {
             net_common_w.timer--;
@@ -635,12 +669,12 @@ s32 NetFile_Load(void) {
                 net_common_w.sub++;
                 net_common_w.timer = 0x3C;
                 break;
-            case -251:
-            case -255:
-            case -254:
-            case -253:
-            case -252:
-            case -256:
+            case MC_BAD_SAVE:
+            case MC_NO_CARD:
+            case MC_UNFORMATTED:
+            case MC_NO_SAVE:
+            case MC_NO_ROOM:
+            case MC_BROKEN:
                 net_common_w.wait = error;
                 net_common_w.sub = 10;
                 net_common_w.timer = 0x14;
@@ -651,6 +685,7 @@ s32 NetFile_Load(void) {
         }
         break;
     case 3:
+        /* Steps 3 and 4: load the file; its answer. */
         Ncm_mssage_disp_req(0x61);
         if (--net_common_w.timer <= 0) {
             net_common_w.sub++;
@@ -675,11 +710,11 @@ s32 NetFile_Load(void) {
                 }
                 memcpy(CNFile, (void *)NET_FILE_BUFFER, 0x1BEC);
                 break;
-            case -255:
-            case -256:
-            case -254:
-            case -253:
-            case -252:
+            case MC_NO_CARD:
+            case MC_BROKEN:
+            case MC_UNFORMATTED:
+            case MC_NO_SAVE:
+            case MC_NO_ROOM:
             failed:
                 net_common_w.wait = error;
                 net_common_w.sub = 20;
@@ -689,6 +724,7 @@ s32 NetFile_Load(void) {
         }
         break;
     case 5:
+        /* Steps 5-7: "loaded", then done. */
         Ncm_mssage_disp_req(0x62);
         if (--net_common_w.timer <= 0) {
             net_common_w.sub++;
@@ -710,20 +746,21 @@ s32 NetFile_Load(void) {
         r = 1;
         break;
     case 10:
+        /* Step 10: the error's message, by what went wrong. */
         switch (net_common_w.wait) {
-        case -255:
+        case MC_NO_CARD:
             Ncm_mssage_disp_req(0x83);
             error = -0xFF;
             break;
-        case -254:
+        case MC_UNFORMATTED:
             Ncm_mssage_disp_req(0x91);
             error = -0xFE;
             break;
-        case -253:
+        case MC_NO_SAVE:
             error = -0xFD;
             Ncm_mssage_disp_req(0x84);
             break;
-        case -252:
+        case MC_NO_ROOM:
             error = -0xFC;
             Ncm_mssage_disp_req(0x84);
             break;
@@ -739,6 +776,7 @@ s32 NetFile_Load(void) {
         }
         break;
     case 20:
+        /* Steps 20-22: the message, then give up. */
         Ncm_mssage_disp_req(0x63);
         if (--net_common_w.timer <= 0) {
             net_common_w.sub++;
@@ -759,21 +797,25 @@ s32 NetFile_Load(void) {
     return r;
 }
 
-/* Always 1.
-   File 1 JP/US + File 2 only. */
+/* Always answers 1.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 func_00593730(s32 unused) {
     return 1;
 }
 
-/* Saves the network settings to the memory card in slot 1 as Monster Hunter's SaveNetFile does: makes the save,
-   writes the settings, shows the done message, and on a card error shows its message until the card is back
-   (then tries again) or the player gives up. Returns 1 when saved, -1 when given up, 0 while working.
-   File 1 JP/US + File 2 only. */
+/* Saves the network settings to the memory card in slot 1, as Monster Hunter's SaveNetFile does: makes the save, writes
+   the settings and shows "done". On a card error it shows its message until the card is back (then tries again) or the
+   player gives up. Answers 1 when saved, -1 when given up, 0 while working.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 SaveNetFile(void) {
     s32 r = 0;
 
     switch (net_common_w.sub) {
     case 0:
+        /* Steps 0 and 1: start: load the save icon and start the save. */
         net_common_w.unk3 = 0;
         net_common_w.sub++;
         Net_McWorkInit();
@@ -791,12 +833,13 @@ s32 SaveNetFile(void) {
         }
         break;
     case 2:
+        /* Step 2: the card's answer: write, or wait for the card (up to 900 frames). */
         Ncm_mssage_disp_req(8);
         if (net_common_w.timer != 0) {
             net_common_w.timer--;
         } else {
             switch (run_card_job()) {
-            case -251:
+            case MC_BAD_SAVE:
             case 0:
                 net_common_w.timer = 0x3C;
                 net_common_w.sub++;
@@ -806,12 +849,12 @@ s32 SaveNetFile(void) {
                 break;
             case -1:
                 break;
-            case -255:
+            case MC_NO_CARD:
                 net_common_w.sub = 20;
                 net_common_w.timer = 0x384;
                 start_card_check();
                 break;
-            case -256:
+            case MC_BROKEN:
                 net_common_w.sub = 40;
                 net_common_w.timer = 0x384;
                 start_card_check();
@@ -825,6 +868,7 @@ s32 SaveNetFile(void) {
         }
         break;
     case 3:
+        /* Step 3: write the settings. */
         Ncm_mssage_disp_req(9);
         if (net_common_w.timer != 0) {
             net_common_w.timer--;
@@ -837,12 +881,12 @@ s32 SaveNetFile(void) {
                 break;
             case -1:
                 break;
-            case -255:
+            case MC_NO_CARD:
                 net_common_w.sub = 20;
                 net_common_w.timer = 0x384;
                 start_card_check();
                 break;
-            case -256:
+            case MC_BROKEN:
                 net_common_w.sub = 40;
                 net_common_w.timer = 0x384;
                 break;
@@ -850,6 +894,7 @@ s32 SaveNetFile(void) {
         }
         break;
     case 4:
+        /* Steps 4 and 5: "done", then saved. */
         Ncm_mssage_disp_req(0xA);
         if (--net_common_w.timer > 0) {
             if (net_common_w.timer < 0xB && is_confirm_pressed() != 0) {
@@ -863,6 +908,7 @@ s32 SaveNetFile(void) {
         r = 1;
         break;
     case 20:
+        /* Steps 20-41: the error messages; the card coming back tries again, giving up answers -1. */
         net_common_w.cursor = -0xFF;
         Ncm_mssage_disp_req(0xD);
         Ncm_mssage_disp_req(0xE);
@@ -958,17 +1004,20 @@ s32 SaveNetFile(void) {
     return r;
 }
 
-/* Saves the network settings to a memory card the player picks: asks for the slot (up and down move, confirm takes
-   it), checks the card, writes the file with the McAct job and shows that it is done. Each card error opens its own
-   yes/no question (no card, not formatted and format it, no room, an old file to overwrite, a failed write and try
-   again); "no" goes back to the slot question or gives up. Returns 1 when saved, -1 when given up, 0 while working.
-   File 1 JP/US only. */
+/* Saves the network settings to a memory card the player picks, a step a frame. It asks which slot (up and down move,
+   confirm takes it), checks the card, writes the file and shows that it is done. Each card error opens its own yes/no
+   question: no card, not formatted (format it?), no room, an old file to write over, a failed write (try again?). "No"
+   goes back to the slot question or gives up. Answers 1 when saved, -1 when given up, 0 while working.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 NetFile_SaveToCard(void) {
     s32 result;
     s32 r;
     result = 0;
     switch (net_common_w.sub) {
     case 0:
+        /* Steps 0 and 1: start the card work. */
         net_common_w.unk3 = 0;
         net_common_w.sub++;
         Net_McWorkInit();
@@ -985,6 +1034,7 @@ s32 NetFile_SaveToCard(void) {
         }
         break;
     case 2:
+        /* Step 2: which slot? */
         Ncm_mssage_disp_req(0x6D);
         Ncm_menu_disp_req(0xB);
         if (net_common_w.timer == 0) {
@@ -1019,6 +1069,7 @@ s32 NetFile_SaveToCard(void) {
         }
         break;
     case 3:
+        /* Step 3: the card's answer: write, or the question for its error. */
         Ncm_mssage_disp_req(8);
         if (net_common_w.timer == 0) {
             net_common_w.wait = run_card_job();
@@ -1030,19 +1081,19 @@ s32 NetFile_SaveToCard(void) {
                 func_00591C10();
                 McActSaveSet(net_common_w.unk79, NET_FILE_BUFFER);
                 break;
-            case -255:
+            case MC_NO_CARD:
                 net_common_w.sub = 0x6E;
                 break;
-            case -254:
+            case MC_UNFORMATTED:
                 net_common_w.sub = 0x78;
                 break;
-            case -253:
+            case MC_NO_SAVE:
                 net_common_w.sub = 0x82;
                 break;
-            case -252:
+            case MC_NO_ROOM:
                 net_common_w.sub = 0x8C;
                 break;
-            case -256:
+            case MC_BROKEN:
                 net_common_w.sub = 0x96;
                 break;
             }
@@ -1051,6 +1102,7 @@ s32 NetFile_SaveToCard(void) {
         }
         break;
     case 4:
+        /* Step 4: write; its answer. */
         Ncm_mssage_disp_req(0x5A);
         if (net_common_w.timer == 0) {
             McActMain();
@@ -1060,13 +1112,13 @@ s32 NetFile_SaveToCard(void) {
                 net_common_w.sub++;
                 net_common_w.timer = 0x3C;
                 break;
-            case -255:
+            case MC_NO_CARD:
                 net_common_w.sub = 0x6E;
                 break;
-            case -254:
+            case MC_UNFORMATTED:
                 net_common_w.sub = 0x78;
                 break;
-            case -256:
+            case MC_BROKEN:
                 net_common_w.sub = 0xA0;
                 break;
             }
@@ -1075,6 +1127,7 @@ s32 NetFile_SaveToCard(void) {
         }
         break;
     case 5:
+        /* Step 5: "saved". */
         Ncm_mssage_disp_req(0x5B);
         if (net_common_w.timer == 0) {
             net_common_w.sub++;
@@ -1085,6 +1138,7 @@ s32 NetFile_SaveToCard(void) {
         }
         break;
     case 6:
+        /* Steps 6 on: the error questions, ten steps apart (0x64 on), each asking yes or no. */
         result = 1;
         break;
     case 0x64:
@@ -1234,7 +1288,7 @@ s32 NetFile_SaveToCard(void) {
                 net_common_w.timer = 0x3C;
                 net_common_w.unkA = 0;
                 break;
-            case -256:
+            case MC_BROKEN:
                 net_common_w.yesNo = 0;
                 net_common_w.timer = 0x14;
                 net_common_w.sub++;
@@ -1510,9 +1564,11 @@ s32 NetFile_SaveToCard(void) {
     return result;
 }
 
-/* Runs the main program's memory card check and save screens for the network: 0 while they run, 1 when they ended
-   well, -1 when the card reported an error.
-   File 1 JP/US only. */
+/* Runs the main program's memory card check and save screens for the network settings: 0 while they run, 1 when they
+   ended well, -1 when the card reported an error.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 run_card_screen(void) {
     s32 r = 0;
 
@@ -1538,9 +1594,10 @@ s32 run_card_screen(void) {
     return r;
 }
 
-/* Opens a dialog on the save screen: remembers which step comes afterwards and which message to show, then moves to
-   the step that opens the dialog.
-   File 1 JP/US + File 2 only. */
+/* Opens a message box on the save screen with message, and notes step as the step to go on to once it is shut.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x0028A110
 void dialog_open_set(s8 step, s8 message) {
     net_common_w.nextStep = step;
@@ -1550,8 +1607,10 @@ void dialog_open_set(s8 step, s8 message) {
     net_common_w.wait = 0x3A2;
 }
 
-/* Closes the save screen's dialog, then goes on to `step`.
-   File 1 JP/US + File 2 only. */
+/* Shuts the save screen's message box, then goes on to step.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007D2890
 // src: MH1 0x0028A150
 void dialog_close_set(s8 step) {
@@ -1559,9 +1618,11 @@ void dialog_close_set(s8 step) {
     net_common_w.dialogStep = 0x6E;
 }
 
-/* Turns a message number of the save screen's dialog into the browser's error number; 0 for the messages that have
-   none. The name is Capcom's (Monster Hunter's symbols).
-   File 1 JP/US + File 2 only. */
+/* Turns a save screen message number into the web browser's error number for it; 0 for the messages that have none (the
+   name is Capcom's, from Monster Hunter's symbols).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007D3370
 // src: MH1 0x0028B210
 s32 mc_bs_chg(s8 message) {

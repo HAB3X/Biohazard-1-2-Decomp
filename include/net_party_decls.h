@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-extern u8 D_006878A4[]; /* how many users the search found */
-extern u8 D_006878A8[]; /* their records, CNET_USER_SIZE bytes each */
+extern u8 gUserSearchCount[]; /* how many users the search found */
+extern u8 gUserSearchResults[]; /* their records, CNET_USER_SIZE bytes each */
 
 #endif

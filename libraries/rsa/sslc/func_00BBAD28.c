@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    PEM_ASN1_read_bio: reads PEM blocks until one with the wanted label (or an accepted older label), decrypts it if
    needed and decodes it. Derived from SSLeay / OpenSSL (notice below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* PAL PEM_ASN1_read_bio, adapted from SSLeay 0.9.1b, crypto/pem/pem_lib.c.
  * See THIRD_PARTY.md. */
@@ -100,6 +101,11 @@ extern char D_0071D350[];
 
 extern char D_0071D368[];
 
+/* Reads text-armoured blocks from a data channel until one with the wanted label comes, unscrambles it when its
+   headings say it is scrambled (asking for the password), and unpacks it with the given function. Out: the record,
+   or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBAD28.c func_00BBAD28
 char *PEM_ASN1_read_bio(PemDecoder decode, char *label, BIO *input, char **out, PasswordCallback password) {
     CipherState *cipher;

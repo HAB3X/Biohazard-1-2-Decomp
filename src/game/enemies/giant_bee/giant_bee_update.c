@@ -4,23 +4,30 @@
 
 #include "giant_bee_update_decls.h"
 
-/* Runs one frame of the giant bee: updates target tracking, answers pending hits, dispatches the current action,
-   clamps wall and ceiling height limits, commits its matrix, and sends any changed action online.
-   Both games. */
+/* Runs one frame of the giant bee. In order: it saves where it was, clears last frame's settings, keeps up with its
+   target, answers a hit, runs its action (the table gGiantBeeActions), moves by its animation, runs its knockbacks,
+   follows walls while it walks about, keeps its height between floor and ceiling, settles its move and tells the
+   other players what changed.
+
+   When the game runs it: every frame, for each giant bee in the room. In: t, the bee. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void GiantBee_Update(Thing *t) {
-    GiantBeeWork *bee = (GiantBeeWork *)t;
+    BeeTail *bee = (BeeTail *)t;
     f32 y;
 
-    bee->floorY = t->floorY;
+    /* Start of the frame: where it was, and the settings each step sets again. MOVE 0x10 is not known yet. */
+    bee->lowerHeight = t->floorY;
 #ifdef VERSION_F2
     if (gOptionsScenario[0] == 0) {
-        bee->ceilingY = 400.0f;
+        bee->upperHeight = 400.0f;
     } else if (gOptionsScenario[0] == 0x29 && gOptionsRoom[0] == 0x46) {
-        bee->ceilingY = 400.0f;
+        bee->upperHeight = 400.0f;
     } else if (gOptionsScenario[0] == 0x29 && gOptionsRoom[0] == 0x3F) {
-        bee->ceilingY = 600.0f;
+        bee->upperHeight = 600.0f;
     } else {
-        bee->ceilingY = D_0047092C[0];
+        bee->upperHeight = D_0047092C[0];
     }
 #endif
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
@@ -33,32 +40,37 @@ void GiantBee_Update(Thing *t) {
 #ifdef VERSION_F2
     t->visible = 1;
 #endif
+    /* Its target's direction and distance, and a hit waiting for it (then online message 2: it was hit). */
     Enemy_UpdateTargetRelation(t, t->target);
     Enemy_DecayKnockDown(t);
     if (t->hitPending != 0 && GiantBee_TakeHit(t) != 0) {
         GiantBee_SetStepTimers(t);
         Enemy_SendChangedMessage(t, 2);
     }
+    /* Remember where it holds on; reset its turn; dead bees are skipped by everyone's aim. */
     t->unkC29 = t->posture;
     t->postureQuat = *D_006F4C98[0]->src;
     t->quat = t->postureQuat;
     if (t->hp <= 0) {
-        t->enemyFlags |= 0x201;
+        t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     } else {
         t->enemyFlags &= ~0x201;
     }
-    t->enemyFlags &= ~0x108;
-    gGiantBeeActionsF2[t->act[0]](t);
+    t->enemyFlags &= ~0x108; /* clear flags 0x100 and 8 (not known yet); the hidden steps set them again */
+    VER(gGiantBeeActions, gGiantBeeActionsF2)[t->act[0]](t); /* run its action */
+    /* Move by its animation, unless the step said not to this frame. */
     if (t->skipRootMotion == 0) {
         GiantBee_MoveByMotion(t);
     } else {
         memset(t->vel, 0, 0xC);
     }
+    /* Can be hit; run its knockbacks; off the floor it is never put on the floor. */
     Enemy_AddToHittableList(t);
-    Enemy_RunKnockbacks(t, D_006FC1D8, bee->slots);
+    Enemy_RunKnockbacks(t, D_006FC1D8, bee->knocks);
     if (t->posture != 0) {
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
     }
+    /* Walking about (action 1, step 1): turn onto a wall it meets, or follow the wall it is on round corners. */
     if (t->act[0] == GIANT_BEE_ACT_MOVE && t->act[1] == 1 && t->act[2] != 0) {
         switch (t->posture) {
         case 0:
@@ -72,19 +84,21 @@ void GiantBee_Update(Thing *t) {
             break;
         }
     }
-    if (t->posture == 2 && t->pos[1] > bee->ceilingY) {
-        t->pos[1] = bee->ceilingY;
+    /* Not above the ceiling; on a wall, 50 units clear of floor and ceiling (not while it lands on or moves onto a
+       wall, action 1, steps 6 and 7). */
+    if (t->posture == 2 && t->pos[1] > bee->upperHeight) {
+        t->pos[1] = bee->upperHeight;
     }
     if (!(t->act[0] == GIANT_BEE_ACT_MOVE && (t->act[1] == 7 || t->act[1] == 6))) {
         if (t->posture == 1) {
-            y = bee->floorY + 50.0f;
+            y = bee->lowerHeight + 50.0f;
             if (t->pos[1] < y) {
                 t->pos[1] = y;
-            } else if (t->pos[1] > (y = bee->ceilingY - 50.0f)) {
+            } else if (t->pos[1] > (y = bee->upperHeight - 50.0f)) {
                 t->pos[1] = y;
             }
         }
         GiantBee_CommitMovement(t);
     }
-    Enemy_SendChangedMessage(t, t->tellOthers);
+    Enemy_SendChangedMessage(t, t->tellOthers); /* online: the message its steps asked for, if any */
 }

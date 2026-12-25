@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bn > bn_shift.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bn_shift.c).
    BN_lshift and BN_rshift: shifts of a number's magnitude by any number of bits.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/bn/bn_shift.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -69,6 +70,9 @@
 
 void bn_fix_top(BIGNUM *a);
 
+/* Shifts a big number left by `n` bits (multiplies it by 2 that many times). Out: 1, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bn/bn_shift.c BN_lshift
 int BN_lshift(r, a, n)
 BIGNUM *r;
@@ -108,6 +112,10 @@ int n;
     return (1);
 }
 
+/* Shifts a big number right by `n` bits (halves it that many times, dropping remainders). Out: 1, or 0 when memory
+   runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bn/bn_shift.c BN_rshift
 int BN_rshift(r, a, n)
 BIGNUM *r;

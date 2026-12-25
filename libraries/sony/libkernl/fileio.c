@@ -4,9 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define data_001CCD48 ee_retbuf_sel
 #define data_001DBF88 D_0023EF08
 #include "sdk/stdarg_4.h"
 
@@ -95,7 +95,7 @@ int sceFsInit(void);
 
 struct _sceFsIob *get_iob(int fd);
 
-extern int data_001CCD48;
+extern int ee_retbuf_sel;
 
 int _sceFsWaitS(int no);
 
@@ -119,10 +119,12 @@ extern struct _sceFsIoctl {
 
 extern void *data_001DBF88;
 
-extern int data_001CCD48;
+extern int ee_retbuf_sel;
 
-/* Sends a device-specific command to an open file or device on the IOP. In: `fd`, the open file's number; `request`,
-   the command; `arg`, its data. Out: the device's answer, or below 0 on error.
+/* Sends a special command to an open file or device, for things plain reading and writing cannot do.
+   In: `fd`, the open file's number; `request`, the command; `arg`, its data. Out: the device's answer. -9 for a file
+   that is not open, -11 when the request could not be sent.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/fileio.c sceIoctl
@@ -134,17 +136,21 @@ int sceIoctl(int fd, int request, void *arg)  {
 	int result;
 	int one = 1;
 
+	/* Step 1. Find the file's record and take the file library's lock. Start the library if this is its first use. */
 	io = get_iob(fd);
 	_sceFsWaitS(5);
 	data_001DBF88 = arg;
 	if (!_fs_init)
 		sceFsInit();
+	/* Step 2. Refuse a file that is not open. */
 	if (io == 0 || io->i_flag == 0) {
 		_sceFsSigSema();
 		return -9;
 	}
 	p->f1044 = 0;
 	p->f1048 = 0;
+	/* Step 3. Three commands are answered here without asking the second processor. 1: is any no-wait file request still
+	   out? 2 and 3: the result of the last no-wait request, as a 4-byte or 8-byte number. */
 	switch (request) {
 	case 1:
 		one = 1;
@@ -160,14 +166,16 @@ int sceIoctl(int fd, int request, void *arg)  {
 		_sceFsSigSema();
 		return 0;
 	case 2:
-		*(int *)arg = *(int *)UNCACHED(_rcv_data_cmd + 16 + data_001CCD48 * 1088);
+		*(int *)arg = *(int *)UNCACHED(_rcv_data_cmd + 16 + ee_retbuf_sel * 1088);
 		_sceFsSigSema();
 		return 0;
 	case 3:
-		*(long *)arg = *(long *)UNCACHED(_rcv_data_cmd + 16 + data_001CCD48 * 1088);
+		*(long *)arg = *(long *)UNCACHED(_rcv_data_cmd + 16 + ee_retbuf_sel * 1088);
 		_sceFsSigSema();
 		return 0;
 	}
+	/* Step 4. Any other command: put the file and the command in a request, and with data, always 1,024 bytes of it
+	   (however short the command's data is). */
 	p->fd = io->i_fd;
 	p->request = request;
 	if (arg == 0)
@@ -176,6 +184,7 @@ int sceIoctl(int fd, int request, void *arg)  {
 		p->arglen = 1024;
 		memcpy(p->arg, arg, 1024);
 	}
+	/* Step 5. Make a lock for the answer and note where the answer should go. */
 	s.initCount = 0;
 	s.maxCount = 1;
 	s.option = 0;
@@ -183,18 +192,21 @@ int sceIoctl(int fd, int request, void *arg)  {
 	p->sema = sema;
 	p->result = &result;
 	p->rsize = 4;
+	/* Step 6. Send the request. If sending fails, delete the lock and give up. */
 	sceSifWriteBackDCache(&_send_data, sizeof(struct _sceFsIoctl));
 	if (sceSifCallRpc(&_cd, 5, 0, &_send_data, sizeof(struct _sceFsIoctl), _rcv_data_rpc, 4, 0, 0) < 0) {
 		DeleteSema(sema);
 		_sceFsSigSema();
 		return -11;
 	}
+	/* Step 7. The second processor says at once whether it took the request. If not, give up. */
 	ret = *(int *)UNCACHED(_rcv_data_rpc);
 	_sceFsSigSema();
 	if (ret == 0) {
 		DeleteSema(sema);
 		return -11;
 	}
+	/* Step 8. Sleep until the answer arrives (_sceFs_Rcv_Intr wakes us), then return it. */
 	WaitSema(sema);
 	DeleteSema(sema);
 	return result;

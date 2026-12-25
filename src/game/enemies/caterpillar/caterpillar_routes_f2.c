@@ -3,6 +3,7 @@
 /* File 2's caterpillar: how it crawls to a place by the nav nodes, goes after its target, and runs to a spot. */
 
 #include "common.h"
+#include "enums/act_caterpillar.h"
 #include "caterpillar_routes_f2.h"
 
 /* Keeps it running after its target: starts the motion, with its cry, or lets it go on.
@@ -10,7 +11,7 @@
 static inline void keep_chasing(ActorF2 *o) {
     if (gCaterpillarChaseMotion[0] != o->unk1F2) {
         Caterpillar_SetMotion(o, 3, 0, 0.0f, 10.0f);
-        if (o->unkBD2 == 0) {
+        if (o->def == 0) {
             o->contactFlags = 0;
             Sound_StartFromBank(o, 0x92, 1);
         }
@@ -32,7 +33,7 @@ void Caterpillar_CrawlAlongRoute(ActorF2 *o) {
             o->rot[1] = 0;
             if (Enemy_IsInView((Actor *)o, ((ActorF2 *)gCaterpillarTarget)->pos, 0x1554) != 0) {
                 if (++o->unkD70 >= 30) {
-                    o->act[0] = 1;
+                    o->act[0] = CATERPILLAR_ACT_RUN_MOVE_ACTION_F2;
                     o->act[1] = 5;
                     o->act[2] = 0xFF;
                     o->act[3] = 0;
@@ -46,7 +47,7 @@ void Caterpillar_CrawlAlongRoute(ActorF2 *o) {
         }
         if (Enemy_PickTarget(o, 0xFA) != 0) {
             Caterpillar_ChooseMove(o);
-            if (o->act[0] != 1 || o->act[1] != 0) {
+            if (o->act[0] != CATERPILLAR_ACT_RUN_MOVE_ACTION_F2 || o->act[1] != 0) {
                 Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
                 return;
             }
@@ -178,14 +179,14 @@ void Caterpillar_CrawlAfterTarget(ActorF2 *o) {
         }
         found = Caterpillar_FindPlayerToCatch(o);
         if (found == 0xFFFF) {
-            o->act[0] = 2;
+            o->act[0] = CATERPILLAR_ACT_ATTACK;
             o->act[1] = 3;
             o->act[2] = 0xFF;
             o->act[3] = 0;
             return;
         }
         if (found & 0x8000) {
-            o->act[0] = 2;
+            o->act[0] = CATERPILLAR_ACT_ATTACK;
             o->act[1] = 0;
             o->act[2] = 0xFF;
             o->act[3] = 0;
@@ -208,7 +209,7 @@ void Caterpillar_CrawlAfterTarget(ActorF2 *o) {
             if (Enemy_GetSideInView(o, ((ActorF2 *)gCaterpillarTarget), 0x8000, 0x16, 250.0f) != 0) {
                 o->rot[1] ^= 0x8000;
                 D_24B1F8 = random_number(1) & 1;
-                o->act[0] = 2;
+                o->act[0] = CATERPILLAR_ACT_ATTACK;
                 o->act[2] = 0xFF;
                 o->act[3] = 0;
                 if (found & 1) {
@@ -316,7 +317,7 @@ void Caterpillar_CrawlAfterTarget(ActorF2 *o) {
         break;
     }
     if (++s->chaseTime >= 180 / gFrameStep) {
-        o->act[0] = 1;
+        o->act[0] = CATERPILLAR_ACT_RUN_MOVE_ACTION_F2;
         o->act[1] = 2;
         o->act[2] = 0xFF;
         o->act[3] = 0;

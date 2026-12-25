@@ -3,7 +3,10 @@
 One word per thing. Names in code, comments and docs use the word on the left; the words on the right are older names
 still found in the code, and go as files are rewritten. docs/types.md says which header describes each type.
 
-| Word | Means | Old words it replaces |
+What the game's numbers stand for (enemy types, items, scenarios, difficulty levels, characters, player actions,
+motion kinds, button bits) is on [VALUES.md](VALUES.md).
+
+| Word | What it is | Old words it replaces |
 |---|---|---|
 | actor | anything that stands in a room and is run and drawn each frame: a character, an NPC or an enemy | object, obj, entity |
 | character | one of the people the players and the computer partners play (`Character`) | DrawObjFull, player object, Char (as a type) |
@@ -37,17 +40,63 @@ still found in the code, and go as files are rewritten. docs/types.md says which
 | lobby | the second level, inside a plaza (requests 0x63xx) | |
 | online room | the third level, inside a lobby, where players gather before a game (requests 0x64xx); not the loaded game room | |
 
+## Words programmers use
+
+The comments in the code try to say things in everyday words. Where a programmer's word is used, this is what it is.
+The words that come up in the other companies' code (interrupt, handler, lock, alarm, cache, heap and so on) are in a
+table of their own: [libraries/README.md](../libraries/README.md), "Words used in these comments".
+
+| Word | What it is |
+|---|---|
+| function | one small job with a name, made of steps; other code "calls" it to have the job done |
+| call | to run a function. `Char_SaveStart(o)` calls the function Char_SaveStart and hands it `o` |
+| argument, parameter | what is handed to a function when it is called: the things in the brackets |
+| return | what a function hands back when it is done; "returns 1" is its answer |
+| variable | a named place that holds a value while a function works |
+| global | a variable that lasts for the whole game and that any function can use; its name starts with `g` |
+| hex | numbers in base 16, written with `0x` in front: `0x10` is 16, `0x20` is 32, `0xFF` is 255, `0x100` is 256 |
+| bit | the smallest piece of a number: one yes or no. A byte has 8 of them |
+| byte | 8 bits: a number from 0 to 255 |
+| word | 32 bits kept as one number |
+| flag | one bit used as a yes/no note, such as "is dead" |
+| mask | a number used to pick some bits out of another number: `status & 0x20` looks at one flag |
+| struct, record | a group of facts kept together, such as everything about one enemy |
+| field, member | one fact in a record, such as an enemy's health: `t->hp` |
+| pointer | a note of where something is kept in memory. Code hands pointers about instead of copying the thing itself. NULL is "nowhere" |
+| offset | how far into a record a fact sits, counted in bytes, often in hex |
+| array, table | a row of values of one kind, picked by number: `gPlayers[2]` is the third (counting starts at 0) |
+| index | the number that picks one value from a table |
+| loop | steps that are run again and again, for example once for each enemy |
+| switch, case | a choice by number: "if it is 0 do this, if it is 1 do that" |
+| fall through | when one case of a switch has no `break`, the next case's steps run straight after it |
+| macro | a short name that stands for a longer piece of code, written in capitals: `VER(a, b)` |
+| cast | telling the compiler to treat a value as another kind: `(s16)x` |
+| buffer | a stretch of memory set aside to hold data for a while |
+| frame | one picture on the screen; the game does its work once a frame |
+| tick | the game's unit of time: a sixtieth of a second. A frame takes one or two ticks |
+| vector | three numbers that give a position or a direction: left-right, up-down, front-back |
+| matrix | a block of 12 or 16 numbers that holds where something is and which way it is turned |
+| radians | a way of measuring angles: a full turn is two pi, about 6.28. The game also keeps angles as whole numbers, 65536 to a full turn |
+| bone, joint | one moving part of a model's skeleton |
+| packet | a block of data sent as one piece: to another console, or to the graphics chip |
+| DMA | the PS2's fast way of copying a block of data to one of its chips |
+| VU | vector unit: one of two small processors in the PS2 that do the 3D maths |
+| compiler | the program that turns C into a program the console can run |
+| matching | our C, put through the same compiler, gives the same bytes as the game's disc |
+| s8, s16, s32, u8, u16, u32 | whole numbers of 8, 16 or 32 bits; `s` can be negative, `u` cannot |
+| f32 | a number with a decimal point |
+
 ## Short forms in names
 
 Many function, file and variable names are Capcom's own, or a library's, and use short forms. The tables below say what
-they mean. Most rows give an example name that you can search for.
+each one is. Most rows give an example name that you can search for.
 
 What the letters stand for is not known for yn_, Ncm_, Bs, To_, fl, pl, mfl, Cp, Cng, Cn, mcsls_, AQ, skb and kh_. For
 those, the tables only say what the code does.
 
 ## Game and engine tags
 
-| Tag | Means and example |
+| Tag | What it is, and an example |
 |---|---|
 | Scr_, script_op_ | one command of a room's script; "op" is the command's number (Scr_LoopStart) |
 | Coll_ | collision: walls, floors and what blocks what (Coll_GetFloorHeight) |
@@ -68,7 +117,7 @@ those, the tables only say what the code does.
 
 ## Online and menu tags
 
-| Tag | Means and example |
+| Tag | What it is, and an example |
 |---|---|
 | sk_ | the soft keyboard: the on-screen one (sk_pltchange: change its palette) |
 | hk_ | the hard keyboard: a real USB keyboard (hk_key_f1: its F1 key) |
@@ -93,7 +142,7 @@ those, the tables only say what the code does.
 
 ## Short words inside names
 
-| Word | Means and example |
+| Word | What it is, and an example |
 |---|---|
 | chg | change (sk_daisyo_chg) |
 | disp | draw on the screen (disp_keybase2) |
@@ -118,12 +167,12 @@ those, the tables only say what the code does.
 
 ## Words about the code itself
 
-| In a name | Means and example |
+| In a name | What it is, and an example |
 |---|---|
 | func_, D_ | a function or a piece of data with no name yet; the number is its address, File 1's if shared (Session_SendMessage) |
 | f2_ | File 2's own, where File 1 uses the same name for something else (Enemy_SetAction) |
 | unk | a part of a structure nobody has explained; the number is its position, in hexadecimal (unk54) |
-| jtbl_ | jump table: the list of places a switch statement jumps to (jtbl_00219060) |
+| jtbl_ | jump table: the list of places a switch statement jumps to (jtbl_ and its address) |
 | a hex number | an address, or a position in a structure (test_actor_signed_fcc_equals_zero reads 0xFCC) |
 | tick_ | does one frame's step of something (tick_collection_cursor_blink_countdown) |
 | dispatch_ | picks what to run from the current state, and runs it (dispatch_collection_state) |
@@ -136,7 +185,7 @@ those, the tables only say what the code does.
 
 Code in libraries/ was written by other companies and keeps their names.
 
-| Prefix | Means and example |
+| Prefix | What it is, and an example |
 |---|---|
 | sce | Sony's PS2 library; the next letters name the part, such as Cd for disc or Mc for memory card (sceSifCallRpc) |
 | i before a Sony call | the form to use inside an interrupt handler (iSignalSema) |
@@ -161,7 +210,7 @@ Code in libraries/ was written by other companies and keeps their names.
 The keyboard's function names are Capcom's, from Monster Hunter's symbol list. The Japanese typing also uses ACCESS's
 ASK library. Both use romanised Japanese. These names stay as they are.
 
-| Word in a name | Means and example |
+| Word in a name | What it is, and an example |
 |---|---|
 | kana, hira, kata | the Japanese sound letters; they come as hiragana and katakana (small_tsu_kata) |
 | kanji | the characters taken from Chinese (KanjiEuc2SjisEx) |
@@ -188,7 +237,7 @@ ASK library. Both use romanised Japanese. These names stay as they are.
 
 ## PS2 hardware and memory
 
-| Term | Means and example |
+| Term | What it is, and an example |
 |---|---|
 | EE | the PS2's main processor, the Emotion Engine |
 | IOP | the second processor, for disc, sound, controllers and network (sceSifResetIop) |
@@ -211,7 +260,7 @@ ASK library. Both use romanised Japanese. These names stay as they are.
 
 ## Services, text and files
 
-| Term | Means |
+| Term | What it is |
 |---|---|
 | LBS | the lobby server of online play |
 | KDDI, MMBB | the Japanese phone company whose service the game logs in through, and its web portal |
@@ -229,7 +278,7 @@ ASK library. Both use romanised Japanese. These names stay as they are.
 
 ## Short forms in comments
 
-| In a comment | Means |
+| In a comment | What it is |
 |---|---|
 | // src: | where a function's name or code comes from |
 | MH1, MH2, MHG | the decompilations of Monster Hunter, Monster Hunter 2 and Monster Hunter G |

@@ -10,7 +10,7 @@ extern f32 D_00239CE0;
 /* Which two lights were chosen, as one half-word. */
 typedef struct {
     s16 both;
-} LightPair;
+} ChosenLights;
 
 extern s16 D_0023AE8C; /* -1, -1 */
 void Vec3_Sub(); /* SUBMAIN.BIN */

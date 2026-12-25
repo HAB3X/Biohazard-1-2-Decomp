@@ -1,11 +1,16 @@
 // cc: ee-gcc2.96 -O2 -g2
 /* FILE 1 ONLY | libraries > cri > not identified > getPicRate_f1.c */
 /* CRI Sofdec movies: the picture rate codes of a movie header.
-   From a matched decomp.me scratch (decomp.me/scratch/3LhVc). */
+   From a matched decomp.me scratch (decomp.me/scratch/3LhVc).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 
 typedef int Sint32;
 
-/* The picture rate of a code 1 to 8, in thousandths of a picture per second; 0 for any other code.
+/* Turns a movie's frame-rate code (1 to 8) into pictures a second times 1,000: 23,976, 24,000, 25,000, 29,970, 30,000,
+   50,000, 59,940 or 60,000. Any other code gives 0. Runs when the movie decoder reads a movie file's header, before the
+   movie plays (SFH_AnlyElemPicRate).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME 3LhVc.c getPicRate

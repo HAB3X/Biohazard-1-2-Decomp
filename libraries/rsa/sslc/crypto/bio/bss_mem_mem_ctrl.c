@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bio > bss_mem_mem_ctrl.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_mem.c).
    mem_ctrl: the memory BIO's control call, with SSL-C's command to set the value an empty read returns.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/bio/bss_mem.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -81,6 +82,10 @@ int mem_free();
 
 int mem_free();
 
+/* The memory channel's control function: empty it, ask whether it is empty, say how much it holds, set what an empty
+   read answers, hand its memory in or out, and set whether closing frees the memory. Out: the command's answer.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_mem.c mem_ctrl
 long mem_ctrl(b, cmd, num, ptr)
 BIO *b;

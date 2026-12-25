@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA2B20.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BIO_free; code derived from SSLeay / OpenSSL.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* PAL BIO_free, adapted from SSLeay 0.9.1b, crypto/bio/bio_lib.c.
  * See THIRD_PARTY.md. */
@@ -80,6 +81,10 @@ extern void CRYPTO_free_ex_data(STACK *methods, char *object, CRYPTO_EX_DATA *ex
 
 extern char D_0071B3D0[];
 
+/* Lets go of a data channel: counts one user out and, when nobody is left, tells any watcher function, frees its
+   extra data and calls the kind's own "free". Out: 1; 0 for no channel.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA2B20.c func_00BA2B20
 int BIO_free(PalBio *bio) {
     STACK *methods = (STACK *)get_common_global()->bio_ex_meth;

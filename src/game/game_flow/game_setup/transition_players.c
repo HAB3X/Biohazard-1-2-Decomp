@@ -1,5 +1,7 @@
 /* BOTH GAMES | game > game flow > game setup > transition_players.c */
-/* What the players and NPCs get while a room change is under way. */
+/* Posing the players and finishing the faces of the players and NPCs while a message (cutscene) plays in a room.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "game_setup.h"
@@ -27,8 +29,11 @@
 extern DrawObjFull *D_00360100[];
 extern DrawObjFull *gNpcList;
 
-/* Runs Character_PoseSkeleton on each active one of the 8 pool players.
-   Both games. */
+/* Poses the skeleton of each of the 8 pool players in use (sets its bones for drawing), once a frame while a message
+   (cutscene) plays in a room (GamePhase_PlayMessage).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Players_RunTransition(void) {
     s32 i;
     DrawObjFull *p;
@@ -43,8 +48,11 @@ void Players_RunTransition(void) {
     }
 }
 
-/* Finishes the head turn and the face of every visible player and NPC.
-   Both games. */
+/* Finishes the head turn and the face of every visible player and NPC, once a frame while a message (cutscene) plays
+   (GamePhase_PlayMessage); the player sees them look and change expression.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Players_FinishFaces(void) {
     s32 i;
     DrawObjFull *p;

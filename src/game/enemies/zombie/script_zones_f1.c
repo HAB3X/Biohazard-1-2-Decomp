@@ -1,7 +1,10 @@
 /* FILE 1 ONLY | game > enemies > zombie > script_zones_f1.c */
 /* The zombie's home selects one of five entries in each list.
    Zombie_RunScriptOp uses the XYZ goals. Zombie_IsTargetInZone tests
-   the target against the inclusive XZ rectangles. */
+   the target against the inclusive XZ rectangles.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "zombie_f1.h"
 #include "zombie_zone_f1.h"
 

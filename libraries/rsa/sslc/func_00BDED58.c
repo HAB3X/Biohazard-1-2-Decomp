@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509v3_data_type_by_NID: the data type registered for an extension identifier, or -1.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDED58.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef struct x509_extension_method_st {
     int nid;
@@ -22,6 +23,10 @@ typedef struct x509_extension_method_st {
 
 extern X509_EXTENSION_METHOD *find_by_nid(int nid);
 
+/* Gives the kind of data a certificate extra of a given number holds. Out: the kind, or -1 when the extra is not
+   known.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDED58.c func_00BDED58
 int X509v3_data_type_by_NID(int nid) {
     X509_EXTENSION_METHOD *x;

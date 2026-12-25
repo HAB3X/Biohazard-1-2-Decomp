@@ -17,13 +17,13 @@ extern s16 gNeptuneLoop;
 
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void Geom_PitchAndHeadingTo(s16 *ang, const f32 *from, const f32 *to);
-s32 Enemy_TakeCandidateTarget(Thing *t);
+s32 Enemy_TakeTouchedAsTarget(Thing *t);
 u8 Enemy_FindFirstPlayerInPlay(Thing *t);
 s32 Enemy_IsInView(Actor *t, f32 *to, u32 range);
 s32 Enemy_TurnTowardPos(Thing *t, SeePos *pos, s32 a, u16 view,
                                                                                 s8 frames);
 void Vec_RotateByAngles(Angles16 ang, f32 *v, f32 *out);
-void enqueue_work_pointer_with_tags2_7(Thing *t);
+void Enemy_AddToHittableList(Thing *t);
 s32 Enemy_IsRunByThisMachine(Thing *t);
 
 #ifdef VERSION_F1
@@ -39,5 +39,9 @@ void Neptune_LungeAndBite(Thing *t);
 void Neptune_SwimAndSpotTarget(Thing *t);
 void Neptune_DieAndFloat(Thing *t);
 #endif
+
+/* Start one of the shark's animations (neptune_shark_start_motions_f1.c). unused is passed by every caller and never
+   read. */
+void Neptune_StartMotion(Thing *t, s32 motion, u32 blend, s32 unused, f32 start);
 
 #endif

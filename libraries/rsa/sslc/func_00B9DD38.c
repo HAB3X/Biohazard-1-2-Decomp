@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00B9DD38.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: d2i_ASN1_INTEGER; code derived from SSLeay / OpenSSL.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* PAL d2i_ASN1_INTEGER, adapted from SSLeay 0.9.1b, crypto/asn1/a_int.c.
  * See THIRD_PARTY.md. */
@@ -73,10 +74,12 @@ extern void ASN1_STRING_free(ASN1_STRING *string);
 
 extern ASN1_STRING *ASN1_STRING_type_new(int type);
 
-/* @bug: a negative INTEGER is negated byte by byte, one added to each, so values of more than one byte decode wrongly
+/* Reads a packed whole number into a string record, making the record if none is given, and moves the read position
+   past it. Out: the record, or nothing with an error noted.
+   @bug: a negative INTEGER is negated byte by byte, one added to each, so values of more than one byte decode wrongly
    (as SSLeay 0.9.1b does).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9DD38.c func_00B9DD38
 ASN1_STRING *d2i_ASN1_INTEGER(ASN1_STRING **out, unsigned char **input, long length) {
     ASN1_STRING *ret = 0;

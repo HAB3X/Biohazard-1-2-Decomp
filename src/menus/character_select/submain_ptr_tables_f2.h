@@ -112,7 +112,7 @@ extern u32 D_00353490[];
 extern u32 D_00357940[];
 extern u32 D_00357960[];
 extern u32 D_00358110[];
-extern u32 D_00358B90[];
+extern u32 gFixedCameraEye[];
 extern u32 D_00358D80[];
 extern u32 D_00358E80[];
 extern u32 D_00359AF0[];

@@ -1,6 +1,10 @@
 /* BOTH GAMES | game > enemies > g mutant > joint_scale.c */
-/* Each joint interpolates each axis over the key's duration. A last
-   marker of -1 sends that axis back to the start of its track. */
+/* The G mutant (enemy type 29): how its flesh swells and shrinks. Each list is one track: a size to reach (1.0 is its
+   normal size) and how many frames it takes to get there. A track's last entry is marked -1; after it the track starts
+   again. Three tracks (left-right, up-down, front-back) make one set; the joints of motion_data.c each use one set.
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "g_mutant_actions.h"
 
 /* Set 1, X, Y and Z. */
@@ -73,7 +77,8 @@ ScaleKey D_006DF410[] = {
     { 1.0f, 11 }, { 1.0f, 11, -1 },
 };
 
-/* Set 5, one track on all three axes. */
+/* Set 5: one track for all three directions, used after a hit: it swells, shrinks to a tenth of its size for a second,
+   and comes back. */
 ScaleKey D_006DF450[] = {
     { 0.992456f, 1 }, { 1.042255f, 2 }, { 0.955573f, 2 },
     { 1.042928f, 4 }, { 1.01413f, 2 }, { 1.068781f, 6 },
@@ -84,6 +89,7 @@ ScaleKey D_006DF450[] = {
     { 1.052652f, 2 }, { 1.0f, 2 }, { 1.0f, 60, -1 },
 };
 
+/* All the tracks, three for each set: the joint's group number (motion_data.c) picks where its three start. */
 ScaleKey *D_006DF170[15] = {
     D_006DF1B0, D_006DF1F0, D_006DF230,
     D_006DF270, D_006DF2A0, D_006DF2D0,

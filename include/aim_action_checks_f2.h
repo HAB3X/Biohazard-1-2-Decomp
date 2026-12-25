@@ -27,7 +27,7 @@ s32 func_00554C10();
 s32 func_00555E80();
 s32 func_00556370();
 s32 func_00556590();
-void Char_CheckWalkWithWeapon();
+s32 Char_CheckWalkWithWeapon();
 s32 func_00604E00();
 s32 func_00605130();
 s32 func_00605170();

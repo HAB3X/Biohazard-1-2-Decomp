@@ -1,6 +1,11 @@
 /* FILE 2 ONLY | game > scripts > scripts_11_f2.c */
-/* File 2's copies of room script ops (loop back, item places, NPC items, the flag bank, map levels, room
-   variant, music streams, player bytes and start points) and the helpers they use. */
+/* File 2's copies of many room script ops (instructions of the small program each room carries to run its events):
+   loop back, item places, NPC items, the flag bank, map floors, room variants, music fades, room parts, room objects,
+   player bytes and door points. Each op gets the numbers after its code (args[0], args[1] ...) and answers 0 to go
+   on, 1 when it set the next instruction itself, or 2 when it jumped. The file also holds Thanatos and other enemy
+   steps placed here.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -118,8 +123,9 @@ extern void (*jtbl_0074C8B8[])(Thing *t);
 extern void (*jtbl_24A298[2])(Thing *t);
 
 extern s16 D_0074DD6A[];
-/* match: the original leaves D_0074DD6A[0] in a1 when it calls flmatInit33, so this file declares it with a second
-   argument and keeps its own declarations of the maths functions instead of including vu0.h. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original leaves
+   D_0074DD6A[0] in a1 when it calls flmatInit33, so this file declares it with a second argument and keeps its own
+   declarations of the maths functions instead of including vu0.h. */
 void flmatInit33();
 
 extern s16 D_24B2A4;
@@ -128,9 +134,11 @@ s8 Enemy_NoticesIfRunHere(Thing *t, void *p, s32 a, s32 b, f32 c);
 
 s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 
-/* Script op 2 (SCR_OP_LOOP_BACK), File 2's copy of Scr_LoopBack: sets the current thread's pc (gScript) to its loop
-   point (D_0048BEB8, which Scr_LoopStart sets); returns 1, the pc is set.
-   File 2 only. */
+/* Room script op 0x02: jumps back to the loop start op 0x01 marked, as File 1's Scr_LoopBack does. Returns 1 (it set
+   the next instruction itself).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Scr_LoopBackF2(void) {
     u8 n = D_00491291[0];
 
@@ -138,10 +146,11 @@ s32 Scr_LoopBackF2(void) {
     return 1;
 }
 
-/* Script op 10 (SCR_OP_LOOP_BACK_AND_YIELD), File 2's copy of Scr_LoopBackAndYield: the same body as
-   Scr_LoopBackF2 (checked against the assembly). The yield is not here: the interpreter stops for this frame after
-   opcode 10.
-   File 2 only. */
+/* Room script op 0x0A: the same body as Scr_LoopBackF2; the interpreter stops this script for the frame after op 0x0A.
+   Returns 1.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Scr_LoopBackAndYieldF2(void) {
     u8 n = D_00491291[0];
 
@@ -149,17 +158,21 @@ s32 Scr_LoopBackAndYieldF2(void) {
     return 1;
 }
 
-/* Script op 0x33 in File 2 (Scr_PlaceItemAgain): the item at place args[0] is placed again and, lying in this room,
-   gets its pick-up area (ItemSlot_PlaceAgain).
-   File 2 only. */
+/* Room script op 0x33: places the item at item place args[0] again; lying in this room, it gets its pick-up area back
+   (ItemSlot_PlaceAgain), as File 1's Scr_PlaceItemAgain. Returns 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Scr_PlaceItemAgainF2(s16 *arg) {
     ItemSlot_PlaceAgain(*arg);
     return 0;
 }
 
-/* Script op: for each NPC record of the given model and variant, puts the carried item whose id is the one at +4 in its
-   hand; always returns 0.
-   File 2 only. */
+/* Room script op 0x3D: each NPC with number args[0] and kind args[2] takes in hand the item with id args[1] when it
+   carries it. Returns 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Scr_NpcHoldItem(NpcOpArgs *op) {
     s32 i;
     s32 j;
@@ -190,31 +203,39 @@ s32 Scr_NpcHoldItem(NpcOpArgs *op) {
     return 0;
 }
 
-/* Script command: sets a flag in the bounded byte bank.
-   File 2 only. */
+/* Room script op 0x44: sets flag args[0] of the flag bank (FlagBank_Set). Returns 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Script_SetFlag(s32 *arg) {
     FlagBank_Set(*arg);
     return 0;
 }
 
-/* Script command: shows a map level.
-   File 2 only. */
+/* Room script op 0x4C: shows floor args[0] of the map (Map_ShowLevel). Returns 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Scr_ShowMapLevel(s32 *arg) {
     Map_ShowLevel(*arg);
     return 0;
 }
 
-/* Scr_SetRoomVariant: room script command set room variant.
-   Script command: sets the variant of a room.
-   File 2 only. */
+/* Room script op 0x5A: sets room args[0]'s variant (which version of the room loads) to args[1]. Returns 0 (the script
+   goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Scr_SetRoomVariant(s32 *arg) {
     gWorldState.roomVariant[arg[0]] = arg[1];
     return 0;
 }
 
-/* Script command: unless our character is out of the game, sets D_0048BF89 and D_00389696 and sends its final state to
-   the others; returns 0.
-   File 2 only. */
+/* Room script op 0x60: unless our character is out of the game, marks them gone (D_0048BF89, D_00389696) and has them
+   leave the room for a while (Player_LeaveRoomTemporarily), telling the others. Returns 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Script_SendOutLocalPlayer(u32 *args) {
     if (Char_IsOutOfGame(&gPlayers[gGamePlayerNo[0]], 0) != 0) {
         return 0;
@@ -225,8 +246,10 @@ s32 Script_SendOutLocalPlayer(u32 *args) {
     return 0;
 }
 
-/* Script command: sets byte unk54D of every player to args[0]; returns 0.
-   File 2 only. */
+/* Room script op 0x64: sets every player's form byte (0x54D) to args[0]. Returns 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Script_SetAllPlayersForm(u8 *p) {
     s32 i;
     u8 v = *p;
@@ -238,8 +261,10 @@ s32 Script_SetAllPlayersForm(u8 *p) {
     return 0;
 }
 
-/* Script command: sets the first byte of a row of the three-byte table at 0x4900F0 to 0xFF, unless it is 0.
-   File 2 only. */
+/* Room script op 0x67: sets the first byte of row args[0] of the three-byte table at 0x4900F0 to 0xFF, unless it is 0.
+   Returns 0 (the script goes on).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_0066E730(u8 *arg) {
     u8 *row = D_4900F0[arg[0]];
 
@@ -249,8 +274,10 @@ s32 func_0066E730(u8 *arg) {
     return 0;
 }
 
-/* Script command: marks the start record of each of the four players that has one as used (0xFF); returns 0.
-   File 2 only. */
+/* Room script op 0x6A: marks each player's place in the scene used (0xFF) when it is not 0. Returns 0 (the script goes
+   on).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_0066E940(void) {
     u32 i;
     u8 *e;
@@ -264,25 +291,30 @@ s32 func_0066E940(void) {
     return 0;
 }
 
-/* Scr_FadeOutStream: room script command fade out stream.
-   Script command: ramps the level of stream channel 0 down to 0 over the given frames.
-   File 2 only. */
+/* Room script op 0x75: fades the music (stream channel 0) out to silence over args[0] frames. Returns 0 (the script
+   goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Scr_FadeOutStream(s32 *arg) {
     configure_stream_channel_level_ramp(0, 0, *arg);
     return 0;
 }
 
-/* Scr_FadeInStream: room script command fade in stream.
-   Script command: ramps the level of stream channel 0 to 0x7F over the given frames.
-   File 2 only. */
+/* Room script op 0x76: fades the music (stream channel 0) up to full (0x7F) over args[0] frames. Returns 0 (the script
+   goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Scr_FadeInStream(s32 *arg) {
     configure_stream_channel_level_ramp(0, 0x7F, *arg);
     return 0;
 }
 
-/* Script command: runs Npc_PlaceModelVariant for NPC args[0] with args[1]; ids from 200 are the room's own
-   (gRoomNpcIds). Returns 0.
-   File 2 only. */
+/* Room script op 0x8D: runs Npc_PlaceModelVariant on NPC args[0] (200 and up: one of the room's own) with args[1].
+   Returns 0 (the script goes on).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_0066EF40(u32 *p) {
     u32 id = p[0];
 
@@ -293,76 +325,91 @@ s32 func_0066EF40(u32 *p) {
     return 0;
 }
 
-/* Script command: sets a byte of the table that follows the room variants.
-   File 2 only. */
+/* Room script op 0x83: sets byte args[0] of the table after the room variants (D_490190) to args[1]. Returns 0 (the
+   script goes on).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_0066F2A0(s32 *arg) {
     D_490190[arg[0]] = arg[1];
     return 0;
 }
 
-/* Scr_StartEffect: room script command start effect.
-   Script command: starts one of the two scene effects Room_StartEffectSet knows.
-   File 2 only. */
+/* Room script op 0xA6: starts scene effect set args[0] (Room_StartEffectSet knows two). Returns 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Scr_StartEffect(s32 *arg) {
     Room_StartEffectSet(*arg);
     return 0;
 }
 
-/* Scr_EndEffects: room script command end effects.
-   Script command: ends the effects that have flag 0x20000.
-   File 2 only. */
+/* Room script op 0xA7: ends the effects that carry flag 0x20000. Returns 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Scr_EndEffects(s32 *arg) {
     Effects_EndFlaggedEffects(*arg);
     return 0;
 }
 
-/* Script command: clears bit 0x80 of the byte at 0x475080 that the room script's 32-entry table gives for the id.
-   File 2 only. */
+/* Room script op 0xB0: shows the room part (a piece of the room's scenery) that the room script's 32-entry table gives
+   for args[0] (clears its hide bit 0x80). Returns 0 (the script goes on).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_0066FC50(u8 *arg) {
     D_475080[(u8)resolve_resource_byte_id_table32(*arg)] &= 0x7F;
     return 0;
 }
 
-/* Script command: sets bit 0x80 of the byte at 0x475080 that the room script's 32-entry table gives for the id.
-   File 2 only. */
+/* Room script op 0xB1: hides that room part (sets bit 0x80), as File 1's Scr_HideRoomPart. Returns 0 (the script goes
+   on).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_0066FC90(u8 *arg) {
     D_475080[(u8)resolve_resource_byte_id_table32(*arg)] |= 0x80;
     return 0;
 }
 
-/* Script command: clears bit 0x80 of the byte at 0x475080 that the room script's 16-entry table gives for the id.
-   File 2 only. */
+/* Room script op 0xB2: shows the room part the 16-entry table gives for args[0]. Returns 0 (the script goes on).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_0066FCD0(u8 *arg) {
     D_475080[(u8)resolve_resource_byte_id_table16(*arg)] &= 0x7F;
     return 0;
 }
 
-/* Script command: sets bit 0x80 of the byte at 0x475080 that the room script's 16-entry table gives for the id.
-   File 2 only. */
+/* Room script op 0xB3: hides the room part the 16-entry table gives for args[0]. Returns 0 (the script goes on).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_0066FD10(u8 *arg) {
     D_475080[(u8)resolve_resource_byte_id_table16(*arg)] |= 0x80;
     return 0;
 }
 
-/* Scr_EnableGridPart: room script command enable grid part.
-   Script command: enables a room grid object and rebuilds the room's collision.
-   File 2 only. */
+/* Room script op 0xC0: switches on room object args[0] (a thing you can push or stand on) and rebuilds the room's
+   collision. Returns 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Scr_EnableGridPart(s8 *arg) {
     Grid_EnableById(*arg);
     return 0;
 }
 
-/* Scr_DisableGridPart: room script command disable grid part.
-   Script command: disables a room grid object.
-   File 2 only. */
+/* Room script op 0xC1: switches off room object args[0]. Returns 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Scr_DisableGridPart(s8 *arg) {
     Grid_Disable(*arg);
     return 0;
 }
 
-/* Script op: raises the event flag at +8 when some player's character record matches the kind at +0 and the id at +4;
-   always returns 0.
-   File 2 only. */
+/* Room script op 0xEB: sets our event flag args[2] when some player's hitter record (Char_Get kind 2) has kind args[0]
+   and id args[1]. Returns 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Scr_FlagIfCharacterIn(ScriptOpArgs *op) {
     s32 flag;
     u8 kind;
@@ -383,23 +430,28 @@ s32 Scr_FlagIfCharacterIn(ScriptOpArgs *op) {
     return 0;
 }
 
-/* Script command: clears one bit of the upper scene render mask.
-   File 2 only. */
+/* Room script op 0xF0: clears bit args[0] of the upper render mask, which picks the room parts drawn. Returns 0 (the
+   script goes on).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00671410(s32 *arg) {
     Render_ClearUpperMaskBit(*arg);
     return 0;
 }
 
-/* Script command: stores the halfword at 0x475078.
-   File 2 only. */
+/* Room script op 0xF7: stores args[0] in the halfword at 0x475078. Returns 0 (the script goes on).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00671690(s32 *arg) {
     *(s16 *)0x475078 = *arg;
     return 0;
 }
 
-/* Scr_SetDoorZone: room script command set door zone.
-   Script command: sets two values on the door zone with the given id.
-   File 2 only. */
+/* Room script op 0xF8: on the door zone with id args[0], when it is kind 0, sets word 0x66 to args[1] and byte 0x72 to
+   args[2]. Returns 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Scr_SetDoorZone(u32 *args) {
     ZoneRec *z;
     u16 v = args[1];
@@ -416,30 +468,36 @@ s32 Scr_SetDoorZone(u32 *args) {
     return 0;
 }
 
-/* Script command: has our character react with reaction args[0] (unkAD4, unkAD5); returns 0.
-   File 2 only. */
+/* Room script op 0x100: our character reacts with reaction args[0] (pending byte 0xAD4, reaction 0xAD5; 0xAD6 set to
+   0xFFFF). Returns 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Scr_MakeCharacterReact(s32 *args) {
     s32 v = args[0];
     u8 me = gGame.playerNo;
 
     gPlayers[me].reactionPending = 1;
     gPlayers[me].reaction = v;
-    /* match: unkAD6 under its own symbol; through gPlayers the base address is another one. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: unkAD6 under its own
+       symbol; through gPlayers the base address is another one. */
     *(u16 *)((u8 *)D_47C806 + me * 0x1100) = 0xFFFF;
     return 0;
 }
 
-/* Script command: sets byte 0x549 of a player.
-   File 2 only. */
+/* Room script op 0x103: sets byte 0x549 of player args[0] to args[1]. Returns 0 (the script goes on).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00671810(s32 *arg) {
     D_47C279[arg[0]][0] = arg[1];
     return 0;
 }
 
-/* Scr_CloseMenus: room script command close menus.
-   Script command: gives our character flag 0x400, keeps the map from being opened and closes the game's menus; returns
-   0.
-   File 2 only. */
+/* Room script op 0x108: gives our character flag 0x400, stops the map and the status screen opening (gGame byte 0xB9
+   bits 1 and 2) and closes the status screen. Returns 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Scr_CloseMenus(void) {
     gPlayers[gGame.playerNo].flags |= 0x400;
     gGame.unkB9 |= 3;
@@ -447,8 +505,10 @@ s32 Scr_CloseMenus(void) {
     return 0;
 }
 
-/* Script command: gives player args[0] (4: ours) flag 0x80000; returns 0.
-   File 2 only. */
+/* Room script op 0x10B: gives player args[0] (4 is ours) flag 0x80000. Returns 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Script_SetPlayerFlag80000(u32 *args) {
     u32 n = args[0];
 
@@ -461,8 +521,11 @@ s32 Script_SetPlayerFlag80000(u32 *args) {
     return 0;
 }
 
-/* Script command: clears the four fact words at 0x491188.
-   File 2 only. */
+/* Room script op 0x117: clears the four counted item uses (gWorldState.countedItemUses). Returns 0 (the script goes
+   on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Scr_ClearFacts(void) {
     u32 i;
 
@@ -472,25 +535,31 @@ s32 Scr_ClearFacts(void) {
     return 0;
 }
 
-/* Scr_SetLastPickedItem: room script command set last picked item.
-   Script command: sets the id of the item picked last.
-   File 2 only. */
+/* Room script op 0x118: sets the item whose uses are counted (gWorldState.countedItem) to args[0]. Returns 0 (the
+   script goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Scr_SetLastPickedItem(s32 *arg) {
     gWorldState.countedItem = *arg;
     return 0;
 }
 
-/* Script command: adds 1 to the current script's counter; returns 0.
-   File 2 only. */
+/* Room script op 0x158: an if that always passes; it only counts one more if level. Returns 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Script_EnterAlwaysTrueIf(void) {
     gScriptIfDepth[D_00491291[0]] += 1;
     return 0;
 }
 
-/* script_op_arm_type35_records: room script command, arm type 35 records.
-   Script command: arms every type 0x35 slot and actor that belongs to the given owner id with a health and two
-   values; returns 0.
-   File 2 only. */
+/* Room script op 0x163: gives health args[2] and the values args[3], args[1] to every enemy of type 0x35 that belongs
+   to owner args[0] and is not set up yet: both its enemy set record and, when it is out, the enemy itself. Nothing
+   happens for an owner or health of 0 or less. Returns 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 script_op_arm_type35_records(s32 *args) {
     u8 id;
     s16 hp;
@@ -527,9 +596,11 @@ s32 script_op_arm_type35_records(s32 *args) {
     return 0;
 }
 
-/* Script op: raises or clears the flag at +4 (in gWorldState) by whether the local player holds the item at +0; always
-   returns 0, and does nothing for a computer-controlled partner.
-   File 2 only. */
+/* Room script op 0x172: sets scene flag args[1] when our character carries item args[0], and clears it when not.
+   Nothing happens for an inactive player or a computer-controlled partner. Returns 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Scr_FlagIfHoldingItem(ItemFlagOp *op) {
     u8 who;
     u16 id;
@@ -551,9 +622,12 @@ s32 Scr_FlagIfHoldingItem(ItemFlagOp *op) {
     return 0;
 }
 
-/* Plays motion 7, waits two frames (scaled by the frame rate) after it ends, then turns the actor half a turn and puts
-   it in action 5.
-   File 2 only. */
+/* Thanatos step: plays motion 7 (the turn-around animation); when it ends it waits 2 sixtieths of a second, then turns
+   the enemy half a turn and puts it in action 5. On a fresh start (step 0xFF) it also tells the other players' games
+   (0x3C). Runs every frame while it turns round; you see it turn its back.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Thanatos_StepTurnAround(Thing *t) {
     t->parts[33] |= 1;
     switch (t->act[2]) {
@@ -568,12 +642,12 @@ void Thanatos_StepTurnAround(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = 2 / gFrameStep;
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer0 <= 0) {
             t->act[0] = 5;
             t->act[1] = 0;
@@ -585,9 +659,11 @@ void Thanatos_StepTurnAround(Thing *t) {
     }
 }
 
-/* Starts action 7 and picks its step from a per-slot table for the room variants 4, 0x50 and 0x56, then puts the actor
-   back at its home position and heading.
-   File 2 only. */
+/* Starts action 7 and picks its step from a per-slot table for rooms 4, 0x50 and 0x56, then puts the actor
+   back at its home position and heading. Runs when it gives up and goes back.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Thanatos_StartGoHome(ActorF2 *a) {
     HomeActor *h = (HomeActor *)a;
 
@@ -616,8 +692,10 @@ void Thanatos_StartGoHome(ActorF2 *a) {
     a->rot[1] = h->homeYaw;
 }
 
-/* Whether the actor's points at 0xD2C and 0xC60 are the same.
-   File 2 only. */
+/* Answers 1 when the enemy stands on its saved point (0xD2C is the same as 0xC60), else 0.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 u8 Actor_IsAtSavedPoint(ActorF2 *a) {
     if (VEC_D2C(a)[0] != a->unkC60[0]) {
         return 0;
@@ -628,8 +706,9 @@ u8 Actor_IsAtSavedPoint(ActorF2 *a) {
     return VEC_D2C(a)[2] == a->unkC60[2];
 }
 
-/* Whether the actor's points at 0xABC and 0xC60 are the same.
-   File 2 only. */
+/* Answers 1 when the enemy's stand point (0xABC) is the same as its route point (0xC60), else 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 u8 func_006D0950(ActorF2 *a) {
     if (a->standPos[0] != a->unkC60[0]) {
         return 0;
@@ -640,8 +719,11 @@ u8 func_006D0950(ActorF2 *a) {
     return a->standPos[2] == a->unkC60[2];
 }
 
-/* Runs the handler for the enemy's current substate, then sets player flag 0x50 outside scenes 0x15 to 0x17.
-   File 2 only. */
+/* Runs the handler for the enemy's current substate, then sets player flag 0x50 outside scenes 0x15 to 0x17. (Player
+   flag 0x50 is set each frame it runs; scenarios 0x15 to 0x17 are the SHOWDOWN modes.)
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Thanatos_RunAction(Thing *t) {
     D_0074C890[t->act[1]](t);
     if (gOptions.scenario < SCENARIO_SHOWDOWN_1 || gOptions.scenario > SCENARIO_SHOWDOWN_3) {
@@ -649,8 +731,11 @@ void Thanatos_RunAction(Thing *t) {
     }
 }
 
-/* Works out the turn step and the number of frames the actor needs to face a target point.
-   File 2 only. */
+/* Sets how the Thanatos turns to face a point: the turn step (frames times the frame step, in angle units: 0x10000 is a
+   full turn here) and how many frames the turn takes. It turns the short way round.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Thanatos_SetTurnToPoint(Thing *t, Vec3 *target, s16 frames) {
     Vec3 v;
     u32 diff;
@@ -677,8 +762,9 @@ void Thanatos_SetTurnToPoint(Thing *t, Vec3 *target, s16 frames) {
 
 /* Whether the Thanatos should let go of its target (gThanatosTarget): a player or NPC that is out of the game, has bit
    0x400 or 8 of 0xBB8, or is in motion kind 0xA; with any other target, whether the actor's flag 0xC4A is 0.
-   Caterpillar_ShouldDropTarget for the Thanatos's target.
-   File 2 only. */
+   Caterpillar_ShouldDropTarget for the Thanatos's target. Answers 1 to let go, 0 to keep it.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_006D2460(ActorF2 *a) {
     ActorF2 *t;
 
@@ -707,7 +793,9 @@ s32 func_006D2460(ActorF2 *a) {
 /* 1 while the Thanatos's target (gThanatosTarget) is a player or NPC who is in the game, without bit 0x400 or 8 of
    0xBB8 and not in motion kind 0xA; with any other target, the actor's flag 0xC4A. Caterpillar_CanKeepTarget for the
    Thanatos's target.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 u8 Thanatos_CanKeepTarget(ActorF2 *a) {
     ActorF2 *t;
 
@@ -733,15 +821,17 @@ u8 Thanatos_CanKeepTarget(ActorF2 *a) {
 /* The frames of motion 0xC8 that start something: returns 0x2A, 0x18, 0x1A or 0x28 on them and 0 on the others; 1
    during another motion, 0 while the target is within 300 units. Frames count in pairs (0x1A or 0x1B). @bug: the mask
    0x7E drops bit 7, so frame 0x8C is never seen and frames 0x9A, 0xB0, 0xBE and 0xEC count as 0x1A, 0x30, 0x3E and
-   0x6C.
-   File 2 only. */
+   0x6C. Distances are in game units.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_006C21E0(ActorF2 *a) {
     if (a->targetDist <= 300.0f) {
         return 0;
     }
     if (a->unk1F2 == 0xC8) {
-        switch ((u8)((u8)(u32)a->motionTracks & 0x7E)) { /* match: without the casts the function is 2 instructions
-                                                            shorter */
+        /* The frame, counted in pairs. Written this way so it rebuilds the original exactly; the game plays the same.
+           match: without the casts the function is 2 instructions shorter. */
+        switch ((u8)((u8)(u32)a->motionTracks & 0x7E)) {
         case 0x1A:
             return 0x2A;
         case 0x30:
@@ -760,8 +850,10 @@ s32 func_006C21E0(ActorF2 *a) {
 }
 
 /* Returns the requested kind while the target is within that kind's range, else 0; while its score (0xC00) is below 250
-   the range does not matter.
-   File 2 only. */
+   the range does not matter. Ranges in game units: kind 1 300, kind 2 150, kind 3 200.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 filter_kind_by_distance(ActorF2 *a, s32 kind) {
     if (a->unkC00[a->targetIndex] < 0xFA) {
         return kind;
@@ -787,8 +879,10 @@ s32 filter_kind_by_distance(ActorF2 *a, s32 kind) {
 }
 
 /* Runs the handler for the enemy's current substate with its target in gThanatosTarget (Thanatos_ChooseNext without
-   one), then sets player flag 0x50 outside scenes 0x15 to 0x17.
-   File 2 only. */
+   one), then sets player flag 0x50 outside scenes 0x15 to 0x17. Runs every frame while it has seen a player.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Thanatos_RunSpottedAction(Thing *t) {
     Thing *tg = (Thing *)t->target;
 
@@ -804,17 +898,20 @@ void Thanatos_RunSpottedAction(Thing *t) {
 }
 
 /* Sets the actor's flags (unk54A to 0xF, 0x201 in unkC94) and its byte 0x32 to 0xFF, then runs the handler for its
-   current substate.
-   File 2 only. */
+   current substate. Runs every frame while it cannot be hurt.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Thanatos_RunUntouchableAction(Thing *t) {
     t->moveFlags = 0xF;
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     jtbl_0074C8B8[t->act[1]](t);
 }
 
-/* Sets flag 1 on the actor and runs the handler for its current substate.
-   File 2 only. */
+/* Sets flag 1 on the actor and runs the handler for its current substate. (Flag 1: the players' aim skips it.)
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006D4680(Thing *t) {
     t->enemyFlags |= 1;
     jtbl_24A298[t->act[1]](t);
@@ -822,7 +919,8 @@ void func_006D4680(Thing *t) {
 
 /* While motion D_0074DD6A plays, between frames 240 and 770, turns the enemy a quarter turn and resets the rotation of
    model bone 1.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006D47F0(Thing *t) {
     f32 f;
 
@@ -837,8 +935,9 @@ void func_006D47F0(Thing *t) {
 }
 
 /* Turns the actor round for the check and looks through the four players for one it may act on behind it; returns the
-   player's number or -1.
-   File 2 only. */
+   player's number or -1. It looks 500 game units out.
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 func_006D4F90(Thing *t) {
     DrawObjFull *p = gPlayers;
 
@@ -854,8 +953,11 @@ s8 func_006D4F90(Thing *t) {
     return -1;
 }
 
-/* Tells whether the line from the actor to the one in gThanatosTarget is blocked on grid 0.
-   File 2 only. */
+/* Tells whether the line from the actor to the one in gThanatosTarget is blocked on grid 0. Answers 1 when blocked,
+   else 0.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Enemy_IsTargetBlocked(Thing *t) {
     s32 hit;
 
@@ -863,9 +965,12 @@ s32 Enemy_IsTargetBlocked(Thing *t) {
 }
 
 /* Tells whether the actor's saved action (0xCDA) is 1, 5 or 6; the two branches on its definition test the same.
-   File 2 only. */
+   Answers 1 or 0.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Enemy_IsInBusyAction(Thing *t) {
-    u8 act = FIELD(t, u8, 0xCDA);
+    u8 act = t->slideAct[0];
 
     if (act == 1) {
         return 1;
@@ -888,11 +993,14 @@ s32 Enemy_IsInBusyAction(Thing *t) {
     return 0;
 }
 
-/* Motion events of things of kind 0x2B (D_00718320): the sounds and attacks of each motion as its listed frames pass;
-   variants other than 0 (0xBD2) use MotionActor_PlayFrameSounds.
-   File 2 only. */
+/* Thanatos's animation events (type 43): the sounds and attacks tied to frames of each animation. A Thanatos of another
+   variant (unkBD2 not 0) uses MotionActor_PlayFrameSounds instead. The table D_00718320 lists it for its type. In: t,
+   Thanatos; speed, how fast its animation plays. Out: nothing. Runs every frame its animation plays.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Thanatos_PlayMotionEvents(MotionActor *t, f32 speed) {
-    if (t->unkBD2 != 0) {
+    if (t->def != 0) {
         MotionActor_PlayFrameSounds(t, speed);
         return;
     }
@@ -986,8 +1094,10 @@ void Thanatos_PlayMotionEvents(MotionActor *t, f32 speed) {
     }
 }
 
-/* Script command: sets two values on the door zone with the given id.
-   File 2 only. */
+/* Room script op 0xF8's twin, the same body as Scr_SetDoorZone: on the door zone with id args[0], when it is kind 0,
+   sets word 0x66 to args[1] and byte 0x72 to args[2]. Returns 0 (the script goes on).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_006D8C10(u32 *args) {
     ZoneRec *z;
     u16 v = args[1];
@@ -1004,9 +1114,10 @@ s32 func_006D8C10(u32 *args) {
     return 0;
 }
 
-/* Script op: for each computer-controlled partner sets the byte at 0x10D0 to 2, 1 or 0 for args[0] of 2, 1 or anything
-   else.
-   File 2 only. */
+/* Room script op: sets the partner mode byte (0x10D0) of every computer-controlled partner to args[0] when that is 1 or
+   2, else to 0. Returns 0 (the script goes on).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_006D97F0(s32 *args) {
     ActorF2 *row;
     s32 i;
@@ -1029,8 +1140,11 @@ s32 func_006D97F0(s32 *args) {
     return 0;
 }
 
-/* Script command: sets byte 0x32 and status 0x10000000 of one of the first three players, when it is in use.
-   File 2 only. */
+/* Room script op: for player args[0] (0 to 2) when in use, sets byte 0x32 and status bit 0x10000000. Returns 0 (the
+   script goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Script_SetPlayerStatusFlag(u32 *arg) {
     u32 n = *arg;
     DrawObjFull *p;
@@ -1047,9 +1161,12 @@ s32 Script_SetPlayerStatusFlag(u32 *arg) {
     return 0;
 }
 
-/* Plays motion 0xA, waits two frames (scaled by the frame rate) after it ends, then turns the actor half a turn and
-   puts it in action 5.
-   File 2 only. */
+/* Enemy step: plays motion 0xA (the turn-around animation); when it ends it waits 2 sixtieths of a second, then turns
+   the enemy half a turn and puts it in action 5. On a fresh start (step 0xFF) it also tells the other players' games
+   (0x3C). Runs every frame while it turns round; you see it turn its back.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_StepTurnAround(Thing *t) {
     t->parts[33] |= 1;
     switch (t->act[2]) {
@@ -1064,12 +1181,12 @@ void Enemy_StepTurnAround(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = 2 / gFrameStep;
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer0 <= 0) {
             t->act[0] = 5;
             t->act[1] = 0;
@@ -1083,8 +1200,9 @@ void Enemy_StepTurnAround(Thing *t) {
 
 /* The step the enemy's attack motion 0xC8 gives this frame: 0 within 300 of its target; else 1 unless motion 0xC8
    plays, else 0x2A, 0x18, 0x1A, 0x28 or 0x18 on frames 0x1A, 0x30, 0x3E, 0x6C and 0x8C (0 on other frames). Like
-   func_006C21E0, but on the exact frame, so all five are reached.
-   File 2 only. */
+   func_006C21E0, but on the exact frame, so all five are reached. Distances are in game units.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_006D2B30(ActorF2 *a) {
     if (a->targetDist <= 300.0f) {
         return 0;
@@ -1110,7 +1228,8 @@ s32 func_006D2B30(ActorF2 *a) {
 
 /* While motion D_0074DD6A plays, between frames 240 and 770, turns the enemy a quarter turn and resets the rotation of
    model bone 1.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006DDD20(Thing *t) {
     f32 f;
 
@@ -1125,8 +1244,9 @@ void func_006DDD20(Thing *t) {
 }
 
 /* Turns the actor round for the check and looks through the four players for one it may act on behind it; returns the
-   player's number or -1.
-   File 2 only. */
+   player's number or -1. It looks 500 game units out.
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 func_006DE4B0(Thing *t) {
     DrawObjFull *p = gPlayers;
 
@@ -1143,12 +1263,14 @@ s8 func_006DE4B0(Thing *t) {
 }
 
 /* Puts the actor in action 1, step 0xE1, saves its start position and sends its state to the other players.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_ResetToStart(ActorF2 *a) {
     a->act[0] = 1;
     a->act[1] = 0xE1;
     a->act[2] = 0;
     a->act[3] = 0;
-    Char_SaveStart(a);
-    Char_SendUpdate(a, 3);
+    Char_SaveStart(a); /* remember where it stands as this begins */
+    Char_SendUpdate(a, 3); /* (online) tell the other players' machines (update kind 3) */
 }

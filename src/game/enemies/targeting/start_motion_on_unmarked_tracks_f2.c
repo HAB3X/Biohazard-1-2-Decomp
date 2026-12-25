@@ -1,7 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > enemies > targeting > start_motion_on_unmarked_tracks_f2.c */
-/* File 2 versions of shared functions whose File 2 code differs from File 1 in shape: motion event callbacks, the scene
-   record dispatch, the floor height update, the 61c3e0 idle variant, the bank track setup and the health adjustment. */
+/* Enemy animations, File 2: starting an animation on an enemy's layers.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "enemy_motion.h"
@@ -12,6 +14,7 @@
 #include "item.h"
 #include "gamedecl.h"
 
+/* The start of an enemy's set of animations: byte 1 is how many layers it plays at once. */
 typedef struct {
     u8 unk0;
     u8 nlayers;         /* 0x1 */
@@ -19,12 +22,19 @@ typedef struct {
 
 void Actor_StartMotionTrack(Thing *t, MotionSet *ms, s32 frame, u16 layer, f32 start, f32 blend);
 
-/* Sets up every animation layer that has no mark yet from the enemy type's motion record.
-   File 2 only. */
+/* Starts an animation on every layer of an enemy that is not marked to keep what it is playing.
+
+   In: t, the enemy; motion, the animation's row in the table for this enemy type; blend, over how many frames to blend
+   into it; start, the frame to start at. Out: nothing. An enemy's animation can run on several layers at once (for
+   example legs and upper body); a layer's mark (byte 0xB of its record) tells this function to leave that layer alone.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void start_motion_on_unmarked_tracks(Thing *t, s16 motion, s32 blend, f32 start) {
     s16 i;
     s16 *frame;
 
+    /* the animation's number in the game's list */
     frame = &((ThingMotion6 *)gEnemyMotionTables[t->kind])[motion].frame;
     for (i = 0; i < t->anims->per; i++) {
         if (t->layers[i].unk10[0xB] == 0) {

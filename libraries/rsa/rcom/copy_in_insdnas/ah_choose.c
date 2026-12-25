@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > ah_choose.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ah_choose.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/ah_choose.c
@@ -16,8 +17,11 @@ static int AHChooseBlockCryptorInstantiate(AlgaChoice *slot, void *info, void *i
 static int AHChooseFeedbackInstantiate(AlgaChoice *slot, void *info, void *initArg, AlgaEntry *alg,
                                        void *extError, void *surrender);
 
-/* Sets up the chooser of a block cipher at this_, or in new memory when this_ is 0: tag is the algorithm's type,
- * params its info.
+/* Makes the part of a chained scrambler that picks and holds its block scrambler, in the memory given or in fresh
+   memory. Out: the record, or 0 when memory runs out.
+   Name: RCOM's own name, from its published source (ah_choose.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 void *AHChooseBlockCryptorConstructor(void *this_, BsafeExtendedError *extError, void *tag, void *params)
@@ -37,7 +41,10 @@ void *AHChooseBlockCryptorConstructor(void *this_, BsafeExtendedError *extError,
     return t;
 }
 
-/* Destroys the state of the chosen block cipher.
+/* Frees the working memory of the chosen block scrambler.
+   Name: RCOM's own name, from its published source (ah_choose.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 void AHChooseBlockCryptorDestructor(AHChooseBlockCryptor *this_)
@@ -45,7 +52,10 @@ void AHChooseBlockCryptorDestructor(AHChooseBlockCryptor *this_)
     ResizeContextDestructor(&this_->choice.context);
 }
 
-/* Asks the chosen block cipher for its block length.
+/* Asks the chosen block scrambler for its block size. Out: 0, or an error.
+   Name: RCOM's own name, from its published source (ah_choose.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int AHChooseBlockCryptorGetBlockLen(AHChooseBlockCryptor *this_, unsigned int *outLen)
@@ -59,7 +69,10 @@ int AHChooseBlockCryptorGetBlockLen(AHChooseBlockCryptor *this_, unsigned int *o
     return 0;
 }
 
-/* Chooses a method that encrypts with this block cipher and starts it with the key.
+/* Picks an implementation of the block scrambler that can scramble, and starts it with the key.
+   Name: RCOM's own name, from its published source (ah_choose.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int AHChooseBlockCryptorEncryptInit(void *this_, void *key, void *chooser, void *surrender)
@@ -67,7 +80,10 @@ int AHChooseBlockCryptorEncryptInit(void *this_, void *key, void *chooser, void 
     return AlgaChoiceChoose(this_, &((AHChooseBlockCryptor *)this_)->choice, 1, key, 0, chooser, surrender);
 }
 
-/* Chooses a method that decrypts with this block cipher and starts it with the key.
+/* Picks an implementation of the block scrambler that can unscramble, and starts it with the key.
+   Name: RCOM's own name, from its published source (ah_choose.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int AHChooseBlockCryptorDecryptInit(void *this_, void *key, void *chooser, void *surrender)
@@ -75,8 +91,11 @@ int AHChooseBlockCryptorDecryptInit(void *this_, void *key, void *chooser, void 
     return AlgaChoiceChoose(this_, &((AHChooseBlockCryptor *)this_)->choice, 0, key, 0, chooser, surrender);
 }
 
-/* Instantiates the chosen block cipher in the resize context: asks the algorithm for its context
- * size, allocates it, runs the optional preparation step and the init.
+/* Brings the chosen block scrambler to life: asks how much working memory it needs, takes it, runs its optional
+   preparation step and its start. Out: 0, or an error.
+   Name: RCOM's own name, from its published source (ah_choose.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 static int AHChooseBlockCryptorInstantiate(AlgaChoice *slot, void *info,
@@ -106,7 +125,11 @@ static int AHChooseBlockCryptorInstantiate(AlgaChoice *slot, void *info,
     return 0;
 }
 
-/* Sets up the chooser of a feedback mode at this_, or in new memory when this_ is 0.
+/* Makes the part of a chained scrambler that picks and holds its chaining rule, in the memory given or in fresh
+   memory. Out: the record, or 0 when memory runs out.
+   Name: RCOM's own name, from its published source (ah_choose.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 void *AHChooseFeedbackConstructor(void *this_, BsafeExtendedError *extError, void *tag, void *params)
@@ -127,7 +150,10 @@ void *AHChooseFeedbackConstructor(void *this_, BsafeExtendedError *extError, voi
     return t;
 }
 
-/* Destroys the state of the chosen feedback mode.
+/* Frees the working memory of the chosen chaining rule.
+   Name: RCOM's own name, from its published source (ah_choose.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 void AHChooseFeedbackDestructor(AHChooseFeedback *this_)
@@ -135,7 +161,10 @@ void AHChooseFeedbackDestructor(AHChooseFeedback *this_)
     ResizeContextDestructor(&this_->choice.context);
 }
 
-/* Asks the chosen feedback mode for its block length.
+/* Asks the chosen chaining rule for its block size. Out: 0, or an error.
+   Name: RCOM's own name, from its published source (ah_choose.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int AHChooseFeedbackGetBlockLen(AHChooseFeedback *this_, unsigned int *outLen)
@@ -149,7 +178,10 @@ int AHChooseFeedbackGetBlockLen(AHChooseFeedback *this_, unsigned int *outLen)
     return 0;
 }
 
-/* Chooses a method that encrypts in this feedback mode and starts it. No key: a feedback mode has none.
+/* Picks an implementation of the chaining rule for scrambling and starts it. A chaining rule has no key of its own.
+   Name: RCOM's own name, from its published source (ah_choose.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int AHChooseFeedbackEncryptInit(void *this_, void *chooser, void *surrender)
@@ -157,7 +189,10 @@ int AHChooseFeedbackEncryptInit(void *this_, void *chooser, void *surrender)
     return AlgaChoiceChoose(this_, &((AHChooseFeedback *)this_)->choice, 1, 0, 0, chooser, surrender);
 }
 
-/* Chooses a method that decrypts in this feedback mode and starts it.
+/* Picks an implementation of the chaining rule for unscrambling and starts it.
+   Name: RCOM's own name, from its published source (ah_choose.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int AHChooseFeedbackDecryptInit(void *this_, void *chooser, void *surrender)
@@ -165,7 +200,10 @@ int AHChooseFeedbackDecryptInit(void *this_, void *chooser, void *surrender)
     return AlgaChoiceChoose(this_, &((AHChooseFeedback *)this_)->choice, 0, 0, 0, chooser, surrender);
 }
 
-/* Runs input through the feedback mode, with the methods and the state of the block cipher.
+/* Runs data through the chaining rule, which calls the block scrambler for each block. Out: 0, or an error.
+   Name: RCOM's own name, from its published source (ah_choose.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int AHChooseFeedbackUpdate(AHChooseFeedback *this_, void *blockMethods, void *blockState,
@@ -182,7 +220,10 @@ int AHChooseFeedbackUpdate(AHChooseFeedback *this_, void *blockMethods, void *bl
     return 0;
 }
 
-/* Tells the next Final to load a new IV from the infos.
+/* Notes that the next finish should load a new starting value. Out: 1.
+   Name: RCOM's own name, from its published source (ah_choose.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int AHChooseFeedbackSetNewIVFlag(AHChooseFeedback *this_)
@@ -194,7 +235,11 @@ int AHChooseFeedbackSetNewIVFlag(AHChooseFeedback *this_)
 /* The method at slot 8 (the IV step) takes two arguments. */
 typedef int (*AHIvStep2Fn)(void *, void *);
 
-/* Ends a message in the feedback mode, after loading the new IV if there is one.
+/* Finishes a message in the chaining rule, after loading the new starting value if one was asked for. Out: 0, or an
+   error.
+   Name: RCOM's own name, from its published source (ah_choose.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int AHChooseFeedbackFinal(AHChooseFeedback *this_, void *blockMethods, void *blockState)
@@ -218,8 +263,11 @@ int AHChooseFeedbackFinal(AHChooseFeedback *this_, void *blockMethods, void *blo
     return 0;
 }
 
-/* The instantiate callback of AHChooseFeedback: as AHChooseBlockCryptorInstantiate, with the
- * preparation step at +24 of the method table instead of +20.
+/* Brings the chosen chaining rule to life: asks how much working memory it needs, takes it, runs its optional
+   preparation step and its start. Out: 0, or an error.
+   Name: RCOM's own name, from its published source (ah_choose.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 static int AHChooseFeedbackInstantiate(AlgaChoice *slot, void *info,
@@ -252,7 +300,10 @@ static int AHChooseFeedbackInstantiate(AlgaChoice *slot, void *info,
 /* The class tag of the cipher AH objects (the random generators have their own). */
 static void AHCipherDestroy(void *self);
 
-/* The base of every AH object of a cipher: the class tag and the extended error object.
+/* Sets up the part every scrambler record starts with: its "this is a scrambler" mark and its error record.
+   Name: RCOM's own name, from its published source (ah_choose.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 void AHEncryptDecryptConstructor(void *this_, BsafeExtendedError *extError)
@@ -266,9 +317,12 @@ void AHEncryptDecryptConstructor(void *this_, BsafeExtendedError *extError)
  * slot 0 of the methods (AHCipherDestroy below), for the random generators AHRandomDestroy.
  * B_AlgorithmCheckType compares that pointer. */
 
-/* The Init wrappers clear the choice of the AH object, call its Init method and, if the method
- * chose an algorithm, record the device name with SetDeviceName. Each wrapper calls one slot of
- * BsafeAlgMethods.
+/* Starts scrambling with an algorithm record and a key. This is the public entry the rest of the library calls. It
+   checks the record is a scrambler, calls its own start function, and notes which implementation was chosen. Out: 0,
+   or an error.
+   Name: RCOM's own name, from its published source (ah_choose.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int B_AlgorithmEncryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *chooser, BsafeAlgorithmObj *surrender)
@@ -292,7 +346,10 @@ int B_AlgorithmEncryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *choos
     return 0;
 }
 
-/* As B_AlgorithmEncryptInit, to decrypt.
+/* Starts unscrambling with an algorithm record and a key. Out: 0, or an error.
+   Name: RCOM's own name, from its published source (ah_choose.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int B_AlgorithmDecryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *chooser, BsafeAlgorithmObj *surrender)
@@ -316,7 +373,10 @@ int B_AlgorithmDecryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *choos
     return 0;
 }
 
-/* Encrypts more input with an initialized cipher object.
+/* Scrambles more data with a started algorithm record. Out: 0, or an error (also when the record was not started).
+   Name: RCOM's own name, from its published source (ah_choose.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int B_AlgorithmEncryptUpdate(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, unsigned int maxOutLen,
@@ -330,7 +390,10 @@ int B_AlgorithmEncryptUpdate(BsafeAlgorithmObj *obj, void *output, unsigned int 
     return sub->methods->encryptUpdate(sub, output, outLen, maxOutLen, input, inputLen, randomAlg, surrender);
 }
 
-/* Decrypts more input with an initialized cipher object.
+/* Unscrambles more data with a started algorithm record. Out: 0, or an error.
+   Name: RCOM's own name, from its published source (ah_choose.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int B_AlgorithmDecryptUpdate(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, unsigned int maxOutLen,
@@ -344,7 +407,10 @@ int B_AlgorithmDecryptUpdate(BsafeAlgorithmObj *obj, void *output, unsigned int 
     return sub->methods->decryptUpdate(sub, output, outLen, maxOutLen, input, inputLen, randomAlg, surrender);
 }
 
-/* Ends an encryption and writes the last of the output.
+/* Finishes scrambling and writes the last of the output. Out: 0, or an error.
+   Name: RCOM's own name, from its published source (ah_choose.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int B_AlgorithmEncryptFinal(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, unsigned int maxOutLen,
@@ -358,7 +424,10 @@ int B_AlgorithmEncryptFinal(BsafeAlgorithmObj *obj, void *output, unsigned int *
     return sub->methods->encryptFinal(sub, output, outLen, maxOutLen, randomAlg, surrender);
 }
 
-/* Ends a decryption and writes the last of the output.
+/* Finishes unscrambling and writes the last of the output. Out: 0, or an error.
+   Name: RCOM's own name, from its published source (ah_choose.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int B_AlgorithmDecryptFinal(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, unsigned int maxOutLen,
@@ -372,7 +441,11 @@ int B_AlgorithmDecryptFinal(BsafeAlgorithmObj *obj, void *output, unsigned int *
     return sub->methods->decryptFinal(sub, output, outLen, maxOutLen, randomAlg, surrender);
 }
 
-/* Forwards to slot 0 of the methods of the AH object.
+/* Frees a scrambler record through its own "free" function. Its address also serves as the mark that a record is a
+   scrambler.
+   Name: RCOM's own name, from its published source (ah_choose.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 static void AHCipherDestroy(void *self)

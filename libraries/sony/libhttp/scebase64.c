@@ -2,38 +2,38 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scebase64.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): the base64 coder and decoder.
    From open-bn (MatteoTurri/open-bn, MIT; its licence is in the LICENSE of this library's folder): src/http/scebase64.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
-/* the donor headers' and sources' names for these */
-#define g_base64DecodeTable char2index
-#define g_base64Table b64str
 #include "http/scebase64.h"
 
-extern const char *g_base64Table;
+extern const char *b64str;
 
-/* Turns bytes into base64 text, a way of writing any data with only letters, digits, "+" and "/", four characters
-   for every three bytes. Web logins send the user name and password this way. In: `src`, `len`, the bytes; `dst`,
-   where to write the text. Out: the text's length.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Turns bytes into base64 text: a way of writing any data with only letters, digits, "+" and "/", four characters for
+   every three bytes. Web logins send the user name and password this way. In: `src`, `len`, the bytes; `dst`, where to
+   write the text. Out: the text's length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scebase64.c sceBASE64Encoder
 int sceBASE64Encoder(unsigned char *src, char *dst, int len) {
     char *dstStart = dst;
     int chunk = 0;
     int one;
 
+    /* Step 1. Each full group of three bytes becomes four characters, six bits to a character. */
     while (len >= 3) {
         chunk = (src[0] << 16) | (src[1] << 8) | src[2];
 
-        dst[0] = g_base64Table[(unsigned int)chunk >> 18];
-        dst[1] = g_base64Table[(chunk >> 12) & 0x3f];
-        dst[2] = g_base64Table[(chunk >> 6) & 0x3f];
+        dst[0] = b64str[(unsigned int)chunk >> 18];
+        dst[1] = b64str[(chunk >> 12) & 0x3f];
+        dst[2] = b64str[(chunk >> 6) & 0x3f];
         src += 3;
         len -= 3;
-        dst[3] = g_base64Table[chunk & 0x3f];
+        dst[3] = b64str[chunk & 0x3f];
         dst += 4;
     }
 
+    /* Step 2. One or two bytes left over also become four characters, with "=" filling the places that have no data. */
     one = len < 2;
     if (len > 0) {
         chunk = src[0] << 16;
@@ -42,10 +42,10 @@ int sceBASE64Encoder(unsigned char *src, char *dst, int len) {
         chunk |= src[1] << 8;
     }
     if (len > 0) {
-        dst[0] = g_base64Table[(chunk >> 18) & 0x3f];
-        dst[1] = g_base64Table[(chunk >> 12) & 0x3f];
+        dst[0] = b64str[(chunk >> 18) & 0x3f];
+        dst[1] = b64str[(chunk >> 12) & 0x3f];
         if (!one) {
-            dst[2] = g_base64Table[(chunk >> 6) & 0x3f];
+            dst[2] = b64str[(chunk >> 6) & 0x3f];
         } else {
             dst[2] = '=';
         }
@@ -56,7 +56,7 @@ int sceBASE64Encoder(unsigned char *src, char *dst, int len) {
     return dst - dstStart;
 }
 
-signed char g_base64DecodeTable[256] = {
+signed char char2index[256] = {
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 62, -1, -1, -1, 63,
@@ -76,9 +76,10 @@ signed char g_base64DecodeTable[256] = {
 };
 
 /* Turns one line of base64 text (at most 76 characters) back into bytes. In: `src`, `len`, the text; `dst`, where to
-   put the bytes. Out: how many bytes, or -1 when the text holds a character that is not base64.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+   put the bytes. Out: how many bytes; -1 when the text holds a character that is not base64, or does not end in a full
+   group of four.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scebase64.c sceBASE64LineDecoder
 int sceBASE64LineDecoder(const char *src, char *dst, int len) {
     const unsigned char *p = (const unsigned char *)src;
@@ -91,23 +92,25 @@ int sceBASE64LineDecoder(const char *src, char *dst, int len) {
         len = 76;
     }
 
+    /* Step 1. Each group of four characters, but the last, becomes three bytes. Each character is looked up for its
+       six bits; a character not in the table is an error. */
     while (len >= 5) {
-        b = g_base64DecodeTable[p[0]];
+        b = char2index[p[0]];
         if (b == -1) {
             return -1;
         }
         chunk = b << 18;
-        b = g_base64DecodeTable[p[1]];
+        b = char2index[p[1]];
         if (b == -1) {
             return -1;
         }
         chunk |= b << 12;
-        b = g_base64DecodeTable[p[2]];
+        b = char2index[p[2]];
         if (b == -1) {
             return -1;
         }
         chunk |= b << 6;
-        b = g_base64DecodeTable[p[3]];
+        b = char2index[p[3]];
         if (b == -1) {
             return -1;
         }
@@ -124,16 +127,18 @@ int sceBASE64LineDecoder(const char *src, char *dst, int len) {
         outLen += 3;
     }
 
+    /* Step 2. The last group must be four characters. It may end in one or two "=", which stand for missing bytes:
+       then only two bytes or one byte come out. */
     if (len != 4) {
         return -1;
     }
 
-    b = g_base64DecodeTable[p[0]];
+    b = char2index[p[0]];
     if (b == -1) {
         return -1;
     }
     chunk = b << 18;
-    b = g_base64DecodeTable[p[1]];
+    b = char2index[p[1]];
     if (b == -1) {
         return -1;
     }
@@ -145,13 +150,13 @@ int sceBASE64LineDecoder(const char *src, char *dst, int len) {
         }
         outLen += 1;
     } else {
-        b = g_base64DecodeTable[p[2]];
+        b = char2index[p[2]];
         if (b == -1) {
             return -1;
         }
         chunk |= b << 6;
         if (p[3] != '=') {
-            b = g_base64DecodeTable[p[3]];
+            b = char2index[p[3]];
             if (b == -1) {
                 return -1;
             }

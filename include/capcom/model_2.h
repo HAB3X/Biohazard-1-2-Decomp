@@ -302,7 +302,7 @@ typedef struct ModelChunk {
  * `length` u32 vertex indexes. */
 typedef struct ModelStrip {
     u32 length : 31;
-    u32 flag : 1;               /* the mesh keeps it as MESH_STRIP_FLAGGED (meaning unknown) */
+    u32 flag : 1;               /* the mesh keeps it as MESH_STRIP_FLAGGED (not known yet) */
 } ModelStrip;
 #define MODEL_STRIP_FLAG 0x80000000 /* ModelStrip.flag, as a mask of the word */
 

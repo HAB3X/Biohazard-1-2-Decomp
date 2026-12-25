@@ -3,11 +3,15 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_LOOKUP_free: runs the method's destructor and frees the lookup.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDD210.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/mem.h"
 #include "http/ssl_records.h"
 
+/* Frees a certificate look-up record, through its way's own "free" function.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD210.c func_00BDD210
 void X509_LOOKUP_free(X509_LOOKUP *ctx) {
     if (ctx == 0) {

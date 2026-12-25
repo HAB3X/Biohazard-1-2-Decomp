@@ -1,24 +1,27 @@
 // cc: ee-gcc2.9-991111-01+as210 -O2 -G0
 /* FILE 1 ONLY | libraries > sony > libdev > sceDevVif0PutFifo_f1.c */
 /* From King's Field IV's decomp (Voicedrew11/kfiv-decomp, MIT; its licence is in LICENSE beside this file): src/game/libdev/sceDevVif0PutFifo.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
+   The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
    here, and its data stays in the game's data.
+   Words used here: a vector unit (VU0, VU1) is one of two small maths processors beside the main one; a VIF is the
+   unit in front of each that unpacks the data sent to it; its line of waiting data (FIFO) holds 16-byte pieces.
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 #include "sdk/libdev/common_6.h"
 #include "sdk/libdev/libdev_internal.h"
 
 typedef u32 u_long128 __attribute__((mode(TI)));
 
-/* Writes quadwords to VIF0's FIFO and returns how many were written.
+/* Pushes data into VIF0's line of waiting data, 16 bytes at a time. In: the data, and how many 16-byte pieces.
+   Out: how many it pushed: always all of them (see the @bug).
    Games: File 1 only.
    Versions: Japanese. */
 // src: KFIV src/game/libdev/sceDevVif0PutFifo.c sceDevVif0PutFifo
-int sceDevVif0PutFifo(u_long128 *source, int quadword_count) {
+int sceDevVif0PutFifo(u_long128 *source, int pieces) {
     int written = 0;
 
-    while (quadword_count--) {
-        /* @bug: bit 28 is VIF1's "FIFO full" (16 quadwords); VIF0's count field ends at bit 27, so this never stops. */
+    while (pieces--) {
+        /* @bug: VIF1's "line full" bit. VIF0's line is shorter and never sets it, so this never stops the push. */
         if (LIBDEV_REG32(VIF0_STAT) & VIF_STAT_FIFO_FULL) {
             return written;
         }

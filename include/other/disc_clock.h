@@ -1,3 +1,6 @@
+/* Declarations shared by library code whose maker is not known.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 #ifndef PES6_DISC_CLOCK_H
 #define PES6_DISC_CLOCK_H
 

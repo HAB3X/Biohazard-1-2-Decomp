@@ -1,13 +1,23 @@
 /* BOTH GAMES | game > rooms > push_zone.c */
-/* Pushing an object on the room's grid. */
+/* Pushing a heavy object (a crate, a shelf) across the floor squares of the room: what the push zone round the
+   object does when a character touches it. A "zone" is an invisible area of the room that runs a function when a
+   character is in it.
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "push_zone.h"
 #include "vu0.h"
 #include "enums/actor_type.h"
 
 Vec3 gPushForward = { 0.0f, 0.0f, 1.0f };
 
-/* Counts frames facing a pushable object from its push side. Enemies just record contact.
-   Both games. */
+/* Each frame a player stands in an object's push zone facing it (within 45 degrees) from a side it can be pushed
+   from, counts the frames (up to 0xFF) and remembers which object.
+   An enemy in the zone only notes that it touches a push object.
+   In: data, the zone.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Count_PushContact(void *data) {
     Vec3 forward = gPushForward;
     f32 toObject[3];
@@ -21,6 +31,7 @@ void Count_PushContact(void *data) {
     who = z->who;
     switch (who->type) {
     case ACTOR_TYPE_PLAYER:
+        /* How far the player's facing is from the line to the object (1: straight at it). */
         object = (ItemObj *)z->u.def;
         PointToPoint(toObject, object->pos, who->pos);
         flvecNormalize(toObject);
@@ -40,8 +51,16 @@ void Count_PushContact(void *data) {
     }
 }
 
-/* Asks the character in the zone to push its object unless already pushing that one.
-   Both games. */
+/* Asks the character in the push zone to start pushing the zone's object (asked action kind 1), when the object may
+   move (File 1: the grid has room; File 2: a push can start from where the character stands), unless it is already
+   pushing that object.
+   In: data, the zone.
+
+   How the games differ: File 1 asks Grid_HasCapacity, File 2 Grid_CanStartPush; the "pushing" status bit is 0x4000 in
+   File 1 and 0x1000000 in File 2.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Zone_MarkTouchingCharacter(void *data) {
     Character *who;
     Zone *z = data;
@@ -66,8 +85,15 @@ void Zone_MarkTouchingCharacter(void *data) {
     }
 }
 
-/* Faces the character toward a free side of the object and requests the second push action.
-   Both games. */
+/* Turns the character to face the object from the side it stands at, when the object can be pushed that way, and
+   asks for push action kind 2. Sides: 1 faces heading 0, 2 a quarter turn (0x4000), 4 a half turn, 8 three quarters.
+   In: data, the zone.
+
+   How the games differ: File 1 asks Grid_IsPushPathFree, File 2 Grid_CanPushFromCell; the "pushing" status bit is
+   0x4000 in File 1 and 0x1000000 in File 2.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Char_TurnToGridExitSide(void *data) {
     Character *who;
     Zone *z = data;

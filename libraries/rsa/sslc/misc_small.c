@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > misc_small.c */
 /* NETHTTP.BIN: small functions of RSA SSL-C 2.1.0 and RCOM. Only the members used here are declared.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* A cipher suite of SSL-C. */
 struct SslCipher {
@@ -32,6 +33,9 @@ struct BerItem {
     /* 0x20 */ struct BerItem *child;
 };
 
+/* Gives a cipher choice's code as sent on the line (the low 24 bits of its identity); -1 for no choice.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c SSL_CIPHER_get_id
 long SSL_CIPHER_get_id(struct SslCipher *c) {
     if (c == 0) {
@@ -40,17 +44,25 @@ long SSL_CIPHER_get_id(struct SslCipher *c) {
     return c->id & 0xffffff;
 }
 
+/* Unscrambles with a private key, through the working record's set of methods.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+// src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c PK_priv_dec
 int PK_priv_dec(struct PkCtx *ctx, void *a, void *b, void *c, void *d, void *e, void *f) {
     return ctx->meth->decrypt(ctx, 2, a, b, c, d, e, f);
 }
 
+/* Fetches the public key from a working record, through its set of methods.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int PK_get_pubkey(struct PkCtx *ctx, void *a, void *b, void *c, void *d) {
     return ctx->meth->get(ctx, 8, a, b, c, d);
 }
 
-/* Links sub under item, which has to be of a kind that holds items.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Hangs one packed item under another as its first inner item. Out: 0; 4 when the outer item is not of a kind that
+   holds items.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/ber_under.c BER_ITEMS_under
 int BER_ITEMS_under(struct BerItem *item, struct BerItem *sub) {
     if (!(item->flags & 0x2400000000UL)) {

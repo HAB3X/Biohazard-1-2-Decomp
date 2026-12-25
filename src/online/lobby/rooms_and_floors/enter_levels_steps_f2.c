@@ -1,7 +1,9 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > enter_levels_steps_f2.c */
 /* NETWK.BIN, File 2: the steps that put up the "entering" message, ask the server to enter the levels and leave the
    screen on its answer (File 1 runs its plaza list at this point instead: PlazaList_RunTask in the shared
-   online_front_end_small.c). */
+   online_front_end_small.c).
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_f2.h"
@@ -9,9 +11,20 @@
 #include "online_lobby_rooms_and_floors_decls.h"
 #include "enter_levels_steps_f2_decls.h"
 
-/* Shows the "entering" message for 46 frames, asks the server to enter the levels and waits; on the answer it
-   either starts the front end's phase again or enters screen mode 4.
-   File 2 only. */
+/* Lobby_StepEnterLevels: takes the player from the lobby's entrance into its areas.
+
+   What the player sees: an "entering" message for a moment, then the list of areas, or an error. When the game runs
+   it: once a frame during this step. The steps (w->step3):
+     0  put the message up and start a countdown from 46 (0x2E), which lasts 47 frames
+     1  count down
+     2  ask the server to let the player in, and start the clock that gives up on a silent server
+     3  wait for the answer (Levels_TakeEnterAnswer puts it in unk98F and moves to step 4)
+     4  answer 1: go back to the lobby's first screen with every step at 0; answer 2: go on to screen mode 4
+
+   File 1 runs its plaza list here instead (PlazaList_RunTask).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Lobby_StepEnterLevels(NetF2Work *w) {
     switch (w->step3) {
     case 0:

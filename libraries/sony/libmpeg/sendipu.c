@@ -4,6 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/libmpeg.h"
@@ -15,16 +16,23 @@
 #define DMA_CHCR_CHAIN_START 0x105
 #define MAX_TRANSFER_BYTES 0xFFF40
 
-/* Feeds a stretch of packed movie data to the IPU (the movie chip). The data is cut into pieces the copier can take,
-   a list of the pieces is written, and the DMA copy is started. In: `dec`, the decoder; `data`, `size`, the data.
+/* Feeds a stretch of movie data, as read from the disc, to the movie chip (IPU). Copy channel 4 (the console's copy
+   hardware lane into the chip) can take at most 0xFFF40 bytes (about 1 MB) at a time, so the data is cut into pieces
+   that size, a short list of the pieces is written, and one copy that works through the whole list is started. In:
+   `dec`, the decoder; `data`, `size`, the data.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/sendipu.c _sendDataToIPU
 void _sendDataToIPU(_sceMpegDecoder *dec, unsigned char *data, int size)  {
+    /* The list must start on a 16-byte boundary for the copy hardware: add 15, then drop the low four bits. */
     unsigned long long *tag = (unsigned long long *)(((unsigned int)dec->ipu_tags + 15) >> 4 << 4);
     unsigned long long *first = tag;
     int intr;
 
+    /* Step 1. Write one list entry (16 bytes, of which the first 8 are used) for each piece. The entry packs three
+       values into one 64-bit number: the piece's address in the top half (<< 32), the entry's kind at bit 28 (3,
+       "copy from this address and go on to the next entry"; 0, "copy and stop", for the last), and the length in
+       16-byte units at the bottom. sync makes sure the entry is written before the next. */
     while (size > 0) {
         int chunk = size < MAX_TRANSFER_BYTES ? size : MAX_TRANSFER_BYTES;
         unsigned long long addr = (unsigned int)data & 0x0FFFFFFF;
@@ -39,6 +47,9 @@ void _sendDataToIPU(_sceMpegDecoder *dec, unsigned char *data, int size)  {
         data += chunk;
         tag += 2;
     }
+    /* Step 2. Write the processor's cache back to memory (FlushCache), so the copy hardware sees the list and the data.
+       Then, with interruptions off, point channel 4 at the list (its list address, 0x1000B430), clear its count, and
+       start it in list mode (0x105). */
     FlushCache(0);
     intr = DIntr();
     D4_TADR = (unsigned int)first & 0x0FFFFFFF;

@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > names.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (names.c).
    The cipher and digest name tables: adding, finding and removing entries and aliases, and clearing them.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/evp/names.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -66,10 +67,10 @@
 #include "ssl/crypto/evp/evp_2.h"
 #include "ssl/crypto/objects/objects_2.h"
 
-/* SSL-C: the EVP_OBJ_* functions, on OBJ_NAME_* (o_names.c): OBJ_NAME_TYPE_CIPHER_METH 2,
- * OBJ_NAME_TYPE_MD_METH 1.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Adds a scrambling method to the library's table of named methods, under its short and its long name. Out: 1, or 0
+   on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_add_cipher
 int EVP_OBJ_add_cipher(c)
 EVP_CIPHER *c;
@@ -86,6 +87,10 @@ EVP_CIPHER *c;
     return (ret);
 }
 
+/* Adds a fingerprint method to the table of named methods, under its short and long names and, when it signs with
+   another kind of key, under that name too. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_add_digest
 int EVP_OBJ_add_digest(md)
 EVP_MD *md;
@@ -116,6 +121,9 @@ EVP_MD *md;
     return (ret);
 }
 
+/* Finds a scrambling method by name. Out: the method, or nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_get_cipherbyname
 EVP_CIPHER *EVP_OBJ_get_cipherbyname(name)
 char *name;
@@ -126,6 +134,9 @@ char *name;
     return (ret);
 }
 
+/* Finds a fingerprint method by name. Out: the method, or nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_get_digestbyname
 EVP_MD *EVP_OBJ_get_digestbyname(name)
 char *name;
@@ -136,6 +147,9 @@ char *name;
     return (ret);
 }
 
+/* Empties the table of named scrambling and fingerprint methods.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_cleanup
 void EVP_OBJ_cleanup() {
     OBJ_NAME_cleanup(OBJ_NAME_TYPE_CIPHER_METH);
@@ -143,6 +157,9 @@ void EVP_OBJ_cleanup() {
     return;
 }
 
+/* Adds a nickname for a scrambling method.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_add_cipher_alias
 int EVP_OBJ_add_cipher_alias(to, from)
 char *to;
@@ -154,6 +171,9 @@ char *from;
     return (ret);
 }
 
+/* Adds a nickname for a fingerprint method.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_add_digest_alias
 int EVP_OBJ_add_digest_alias(to, from)
 char *to;
@@ -165,6 +185,9 @@ char *from;
     return (ret);
 }
 
+/* Removes a scrambling method's nickname.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_delete_cipher_alias
 int EVP_OBJ_delete_cipher_alias(name)
 char *name;
@@ -175,6 +198,9 @@ char *name;
     return (ret);
 }
 
+/* Removes a fingerprint method's nickname.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_delete_digest_alias
 int EVP_OBJ_delete_digest_alias(name)
 char *name;

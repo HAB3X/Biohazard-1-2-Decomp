@@ -1,6 +1,12 @@
 /* BOTH GAMES | engine > files and disc > nbd_loading.c */
-/* NBD bundles: a room's, a player character's or an NPC's textures and models packed in one file (names like
-   R001xxyy.NBD, PL\\P00_00.NBD, NPC\\N00.NBD). Start with load_actor_nbd_textures_and_model. */
+/* NBD bundles: one file that packs a room's, a player character's or another character's textures (pictures wrapped on
+   models) and models, with the motions (animations) that go with them. Names look like R001xxyy.NBD (a room),
+   PL\\P00_00.NBD (a player character and costume) and NPC\\N00.NBD. The textures inside are LZ packed (squeezed to save
+   room) and are unpacked one by one into the work memory, then registered under a texture number (its key). Start with
+   load_actor_nbd_textures_and_model.
+   Games: Both games.
+   Versions: Japanese. */
+#include "capcom/render_state.h"
 #include "cri.h"
 #include "sce.h"
 #include "fs.h"
@@ -72,13 +78,16 @@ typedef struct {
 
 extern char gRoomNbdNameFmt[]; /* "R%03d%02d%02d.NBD" */
 extern u8 D_0038E774[]; /* the object model's slot */
-void load_room_nbd_bundle(u8 room, u8 a, u8 b);
+void load_room_nbd_bundle(u8 scenario, u8 room, u8 variant);
 void load_nbd_texture_bundle(const char *name, s16 *ids, s32 base);
 
-/* Loads a room's bundle: its textures into the next of the two key ranges, its model, and its object
-   model if it has one.
-   Both games. */
-void load_room_nbd_bundle(u8 room, u8 a, u8 b) {
+/* Loads a room's bundle (R%03d%02d%02d.NBD, from the room's archive): its textures into the next of two texture number
+   ranges (0x1800 or 0x1880, used in turn), its model, and its object
+   model when it has one (textures from 0x2100 or 0x2130). Runs when the player enters a room. In: scenario, room and
+   variant, the three numbers of the file's name. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
+void load_room_nbd_bundle(u8 scenario, u8 room, u8 variant) {
     s32 i;
     Slot1468 *m;
     Slot1468 *om;
@@ -91,11 +100,12 @@ void load_room_nbd_bundle(u8 room, u8 a, u8 b) {
     RoomNbdHeader hdr;
     char name[256];
 
-    sprintf(name, gRoomNbdNameFmt, room, a, b);
+    sprintf(name, gRoomNbdNameFmt, scenario, room, variant);
     if (read_room_file(name, buf) <= 0) {
         return;
     }
     memcpy(&hdr, buf, sizeof(hdr));
+    /* Switch to the other texture range, then unpack and register each texture (file ids from the bundle's list). */
     gRoomAssetBank ^= 1;
     packed = (u8 *)(gOptions.workMemory + 0x180000);
     out = (u8 *)((s32)packed + 0xC0000);
@@ -110,6 +120,7 @@ void load_room_nbd_bundle(u8 room, u8 a, u8 b) {
     }
     flCompact();
     set_current_asset_registry_key((gRoomAssetBank << 7) + 0x1800);
+    /* The room's own model: build it and mark each of its parts shown. */
     m = (Slot1468 *)(D_00470090 + 0x60); /* the room's own model slot */
     m->buf = record_pool_reserve(0x80, 6);
     m->unk818 = NULL;
@@ -118,15 +129,16 @@ void load_room_nbd_bundle(u8 room, u8 a, u8 b) {
     for (i = 0; i < m->nparts; i++) {
         D_00470090[0x8A0 + i] = 1;
     }
+    /* The room's object model, with plain drawing settings (no lighting, fog or shine). */
     if (hdr.objModel != 0) {
         set_current_asset_registry_key(gRoomAssetBank * 0x30 + 0x2100);
-        flSetRenderState(0x15, 0);
-        flSetRenderState(1, 0);
-        flSetRenderState(0x12, 0);
-        flSetRenderState(0x62, 0);
-        flSetRenderState(0xC, 0);
-        flSetRenderState(0x66, 1);
-        flSetRenderState(2, 0);
+        flSetRenderState(RS_MATERIAL_STATE, 0);
+        flSetRenderState(RS_LIGHTING, 0);
+        flSetRenderState(RS_FOG_ON, 0);
+        flSetRenderState(RS_UV_SCROLL, 0);
+        flSetRenderState(RS_SCISSOR, 0);
+        flSetRenderState(RS_FADE_ON, 1);
+        flSetRenderState(RS_SPECULAR, 0);
         om = (Slot1468 *)D_0038E774;
         om->buf = record_pool_reserve(0x400, 7);
         om->unk818 = NULL;
@@ -134,9 +146,13 @@ void load_room_nbd_bundle(u8 room, u8 a, u8 b) {
     }
 }
 
-/* A character's model file (the release: *.NBD in ROMDATA.AFS): its textures (LZ packed, ids
-   0x1000 + 8 * kind, 0x1100 for the high detail), model, motion and what it holds.
-   Both games. */
+/* Loads a character's bundle from COMMON\\ in ROMDATA.AFS: its textures (numbers 0x1000 + 8 * slot, or 0x1100 + 8 *
+   slot for form 1), its model and motion, its extra settings (0x1324 bytes) and what it holds. Runs when a character is
+   set up for a room. The file's name comes from the character: a non-player character's NPC\\N%02d.NBD, a player's
+   PL\\P%02d_%02d.NBD (character, costume), form 1's PL\\HP%02d.NBD, other forms' PL\\EP%02d_%02d.NBD. Name: worked out
+   from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void load_actor_nbd_textures_and_model(s32 slot, DrawObjFull *obj) {
     NbdBundleHeader hdr;
     char name[256];
@@ -159,6 +175,7 @@ void load_actor_nbd_textures_and_model(s32 slot, DrawObjFull *obj) {
         ((Slot1468 *)obj->model)->unk1464 = NULL;
     }
     buf = gOptionsWorkMemory[0];
+    /* Choose the file's name. */
     if (obj->npcModel != 0) {
         switch (obj->form) {
         case 1:
@@ -190,6 +207,7 @@ void load_actor_nbd_textures_and_model(s32 slot, DrawObjFull *obj) {
         return;
     }
     memcpy(&hdr, buf, sizeof(hdr));
+    /* The texture numbers, then unpack and register each texture. */
     if (obj->form == 1) {
         id = slot * 8 + 0x1100;
     } else {
@@ -213,6 +231,7 @@ void load_actor_nbd_textures_and_model(s32 slot, DrawObjFull *obj) {
     }
     flCompact();
     /* match: the two offsets are tested and read through pointers, as the original does */
+    /* The model and its motion (both needed). */
     model = &hdr.model;
     if (*model == 0) {
         return;
@@ -228,6 +247,7 @@ void load_actor_nbd_textures_and_model(s32 slot, DrawObjFull *obj) {
     if (obj->npcModel != 0) {
         return;
     }
+    /* A player's extra settings block (0x1324 bytes), kept per character slot. */
     D_0023BCD0 = D_00306640[0];
     if (D_0023BCD0 != NULL) {
         cfg = hdr.unk44;
@@ -238,6 +258,7 @@ void load_actor_nbd_textures_and_model(s32 slot, DrawObjFull *obj) {
             ((Slot1468 *)obj->model)->unk1464 = p + 0x74;
         }
     }
+    /* Form 1: the model of the item held. */
     if (obj->form == 1 && hdr.held != 0) {
         reserve_held_item_model_slot(obj, obj->character);
         held = D_003BB520[obj->kind];
@@ -248,10 +269,11 @@ void load_actor_nbd_textures_and_model(s32 slot, DrawObjFull *obj) {
 }
 
 #ifdef VERSION_F2
-/* The viewer's load of a character's model file: as load_actor_nbd_textures_and_model, but the textures go on from
-   the current texture key, only the textures, model and motion are taken, and the character number is read from
-   unk30.
-   File 2 only. */
+/* The model viewer's load of a character's bundle: as load_actor_nbd_textures_and_model, but the textures go on from
+   the current texture number, only the textures, model and motion are taken, and the character number is read from
+   unk30. Runs when the viewer (a File 2 extra) shows a character. Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Viewer_LoadCharacterNbd(s32 file, DrawObjFull *obj) {
     NbdBundleHeader hdr;
     char name[256];
@@ -346,11 +368,15 @@ typedef struct {
 #pragma push
 #pragma optimization_level 4 /* match: level 4 (level 3 keeps the header's addresses in registers) */
 // src: PAL-SERVER 0x001A1750 GUESS (confidence: medium)
-/* Loads the NBD bundle NAME.NBD (from the room archive with flag 0x10000, else from COMMON\ in ROMDATA.AFS), or with
-   no name the bundle of entry id, then takes in its textures and model.
-   match: the no-name path ends in a goto over the named path. The original's id test jumps straight to the named
-   path and its no-name path jumps over it; with the two paths as if/else the name is tested a second time.
-   Both games. */
+/* Loads the bundle NAME.NBD (from the room's archive when flags has 0x10000, else from COMMON\\ in ROMDATA.AFS), or,
+   with no name, the bundle of texture file id (its name built from the current texture number); then takes in its
+   textures and model. Name: worked out from what it does.
+
+   match: the no-name path ends in a goto over the named path. The original's id test jumps straight to the named path
+   and its no-name path jumps over it; with the two paths as if/else the name is tested a second time.
+
+   Games: Both games.
+   Versions: Japanese. */
 void load_nbd_bundle_by_name(const char *name, Slot1468 *m, s32 id, u32 flags) {
     NbdHeadShort hdr;
     char path[256];
@@ -364,6 +390,7 @@ void load_nbd_bundle_by_name(const char *name, Slot1468 *m, s32 id, u32 flags) {
     s32 ntex;
 
     buf = gOptionsWorkMemory[0];
+    /* With a name: nothing when id is -1. Without: build the file's name from the texture file. */
     if (name != NULL) {
         if (id == -1) {
             return;
@@ -407,6 +434,7 @@ void load_nbd_bundle_by_name(const char *name, Slot1468 *m, s32 id, u32 flags) {
     if (n <= 0) {
         return;
     }
+/* Unpack and register each texture from the current number, then build the model when it has one. */
 loaded:
     memcpy(&hdr, buf, 0x30);
     set_current_asset_registry_key(id);
@@ -442,9 +470,10 @@ typedef struct {
 
 #pragma push
 #pragma optimization_level 4 /* match: only level 4 gives this function's code */
-/* The pictures of COMMON\name.NBD as textures from base; ids gets their ids (up to 7, -1
-   ends).
-   Both games. */
+/* Loads the pictures of COMMON\\name.NBD as textures, each under the number written inside it; ids gets the numbers
+   registered (up to 7, ended by -1). Nothing happens when base is -1. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void load_nbd_texture_bundle(const char *name, s16 *ids, s32 base) {
     NbdTexHeader hdr;
     char path[256];
@@ -494,9 +523,10 @@ void load_nbd_texture_bundle(const char *name, s16 *ids, s32 base) {
 
 #pragma push
 #pragma optimization_level 4 /* match: only level 4 gives this function's code */
-/* A model from COMMON\name.NBD (textures from id): its parts unless flags & 0x7F < 2, its motion
-   when asked (and not flags & 0x80).
-   Both games. */
+/* Loads a model from COMMON\\name.NBD (its textures from number id): its parts, unless flags & 0x7F is below 2; its
+   motion when motion is asked for and flags has no 0x80. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void load_nbd_model_sections(const char *name, Slot1468 *m, s16 *tex, s32 id, s32 mode, u32 flags, s32 motion) {
     s32 hdr[12];        /* match: the header as words ([5] the model, [9] the motion); as NbdHeadShort three
                            stack offsets differ (tried) */
@@ -532,8 +562,10 @@ void load_nbd_model_sections(const char *name, Slot1468 *m, s16 *tex, s32 id, s3
 
 #pragma push
 #pragma optimization_level 4 /* match: only level 4 gives this function's code */
-/* Sets up the model of an NBD file already in memory (no motion).
-   Both games. */
+/* Builds the model of a bundle already in memory, without its motion. Nothing happens with no model slot or a bundle
+   with no model or motion. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void build_model_from_nbd_header(Slot1468 *m, void *buf, u8 mode, s16 *tex) {
     u8 *data;
     NbdBundleHeader hdr;

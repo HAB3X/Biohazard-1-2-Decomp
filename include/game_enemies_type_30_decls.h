@@ -9,16 +9,16 @@
 
 s32 Enemy30_OnHit(Enemy *t);
 
-extern Vec3 D_006DADE0;
-extern Vec3 D_006DADF0;
+extern Vec3 gEnemy30LieOffsetFar;
+extern Vec3 gEnemy30LieOffsetNear;
 extern f32 kOnePointTwo;
-extern void (*D_006DAD20[])(Thing *t);
-extern void (*D_006DAD08[])(Thing *t);
+extern void (*gEnemy30DownSteps[])(Thing *t);
+extern void (*gEnemy30HurtSteps[])(Thing *t);
 void choose_approach_or_contact_step(Thing *t);
-extern void (*D_006DACD0[])(Thing *t);
-extern void (*D_006DACF8[])(Thing *t);
-extern Vec3 D_006DAD60;
+extern void (*gEnemy30MoveSteps[])(Thing *t);
+extern void (*gEnemy30AttackSteps[])(Thing *t);
+extern Vec3 gEnemy30ChaseOffset;
 extern Bytes4 D_0023AB38;
-extern void (*D_006DACB0[])(Thing *t);
+extern void (*gEnemy30Actions[])(Thing *t);
 
 #endif

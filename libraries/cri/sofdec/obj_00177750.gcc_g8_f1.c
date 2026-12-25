@@ -1,45 +1,47 @@
 // cc: ee-gcc2.96 -O2 -G8
 /* FILE 1 ONLY | libraries > cri > sofdec > obj_00177750.gcc_g8_f1.c */
 /* CRI Sofdec player: the highest alpha value.
-   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_00177750.gcc_g8.c. */
-#define func_00175E88 MWSFD_IsEnableHndl
-#define func_00176DD8 MWSFSFX_GetSfxHn
-#define func_00177750 MWSFD_SetMaxAlpha
-#define func_001777B8 MWSFD_GetMaxAlpha
-#define func_001798E8 MWSFSVM_Error
-#define func_00193338 SFX_SetMaxAlpha
+   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_00177750.gcc_g8.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 #define flGetMatrixWithoutScale SFX_GetMaxAlpha
 
 extern char D_00221D28[];
 extern char D_00221D58[];
 
-int func_00175E88(int ply);
-int func_00176DD8(int ply);
-void func_001798E8(char *msg);
-void func_00193338(int sfx, int alpha);
+int MWSFD_IsEnableHndl(int ply);
+int MWSFSFX_GetSfxHn(int ply);
+void MWSFSVM_Error(char *msg);
+void SFX_SetMaxAlpha(int sfx, int alpha);
 int flGetMatrixWithoutScale(int sfx);
 
-/* Sets the highest alpha value of the player's effects.
-   @bug: for a handle that is not valid, the error report names MWSFD_GetMaxAlpha.
+/* Sets the most see-through value a movie's pictures are given (`alpha`, 0 to 255, where 255 is fully solid; the
+   picture converter, SFX, uses it on every pixel). A movie player that is not working gets an error report and nothing
+   is set. No code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
-// src: DMC3 src/lib/sdk/obj_00177750.gcc_g8.c func_00177750
-void func_00177750(int ply, int alpha) {
-    if (func_00175E88(ply) == 0) {
-        func_001798E8(D_00221D28);
+// src: DMC3 src/lib/sdk/obj_00177750.gcc_g8.c func_00177750 (the same bytes as this function, under the donor's name)
+void MWSFD_SetMaxAlpha(int ply, int alpha) {
+    if (MWSFD_IsEnableHndl(ply) == 0) {
+        MWSFSVM_Error(D_00221D28);
         return;
     }
-    func_00193338(func_00176DD8(ply), alpha);
+    SFX_SetMaxAlpha(MWSFSFX_GetSfxHn(ply), alpha);
 }
 
-/* The highest alpha value of the player's effects; 0, after an error report, when the handle is not valid.
+/* Gives the most see-through value a movie's pictures are given (0 to 255, where 255 is fully solid); 0, with an error
+   report, for a movie player that is not working. The call inside is spelled flGetMatrixWithoutScale, a name copied
+   from an unrelated drawing function; the line at the top of this file turns that spelling into SFX_GetMaxAlpha, the
+   picture converter's own function, so the call reads the value from the converter. No code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
-// src: DMC3 src/lib/sdk/obj_00177750.gcc_g8.c func_001777B8
-int func_001777B8(int ply) {
-    if (func_00175E88(ply) == 0) {
-        func_001798E8(D_00221D58);
+// src: DMC3 src/lib/sdk/obj_00177750.gcc_g8.c func_001777B8 (the same bytes as this function, under the donor's name)
+int MWSFD_GetMaxAlpha(int ply) {
+    if (MWSFD_IsEnableHndl(ply) == 0) {
+        MWSFSVM_Error(D_00221D58);
         return 0;
     }
-    return flGetMatrixWithoutScale(func_00176DD8(ply));
+    return flGetMatrixWithoutScale(MWSFSFX_GetSfxHn(ply));
 }

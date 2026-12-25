@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    d2i_X509_SIG: decodes a DigestInfo: algorithm and digest.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE28F0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -44,6 +45,10 @@ extern X509_SIG *X509_SIG_new();
 
 extern void X509_SIG_free(X509_SIG *a);
 
+/* Reads a packed signature record (the method and the fingerprint), making the record if none is given, and moves
+   the read position past it. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE28F0.c func_00BE28F0
 X509_SIG *d2i_X509_SIG(X509_SIG **a, unsigned char **pp, long length) {
     ASN1_CTX c;

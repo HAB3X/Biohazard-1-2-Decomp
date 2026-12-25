@@ -47,9 +47,9 @@ typedef struct {
     u8 pad0[0x4FC];
     RegisVec3 prevRootMove; /* 0x4FC */
     u8 pad508[VER(0x54F, 0x54B) - 0x508];
-    u8 grabMotion;          /* 0x54F */
-    u8 pad550[VER(0xD32 - 0x550, 0xD4A - 0x54C)];
-    u8 unkD32;              /* 0xD32 */
+    u8 grabMotion;          /* 0x54F / 0x54B */
+    u8 pad550[VER(0xD32, 0xD4A) - VER(0x550, 0x54C)];
+    u8 unkD32;              /* 0xD32 / 0xD4A */
 } RegisView;
 
 extern f32 kTwoPi;
@@ -97,9 +97,9 @@ u8 RegisLicker_TakeHit(Thing *t);
 void RegisLicker_AimTongueSlash(Thing *t);
 
 #ifdef VERSION_F1
-void RegisLicker_TongueSnareF2(Thing *t);
-void RegisLicker_PullHeldVictimF2(Thing *t);
-void RegisLicker_PullHeldVictimF2(Thing *t);
+void RegisLicker_TongueSnare(Thing *t);
+void RegisLicker_PullHeldVictim(Thing *t);
+void RegisLicker_PullHeldVictim(Thing *t);
 void RegisLicker_TripleSlash(Thing *t);
 s32 RegisLicker_TryCloseSnare(Thing *t);
 #endif

@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (obj_dat.c).
    Support for objects added at run time: the table's hash and compare functions, one cleanup pass and the allocator
    of new numeric identifiers.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/objects/obj_dat.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -85,6 +86,10 @@ extern int D_0071849C;
 
 /* the next free object number */
 
+/* Works out the look-up number of an entry in the table of added method names, by whichever of its four keys the
+   entry is filed under.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/objects/obj_dat.c add_hash
 unsigned long add_hash(ca)
 ADDED_OBJ *ca;
@@ -121,6 +126,10 @@ ADDED_OBJ *ca;
     return (ret);
 }
 
+/* Compares two entries of the table of added method names by the key they are filed under: packed form, short name,
+   long name or number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/objects/obj_dat.c add_cmp
 int add_cmp(ca, cb)
 ADDED_OBJ *ca, *cb;
@@ -166,6 +175,9 @@ ADDED_OBJ *ca, *cb;
     return (1);
 }
 
+/* First pass of emptying the table of added names: clears each name's number and marks it as owned.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/objects/obj_dat.c cleanup1
 void cleanup1(a) ADDED_OBJ *a;
 {
@@ -173,9 +185,9 @@ void cleanup1(a) ADDED_OBJ *a;
     a->obj->flags |= ASN1_OBJECT_FLAG_DYNAMIC | ASN1_OBJECT_FLAG_DYNAMIC_STRINGS | ASN1_OBJECT_FLAG_DYNAMIC_DATA;
 }
 
-/* Hands out the next num object numbers.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Hands out the next `num` unused method numbers. Out: the first of them.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/objects/obj_dat.c OBJ_new_nid
 int OBJ_new_nid(int num) {
     int i = D_0071849C;

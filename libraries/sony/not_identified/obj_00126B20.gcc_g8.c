@@ -1,28 +1,33 @@
 // cc: ee-gcc2.96 -O2 -G8
 /* BOTH GAMES | libraries > sony > not identified > obj_00126B20.gcc_g8.c */
 /* C library (newlib): the reentrant fstat.
-   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_00126B20.gcc_g8.c. */
-#define D_01DFC7EC errno
-#define func_0010E498 fstat
-#define func_00126F88 Newlib_FstatR
+   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_00126B20.gcc_g8.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
 struct stat;
 
-extern int D_01DFC7EC[];
+extern int errno[];
 
-int func_0010E498(int fd, struct stat *st);
+int fstat(int fd, struct stat *st);
 
-/* Reads a file's status; an error also goes into the caller's reent structure, which starts with its errno.
+/* Gets a file's details (its size and kind) for the standard functions (the C library; newlib is the free C library the
+   game uses) and stores the error number if it failed. The standard functions ask before they read a file. The body is
+   newlib's _fstat_r ("reentrant": safe for several jobs at once, as each keeps its own error number). In: `reent`, the
+   asking job's own record, whose first word takes the error number; `fd`, the file; `st`, where to put the details.
+   Out: 0, or -1.
+   Called by Newlib_Smakebuf, Libc_Fseek.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
-// src: DMC3 src/lib/sdk/obj_00126B20.gcc_g8.c func_00126F88
-int func_00126F88(int *reent, int fd, struct stat *st) {
+// src: DMC3 src/lib/sdk/obj_00126B20.gcc_g8.c Newlib_FstatR
+int Newlib_FstatR(int *reent, int fd, struct stat *st) {
     int ret;
 
-    D_01DFC7EC[0] = 0;
-    ret = func_0010E498(fd, st);
-    if (ret == -1 && D_01DFC7EC[0] != 0) {
-        *reent = D_01DFC7EC[0];
+    errno[0] = 0;
+    ret = fstat(fd, st);
+    if (ret == -1 && errno[0] != 0) {
+        *reent = errno[0];
     }
     return ret;
 }

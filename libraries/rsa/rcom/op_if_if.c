@@ -2,16 +2,20 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_if_if.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0 (op_if.c).
    op_if: the coder's conditional jump, call and return.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 
-/*
- * Compares the operand `op1` with 0 (mode 0 ==, 1 !=, 2 <=, 3 >=, 4 <, 5 >)
- * and, if true, jumps to label `label | labelHi << 8`. Mode 6 saves the pc in a
- * register and jumps (a call), mode 7 sets the pc to the operand (a return).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* The script step "if": compares a value with 0 in one of six ways and jumps to a label when the test holds. Two more
+   modes call a labelled part of the script and return from it. (A script is a list of steps the library's packer runs
+   to write or read keys and certificates in their standard packed form. Registers are the script runner's numbered
+   slots for values; the present item is the packed value the script is at.) Out: 0, or 2 for a bad step.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/rcom/op_if.c op_if
 int op_if(OpCtx *ctx, int mode, unsigned int op1, int label, unsigned int labelHi) {
     long operand;

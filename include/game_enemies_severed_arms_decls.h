@@ -6,12 +6,12 @@
 #include "actor_f2.h"
 #include "thing.h"
 
-extern void (*D_0023B240[2])(Thing *t);
+extern void (*gSeveredArmsWaitSteps[2])(Thing *t);
 void SeveredArms_SetStepTimers(Thing *t);
-extern void (*D_006FFFD0[])(Thing *);
-extern void (*D_00740DD0[])(ActorF2 *);
-extern void *D_0023B268;
-extern u8 D_0023BFD8[8];
-extern u8 D_0023BFDC[8];
+extern void (*gSeveredArmsGrabPieces[])(Thing *);
+extern void (*gSeveredArmsGrabPiecesF2[])(ActorF2 *);
+extern void *gSeveredArmsHitShape;
+extern u8 gSeveredArmsDeadMotions[8];
+extern u8 gSeveredArmsPutAwayMotions[8];
 
 #endif

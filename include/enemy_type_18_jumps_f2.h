@@ -17,7 +17,7 @@ void Vec3_Add();
 void Sound_StartFromBank();
 u16 Enemy_GetBearingToPlayer();
 void func_0065A050(Thing *, f32, f32);
-s32 func_0065B0A0();
+s32 Enemy18_FallAndLand();
 void Enemy_PickNextAction();
 s32 Enemy_HasTouchedCharacter();
 s32 Enemy18_ClaimTargetSide(ActorF2 *o);

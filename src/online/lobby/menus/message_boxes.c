@@ -1,5 +1,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > menus > message_boxes.c */
-/* NETWK.BIN: the lobby's predefined message boxes. */
+/* NETWK.BIN: the lobby's predefined message boxes.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
@@ -11,8 +13,14 @@
 #include "message_boxes_decls.h"
 void func_005511B0(NetWidget *);
 
-/* Starts the message widget with message n.
-   File 1 JP/US + File 2 only. */
+/* create_predefined_modal_text_callback: puts up one of the lobby's ready-made message boxes ("Connecting...", "The
+   room is full" and so on). In: n, which message. It clears the marks left by the last box, takes a free slot from
+   the pool of things the lobby runs each frame, and sets the box up there with func_005511B0 as its per-frame
+   function. If no slot is free, no box appears.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. The box's picture: File 1 always uses picture 0x84; File 2 uses 0x8E for messages 0x86, 0x88
+   and 0xAF and 0x8D for the others. */
 void create_predefined_modal_text_callback(s32 n) {
     NetWidget *w;
 

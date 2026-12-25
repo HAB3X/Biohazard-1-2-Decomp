@@ -17,6 +17,6 @@ void Actor_PoseSkeleton(void *o);
 s32 find_and_clear_animation_track_links(FlBone *anim, u16 layer);
 f32 flGetMotionSetTime(s32 id);
 s8 flGetMotionSetLoopInfo(s32 id, f32 *start);
-void func_00549650(void);
+void Viewer_SetUpLights(void);
 
 #endif

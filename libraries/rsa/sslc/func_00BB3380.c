@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    ERR_put_error: records an error code with its source file (directories stripped) and line in the thread's ring of
    recent errors. Derived from SSLeay / OpenSSL (notice below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_put_error).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -69,6 +70,10 @@
 #define func_00BC0A88 R_free
 #include "http/error_state.h"
 
+/* Adds an error to the running job's error list: which part of the library, which function, what went wrong, and
+   where in the source. The list holds the last few errors; the oldest drops off.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB3380.c func_00BB3380
 void ERR_put_error(int library, int function, int reason, char *file, int line) {
     ERR_STATE *state;

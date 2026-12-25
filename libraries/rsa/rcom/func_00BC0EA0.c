@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > func_00BC0EA0.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
    R_rand_new: a copy of a random generator (null: the default one), with its state cloned through its control call.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BC1088 R_rand_get_default
@@ -14,6 +15,10 @@ extern void R_free(void *block);
 
 extern void *memset(void *dest, int value, u32 size);
 
+/* Makes a new source of random bytes of the same kind as a given one (or as the usual one). Out: the source, or 0 on
+   failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC0EA0.c func_00BC0EA0
 HttpsByteSource *R_rand_new(HttpsByteSource *source) {
     HttpsByteSource *copy;

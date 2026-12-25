@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA46D0.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BN_copy: copies from's words and sign into to, growing it first. Derived from SSLeay / OpenSSL (notice below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from OpenSSL_0_9_2b, crypto/bn/bn_lib.c (BN_copy). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -67,6 +68,9 @@ extern BIGNUM *bn_expand2(BIGNUM *number, int words);
 
 extern void *memcpy(void *dst, const void *src, unsigned int length);
 
+/* Copies one big number into another. Out: the destination, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA46D0.c func_00BA46D0
 BIGNUM *BN_copy(BIGNUM *to, const BIGNUM *from) {
     if (to == from) {

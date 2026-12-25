@@ -2,15 +2,21 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > ber_read.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_read.c).
    BER_ITEMS_SK_init: sets up a vector of BER items over a caller's array, or one it will allocate.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <string.h>
 #include "rcom/bsafe.h"
 #include "rcom/ber_item_2.h"
 
-/* BER_ITEMS_SK_*: a vector of BER_ITEM structures (not of pointers, as the STACK of SSL-C).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Sets up a list of packed items. The list holds the items themselves, in one block of memory, either supplied by
+   the caller or taken later as needed. In: `sk`, the list; `arr`, the caller's block (0: none); `count`, how many
+   items are in use; `capacity`, how many fit. The list's mark is 2 when it takes its own memory, 0 when the caller's
+   block is used.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. OP_CTX_init_meth and
+   OP_CTX_reset call it when the online security code starts reading or writing a certificate or key.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/ber_read.c BER_ITEMS_SK_init
 void BER_ITEMS_SK_init(BER_ITEMS_SK *sk, BER_ITEM *arr, unsigned int count, unsigned int capacity) {
     sk->count = count;

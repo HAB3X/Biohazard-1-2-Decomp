@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_cert_verify.c).
    ssl_verify_cert_chain: verifies a peer's chain through the certificate provider, with the application's callback
    when it set one.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/ssl_cert.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -69,9 +69,10 @@
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 #line 129 /* the line number is part of the binary */
 
-/* SSL-C: no X509_STORE_CTX on the stack: the verification goes through the SSLCERT_ functions
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Checks the chain of certificates the other side sent against the trusted store, through the certificate function
+   table. Out: 1 when it holds; 0 or less when not (the reason is kept on the connection).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_cert_verify.c ssl_verify_cert_chain
 #line 72
 

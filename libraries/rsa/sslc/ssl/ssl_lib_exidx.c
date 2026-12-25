@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_exidx.c).
    Verify setting getters for connections and contexts, and the read ahead flag. The getter names are the SSL
    library's own, as Monster Hunter's symbols give them.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -63,30 +64,43 @@
  */
 
 #include <stdio.h>
-#include "ssl/crypto/objects/objects_2.h"
-#include "ssl/crypto/lhash/lhash_2.h"
-#include "ssl/ssl/ssl_locl_2.h"
+/* These getters use the nethttp copy of the SSL-C headers: its connection record has the layout the game's
+   own getters show (Monster Hunter's symbols name them in address order: mode 0xB4, depth 0xB8, check function
+   0xBC, step function 0xC0, alert function 0xC4). */
+#include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
+#include "nethttp/sslc-2.1.0/crypto/lhash/lhash.h"
+#include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
-// src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_get_verify_mode
-int SSL_get_verify_cb(s)
-SSL *s;
-{
-    return (s->verify_mode);
-}
-
-// src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_get_verify_depth
-int SSL_get_info_cb(s)
-SSL *s;
-{
-    return (s->verify_depth);
-}
-
+/* Gives the program's own function that may overrule each step of a connection's certificate check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_get_verify_cb
-int (*SSL_get_alert_info_cb(s))() SSL *s;
+int (*SSL_get_verify_cb(s))() SSL *s;
 {
     return (s->verify_callback);
 }
 
+/* Gives the function a connection tells about each step of its opening exchange.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+// src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_access.c SSL_get_info_cb
+void (*SSL_get_info_cb(s))() SSL *s;
+{
+    return (s->info_callback);
+}
+
+/* Gives the function a connection tells about each alert (a warning or error message from the other side).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+// src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_access.c SSL_get_alert_info_cb
+void (*SSL_get_alert_info_cb(s))() SSL *s;
+{
+    return (s->alert_info_cb);
+}
+
+/* Gives a settings record's certificate-checking mode.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_CTX_get_verify_mode
 int SSL_CTX_get_verify_mode(ctx)
 SSL_CTX *ctx;
@@ -94,6 +108,9 @@ SSL_CTX *ctx;
     return (ctx->default_verify_mode);
 }
 
+/* Gives how long a chain of certificates a settings record accepts.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_CTX_get_verify_depth
 int SSL_CTX_get_verify_depth(ctx)
 SSL_CTX *ctx;
@@ -108,6 +125,9 @@ int (*SSL_CTX_get_verify_cb(ctx))() SSL_CTX *ctx;
     return (ctx->default_verify_callback);
 }
 
+/* Sets whether a connection reads as much as it can from the line at once, not just the record it needs.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_set_read_ahead
 void SSL_set_read_ahead(s, yes) SSL *s;
 int yes;
@@ -115,6 +135,9 @@ int yes;
     s->read_ahead = yes;
 }
 
+/* Says whether a connection reads ahead.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_get_read_ahead
 int SSL_get_read_ahead(s)
 SSL *s;

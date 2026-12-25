@@ -1,7 +1,13 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 ONLY | menus > results > results_f1.c */
-/* SINGLE.BIN, File 1 only: the offline mode's stats page (the player's name, the mode, the time, the counts). */
+/* SINGLE.BIN, File 1 only (SINGLE.BIN is the offline mode's program): the results screen after an offline game. It
+   shows the stats page (the scenario, the mode and difficulty, the events found, your rank and time, the players, the
+   characters, the files found and your points) and the item page, which you switch between with one button; then one
+   note for each note found; then it closes. Places are in screen dots; the play time counts 30 frames a second.
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "world_state.h"
 #include "sgltext.h"
 #include "options.h"
@@ -19,8 +25,6 @@
 #include "online_game_session_decls.h"
 #include "results_f1_decls.h"
 #include "enums/scenario.h"
-
-/* The seven counts the page reads by the setting (D_0023B9A8). */
 
 SglSprite D_0083A9C0[8] = {
     { 101, 0, 0, 71, 140, 403, 16 },
@@ -75,8 +79,11 @@ s32 D_0083B030[20] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 };
 
-/* Draws the stats page: its pictures, the six headings and two more by whether they are on, and nine values.
-   File 1 only. */
+/* Draws the results' stats page, once a frame while it shows: the pictures (the backdrop, the frame, the scenario's
+   picture, the nine row bars and the cursor), the eight headings and the nine values. The values are drawn
+   right-aligned (10 dots a letter), except the points. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_single_stats_page(void) {
     /* match: the declaration order sets the stack layout and the registers. */
     s32 i;
@@ -91,11 +98,13 @@ void draw_single_stats_page(void) {
     char **head;
     s32 x;
 
+    /* The rank letters, one per time band. */
     copy = D_0023B9A8;                  /* the 7-byte copy is made through the register that holds copy's address */
-    flSetRenderState(0x6C, 0);
+    /* The pictures, drawn without depth (the record of what is in front), so later ones cover earlier ones. */
+    flSetRenderState(RS_ZWRITE, 0);
     draw_single_sprites(D_0083ABB8, 1, 0x30000060, 0);
     draw_menu_backdrop_and_border();
-    flSetRenderState(0x6C, 0);
+    flSetRenderState(RS_ZWRITE, 0);
     draw_single_sprites(D_0083ABB8, 1, 0, 0);
     draw_single_sprites(D_0083A8B0, 0x16, 0xFFFFFFFF, 0);
     draw_single_sprites(&D_0083A840[gSglText->chapter], 1, 0xFFFFFFFF, 1);
@@ -118,6 +127,8 @@ void draw_single_stats_page(void) {
     set_font_square_size(0x14);
     set_active_font_palette_index(0);
     set_active_font_packed_rgba(D_0083A834[0]);
+    /* The first six headings in the heading colour (20-dot letters); the next two are lit when D_00389694 and
+       D_00389695 are set; then D_0023B998's line in 24-dot letters. */
     head = get_results_heading_group(0);
     pos = D_0083ABD0;
     for (i = 0; i < 6; i++) {
@@ -148,6 +159,7 @@ void draw_single_stats_page(void) {
     set_active_font_cursor_xy(pos[2].x, pos[2].y);
     draw_text_at_cursor(text);
     at = D_0083AC00;
+    /* The nine values, one per row. */
     for (j = 0; j < 9; j++) {
         s32 x;
         s32 y;
@@ -158,6 +170,7 @@ void draw_single_stats_page(void) {
         set_active_font_packed_rgba(D_0083A830[0]);
         switch (j) {
         case 0:
+            /* Row 0: the scenario's name, or a character's name in its place (D_00477984 set). */
             if (D_00477984[0] != 0) {
                 id = find_single_picture_index((u16)((D_00477984[0] & 0xFFFF) - 1));
                 if (id != 0x3E7) {
@@ -171,13 +184,17 @@ void draw_single_stats_page(void) {
             }
             break;
         case 1:
+            /* Row 1: the mode and difficulty. */
             text = get_mode_and_difficulty_label(gGameDifficulty[0] + 0xA);
             break;
         case 2:
+            /* Row 2: the events found, as a percentage. */
             text = buf;
             sprintf(text, D_0083B6C0, Score_GetEventsFoundPercent());
             break;
         case 3:
+            /* Row 3: "RANK" with the rank letter for the time band reached, and the play time (hours, minutes,
+               seconds); in the highlight colour when D_003896A6 is set. */
             text = buf;
             sprintf(text, D_0083B6D0, copy.v[D_003896A7[0]], gSglText->hours, gSglText->minutes,
                     gSglText->seconds);
@@ -186,23 +203,28 @@ void draw_single_stats_page(void) {
             }
             break;
         case 4:
+            /* Row 4: the players in the game. */
             text = buf;
             sprintf(text, D_0083B6E8, Players_CountInPlay());
             break;
         case 5:
+            /* Row 5: a fixed text (D_0083B6F8) in 18-dot letters. */
             set_font_square_size(0x12);
             text = buf;
             sprintf(text, D_0083B6F8);
             break;
         case 6:
+            /* Row 6: the number of characters, with "人" (people). */
             text = buf;
             sprintf(text, D_0083B700, gCharacterCount);
             break;
         case 7:
+            /* Row 7: the files found. */
             text = buf;
             sprintf(text, D_0083B710, gWorldState.fileCount);
             break;
         case 8:
+            /* Row 8: the points ("pts.") in 24-dot letters; in the highlight colour when D_003896A5 is set. */
             set_font_square_size(0x18);
             text = buf;
             sprintf(text, D_0083B718, D_00389654[0]);
@@ -217,15 +239,23 @@ void draw_single_stats_page(void) {
         set_active_font_cursor_xy(x, y);
         draw_text_at_cursor(text);
     }
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
 }
 
 #pragma push
 #pragma optimization_level 4
-/* One step of the results screen after a game: the stats and item pages (scrolled with up and down), then each note
-   found, then the close (1 when it is done).
-   File 1 only. */
-/* match: only -O4 allocates the CSE'd work pointer's register as the original does. */
+/* The results screen after an offline game, one step a frame (SINGLE.BIN runs it until it answers 1). Name: worked out
+   from what it does.
+
+     Step map: state 0 set up (the items, the play time, the notes found, the music) -> 1.
+     State 1: the stats page and the item page (one button switches them; up and down scroll the items). Confirm goes
+     on: to the notes (2), or with none to the close (3). State 2: one note at a time, confirm for the next. State 3:
+     close after 10 frames, answer 1.
+
+   match: only -O4 allocates the CSE'd work pointer's register as the original does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 run_results_screen(void) {
     s32 i;
     s32 n;
@@ -235,6 +265,8 @@ s32 run_results_screen(void) {
 
     gSglText->pressed = gMenuPad.pressed;
     gSglText->repeat = gMenuPadRepeat[0];
+    /* When bit 0x100 of D_00306500 is set (a debug switch): show every item, 15 notes and 8 files, as if all
+       were found. */
     if (D_00306500[0] & 0x100) {
         for (i = 0; i < 27; i++) {
             gSglText->items[i] = i;
@@ -253,6 +285,10 @@ s32 run_results_screen(void) {
     }
     switch (gSglText->state) {
     case 0:
+        /* State 0: which chapter picture (the scenario's place in D_0083B030); the items found (bits in the score
+           records); the play time from frames (108,000 an hour, 1,800 a minute, 30 a second; at most 999 hours, then
+           999:59:59); the notes found (15 bits); the results music (0x3B for "Decisions, Decisions", else 0x3A). Wait
+           30 frames. */
         for (i = 0; i < 5; i++) {
             if (gOptionsScenario[0] == D_0083B030[i]) {
                 break;
@@ -307,6 +343,8 @@ s32 run_results_screen(void) {
         gSglText->wait = 0x1E;
         break;
     case 1:
+        /* State 1: the pages. After the wait, confirm (0x20) goes on: to the first note found, or with none to the
+           close (and the music stops). */
         if (gSglText->wait > 0) {
             gSglText->wait--;
         }
@@ -329,6 +367,8 @@ s32 run_results_screen(void) {
                     gSglText->timer = 10;
                 }
             }
+            /* Step 0 the stats page, step 1 the item page; button 0x200 switches them. On the item page, up and down
+               (held, repeating) scroll the list, five rows shown. */
             switch (gSglText->step) {
             case 0:
                 if (gSglText->pressed == 0x200) {
@@ -355,6 +395,7 @@ s32 run_results_screen(void) {
             }
             break;
         case 1:
+            /* Sub-step 1: keep the page up for 10 frames, then show the notes (state 2). */
             switch (gSglText->step) {
             case 0:
                 draw_single_stats_page();
@@ -371,6 +412,8 @@ s32 run_results_screen(void) {
         }
         break;
     case 2:
+        /* State 2: one note: after the wait its sound (a second one when more follow); confirm (0x20) goes on; after 10
+           frames the next note, or with none left the close. */
         switch (gSglText->step) {
         case 0:
             if (--gSglText->timer <= 0) {
@@ -413,6 +456,7 @@ s32 run_results_screen(void) {
         draw_results_note();
         break;
     case 3:
+        /* State 3: after 10 frames, free the screen's pictures and answer 1. */
         if (--gSglText->timer == 0) {
             release_assets_by_key_range(0x2600, 5);
             gSglText = NULL;

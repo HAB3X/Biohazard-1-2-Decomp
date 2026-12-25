@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > items > item actions > item_use_prompt.c */
-/* GAME.BIN: the yes-or-no prompt shown before an item is used on something in the room. */
+/* The yes-or-no question a story item asks before it is used, such as "Use the key?".
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
 #include "ver.h"
 #include "object.h"
@@ -34,9 +37,23 @@ void display_two_cached_confirmation_strings(u16 color);
 void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 color, s32 size, char *text);
 void Job_Clear(PromptJob *j);
 
-/* Shows the question until the player answers: yes sets the story flag, no shows the "nothing happened" line; either
-   way our player is released.
-   Both games. */
+/* Asks the player a yes-or-no question, and on a yes sets a story flag.
+
+   What the player sees: the game holds the character still and shows the question with Yes and No. Yes shows the new
+   file the player got and sets the flag; No shows the "nothing happened" line. Either way the character is free again.
+   When the game runs it: once a frame while the question's job runs (from the game's job table, game_ptr_tables_f1.c).
+   In: j, the job: args[0] the story flag, args[1] the question's text.
+
+   Steps (j->step):
+     0  open the Yes/No choice
+     1  wait for the answer, showing the question and holding the character (reaction 5)
+     2  yes: show the file and set the flag
+     3  no: show line 0x18 for 60 frames (2 seconds at 30 a second)
+     4  free the character and end the job (also when D_0048C01D[0] cuts it short)
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Job_StepStoryFlagQuestion(PromptJob *j) {
     s32 *args = j->args;
     DrawObjFull *player;

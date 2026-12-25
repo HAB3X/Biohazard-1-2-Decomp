@@ -1,6 +1,8 @@
 /* FILE 1 ONLY | game > enemies > regis licker > regis_licker_related_actor_motion_f1.c */
-/* GAME.BIN: character action states: the long-running states of a character (an action and its step in act[0..3]) and
-   the record-event writers that pass a changed byte on to the other players. */
+/* The Regis Licker (enemy type 20), File 1: two of its recoils from a hit, and going on after one.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -14,12 +16,15 @@
 #include "enums/act_regis_licker.h"
 void RegisLicker_StartMotion(DrawObjFull *o, s32 motion, f32 start);
 
-/* Starts the related actor's motion 0xE, then finishes its reaction by its health when the animation ends.
-   File 1 only. */
+/* Hurt, step 1: the Regis Licker recoils (animation 0xE); when the animation ends it goes on by its health
+   (RegisLicker_AfterHitStep).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void RegisLicker_RecoilA(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         RegisLicker_StartMotion(o, 0xE, 0.0f);
         break;
     case 1:
@@ -30,12 +35,14 @@ void RegisLicker_RecoilA(DrawObjFull *o) {
     }
 }
 
-/* Starts the related actor's motion 0xF, then finishes its reaction by its health when the animation ends.
-   File 1 only. */
+/* Hurt, step 2: the Regis Licker recoils harder (animation 0xF); when the animation ends it goes on by its health.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void RegisLicker_RecoilB(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         RegisLicker_StartMotion(o, 0xF, 0.0f);
         break;
     case 1:
@@ -46,8 +53,13 @@ void RegisLicker_RecoilB(DrawObjFull *o) {
     }
 }
 
-/* Saves the related actor's action and moves it to action 2 or to action 1, substate 0, as its wait says.
-   File 1 only. */
+/* Sends the Regis Licker on after a hit: to the three slashes (action 2, step 3) when its timer0 is running, else to
+   idling (action 1, step 0) with the step's wait set. (Online) the other players are told.
+
+   How the games differ: File 2's is RegisLicker_ChooseAttackOrMove.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void RegisLicker_ResumeAfterHit(Thing *o) {
     o->prevAct[0] = o->act[0];
     o->prevAct[1] = o->act[1];
@@ -62,5 +74,5 @@ void RegisLicker_ResumeAfterHit(Thing *o) {
         o->act[1] = 0;
         RegisLicker_SetStepTimers(o);
     }
-    o->tellOthers = 1;
+    o->tellOthers = 1; /* (online) tell the other players' machines */
 }

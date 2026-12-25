@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -g2
 /* FILE 2 ONLY | libraries > cri > sofdec > SFTIM_InitTtu_f2.c */
 /* CRI Sofdec timer: setting up one time unit record.
-   From a matched decomp.me scratch (decomp.me/scratch/C28TO). */
+   From a matched decomp.me scratch (decomp.me/scratch/C28TO).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define SFTIM_InitTcode SFTIM_UpdateItime
 
 typedef signed int s32;
@@ -26,7 +28,12 @@ typedef struct {
 
 void SFTIM_InitTcode(SfdTimeCode* tcode);
 
-/* Clears the record and its time code, and stores arg1 in it with a 1 after it.
+/* Clears a movie time record: its count (field_0x0) to 0 and its time code (hours, minutes, seconds, pictures) cleared;
+   stores the given time unit in field_0x20 (how many counts make a second, most likely; not proven yet) and 1 in
+   field_0x24 (not known yet). The fields are named by their place in bytes. Runs when the movie decoder sets up a
+   movie's timing: when the game makes its movie player (SFTIM_InitHn), when it reads a movie's first header
+   (sfsee_InitHeadInf), and when one movie is joined onto the next (sfmpv_ConcatSub).
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME C28TO.c SFTIM_InitTtu

@@ -4,22 +4,26 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
-typedef struct { int state; int x4; int x8; int pad[5]; int x20; int x24; } CtxC910;
-extern CtxC910 D_006B9640;
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+#include "sdk/libnetcnfif.h"
 extern int sceMc2DeleteSocket(int);
 extern void initialize_mc2_socket(void);
 
-/* Drops one user of the settings library's memory card connection, and closes the connection when no users are left.
-   Out: 0.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Drops one user of the settings library's memory card connection, and closes it when nobody is left. my_close calls
+   it when the driver is done with a settings file. Out: 0.
+   Name: from Syphon Filter's decomp.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_002BC910.c delete_mc2_socket
 int delete_mc2_socket(void) {
-    D_006B9640.x24--;
-    if (D_006B9640.x24 <= 0) {
-        if (D_006B9640.x4 != -1) {
-            sceMc2DeleteSocket(D_006B9640.x20);
+    netcnfif_card_link.users--;
+    /* Last user gone: close the connection if the library opened it itself (a port is set; one the game had open stays
+       open), and clear the record. */
+    if (netcnfif_card_link.users <= 0) {
+        if (netcnfif_card_link.port != -1) {
+            sceMc2DeleteSocket(netcnfif_card_link.socket);
         }
         initialize_mc2_socket();
     }

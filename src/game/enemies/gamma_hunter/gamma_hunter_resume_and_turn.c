@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > gamma hunter > gamma_hunter_resume_and_turn.c */
-/* Gamma hunter (type 23), both games: restarting the motion it should be playing and the side-step turn. */
+/* Gamma hunter (type 23), both games: restarting the motion it should be playing and the side-step turn.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -30,7 +36,9 @@ void GammaHunter_StartAction(DrawObjFull *o, s32 a, s32 b);
 
 /* Starts again the motion the gamma hunter should be playing for its action and step (a lying-down motion in action
    4, otherwise an idle one, the water one in water) and switches its motion tracks on.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GammaHunter_RestartMotion(DrawObjFull *o) {
     if (o->act[0] == 4) {
         switch (o->act[1]) {
@@ -51,7 +59,7 @@ void GammaHunter_RestartMotion(DrawObjFull *o) {
             }
             break;
         }
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     }
     if (o->inWater != 0) {
@@ -59,17 +67,19 @@ void GammaHunter_RestartMotion(DrawObjFull *o) {
     } else {
         Enemy_StartMotion(o, 0, 0.0f, 0.0f);
     }
-    Actor_SetTrackRestartMarks(o);
+    Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
 }
 
 
 /* Action 1, step 5: turns toward its target with a side-step motion (which one depends on water and on the side the
    target is on) until its wait ends or the target is nearly ahead, then returns to the step saved in act[3].
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GammaHunter_SideStepTurnStep(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         if (o->inWater != 0) {
             if (((Thing *)o)->targetAngle < 0) {
                 GammaHunter_PlayMotion(o, 9, 0.0f);
@@ -85,15 +95,15 @@ void GammaHunter_SideStepTurnStep(DrawObjFull *o) {
             }
             ((Thing *)o)->turnStep = gFrameStep * 0xA3;
         }
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
         if (--o->timer1 < 0 || (((Thing *)o)->targetAngle < 0x800 && ((Thing *)o)->targetAngle > -0x800)) {
             GammaHunter_StartAction(o, 1, o->act[3]);
         } else {
-            o->unk92 += S16_ClampAbs(((Thing *)o)->targetAngle, ((Thing *)o)->turnStep);
+            o->rot[1] += S16_ClampAbs(((Thing *)o)->targetAngle, ((Thing *)o)->turnStep);
         }
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -103,16 +113,18 @@ void GammaHunter_SideStepTurnStep(DrawObjFull *o) {
    springs (motion 0xC) and falls ever faster once the motion has played, landing on its floor, or 135 below the
    water's surface when it swims (motion 0xE; 0xD on land). On land it goes to step 5 when water lies ahead of where
    it landed, deeper than its floor. Then it picks its next action.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GammaHunter_LeapStep(Thing *t) {
     GammaJumpView *v = (GammaJumpView *)t;
     f32 floor;
     u8 kind;
 
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->unkC40 = 1.0f;
         GammaHunter_PlayMotion((Character *)t, 0xB, 0.0f);
         if (t->inWater) {
@@ -130,18 +142,18 @@ void GammaHunter_LeapStep(Thing *t) {
         break;
     case 1:
         if ((s8)Actor_AdvanceMotionTracks((Character *)t, t->unkC40) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GammaHunter_PlayMotion((Character *)t, 0xC, 0.0f);
-        Actor_SetTrackRestartMarks((Character *)t);
+        Actor_SetTrackRestartMarks((Character *)t); /* mark every animation layer to start over */
         t->accel[1] = gFrameStep;
         v->fallSpeed = 0.0f;
         break;
     case 3:
-        Actor_AdvanceMotionTracks((Character *)t, t->unkC40);
+        Actor_AdvanceMotionTracks((Character *)t, t->unkC40); /* move the animation on by one frame */
         if (t->layers[0].frame == v->endFrame) {
             t->collMask2 = 0;
         }

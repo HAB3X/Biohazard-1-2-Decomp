@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > game flow > room change > game_phase_playing.c */
-/* Phase 2, playing: the frame of the game world, the play time and the game-over countdown. */
+/* Phase 2, play: one frame of the game world, the play time clock, the map check and the countdown when our
+   character is out.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -29,8 +32,11 @@
 void Script_Update(void);
 void ScenarioEnd_Countdown(void);
 
-/* Clears the playing phase's screen work: the message queue, the vibration and the render callbacks.
-   Both games. */
+/* Tidies the screen as play stops for another phase (GamePhase_Playing calls it): closes the status menu, hides the
+   virus meter, empties the message queue, stops the controller vibration and removes the jobs' draw functions.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GamePhase_LeavePlay(void) {
     close_status_menu();
     hide_virus_meter();
@@ -39,9 +45,12 @@ void GamePhase_LeavePlay(void) {
     Job_UnregisterDrawFunctions();
 }
 
-/* Whether the map cannot be opened: never when the map state byte (0xC7) is set; otherwise it is blocked when
-   gGame.ownCharOut or unkBD is set, bit 0 of unkB9 is set, or player 0 is in motion 0x43.
-   Both games. */
+/* Says whether the map can be opened now: 1 when it is blocked, 0 when it can open. It is never blocked while the
+   map state byte (gGame byte 0xC7) is set; otherwise it is blocked when our character is out (ownCharOut), unkBD or
+   bit 1 of unkB9 is set, or player 0 is in motion 0x43. The play phase calls it when the map button is pressed.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Map_IsBlocked(s32 unused) {
     if (FIELD(&gGame, u8, 0xC7) != 0) {
         return 0;
@@ -58,16 +67,22 @@ s32 Map_IsBlocked(s32 unused) {
     return gPlayers[0].motionKind == 0x43;
 }
 
-/* Runs one frame of the game world: script, players, enemies, collisions, camera, sound and screen work.
-   Both games. */
+/* Runs one frame of the game world while you play (GamePhase_Playing, GamePhase_PlayMessage): the room script, then
+   every character, enemy, item, effect, sound and screen part moves on by one frame. While a message (cutscene) is
+   up only the script runs.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Game_UpdateFrame(void) {
     clear_room_queue_counts();
     EffectMovie_StartRequested();
+    /* The room script first; while a message is up nothing else moves. */
     Script_Update();
     if (Msg_IsUp() != 0) {
         func_0034B260();
         return;
     }
+    /* Every character and enemy moves, then is posed, then checks what it touches. */
     Rel_UpdateAll();
     Players_Update();
     Npcs_RunFrame();
@@ -82,6 +97,7 @@ void Game_UpdateFrame(void) {
     update_active_player_contacts();
     Npcs_UpdateContacts();
     Enemies_UpdateContacts();
+    /* Then the camera, jobs, doors, items, effects, screen parts, sounds and talk. */
     RoomCamera_UpdateOverride();
     run_active_jobs();
     Room_UpdateDoorsAndSwitches();
@@ -93,9 +109,10 @@ void Game_UpdateFrame(void) {
     gameplay_ui_update_dispatch();
     service_active_room_sounds();
     Talk_Update();
+    /* Unless D_0023BB94 is set: the blocked-cell grid, attacks, what changes go online, and the game-over countdown. */
     if (D_0023BB94 == 0) {
         Grid_BuildBlockedGrid();
-        func_00602160();
+        Play_DoNothingEachFrame();
         Attacks_UpdateInProgress();
         Claim_SendChanges();
         Player_SendItemChanges();
@@ -104,14 +121,21 @@ void Game_UpdateFrame(void) {
     }
 }
 
-/* Whether a message is up (gGame.msgPlaying).
-   Both games. */
+/* Says whether a message (cutscene) is up: gGame.msgPlaying, not 0 while one plays. Game_UpdateFrame and the play
+   phase check it each frame.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Msg_IsUp(void) {
     return gGame.msgPlaying;
 }
 
-/* Adds one frame (two on half rate) to the play time clock of hours, minutes, seconds and frames.
-   Both games. */
+/* Moves the play time clock (hours, minutes, seconds and 60ths of a second) on by one frame: 2 at half rate (30
+   frames a second, normal play), else 1. Hours wrap at 100. The play phase calls it once a frame; the results show
+   the time.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void PlayTime_Count(void) {
     GameState *g = &gGame;
     u8 n;
@@ -134,10 +158,15 @@ void PlayTime_Count(void) {
     }
 }
 
-/* Once a frame: when gGame.ownCharOut is set, fades the screen and the two sound streams out, counts 80 frames, then
-   sets the scenario-ending flag (online it tells the others instead of setting our player's bit in unkB6); ownCharOut
-   is set when our character collapses or is out. Both games.
-   Both games. */
+/* Ends the scenario for us when our character is out (gGame.ownCharOut, set when it collapses or is gone): the
+   screen and the two sound streams fade out, and 80 frames (about 2.7 seconds at 30 a second) later the
+   scenario-ending flag gGame.unkA6 is set. Online (session sub-mode 1 or 2) it then tells the others (message 4 with
+   our player number); offline it sets our player's bit in unkB6. Game_UpdateFrame runs it once a frame.
+   Steps (gGame byte 0xAA): 0 wait for ownCharOut (byte 0xA7) and run on into 1; 1 start the fade; 2 count byte
+   0xAB down from 80.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void ScenarioEnd_Countdown(void) {
     u8 msg[6];
     u8 *g;

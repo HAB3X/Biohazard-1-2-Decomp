@@ -1,6 +1,11 @@
 /* FILE 1 ONLY | game > rooms > objects > place_shapes_f1.c */
-/* Footprints of room objects in cells, one rectangle for each quarter turn.
-   The origin stays in the same cell as the object turns. */
+/* The shapes of File 1's room objects: how many grid squares (50 units each) each takes up, as one rectangle for
+   each of its four quarter turns. The object's own square stays the same as it turns.
+
+   Each SHAPE(width, height, depth) row is one shape; gRoomObjTypes names a shape by its place in this table.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "roomslot.h"
 
 #define SHAPE(w, h, d) \

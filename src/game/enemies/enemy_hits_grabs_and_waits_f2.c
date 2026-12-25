@@ -155,69 +155,6 @@ s32 Enemy49_TakeHit(ActorF2 *o) {
     return 1;
 }
 
-/* Chooses its next action by how far its target is, whether that one stands ahead of it, and whether it is on the wall.
-   File 2 only. */
-void Scissortail_ChooseTargetActionF2(ActorF2 *o) {
-    Vec3 ahead = D_006DE720;
-    ActorF2 *who = o->target;
-    s16 off;
-    f32 h;
-
-    if (who == NULL) {
-        return;
-    }
-    if (who->unkBB8 & 0x8DC8) {
-        o->act[0] = 1;
-        if (o->targetDist <= o->unkBD4) {
-            o->act[1] = 5;
-        } else {
-            o->act[1] = 4;
-        }
-        return;
-    }
-    o->unkBD4 = 180.0f + flvecCalcDistance(o->pos, &((TailModel *)o->model)->tail->pos);
-    switch (o->unkBBB) {
-    case 0:
-        if (o->targetDist <= o->unkBD4) {
-            o->act[0] = 2;
-            o->act[1] = 0;
-        } else if (o->targetDist <= 700.0f) {
-            if (o->unkBF4 > -0x2AAB && o->unkBF4 < 0x2AAB && flAbs(who->pos[1] - o->pos[1]) < 20.0f) {
-                o->act[0] = 2;
-                o->act[1] = 1;
-            } else {
-                o->act[0] = 1;
-                o->act[1] = 6;
-            }
-        } else {
-            o->act[0] = 1;
-            o->act[1] = 7;
-        }
-        break;
-    case 1:
-        Vec3_Add(&ahead, &ahead, o->pos);
-        off = (s16)heading_to_target_aligned(o, &ahead) - o->rot[1];
-        h = o->pos[1] - o->unkD40;
-        if (off >= -0x2000 && off <= 0x2000 && o->targetDist >= 200.0f && o->targetDist <= 500.0f && h > 200.0f &&
-            h < 500.0f) {
-            o->act[0] = 2;
-            o->act[1] = 2;
-        } else {
-            o->act[0] = 1;
-            if (random_number(1) & 1) {
-                o->act[1] = 6;
-            } else {
-                o->act[1] = 4;
-            }
-        }
-        break;
-    default:
-        o->act[0] = 1;
-        o->act[1] = 4;
-        break;
-    }
-}
-
 /* Leans its body with the floor in one scenario: by the angle to the floor a little ahead of it.
    File 2 only. */
 void Scissortail_LeanWithFloor(ActorF2 *o) {
@@ -293,7 +230,7 @@ void Enemy35_StepGrab(ActorF2 *o) {
         break;
     case 1:
         if (o->motionTracks == 6.0f) {
-            t = create_callback_task(o, func_0054D0E0);
+            t = create_callback_task(o, Task_HoldPartsAtChest);
             if (t != NULL) {
                 o->unkC55 = 0;
                 t->kind = ENEMY_GIANT_MOTH;

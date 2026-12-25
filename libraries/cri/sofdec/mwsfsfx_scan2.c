@@ -2,10 +2,9 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfsfx_scan2.c */
 /* CRI Sofdec effects: converting decoded frames to the output formats, and the effects handle's settings.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsfx.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #ifdef VERSION_F2   /* File 2's names for these */
-#define SFX_GetTypeInterlace func_0017D388
-#define SFX_GetTypeCcs func_0017D368
 #define D_002215C0 f2_D_002281C0
 #define D_002215F8 D_002281F8
 #define D_00221630 D_00228230
@@ -43,7 +42,9 @@ int SFX_GetTypeInterlace(SfxHn *hn);
 void SFX_CnvFrmClipARGB8888(SfxHn *sfx, SfxFrame *prm, void *out, int x, int y, int w, int h);
 void SFX_CnvFrmClipYUV422(SfxHn *sfx, SfxFrame *prm, void *out, int x, int y, int w, int h);
 
-/* The player's effects handle.
+/* Gives a player's picture converter. Many movie functions use it, such as the depth and see-through settings and
+   the picture conversions.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFSFX_GetSfxHn
@@ -51,7 +52,8 @@ void *MWSFSFX_GetSfxHn(MwsfdPly *ply) {
     return ply->sfx;
 }
 
-/* Sets the player's effects handle.
+/* Sets a player's picture converter. No code in either game calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFSFX_SetSfxHn
@@ -59,7 +61,8 @@ void MWSFSFX_SetSfxHn(MwsfdPly *ply, void *sfx) {
     ply->sfx = sfx;
 }
 
-/* Sets one of the effects handle's conversion tables.
+/* Sets one of the picture converter's numbered conversion tables. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_SetSfxCnvTbl
@@ -67,7 +70,8 @@ void MWSFD_SetSfxCnvTbl(MwsfdPly *ply, int index, int value) {
     SFX_SetCnvTable(ply->sfx, index, value);
 }
 
-/* One of the effects handle's conversion tables.
+/* Gives one of the picture converter's numbered conversion tables. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_GetSfxCnvTbl
@@ -75,8 +79,10 @@ int MWSFD_GetSfxCnvTbl(MwsfdPly *ply, int index) {
     return SFX_GetCnvTable(ply->sfx, index);
 }
 
-/* Converts a frame from mwPlyGetCurFrm to 16-bit Z values. Reports an error when the player handle is not valid or the
-   frame has no picture; so do the other converters in this file.
+/* Converts a depth-movie picture from mwPlyGetCurFrm into 2-byte depth values (a depth movie stores how far away each
+   point is), written where `arg` says. An invalid player, or a picture record with no picture in it, is reported as
+   an error. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxCnvFrmZ16
@@ -95,7 +101,9 @@ void mwPlyFxCnvFrmZ16(MwsfdPly *ply, MwsfdFrm *frm, int arg) {
     }
 }
 
-/* Converts a frame to 32-bit Z values.
+/* Converts a depth-movie picture into 4-byte depth values, written where `arg` says. An invalid player, or a picture
+   record with no picture in it, is reported as an error. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxCnvFrmZ32
@@ -114,7 +122,11 @@ void mwPlyFxCnvFrmZ32(MwsfdPly *ply, MwsfdFrm *frm, int arg) {
     }
 }
 
-/* Converts a frame to 32-bit colour.
+/* Converts a decoded picture into 4-byte colour points (see-through, red, green and blue, one byte each), ready to draw
+   as a texture (a picture the graphics chip lays onto the screen). An invalid player, or a picture record with no
+   picture in it, is reported as an error. No code in either game calls it: the game draws the decoded pictures itself
+   (update_movie).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: RE4 CubeEvil4 src/lib/mwsfx_ARGB8888PLN.c mwPlyFxCnvFrmARGB8888
@@ -133,7 +145,10 @@ void mwPlyFxCnvFrmARGB8888(MwsfdPly *ply, MwsfdFrm *frm, void *buf) {
     }
 }
 
-/* Converts a frame to YUV 4:2:2.
+/* Converts a decoded picture into the brightness-and-colour layout with colour at half width (each two points share
+   one pair of colour parts). An invalid player, or a picture record with no picture in it, is reported as an error.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 void mwPlyFxCnvFrmYUV422(MwsfdPly *ply, MwsfdFrm *frm, void *buf) {
@@ -151,7 +166,10 @@ void mwPlyFxCnvFrmYUV422(MwsfdPly *ply, MwsfdFrm *frm, void *buf) {
     }
 }
 
-/* Converts a frame to two buffers, 8-bit luminance and 4+4-bit chroma.
+/* Converts a decoded picture into two areas: brightness at one byte a point, and colour at half a byte for each of its
+   two parts. An invalid player, or a picture record with no picture in it, is reported as an error. No code in either
+   game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: RE4 CubeEvil4 src/lib/mwsfx_Y84C44.c mwPlyFxCnvFrmY84C44
@@ -173,7 +191,9 @@ void mwPlyFxCnvFrmY84C44(MwsfdPly *ply, MwsfdFrm *frm, void *ybuf, void *cbuf) {
     SFX_CnvFrmY84C44(sfx, &prm, ybuf, cbuf);
 }
 
-/* Converts a frame to 32-bit colour, macroblock by macroblock.
+/* Converts a decoded picture into 4-byte colour points kept in block order (16-by-16 blocks, 1,024 bytes each). An
+   invalid player, or a picture record with no picture in it, is reported as an error. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 void mwPlyFxCnvFrmMbARGB8888(MwsfdPly *ply, MwsfdFrm *frm, void *buf) {
@@ -191,7 +211,9 @@ void mwPlyFxCnvFrmMbARGB8888(MwsfdPly *ply, MwsfdFrm *frm, void *buf) {
     }
 }
 
-/* Converts a frame to 24-bit colour.
+/* Converts a decoded picture into 3-byte colour points (red, green and blue, one byte each, no see-through). An
+   invalid player, or a picture record with no picture in it, is reported as an error. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 void mwPlyFxCnvFrmRGB888(MwsfdPly *ply, MwsfdFrm *frm, void *buf) {
@@ -209,7 +231,11 @@ void mwPlyFxCnvFrmRGB888(MwsfdPly *ply, MwsfdFrm *frm, void *buf) {
     }
 }
 
-/* Sets the movie's colour adjustment.
+/* Switches a movie's colour correction on (1) or off (0), in its picture converter. It runs once per movie when the
+   movie's header is checked (mwsffrm_SfhColAdj), each time a movie starts (MWSFFRM_ClearColAdj), and through
+   MWSFD_SetColAdj.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in mwsfsfx_2_f2.c.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFSFX_SetColAdj
@@ -217,7 +243,8 @@ void MWSFSFX_SetColAdj(MwsfdPly *ply, int value) {
     SFX_SetColAdj(ply->sfx, value);
 }
 
-/* The movie's colour adjustment.
+/* Says whether a movie's colour correction is on (1) or off (0). No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_GetColAdj
@@ -225,7 +252,10 @@ int MWSFD_GetColAdj(MwsfdPly *ply) {
     return SFX_GetColAdj(ply->sfx);
 }
 
-/* Sets the near and far Z that a movie's Z values are clipped to.
+/* Sets the nearest and farthest depth a depth movie's values are kept within (in the depth movie's own units). No code
+   in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in mwsfdsfx_f2.c.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxSetZclip
@@ -233,7 +263,9 @@ void mwPlyFxSetZclip(MwsfdPly *ply, float zmin, float zmax) {
     SFX_SetZclip(ply->sfx, zmin, zmax);
 }
 
-/* The near and far Z that a movie's Z values are clipped to.
+/* Gives the nearest and farthest depth a depth movie's values are kept within (in the depth movie's own units). No code
+   in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxGetZclip
@@ -241,7 +273,8 @@ void mwPlyFxGetZclip(MwsfdPly *ply, float *zmin, float *zmax) {
     SFX_GetZclip(ply->sfx, zmin, zmax);
 }
 
-/* The movie's whole tag block.
+/* Gives a movie's whole extra-data block: where it is and its length in bytes. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_GetAinfAll
@@ -252,7 +285,9 @@ void MWSFD_GetAinfAll(MwsfdPly *ply, char **addr, int *size) {
     *size = inf->size;
 }
 
-/* Hands the effects handle the user data of the current picture.
+/* Hands the picture converter the present picture's extra data. mwsffrm_SavePicUsrDat calls it each time a picture
+   is handed to the game.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFSFX_SetPicUsrDat
@@ -260,7 +295,9 @@ void MWSFSFX_SetPicUsrDat(MwsfdPly *ply, char *ud, int size) {
     SFX_SetPicUsrDat(ply->sfx, ud, size);
 }
 
-/* Whether the movie's user data marks the frame as CCS.
+/* Says whether the present picture's extra data carries the "C" mark (which asks for colour correction).
+   mwsffrm_CheckColAdjByFrm asks it each time a picture with extra data is handed to the game.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFSFX_IsFrmCcs
@@ -268,7 +305,10 @@ int MWSFSFX_IsFrmCcs(MwsfdPly *ply) {
     return SFX_GetTypeCcs(ply->sfx);
 }
 
-/* Whether the movie's user data marks the frame as divided fields.
+/* Says whether the present picture's extra data marks it as split into two half-images (each every other line of the
+   picture). mwsffrm_DecideFrmType asks it each time a picture is handed to the game.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in mwsfsfx_2_f2.c.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_IsFrmDivField
@@ -276,7 +316,9 @@ int MWSFD_IsFrmDivField(MwsfdPly *ply) {
     return SFX_GetTypeDivField(ply->sfx);
 }
 
-/* Whether the movie's user data marks the frame as CCS.
+/* Says whether the present picture's extra data carries the "C" mark (which asks for colour correction). No code in
+   either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_IsFrmCcs
@@ -284,7 +326,8 @@ int MWSFD_IsFrmCcs(MwsfdPly *ply) {
     return MWSFSFX_IsFrmCcs(ply);
 }
 
-/* Sets whether the two fields of a frame are split.
+/* Sets whether a picture's two half-images are handled apart (1) or together (0). No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_SetSplitField
@@ -292,7 +335,8 @@ void MWSFD_SetSplitField(MwsfdPly *ply, int value) {
     SFX_SetSplitField(ply->sfx, value);
 }
 
-/* Whether the two fields of a frame are split.
+/* Says whether a picture's two half-images are handled apart (1) or together (0). No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_GetSplitField
@@ -300,7 +344,9 @@ int MWSFD_GetSplitField(MwsfdPly *ply) {
     return SFX_GetSplitField(ply->sfx);
 }
 
-/* Sets progressive output.
+/* Sets whether a movie's pictures are written out as whole images (1), not as two woven halves. No code in either game
+   calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_SetProgOut
@@ -308,7 +354,9 @@ void MWSFD_SetProgOut(MwsfdPly *ply, int value) {
     SFX_SetProgOut(ply->sfx, value);
 }
 
-/* Whether the output is progressive.
+/* Says whether a movie's pictures are written out as whole images (1) or as two woven halves (0). No code in either
+   game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_GetProgOut
@@ -316,7 +364,8 @@ int MWSFD_GetProgOut(MwsfdPly *ply) {
     return SFX_GetProgOut(ply->sfx);
 }
 
-/* Whether the movie's user data marks the frame as interlaced.
+/* Says whether the present picture's extra data marks it as two woven half-images. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_IsFrmInterlace
@@ -324,7 +373,11 @@ int MWSFD_IsFrmInterlace(MwsfdPly *ply) {
     return SFX_GetTypeInterlace(ply->sfx);
 }
 
-/* Converts the part of a frame (left x, top y, w by h) to 32-bit colour.
+/* Converts a rectangle cut out of a decoded picture into 4-byte colour points. In: the player; the picture; where to
+   write; the rectangle's left, top, width and height, in points. An invalid player, or a picture record with no
+   picture in it, is reported as an error. The upper-half and lower-half converters call it; no code in either game
+   calls those.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 void MWSFD_CnvFrmClipARGB8888(MwsfdPly *ply, MwsfdFrm *frm, void *out, int x, int y, int w, int h) {
@@ -342,7 +395,10 @@ void MWSFD_CnvFrmClipARGB8888(MwsfdPly *ply, MwsfdFrm *frm, void *out, int x, in
     }
 }
 
-/* Converts the part of a frame (left x, top y, w by h) to YUV 4:2:2.
+/* Converts a rectangle cut out of a decoded picture into the brightness-and-colour layout with colour at half width.
+   In: as the function above. An invalid player, or a picture record with no picture in it, is reported as an error.
+   The upper-half and lower-half converters call it; no code in either game calls those.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 void MWSFD_CnvFrmClipYUV422(MwsfdPly *ply, MwsfdFrm *frm, void *out, int x, int y, int w, int h) {

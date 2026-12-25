@@ -2,10 +2,18 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > pk_dh.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_dh.c). pk_dh_sslc_init: the DH implementation
    behind the DH PK_METH.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/rcom-1.1.0/pk_dh_impl.h"
 
+/* Sets a PK record up for Diffie-Hellman key exchange (Diffie-Hellman lets two sides agree on a shared secret over an
+   open line: each sends a public value made from a secret of its own.) It takes the two public numbers, the prime and
+   the base, and any ready-made keys from the list of named values. Out: 0, or 1 on failure.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/pk_dh.c pk_dh_sslc_init
 #line 6
 

@@ -1,31 +1,28 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > netgui > func_002DA9C0.c */
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/sdk/netcnfif/func_002DA9C0.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
-#define D_003B31FC ginit
-#define func_002DA938 sceNetcnfifFreeWorkarea
-#define func_002DA9C0 sceNetcnfifTerm
-#define func_002DB0B8 sce_sync
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "http/m2c.h"
 
-extern s32 D_003B31FC;
-s32 func_002DA938(void);
-void func_002DB0B8(s32);
+extern s32 ginit;
+s32 sceNetcnfifFreeWorkarea(void);
+void sce_sync(s32);
 
 
-/* Ends the network settings library: frees the driver's work memory, closes the link to the IOP and marks the
-   library as closed. Out: the result of freeing the memory.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
-// src: PES6 src/sdk/netcnfif/func_002DA9C0.c func_002DA9C0
-s32 func_002DA9C0(void) {
-    s32 r = func_002DA938();
+/* Ends the network settings library: asks the driver to free its work memory, waits for that answer (sce_sync mode
+   0, which also deletes the request lock), and marks the library as not set up (ginit = 0), so the next request
+   connects again. The connection itself is not closed here. yn_netcnf_exit calls it when the network settings are
+   closed. Out: the answer to the freeing request. Name: from Monster Hunter's symbol table.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+// src: PES6 src/sdk/netcnfif/sceNetcnfifTerm.c sceNetcnfifTerm
+s32 sceNetcnfifTerm(void) {
+    s32 r = sceNetcnfifFreeWorkarea();
 
-    func_002DB0B8(0);
-    D_003B31FC = 0;
+    sce_sync(0);
+    ginit = 0;
     return r;
 }

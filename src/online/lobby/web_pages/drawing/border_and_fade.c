@@ -1,7 +1,9 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > drawing > border_and_fade.c */
-/* NETWK.BIN: the browser's frame: its borders or title bar, and the fade over them.
-   The frame has two looks, plain borders or a title bar with its buttons, and a fade is drawn over whichever is
-   shown. */
+/* NETWK.BIN: the lobby browser's frame around the page, and its fade. The frame has two looks: plain black borders, or
+   a title bar with the page's title picture and its message buttons. A fade to or from black is drawn over whichever is
+   shown. Places are pixels of the 640 by 448 screen; colours are written 0xAARRGGBB (how solid, then red, green, blue).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "common.h"
 #include "netwk_browser.h"
 #include "web_pages.h"
@@ -16,14 +18,23 @@
 #define BAR(x, y, w, h, u, v, uw, vh) Prim_DrawSprite(-1, PageTex_Get(2), x, y, w, h, u, v, uw, vh)
 #define BUTTON(x, y, w, h, u, v, uw, vh) Prim_DrawSprite(-1, PageTex_Get(0), x, y, w, h, u, v, uw, vh)
 
-/* Draws the frame around the page: plain borders, or the title bar and its buttons, then any fade. File 2's title bar
-   draws one wide picture for each style where File 1 puts two or three pieces together.
-   File 1 JP/US + File 2 only. */
+/* Draws the frame around the page every frame the browser shows a page (from its steps, such as
+   Browser_CloseAllDialogs): plain borders, or the title bar, the title picture for the page's style
+   (gBrowserState->styleMode) and the message buttons, then the screen filter and any fade.
+   Name: worked out from what it does.
+
+   How the games differ: File 2's title bar draws one wide picture for each style (and has style 7); File 1 puts two or
+   three pieces together.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void draw_page_frame_and_fade(void) {
     BrowserState *state = gBrowserState;
     s16 bottom;
     s8 *fade;
 
+    /* No title bar: four solid black borders the size of the page's margins (0xFF000001 is black too, a shade off;
+       while the browser starts only top and bottom). */
     if (state->styleMode == 0) {
         if (state->plain != 0) {
             Draw_RectClipped(0xFF000000, 0.0f, 0.0f, 640.0f, state->marginTop);
@@ -43,6 +54,7 @@ void draw_page_frame_and_fade(void) {
             }
         }
     } else {
+        /* The title bar: the bar's picture stretched along the top and bottom margins. */
         BAR(0, 0, 640, state->marginTop, 224, 0, 240, 16);
         bottom = gBrowserState->marginBottom;
         BAR(0, (s16)(448 - bottom), 640, bottom, 224, 0, 240, 16);
@@ -106,6 +118,7 @@ void draw_page_frame_and_fade(void) {
             break;
         }
 #endif
+        /* A page with the message buttons: lit when the page has a message (gBrowserState->msg), else plain. */
         if ((gBrowserState->style & PAGE_STYLE_MSG_ICON) >> 8) {
             if (strlen(gBrowserState->msg) != 0) {
                 BUTTON(480, 30, 72, 24, 128, 128, 224, 160);
@@ -116,10 +129,14 @@ void draw_page_frame_and_fade(void) {
             }
         }
     }
+    /* The screen filter: only on a page without the pointer, and not while the dialog state is menu 0, input 2 and box
+       kind 1. */
     if (!(gBrowserState->style & PAGE_STYLE_POINTER)
         && (gBrowserWork->dlgMenuState != 0 || gBrowserWork->dlgInputState != 2 || gBrowserWork->dlgBoxKind != 1)) {
         drawScreenFilter();
     }
+    /* The fade, a step a frame: from black (fade counts down to 0; 16 is full black) or to black (fade counts up to 0
+       from below; -16 is clear). */
     if (gBrowserState->initMode != 0) {
         fade = &gBrowserState->fade;
         if (*fade > 0) {

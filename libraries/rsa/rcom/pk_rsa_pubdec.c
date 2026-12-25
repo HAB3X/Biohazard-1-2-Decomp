@@ -2,16 +2,19 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > pk_rsa_pubdec.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_rsa_pubdec.c).
    pk_rsa_public_decrypt_sslc: the public key operation and the removal of the PKCS#1 padding.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/pk_rsa_impl.h"
 #include "rcom/bn_me.h"
 
-/* opFn of the RSA method for op 4 and 9: checks the two lengths against the length of the modulus,
- * converts in/inLen to a BIGNUM, exponentiates it with the public context, converts it back and
- * removes the PKCS #1 padding with padMeth->unpadFn.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
-   Versions: Japanese. */
+/* Unscrambles with the RSA public key: checks the lengths, does the power sum, and takes the signature filling off.
+   This is how a certificate's signature is opened. Out: 0, or an error.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/pk_rsa_pubdec.c pk_rsa_public_decrypt_sslc
 int pk_rsa_public_decrypt_sslc(PK_CTX *ctxArg, int op, void *outBuf, int *outLenPtr, int bufCap, void *in, int inLen,
                                int padFlags) {

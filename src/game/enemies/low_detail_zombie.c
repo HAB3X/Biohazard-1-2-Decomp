@@ -1,11 +1,20 @@
 // cc: mwcps2-3.0b38-030307 -O4,s -str readonly
 /* BOTH GAMES | game > enemies > low_detail_zombie.c */
-/* Low-detail zombie (type 37) and swaying crowd props (type 17): drawing. */
+/* Far-off crowds: drawing the swaying flat figures (enemy type 17) and the simple walking zombies (enemy type 37).
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "low_detail_zombie.h"
 
-/* Draws the swaying props belonging to t's crowd slice under a fixed directional light.
-   Both games. */
+/* Draws every swaying figure of one crowd.
+
+   What the player sees: the far-off crowd of zombies, each a flat figure shifted a little sideways by its sway.
+   When the game runs it: when the crowd enemy is drawn.
+   In: t, the crowd enemy; unused; anim is not read. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void CrowdProp_DrawSwayGroup(struct Enemy *t, u16 unused, void *anim) {
     Vec3 dir;
     Mat44 m;
@@ -16,6 +25,7 @@ void CrowdProp_DrawSwayGroup(struct Enemy *t, u16 unused, void *anim) {
     CrowdPart *c;
     s32 j;
 
+    /* One fixed light for all of them, and the materials of the figure's model. */
     dir = D_006E49D0;
     flSetRenderState(0x67, (u32)-1);
     memcpy(&l.w[13], &dir, sizeof(Vec3));
@@ -26,6 +36,7 @@ void CrowdProp_DrawSwayGroup(struct Enemy *t, u16 unused, void *anim) {
     for (i = 0; i < ((ModelPart *)model->buf)->nmats; i++) {
         flSetRenderState((i + 0x3A) & 0xFF, (u32)&gMaterials[model->ids[((ModelPart *)model->buf)->mats[i]]]);
     }
+    /* Each figure of this crowd: draw the model at the figure's place plus its sideways sway. */
     for (j = t->crowdFirst; j < t->crowdFirst + t->crowdCount; j++) {
         c = &gCrowdFigures[j];
         if (c->type == t->unkBA7) {
@@ -40,11 +51,17 @@ void CrowdProp_DrawSwayGroup(struct Enemy *t, u16 unused, void *anim) {
             flExecuteClay(((ModelPart *)model->buf)->group, 0);
         }
     }
-    publish_base_lighting_block();
+    publish_base_lighting_block(); /* put the room's own lighting back */
 }
 
-/* Evaluates the six bone rotation and translation curves for each low-detail zombie in t's slice and draws it.
-   Both games. */
+/* Draws every simple zombie of one crowd.
+
+   What the player sees: far-off zombies that shuffle about, drawn with a six-bone skeleton to save time.
+   When the game runs it: when the crowd enemy is drawn.
+   In: t, the crowd enemy; unused; anim is not read. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void LowZombie_DrawCrowd(struct Enemy *t, u16 unused, void *anim) {
     Slot1468 *model;
     LowZombieRec *e;
@@ -69,8 +86,10 @@ void LowZombie_DrawCrowd(struct Enemy *t, u16 unused, void *anim) {
         flSetRenderState((i + 0x3A) & 0xFF, (u32)&gMaterials[model->ids[((ModelPart *)model->buf)->mats[i]]]);
     }
     for (j = t->crowdFirst; j < t->crowdFirst + t->crowdCount; j++) {
-        e = &D_00386BD0[j];
+        e = &gLowZombies[j];
         if (e->type == t->unkBA7) {
+            /* Pose the six bones: each bone's turn (three angles) and place (three numbers) is read off its animation
+               curves at this zombie's own frame, a straight line between two points of the curve. */
             for (n = 0; n < 6; n++) {
                 bone = ((FlBone **)model->blocks)[n];
                 rz = 0.0f;
@@ -109,10 +128,11 @@ void LowZombie_DrawCrowd(struct Enemy *t, u16 unused, void *anim) {
                 bone->local[3][1] = ty;
                 bone->local[3][2] = tz;
             }
-            Mtx_SetAngles(0, D_00710880[j], 0, (Mat44 *)t->mtx);
-            t->mtx[12] = D_00710900[j].x;
-            t->mtx[13] = D_00710900[j].y;
-            t->mtx[14] = D_00710900[j].z;
+            /* Put the whole figure at this zombie's place and heading, and draw it. */
+            Mtx_SetAngles(0, gLowZombieHeadings[j], 0, (Mat44 *)t->mtx);
+            t->mtx[12] = gLowZombiePositions[j].x;
+            t->mtx[13] = gLowZombiePositions[j].y;
+            t->mtx[14] = gLowZombiePositions[j].z;
             Actor_PoseSkeleton(t);
             flSetSkinTransMatrixList((f32 *)h, *(FlBone **)model->blocks);
             flSetMatrixList((s16 *)model->unk818, (f32 *)h);
