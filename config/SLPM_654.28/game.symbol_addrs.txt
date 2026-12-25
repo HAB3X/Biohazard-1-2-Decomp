@@ -5009,7 +5009,7 @@ Crowd_Update = 0x00662EB0; // type:func
 // src: BEHAVIOUR sways each figure along x by a sine of its phase (the community label was tick_simple_component_sinusoidal_x_displacements)
 Crowd_SwayFigures = 0x00663060; // type:func
 // src: COMMUNITY unverified community label (high)
-tick_six_node_curve_phases_and_random_heading_wander = 0x00663A40; // type:func
+LowZombie_SwayAndWander = 0x00663A40; // type:func
 // src: BEHAVIOUR ingame.c kind 0x25 low-detail zombie crowd curve and skin renderer
 LowZombie_DrawCrowd = 0x00663DC0; // type:func
 // src: BEHAVIOUR a random distance of 0.3 to 0.99 of the radius in a heading (low_detail_zombie_f1.c) (the community label was generate_random_radius_heading_offset_with_uninitialized_local_y)
@@ -7763,7 +7763,7 @@ Enemy_PickNpcTarget = 0x00604520; // type:func
 Effect_Alloc = 0x00620280; // type:func
 // src: BEHAVIOUR function: Sets how long the scissortail's new step lasts. (C name func_00629340; called by Scissortail_Update, Scissortail_Init; src
 Scissortail_SetStepTimers = 0x00629340; // type:func
-// src: BEHAVIOUR function: Builds the scissortail's matrix from how it is turned and applies the movement waiting for it. (C name func_00629B30; called by Scissortail_Update, func_00629C30; src/both_games/game/enemi
+// src: BEHAVIOUR function: Builds the scissortail's matrix from how it is turned and applies the movement waiting for it. (C name func_00629B30; called by Scissortail_Update, Scissortail_StepOntoWall; src/both_games/game/enemi
 Scissortail_BuildMatrixAndMove = 0x00629B30; // type:func
 // src: BEHAVIOUR body: walks gNpcList and returns the active NPC whose npcModel equals the id, else NULL
 Npc_FindByModel = 0x00651300; // type:func
