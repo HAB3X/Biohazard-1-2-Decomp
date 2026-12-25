@@ -35,8 +35,8 @@ s16 Enemy_TurnTowardPosF2(Thing *t, void *goal, s16 step, u16 view, s8 b);
 s32 func_006DE5A0();
 void Actor_ClearTrackRestartMarks();
 s32 func_006D2B30();
-s32 Thanatos_TryStrikePlayer();
-s8 notice_if_run_by_this_machine(Thing *t, void *p, s32 a, s32 b, f32 c);
+s32 Thanatos_ScriptedTryRetarget();
+s8 Enemy_NoticesIfRunHere(Thing *t, void *p, s32 a, s32 b, f32 c);
 s32 Scr_PickRangeAction();
 s8 func_006D4040();
 f32 Math_SafeSqrt(f32 x);
@@ -45,9 +45,9 @@ s32 Enemy_IsTargetClose();
 s32 func_006D4380();
 
 void Thanatos_PickActionFromTable(ActorF2 *o);
-void Thanatos_StepWalkAboutB(ActorF2 *o);
-void Thanatos_StepRunAboutB(ActorF2 *o);
-void Thanatos_StepGoAfterTargetB(ActorF2 *o);
+void Thanatos_ScriptedPatrolWalkStep(ActorF2 *o);
+void Thanatos_ScriptedRouteAheadStep(ActorF2 *o);
+void Thanatos_ScriptedChaseWalkStep(ActorF2 *o);
 void Thanatos_StepRunAfterTargetB(ActorF2 *o);
 
 #endif

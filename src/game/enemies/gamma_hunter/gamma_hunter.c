@@ -106,7 +106,7 @@ void GammaHunter_BehindAttackStep(Thing *t) {
    action 1, step 3; with nothing in the way it goes straight back.
    File 2 hits with bank 0x4F and also sets status bit 0x2000 when it grabs.
    Both games. */
-void GammaHunter_LungeFromWaterStep(Thing *t) {
+void GammaHunter_LungeFromWaterStepF2(Thing *t) {
     GammaAmbushView *v = (GammaAmbushView *)t;
     GammaReach reach = D_0023A838;
     Thing *target;
@@ -153,7 +153,7 @@ void GammaHunter_LungeFromWaterStep(Thing *t) {
             Sound_StartFromBank(t, VER(0x4E, 0x4F), 1);
             break;
         }
-        if (v->canGrab == 1 && VER(Enemy_TakeCandidateTarget, Enemy_TakeCachedTarget)(t)) {
+        if (v->canGrab == 1 && VER(Enemy_TakeTouchedAsTarget, Enemy_TakeCachedTarget)(t)) {
 #ifdef VERSION_F2
             t->enemyFlags |= 0x2000; /* File 2 also sets status bit 0x2000 */
 #endif

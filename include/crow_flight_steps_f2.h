@@ -30,7 +30,7 @@ extern PerchHeight D_00475078[];
 s8 flGetHierarchySI(const f32 *pos, s8 group);
 s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 s32 Enemy_PickTarget();
-void Crow_SetMotionCopyF2(Thing *, s32, f32);
+void Enemy_SetMotion(Thing *, s32, f32);
 void Actor_SetTrackRestartMarks();
 u16 random_number(s32 n);
 void request_spatial_actor_sound_bank12();

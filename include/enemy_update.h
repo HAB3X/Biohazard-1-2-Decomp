@@ -14,15 +14,15 @@
 s32 is_session_submode_1_or_2(void);
 
 /* from common.c */
-u16 Enemy_GetRawPlayerAngle(Actor *t, s8 p);
-s32 Enemy_TakeCandidateTarget(Thing *t);
+u16 Enemy_GetAngleFromPlayer(Actor *t, s8 p);
+s32 Enemy_TakeTouchedAsTarget(Thing *t);
 
 /* from enemy_damage_and_route_goal.c */
 void Enemy_StartSetTimerByDifficulty(Thing *t, u8 kind);
 
 /* from targeting.c */
 void Actor_RotateVector(Thing *t, f32 *v, f32 *out);
-s8 notice_if_run_by_this_machine(Thing *t, void *p, s32 a, s32 b, f32 c);
+s8 Enemy_NoticesIfRunHere(Thing *t, void *p, s32 a, s32 b, f32 c);
 
 /* from targeting_interest_and_waits.c */
 s16 Enemy_RollWaitByDifficulty(Thing *t, u8 kind);
@@ -54,7 +54,7 @@ void Coll_PutOnFloor(const f32 *p, f32 *out, s32 want);
 u8 *encode_float_xyz(f32 *v, u8 *p, s8 bit, s8 *end);
 
 /* from (no definition in the source: not decompiled yet) */
-void Dog_ChooseNextStep();
+void Dog_ChooseNextAction();
 s32 Dog_TakeHit(Thing *t);
 void Dog_PitchToSlope(Thing *t);
 void GMutant_WalkAlongRoute(Thing *t);
@@ -62,7 +62,7 @@ void GMutant_ChaseAlongRoute(Thing *t);
 void Enemy_WriteInterestStepMsg43();
 void Enemy_WriteInterestStepMsg44();
 void Enemy_WriteHitMsg();
-void select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(Thing *t, s32 a);
+void Dog_UpdateHeadTrack(Thing *t, s32 a);
 void Enemy_DripBlood(Thing *t, u8 *counter);
 
 #endif

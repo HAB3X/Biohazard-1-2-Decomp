@@ -44,11 +44,11 @@ void AlphaHunter_HopForward(Thing *t);
 void AlphaHunter_TurnInPlaceStep(Thing *t);
 
 /* Turning. */
-void AlphaHunter_AttackStep0(Thing *t);
-void AlphaHunter_AttackStep1(Thing *t);
-void AlphaHunter_AttackStep2(Thing *t);
-void AlphaHunter_AttackStep3(Thing *t);
-void AlphaHunter_AttackStep5(Thing *t);
+void AlphaHunter_AttackWeakTarget(Thing *t);
+void AlphaHunter_MidRangeAttack(Thing *t);
+void AlphaHunter_TrackingAttack(Thing *t);
+void AlphaHunter_AttackUnarmedTarget(Thing *t);
+void AlphaHunter_CloseAttack(Thing *t);
 
 /* After a hit. */
 void AlphaHunter_Flinch(Thing *t);
@@ -72,10 +72,10 @@ void AlphaHunter_AppearAfterDelay(Thing *t);
 void AlphaHunter_WaitForEventFlag(Thing *t);
 
 /* Entering the room. */
-void func_005E2340(Thing *t);
+void AlphaHunter_StepDoor(Thing *t);
 void AlphaHunter_AppearAtStoredPlace(Thing *t);
 void AlphaHunter_EntranceStep2(void);
-void tick_actor_60f710_primary_seven_endpoint_or_point_selected_interaction_candidate(Thing *t);
+void AlphaHunter_StepLinkedDoor(Thing *t);
 #else
 
 /* Actions. */
@@ -100,12 +100,12 @@ void AlphaHunter_HopForward(Thing *t);
 void AlphaHunter_BackHop(Thing *t);
 
 /* Turning. */
-void AlphaHunter_AttackStep0F2(ActorD *a);
-void AlphaHunter_AttackStep1(ActorD *a);
-void AlphaHunter_AttackStep2F2(ActorD *a);
-void AlphaHunter_AttackStep3(ActorD *a);
+void AlphaHunter_AttackWeakTargetF2(ActorD *a);
+void AlphaHunter_MidRangeAttack(ActorD *a);
+void AlphaHunter_TrackingAttackF2(ActorD *a);
+void AlphaHunter_AttackUnarmedTarget(ActorD *a);
 void AlphaHunter_TurnAndPounce(Thing *t);
-void AlphaHunter_AttackStep5(ActorD *a);
+void AlphaHunter_CloseAttack(ActorD *a);
 
 /* After a hit. */
 void AlphaHunter_FlinchF2(ActorD *a);

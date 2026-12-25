@@ -13,7 +13,7 @@ static inline s32 Identity_S32(s32 v) {
 
 /* Runs the curves of a light and, while its bit is set, gives the room its colours; black otherwise.
    File 2 only. */
-void RoomLight_SetColours(Obj250L *p0) {
+void ColorProg_TickGlobal(Obj250L *p0) {
     RoomLightFx *p = (RoomLightFx *)p0;
     s32 i;
     RoomLightRun *d = p->def;

@@ -38,7 +38,7 @@ void func_006BFE80(Thing *t);
 void func_006C0220(Thing *t);
 
 /* Attacks. */
-void Thanatos_StrikeStep(Thing *t);
+void Thanatos_StrikeStepF2(Thing *t);
 #else
 
 /* Actions. */
@@ -61,7 +61,7 @@ void Thanatos_StepWalkAbout();
 void Thanatos_StepGoToSpot();
 
 /* Attacks. */
-void Thanatos_StrikeStep(Thing *t);
+void Thanatos_StrikeStepF2(Thing *t);
 #endif
 
 /* Waiting and entering the room. */
@@ -71,7 +71,7 @@ void Thanatos_BurstIntoRoom(Thing *t);
 void Thanatos_PauseAfterEntryStep(Thing *t);
 #else
 void Thanatos_StepStand();
-void Thanatos_StepEnterRoom();
+void Thanatos_StepDoorBreakthroughF2();
 void Thanatos_StepBreakIn();
 void Thanatos_WaitThenChooseNext(Thing *t);
 #endif

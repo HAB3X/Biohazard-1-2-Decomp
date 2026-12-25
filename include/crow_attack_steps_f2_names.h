@@ -7,6 +7,6 @@
 #include "common.h"
 #include "thing.h"
 
-void Crow_SetMotionCopyF2(Thing *t, s32 motion, f32 start);
+void Enemy_SetMotion(Thing *t, s32 motion, f32 start);
 
 #endif

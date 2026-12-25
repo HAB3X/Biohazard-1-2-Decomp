@@ -55,7 +55,7 @@ typedef struct {
 } ChaseGoalView;
 
 f32 Math_SafeSqrt(f32 x);
-s32 probe_rotated_offset_against_grid(Thing *t, f32 *off, s16 ang, f32 *hit, f32 *normal);
+s32 Coll_DoorLockAhead(Thing *t, f32 *off, s16 ang, f32 *hit, f32 *normal);
 s32 Enemy_TurnYawLimited(Actor *t, s16 turn, s16 step);
 f32 Angle_Sin16(s16 a);
 f32 Angle_Cos16(s16 a);
@@ -241,7 +241,7 @@ void Zombie_WalkToBarrierOrPoint(Thing *t) {
         off[0] = 0.0f;
         off[1] = 110.0f;
         off[2] = 100.0f;
-        if (probe_rotated_offset_against_grid(t, off, t->rot[1], hit, normal) == 1) {
+        if (Coll_DoorLockAhead(t, off, t->rot[1], hit, normal) == 1) {
             Enemy_EnterAction(t, 1, 0x12);
             return;
         }
@@ -315,7 +315,7 @@ void Zombie_GoToTargetNodeProbe(Thing *t) {
     off[0] = 0.0f;
     off[1] = 110.0f;
     off[2] = 120.0f;
-    if (probe_rotated_offset_against_grid(t, off, t->rot[1], hit, normal) != 2) {
+    if (Coll_DoorLockAhead(t, off, t->rot[1], hit, normal) != 2) {
         t->act[2]++;
         t->parts[33] |= 1;
         Zombie_SetMotionBlend(t, 0x59, 0);

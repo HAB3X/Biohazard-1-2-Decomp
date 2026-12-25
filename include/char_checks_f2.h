@@ -9,7 +9,7 @@
 
 s16 Geom_HeadingTo(const f32 *a, const f32 *b);
 u16 Enemy_GetPlayerAngleOrOverride();
-u16 Enemy_GetAngleToPlayerOrOverride();
+u16 Enemy_GetNpcAngleOrKept();
 s32 Char_CheckZonesAndIdle();
 s32 Char_StepReadyWeapon();
 void Char_SendUpdate();

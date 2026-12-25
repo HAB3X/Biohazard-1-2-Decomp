@@ -798,7 +798,7 @@ void Char_HeldAtBoneThenThrown(DrawObjFull *o) {
         break;
     case 0xFF:
         o->noHitTimer = gOptions.halfRate ? 30 : 60;
-        Char_FallByHitSide(o, 0);
+        Char_KnockDownF2(o, 0);
         break;
     }
 }

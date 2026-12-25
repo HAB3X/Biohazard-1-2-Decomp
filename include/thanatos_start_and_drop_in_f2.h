@@ -44,7 +44,7 @@ void Enemy_ForgetTargets();
 void Thanatos_ChooseNext();
 void PlayerFlag_Put(u32 n, s32 on, u8 player);
 
-void Thanatos_StartF2(ActorF2 *o);
-void Thanatos_StepDropIn(ActorF2 *o);
+void Thanatos_Init(ActorF2 *o);
+void Thanatos_LeapIntoRoom(ActorF2 *o);
 
 #endif

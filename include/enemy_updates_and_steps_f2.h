@@ -83,7 +83,7 @@ void Enemy16_ChooseStep();
 f32 Enemy_GetPlayerDistance(Thing *t, s8 p);
 void Enemy_DecayKnockDown();
 void Char_RotatedDisplacement();
-void enqueue_work_pointer_with_tags2_7();
+void Enemy_AddToHittableList();
 void Enemy_SendScenarioMessageOnce();
 void Actor_SetTrackRestartMarks();
 void Enemy_SwitchAction(ActorF2 *a, u8 act, u8 step);

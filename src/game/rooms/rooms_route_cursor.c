@@ -36,8 +36,8 @@ typedef struct RouteCursor {
     s16 unk16;          /* 0x16 */
     u8 unk18;           /* 0x18 */
 } RouteCursor;
-s8 find_nearest_route_point_index_for_neighbor_filters_candidate(f32 *pos, s8 to, s8 a, s8 b);
-s8 sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(f32 *pos, s8 to, s8 a, s8 b, s32 c);
+s8 Route_FindNearestPoint(f32 *pos, s8 to, s8 a, s8 b);
+s8 Route_PickPointNearby(f32 *pos, s8 to, s8 a, s8 b, s32 c);
 
 /* An enemy set's work on its way between rooms. */
 typedef struct {
@@ -115,7 +115,7 @@ void Switch_RunAnimation(u8 i);
    and the wait (the halfword at 0x3C, in seconds). The position is then written with byte 0x2A cleared, or only that
    byte when publish is 0.
    File 1 only. */
-void prepare_route_cursor(EnemySet *rec, RouteCursor *w, s32 publish) {
+void EnemySet_PlaceInRoom(EnemySet *rec, RouteCursor *w, s32 publish) {
     f32 pos[3];
     s8 count;
     s8 from;
@@ -129,8 +129,8 @@ void prepare_route_cursor(EnemySet *rec, RouteCursor *w, s32 publish) {
         pos[0] = rec->pos[0];
         pos[1] = rec->pos[1];
         pos[2] = rec->pos[2];
-        w->unk10 = find_nearest_route_point_index_for_neighbor_filters_candidate(pos, rec->room, count, from);
-        w->unk16 = sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(pos, rec->room, count, from,
+        w->unk10 = Route_FindNearestPoint(pos, rec->room, count, from);
+        w->unk16 = Route_PickPointNearby(pos, rec->room, count, from,
                                                                                           (s8)w->unk10);
         w->unk12 = FIELD(rec, s16, 0x3C) * 30;
         if (publish) {
@@ -180,7 +180,7 @@ s8 EnemySet_CanPassNode(s8 n) {
    match: `goto done` for the out-of-range return: the original returns the register that holds r (a plain `return r`
    folds to the constant 0).
    File 1 only. */
-u8 lookup_route_point_progress_byte(DrawObjFull *o, s8 node) {
+u8 RouteNode_PointByte(DrawObjFull *o, s8 node) {
     u8 *tbl;
     u16 idx;
     u8 r;
@@ -227,11 +227,11 @@ s32 EnemySet_SendIntoRoom(EnemySet *e, RouteEdgeWork *w, s8 to) {
     a = D_006D71B0[to];
     w->unk16 = Enemy_PickRoutePoint(pos, to, from);
     if (a >= 0 && w->unk16 >= 0) {
-        w->unk10 = find_nearest_route_point_index_for_neighbor_filters_candidate(pos, to, a, from);
-        w->unk16 = sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(
+        w->unk10 = Route_FindNearestPoint(pos, to, a, from);
+        w->unk16 = Route_PickPointNearby(
             pos, to, a, from, (s8)w->unk10);
     }
-    Npc_SendRouteArrivePacket(e, (u8)to, (u8)edge, (s16)(random_number(1) & 7));
+    EnemySet_ArriveInRoomAndTell(e, (u8)to, (u8)edge, (s16)(random_number(1) & 7));
     return 1;
 }
 
@@ -331,7 +331,7 @@ s32 EnemySet_RunRouteWork(void *a, void *b, u8 kind, u8 mode) {
 
 /* Does nothing: an empty function in both games.
    Both games. */
-void func_00602160(void) {
+void Play_DoNothingEachFrame(void) {
 }
 
 /* Runs switch i's animation: its matrix is its model's, turned or moved by the keyframed
@@ -550,7 +550,7 @@ void Switch_StartFromZone(u8 n) {
 /* Restarts the room switch's curve at the cursor it already has: marks it running and loads its value from the
    scene program table at its current motion and step.
    Both games. */
-void restart_switch_curve_at_cursor(u8 i) {
+void Switch_RestartCurve(u8 i) {
     RoomSwitch *e = SWITCH(i);
 
     e->unk4 = 1;
@@ -560,7 +560,7 @@ void restart_switch_curve_at_cursor(u8 i) {
 /* Restarts the room switch's curve from a direct selector: marks it running and loads its value from the remap
    table entry v.
    Both games. */
-void restart_switch_curve_from_selector(u8 v, u8 i) {
+void Switch_StartCurveNumber(u8 v, u8 i) {
     RoomSwitch *e = SWITCH(i);
 
     e->unk4 = 1;
@@ -569,7 +569,7 @@ void restart_switch_curve_from_selector(u8 v, u8 i) {
 
 /* Samples an enemy set's arrival point, sends packet 0x3A to other players, and refreshes its active enemy.
    Both games. */
-void Npc_SendRouteArrivePacket(EnemySet *rec, s32 node, s32 place, s16 aux) {
+void EnemySet_ArriveInRoomAndTell(EnemySet *rec, s32 node, s32 place, s16 aux) {
     f32 pos[3];
     s8 spare;
 

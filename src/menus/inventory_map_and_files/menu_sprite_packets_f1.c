@@ -381,9 +381,9 @@ void setup_item_preview_model(ModelSlotActor *o, ItemRef *item, s8 mode) {
 
     id = item->id;
     scale = ItemType_GetScale(id);
-    rx = get_content_property_unsigned_half_two(id);
-    rz = get_content_property_unsigned_half_four(id);
-    yoff = get_content_property_signed_half_six(id);
+    rx = ItemType_GetMenuTurnX(id);
+    rz = ItemType_GetMenuTurnZ(id);
+    yoff = ItemType_GetMenuRaise(id);
     o->unk0 = 1;
     o->unk1 = 1;
     o->unk2 = 8;

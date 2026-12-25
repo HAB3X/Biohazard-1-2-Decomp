@@ -24,7 +24,7 @@ void Char_FindFloor();
 void Crow_SetMotion(Thing *, s32, f32);
 void Crow_StartStepTimersF2();
 void Actor_SetTrackRestartMarks();
-void Crow_SetMotionCopyF2(Thing *, s32, f32);
+void Enemy_SetMotion(Thing *, s32, f32);
 void Enemy_InitStepTimer();
 
 void Crow_StartF2(ActorF2 *o);

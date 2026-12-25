@@ -20,7 +20,7 @@ typedef union { u128 whole[2]; FallFrames f; } FallTable;
 
 extern FallTable D_00726C00;    /* the frames at which it touches the floor, for each fall */
 
-s32 Zombie_IsDeadAndFlaggedB(Thing *t);
+s32 Zombie_IsDeadToRespawnB(Thing *t);
 void Effect_Spawn41AtBone(Actor *, s32, f32);
 void func_00687210(ActorF2 *a, s32 x, s32 y);
 

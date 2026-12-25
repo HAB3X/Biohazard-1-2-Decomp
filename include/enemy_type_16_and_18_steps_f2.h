@@ -37,7 +37,7 @@ s16 S16_ClampAbs(s16 v, s16 lim);
 f32 Math_SafeSqrt(f32 x);
 void Char_StartMotionIfNew(DrawObjFull *, s32, f32);
 void Enemy16_ChooseStep();
-s8 test_actor_target_floor_bit_clear();
+s8 Enemy_BothOnUnmarkedFloor();
 void func_0058D5F0();
 u8 ItemActor_FindNearestToPos(f32 *pos, f32 *out);
 void Enemy_ChangeAction(ActorF2 *a, u8 act, u8 step);

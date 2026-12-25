@@ -7,7 +7,7 @@
 
 /* Sets up a regis licker: its shapes and its first step, or its death when its set was dead.
    File 2 only. */
-void RegisLicker_Start(ActorF2 *o) {
+void RegisLicker_InitF2(ActorF2 *o) {
     Mtx_SetAngles(o->rot[0], o->rot[1], o->rot[2], (Mat44 *)o->mtx);
     o->visible = 1;
     o->castsShadow = 0;

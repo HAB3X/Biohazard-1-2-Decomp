@@ -8,7 +8,7 @@
    descriptor and sets the event flag; then counts down and returns to state 3.
    Games: Both games.
    Versions: Japanese. */
-void Enemy58_BreakWithLightB(Thing *t) {
+void Enemy58_BreakWithLightAndVanish(Thing *t) {
     Vec3 pos;
 #ifdef VERSION_F2
     void *by;

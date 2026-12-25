@@ -43,7 +43,7 @@ u16 Player_GetStickHeading();
 void *Actor_FindByNumber(u8 id);
 s32 Char_TakeOutItem();
 void Player_UpdateGunElevation();
-s32 select_resource_use_action_from_quantity_class_template_and_character_flags();
+s32 Item_SelectUseAction();
 void func_00631CE0();
 void Char_SendUpdate();
 s16 Geom_HeadingTo();

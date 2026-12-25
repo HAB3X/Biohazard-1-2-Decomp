@@ -541,10 +541,10 @@ void func_006448A0(void) {
 void func_00652CA0(void) {
 }
 
-/* Calls advance_face_motion_weights_and_apply_node_matrices_candidate.
+/* Calls Char_StepFaceMotions.
    File 2 only. */
 void func_00652D20(void) {
-    advance_face_motion_weights_and_apply_node_matrices_candidate();
+    Char_StepFaceMotions();
 }
 
 /* Returns 0.

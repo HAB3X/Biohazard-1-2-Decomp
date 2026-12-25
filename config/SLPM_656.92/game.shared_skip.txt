@@ -67,7 +67,7 @@ MotionEvents_Set9  # try.py: 153 of 189 instructions differ (176 here)
 MotionEvents_Set3  # try.py: 378 of 420 instructions differ (290 here)
 EnemySet_RunScenarioOp  # try.py: 45 of 40 instructions differ (53 here)
 Enemy_RunMotionEvents  # try.py: 154 of 18 instructions differ (158 here)
-enter_action_3_and_test_part  # try.py: 18 of 7 instructions differ (18 here)
+SeveredArms_StartHurtAction  # try.py: 18 of 7 instructions differ (18 here)
 Licker_FadeOutStep  # link: multiple definition of `Licker_FadeOutStep'; build/SLPM_656.92/game/c/src_shared_game_a_more20.c.
 Effect_FollowParentAndPlaySound  # link: multiple definition of `Effect_FollowParentAndPlaySound'; build/SLPM_656.92/game/c/src_shared_game_e_mid1.c.o:(
 Job_End  # try.py: 64 of 23 instructions differ (64 here)
@@ -96,7 +96,7 @@ Thanatos_SetMotion  # try.py: 56 of 66 instructions differ (65 here)
 Thanatos_ChooseNext  # try.py: 5 of 48 instructions differ (47 here)
 Enemy_RecoverFromHit  # try.py: 66 of 68 instructions differ (61 here)
 func_006D4380  # link: multiple definition of `func_006D4380'; build/SLPM_656.92/game/c/src_shared_game_thingmot.c.o:(.text
-notice_if_run_by_this_machine  # try.py: 11 of 33 instructions differ (31 here)
+Enemy_NoticesIfRunHere  # try.py: 11 of 33 instructions differ (31 here)
 get_resource_template_signed_byte  # try.py: 17 of 43 instructions differ (39 here)
 Licker_HideStep  # link: multiple definition of `Licker_HideStep'; build/SLPM_656.92/game/c/src_shared_game_a_small.c.o
 Licker_StartFirstMotion  # link: uses a discarded function
@@ -109,7 +109,7 @@ mark_own_items_changed  # try.py: 15 of 18 instructions differ (20 here)
 motion_event_callback_5a09d0_no_op  # try.py: 24 of 24 instructions differ (2 here)
 motion_event_callback_5a0a20_no_op  # try.py: 26 of 26 instructions differ (2 here)
 Npc_SendActionToOthers  # File 2 builds its own copy, in npc_send_action_f2.c
-pick_random_step  # link: undefined reference to `D_0023AB38'
+Enemy30_PickRandomStep  # link: undefined reference to `D_0023AB38'
 play_descriptor2e3_turn_half_circle  # link: multiple definition of `play_descriptor2e3_turn_half_circle'; build/SLPM_656.92/game/c/src_shared_ga
 play_descriptor_2d6_with_task  # link: multiple definition of `play_descriptor_2d6_with_task'; build/SLPM_656.92/game/c/src_shared_game_a_m
 play_descriptor_2dd_then_step_74  # link: multiple definition of `play_descriptor_2dd_then_step_74'; build/SLPM_656.92/game/c/src_shared_game
@@ -158,7 +158,7 @@ Effect_SpawnSurfaceEffectAtBone  # link: multiple definition of `Effect_SpawnSur
 Effect_SpawnSurfaceEffectOnFloor  # try.py: 18 of 43 instructions differ (41 here)
 spawn_surface_effect89  # link: multiple definition of `spawn_surface_effect89'; build/SLPM_656.92/game/c/src_shared_game_a_more28.c
 tick_item_action_nine_task  # try.py: 85 of 109 instructions differ (81 here)
-steer_actor_yaw  # link: multiple definition of `steer_actor_yaw'; build/SLPM_656.92/game/c/src_SLPM_656.92_game_d_more1.c.o:
+Mark_CheckSpecialAction  # link: multiple definition of `Mark_CheckSpecialAction'; build/SLPM_656.92/game/c/src_SLPM_656.92_game_d_more1.c.o:
 steer_states77_78_79  # link: multiple definition of `steer_states77_78_79'; build/SLPM_656.92/game/c/src_shared_game_a_more15.c.o
 steer_states7a_7b_7c  # link: multiple definition of `steer_states7a_7b_7c'; build/SLPM_656.92/game/c/src_shared_game_a_more15.c.o
 switch_motion_with_action_blend  # link: uses a discarded function
@@ -184,7 +184,7 @@ update_camera_adjusted_effect  # link: multiple definition of `update_camera_adj
 Char_StepComputerRun  # try.py: 28 of 95 instructions differ
 Effect_UpdateSimple  # link: multiple definition of `Effect_UpdateSimple'; build/SLPM_656.92/game/c/src_SLPM_656.92_gam
 Effect_UpdateFallingSpinner  # link: multiple definition of `Effect_UpdateFallingSpinner'; build/SLPM_656.92/game/c/src_SLPM_656.92_game_
-update_swinging_turn  # link: first defined here
+Enemy30_SwingTurn  # link: first defined here
 Licker_RunMovingAction  # link: multiple definition of `Licker_RunMovingAction'; File 2 builds its own copy in licker_move_and_heading_f2.c
 Licker_RecoilStep  # link: multiple definition of `Licker_RecoilStep'; File 2 builds its own copy in licker_move_and_heading_f2.c
 Licker_LieStep  # link: multiple definition of `Licker_LieStep'; File 2 builds its own copy in licker_steps_f2.c
@@ -200,8 +200,8 @@ Licker_Flinch  # link: multiple definition of `Licker_Flinch'; File 2 builds its
 Licker_SideStepTurnStep  # link: multiple definition of `Licker_SideStepTurnStep'; File 2 builds its own copy in licker_steps_f2.c
 Licker_SideStepTurnRepeatStep  # link: multiple definition of `Licker_SideStepTurnRepeatStep'; File 2 builds its own copy in licker_steps_f2.c
 Enemy_Alloc  # link: multiple definition of `Enemy_Alloc'; File 2 builds its own copy in placement_alloc_f2.c
-RustedRods_RunFirstStepTable  # link: multiple definition of `RustedRods_RunFirstStepTable'; File 2 builds its own copy in rusted_rods_f2.c
-RustedRods_RunSecondStepTable  # link: multiple definition of `RustedRods_RunSecondStepTable'; File 2 builds its own copy in rusted_rods_f2.c
+RustedRods_FollowQueenLeech  # link: multiple definition of `RustedRods_FollowQueenLeech'; File 2 builds its own copy in rusted_rods_f2.c
+RustedRods_RunFallAction  # link: multiple definition of `RustedRods_RunFallAction'; File 2 builds its own copy in rusted_rods_f2.c
 RustedRods_Hide  # link: multiple definition of `RustedRods_Hide'; File 2 builds its own copy in rusted_rods_f2.c
 Licker_SetStepTimers  # full build: File 2's jump table differs in its last entry (try.py hides relocations)
 Enemy_FindFirstPlayerInPlay  # File 2 has its own copy in common_update_f2.c

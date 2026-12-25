@@ -16,7 +16,7 @@ void move_actor_by_rotated_offset(Actor *, f32, f32 *, f32 *);
 void Actor_RotateVector();
 void Vec3_Add();
 void Zone_Trigger(f32, f32 *, DrawObjFull *, s32);
-s32 Zombie_IsDeadAndFlagged();
+s32 Zombie_IsDeadToRespawnF2();
 void Enemy45_SetStep();
 s32 Enemy_IsPointWithinRange(f32 *a, f32 *b, f32 dist);
 

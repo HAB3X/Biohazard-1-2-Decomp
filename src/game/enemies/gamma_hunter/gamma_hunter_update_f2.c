@@ -51,7 +51,7 @@ void GammaHunter_UpdateF2(ActorF2 *o) {
     } else {
         memset(o->velocity, 0, 0xC);
     }
-    enqueue_work_pointer_with_tags2_7(o);
+    Enemy_AddToHittableList(o);
     Enemy_RunKnockbacks(o, D_007184D8, &o->unkCF0);
     Enemy_SendChangedMessage(o, (s8)o->unkC54);
 }

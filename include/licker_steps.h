@@ -41,7 +41,7 @@ void Licker_HiddenSignalStep(Thing *t);
 #ifdef VERSION_F1
 
 /* Actions. */
-void initialize_actor_61c3e0_channels_surface_basis_and_saved_activation_candidate(Thing *t);
+void Licker_Init(Thing *t);
 void Licker_RunAttackAction(Thing *t);
 void Licker_RunHurtAction(Thing *t);
 void Licker_RunDownAction(Thing *t);

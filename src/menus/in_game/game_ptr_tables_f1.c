@@ -88,7 +88,7 @@ void (*D_006D5FF0[8])() = {
     advance_positive_x_return_and_snap, NULL, NULL,
 };
 
-u32 gHitDefsThird[44] = {
+u32 gSoundDefsThird[44] = {
     0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
     0x0001FF00U, 0x00010000U, 0x0FFF0000U, 0x00010001U, 0x00000100U, 0x00000000U, 0x00000000U, 0x00000000U,
     0x270FFF00U, 0x00010009U, 0x00FF0000U, 0x00020105U, 0x00000200U, 0x00000000U, 0x00000000U, 0x00000000U,
@@ -410,8 +410,8 @@ u32 D_006DDB30[264] = {
     (u32)Player_CheckDownStep74Or7A, (u32)func_005F5CF0,
     (u32)func_005F5D00, (u32)seed_actor_cdd_and_edge_timer, (u32)func_005F5D60,
     (u32)Char_StepCddEdgeAction,
-    (u32)Npc_StartStep81OnLeftReleased,
-    (u32)Npc_StartStep81OnRightReleased, (u32)Char_StepAlwaysZero,
+    (u32)Npc_StartStep81OnRightReleased,
+    (u32)Npc_StartStep81OnLeftReleased, (u32)Char_StepAlwaysZero,
     (u32)Char_StepAlwaysZero, (u32)Char_StepAlwaysZero,
     (u32)Char_StepAlwaysZero, (u32)func_005F5FE0,
     (u32)Npc_StartStep8AWithoutUp, (u32)func_005F6040,
@@ -724,8 +724,8 @@ u32 gScriptOpHandlers[432] = {
     [SCR_OP_ENABLE_ZONES] = (u32)Script_EnableZoneByIds,
     [258] = (u32)Script_SetSharedControlByte,
     [259] = (u32)script_op_store_actor_byte54d,
-    [SCR_OP_ARM_ZONES_OF_KIND] = (u32)script_op_enable_typed_linked_records,
-    [SCR_OP_DISARM_ZONES_OF_KIND] = (u32)script_op_disable_typed_linked_records,
+    [SCR_OP_ARM_ZONES_OF_KIND] = (u32)Script_ArmZones,
+    [SCR_OP_DISARM_ZONES_OF_KIND] = (u32)Script_DisarmZones,
     [SCR_OP_SET_DOOR_STAND_POINT] = (u32)script_op_set_actor_target_transform,
     [263] = (u32)Script_SetZone4Value,
     [SCR_OP_CLOSE_MENUS] = (u32)script_op_set_selected_actor_flag400,
@@ -1393,7 +1393,7 @@ u32 gScriptOpHandlersPerPlayer[864] = {
 };
 
 void (*D_00709230[4])() = {
-    func_006D03B0, func_006D0C00, Enemy_StepTurnToPoint, func_006D0D40,
+    Thanatos_ScriptedPatrolWalkStep, func_006D0C00, Enemy_StepTurnToPoint, Thanatos_ScriptedRouteAheadStep,
 };
 
 void (*D_00709240[4])() = {
@@ -1401,7 +1401,7 @@ void (*D_00709240[4])() = {
 };
 
 void (*D_00709250[8])() = {
-    func_006D1360, func_006D1360, Scr_MotionStepSpawningFloorEffects, func_006D2C90,
+    func_006D1360, func_006D1360, Scr_MotionStepSpawningFloorEffects, Thanatos_ScriptedJumpAtTarget,
      Thanatos_ScriptedLeapAlongRoute,
     NULL, NULL, NULL,
 };

@@ -14,9 +14,9 @@ s8 Item_CanUseInRoom(ItemSlot *a, DrawObjFull *who);
 void ItemSlot_UseOne(DrawObjFull *o, s32 slot);
 void ItemSlot_UseUpAndCloseGapF2(DrawObjFull *o, s32 slot);
 void Item_PutDownPlaced(DrawObjFull *o, s32 slot, f32 *pos);
-s32 transform_resource_to_template_half(DrawObjFull *o, s32 slot);
-void f2_func_0058A9A0(u8 slot);
-void RoomItem_BurnOut(DrawObjFull *o, s32 slot);
+s32 ItemSlot_TurnIntoNextItem(DrawObjFull *o, s32 slot);
+void TimeBomb_GoOff(u8 slot);
+void TimeBomb_End(DrawObjFull *o, s32 slot);
 
 extern WeaponFlags gWeapons[];
 

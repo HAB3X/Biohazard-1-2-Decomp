@@ -70,7 +70,7 @@ void Enemy_InitStepTimer();
 void Enemy_SendChangedMessage();
 void Char_SetPartVisibility();
 void Char_RotatedDisplacement();
-void enqueue_work_pointer_with_tags2_7();
+void Enemy_AddToHittableList();
 void Enemy_RunKnockbacks();
 void Actor_ApplyPush();
 s32 advance_track_and_extract_motion(DrawObjFull *o, u16 layer, f32 speed);

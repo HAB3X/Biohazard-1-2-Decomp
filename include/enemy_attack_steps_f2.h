@@ -58,7 +58,7 @@ s32 Enemy_TakeCachedTarget();
 void Enemy_EnterAction();
 void Dog_ChangeMotion(Thing *, s32, f32);
 void Sound_StartFromBank();
-void Dog_ChooseNextStep();
+void Dog_ChooseNextAction();
 s32 Enemy_HasTouchedCharacter();
 void Enemy16_ChooseStep();
 void func_0058D5F0();
@@ -81,7 +81,7 @@ f32 Enemy32_SteerAlongNav(ActorF2 *o, f32 *to, s32 going);
 s32 Enemy41_PickCloseAttack(ActorF2 *o);
 void Enemy45_StepGoToTargetNode(ActorF2 *o);
 void Dog_StepLeap(ActorF2 *o);
-void Zombie_SubstepReachFromSpot(ActorF2 *o);
-void Zombie_PickStepNearHome(ActorF2 *o);
+void Zombie_HoldSetOffsetF2(ActorF2 *o);
+void Zombie_ChooseHomeActionF2(ActorF2 *o);
 
 #endif

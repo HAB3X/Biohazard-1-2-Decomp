@@ -111,7 +111,7 @@ void start_door_slot_program_for_character(Character *o, s8 model) {
 
 /* Does nothing in File 1; File 2 starts the program of the door's slot from the same place.
    File 1 only. */
-void func_00683D40(Character *o, u8 model) {
+void Door_EmptySlotStartHook(Character *o, u8 model) {
 }
 
 /* Slides the door's model along its own z by the curve of the character's motion group, asking for the curve's sounds

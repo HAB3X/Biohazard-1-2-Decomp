@@ -26,9 +26,9 @@ void Items_RunTimers(void) {
             }
             if (is_session_offline() == 1 || gGame.playerNo == it->place - 1) {
                 if (it->count == 0) {
-                    f2_func_0058AA70((u8)i);
+                    TimeBomb_TimeUp((u8)i);
                 } else if (it->count == 4) {
-                    func_0058A920((u8)i);
+                    TimeBomb_SetOffNow((u8)i);
                 }
             } else if (it->count <= 0) {
                 if (it->unk26 > 0) {
@@ -38,7 +38,7 @@ void Items_RunTimers(void) {
                     }
                 }
                 if (it->unk26 == 0) {
-                    f2_func_0058AA70((u8)i);
+                    TimeBomb_TimeUp((u8)i);
                 }
             }
             if (m != NULL && m->unk1 != 0 && (gFrameCounter & 3) == 0) {
@@ -108,7 +108,7 @@ void ItemScreen_SetUpItemModel(ItemObj *p, ItemOfSlot *it, s32 kind) {
     f32 scale = ItemType_GetScale(id);
     u16 rx = func_00589890(id);
     u16 rz = func_00589920(id);
-    f32 y = get_content_property_signed_half_six(id);
+    f32 y = ItemType_GetMenuRaise(id);
 
     p->active = 1;
     p->modelLoaded = 1;
@@ -137,7 +137,7 @@ void ItemScreen_SetUpItemModel(ItemObj *p, ItemOfSlot *it, s32 kind) {
 
 /* Counts an item given or taken for the end screen, by the machine that runs the character, and notes who gave it.
    File 2 only. */
-void Item_ReportTransfer(ActorF2 *o, s32 from, s32 slot) {
+void Item_ReportTransferF2(ActorF2 *o, s32 from, s32 slot) {
     s32 n;
 
     if (from != 0) {

@@ -39,7 +39,7 @@ void Enemy45_Update(ActorF2 *o) {
     if (o->unkC9E == 0) {
         Char_RotatedDisplacement(o);
     }
-    enqueue_work_pointer_with_tags2_7(o);
+    Enemy_AddToHittableList(o);
     Enemy_RunKnockbacks(o, D_0071CD30, &o->unkCF0);
     Enemy45_ApplyPushes(o);
     Enemy_SendChangedMessage(o, (s8)o->unkC54);
@@ -86,7 +86,7 @@ void Enemy45_ChooseNextStep(ActorF2 *o) {
         off.x = 0.0f;
         off.y = 110.0f;
         off.z = 120.0f;
-        if (probe_rotated_offset_against_grid(o, &off, (s16)Geom_HeadingTo(o->pos, who->pos), &hit, &normal) == 2) {
+        if (Coll_DoorLockAhead(o, &off, (s16)Geom_HeadingTo(o->pos, who->pos), &hit, &normal) == 2) {
             o->unk9A = Geom_HeadingTo(&normal.x, &zero.x);
             Enemy45_SetStep(o, 1, 6);
             return;
@@ -178,7 +178,7 @@ void Enemy45_StepLieAtSpot(ActorF2 *o) {
         break;
     case 3:
         if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            if (Zombie_IsDeadAndFlagged(o) != 0) {
+            if (Zombie_IsDeadToRespawnF2(o) != 0) {
                 Enemy45_SetStep(o, 4, 4);
             } else {
                 Enemy45_SetStep(o, 4, 5);

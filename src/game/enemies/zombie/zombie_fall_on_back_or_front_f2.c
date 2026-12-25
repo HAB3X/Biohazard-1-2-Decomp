@@ -9,13 +9,13 @@
    File 2 only. */
 static inline void Zombie_LieAfterFall(Thing *t) {
     if (t->posture == 2) {
-        if (Zombie_IsDeadAndFlaggedB(t)) {
+        if (Zombie_IsDeadToRespawnB(t)) {
             Enemy_EnterAction(t, 4, 10);
         } else {
             Enemy_EnterAction(t, 4, 0);
         }
     } else {
-        if (Zombie_IsDeadAndFlaggedB(t)) {
+        if (Zombie_IsDeadToRespawnB(t)) {
             Enemy_EnterAction(t, 4, 11);
         } else {
             Enemy_EnterAction(t, 4, 2);

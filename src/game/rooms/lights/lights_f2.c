@@ -160,7 +160,7 @@ void Light_SpawnFlashAtPos(Vec3 *pos) {
     if (disabled_feature_query_zero(0xAE) == 0) {
         def.pos = *pos;
         if ((task = create_callback_task(NULL, Light_StepTwoFrameFlash)) != NULL) {
-            find_floor_with_local_scratch((f32 *)pos, &group, 0xFF);
+            Coll_GetFloorSubKind((f32 *)pos, &group, 0xFF);
             task->primary = allocate_lighting_primary_record(&def, group, 0);
             task->aux = allocate_lighting_auxiliary_record(&def, group);
         }

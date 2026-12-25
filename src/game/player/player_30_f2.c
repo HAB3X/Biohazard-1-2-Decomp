@@ -102,13 +102,13 @@ void Char_RotatedDisplacement(ActorD *a);
 void Scissortail_SetStepTimersF2();
 s32 is_locally_controlled_actor(ActorD *a);
 s32 select_interaction_response_code_from_actor_policy_and_contact_candidate(ActorD *t, s32 range, s32 a, f32 far);
-void send_local_player_actor_full_or_auxiliary_state_event_candidate(ActorD *a, s32 kind);
+void Char_SendOwnUpdate(ActorD *a, s32 kind);
 s32 Char_ItemActionBlocked(ActorD *a, u8 what);
 void start_motion_on_all_tracks_set_two(ActorD *a, s32 motion, f32 start, f32 blend);
 void Char_StartMotion(ActorD *a, s16 id, f32 start, f32 blend);
 void Char_SendUpdate(ActorD *a, s32 x);
 void Char_RunAction(ActorD *a);
-s8 test_actor_target_floor_bit_clear(s32 id);
+s8 Enemy_BothOnUnmarkedFloor(s32 id);
 s32 Char_CannotBeDisturbed(ActorF2 *a);
 
 /* The slot update message: the slot, whether it is set, and how often it was set. */
@@ -559,7 +559,7 @@ void Actor_ChangeMotionSlow(ActorD *a, s32 motion, f32 start) {
 void func_005DA620(ActorD *a) {
     if (Room_ActorIsOurs(2, a->set)) {
         if (a->unkBB8.byte[3] == 0 && a->room == 4) {
-            gEnemySets[a->set].unk3B[5] = find_signed_byte(D_007530B1[a->unkBC4.byte[1]][0], D_00753180);
+            gEnemySets[a->set].unk3B[5] = Route_FindRoom(D_007530B1[a->unkBC4.byte[1]][0], D_00753180);
         } else {
             EnemySet_AdvanceRouteCursor(&gEnemySets[a->set], D_00753180);
         }
@@ -799,8 +799,8 @@ void reroll_actor_step(ActorD *a) {
 }
 
 /* Picks the actor's next action from the interaction response code for its target: code 1 gives action 1 step 6 or 7 by
-   chance; code 3 runs Scissortail_ChooseAction when the target can be hit and a roll succeeds, else action 1 step 5
-   (close) or 4; code 4 always runs Scissortail_ChooseAction; anything else gives action 1 step 4. Returns the code, or
+   chance; code 3 runs Scissortail_ChooseTargetActionF2 when the target can be hit and a roll succeeds, else action 1 step 5
+   (close) or 4; code 4 always runs Scissortail_ChooseTargetActionF2; anything else gives action 1 step 4. Returns the code, or
    0 without a target.
    File 2 only. */
 s32 choose_response_action(ActorD *a) {
@@ -824,7 +824,7 @@ s32 choose_response_action(ActorD *a) {
         break;
     case 3:
         if ((random_number(1) & 0xF) < 0xA && !(t->unkBB8.word & 0x8DC8) && a->unkBFC != 2) {
-            Scissortail_ChooseAction(a);
+            Scissortail_ChooseTargetActionF2(a);
         } else if (a->targetDist <= a->unkBD4) {
             a->act[0] = 1;
             a->act[1] = 5;
@@ -834,7 +834,7 @@ s32 choose_response_action(ActorD *a) {
         }
         break;
     case 4:
-        Scissortail_ChooseAction(a);
+        Scissortail_ChooseTargetActionF2(a);
         break;
     default:
         a->act[0] = 1;
@@ -1071,9 +1071,9 @@ void kill_player_actor(s32 restore) {
     p->act[3] = 0;
     Char_SaveStart(p);
     p->unkBB8.word |= 0x400000;
-    send_local_player_actor_full_or_auxiliary_state_event_candidate(p, 1);
+    Char_SendOwnUpdate(p, 1);
     if (p->unkD96 != 0) {
-        send_local_player_actor_full_or_auxiliary_state_event_candidate(p, 7);
+        Char_SendOwnUpdate(p, 7);
         p->unkD96 = 0;
     }
     if (restore == 1) {
@@ -1177,11 +1177,11 @@ void Player_LeaveRoomTemporarily(ActorD *a) {
         a->act[2] = 0;
         a->act[3] = 0;
         Char_SaveStart(a);
-        send_local_player_actor_full_or_auxiliary_state_event_candidate(a, 1);
+        Char_SendOwnUpdate(a, 1);
         a->unkD96 = 0;
         Char_DropHeldItems(a, 0);
         if (a->unkD96 != 0) {
-            send_local_player_actor_full_or_auxiliary_state_event_candidate(a, 7);
+            Char_SendOwnUpdate(a, 7);
             a->unkD96 = 0;
         }
         a->unkBB8.word = savedFlags;
@@ -1305,7 +1305,7 @@ s8 func_0065A490(s32 id, ActorF2 *a) {
     if (Char_CannotBeDisturbed(a) & 0xFF) {
         return 1;
     }
-    if (test_actor_target_floor_bit_clear(id) == 0) {
+    if (Enemy_BothOnUnmarkedFloor(id) == 0) {
         return 1;
     }
     switch (a->motionKind) {

@@ -65,7 +65,7 @@ void Enemy41_Update(ActorF2 *o) {
         memset(o->velocity, 0, 12);
     }
     Enemy41_TurnHeadToTarget(o, 0);
-    enqueue_work_pointer_with_tags2_7(o);
+    Enemy_AddToHittableList(o);
     Npc_ApplyBoneAngles(o);
     switch (o->unkC55) {
     case 1:
@@ -110,7 +110,7 @@ void Enemy41_StepChase(ActorF2 *o) {
             o->act[3] = 0;
             return;
         }
-        if (func_00701F00(o) != 0 && notice_if_run_by_this_machine((Thing *)o, D_0024B2C4, 0x8000, 14, 200.0f)) {
+        if (func_00701F00(o) != 0 && Enemy_NoticesIfRunHere((Thing *)o, D_0024B2C4, 0x8000, 14, 200.0f)) {
             o->contactFlags |= 1;
             Enemy41_PickCloseAttack(o);
             return;
@@ -183,7 +183,7 @@ void Enemy41_StepChaseB(ActorF2 *o) {
             return;
         }
         Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
-        if (Player_OwnsActorRoom(o) != 0 && notice_if_run_by_this_machine((Thing *)o, D_0024B2EC, 0x4718, 14, 100.0f)) {
+        if (Player_OwnsActorRoom(o) != 0 && Enemy_NoticesIfRunHere((Thing *)o, D_0024B2EC, 0x4718, 14, 100.0f)) {
             o->act[0] = 2;
             o->act[1] = 5;
             o->act[2] = 0xFF;

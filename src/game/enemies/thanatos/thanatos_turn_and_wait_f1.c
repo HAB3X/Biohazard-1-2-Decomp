@@ -57,7 +57,7 @@ void Thanatos_TurnAndWaitStep(Thing *t) {
 /* Starts action 7 (sub-step 0xFF) at the place and heading it has saved (0xD14, 0xD4C). In rooms 0x50 and 0x56 a table
    picks step 0 or 1; elsewhere it is step 0.
    File 1 only. */
-void func_006C0840(Thing *t) {
+void dnas2_WorkerThread(Thing *t) {
     t->act[0] = THANATOS_ACT_RUN_TARGET_ACTION;
     t->act[1] = 0;
     t->act[2] = 0xFF;
@@ -203,7 +203,7 @@ s8 Thanatos_FindPlayerBehind(Thing *t) {
 
     t->rot[1] ^= 0x8000;
     for (gSharedLoopCounter = 0; gSharedLoopCounter < 4; gSharedLoopCounter++) {
-        if (notice_if_run_by_this_machine(t, p, 0x5550, 0x14, 500.0f)) {
+        if (Enemy_NoticesIfRunHere(t, p, 0x5550, 0x14, 500.0f)) {
             t->rot[1] ^= 0x8000;
             return gSharedLoopCounter;
         }

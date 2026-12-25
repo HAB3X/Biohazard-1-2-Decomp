@@ -72,7 +72,7 @@ void Thanatos_Update(ActorF2 *o) {
     BreathWait *w = (BreathWait *)o;
 
     if (o->unkBD2 != 0) {
-        Thanatos_UpdateB(o);
+        Thanatos_UpdateScripted(o);
         return;
     }
     if (o->room != D_0071A052[o->set].v) {
@@ -125,7 +125,7 @@ void Thanatos_Update(ActorF2 *o) {
         }
     }
     Thanatos_TurnHeadToTarget(o, 0);
-    enqueue_work_pointer_with_tags2_7(o);
+    Enemy_AddToHittableList(o);
     if (o->act[0] != 0 && o->act[0] != 10 && Enemy_IsSetInOtherRoom(o) != 0) {
         Thanatos_Hide(o);
         return;

@@ -95,7 +95,7 @@ s16 Enemy_GetTurnStep(s16 cur, u16 target, s16 step) {
 
 /* Whether t notices p, when t is ours to run; 0 otherwise.
    File 2 only. */
-s8 notice_if_run_by_this_machine(Thing *t, void *p, s32 a, s32 b, f32 c) {
+s8 Enemy_NoticesIfRunHere(Thing *t, void *p, s32 a, s32 b, f32 c) {
     if ((u8)Enemy_IsRunByThisMachine(t) == 0) {
         return 0;
     }

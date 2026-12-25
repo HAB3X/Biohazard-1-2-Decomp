@@ -20,7 +20,7 @@ void CutWork_Clear(void);
 void func_0064A670(void);
 void func_005BF950(void);
 void load_room_lighting(void);
-void Msg_LoadCharacterPictures();
+void Char_LoadFaceMotion();
 void load_effect_texture_list_2(void);
 void load_file_list_screen_model(void);
 void init_sixteen_model_work_records(DrawObjFull *o);

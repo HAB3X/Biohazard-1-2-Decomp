@@ -25,10 +25,10 @@ EnemyStep jtbl_0074C860[5] = {
 
 /* Attacks. */
 EnemyStep D_0074C890[4] = {
-    Thanatos_StrikeStep,
-    Thanatos_StrikeStep,
+    Thanatos_StrikeStepF2,
+    Thanatos_StrikeStepF2,
     Thanatos_TurnAndWatchTarget,
-    Thanatos_StrikeStep,
+    Thanatos_StrikeStepF2,
 };
 
 /* After a hit. */
@@ -50,7 +50,7 @@ EnemyStep D_0074C878[3] = {
 
 /* Entering the room. */
 EnemyStep jtbl_0074C8B8[3] = {
-    Thanatos_StepEnterRoom,
+    Thanatos_StepDoorBreakthroughF2,
     Thanatos_StepBreakIn,
     Thanatos_WaitThenChooseNext,
 };

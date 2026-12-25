@@ -195,7 +195,7 @@ void Caterpillar_UpdateF2(ActorF2 *o) {
     }
     Caterpillar_SpawnEffectWhenWeak(o);
     Caterpillar_TurnHeadToTarget(o, 0);
-    enqueue_work_pointer_with_tags2_7(o);
+    Enemy_AddToHittableList(o);
     Caterpillar_TurnHitPart(o);
     if (o->room != 25 && o->room != 27) {
         Caterpillar_TiltToFloor((Thing *)o, 0, 250, 100.0f, -50.0f);

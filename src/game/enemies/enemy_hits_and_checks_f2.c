@@ -216,7 +216,7 @@ void Enemy_RunWithTarget(ActorF2 *o) {
         func_00701FE0(o);
         return;
     }
-    if (func_00701F00(o) && notice_if_run_by_this_machine((Thing *)o, D_0024B2C4, 0x8000, 0xE, 200.0f)) {
+    if (func_00701F00(o) && Enemy_NoticesIfRunHere((Thing *)o, D_0024B2C4, 0x8000, 0xE, 200.0f)) {
         if (o->act[1] == 1) {
             o->act[0] = 2;
             o->act[1] = 4;

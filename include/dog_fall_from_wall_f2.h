@@ -24,7 +24,7 @@ typedef struct {
 typedef struct { u8 pad0[0x820]; f32 (*bone[16])[4]; } DogModel;
 
 extern void (*jtbl_0071C5C0[])();
-extern Vec3 D_006DA978;
+extern Vec3 gDogBounceOffset;
 extern f32 D_0024928C;
 extern u8 gFrameStep;
 

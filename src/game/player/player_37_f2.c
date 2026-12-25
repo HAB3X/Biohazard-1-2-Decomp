@@ -43,7 +43,7 @@ extern SpeedRow gEnemySpeedsColumn1[];
 
 s32 func_006511E0(Thing *t);
 void Char_SaveStart(Thing *t);
-void Crow_SetMotionCopyF2(Thing *t, s32 motion, f32 start);
+void Enemy_SetMotion(Thing *t, s32 motion, f32 start);
 void Enemy_PickNextIdleStep(Thing *t);
 
 void Actor_ApplyRootMotion(Thing *t);
@@ -559,7 +559,7 @@ void Enemy_IdleLookout(Thing *t) {
     case 0:
         t->act[2]++;
         t->timer1 = Enemy_RandomWaitFrames();
-        Crow_SetMotionCopyF2(t, 0, 0.0f);
+        Enemy_SetMotion(t, 0, 0.0f);
         Actor_SetTrackRestartMarks(t);
         break;
     case 1:
@@ -609,7 +609,7 @@ void Enemy_IdleLookout2(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        Crow_SetMotionCopyF2(t, 1, 0.0f);
+        Enemy_SetMotion(t, 1, 0.0f);
         Actor_SetTrackRestartMarks(t);
         break;
     case 1:
@@ -657,7 +657,7 @@ void Enemy_IdleLookout3(Thing *t) {
     case 0:
         t->act[2]++;
         t->timer1 = Enemy_RandomWaitFrames();
-        Crow_SetMotionCopyF2(t, 6, 0.0f);
+        Enemy_SetMotion(t, 6, 0.0f);
         Actor_SetTrackRestartMarks(t);
         break;
     case 1:
@@ -760,7 +760,7 @@ void Enemy_LoopMotion15(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        Crow_SetMotionCopyF2(t, 0x15, 0.0f);
+        Enemy_SetMotion(t, 0x15, 0.0f);
         Actor_SetTrackRestartMarks(t);
         break;
     case 1:
@@ -768,7 +768,7 @@ void Enemy_LoopMotion15(Thing *t) {
         break;
     case 5:
         t->act[2] = 1;
-        Crow_SetMotionCopyF2(t, 0x15, 0.0f);
+        Enemy_SetMotion(t, 0x15, 0.0f);
         Actor_SetTrackRestartMarks(t);
         break;
     }
@@ -787,7 +787,7 @@ void Enemy_AppearAndSpin(Thing *t) {
         if (gEnemySets[t->set].released != 0) {
             t->act[2]++;
             t->visible = 1;
-            Crow_SetMotionCopyF2(t, 7, 20.0f);
+            Enemy_SetMotion(t, 7, 20.0f);
             Actor_SetTrackRestartMarks(t);
         }
         break;
@@ -969,7 +969,7 @@ void Enemy_PlayThenFinish(Thing *t) {
    one; action 1 blends for five frames per game frame (the sign reversed in step 11), actions 0 and 5 start without
    a blend.
    File 2 only. */
-void Crow_SetMotionCopyF2(Thing *t, s32 motion, f32 start) {
+void Enemy_SetMotion(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
 
     if (t->motion != motion) {

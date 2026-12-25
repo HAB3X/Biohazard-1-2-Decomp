@@ -12,7 +12,7 @@ extern u8 D_006D6EB0[];
 void Char_SendUpdate(DrawObjFull *o, u8 kind);
 s32 Char_TakeMotionChange(DrawObjFull *o);
 void Char_StartMotion(DrawObjFull *o, s16 id, f32 start, f32 blend);
-void Effect_SpawnHitContact();
+void Effect_HitOnRandomBodyPart();
 s32 Char_DropHeldItems(DrawObjFull *o, s32 a);
 
 #endif

@@ -8,7 +8,7 @@
 /* Sometimes goes for a player at once: its target when that one stands over 100 units above or below it, else the first
    in its list it can go for, less often while its waits run. Returns 1 when it does (action 2, step 3).
    File 2 only. */
-s32 Thanatos_TryStrikePlayer(ActorF2 *o) {
+s32 Thanatos_ScriptedTryRetarget(ActorF2 *o) {
     s8 r;
     s16 i;
     s16 busy;

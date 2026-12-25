@@ -77,7 +77,7 @@ void Char_WalkToSpotThenSlideWithMotion(DrawObjFull *o) {
 /* Step 0xC3: walks to its spot, waits there for five seconds unless it is told to go on, then plays the way out in two
    motions.
    File 2 only. */
-void Char_WalkToSpotAndWaitThere(DrawObjFull *o) {
+void align_action30_offset_goal_wait_with_timeout_then_play_two_stage_exit_motion(DrawObjFull *o) {
     f32 v[3];
 
     o->moveFlags |= 0x1F;
@@ -156,7 +156,7 @@ void Char_WalkToSpotAndWaitThere(DrawObjFull *o) {
 
 /* Step 0xBE: walks to its spot and plays a motion, and at its frame 130 goes on with one of three steps.
    File 2 only. */
-void Char_WalkToSpotThenPart(DrawObjFull *o) {
+void Char_SlideIntoSpotThenEndAction(DrawObjFull *o) {
     f32 v[3];
     f32 w[3];
 
@@ -227,7 +227,7 @@ void Char_WalkToSpotThenPart(DrawObjFull *o) {
 
 /* Step 0x88: walks to its place at a door, plays the motion for that door, then waits at it (step 0x89).
    File 2 only. */
-void Char_WalkToDoorThenWait(DrawObjFull *o) {
+void Char_WalkToSpotThenPlayDoorEntry(DrawObjFull *o) {
     u8 row = o->doorAction == 0x18 ? 0 : 5;
 
     o->moveFlags |= 0x1F;
@@ -276,7 +276,7 @@ void Char_WalkToDoorThenWait(DrawObjFull *o) {
 
 /* Step 0x1A: walks to a spot, bends down to it and searches; the menu of what lies there comes up while it does.
    File 2 only. */
-void Char_StepSearchSpot(DrawObjFull *o) {
+void Char_AlignAndHoldForPickUpConfirm(DrawObjFull *o) {
     f32 v[3];
 
     o->moveFlags |= 0xD;

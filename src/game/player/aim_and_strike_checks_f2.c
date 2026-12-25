@@ -258,7 +258,7 @@ s32 Char_StepReadyWeapon(DrawObjFull *o) {
     }
     check_hand_item(o);
     if ((o->ctrl.pressed & CTRL_CONFIRM) &&
-        select_resource_use_action_from_quantity_class_template_and_character_flags(o) != 0) {
+        Item_SelectUseAction(o) != 0) {
         return 1;
     }
     if ((o->ctrl.pressed & CTRL_RUN) && Char_StartOwnSpecialStep(o) != 0) {
@@ -397,7 +397,7 @@ hold:
     if (o->act[2] < 0x14) {
         func_00631CE0(o);
         if ((o->ctrl.pressed & CTRL_CONFIRM) &&
-            select_resource_use_action_from_quantity_class_template_and_character_flags(o) != 0) {
+            Item_SelectUseAction(o) != 0) {
             return 1;
         }
         if ((o->ctrl.pressed & CTRL_RUN) && Char_StartOwnSpecialStep(o) != 0) {

@@ -38,7 +38,7 @@ void Map_CopySavedFile(void *file) {
 /* Decodes a message into the one shown. Text from '@' on is for the player who set the event flag: that player gets
    the line after it, when the first line starts with '@'. The '@' itself is never shown.
    File 2 only. */
-void Message_CopyDecodedText(ShownMessage *msg, char *src) {
+void Window_SetSpeakerTextF2(ShownMessage *msg, char *src) {
     char whole[64];
     char line[64];
     char *end;

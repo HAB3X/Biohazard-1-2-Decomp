@@ -177,7 +177,7 @@ void Mat_MakeBasisZAxisZY(void *m, const void *dir, const void *up);
 void flmatMakeLookAt(void *m, const void *eye, const void *at, const void *up);
 void spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate(
     Character *owner, f32 *m, Vec3 *pos, s32 kind);
-void Effect_SpawnFloorHit();
+void Effect_SpawnTableHitWithSound();
 s32 is_session_submode_1_or_2(void);
 u8 *encode_float_xyz(f32 *pos, u8 *out, s8 unused, s8 *flag);
 void func_00578910(void);
@@ -187,7 +187,7 @@ void Job_StepPairVerticalCurve(void *job);
 s32 Hit_TestSegmentSphere(f32 radius, const f32 *a, const f32 *b,
         const f32 *center, f32 *out);
 void Hit_RecordActorPair(void *target, void *packet);
-void Npc_SendRouteArrivePacket(void *rec, s32 node, s32 place, s32 aux);
+void EnemySet_ArriveInRoomAndTell(void *rec, s32 node, s32 place, s32 aux);
 void Eff_StepParentDelayedUvGrid(Obj250L *p);
 void Eff_StepSpinShrinkFade(Obj250L *p);
 void Shot_StepDropBelowFloor(LaunchPoseWork *e);

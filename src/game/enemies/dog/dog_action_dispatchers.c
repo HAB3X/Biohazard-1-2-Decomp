@@ -144,7 +144,7 @@ void Dog_Attack(Thing *t) {
 /* Action 1, step 0: idles in the motion the variant gives until its wait ends or a target comes into range; steps 5
    and 6 play motion 0x10 first.
    File 1 only. */
-void Dog_MoveStep0(Thing *t) {
+void Dog_IdleStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -157,7 +157,7 @@ void Dog_MoveStep0(Thing *t) {
                 Dog_PickIdleStep(t);
             }
         } else if (Enemy_PickTarget(t, 250)) {
-            Dog_StartMoveStep3(t);
+            Dog_StartReactToTarget(t);
         }
         break;
     case 5:
@@ -170,14 +170,14 @@ void Dog_MoveStep0(Thing *t) {
         }
         break;
     }
-    select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 0);
+    Dog_UpdateHeadTrack(t, 0);
 }
 
 
 /* Action 1, step 7: moves with motion 7, turning toward the target, until the wait ends or the target is more than 500
    units away.
    File 1 only. */
-void Dog_MoveStep7(Thing *t) {
+void Dog_ApproachTargetStep(Thing *t) {
     if (t->target != NULL) {
         switch (t->act[2]) {
         case 0:
@@ -187,9 +187,9 @@ void Dog_MoveStep7(Thing *t) {
             break;
         case 1:
             if (--t->timer1 < 0) {
-                Dog_ChooseNextStep(t);
+                Dog_ChooseNextAction(t);
             } else if (t->targetDist > 500.0f) {
-                Dog_ChooseNextStep(t);
+                Dog_ChooseNextAction(t);
             } else {
                 t->rot[1] += S16_ClampAbs(t->targetAngle, 0x5B);
             }
@@ -223,7 +223,7 @@ void Dog_TurnToTargetStep(Thing *t) {
             }
             break;
         }
-        select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 0);
+        Dog_UpdateHeadTrack(t, 0);
     }
 }
 extern f32 gEnemySpeedsColumn1[][3];
@@ -246,7 +246,7 @@ void Dog_WakeUpStep(Thing *t) {
             FIELD(t, u8, VER(0xC2B, 0xC48)) = 0;
             D_0071A05A[t->set * 0x60] = 0;
             Enemy_SendChangedMessage(t, 0x32);
-            Dog_ChooseNextStep(t);
+            Dog_ChooseNextAction(t);
         }
         Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow][0]);
         break;
@@ -271,15 +271,15 @@ void Dog_CircleTargetStep(Thing *t) {
             break;
         case 1:
             if (--t->timer1 < 0) {
-                Dog_ChooseNextStep(t);
+                Dog_ChooseNextAction(t);
             } else if (t->targetDist > 800.0f) {
-                Dog_ChooseNextStep(t);
+                Dog_ChooseNextAction(t);
             } else {
                 t->rot[1] += S16_ClampAbs(t->targetAngle + t->turnStep, 0x5B);
             }
             Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
             break;
         }
-        select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 1);
+        Dog_UpdateHeadTrack(t, 1);
     }
 }

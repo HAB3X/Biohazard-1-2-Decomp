@@ -24,7 +24,7 @@ extern u8 gFrameStep;
 extern HalfRow D_0071A06E[];
 extern s16 D_00726CF0[];
 extern SpeedRow gEnemySpeedsColumn1[];
-extern s8 D_006E5230[];
+extern s8 gZombieChaseMotions[];
 extern Vec3 D_006E5568;
 extern s16 D_00726D80[];
 extern f32 D_249280;
@@ -48,7 +48,7 @@ void reset_four_target_bytes_to_ff(ActorF2 *a);
 s32 Char_StartDoorOrPose(s32 mode, s32 id, ActorF2 *a);
 void create_three_model_works();
 void Enemy_SaveOldActionAndEnd(ActorF2 *a);
-s32 Zombie_IsDeadAndFlaggedB(ActorF2 *a);
+s32 Zombie_IsDeadToRespawnB(ActorF2 *a);
 void func_00687210(ActorF2 *a, s32 x, s32 y);
 
 /* match: an identity inline, for the operand order of one address sum.
@@ -58,7 +58,7 @@ static inline s32 IdS32(s32 v) {
 }
 extern u16 D_007268C0[];
 void Enemy_UpdateRouteGoal();
-s32 probe_rotated_offset_against_grid(ActorF2 *a, Vec3 *off, s16 ang, Vec3 *hit,
+s32 Coll_DoorLockAhead(ActorF2 *a, Vec3 *off, s16 ang, Vec3 *hit,
                                                                   Vec3 *normal);
 
 typedef struct {
@@ -95,7 +95,7 @@ extern f32 D_24918C;
 void Enemy_ForgetTargets();
 f32 Enemy_GetScale(ActorF2 *a);
 
-/* First step of a chase: sets the motion speed from D_249280 and picks the motion from D_006E5230. Motion 2 starts at
+/* First step of a chase: sets the motion speed from D_249280 and picks the motion from gZombieChaseMotions. Motion 2 starts at
    once; any other is stored and follows motion 3. After state 1 step 4 it goes straight on with step 2 and the motion
    it has.
    File 2 only. */
@@ -111,7 +111,7 @@ void Zombie_ChaseStart(ActorF2 *a) {
         Enemy_TurnTowardPoint(a, a->unkC60, a->unkBF6);
         return;
     }
-    motion = D_006E5230[a->unkBC4 * 8 + a->timer0];
+    motion = gZombieChaseMotions[a->unkBC4 * 8 + a->timer0];
     a->unkD7A = motion;
     if (motion == 2) {
         a->act[2] = 2;
@@ -317,7 +317,7 @@ void Zombie_WalkToBarrierOrPoint(ActorF2 *a) {
         probe.x = 0.0f;
         probe.y = 110.0f;
         probe.z = 100.0f;
-        if (probe_rotated_offset_against_grid(a, &probe, a->rot[1], &hit, &normal) == 1) {
+        if (Coll_DoorLockAhead(a, &probe, a->rot[1], &hit, &normal) == 1) {
             Enemy_EnterAction(a, 1, 0x12);
             return;
         }
@@ -340,7 +340,7 @@ void Zombie_WaitAtLockedDoor(ActorF2 *a) {
         off.x = 0.0f;
         off.y = 110.0f;
         off.z = 150.0f;
-        if (probe_rotated_offset_against_grid(a, &off, a->rot[1], &hit, &normal) != 1) {
+        if (Coll_DoorLockAhead(a, &off, a->rot[1], &hit, &normal) != 1) {
             a->act[2]++;
             a->contactFlags |= 1;
             Zombie_SetMotionBlend(a, 0x34, 0);
@@ -366,7 +366,7 @@ void Zombie_ChaseDirectStart(ActorF2 *a) {
         Enemy_TurnTowardPoint(a, a->unkC60, a->unkBF6);
         return;
     }
-    motion = D_006E5230[a->unkBC4 * 8 + a->timer0];
+    motion = gZombieChaseMotions[a->unkBC4 * 8 + a->timer0];
     a->unkD7A = motion;
     if (motion == 2) {
         a->act[2] = 2;
@@ -695,7 +695,7 @@ void Zombie_CollapseWithShift(ActorF2 *a) {
 }
 
 /* Action handler of a fall: clears flag 8 of the enemy's set. Step 0 starts motion 0x11 from frame 16; step 1 plays it
-   and goes to state 4, step 0xB when Zombie_IsDeadAndFlaggedB says so and step 2 otherwise, and runs func_00687210
+   and goes to state 4, step 0xB when Zombie_IsDeadToRespawnB says so and step 2 otherwise, and runs func_00687210
    after frame
    100 when byte 0xD5D is set. Without health it also sets flags 0x201 at 0xCB0 and byte 0x32.
    File 2 only. */
@@ -715,7 +715,7 @@ void Zombie_FallAction(ActorF2 *a) {
         break;
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
-            if (Zombie_IsDeadAndFlaggedB(a) != 0) {
+            if (Zombie_IsDeadToRespawnB(a) != 0) {
                 Enemy_EnterAction(a, 4, 0xB);
             } else {
                 Enemy_EnterAction(a, 4, 2);
@@ -745,7 +745,7 @@ void Zombie_FallActionFromStart(ActorF2 *a) {
         break;
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
-            if (Zombie_IsDeadAndFlaggedB(a) != 0) {
+            if (Zombie_IsDeadToRespawnB(a) != 0) {
                 Enemy_EnterAction(a, 4, 0xB);
             } else {
                 Enemy_EnterAction(a, 4, 2);
@@ -1110,7 +1110,7 @@ void Zombie_ChooseIdleOrPatrol(ActorF2 *a) {
     off.y = 110.0f;
     off.x = 0.0f;
     off.z = 120.0f;
-    if (probe_rotated_offset_against_grid(a, &off, a->rot[1], &hit, &normal) == 1) {
+    if (Coll_DoorLockAhead(a, &off, a->rot[1], &hit, &normal) == 1) {
         Enemy_EnterAction(a, 1, 0x12);
         return;
     }
@@ -1137,7 +1137,7 @@ void Zombie_ChooseStepByProbe(ActorF2 *a) {
     off.y = 110.0f;
     off.x = 0.0f;
     off.z = 120.0f;
-    if (probe_rotated_offset_against_grid(a, &off, a->rot[1], &hit, &normal) == 1) {
+    if (Coll_DoorLockAhead(a, &off, a->rot[1], &hit, &normal) == 1) {
         Enemy_EnterAction(a, 1, 0x12);
         return;
     }
@@ -1164,7 +1164,7 @@ void Zombie_ChooseIdleStep(ActorF2 *a) {
     off.y = 110.0f;
     off.x = 0.0f;
     off.z = 120.0f;
-    if (probe_rotated_offset_against_grid(a, &off, a->rot[1], &hit, &normal) == 1) {
+    if (Coll_DoorLockAhead(a, &off, a->rot[1], &hit, &normal) == 1) {
         Enemy_EnterAction(a, 1, 0x12);
         return;
     }

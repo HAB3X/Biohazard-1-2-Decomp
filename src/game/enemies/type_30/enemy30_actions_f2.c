@@ -43,7 +43,7 @@ void Char_RotatedDisplacement(ActorD *a);
 void Enemy30_SetStepTimers();
 s32 Enemy30_OnHit(ActorD *a);
 void Enemy30_HideInFlaggedRooms(ActorD *a);
-/* match: no prototype; Enemy_FollowPendingTargetF2 (d_more2.c) passes two arguments, Enemy_StepHiddenReturn one.
+/* match: no prototype; Enemy_FollowPendingTargetF2 (d_more2.c) passes two arguments, Enemy30_ComeBackF2 one.
    */
 void Enemy_ForgetTargets();
 void set_action_and_step_keeping_previous(ActorD *a, s32 act, s32 step);
@@ -138,7 +138,7 @@ void Enemy30_GlideToSentPoseF2(ActorF2 *o) {
    byte 0x2A, step 1 waits for byte 0xC48 and then gives it full health, and step 2 counts down the timer at 0xE and
    goes to action 2 step 2 when it can pick a target in a usable state, else to action 1.
    File 2 only. */
-void Enemy_StepHiddenReturn(ActorD *a) {
+void Enemy30_ComeBackF2(ActorD *a) {
     ActorD *t = a->target;
     s16 left;
     u8 slot;
@@ -186,7 +186,7 @@ void Enemy_StepHiddenReturn(ActorD *a) {
 /* Remembers the current action and step, enters action 1 and picks the next step: 1 or 3 after step 2, otherwise one of
    four ids from a table.
    File 2 only. */
-void pick_random_step(ActorD *a) {
+void Enemy30_PickRandomStep(ActorD *a) {
     SignedBytes4 steps = D_249B20;
 
     a->unkBFC = a->act[0];
@@ -211,7 +211,7 @@ void pick_random_step(ActorD *a) {
    for action 2 step 0, the low nibbles of bytes 0xD24 and 0xD25 for action 2 step 1, and 0 to 7 at random for action 4
    steps 3 and 7.
    File 2 only. */
-void seed_actor_variant(ActorD *a) {
+void Enemy30_PickActionDetail(ActorD *a) {
     if (a->act[0] == 1) {
         switch (a->act[1]) {
         case 6:
@@ -240,7 +240,7 @@ void seed_actor_variant(ActorD *a) {
 /* Turns the actor toward `yaw` by a clamped amount, with a sideways yaw bias that swings back and forth: a countdown
    flips its direction each time it runs out.
    File 2 only. */
-void update_swinging_turn(ActorD *a, s16 yaw, s16 turn) {
+void Enemy30_SwingTurn(ActorD *a, s16 yaw, s16 turn) {
     s16 limit = turn / 120 * gFrameStep - 1;
     s32 bias;
     s16 left;

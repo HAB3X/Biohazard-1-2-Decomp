@@ -47,7 +47,7 @@ void Char_StepHitTurned(DrawObjFull *o) {
             or_primary_motion_track_flags_82(o);
             Char_StartMotionRef(o, 0.0f, 10.0f, D_00718F70[a->unkBB1].m);
             request_random_actor_sound_variant(o);
-            Effect_SpawnHitContact(o);
+            Effect_HitOnRandomBodyPart(o);
         }
         break;
     case 1:
@@ -56,7 +56,7 @@ void Char_StepHitTurned(DrawObjFull *o) {
         }
         break;
     case 2:
-        Char_FallByHitSide(o, 0);
+        Char_KnockDownF2(o, 0);
         a->rootMove[0] = 0.0f;
         a->rootMove[1] = 0.0f;
         a->rootMove[2] = 0.0f;
@@ -66,7 +66,7 @@ void Char_StepHitTurned(DrawObjFull *o) {
 
 /* Motion kind 0x31: the character steps to its spot at a door, opens it and goes on with action 0x81.
    File 2 only. */
-void Char_StepToDoorAndOpen(DrawObjFull *c) {
+void Char_GoToSpotThenPlayMotionF2(DrawObjFull *c) {
     ActorF2 *o = (ActorF2 *)c;
 
     o->moveFlags |= 0x1F;
@@ -118,7 +118,7 @@ void Char_StepToDoorAndOpen(DrawObjFull *c) {
 
 /* Motion kind 0x32: the character holds a door until it is let go.
    File 2 only. */
-void Char_StepWaitAtDoor(DrawObjFull *o) {
+void Char_EndInteractionAndWaitF2(DrawObjFull *o) {
     ActorF2 *a = (ActorF2 *)o;
     u8 row = a->doorAction == 0x18 ? 0 : 5;
 

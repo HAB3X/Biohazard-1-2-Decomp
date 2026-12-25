@@ -551,7 +551,7 @@ void Players_AfterUpdate(void) {
             continue;
         }
         Zone_CheckFloorSwitches(p);
-        Char_RemapStep(p);
+        Char_SwapWadingWalkF2(p);
         if (p->type == ACTOR_TYPE_PLAYER) {
             if (p->act[0] == 1 && !(p->status & 0x80)) {
                 switch (p->motionKind) {

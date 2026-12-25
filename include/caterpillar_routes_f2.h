@@ -20,7 +20,7 @@ s32 Caterpillar_FindPlayerToCatch();
 s32 Caterpillar_CanKeepTarget();
 s32 Caterpillar_IsPathBlocked();
 s32 Caterpillar_ShouldDropTarget();
-s8 resolve_actor_route_goal();
+s8 Nav_NextPointInSight();
 s32 Enemy_GetSideInView(ActorF2 *o, ActorF2 *p, s32 angle, s32 bone, f32 range);
 void or_primary_motion_track_flags_82();
 /* match: declared here with a whole result, as the original's caller saw it. */

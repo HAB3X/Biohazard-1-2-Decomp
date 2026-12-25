@@ -40,7 +40,7 @@ void RoomModel_UpdatePushed(PushedModel *t) {
             if (get_session_mode_byte() == 1) {
                 if ((r->unk27 & (1 << D_47BD33[gGame.playerNo].v)) && r->index == D_47C9F0[gGame.playerNo].v &&
                     (D_47C8E8[gGame.playerNo].v & 0x20000000)) {
-                    send_local_player_actor_full_or_auxiliary_state_event_candidate(&gPlayers[gGame.playerNo], 9);
+                    Char_SendOwnUpdate(&gPlayers[gGame.playerNo], 9);
                 }
             }
             if (r->unk34 != 0 && r->unk38 != 0) {
@@ -86,7 +86,7 @@ void RoomModel_StepPushed(ActorF2 *t, RoomObjRec *s) {
         t->act[0]++;
         t->timer0 = (u32)(50.0f / speed);
         o->motionTracks[1].weight = 0.0f;
-        request_bank2_sound_unremapped(&s->at, 0x1B, func_0068C420(s->index));
+        request_bank2_sound_unremapped(&s->at, 0x1B, Grid_GetPushSoundF2(s->index));
     case 1:
         switch (t->unk5) {
         case 1:
@@ -119,7 +119,7 @@ void RoomModel_StepPushed(ActorF2 *t, RoomObjRec *s) {
 /* Moves a model of the room up and down by a table of keys, two keys' frames at a time at the half frame rate, with a
    sound at both ends.
    File 2 only. */
-void ModelTask_MoveByKeys(SwayTask *t) {
+void animate_y_translation_child_second_copy(SwayTask *t) {
     s8 n;
     RoomModelMats *room = &D_00470090;
     SwayKey *k;

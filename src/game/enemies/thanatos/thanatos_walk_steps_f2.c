@@ -138,7 +138,7 @@ void Thanatos_StepGoToSpot(ActorF2 *o) {
         started = 0;
         for (gSharedLoopCounter = 0; gSharedLoopCounter < 4; gSharedLoopCounter++) {
             if (o->targetIndex != gSharedLoopCounter) {
-                if (notice_if_run_by_this_machine((Thing *)o, &gPlayers[gSharedLoopCounter], 0x4718, 20, 170.0f)) {
+                if (Enemy_NoticesIfRunHere((Thing *)o, &gPlayers[gSharedLoopCounter], 0x4718, 20, 170.0f)) {
                     gThanatosTarget = (ActorF2 *)&gPlayers[gSharedLoopCounter];
                     o->target = gThanatosTarget;
                     o->targetIndex = gSharedLoopCounter;
@@ -259,7 +259,7 @@ void Thanatos_StepGoAfterTarget(ActorF2 *o) {
             Thanatos_ChooseNext(o);
             return;
         }
-        if (notice_if_run_by_this_machine((Thing *)o, gThanatosTarget, 0x4718, 20, 170.0f)) {
+        if (Enemy_NoticesIfRunHere((Thing *)o, gThanatosTarget, 0x4718, 20, 170.0f)) {
             Thanatos_PickAttack(o);
             return;
         }
@@ -305,7 +305,7 @@ void Thanatos_StepGoAfterTarget(ActorF2 *o) {
         }
         if (gThanatosDistance <= 100.0f) {
             o->unkCB6 = o->unkCB7;
-            o->unkCB7 = resolve_actor_route_goal(o, o->targetIndex, o->unkC60, gThanatosTarget->pos, o->pos);
+            o->unkCB7 = Nav_NextPointInSight(o, o->targetIndex, o->unkC60, gThanatosTarget->pos, o->pos);
             o->timer1 = 600 / gFrameStep;
         }
         o->unkD84 = 1;
@@ -316,7 +316,7 @@ void Thanatos_StepGoAfterTarget(ActorF2 *o) {
         d = Math_SafeSqrt(gThanatosDx * gThanatosDx + gThanatosDz * gThanatosDz);
         if (d <= 100.0f) {
             o->unkCB6 = o->unkCB7;
-            o->unkCB7 = resolve_actor_route_goal(o, o->targetIndex, o->unkC60, gThanatosTarget->pos, o->pos);
+            o->unkCB7 = Nav_NextPointInSight(o, o->targetIndex, o->unkC60, gThanatosTarget->pos, o->pos);
             o->timer1 = 600 / gFrameStep;
         }
         o->unkC60[0] = gThanatosTarget->pos[0];
@@ -367,7 +367,7 @@ void Thanatos_StepRunAfterTarget(ActorF2 *o) {
         Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
         for (gSharedLoopCounter = 0; gSharedLoopCounter < 4; gSharedLoopCounter++) {
             if (o->targetIndex != gSharedLoopCounter) {
-                if (notice_if_run_by_this_machine((Thing *)o, &gPlayers[gSharedLoopCounter], 0x4718, 20, 170.0f)) {
+                if (Enemy_NoticesIfRunHere((Thing *)o, &gPlayers[gSharedLoopCounter], 0x4718, 20, 170.0f)) {
                     gThanatosTarget = (ActorF2 *)&gPlayers[gSharedLoopCounter];
                     o->target = gThanatosTarget;
                     o->targetIndex = gSharedLoopCounter;
@@ -464,7 +464,7 @@ void Thanatos_StepRunAfterTarget(ActorF2 *o) {
         }
         if (d <= 100.0f) {
             o->unkCB6 = o->unkCB7;
-            o->unkCB7 = resolve_actor_route_goal(o, o->targetIndex, o->unkC60, gThanatosTarget->pos, o->pos);
+            o->unkCB7 = Nav_NextPointInSight(o, o->targetIndex, o->unkC60, gThanatosTarget->pos, o->pos);
             o->timer1 = 600 / gFrameStep;
         }
         o->unkD84 = 1;
@@ -475,7 +475,7 @@ void Thanatos_StepRunAfterTarget(ActorF2 *o) {
         d = Math_SafeSqrt(gThanatosDx * gThanatosDx + gThanatosDz * gThanatosDz);
         if (d <= 100.0f) {
             o->unkCB6 = o->unkCB7;
-            o->unkCB7 = resolve_actor_route_goal(o, o->targetIndex, o->unkC60, gThanatosTarget->pos, o->pos);
+            o->unkCB7 = Nav_NextPointInSight(o, o->targetIndex, o->unkC60, gThanatosTarget->pos, o->pos);
             o->timer1 = 600 / gFrameStep;
         }
         o->unkC60[0] = gThanatosTarget->pos[0];

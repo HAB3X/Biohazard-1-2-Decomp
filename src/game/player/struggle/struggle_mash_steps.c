@@ -421,7 +421,7 @@ s32 service_struggle_table_006E78E0(DrawObjFull *o) {
    on to getting free, or to dying when the count row has bit 0x80. Steps 30 to 38 are the same for one who is held on
    the floor. Returns 1 when the action has ended.
    Both games. */
-s32 service_action_five_secondary_one_two_metric_and_extended_recovery_states(DrawObjFull *o) {
+s32 Struggle_StepGrab1And2(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->struggle = ((s8 (*)[8])D_006E7840)[(u8)(o->act[1] == 1 ? 1 : 2)][o->character];

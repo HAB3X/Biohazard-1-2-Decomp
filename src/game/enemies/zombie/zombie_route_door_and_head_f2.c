@@ -76,7 +76,7 @@ void Zombie_StepGoToRouteDoor(ActorF2 *o) {
             ahead.x = 0.0f;
             ahead.y = 110.0f;
             ahead.z = 120.0f;
-            if (probe_rotated_offset_against_grid(o, &ahead, o->rot[1], &out, &hit) == 1) {
+            if (Coll_DoorLockAhead(o, &ahead, o->rot[1], &out, &hit) == 1) {
                 Enemy_EnterAction(o, 1, 18);
             }
         }

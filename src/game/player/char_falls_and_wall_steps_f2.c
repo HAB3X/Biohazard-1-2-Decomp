@@ -20,7 +20,7 @@ static inline void start_step(DrawObjFull *o, s32 action, s32 step) {
 /* Falls to the side the hit came from: at no health for good (a computer-run one drops what it holds), else it is
    knocked down.
    File 2 only. */
-void Char_FallByHitSide(DrawObjFull *o, s32 now) {
+void Char_KnockDownF2(DrawObjFull *o, s32 now) {
     s16 to = Geom_HeadingTo(o->pos, &((ModelHead *)o->model)->head->pos.x);
     s32 front = (u16)(to - o->rot[1] + 0x4000) < 0x8000;
 
@@ -113,7 +113,7 @@ void Player_CollapseOfVirus(DrawObjFull *o, s32 how) {
 /* Motion kind 0x31: turns to the left or right along a wall; stops for a wall on that side, or goes on past the end of
    it.
    File 2 only. */
-void Char_StepTurnAlongWall(DrawObjFull *o) {
+void Char_EdgeSideways(DrawObjFull *o) {
     o->moveFlags |= 0x17;
     o->castsShadow = 0;
     if (Char_TakeMotionChange(o) != 0) {

@@ -31,7 +31,7 @@ void func_00631CE0();
 void choose_actor_gauge_flag();
 s32 func_00567830();
 s32 func_00568080();
-s32 service_action_five_secondary_one_two_metric_and_extended_recovery_states();
+s32 Struggle_StepGrab1And2();
 s32 func_005689B0();
 s32 func_00569130();
 s32 func_00568830();
@@ -47,7 +47,7 @@ s32 func_00568EF0();
 s32 func_00569010();
 s32 func_00569450();
 void Actor_QueueDoorReaction();
-void set_resource_instance_high_flag(u8 i, s8 on);
+void ItemSlot_SetModelShown(u8 i, s8 on);
 s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
 s32 Char_CheckNothingAfterCondition();
 s32 Char_CheckObstacle();
@@ -58,12 +58,12 @@ s32 Char_CheckBackAway();
 s32 Char_CheckTurn();
 
 void Char_StepThrownDown(DrawObjFull *o);
-void Char_RunHeldAction(DrawObjFull *o);
+void Struggle_RunStepF2(DrawObjFull *o);
 s32 Char_CheckStruggleFree(DrawObjFull *o);
 s32 Char_CheckHeldByMany(DrawObjFull *o);
 s32 Char_AnswerHitByMotion(DrawObjFull *o);
-void Char_StepWaitThenLeaveDoor(DrawObjFull *o);
+void Char_EndInteractionAndHoldF2(DrawObjFull *o);
 void Char_StepPlayAtSpot(DrawObjFull *o);
-s32 Char_CheckLyingStep(DrawObjFull *o);
+s32 Char_PrioritizeControlsF2(DrawObjFull *o);
 
 #endif

@@ -65,7 +65,7 @@ void Char_StepDead(DrawObjFull *o) {
 
 /* Cries out, plays motion D_006D5818 and goes on to step 0x81.
    Both games. */
-void tick_secondary_three_motion_30C(DrawObjFull *o) {
+void Char_StepCryAndPlayMotion(DrawObjFull *o) {
     o->moveFlags |= 0x1F;
     o->status |= VER(0x800000, 0x2000);   /* File 2 moved this bit */
     o->flags |= 0x40;
@@ -141,7 +141,7 @@ void Actor_StepHitTurnAway(DrawObjFull *o) {
             o->rot[1] = (s16)Geom_HeadingTo(o->pos, p->pos) + 0x8000;
             Char_StartMotionRef(o, 0.0f, 20.0f, D_006D6E30 + (u8)o->motionGroup * 8);
             request_random_actor_sound_variant(o);
-            Effect_SpawnHitContact(o);
+            Effect_HitOnRandomBodyPart(o);
         }
         break;
     case 1:
@@ -205,7 +205,7 @@ void Actor_StepHitThenDie(DrawObjFull *o) {
             }
             Char_StartMotionRef(o, 0.0f, 10.0f, D_006D6E40 + idx * 8);
             request_random_actor_sound_variant(o);
-            Effect_SpawnHitContact(o);
+            Effect_HitOnRandomBodyPart(o);
         }
         break;
     case 1:
@@ -275,7 +275,7 @@ void Actor_StepHitByOwner(DrawObjFull *o) {
             }
             Char_StartMotionRef(o, 0.0f, 20.0f, D_006D6E00 + idx * 8);
             request_random_actor_sound_variant(o);
-            Effect_SpawnHitContact(o);
+            Effect_HitOnRandomBodyPart(o);
         }
         break;
     case 1:
@@ -337,7 +337,7 @@ void Actor_StepHitThenDieB(DrawObjFull *o) {
             }
             Char_StartMotionRef(o, 0.0f, 10.0f, D_006D6EB0 + idx * 8);
             request_random_actor_sound_variant(o);
-            Effect_SpawnHitContact(o);
+            Effect_HitOnRandomBodyPart(o);
         }
         break;
     case 1:

@@ -8,8 +8,8 @@
 
 /* Actions. */
 void TentacleTip_RunAttackAction(Thing *t);
-void dispatch_variant_f_terminal_action_four(Thing *t);
-void dispatch_variant_f_persistent_hidden(Thing *t);
+void TentacleTip_RunDyingAction(Thing *t);
+void TentacleTip_RunHiddenAction(Thing *t);
 
 /* Movement. */
 void TentacleTip_IdleLoops(Thing *o);
@@ -59,7 +59,7 @@ void TentacleTip_StepShrinkAway();
 
 /* Hidden. */
 #ifdef VERSION_F2
-void TentacleTip_StepComeBack();
+void TentacleTip_RespawnF2();
 void TentacleTip_DropAndEnterRoom(Thing *t);
 #endif
 

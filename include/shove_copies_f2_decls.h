@@ -6,7 +6,7 @@
 
 s32 Char_TakeMotionChange(DrawObjFull *o);
 void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
-void Effect_SpawnHitContact();
+void Effect_HitOnRandomBodyPart();
 extern u8 D_007190A0[]; /* each copy has its own motion table */
 
 #endif

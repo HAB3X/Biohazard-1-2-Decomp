@@ -52,7 +52,7 @@ typedef struct {
     u8 pad0[VER(0xCE2, 0xCEA)];
     u8 unkCE2;
 } RouteView;
-s32 exit_phases_4_5_by_virus_gauge(DrawObjFull *o);
+s32 Jim_CheckSpecialAction(DrawObjFull *o);
 s32 step_held_release_to_five_or_action_2f(DrawObjFull *o);
 
 /* A room grid object (one the players push). */
@@ -195,7 +195,7 @@ s32 check_player_zones_and_idle_005F7E80(DrawObjFull *o) {
 
 /* A player's zone and idle checks; returns 1 when they started an action.
    File 1 only. */
-s32 check_player_zones_and_idle_005F7EC0(DrawObjFull *o) {
+s32 Kevin_CheckSpecialAction(DrawObjFull *o) {
     if (o->type == ACTOR_TYPE_PLAYER) {
         if (Char_CheckZonesAndIdle(o)) {
             return 1;
@@ -208,7 +208,7 @@ s32 check_player_zones_and_idle_005F7EC0(DrawObjFull *o) {
 /* In phases 0xA and 0xB turns the character by the left and right buttons (bits 8 and 4) and ends the phase when a held
    button is released; returns 1 when the zone check already handled the character.
    File 1 only. */
-s32 steer_actor_yaw(DrawObjFull *o) {
+s32 Mark_CheckSpecialAction(DrawObjFull *o) {
     s16 step = 0x16C;
 
     if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o) != 0) {
@@ -235,7 +235,7 @@ s32 steer_actor_yaw(DrawObjFull *o) {
 /* Ends a held action whose count reaches the character's limit or whose control is let go; in sub-step 5, below the
    limit, lets o walk off once the motion allows it.
    Both games. */
-s32 exit_phases_4_5_by_virus_gauge(DrawObjFull *o) {
+s32 Jim_CheckSpecialAction(DrawObjFull *o) {
     u8 f;
 
     if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
@@ -301,7 +301,7 @@ s32 step_held_release_to_five_or_action_2f(DrawObjFull *o) {
 
 /* A player's zone and idle checks; returns 1 when they started an action.
    File 1 only. */
-s32 check_player_zones_and_idle_005F81F0(DrawObjFull *o) {
+s32 David_CheckSpecialAction(DrawObjFull *o) {
     if (o->type == ACTOR_TYPE_PLAYER) {
         if (Char_CheckZonesAndIdle(o)) {
             return 1;
@@ -312,7 +312,7 @@ s32 check_player_zones_and_idle_005F81F0(DrawObjFull *o) {
 
 /* A player's zone and idle checks; returns 1 when they started an action.
    File 1 only. */
-s32 check_player_zones_and_idle_005F8230(DrawObjFull *o) {
+s32 Alyssa_CheckSpecialAction(DrawObjFull *o) {
     if (o->type == ACTOR_TYPE_PLAYER) {
         if (Char_CheckZonesAndIdle(o)) {
             return 1;
@@ -325,7 +325,7 @@ s32 check_player_zones_and_idle_005F8230(DrawObjFull *o) {
    returns 1 when those started an action.
    Both games. */
 /* match: a one-case switch for the original's branch over the return */
-s32 end_step_four_when_input_bit_10_clear(DrawObjFull *o) {
+s32 Yoko_CheckSpecialAction(DrawObjFull *o) {
     if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
@@ -341,7 +341,7 @@ s32 end_step_four_when_input_bit_10_clear(DrawObjFull *o) {
 
 /* A player's zone and idle checks; returns 1 when they started an action.
    File 1 only. */
-s32 check_player_zones_and_idle_005F82E0(DrawObjFull *o) {
+s32 Cindy_CheckSpecialAction(DrawObjFull *o) {
     if (o->type == ACTOR_TYPE_PLAYER) {
         if (Char_CheckZonesAndIdle(o)) {
             return 1;
@@ -452,7 +452,7 @@ void play_resource_flagged_descriptor2d5(DrawObjFull *o) {
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
-        set_resource_instance_high_flag(o->handItem, 0);
+        ItemSlot_SetModelShown(o->handItem, 0);
         if (is_locally_controlled_actor(o) == 1) {
             Log_EventRecordWithValues(0x10, 0, 0);
         }
@@ -504,7 +504,7 @@ void play_resource_release_descriptors2d7_26e(DrawObjFull *o) {
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
         o->status |= STATUS_BIT17;
-        set_resource_instance_high_flag(o->handItem, 1);
+        ItemSlot_SetModelShown(o->handItem, 1);
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
@@ -616,7 +616,7 @@ void delay_resource_release(DrawObjFull *o) {
         o->rootMove[2] = 0;
         o->status |= STATUS_BIT17;
         o->timer0 = gOptions.halfRate ? 0xFU : 0x1EU;
-        set_resource_instance_high_flag(o->handItem, 1);
+        ItemSlot_SetModelShown(o->handItem, 1);
         if (is_locally_controlled_actor(o) == 1) {
             Log_EventRecordWithValues(0x11, 0, 0);
         }
@@ -667,7 +667,7 @@ void delay_resource_release(DrawObjFull *o) {
 /* Goes to a door's spot, starts the door's model and the motion of step 0x71 or 0x72, then stands.
    File 1 only. */
 /* match: k is left unset for the other values of act[1] (the original reads an unset register there too). */
-void align_states71_72(DrawObjFull *o) {
+void Char_GoToDoorAndStartModel(DrawObjFull *o) {
     u16 k;
 
     o->moveFlags |= 0x1F;
@@ -832,7 +832,7 @@ void steer_states7a_7b_7c(DrawObjFull *o) {
 
 /* Goes to a spot, plays motion D_006DC1D0 without a shadow and goes on to step 0x81.
    File 1 only. */
-void align_then_play_descriptor399(DrawObjFull *o) {
+void Char_GoToSpotThenPlayMotion(DrawObjFull *o) {
     o->moveFlags |= 0x1F;
     o->status |= 0x800000;
     o->noHitTimer = 0xFF;
@@ -997,7 +997,7 @@ void play_side_motion_and_classify_collision(DrawObjFull *o) {
 
 /* Ends an interaction and holds its waiting motion, one for door type 0x18 and one for the others.
    File 1 only. */
-void finish_interaction_then_loop_ab9_pair(DrawObjFull *o) {
+void Char_EndInteractionAndWait(DrawObjFull *o) {
     u8 base;
 
     base = o->doorAction == 0x18 ? 0 : 5;
@@ -1036,7 +1036,7 @@ void finish_interaction_then_loop_ab9_pair(DrawObjFull *o) {
     }
 }
 
-/* Leaves the zone it was using, plays the second motion of finish_interaction_then_loop_ab9_pair's two sets and
+/* Leaves the zone it was using, plays the second motion of Char_EndInteractionAndWait's two sets and
    stands.
    Both games. */
 void clear_interaction_flags_play_ab9_pair(DrawObjFull *o) {
@@ -1210,7 +1210,7 @@ void func_005FABC0(DrawObjFull *o) {
    File 1 only. */
 /* match: Char_StartMotionRef is declared with the motion last, so the float arguments are evaluated before the table
    index. */
-void complete_interaction_and_wait_timed(DrawObjFull *o) {
+void Char_EndInteractionAndHold(DrawObjFull *o) {
     o->moveFlags |= 0x1F;
     if (Char_TakeMotionChange(o)) {
         o->motionKind = 0;
@@ -1407,7 +1407,7 @@ void Char_HoldAtGrid(DrawObjFull *o) {
 
 /* Plays motion D_006DC368 at a room grid object; when the object is gone o stands.
    File 1 only. */
-void Char_PlayMotionAtGrid(DrawObjFull *o) {
+void Char_PlayAtPushBox(DrawObjFull *o) {
     u8 slot;
 
     o->moveFlags |= 0xC;
@@ -1467,7 +1467,7 @@ void Char_PlayMotionAtGrid(DrawObjFull *o) {
 
 /* Plays the room grid object's sound and motion D_006DC370, sends request 4 about the object, then stands.
    Both games. */
-void Char_PushGridWithSound(DrawObjFull *o) {
+void Char_PushBoxWithSound(DrawObjFull *o) {
     u8 slot;
     s32 param;
 
@@ -1509,7 +1509,7 @@ void Char_PushGridWithSound(DrawObjFull *o) {
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
-        param = VER(Grid_GetParameter5, func_0068C420)(o->unkCB0);
+        param = VER(Grid_GetPushSound, Grid_GetPushSoundF2)(o->unkCB0);
         request_bank2_sound_unremapped(gRoomObjects[o->unkCB0].pos, 0x1C, (u8)param);
     case 1:
         o->act[2]++;
@@ -1542,7 +1542,7 @@ void Char_PushGridWithSound(DrawObjFull *o) {
 
 /* Sends request 4 about the room grid object o uses, plays motion D_006DC378, then stands.
    File 1 only. */
-void Char_SendGridRequest4AndPlay(DrawObjFull *o) {
+void Char_SendPushRequestAndStand(DrawObjFull *o) {
     o->moveFlags |= 0xD;
     o->noHitTimer = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -1596,7 +1596,7 @@ void Char_SendGridRequest4AndPlay(DrawObjFull *o) {
 /* Ends o's push of a room grid object: turns o square to the grid and holds motion D_006DC388; when the object is
    gone o stands.
    File 1 only. */
-void Char_EndGridPush(DrawObjFull *o) {
+void Char_EndPush(DrawObjFull *o) {
     u8 slot;
 
     o->moveFlags |= 0xD;

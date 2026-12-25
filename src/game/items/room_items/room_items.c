@@ -525,7 +525,7 @@ void ItemActor_RemakeRoom(void) {
     ItemSlot *e;
     u8 *o;
 
-    reset_pool_of_64_records();
+    ItemActor_ResetPool();
     for (i = 0, e = gRoomItems; i < 256; i++, e++) {
         if (e->active == 0) {
             continue;
@@ -583,7 +583,7 @@ void *ItemSlot_MakeActor(ItemSlot *e) {
         e->itemId == 0x3200
 #endif
     ) {
-        find_floor_with_local_scratch(o->pos, o->unk241, 0xFF);
+        Coll_GetFloorSubKind(o->pos, o->unk241, 0xFF);
     } else if ((u16)e->owner == 0) {
         o->flags |= 0x80000;
         col = ItemSlot_GetInfo(e->index)->unkC;
@@ -615,7 +615,7 @@ void *ItemSlot_MakeActor(ItemSlot *e) {
             o->unkE = (s16)(random_number(1) & 0x1F) + 0x3C;
             o->unk12 = 0;
         }
-        find_floor_with_local_scratch(o->pos, o->unk241, 0xFF);
+        Coll_GetFloorSubKind(o->pos, o->unk241, 0xFF);
     }
     return o;
 }

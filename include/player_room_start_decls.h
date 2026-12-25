@@ -15,7 +15,7 @@ void Char_LinkFace(Person *o);
 void Char_StepCollSphere(DrawObjFull *o);
 void Actor_QueueTagged(Actor *o);
 void Zone_CheckFloorSwitches(DrawObjFull *o);
-void Char_RemapStep(DrawObjFull *o);
+void Char_SwapWadingWalkF2(DrawObjFull *o);
 void Char_UpdateHeldItem(DrawObjFull *o);
 void Char_UpdateHeadLook(DrawObjFull *p, u8 mode);
 void Char_UpdateFace(DrawObjFull *o);

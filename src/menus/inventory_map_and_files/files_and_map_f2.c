@@ -95,7 +95,7 @@ void Enemy_RunActionAndRestorePos(Thing *t) {
     } else if (t->hp <= 0) {
         t->moveFlags |= 4;
     }
-    enqueue_work_pointer_with_tags2_7(t);
+    Enemy_AddToHittableList(t);
     *(Vec3 *)t->pos = *(Vec3 *)t->prevPos;
 }
 

@@ -122,7 +122,7 @@ void Char_StepRowOfBlows(DrawObjFull *o) {
         }
         if (o->unkBCA[3] == 2) {
             o->actionFlags |= 2;
-            evaluate_curve_matrix(D_003967EC[o->handItem].model, (CurveRef *)D_007327A0, ((SecondMotion *)o)->at);
+            Curve_SetOwnerMatrixF2(D_003967EC[o->handItem].model, (CurveRef *)D_007327A0, ((SecondMotion *)o)->at);
         }
         break;
     case 6:

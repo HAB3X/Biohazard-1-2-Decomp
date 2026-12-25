@@ -123,7 +123,7 @@ s32 Contact_SweepSegment(Hit *h, u8 *o,
 s32 Contact_SweepTrackedPoint(Hit *h, u8 *o, HitDef *d, s32 *k,
         s32 *done);
 s32 Contact_SweepSegmentWithMargin();
-s32 VER(query_owner_bound_angular_contact_volume_with_scene_length_clipping_candidate, func_005AD9E0)(
+s32 VER(Contact_SweepCone, func_005AD9E0)(
         Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
 void restore_packet_response_serial(Hit *h);
 void route_packed_sound_byte(u8 *o, u8 sound);
@@ -209,7 +209,7 @@ void Attacks_UpdateInProgress(void) {
             r = Contact_SweepSegmentWithMargin(h, o, d, &k, &done);
             break;
         case 4:
-            r = VER(query_owner_bound_angular_contact_volume_with_scene_length_clipping_candidate,
+            r = VER(Contact_SweepCone,
                     func_005AD9E0)(h, o, d, &k, &done);
             break;
         default:

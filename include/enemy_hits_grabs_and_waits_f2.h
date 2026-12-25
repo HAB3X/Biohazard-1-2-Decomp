@@ -75,7 +75,7 @@ void Enemy_EnterDamageStep();
 
 s32 Crow_TakeHitF2(ActorF2 *o);
 s32 Enemy49_TakeHit(ActorF2 *o);
-void Scissortail_ChooseAction(ActorF2 *o);
+void Scissortail_ChooseTargetActionF2(ActorF2 *o);
 void Scissortail_LeanWithFloor(ActorF2 *o);
 void Enemy35_StepGrab(ActorF2 *o);
 void Enemy32_StepWaitHidden(ActorF2 *o);

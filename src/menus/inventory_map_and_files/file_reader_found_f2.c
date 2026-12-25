@@ -7,7 +7,7 @@
 
 /* Opens the nth file that was found in the file reader, or the nth of all in a game that shows them all.
    File 2 only. */
-void FileReader_OpenFound(s32 n) {
+void FoundFile_OpenF2(s32 n) {
     s32 end;
     s32 i;
     s32 *file;

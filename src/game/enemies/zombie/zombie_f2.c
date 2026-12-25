@@ -23,7 +23,7 @@
 
 extern EnemySet gEnemySets[];
 extern f32 D_0071CD50[];
-extern void (*jtbl_006E4A10[])(Thing *);
+extern void (*gZombieMoveSteps[])(Thing *);
 
 s8 Actor_AdvanceMotionTracks(ActorD *a, f32 speed);
 void Actor_SetTrackRestartMarks(ActorD *a);
@@ -49,7 +49,7 @@ void Enemy_SendChangedMessage(ActorD *a, s32 action);
 void Enemy_SetFullColour();
 s32 Geom_HeadingTo(const f32 *a, const f32 *b);
 void Enemy_ClearHiddenStep(ActorD *a, u8 x, u8 y);
-s32 probe_rotated_offset_against_grid(ActorD *a, f32 *off, s16 ang, f32 *hit, f32 *normal);
+s32 Coll_DoorLockAhead(ActorD *a, f32 *off, s16 ang, f32 *hit, f32 *normal);
 void move_actor_by_rotated_offset(Actor *a, f32 range, f32 *target, f32 *offset);
 void Enemy45_SetStepTimers(ActorD *a);
 s32 Enemy_IsRunByThisMachine();
@@ -826,7 +826,7 @@ s32 Enemy45_IsStrongerHit(ActorD *a) {
 
 /* Whether it is dead and byte 0x44 of its enemy set is 1.
    File 2 only. */
-s32 Zombie_IsDeadAndFlagged(ActorF2 *a) {
+s32 Zombie_IsDeadToRespawnF2(ActorF2 *a) {
     if (a->hp > 0) {
         return 0;
     }
@@ -932,7 +932,7 @@ s32 try_probe_turn_to_target(ActorD *a) {
             probe[0] = 0.0f;
             probe[1] = 110.0f;
             probe[2] = 120.0f;
-            if (probe_rotated_offset_against_grid(a, probe, Geom_HeadingTo(a->pos, t->pos),
+            if (Coll_DoorLockAhead(a, probe, Geom_HeadingTo(a->pos, t->pos),
                                                                               hit, normal) == 2) {
                 a->unk9A = Geom_HeadingTo(normal, (f32 *)&origin);
                 Enemy45_SetStep(a, 1, 6);
@@ -963,7 +963,7 @@ void func_005EA0C0(Thing *t) {
 /* Action 1 of kind 7: runs the function of its current step and sets byte 0xBA5.
    File 2 only. */
 void Zombie_MoveKind7(Thing *t) {
-    jtbl_006E4A10[t->act[1]](t);
+    gZombieMoveSteps[t->act[1]](t);
     t->noFloor = 1;
 }
 

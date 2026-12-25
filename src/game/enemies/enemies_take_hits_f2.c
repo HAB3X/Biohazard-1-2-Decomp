@@ -157,7 +157,7 @@ s32 Enemy45_TakeHit(ActorF2 *o) {
         Enemy45_StartHurt(o);
     }
     if (result == 1) {
-        u8 step = Zombie_IsDeadAndFlagged(o) != 0 ? 4 : 5;
+        u8 step = Zombie_IsDeadToRespawnF2(o) != 0 ? 4 : 5;
 
         Enemy_StartReactionTimerAtStep(o, step);
         if (o->unk4 == 1 && o->unkBC4 != 0) {

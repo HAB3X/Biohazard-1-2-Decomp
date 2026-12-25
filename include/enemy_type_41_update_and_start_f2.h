@@ -59,7 +59,7 @@ void Actor_MoveByMotionStep();
 void Char_RotatedDisplacement();
 void *memset();
 void Enemy41_TurnHeadToTargetB();
-void enqueue_work_pointer_with_tags2_7();
+void Enemy_AddToHittableList();
 void Npc_ApplyBoneAngles2();
 void Enemy_SendChangedMessage();
 void func_00701F10(Thing *, s32, u8, f32, f32);

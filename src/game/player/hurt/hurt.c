@@ -69,7 +69,7 @@ void Actor_StartDead(DrawObjFull *o) {
 
 /* Clears the character's status (Char_Recover 3) and puts it back in action 1, step 0 with motion 0x2050.
    File 1 only. */
-void Char_RestoreBaseMotion(DrawObjFull *o) {
+void Char_HealAndStand(DrawObjFull *o) {
     o->noHitTimer = 0xFF;
     Char_Recover(o, 3);
     o->motionKind = 0;
@@ -155,7 +155,7 @@ void Char_StepGetUp(DrawObjFull *o) {
 /* Jumps up (8 a frame, falling by 3 a frame each frame; both halved at the full frame rate), drops to 40 above the
    floor, plays the landing motion 0x1042 with its dust effect and knocks the character down.
    File 2 clears the track banks instead of starting them after the motion, and knocks it down with its own routine
-   (Char_FallByHitSide, with 0).
+   (Char_KnockDownF2, with 0).
    Both games. */
 void Char_StepFallAndKnockDown(DrawObjFull *o) {
     f32 jump;
@@ -220,7 +220,7 @@ void Char_StepFallAndKnockDown(DrawObjFull *o) {
     case 6:
     case 0xFF:
 #ifdef VERSION_F2
-        Char_FallByHitSide(o, 0); /* File 2 knocks it down with its own routine */
+        Char_KnockDownF2(o, 0); /* File 2 knocks it down with its own routine */
 #else
         Char_KnockDown(o);
 #endif
@@ -353,7 +353,7 @@ void Char_StepSideDrop(DrawObjFull *o) {
             o->rot[1] = t->rot[1] + 0x8000;
         }
         request_random_actor_sound_variant(o);
-        Effect_SpawnHitContact(o);
+        Effect_HitOnRandomBodyPart(o);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
@@ -389,7 +389,7 @@ void Char_StepSideDrop(DrawObjFull *o) {
 }
 
 /* Turns to face the actor in contact, plays the shove reaction for its side, then knocks the character down. File 2
-   also sets move flag 0x10, and knocks it down with its own routine (Char_FallByHitSide, with 1). File 2 has three
+   also sets move flag 0x10, and knocks it down with its own routine (Char_KnockDownF2, with 1). File 2 has three
    copies of this step; this is the first (0x005A0250).
    Both games. */
 void Char_StepShoved(DrawObjFull *o) {
@@ -435,7 +435,7 @@ void Char_StepShoved(DrawObjFull *o) {
         }
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D6E90 + idx * 8);
         request_random_actor_sound_variant(o);
-        Effect_SpawnHitContact(o);
+        Effect_HitOnRandomBodyPart(o);
         o->act[3] = side;
         break;
     case 1:
@@ -452,7 +452,7 @@ void Char_StepShoved(DrawObjFull *o) {
             flmatRotY33((f32 *)((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->local, D_00239CDC);
         }
 #ifdef VERSION_F2
-        Char_FallByHitSide(o, 1);
+        Char_KnockDownF2(o, 1);
 #else
         Char_KnockDown(o);
 #endif
@@ -463,7 +463,7 @@ void Char_StepShoved(DrawObjFull *o) {
 #ifdef VERSION_F2
 /* Char_StepShoved with the side picked at random and its own table of motions (D_007190E0).
    File 2 only. */
-void func_005A1EA0(DrawObjFull *o) {
+void Char_StepShovedRandomSide(DrawObjFull *o) {
     s16 side;
     s16 yaw;
     u8 *t;
@@ -506,7 +506,7 @@ void func_005A1EA0(DrawObjFull *o) {
         }
         Char_StartMotionRef(o, 0.0f, 10.0f, D_007190E0 + idx * 8);
         request_random_actor_sound_variant(o);
-        Effect_SpawnHitContact(o);
+        Effect_HitOnRandomBodyPart(o);
         o->act[3] = side;
         break;
     case 1:
@@ -522,7 +522,7 @@ void func_005A1EA0(DrawObjFull *o) {
             o->rot[1] -= 0x4000;
             flmatRotY33(((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->local[0], D_00239CDC);
         }
-        Char_FallByHitSide(o, 1);
+        Char_KnockDownF2(o, 1);
         break;
     }
 }
@@ -531,7 +531,7 @@ void func_005A1EA0(DrawObjFull *o) {
 /* File 2 sets move flag 0x10 too, keeps its fields 0x18 later (two fewer at 0x544) and knocks down with its own
    routine.
    Both games. */
-void Actor_StepKnockdownByHitter(DrawObjFull *o) {
+void Char_StepKnockedDownByHitter(DrawObjFull *o) {
     u8 *p;
     s16 d;
     s16 idx;
@@ -571,7 +571,7 @@ void Actor_StepKnockdownByHitter(DrawObjFull *o) {
             }
             Char_StartMotionRef(o, 0.0f, 10.0f, D_006D6ED0 + idx * 8);
             request_random_actor_sound_variant(o);
-            Effect_SpawnHitContact(o);
+            Effect_HitOnRandomBodyPart(o);
         }
         break;
     case 1:
@@ -588,7 +588,7 @@ void Actor_StepKnockdownByHitter(DrawObjFull *o) {
             o->rot[1] += 0x4000;
             flmatRotY33((f32 *)(FIELD(o->model, u32, 0x824) + 0x40), D_00239DD8);
         }
-        VER(Char_KnockDown(o), Char_FallByHitSide(o, 1));
+        VER(Char_KnockDown(o), Char_KnockDownF2(o, 1));
         break;
     }
 }

@@ -157,7 +157,7 @@ s32 Enemy49_TakeHit(ActorF2 *o) {
 
 /* Chooses its next action by how far its target is, whether that one stands ahead of it, and whether it is on the wall.
    File 2 only. */
-void Scissortail_ChooseAction(ActorF2 *o) {
+void Scissortail_ChooseTargetActionF2(ActorF2 *o) {
     Vec3 ahead = D_006DE720;
     ActorF2 *who = o->target;
     s16 off;

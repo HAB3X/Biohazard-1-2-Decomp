@@ -411,7 +411,7 @@ void Zombie_ChaseAroundStart(Thing *t) {
     }
     col = (t->timer1 >> 8) & 7;
     row = t->unkBA7;
-    t->timer0 = D_006E5230[col + row * 8];
+    t->timer0 = gZombieChaseMotions[col + row * 8];
     t->timer1 = (u8)t->timer1;
 }
 
@@ -966,7 +966,7 @@ static s32 Zombie_IsInHitStep(Thing *t) {
 
 /* Tells whether the actor is out of health and its enemy set's byte 0x44 is 1.
    File 2 only. */
-s32 Zombie_IsDeadAndFlaggedB(Thing *t) {
+s32 Zombie_IsDeadToRespawnB(Thing *t) {
     if (t->hp > 0) {
         return 0;
     }

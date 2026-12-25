@@ -83,7 +83,7 @@ Npc *Npc_NewFromModel(u16 model);
 s32 Npc_PlaceFromScenario(void);
 void Zone_CheckFloorSwitches(Npc *n);
 void Char_UpdateHeldItem(Npc *n);
-void Char_RemapStep(Npc *n);
+void Char_SwapWadingWalkF2(Npc *n);
 void Char_UpdateFace(Npc *n);
 void Char_LinkFace(Person *n);
 void Zone_Trigger(f32 r, f32 *pos, void *o, s32 a);
@@ -505,7 +505,7 @@ void Actors_UpdateInOurRoom(void) {
         if (n->status & 0x80000000) {
             Char_UpdateHeldItem(n);
         }
-        Char_RemapStep(n);
+        Char_SwapWadingWalkF2(n);
         Char_UpdateFace(n);
         n = n->next;
     }

@@ -39,7 +39,7 @@ s32 get_first_room_owner(s32 room);
 s32 Switch_GetStatus(s32 id);
 s32 Enemy_IsInView();
 s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
-s8 notice_if_run_by_this_machine(Thing *t, void *p, s32 a, s32 b, f32 c);
+s8 Enemy_NoticesIfRunHere(Thing *t, void *p, s32 a, s32 b, f32 c);
 s32 Enemy_ApplyHitDamage();
 s32 Enemy_HasTouchedCharacter();
 void *Enemy_FindAttacker();

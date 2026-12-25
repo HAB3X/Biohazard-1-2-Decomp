@@ -281,7 +281,7 @@ void Caterpillar_CrawlAfterTarget(ActorF2 *o) {
         if (gCaterpillarGoalDistance <= 50.0f) {
             o->unkCB6 = o->unkCB7;
             o->unkCB7 =
-                resolve_actor_route_goal(o, o->targetIndex, o->unkC60, ((ActorF2 *)gCaterpillarTarget)->pos, o->pos);
+                Nav_NextPointInSight(o, o->targetIndex, o->unkC60, ((ActorF2 *)gCaterpillarTarget)->pos, o->pos);
             o->timer1 = 600 / gFrameStep;
         }
         o->unkD84 = 1;
@@ -300,7 +300,7 @@ void Caterpillar_CrawlAfterTarget(ActorF2 *o) {
         if (far <= 50.0f) {
             o->unkCB6 = o->unkCB7;
             o->unkCB7 =
-                resolve_actor_route_goal(o, o->targetIndex, o->unkC60, ((ActorF2 *)gCaterpillarTarget)->pos, o->pos);
+                Nav_NextPointInSight(o, o->targetIndex, o->unkC60, ((ActorF2 *)gCaterpillarTarget)->pos, o->pos);
             o->timer1 = 600 / gFrameStep;
         }
         o->unkC60[0] = ((ActorF2 *)gCaterpillarTarget)->pos[0];

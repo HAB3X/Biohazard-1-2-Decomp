@@ -13,6 +13,6 @@ s32 disabled_feature_query_zero();
 s32 FlagBank_Test(u32 n);
 void decode_message_text_range();
 
-void FileReader_OpenFound(s32 n);
+void FoundFile_OpenF2(s32 n);
 
 #endif

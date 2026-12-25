@@ -35,12 +35,12 @@ EnemyStep D_0071CEB0[12] = {
 
 /* Attacking. */
 ActorDStep jtbl_0071CEE0[6] = {
-    AlphaHunter_AttackStep0F2,
-    AlphaHunter_AttackStep1,
-    AlphaHunter_AttackStep2F2,
-    AlphaHunter_AttackStep3,
+    AlphaHunter_AttackWeakTargetF2,
+    AlphaHunter_MidRangeAttack,
+    AlphaHunter_TrackingAttackF2,
+    AlphaHunter_AttackUnarmedTarget,
     (ActorDStep)AlphaHunter_TurnAndPounce,
-    AlphaHunter_AttackStep5,
+    AlphaHunter_CloseAttack,
 };
 
 /* After a hit. */

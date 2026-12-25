@@ -330,7 +330,7 @@ void request_spatial_actor_sound_bank12(Thing *t, s32 se, s32 unused);
 void forward_actor_6f18a0_one(Thing *t);
 s32 Enemy_IsSetInOtherRoom(Thing *t);
 
-/* The Thanatos's update, once a frame. A Thanatos with a def entry runs func_006CFD10 instead. Otherwise it saves
+/* The Thanatos's update, once a frame. A Thanatos with a def entry runs Thanatos_UpdateScripted instead. Otherwise it saves
    where it was, clears the frame's flags and motion move, measures how far its target is, watches for the players
    (not in actions 3, 4 and 10), answers a pending hit (not in actions 0 and 4) and runs the function of its action
    (D_00707AB0). Then it moves by its motion (by its motion's step when D_0023BFE0 is set), roars every 30 frames
@@ -339,7 +339,7 @@ s32 Enemy_IsSetInOtherRoom(Thing *t);
 /* match: the action tests are switches, with the cases in the original's compare order. */
 void Thanatos_Update(Thing *t) {
     if (t->def != 0) {
-        func_006CFD10(t);
+        Thanatos_UpdateScripted(t);
         return;
     }
     gThanatosTarget = t->target;
@@ -406,7 +406,7 @@ void Thanatos_Update(Thing *t) {
         }
     }
     Thanatos_TurnHeadToTarget(t, 0);
-    enqueue_work_pointer_with_tags2_7(t);
+    Enemy_AddToHittableList(t);
     forward_actor_6f18a0_one(t);
     if (t->act[0] != THANATOS_ACT_SET_UP && t->act[0] != THANATOS_ACT_HIDDEN && Enemy_IsSetInOtherRoom(t)) {
         Thanatos_Hide(t);

@@ -71,7 +71,7 @@ void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 void Geom_PitchAndHeadingTo(s16 *ang, const f32 *from, const f32 *to);
 void Char_StartMotionOnTrack(DrawObjFull *o, s32 motion, s32 layer, s32 d, f32 start);
 void Actor_BlendTracks(DrawObjFull *o, u16 layer, f32 w, f32 inv);
-s32 Enemy_TakeCandidateTarget(Thing *t);
+s32 Enemy_TakeTouchedAsTarget(Thing *t);
 void Quat_FromDirections(const f32 *a, const f32 *b, f32 *q);
 void flQuatCnv(const f32 *lpquat, void *lpmat);
 void flmatMul33_2(void *lpsrc1andres, const void *lpsrc2);
@@ -97,9 +97,9 @@ u8 RegisLicker_TakeHit(Thing *t);
 void RegisLicker_AimTongueSlash(Thing *t);
 
 #ifdef VERSION_F1
-void RegisLicker_TongueSnare(Thing *t);
-void RegisLicker_PullHeldVictim(Thing *t);
-void RegisLicker_PullHeldVictim(Thing *t);
+void RegisLicker_TongueSnareF2(Thing *t);
+void RegisLicker_PullHeldVictimF2(Thing *t);
+void RegisLicker_PullHeldVictimF2(Thing *t);
 void RegisLicker_TripleSlash(Thing *t);
 s32 RegisLicker_TryCloseSnare(Thing *t);
 #endif

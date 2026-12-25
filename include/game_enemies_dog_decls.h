@@ -9,7 +9,7 @@
 #include "game_enemies_dog_file_types.h"
 #include "thing.h"
 
-extern DogScaleRow D_006DA9A0;
+extern DogScaleRow gDogDropInReach;
 extern void (*D_006DA8C0[])(Thing *t); /* the steps of action 1 */
 extern void (*jtbl_006DA910[])(Thing *t);
 extern void (*jtbl_006DA930[])(Thing *t);
@@ -23,7 +23,7 @@ extern void (*jtbl_0071C5D0[])(ActorD *a);
 extern void (*jtbl_0071C5F0[])(ActorD *a);
 extern void (*jtbl_0071C610[])(ActorD *a);
 void Dog_PickIdleStepF2();
-extern void (*D_006DA8A0[])(Thing *t); /* its actions */
+extern void (*gDogActions[])(Thing *t); /* its actions */
 extern void (*D_0071C590[])(Thing *t); /* the steps of action 1 */
 
 s32 Enemy16_TakeHit();

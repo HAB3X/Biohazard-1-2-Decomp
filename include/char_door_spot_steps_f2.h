@@ -18,8 +18,8 @@ void Char_StartMotion(DrawObjFull *, s16, f32, f32);
 void Actor_SetTrackRestartMarks();
 s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
 
-void Char_StepThroughSlidingDoor(DrawObjFull *o);
+void Char_GoToDoorAndStartModelF2(DrawObjFull *o);
 void Char_StepTurnRoundAtDoor(DrawObjFull *o);
-void Char_StepTurnAsideAtDoor(DrawObjFull *o);
+void Char_PlayQuarterTurnAtSpotF2(DrawObjFull *o);
 
 #endif

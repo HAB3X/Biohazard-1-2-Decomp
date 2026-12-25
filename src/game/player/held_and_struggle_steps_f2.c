@@ -85,7 +85,7 @@ void Char_StepThrownDown(DrawObjFull *o) {
 
 /* Runs action 5, being held: the step for what holds the character. Handing a motion over ends it.
    File 2 only. */
-void Char_RunHeldAction(DrawObjFull *o) {
+void Struggle_RunStepF2(DrawObjFull *o) {
     if (Char_TakeMotionChange(o) != 0) {
         o->flags |= 4;
         return;
@@ -102,10 +102,10 @@ void Char_RunHeldAction(DrawObjFull *o) {
         func_00568080(o);
         break;
     case 1:
-        service_action_five_secondary_one_two_metric_and_extended_recovery_states(o);
+        Struggle_StepGrab1And2(o);
         break;
     case 2:
-        service_action_five_secondary_one_two_metric_and_extended_recovery_states(o);
+        Struggle_StepGrab1And2(o);
         break;
     case 3:
         func_00567830(o);
@@ -333,7 +333,7 @@ s32 Char_AnswerHitByMotion(DrawObjFull *o) {
 
 /* Motion kind 0x33: waits at a door for up to a minute, then goes on to the step that leaves it.
    File 2 only. */
-void Char_StepWaitThenLeaveDoor(DrawObjFull *o) {
+void Char_EndInteractionAndHoldF2(DrawObjFull *o) {
     u16 row;
 
     o->moveFlags |= 0x1F;
@@ -412,7 +412,7 @@ void Char_StepPlayAtSpot(DrawObjFull *o) {
         ((ActorF2 *)o)->unkBC0 = 1.0f;
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, ((ActorF2 *)o)->unkBB2 == 2 ? -16.0f : -8.0f, D_24A380);
-        set_resource_instance_high_flag(o->handItem, 0);
+        ItemSlot_SetModelShown(o->handItem, 0);
         break;
     case 2:
         if ((s8)Actor_AdvanceMotionTracks((ActorF2 *)o, ((ActorF2 *)o)->unkBC0) > 0) {
@@ -420,7 +420,7 @@ void Char_StepPlayAtSpot(DrawObjFull *o) {
         }
         break;
     case 3:
-        set_resource_instance_high_flag(o->handItem, 1);
+        ItemSlot_SetModelShown(o->handItem, 1);
         stand_again(o, 20.0f);
         break;
     }
@@ -429,7 +429,7 @@ void Char_StepPlayAtSpot(DrawObjFull *o) {
 /* Step 0x4A's check of a player: what it may go on to, from nothing at all to a walk or a turn. Returns 1 for a new
    step.
    File 2 only. */
-s32 Char_CheckLyingStep(DrawObjFull *o) {
+s32 Char_PrioritizeControlsF2(DrawObjFull *o) {
     if (o->type != ACTOR_TYPE_PLAYER) {
         return 0;
     }

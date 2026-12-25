@@ -131,7 +131,7 @@ s32 Thanatos_TakeHitB(ActorF2 *o) {
 /* Is thrown away from its attacker at 10 units a frame, falling, then lies down where it lands.
    File 2 only. */
 /* match: Enemy_GetBearingToPlayer has no prototype here: the original takes its result as a full int. */
-void Dog_StepThrownBack(ActorF2 *o) {
+void Dog_StepBallisticRecoilF2(ActorF2 *o) {
     Vec3 way;
     f32 len;
     f32 h;

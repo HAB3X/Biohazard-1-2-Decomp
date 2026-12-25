@@ -39,7 +39,7 @@ void start_motion_on_all_tracks_set_two(DrawObjFull *o, s32 motion, f32 start, f
 void Sound_StartFromBank();
 u8 *Epp_LookUpRespawnPoint();
 void Crow_SetMotion(Thing *t, s32 motion, f32 start);
-void Crow_SetMotionCopyF2(Thing *t, s32 motion, f32 start);
+void Enemy_SetMotion(Thing *t, s32 motion, f32 start);
 void Crow_StartActionF2();
 void Enemy_EnterActionStep();
 void func_00548D70();

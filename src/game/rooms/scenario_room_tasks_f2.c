@@ -56,12 +56,12 @@ s32 advance_enemy_set_route(EnemySet *rec, EnemySetRouteWork *place, ROUTE_TARGE
     }
     place->endPoint = Enemy_PickRoutePoint(pos, to, from);
     if (place->endPoint >= 0) {
-        place->nearestPoint = find_nearest_route_point_index_for_neighbor_filters_candidate(pos, to, a, from);
-        place->endPoint = sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(
+        place->nearestPoint = Route_FindNearestPoint(pos, to, a, from);
+        place->endPoint = Route_PickPointNearby(
             pos, to, a, from, (s8)place->nearestPoint);
     }
-    seed_record_route_work_timer(rec, place);
-    Npc_SendRouteArrivePacket(rec, (u8)to, edge, random_number(1) & 7);
+    EnemySet_StartRouteWait(rec, place);
+    EnemySet_ArriveInRoomAndTell(rec, (u8)to, edge, random_number(1) & 7);
     EnemySet_SetByte40AndSend(rec, rec->routeNode);
     return 1;
 }

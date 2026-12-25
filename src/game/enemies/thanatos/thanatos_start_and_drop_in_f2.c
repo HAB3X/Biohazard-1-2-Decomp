@@ -8,7 +8,7 @@
 
 /* Starts him as his set says: in the room, waiting to drop in, to come in, or hidden.
    File 2 only. */
-void Thanatos_StartF2(ActorF2 *o) {
+void Thanatos_Init(ActorF2 *o) {
     ThanatosWork *w = (ThanatosWork *)o;
 
     o->enemyFlags &= ~0x20;
@@ -104,7 +104,7 @@ void Thanatos_StartF2(ActorF2 *o) {
 
 /* Waits, leaps down into the room, lands and begins to choose what to do; the door's flag is set as he comes.
    File 2 only. */
-void Thanatos_StepDropIn(ActorF2 *o) {
+void Thanatos_LeapIntoRoom(ActorF2 *o) {
     ThanatosWork *w = (ThanatosWork *)o;
     Mat44 turn;
     Vec3 out;

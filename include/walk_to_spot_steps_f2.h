@@ -17,9 +17,9 @@ s32 is_session_submode_1_or_2();
 s32 pickup_confirmation_ui_service();
 
 void Char_WalkToSpotThenSlideWithMotion(DrawObjFull *o);
-void Char_WalkToSpotAndWaitThere(DrawObjFull *o);
-void Char_WalkToSpotThenPart(DrawObjFull *o);
-void Char_WalkToDoorThenWait(DrawObjFull *o);
-void Char_StepSearchSpot(DrawObjFull *o);
+void align_action30_offset_goal_wait_with_timeout_then_play_two_stage_exit_motion(DrawObjFull *o);
+void Char_SlideIntoSpotThenEndAction(DrawObjFull *o);
+void Char_WalkToSpotThenPlayDoorEntry(DrawObjFull *o);
+void Char_AlignAndHoldForPickUpConfirm(DrawObjFull *o);
 
 #endif

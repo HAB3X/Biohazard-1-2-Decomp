@@ -9,10 +9,10 @@ s32 Char_DropHeldItems(DrawObjFull *o, s32 a);
 void Char_SendUpdate(DrawObjFull *o, u8 kind);
 void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
 void request_random_actor_sound_variant(DrawObjFull *o);
-void Effect_SpawnHitContact();
+void Effect_HitOnRandomBodyPart();
 extern u8 D_006D6E90[];
 #ifdef VERSION_F2
-extern u8 D_007190E0[]; /* func_005A1EA0's motions, as D_006D6E90 is Char_StepShoved's */
+extern u8 D_007190E0[]; /* Char_StepShovedRandomSide's motions, as D_006D6E90 is Char_StepShoved's */
 #endif
 s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
 s32 Motion_PassesFrame(DrawObjFull *o, u8 layer, f32 frame, f32 speed);

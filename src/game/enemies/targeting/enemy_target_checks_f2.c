@@ -140,7 +140,7 @@ s32 Enemy18_ClaimTargetSide(ActorF2 *o) {
     if (who->type != ACTOR_TYPE_PLAYER) {
         return 0;
     }
-    if (test_actor_target_floor_bit_clear(o) == 0) {
+    if (Enemy_BothOnUnmarkedFloor(o) == 0) {
         return 0;
     }
     if ((u8)Char_CannotBeDisturbed(who) != 0) {

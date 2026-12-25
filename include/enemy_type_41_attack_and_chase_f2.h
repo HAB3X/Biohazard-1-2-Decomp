@@ -51,7 +51,7 @@ s32 Enemy_PickTarget();
 void Actor_ClearTrackRestartMarks();
 s8 Actor_AdvanceMotionTracks(DrawObjFull *, f32);
 s32 Player_OwnsActorRoom();
-s8 notice_if_run_by_this_machine(Thing *, void *, s32, s32, f32);
+s8 Enemy_NoticesIfRunHere(Thing *, void *, s32, s32, f32);
 void Enemy_ResetShapesAndDecide();
 s8 func_00708A50();
 s8 Nav_NextPoint(f32 *out, f32 *a, f32 *b);
@@ -76,7 +76,7 @@ void Actor_MoveByMotionStep();
 void Char_RotatedDisplacement();
 void *memset();
 void Enemy41_TurnHeadToTarget();
-void enqueue_work_pointer_with_tags2_7();
+void Enemy_AddToHittableList();
 void Npc_ApplyBoneAngles();
 void Enemy_SendChangedMessage();
 

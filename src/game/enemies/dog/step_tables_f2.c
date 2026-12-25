@@ -3,7 +3,7 @@
 #include "dog_steps.h"
 
 /* Actions. */
-EnemyStep D_006DA8A0[6] = {
+EnemyStep gDogActions[6] = {
     Dog_StartF2,
     Dog_RunMoveActionF2,
     Dog_RunAttackActionF2,
@@ -15,9 +15,9 @@ EnemyStep D_006DA8A0[6] = {
 /* Movement. */
 EnemyStep D_0071C590[9] = {
     Dog_SearchIdleStepF2,
-    Dog_StepWalkRoute,
-    Dog_MoveStep3,
-    Dog_StepChase,
+    Dog_RoamStepF2,
+    Dog_ReactToTargetStep,
+    Dog_ChaseStepF2,
     Dog_StepRunToTarget,
     Dog_MoveStep6,
     Dog_IdleWaitStepF2,
@@ -31,12 +31,12 @@ ActorDStep jtbl_0071C5D0[5] = {
     Dog_TurnBackToAttackerStepF2,
     (ActorDStep)Dog_RecoilStepF2,
     (ActorDStep)Dog_FallDownStepF2,
-    Dog_StepThrownBack,
+    Dog_StepBallisticRecoilF2,
 };
 
 /* Down. */
 ActorDStep jtbl_0071C5F0[6] = {
-    Dog_PlayHurtMotionF2, Dog_LieDownAndTwitch,          Dog_GetUpStepF2,
+    Dog_PlayHurtMotionF2, Dog_LieDownAndTwitchF2,          Dog_GetUpStepF2,
     Dog_PlayFallMotion,   (ActorDStep)Dog_LieDownStepF2, Dog_FadeAwayStepF2,
 };
 
@@ -45,6 +45,6 @@ ActorDStep jtbl_0071C610[5] = {
     Dog_WaitForSignalStepF2,
     (ActorDStep)Dog_WakeUpStep,
     (ActorDStep)Dog_WaitOutDelayStep,
-    Dog_StepJumpBackIn,
+    Dog_DropInStepF2,
     Dog_HiddenReturnStepF2,
 };

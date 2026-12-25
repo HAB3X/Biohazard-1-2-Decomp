@@ -57,7 +57,7 @@ void Enemy_StartDiveAtTarget(ActorF2 *o) {
         if ((o->rot[0] = angle[0]) < 0) {
             o->rot[0] = 0x10000 - o->rot[0];
         }
-        Crow_SetMotionCopyF2((Thing *)o, 0xB, 0.0f);
+        Enemy_SetMotion((Thing *)o, 0xB, 0.0f);
         Actor_SetTrackRestartMarks(o);
         o->contactFlags &= 0xFE;
         switch (o->act[1]) {

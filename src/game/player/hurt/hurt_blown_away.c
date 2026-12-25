@@ -55,7 +55,7 @@ void Char_StepStruck(DrawObjFull *o) {
             request_class0_actor_sound(o, random_number(1) % 2 + 8);
         } else {
             request_random_actor_sound_variant(o);
-            Effect_SpawnHitContact(o);
+            Effect_HitOnRandomBodyPart(o);
         }
         switch (o->hitterType) {
         case 9:
@@ -260,7 +260,7 @@ void Char_StepBlownAway(DrawObjFull *o) {
         Char_SaveStart(o);
         o->hitStrength = 2;
         request_random_actor_sound_variant(o);
-        Effect_SpawnHitContact(o);
+        Effect_HitOnRandomBodyPart(o);
         switch (o->hitterType) {
         case 9:
 #ifdef VERSION_F2
@@ -382,7 +382,7 @@ void Char_StepBlownAway(DrawObjFull *o) {
         break;
     case 5:
 #ifdef VERSION_F2
-        Char_FallByHitSide(o, 0);
+        Char_KnockDownF2(o, 0);
 #else
         Char_KnockDown(o);
 #endif

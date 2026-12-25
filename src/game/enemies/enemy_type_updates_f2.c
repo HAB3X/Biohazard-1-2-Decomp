@@ -114,7 +114,7 @@ void Enemy48_Update(ActorF2 *o) {
     if (o->unkC9E == 0) {
         Char_RotatedDisplacement(o);
     }
-    enqueue_work_pointer_with_tags2_7(o);
+    Enemy_AddToHittableList(o);
     Enemy_SendChangedMessage(o, (s8)o->unkC54);
 }
 
@@ -463,7 +463,7 @@ void Enemy_CheckDiveEnd(ActorF2 *o) {
         Actor_ProbeForward((DrawObjFull *)o, normal, hit, 0, 70.0f) ||
         (o->floorKind != FLOOR_KIND_NONE && !(25.0f + o->floorY < o->pos[1]))) {
         Actor_BeginSlide(o);
-        Crow_SetMotionCopyF2((Thing *)o, 0xD, 0.0f);
+        Enemy_SetMotion((Thing *)o, 0xD, 0.0f);
         Actor_SetTrackRestartMarks(o);
     }
 }
@@ -471,7 +471,7 @@ void Enemy_CheckDiveEnd(ActorF2 *o) {
 /* Comes back after it died: hidden until its time is up, then it stands at the room's respawn point and starts action
    5, step 1. With no point left it stays away (0xFF).
    File 2 only. */
-void TentacleTip_StepComeBack(ActorF2 *o) {
+void TentacleTip_RespawnF2(ActorF2 *o) {
     RespawnPoint *at;
 
     o->moveFlags |= 1;

@@ -19,7 +19,7 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind);
 void Enemy_ChangeShape(ActorF2 *o, u8 shape);
 extern NpcRecord gNpcRecords[];
 extern ActorFlagsF2 *gNpcList;
-void Enemy_PickStepFromTable(ActorF2 *a);
+void Thanatos_PickAttackSecondCopy(ActorF2 *a);
 void func_0070DE40(ActorF2 *a, u8 x, u8 y);
 s32 Enemy44_HurtSecondPart();
 void Enemy_PickRoutePoint(void *out, s32 node, s32 scen);

@@ -74,7 +74,7 @@ extern s8 D_4912C8[];
 s32 sprintf(char *out, const char *fmt, ...);
 void Frame_RunSystemFrames(s32);
 
-void Msg_LoadCharacterPictures(ActorF2 *o, u16 a, u16 b, u16 key);
+void Char_LoadFaceMotion(ActorF2 *o, u16 a, u16 b, u16 key);
 void LoadingText_Show(u8 id, u8 sub, s32 unused, s32 how);
 
 #endif

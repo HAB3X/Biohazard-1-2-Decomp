@@ -125,8 +125,8 @@ void Player_BecomeZombie(DrawObjFull *o) {
         }
         if (is_locally_controlled_actor(o) == 1) {
             announce_own_player_left_room(o->kind);
-            send_local_player_actor_full_or_auxiliary_state_event_candidate(o, 1);
-            send_local_player_actor_full_or_auxiliary_state_event_candidate(o, 7);
+            Char_SendOwnUpdate(o, 1);
+            Char_SendOwnUpdate(o, 7);
         }
     }
 }

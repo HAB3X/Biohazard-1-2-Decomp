@@ -119,7 +119,7 @@ void Actor_StepFall(DrawObjFull *o) {
         o->moveFlags &= ~2;
         break;
     case 23:
-        Char_FallByHitSide(o, 0);
+        Char_KnockDownF2(o, 0);
         o->moveFlags &= ~2;
         break;
     case 30:
@@ -196,7 +196,7 @@ void Char_DieFromBlowAhead(DrawObjFull *o) {
         }
         Char_StartMotionRef(o, 0.0f, 10.0f, &D_00718FF0[row]);
         request_random_actor_sound_variant(o);
-        Effect_SpawnHitContact(o);
+        Effect_HitOnRandomBodyPart(o);
         break;
     }
     case 1:
@@ -210,7 +210,7 @@ void Char_DieFromBlowAhead(DrawObjFull *o) {
         o->noHitTimer = 0xFF;
         Char_StartMotionRef(o, 0.0f, 10.0f, &D_00718FF0[(u8)o->motionGroup * 3]);
         request_random_actor_sound_variant(o);
-        Effect_SpawnHitContact(o);
+        Effect_HitOnRandomBodyPart(o);
         break;
     case 3:
         o->moveFlags |= 0x10;

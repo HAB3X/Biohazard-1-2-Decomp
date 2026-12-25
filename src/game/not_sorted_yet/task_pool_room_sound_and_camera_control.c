@@ -246,11 +246,11 @@ extern Actor40 *D_00386750[0x40];
 extern s16 D_0023BD98;
 extern s32 D_0023BD9C;
 extern s32 D_0023BDA0;
-extern SndDef gHitDefsMain[];
+extern SndDef gSoundDefsMain[];
 extern SndBank D_006EBFA0[];
-extern SndDef gHitDefsSecond[];
+extern SndDef gSoundDefsSecond[];
 extern SndBank D_006E2090[];
-extern SndDef gHitDefsThird[];
+extern SndDef gSoundDefsThird[];
 extern SndBank D_006D6120[];
 extern ActorC4 D_003B2290[0x80];
 extern ActorC4 *D_00386410[0x80];
@@ -790,17 +790,17 @@ void Sound_StartFromBank(SndOwner *owner, s32 id, u8 table) {
         s->owner = owner;
         switch (table) {
         case 0:
-            d = &gHitDefsMain[id];
+            d = &gSoundDefsMain[id];
             s->bank = &D_006EBFA0[d->bank];
             s->id = d->unk13;
             break;
         case 1:
-            d = &gHitDefsSecond[id];
+            d = &gSoundDefsSecond[id];
             s->bank = &D_006E2090[d->bank];
             s->id = id;
             break;
         case 2:
-            d = &gHitDefsThird[id];
+            d = &gSoundDefsThird[id];
             s->bank = &D_006D6120[d->bank];
             s->id = id;
             break;

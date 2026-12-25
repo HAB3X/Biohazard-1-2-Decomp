@@ -84,7 +84,7 @@ typedef struct {
 
 extern CollGrids gCollGrids;
 s32 Coll_SegmentCrossTriangle(CollTri *t, const f32 *from, const f32 *to, f32 *hit, u8 *flag);
-s32 filter_collision_record_by_type_masks(CollTri *t, u32 want, u32 skip, s32 open);
+s32 Coll_TriangleCounts(CollTri *t, u32 want, u32 skip, s32 open);
 s32 Coll_FindNearestTriHit(CollTri **list, const f32 *from,
         const f32 *to, f32 *hitOut, f32 *nrmOut, u8 *kindOut);
 
@@ -235,7 +235,7 @@ s32 Coll_NearestTriangleHitInCell(CollTri **list, const f32 *from, f32 *to, f32 
 
     *kind = 0xFF;
     for (; (t = list[i]) != (CollTri *)-1; i++) {
-        if (!filter_collision_record_by_type_masks(t, mask, b, 0)) {
+        if (!Coll_TriangleCounts(t, mask, b, 0)) {
             continue;
         }
         flag = 0;
@@ -252,7 +252,7 @@ s32 Coll_NearestTriangleHitInCell(CollTri **list, const f32 *from, f32 *to, f32 
                 hit[0] = p[0];
                 hit[1] = p[1];
                 hit[2] = p[2];
-                *kind = convert_collision_header_to_type_bit(t->info);
+                *kind = Coll_InfoAsWantBits(t->info);
             }
         } else {
             normal[0] = t->n[0];
@@ -262,7 +262,7 @@ s32 Coll_NearestTriangleHitInCell(CollTri **list, const f32 *from, f32 *to, f32 
             hit[1] = p[1];
             hit[2] = p[2];
             best = flvecCalcDistance(from, hit);
-            *kind = convert_collision_header_to_type_bit(t->info);
+            *kind = Coll_InfoAsWantBits(t->info);
         }
         n++;
     }
@@ -454,10 +454,10 @@ s32 Coll_CellTriangleBlocksSegment(CollTri **list, const f32 *from, const f32 *t
 
     *which = 0xFF;
     for (i = 0; (t = list[i]) != (CollTri *)-1; i++) {
-        if (filter_collision_record_by_type_masks(t, kind, a, 0)) {
+        if (Coll_TriangleCounts(t, kind, a, 0)) {
             flag = 0;
             if (Coll_SegmentCrossTriangle(t, from, to, hit, &flag)) {
-                *which = convert_collision_header_to_type_bit(t->info);
+                *which = Coll_InfoAsWantBits(t->info);
                 return 1;
             }
         }
@@ -725,7 +725,7 @@ s32 Coll_NearestTriangleHitWithRadius(f32 radius, CollTri **list, const f32 *fro
     back = -1.0f * radius;
     for (i = 0; (t = list[i]) != (CollTri *)-1; i++) {
         found = 0;
-        if (!filter_collision_record_by_type_masks(t, mask, b, 0)) {
+        if (!Coll_TriangleCounts(t, mask, b, 0)) {
             continue;
         }
         if (!same) {
@@ -764,7 +764,7 @@ s32 Coll_NearestTriangleHitWithRadius(f32 radius, CollTri **list, const f32 *fro
                 hit[0] = p[0];
                 hit[1] = p[1];
                 hit[2] = p[2];
-                *kind = convert_collision_header_to_type_bit(t->info);
+                *kind = Coll_InfoAsWantBits(t->info);
             }
         } else {
             normal[0] = t->n[0];
@@ -774,7 +774,7 @@ s32 Coll_NearestTriangleHitWithRadius(f32 radius, CollTri **list, const f32 *fro
             hit[1] = p[1];
             hit[2] = p[2];
             best = flvecCalcDistance(from, hit);
-            *kind = convert_collision_header_to_type_bit(t->info);
+            *kind = Coll_InfoAsWantBits(t->info);
         }
         n++;
     }

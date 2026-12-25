@@ -38,7 +38,7 @@ void Enemy44_StepHoldTarget(ActorF2 *o) {
         }
         break;
     case 2:
-        if (test_actor_target_floor_bit_clear(o) == 0) {
+        if (Enemy_BothOnUnmarkedFloor(o) == 0) {
             o->act[2] = 4;
             who->unkB36 = 99;
             Enemy44_PickMotion(o, 2, 16);

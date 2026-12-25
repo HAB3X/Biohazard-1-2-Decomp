@@ -49,6 +49,6 @@ extern u32 D_003B31F0[];
 
 void Effect_StepKeyedChannel();
 
-void RoomLight_SetColours(Obj250L *p0);
+void ColorProg_TickGlobal(Obj250L *p0);
 
 #endif

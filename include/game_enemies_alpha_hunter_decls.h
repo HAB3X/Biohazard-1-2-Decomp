@@ -32,7 +32,7 @@ extern void (*D_006DAE50[])(Thing *t);  /* the steps of action 1 */
 extern void (*D_0071CEB0[])(Thing *t);
 extern void (*jtbl_0071CF50[])(ActorD *a);
 extern s16 D_0071CFD0[];
-extern void (*D_006DAE20[])(Thing *t);  /* its actions */
+extern void (*gAlphaHunterActions[])(Thing *t);  /* its actions */
 extern u8 D_006DAE10[];
 s32 AlphaHunter_TakeHit(Thing *t);
 void Enemy_SendScenarioMessageOnce(Thing *t, s32 n);

@@ -6,7 +6,7 @@
 /* Action 4, step 1. Lies downed in motion 0x2B with periodic motion-0x27 twitches until timer1 expires (living) or the
    enemy-set respawn timer clears (dead), then enters action 4, step 2.
    Both games. */
-void Dog_LieDownAndTwitch(Thing *t) {
+void Dog_LieDownAndTwitchF2(Thing *t) {
     t->enemyFlags |= 0x201;
     t->moveFlags |= 4;
     switch (t->act[2]) {

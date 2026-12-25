@@ -9,7 +9,7 @@
 /* Loads the pictures a character needs for a message: its own ones once for a scene, and those of the scenario each
    time.
    File 2 only. */
-void Msg_LoadCharacterPictures(ActorF2 *o, u16 a, u16 b, u16 key) {
+void Char_LoadFaceMotion(ActorF2 *o, u16 a, u16 b, u16 key) {
     s32 i;
     s32 n;
     u8 *end;
@@ -114,7 +114,7 @@ void LoadingText_Show(u8 id, u8 sub, s32 unused, s32 how) {
             return;
         }
         w->index = i;
-        Message_CopyDecodedText(w, w->names + w->index * 0x40);
+        Window_SetSpeakerTextF2(w, w->names + w->index * 0x40);
         w->next = (u16 *)expand_glyph_pictures(w->name, w->glyphs);
         set_window_text_jp(w, w->texts + w->index * 0x80);
         expand_glyph_pictures(w->text, w->next);

@@ -48,13 +48,13 @@ void GiantBee_Update(Thing *t) {
         t->enemyFlags &= ~0x201;
     }
     t->enemyFlags &= ~0x108;
-    D_006FC210[t->act[0]](t);
+    gGiantBeeActionsF2[t->act[0]](t);
     if (t->skipRootMotion == 0) {
         GiantBee_MoveByMotion(t);
     } else {
         memset(t->vel, 0, 0xC);
     }
-    enqueue_work_pointer_with_tags2_7(t);
+    Enemy_AddToHittableList(t);
     Enemy_RunKnockbacks(t, D_006FC1D8, bee->slots);
     if (t->posture != 0) {
         t->noFloor = 1;

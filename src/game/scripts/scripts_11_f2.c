@@ -124,7 +124,7 @@ void flmatInit33();
 
 extern s16 D_24B2A4;
 
-s8 notice_if_run_by_this_machine(Thing *t, void *p, s32 a, s32 b, f32 c);
+s8 Enemy_NoticesIfRunHere(Thing *t, void *p, s32 a, s32 b, f32 c);
 
 s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 
@@ -844,7 +844,7 @@ s8 func_006D4F90(Thing *t) {
 
     t->rot[1] ^= -0x8000;
     for (gSharedLoopCounter = 0; gSharedLoopCounter < 4; gSharedLoopCounter++) {
-        if (notice_if_run_by_this_machine(t, p, 0x5550, 0x14, 500.0f)) {
+        if (Enemy_NoticesIfRunHere(t, p, 0x5550, 0x14, 500.0f)) {
             t->rot[1] ^= -0x8000;
             return gSharedLoopCounter;
         }
@@ -891,7 +891,7 @@ s32 Enemy_IsInBusyAction(Thing *t) {
 /* Motion events of things of kind 0x2B (D_00718320): the sounds and attacks of each motion as its listed frames pass;
    variants other than 0 (0xBD2) use MotionActor_PlayFrameSounds.
    File 2 only. */
-void MotionEvents_006C5480(MotionActor *t, f32 speed) {
+void Thanatos_PlayMotionEvents(MotionActor *t, f32 speed) {
     if (t->unkBD2 != 0) {
         MotionActor_PlayFrameSounds(t, speed);
         return;
@@ -900,8 +900,8 @@ void MotionEvents_006C5480(MotionActor *t, f32 speed) {
     case 0x65:
         switch (t->unk8) {
         case 9:
-            set_flag_or_sound_on_frame_crossing(0x14, t, 0, 0x87, speed);
-            set_flag_or_sound_on_frame_crossing(0x16, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0x14, t, 0, 0x87, speed);
+            Enemy_SetAttackAtFrame(0x16, t, 2, 0, speed);
             Enemy_PlayVariedSoundAtFrame(0x16, t, 7, 0, speed);
             break;
         }
@@ -921,14 +921,14 @@ void MotionEvents_006C5480(MotionActor *t, f32 speed) {
     case 0xCB:
         switch (t->unk8) {
         case 9:
-            set_flag_or_sound_on_frame_crossing(0x14, t, 0, 0x87, speed);
+            Enemy_SetAttackAtFrame(0x14, t, 0, 0x87, speed);
             Enemy_PlayVariedSoundAtFrame(0x16, t, 7, 0, speed);
             break;
         case 8:
-            set_flag_or_sound_on_frame_crossing(0x14, t, 0, 0x87, speed);
+            Enemy_SetAttackAtFrame(0x14, t, 0, 0x87, speed);
             /* falls through: the default arm runs as well */
         default:
-            set_flag_or_sound_on_frame_crossing(0x14, t, 0, 0x6E, speed);
+            Enemy_SetAttackAtFrame(0x14, t, 0, 0x6E, speed);
             Enemy_PlayVariedSoundAtFrame(0x16, t, 7, 0, speed);
             break;
         }
@@ -937,27 +937,27 @@ void MotionEvents_006C5480(MotionActor *t, f32 speed) {
         break;
     case 0x12C:
         Enemy_PlayVariedSoundAtFrame(4, t, 0x33, 1, speed);
-        set_flag_or_sound_on_frame_crossing(0x20, t, 0, 0x6C, speed);
+        Enemy_SetAttackAtFrame(0x20, t, 0, 0x6C, speed);
         Enemy_PlayVariedSoundAtFrame(0x22, t, 7, 0, speed);
         break;
     case 0x12D:
         Enemy_PlayVariedSoundAtFrame(4, t, 0x33, 1, speed);
         Enemy_PlayVariedSoundAtFrame(0x9A, t, 8, 0, speed);
-        set_flag_or_sound_on_frame_crossing(0xA0, t, 0, 0x79, speed);
+        Enemy_SetAttackAtFrame(0xA0, t, 0, 0x79, speed);
         break;
     case 0x136:
         Enemy_PlayVariedSoundAtFrame(0x24, t, 3, 0, speed);
         break;
     case 0x137:
-        set_flag_or_sound_on_frame_crossing(0, t, 2, 0, speed);
+        Enemy_SetAttackAtFrame(0, t, 2, 0, speed);
         Enemy_PlayVariedSoundAtFrame(0, t, 0, 1, speed);
         break;
     case 0x138:
-        set_flag_or_sound_on_frame_crossing(0, t, 0, 0x89, speed);
+        Enemy_SetAttackAtFrame(0, t, 0, 0x89, speed);
         break;
     case 0x139:
         Enemy_PlayVariedSoundAtFrame(4, t, 0x33, 1, speed);
-        set_flag_or_sound_on_frame_crossing(0x18, t, 0, 0x82, speed);
+        Enemy_SetAttackAtFrame(0x18, t, 0, 0x82, speed);
         Enemy_PlayVariedSoundAtFrame(0x1E, t, 7, 0, speed);
         break;
     case 0x190:
@@ -1132,7 +1132,7 @@ s8 func_006DE4B0(Thing *t) {
 
     t->rot[1] ^= -0x8000;
     for (D_24B2A4 = 0; D_24B2A4 < 4; D_24B2A4++) {
-        if (notice_if_run_by_this_machine(t, p, 0x5550, 0xD, 500.0f)) {
+        if (Enemy_NoticesIfRunHere(t, p, 0x5550, 0xD, 500.0f)) {
             t->rot[1] ^= -0x8000;
             return D_24B2A4;
         }

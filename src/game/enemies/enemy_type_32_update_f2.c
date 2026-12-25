@@ -82,7 +82,7 @@ void Enemy32_Update(ActorF2 *o) {
             o->sphere[2] = 0.0f;
         }
     }
-    enqueue_work_pointer_with_tags2_7(o);
+    Enemy_AddToHittableList(o);
     Enemy_SendChangedMessage(o, (s8)o->unkC54);
     Enemy_SendScenarioMessageOnce(o, 3);
 }

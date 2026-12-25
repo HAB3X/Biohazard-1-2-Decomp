@@ -87,6 +87,6 @@ s32 Thanatos_PlaceAtRoomEntry();
 
 void Caterpillar_TurnHeadToTarget(LookingActor *o, u8 fixed);
 void Enemy32_StepGoToOpenSpot(Walker32 *o);
-void Thanatos_StepEnterRoom(ActorF2 *o);
+void Thanatos_StepDoorBreakthroughF2(ActorF2 *o);
 
 #endif

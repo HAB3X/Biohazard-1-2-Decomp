@@ -48,8 +48,8 @@ s32 Item_RemoveFromRoomForActor();
 void Char_StepWalk();
 
 void Char_RunDeathAction(DrawObjFull *o);
-void Char_StepWalkOnFromSpot(DrawObjFull *o);
-void Char_StepTakeHoldToPush(DrawObjFull *o);
+void Char_AlignWaitThenMoveF2(DrawObjFull *o);
+void Char_PlayAtPushBoxF2(DrawObjFull *o);
 s32 Char_CheckShoulderedStep(DrawObjFull *o);
 s32 Char_CheckTakeItemStep(DrawObjFull *o);
 DrawObjFull *Char_TakeIfNearer(DrawObjFull *o, DrawObjFull *p, f32 *best, s32 how);

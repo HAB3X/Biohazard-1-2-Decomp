@@ -78,7 +78,7 @@ no:
 #pragma opt_loop_invariants off
 /* Takes the track number from each part of t's model that motion n lists.
    File 2 only. */
-static void func_005A1680(Thing *t, s16 n) {
+static void Model_ClearBonePartsForMotion(Thing *t, s16 n) {
     u8 *m = t->motions[0];
     s32 k = ((n / 100) * 200 + (n % 100) * m[1] - m[0]) * 2;
     void *r = mflRetrieve(FIELD(k + (s32)m, u16, 4));
@@ -93,7 +93,7 @@ static void func_005A1680(Thing *t, s16 n) {
 
 /* Gives each part of t's model its track number again.
    File 2 only. */
-static void Model_RestoreTrackIds(Thing *t) {
+static void Model_RestoreBoneParts(Thing *t) {
     u32 i;
     u32 n = 0x24;
     void **parts;
@@ -120,9 +120,9 @@ s8 advance_motion_with_temp_track_ids(f32 tick, ActorF2 *o) {
 
     if (set->stride == 1) {
         if (Motion_IsLayoutCompatible((Thing *)o, o->unk1F2) != 0) {
-            func_005A1680((Thing *)o, o->unk1F2);
+            Model_ClearBonePartsForMotion((Thing *)o, o->unk1F2);
             ended = advance_track_and_extract_motion((DrawObjFull *)o, 0, tick);
-            Model_RestoreTrackIds((Thing *)o);
+            Model_RestoreBoneParts((Thing *)o);
         } else {
             ended = Actor_AdvanceMainMotion((DrawObjFull *)o, tick);
         }
@@ -148,7 +148,7 @@ static inline u16 find_motion(MotionSlots *set, s16 motion) {
 
 /* Starts a motion on every track of the actor, blended in over blend frames, and notes where each one loops.
    File 2 only. */
-void configure_actor_motion_with_node_layout_admission_candidate(f32 blend, DrawObjFull *o, s16 motion) {
+void Motion_StartWithLayout(f32 blend, DrawObjFull *o, s16 motion) {
     MotionSlots *set = *(MotionSlots **)((u8 *)o + 0x514);
     u32 flags;
     s32 id;
@@ -161,9 +161,9 @@ void configure_actor_motion_with_node_layout_admission_candidate(f32 blend, Draw
     }
     if (set->stride == 1) {
         if (Motion_IsLayoutCompatible((Thing *)o, motion) != 0) {
-            func_005A1680((Thing *)o, motion);
+            Model_ClearBonePartsForMotion((Thing *)o, motion);
             Actor_StartMotionTrack(o, (MotionSet *)set, motion, 0, 0.0f, blend);
-            Model_RestoreTrackIds((Thing *)o);
+            Model_RestoreBoneParts((Thing *)o);
             o->motionTracks[0].restart = flGetMotionSetLoopInfo(find_motion(set, motion), &o->motionTracks[0].unk8);
             if (o->motionTracks[0].unk8 < 0.0f) {
                 o->motionTracks[0].unk8 = 0.0f;

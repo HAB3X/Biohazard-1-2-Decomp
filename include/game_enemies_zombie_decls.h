@@ -11,7 +11,7 @@
 #include "actord.h"
 
 extern f32 D_00239E78;
-extern s8 D_006E5230[];
+extern s8 gZombieChaseMotions[];
 extern s16 D_006E5330[];
 extern Vec3 D_006E5548;
 extern Vec3 D_006E5568;
@@ -105,9 +105,9 @@ extern Vec3 D_006E56B8;
 extern u16 D_006E5280[];
 extern Rec8 D_006E5382[];
 extern Rec8 D_006E5384[];
-extern void (*jtbl_006E5690[])(Thing *t);
+extern void (*gZombieGoThroughDoorPieces[])(Thing *t);
 void Zombie_SetSideSpeedFromFacing(Thing *t);
-extern void (*jtbl_006E4AF0[])(Thing *);
+extern void (*gZombieHurtSteps[])(Thing *);
 extern IdList2 D_0023AE40;
 extern List3 D_0023AE48;
 extern List3 D_0023AE50;

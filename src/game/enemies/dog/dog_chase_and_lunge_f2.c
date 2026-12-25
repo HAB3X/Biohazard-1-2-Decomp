@@ -15,7 +15,7 @@ static inline f32 Identity_F32(f32 x) {
 
 /* Runs after its target; its time being up, the target close ahead or too far away, it chooses what to do next.
    File 2 only. */
-void Dog_StepChase(ActorF2 *o) {
+void Dog_ChaseStepF2(ActorF2 *o) {
     ActorF2 *who = o->target;
 
     if (who == NULL) {
@@ -34,12 +34,12 @@ void Dog_StepChase(ActorF2 *o) {
         break;
     case 1:
         if (--o->timer1 < 0) {
-            Dog_ChooseNextStep(o);
+            Dog_ChooseNextAction(o);
         } else if (Enemy_IsPlayerHidden((Thing *)o, who->kind) == 0 && o->unkBF4 < 0x2000 && o->unkBF4 > -0x2000 &&
                    o->targetDist < 200.0f) {
-            Dog_ChooseNextStep(o);
+            Dog_ChooseNextAction(o);
         } else if (o->targetDist > 500.0f) {
-            Dog_ChooseNextStep(o);
+            Dog_ChooseNextAction(o);
         } else if (gNavNodeCount > 0) {
             o->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(o->pos, o->unkC60) - o->rot[1], 0x16C);
             Enemy_UpdateChaseGoal(o, 1);
@@ -49,7 +49,7 @@ void Dog_StepChase(ActorF2 *o) {
         Actor_AdvanceMotionTracks(o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
         break;
     }
-    select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(o, 1);
+    Dog_UpdateHeadTrack(o, 1);
 }
 
 /* Turns round to its target in one motion (frames 6 to 30), then goes on with an action it had chosen: a move, or from
@@ -84,7 +84,7 @@ void Dog_StepTurnRound(ActorF2 *o) {
         }
         break;
     }
-    select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(o, 0);
+    Dog_UpdateHeadTrack(o, 0);
 }
 
 /* Turns to its target, lunges at it, and holds it when it catches it.
@@ -111,7 +111,7 @@ void Dog_StepTurnAndLunge(ActorF2 *o) {
     case 3:
         if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->contactFlags |= 1;
-            Dog_ChooseNextStep(o);
+            Dog_ChooseNextAction(o);
         } else if (o->unkB36 == 1 && Enemy_TakeCachedTarget(o) != 0) {
             o->enemyFlags |= 0x2000;
             Dog_StartAction(o, 2, 2);
@@ -125,7 +125,7 @@ void Dog_StepTurnAndLunge(ActorF2 *o) {
 /* Chooses the next step: without a target that interests it, an idle one; after an attack at close range a short move;
    else by distance, with a turn put before it when the target is behind.
    File 2 only. */
-void Dog_ChooseNextStep(ActorF2 *o) {
+void Dog_ChooseNextAction(ActorF2 *o) {
     if (o->target == NULL || ((s16 (*)[10])o->unkC00)[o->unkC42][o->targetIndex] <= 249) {
         Dog_PickIdleStepF2(o);
         return;
@@ -210,14 +210,14 @@ void Dog_BiteHeldTarget(ActorF2 *o) {
     case 0:
         o->moveFlags |= 1;
         if (target->motionKind != 0xB0) {
-            Dog_ChooseNextStep(o);
+            Dog_ChooseNextAction(o);
         } else {
             o->act[2]++;
             o->unkC9E = 1;
             Dog_ChangeMotion((Thing *)o, 0x14, 24.0f);
             Actor_SetTrackRestartMarks(o);
             o->timer1 = 4;
-            ofs = D_006DA988;
+            ofs = gDogBiteOffset;
             if (target->set == 1) {
                 ofs.z = -166.0f;
             } else if (target->set == 6) {
@@ -278,7 +278,7 @@ void Dog_BiteHeldTarget(ActorF2 *o) {
 /* Walks along its route until its time is up, then picks another idle step; a target it notices makes it choose what to
    do.
    File 2 only. */
-void Dog_StepWalkRoute(ActorF2 *o) {
+void Dog_RoamStepF2(ActorF2 *o) {
     s16 add;
 
     switch (o->act[2]) {
@@ -308,7 +308,7 @@ void Dog_StepWalkRoute(ActorF2 *o) {
         }
         break;
     }
-    select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(o, 0);
+    Dog_UpdateHeadTrack(o, 0);
 }
 
 /* Runs at its target; when it has run past it, it turns to it and runs on.
@@ -340,9 +340,9 @@ void Dog_StepRunToTarget(ActorF2 *o) {
         Actor_AdvanceMotionTracks(o, gEnemySpeedsColumn1[((ActorAltF2 *)o)->unkBB9].speed);
         blocked = Coll_IsBlockedOnGrid0(o->pos, who->pos, 0x24FFFF, 0, &hit);
         if (--o->timer1 < 0) {
-            Dog_ChooseNextStep(o);
+            Dog_ChooseNextAction(o);
         } else if (blocked == 0 && o->unkBF4 < 0x2000 && o->unkBF4 > -0x2000 && o->targetDist < 300.0f) {
-            Dog_ChooseNextStep(o);
+            Dog_ChooseNextAction(o);
         } else if (blocked == 0 && flAbs(o->pos[1] - who->pos[1]) < 100.0f && (o->unkBF4 > 0x4000 || o->unkBF4 < -0x4000) &&
                    o->targetDist > 300.0f) {
             if (o->unkBF4 > 0x6000 || o->unkBF4 < -0x6000) {
@@ -379,5 +379,5 @@ void Dog_StepRunToTarget(ActorF2 *o) {
         }
         break;
     }
-    select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(o, 1);
+    Dog_UpdateHeadTrack(o, 1);
 }

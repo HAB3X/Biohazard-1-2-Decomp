@@ -290,7 +290,7 @@ u32 D_0071ED30[296] = {
     (u32)func_00604CA0, (u32)func_00620110, (u32)Char_CheckStepEndButton,
     (u32)Char_CheckStepEndButton, (u32)Char_CheckStepEndButton, (u32)func_00620110,
     (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110,
-    (u32)Char_WakeOnButton, (u32)func_00620110, (u32)func_00620110, (u32)Char_CheckLyingStep,
+    (u32)Char_WakeOnButton, (u32)func_00620110, (u32)func_00620110, (u32)Char_PrioritizeControlsF2,
      (u32)Char_ChooseActionReadyTurningOnSpot,
     (u32)Char_ChooseActionReadyTurningOnSpot, (u32)Char_ChooseActionReadyWalking,
             (u32)Char_ChooseActionReadyTurningWalking, (u32)Char_ChooseActionReadyTurningWalking,
@@ -362,7 +362,7 @@ u32 D_0071F920[4] = {
 
 void (*D_006DEC90[16])() = {
     func_00640860, Char_RunActionOneChecks, Char_CheckAimStep, func_00567840, func_00640860,
-    Char_RunHeldAction, func_00640860, func_00640860, func_00640860, func_00640860,
+    Struggle_RunStepF2, func_00640860, func_00640860, func_00640860, func_00640860,
     func_00640860, func_00640860, func_00640860, NULL, NULL, NULL,
 };
 
@@ -391,7 +391,7 @@ u32 f2_D_00720000[36] = {
     (u32)func_0060D7E0,
     (u32)Char_PlayMotionAndUseUpItem,
     (u32)Char_LevelGunAndPlayShort,
-    (u32)Char_StepTiltTurn,
+    (u32)Char_StepTiltTurnF2,
     (u32)Char_LevelGunAndPlay,
     0x006408A0U,
     0x006408A0U,
@@ -712,8 +712,8 @@ u32 gScriptOpHandlers[432] = {
     [SCR_OP_ENABLE_ZONES] = (u32)Script_EnableZoneByIds,
     [258] = (u32)Script_SetSharedControlByte,
     [259] = (u32)func_00671810,
-    [SCR_OP_ARM_ZONES_OF_KIND] = (u32)script_op_enable_typed_linked_records,
-    [SCR_OP_DISARM_ZONES_OF_KIND] = (u32)script_op_disable_typed_linked_records,
+    [SCR_OP_ARM_ZONES_OF_KIND] = (u32)Script_ArmZones,
+    [SCR_OP_DISARM_ZONES_OF_KIND] = (u32)Script_DisarmZones,
     [SCR_OP_SET_DOOR_STAND_POINT] = (u32)Scr_SetDoorStandPoint,
     [263] = (u32)Script_SetZone4Value,
     [SCR_OP_CLOSE_MENUS] = (u32)Scr_CloseMenus,
@@ -900,7 +900,7 @@ u32 D_0073E590[16] = {
     0x00000000U, 0x00000000U,
 };
 
-u32 D_006FD570[44] = {
+u32 gScenarioRouteLists[44] = {
     (u32)D_00766B20, 0x0024A0B0U, (u32)D_00766B20, (u32)D_00766B20, (u32)D_00766B20, (u32)D_00766B20,
     (u32)D_0073E4F0, (u32)D_00766B20, (u32)D_00766B20, (u32)D_00766B20, (u32)D_0073E520, (u32)D_00766B20,
     (u32)D_00766B20, (u32)D_00766B20, (u32)D_00766B20, (u32)D_0073E550, (u32)D_00766B20, (u32)D_00766B20,
@@ -1411,7 +1411,7 @@ void (*D_0074DA60[8])() = {
 };
 
 void (*D_00709230[4])() = {
-    Thanatos_StepWalkAboutB, Enemy_StepTurnAround, Enemy_StepTurnToPoint, Thanatos_StepRunAboutB,
+    Thanatos_ScriptedPatrolWalkStep, Enemy_StepTurnAround, Enemy_StepTurnToPoint, Thanatos_ScriptedRouteAheadStep,
 };
 
 void (*D_0074DA90[4])() = {
@@ -1419,14 +1419,14 @@ void (*D_0074DA90[4])() = {
 };
 
 void (*D_0074DAA0[4])() = {
-    Thanatos_StepGoAfterTargetB, Thanatos_StepRunAfterTargetB, func_006DCF50, NULL,
+    Thanatos_ScriptedChaseWalkStep, Thanatos_StepRunAfterTargetB, func_006DCF50, NULL,
 };
 
 void (*D_00709250[8])() = {
     func_006D1360,
     func_006D1360,
     Scr_MotionStepSpawningFloorEffects,
-    Thanatos_LeapOntoTargetB,
+    Thanatos_ScriptedJumpAtTarget,
     Thanatos_ScriptedLeapAlongRoute,
     NULL,
     NULL,

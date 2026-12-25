@@ -144,20 +144,20 @@ void Dog_ChaseStep(Thing *t) {
             frames = t->timer1 - 1;
             t->timer1 = frames;
             if ((s16)frames < 0) {
-                Dog_ChooseNextStep(t);
+                Dog_ChooseNextAction(t);
             } else if (!(Enemy_IsPlayerHidden(t, target->kind) & 0xFF) && t->targetAngle < 0x2000
                     && t->targetAngle > -0x2000 &&
                        t->targetDist < 300.0f) {
-                Dog_ChooseNextStep(t);
+                Dog_ChooseNextAction(t);
             } else if (!(t->targetDist <= 800.0f)) {
-                Dog_ChooseNextStep(t);
+                Dog_ChooseNextAction(t);
             } else {
                 t->rot[1] += S16_ClampAbs(t->targetAngle, 0x5B);
             }
             Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
             break;
         }
-        select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 1);
+        Dog_UpdateHeadTrack(t, 1);
     }
 }
 
@@ -457,7 +457,7 @@ s32 Enemy_PickTarget(Thing *t, s32 range);
    wall ahead (step 3), and halfway through the wait turns 180 frames left or right (step 4).
    File 1 only. */
 /* match: the motion length is added as a short. */
-void Dog_MoveStep1(Thing *t) {
+void Dog_RoamStep(Thing *t) {
     s16 turn;
 
     switch (t->act[2]) {
@@ -478,7 +478,7 @@ void Dog_MoveStep1(Thing *t) {
         if (--t->timer1 < 0 && t->motionTracks[0].frame == 70.0f) {
             Dog_PickIdleStep(t);
         } else if (Enemy_PickTarget(t, 0xFA)) {
-            Dog_StartMoveStep3(t);
+            Dog_StartReactToTarget(t);
         } else {
             t->timer3 = Dog_CountWallTurnFrames(t, &turn);
             if (t->timer3 > 0) {
@@ -507,14 +507,14 @@ void Dog_MoveStep1(Thing *t) {
     }
     if (t->act[2] == 3 || t->act[2] == 4) {
         if (t->turnStep > 0) {
-            select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 2);
+            Dog_UpdateHeadTrack(t, 2);
         } else if (t->turnStep < 0) {
-            select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 3);
+            Dog_UpdateHeadTrack(t, 3);
         } else {
-            select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 0);
+            Dog_UpdateHeadTrack(t, 0);
         }
     } else {
-        select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 0);
+        Dog_UpdateHeadTrack(t, 0);
     }
 }
 

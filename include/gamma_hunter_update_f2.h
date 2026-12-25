@@ -10,7 +10,7 @@ extern void (*D_00718440[])();
 extern u8 D_007184D8[];
 
 void Enemy_DecayKnockDown();
-void enqueue_work_pointer_with_tags2_7();
+void Enemy_AddToHittableList();
 void Enemy_RunKnockbacks();
 f32 Enemy_MeasureTargetDistance();
 s16 Enemy_GetTargetAngle();

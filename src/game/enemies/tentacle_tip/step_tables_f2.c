@@ -8,8 +8,8 @@ EnemyStep D_0071A2C0[6] = {
     Enemy_StepWithInterest4,
     TentacleTip_RunAttackAction,
     (EnemyStep)Enemy_PlayLoopingMotion,
-    dispatch_variant_f_terminal_action_four,
-    dispatch_variant_f_persistent_hidden,
+    TentacleTip_RunDyingAction,
+    TentacleTip_RunHiddenAction,
 };
 
 /* Movement. */
@@ -34,7 +34,7 @@ EnemyStep D_006D8130[4] = {
 
 /* Hidden. */
 EnemyStep D_006D8150[3] = {
-    TentacleTip_StepComeBack,
+    TentacleTip_RespawnF2,
     TentacleTip_DropAndEnterRoom,
     TentacleTip_Hide,
 };

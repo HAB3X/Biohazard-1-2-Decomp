@@ -32,7 +32,7 @@ void Char_RotatedDisplacement(Thing *o);
 
 
 /* Runs the alpha hunter for one frame: points gHunterWork at its work block, remembers where it was, answers a hit,
-   sets its collision sphere, runs its action (D_006DAE20), lets zones see it, moves it by its motion and tells the
+   sets its collision sphere, runs its action (gAlphaHunterActions), lets zones see it, moves it by its motion and tells the
    other players what changed. An active hunter whose enemy set is not in our room hides (action 5, step 1).
    Both games: File 2 also shows it each frame, lets zones of kind 4 see it and turns its aim.
    Both games. */
@@ -63,14 +63,14 @@ void AlphaHunter_Update(Thing *t) {
         t->enemyFlags &= ~0x201;
     }
     AlphaHunter_CountDownCooldowns(t);
-    D_006DAE20[t->act[0]](t);
+    gAlphaHunterActions[t->act[0]](t);
     if (t->visible == 1) {
         Zone_Trigger(50.0f, t->pos, t, VER(1, 4));
     }
     if (t->skipRootMotion == 0) {
         Char_RotatedDisplacement(t);
     }
-    enqueue_work_pointer_with_tags2_7(t);
+    Enemy_AddToHittableList(t);
     Enemy_RunKnockbacks(t, D_006DAE10, gHunterWork);
 #ifdef VERSION_F2
     AlphaHunter_ApplyAimTurns((ActorD *)t);

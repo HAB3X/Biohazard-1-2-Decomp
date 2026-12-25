@@ -36,7 +36,7 @@ void Scissortail_Update(Thing *t) {
     }
     Enemy_DecayKnockDown(t);
     if (t->hitPending != 0) {
-        r = VER(func_006295B0, Scissortail_TakeHit)(t) & 0xFF;
+        r = VER(Scissortail_TakeHit, Scissortail_TakeHit)(t) & 0xFF;
         if (r != 0) {
             if (r == 1) {
                 VER(Scissortail_SetStepTimers, Scissortail_SetStepTimersF2)(t);
@@ -68,7 +68,7 @@ void Scissortail_Update(Thing *t) {
     if (t->posture == 1) {
         t->moveFlags |= 4;
     }
-    enqueue_work_pointer_with_tags2_7(t);
+    Enemy_AddToHittableList(t);
     Enemy_RunKnockbacks(t, D_006DE6A8, t->unkCD8);
     if (t->posture != 0) {
         t->noFloor = 1;

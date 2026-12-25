@@ -183,10 +183,10 @@ void Char_CheckAimStep(DrawObjFull *o) {
         func_00604E00(o);
         break;
     case 31:
-        steer_actor_yaw(o);
+        Mark_CheckSpecialAction(o);
         break;
     case 32:
-        exit_phases_4_5_by_virus_gauge(o);
+        Jim_CheckSpecialAction(o);
         break;
     case 33:
         route_actor_phase2_3_request_release(o);
@@ -198,7 +198,7 @@ void Char_CheckAimStep(DrawObjFull *o) {
         func_00605170(o);
         break;
     case 36:
-        end_step_four_when_input_bit_10_clear(o);
+        Yoko_CheckSpecialAction(o);
         break;
     case 37:
         func_00605220(o);
@@ -213,10 +213,10 @@ void Char_CheckAimStep(DrawObjFull *o) {
         func_00604E00(o);
         break;
     case 41:
-        steer_actor_yaw(o);
+        Mark_CheckSpecialAction(o);
         break;
     case 42:
-        exit_phases_4_5_by_virus_gauge(o);
+        Jim_CheckSpecialAction(o);
         break;
     case 43:
         route_actor_phase2_3_request_release(o);

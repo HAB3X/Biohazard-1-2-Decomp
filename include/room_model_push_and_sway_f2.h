@@ -41,17 +41,17 @@ s32 get_session_mode_byte(void);
 void request_bank2_sound_remapped();
 s32 Task_Free();
 void bind_model_slot_to_pose();
-u8 func_0068C420(u8 a);
+u8 Grid_GetPushSoundF2(u8 a);
 void request_bank2_sound_unremapped();
 void Grid_UpdatePositionRecord();
 void Grid_GetFootprintCorners();
-void send_local_player_actor_full_or_auxiliary_state_event_candidate();
+void Char_SendOwnUpdate();
 void Grid_GetSideAreaQuads();
 void Grid_BuildFootprintQuad();
 void Model_ClearSlotFlag();
 
 void RoomModel_UpdatePushed(PushedModel *t);
 void RoomModel_StepPushed(ActorF2 *t, RoomObjRec *s);
-void ModelTask_MoveByKeys(SwayTask *t);
+void animate_y_translation_child_second_copy(SwayTask *t);
 
 #endif

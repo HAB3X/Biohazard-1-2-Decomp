@@ -39,7 +39,7 @@ void Enemy16_StepBiteHeldTarget(ActorF2 *o) {
         break;
     case 1:
         o->moveFlags |= 1;
-        if (test_actor_target_floor_bit_clear(o) == 0) {
+        if (Enemy_BothOnUnmarkedFloor(o) == 0) {
             o->act[2] = 3;
             who->unkB36 = 0x63;
             Char_StartMotionIfNew((DrawObjFull *)o, 0xD, 0.0f);

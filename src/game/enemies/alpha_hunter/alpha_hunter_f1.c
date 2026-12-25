@@ -7,8 +7,8 @@
  *
  *   action 1, moving     step 1 AlphaHunter_Roam, 3 AlphaHunter_ChaseTarget, 4 AlphaHunter_ApproachTarget,
  *                        6 AlphaHunter_HopForward
- *   action 2, attacking  step 1 AlphaHunter_AttackStep1, 3 AlphaHunter_AttackStep3,
- *                        5 AlphaHunter_AttackStep5
+ *   action 2, attacking  step 1 AlphaHunter_MidRangeAttack, 3 AlphaHunter_AttackUnarmedTarget,
+ *                        5 AlphaHunter_CloseAttack
  *   action 3, hurt       step 2 AlphaHunter_RecoverFromHit
  *   action 4, down       step 4 AlphaHunter_FadeOutAndRelocate
  *   action 10, reset     step 2 AlphaHunter_AppearAfterDelay, 3 AlphaHunter_WaitForEventFlag
@@ -180,7 +180,7 @@ void AlphaHunter_ChaseTarget(Thing *t) {
    a half turn (motion 0x1C) first when the target is far behind, then attacks in motion 0x13 and chooses what to do
    next.
    File 1 only. */
-void AlphaHunter_AttackStep1(Thing *t) {
+void AlphaHunter_MidRangeAttack(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
@@ -219,7 +219,7 @@ void AlphaHunter_AttackStep1(Thing *t) {
 /* Action 2 (attack), step 3: the 150-range attack at a target with nothing in its hands (or picked at random). As
    step 1, but attacks in motion 0x15, which leaves it turned 0x5000 further.
    File 1 only. */
-void AlphaHunter_AttackStep3(Thing *t) {
+void AlphaHunter_AttackUnarmedTarget(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
@@ -260,7 +260,7 @@ void AlphaHunter_AttackStep3(Thing *t) {
 /* Action 2 (attack), step 5: the close attack (target within 100, above a quarter health). As step 1, but attacks in
    motion 0x1F and then goes to action 1, step 2 (standing).
    File 1 only. */
-void AlphaHunter_AttackStep5(Thing *t) {
+void AlphaHunter_CloseAttack(Thing *t) {
 
     switch (t->act[2]) {
     case 0:

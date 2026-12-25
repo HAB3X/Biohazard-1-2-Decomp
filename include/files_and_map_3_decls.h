@@ -51,14 +51,14 @@ s32 SaveScreen_Run(void);
 
 s32 McActResult();
 
-extern s8 D_00720BCD[];     /* per player: the health level */
-extern s8 D_00720BD1[];     /* per player: the virus level */
+extern s8 gMenuPlayerHealth[];     /* per player: the health level */
+extern s8 gMenuPlayerVirus[];     /* per player: the virus level */
 
 s32 Player_GetHealthLevel(s32 i);
 
-extern u8 D_00720BC9[];     /* per player: the pose icon */
-extern s8 D_00720BCD[];     /* per player: the health level */
-extern s8 D_00720BD1[];     /* per player: the virus level */
+extern u8 gMenuPlayerIcon[];     /* per player: the pose icon */
+extern s8 gMenuPlayerHealth[];     /* per player: the health level */
+extern s8 gMenuPlayerVirus[];     /* per player: the virus level */
 
 s32 Player_GetHealthLevel(s32 i);
 

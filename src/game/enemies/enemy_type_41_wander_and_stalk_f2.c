@@ -83,7 +83,7 @@ void Enemy41_StepWanderB(ActorF2 *o) {
 
     if (o->unkD6B == 0 && Enemy_PickTarget(o, 250) != 0) {
         if (Enemy_NoticeBrainTargetB(o, 0x8000, 150.0f) != 0) {
-            Enemy_PickStepFromTable(o);
+            Thanatos_PickAttackSecondCopy(o);
             return;
         }
         func_007086A0(o);
@@ -172,7 +172,7 @@ void Enemy41_StepStalk(ActorF2 *o) {
         if (o->unk1F2 != o->unk212 && !(v->blend < v->full)) {
             func_00701F10((Thing *)o, 5, 0, o->motionTracks, 10.0f);
         }
-        if (func_00701F00(o) != 0 && notice_if_run_by_this_machine((Thing *)o, D_0024B2C4, 0x8000, 14, 200.0f)) {
+        if (func_00701F00(o) != 0 && Enemy_NoticesIfRunHere((Thing *)o, D_0024B2C4, 0x8000, 14, 200.0f)) {
             Enemy41_PickCloseAttack(o);
             return;
         }
@@ -265,8 +265,8 @@ void Enemy41_StepStalkB(ActorF2 *o) {
         if (o->unk1F2 != o->unk212 && !(v->blend < v->full)) {
             func_00708360((Thing *)o, 4, 0, o->motionTracks, 10.0f);
         }
-        if (notice_if_run_by_this_machine((Thing *)o, D_0024B2EC, 0x4718, 14, 100.0f)) {
-            Enemy_PickStepFromTable(o);
+        if (Enemy_NoticesIfRunHere((Thing *)o, D_0024B2EC, 0x4718, 14, 100.0f)) {
+            Thanatos_PickAttackSecondCopy(o);
             return;
         }
         break;

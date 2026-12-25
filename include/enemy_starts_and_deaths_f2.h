@@ -80,7 +80,7 @@ void func_0057A6E0();
 void RegisLicker_SetStepTimers(Thing *t);
 void RegisLicker_StartFirstMotion();
 
-void RegisLicker_Start(ActorF2 *o);
+void RegisLicker_InitF2(ActorF2 *o);
 void Enemy45_Start(ActorF2 *o);
 void Enemy60_Start(ActorF2 *o);
 void Enemy44_Start(ActorF2 *o);

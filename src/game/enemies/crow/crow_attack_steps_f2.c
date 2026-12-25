@@ -228,7 +228,7 @@ void Crow_PeckGrabbedPlayer2(Thing *t) {
             Enemy_StayAtTargetHead(t);
             t->rot[0] = 0;
             t->timer1 = 2;
-            Crow_SetMotionCopyF2(t, 14, 0.0f);
+            Enemy_SetMotion(t, 14, 0.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t);
             Effect_SpawnFallingSpinners(t, 1);
         } else if (--t->timer2 <= 0) {
@@ -242,11 +242,11 @@ void Crow_PeckGrabbedPlayer2(Thing *t) {
             if (t->timer0 <= 0 || (t->timer0 < 2 && t->grabAnswer == 4)) {
                 t->act[2] += 2;
                 target->grabAnswer = 0x63;
-                Crow_SetMotionCopyF2(t, 15, 0.0f);
+                Enemy_SetMotion(t, 15, 0.0f);
                 Actor_SetTrackRestartMarks((DrawObjFull *)t);
             } else {
                 t->act[2]++;
-                Crow_SetMotionCopyF2(t, 9, 0.0f);
+                Enemy_SetMotion(t, 9, 0.0f);
                 Actor_SetTrackRestartMarks((DrawObjFull *)t);
                 Effect_SpawnFallingSpinners(t, 1);
             }
@@ -257,13 +257,13 @@ void Crow_PeckGrabbedPlayer2(Thing *t) {
         if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) == 1) {
             t->act[2] = 2;
             t->timer1 = 2;
-            Crow_SetMotionCopyF2(t, 14, 0.0f);
+            Enemy_SetMotion(t, 14, 0.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t);
         }
         break;
     case 4:
         if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) == 1) {
-            Crow_SetMotionCopyF2(t, 7, 20.0f);
+            Enemy_SetMotion(t, 7, 20.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t);
             Enemy_EnterActionStep(t, 1, 8);
             CROW_PECK_DONE(t);
@@ -349,7 +349,7 @@ void Crow_StartActionF2(Thing *t, s32 act, s32 step) {
 
 /* Puts the crow in step 0xD of action 1.
    File 2 only. */
-void Crow_EnterStepD(ActorF2 *a) {
+void Crow_StartSlideToSavedPose(ActorF2 *a) {
     a->act[0] = 1;
     a->act[1] = 0xD;
     a->act[2] = 0;

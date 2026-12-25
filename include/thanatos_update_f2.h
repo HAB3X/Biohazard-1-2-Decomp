@@ -28,13 +28,13 @@ void Actor_MoveByMotionStep();
 void Char_RotatedDisplacement();
 void *memset();
 void Thanatos_TurnHeadToTarget();
-void enqueue_work_pointer_with_tags2_7();
+void Enemy_AddToHittableList();
 void Enemy_SendChangedMessage();
 void request_spatial_actor_sound_bank12();
 void Thanatos_StepRampValue();
 void Scr_StepNodeAnglePair();
 void Actor_StepCameraSequence();
 
-void Thanatos_UpdateB(ActorF2 *o);
+void Thanatos_UpdateScripted(ActorF2 *o);
 
 #endif

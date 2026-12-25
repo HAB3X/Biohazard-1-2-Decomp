@@ -40,7 +40,7 @@ void Crow_UpdateF2(ActorF2 *o) {
     if (o->unkC9E == 0) {
         Char_RotatedDisplacement(o);
     }
-    enqueue_work_pointer_with_tags2_7(o);
+    Enemy_AddToHittableList(o);
     Enemy_RunKnockbacks(o, D_0071A148, &o->unkCF0);
     Crow_ApplyVelocityAndPush(o);
     Enemy_SendChangedMessage(o, (s8)o->unkC54);
@@ -80,7 +80,7 @@ void Enemy49_Update(ActorF2 *o) {
     if (o->unkC9E == 0) {
         Char_RotatedDisplacement(o);
     }
-    enqueue_work_pointer_with_tags2_7(o);
+    Enemy_AddToHittableList(o);
     Enemy_RunKnockbacks(o, D_0074EC10, &o->unkCF0);
     Actor_ApplyPush(o);
     Enemy_SendChangedMessage(o, (s8)o->unkC54);

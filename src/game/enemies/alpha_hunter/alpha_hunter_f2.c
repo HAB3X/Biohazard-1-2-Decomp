@@ -300,7 +300,7 @@ void AlphaHunter_RunAttackActionF2(ActorD *a) {
    it between
    frames 6 and 15, step 2 waits for the animation and starts action 1 step 2.
    File 2 only. */
-void AlphaHunter_AttackStep0F2(ActorD *a) {
+void AlphaHunter_AttackWeakTargetF2(ActorD *a) {
     switch (a->act[2]) {
     case 0:
         a->act[2]++;
@@ -336,7 +336,7 @@ void AlphaHunter_AttackStep0F2(ActorD *a) {
    is 2, otherwise from the stored bearing) and starts the motion, step 1 turns the actor between frames 8 and 22, and
    step 2 waits for the motion to end and goes to action 1, step 2.
    File 2 only. */
-void AlphaHunter_AttackStep1(ActorD *a) {
+void AlphaHunter_MidRangeAttack(ActorD *a) {
     f32 dist;
 
     switch (a->act[2]) {
@@ -371,7 +371,7 @@ void AlphaHunter_AttackStep1(ActorD *a) {
 
 /* Action 2 (attack), step 2: as step 1 with attack motion 0x14, turning between frames 154 and 172.
    File 2 only. */
-void AlphaHunter_AttackStep2F2(ActorD *a) {
+void AlphaHunter_TrackingAttackF2(ActorD *a) {
     f32 dist;
 
     switch (a->act[2]) {
@@ -408,7 +408,7 @@ void AlphaHunter_AttackStep2F2(ActorD *a) {
    motion 0, turns the
    actor by another 0x5000 and picks its next action.
    File 2 only. */
-void AlphaHunter_AttackStep3(ActorD *a) {
+void AlphaHunter_AttackUnarmedTarget(ActorD *a) {
     f32 dist;
 
     switch (a->act[2]) {
@@ -445,7 +445,7 @@ void AlphaHunter_AttackStep3(ActorD *a) {
 
 /* Action 2 (attack), step 5: as step 1 with attack motion 0x1F, turning between frames 20 and 36.
    File 2 only. */
-void AlphaHunter_AttackStep5(ActorD *a) {
+void AlphaHunter_CloseAttack(ActorD *a) {
     f32 dist;
 
     switch (a->act[2]) {

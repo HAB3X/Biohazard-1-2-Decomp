@@ -169,7 +169,7 @@ void Enemy49_StepFadeAndReturn(ActorF2 *o) {
         o->act[2]++;
         o->timer1 = 20;
         Enemy_ForgetTargets(o);
-        Crow_SetMotionCopyF2((Thing *)o, 0x15, 0.0f);
+        Enemy_SetMotion((Thing *)o, 0x15, 0.0f);
         break;
     case 1:
         if (--o->timer1 <= 0) {

@@ -40,10 +40,10 @@ typedef struct {
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 struct Shot *Shot_CreateAt();
 ItemObj *ItemActor_Create(s32 id, s16 frame, s32 x);
-f32 find_floor_with_local_scratch(f32 *pos, u8 *out, s32 want);
+f32 Coll_GetFloorSubKind(f32 *pos, u8 *out, s32 want);
 void spawn_scaled_effect_by_table(f32 scale, f32 *pos, s32 kind);
-void f2_func_0058A9A0(u8 slot);
-void RoomItem_BurnOut(DrawObjFull *o, u16 slot);
+void TimeBomb_GoOff(u8 slot);
+void TimeBomb_End(DrawObjFull *o, u16 slot);
 
 /* Moves up to a given amount from one item slot to another within the second slot's capacity; returns 0, 1, or 3
    when the source is used up.
@@ -250,7 +250,7 @@ void Item_PutDownPlaced(DrawObjFull *o, u16 slot, f32 *at) {
                 obj->flags = item->flags;
                 obj->index = item->index;
                 item->obj = obj;
-                find_floor_with_local_scratch(obj->pos, obj->unk241, 0xFF);
+                Coll_GetFloorSubKind(obj->pos, obj->unk241, 0xFF);
             }
         }
     }
@@ -258,7 +258,7 @@ void Item_PutDownPlaced(DrawObjFull *o, u16 slot, f32 *at) {
 
 /* Sets off a placed item 0xA1: its sound, flash and light, once.
    File 2 only. */
-void f2_func_0058A9A0(u8 slot) {
+void TimeBomb_GoOff(u8 slot) {
     ItemSlot *item = &gRoomItems[slot];
     ItemObj *obj;
 
@@ -278,7 +278,7 @@ void f2_func_0058A9A0(u8 slot) {
 
 /* Tells the session that a placed item 0xA1 has burnt out, then frees it.
    File 2 only. */
-void f2_func_0058AA70(u8 slot) {
+void TimeBomb_TimeUp(u8 slot) {
     ItemSlot *item = &gRoomItems[slot];
     u8 who;
     DrawObjFull *o;
@@ -293,13 +293,13 @@ void f2_func_0058AA70(u8 slot) {
             }
         }
         Item_SendOperation(slot, who, 7);
-        RoomItem_BurnOut(o, slot);
+        TimeBomb_End(o, slot);
     }
 }
 
 /* Burns out a placed item 0xA1 and frees it.
    File 2 only. */
-void RoomItem_BurnOut(DrawObjFull *o, u16 slot) {
+void TimeBomb_End(DrawObjFull *o, u16 slot) {
     ItemSlot *item = &gRoomItems[slot];
     ItemObj *obj;
     s16 *e;
@@ -316,7 +316,7 @@ void RoomItem_BurnOut(DrawObjFull *o, u16 slot) {
                 e[6] = 5;
             }
             if (!(item->flags & 0x10000000)) {
-                f2_func_0058A9A0(slot);
+                TimeBomb_GoOff(slot);
                 item->flags |= 0x10000000;
             }
         }

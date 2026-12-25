@@ -79,7 +79,7 @@ void Game_ClearAllSubsystems(void) {
     Char_ClearPlayerTable();
     NpcPool_Clear();
     Enemy_EmptyPool();
-    reset_pool_of_64_records();
+    ItemActor_ResetPool();
     Shot_ResetPool();
     SoundSlot_ResetPool();
     Zone_ResetPool();
@@ -90,7 +90,7 @@ void Game_ClearAllSubsystems(void) {
     Job_RunAndCleanAll();
     Job_ClearLargeRecords();
     Lights_Init();
-    Route_ResetPointRecords();
+    Nav_ResetNodes();
     RoomSound_ClearData();
     clear_room_grid_and_counters();
     Crowd_ClearFigures();
@@ -395,7 +395,7 @@ void Room_ClearForLeaving(void) {
     Task_ResetPool();
     Job_RunAndCleanAll();
     Job_ClearLargeRecords();
-    Route_ResetPointRecords();
+    Nav_ResetNodes();
     RoomSound_ClearData();
     clear_room_grid_and_counters();
     Crowd_ClearFigures();

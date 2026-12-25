@@ -6,7 +6,7 @@
 #include "common.h"
 #include "enemy_brain_steps_f2.h"
 
-/* Whether the enemy notices its target within range: what notice_if_run_by_this_machine gives, 0 if not. A target down
+/* Whether the enemy notices its target within range: what Enemy_NoticesIfRunHere gives, 0 if not. A target down
    to a third of its health may give 0xFFFF instead, by the enemy's chance in 16 (0xBC4).
    File 2 only. */
 s32 Enemy_NoticeBrainTargetA(ActorF2 *o, s32 sight, f32 range) {
@@ -21,7 +21,7 @@ s32 Enemy_NoticeBrainTargetA(ActorF2 *o, s32 sight, f32 range) {
     if (!(o->targetDist < range)) {
         return 0;
     }
-    seen = (u16)notice_if_run_by_this_machine((Thing *)o, D_0024B2C4, sight, 0xE, range);
+    seen = (u16)Enemy_NoticesIfRunHere((Thing *)o, D_0024B2C4, sight, 0xE, range);
     if (seen & 0x8000) {
         if (D_0024B2C4->hp <= D_0024B2C4->maxHp / 3) {
             D_0024B2C8 = random_number(1) & 0xF;
@@ -48,7 +48,7 @@ s32 Enemy_NoticeBrainTargetB(ActorF2 *o, s32 sight, f32 range) {
     if (!(o->targetDist < range)) {
         return 0;
     }
-    seen = (u16)notice_if_run_by_this_machine((Thing *)o, D_0024B2EC, sight, 0xE, range);
+    seen = (u16)Enemy_NoticesIfRunHere((Thing *)o, D_0024B2EC, sight, 0xE, range);
     if (seen & 0x8000) {
         if (D_0024B2EC->hp <= D_0024B2EC->maxHp / 3) {
             D_0024B2F0 = random_number(1) & 0xF;
@@ -119,7 +119,7 @@ void Enemy_ChaseOrPickStepB(ActorF2 *o) {
 /* On the machine that runs the room: takes one of 16 steps from a table, how long to go on with it, and a wait. The
    step is 3 when the halfword at 0xD60 is set.
    File 2 only. */
-void Enemy_PickStepFromTable(ActorF2 *o) {
+void Thanatos_PickAttackSecondCopy(ActorF2 *o) {
     if (Player_OwnsActorRoom(o) & 0xFF) {
         D_0024B2F0 = random_number(1) & 0xF;
         for (D_0024B2F8 = 0; D_0024B2F8 < 3; D_0024B2F8++) {

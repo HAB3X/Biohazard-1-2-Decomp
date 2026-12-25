@@ -48,7 +48,7 @@ void Enemy45_StepWalkUpToDoor(ActorF2 *o) {
                 o->act[2]++;
                 break;
             default:
-                if (Zombie_IsDeadAndFlagged(o) != 0) {
+                if (Zombie_IsDeadToRespawnF2(o) != 0) {
                     Enemy45_SetStep(o, 4, 4);
                 } else {
                     Enemy45_SetStep(o, 4, 5);
@@ -58,7 +58,7 @@ void Enemy45_StepWalkUpToDoor(ActorF2 *o) {
         } else {
             move_actor_by_rotated_offset((Actor *)o, 5.0f, o->standPos, (f32 *)&D_0071CD50);
             if (Enemy_IsPointWithinRange(o->standPos, o->pos, 5.0f) != 0) {
-                if (Zombie_IsDeadAndFlagged(o) != 0) {
+                if (Zombie_IsDeadToRespawnF2(o) != 0) {
                     Enemy45_SetStep(o, 4, 4);
                 } else {
                     Enemy45_SetStep(o, 4, 5);
@@ -81,7 +81,7 @@ void Enemy45_StepWalkUpToDoor(ActorF2 *o) {
         o->enemyFlags |= 0x201;
         Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
         if (--o->timer1 <= 0) {
-            if (Zombie_IsDeadAndFlagged(o) != 0) {
+            if (Zombie_IsDeadToRespawnF2(o) != 0) {
                 Enemy45_SetStep(o, 4, 4);
             } else {
                 Enemy45_SetStep(o, 4, 5);

@@ -155,7 +155,7 @@ void Enemy32_StepGoToOpenSpot(Walker32 *o) {
 
 /* Comes into the room: through its door, or at the place the room has for him, and then chooses what to do.
    File 2 only. */
-void Thanatos_StepEnterRoom(ActorF2 *o) {
+void Thanatos_StepDoorBreakthroughF2(ActorF2 *o) {
     s32 id;
 
     switch (o->act[2]) {

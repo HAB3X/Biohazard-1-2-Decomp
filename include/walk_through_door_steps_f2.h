@@ -26,7 +26,7 @@ f32 flAbs(f32);
 s32 Char_ProbeAhead(DrawObjFull *o, s32 a, s32 b, f32 far);
 
 s32 Char_SlideToDoorSpot(DrawObjFull *o);
-void Char_StepWalkOutThroughDoor(DrawObjFull *o);
+void Char_WalkOutThroughDoor(DrawObjFull *o);
 void Char_StepWaitAndWalkOut(DrawObjFull *o);
 void Char_StepWalkInFromDoor(DrawObjFull *o);
 void Char_StepWalkInUpToObstacle(DrawObjFull *o);

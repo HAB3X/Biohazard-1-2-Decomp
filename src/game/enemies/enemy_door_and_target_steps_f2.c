@@ -94,7 +94,7 @@ void Zombie_ChooseWanderStep(ActorF2 *o) {
         off.y = 110.0f;
         off.x = 0.0f;
         off.z = 120.0f;
-        if (probe_rotated_offset_against_grid(o, &off, (s16)Geom_HeadingTo(o->pos, who->pos), &hit, &normal) == 2) {
+        if (Coll_DoorLockAhead(o, &off, (s16)Geom_HeadingTo(o->pos, who->pos), &hit, &normal) == 2) {
             o->unk9A = Geom_HeadingTo(&normal.x, &zero.x);
             Enemy_EnterAction(o, 1, 0x1D);
             return;
@@ -106,7 +106,7 @@ void Zombie_ChooseWanderStep(ActorF2 *o) {
     off.x = 0.0f;
     off.y = 110.0f;
     off.z = 150.0f;
-    if (probe_rotated_offset_against_grid(o, &off, o->rot[1], &hit, &normal) == 1) {
+    if (Coll_DoorLockAhead(o, &off, o->rot[1], &hit, &normal) == 1) {
         Enemy_EnterAction(o, 1, 0x12);
         return;
     }

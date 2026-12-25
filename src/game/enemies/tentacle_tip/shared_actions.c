@@ -102,7 +102,7 @@ void TentacleTip_ClingAndBite(Thing *t) {
     case 1:
         if ((u8)Char_CannotBeDisturbed(
                 (DrawObjFull *)target) != 0 ||
-            test_actor_target_floor_bit_clear(t) == 0) {
+            Enemy_BothOnUnmarkedFloor(t) == 0) {
             t->act[2]++;
         } else if (target->motionKind == 0xA0 || target->motionKind == 0xB0) {
             t->act[2]++;
@@ -353,7 +353,7 @@ s8 TentacleTip_PickAttachNode(Thing *t) {
         return 0;
     }
 #endif
-    if (test_actor_target_floor_bit_clear(t) == 0) {
+    if (Enemy_BothOnUnmarkedFloor(t) == 0) {
         return 0;
     }
 #ifdef VERSION_F2

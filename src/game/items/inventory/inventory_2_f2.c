@@ -26,7 +26,7 @@ s32 ItemSlot_ChangeItem(u8 slot, s32 id);
 u8 Char_FindItemSlot(DrawObjFull *o, u16 id);
 void Item_SendOperation(u16 a, u8 b, u8 c);
 void ItemSlot_UseUpAndCloseGapF2(DrawObjFull *o, u16 slot);
-void f2_func_0058A9A0(u8 slot);
+void TimeBomb_GoOff(u8 slot);
 
 /* Returns 1.
    File 2 only. */
@@ -147,11 +147,11 @@ s8 get_resource_template_signed_byte(u8 i) {
     return r;
 }
 
-/* When the slot holds item 0xA1, tells the others (operation 6) and runs f2_func_0058A9A0 on it.
+/* When the slot holds item 0xA1, tells the others (operation 6) and runs TimeBomb_GoOff on it.
    File 2 only. */
-void func_0058A920(u32 slot) {
+void TimeBomb_SetOffNow(u32 slot) {
     if (gRoomItems[(u8)slot].active != 0 && gRoomItems[(u8)slot].itemId == 0xA1) {
         Item_SendOperation((u8)slot, 0, 6);
-        f2_func_0058A9A0(slot);
+        TimeBomb_GoOff(slot);
     }
 }

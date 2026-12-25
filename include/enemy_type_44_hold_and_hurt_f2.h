@@ -47,7 +47,7 @@ extern MaterialColours gMaterials[];
 s32 get_first_room_owner();
 s8 Enemy44_AdvanceMotions(Thing *t, f32 speed);
 void Enemy44_PickMotion();
-s8 test_actor_target_floor_bit_clear();
+s8 Enemy_BothOnUnmarkedFloor();
 s32 Enemy_CheckDeathOrHit();
 void func_0070DE40();
 void request_spatial_actor_sound_bank12();

@@ -60,7 +60,7 @@ void Dog_ChooseAfterHitF2(Thing *t) {
         if (t->targetDist > 300.0f) {
             Dog_StartAction(t, 1, 4);
         } else {
-            Dog_ChooseNextStep(t);
+            Dog_ChooseNextAction(t);
         }
     }
 }

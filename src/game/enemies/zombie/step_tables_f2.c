@@ -20,7 +20,7 @@ ZombieStep D_00726530[12] = {
 };
 
 /* Movement. */
-ZombieStep jtbl_006E4A10[38] = {
+ZombieStep gZombieMoveSteps[38] = {
     /*  0 */ Zombie_Idle,
     /*  1 */ Zombie_WalkRoute,
     /*  2 */ (ZombieStep)Zombie_WalkSlopePlus,

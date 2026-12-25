@@ -112,7 +112,7 @@ s32 Item_TakeConfirmed(DrawObjFull *o,
     u8 item);
 void cycle_ui_subpage(void);
 void draw_menu_border(void);
-void func_006AD960(UiScreen *s, u8 player, s32 a);
+void Menu_LoadPlayerItems(UiScreen *s, u8 player, s32 a);
 void ItemMenu_Run(void);
 void Map_RunScreen(void);
 void SuspendScreen_Run(void);
@@ -153,9 +153,9 @@ extern u8 D_00723EE4[];
 extern u8 D_00723F9F[];
 extern s32 gSysDispAdjX[];
 extern s32 gSysDispAdjY[];
-extern u8 D_00720BC9[];     /* per player: the pose icon */
-extern s8 D_00720BCD[];     /* per player: the health level */
-extern s8 D_00720BD1[];     /* per player: the virus level */
+extern u8 gMenuPlayerIcon[];     /* per player: the pose icon */
+extern s8 gMenuPlayerHealth[];     /* per player: the health level */
+extern s8 gMenuPlayerVirus[];     /* per player: the virus level */
 
 #ifdef VERSION_F1
 s32 request_actor_voice_stream(DrawObjFull *who, s32 a, s32 b);

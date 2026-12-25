@@ -87,7 +87,7 @@ void Crow_DropToFloorCopyF2(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        Crow_SetMotionCopyF2(t, 0x13, 0.0f);
+        Enemy_SetMotion(t, 0x13, 0.0f);
         Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
@@ -117,7 +117,7 @@ void Crow_DropToFloorCopyF2(Thing *t) {
         Vec3_Add(t->accel, t->accel, &cw->speedX);
         if (!(dv->dropY + 17.0f < t->pos[1])) {
             t->act[2]++;
-            Crow_SetMotionCopyF2(t, 0x14, 0.0f);
+            Enemy_SetMotion(t, 0x14, 0.0f);
         }
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         func_006F64C0(t);
@@ -132,7 +132,7 @@ void Crow_DropToFloorCopyF2(Thing *t) {
             t->act[2]++;
             t->noFloor = 0;
             t->pos[1] = dv->dropY;
-            Crow_SetMotionCopyF2(t, 0x17, 0.0f);
+            Enemy_SetMotion(t, 0x17, 0.0f);
         }
         func_006F64C0(t);
         break;

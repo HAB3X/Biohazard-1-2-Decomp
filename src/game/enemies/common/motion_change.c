@@ -45,7 +45,7 @@ void Actor_CountDownMoveDistance(Thing *t, s32 step) {
 #ifdef VERSION_F1
 /* Gives each part of t's model (0x24, or 0x49 with unk54D at 1) its word from D_006D7330.
    File 1 only. */
-void Model_RestoreTrackIds(Thing *t) {
+void Model_RestoreBoneParts(Thing *t) {
     u32 i;
     u32 n = 0x24;
     void **parts;
@@ -68,7 +68,7 @@ void Model_RestoreTrackIds(Thing *t) {
 /* Clears the word at 0xC6 of the model parts that motion n (set n / 100, number n % 100 of
    t's motion file) lists.
    File 1 only. */
-void func_005A1680(Thing *t, s16 n) {
+void Model_ClearBonePartsForMotion(Thing *t, s16 n) {
     u8 *m = t->motions[0];
     s32 k = ((n / 100) * 200 + (n % 100) * m[1] - m[0]) * 2;
     void *r = mflRetrieve(FIELD(k + (s32)m, u16, 4));

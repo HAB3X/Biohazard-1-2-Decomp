@@ -128,7 +128,7 @@ void Crow_StartCopyF2(ActorF2 *o) {
     }
     c->floorAt = o->floorY;
     if (gEnemySetsDead[o->set].v & 3) {
-        Crow_SetMotionCopyF2((Thing *)o, 0x15, 0.0f);
+        Enemy_SetMotion((Thing *)o, 0x15, 0.0f);
         o->act[0] = 4;
         o->act[1] = o->deathStep;
         o->act[2] = 5;
@@ -152,14 +152,14 @@ void Crow_StartCopyF2(ActorF2 *o) {
                 o->noFloor = 1;
             }
             if (o->noFloor != 0) {
-                Crow_SetMotionCopyF2((Thing *)o, 7, 20.0f);
+                Enemy_SetMotion((Thing *)o, 7, 20.0f);
                 Actor_SetTrackRestartMarks(o);
                 o->act[0] = 1;
                 o->act[1] = 8;
                 o->act[2] = 0;
                 o->act[3] = 0;
             } else {
-                Crow_SetMotionCopyF2((Thing *)o, 0, 0.0f);
+                Enemy_SetMotion((Thing *)o, 0, 0.0f);
                 Actor_SetTrackRestartMarks(o);
                 o->act[0] = 1;
                 o->act[1] = 0;
@@ -171,7 +171,7 @@ void Crow_StartCopyF2(ActorF2 *o) {
             o->act[1] = o->unkC48;
             o->act[2] = 0;
             o->act[3] = 0;
-            Crow_SetMotionCopyF2((Thing *)o, 0, 0.0f);
+            Enemy_SetMotion((Thing *)o, 0, 0.0f);
             c->waits = 0;
             return;
         }

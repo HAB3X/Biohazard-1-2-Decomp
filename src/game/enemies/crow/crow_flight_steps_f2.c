@@ -78,7 +78,7 @@ void Crow_StepFlyAtTarget(ActorF2 *o) {
             o->unk9C = 0;
             c->turnWait = 0;
         }
-        Crow_SetMotionCopyF2((Thing *)o, 7, 20.0f);
+        Enemy_SetMotion((Thing *)o, 7, 20.0f);
         Actor_SetTrackRestartMarks(o);
     case 1:
         if (--o->timer0 <= 0) {
@@ -208,7 +208,7 @@ void Crow_StepFlyRoute(ActorF2 *o) {
             o->unk9C = 0;
             c->turnWait = 0;
         }
-        Crow_SetMotionCopyF2((Thing *)o, 7, 20.0f);
+        Enemy_SetMotion((Thing *)o, 7, 20.0f);
         Actor_SetTrackRestartMarks(o);
         o->unkCB7 = flGetHierarchySI(o->pos, -1);
         o->unkCB6 = o->unkCB7;

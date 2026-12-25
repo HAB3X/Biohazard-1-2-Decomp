@@ -38,7 +38,7 @@ s32 GammaHunter_TryStepByWater(ActorF2 *o) {
                 GammaHunter_StartAction(o, 2, 0);
                 did = 1;
             } else if (up < 50.0f) {
-                if (test_actor_target_floor_bit_clear(o) != 0) {
+                if (Enemy_BothOnUnmarkedFloor(o) != 0) {
                     GammaHunter_StartAction(o, 2, 1);
                     did = 1;
                 }

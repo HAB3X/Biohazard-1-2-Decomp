@@ -88,7 +88,7 @@ void func_00688950(RoomGridView *o) {
     o->pos = pos;
     if (o->slot != NULL) {
         o->slot->pos = pos;
-        find_floor_with_local_scratch(&o->pos.x, o->slot->sub, 0xFF);
+        Coll_GetFloorSubKind(&o->pos.x, o->slot->sub, 0xFF);
     }
     Grid_RefreshAreas(o);
 }

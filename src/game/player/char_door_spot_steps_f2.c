@@ -33,7 +33,7 @@ static inline f32 Char_GetBlendByCondition(DrawObjFull *o) {
 
 /* Steps 0x71 to 0x73: goes to the door's spot and opens it, sliding it or swinging it, with a motion.
    File 2 only. */
-void Char_StepThroughSlidingDoor(DrawObjFull *o) {
+void Char_GoToDoorAndStartModelF2(DrawObjFull *o) {
     u16 n;
     f32 blend;
 
@@ -177,7 +177,7 @@ void Char_StepTurnRoundAtDoor(DrawObjFull *o) {
 /* Steps 0xCE and 0xCF: goes to the door's spot, goes through three motions there, which turn it by a quarter to one
    side, and goes on with step 0xCD.
    File 2 only. */
-void Char_StepTurnAsideAtDoor(DrawObjFull *o) {
+void Char_PlayQuarterTurnAtSpotF2(DrawObjFull *o) {
     s32 n;
     f32 blend;
 

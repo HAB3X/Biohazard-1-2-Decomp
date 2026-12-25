@@ -123,7 +123,7 @@ typedef struct {
 
 /* Tilts like Char_StepTilt, but turns the character half way round first and times the tilt against half the motion.
    Both games. */
-void Char_StepTiltTurn(DrawObjFull *o) {
+void Char_StepTiltTurnF2(DrawObjFull *o) {
     MotionLengthView *v = (MotionLengthView *)o;
 
     if (Char_TakeMotionChange(o)) {

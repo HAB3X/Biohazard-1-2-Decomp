@@ -295,10 +295,10 @@ enum ScriptOpcode {
        2 Script_EnableZoneByIds */
     SCR_OP_ENABLE_ZONES = 257,
     /* arms the zones of kind w0 picked by id w1 (and w2 for kinds 2 and 3); handler File 1
-       script_op_enable_typed_linked_records, File 2 script_op_enable_typed_linked_records */
+       Script_ArmZones, File 2 Script_ArmZones */
     SCR_OP_ARM_ZONES_OF_KIND = 260,
     /* disarms the zones of kind w0 picked by id w1 (and w2 for kinds 2 and 3); handler File 1
-       script_op_disable_typed_linked_records, File 2 script_op_disable_typed_linked_records */
+       Script_DisarmZones, File 2 Script_DisarmZones */
     SCR_OP_DISARM_ZONES_OF_KIND = 261,
     /* sets where player w0 (4: ours) stands to go through a door, and its heading; handler File 1
        script_op_set_actor_target_transform, File 2 Scr_SetDoorStandPoint */

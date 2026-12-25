@@ -21,7 +21,7 @@ u8 Char_GetSideOfRange(Thing *t, DrawObjFull *to, u32 width) {
         angle = Enemy_GetPlayerAngleOrOverride(t, (s8)to->kind);
         break;
     case ACTOR_TYPE_NPC:
-        angle = Enemy_GetAngleToPlayerOrOverride(t, (s8)to->kind);
+        angle = Enemy_GetNpcAngleOrKept(t, (s8)to->kind);
         break;
     default:
         angle = Geom_HeadingTo(t->pos, to->pos) - t->rot[1];

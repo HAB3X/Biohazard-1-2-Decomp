@@ -19,7 +19,7 @@ void Char_StartMotion(DrawObjFull *o, s16 id, f32 start, f32 blend);
 void InteractionJob_FinishForPlayer(DrawObjFull *o);
 s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
 s32 Motion_PassesFrame(DrawObjFull *o, u8 layer, f32 frame, f32 speed);
-void func_00683D40(Character *o, u8 model);
+void Door_EmptySlotStartHook(Character *o, u8 model);
 s32 Player_GetHealthLevel(s32 i);
 void Grid_AddAllCollision(void);
 #ifdef VERSION_F2

@@ -170,7 +170,7 @@ s32 Char_SlideToDoorSpot(DrawObjFull *o) {
 /* Steps 0x42 and 0x65: goes to the door, opens it unless it stands open, and walks out; the picture fades when it leads
    to another room.
    File 2 only. */
-void Char_StepWalkOutThroughDoor(DrawObjFull *o) {
+void Char_WalkOutThroughDoor(DrawObjFull *o) {
     o->moveFlags |= 0x1D;
     o->flags |= 0x10000;
     o->noHitTimer = 0xFF;

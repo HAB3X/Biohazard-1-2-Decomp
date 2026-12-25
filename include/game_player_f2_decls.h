@@ -59,7 +59,7 @@ extern s8 D_00753181[];
 extern s16 D_24B164;
 extern u8 D_396E1C[][0x40];
 void EnemySet_SendToRoom();
-void Scissortail_ChooseAction();
+void Scissortail_ChooseTargetActionF2();
 void TimedText_ShowMode0(s32 text, s32 frames);
 void Npc_Reset(Npc *n);
 void func_007036D0(void *n);
@@ -82,7 +82,7 @@ void Effect_ReleaseParts();
 extern f32 gEnemySpeedsColumn2[][3];
 void *func_0063E290(ActorD *a);
 
-void Char_RemapStep();
+void Char_SwapWadingWalkF2();
 extern void *D_24B2EC;
 extern s16 D_0071A140[];
 extern s16 D_0071A146[];

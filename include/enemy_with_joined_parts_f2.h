@@ -20,7 +20,7 @@ u8 Enemy44_TakeHit();
 void Enemy44_SetStepTimer();
 void Enemy_SendChangedMessage();
 void Char_RotatedDisplacement();
-void enqueue_work_pointer_with_tags2_7();
+void Enemy_AddToHittableList();
 void Enemy_RunKnockbacks();
 void Enemy44_UpdateGlow();
 void Enemy44_SwingSideArms();

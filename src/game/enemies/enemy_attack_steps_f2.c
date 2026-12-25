@@ -259,7 +259,7 @@ void Dog_StepLeap(ActorF2 *o) {
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->contactFlags |= 1;
-            Dog_ChooseNextStep(o);
+            Dog_ChooseNextAction(o);
         } else if (Enemy_HasTouchedCharacter(o) != 0) {
             o->act[2]++;
         } else if (o->motionTracks > 18.0f) {
@@ -276,7 +276,7 @@ void Dog_StepLeap(ActorF2 *o) {
     case 3:
         o->noFloor = 1;
         if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            Dog_ChooseNextStep(o);
+            Dog_ChooseNextAction(o);
             o->noFloor = 0;
         }
         break;
@@ -285,7 +285,7 @@ void Dog_StepLeap(ActorF2 *o) {
 
 /* The zombie moves at its set's place, groans every 6 seconds and grabs a target it has caught.
    File 2 only. */
-void Zombie_SubstepReachFromSpot(ActorF2 *o) {
+void Zombie_HoldSetOffsetF2(ActorF2 *o) {
     Vec3 at;
 
     Actor_AdvanceMotionTracks(o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
@@ -307,7 +307,7 @@ void Zombie_SubstepReachFromSpot(ActorF2 *o) {
 /* Chooses the zombie's next step: an attack on a target it notices, back to its spot when it is too far from it, else
    after a target it knows well or to wait.
    File 2 only. */
-void Zombie_PickStepNearHome(ActorF2 *o) {
+void Zombie_ChooseHomeActionF2(ActorF2 *o) {
     ActorF2 *who = o->target;
     f32 dx;
     f32 dz;

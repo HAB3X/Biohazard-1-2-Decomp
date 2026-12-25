@@ -50,15 +50,15 @@ void request_bank1_sound_no_owner();
 f32 ItemType_GetScale();
 u16 func_00589890();
 u16 func_00589920();
-f32 get_content_property_signed_half_six();
+f32 ItemType_GetMenuRaise();
 s32 RoomModel_LoadBlockSet();
-void f2_func_0058AA70();
-void func_0058A920();
+void TimeBomb_TimeUp();
+void TimeBomb_SetOffNow();
 void Log_EventRecordWithValues(u16 id, u16 a, u16 b);
 
 void Items_RunTimers(void);
 void ItemActor_UpdateHeldOrRoom(ItemObj *o);
 void ItemScreen_SetUpItemModel(ItemObj *p, ItemOfSlot *it, s32 kind);
-void Item_ReportTransfer(ActorF2 *o, s32 from, s32 slot);
+void Item_ReportTransferF2(ActorF2 *o, s32 from, s32 slot);
 
 #endif

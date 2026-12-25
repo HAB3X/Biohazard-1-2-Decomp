@@ -27,16 +27,16 @@ void Char_StartMotion(DrawObjFull *o, s16 motion, f32 start, f32 blend);
 void *Char_Get();
 void Char_StartMotionRef(DrawObjFull *o, f32 a, f32 b, MotRef *m);
 void request_random_actor_sound_variant();
-void Effect_SpawnHitContact();
-void Char_FallByHitSide();
+void Effect_HitOnRandomBodyPart();
+void Char_KnockDownF2();
 void Door_EndInteractionAdapter();
 void ItemSlot_PutAway();
 void func_0060F7C0();
 s32 Char_StepToDoorSpot();
 
 void Char_StepHitTurned(DrawObjFull *o);
-void Char_StepToDoorAndOpen(DrawObjFull *c);
-void Char_StepWaitAtDoor(DrawObjFull *o);
+void Char_GoToSpotThenPlayMotionF2(DrawObjFull *c);
+void Char_EndInteractionAndWaitF2(DrawObjFull *o);
 void Char_StepStunned(DrawObjFull *c);
 void Char_StepScriptedStand(DrawObjFull *o);
 

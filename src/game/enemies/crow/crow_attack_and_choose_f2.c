@@ -186,7 +186,7 @@ void Crow_ChooseActionF2(Thing *t) {
 /* Reads the step of a flying crow with a target and drops it. The read only keeps the registers as the original had
    them.
    File 2 only. */
-static void Crow_ReadStepForMatchF2(Thing *t) {
+static void Crow_CheckStepDoesNothingF2(Thing *t) {
     if (t->target != NULL) {
         if (t->act[0] == 1) {
             /* match: a switch on the step whose one case returns: only the step's load is left */
@@ -224,7 +224,7 @@ void Crow_StartStepTimersF2(Thing *t) {
     case 4:
         break;
     }
-    Crow_ReadStepForMatchF2(t);
+    Crow_CheckStepDoesNothingF2(t);
 }
 
 /* Shows one of the crow's first two model parts and hides the other, by the motion and, for three motions, by the

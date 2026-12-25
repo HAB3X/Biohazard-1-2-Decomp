@@ -254,7 +254,7 @@ void Char_ShowHeldItem(OwnerItemFx *fx) {
     switch (fx->step) {
     case 0:
         fx->step++;
-        id = Item_LookUpCombination(&gRoomItems[owner->handItem], 0xC, &extra);
+        id = Item_FindComboByKind(&gRoomItems[owner->handItem], 0xC, &extra);
         if (id <= 0) {
             fx->step = 0xFF;
             return;
@@ -379,7 +379,7 @@ void Task_PlaceDoorLight(LightAnchorTask *t) {
         flvecApplyMat33(delta, D_006D79F0[dir], (f32 *)m);
         Vec3_Add(t->pos, t->pos, delta);
         *(Vec3 *)l.pos = *(Vec3 *)t->pos;
-        find_floor_with_local_scratch(t->pos, &sub, 0);
+        Coll_GetFloorSubKind(t->pos, &sub, 0);
         t->record = allocate_lighting_primary_record(&l, sub, 4);
         t->state++;
         break;

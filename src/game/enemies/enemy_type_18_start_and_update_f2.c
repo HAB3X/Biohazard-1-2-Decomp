@@ -185,7 +185,7 @@ void Enemy18_Update(ActorF2 *o) {
     }
     Enemy18_TiltToFloor(o);
     Enemy_HideIfRoomDone(o);
-    enqueue_work_pointer_with_tags2_7(o);
+    Enemy_AddToHittableList(o);
     Enemy_RunKnockbacks(o, D_007201E8, &o->unkCF0);
     Enemy_SendChangedMessage(o, (s8)o->unkC54);
 }

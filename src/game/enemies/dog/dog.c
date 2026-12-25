@@ -5,7 +5,7 @@
  * (File 2 numbers some steps differently and has its own versions of most of them):
  *
  *   action 1, moving     Dog_RunMoveAction
- *                          step 0 Dog_MoveStep0, 2 Dog_MoveStep2, 3 Dog_MoveStep3, 6 Dog_MoveStep6, 7 Dog_MoveStep7,
+ *                          step 0 Dog_IdleStep, 2 Dog_MoveStep2, 3 Dog_ReactToTargetStep, 6 Dog_MoveStep6, 7 Dog_ApproachTargetStep,
  *                          8 Dog_MoveStep8, 10 Dog_WatchTargetStep, 11 Dog_WatchTargetLoopStep, 13 and 14 empty
  *                          (step 4 Dog_ChaseStep is in dog_f1.c)
  *   action 2, attacking  Dog_Attack: step 1 Dog_LungeAndGrabStep
@@ -13,7 +13,7 @@
  *   action 4, down       step 2 Dog_GetUpStep, 3 Dog_DownStep3, 4 Dog_DownStep4, 5 Dog_FadeAwayStep
  *   action 5, hidden     waits until its enemy set may start (Dog_RunHiddenAction, in dog_action_dispatchers.c)
  *
- * The functions that start an action are Dog_PickIdleStep, Dog_StartMoveStep3, Dog_ChooseAfterHit and
+ * The functions that start an action are Dog_PickIdleStep, Dog_StartReactToTarget, Dog_ChooseAfterHit and
  * Dog_StartStepTimers. */
 
 #include "common.h"
@@ -86,7 +86,7 @@ void Dog_MoveStep2(Thing *t) {
 
 /* Action 1, step 3: plays motion 4, then picks the next action.
    Both games. */
-void Dog_MoveStep3(Thing *t) {
+void Dog_ReactToTargetStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -95,7 +95,7 @@ void Dog_MoveStep3(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            Dog_ChooseNextStep(t);
+            Dog_ChooseNextAction(t);
         }
         break;
     }
@@ -128,7 +128,7 @@ void Dog_MoveStep8(Thing *t) {
             break;
         case 1:
             if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-                Dog_ChooseNextStep(t);
+                Dog_ChooseNextAction(t);
             }
             break;
         }
@@ -151,14 +151,14 @@ void Dog_WatchTargetStep(Thing *t) {
 
             t->timer1 = n;
             if (n <= 0) {
-                Dog_ChooseNextStep(t);
+                Dog_ChooseNextAction(t);
             } else if (t->targetAngle > 0x4000 || t->targetAngle < -0x4000) {
-                Dog_ChooseNextStep(t);
+                Dog_ChooseNextAction(t);
             }
         }
         break;
     }
-    select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 1);
+    Dog_UpdateHeadTrack(t, 1);
 }
 
 /* Action 1, step 11: the same as step 10 with motion 3, which loops.
@@ -176,14 +176,14 @@ void Dog_WatchTargetLoopStep(Thing *t) {
 
             t->timer1 = n;
             if (n <= 0) {
-                Dog_ChooseNextStep(t);
+                Dog_ChooseNextAction(t);
             } else if (t->targetAngle > 0x4000 || t->targetAngle < -0x4000) {
-                Dog_ChooseNextStep(t);
+                Dog_ChooseNextAction(t);
             }
         }
         break;
     }
-    select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 1);
+    Dog_UpdateHeadTrack(t, 1);
 }
 
 /* Action 1, step 13: does nothing.
@@ -213,7 +213,7 @@ void Dog_LungeAndGrabStep(Thing *t) {
                 t->act[2]++;
                 t->contactFlags |= 1;
             } else if (t->grabAnswer == 1) {
-                if (Enemy_TakeCandidateTarget(t)) {
+                if (Enemy_TakeTouchedAsTarget(t)) {
                     Dog_StartAction(t, 2, 2);
                 }
             }
@@ -224,7 +224,7 @@ void Dog_LungeAndGrabStep(Thing *t) {
             break;
         case 3:
             if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-                Dog_ChooseNextStep(t);
+                Dog_ChooseNextAction(t);
             }
             break;
         }
@@ -416,7 +416,7 @@ void Dog_PickIdleStep(Thing *t) {
 
 /* Starts action 1 at step 3; coming from motion 0x11 it starts step 2 first, which goes on to step 3.
    File 1 only. */
-void Dog_StartMoveStep3(Thing *t) {
+void Dog_StartReactToTarget(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
     t->act[0] = 1;

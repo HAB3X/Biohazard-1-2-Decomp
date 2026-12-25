@@ -109,7 +109,7 @@ void spawn_linked_effects_72_73_74(DrawObjFull *o) {
     flmatInit(m.m[0]);
     Mtx_SetAngles(0x4000, o->unk92, 0, &m);
     e = Effect_Spawn(
-        &m, at, 0xFF, 0x74, 0, 0x1A193, sample_parent_bound_effect_then_hold_fade_and_emit_type1e_parent_particles);
+        &m, at, 0xFF, 0x74, 0, 0x1A193, Effect_UpdateParentBoundFadeAndEmit);
     if (e != NULL) {
         e->unk4 = 0;
         e->target = o;

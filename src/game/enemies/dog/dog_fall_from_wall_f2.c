@@ -51,7 +51,7 @@ void Dog_LeapAndFallStepF2(ActorF2 *t) {
             t->act[2] = 10;
         } else if (!(boneY - floor <= height) && t->rot[0] == 0 && t->floorKind != 1) {
             if (Enemy_HasTouchedCharacter(t)) {
-                back = D_006DA978;
+                back = gDogBounceOffset;
                 t->act[2] = 2;
                 t->contactFlags |= 1;
                 if (((Thing *)t)->parts[38] != 0xFF) {

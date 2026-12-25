@@ -24,13 +24,13 @@ void RegisLicker_RunDownAction(Thing *t);
 #else
 
 /* Actions. */
-void RegisLicker_Start();
+void RegisLicker_InitF2();
 void RegisLicker_RunDownAction(Thing *t);
 
 /* Attacks. */
-void RegisLicker_TongueSnare(Thing *t);
+void RegisLicker_TongueSnareF2(Thing *t);
 void RegisLicker_TripleSlash(Thing *t);
-void RegisLicker_PullHeldVictim(Thing *t);
+void RegisLicker_PullHeldVictimF2(Thing *t);
 #endif
 
 /* Idle and hurt. */

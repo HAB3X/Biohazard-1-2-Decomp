@@ -16,7 +16,7 @@ u8 Enemy32_TakeHit();
 void Enemy_RollStepTimer();
 void Enemy_SendChangedMessage();
 void Char_RotatedDisplacement();
-void enqueue_work_pointer_with_tags2_7();
+void Enemy_AddToHittableList();
 void Enemy_SendScenarioMessageOnce();
 
 void Enemy32_Update(ActorF2 *o);

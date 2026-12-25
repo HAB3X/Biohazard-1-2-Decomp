@@ -245,7 +245,7 @@ void OwnerTimer_Task(OwnerTask *t) {
 /* Plays the sounds, footsteps and attacks that go with each motion of enemy type 41 as its listed frames pass.
    Variant 1 has sounds of its own and no footsteps.
    File 2 only. */
-void Enemy41_PlayMotionEvents(MotionActor *t, f32 speed) {
+void Enemy41_PlayMotionEventsF2(MotionActor *t, f32 speed) {
     if (t->unkBD2 != 1) {
         switch ((u16)t->layers[0].motion) {
         case 0x64:
@@ -314,9 +314,9 @@ void Enemy41_PlayMotionEvents(MotionActor *t, f32 speed) {
             break;
         case 0x82:
             if (t->unk8 == 7 || t->unk8 == 8) {
-                set_flag_or_sound_on_frame_crossing(0x14, t, 0, 0x3D, speed);
+                Enemy_SetAttackAtFrame(0x14, t, 0, 0x3D, speed);
             } else {
-                set_flag_or_sound_on_frame_crossing(0x14, t, 0, 0x2B, speed);
+                Enemy_SetAttackAtFrame(0x14, t, 0, 0x2B, speed);
             }
             if (Enemy_PlayVariedSoundAtFrame(0x4A, t, 0, 1, speed)) {
                 Actor_PlayKindSound(t, 0, 0);
@@ -342,17 +342,17 @@ void Enemy41_PlayMotionEvents(MotionActor *t, f32 speed) {
             }
             break;
         case 0x89:
-            set_flag_or_sound_on_frame_crossing(0, t, 0, 0xA0, speed);
+            Enemy_SetAttackAtFrame(0, t, 0, 0xA0, speed);
             break;
         case 0x8A:
-            set_flag_or_sound_on_frame_crossing(0, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0, t, 2, 0, speed);
             Enemy_PlaySoundAtFrame(0, t, 0x1B, 0, speed);
             if (Enemy_PlayVariedSoundAtFrame(0xF8, t, 0, 1, speed)) {
                 Actor_PlayKindSound(t, 0, 0);
             }
             break;
         case 0xC8:
-            set_flag_or_sound_on_frame_crossing(0x22, t, 0, 0xA1, speed);
+            Enemy_SetAttackAtFrame(0x22, t, 0, 0xA1, speed);
             Enemy_PlaySoundAtFrame(0x20, t, 7, 0, speed);
             Enemy_PlayVariedSoundAtFrame(0x14, t, 0x33, 1, speed);
             if (Enemy_PlayVariedSoundAtFrame(0x24, t, 0, 1, speed)) {
@@ -367,10 +367,10 @@ void Enemy41_PlayMotionEvents(MotionActor *t, f32 speed) {
             break;
         case 0xC9:
             Enemy_PlaySoundAtFrame(0x16, t, 0x37, 0, speed);
-            set_flag_or_sound_on_frame_crossing(0x3C, t, 0, 0xA3, speed);
+            Enemy_SetAttackAtFrame(0x3C, t, 0, 0xA3, speed);
             Enemy_PlaySoundAtFrame(0x3A, t, 7, 0, speed);
             Enemy_PlaySoundAtFrame(0x8A, t, 0x33, 0, speed);
-            set_flag_or_sound_on_frame_crossing(0x88, t, 0, 0xA4, speed);
+            Enemy_SetAttackAtFrame(0x88, t, 0, 0xA4, speed);
             Enemy_PlaySoundAtFrame(0x86, t, 7, 0, speed);
             Enemy_PlaySoundAtFrame(0x82, t, 0x34, 0, speed);
             if (Enemy_PlayVariedSoundAtFrame(8, t, 0, 1, speed)) {
@@ -391,7 +391,7 @@ void Enemy41_PlayMotionEvents(MotionActor *t, f32 speed) {
             break;
         case 0xCA:
             Enemy_PlaySoundAtFrame(0x84, t, 0x37, 0, speed);
-            set_flag_or_sound_on_frame_crossing(0xA0, t, 0, 0xA2, speed);
+            Enemy_SetAttackAtFrame(0xA0, t, 0, 0xA2, speed);
             Enemy_PlaySoundAtFrame(0x8E, t, 7, 0, speed);
             if (Enemy_PlayVariedSoundAtFrame(0x30, t, 0, 1, speed)) {
                 Actor_PlayKindSound(t, 0, 0);
@@ -404,7 +404,7 @@ void Enemy41_PlayMotionEvents(MotionActor *t, f32 speed) {
             }
             break;
         case 0xCC:
-            set_flag_or_sound_on_frame_crossing(0, t, 0, 0xB1, speed);
+            Enemy_SetAttackAtFrame(0, t, 0, 0xB1, speed);
             if (Enemy_PlayVariedSoundAtFrame(0xE, t, 0, 1, speed)) {
                 Actor_PlayKindSound(t, 0, 0);
             }
@@ -419,9 +419,9 @@ void Enemy41_PlayMotionEvents(MotionActor *t, f32 speed) {
             }
             break;
         case 0xD2:
-            set_flag_or_sound_on_frame_crossing(0x12, t, 0, 0xAE, speed);
-            set_flag_or_sound_on_frame_crossing(0x34, t, 0, 0xC8, speed);
-            set_flag_or_sound_on_frame_crossing(0x38, t, 0, 0xAF, speed);
+            Enemy_SetAttackAtFrame(0x12, t, 0, 0xAE, speed);
+            Enemy_SetAttackAtFrame(0x34, t, 0, 0xC8, speed);
+            Enemy_SetAttackAtFrame(0x38, t, 0, 0xAF, speed);
             Enemy_PlayVariedSoundAtFrame(0xE, t, 0x33, 1, speed);
             Enemy_PlaySoundAtFrame(0x14, t, 7, 0, speed);
             Enemy_PlayVariedSoundAtFrame(0x3C, t, 0x33, 1, speed);
@@ -437,18 +437,18 @@ void Enemy41_PlayMotionEvents(MotionActor *t, f32 speed) {
             }
             break;
         case 0xD3:
-            set_flag_or_sound_on_frame_crossing(0x94, t, 0, 0xB4, speed);
-            set_flag_or_sound_on_frame_crossing(0xB4, t, 0, 0xB5, speed);
-            set_flag_or_sound_on_frame_crossing(0xD4, t, 0, 0xB4, speed);
-            set_flag_or_sound_on_frame_crossing(0xF6, t, 0, 0xB5, speed);
-            set_flag_or_sound_on_frame_crossing(0x92, t, 0, 0xB6, speed);
-            set_flag_or_sound_on_frame_crossing(0xBA, t, 0, 0xB7, speed);
-            set_flag_or_sound_on_frame_crossing(0xD2, t, 0, 0xB6, speed);
-            set_flag_or_sound_on_frame_crossing(0xF6, t, 0, 0xB6, speed);
-            set_flag_or_sound_on_frame_crossing(0xAC, t, 2, 0, speed);
-            set_flag_or_sound_on_frame_crossing(0xCC, t, 2, 0, speed);
-            set_flag_or_sound_on_frame_crossing(0xEC, t, 2, 0, speed);
-            set_flag_or_sound_on_frame_crossing(0x10E, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0x94, t, 0, 0xB4, speed);
+            Enemy_SetAttackAtFrame(0xB4, t, 0, 0xB5, speed);
+            Enemy_SetAttackAtFrame(0xD4, t, 0, 0xB4, speed);
+            Enemy_SetAttackAtFrame(0xF6, t, 0, 0xB5, speed);
+            Enemy_SetAttackAtFrame(0x92, t, 0, 0xB6, speed);
+            Enemy_SetAttackAtFrame(0xBA, t, 0, 0xB7, speed);
+            Enemy_SetAttackAtFrame(0xD2, t, 0, 0xB6, speed);
+            Enemy_SetAttackAtFrame(0xF6, t, 0, 0xB6, speed);
+            Enemy_SetAttackAtFrame(0xAC, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0xCC, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0xEC, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0x10E, t, 2, 0, speed);
             Enemy_PlaySoundAtFrame(0x44, t, 0x37, 0, speed);
             if (Enemy_PlayVariedSoundAtFrame(0x196, t, 0, 1, speed)) {
                 Actor_PlayKindSound(t, 0, 0);
@@ -467,7 +467,7 @@ void Enemy41_PlayMotionEvents(MotionActor *t, f32 speed) {
             Enemy_PlayVariedSoundAtFrame(0xFA, t, 0x33, 1, speed);
             break;
         case 0xD4:
-            set_flag_or_sound_on_frame_crossing(0x44, t, 0, 0xA6, speed);
+            Enemy_SetAttackAtFrame(0x44, t, 0, 0xA6, speed);
             Enemy_PlaySoundAtFrame(0x40, t, 7, 0, speed);
             Enemy_PlayVariedSoundAtFrame(0x2A, t, 0x33, 1, speed);
             if (Enemy_PlayVariedSoundAtFrame(0x36, t, 0, 1, speed)) {
@@ -478,7 +478,7 @@ void Enemy41_PlayMotionEvents(MotionActor *t, f32 speed) {
             }
             break;
         case 0xCB:
-            set_flag_or_sound_on_frame_crossing(0x12, t, 0, 0xA5, speed);
+            Enemy_SetAttackAtFrame(0x12, t, 0, 0xA5, speed);
             Enemy_PlayVariedSoundAtFrame(0x16, t, 0x33, 1, speed);
             Enemy_PlaySoundAtFrame(0x16, t, 7, 0, speed);
             Enemy_PlayVariedSoundAtFrame(0x24, t, 0, 1, speed);
@@ -520,7 +520,7 @@ void Enemy41_PlayMotionEvents(MotionActor *t, f32 speed) {
             Enemy_PlayVariedSoundAtFrame(0x94, t, 0x12, 1, speed);
             break;
         case 0x82:
-            set_flag_or_sound_on_frame_crossing(0x14, t, 0, 0x2B, speed);
+            Enemy_SetAttackAtFrame(0x14, t, 0, 0x2B, speed);
             Enemy_PlayVariedSoundAtFrame(0x4A, t, 0x10, 1, speed);
             Enemy_PlayVariedSoundAtFrame(0x6E, t, 0x10, 1, speed);
             Enemy_PlayVariedSoundAtFrame(0x16, t, 0x33, 1, speed);
@@ -533,9 +533,9 @@ void Enemy41_PlayMotionEvents(MotionActor *t, f32 speed) {
             Enemy_PlayVariedSoundAtFrame(0x5A, t, 0x10, 1, speed);
             break;
         case 0xD2:
-            set_flag_or_sound_on_frame_crossing(0x12, t, 0, 0xAE, speed);
-            set_flag_or_sound_on_frame_crossing(0x34, t, 0, 0xC8, speed);
-            set_flag_or_sound_on_frame_crossing(0x38, t, 0, 0xAF, speed);
+            Enemy_SetAttackAtFrame(0x12, t, 0, 0xAE, speed);
+            Enemy_SetAttackAtFrame(0x34, t, 0, 0xC8, speed);
+            Enemy_SetAttackAtFrame(0x38, t, 0, 0xAF, speed);
             Enemy_PlayVariedSoundAtFrame(0xE, t, 0x33, 1, speed);
             Enemy_PlaySoundAtFrame(0x14, t, 0x17, 0, speed);
             Enemy_PlayVariedSoundAtFrame(0x3C, t, 0x33, 1, speed);
@@ -545,18 +545,18 @@ void Enemy41_PlayMotionEvents(MotionActor *t, f32 speed) {
             Enemy_PlayVariedSoundAtFrame(0xA8, t, 0x10, 1, speed);
             break;
         case 0xD3:
-            set_flag_or_sound_on_frame_crossing(0x94, t, 0, 0xB4, speed);
-            set_flag_or_sound_on_frame_crossing(0xB4, t, 0, 0xB5, speed);
-            set_flag_or_sound_on_frame_crossing(0xD4, t, 0, 0xB4, speed);
-            set_flag_or_sound_on_frame_crossing(0xF6, t, 0, 0xB5, speed);
-            set_flag_or_sound_on_frame_crossing(0x92, t, 0, 0xB6, speed);
-            set_flag_or_sound_on_frame_crossing(0xBA, t, 0, 0xB7, speed);
-            set_flag_or_sound_on_frame_crossing(0xD2, t, 0, 0xB6, speed);
-            set_flag_or_sound_on_frame_crossing(0xF6, t, 0, 0xB6, speed);
-            set_flag_or_sound_on_frame_crossing(0xAC, t, 2, 0, speed);
-            set_flag_or_sound_on_frame_crossing(0xCC, t, 2, 0, speed);
-            set_flag_or_sound_on_frame_crossing(0xEC, t, 2, 0, speed);
-            set_flag_or_sound_on_frame_crossing(0x10E, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0x94, t, 0, 0xB4, speed);
+            Enemy_SetAttackAtFrame(0xB4, t, 0, 0xB5, speed);
+            Enemy_SetAttackAtFrame(0xD4, t, 0, 0xB4, speed);
+            Enemy_SetAttackAtFrame(0xF6, t, 0, 0xB5, speed);
+            Enemy_SetAttackAtFrame(0x92, t, 0, 0xB6, speed);
+            Enemy_SetAttackAtFrame(0xBA, t, 0, 0xB7, speed);
+            Enemy_SetAttackAtFrame(0xD2, t, 0, 0xB6, speed);
+            Enemy_SetAttackAtFrame(0xF6, t, 0, 0xB6, speed);
+            Enemy_SetAttackAtFrame(0xAC, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0xCC, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0xEC, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0x10E, t, 2, 0, speed);
             Enemy_PlaySoundAtFrame(0x44, t, 0x37, 0, speed);
             Enemy_PlayVariedSoundAtFrame(0x196, t, 0x10, 1, speed);
             Enemy_PlayVariedSoundAtFrame(0x1DE, t, 0x10, 1, speed);
@@ -571,14 +571,14 @@ void Enemy41_PlayMotionEvents(MotionActor *t, f32 speed) {
             Enemy_PlayVariedSoundAtFrame(0xFA, t, 0x33, 1, speed);
             break;
         case 0xD4:
-            set_flag_or_sound_on_frame_crossing(0x44, t, 0, 0xA6, speed);
+            Enemy_SetAttackAtFrame(0x44, t, 0, 0xA6, speed);
             Enemy_PlayVariedSoundAtFrame(0x2A, t, 0x33, 1, speed);
             Enemy_PlayVariedSoundAtFrame(0x36, t, 0x10, 1, speed);
             Enemy_PlaySoundAtFrame(0x40, t, 0x17, 0, speed);
             Enemy_PlayVariedSoundAtFrame(0xAE, t, 0x10, 1, speed);
             break;
         case 0xCB:
-            set_flag_or_sound_on_frame_crossing(0x12, t, 0, 0xA5, speed);
+            Enemy_SetAttackAtFrame(0x12, t, 0, 0xA5, speed);
             Enemy_PlayVariedSoundAtFrame(0x16, t, 0x33, 1, speed);
             Enemy_PlaySoundAtFrame(0x16, t, 0x17, 0, speed);
             Enemy_PlayVariedSoundAtFrame(0x24, t, 0x10, 1, speed);

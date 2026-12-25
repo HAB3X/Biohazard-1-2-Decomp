@@ -15,7 +15,7 @@
 #include "enums/actor_type.h"
 
 ItemInfo *ItemSlot_TypeInfo(ItemSlot *e);
-s32 func_00586CC0(ItemSlot *it, s32 mode);
+s32 ItemSlot_TakeUseCostF2(ItemSlot *it, s32 mode);
 s32 Item_ApplyHealing(ItemSlot *it, DrawObjFull *o);
 void Char_Heal(DrawObjFull *o, s32 k);
 void func_0068FCB0(Actor *o, s32 k);
@@ -29,8 +29,8 @@ void Item_UseOnce(DrawObjFull *o, s32 slot);
 void RoomItem_RemoveSingleUse(s32 slot);
 void Log_EventRecordWithValues();
 
-/* Uses up one of a carried item whose type has flag 1, as func_00586CC0 answers. Returns 0 nothing done, 1 done, 2 the
-   last one is gone, 3 for func_00586CC0's answer 3; flag 0x40 marks an empty slot.
+/* Uses up one of a carried item whose type has flag 1, as ItemSlot_TakeUseCostF2 answers. Returns 0 nothing done, 1 done, 2 the
+   last one is gone, 3 for ItemSlot_TakeUseCostF2's answer 3; flag 0x40 marks an empty slot.
    File 2 only. */
 s8 Item_UseOne(s32 slot, s32 mode) {
     s32 tf;
@@ -47,7 +47,7 @@ s8 Item_UseOne(s32 slot, s32 mode) {
     if (it->owner != 0) {
         tf = ItemSlot_TypeInfo(it)->flags;
         if (tf & 1) {
-            r = (s8)func_00586CC0(it, mode);
+            r = (s8)ItemSlot_TakeUseCostF2(it, mode);
         }
         cnt = it->count;
         if (cnt > 0) {
@@ -290,13 +290,13 @@ void Item_RunRemoteOperation(s32 slot, u8 who, u8 op, f32 *pos) {
             RoomItem_RemoveSingleUse(slot);
             break;
         case 5:
-            transform_resource_to_template_half(o, slot);
+            ItemSlot_TurnIntoNextItem(o, slot);
             break;
         case 6:
-            f2_func_0058A9A0(slot);
+            TimeBomb_GoOff(slot);
             break;
         case 7:
-            RoomItem_BurnOut(o, slot);
+            TimeBomb_End(o, slot);
             break;
         }
     }

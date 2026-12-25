@@ -166,7 +166,7 @@ s32 Char_ItemStepRepeatUseNarrow(DrawObjFull *o);
 s32 Char_ItemStepLeaveOnControl(DrawObjFull *o);
 s32 actor_action_two_default_zero_stub(DrawObjFull *o);
 s32 Char_MayBreakOffActionNarrow(DrawObjFull *o);
-s32 select_resource_use_action_from_quantity_class_template_and_character_flags(DrawObjFull *o);
+s32 Item_SelectUseAction(DrawObjFull *o);
 s32 Char_StartOwnSpecialStep(DrawObjFull *o);
 void Char_StartMotionRef(DrawObjFull *o, void *m);
 void Enemy_SendChangedMessage(Thing *t, s32 a);
@@ -609,21 +609,21 @@ s32 Char_RunItemActionStep(DrawObjFull *o) {
     case 19:
         return actor_action_two_default_zero_stub(o);
     case 20:
-        return check_player_zones_and_idle_005F7EC0(o);
+        return Kevin_CheckSpecialAction(o);
     case 21:
-        return steer_actor_yaw(o);
+        return Mark_CheckSpecialAction(o);
     case 22:
-        return exit_phases_4_5_by_virus_gauge(o);
+        return Jim_CheckSpecialAction(o);
     case 23:
         return step_held_release_to_five_or_action_2f(o);
     case 24:
-        return check_player_zones_and_idle_005F81F0(o);
+        return David_CheckSpecialAction(o);
     case 25:
-        return check_player_zones_and_idle_005F8230(o);
+        return Alyssa_CheckSpecialAction(o);
     case 26:
-        return end_step_four_when_input_bit_10_clear(o);
+        return Yoko_CheckSpecialAction(o);
     case 27:
-        return check_player_zones_and_idle_005F82E0(o);
+        return Cindy_CheckSpecialAction(o);
     default:
         return actor_action_two_default_zero_stub(o);
     }
@@ -641,7 +641,7 @@ s32 Char_ItemStepReady(DrawObjFull *o) {
     if (o->ctrl.pressed & CTRL_CONFIRM) {
         if (!(gWeapons[(u16)o->weaponKind].flags & 2)) {
             Player_UpdateGunElevation(o, 0);
-            if (select_resource_use_action_from_quantity_class_template_and_character_flags(o)) {
+            if (Item_SelectUseAction(o)) {
                 return 1;
             }
         }

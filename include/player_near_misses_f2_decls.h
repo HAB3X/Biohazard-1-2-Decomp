@@ -8,7 +8,7 @@
 extern ActorF2 *D_24B2C4;
 s32 Enemy_NoticeBrainTargetB(ActorF2 *a, s32 x, f32 y);
 void func_007086A0(ActorF2 *a);
-void Enemy_PickStepFromTable(ActorF2 *a);
+void Thanatos_PickAttackSecondCopy(ActorF2 *a);
 void Npc_TickLoopTimer(ActorF2 *a);
 
 #endif

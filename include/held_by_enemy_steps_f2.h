@@ -21,7 +21,7 @@ f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 s16 Licker_GetFacingAngle();
 void Char_PickEndAction();
 s16 Geom_HeadingTo();
-void Char_FallByHitSide();
+void Char_KnockDownF2();
 
 void Char_HeldByLicker(DrawObjFull *o);
 void Char_HeldFacingEnemy(DrawObjFull *o);

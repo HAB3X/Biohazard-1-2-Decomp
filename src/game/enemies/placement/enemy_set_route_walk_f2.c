@@ -41,11 +41,11 @@ s32 EnemySet_WalkFixedRoute(void *who, RouteStepWork *w) {
         return 0;
     }
     list = D_00753180;
-    build_previous_current_next_route_node((void *)set, list, (s8)set->at, tri);
+    Route_RoomsEitherSide((void *)set, list, (s8)set->at, tri);
     w->wait = gOptionsHalfRate[0] ? 150 : 300;
     if (w->end == 0) {
         w->nearest = (u16)w->nearest + 1;
-        w->end = sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(pos, tri[1], tri[2], tri[0],
+        w->end = Route_PickPointNearby(pos, tri[1], tri[2], tri[0],
                                                                                         (s8)w->nearest);
         if (w->end >= 0) {
             EnemySet_MoveAndTell(set, pos);
@@ -80,8 +80,8 @@ s32 EnemySet_WalkFixedRoute(void *who, RouteStepWork *w) {
             if (next < 0) {
                 next = list[0];
             }
-            w->nearest = find_nearest_route_point_index_for_neighbor_filters_candidate(pos, to, next, (s8)set->room);
-            w->end = sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(
+            w->nearest = Route_FindNearestPoint(pos, to, next, (s8)set->room);
+            w->end = Route_PickPointNearby(
                 pos, to, next, (s8)set->room, (s8)w->nearest);
         }
         EnemySet_MoveToRoomAndTell(set, room, pos, (u8)door);

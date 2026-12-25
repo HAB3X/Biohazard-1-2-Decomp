@@ -90,7 +90,7 @@ void Zombie_LieWaitLoop(Thing *t);
 void Zombie_LieWaitRecheck(Thing *t);
 void Zombie_HopToSetPlaceStart(Thing *t);
 void Zombie_HopToSetPlaceLoop(Thing *t);
-void Zombie_SubstepReachFromSpot();
+void Zombie_HoldSetOffsetF2();
 void Zombie_DropStart(Thing *t);
 void Zombie_FallToFloor(Thing *t);
 void Zombie_LandThenGetUp(Thing *t);
@@ -185,7 +185,7 @@ void Zombie_ChooseStepByProbe(ActorF2 *a);
 void Zombie_ChooseIdleStep(ActorF2 *a);
 void Zombie_ChooseWanderStep();
 void Zombie_ChooseChase(Thing *t);
-void Zombie_PickStepNearHome();
+void Zombie_ChooseHomeActionF2();
 void Zombie_ChooseReachStep(ActorF2 *a);
 void Zombie_ChooseReactStep(ActorF2 *a);
 

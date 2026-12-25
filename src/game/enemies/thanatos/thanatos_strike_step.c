@@ -10,7 +10,7 @@
    Thanatos_TurnAndWatchTarget does.
    File 2 clears its motion tracks from step 0xFF too, and in step 1 waits until the target is out of view.
    Both games. */
-void Thanatos_StrikeStep(Thing *t) {
+void Thanatos_StrikeStepF2(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:
         t->act[2] = 1;

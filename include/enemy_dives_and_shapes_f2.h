@@ -68,7 +68,7 @@ void PointToPoint();
 void Vec3_Scale(f32 *out, const f32 *v, f32 s);
 void Geom_PitchAndHeadingTo();
 void Crow_SetMotion(Thing *t, s32 motion, f32 start);
-void Crow_SetMotionCopyF2(Thing *t, s32 motion, f32 start);
+void Enemy_SetMotion(Thing *t, s32 motion, f32 start);
 void Actor_SetTrackRestartMarks();
 void Sound_StartFromBank();
 void Actor_GetPartPosition();

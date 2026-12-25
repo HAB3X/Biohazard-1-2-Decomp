@@ -62,25 +62,25 @@ s32 EnemySet_StartOnFixedRoute(void *set, RouteStepWork *w) {
     }
     w->wait = (!gOptionsHalfRate[0]) ? (300) : (150);
     list = D_00753180;
-    at = find_signed_byte(rec->room, list);
+    at = Route_FindRoom(rec->room, list);
     if (at < 0) {
         rec->at = 0xFF;
         EnemySet_SetByte40AndSend((EnemySet *)rec, rec->at);
         return 0;
     }
-    build_previous_current_next_route_node((u8 *)rec, list, (s8)rec->at, tri);
+    Route_RoomsEitherSide((u8 *)rec, list, (s8)rec->at, tri);
     p1 = &tri[1];
     if (((u8)rec->room) == (*p1)) {
         at = (s8)rec->at;
     }
-    build_previous_current_next_route_node((u8 *)rec, list, at, tri);
+    Route_RoomsEitherSide((u8 *)rec, list, at, tri);
     p2 = &tri[2];
     pos[0] = ((NetRecord *)rec)->posX;
     pos[1] = ((NetRecord *)rec)->posY;
     pos[2] = ((NetRecord *)rec)->posZ;
-    w->nearest = find_nearest_route_point_index_for_neighbor_filters_candidate(pos, *p1, *p2, tri[0]);
+    w->nearest = Route_FindNearestPoint(pos, *p1, *p2, tri[0]);
     w->end =
-        sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(pos, *p1, *p2, tri[0], (s8)w->nearest);
+        Route_PickPointNearby(pos, *p1, *p2, tri[0], (s8)w->nearest);
     write_record_position_flags((EnemySet *)rec, pos, 0, at);
     w->unk18 = 0;
     return 0;

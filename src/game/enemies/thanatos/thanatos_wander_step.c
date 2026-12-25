@@ -5,7 +5,7 @@
 #include "thanatos_wander_step_decls.h"
 
 /* Action 1, step 0: wanders from node to node of the room's route map, turning to the next one when it is within 100.
-   Goes for a target as soon as it has one; now and then stops to wait (action 5), and starts step 4 when func_006C4EE0
+   Goes for a target as soon as it has one; now and then stops to wait (action 5), and starts step 4 when Thanatos_ShouldLeaveForTarget
    says so. Sub-steps 2 and 3 turn it half round when the first node is behind it.
    Both games. */
 void Thanatos_WanderStep(Thing *t) {
@@ -127,7 +127,7 @@ void Thanatos_WanderStep(Thing *t) {
                 t->turnSpeed, 0x6AA4, t->unkC84);
         }
         Actor_AdvanceMotionTracks(t, 1.0f);
-        if (VER(func_006C4EE0, Thanatos_PickRoomNode)(t) != 0) {
+        if (VER(Thanatos_ShouldLeaveForTarget, Thanatos_PickRoomNode)(t) != 0) {
             t->act[0] = THANATOS_ACT_ROAM;
             t->act[1] = 4;
             t->act[2] = 0xFF;

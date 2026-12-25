@@ -372,7 +372,7 @@ void tick_item_action_nine_task(
     case 0:
         task->step++;
         task->slot = p->useItem;
-        start_item_action_nine(task->slot);
+        ItemSlot_PlaceAboveHolder(task->slot);
         if (is_session_offline() == 1) {
             if (p->kind != 0) {
                 TimedText_ShowMode2For60(0);

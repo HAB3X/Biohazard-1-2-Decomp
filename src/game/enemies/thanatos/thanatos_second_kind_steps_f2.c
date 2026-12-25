@@ -50,7 +50,7 @@ void Thanatos_PickActionFromTable(ActorF2 *o) {
 
 /* Walks from nav point to nav point; every 30 frames he looks for a target, and picks an action when there is one.
    File 2 only. */
-void Thanatos_StepWalkAboutB(ActorF2 *o) {
+void Thanatos_ScriptedPatrolWalkStep(ActorF2 *o) {
     f32 d;
 
     o->contactFlags |= 1;
@@ -109,7 +109,7 @@ void Thanatos_StepWalkAboutB(ActorF2 *o) {
         o->timer0 = 60 / gFrameStep;
         break;
     case 1:
-        if (Thanatos_TryStrikePlayer(o) != 0) {
+        if (Thanatos_ScriptedTryRetarget(o) != 0) {
             Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
             return;
         }
@@ -120,7 +120,7 @@ void Thanatos_StepWalkAboutB(ActorF2 *o) {
             o->timer0 = 0;
             if (D_0024B288 <= 100.0f) {
                 o->unkCB6 = o->unkCB7;
-                if (Thanatos_TryStrikePlayer(o) != 0) {
+                if (Thanatos_ScriptedTryRetarget(o) != 0) {
                     return;
                 }
                 o->unkCB7 = Nav_NeighbourToward(o->unkC60, o->pos, o->unkCB6, 0, o->unkBB5, o->rot[1]);
@@ -157,7 +157,7 @@ void Thanatos_StepWalkAboutB(ActorF2 *o) {
 
 /* Runs from nav point to nav point until his time is up.
    File 2 only. */
-void Thanatos_StepRunAboutB(ActorF2 *o) {
+void Thanatos_ScriptedRouteAheadStep(ActorF2 *o) {
     *(FourFloats *)o->unkC8C = *D_007350EC[0][2];
     *(FourFloats *)o->sphere = *(FourFloats *)o->unkC8C;
     *(FourFloats *)o->prevSphere = *(FourFloats *)o->sphere;
@@ -238,7 +238,7 @@ void Thanatos_StepRunAboutB(ActorF2 *o) {
 /* Goes after his target, along the nav points while something is between them, and strikes in reach. He may begin to
    run.
    File 2 only. */
-void Thanatos_StepGoAfterTargetB(ActorF2 *o) {
+void Thanatos_ScriptedChaseWalkStep(ActorF2 *o) {
     f32 d;
 
     o->contactFlags |= 1;
@@ -270,10 +270,10 @@ void Thanatos_StepGoAfterTargetB(ActorF2 *o) {
         }
         Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
         if (((s16 *)&o->unkD60)[0] == 0) {
-            if (Thanatos_TryStrikePlayer(o) != 0) {
+            if (Thanatos_ScriptedTryRetarget(o) != 0) {
                 return;
             }
-            if (notice_if_run_by_this_machine((Thing *)o, D_0024B298, 0x4718, 13, 500.0f) &&
+            if (Enemy_NoticesIfRunHere((Thing *)o, D_0024B298, 0x4718, 13, 500.0f) &&
                 Scr_PickRangeAction(o) != 0) {
                 return;
             }

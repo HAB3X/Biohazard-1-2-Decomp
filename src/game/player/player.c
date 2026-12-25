@@ -1393,7 +1393,7 @@ void Char_StepMove(DrawObjFull *o) {
             o->floorId = RoomSound_FindAtPoint(o->pos);
         } else {
             b = (FlBone **)((Slot1468 *)o->model)->blockTable;
-            find_floor_with_local_scratch(b[2]->world[3], &o->floorSubKind, 0xFF);
+            Coll_GetFloorSubKind(b[2]->world[3], &o->floorSubKind, 0xFF);
             o->floorId = RoomSound_FindAtPoint(b[2]->world[3]);
         }
     }
@@ -2235,7 +2235,7 @@ s32 Char_TiltToGround(DrawObjFull *o) {
    kind 3). Stepping onto kind 3 with no such step starts step 0's; when hit (0xBA0 0x88) it goes
    back to where it was instead.
    Both games. */
-void Char_RemapStep(DrawObjFull *o) {
+void Char_SwapWadingWalkF2(DrawObjFull *o) {
     Vec3 p;
     u8 kind;
     u8 was;

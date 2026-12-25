@@ -21,7 +21,7 @@ extern s16 D_0024B220;
 
 f32 Math_SafeSqrt(f32 x);
 s32 Enemy_IsInView();
-s8 test_actor_target_floor_bit_clear();
+s8 Enemy_BothOnUnmarkedFloor();
 s32 Char_CannotBeDisturbed();
 s32 Char2_IsInMotion41();
 f32 Enemy_MeasurePlayerDistance(Thing *t, s8 p);

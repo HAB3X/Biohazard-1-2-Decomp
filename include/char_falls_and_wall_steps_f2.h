@@ -56,9 +56,9 @@ void Char_StartMotion(DrawObjFull *, s16, f32, f32);
 void Char_PickEndAction();
 s32 Char_StepToDoorSpot();
 
-void Char_FallByHitSide(DrawObjFull *o, s32 now);
+void Char_KnockDownF2(DrawObjFull *o, s32 now);
 void Player_CollapseOfVirus(DrawObjFull *o, s32 how);
-void Char_StepTurnAlongWall(DrawObjFull *o);
+void Char_EdgeSideways(DrawObjFull *o);
 void Char_StepToSpotAndPlay(DrawObjFull *c);
 s32 Char_StartPickUpItem(DrawObjFull *o, s32 item);
 

@@ -78,7 +78,7 @@ s32 Msg_LoadResources(void) {
     load_demo_bg_motion(gOptions.scenario, gMsgWork.a, gMsgWork.b, gMsgWork.who);
     for (j = 0; j < 16; j++) {
         for (i = 0; i < gMsgWork.sets[j].n; i++) {
-            Msg_LoadCharacterPictures(gMsgWork.sets[j].id, gMsgWork.a, gMsgWork.sets[j].a[i][0],
+            Char_LoadFaceMotion(gMsgWork.sets[j].id, gMsgWork.a, gMsgWork.sets[j].a[i][0],
                                       gMsgWork.sets[j].b[i][0]);
         }
     }

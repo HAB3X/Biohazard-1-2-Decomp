@@ -34,7 +34,7 @@
 #include "enums/actor_type.h"
 
 s32 Grid_FindUnder(u8 *area, f32 *pos);
-void send_local_player_actor_full_or_auxiliary_state_event_candidate(DrawObjFull *o, s32 what);
+void Char_SendOwnUpdate(DrawObjFull *o, s32 what);
 #ifdef VERSION_F2
 void Grid_ResetPush(u8 i);
 s32 Grid_FindOccupantUnder();

@@ -200,7 +200,7 @@ void Effect_WaitThenShow(DrawObjFull *o) {
     if (n < 0) {
         o->act[0] = 2;
         o->visible = 1;
-        func_005489B0(o);
+        Effect_UpdateRoomMotionTrack(o);
     }
 }
 
@@ -478,7 +478,7 @@ void Char_WalkToSpotThenHoldMotionWithFlag(DrawObjFull *o) {
 /* Action step: the character goes to its stand spot and turns as it stands there, then walks on for the distance
    `walkOn`, runs the scenario's own step and stands again.
    File 2 only. */
-void Char_WalkToSpotThenWalkOn(DrawObjFull *o) {
+void Char_WalkToSpotThenPlayThreeMotions(DrawObjFull *o) {
     f32 v[3];
     f32 nf;
 
@@ -1072,7 +1072,7 @@ void Zone_SetRoomBitOnEntry(Zone *z) {
     if (((DrawObjFull *)z->who)->type == ACTOR_TYPE_PLAYER) {
         switch (z->u.id) {
         case 0:
-            set_bit_in_719628(z->unk48);
+            TimerRunningBit_Set(z->unk48);
             break;
         case 1:
             break;
@@ -1085,9 +1085,9 @@ void Zone_SetRoomBitOnEntry(Zone *z) {
    Both games. */
 void Zone_SetOrClearRoomBit(Zone *z) {
     if (z->unk44 != 0) {
-        set_bit_in_719628(z->unk48);
+        TimerRunningBit_Set(z->unk48);
     } else {
-        clear_bit_in_719628(z->unk48);
+        TimerRunningBit_Clear(z->unk48);
     }
     if (z->unk4C == 0) {
         z->on = 0;
@@ -1409,7 +1409,7 @@ void func_005E8600(void) {
 }
 
 #ifdef VERSION_F2
-s32 Zombie_IsDeadAndFlaggedB(Thing *t);
+s32 Zombie_IsDeadToRespawnB(Thing *t);
 #endif
 
 /* While its enemy set is flagged to wither, an enemy that is standing (action 1, or action 2 at step 7) loses 5
@@ -1463,13 +1463,13 @@ void Enemy_Wither(Thing *t) {
             t->act[1] = 2;
             t->posture = 1;
 #ifdef VERSION_F2
-            if (Zombie_IsDeadAndFlaggedB(t)) {   /* File 2's own version */
+            if (Zombie_IsDeadToRespawnB(t)) {   /* File 2's own version */
                 m = 0xB;
             } else {
                 m = 2;
             }
 #else
-            if (Enemy_HasNoHealthAndSetFlagged(t)) {
+            if (Zombie_IsDeadToRespawn(t)) {
                 m = 0xB;
             } else {
                 m = 2;

@@ -9,7 +9,7 @@
    frame, 24 or 20 up, slowed by 4 or 3 a frame) until it lands on its floor, plays motion 0xF and puts effect 0x81
    on its matrix, then hands over to Thanatos_ChooseNext when the motion says so. Nothing in the game points at it.
    Both games. */
-void Thanatos_JumpInRoomStep(Thing *t) {
+void Thanatos_JumpInRoomStepF2(Thing *t) {
     Mat44 m;
     Vec3 out;
     Vec3 in;
@@ -99,7 +99,7 @@ void Thanatos_JumpInRoomStep(Thing *t) {
 }
 
 #ifdef VERSION_F2
-/* As Thanatos_JumpInRoomStep with a higher jump: 45 or 55 up at first (by the step of its route, 0xD88), falling 3 a
+/* As Thanatos_JumpInRoomStepF2 with a higher jump: 45 or 55 up at first (by the step of its route, 0xD88), falling 3 a
    frame, and it holds its pose as it lands.
    File 2 only. */
 void Thanatos_JumpHigherInRoomStep(Thing *t) {

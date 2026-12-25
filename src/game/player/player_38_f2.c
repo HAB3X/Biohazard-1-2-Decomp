@@ -735,7 +735,7 @@ void Char_SettleAfterMove(DrawObjFull *o) {
             o->floorId = RoomSound_FindAtPoint(o->pos);
         } else {
             b = (FlBone **)((Slot1468 *)o->model)->blockTable;
-            find_floor_with_local_scratch(b[2]->world[3], &o->floorSubKind, 0xFF);
+            Coll_GetFloorSubKind(b[2]->world[3], &o->floorSubKind, 0xFF);
             o->floorId = RoomSound_FindAtPoint(b[2]->world[3]);
         }
     } else {

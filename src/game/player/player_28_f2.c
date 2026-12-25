@@ -1344,7 +1344,7 @@ void func_006F4E50(Thing *t) {
     Actor_AdvanceMotionTracks(t, 1.0f);
     if (--t->timer1 < 0) {
         t->act[2]++;
-        Crow_SetMotionCopyF2(t, 0xA, 0.0f);
+        Enemy_SetMotion(t, 0xA, 0.0f);
         Actor_SetTrackRestartMarks(t);
         request_spatial_actor_sound_bank12(t, 8, 0);
     }

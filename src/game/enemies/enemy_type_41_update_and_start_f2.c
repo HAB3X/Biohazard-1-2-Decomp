@@ -90,7 +90,7 @@ void Enemy41_UpdateB(ActorF2 *o) {
     if (w->unkD60 != 0) {
         w->unkD60--;
     }
-    enqueue_work_pointer_with_tags2_7(o);
+    Enemy_AddToHittableList(o);
     Npc_ApplyBoneAngles2(o);
     switch (o->unkC55) {
     case 1:

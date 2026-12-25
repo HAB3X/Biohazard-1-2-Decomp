@@ -4,7 +4,7 @@
 
 /* Actions. */
 EnemyStep D_006D6490[5] = {
-    RegisLicker_Start,
+    RegisLicker_InitF2,
     RegisLicker_RunIdleAction,
     RegisLicker_RunAttackAction,
     RegisLicker_RunHurtAction,
@@ -14,8 +14,8 @@ EnemyStep D_006D6490[5] = {
 /* Attacks. */
 EnemyStep jtbl_006D64C0[4] = {
     RegisLicker_PitchedAttackStep,
-    RegisLicker_TongueSnare,
-    RegisLicker_PullHeldVictim,
+    RegisLicker_TongueSnareF2,
+    RegisLicker_PullHeldVictimF2,
     RegisLicker_TripleSlash,
 };
 

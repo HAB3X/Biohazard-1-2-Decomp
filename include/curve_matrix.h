@@ -18,6 +18,6 @@ typedef struct CurveMatrixOwner {
     f32 matrix[16];     /* 0x180 */
 } CurveMatrixOwner;
 
-u8 evaluate_curve_matrix(CurveMatrixOwner *owner, CurveRef *curves, f32 time);
+u8 Curve_SetOwnerMatrixF2(CurveMatrixOwner *owner, CurveRef *curves, f32 time);
 
 #endif

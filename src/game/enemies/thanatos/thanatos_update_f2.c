@@ -9,7 +9,7 @@
 /* Runs one frame: its target and how far it is, a hit it takes, the action, its movement, its sounds and its head, and
    what the others are told.
    File 2 only. */
-void Thanatos_UpdateB(ActorF2 *o) {
+void Thanatos_UpdateScripted(ActorF2 *o) {
     ThanatosTimers *t = (ThanatosTimers *)o;
 
     o->unkC4A = 1;
@@ -80,7 +80,7 @@ void Thanatos_UpdateB(ActorF2 *o) {
     }
     Thanatos_TurnHeadToTarget(o, 1);
     Thanatos_StepRampValue(o);
-    enqueue_work_pointer_with_tags2_7(o);
+    Enemy_AddToHittableList(o);
     Scr_StepNodeAnglePair(o);
     Actor_StepCameraSequence(o);
     o->unkBCC = o->unkC54;

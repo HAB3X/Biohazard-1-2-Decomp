@@ -59,7 +59,7 @@ void Char_StepStruckF2(DrawObjFull *o) {
             request_class0_actor_sound(o, random_number(1) % 2 + 8);
         } else {
             request_random_actor_sound_variant(o);
-            Effect_SpawnHitContact(o);
+            Effect_HitOnRandomBodyPart(o);
         }
         if (o->unk13D == 0xC) {
             o->act[3] = random_number(1) & 1;
@@ -310,7 +310,7 @@ void Char_StepStruckF2(DrawObjFull *o) {
         Char_SendUpdate(o, 1);
         break;
     case 0xFF:
-        Char_FallByHitSide(o, 0);
+        Char_KnockDownF2(o, 0);
         break;
     }
     if (o->pushLocal[2] > 10.0f) {

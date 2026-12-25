@@ -38,7 +38,7 @@ typedef struct {
     s8 exitDir;
 } SlopeDestView;
 
-s32 probe_rotated_offset_against_grid(Thing *t, f32 *off, s16 ang, f32 *hit, f32 *normal);
+s32 Coll_DoorLockAhead(Thing *t, f32 *off, s16 ang, f32 *hit, f32 *normal);
 s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 s8 Nav_NextPoint(f32 *out, f32 *a, f32 *b);
 typedef struct {
@@ -142,7 +142,7 @@ void Zombie_GoAroundObstacleStart(Thing *t) {
     off.v[0] = 0.0f;
     off.v[1] = 20.0f;
     ang = Geom_HeadingTo(from.v, to.v);
-    if (probe_rotated_offset_against_grid(t, off.v, ang, hit.v, normal.v) == 1 ||
+    if (Coll_DoorLockAhead(t, off.v, ang, hit.v, normal.v) == 1 ||
         Coll_IsBlockedOnGrid0(from.v, to.v, 0x20FFFF, 0, &blocked) != 1) {
         v->route = v->dest;
     } else {

@@ -80,7 +80,7 @@ void Enemy_TurnTowardPoint(ActorF2 *a, f32 *pos, s16 step);
 void Enemy_SaveOldActionAndEnd(ActorF2 *a);
 void route_claim_slot_owner_timer_update(s32 slot, s32 owner, s32 a, s32 b);
 extern void (*D_0074FF70[])(ActorF2 *);
-s8 notice_if_run_by_this_machine(ActorF2 *a, void *p, s32 x, s32 y, f32 range);
+s8 Enemy_NoticesIfRunHere(ActorF2 *a, void *p, s32 x, s32 y, f32 range);
 void Enemy44_PickMotion(ActorF2 *a, s32 x, s32 y);
 s8 Enemy44_AdvanceMotions(Thing *t, f32 speed);
 void func_00701F10(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
@@ -1679,7 +1679,7 @@ s8 Enemy_FindPlayerInSight(ActorF2 *a) {
     a->rot[1] ^= -0x8000;
     *(Vec3 *)a->unkC60 = *(Vec3 *)D_24B2C4->pos;
     for (D_24B2D0 = 0; D_24B2D0 < 4; D_24B2D0++) {
-        if (notice_if_run_by_this_machine(a, p, 0x1554, 0xE, 500.0f)) {
+        if (Enemy_NoticesIfRunHere(a, p, 0x1554, 0xE, 500.0f)) {
             a->rot[1] ^= -0x8000;
             return D_24B2D0;
         }

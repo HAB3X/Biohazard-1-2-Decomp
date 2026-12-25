@@ -7,7 +7,7 @@
 /* Action 2, step 1: shoots its tongue toward the target's bone with motion 5, rotates the head bone toward the goal
    and switches to step 2 if the target is snared.
    Both games. */
-void RegisLicker_TongueSnare(Thing *t) {
+void RegisLicker_TongueSnareF2(Thing *t) {
     RegisVec3 baseAxis = D_006D64F0;
     f32 dir[3];
     RegisVec3 headPos;
@@ -41,7 +41,7 @@ void RegisLicker_TongueSnare(Thing *t) {
     case 1:
         if (Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
             RegisLicker_ChooseNextAction(t);
-        } else if (t->grabAnswer == 1 && VER(Enemy_TakeCandidateTarget, Enemy_TakeCachedTarget)(t) != 0) {
+        } else if (t->grabAnswer == 1 && VER(Enemy_TakeTouchedAsTarget, Enemy_TakeCachedTarget)(t) != 0) {
 #ifdef VERSION_F2
             t->enemyFlags |= 0x2000;
 #endif

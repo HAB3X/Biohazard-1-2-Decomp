@@ -76,7 +76,7 @@ void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void Enemy_StartMotionBlended(ActorF2 *a, s32 motion);
 void Enemy_ResetShapesAndDecide(ActorF2 *a);
 s32 Player_OwnsActorRoom(ActorF2 *a);
-s32 notice_if_run_by_this_machine(ActorF2 *a, void *p, s32 c, s32 d, f32 range);
+s32 Enemy_NoticesIfRunHere(ActorF2 *a, void *p, s32 c, s32 d, f32 range);
 void Job_Clear(void *j);
 void Effect_SpawnForEnemy();
 void Zone_FindKind1ById(s32 id, s32 player);
@@ -503,7 +503,7 @@ void Actors_UpdateInOurRoom(void) {
         if (n->unkBB8 & 0x80000000) {
             update_held_item(n);
         }
-        Char_RemapStep((struct Character *)n);
+        Char_SwapWadingWalkF2((struct Character *)n);
         Char_UpdateHeadLook(n, 6);
         n->unkFBB = 0;
         Char_UpdateFace(n);
@@ -782,12 +782,12 @@ void func_007037C0(ActorF2 *t) {
 }
 
 /* Runs the handler of the actor's current step; while the byte at 0xD6B is 0 and it finds a target it goes to
-   Enemy_PickStepFromTable or func_007086A0 instead.
+   Thanatos_PickAttackSecondCopy or func_007086A0 instead.
    File 2 only. */
 void Npc_UpdateBrainA(ActorF2 *a) {
     if (a->unkD6B == 0 && Enemy_PickTarget(a, 0xFA) != 0) {
         if (Enemy_NoticeBrainTargetB(a, 0x8000, 150.0f) != 0) {
-            Enemy_PickStepFromTable(a);
+            Thanatos_PickAttackSecondCopy(a);
             return;
         }
         func_007086A0(a);
@@ -797,7 +797,7 @@ void Npc_UpdateBrainA(ActorF2 *a) {
 }
 
 /* Follows the actor's target: with no target runs Enemy_ResetShapesAndDecide; when the target gate admits it hands over
-   to Enemy_PickStepFromTable; otherwise runs the handler for the current step.
+   to Thanatos_PickAttackSecondCopy; otherwise runs the handler for the current step.
    File 2 only. */
 void Npc_UpdateBrainB(ActorF2 *a) {
     void *target = a->target;
@@ -808,8 +808,8 @@ void Npc_UpdateBrainB(ActorF2 *a) {
         return;
     }
     if (Player_OwnsActorRoom(a) != 0 && a->unk1F2 != D_0071A140[0] && a->unk1F2 != D_0071A146[0]
-        && notice_if_run_by_this_machine(a, D_24B2EC, 0x4718, 0xE, 100.0f) != 0) {
-        Enemy_PickStepFromTable(a);
+        && Enemy_NoticesIfRunHere(a, D_24B2EC, 0x4718, 0xE, 100.0f) != 0) {
+        Thanatos_PickAttackSecondCopy(a);
         return;
     }
     D_00750160[a->act[1]](a);

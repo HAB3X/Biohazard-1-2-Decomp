@@ -82,7 +82,7 @@ void Char_StepShoved2(DrawObjFull *o) {
         }
         Char_StartMotionRef(o, 0.0f, 10.0f, D_007190A0 + idx * 8);
         request_random_actor_sound_variant(o);
-        Effect_SpawnHitContact(o);
+        Effect_HitOnRandomBodyPart(o);
         o->act[3] = side;
         break;
     case 1:
@@ -98,7 +98,7 @@ void Char_StepShoved2(DrawObjFull *o) {
             o->rot[1] -= 0x4000;
             flmatRotY33((f32 *)(*(u8 **)((u8 *)o->model + 0x824) + 0x40), D_00239CDC);
         }
-        Char_FallByHitSide(o, 1);
+        Char_KnockDownF2(o, 1);
         break;
     }
 }
@@ -149,7 +149,7 @@ void Char_StepShoved4(DrawObjFull *o) {
         }
         Char_StartMotionRef(o, 0.0f, 10.0f, D_00718F30 + idx * 8);
         request_random_actor_sound_variant(o);
-        Effect_SpawnHitContact(o);
+        Effect_HitOnRandomBodyPart(o);
         o->act[3] = side;
         break;
     case 1:
@@ -167,7 +167,7 @@ void Char_StepShoved4(DrawObjFull *o) {
             flmatRotY33(((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->local[0], D_00239CDC);
             ((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->cur[1][1] = D_00239CDC;
         }
-        Char_FallByHitSide(o, 1);
+        Char_KnockDownF2(o, 1);
         break;
     }
 }
@@ -216,7 +216,7 @@ void Char_StepShoved3(DrawObjFull *o) {
         }
         Char_StartMotionRef(o, 0.0f, 10.0f, D_00719100 + idx * 8);
         request_random_actor_sound_variant(o);
-        Effect_SpawnHitContact(o);
+        Effect_HitOnRandomBodyPart(o);
         o->act[3] = side;
         break;
     case 1:
@@ -232,7 +232,7 @@ void Char_StepShoved3(DrawObjFull *o) {
             o->rot[1] -= 0x4000;
             flmatRotY33((f32 *)(*(u8 **)((u8 *)o->model + 0x824) + 0x40), D_00239CDC);
         }
-        Char_FallByHitSide(o, 1);
+        Char_KnockDownF2(o, 1);
         break;
     }
 }

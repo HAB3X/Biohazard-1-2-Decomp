@@ -174,7 +174,7 @@ void Grid_UpdatePos(RoomExtraSlot *s) {
     *(SlotVec3 *)s->pos = *(SlotVec3 *)p;
     if (s->obj != NULL) {
         *(SlotVec3 *)s->obj->pos = *(SlotVec3 *)p;
-        find_floor_with_local_scratch(s->pos, s->obj->unk241, 0xFF);
+        Coll_GetFloorSubKind(s->pos, s->obj->unk241, 0xFF);
     }
     if (s->unk2C != 0) {
         Grid_GetFootprintCorners(s, (s32 (*)[2])s->unk2C);

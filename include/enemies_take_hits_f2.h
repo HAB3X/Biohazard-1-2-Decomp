@@ -30,7 +30,7 @@ s16 Geom_HeadingTo();
 void Enemy_StartReactionTimerAtStep();
 void Knockback_StartRandomPair();
 s32 Enemy_ApplyHitDamage();
-s32 Zombie_IsDeadAndFlagged();
+s32 Zombie_IsDeadToRespawnF2();
 void *Enemy_FindAttacker();
 void Player_ClearFrameCounterD2C();
 void Player_CountHit();

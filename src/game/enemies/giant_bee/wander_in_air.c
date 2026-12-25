@@ -23,14 +23,14 @@ void GiantBee_WanderInAir(Thing *t) {
         t->posture = 3;
         GiantBee_PlayMotion(t, 2, 48.0f);
         Actor_SetTrackRestartMarks((DrawObjFull *)t);
-        off = D_006FC1F8;
+        off = gGiantBeeForwardStep;
         flvecRotY(&off.x, kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f);
         t->pos[0] += off.x;
         t->pos[2] += off.z;
         break;
     case 1:
         t->act[2]++;
-        pick = D_23B060[random_number(1) & 7];
+        pick = gGiantBeeWanderTurns[random_number(1) & 7];
         switch (pick) {
         case 0:
             t->spin[1] = 0;
@@ -65,7 +65,7 @@ void GiantBee_WanderInAir(Thing *t) {
         } else if (--t->timer1 <= 0) {
             t->act[2] = 1;
         }
-        off = D_006FC1F8;
+        off = gGiantBeeForwardStep;
         flvecRotY(&off.x, kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f);
         t->pos[0] += off.x;
         t->pos[2] += off.z;
@@ -209,7 +209,7 @@ s32 GiantBee_TakeHit(Thing *t) {
         if (res != 0) {
             GiantBee_ChooseHitStep(t);
         } else {
-            Knockback_StartRandomPair(D_23B058, (Knock *)bee->slots);
+            Knockback_StartRandomPair(gGiantBeeKnockPairs, (Knock *)bee->slots);
         }
 #ifndef VERSION_F2
         return 1; /* File 2 goes on to the death check */

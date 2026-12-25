@@ -8,7 +8,7 @@
 
 /* Shows a hit: its effect at one of four bones picked by the hit's motion, turned to who did it.
    File 2 only. */
-void Effect_SpawnHitContact(ActorF2 *o) {
+void Effect_HitOnRandomBodyPart(ActorF2 *o) {
     Mat44 **bones;
     Vec3 pos;
     Vec3 way;
@@ -80,7 +80,7 @@ void Effect_SpawnHitContact(ActorF2 *o) {
 
 /* Spawns the effect of a row of a table at a spot, some with a tint or a random size, and tells the sound where it was.
    File 2 only. */
-void Effect_SpawnFloorHit(DrawObjFull *o, Mat44 *m, Vec3 *ofs, s32 row) {
+void Effect_SpawnTableHitWithSound(DrawObjFull *o, Mat44 *m, Vec3 *ofs, s32 row) {
     Vec3 at;
     Obj250L *e;
     u16 mask;

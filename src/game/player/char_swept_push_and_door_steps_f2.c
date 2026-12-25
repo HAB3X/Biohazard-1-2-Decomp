@@ -59,7 +59,7 @@ void Char_StepSweptOff(DrawObjFull *o) {
         } else {
             Char_StartMotionRef(o, 0.0f, 20.0f, &D_00718ED0[(u8)o->motionGroup]);
             request_random_actor_sound_variant(o);
-            Effect_SpawnHitContact(o);
+            Effect_HitOnRandomBodyPart(o);
         }
         break;
     case 1:
@@ -81,7 +81,7 @@ void Char_StepSweptOff(DrawObjFull *o) {
 
 /* Motion kind 8: lets go of the thing of the room it pushed, and stands.
    File 2 only. */
-void Char_StepLetGoOfRoomModel(DrawObjFull *o) {
+void Char_SendPushRequestAndStandF2(DrawObjFull *o) {
     o->moveFlags |= 0xD;
     o->noHitTimer = 0xFF;
     if (Char_TakeMotionChange(o) != 0) {
@@ -121,7 +121,7 @@ void Char_StepLetGoOfRoomModel(DrawObjFull *o) {
 
 /* Motion kind 8: holds a thing of the room, turned to one of its four sides, while the thing is still there.
    File 2 only. */
-void Char_StepHoldRoomModel(DrawObjFull *o) {
+void Char_EndPushF2(DrawObjFull *o) {
     o->moveFlags |= 0xD;
     o->noHitTimer = 0xFF;
     if (Char_TakeMotionChange(o) != 0) {
@@ -254,7 +254,7 @@ void Char_StepGoIntoHiding(DrawObjFull *o) {
         o->rootMove[0] = 0.0f;
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;
-        set_resource_instance_high_flag(o->handItem, 0);
+        ItemSlot_SetModelShown(o->handItem, 0);
         if (is_locally_controlled_actor(o) == 1) {
             Log_EventRecordWithValues(0x10, 0, 0);
         }

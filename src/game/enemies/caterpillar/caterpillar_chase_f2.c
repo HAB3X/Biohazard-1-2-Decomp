@@ -41,7 +41,7 @@ static inline void stop_crawling(Thing *t) {
    File 2 only. */
 static inline void next_route_node(Thing *t) {
     t->node = t->nextNode;
-    t->nextNode = resolve_actor_route_goal((u8 *)t, t->targetIndex, t->goalPos, gCaterpillarTarget->pos, t->pos);
+    t->nextNode = Nav_NextPointInSight((u8 *)t, t->targetIndex, t->goalPos, gCaterpillarTarget->pos, t->pos);
     t->timer1 = 600 / gFrameStep;
 }
 

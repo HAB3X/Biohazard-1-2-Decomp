@@ -57,7 +57,7 @@ void request_spatial_actor_sound_bank12();
 void Enemy_DripBlood();
 void Caterpillar_SpawnEffectWhenWeak();
 void Caterpillar_TurnHeadToTarget();
-void enqueue_work_pointer_with_tags2_7();
+void Enemy_AddToHittableList();
 void Caterpillar_TiltToFloor(Thing *, s32, s16, f32, f32);
 void Caterpillar_UpdateBodyTwist();
 void Enemy_SendChangedMessage();

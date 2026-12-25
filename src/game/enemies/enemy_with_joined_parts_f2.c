@@ -41,7 +41,7 @@ void Enemy44_Update(ActorF2 *o) {
     if (o->unkC9E == 0) {
         Char_RotatedDisplacement(o);
     }
-    enqueue_work_pointer_with_tags2_7(o);
+    Enemy_AddToHittableList(o);
     Enemy_RunKnockbacks(o, D_00750840, &o->unkCF0);
     Enemy44_UpdateGlow(o);
     Enemy44_SwingSideArms(o);

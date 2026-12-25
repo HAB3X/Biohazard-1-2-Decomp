@@ -21,7 +21,7 @@
 /* Action 2, step 2: holds the snared victim in motion 6 while scaling its tongue, then finishes the pull in
    motion 7.
    Both games. */
-void RegisLicker_PullHeldVictim(Thing *t) {
+void RegisLicker_PullHeldVictimF2(Thing *t) {
     Thing *target = t->target;
     s16 diff;
     s32 absDiff;

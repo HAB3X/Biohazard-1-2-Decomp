@@ -22,7 +22,7 @@ s8 Boss_NearestMarkerLine();
 void Enemy_UpdateTargetRelation();
 u8 Enemy_OnHit();
 void Enemy_HideIfRoomDone();
-void enqueue_work_pointer_with_tags2_7();
+void Enemy_AddToHittableList();
 void Enemy_RunKnockbacks();
 void Actor_RestartMotion();
 void Enemy18_TiltToFloor();

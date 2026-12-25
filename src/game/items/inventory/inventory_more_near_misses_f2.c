@@ -21,7 +21,7 @@ extern u8 gRuleBits[];
    or 600 by the byte at 0x3137AC), arms it when bit 0 of 0x491366 is set, and counts a's own timer down: 1 while it
    runs, 2 when it ends. 0 when not a 0x19A actor or no item.
    File 2 only. */
-s32 func_00587DC0(ItemSlot *a, ItemSlot *b, s32 c) {
+s32 Combine_UseJunkPartsF2(ItemSlot *a, ItemSlot *b, s32 c) {
     s32 r = 0;
     s16 item;
 
@@ -56,7 +56,7 @@ s32 func_00587DC0(ItemSlot *a, ItemSlot *b, s32 c) {
    (4 without item 0x1A3) for types with flag 0x2000000, and at a count under 2 a type with flag 0x80000 is used up
    (3). 1 for types with flag 0x1000000 or 0x100000, else 2.
    File 2 only. */
-s32 func_00586CC0(ItemSlot *a, DrawObjFull *who) {
+s32 ItemSlot_TakeUseCostF2(ItemSlot *a, DrawObjFull *who) {
     u32 flags = ItemSlot_TypeInfo(a)->flags;
 
     if (*(u8 *)0x491366 & 1) {

@@ -29,7 +29,7 @@ s32 Char_FindPosePlace(s32 id, ActorF2 *a, void *pos, void *yaw, s32 z);
 s32 Enemy_IsWayToPointBlockedA(ActorF2 *a, f32 range);
 s32 Enemy_IsWayToPointBlockedB(ActorF2 *a, f32 range);
 void func_00707740(ActorF2 *a, s32 node, s32 slot);
-void Crow_SetMotionCopyF2(ActorF2 *a, s32 motion, f32 start);
+void Enemy_SetMotion(ActorF2 *a, s32 motion, f32 start);
 void Sound_StartFromBank(ActorF2 *a, s32 id, s32 kind);
 void Enemy_GoAfterTarget(ActorF2 *a);
 void Enemy_PickNextIdleStep(ActorF2 *a);
@@ -424,7 +424,7 @@ void Crow_IdleLookout(ActorF2 *a) {
     switch (a->act[2]) {
     case 0:
         a->act[2]++;
-        Crow_SetMotionCopyF2(a, 2, 0.0f);
+        Enemy_SetMotion(a, 2, 0.0f);
         Actor_SetTrackRestartMarks(a);
         break;
     case 1:
@@ -468,7 +468,7 @@ void Crow_IdleLookout3(ActorF2 *a) {
     switch (a->act[2]) {
     case 0:
         a->act[2]++;
-        Crow_SetMotionCopyF2(a, 3, 0.0f);
+        Enemy_SetMotion(a, 3, 0.0f);
         Actor_SetTrackRestartMarks(a);
         break;
     case 1:
@@ -512,7 +512,7 @@ void Crow_IdleLookout4(ActorF2 *a) {
     switch (a->act[2]) {
     case 0:
         a->act[2]++;
-        Crow_SetMotionCopyF2(a, 4, 0.0f);
+        Enemy_SetMotion(a, 4, 0.0f);
         Actor_SetTrackRestartMarks(a);
         break;
     case 1:
@@ -554,23 +554,23 @@ void Crow_ThreePartMotion(ActorF2 *a) {
     switch (a->act[2]) {
     case 0:
         a->act[2]++;
-        Crow_SetMotionCopyF2(a, 0x18, 0.0f);
+        Enemy_SetMotion(a, 0x18, 0.0f);
         break;
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
             a->act[2]++;
-            Crow_SetMotionCopyF2(a, 0x14, 0.0f);
+            Enemy_SetMotion(a, 0x14, 0.0f);
         }
         break;
     case 2:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
             a->act[2]++;
-            Crow_SetMotionCopyF2(a, 0x16, 0.0f);
+            Enemy_SetMotion(a, 0x16, 0.0f);
         }
         break;
     case 3:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
-            Crow_SetMotionCopyF2(a, 7, 20.0f);
+            Enemy_SetMotion(a, 7, 20.0f);
             Actor_SetTrackRestartMarks(a);
             Enemy_EnterActionStep(a, 1, 8);
         }

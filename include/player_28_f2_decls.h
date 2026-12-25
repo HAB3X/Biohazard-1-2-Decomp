@@ -39,7 +39,7 @@ extern void (*jtbl_249724[1])(Thing *t); /* func_00561D50's steps, in main's sma
 extern void (*jtbl_249798[2])(Thing *t); /* func_0058CFA0's steps, in main's small data */
 void Enemy_ForgetTargets(Thing *t);
 
-void Crow_SetMotionCopyF2(Thing *t, s32 motion, f32 start);
+void Enemy_SetMotion(Thing *t, s32 motion, f32 start);
 void Actor_StartTrackMotionSet2(DrawObjFull *o, s32 motion, u16 layer, f32 start, f32 blend);
 s32 func_00709D40(Thing *t, s32 motion, s32 layer);
 extern s32 D_00750300[]; /* kind 0xF's first motion per layer for motion 2 */

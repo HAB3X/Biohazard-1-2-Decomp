@@ -305,7 +305,7 @@ void actor_action_one_states_09_0a_0b(DrawObjFull *o) {
 
 /* Walks to the door spot, then eases the character onto it, facing it, before going on to the next state.
    Both games. */
-void Char_StepDoorAlign(DrawObjFull *o) {
+void Char_StepDoorAlignF2(DrawObjFull *o) {
     AlignFramesView *v = (AlignFramesView *)o;
     f32 n;
     s32 frames;

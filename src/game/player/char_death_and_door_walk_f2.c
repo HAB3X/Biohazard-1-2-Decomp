@@ -102,7 +102,7 @@ void Char_RunDeathAction(DrawObjFull *o) {
 
 /* Motion kinds 0x38 and 0x40: goes to its spot, waits as long as the door asks, then walks on for so many units.
    File 2 only. */
-void Char_StepWalkOnFromSpot(DrawObjFull *o) {
+void Char_AlignWaitThenMoveF2(DrawObjFull *o) {
     o->moveFlags |= 0xD;
     o->noHitTimer = 0xFF;
     if (Char_TakeMotionChange(o) != 0) {
@@ -164,7 +164,7 @@ void Char_StepWalkOnFromSpot(DrawObjFull *o) {
 
 /* Motion kind 8: takes hold of a thing of the room to push it, while the thing is still there.
    File 2 only. */
-void Char_StepTakeHoldToPush(DrawObjFull *o) {
+void Char_PlayAtPushBoxF2(DrawObjFull *o) {
     u8 slot;
 
     o->moveFlags |= 0xC;

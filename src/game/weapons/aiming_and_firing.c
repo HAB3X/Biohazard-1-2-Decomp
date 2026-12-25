@@ -26,7 +26,7 @@
 #include "enums/actor_type.h"
 
 #ifdef VERSION_F2
-#define evaluate_curve_matrix evaluate_curve_matrix
+#define Curve_SetOwnerMatrixF2 Curve_SetOwnerMatrixF2
 #define select_actor_resource_pose_motion_and_secondary_channel_pair_candidate func_005A7050
 #define Player_PutAwayHandItem func_00631C50
 #define Char_EndItemUse func_00557680
@@ -54,7 +54,7 @@ extern u8 D_006DC470[];
 
 u8 Char_StepDirectionalPose(DrawObjFull *o, f32 speed);
 void select_actor_resource_pose_motion_and_secondary_channel_pair_candidate(DrawObjFull *o, s32 a);
-u8 evaluate_curve_matrix(void *model, void *curves, f32 time);
+u8 Curve_SetOwnerMatrixF2(void *model, void *curves, f32 time);
 void Player_PutAwayHandItem(DrawObjFull *o);
 void Char_ThrowHeldItem(DrawObjFull *o, s32 a);
 void Char_SendUpdate(DrawObjFull *o, u8 kind);
@@ -1201,7 +1201,7 @@ void Char_StepRaiseWeapon(DrawObjFull *o) {
 #ifdef VERSION_F2
             o->actionFlags |= 2;
 #endif
-            evaluate_curve_matrix(gRoomItems[o->handItem].obj,
+            Curve_SetOwnerMatrixF2(gRoomItems[o->handItem].obj,
                                   VER(D_006F16F0, D_007326E0)[o->condition][(u8)o->motionGroup], 0.0f);
         }
         break;
@@ -1218,7 +1218,7 @@ void Char_StepRaiseWeapon(DrawObjFull *o) {
 #ifdef VERSION_F2
             o->actionFlags |= 2;
 #endif
-            evaluate_curve_matrix(gRoomItems[o->handItem].obj,
+            Curve_SetOwnerMatrixF2(gRoomItems[o->handItem].obj,
                                   VER(D_006F16F0, D_007326E0)[o->condition][(u8)o->motionGroup], *(f32 *)o->unk204);
         }
         break;
@@ -1265,7 +1265,7 @@ void Char_StepShotEnd(DrawObjFull *o) {
 #ifdef VERSION_F2
             o->actionFlags |= 2;
 #endif
-            evaluate_curve_matrix(gRoomItems[o->handItem].obj, D_006F1710[o->condition][(u8)o->motionGroup], 0.0f);
+            Curve_SetOwnerMatrixF2(gRoomItems[o->handItem].obj, D_006F1710[o->condition][(u8)o->motionGroup], 0.0f);
         }
         break;
     case 0x15:
@@ -1279,7 +1279,7 @@ void Char_StepShotEnd(DrawObjFull *o) {
 #ifdef VERSION_F2
             o->actionFlags |= 2;
 #endif
-            evaluate_curve_matrix(gRoomItems[o->handItem].obj, D_006F1710[o->condition][(u8)o->motionGroup],
+            Curve_SetOwnerMatrixF2(gRoomItems[o->handItem].obj, D_006F1710[o->condition][(u8)o->motionGroup],
                                   *(f32 *)o->unk204);
         }
         switch (HOLD_STYLE(o)) {

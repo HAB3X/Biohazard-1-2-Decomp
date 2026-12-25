@@ -160,7 +160,7 @@ extern f32 D_006D58F0[][6];
 void Actor_StartTrackOfBank(f32 start, DrawObjFull *o, void *set, s32 motion, s32 layer, s32 d);
 extern s8 D_0023BF44;
 extern u8 D_0048CD00[];
-void configure_actor_motion_with_node_layout_admission_candidate(f32 blend, DrawObjFull *o, s8 mode);
+void Motion_StartWithLayout(f32 blend, DrawObjFull *o, s8 mode);
 /* The animation speed factor (1, or 0.5 when the actor's flag is set) and the blend length factor (1 or 2). */
 f32 Char_MotionSpeedFactor(DrawObjFull *o);
 f32 Char_BlendTimeFactor(DrawObjFull *o);

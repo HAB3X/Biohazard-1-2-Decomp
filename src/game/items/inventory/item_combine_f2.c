@@ -27,17 +27,17 @@ s32 ItemSlot_MergePair(ItemSlot *a, ItemSlot *b);
 s8 Combine_ChangeUseUp(ItemSlot *a, ItemSlot *b, s32 arg);
 s8 ItemSlot_ConvertTo(ItemSlot *a, ItemSlot *b, s16 arg);
 s8 func_00587A50(ItemSlot *a, ItemSlot *b);
-s8 fill_first_quantity(ItemSlot *a, ItemSlot *b);
-s32 ItemSlot_ReplaceAndSplitCountF2(ItemSlot *a, ItemSlot *b, s32 item);
+s8 Combine_FillFirst(ItemSlot *a, ItemSlot *b);
+s32 Combine_ChangeLauncherRoundsF2(ItemSlot *a, ItemSlot *b, s32 item);
 s32 ItemCombine_ReplaceTarget(ItemSlot *item, ItemSlot *target, s32 id);
 s32 ItemCombine_UseVinylTapeF2(ItemSlot *a, ItemSlot *b, s32 id);
-s32 func_00587DC0(ItemSlot *a, ItemSlot *b, s32 c);
+s32 Combine_UseJunkPartsF2(ItemSlot *a, ItemSlot *b, s32 c);
 s32 ItemSlot_ChangeWithFollowUp(ItemSlot *a, ItemSlot *b, s16 arg);
 s32 ItemCombine_AddEight(ItemSlot *a, ItemSlot *b);
 s8 ItemSlot_TransferCount(ItemSlot *a, ItemSlot *b, s16 n);
 void Item_LogPlaceUse(s16 where, s16 item, s16 count, DrawObjFull *who);    /* match: the caller saw a short */
 
-void configure_resource_instance_use_vectors(s32 slot, void *vecA, void *vecB);
+void ItemSlot_LetGoOfModel(s32 slot, void *vecA, void *vecB);
 
 /* Takes step - 1 off the item's count, leaving at least 1. Returns 2, taking nothing, when bit 0 of unkC6 is set, 0
    when the count is used up already, otherwise 1.
@@ -98,10 +98,10 @@ s8 Item_Combine(u8 ia, u8 ib) {
             }
             break;
         case 7:
-            r = ItemSlot_ReplaceAndSplitCountF2(a, b, arg);
+            r = Combine_ChangeLauncherRoundsF2(a, b, arg);
             break;
         case 8:
-            r = ItemSlot_ReplaceAndSplitCountF2(b, a, arg);
+            r = Combine_ChangeLauncherRoundsF2(b, a, arg);
             if (r == 3) {
                 r = 2;
             }
@@ -119,10 +119,10 @@ s8 Item_Combine(u8 ia, u8 ib) {
             r = func_00587A50(b, a);
             break;
         case 13:
-            r = fill_first_quantity(a, b);
+            r = Combine_FillFirst(a, b);
             break;
         case 14:
-            r = fill_first_quantity(b, a);
+            r = Combine_FillFirst(b, a);
             if (r == 3) {
                 r = 2;
             }
@@ -139,10 +139,10 @@ s8 Item_Combine(u8 ia, u8 ib) {
             r = ItemCombine_UseVinylTapeF2(a, b, arg);
             break;
         case 18:
-            r = func_00587DC0(a, b, arg);
+            r = Combine_UseJunkPartsF2(a, b, arg);
             break;
         case 19:
-            r = func_00587DC0(b, a, arg);
+            r = Combine_UseJunkPartsF2(b, a, arg);
             if (r == 2) {
                 r = 3;
             }
@@ -187,7 +187,7 @@ s8 Item_Combine(u8 ia, u8 ib) {
    matching a's old id, else the overflow stays in b, or b is used up. 3 when b ran out, 1 otherwise. File 2's
    ItemSlot_ReplaceAndSplitCount, with more items and a session refresh.
    File 2 only. */
-s32 ItemSlot_ReplaceAndSplitCountF2(ItemSlot *a, ItemSlot *b, s32 item) {
+s32 Combine_ChangeLauncherRoundsF2(ItemSlot *a, ItemSlot *b, s32 item) {
     s16 max;
     s32 r;
     s16 other;
@@ -377,7 +377,7 @@ s32 ItemSlot_MovePairQuantity(u8 item, u8 other, s16 n) {
                 s16 k = Item_FindCombine(a, b, &out);
 
                 if (k == 13) {
-                    result = fill_first_quantity(a, b);
+                    result = Combine_FillFirst(a, b);
                 } else if (k == 11) {
                     result = func_00587A50(a, b);
                 } else if (k == 12) {
@@ -401,10 +401,10 @@ s32 use_up_item_charge(s32 i, void *vecA, void *vecB) {
         return 0;
     }
     if (gGame.unkC6 & 1) {
-        configure_resource_instance_use_vectors(i, vecA, vecB);
+        ItemSlot_LetGoOfModel(i, vecA, vecB);
         return 2;
     }
     e->count--;
-    configure_resource_instance_use_vectors(i, vecA, vecB);
+    ItemSlot_LetGoOfModel(i, vecA, vecB);
     return e->count <= 0 ? 1 : 2;
 }

@@ -24,7 +24,7 @@ void Dog_ChooseAction(ActorF2 *o) {
     ActorF2 *who = o->target;
 
     up = flAbs(o->pos[1] - who->pos[1]);
-    turn = (u16)Enemy_GetRawPlayerAngle((Actor *)o, who->kind) - who->rot[1];
+    turn = (u16)Enemy_GetAngleFromPlayer((Actor *)o, who->kind) - who->rot[1];
 
     if (!(o->targetDist < 300.0f) && Npc_MayInteractWith(o, who, 0x2AA8, 0x11, 500.0f) != 0) {
         o->act[0] = 2;
@@ -33,7 +33,7 @@ void Dog_ChooseAction(ActorF2 *o) {
         o->act[0] = 2;
         if (o->kind == 0x41) {
             o->act[1] = 3;
-        } else if (test_actor_target_floor_bit_clear(o) != 0 && o->rot[0] == 0 && up < 10.0f && turn < 0x4000 &&
+        } else if (Enemy_BothOnUnmarkedFloor(o) != 0 && o->rot[0] == 0 && up < 10.0f && turn < 0x4000 &&
                    turn > -0x4000) {
             o->act[1] = 1;
         } else {
@@ -53,7 +53,7 @@ void Dog_ChooseAction(ActorF2 *o) {
         o->act[0] = 2;
         if (o->kind == 0x41) {
             o->act[1] = 3;
-        } else if (test_actor_target_floor_bit_clear(o) != 0 && up < 10.0f && o->rot[0] == 0 && turn < 0x4000 &&
+        } else if (Enemy_BothOnUnmarkedFloor(o) != 0 && up < 10.0f && o->rot[0] == 0 && turn < 0x4000 &&
                    turn > -0x4000) {
             o->act[1] = 1;
         } else {
@@ -67,7 +67,7 @@ void Dog_ChooseAction(ActorF2 *o) {
 
 /* Comes back with full health: jumps in, falls to the floor and goes on with its step 4.
    File 2 only. */
-void Dog_StepJumpBackIn(ActorF2 *o) {
+void Dog_DropInStepF2(ActorF2 *o) {
     f32 h;
     f32 rate;
     FourFloatsAligned speed;
@@ -85,7 +85,7 @@ void Dog_StepJumpBackIn(ActorF2 *o) {
         Enemy_SendChangedMessage(o, 8);
         o->unkC4C = 0;
         gEnemySetsDead[o->set].v = 0;
-        speed = *(FourFloatsAligned *)D_006DA9A0;
+        speed = *(FourFloatsAligned *)gDogDropInReach;
         o->unkC5C = speed.v[o->unkBCA & 3] / 400.0f;
         break;
     case 1:

@@ -79,7 +79,7 @@ enum EnemyType {
      Enemy35_PlayMotionEvents; neither says which enemy it is, so the word stays a lead
    41 ENEMY_TYRANT? caprado's File 2 format notes call type 0x29 tyrant. Checked: File 2 has a model and textures for
      it (DATA\ROM\MODEL\EM\E41_00 in the main ELF's file list) and row 41 of the motion-event table D_00718320 is
-     Enemy41_PlayMotionEvents; neither says which enemy it is, so the word stays a lead
+     Enemy41_PlayMotionEventsF2; neither says which enemy it is, so the word stays a lead
    45 ENEMY_AXEMAN? caprado's File 2 format notes call type 0x2D axeman. Checked: File 2 has a model and textures for
      it (DATA\ROM\MODEL\EM\E45_00 in the main ELF's file list) and row 45 of the motion-event table D_00718320 is
      Enemy45_PlayMotionEvents; neither says which enemy it is, so the word stays a lead
@@ -91,6 +91,6 @@ enum EnemyType {
      Enemy49_PlayMotionEvents; neither says which enemy it is, so the word stays a lead
    65 ENEMY_HYENA? caprado's File 2 format notes call type 0x41 hyena. Checked: File 2 has a model and textures for it
      (DATA\ROM\MODEL\EM\E65_00 in the main ELF's file list) and row 65 of the motion-event table D_00718320 is
-     Dog_PlayMotionEvents (the dog's own); neither says which enemy it is, so the word stays a lead */
+     Dog_PlayMotionEventsF2 (the dog's own); neither says which enemy it is, so the word stays a lead */
 
 #endif

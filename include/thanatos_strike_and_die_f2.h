@@ -24,7 +24,7 @@ s32 Enemy_CanTargetPlayerF2();
 void flmatInit33();
 s32 func_006DE5A0();
 
-s32 Thanatos_TryStrikePlayer(ActorF2 *o);
+s32 Thanatos_ScriptedTryRetarget(ActorF2 *o);
 void Thanatos_StepDieB(ActorF2 *o);
 
 #endif
