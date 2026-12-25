@@ -1,6 +1,9 @@
 /* BOTH GAMES | engine > files and disc > disc_files.c */
-/* The Capcom library's plain disc file functions: read a whole file ("cdrom0:\\NAME;1"), append to one, and file sizes.
-   Start with flFileRead. */
+/* The Capcom library's plain disc file functions: read a whole file, add to the end of one, and find a file's size. A
+   file's disc path is "cdrom0:\NAME;1" with the name in capitals. While one of them uses the disc they lock out the
+   streamed sound and movie code (ADXM_Lock), which also reads the disc. Start with flFileRead.
+   Games: Both games.
+   Versions: Japanese. */
 #include "capcom/g_alias.h"
 #include "capcom/types_4.h"
 #include "kernel.h"
@@ -30,34 +33,39 @@ int sceLseek();
 int sceClose();
 
 
-/* The disc lock, under the names the symbol lists give its two functions (flFileWrite's too). */
 
 
 extern char gDiscPrefix[];   /* "cdrom0:\\" */
 extern char gDiscFileVersion[];   /* ";1" */
 /* The file functions of the Capcom library (the same order and sizes as in Monster Hunter's symbol list). */
 
-/* empty_hook_before_file_open: does nothing. Each function below that opens a file on the disc first hands the
-   file's name to this function, which is empty. Nothing shows what it did before the game was finished.
+/* Does nothing. Each function below that opens a file on the disc first hands it the file's path. Nothing shows what it
+   did before the game was finished.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void empty_hook_before_file_open(char *path) {
 }
 
-/* flFileRead: Capcom's low-level library, file read.
-   Reads size bytes of a disc file into buf: 1, or 0 when it can't be opened.
-   Both games. */
+/* flFileRead: fl stands for Capcom's low-level library.
+   Reads size bytes of disc file name into buf. Answers 1, or 0 when the file cannot be opened. The game runs it when it
+   loads a room's placement and item lists.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese. */
 int flFileRead(char *name, void *buf, int size) {
     char path[2048];
     char *p;
     int fd;
 
+    /* Build the path: the disc's prefix, the name in capitals, then ";1". */
     strcpy(path, gFlDiscDevice);
     p = path + strlen(path);
     strcat(path, name);
     strupr(p);
     strcat(path, gFlDiscFileVersion);
     empty_hook_before_file_open(path);
+    /* Lock out the streamed sound while the file is read. */
     adxm_lock_counted();
     fd = sceOpen(path, 1);
     if (fd < 0) {
@@ -70,9 +78,12 @@ int flFileRead(char *name, void *buf, int size) {
     return 1;
 }
 
-/* flFileAppend: Capcom's low-level library, file append.
-   Appends a buffer to the end of a named file under the game's folder.
-   Both games. */
+/* flFileAppend: fl stands for Capcom's low-level library.
+   Adds size bytes from buf to the end of file name. Answers 1, or 0 when the file cannot be opened. The log code uses
+   it (flLogOut).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0016F440
 int flFileAppend(char *name, void *buf, int size) {
     char path[2048];
@@ -89,6 +100,7 @@ int flFileAppend(char *name, void *buf, int size) {
         ADXM_Unlock();
         return 0;
     }
+    /* Go to the end of the file, then write. */
     sceLseek(fd, 0, 2);
     sceWrite(fd, buf, size);
     sceClose(fd);
@@ -96,9 +108,12 @@ int flFileAppend(char *name, void *buf, int size) {
     return 1;
 }
 
-/* flFileLength: Capcom's low-level library, file length.
-   The size of a disc file (0 when it can't be opened).
-   Both games. */
+/* flFileLength: fl stands for Capcom's low-level library.
+   Answers the size in bytes of disc file name, or 0 when it cannot be opened. The game runs it before flFileRead, to
+   know how much room the file needs.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese. */
 int flFileLength(char *name) {
     char path[2048];
     char *p;
@@ -122,8 +137,11 @@ int flFileLength(char *name) {
     return size;
 }
 
-/* Size in bytes of a file on the disc, 0 if it doesn't exist.
-   Both games. */
+/* Answers the size in bytes of a file on the disc, or 0 when there is none. It locks out the streamed sound only while
+   a movie is playing (gDiscLockOn). Runs when a numbered list of files is read at start-up (load_numbered_file_list).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 get_file_length(const char *name) {
     char path[2048];
     char *p;

@@ -34,6 +34,7 @@ u32 strlen(const char *);
    The record is read through r, a second name for D_0064CA94.
    match: with the compiler's copy propagation on (a step that replaces a copy by the thing copied), it reads the
    first field straight from D_0064CA94 instead of through r, so that step is switched off here.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

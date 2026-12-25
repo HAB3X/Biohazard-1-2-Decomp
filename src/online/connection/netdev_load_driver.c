@@ -18,6 +18,7 @@
    (Ethernet) adaptor it loads that adaptor's own driver (one of three kinds: two USB adaptors, AN986 and LANEGG, or
    Sony's own adaptor, SMAP), then the network program's helper module, and starts the link to the network program.
    Out: always 1.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
    Versions: Japanese. */

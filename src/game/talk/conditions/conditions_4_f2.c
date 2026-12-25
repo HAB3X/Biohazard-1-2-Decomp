@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > talk > conditions > conditions_4_f2.c */
-/* Conditions that decide which line or event is allowed. */
+/* GAME.BIN: three of File 2's talk conditions (how many other players; another player within 800 or 200 game units),
+   run by File 2's condition switch whenever a character asks to talk. conditions.c explains conditions.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -17,8 +20,11 @@
 #include "caterpillar_init_f1.h"
 
 
-/* Talk condition: compares the number of other characters in the game with val, as `not` says.
-   File 2 only. */
+/* File 2's talk condition 0x07 (File 1's condition_compare_active_other_actor): compares how many other players are
+   in play with c->val, by operator c->not (0 equal, 1 different, 2 less, 3 more, 4 at most, 5 at least).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 TalkCond_CountOthers(TalkCond *c) {
     u8 mine = gGamePlayerNo[0];
     u8 n = 0;
@@ -47,9 +53,12 @@ s32 TalkCond_CountOthers(TalkCond *c) {
     }
 }
 
-/* Talk condition: whether the distance to another character in the speaker's room compares with 800 units as `not`
-   says; the other way round when val is 0.
-   File 2 only. */
+/* File 2's talk condition 0x1F (File 1's condition_other_actor_distance_800): answers 1 when another shown player in
+   my room is within 800 game units across the floor (operators 0, 2 and 4) or farther (1, 3 and 5); c->val 0 turns
+   the answer round.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 TalkCond_OtherWithin800(TalkCond *c, DrawObjFull *me) {
     DrawObjFull *p;
     s32 i;
@@ -105,9 +114,10 @@ s32 TalkCond_OtherWithin800(TalkCond *c, DrawObjFull *me) {
     return found != 0;
 }
 
-/* Talk condition: whether the distance to another character in the speaker's room compares with 200 units as `not`
-   says; the other way round when val is 0.
-   File 2 only. */
+/* File 2's talk condition 0x20: TalkCond_OtherWithin800 with 200 game units.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 TalkCond_OtherWithin200(TalkCond *c, DrawObjFull *me) {
     DrawObjFull *p;
     s32 i;

@@ -20,6 +20,7 @@ extern u32 gMessageTable[];
    its number: the folder for the kind, then "EFFECT\ef" and the number in two digits (kEffectFileNamePattern).
    In: n, the number; kind, 0 for a picture (it gets the picture ending added) or 1 for a model. Out: the name, in
    a shared piece of memory that the next call overwrites.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 char *Effect_MakeFileNameF2(s32 n, s32 kind) {
@@ -33,6 +34,7 @@ char *Effect_MakeFileNameF2(s32 n, s32 kind) {
 /* Effect_MakeDefFileNameF2: the same as Effect_MakeFileNameF2, but the file's name starts "def" in place of "ef"
    ("EFFECT\def" and the number: kEffectDefFileNamePattern). What the def files hold that the ef files do not is
    not known yet.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 char *Effect_MakeDefFileNameF2(s32 n, s32 kind) {
@@ -46,6 +48,7 @@ char *Effect_MakeDefFileNameF2(s32 n, s32 kind) {
 /* load_event_list_to_addr: loads the event list (data\rom\scene\item_msg\evelist.dat: the texts of the events
    the player can find, kEventListFileName) from the disc, and remembers where it was put (D_00306650; the text code
    reads it from there). In: addr, where to load it. Out: the loader's answer; 0 is a failure.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 load_event_list_to_addr(u32 addr) {
@@ -56,6 +59,7 @@ s32 load_event_list_to_addr(u32 addr) {
 /* load_event_list: despite its name, loads the special items' messages (data\rom\scene\item_msg\spitem2.dat,
    kSpecialItemMessagesFileName) and remembers where they were put as the message table (gMessageTable). In: addr,
    where to load it. Out: the loader's answer; 0 is a failure.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 load_event_list(u32 addr) {

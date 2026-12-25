@@ -14,7 +14,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Msg_ApplyActorCommand` | Applies one cutscene command to an actor: 0 places and turns it, 1 sets its animation and size, 2 its aim, 3 binds a face motion by file name, 4 whether it ... |
+| `Msg_ApplyActorCommand` | Does one command of a message (cutscene) to one of its characters, at the command's time (Msg_RunSetMoves): 0 places and turns it (angles in degrees, turned ... |
 
 Drafts that do not match the game yet: `ReserveListedCharacter`, `ReserveFirstFreeCharacter`, `Msg_ReserveCharacters`.
 
@@ -24,8 +24,8 @@ Drafts that do not match the game yet: `ReserveListedCharacter`, `ReserveFirstFr
 
 | Function | What it does |
 |---|---|
-| `Msg_ApplyActorCommand` | Applies one cutscene command to an actor: 0 places and turns it, 1 sets its animation and size, 2 its aim, 3 binds a face motion by file name, 4 whether it ... |
-| `Msg_LoadAckFlags` | Online, looks up the name made from the bytes at 0x361810 and 0x361811 in the group the byte at 0x36180F names, and keeps that entry's D_00755BA0 value in ... |
+| `Msg_ApplyActorCommand` | Does one command of a message (cutscene) to one of its characters, at the command's time (Msg_RunSetMoves): 0 places and turns it (angles in degrees, turned ... |
+| `Msg_LoadAckFlags` | Online only: makes the name "AA_BB" from the bytes at 0x361810 and 0x361811, finds it in the group the byte at 0x36180F names, and keeps that entry's ... |
 
 Drafts that do not match the game yet: `ReserveListedCharacter`, `ReserveFirstFreeCharacter`, `Msg_ReserveCharacters`.
 
@@ -39,11 +39,11 @@ Drafts that do not match the game yet: `Msg_AngleToRadians`, `Msg_AttachActor`.
 
 | Function | What it does |
 |---|---|
-| `Players_FindFreeSlot` | Returns the first of the 8 pool players that is not active, and sets its kind to its number |
-| `Msg_AddReservedCharacter` | Adds a character id to the list D_0070E4F0, without checking its size |
-| `Msg_IsCharacterReserved` | Returns 1 for 0xFF or an id that is in either of the two character lists |
-| `Msg_SetCharacterLists` | Empties both character lists (filling them with 0x88), then copies n ids into the second |
-| `Msg_TestLocalAck` | Returns bit 0 of byte 0x3E of the game state |
+| `Players_FindFreeSlot` | Finds a free character slot for a message's (cutscene's) character: the first of the 8 pool players that is not in use, with its kind set to its slot number |
+| `Msg_AddReservedCharacter` | Adds character id v to the list of characters a message has taken (D_0070E4F0, 32 bytes); it does not check for room |
+| `Msg_IsCharacterReserved` | Says whether character id v is taken: 1 for 0xFF (no character) or an id in either list (the ones the message names, then the ones it added), else 0 |
+| `Msg_SetCharacterLists` | Starts a message's character lists afresh: fills both with 0x88 (empty) and copies the n ids the message names into the first |
+| `Msg_TestLocalAck` | Says whether the lowest bit of gGame.unk3D[1] is set (1 yes, 0 no): the flag Msg_LoadAckFlags keeps for this message |
 
 ### [message_data.c](message_data.c)
 
@@ -59,12 +59,12 @@ Drafts that do not match the game yet: `Msg_AngleToRadians`, `Msg_AttachActor`.
 
 | Function | What it does |
 |---|---|
-| `Msg_RunSectionMoves` | Each frame of a message: moves to the message's next section when its time comes (or both its move lists have ended), then runs that section's moves that are ... |
-| `Msg_RunEffects` | Each frame of a message: starts the effects whose time has come |
-| `Msg_RunLightChanges` | Each frame of a message: runs the light changes that are due now |
-| `Msg_RunCameraCuts` | Each frame of a message: installs the camera chunk of each cut whose time has come |
-| `Msg_RunRoomLights` | Each frame of a message: sets the room light of each entry whose time has come |
-| `Msg_RunEmptySlot` | Does nothing; it fills one of the 16 slots of the per-frame function table D_006D8A70 |
+| `Msg_RunSectionMoves` | Moves a message (cutscene) on to its next section and runs that section's camera moves |
+| `Msg_RunEffects` | Starts each effect of a message whose time has come, once: an id with bit 0x8000 starts one of the room's effect sets; any other id starts that effect at its ... |
+| `Msg_RunLightChanges` | Runs the light changes of a message: each light's two change lists bind the change whose time has come to that light (LightKey_Bind) |
+| `Msg_RunCameraCuts` | Cuts the camera of a message: for each cut whose time has come, once, it finds the cut's camera data and puts it in place |
+| `Msg_RunRoomLights` | Switches the room's lighting at the times a message sets: each entry whose time has come, once, sets the room light it names |
+| `Msg_RunEmptySlot` | Does nothing; it fills slots 10 to 14 of File 1's per-frame message step table D_006D8A70 |
 
 Drafts that do not match the game yet: `Msg_RunSetMoves`, `Msg_RunActorMoves`.
 

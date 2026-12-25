@@ -1,15 +1,23 @@
 // cc: mwcps2-3.0b52-030722 -O4,p -str readonly
 /* BOTH GAMES | online > connection > netppp.c */
-/* The network interface's PPP dial-up start (built for speed, unlike the thin calls in net_if.c). */
+/* Starting a dial-up connection (PPP: the way a modem, or broadband that logs in the same way, PPPoE, connects to the
+   provider). It sits apart from the thin calls in net_if.c because it was built with a different compiler setting
+   (-O4,p, for speed).
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/net_tcp.h"
 #include "capcom/ave.h"
 #include "netppp_decls.h"
 
 
-/* CpInetPppStart: network layer, dial-up connection (PPP) start.
-   Builds the AVE PPP start request from the dial-up settings in arg and starts the connection. Returns AVE's result.
-   Both games. */
+/* Starts a dial-up connection: copies the player's dial-up settings in arg (whether it is PPPoE, the line, the modem's
+   dialling scripts, the login name and password) into AVE's start request, turning the game's numbers for the modem's
+   options and the line into AVE's own, then asks AVE (the network library) to start, and marks the connection as
+   connecting. Answers AVE's result. Runs when a dial-up connection starts (prot_00).
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00235E40
 int CpInetPppStart(NetDialArg *arg) {
     AveConfig st;
@@ -17,6 +25,7 @@ int CpInetPppStart(NetDialArg *arg) {
     int v;
     char **pp;
 
+    /* The settings that copy straight across; an empty text stands in for a missing login text. */
     dummy[0] = 0;
     st.unk0 = 1;
     st.isPppoe = arg->isPppoe;
@@ -31,6 +40,7 @@ int CpInetPppStart(NetDialArg *arg) {
     if (*pp == 0) {
         *pp = dummy;
     }
+    /* The modem's five options, each turned into AVE's numbers (an unknown value takes the first case's). */
     switch (arg->cfg->modem->opt[0]) {
     case 6:
     default:
@@ -90,6 +100,7 @@ int CpInetPppStart(NetDialArg *arg) {
         st.modemOpt[4] = 0;
         break;
     }
+    /* The login settings: without login kind 1 the login text is left empty. */
     if (arg->cfg->auth->flag != 1) {
         st.authFlag = 0;
     } else {
@@ -98,6 +109,7 @@ int CpInetPppStart(NetDialArg *arg) {
     if (arg->cfg->auth->authKind != 1) {
         **pp = 0;
     }
+    /* The line's kind: 0, 1 and 2 stay, 3 becomes AVE's 4. */
     switch (*arg->cfg->lineMode) {
     case 0:
         st.lineMode = 0;
@@ -112,6 +124,7 @@ int CpInetPppStart(NetDialArg *arg) {
         st.lineMode = 4;
         break;
     }
+    /* Start, and note the connection as connecting. */
     v = Ave_PppStart(&st);
     Inet_interface_status[0] = NET_IF_CONNECTING;
     return (s16)v;

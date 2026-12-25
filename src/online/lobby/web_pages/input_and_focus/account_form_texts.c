@@ -1,24 +1,34 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > input and focus > account_form_texts.c */
-/* NETWK.BIN: the store for the texts of the browser's account pages.
-   AccountForm_SetText files each text a page hands over under its kind and number. */
+/* NETWK.BIN: the store for the texts of the browser's account pages (the online service's pages for the player's
+   account details). AccountForm_SetText files each text a page hands over under its kind and number.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "common.h"
 #include "collection_f2.h"
 #include "account_form_texts_decls.h"
 
-/* The texts the browser's account pages hand back, one field per kind (gBrowserAccount). */
-
 u32 strlen(const char *);
 
-/* Stores one text of the account form; a text longer than a short field is cut to it. */
-//! @bug The length is kept in a byte, so a text of 256 characters or more counts as its length modulo 256: the copy
-//! stops short of the closing zero, and the long fields' test `len > 0x100` can never be true.
-// File 1 JP/US + File 2 only.
+/* Stores one text an account page handed back (from its list of values, Html_Csv) in its field of gBrowserAccount:
+   kind picks the field (1, 2, 4 to 18; 3, 19 and others store nothing) and index the row, 0 to 9 (a bigger index is
+   taken as 9), for the kinds that have rows. A text longer than a short field is cut to the field's length (2, 4, 10,
+   14, 16, 32 or 97 letters by kind); a long field's text is not cut (its test for over 256 letters can never pass; see
+   the @bug). Runs while an account page's values are read (Html_Csv, parse_list_entry_fields).
+   Name: worked out from what it does.
+
+   @bug: the length is kept in one byte, so a text of 256 letters or more counts as what is left after taking out 256s:
+   the copy stops short of the text's end mark, and the long fields' test `len > 0x100` can never be true.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void AccountForm_SetText(s8 kind, u8 index, const char *text) {
     u8 len = strlen(text);
 
     if (index > 9) {
         index = 9;
     }
+    /* Each kind's field, and the most letters it takes. */
     switch (kind) {
     case 1:
         if (len > 14) {

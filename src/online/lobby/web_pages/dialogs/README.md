@@ -37,11 +37,11 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `BsCsMain` | Runs the dialogs' step (BrowserSub.dlgStep, DLG_STEP_\*) |
-| `Dialog_Close` | Closes the dialog with the sound of its answer (1 yes, 0 no) and gives the pad back to the page |
-| `Form_SetLoginId` | Keeps the login id a sign-up page gives in its comment (MH2's Form_SetLoginId, without the second copy) |
-| `Browser_OpenDialog` | Opens the dialog box of a kind (BDLG_KIND_\*) with the choice cursor on choice number cursor (MH2's Browser_OpenDialog) |
-| `Page_SetKind` | Keeps what the page is to the game and opens the dialog it asks for (MH2's Page_SetKind): on the menu reached from the top page with another login id than the ... |
+| `BsCsMain` | Runs the dialogs' current step (gBrowserSub->dlgStep, from the table above) |
+| `Dialog_Close` | Closes the dialog box with the sound of the player's answer (1 yes: the confirm sound; 0 no: the cancel sound) and gives the controller back to the page |
+| `Form_SetLoginId` | Keeps the login ID a sign-up page gives in its comment (MH2's Form_SetLoginId, without the second copy) |
+| `Browser_OpenDialog` | Opens the dialog box of a kind (BDLG_KIND_\*) with the choice cursor on choice cursor, and hides the pointer (MH2's Browser_OpenDialog) |
+| `Page_SetKind` | Keeps what the page is to the game (a page of the online service's account pages says it in its text) and opens the dialog it asks for |
 
 ### [signin_error.c](signin_error.c)
 

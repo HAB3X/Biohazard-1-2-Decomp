@@ -1,5 +1,7 @@
 /* FILE 1 ONLY | game > talk > speech > speech_f1.c */
-/* Choosing, saying and showing spoken lines. */
+/* GAME.BIN: File 1's room-part curve task with direct keys, where the speech files sit, and the idle-line pick.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -57,9 +59,14 @@ typedef struct {
 
 HistoryPair *Talk_FindHistorySlot(s32 id);
 
-/* After a delay, steps ten keyframe channels one frame at a time to turn and move a model slot's matrix; when every
-   channel is past its last key it ends, writing the matrix back to the slot if asked.
-   File 1 only. */
+/* A room-part curve task, every frame while it lives: moves a room part (a model slot's matrix in the room,
+   D_00470090 from 0xB20) along ten channels of keys: three angles, three offsets added to its place, and on the
+   tenth channel a sound to play when its key is reached. It waits delay frames first, then steps one key frame each
+   game frame (30 a second); when every channel is past its last key it ends, writing the matrix back to the slot
+   when channel 0 asks. Its keys are direct pointers. Room_StartPairCurveOnce starts it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void CurveTask_StepSlotMatrix(CurveTask *t) {
     SlotPoses *base = (SlotPoses *)D_00470090;
     f32 rot[16];
@@ -136,8 +143,12 @@ void CurveTask_StepSlotMatrix(CurveTask *t) {
     }
 }
 
-/* Player slot's motion file p (kind 0: its two parts by the offsets at 0x10 and 0x14).
-   File 1 only. */
+/* Notes where speech file p for speech slot slot is (kind 0: its two line tables, at the offsets held at 0x10 and
+   0x14; any other kind: the file itself) and which slot each player's character uses (slot 4 is the non-player
+   characters'). Called when the scenario's speech files load (refresh_spk_spm_resource_tables).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void bind_actor_or_common_spk_subtables(u8 *p, s32 kind, s32 slot) {
     if (kind == 0) {
         D_00719ECC[slot] = p + *(s32 *)(p + 0x10);
@@ -150,8 +161,12 @@ void bind_actor_or_common_spk_subtables(u8 *p, s32 kind, s32 slot) {
     }
 }
 
-/* Makes the new speech the current history key when it was used less, or as often with a lower key.
-   File 1 only. */
+/* Offers line id as the idle line to say next (kind 3, the automatic lines): it replaces the current pick
+   (D_007195A4) when it has been said fewer times than that one in the line history, or as often with a lower id.
+   Each line gets a history entry when first offered. Talk_RunKind3 calls it.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Talk_PickLeastUsedIdleLine(s32 id) {
     HistoryPair *cur;
     HistoryPair *next;

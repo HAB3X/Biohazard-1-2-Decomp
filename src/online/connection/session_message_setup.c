@@ -11,6 +11,7 @@
 /* tmplCCnNetMsg_CnClear: gets a network message ready to be written. A message is a run of bytes built up piece by
    piece before it is sent. This points the message at the memory it will be built in and marks it empty. In: m, the
    message; buf, the memory; cap, how many bytes the memory holds.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00328920

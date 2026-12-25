@@ -23,6 +23,7 @@ extern char kLogFilePath[], kLogFileHeading[]; /* "acrout.txt" and "Debug Messag
    ended with the two "new line" characters (13 and 10), and added to the end of the log file (acrout.txt,
    kLogFilePath). The first call writes the file's heading (kLogFileHeading) first; gLogNeedsHeading is 1 until
    then. Out: always 1.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
    Versions: Japanese. */

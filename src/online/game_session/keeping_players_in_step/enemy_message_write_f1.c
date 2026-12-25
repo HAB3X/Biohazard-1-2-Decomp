@@ -55,6 +55,7 @@
 /* Writes message kind (0x00 to 0x59) about enemy o into the outgoing message, after its kind, length and set number,
    and keeps in the enemy's set what the message says of its place, health and target. An enemy a script moves, or one
    in another room than its set, writes none; done counts the ones written.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {

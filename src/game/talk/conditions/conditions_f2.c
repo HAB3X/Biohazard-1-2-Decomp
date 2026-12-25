@@ -1,5 +1,12 @@
 /* FILE 2 ONLY | game > talk > conditions > conditions_f2.c */
-/* Conditions that decide which line or event is allowed. */
+/* GAME.BIN: File 2's own talk conditions, the tests that decide whether a character may say an ad-lib line (talk
+   entry) now. File 2's condition switch (at 0x005CAB40, still in assembly; File 1's is TalkCond_Check) runs the one
+   whose number the line gives, whenever a character asks to talk, and gets 1 (allowed) or 0. Most are File 1's
+   conditions (conditions.c) with File 2's field places; 0x30 to 0x35 are new in File 2. A condition (TalkCond, read
+   here also as CondRec or CondRecord) holds an operator (not, op or invert), an argument (arg) and a value (val).
+   Operators: 0 equal, 1 different, 2 less than, 3 more than, 4 at most, 5 at least; any other number answers 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "actor_f2.h"
@@ -48,8 +55,10 @@ extern DrawObjFull *gNpcList;     /* the NPCs in use */
 #define WORDS_D58(p) ((u32 *)((u8 *)(p) + 0xD58))
 s32 func_006BBCB0(void);
 
-/* Compares the u16 at 0xD18 of p with val, by the comparison the condition names (==, !=, <, >, <=, >=).
-   File 2 only. */
+/* Talk condition 0x03 (File 1's condition_compare_actor_unsigned_d14): compares the character's halfword at 0xD18
+   (what it holds is not known yet) with c->val, by operator c->not (the file top lists them).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_005CB440(TalkCond *c, DrawObjFull *p) {
     switch (c->not) {
     case 0:
@@ -69,8 +78,10 @@ s32 func_005CB440(TalkCond *c, DrawObjFull *p) {
     }
 }
 
-/* Compares the u16 at 0xD1A of p with val, by the comparison the condition names (==, !=, <, >, <=, >=).
-   File 2 only. */
+/* Talk condition 0x04 (File 1's condition_compare_actor_unsigned_d16): compares the character's halfword at 0xD1A
+   (what it holds is not known yet) with c->val, by operator c->not (the file top lists them).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_005CB4F0(TalkCond *c, DrawObjFull *p) {
     switch (c->not) {
     case 0:
@@ -90,9 +101,11 @@ s32 func_005CB4F0(TalkCond *c, DrawObjFull *p) {
     }
 }
 
-/* Script condition: counts the other visible actors in this actor's room and compares the count with the record's value
-   by the record's operator.
-   File 2 only. */
+/* Talk condition 0x06 (File 1's condition_count_others_in_room): compares how many other shown players are in our
+   player's room with the record's value, by its operator.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 TalkCond_CountOthersInRoom(CondRec *rec) {
     u8 count = 0;
     ActorD *actor;
@@ -128,9 +141,11 @@ s32 TalkCond_CountOthersInRoom(CondRec *rec) {
     return 0;
 }
 
-/* Script condition: compares the record's value with the character of the player the actor talks to (0xDD2); fails for
-   an NPC (0xDD7 not negative) and for nobody.
-   File 2 only. */
+/* Talk condition 0x0A (File 1's TalkCond_TalksToPlayer): answers 1 when the player character this one talks to is
+   the record's value (operator 0) or is not (1); 0 while it talks to a non-player character or to no one.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 TalkCond_ListenerCharacter(CondRecord *r, ActorD *a) {
     s16 slot;
 
@@ -150,8 +165,10 @@ s32 TalkCond_ListenerCharacter(CondRecord *r, ActorD *a) {
     return 0;
 }
 
-/* The same condition as TalkCond_ListenerCharacter, for the second kind of script record.
-   File 2 only. */
+/* Talk condition 0x0B (File 1's condition_compare_nonnegative_fixed): the same code as TalkCond_ListenerCharacter
+   (condition 0x0A).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_005CBA60(CondRecord *r, ActorD *a) {
     s16 slot;
 
@@ -171,8 +188,12 @@ s32 func_005CBA60(CondRecord *r, ActorD *a) {
     return 0;
 }
 
-/* Kind 0xB: p talks to an NPC (unkDC2 its model + 1) whose model is val (or not).
-   File 2 only. */
+/* Talk condition 0x0C (File 1's TalkCond_TalksToNpc): finds the non-player character p talks to and answers 1 when
+   its model is c->val (c->not 0) or is not (c->not 1). @bug: an inactive character in the list is never stepped
+   over, so the search never ends if it meets one.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 TalkCond_TalksToNpcF2(TalkCond *c, DrawObjFull *p) {
     DrawObjFull *q;
     s16 m;
@@ -206,8 +227,11 @@ s32 TalkCond_TalksToNpcF2(TalkCond *c, DrawObjFull *p) {
     return 0;
 }
 
-/* Kind 0xB: p talks to an NPC (unkDC2 its model + 1) whose model is val (or not).
-   File 2 only. */
+/* Talk condition 0x0D (File 1's condition_find_nonnegative_linked_target): the same code as TalkCond_TalksToNpcF2
+   (condition 0x0C), with the same @bug.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 TalkCond_ListenerIsNpc(TalkCond *c, DrawObjFull *p) {
     DrawObjFull *q;
     s16 m;
@@ -241,8 +265,11 @@ s32 TalkCond_ListenerIsNpc(TalkCond *c, DrawObjFull *p) {
     return 0;
 }
 
-/* Compares the frame count at 0xD2C of p, in seconds, with val, by the comparison the condition names.
-   File 2 only. */
+/* Talk condition 0x17 (File 1's condition_compare_actor_unsigned_d28): compares the character's counter at 0xD2C
+   (unkD28), divided by 60, with c->val, by operator c->not (the file top lists them). How fast the counter runs is
+   not checked yet.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_005CC6C0(TalkCond *c, DrawObjFull *p) {
     u32 seconds = (u32)p->unkD28 / 60;
 
@@ -264,8 +291,11 @@ s32 func_005CC6C0(TalkCond *c, DrawObjFull *p) {
     }
 }
 
-/* Compares the frame count at 0xD30 of p, in seconds, with val, by the comparison the condition names.
-   File 2 only. */
+/* Talk condition 0x18 (File 1's condition_compare_actor_unsigned_d2c): compares the character's counter at 0xD30
+   (unkD2C), divided by 60, with c->val, by operator c->not (the file top lists them). How fast the counter runs is
+   not checked yet.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_005CC760(TalkCond *c, DrawObjFull *p) {
     u32 seconds = (u32)p->unkD2C / 60;
 
@@ -287,8 +317,10 @@ s32 func_005CC760(TalkCond *c, DrawObjFull *p) {
     }
 }
 
-/* Whether byte 0x54B of p is arg (val set), or is not arg (val 0).
-   File 2 only. */
+/* Talk condition 0x19 (File 1's TalkCond_MotionKindIs): answers 1 when the character's motion kind (motionKind) is
+   c->arg (c->val not 0), or is not (c->val 0).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_005CC800(TalkCond *c, DrawObjFull *p) {
     if (c->val != 0) {
         return c->arg == p->motionKind;
@@ -296,10 +328,12 @@ s32 func_005CC800(TalkCond *c, DrawObjFull *p) {
     return c->arg != p->motionKind;
 }
 
-/* Script condition: compares the record's value with byte 0x54B of the character the actor talks to (a player by 0xDD2,
-   or an NPC through Npc_FindByModel when 0xDD7 is not negative). Passes on equal when the word at 4 is set and on
-   different when it is clear; fails when there is nobody.
-   File 2 only. */
+/* Talk condition 0x1A (File 1's TalkCond_ListenerMotionKind): answers 1 when the motion kind of the one this
+   character talks to (a player, or a non-player character found by Npc_FindByModel) is the record's value (equal
+   set) or is not (equal clear); 0 when it talks to no one.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 TalkCond_ListenerMotionKindIs(CondRecordW *r, ActorD *a) {
     ActorD *e;
 
@@ -322,8 +356,10 @@ s32 TalkCond_ListenerMotionKindIs(CondRecordW *r, ActorD *a) {
     return r->value != e->motionKind;
 }
 
-/* Compares the u16 at 0xD34 of p with val, by the comparison the condition names (==, !=, <, >, <=, >=).
-   File 2 only. */
+/* Talk condition 0x1E (File 1's condition_compare_actor_unsigned_d30): compares the character's halfword at 0xD34
+   (what it holds is not known yet) with c->val, by operator c->not (the file top lists them).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_005CC9D0(TalkCond *c, DrawObjFull *p) {
     switch (c->not) {
     case 0:
@@ -343,10 +379,9 @@ s32 func_005CC9D0(TalkCond *c, DrawObjFull *p) {
     }
 }
 
-/* Compares word arg of the array at 0xD38 of p with val, by the comparison the condition names (==, !=, <, >, <=, >=).
-   File 2 only.
-   */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the word is read into a
+/* Talk condition 0x24 (File 1's condition_compare_indexed_actor_d34): compares word c->arg of the character's list
+   at 0xD38 (what it holds is not known yet) with c->val, by operator c->not (the file top lists them).
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the word is read into a
    local for == and != (the original's xor operand order).
    Games: File 2 only.
    Versions: Japanese. */
@@ -375,9 +410,9 @@ s32 func_005CCFD0(TalkCond *c, DrawObjFull *p) {
     }
 }
 
-/* The same for the array at 0xD58 of p.
-   File 2 only. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the word is read into a
+/* Talk condition 0x26 (File 1's condition_compare_indexed_actor_d54): compares word c->arg of the character's list
+   at 0xD58 (what it holds is not known yet) with c->val, by operator c->not (the file top lists them).
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the word is read into a
    local for == and !=, as above.
    Games: File 2 only.
    Versions: Japanese. */
@@ -406,10 +441,12 @@ s32 func_005CD0C0(TalkCond *c, DrawObjFull *p) {
     }
 }
 
-/* Packs a character's state into one number: 0x100 plus its range of the u16 at 0xD18 (below 400, below 600 or above),
-   plus 3, 6 or 9 for its health (below 20%, below 50% or above; nothing below 2%), with 0x10 for status 1 or 0x20 for
-   status 2.
-   File 2 only. */
+/* Packs a character's state into one number for the talk conditions: 0x100, plus 0, 1 or 2 for its halfword at 0xD18
+   (below 400, below 600, above), plus 3, 6 or 9 for its health (below 20%, below 50%, above; nothing below 2%), and
+   0x10 for status bit 1 or 0x20 for status bit 2. func_005CD640 (condition 0x28) uses it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 pack_actor_health_d14_and_ba0_status(DrawObjFull *o) {
     s32 r;
     s32 pct;
@@ -445,10 +482,11 @@ s32 pack_actor_health_d14_and_ba0_status(DrawObjFull *o) {
     return r;
 }
 
-/* Packs a character's state into one number: 0x200 plus its range of the u16 at 0xD18 (below 200, below 800 or above),
-   plus 3, 6 or 9 for its health (below 20%, below 50% or above; nothing below 2%), with 0x10 for status 1 or 0x20 for
-   status 2.
-   File 2 only. */
+/* The second packing for the talk conditions (from 0x200, with the halfword at 0xD18 split at 200 and 800), with the
+   same health and status parts. func_005CD6F0 (condition 0x29) uses it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 pack_actor_health_d14(DrawObjFull *o) {
     s32 r;
     s32 pct;
@@ -484,10 +522,11 @@ s32 pack_actor_health_d14(DrawObjFull *o) {
     return r;
 }
 
-/* Packs a character's state into one number: 0x300 plus its range of the u16 at 0xD18 (below 400, below 800 or above),
-   plus 3, 6 or 9 for its health (below 20%, below 50% or above; nothing below 2%), with 0x10 for status 1 or 0x20 for
-   status 2.
-   File 2 only. */
+/* Packs a character's state as pack_actor_health_d14_and_ba0_status does, from 0x300 with the halfword at 0xD18
+   split at 400 and 800. func_005CD7A0 (condition 0x2A) uses it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 pack_actor_health_d14_and_ba0_hundred(DrawObjFull *o) {
     s32 r;
     s32 pct;
@@ -523,9 +562,10 @@ s32 pack_actor_health_d14_and_ba0_hundred(DrawObjFull *o) {
     return r;
 }
 
-/* Whether p's packed state (its counter at 0xD18 by 300 and 700, its health and its status; 0x40 added when one of
-   the item tests 2, 3 and 4 passes) is val.
-   File 2 only. */
+/* Talk condition 0x27 (File 1's condition_compare_actor_packed_status): answers 1 when the character's health code
+   (pack_health_band_by_counter_300_700), plus 0x40 when it carries an item of sorts 2 to 4, is c->val.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_005CD590(TalkCond *c, DrawObjFull *p) {
     s32 hasItem;
     s32 state;
@@ -543,9 +583,10 @@ s32 func_005CD590(TalkCond *c, DrawObjFull *p) {
     return 0;
 }
 
-/* Whether p's packed state (its counter at 0xD18 by 400 and 600, its health and its status; 0x40 added when one of
-   the item tests 2, 3 and 4 passes) is val.
-   File 2 only. */
+/* Talk condition 0x28 (File 1's condition_compare_actor_packed_bit): func_005CD590 with the code from
+   pack_actor_health_d14_and_ba0_status.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_005CD640(TalkCond *c, DrawObjFull *p) {
     s32 hasItem;
     s32 state;
@@ -563,9 +604,10 @@ s32 func_005CD640(TalkCond *c, DrawObjFull *p) {
     return 0;
 }
 
-/* Whether p's packed state (its counter at 0xD18 by 200 and 800, its health and its status; 0x40 added when one of
-   the item tests 2, 3 and 4 passes) is val.
-   File 2 only. */
+/* Talk condition 0x29 (File 1's condition_compare_actor_bit): func_005CD590 with the code from
+   pack_actor_health_d14.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_005CD6F0(TalkCond *c, DrawObjFull *p) {
     s32 hasItem;
     s32 state;
@@ -583,9 +625,10 @@ s32 func_005CD6F0(TalkCond *c, DrawObjFull *p) {
     return 0;
 }
 
-/* Whether p's packed state (its counter at 0xD18 by 400 and 800, its health and its status; 0x40 added when one of
-   the item tests 2, 3 and 4 passes) is val.
-   File 2 only. */
+/* Talk condition 0x2A (File 1's condition_health_and_held_bit_equals): func_005CD590 with the code from
+   pack_actor_health_d14_and_ba0_hundred.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_005CD7A0(TalkCond *c, DrawObjFull *p) {
     s32 hasItem;
     s32 state;
@@ -603,15 +646,18 @@ s32 func_005CD7A0(TalkCond *c, DrawObjFull *p) {
     return 0;
 }
 
-/* Returns 0.
-   File 2 only. */
+/* Talk condition 0x30, new in File 2: always answers 0 (never allowed).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_005CDB80(void) {
     return 0;
 }
 
-/* Script condition: whether an active, visible enemy of the record's kind is in the list (those with flag 1 at 0xCB0 do
-   not count).
-   File 2 only. */
+/* Talk condition 0x31, new in File 2: answers 1 when a shown enemy of the record's kind is in play (enemies with
+   flag 1 at 0xCB0 do not count); operator 1 turns the answer round.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 TalkCond_EnemyKindPresent(CondRecord *r) {
     ActorD *e = gEnemyList;
     s32 found = 0;
@@ -629,8 +675,12 @@ s32 TalkCond_EnemyKindPresent(CondRecord *r) {
     return !(found != 0);
 }
 
-/* Script condition: the same test on the high 16 bits of the word.
-   File 2 only. */
+/* Talk condition 0x32, new in File 2: answers 1 when the player is reading a file (document) in the in-game menu and
+   its number (get_open_file_page's high half) is the record's value (operator 0) or is not (1); 0 while no file is
+   open.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 TalkCond_OpenFileGroupIs(CondRecord *r) {
     s32 id = get_open_file_page();
     s32 ok;
@@ -647,8 +697,10 @@ s32 TalkCond_OpenFileGroupIs(CondRecord *r) {
     return ok;
 }
 
-/* Script condition: compares the record's value with what func_006BBCB0 returns; fails when that is negative.
-   File 2 only. */
+/* Talk condition 0x33, new in File 2: compares the record's value with the map view's number (func_006BBCB0, while
+   the map page is open): equal (operator 0) or different (1); 0 when there is none.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_005CDC80(CondRecord *r) {
     s32 id = func_006BBCB0();
     s32 ok;
@@ -665,10 +717,10 @@ s32 func_005CDC80(CondRecord *r) {
     return ok;
 }
 
-/* Whether the halfword at 0x3B31FC is val (or not, with `not` set); never while it is 0, nor for a computer-controlled
-   partner.
-   File 2 only. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the casts give the
+/* Talk condition 0x34, new in File 2: answers 1 when the halfword at 0x3B31FC (what it holds is not known yet) is
+   c->val (c->not 0) or is not (1); never while it is 0, nor for a computer-controlled partner.
+   Name: worked out from what it does.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the casts give the
    original's two masks of the value already loaded.
    Games: File 2 only.
    Versions: Japanese. */
@@ -687,10 +739,11 @@ s32 TalkCond_GlobalValueIs(TalkCond *c, DrawObjFull *p) {
     return 0;
 }
 
-/* Script condition: compares the record's value with the low 16 bits of the word get_open_file_page returns; fails
-   when
-   there is none (-1).
-   File 2 only. */
+/* Talk condition 0x35, new in File 2: answers 1 when the page of the file the player is reading
+   (get_open_file_page's low half) is the record's value (operator 0) or is not (1); 0 while no file is open.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 TalkCond_OpenFilePage(CondRecord *r) {
     s32 id = get_open_file_page();
     s32 ok;

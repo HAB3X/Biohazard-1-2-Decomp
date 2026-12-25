@@ -21,6 +21,7 @@ typedef struct {
 s32 Collection_SwitchScreen();
 
 /* Collection_BuffersReadyHook: does nothing. An empty function the Collection still calls once its memory is set up.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Collection_BuffersReadyHook(void) {
@@ -29,6 +30,7 @@ void Collection_BuffersReadyHook(void) {
 /* Does nothing: leaving the Collection's page 4 needs no work. The Collection's pages after the list are, in order,
    2 the pictures, 3 the 3D preview and 4 to 6, three pages with nothing of their own in File 2 (the player passes
    through them with L1 and R1).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void CollectionScreen4_Leave(void) {
@@ -36,6 +38,7 @@ void CollectionScreen4_Leave(void) {
 
 /* Runs the Collection's page 4 for a frame, one of the three pages with nothing of their own: it only lets L1 and R1
    move to another page (Collection_SwitchScreen). Out: 1 when the page changed.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 CollectionScreen4_Run(void) {
@@ -43,6 +46,7 @@ s32 CollectionScreen4_Run(void) {
 }
 
 /* Does nothing: leaving the Collection's page 5, one of the three empty pages, needs no work.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void CollectionScreen5_Leave(void) {
@@ -50,6 +54,7 @@ void CollectionScreen5_Leave(void) {
 
 /* Runs the Collection's page 5 for a frame, one of the three pages with nothing of their own: it only lets L1 and R1
    move to another page. Out: 1 when the page changed.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 CollectionScreen5_Run(void) {
@@ -57,6 +62,7 @@ s32 CollectionScreen5_Run(void) {
 }
 
 /* Does nothing: leaving the Collection's page 6, one of the three empty pages, needs no work.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void CollectionScreen6_Leave(void) {
@@ -64,6 +70,7 @@ void CollectionScreen6_Leave(void) {
 
 /* Runs the Collection's page 6 for a frame, one of the three pages with nothing of their own: it only lets L1 and R1
    move to another page. Out: 1 when the page changed.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 CollectionScreen6_Run(void) {
@@ -72,6 +79,7 @@ s32 CollectionScreen6_Run(void) {
 
 /* Render_EmptyCallbackF2: does nothing. It stands in where the drawing code wants a function to call and there is
    nothing to draw.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Render_EmptyCallbackF2(void) {
@@ -80,6 +88,7 @@ void Render_EmptyCallbackF2(void) {
 /* Closes the select screen's last list and starts the game: stops drawing the select screen's steps (func_00554870),
    lets three frames pass, puts the screen fades back to normal, leaves the select screen and marks the list's task
    as finished (unk70 1). In: task, the list's notes.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void ModeList_Leave(ListTask *task) {
@@ -93,6 +102,7 @@ void ModeList_Leave(ListTask *task) {
 /* Says whether one of the extras the save can unlock is unlocked: the mark worth 8 in the unlock byte D_00311D53
    (which extra it is is not known yet; the select screen reads it into f2_unkACF0, which opens its second two-row
    list). Out: not 0 when unlocked.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Unlocks_TestBit3(void) {
@@ -102,6 +112,7 @@ s32 Unlocks_TestBit3(void) {
 /* Shows piece 212 of the select screen again (128 + 84: the screen's second group of pictures starts at 128) when
    the player goes from the messages list back to the events list; Choice_HideElem84 hides it the other way. Which
    picture it is is not known yet. In: w, the screen's notes.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Choice_ShowElem84(SelectWork *w) {
@@ -114,6 +125,7 @@ void Choice_ShowElem84(SelectWork *w) {
 
    In plain words: a note to the compiler keeps this function's form as the original. match: without the tailcall
    pragma the compiler turns the call into a jump; the original has a stack frame.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

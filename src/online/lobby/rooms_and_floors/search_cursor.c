@@ -14,6 +14,7 @@
    the line the cursor has just moved to; prev, the line it came from. Moving up, it steps further up until a line
    that can be chosen; if there is none, it stays on prev. Moving down, it steps further down; 8 comes out when no
    area below can be chosen. Out: the line the cursor ends on.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

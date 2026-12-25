@@ -1,6 +1,7 @@
 /* FILE 2 ONLY | game > other characters > command steps > command_steps_small_f2.c */
-/* GAME.BIN, File 2 only: small functions of File 2's own code (no File 1 twin): empty ones, ones that return a
-   constant, ones that only pass their arguments on to another function, and one getter. */
+/* States 3 to 6 of the File 2 computer-run character whose update is func_006A54C0 (command_steps_f2.c).
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "actor_f2.h"
@@ -12,25 +13,29 @@
 
 void func_00600A70(Npc *n);
 
-/* State 5 of an NPC: steps its return to the saved place.
-   File 2 only. */
+/* State 5 of func_006A54C0: puts the character back in its saved pose (Npc_StepRestoreSavedPose).
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006A5610(Npc *n) {
     Npc_StepRestoreSavedPose(n);
 }
 
-/* State 6 of an NPC: steps its walk to the end of its route and into the next room.
-   File 2 only. */
+/* State 6 of func_006A54C0: walks the character's route into the next room (func_00600A70).
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006A5620(Npc *n) {
     func_00600A70(n);
 }
 
-/* State 3 of an NPC (dying): looks for a change of its command.
-   File 2 only. */
+/* State 3 of func_006A54C0: waits while a hurt character's health settles (Npc_WaitForLifeToSettle).
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006A5630(Npc *n) {
     Npc_WaitForLifeToSettle(n);
 }
 
-/* Empty function.
-   File 2 only. */
+/* State 4 of func_006A54C0 (dead): does nothing.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006A5650(void) {
 }

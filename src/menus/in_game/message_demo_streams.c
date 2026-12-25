@@ -45,6 +45,7 @@ char *find_demo_stream_name(char *key);
    game plays spoken lines on.
    The file is in both games, but File 2 keeps its own version of this one function, prepare_message_demo_stream_f2
    (files_and_map_f2.c), which builds the key from the scenario and scene instead.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -65,6 +66,7 @@ void prepare_message_demo_stream(void) {
 
    In: key, the message's key ("AA_BB_C").
    Out: the sound file's name, or NULL (nothing) when the message has no voice or no scenario is being played.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -102,6 +104,7 @@ char *find_demo_stream_name(char *key) {
    The player hears the lines of a scene spoken one after the other without a pause for loading. The game runs this
    when a scene's list of messages (gGame.msgs) is set up.
    In: nothing. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. File 1 uses sound channel 1 and File 2 channel 0 (the VER(1, 0) below: first value File 1's,

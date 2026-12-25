@@ -4,7 +4,8 @@
    Underbelly, hit answers, motion blends, and freeing claim slots of players who are gone.
 
    A character or monster runs one action at a time (act[0]), a step of it (act[1]) and pieces of the step (act[2]).
-   Distances and places are in game units; frames at 60 a second, or 30 with the half rate on.
+   Distances and places are in game units; frames at 30 a second (gOptionsHalfRate set; 60 only in
+   File 2's COLLECTION).
 
    Games: File 2 only.
    Versions: Japanese. */

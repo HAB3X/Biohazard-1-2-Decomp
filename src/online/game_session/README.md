@@ -24,9 +24,9 @@ Built into GAME.BIN, NETAQ.BIN. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `dispatch_received_gameplay_message` | Acts on a gameplay message that arrived on channel n (1 to 9) from player m[2]: bundles (1 to 4), flags (5), game setup while the game starts (6, state 7) and ... |
-| `set_other_data` | Copies another player's data out of message d (at most 0x20 bytes) and, unless flag is set, passes it to the host sync for that player |
-| `dispatch_received_control_channel` | dispatch_received_control_channel: deals with one message that came from another player during an online game |
+| `dispatch_received_gameplay_message` | Acts on one gameplay message m that came in on channel n from player m[2]: this is how you see the other players move, pick things up, change rooms and fight |
+| `set_other_data` | Copies the data in control message m (at most 0x20 bytes) into a passed-on message and, when flag is 0, hands it to sync_host_sub, which answers item and time ... |
+| `dispatch_received_control_channel` | Acts on one control message d that came in on channel id during an online game: channels 1 to 4 and 7 carry a request for the host (an item, the time, a place, ... |
 
 ### [aq_items_f2.c](aq_items_f2.c)
 
@@ -157,8 +157,8 @@ Built into GAME.BIN, NETAQ.BIN. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `Result_FormatRecordLines` | Passes its four arguments on to Result_FormatRecordLinesFromTexts |
-| `Result_FormatRecordLinesFromTexts` | Writes the three lines of text of result record r, as File 1's Result_FormatRecordLines does, but File 2 takes the words from the current language's text table ... |
-| `NetAuxFlag_GetF2` | File 2's get_network_auxiliary_flag_byte: always 0 (File 1's returns the byte its setter stored) |
+| `Result_FormatRecordLines` | Hands its four inputs on to Result_FormatRecordLinesFromTexts, File 2's writer of a record's three lines |
+| `Result_FormatRecordLinesFromTexts` | Writes the three lines of text for results record r into line1, line2 and line3; the room's detail page shows them (get_result_text_line asks for them) |
+| `NetAuxFlag_GetF2` | Always answers 0 (File 1's get_network_auxiliary_flag_byte answers the byte its setter stored) |
 
 Made by `tools/signs.py`.

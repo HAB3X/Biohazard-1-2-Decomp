@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > other characters > scripted jobs > scripted_jobs_f2.c */
-/* Scripted jobs of computer-run characters. */
+/* GAME.BIN: File 2's scripted non-player character states (copies of File 1's in scripted_jobs.c) and the phases
+   of one character's scripted job in rooms 0x3F and 0x41 (63 and 65).
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -29,38 +32,51 @@ extern u8 D_0074ED34[];
 extern u8 D_0074ED38[];
 extern f32 D_00249324;
 
-/* Sets unk32 to 0xFF and steps its saved-position restore sequence.
-   File 2 only. */
+/* State 5 (File 1's set_no_hit_timer_and_restore_saved_pose): makes the character impossible to hit (no-hit timer
+   0xFF) and restores its saved pose step by step. File 2's scripted-character update (func_006F80B0) runs it every
+   frame while the character is in this state.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006F8330(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     Npc_StepRestoreSavedPose(t);
 }
 
-/* State 6 of an NPC: steps its walk to the end of its route and into the next room.
-   File 2 only. */
+/* State 6 (File 1's Npc_StepRoomTransfer): walks the character along its route into the next room. File 2's
+   scripted-character update (func_006F80B0) runs it every frame while the character is in this state.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006F8340(Npc *n) {
     func_00600A70(n);
 }
 
-/* State 3 of an NPC (dying): looks for a change of its command.
-   File 2 only. */
+/* State 3 (File 1's step_wait_for_life_to_settle): waits for the character's life to settle. File 2's
+   scripted-character update (func_006F80B0) runs it every frame while the character is in this state.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006F8350(Npc *n) {
     Npc_WaitForLifeToSettle(n);
 }
 
-/* Steps the NPC's conversation turn (Npc_StepConversationTurn).
-   File 2 only. */
+/* State 7 (File 1's step_conversation_turn_with_cycle): runs the character's conversation turn. File 2's
+   scripted-character update (func_006F80B0) runs it every frame while the character is in this state.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006F8360(Npc *n) {
     Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
-/* Empty function.
-   File 2 only. */
+/* State 4 (File 1's Npc_StepDead), a dead character: does nothing. File 2's scripted-character update
+   (func_006F80B0) runs it every frame while the character is in this state.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006F8370(void) {
 }
 
-/* Clears the actor's transition bytes and counts one more transition.
-   File 2 only. */
+/* File 2's Job_AdvanceNpcStep: moves a scripted character on to the next phase of its job (unk1168) and clears the
+   phase's step counters. The phase steps below call it.
+   Games: File 2 only.
+   Versions: Japanese. */
 static void func_006F8730(ActorF2 *a) {
     a->unkFEC = 0;
     a->unk1168++;
@@ -68,8 +84,11 @@ static void func_006F8730(ActorF2 *a) {
     a->unkFEF = 0;
 }
 
-/* In states 0x3F and 0x41 the actor starts a new transition and sends it; state 0x41 also sets flag 0x4000.
-   File 2 only. */
+/* One phase of a File 2 scripted character's job (room 0x3F or 0x41, 63 or 65); nothing in our C names it yet (its
+   phase table is still assembly). In room 0x3F or 0x41 it moves on to the next phase (func_006F8730) and tells the
+   other players; in room 0x41 it also sets status bit 0x4000.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006F8750(ActorF2 *a) {
     if (a->room == 0x3F || a->room == 0x41) {
         func_006F8730(a);
@@ -80,9 +99,12 @@ void func_006F8750(ActorF2 *a) {
     }
 }
 
-/* Walks the actor to one of two fixed points (the second while in state 0x41) and holds state 1 while it is not frozen.
-   Draft: 5 words differ (the original loads 0x3F into a register it overwrites at once); 8 attempts.
-   File 2 only. */
+/* One phase of a File 2 scripted character's job (room 0x3F or 0x41, 63 or 65; its phase table is still assembly):
+   walks the character to one of two fixed points (D_0074ED30; the second in room 0x41, which also sets status bit
+   0x4000) and keeps it in state 1. Not finished: a first draft that does not rebuild the original yet (5 words
+   differ), so the game uses the original's code.
+   Games: File 2 only.
+   Versions: Japanese. */
 #ifdef NON_MATCHING
 void func_006F89F0(ActorF2 *a) {
     u16 i;
@@ -107,9 +129,12 @@ void func_006F89F0(ActorF2 *a) {
 }
 #endif
 
-/* Within 20 units of its goal the actor sends a new transition (state 0xD when it is in state 0x41), or sends the
-   exit transition 0xA while state 0x3F and global flag 0x400 are set.
-   File 2 only. */
+/* One phase of a File 2 scripted character's job (room 0x3F or 0x41, 63 or 65); nothing in our C names it yet (its
+   phase table is still assembly). In room 0x3F with world bit 0x400 (D_0048FFF4) set it jumps to phase 10 and tells
+   the others; otherwise, within 20 game units of its goal, it moves on to the next phase (func_006F8730) and tells
+   the other players (in room 0x41 first starting state 0xD).
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006F8AF0(ActorF2 *a) {
     if (a->room == 0x3F && (D_0048FFF4[0] & 0x400)) {
         func_006F8730(a);
@@ -130,8 +155,11 @@ void func_006F8AF0(ActorF2 *a) {
     }
 }
 
-/* Once the actor's first pose has finished it returns to state 0 and sends a new transition.
-   File 2 only. */
+/* One phase of a File 2 scripted character's job (room 0x3F or 0x41, 63 or 65); nothing in our C names it yet (its
+   phase table is still assembly). Once its first pose has finished (unkFE8 0) it goes back to state 0 with an
+   8-frame timer and moves on to the next phase (func_006F8730) and tells the other players.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006F8C00(ActorF2 *a) {
     if (a->unkFE8 == 0) {
         a->timer0 = 8;
@@ -141,9 +169,11 @@ void func_006F8C00(ActorF2 *a) {
     }
 }
 
-/* Counts the timer down; when it runs out, sets event flag 0x5D, starts pose 0x65C in state 8 and sends a new
-   transition.
-   File 2 only. */
+/* One phase of a File 2 scripted character's job (room 0x3F or 0x41, 63 or 65); nothing in our C names it yet (its
+   phase table is still assembly). Counts its timer (timer0, frames at 30 a second) down; then sets event flag 0x5D,
+   starts pose 0x65C in state 8 and moves on to the next phase (func_006F8730) and tells the other players.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006F8C80(ActorF2 *a) {
     s16 c;
 
@@ -162,8 +192,11 @@ void func_006F8C80(ActorF2 *a) {
     }
 }
 
-/* Starts pose 0x654 in state 8 at a fixed spot while the first pose is not running.
-   File 2 only. */
+/* One phase of a File 2 scripted character's job (room 0x3F or 0x41, 63 or 65); nothing in our C names it yet (its
+   phase table is still assembly). While its first pose is not running, starts pose 0x654 in state 8 at a fixed place
+   (x 13,921 game units, z from D_00249324).
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006F8D40(ActorF2 *a) {
     s32 x;
 
@@ -181,9 +214,12 @@ void func_006F8D40(ActorF2 *a) {
     }
 }
 
-/* Waits for the global flag 0x10 (set once the actor passes z 6300), then plays its scripted step 0xAD and sends a new
-   transition 0xA.
-   File 2 only. */
+/* One phase of a File 2 scripted character's job (room 0x3F or 0x41, 63 or 65); nothing in our C names it yet (its
+   phase table is still assembly). Until world bit 0x10 (D_0048FE80) is set it waits, setting that bit itself once it
+   passes z 6,300 game units; then it plays script step 0xAD; when its pose ends it goes to state 1, jumps to phase
+   10 and tells the others.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006F91F0(ActorF2 *a) {
     u32 flags;
 
@@ -212,8 +248,11 @@ void func_006F91F0(ActorF2 *a) {
     }
 }
 
-/* The same wait for global flag 0x10 without the transition: it returns the actor to state 0.
-   File 2 only. */
+/* One phase of a File 2 scripted character's job (room 0x3F or 0x41, 63 or 65); nothing in our C names it yet (its
+   phase table is still assembly). The same wait for world bit 0x10 as func_006F91F0, but it then goes back to state
+   0 without changing phase.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006F92F0(ActorF2 *a) {
     u32 flags;
 
@@ -237,8 +276,11 @@ void func_006F92F0(ActorF2 *a) {
     ActorF2_EnterState(a, 0);
 }
 
-/* Starts a fresh transition and sends it when the actor is more than 40 units from the point it saved.
-   File 2 only. */
+/* One phase of a File 2 scripted character's job (room 0x3F or 0x41, 63 or 65); nothing in our C names it yet (its
+   phase table is still assembly). When the character is more than 40 game units from the point it saved, it goes
+   back to phase 1 and tells the others.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006F93C0(ActorF2 *a) {
     if (!(Char_GetDistance(a, a->unk113C) <= 40.0f)) {
         func_006F8730(a);
@@ -247,9 +289,10 @@ void func_006F93C0(ActorF2 *a) {
     }
 }
 
-/* Returns 1.
-   @bug: it tests bit 0x800 of a byte, which is never set.
-   File 2 only. */
+/* Answers whether bit 0x800 of the character's byte at 0x54B (its motion kind) is clear. @bug: a byte never has bit
+   0x800, so it always answers 1. Nothing in our C names it yet.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_006F9940(u8 *a, u8 *b) {
     return !(b[0x54B] & 0x800);
 }

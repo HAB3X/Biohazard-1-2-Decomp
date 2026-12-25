@@ -16,6 +16,7 @@
    What the player sees: a small mark, the line's number, a player's name, a second text, and a word for the player's
    state; the line under the cursor has its state in a highlight colour. When the game runs it: once a frame for each
    line on screen. In: w, the line (one of the lobby's "widgets").
+   Name: worked out from what it does.
 
    @bug: when the list is hidden, the line's place across the screen is set from a value that was never worked out,
    so it is whatever was in memory. Nothing is drawn then, so the player sees no fault.

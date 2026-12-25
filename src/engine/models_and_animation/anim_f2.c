@@ -15,6 +15,7 @@ FlBone *flFindGroupRoot(FlBone *n, u16 id);     /* the first bone of layer id un
 
    In: root, the skeleton's first bone; id, the layer's number.
    Out: always 1. If no bone has that layer number, nothing is saved.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -37,6 +38,7 @@ s32 save_motion_layer_pose(FlBone *root, u16 id) {
    bones beside n and goes down into the bones hanging from each bone of layer id; the bones under a bone of
    another layer are skipped.
    In: n, the bone to start at; id, the layer's number. Out: always 1.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

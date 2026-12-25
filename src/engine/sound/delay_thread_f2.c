@@ -21,6 +21,7 @@ s32 SetAlarm(u16 time, void (*callback)(s32, u16, void *), void *common);
    The game runs several jobs side by side ("threads"). This puts the calling job to sleep and sets an alarm that
    wakes it again (wake_thread_on_alarm, in sdr.c). In: time, how long, counted in the lines the TV draws (about
    16,000 a second). Out: -2 when no alarm could be set; otherwise the answer of the sleep call.
+   Name: from the game's own text ("SDR: SdrDelayThread: Error: SetAlarm").
 
    Games: File 2 only.
    Versions: Japanese. */

@@ -3,7 +3,7 @@
    1's step table D_006DED10 (game_extra_tables_f1.c). Each plays one set animation. File 2 gives steps 0x96 and 0x97
    plain standing (Char_StepStand); its step 0x81 is func_00607050.
 
-   Frames: 60 a second.
+   Frames: the game runs at 30 a second. Blends count animation frames.
 
    Games: File 1 only.
    Versions: Japanese. */

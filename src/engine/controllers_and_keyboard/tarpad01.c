@@ -15,6 +15,7 @@ void PADDeviceDestroy(void);
 /* tarPADDestroy: shuts the controllers down: wipes the record of each controller (ps2PADWorkClear) and closes the
    link to them that Sony's ready-made controller code keeps (PADDeviceDestroy). By what it does, it belongs to
    shutting the game down.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00194DF0
@@ -27,6 +28,7 @@ void tarPADDestroy(void) {
    as moved, so a worn stick that does not rest exactly at the centre does nothing. In: i, which controller; a, b and
    c, the three values (b is for the right stick, c for the left; a is kept and handed back with them, but the
    stick reading decompiled so far does not use it).
+   Name: from Auto Modellista's symbols.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00194E30
@@ -39,6 +41,7 @@ void flPADConfigSetACRtoXX(s32 i, s16 a, s16 b, s16 c) {
 /* ps2PADWorkClear: wipes the record of each controller: its state, what was read this frame and last frame, and the
    "nothing pressed" pattern (a copy of how a controller reads with no button down, which a controller that is not
    connected or not ready is given, so the game sees no presses from it) (PAD: controller).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00194FA0

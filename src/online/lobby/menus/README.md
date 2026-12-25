@@ -323,9 +323,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `is_kanji_lead` | a lead byte of a two-byte Shift-JIS character |
-| `copy_markup_tag` | Copies the text up to the next closing angle bracket into D_0064A9E0 and steps past the bracket; with no bracket within 0x19 bytes or at a two-byte character ... |
-| `apply_markup_tag` | Finds which tag the text in D_0064A9E0 is and records it in run: its flag bit and its colour, size or line count |
+| `is_kanji_lead` | Answers 1 when c is the first byte of a two-byte Japanese (Shift JIS) character (0x80 to 0x9F, 0xE0 to 0xFF), else 0 |
+| `read_markup_tags` | Reads the tags that follow one another at the text cursor (D_0064AF7C) and notes what each asks for in run, stopping after a tag that ends a line (BR, LF) or ... |
+| `copy_markup_tag` | Copies the tag's text up to its closing bracket (>) into D_0064A9E0 and moves the text cursor past the bracket |
+| `apply_markup_tag` | Works out which tag the text in D_0064A9E0 is (the first name of the list at the top of this file found in it) and notes it in run: its bit in run->flags and ... |
 
 ### [message_tags_f2.c](message_tags_f2.c)
 
@@ -354,13 +355,13 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Lobby_LoadFontAndDictionary` | Loads what the lobby needs: the font, its textures and the dictionary for the soft keyboard (File 2 loads an image in place of the font) |
-| `FrontEnd_FirstScreen` | The front end's first screen: loads the font, then the dictionary for the soft keyboard, and goes on to screen 1 with its countdown set |
-| `Lobby_RunFrame` | The lobby's frame: takes the pad words, then runs the screen gLobbyScreen names (0 to 9) |
-| `FrontEnd_LeaveToScreen5` | Releases the scene and the widgets and goes to screen 5 |
-| `mark_mode_five_session_notice_state_one` | Sets gNetFrontVars.failState while the front end is in screen 5 of its work |
-| `progress_gauge_advance` | Moves the progress bar on by its step, up to 100 |
-| `Download_TakeList` | The download list's reply: keeps its rows and the file they describe |
+| `Lobby_LoadFontAndDictionary` | Loads what the lobby needs: the font, the lobby's pictures and the dictionary the on-screen keyboard uses to turn kana into kanji (none when it cannot be ... |
+| `FrontEnd_FirstScreen` | File 1's first front end screen, over two frames: a black background and font file 7, then the keyboard's dictionary |
+| `Lobby_RunFrame` | File 1's lobby, one frame: reads the controller (and the keyboard) for the online screens, then runs the screen gLobbyScreen names (the list is at the top of ... |
+| `FrontEnd_LeaveToScreen5` | Frees the 3D models, the overlay jobs and the per-frame jobs, resets the connection's tries and goes to screen 5 (the lobby connection) from its first step |
+| `mark_mode_five_session_notice_state_one` | Marks that a request failed (gNetFrontVars.failState 1) while the front end is on its screen 5; on screen 6 (the lost-connection screen) it does nothing |
+| `progress_gauge_advance` | Moves the progress bar on by its step (100 split over the number of steps), stopping at 100 percent |
+| `Download_TakeList` | Takes the server's answer to the download list: keeps each row (what can be downloaded), then copies the first file's data (up to 0x2100 bytes) into the screen ... |
 
 ### [online_front_end_small.c](online_front_end_small.c)
 
@@ -628,10 +629,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `set_area_marker_colour` | Widget task: sets the widget's colour from the table D_005E89A0, by the chosen area (area[7]) |
-| `apply_option_flags` | Copies the option screen's choices into the game's options and sends netaq the last two |
-| `Lobby_RunScrollBar` | Widget task: a scroll bar, its length the share of the lines shown and its top at the first line |
-| `Widget_DrawAreaNumber` | Widget task: prints the area number at the top right |
+| `set_area_marker_colour` | Widget task: colours its widget by the chosen area (gLobbySelection.b[7]), from the colour table D_005E89A0 |
+| `apply_option_flags` | Copies the option screen's choices into the game's start settings (gBootInfo): three on/off bits of its flags (2, 8 and 1) and five bytes, then hands the last ... |
+| `Lobby_RunScrollBar` | Widget task: a scroll bar at x 599 on a 304-pixel track from y 72 |
+| `Widget_DrawAreaNumber` | Widget task: writes the area's number (gLobbySelection.b[4] + 1) at the top right (x 530, y 24), in one of two forms chosen by the plaza table's trailing byte ... |
 
 ### [options_f2.c](options_f2.c)
 
@@ -670,7 +671,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `QuitMenu_ReadInput` | Takes the confirm, cancel and direction input of the quit menu; a held direction repeats every 8th frame |
+| `QuitMenu_ReadInput` | Reads the player's input on the quit menu, every frame while it is open (the dialog mode table gDialogModeSteps runs it) |
 
 ### [ranking_line_f1.c](ranking_line_f1.c)
 
@@ -726,7 +727,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `NetSelect_DrawPictures` | Draws n of the screen's pictures: blend mode by kind, mirrored (c) or flipped (d) |
+| `NetSelect_DrawPictures` | Draws n of the online character select screen's pictures (e, one after another): each shown one with its kind's blending (how it mixes with what is behind), ... |
 
 ### [title_wait_f2.c](title_wait_f2.c)
 

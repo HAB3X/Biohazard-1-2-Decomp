@@ -27,6 +27,7 @@ typedef struct {
    nothing is loaded. The scenario number is set to 0xFFFF ("none") before the file is read and stays so; only when
    the file is missing is the old number put back. Why the loader needs this is not known yet. Last, it loads one
    more picture, the on-screen keyboard (load_single_resource).
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

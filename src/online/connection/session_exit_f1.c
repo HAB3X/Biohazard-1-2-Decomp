@@ -15,6 +15,7 @@
 
 /* CngExitSession: does nothing (Cng: in-game network library). Leaving an online game's session needs no work here in
    File 1; the function is still called.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 1 only.
    Versions: Japanese. */
 // src: MH1 0x0022E430
@@ -23,6 +24,7 @@ void CngExitSession() {
 }
 
 /* CngExitSession_online: switches the game's online library off as play leaves online (Cng: in-game network library).
+   Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese. */
 void CngExitSession_online(void) {
@@ -40,6 +42,7 @@ void CngExitSession_online(void) {
      3  running: do one frame of the session; if it reports an error, move to state 5
      4, 5  finished: nothing more to do
    If the network itself reports an error (status 4), the link goes to state 5.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: File 1 only.
    Versions: Japanese. File 2's copy (p2p_poll_f2.c) also records a serious session error when the network reports an

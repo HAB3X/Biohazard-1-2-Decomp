@@ -1,23 +1,36 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | online > connection > mcs_session_attend.c */
-/* mcs session steps: starting and waiting for the other players to attend.
-   From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/net/mcsls_r01.c. */
+/* The online game session's (MCS: the code that keeps the players' consoles in step during a game) first steps: getting
+   ready, waiting for every player to attend (join), then measuring the link to each player with pings (a message sent
+   and answered, timed on the way back). The session runs the step its status picks, from a table (_jump_tbl), each time
+   it is polled; the step counter is mcsls_w.step.
+
+   From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
+   LICENSES/borrowed-mh1.txt): src/main/net/mcsls_r01.c.
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "capcom/types_4.h"
 #include "capcom/mcsls.h"
 #include "collection_f2.h"
 #include "online_connection_decls.h"
 #include "mcs_session_attend_decls.h"
 
-/* Moves the online session to status 1.
-   Both games. */
+/* Moves the session on to waiting for the players to attend (status 1, MCSLS_ST_WAIT_ATTEND).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00230C10
 void mcsls_r0_init(void) {
     mcsls_set_status(MCSLS_ST_WAIT_ATTEND);
 }
 
-/* Sends the attendance sync command every 30 frames until all players have joined.
-   Both games. */
+/* Waits for every player to attend: sends this console's attend mark (sync flag 0) on its first poll and then every
+   30th (step 0 runs on into step 1), until every player still in has sent sync flag 1; then the session goes on to the
+   pings (MCSLS_ST_PINGPONG).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00230C20
 void mcsls_r0_wait_attend(void) {
     switch (mcsls_w.step) {
@@ -35,9 +48,12 @@ void mcsls_r0_wait_attend(void) {
     }
 }
 
-/* Eight rounds of pings with every player, then each player's best, worst and average round trip (ours: over the
-   others).
-   Both games. */
+/* Sends eight rounds of pings, one round at a time, each when every player still in has answered the last. Then it
+   keeps each other player's best, worst and average round trip, and for this console the best and worst of those and
+   the average of the averages, and moves on to waiting for the start (MCSLS_ST_WAIT_START).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00230CD0
 void mcsls_r0_pingpong(void) {
     int i;
@@ -49,6 +65,7 @@ void mcsls_r0_pingpong(void) {
 
     switch (mcsls_w.step) {
     case 0:
+        /* Step 0: clear the ping records, then run on into step 1. */
         for (i = 0; i < mcsls_w.num; i++) {
             mcsls_w.pl[i].ping_id = 0;
             memset(mcsls_w.pl[i].ping, 0, 0x10);
@@ -56,9 +73,11 @@ void mcsls_r0_pingpong(void) {
         mcsls_w.ping_cur = 0;
         mcsls_w.step++;
     case 1:
+        /* Step 1: send ping round ping_cur, then run on into step 2. */
         mcsls_send_command_ping(mcsls_w.ping_cur);
         mcsls_w.step++;
     case 2:
+        /* Step 2: wait until everyone still in has answered this round; after round 8, go on. */
         ok = 1;
         for (i = 0; i < mcsls_w.num; i++) {
             if (mcsls_w.pl[i].alive != 0 && mcsls_w.pl[i].ping_id != mcsls_w.ping_cur) {
@@ -77,6 +96,7 @@ void mcsls_r0_pingpong(void) {
         }
         return;
     case 3:
+        /* Step 3: each other player's best, worst and average of the eight times. */
         for (i = 0; i < mcsls_w.num; i++) {
             if (i != mcsls_w.me && mcsls_w.pl[i].alive != 0) {
                 mn = 0xFFFF;
@@ -96,6 +116,7 @@ void mcsls_r0_pingpong(void) {
                 mcsls_w.pl[i].ping_ave = sum >> 3;
             }
         }
+        /* This console's own: over all the others. */
         if (mcsls_w.alive > 1) {
             u32 mn2 = 0xFFFF;
             u32 mx2 = 0;

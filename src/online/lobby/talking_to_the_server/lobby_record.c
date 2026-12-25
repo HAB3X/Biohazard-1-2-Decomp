@@ -1,6 +1,10 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > talking to the server > lobby_record.c */
-/* NETWK.BIN: copying the player's record, as cnLBS_Read_PersonalRecord received it, into the caller's table (the
- * answer handler PersonalRecord_OnAnswer passes D_00633E24). Start at LobbyRecord_CopyPersonal. */
+/* NETWK.BIN: copying the player's record, as the server sent it (cnLBS_Read_PersonalRecord asked for it), into the
+   screen's own table (the answer handler PersonalRecord_OnAnswer passes D_00633E24). The record has up to 48 rows; each
+   row has seven numbers and the three players listed under it (who they are now and who they were). Start at
+   LobbyRecord_CopyPersonal.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "common.h"
 #include "netwk_ver.h"
 #include "open_source_newlib_decls.h"
@@ -58,15 +62,22 @@ typedef struct {
     NetLobbyRecordRow rows[LOBBY_ROW_PARTS][48];
 } NetLobbyRecord;
 
-/* Copies the player's record, as cnLBS_Read_PersonalRecord asked for it, into table: the number of entries, each
-   entry's parts (kind, values and state; two in File 1, one in File 2), then the players listed under the last part.
-   File 1 JP/US + File 2 only. */
+/* Copies the player's record from the server's reply into table, when the reply arrives (PersonalRecord_OnAnswer): the
+   number of rows, each row's kind, state and seven numbers, then the three players listed under each row (their state,
+   team, 8-letter id and 16-letter handle, now and before). Always returns 0.
+   Name: worked out from what it does.
+
+   How the games differ: File 1's rows have two parts (the players sit under the second); File 2's have one.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 LobbyRecord_CopyPersonal(NetLobbyTable *table) {
     NetLobbyRecord *record = (NetLobbyRecord *)D_0067E7C4;
     s32 i;
     s32 j;
 
     table->count = record->count;
+    /* Each row's parts: kind, the server's state byte and the seven numbers. */
     for (i = 0; i < record->count; i++) {
         for (j = 0; j < LOBBY_ROW_PARTS; j++) {
             table->rows[j][i].kind = record->rows[j][i].kind;
@@ -82,6 +93,7 @@ s32 LobbyRecord_CopyPersonal(NetLobbyTable *table) {
         }
     }
     for (i = 0; i < record->count; i++) {
+        /* The three players under each row's last part, now and before. */
         for (j = 0; j < 3; j++) {
             table->rows[LOBBY_LAST_PART][i].players.state[j] = record->rows[LOBBY_LAST_PART][i].players.state[j];
             table->rows[LOBBY_LAST_PART][i].players.team[j] = record->rows[LOBBY_LAST_PART][i].players.team[j];

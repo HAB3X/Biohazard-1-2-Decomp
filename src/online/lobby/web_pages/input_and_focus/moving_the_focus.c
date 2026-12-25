@@ -21,6 +21,7 @@
    thing's corner. If that is past the bottom or right edge of the view (0x17C down, 0x248 across), the page scrolls
    on and the pointer stays at the edge; if it is above or left of the margins, the page scrolls back. Out: 1 when
    the pointer is on the thing.
+   Name: worked out from what it does.
 
    @bug: the test for "left of the margin" compares the across place with the top margin (marginTop), not the left
    one; the fix-up after it uses the left margin. Most likely the original's slip: a page whose two margins differ

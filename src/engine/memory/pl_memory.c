@@ -12,6 +12,7 @@
    finished game it builds the line (fmt is the pattern, the values after it fill the gaps) and keeps it in a piece
    of memory for the message (plReportMessage), but shows it nowhere, so a player never sees it. The online lobby's
    picture loaders still call it when a picture fails to load. Always answers 1.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x001832E0
@@ -27,6 +28,7 @@ s32 plReport(const char *fmt, ...) {
 /* plMemset: Capcom's shared library, memset.
    Fills a block of memory with one value (memset: "set memory"), a byte at a time; a byte is the smallest piece
    of memory, one number from 0 to 255. In: p, the block; value, the byte; size, how many bytes.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 void plMemset(void *p, u8 value, s32 size) {
@@ -42,6 +44,7 @@ void plMemset(void *p, u8 value, s32 size) {
    Copies a block of memory to another place (memmove: "move memory"), safely even when the two places overlap.
    In: dst, where to; src, where from; size, how many bytes. When the target starts inside the source it copies from
    the last byte backwards, so no byte is overwritten before it has been copied; otherwise forwards.
+   Name: from Monster Hunter 2's decomp.
 
    Games: Both games.
    Versions: Japanese. */

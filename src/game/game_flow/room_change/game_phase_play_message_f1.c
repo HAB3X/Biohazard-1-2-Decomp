@@ -1,6 +1,8 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 ONLY | game > game flow > room change > game_phase_play_message_f1.c */
-/* File 1's phase 4: a message comes up and plays. */
+/* File 1's phase 4: a message (cutscene) plays, then the room loads again.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -19,9 +21,19 @@
 
 
 
-/* Phase 4, a message that is played: fades out, collects the characters, runs the staged message until it ends, then
-   reloads the room and goes back to phase 2 (or leaves for phase 12 when the scenario ends).
-   File 1 only. */
+/* Phase 4, a message (cutscene) plays in File 1: the screen fades to black, the message plays to its end, then the
+   room loads again and play goes on (phase 2), or the scenario ends (phase 12) when it was the last scene or our
+   character is out. Runs once a frame from GameTask_RunPhase.
+   Step map (the step lives in gGame.step):
+   0 tell the others we left the room, turn the music down and start the fade (straight to 2 when gGame.unk65 is set);
+   1 keep the world running until the fade is done, then stop every sound;
+   2 stop the sounds, free the textures and start the message (when D_0048BF88 is 0, fade and go to 4);
+   3 play the message until it ends, running its characters, enemies, faces, doors and effects each frame;
+   4 the scenario ends here when gGame.unk29 or ownCharOut is set, else open the message screen;
+   5 free the scene's models, load the room again, fade in and go back to phase 2.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GamePhase_PlayMessage(void) {
     GameState *g = &gGame;
     DrawObjFull *p;
@@ -72,6 +84,7 @@ void GamePhase_PlayMessage(void) {
         select_font6_reset_text_workspace();
         g->step++;
         break;
+    /* Play the message; at its end start a one-frame fade to black. */
     case 3:
         if (Msg_PlayQueued() != 0) {
             LevelFade_ToColour(1, 0xFF000000);
@@ -92,6 +105,7 @@ void GamePhase_PlayMessage(void) {
             run_four_active_large_callbacks();
         }
         break;
+    /* The scene ended the scenario (unk29), or our character is out: go to the scenario's end. */
     case 4:
         if (g->unk29 != 0) {
             MsgPlay_End();
@@ -117,6 +131,7 @@ void GamePhase_PlayMessage(void) {
         set_background_colour(0);
         g->step++;
         break;
+    /* Back to the room: free the scene's models, reload the room and its characters, fade in. */
     case 5:
         clear_room_queue_counts();
         for (p = gPlayers, i = 0; i < 8; p++, i++) {

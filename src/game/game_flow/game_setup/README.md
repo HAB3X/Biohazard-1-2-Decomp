@@ -12,22 +12,22 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Msg_RunFrame` | Runs what is due this frame in the messages being shown (a cue, actions, vibrations), counts the cue down and advances the message clock by one frame, or by ... |
-| `Identity_S32` | Read through a call so the argument is loaded first |
-| `Msg_StartDueCues` | Starts the next cue of the loaded messages once the message clock reaches its time: its caption lines are shown for the cue's duration (File 2 halves it only ... |
-| `Msg_RunDueActions` | Runs each action of the loaded messages whose time has come, once: kind 0 retires the entry, kind 1 sets the scene flag table and the camera's two words, kind ... |
-| `MsgPlay_RunDueActions` | Same as Msg_RunDueActions, timed by the message work that gMsgWorkPtr points to (no caller has been found yet, so it is not proven to be the message played in ... |
-| `MsgPlay_StartDueCues` | Same as Msg_StartDueCues, timed by the message work that gMsgWorkPtr points to and reading the lines from the room's speech data (File 2 runs it from a step ... |
-| `Msg_StartDueVibrations` | Starts the controller vibration of each vibration entry whose time has come, once |
-| `MsgPlay_StartDueVibrations` | Same as Msg_StartDueVibrations, timed by the message work that gMsgWorkPtr points to (no caller has been found yet) |
-| `Msg_TickCue` | Counts the running cue's duration down and clears the cue when it reaches 0 |
+| `Msg_RunFrame` | Runs one frame of the event message (cutscene) shown as a scenario starts (GamePhase_ScenarioIntro calls it): shows the captions, room part changes and ... |
+| `Identity_S32` | Returns its number unchanged |
+| `Msg_StartDueCues` | Shows the next caption of the scenario-start message when the message clock reaches its time (Msg_RunFrame, once a frame): its lines appear for the caption's ... |
+| `Msg_RunDueActions` | Does each action of the scenario-start message whose time has come, once (Msg_RunFrame, once a frame) |
+| `MsgPlay_RunDueActions` | The same as Msg_RunDueActions for a message (cutscene) played in a room: timed by the message gMsgWorkPtr points to |
+| `MsgPlay_StartDueCues` | The same as Msg_StartDueCues for a message (cutscene) played in a room: timed by the message gMsgWorkPtr points to, with the caption text read from the room's ... |
+| `Msg_StartDueVibrations` | Starts the controller vibration of each vibration entry of the scenario-start message whose time has come, once (Msg_RunFrame, once a frame) |
+| `MsgPlay_StartDueVibrations` | The same as Msg_StartDueVibrations for a message (cutscene) played in a room: timed by the message gMsgWorkPtr points to |
+| `Msg_TickCue` | Counts the caption on screen down by one frame and clears it when its time runs out |
 
 ### [event_message_scene.c](event_message_scene.c)
 
 | Function | What it does |
 |---|---|
-| `MsgPlay_UpdateActors` | Links the faces and runs the frame step of the 8 actors of the player actor table (D_00360100) that are in use and of the NPCs in use; the argument is not used |
-| `MsgPlay_GetModelNode` | Returns model node `node` of entity `idx`: with `flag` set, from the model of the thing in the pool of 0x11A0 byte things (gMsgWork.things), otherwise from the ... |
+| `MsgPlay_UpdateActors` | Links the face and restarts the frame step of each of the 8 pool players and each NPC in use, so the characters of a message (cutscene) played in a room follow ... |
+| `MsgPlay_GetModelNode` | Gives bone node of a message's entity, for an effect that sits on it (Msg_RunEffects): with flag set, from the model of thing idx (0x11A0 bytes each, ... |
 
 ### [event_message_scene_f2.c](event_message_scene_f2.c)
 
@@ -35,7 +35,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Msg_MarkPlayerAcknowledged` | Marks a player's acknowledgement of a message: finds the message's slot by its file name and sets the player's bit in the slot's byte (our own player bit 0, ... |
+| `Msg_MarkPlayerAcknowledged` | Online: marks in the table D_00755BA0 that a player has answered: the entry is found by the name "AA_BB" made from rec, and the player's bit is set in it (our ... |
 
 Drafts that do not match the game yet: `MsgSet_LoadMoves`, `configure_scene_actor`.
 
@@ -52,14 +52,14 @@ Drafts that do not match the game yet: `MsgSet_LoadMoves`, `configure_scene_acto
 
 | Function | What it does |
 |---|---|
-| `Msg_Queue` | Adds an event message to the queue of 16 that Msg_ShowNext reads; the queue wraps around |
-| `Msg_GetSpeaker` | Turns a message's speaker code into a character: 2 is our own character, 3 the character that holds the item (ours when nobody does); 1 and 5 give 1 when the ... |
-| `Msg_ShowNext` | Takes the next message from the queue and the ones queued after it (up to the first with kind 0) and starts the first: kind 1 (kind 3 is made 1) opens the text ... |
-| `Msg_StartCuePlayback` | Starts the cue playback of the messages Msg_ShowNext has just taken: clears the message work, loads their cue tables (Msg_LoadShown mode 1) and sets the ... |
-| `MsgFile_GetTables` | Finds the three tables of a message file (cues, actions, vibrations) by stepping over the sections before them, and returns their counts and positions in `f` |
-| `MsgFile_Append` | Appends a message file's tables (src) to the ones gathered so far (acc): a table's closing entry (0xFFFF) is dropped first, and the new entries' indices (field ... |
-| `Msg_LoadShown` | Loads the files of the messages being shown (gGame.msgs, one file per message), merges their tables in work memory and copies them to the message data; mode 0 ... |
-| `Msg_ClearQueue` | Empties the message queue and clears the message work |
+| `Msg_Queue` | Adds an event message (a scene or a text box a script asks for) to the queue of 16 that Msg_ShowNext reads; the queue wraps round |
+| `Msg_GetSpeaker` | Turns a message's speaker code into the character the message is played for: 2 is our own character, 3 the character who holds the message's item (ours when ... |
+| `Msg_ShowNext` | Starts the next event message from the queue, with the ones queued right after it (up to the first of kind 0) so they play as one scene |
+| `Msg_StartCuePlayback` | Gets the scenario-start message ready to play, right after Msg_ShowNext (GamePhase_ScenarioIntro): clears the message work, loads its tables into the ... |
+| `MsgFile_GetTables` | Finds the three tables Msg_LoadShown needs in a message file (cues, actions, vibrations) by stepping over the sections before them, and gives their counts and ... |
+| `MsgFile_Append` | Adds a message file's three tables (src) to the ones gathered so far (acc), so several messages play as one: a table's closing entry (time 0xFFFF) is dropped ... |
+| `Msg_LoadShown` | Loads the file of each message being shown (gGame.msgs; data/edit/eve/rSSS/dmAABBc.bin: SSS the scenario, c the speaker's letter), merges their tables and ... |
+| `Msg_ClearQueue` | Empties the event message queue and clears the message work when a game is set up (Game_ClearAllSubsystems) |
 
 ### [event_messages_f2.c](event_messages_f2.c)
 
@@ -67,65 +67,65 @@ Drafts that do not match the game yet: `MsgSet_LoadMoves`, `configure_scene_acto
 
 | Function | What it does |
 |---|---|
-| `StreamChannel0_Resume` | Restores the level of sound stream channel 0 and resumes it |
+| `StreamChannel0_Resume` | Turns sound stream channel 0 back to its level and resumes it |
 | `StreamChannel0_Stop` | Stops sound stream channel 0 |
-| `Msg_ClearQueue` | Empties the message queue, clears the message work and the players' acknowledgement bits |
-| `func_005C25E0` | Empty function |
-| `func_005C5670` | Empty function |
-| `Char_IsBusyForItem` | Tells whether a character is too busy to use an item: not in action 1, or in one of ten steps; a partner in an offline game is free in steps 0 to 11 |
+| `Msg_ClearQueue` | Empties the event message queue, clears the message work and the 128 bytes of D_00755BA0 (the online lookup table Msg_LoadAckFlags reads) when a game is set up ... |
+| `func_005C25E0` | Does nothing; it fills slots 10 to 14 of File 2's per-frame message step table D_0071AC20 (File 1's Msg_RunEmptySlot) |
+| `func_005C5670` | Does nothing |
+| `Char_IsBusyForItem` | Says whether character o is too busy to use an item now: 1 busy, 0 free |
 
 ### [game_setup.c](game_setup.c)
 
 | Function | What it does |
 |---|---|
-| `Game_ClearAllSubsystems` | Empties the game's data tables, clears every subsystem (actors, items, effects, scripts, routes, crowd, sound) and sets the three music numbers to -1 |
-| `func_005BA2B0` | Clears the model and motion caches, the scenario and room numbers and the game state, then everything else, as a new game needs |
-| `Scenario_SetFromBootInfo` | Sets the scenario from the boot information (what the menus chose) and the room to 0 |
-| `Scenario_LoadAllResources` | File 1: loads what a scenario needs before it starts: the players' voices, models and motions, the scenario's enemy, route, message and door files and its ... |
-| `Loading_ShowStatusOnce` | Draws the loading status sprite once; the flag is cleared again when the load ends |
-| `Effects_LoadTextureLists` | Loads the effect textures and the default textures, compacting memory before and after |
-| `Scenario_LoadPlayerAndRoomAssets` | Gives each player a model slot (and the room it starts in) and voice, then loads the common and scenario motions, the effects and the room's textures and model |
-| `Room_ReloadResources` | Loads a room's resources again (for the scenario, room and variant numbers) and gives each player a model slot |
-| `Room_FinishLoading` | Last step of loading a room: motions, enemy caches, NPC models, doors and items, players and sound, then the room's overlay and doors |
-| `Room_ClearForLeaving` | Leaving a room: hides the players, saves the enemy sets and releases models, then clears the callbacks, routes, crowd and contacts |
+| `Game_ClearAllSubsystems` | Empties the game's data tables and clears every part of the game (characters, enemies, items, shots, sounds, zones, effects, tasks, jobs, lights, routes, the ... |
+| `func_005BA2B0` | Resets everything for a new game: the model and motion stores, the scenario and room numbers, the game state, then all the parts of the game ... |
+| `Scenario_SetFromBootInfo` | Sets the scenario the menus chose (from the boot information) and the room to 0 |
+| `Scenario_LoadAllResources` | Loads everything a scenario needs before it starts, behind the loading picture: the players' voices, models, motions and weapon sounds, the room objects, the ... |
+| `Loading_ShowStatusOnce` | Draws the loading picture once per load (gOptions.unk3E notes that it is up; the end of the load clears it) |
+| `Effects_LoadTextureLists` | Loads the effect textures and the default textures (asset key 0x2500), compacting memory before and after, when a scenario loads |
+| `Scenario_LoadPlayerAndRoomAssets` | When a scenario loads: gives each player a model slot, and online picks the room each player starts in from the game mode's table (D_006D8630); then loads the ... |
+| `Room_ReloadResources` | Loads a room's resources when the players change room (for the scenario, room and variant numbers) and makes sure each player's model is in its slot |
+| `Room_FinishLoading` | The last step of loading a room, before play starts in it: motions, enemies and their models, NPCs, then our player's entry (Player_RunPendingInteraction), the ... |
+| `Room_ClearForLeaving` | When the players leave a room: hides them, saves the enemy sets and frees the models, then clears the shots, sounds, zones, effects, tasks, jobs, routes, the ... |
 
 ### [game_setup_from_select.c](game_setup_from_select.c)
 
 | Function | What it does |
 |---|---|
-| `lookup_halfword_from_one_two_matching` | Returns the value for a room from the table of the first matching type, or 0xFFFF when none matches |
-| `Prompt_CachePromptStrings` | Copies ten of the interaction prompt strings into bounded slots, cutting each to 38 characters |
-| `Prompt_ShowMessage` | display_at_most_two_indexed_resource in mode 0 |
-| `Prompt_ShowMessageAndConfirm` | display_at_most_two_indexed_resource in mode 0, then display_two_cached_confirmation_strings |
-| `Prompt_DrawLines` | Draws the first one or two of n text lines at x, y (the second 0x16 lower) in color |
-| `Prompt_StartChoice` | Shows side's message lines (gPromptStrings: both marked 0x37) for 15 frames, run by draw_choice_cursor |
-| `Prompt_StepChoice` | The yes/no choice of job j: after its timer, up and down (or the 0x10 button) pick a side, with a sound; the 0x20 button takes it (yes for side 0, else no) |
-| `set_first_matching_record2e_and_emit` | The enemy of group (its number sub in it): unk2E = v, told on |
-| `display_two_cached_confirmation_strings` | Draws the two lines gPromptStrings[0] and [1] at (0x188, 0x198) and (0x1D0, 0x198) in color |
-| `Prompt_DrawBox` | Draws a box in color round w by h cells of 24 at x, y |
+| `lookup_halfword_from_one_two_matching` | Answers room room's entry of the table of the first loaded set whose type is type (gWorldState.type and .area), or 0xFFFF when none matches |
+| `Prompt_CachePromptStrings` | Copies the yes/no prompt words (Yes, No and the like) into their own slots, each cut to 38 characters, when a scenario loads; the questions show them later |
+| `Prompt_ShowMessage` | Shows question msg in color, without the yes/no words |
+| `Prompt_ShowMessageAndConfirm` | Shows question msg in color with the yes/no words under it |
+| `Prompt_DrawLines` | Draws the first one or two of n text lines at x, y in color, the second 0x16 (22) pixels lower |
+| `Prompt_StartChoice` | Starts a yes/no choice for job j with side side picked (0 yes, 1 no): the first 15 frames (half a second at 30 a second) take no answer, and the choice cursor ... |
+| `Prompt_StepChoice` | Each frame of a yes/no choice: after its first 15 frames, left picks yes and right (or run) picks no, with a sound; confirm takes the answer, so the result ... |
+| `set_first_matching_record2e_and_emit` | Sets the released byte of the first enemy set of group group with number sub to v and tells the other players |
+| `display_two_cached_confirmation_strings` | Draws the yes and no words side by side at (392, 408) and (464, 408) on screen, in color |
+| `Prompt_DrawBox` | Draws a box in color round w by h cells of 24 pixels at x, y |
 
 ### [game_start.c](game_start.c)
 
 | Function | What it does |
 |---|---|
-| `Players_SetUpFromBootInfo` | Sets up the players from the table the menus filled in: their characters, costumes and NPC models, and which are NPCs |
+| `Players_SetUpFromBootInfo` | Sets up the characters of a new game from what the player chose in the menus (gBootInfo): the scenario, the players' and then the computer-run partners' ... |
 | `Game_InitSession` |  |
-| `Scenario_LoadData` | Loads a scenario's data: sound bank, archive names, NPC set, enemy list, room script and single-player script |
+| `Scenario_LoadData` | Loads a scenario's data as it starts or a saved game resumes (GamePhase_Start, GamePhase_ScenarioIntro): the sound bank, the scenario's archives, the NPC set, ... |
 
 ### [model_loading.c](model_loading.c)
 
 | Function | What it does |
 |---|---|
-| `CharModel_ReleaseSlotAssets` | Frees the model nodes of a character slot and its range of assets, hides the character and clears its model buffer |
-| `CharModel_ReleaseMotionSet` | Releases the motion set of one character |
-| `CharModel_LoadSlot` | Loads a character's model into its slot: sets the asset key, picks the texture list and prepares the model |
-| `CharModel_LoadMotionsUnlessMsg` | Loads a character's motion set unless a message is up |
-| `CharModel_EnsureSlot` | Makes sure a character slot holds the model of the character it is asked for: keeps it when the character and detail match, otherwise releases the slot and ... |
-| `Room_LoadResourcesIfChanged` | Frees the old models and loads the room's textures, objects, effects and collision when the loaded room, or its two sub-numbers, differ from the requested ones |
-| `Room_ReleaseEnemyModels` | Releases the model of every enemy in the enemy list (only when called with 1 and 1 or -1), then the motion store |
-| `Room_ReleaseModelsForChange` | Releases the enemy models, then calls func_005BB110 with range 4 when `a` is 0 and 1 otherwise; what the two ranges are is not known |
-| `Npc_LoadModelSlot` | Loads the model of an NPC slot (its slot, model and two options) between two memory compactions |
-| `Player_RunPendingInteraction` | Passes our player's pending request (mode unk37, argument unk35) to the interaction update unless a message is being played: when unk64 is set it is replaced ... |
+| `CharModel_ReleaseSlotAssets` | Frees a character slot's model and its 8 asset keys (from slot \* 8 + 0x1000, or + 0x1100 for the second set tex), hides the character and empties its model ... |
+| `CharModel_ReleaseMotionSet` | Frees the motion set (the character's animations) of character kind |
+| `CharModel_LoadSlot` | Loads character obj's model into slot slot from single files: its asset keys from slot \* 8 + 0x1000, then the texture list and the model for its character and ... |
+| `CharModel_LoadMotionsUnlessMsg` | Loads the character's motion set, if it is not loaded yet, unless a message (cutscene) is playing |
+| `CharModel_EnsureSlot` | Makes sure slot slot holds character obj's model when a scenario starts or a room reloads: keeps it when the character and its form match what the slot holds, ... |
+| `Room_LoadResourcesIfChanged` | When the room (or either of its two sub-numbers) differs from the one loaded: frees the old room models and asset keys 0x1800 to 0x1FFF, then loads the room's ... |
+| `Room_ReleaseEnemyModels` | When the room is left: frees the model of every enemy in the enemy list (only when called with a 1 and b 1 or -1), then empties the enemy pool and the motion ... |
+| `Room_ReleaseModelsForChange` | When the room is left (Room_ClearForLeaving): frees the enemy models, then calls func_005BB110 with range 4 when a is 0 and 1 otherwise (what the two ranges ... |
+| `Npc_LoadModelSlot` | Loads the model of NPC slot slot (its model and two options), compacting memory before and after |
+| `Player_RunPendingInteraction` | At the end of a room's loading (Room_FinishLoading): starts our player's entry into the room, the door walk-in or lift start that was waiting (mode gGame.unk37 ... |
 
 Drafts that do not match the game yet: `CharModel_ClearSlot`.
 
@@ -133,10 +133,10 @@ Drafts that do not match the game yet: `CharModel_ClearSlot`.
 
 | Function | What it does |
 |---|---|
-| `Room_ReleaseModels` | Releases the room's model and the object model, then assets 0x1800 to 0x1FFF |
-| `Npcs_ReleaseModels` | Releases the models of the 10 NPCs (and the models the held ones carry), assets 0x1600 to 0x17FF and the model caches (4 modes, or 1 when told so), then ... |
-| `func_005BB110` | Releases the models and textures that mode 1, 4 or 2 covers (and for 4 and 2 the enemy motions), then compacts memory |
-| `Room_ReleaseSpecialModels` | In mode 1 releases three models and assets 0x1800 to 0x1FFF and sets three ids to 0xFF; does nothing in other modes |
+| `Room_ReleaseModels` | Frees the room's model and the object model, then assets 0x1800 to 0x1FFF, as the players leave a room (Room_ClearForLeaving) |
+| `Npcs_ReleaseModels` | Frees the models of the 10 NPCs (and the models of what the held ones carry), assets 0x1600 to 0x17FF and the model caches, then packs memory |
+| `func_005BB110` | Frees the cached models and textures of one group, then packs memory: mode 1 frees group flags 1, mode 4 flags 5, mode 2 flags 7 (modes 4 and 2 also free the ... |
+| `Room_ReleaseSpecialModels` | Only when D_0023BB98 is 1: frees the room's model, the object model and the model at D_0039A3D0, assets 0x1800 to 0x1FFF, packs memory and marks the three ids ... |
 
 ### [scenario_load_f2.c](scenario_load_f2.c)
 
@@ -150,7 +150,7 @@ Drafts that do not match the game yet: `CharModel_ClearSlot`.
 
 | Function | What it does |
 |---|---|
-| `Players_RunTransition` | Runs Character_PoseSkeleton on each active one of the 8 pool players |
-| `Players_FinishFaces` | Finishes the head turn and the face of every visible player and NPC |
+| `Players_RunTransition` | Poses the skeleton of each of the 8 pool players in use (sets its bones for drawing), once a frame while a message (cutscene) plays in a room ... |
+| `Players_FinishFaces` | Finishes the head turn and the face of every visible player and NPC, once a frame while a message (cutscene) plays (GamePhase_PlayMessage); the player sees ... |
 
 Made by `tools/signs.py`.

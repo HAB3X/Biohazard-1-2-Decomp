@@ -40,6 +40,7 @@
    places in the block of memory that holds the player's account texts (gBrowserAccount).
    Out: 1 when the error page was made. 0 when the answer was a sign-in reply itself (session or account data):
    those are left alone. -1 when there is no code (fewer than 8 characters) or the answer is of another kind.
+   Name: worked out from what it does.
 
    How the games differ: File 2 gives every error page a Back button.
 

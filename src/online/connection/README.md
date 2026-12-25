@@ -147,16 +147,16 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CpInetPppFinish` | Finishes the PPP connection and marks the interface as stopping |
-| `CpInetPppCleanup` | Releases the PPP module and clears its started flag |
-| `CpInetNdgInitialize` | Starts the Ethernet (NDG) layer and sets its started flag |
-| `CpInetNdgPolling` | Asks the Ethernet (NDG) layer whether the link is up |
-| `CpInetNdgFinish` | Stops the Ethernet (NDG) link and marks the interface as stopping |
-| `CpInetNdgCleanup` | Releases the Ethernet (NDG) layer and clears its started flag |
-| `CpInetDhcpInitialize` | Starts the DHCP module and sets its started flag |
-| `CpInetDhcpRequestNb` | CpInetDhcpRequestNb: asks the network for an address for this console, without waiting for the answer |
-| `CpInetDhcpGetGateway` | Reads the gateway (router) address that DHCP assigned into \*out |
-| `CpInetTcpDelayCloseReset` | Resets the count of TCP sockets closing with a delay |
+| `CpInetPppFinish` | Ends the dial-up connection and marks the connection as stopping |
+| `CpInetPppCleanup` | Lets go of the dial-up part and notes it as no longer started |
+| `CpInetNdgInitialize` | Starts the network cable's layer and notes it as started |
+| `CpInetNdgPolling` | Asks the network cable's layer whether the link is up yet; not 0 is up |
+| `CpInetNdgFinish` | Stops the network cable's link and marks the connection as stopping |
+| `CpInetNdgCleanup` | Lets go of the network cable's layer and notes it as no longer started |
+| `CpInetDhcpInitialize` | Starts the DHCP part and notes it as started |
+| `CpInetDhcpRequestNb` | Asks the network for an address for this console without waiting for the answer ("Nb", non-blocking: the game goes on and looks for the answer later) |
+| `CpInetDhcpGetGateway` | Reads the gateway address DHCP gave (the machine that links the home network to the internet) into \*out |
+| `CpInetTcpDelayCloseReset` | Sets the count of TCP connections closing after a delay back to 0 |
 
 ### [cpinet_ndg_up.c](cpinet_ndg_up.c)
 
@@ -227,9 +227,9 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `mcsls_r0_init` | Moves the online session to status 1 |
-| `mcsls_r0_wait_attend` | Sends the attendance sync command every 30 frames until all players have joined |
-| `mcsls_r0_pingpong` | Eight rounds of pings with every player, then each player's best, worst and average round trip (ours: over the others) |
+| `mcsls_r0_init` | Moves the session on to waiting for the players to attend (status 1, MCSLS_ST_WAIT_ATTEND) |
+| `mcsls_r0_wait_attend` | Waits for every player to attend: sends this console's attend mark (sync flag 0) on its first poll and then every 30th (step 0 runs on into step 1), until ... |
+| `mcsls_r0_pingpong` | Sends eight rounds of pings, one round at a time, each when every player still in has answered the last |
 
 ### [mcs_session_drop.c](mcs_session_drop.c)
 
@@ -337,24 +337,24 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `DeviceGetOptionalStatus` | The device in use, for the lobby: its vendor and product ids, whether the USB keyboard is ready, and for modem-type devices (types 2 and 3) the link speed / ... |
-| `DeviceSelectInitialize` | When no device is in use, clears the device list and sets both counts to -1, so the next DeviceUpdateStatus reads it again |
-| `DeviceRollbackDriver` | Releases the Ethernet device in use and remembers that it did |
+| `DeviceGetOptionalStatus` | Tells the lobby about the device in use, at login (LobbyLogin_RunStep): its maker and product numbers, whether the USB keyboard is ready (1) or not (0), and ... |
+| `DeviceSelectInitialize` | Clears the list of devices when none is in use, so the next DeviceUpdateStatus reads them again: the first 32 bytes of the list become 255 and both counts -1 ... |
+| `DeviceRollbackDriver` | Takes the Ethernet driver in use back out, when the connection is closed (shutdown_net_interface) or from CnInetNetworkAveTcpPoll, and notes that it did ... |
 
 ### [net_if.c](net_if.c)
 
 | Function | What it does |
 |---|---|
-| `CpInetTcpOpen` | Opens a TCP connection to dest's address and port (Ave_TcpOpen) |
-| `CpInetPppSetOption` | Sets AVE PPP option 1 (4 bytes) from \*src |
-| `CpInetPppGetUsbDeviceID` | Returns the USB device id of the modem from AVE (Ave_PppGetUsbDeviceId) when that call returns 1, else -1 |
-| `CpInetNdgSetConfig` | Sets the interface's address and netmask from the pair in addrMask (Ave_Ifconfig), with the broadcast address worked out from them |
-| `CpInetNdgGetStatus` | Reads AVE interface option 8 (4 bytes) into buf |
-| `CpInetDhcpGetIfInfo` | Reads the address and netmask DHCP got into the pair in addrMask; the broadcast address AVE also gives is dropped |
-| `CpInetDhcpGetDns` | Asks which name servers to use |
-| `CpInetDhcpReleaseNb` | CpInetDhcpReleaseNb: hands back the address the network lent this console (see Ave_DhcpReleaseNb, which does the work) |
-| `CpInetDevSelect` | Tells the AVE module to use the device with this id (Ave_DgSelectDevice) |
-| `CpInetPppIfUp` | Marks the PPP interface as up, with no problem |
+| `CpInetTcpOpen` | Opens a TCP connection to dest's address and port |
+| `CpInetPppSetOption` | Sets the dial-up connection's option 1 (4 bytes) from \*src; the dial-up passes 10 |
+| `CpInetPppGetUsbDeviceID` | Answers the USB modem's device number from AVE, or -1 when AVE cannot give one |
+| `CpInetNdgSetConfig` | Sets the console's network address and netmask (which addresses count as the same network) from the pair in addrMask, with a broadcast address (the address ... |
+| `CpInetNdgGetStatus` | Reads the cable connection's status (AVE's interface option 8, 4 bytes) into buf |
+| `CpInetDhcpGetIfInfo` | Reads the address and netmask DHCP gave the console into the pair in addrMask; the third value AVE gives (a broadcast address) is dropped |
+| `CpInetDhcpGetDns` | Reads the name servers DHCP gave (the computers that turn a name, such as a web site's, into the number needed to reach it): the network's own name into domain ... |
+| `CpInetDhcpReleaseNb` | Hands back the address the network lent the console |
+| `CpInetDevSelect` | Tells AVE to use the network device with this number |
+| `CpInetPppIfUp` | Notes the dial-up connection as up, with no problem |
 
 ### [net_interface_ave.c](net_interface_ave.c)
 
@@ -469,7 +469,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CpInetPppStart` | Builds the AVE PPP start request from the dial-up settings in arg and starts the connection |
+| `CpInetPppStart` | Starts a dial-up connection: copies the player's dial-up settings in arg (whether it is PPPoE, the line, the modem's dialling scripts, the login name and ... |
 
 ### [netstate.c](netstate.c)
 
@@ -481,9 +481,9 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `module_unload_00232D00` | Stops and unloads an IOP module, retrying each step until it succeeds |
-| `module_load_00232F60` | Loads (and with `result` starts) a module: `tries` times at most, 0 for until it loads |
-| `module_loadhigh` | Loads module `path` with `args` through the high-memory loader, up to `tries` times (0: forever), until its start code is no error; \*id gets its module number |
+| `module_unload_00232D00` | Stops module id on the IOP, then unloads it, trying each step again until it works |
+| `module_load_00232F60` | Loads the module in file path, with len bytes of args for it; with result given it also starts it and keeps its start answer there |
+| `module_loadhigh` | Loads and starts the module in file path through the high-memory loader (gHighLoaderPath), passing the path and its len bytes of args in one buffer of 251 ... |
 
 ### [network_wrapper_short_f2.c](network_wrapper_short_f2.c)
 
@@ -497,11 +497,11 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CpInetSetLocalIpAddr` | Stores this machine's local IP address |
-| `CnInetNetworkAveTcpEnvSet` | Sets the step CnInetNetworkAveTcpPoll runs next (2 skips straight to watching the link, 5 closes) |
-| `CnInetNetworkAveTcpPoll` | One step of bringing the network up from the menu: 0 starts, 1 waits for the connection, 2 watches the link, 3 disconnects; 4 and 5 are the failed and closed ... |
-| `CngNetPS2ModuleBootInitialize` | Loads the network modules and reads the device list at boot, waiting for each step |
-| `InetSramInitialize` | Clears the online library's device table and connection settings |
+| `CpInetSetLocalIpAddr` | Keeps this console's own IP address (a) |
+| `CnInetNetworkAveTcpEnvSet` | Sets the step CnInetNetworkAveTcpPoll runs next (2 goes straight to watching the link, 5 closes) |
+| `CnInetNetworkAveTcpPoll` | Runs one step of the network connection and answers the step it is now on |
+| `CngNetPS2ModuleBootInitialize` | Loads the network modules (the programs that drive the network hardware) and reads the list of network devices, waiting for each step ... |
+| `InetSramInitialize` | Clears the online library's device table and the player's connection settings: the device, the server's name, address and port, the dial-up number and login, ... |
 
 ### [online_library_start.c](online_library_start.c)
 

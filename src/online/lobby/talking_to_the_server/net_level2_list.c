@@ -19,6 +19,7 @@
    lobby server request). The answer comes later, so the request takes one of the "waiting for the server" slots. In:
    onReply, the function to call when the server answers. Out: the slot's number, or -1 when every slot is taken and
    nothing was sent.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00703410 (same shape as cnLBS_Read_LobbyCount)
@@ -35,6 +36,7 @@ s32 cnLBS_LobbyExit(void (*onReply)(NetMsg, NetMsg *)) {
 
 /* cnLBS_Read_RoomCount: asks the lobby server how many rooms the lobby has (server request 0x6401) (cnLBS: lobby server
    request). In and out as cnLBS_LobbyExit.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00713970
@@ -52,6 +54,7 @@ s32 cnLBS_Read_RoomCount(void (*onReply)(NetMsg, NetMsg *)) {
 /* __cnet_SendReq_MatchEntryUser: asks the lobby server who has joined the game being set up in a room (__cnet_SendReq:
    request to the lobby server). In: id, the room's number. Out: the request's running number, which pairs the answer
    with it.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007142F0
@@ -73,6 +76,7 @@ s32 __cnet_SendReq_MatchEntryUser(u16 id) {
 /* LobbyReq_RoomPlayers: asks the lobby server for the players who have joined a room (Req: request). In: id, the
    room's number; onReply, the function to call when the server answers. Out: the slot's number, or -1 when every
    slot is taken and nothing was sent.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00713CB0

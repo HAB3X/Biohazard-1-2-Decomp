@@ -24,6 +24,7 @@
 char *strcpy(char *dst, char *src);
 
 /* Forgets the RPC binding by clearing Ave_wrap_sif. Returns 0.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00305F30
@@ -34,6 +35,7 @@ s32 Ave_SifUnBindRpc(void) {
 }
 
 /* Returns 1 when no call to the wrapper is in progress, 0 while one is.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00306160
@@ -45,6 +47,7 @@ s32 Ave_SifCallRpcEnd(void) {
 /* Brings the network interface up: sends ifFlag and ifKind in the first two argument words of the buffer
    (AVE_FN_TCP_INITIALIZE). CpInetTcpInitialize picks the pair from the device type and driver (seen: ifFlag is 1 only
    for the AN986 and LANEGG Ethernet drivers). Returns the module's answer.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x003061B0
@@ -61,6 +64,7 @@ s16 Ave_TcpInitialize(s32 ifFlag, s32 ifKind) {
 }
 
 /* Takes the network interface down (AVE_FN_TCP_TERMINATE). Returns the module's answer.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00306210
@@ -75,6 +79,7 @@ s16 Ave_TcpTerminate(void) {
 }
 
 /* Gives the interface its address, netmask and broadcast address (AVE_FN_IFCONFIG). Returns the module's answer.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00306250
@@ -94,6 +99,7 @@ s16 Ave_Ifconfig(s32 address, s32 netmask, s32 broadcast) {
 }
 
 /* Removes the address of the interface (AVE_FN_IFDOWN). Returns the module's answer.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x003062C0
@@ -109,6 +115,7 @@ s16 Ave_Ifdown(void) {
 
 /* Sets option number option of TCP connection sock to the len bytes at src (AVE_FN_SET_OPT; at most 256 bytes fit).
    Returns the module's answer.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00306300
@@ -130,6 +137,7 @@ s16 Ave_SetOpt(s16 sock, s16 option, s16 len, void *src) {
 
 /* Opens a TCP connection to address addr, port port (AVE_FN_TCP_OPEN). openArg is sent with them (seen: 0, or
    NetAddr.openArg). Returns the module's answer: the handle of the new connection, or negative on error.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00306460
@@ -149,6 +157,7 @@ s16 Ave_TcpOpen(s32 addr, u16 port, u16 openArg) {
 }
 
 /* Aborts TCP connection sock (AVE_FN_TCP_ABORT). Returns the module's answer.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x003064D0
@@ -166,6 +175,7 @@ s16 Ave_TcpAbort(s16 sock) {
 }
 
 /* Frees the handle of TCP connection sock (AVE_FN_TCP_DELETE). Returns the module's answer.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00306850
@@ -185,6 +195,7 @@ s16 Ave_TcpDelete(s16 sock) {
 /* Ave_RouteAdd: Ave_ stands for AVE TCP network module.
    Adds a route to dest through gateway (AVE_FN_ROUTE_ADD; seen: dest 0, the default route). Returns the module's
    answer.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x003068A0
@@ -203,6 +214,7 @@ s16 Ave_RouteAdd(s32 dest, s32 gateway) {
 }
 
 /* Removes the route Ave_RouteAdd made (AVE_FN_ROUTE_DEL). Returns the module's answer.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00306900
@@ -222,6 +234,7 @@ s16 Ave_RouteDel(s32 dest, s32 gateway) {
 
 /* Ave_PppInit: Ave_ stands for AVE TCP network module, Ppp for dial-up connection (PPP).
    Starts the PPP layer of the wrapper (AVE_FN_PPP_INIT). Returns the module's answer.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00306960
@@ -237,6 +250,7 @@ s16 Ave_PppInit(void) {
 
 /* Ave_PppDisp: Ave_ stands for AVE TCP network module, Ppp for dial-up connection (PPP), Disp for draw.
    Stops the PPP layer of the wrapper (AVE_FN_PPP_DISP). Returns the module's answer.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x003069A0
@@ -254,6 +268,7 @@ s16 Ave_PppDisp(void) {
    Dials with the connection settings: phyMode, isPppoe and lineMode go in the three argument words; the payload
    (AveConfigArgs) gets the two modem chat scripts, the configuration text, the account name and key, the auth text, the
    auth flag and the five modem options, copied from settings (AVE_FN_PPP_START). Returns the module's answer.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x003069E0
@@ -288,6 +303,7 @@ s16 Ave_PppStart(AveConfig *settings) {
 
 /* Ave_PppFinish: Ave_ stands for AVE TCP network module, Ppp for dial-up connection (PPP).
    Hangs up the PPP connection (AVE_FN_PPP_FINISH). Returns the module's answer.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00306AF0
@@ -304,6 +320,7 @@ s16 Ave_PppFinish(void) {
 /* Ave_PppSetOption: Ave_ stands for AVE TCP network module, Ppp for dial-up connection (PPP).
    Sets PPP option number option to the len bytes at src (AVE_FN_PPP_SET_OPTION; at most 256 bytes fit; seen: option 1
    with a 4-byte value). Returns the module's answer.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00306C80
@@ -324,6 +341,7 @@ s16 Ave_PppSetOption(s16 option, s16 len, void *src) {
 
 /* Ave_NdgInit: Ave_ stands for AVE TCP network module, Ndg for Ethernet (NDG).
    Starts the Ethernet layer of the wrapper (AVE_FN_NDG_INIT). Returns the module's answer.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00306D00
@@ -339,6 +357,7 @@ s16 Ave_NdgInit(void) {
 
 /* Ave_NdgDisp: Ave_ stands for AVE TCP network module, Ndg for Ethernet (NDG), Disp for draw.
    Stops the Ethernet layer of the wrapper (AVE_FN_NDG_DISP). Returns the module's answer.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00306D40
@@ -355,6 +374,7 @@ s16 Ave_NdgDisp(void) {
 /* Ave_NdgStart: Ave_ stands for AVE TCP network module, Ndg for Ethernet (NDG).
    Starts the Ethernet link in mode phyMode (sent in the first argument word; AVE_FN_NDG_START). Returns the module's
    answer.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00306D80
@@ -372,6 +392,7 @@ s16 Ave_NdgStart(s16 phyMode) {
 /* Ave_NdgPolling: Ave_ stands for AVE TCP network module, Ndg for Ethernet (NDG).
    Asks whether the Ethernet link is up (AVE_FN_NDG_POLLING). Returns the module's answer: nonzero once the link is up
    (seen: the connect steps wait for nonzero).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00306DE0
@@ -387,6 +408,7 @@ s16 Ave_NdgPolling(void) {
 
 /* Ave_NdgFinish: Ave_ stands for AVE TCP network module, Ndg for Ethernet (NDG).
    Stops the Ethernet link (AVE_FN_NDG_FINISH). Returns the module's answer.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00306E20
@@ -402,6 +424,7 @@ s16 Ave_NdgFinish(void) {
 
 /* Ave_DhcpInit: Ave_ stands for AVE TCP network module, Dhcp for automatic network address (DHCP).
    Starts the DHCP client of the wrapper (AVE_FN_DHCP_INIT). Returns the module's answer.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00306E60
@@ -417,6 +440,7 @@ s16 Ave_DhcpInit(void) {
 
 /* Ave_DhcpDisp: Ave_ stands for AVE TCP network module, Dhcp for automatic network address (DHCP), Disp for draw.
    Stops the DHCP client of the wrapper (AVE_FN_DHCP_DISP). Returns the module's answer.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00306EA0
@@ -433,6 +457,7 @@ s16 Ave_DhcpDisp(void) {
 /* Ave_DhcpTimer: Ave_ stands for AVE TCP network module, Dhcp for automatic network address (DHCP).
    Returns the state of the DHCP client (AVE_FN_DHCP_TIMER); seen: the connect steps take 3 as address obtained and
    negative as failed.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00307110
@@ -452,6 +477,7 @@ s16 Ave_DhcpTimer(void) {
    this function waits its turn to talk to AVE, passes it the address and dhcpArg (the callers seen pass 5; its use is
    not known), and asks for job AVE_FN_DHCP_RELEASE_NB. "Nb" is "non-blocking": the call does not wait for the network
    to finish. What comes out: the answer of the call to AVE, as the other Ave_ functions give it.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00307150
@@ -471,6 +497,7 @@ s16 Ave_DhcpReleaseNb(s32 address, s32 dhcpArg) {
 
 /* Ave_DnsDisp: Ave_ stands for AVE TCP network module, Disp for draw.
    Stops the resolver (AVE_FN_DNS_DISP). Returns the module's answer.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00307250
@@ -487,6 +514,7 @@ s16 Ave_DnsDisp(void) {
 /* Ave_DnsGetTicket: Ave_ stands for AVE TCP network module.
    Starts looking up host name name (copied with at most 511 characters and always terminated; AVE_FN_DNS_GET_TICKET).
    Returns the module's answer: the id of the request for Ave_DnsLookUp and Ave_DnsReleaseTicket, or negative on error.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00307290
@@ -506,6 +534,7 @@ s16 Ave_DnsGetTicket(char *name) {
 
 /* Ave_DnsReleaseTicket: Ave_ stands for AVE TCP network module.
    Frees DNS request id (AVE_FN_DNS_RELEASE_TICKET). Returns the module's answer.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x003072F0
@@ -525,6 +554,7 @@ s16 Ave_DnsReleaseTicket(s16 id) {
 /* Ave_DnsLookUp: Ave_ stands for AVE TCP network module.
    Asks for the answer to DNS request id (AVE_FN_DNS_LOOK_UP); when the result is not negative stores the address found
    in *addr. Returns the module's answer (seen: CpInetDnsLookUp tells -6 and -2 apart from other errors).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00307340
@@ -547,6 +577,7 @@ s16 Ave_DnsLookUp(s16 id, s32 *addr) {
 /* Reads device record number selector from the AVE module (AVE_FN_DG_GET_DEVICE_INFO; the game always asks for record
    0) and stores its first three words in *deviceId (which _device_check keeps in the device table), *unk4 and *unk8
    (unused by the game), whatever the result. Returns the module's answer, positive when a record was read.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00307430
@@ -568,6 +599,7 @@ s16 Ave_DgGetDeviceInfo(s32 selector, s32 *deviceId, s32 *unk4, s32 *unk8) {
 
 /* Tells the AVE module to use the device with this id, the one Ave_DgGetDeviceInfo read (AVE_FN_DG_SELECT_DEVICE).
    Returns the module's answer, 0 on success.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x003074C0

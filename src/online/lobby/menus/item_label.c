@@ -23,6 +23,7 @@ typedef struct {
    number (a number past the last group counts as the last group, 9), then the item's record within the group, then
    its name. The name is stored scrambled (every 0 in its bytes turned to 1 and every 1 to 0) and is unscrambled
    into gItemLabel. Out: the name; 0 when the file is not loaded or has no such item.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

@@ -4,7 +4,8 @@
    character, a Wild Things enemy-set route step, and NPC talk.
 
    A character or monster runs one action at a time (act[0]), a step of it (act[1]) and pieces of the step (act[2]).
-   Ticks: a sixtieth of a second. Distances and places are in game units.
+   Ticks: a sixtieth of a second; the game runs at 30 frames a second, two ticks a frame. Distances and places are in
+   game units.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -316,6 +317,7 @@ void Actor_UpdateInvulnerable(ActorD *a) {
 /* Loads the table of start positions and places every active actor that has not started yet at the position and
    heading its slot names.
    Name: worked out from what it does.
+   Code note (match): the (u32) cast keeps the loop test on the unsigned count, as the original has it.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -326,8 +328,6 @@ void load_spawn_table_and_place_actors(s32 *table) {
 
     D_24AFC8 = table[0];
     flMemcpy(D_48EC70, &table[1], D_24AFC8 << 5);
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the cast keeps the loop
-       test on the unsigned count. */
     for (i = 0; (u32)i < gCharacterCount; i++) {
         actor = &gPlayers[i];
         if (actor->active != 0) {
@@ -779,6 +779,7 @@ void Enemy_IdleLookout3(Thing *t) {
 /* Slides the actor up to a height limit while its rotation eases back, then moves to action 5, step 3. Runs from table
    D_0074EC50[0xa].
    Name: worked out from what it does.
+   Code note (match): the height test is a bare sum tested against zero; that gives the original's compare order.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -803,8 +804,7 @@ void Enemy_FloatUp(Thing *t) {
             return;
         }
         Actor_ApplyRootMotion(t);
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the implicit test
-           gives the compare operand order of the original. */
+        /* while the height sum is not zero, rise and tilt back */
         if ((f32)0x6A4 + t->pushB.unk6) {
             t->pos[1] += t->unkD0;
             n = t->rot[0] - 0x400;
@@ -931,14 +931,14 @@ void Enemy_PickNextIdleStep(Thing *t) {
 
 /* Reads the enemy's step when it has a target and is in action 1; nothing uses it. Called by Enemy_InitStepTimer.
    Name: worked out from what it does.
+   Code note (match): a switch on the piece whose one case returns; only the read of the piece is left in the
+   original.
 
    Games: File 2 only.
    Versions: Japanese. */
 static void Enemy_NoOpCheck(Thing *t) {
     if (t->target != NULL) {
         if (t->act[0] == 1) {
-            /* Written this way so it rebuilds the original exactly; the game plays the same. match: a switch on the
-               step whose one case returns: only the step's load is left */
             switch (t->act[2]) {
             case 0:
                 return;

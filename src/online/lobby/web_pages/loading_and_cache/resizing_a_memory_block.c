@@ -23,6 +23,7 @@ void BsMemFree(u8 *p);
    In: p, the piece (0: just get a new piece); size, the new size in bytes, rounded up to the next 16 (and 16 more
    when it already divides by 16). It gets a new piece, copies the old contents across (as much as fits) and gives
    the old piece back. Out: the new piece; 0 when p is not one of the viewer's pieces or no memory is left.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    @bug (a fault in the original code): the old piece is given back before its contents are copied. The copy still works
    because nothing else takes the memory in between, so the player sees no fault. @bug: the size is rounded up before

@@ -10,6 +10,7 @@
 
 /* plplInit: makes an empty row of buckets, each pointing to the next; the last points to nothing (0). The buckets
    set the order things are drawn in: bucket 0 is drawn first. In: count, how many; buckets, the memory for them.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00194890
@@ -24,6 +25,7 @@ void plplInit(s32 count, u32 *buckets) {
 
 /* plplAdd: puts a thing to draw into a bucket, in front of what is already there. In: item, the thing; bucket, the
    bucket.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00194990
@@ -39,6 +41,7 @@ void plplAdd(u32 *item, u32 *bucket) {
 /* plplNext: steps along the chain to the next thing to draw, passing over empty buckets. In: list, the place in the
    chain reached so far; it is moved on to the thing found. Out: where the next thing is in memory (its address), or
    0 at the end of the chain.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x001949B0

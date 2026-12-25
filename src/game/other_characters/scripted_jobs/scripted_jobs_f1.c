@@ -1,6 +1,8 @@
 /* FILE 1 ONLY | game > other characters > scripted jobs > scripted_jobs_f1.c */
-/* Scripted jobs of computer-run characters. */
-
+/* Steps and tests of File 1's scripted jobs of computer-run characters (Npc_StepScriptedJob in scripted_jobs.c runs
+   them): who is in the room, how near a fixed place the character is, a turn, a walk and following a player.
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "world_state.h"
 #include "ver.h"
@@ -47,8 +49,11 @@ typedef struct {
     u16 yaw; /* 0xFF4 */
 } MotionView;
 
-/* Unless the actor is held, moves it to a mode (restarting its actions if the mode changes) and shows it.
-   File 1 only. */
+/* Unless the character is held (status bit 0x80000), puts it on way mode (its actions start again when the way
+   changes) and shows it.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline void SetActorMode(Thing *t, MotionView *v, u8 mode) {
     if (!(v->bits & 0x80000)) {
         if (v->mode != mode) {
@@ -63,8 +68,11 @@ static inline void SetActorMode(Thing *t, MotionView *v, u8 mode) {
     }
 }
 
-/* Tells whether an active player of kind 1 is in the same room as the actor and has none of the flags 0x1F0.
-   File 1 only. */
+/* Answers 1 when Mark is in the game, in the same room as the character and free (none of status bits 0x1F0).
+   Npc_StepScriptedJob (scripted_jobs.c) calls it as one step of a character's scripted job.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 test_character_one_present_in_room(Actor *t) {
     DrawObjFull *r;
     u32 i;
@@ -78,8 +86,11 @@ s32 test_character_one_present_in_room(Actor *t) {
     return 0;
 }
 
-/* 1 when the script position test passes, or when bit 3 of gWorldState.flagBanks[6] is set and bit 17 is clear.
-   File 1 only. */
+/* Answers 1 when test_near_script_position passes, or when event flag 3 is set and event flag 0x11 is clear.
+   Npc_StepScriptedJob (scripted_jobs.c) calls it as one step of a character's scripted job.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 test_near_position_or_event_flag8(Thing *t) {
     u32 v;
 
@@ -93,16 +104,22 @@ s32 test_near_position_or_event_flag8(Thing *t) {
     return 0;
 }
 
-/* Tells whether the NPC's byte at 0xFCC is zero.
-   File 1 only. */
+/* Answers 1 when the character's scripted request has ended (scriptKind is 0). Npc_StepScriptedJob (scripted_jobs.c)
+   calls it as one step of a character's scripted job.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 test_actor_signed_fcc_equals_zero(Npc *n) {
     /* Written this way so it rebuilds the original exactly; the game plays the same. match: `!(x != 0)` gives the
        original's sltu/xori; `x == 0` gives sltiu. */
     return !(n->scriptKind != 0);
 }
 
-/* Tells whether the actor is within 100 units of the fixed script position or script flag bit 3 is clear.
-   File 1 only. */
+/* Answers 1 when the character is within 100 game units of a fixed place (D_006FB678), or when bit 3 of D_0048AFEC
+   is clear. Npc_StepScriptedJob (scripted_jobs.c) calls it as one step of a character's scripted job.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 test_near_script_position(Thing *t) {
     Vec3 p = D_006FB678;
 
@@ -114,9 +131,12 @@ s32 test_near_script_position(Thing *t) {
     return 0;
 }
 
-/* Walks the actor to the idx-th of three fixed script positions (D_006FB690), kept as its goal at 0x1124; unless flag
-   0x80000 is set it also shows the actor and, when its way changes to 1, clears its action.
-   File 1 only. */
+/* Walks the character towards the idx-th of three fixed places (D_006FB690), kept as its goal, on way 1 (unless it
+   is held, status bit 0x80000). Npc_StepScriptedJob (scripted_jobs.c) calls it as one step of a character's scripted
+   job.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Npc_WalkToScriptPosition(Thing *t, s32 idx) {
     ScriptedPos3 p = D_006FB690;
     ScriptedHeldView *v = (ScriptedHeldView *)t;
@@ -138,9 +158,12 @@ void Npc_WalkToScriptPosition(Thing *t, s32 idx) {
     }
 }
 
-/* Starts an actor's scripted motion: turns it as the kind says, puts it in mode 0xD and queues the publication; once
-   the publication is done it puts the actor back to idle.
-   File 1 only. */
+/* Turns the character to face kind's way (0: 0, 1: 0x4000, a quarter turn; 2: 0x9000, of the 0x10000-a-turn angle),
+   plays way 0xD and tells the other players; once that ends, puts it back to standing (way 0). Npc_StepScriptedJob
+   (scripted_jobs.c) calls it as one step of a character's scripted job.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void start_scripted_motion(Thing *t, s32 kind) {
     MotionView *v = (MotionView *)t;
 
@@ -165,9 +188,12 @@ void start_scripted_motion(Thing *t, s32 kind) {
     }
 }
 
-/* Within 250 units of the fixed script position: queues the publication mode and finishes; otherwise, unless bit 3 of
-   D_0048AFEC is set, publishes the actor transition.
-   File 1 only. */
+/* Answers 1 when the step is done: within 250 game units of a fixed place (D_006FB6B8) it queues the character's
+   message; else, while bit 3 of D_0048AFEC is clear, it tells the other players. Otherwise it answers 0.
+   Npc_StepScriptedJob (scripted_jobs.c) calls it as one step of a character's scripted job.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 finish_near_point_or_send_to_others(Thing *t) {
     Vec3 p = D_006FB6B8;
 
@@ -182,8 +208,11 @@ s32 finish_near_point_or_send_to_others(Thing *t) {
     return 0;
 }
 
-/* Calls Npc_FollowPlayer with its arguments.
-   File 1 only. */
+/* Makes the character follow a player (Npc_FollowPlayer). Npc_StepScriptedJob (scripted_jobs.c) calls it as one step
+   of a character's scripted job.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Npc_StepFollowPlayer(Npc *n) {
     Npc_FollowPlayer(n);
 }

@@ -32,6 +32,7 @@
    loading; only the box and the pointer while a closing message is up; and no box and no pointer while the on-screen
    keyboard is open (BDLG_INPUT_OPEN), so the keyboard is on top. It also sets the background colour: the page's own, or
    black while a box or a fade has the screen. (The name is Capcom's: "move the work, set the transfer".)
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

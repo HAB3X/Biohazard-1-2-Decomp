@@ -1,5 +1,7 @@
 /* FILE 2 ONLY | game > game flow > room change > game_task_f2.c */
-/* File 2's game task start-up (in File 1 it is game_task_f1.c) and its cleanup callback. */
+/* File 2's game task start-up (in File 1 it is game_task_f1.c) and its cleanup callback.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -25,9 +27,14 @@
 #include "engine_starting_up_decls.h"
 #include "game_game_flow_room_change_f2_decls.h"
 
-/* Starts the game task: clears the two scene blocks, marks the game as in play, enters phase 0, sets up the model
-   part arena and registers the cleanup function.
-   File 2 only. */
+/* Sets the game up on the game task's first frame (GameTask_Run step 0), as a scenario starts: clears the two scene
+   blocks, marks the game as in play, enters phase 0, makes room for 0x12C0 (4800) model part records, stops any fade
+   and registers the cleanup function. D_00306659 1 tells the title screen to come back to its main menu after the
+   game.
+   Name: worked out from what it does.
+   How the games differ: File 2 also clears gOptions.unkB and calls func_1AC0D0 at the end.
+   Games: File 2 only.
+   Versions: Japanese. */
 void GameTask_Init(void) {
     func_005BA2B0();
     clear_two_scene_state_blocks();
@@ -44,7 +51,9 @@ void GameTask_Init(void) {
     func_1AC0D0();
 }
 
-/* The game task's cleanup function; it does nothing in File 2.
-   File 2 only. */
+/* The game task's cleanup function, run when the task ends; it does nothing.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void GameTask_Cleanup(void) {
 }

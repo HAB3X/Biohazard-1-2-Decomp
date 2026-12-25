@@ -1,5 +1,9 @@
 /* FILE 2 ONLY | online > lobby > menus > option_screen_f2.c */
-/* NETWK.BIN, File 2: the option screen's widgets and the settings it applies. */
+/* NETWK.BIN, File 2: some of the lobby's widgets (small tasks that draw one part of a screen each frame; step 0 sets
+   one up, step 1 runs every frame after), and the option screen's choices passed on when a game starts. Places are
+   pixels of the 640-wide layout.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
@@ -9,13 +13,16 @@
 #include "netwk_ranking.h"
 #include "option_screen_f2_decls.h"
 
-/* the game's option bytes as the netwk overlay sets them */
-
 s32 PlazaTable_GetTrailingByte(NetWidget *);
 
-/* Widget task: sets the widget's colour from the table D_005E89A0, by the chosen area (area[7]).
+/* Widget task: colours its widget by the chosen area (gLobbySelection.b[7]), from the colour table D_005E89A0. The
+   lobby's widget tables start it (D_005E9C90).
+   Name: worked out from what it does.
+
    @bug: the clamp lets index 0xA read past the ten colours.
-   File 2 only. */
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void set_area_marker_colour(NetWidget *w) {
     F2PickColors c = D_005E89A0;
     s8 *area = gLobbySelection.b;
@@ -36,8 +43,12 @@ void set_area_marker_colour(NetWidget *w) {
     }
 }
 
-/* Copies the option screen's choices into the game's options and sends netaq the last two.
-   File 2 only. */
+/* Copies the option screen's choices into the game's start settings (gBootInfo): three on/off bits of its flags (2, 8
+   and 1) and five bytes, then hands the last two choices to func_007D4EC0 in NETAQ.BIN. Which option each one is is not
+   known yet. Runs when an online game starts from the lobby (start_game_from_lobby).
+   Name: worked out from what it does (first given by the PAL server project's labels).
+   Games: File 2 only.
+   Versions: Japanese. */
 void apply_option_flags(void) {
     BootInfo *o = &gBootInfo;
 
@@ -64,8 +75,12 @@ void apply_option_flags(void) {
     func_007D4EC0(D_0062E298[0], D_0062E299[0]);
 }
 
-/* Widget task: a scroll bar, its length the share of the lines shown and its top at the first line.
-   File 2 only. */
+/* Widget task: a scroll bar at x 599 on a 304-pixel track from y 72. Its length is the share of the list's lines shown
+   (all of it when they all fit) and its top follows the first line shown, with unk14 moving it smoothly between lines
+   (in hundredths of a line). The lobby's widget tables start it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Lobby_RunScrollBar(NetWidget *w) {
     f32 r;
     s32 n;
@@ -81,6 +96,7 @@ void Lobby_RunScrollBar(NetWidget *w) {
         w->unk3C = 0x10;
         w->unk3E = 0x90;
     case 1:
+        /* Every frame: the bar's length and its place. */
         if (gLobbySelection.m.unk9 <= gLobbySelection.m.unkA) {
             r = 1.0f;
         } else {
@@ -99,8 +115,11 @@ void Lobby_RunScrollBar(NetWidget *w) {
     }
 }
 
-/* Widget task: prints the area number at the top right.
-   File 2 only. */
+/* Widget task: writes the area's number (gLobbySelection.b[4] + 1) at the top right (x 530, y 24), in one of two forms
+   chosen by the plaza table's trailing byte (PlazaTable_GetTrailingByte). The lobby's widget tables start it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Widget_DrawAreaNumber(NetWidget *w) {
     char buf[128];
     s8 *area = gLobbySelection.b;

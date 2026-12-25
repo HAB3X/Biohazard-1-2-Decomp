@@ -156,6 +156,7 @@ static void Model_CollectTextures(ModelEntry *entry, s32 unused);
     }
 
 /* Hands back the number it is given. It exists only so the compiler reads a size at the same moment the original does.
+   Name: worked out from what it does.
 
    match: reading a size through this loads it before the copy's other arguments, as the original does.
 
@@ -169,6 +170,7 @@ static inline u32 U32Val(u32 v) {
    Makes a clay from a mesh and returns its number (from 1), or 0 when its packets could not be built. Unless flags has
    MODEL_NO_COPY it keeps a copy of the mesh, so the packets can be built again later (when the drawing settings
    change).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 s32 flCreateClayHandle(MeshDesc *mesh, u32 flags) {
@@ -216,6 +218,7 @@ s32 flCreateClayHandle(MeshDesc *mesh, u32 flags) {
 /* flPS2CreateClay: flPS2 stands for Capcom's PS2 hardware code.
    Sets a clay up from its mesh: picks its VU1 program, works out and takes its memory, builds its packets and collects
    its textures. Returns 1, or 0 when no VU1 program fits the mesh. Counts the clays in flClayNum.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 s32 flPS2CreateClay(ModelEntry *entry, MeshDesc *hdr) {
@@ -238,6 +241,7 @@ s32 flPS2CreateClay(ModelEntry *entry, MeshDesc *hdr) {
 // src: MH1 0x0016B110
 /* Rebuilds a mesh's description from the clay's kept copy: its 36-byte header, with the strips (0x30 bytes in) and the
    points (after the strips, on a 16-byte line) pointed into the copy.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 void flPS2GetMLCLAY(ModelEntry *entry, MeshDesc *hdr) {
@@ -259,6 +263,7 @@ void flPS2GetMLCLAY(ModelEntry *entry, MeshDesc *hdr) {
    will write them: a new block for each material, a new batch whenever the bone set changes or VU1's buffer
    (vp->bufSize) is full, a new DMA piece before 1 MB. It also counts the points, triangles and materials, and lists the
    materials used.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese. */
 void flPS2GetClaySize(MeshDesc *mesh, ModelEntry *g, s32 unused) {
@@ -402,6 +407,7 @@ void flPS2GetClaySize(MeshDesc *mesh, ModelEntry *g, s32 unused) {
    Steps: for each strip, close the batch and start a new block on a new material, or a new batch on a new bone set;
    then for each point, close the batch when VU1's buffer is full, and write the point by the mesh's format (37 colours,
    53 textures, 309 bones). Last, close the final batch and link each material's pieces.
+   Name: from Monster Hunter 2's decomp.
 
    Games: Both games.
    Versions: Japanese. */
@@ -822,6 +828,7 @@ void flPS2ConvClayData(MeshDesc *mesh, ModelEntry *entry) {
 // src: MH1 0x0016C690
 /* Turns one colour byte (0 to 255) into the number the VU1 programs want. unit 0: the GS's scale, where 128 is full
    (255 gives 128, others half, and never 0 unless it was 0). Any other unit: a fraction from 0 to 1.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 f32 flPS2HalfColorSub(u32 c, s32 unit) {
@@ -852,6 +859,7 @@ f32 flPS2HalfColorSub(u32 c, s32 unit) {
 // src: MH2 0x002EA030
 /* Writes the material blocks of a clay's n materials (mat lists them) one after another from dst, each
    gModelPktSteps[prog] bytes, and closes the list with an end tag. Each block calls its material's chain of batches.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese. */
 void Model_BuildPartPackets(ModelEntry *entry, s32 n, s32 prog, s32 dst, u8 *mat) {
@@ -881,6 +889,7 @@ void Model_BuildPartPackets(ModelEntry *entry, s32 n, s32 prog, s32 dst, u8 *mat
    Writes one material's block: a DMA call of its chain of batches (chain), after the material's texture settings and
    colours as the VU1 program kind needs them, ending with the command that starts the program. kind picks the layout:
    texture and colours, colours only, texture with shine, texture only, nothing, or two textures.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese. */
 void flPS2SetMaterialData(u8 *chain, u32 *dst, s32 kind, s32 mat) {
@@ -1008,6 +1017,7 @@ void flPS2SetMaterialData(u8 *chain, u32 *dst, s32 kind, s32 mat) {
 // src: MH1 0x0016CEC0
 /* Writes the texture settings of count textures into the material blocks at pkt, one texture to a block, after the
    textures have moved in graphics memory. Kinds with no texture are left alone.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 void flPS2RetouchMaterialTexData(s32 count, u32 kind, u32 pkt, s32 *tex) {
@@ -1064,6 +1074,7 @@ void flPS2RetouchMaterialTexData(s32 count, u32 kind, u32 pkt, s32 *tex) {
    size; clamp, whether it repeats or stops at its edges; mip1 and mip2, where its smaller copies for far-away
    drawing are.
    Out: nothing; the six pairs are written.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
    Versions: Japanese. */
@@ -1105,6 +1116,7 @@ void flPS2SetMaterialData_sub(s32 tex, GsReg *texa, GsReg *tex1, GsReg *tex0, Gs
    (names ending in b). The see-through setting, texa, has one place for both: the second picture's value replaces
    the first's.
    Out: nothing; the pairs are written.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    @bug: when there is a second picture, the places of its smaller copies are labelled for set 1 (GS_MIPTBP1_1,
    GS_MIPTBP2_1) and not set 2 (GS_MIPTBP1_2, GS_MIPTBP2_2), so they replace the first picture's. The "no second
@@ -1169,6 +1181,7 @@ void flPS2SetMaterialData_sub_mult(s32 tex, GsReg *texa, GsReg *tex1, GsReg *tex
 
 // src: MH2 0x002EAC30
 /* Collects a clay's textures: material_tex_list gets each material's texture (0: none), texture_list each texture once.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese. */
 static void Model_CollectTextures(ModelEntry *entry, s32 unused) {
@@ -1195,6 +1208,7 @@ static void Model_CollectTextures(ModelEntry *entry, s32 unused) {
 
 /* flPS2ClayRetouchMaterialTag: flPS2 stands for Capcom's PS2 hardware code.
    Repairs the packet links of every clay after the engine has moved their memory.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 void flPS2ClayRetouchMaterialTag(void) {
@@ -1211,6 +1225,7 @@ void flPS2ClayRetouchMaterialTag(void) {
 
 /* Repairs one clay's packet links after its memory moved: each material block's call and each link (NEXT tag) inside
    its chain are moved by the same distance as the memory.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 void flPS2ClayRetouchMaterialTag_sub(ModelEntry *g) {
@@ -1259,6 +1274,7 @@ void flPS2ClayRetouchMaterialTag_sub(ModelEntry *g) {
    Draws clay n (from 1) this frame: queues its packets for DMA, with its textures loaded first and its VU1 program sent
    first when it is not the one loaded. A clay with a kept mesh is built again when the drawing settings changed.
    Returns 1, or 0 when it had to be built again and could not be.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 s32 flExecuteClay(u32 n, s32 unused) {
@@ -1344,6 +1360,7 @@ s32 flExecuteClay(u32 n, s32 unused) {
 /* flReleaseClayHandle: fl stands for Capcom's low-level library.
    Frees a clay and its memory, after the packets being sent are finished. Returns 1, or 0 when the number holds no
    clay.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 s32 flReleaseClayHandle(u32 handle) {
@@ -1372,6 +1389,7 @@ s32 flReleaseClayHandle(u32 handle) {
 }
 
 /* Gives one of a clay's materials another texture. Does nothing for a bad clay or material number, or texture 0.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void set_clay_texture(u32 handle, s32 material, s32 tex) {

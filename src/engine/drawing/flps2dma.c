@@ -1,9 +1,16 @@
 // cc: mwcps2-3.0b52-030722 -O3 -str readonly -DTARGET_PS2
 /* BOTH GAMES | engine > drawing > flps2dma.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
-   src/anniversary/sf33rd/AcrSDK/ps2/flps2dma.c. The function below compiles to the same bytes as Outbreak's. Its name
-   stays in the code; the game's symbol lists give the asm the same name. The DMA tag writers it calls are declared
-   here. */
+   src/anniversary/sf33rd/AcrSDK/ps2/flps2dma.c. The function below is that file's flPS2VIF1MakeLoadImage and compiles
+   to the same bytes as Outbreak's; our name for it, Dma_BuildLoadImage, comes from Monster Hunter 2's decomp. The DMA
+   tag writers it calls are declared here.
+
+   Words used: DMA is the PlayStation 2's way of copying memory to a chip without the main processor; a DMA chain is a
+   list of tags, each saying what to send next. The GS is the graphics chip; its memory (VRAM) holds the pictures it
+   draws. A GIF header tells the GS what the data after it is. See docs/GLOSSARY.md.
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "capcom/flps2dma.h"
 #include "cri/common_11.h"
 #include "capcom/flps2debug.h"
@@ -20,11 +27,14 @@ uintptr_t flPS2DmaAddRefTag(uintptr_t tag, s32 qwc, uintptr_t data_adrs, s32 irq
 uintptr_t flPS2DmaAddRefeTag(uintptr_t tag, s32 qwc, uintptr_t data_adrs, s32 irq, s32  );
 
 // src: SF3 src/anniversary/sf33rd/AcrSDK/ps2/flps2dma.c flPS2VIF1MakeLoadImage
-/* Dma_BuildLoadImage: DMA copy build load image.
-   Builds the DMA chain that loads a picture of size bytes from data_ptr into GS memory at block dbp (width dbw, pixel
-   format dpsm), at x, y and w by h pixels: one 0x70000-byte slice at a time, each with its own GIF header. irq is
-   the interrupt flag of the last packet. Returns the address of that last packet, where the chain ends.
-   Both games. */
+/* Builds, at buff_ptr, the DMA chain that copies a picture of size bytes from data_ptr into the graphics chip's memory:
+   to block dbp (the memory's row width dbw, pixel format dpsm), at x, y, w by h pixels. A big picture goes in slices of
+   at most 0x70000 bytes (448 KB), each with its own headers. irq asks for an interrupt (a signal to the processor) when
+   the last slice is sent. Answers the address of the last slice's tag, where the chain ends. Runs when a texture is
+   sent to the graphics chip (Tex_SendLevels, flPS2VramTrans).
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese. */
 uintptr_t Dma_BuildLoadImage(uintptr_t buff_ptr, u32 irq, uintptr_t data_ptr, u32 size, s16 dbp, s16 dbw, s16 dpsm,
                                  s16 x, s16 y, s16 w, s16 h) {
     u_long* work_ptr;
@@ -36,12 +46,15 @@ uintptr_t Dma_BuildLoadImage(uintptr_t buff_ptr, u32 irq, uintptr_t data_ptr, u3
     uintptr_t last_tag;
 
     last_tag = 0;
+    /* How many slices of at most 0x70000 bytes. */
     count = size / 0x70000;
 
     if ((size % 0x70000) != 0) {
         count += 1;
     }
 
+    /* One slice: all h rows. More: as many rows as fit in a slice, by the bytes per pixel (32- and 24-bit 4, 16-bit 2,
+       8-bit 1, 4-bit a half). */
     if (count == 1) {
         wk_h = h;
     } else {
@@ -72,6 +85,7 @@ uintptr_t Dma_BuildLoadImage(uintptr_t buff_ptr, u32 irq, uintptr_t data_ptr, u3
 
     work_ptr = (u_long*)buff_ptr;
 
+    /* Each slice: its byte size, then its headers and the tag that sends its pixels. */
     for (lp0 = 0; lp0 < count; lp0++) {
         switch (dpsm) {
         case SCE_GS_PSMCT32:
@@ -93,6 +107,8 @@ uintptr_t Dma_BuildLoadImage(uintptr_t buff_ptr, u32 irq, uintptr_t data_ptr, u3
             break;
         }
 
+        /* The headers: wait for the chip, then four GS settings (where the picture goes in its memory, the place, the
+           size, the direction: into the chip). */
         load_image = (FLPS2LoadImageData*)work_ptr;
         flPS2DmaAddCntTag((uintptr_t)load_image, 6, 0, 0);
         load_image->dmatag.data.UI32[2] = 0x13000000;
@@ -113,6 +129,7 @@ uintptr_t Dma_BuildLoadImage(uintptr_t buff_ptr, u32 irq, uintptr_t data_ptr, u3
         load_image->trxdir.UI64[0] = SCE_GS_SET_TRXDIR(0);
         load_image->trxdir.UI64[1] = SCE_GS_TRXDIR;
 
+        /* The last slice: send what is left and end the chain here. */
         if (lp0 >= count - 1) {
             load_image->giftag1.data.UI64[0] = SCE_GIF_SET_TAG(size / 16, 1, 0, 0, SCE_GIF_IMAGE, 0);
             load_image->giftag1.data.UI64[1] = 0;
@@ -122,6 +139,7 @@ uintptr_t Dma_BuildLoadImage(uintptr_t buff_ptr, u32 irq, uintptr_t data_ptr, u3
             load_image->dmatag1.data.UI32[3] = (size / 16) | 0x51000000;
             last_tag = (uintptr_t)load_image + 0x70;
         } else {
+            /* Not the last: send a full slice and move on down the picture by its rows. */
             load_image->giftag1.data.UI64[0] = SCE_GIF_SET_TAG(0xF000, 0, 0, 0, 2, 0);
             load_image->giftag1.data.UI64[1] = 0;
             flPS2DmaAddRefTag((uintptr_t)load_image + 0x70, 0x7000, data_ptr, 0, 0);

@@ -9,6 +9,7 @@
 
 /* copy_saved_option_bytes: copies the player's 16 saved option settings (one byte each) to where the caller wants
    them. In: dst, the place to copy to.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void copy_saved_option_bytes(void *dst) {

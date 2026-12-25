@@ -16,6 +16,7 @@
    number has changed, it asks about each of the 32 USB places in turn and files what is there (set_device_no), then
    adds the built-in kinds (places 32 to 34) that are present to get the total. Out: 1 when the list changed; 0 when
    not.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
    Versions: Japanese. */
@@ -71,6 +72,7 @@ s32 DeviceUpdateStatus(void) {
    Between tries it does a little busy work that does nothing (sets a number to 0x10000, then to 0): what is left of
    a pause between tries, made too short to matter.
    match: the original keeps that number in memory and reads it back (volatile), so the code keeps it there too.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
    Versions: Japanese. */
@@ -90,6 +92,7 @@ void bind_rpc_blocking(SifClientData *client, int id) {
 /* rpc_initialize: gets the network layer ready (CpInetInitialize), which talks to the network helper program by remote
    calls (RPC: asking a program on the console's second processor to run a function) (rpc: remote call (RPC)). Out:
    always 0.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x002339E0

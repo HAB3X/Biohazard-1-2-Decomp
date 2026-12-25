@@ -20,6 +20,7 @@ u32 strlen(const char *);
    each with a label, and "n / total" (which account of how many) centred below. When the game runs it: once a frame
    while the page is up. The numbers in the calls are places on the 640 by 448 screen and letter sizes in dots; a
    line is centred by starting it half its own width left of the middle (0x140, 320).
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

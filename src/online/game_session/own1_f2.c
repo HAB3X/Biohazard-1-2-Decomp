@@ -44,6 +44,7 @@ char *MatchPlayer_GetCharacterName(s32 flags) {
 
 /* MatchPlayer_ClearAll: wipes the record of the four players of an online game and the values kept with it, before
    a new game is set up.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void MatchPlayer_ClearAll(void) {

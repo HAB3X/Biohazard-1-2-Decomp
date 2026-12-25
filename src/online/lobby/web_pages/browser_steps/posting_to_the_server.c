@@ -27,6 +27,7 @@
 BrowserResult *BsRequestCheck(void *work);
 
 /* skip_post_step_one: step 1 of sending a form to the server: nothing to do but go on to the next step.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 // src: MH1 0x005F2940
@@ -35,6 +36,7 @@ void skip_post_step_one(void) {
 }
 
 /* skip_post_step_two: step 2: nothing to do but go on.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005F2960
@@ -43,6 +45,7 @@ void skip_post_step_two(void) {
 }
 
 /* skip_post_step_three: step 3: nothing to do but go on.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005F2980
@@ -51,6 +54,7 @@ void skip_post_step_three(void) {
 }
 
 /* skip_post_step_four: step 4: nothing to do but go on.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005F29A0
@@ -62,6 +66,7 @@ void skip_post_step_four(void) {
    answer (result 0 with detail 9, a code of the server's whose words are not known yet) starts the whole sending
    again instead, until the tries are used up (three in File 1, two in File 2). File 2 also notes that no answer is
    awaited any more (gBrowserAwaitingAnswer, which Browser_CheckConnection looks at).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void wait_for_post_answer(void) {
@@ -94,6 +99,7 @@ void wait_for_post_answer(void) {
 
 /* wait_for_last_post_answer: step 6: waits for the last answer, then closes the viewer as "failed". File 2 also
    notes that no answer is awaited any more (gBrowserAwaitingAnswer).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void wait_for_last_post_answer(void) {

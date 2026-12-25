@@ -46,8 +46,8 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `Anim_LerpKeys` | The value at time on the line through (prevTime, prevValue) and (nextTime, nextValue) |
-| `Anim_CubicKeys` | The value at time on the cubic between two keys (their values and times, the first key's out slope and the second key's in slope) |
+| `Anim_LerpKeys` | Answers the value at time on the straight line through key (prevTime, prevValue) and key (nextTime, nextValue) |
+| `Anim_CubicKeys` | Answers the value at time on the smooth curve between two keys: their values and times, the slope the first key leaves with and the slope the second arrives ... |
 
 ### [anim_file.c](anim_file.c)
 
@@ -59,12 +59,12 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `move_pos_by_angle` | Moves pos by dist along angle (0x10000 per turn) around y, from the direction D_00358BB8 |
-| `get_char_data_base` | Looks up the character data blocks' address and keeps it in D_0023BCD0 |
-| `Character_LoadDataBlock` | Loads o's data block (players by character, NPCs, enemies whose type has one); other types: just file D_00358310[table][index] |
-| `Char_DataLoadHook` | An empty function in the original |
-| `attach_char_data_block` | Points o's model at data block i |
-| `Camera_GetScrollUV` | How far v sits off the camera's view, as two shares (sideways and up) of a turn, each scaled by x / y, fractional part kept |
+| `move_pos_by_angle` | Moves point pos by dist (game units) in the direction angle points, turning around the up axis (y) from straight ahead (D_00358BB8, the z direction) |
+| `get_char_data_base` | Keeps the data blocks' address (gOptions.charData) in D_0023BCD0 and answers it |
+| `Character_LoadDataBlock` | Loads character o's data block from its file into its place in the row and points o's model at it |
+| `Char_DataLoadHook` | Does nothing (empty in the original) |
+| `attach_char_data_block` | Points o's model at data block i: it keeps two addresses, the block's start and 0x74 (116) bytes into it |
+| `Camera_GetScrollUV` | Works out two numbers from where point v sits against the camera: sideways (outA), the camera's turn plus the point's as seen from the camera, as shares of a ... |
 
 ### [charload.c](charload.c)
 
@@ -243,21 +243,21 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `ModelFile_GetPartList` | The list in MODEL_CHUNK_MTX_LIST of part partIdx of modelFile (a mesh part) into out: the count, then the entries as s16 |
-| `ModelFile_GetPart` | Part partIdx of modelFile, or NULL. The test against the count lets partIdx equal the count, but that is harmless: ModelChunk_Get with MODEL_CHUNK_ANY refuses ... |
-| `ModelFile_GetMat` | Material matIdx's chunk in modelFile, or NULL (as ModelFile_GetPart) |
-| `ModelFile_GetTex` | Texture texIdx's chunk in modelFile, or NULL (as ModelFile_GetPart) |
-| `ModelFile_GetPartMats` | The words of MODEL_CHUNK_PART_MATS of part partIdx of modelFile into outMatIds; 1, or 0 |
+| `ModelFile_GetPartList` | Copies the matrix list of part partIdx of modelFile (a mesh part, one with a shape to draw) into out: the count first, then each entry as a 16-bit number |
+| `ModelFile_GetPart` | Finds part partIdx of modelFile |
+| `ModelFile_GetMat` | Finds material matIdx of modelFile |
+| `ModelFile_GetTex` | Finds texture texIdx of modelFile |
+| `ModelFile_GetPartMats` | Copies the numbers of the materials part partIdx uses into outMatIds |
 
 ### [motion.c](motion.c)
 
 | Function | What it does |
 |---|---|
-| `plFCVSetBaseAddress` | Sets the base address of the animation curve data |
-| `plFCVFcurveInterpolateHermite` | Hermite interpolation at time t between key (t0, p0) with slope m0 and key (t1, p1) with slope m1 |
-| `plGetFcurveStartTime` | The first key's time |
-| `plGetFcurveTime` | Returns the end time of an animation curve |
-| `plGetFcurveEndTime` | The last key's time |
+| `plFCVSetBaseAddress` | Sets where the loaded curve data starts (gFcvBaseAddress); each curve keeps its keys as an offset from it |
+| `plFCVFcurveInterpolateHermite` | Answers the value at time t on the smooth curve from key (t0, p0), leaving with slope m0, to key (t1, p1), arriving with slope m1 (Hermite smoothing: the curve ... |
+| `plGetFcurveStartTime` | Answers the time of curve t's first key, read where its kind keeps it; 0 for a curve with one value |
+| `plGetFcurveTime` | Answers curve t's end time, the time of its last key (plGetFcurveEndTime) |
+| `plGetFcurveEndTime` | Answers the time of curve t's last key: n keys on from the start, by the kind's key size (4 to 20 bytes); 0 for a curve with one value |
 
 ### [motionload.c](motionload.c)
 
@@ -291,12 +291,12 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `Players_PoseSkeletons` | Each frame, for the eight player slots in play: puts the skeleton at the player's position and scale, poses it from its motion and puts the items in its hands |
-| `Npcs_PoseSkeletons` | The same for each NPC in play, with one item in hand |
-| `Enemies_PoseSkeletons` | The same for each enemy thing in play, with the extra work some kinds need (the floor-height adjustment, the kind 0x38 effect, File 2's kinds 0x0F and 0x2A) |
-| `Character_PoseSkeleton` | One character's skeleton (when it is active) |
-| `Character_TurnSphereCentre` | The character's point at 0x1AC through its matrix, into 0x1CC |
-| `Actor_PoseSkeleton` | Poses o's skeleton from its matrix (0x50) and its motion |
+| `Players_PoseSkeletons` | For each of the eight player places in use: puts the skeleton at the player's position and size, poses it from its motion (with the feet set on the floor ... |
+| `Npcs_PoseSkeletons` | The same for each NPC (computer-controlled character) in play, without the feet step, with one item in hand (bone 0x13) |
+| `Enemies_PoseSkeletons` | The same for each enemy that is shown, with what some kinds need first: a floor-height fix for kinds 1 (unless its definition says not) and 0x1B, the Queen ... |
+| `Character_PoseSkeleton` | Poses one character's skeleton at its size, straight from its motion, when it is in use |
+| `Character_TurnSphereCentre` | Turns the character's collision sphere's offset (sphere, the ball used to test what it touches) through its matrix (its turn), into sphereTurned, so the sphere ... |
+| `Actor_PoseSkeleton` | Poses the skeleton of o from its matrix (its place and turn, at 0x50) and its motion |
 
 ### [skeleton.c](skeleton.c)
 

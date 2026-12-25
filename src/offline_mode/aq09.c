@@ -27,6 +27,7 @@
 /* The message's data and player are read first, and the record is filled through rec, a second name for buf.
    match: the original reads those two first and reaches the record through a pointer; written straight through
    buf, the same code compiles to other instructions.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022D740

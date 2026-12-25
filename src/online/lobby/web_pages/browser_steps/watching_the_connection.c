@@ -32,6 +32,7 @@ void To_NetErrorDialog(s32);
    File 2 does all this only while the viewer is in its running mode (BMODE_RUN). On a fault it also clears its
    "try again" mark (f2_D_0024B324, which dialog_steps.c sets) and sets the tries count to 2, the most it allows, so
    no try is left. In mode 0 it calls off a page fetch only while an answer is awaited (gBrowserAwaitingAnswer).
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

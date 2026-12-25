@@ -8,6 +8,7 @@
 /* Gs_FinishInitPhaseF2: notes that the graphics have finished being set up: File 2's copy of File 1's
    flInitPhaseFinished. It stores 2 in the graphics state (bufState), which is "set-up done"; the drawing code checks
    it before drawing. Gs_InitRenderState calls it.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0018D890

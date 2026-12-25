@@ -229,7 +229,8 @@ typedef struct _sceMpegDecoder {
     int mb_count;
     int ipu_cmd_pending;                   /* 2096 */
     unsigned int mc_work;                  /* 2100: scratchpad area of the motion-compensation kernels */
-    int stopped;                           /* 2104 */
+    int pictureHandedOut;                  /* 2104: 1 once _endPicture has handed a picture out; _getpic clears it and
+                                              returns when it is set (worked out: the donor called it `stopped`) */
     int pad_2108;
     long pts;                              /* 2112 */
     long dts;

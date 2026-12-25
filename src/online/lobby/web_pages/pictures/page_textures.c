@@ -26,6 +26,7 @@ void rescache_alloc_load_variantB(s32 id, s32 work);
 #pragma optimization_level 4
 /* release_page_textures: throws away the pictures the lobby's web page was using, when the page is left, so their
    memory is free for the next page.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void release_page_textures(void) {
@@ -44,6 +45,7 @@ void release_page_textures(void) {
 
 /* PageTex_Get: gives one of the page's loaded pictures by its place in the list. In: i, the place. Out: the
    picture's number; -1 when there is no picture at that place.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 u32 PageTex_Get(s8 i) {
@@ -56,6 +58,7 @@ u32 PageTex_Get(s8 i) {
 /* PageTex_Add: loads a picture from the disc for the lobby's web page viewer and adds it to the page's list (128 at
    most; a full list ignores the request). In: name, the picture's file; kind, 0 or 1, which of two ways of loading
    to use. The picture is kept under number 0x5000 plus its place in the list.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void PageTex_Add(char *name, s32 kind) {
@@ -82,6 +85,7 @@ void PageTex_Add(char *name, s32 kind) {
 /* load_browser_static_graphics: loads the web page viewer's own pictures. In: mode: 1 or 2, the two "now connecting"
    pictures (both modes load the same two; the code has two cases for them); 3, the viewer's skin (gPathBrowserSkin,
    the look of its window); 4, the pointer highlight (gPathBrowserFocus) and the frame (gPathBrowserFrame).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void load_browser_static_graphics(s32 mode) {

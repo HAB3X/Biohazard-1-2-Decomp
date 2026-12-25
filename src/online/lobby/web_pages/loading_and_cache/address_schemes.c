@@ -11,6 +11,7 @@
 #include "address_schemes_decls.h"
 
 /* _my_tolower: changes the capital letters A to Z in a text to small letters. In: p, the text, changed in place.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005E91C0
@@ -26,6 +27,7 @@ void _my_tolower(char *p) {
 /* Url_FindScheme: finds which kind of address a web address is, from how it starts ("http:", "file:" and so on, in
    capitals or not). In: url, the address. Out: its place in the list of known starts (gUrlSchemeList), counted from 0;
    -1 when it starts with none of them.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 Url_FindScheme(char *url) {
@@ -49,6 +51,7 @@ s32 Url_FindScheme(char *url) {
 
 /* bs_url_cmp_list: finds which text in a list a web address starts with. In: list, the texts (an empty entry ends
    the list); url, the address. Out: the text's place in the list, counted from 0; -1 for none.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 bs_url_cmp_list(char **list, char *url) {
@@ -67,6 +70,7 @@ s32 bs_url_cmp_list(char **list, char *url) {
 
 /* BsUrlSchemeGet: says which kind of address a web address is (Bs: lobby web browser). Out: 1 to 6, its place in
    UrlSchemeList; 0 for an address with no kind at its start (one that is relative to the current page).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005E9350

@@ -1,5 +1,7 @@
 /* FILE 2 ONLY | game > game flow > game setup > event_message_scene_f2.c */
-/* File 2's staging of a message's characters and the players' acknowledgement of a message. */
+/* File 2's setting up of a message's (cutscene's) characters, and the online table of who has answered.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -46,9 +48,13 @@ extern s32 D_00360110[];
 /* registers: the record pointer, the counter and the slot take other temporaries; 29 words off (the row-count
    pointer is right; all 24 declaration orders tried) */
 
-/* Copies up to 15 (value, extra) entries of a character's list into the message set of the same slot and counts
-   them.
-   File 2 only. */
+/* Copies up to 15 entries (two numbers each) of character n's list into the message set of the same slot and counts
+   them, as a message (cutscene) is set up. A list ends early at id 0xFFFF. Nothing in the C calls it by name.
+   Not finished: a first draft that does not rebuild the original yet (29 words differ: the record pointer, the
+   counter and the slot take other registers), so the game uses the original's code.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void MsgSet_LoadMoves(s32 n) {
     Rec24 *rec = *(Rec24 **)(D_00360E8C + n * 0x20);
     Slot8C *slot = (Slot8C *)((u8 *)&gMsgWork + n * 0x8C);
@@ -83,12 +89,16 @@ typedef struct SceneSlot {
 } SceneSlot;
 extern u8 D_3618D0[];
 
-/* REWRITE | 27 words off (97 vs 98) | confidence high | next: the original keeps the found index as an s8 in s4 and
-   tests it again after the stores (dsll32/dsra32 pairs). */
-/* Fills a scene slot's actor: copies the table actor whose id matches the actor's id (or marks the slot as new),
-   resets its action and state, and ties the slot to it; when the slot is of kind 1 and a table actor was copied,
-   releases that table actor's resource slot.
-   File 2 only. */
+/* Gets a character ready to act in a message (cutscene): copies the player whose character matches (or marks the
+   slot new when none does), hands the character to the scene (action 6, hidden until placed) and ties the slot to
+   it. When the slot is of kind 1 and a player was copied, that player's model slot is freed. Msg_ReserveCharacters
+   and ReserveListedCharacter call it.
+   Not finished: a first draft that does not rebuild the original yet (97 words against 98, 27 differ: the original
+   keeps the found number in another register and tests it again after the stores), so the game uses the original's
+   code.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void configure_scene_actor(ActorScene *actor, SceneSlot *slot, s8 kind) {
     u8 wanted = actor->unkBB0;
     s8 found = -1;
@@ -132,9 +142,13 @@ void configure_scene_actor(ActorScene *actor, SceneSlot *slot, s8 kind) {
 }
 #endif
 
-/* Marks a player's acknowledgement of a message: finds the message's slot by its file name and sets the player's bit
-   in the slot's byte (our own player bit 0, any other the first free bit); offline it only raises a flag.
-   File 2 only. */
+/* Online: marks in the table D_00755BA0 that a player has answered: the entry is found by the name "AA_BB" made from
+   rec, and the player's bit is set in it (our own player bit 1, any other the first free bit after it). Offline it
+   only sets gGame.unk3D[1] (written as the address 0x4912DE), which Msg_TestLocalAck reads. Item_SendAck and
+   Item_ApplyReceivedAck call it when an item is handed over.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Msg_MarkPlayerAcknowledged(s32 player, u16 *rec) {
     char name[128];
     s32 slot;

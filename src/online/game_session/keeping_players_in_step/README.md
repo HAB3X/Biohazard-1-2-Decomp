@@ -45,16 +45,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_FindActiveOfSet` | Finds the enemy of a set for a message about it: marks and returns it when it is in the loaded room and past action 0; in another room it only takes the ... |
+| `Enemy_FindActiveOfSet` | Finds the enemy of an enemy set (one enemy's entry in the scenario's list of enemies) that a message is about |
 | `func_0060DE80` | Does nothing |
 | `Enemy_UnusedFrameHookOne` | Does nothing |
 | `Enemy_UnusedFrameHookTwo` | Does nothing |
-| `append_low_order_integer_bits` | Writes the low n bits (1 to 32) of a number into a byte stream from the given bit; the bit it ends at goes to an output and the end of the stream is returned |
-| `read_low_order_integer_bits` | Reads n bits (1 to 32) from a byte stream from the given bit into a number; the bit it ends at goes to an output and the end of the stream is returned |
-| `Enemy_IsRunByThisMachine` | Tells whether this machine runs the enemy: always when playing offline, online only when it owns the enemy's room |
-| `encode_float_xyz` | Writes the three coordinates of a position as 18-bit integers into the bit stream |
-| `decode_int_xyz` | Reads three signed 18-bit integers from the bit stream; the pair of encode_float_xyz |
-| `test_actor_c94_bit8_clear` | Tells whether flag 8 of the enemy's flags is clear; what the flag is for is not known yet |
+| `append_low_order_integer_bits` | Writes the low n bits (1 to 32) of number v into a message, starting at bit `bit` (0 to 7) of byte p |
+| `read_low_order_integer_bits` | Reads n bits (1 to 32) from a message into \*out, starting at bit `bit` (0 to 7) of byte p: the other half of append_low_order_integer_bits |
+| `Enemy_IsRunByThisMachine` | Answers 1 when this console runs the enemy: always in a game played alone; online, only when this console's player owns the enemy's room |
+| `encode_float_xyz` | Writes a position's three coordinates into a message as 18-bit whole numbers (game units, from -131,072 to 131,071; the parts after the point are dropped), ... |
+| `decode_int_xyz` | Reads three 18-bit signed whole numbers from a message into out: the other half of encode_float_xyz |
+| `test_actor_c94_bit8_clear` | Answers 1 when flag 0x8 of the enemy's flags is clear, else 0; what the flag is for is not known yet |
 
 ### [enemy_messages_f2.c](enemy_messages_f2.c)
 
@@ -113,9 +113,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Licker_CheckSavedPose` | Tells whether a licker can glide to the pose another player sent: it has one in action 1 with an allowed step and is more than 10 and less than 500 units away |
-| `Licker_EnterStep15` | Puts the licker in step 0x15 of action 1 without saving where it starts |
-| `Char_StartJointAction` | Starts a request between two actors: the first goes into step 0xA1 of action 1 (sub-step 2 when the other is an NPC), the request is recorded on both and the ... |
+| `Licker_CheckSavedPose` | Answers 1 when a licker can slide to the pose another console sent: it has one saved (in action 1, one of the listed steps) and the place is more than 10 and ... |
+| `Licker_EnterStep15` | Puts the licker in step 0x15 of action 1 (its slide to the saved pose), without saving where it starts |
+| `Char_StartJointAction` | Starts an action between two characters, from the action button (Char_CheckActionButton): character o goes into step 0xA1 of action 1 (sub-step 2 when p is a ... |
 
 Drafts that do not match the game yet: `Char_PickPlayerToHelp`.
 

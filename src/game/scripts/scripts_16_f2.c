@@ -1,6 +1,10 @@
 /* FILE 2 ONLY | game > scripts > scripts_16_f2.c */
-/* File 2 room script ops for kind 0x80 nodes, start points, an actor's matrix and a grid object's cell, and
-   the model slot tasks they start. */
+/* File 2's room script ops (instructions of the small program each room carries to run its events): item zones,
+   sending players on to start points, turning a room model, moving a room object and a counter test; plus the three
+   tasks that lift pieces of a room. Each op gets the numbers after its code (args[0], args[1] ...) and answers 0 to
+   go on, or 2 when an if failed and it jumped.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -64,9 +68,9 @@ void Grid_UpdatePositionRecord(u8 slot);
 
 extern u32 gScriptCounters[];
 
-/* Whether a equals b.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: passing both values through
-   parameters keeps the compiler's operand order of the equality tests. File 2 only.
+/* Answers 1 when a equals b. (Written this way so it rebuilds the original exactly; the game plays the same. match:
+   passing both values through parameters keeps the compiler's order of the two values in the test.)
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static inline s32 Equal(u32 a, u32 b) {
@@ -77,9 +81,6 @@ static inline s32 Equal(u32 a, u32 b) {
 
 extern void (*gHitEffects[])(HitEnemy *t, u8 a);
 extern u8 gOptionsHalfRate[];
-
-/* The standing ready-weapon action of a player: takes the weapon out, starts the aim, the fire or the reload
-   from the buttons, and counts down the repeat delay. Returns 1 when it started another action. */
 
 /* A key of a move: the offset it reaches and the frame it is reached at (a negative frame ends the list). */
 typedef struct {
@@ -120,13 +121,9 @@ void bind_model_slot_to_pose(s32 slot, void *pose);
 void request_bank2_sound_remapped(f32 *pos, s32 a);
 extern u8 gOptionsHalfRate[];
 
-/* The first time a player enters one of the listed room pairs, raises its event flag and starts the scene's matrix
-   curve task and sound; returns the kind it started (2 when the pair was already done, 0 when it is not listed). */
-
-/* A 4x4 matrix copied as one block. */
-
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the sum as a call keeps the
-   matrix height as the first operand. File 2 only.
+/* Answers height plus rise. (Written this way so it rebuilds the original exactly; the game plays the same. match: the
+   sum as a call keeps the matrix height as the first value.)
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static inline f32 Raised(f32 height, f32 rise) {
@@ -139,9 +136,10 @@ extern MoveKey *D_0024A3AC;         /* the fixed lift keys */
 
 extern MoveKey *D_0024A3B8;         /* the fixed lift keys */
 
-/* Script command: finds the live kind 0x80 node with the given key and sets its mode to 1 with three values;
-   returns 0.
-   File 2 only. */
+/* Room script op 0x3E: finds the zone (kind 0x80) of the item lying in the room with key args[0] and sets its mode to 1
+   with args[1], args[2] and args[3]. Nothing happens in a room with no zones. Returns 0 (the script goes on).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_0066D4F0(u16 *args) {
     ResRecord *rec;
     u16 a;
@@ -172,9 +170,9 @@ s32 func_0066D4F0(u16 *args) {
     return 0;
 }
 
-/* Script command: finds the live kind 0x80 node with the given key and sets its mode to 2 with three values;
-   returns 0.
-   File 2 only. */
+/* Room script op 0x3F: as op 0x3E, with mode 2. Returns 0 (the script goes on).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_0066D590(u16 *args) {
     ResRecord *rec;
     u16 a;
@@ -205,9 +203,13 @@ s32 func_0066D590(u16 *args) {
     return 0;
 }
 
-/* Script command: books start point args[8] for player args[0] (4: ours). args[4] 0xF0 puts the player there at once,
-   0xF1 back where its action started. Returns 0.
-   File 2 only. */
+/* Room script op 0x69: sends player args[0] (4 is ours) on. args[1] 0xF0 sets their stand point and heading from start
+   point args[2] (D_48EC70, whole game units) and puts them back as saved; 0xF1 only puts them back as saved; any other
+   args[1] is the room they go to next, with start point args[2]. When that player is us it raises the "we move" mark
+   (D_0048BF50). Returns 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Scr_BookStartPoint(u8 *args) {
     u8 who;
     u8 a;
@@ -228,6 +230,7 @@ s32 Scr_BookStartPoint(u8 *args) {
         t->standPos[1] = D_48EC70[b].y;
         t->standPos[2] = D_48EC70[b].z;
         t->standHeading = D_48EC70[b].yaw;
+    /* 0xF0 runs on into 0xF1 (no break): both put the player back as saved. */
     case 0xF1:
         restore_actor_saved_transform(&t->actor);
         break;
@@ -243,9 +246,13 @@ s32 Scr_BookStartPoint(u8 *args) {
     return 0;
 }
 
-/* Script command: books start point args[8] for player args[0] (4: ours). args[4] 0xF0 puts the player there at once,
-   0xF1 back where its action started. Also asks for reaction args[0xC]. Returns 0.
-   File 2 only. */
+/* Room script op 0x6C: sends player args[0] (4 is ours) on. args[1] 0xF0 sets their stand point and heading from start
+   point args[2] (D_48EC70, whole game units) and puts them back as saved; 0xF1 only puts them back as saved; any other
+   args[1] is the room they go to next, with start point args[2]. When that player is us it raises the "we move" mark
+   (D_0048BF50). First it gives them reaction args[3] (0xAD4, 0xAD5). Returns 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Scr_BookStartPointAndReact(u8 *args) {
     s32 who;
     u8 a;
@@ -269,6 +276,7 @@ s32 Scr_BookStartPointAndReact(u8 *args) {
         t->standPos[1] = D_48EC70[b].y;
         t->standPos[2] = D_48EC70[b].z;
         t->standHeading = D_48EC70[b].yaw;
+    /* 0xF0 runs on into 0xF1 (no break). */
     case 0xF1:
         restore_actor_saved_transform(&t->actor);
         break;
@@ -284,9 +292,11 @@ s32 Scr_BookStartPointAndReact(u8 *args) {
     return 0;
 }
 
-/* script_op_adjust_actor_matrix: room script command, adjust actor matrix.
-   Script op: turns the mapped actor's matrix by a table entry and shifts it by the entry's offset.
-   File 2 only. */
+/* Room script op 0xB4: turns room model args[0] by entry args[1] of D_006E3530 (three angles) and moves it by the
+   entry's offset (game units), turned the way the model faces. Returns 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 script_op_adjust_actor_matrix(u8 *args) {
     f32 shift[3] = {0.0f, 0.0f, 0.0f};
     f32 rot[16];
@@ -308,8 +318,12 @@ s32 script_op_adjust_actor_matrix(u8 *args) {
     return 0;
 }
 
-/* Script op: moves the grid object with the given id to a cell inside the room and republishes its center.
-   File 2 only. */
+/* Room script op 0xC4: moves room object args[0] (0 to 15; a thing you can push or stand on) to grid cell args[1],
+   args[2] and updates its place on the room's grid. A cell outside the room's grid is ignored. Returns 0 (the script
+   goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 script_op_set_grid_object_pos(u32 *args) {
     s16 i;
     u8 x;
@@ -341,11 +355,14 @@ s32 script_op_set_grid_object_pos(u32 *args) {
     return 0;
 }
 
-/* script_op_if_counter_unsigned_compare: room script command, if counter unsigned compare.
-   Room script command, condition counter four unsigned compare.
-   Script condition: compares one of eight counters with a value (by the mode word: equal, different, below, above, at
-   most or at least) and skips the false branch when the test holds.
-   File 2 only. */
+/* Room script op 0x113, an if: compares script counter args[0] (0 to 7) with args[1]. args[2] is the test: 0 equal, 1
+   not equal, 2 at least, 3 at most, 4 more than, 5 less than. A counter past 7 does nothing (returns 0). When the test
+   fails it skips to the matching else or endif and returns 2 (the script reads on from there); when it passes it
+   returns 0.
+   Name: worked out from what it does (first given by a fan's label list).
+   How the games differ: File 1 has 4 counters (0 to 3).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 script_op_if_counter_unsigned_compare(u32 *args) {
     u32 value = args[1];
     u32 mode = args[2];
@@ -400,9 +417,13 @@ s32 script_op_if_counter_unsigned_compare(u32 *args) {
    original reads the slot's matrix inside the loop on every pass. */
 #pragma push
 #pragma opt_loop_invariants off
-/* A model slot task: binds the slot to its own pose, plays sound 1, raises the slot by the offsets keyed in
-   D_0024A3A4 one frame at a time, then writes the pose back and frees the task.
-   File 2 only. */
+/* A room model task (started by the room script): binds model slot t->slot to its own pose, plays sound 1, and lifts
+   the model by the heights keyed in D_0024A3A4 (game units, against frames), one key step per frame (two at half rate);
+   when the keys end it writes the pose back and frees the task. Runs every frame while it moves; you see a piece of the
+   room rise.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Task_StepModelRiseA(SlotTask *t) {
     u8 *base = D_00470090;
     MoveKey *key;
@@ -450,9 +471,13 @@ void Task_StepModelRiseA(SlotTask *t) {
    original reads the slot's matrix inside the loop on every pass. */
 #pragma push
 #pragma opt_loop_invariants off
-/* A model slot task: binds the slot to its own pose, plays sound 4, raises the slot by the offsets keyed in
-   D_0024A3AC one frame at a time, then writes the pose back and frees the task.
-   File 2 only. */
+/* A room model task (started by the room script): binds model slot t->slot to its own pose, plays sound 4, and lifts
+   the model by the heights keyed in D_0024A3AC (game units, against frames), one key step per frame (two at half rate);
+   when the keys end it writes the pose back and frees the task. Runs every frame while it moves; you see a piece of the
+   room rise.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Task_StepModelRiseB(SlotTask *t) {
     u8 *base = D_00470090;
     MoveKey *key;
@@ -500,9 +525,13 @@ void Task_StepModelRiseB(SlotTask *t) {
    original reads the slot's matrix inside the loop on every pass. */
 #pragma push
 #pragma opt_loop_invariants off
-/* A model slot task: binds the slot to its own pose, plays sound 1, raises the slot by the offsets keyed in
-   D_0024A3B8 one frame at a time, then writes the pose back and frees the task.
-   File 2 only. */
+/* A room model task (started by the room script): binds model slot t->slot to its own pose, plays sound 1, and lifts
+   the model by the heights keyed in D_0024A3B8 (game units, against frames), one key step per frame (two at half rate);
+   when the keys end it writes the pose back and frees the task. Runs every frame while it moves; you see a piece of the
+   room rise.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Task_StepModelRiseC(SlotTask *t) {
     u8 *base = D_00470090;
     MoveKey *key;

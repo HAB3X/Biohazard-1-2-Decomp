@@ -63,6 +63,7 @@ s32 func_00596D80(void) {
    lobby and left it for a game, -1 when they left the network screens, 0 otherwise. The way through: title notice (1),
    settings file (2), network menu (4), "join?" (5), settings session (6), connecting (7), network start (0x1F), DNAS
    check (0x21), portal page (0x23), lobby (0x25), done (0x27).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 // src: MH1 ms_network_sub (mh1-xbox src/main/net/netwk_nm.c, MIT): the same task table, mode switch and ending
@@ -351,6 +352,7 @@ s32 ms_network_sub(void) {
 
 /* Brings the network up: shows the "connecting" window with its progress bar, then tries until the connection is up or
    has failed. Returns 1 when up, -1 after the failure message, 0 while it works.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 s32 connect_to_network(void) {
@@ -410,6 +412,7 @@ s32 connect_to_network(void) {
 /* Sets the network screens' start-up flags from the saved byte at 0xC7E of the settings file (CNFile) and returns it. 2
    is a second state, not yet known, that clears two of the flags and sets a third. Returning 1 sends the front end on
    to "join?".
+   Name: worked out from what it does.
 
    How the games differ: File 2 has its own copy in cnf_work_f2.c, on its own byte.
 
@@ -433,6 +436,7 @@ s32 set_network_start_flags(void) {
 /* Opens the portal's top page in the built-in web browser and runs the browser until the player leaves it. Returns 1
    when they left from a page (the account is kept), 2 when they left from the top page, -1 when it failed, 0 while it
    runs.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 s32 open_portal_page(void) {
@@ -489,6 +493,7 @@ s32 open_portal_page(void) {
 
 /* Goes on to the lobby: waits the frames its caller set (gNetCommonSub), releases the network screens' pictures and
    starts the lobby, then runs the lobby a frame each call and returns what that returns.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 s32 go_to_lobby(void) {
@@ -522,6 +527,7 @@ s32 func_00598800(void) {
 
 /* Leaves the network screens and disconnects: fades out (20 frames), stops the small movie (10 frames more), then
    disconnects. Returns 1 once the disconnection has finished, else 0.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 s32 disconnect_from_network(void) {
@@ -563,6 +569,7 @@ s32 disconnect_from_network(void) {
 
 /* Leaves the network screens without disconnecting: fades out (20 frames), stops the small movie and ends the fade 10
    frames later. Returns 1 once done, else 0.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 s32 leave_net_menus(void) {
@@ -592,6 +599,7 @@ s32 leave_net_menus(void) {
 }
 
 /* Sets the memory card code up.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void init_card_work(void) {
@@ -599,6 +607,7 @@ void init_card_work(void) {
 }
 
 /* Starts saving data to the memory card in slot 1 as a new save.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void start_card_save(int data) {
@@ -606,6 +615,7 @@ void start_card_save(int data) {
 }
 
 /* Runs the memory card job for a frame and returns its result (-1 while it runs).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 run_card_job(void) {
@@ -614,6 +624,7 @@ s32 run_card_job(void) {
 }
 
 /* Starts loading the save from the memory card in slot 1 into data.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void start_card_load(s32 data) {
@@ -621,6 +632,7 @@ void start_card_load(s32 data) {
 }
 
 /* Copies the network settings file to dst, puts its option bytes right (check_sum_set_cn_file) and starts saving it.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void save_net_settings(void *dst) {
@@ -630,6 +642,7 @@ void save_net_settings(void *dst) {
 }
 
 /* Starts checking the memory card.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void start_card_check(void) {
@@ -637,6 +650,7 @@ void start_card_check(void) {
 }
 
 /* Runs the memory card job for a frame and returns the check's result for slot 1.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 step_card_check(void) {
@@ -645,6 +659,7 @@ s32 step_card_check(void) {
 }
 
 /* Starts formatting the memory card in slot 1.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void start_card_format(void) {
@@ -652,6 +667,7 @@ void start_card_format(void) {
 }
 
 /* Works out how much room on the memory card the save needs.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void measure_save_size(void) {
@@ -659,6 +675,7 @@ void measure_save_size(void) {
 }
 
 /* Opens the lobby's archive, lobby.afs (one file on the disc holding many).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void open_lobby_afs(void) {
@@ -666,6 +683,7 @@ void open_lobby_afs(void) {
 }
 
 /* The network front end's task: its set-up on the first frame, then one frame of the screens each frame.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void run_front_end_task(Task *t) {
@@ -681,6 +699,7 @@ void run_front_end_task(Task *t) {
 
 /* Sets the network front end up: fonts, pictures, the network module (once), the lobby archive, the USB keyboard, the
    dictionary for typing, the browser's work area, and empty account list and settings file.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void init_front_end_task(Task *t) {
@@ -706,6 +725,7 @@ void init_front_end_task(Task *t) {
 
 /* Runs a frame of the network front end: reads the USB keyboard and runs the screens. After 108,000 frames (half an
    hour) the small movie behind them is stopped and started again 10 frames later.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void run_front_end_frame(void *a) {
@@ -724,6 +744,7 @@ void run_front_end_frame(void *a) {
 }
 
 /* The task for coming back to the network front end after a game: its set-up, then the lobby's frames.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void dispatch_net_frontend_reentry(Task *t) {
@@ -739,6 +760,7 @@ void dispatch_net_frontend_reentry(Task *t) {
 
 /* Sets up coming back to the lobby after a game: loads the fonts and the lobby archive, leaves the game's session,
    closes its connection, then starts the lobby.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void init_net_frontend_reentry(Task *t) {
@@ -777,6 +799,7 @@ void init_net_frontend_reentry(Task *t) {
 
 /* Loads the eight pictures of the network screens from one packed file: six into first and two into second, reusing any
    already loaded.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void load_net_pictures(s32 *first, s32 *second) {
@@ -825,6 +848,7 @@ void load_net_pictures(s32 *first, s32 *second) {
 
 /* clr_set_work: clr stands for clear.
    Releases the network screens' pictures.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void clr_set_work(void) {
@@ -836,6 +860,7 @@ void clr_set_work(void) {
 #ifdef VERSION_F2
 /* Starts the game from the lobby: copies the room's scenario and settings into gBootInfo, the record the game is
    started from, releases the lobby's pictures and switches to the game.
+   Name: worked out from what it does.
 
    How the games differ: File 2's record is longer, and it applies the option flags itself.
 
@@ -861,6 +886,7 @@ void start_game_from_lobby(void) {
 #else
 /* Starts the game from the lobby: copies the room's scenario and settings into gBootInfo, the record the game is
    started from, releases the lobby's pictures and switches to the game.
+   Name: worked out from what it does.
 
    How the games differ: File 2's record is longer, and it applies the option flags itself.
 
@@ -892,6 +918,7 @@ void start_game_from_lobby(void) {
 #endif
 
 /* Starts the small movie behind the menus, unless it is on already.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void start_frontend_movie(void) {
@@ -903,6 +930,7 @@ void start_frontend_movie(void) {
 }
 
 /* Starts the small movie behind the menus again, with its frame count from 1.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void restart_frontend_movie(void) {
@@ -912,6 +940,7 @@ void restart_frontend_movie(void) {
 }
 
 /* Stops the small movie behind the menus, if it is on.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void stop_frontend_movie(void) {
@@ -924,6 +953,7 @@ void stop_frontend_movie(void) {
 
 /* Stops the small movie but leaves it marked as on, so run_front_end_frame starts it again; with none on, it clears its
    frame count.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void pause_frontend_movie(void) {

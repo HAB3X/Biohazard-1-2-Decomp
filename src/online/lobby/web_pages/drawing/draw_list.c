@@ -15,6 +15,7 @@ extern void (*gDrawCallbacks[])(void);
 
 /* TransReset: empties the list of things the lobby's web page viewer draws each frame (room for 128 drawing
    functions).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void TransReset(void) {
@@ -29,6 +30,7 @@ void TransReset(void) {
 
 /* TransSet: adds a drawing function to that list, unless it is already on it or the list is full (128). In: fn, the
    function.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void TransSet(void (*fn)(void)) {

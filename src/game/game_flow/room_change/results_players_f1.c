@@ -1,7 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 1 ONLY | game > game flow > room change > results_players_f1.c */
-/* File 1's results screen after an online game: the page of the players, and the function that runs all its pages. The
-   other pages are in results_f1.c. */
+/* File 1's results screen after an online game: the page of the players, and the function that runs all its pages.
+   The other pages are in results_f1.c.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -19,10 +21,16 @@
 #include "enums/scenario.h"
 #include "world_state.h"
 
-/* Runs an online game's results screen, a step a call: 0 sets the work up (time, events, players) and starts the music;
-   1 runs the pages (players, stats, events) by the pad, marks players for the address book, and closes after ten
-   minutes without a button; 3 and 4 fade out and release the pictures. Returns 1 when it is over.
-   File 1 only. */
+/* Runs an online game's results screen, a step a call: 0 sets the work up (time, events, players) and starts the
+   music; 1 runs the pages (players, stats, events) by the pad, marks players for the address book, and closes after
+   ten minutes without a button; 3 and 4 fade out and release the pictures. Returns 1 when it is over.
+   GamePhase_ShowResultsOnline (phase 13, step 2) calls it once a frame until it returns 1.
+   Times are frames at 30 a second: the time played is split into hours (108,000 frames), minutes (1,800) and seconds
+   (30); ten minutes is 18,000 frames. Buttons: 0x20 (the action button) closes or marks a player, 0x200 turns the
+   page, up and down (1 and 2) move the cursor.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 ResultScreen_RunOnline(void) {
     s32 i;
     s32 n;
@@ -33,6 +41,8 @@ s32 ResultScreen_RunOnline(void) {
     gResultWork->pressed = gMenuPad.pressed;
     gResultWork->repeat = gMenuPadRepeat[0];
     switch (gResultWork->step) {
+    /* Set up: the page row for this scenario, the time played, the events found (a bit each in gScoreRecords.events)
+       and the other players' names; then start the results music (track 59 for Decisions, Decisions, else 58). */
     case 0:
         for (i = 0; i < 5; i++) {
             if (gOptions.scenario == gResultPageScenarios[i]) {
@@ -100,6 +110,8 @@ s32 ResultScreen_RunOnline(void) {
         gResultWork->holdFrames = 30;
         gResultWork->idleFrames = 0;
         break;
+    /* The pages run: the action button closes the screen (after a 1-second hold) or marks and unmarks the player
+       under the cursor for the address book; ten minutes without a button also closes it. */
     case 1:
         if (gResultWork->holdFrames > 0) {
             gResultWork->holdFrames--;
@@ -202,6 +214,7 @@ s32 ResultScreen_RunOnline(void) {
         break;
     case 2:
         break;
+    /* Close: let the music fade for 20 frames, then wait 10 more, free the pictures and say it is over. */
     case 3:
         if (--gResultWork->fadeFrames == 0) {
             gResultWork->fadeFrames = 10;
@@ -221,9 +234,13 @@ s32 ResultScreen_RunOnline(void) {
 }
 
 /* Draws the first page of an online game's results: our name, the share of events found, the time with its rank, the
-   facts and the points, with a mark on a new record; then how many more players the address book holds, and the other
-   players: who they played, their ids and handles, and whether they are marked for the address book or in it already.
-   File 1 only. */
+   facts and the points, with a mark on a new record; then how many more players the address book holds, and the
+   other players: who they played, their ids and handles, and whether they are marked for the address book or in it
+   already. ResultScreen_RunOnline calls it once a frame while the players page shows and D_008B90A3 is 0. Text sizes
+   are 16 to 24 pixels.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void ResultScreen_DrawPlayersPage(void) {
     s32 i;
     TextPos *at;
@@ -240,6 +257,7 @@ void ResultScreen_DrawPlayersPage(void) {
     s32 k;
 
     rank = gPlayersPageRanks;
+    /* The page's frame, rows and boxes, the cursor, and the record marks. */
     ResultScreen_DrawFrame();
     ScreenSprites_Draw(gPlayersPageRows, 5, 0xFF2006C0, 0);
     ScreenSprites_Draw(gPlayersPageBoxes, 17, -1, 0);
@@ -274,6 +292,8 @@ void ResultScreen_DrawPlayersPage(void) {
     set_font_square_size(20);
     set_active_font_palette_index(0);
     set_active_font_packed_rgba(gResultHeadingColor[0]);
+    /* The headings, then our five values: who we played, events found, the time with its rank, facts found and
+       points. */
     head = get_results_heading_group(0);
     at = gPlayersPageTextPos;
     set_active_font_cursor_xy(at[0].x, at[0].y);
@@ -349,6 +369,7 @@ void ResultScreen_DrawPlayersPage(void) {
     set_font_square_size(18);
     x = gPlayersListRoomX;
     y = gPlayersListRoomY;
+    /* How much room the address book has left. */
     n = gResultWork->freeEntries - gResultWork->entryCount;
     text = buf;
     if (n <= 0) {
@@ -358,6 +379,8 @@ void ResultScreen_DrawPlayersPage(void) {
     }
     set_active_font_cursor_xy(x, y);
     draw_text_at_cursor(text);
+    /* The other three players (or "nobody"): who they played, handle, id, shown or not, marked, and whether the
+       address book has them. */
     at = gPlayersListTextPos;
     set_active_font_packed_rgba(gResultTextColor[0]);
     for (i = 0; i < 3; i++) {
@@ -446,9 +469,12 @@ void ResultScreen_DrawPlayersPage(void) {
     flSetRenderState(0x6C, 1);
 }
 
-/* Draws the first page of an online game's results as ResultScreen_DrawPlayersPage does, with a row more for the mode
-   and the difficulty.
-   File 1 only. */
+/* Draws the first page of an online game's results as ResultScreen_DrawPlayersPage does, with a row more for the
+   mode and the difficulty. ResultScreen_RunOnline calls it once a frame while the players page shows and D_008B90A3
+   is not 0.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void ResultScreen_DrawPlayersDifficulty(void) {
     s32 i;
     TextPos *at;

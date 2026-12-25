@@ -18,6 +18,7 @@
    requests waiting (20). Each list has a fixed number of blank entries ("nodes"). This wipes them and chains each
    list's entries one to the next, so they can be handed out. Each of the three page entries also gets its own block
    of memory for a page. Last, it forgets the current page, the base address for links, and any form answers.
+   Name: worked out from what it does.
 
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */

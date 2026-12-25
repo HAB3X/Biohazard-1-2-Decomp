@@ -14,6 +14,7 @@
    data to add is, and `n` is how many bytes of it. Nothing comes out.
    The function only passes the three on to CngNet_MSG_Write, which does the work. Capcom's code has many such
    pass-on functions (the name is theirs); nothing shows why this one exists.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00327810

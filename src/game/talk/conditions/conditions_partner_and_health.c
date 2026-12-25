@@ -1,6 +1,10 @@
 /* BOTH GAMES | game > talk > conditions > conditions_partner_and_health.c */
-/* GAME.BIN: telling the others (online the other players, offline the partners' code) about a
-   character's state: one message kind per call, not the same kind twice in a row. */
+/* GAME.BIN: more talk conditions (timers, items, rooms, health, state, distances, talk commands) and TalkCond_Check,
+   File 1's switch that runs the condition a line names. Each condition answers 1 (the line may be said) or 0. A
+   condition holds c->not (an operator, or 1 to turn the answer round), c->arg and c->val; conditions.c lists the
+   operators.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "enemy.h"
@@ -47,8 +51,11 @@ s16 condition_health_and_held_bit_equals(u8 *c, DrawObjFull *p);
 s16 TalkCond_CompareTalkGap(u8 *c, DrawObjFull *p);
 s16 condition_compare_unbounded_byte_bank(u8 *c, DrawObjFull *p);
 
-/* Kind 0xE: a random 0-9 against val (op c->not: ==, !=, <, >, <=, >=).
-   Both games. */
+/* Talk condition 0x0E: rolls a random number from 0 to 9 and compares it with c->val, by operator c->not (0 equal, 1
+   different, 2 less, 3 more, 4 at most, 5 at least); lets a line be said only some of the time.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 TalkCond_Random(TalkCond *c, DrawObjFull *p) {
     u8 r = (random_number(1) & 0xFFFF) % 10;
 
@@ -70,8 +77,13 @@ s32 TalkCond_Random(TalkCond *c, DrawObjFull *p) {
     }
 }
 
-/* Kind 0x16: the state (0xBA0) of the one p talks to (0xDC2: a player, or an NPC by id).
-   File 1 only. */
+/* Talk condition 0x16: tests the state of the one character p talks to (a player, or a non-player character found by
+   Npc_FindByModel) by the status bits (person_fields.h: 1 bleeding, 2 poisoned, 0x10 dying, 0x20 dead): c->val 0 is
+   none of 0x33, 1 is bit 1, 2 bit 2, 4 bit 0x10, 5 bit 0x20 (3 never). c->not 1 turns the answer round. 0 when p
+   talks to no one.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 TalkCond_PartnerAction(TalkCond *c, DrawObjFull *p) {
     DrawObjFull *q;
     s32 f;
@@ -126,8 +138,11 @@ s32 TalkCond_PartnerAction(TalkCond *c, DrawObjFull *p) {
     return 0;
 }
 
-/* Kind 0x13: p's health against val (op c->not: ==, !=, <, >, <=, >=).
-   File 1 only. */
+/* Talk condition 0x13: compares character p's health points (hp) with c->val, by operator c->not (0 equal, 1
+   different, 2 less, 3 more, 4 at most, 5 at least).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 TalkCond_Health(TalkCond *c, DrawObjFull *p) {
     switch (c->not) {
     case 0:
@@ -147,8 +162,11 @@ s32 TalkCond_Health(TalkCond *c, DrawObjFull *p) {
     }
 }
 
-/* Kind 0: timer arg is running (or not, as val says).
-   Both games. */
+/* Talk condition 0x00: answers whether game timer c->arg is running (1) or not (0) is c->val (c->not 0) or is not
+   (c->not 1).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 TalkCond_TimerRunning(TalkCond *c, DrawObjFull *p) {
     s32 t = c->arg;
     s32 on = 0;
@@ -167,8 +185,12 @@ s32 TalkCond_TimerRunning(TalkCond *c, DrawObjFull *p) {
     return 0;
 }
 
-/* Kind 1: timer arg (in seconds) against val, while it runs.
-   Both games. */
+/* Talk condition 0x01: while game timer c->arg runs, compares its time in whole seconds (its frames divided by 30 at
+   30 a second, or by 60 in the 60-a-second branch) with c->val, by operator c->not (0 equal, 1 different, 2 less, 3
+   more, 4 at most, 5 at least); 0 when the timer is stopped.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 TalkCond_TimerValue(TalkCond *c, DrawObjFull *p) {
     s32 fps = gOptionsHalfRate[0] != 0 ? 0x1E : 0x3C;
     s32 t = c->arg;
@@ -196,8 +218,12 @@ s32 TalkCond_TimerValue(TalkCond *c, DrawObjFull *p) {
     return 0;
 }
 
-/* Kind 0x17: p's 0xD28 in seconds against val (op c->not: ==, !=, <, >, <=, >=).
-   File 1 only. */
+/* Talk condition 0x17: compares the character's counter at 0xD28 (unkD28), divided by 60, with c->val, by operator
+   c->not (0 equal, 1 different, 2 less, 3 more, 4 at most, 5 at least). How fast the counter runs is not checked
+   yet.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 condition_compare_actor_unsigned_d28(TalkCond *c, DrawObjFull *p) {
     u32 t = (u32)p->unkD28 / 60;
 
@@ -219,8 +245,12 @@ s32 condition_compare_actor_unsigned_d28(TalkCond *c, DrawObjFull *p) {
     }
 }
 
-/* Kind 0x18: p's 0xD2C in seconds against val (op c->not: ==, !=, <, >, <=, >=).
-   File 1 only. */
+/* Talk condition 0x18: compares the character's counter at 0xD2C (unkD2C), divided by 60, with c->val, by operator
+   c->not (0 equal, 1 different, 2 less, 3 more, 4 at most, 5 at least). How fast the counter runs is not checked
+   yet.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 condition_compare_actor_unsigned_d2c(TalkCond *c, DrawObjFull *p) {
     u32 t = (u32)p->unkD2C / 60;
 
@@ -242,8 +272,12 @@ s32 condition_compare_actor_unsigned_d2c(TalkCond *c, DrawObjFull *p) {
     }
 }
 
-/* Kind 0xB: p talks to an NPC (unkDC2 its model + 1) whose model is val (or not).
-   File 1 only. */
+/* Talk condition 0x0C: answers 1 when the non-player character p talks to has model c->val (c->not 0) or not (c->not
+   1); 0 while p talks to a player or no one. condition_find_nonnegative_linked_target (0x0D) is the same code. @bug:
+   an inactive character in the list is never stepped over, so the search never ends if it meets one.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 TalkCond_TalksToNpc(TalkCond *c, DrawObjFull *p) {
     DrawObjFull *q;
     s16 m;
@@ -277,8 +311,11 @@ s32 TalkCond_TalksToNpc(TalkCond *c, DrawObjFull *p) {
     return 0;
 }
 
-/* Kind 0xA: p talks to the player numbered val (or not).
-   File 1 only. */
+/* Talk condition 0x0A: answers 1 when the player character p talks to is c->val (c->not 0) or is not (c->not 1); 0
+   while p talks to a non-player character or no one. condition_compare_nonnegative_fixed (0x0B) is the same code.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 TalkCond_TalksToPlayer(TalkCond *c, DrawObjFull *p) {
     if (p->listenerPlayer >= 0) {
         return 0;
@@ -295,8 +332,11 @@ s32 TalkCond_TalksToPlayer(TalkCond *c, DrawObjFull *p) {
     return 0;
 }
 
-/* Kind 0x1A: the motion kind (motionKind) of the one p talks to is val.
-   File 1 only. */
+/* Talk condition 0x1A: answers 1 when the motion kind (motionKind) of the one p talks to (a player, or a non-player
+   character found by Npc_FindByModel) is c->val; 0 when p talks to no one.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 TalkCond_ListenerMotionKind(TalkCond *c, DrawObjFull *p) {
     DrawObjFull *q;
 
@@ -317,8 +357,12 @@ s32 TalkCond_ListenerMotionKind(TalkCond *c, DrawObjFull *p) {
     return 0;
 }
 
-/* Kind 0x14: the health of the one p talks to (read as a player's even for an NPC) against val.
-   File 1 only. */
+/* Talk condition 0x14: compares the health points of the one p talks to with c->val, by operator c->not (0 equal, 1
+   different, 2 less, 3 more, 4 at most, 5 at least). It reads the player in that number's place even when the
+   listener is a non-player character (only checking that the character exists).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 TalkCond_PartnerHealth(TalkCond *c, DrawObjFull *p) {
     s16 *who;
     DrawObjFull *q;
@@ -350,8 +394,11 @@ s32 TalkCond_PartnerHealth(TalkCond *c, DrawObjFull *p) {
 }
 u8 Char_FindItemSlot(DrawObjFull *o, u16 id);
 
-/* Kind 2: p has item arg (or not, val 0).
-   Both games. */
+/* Talk condition 0x02: answers 1 when character p carries item c->arg (Char_FindItemSlot) and c->val is not 0, or
+   carries none and c->val is 0.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 TalkCond_HasItem(TalkCond *c, DrawObjFull *p) {
     if (Char_FindItemSlot(p, c->arg)) {
         return c->val != 0;
@@ -359,8 +406,10 @@ s32 TalkCond_HasItem(TalkCond *c, DrawObjFull *p) {
     return !(c->val != 0);
 }
 
-/* Kind 0x10: p's room is val (or not).
-   Both games. */
+/* Talk condition 0x10: answers 1 when character p's room number is c->val (c->not 0) or is not (c->not 1).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 TalkCond_InRoom(TalkCond *c, DrawObjFull *p) {
     if (c->not== 0) {
         return c->val == p->room;
@@ -371,8 +420,13 @@ s32 TalkCond_InRoom(TalkCond *c, DrawObjFull *p) {
     return 0;
 }
 
-/* Kind 0x15: p's state (0xBA0): 0 fine (none of 0xB3), 1, 2, 4 0x10, 5 0x20, 6 0x80 (or not).
-   Both games. */
+/* Talk condition 0x15: tests character p's own state by its status bits: c->val 0 is none of the listed bits, 1 is
+   bleeding (1), 2 poisoned (2), 4, 5 and 6 one more bit each (3 never). c->not 1 turns the answer round.
+   Name: worked out from what it does.
+   How the games differ: File 1 tests bits 0xB3 (none), 0x10, 0x20 and 0x80 for 0, 4, 5 and 6; File 2 tests 0x6B, 8,
+   0x40 and 0x20.
+   Games: Both games.
+   Versions: Japanese. */
 s32 TalkCond_Action(TalkCond *c, DrawObjFull *p) {
     if (c->not== 0) {
         switch (c->val) {
@@ -417,9 +471,12 @@ s32 TalkCond_Action(TalkCond *c, DrawObjFull *p) {
 }
 
 #ifdef VERSION_F2
-/* Kind 0x16: the state (0xBA0) of the one p talks to (0xDC2: a player, or an NPC by id).
-   File 2 keeps its own status bits and has a seventh state (bit 0x20).
-   File 2 only. */
+/* File 2's talk condition 0x16: TalkCond_PartnerAction with File 2's status bits (0x6B for none, 8 for 4, 0x40 for
+   5) and a seventh state, 6 (bit 0x20). The VER() and #ifdef tests inside are left from the shared form; in this
+   File 2 copy they always pick File 2's numbers.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 TalkCond_PartnerActionF2(TalkCond *c, DrawObjFull *p) {
     DrawObjFull *q;
     s32 f;
@@ -483,8 +540,11 @@ s32 TalkCond_PartnerActionF2(TalkCond *c, DrawObjFull *p) {
 }
 #endif
 
-/* Kind 0x30: the character of the other player p's 0x80 talk command names is val (or not).
-   File 1 only. */
+/* Talk condition 0x30: for a talk command aimed at another player (command bit 0x80), answers 1 when that player's
+   character is c->val (c->not 0) or is not (any other c->not); 0 for no command or another kind.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s16 TalkCond_CommandTarget(TalkCond *c, DrawObjFull *p) {
     s32 k = p->talkCmd;
 
@@ -500,9 +560,11 @@ s16 TalkCond_CommandTarget(TalkCond *c, DrawObjFull *p) {
     return p->others[(s8)k & 0x7F] != c->val;
 }
 
-/* Kind 0x2C: whether another character in p's room is within (op c->not) arg across the floor;
-   val 0 asks for none.
-   Both games. */
+/* Talk condition 0x2C: answers 1 when another shown player in p's room is within c->arg game units across the floor
+   (operators 0, 2 and 4) or farther (1, 3 and 5); c->val 0 turns the answer round.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 TalkCond_CharacterNear(TalkCond *c, DrawObjFull *p) {
     f32 r = c->arg;
     DrawObjFull *q;
@@ -566,9 +628,13 @@ s32 TalkCond_CharacterNear(TalkCond *c, DrawObjFull *p) {
 #define ACTOR_SKIPPED(q) ((q)->actionFlags & 1)
 #endif
 
-/* Kind 0x11: whether a (shown, test_actor_c94_bit8_clear) thing is within (op c->not) 800 of p across the
-   floor, as val says.
-   Both games. */
+/* Talk condition 0x11: answers 1 when whether a shown enemy (gEnemyList; skipped ones and those that fail
+   test_actor_c94_bit8_clear do not count) is within 800 game units of p across the floor (operators 0, 2 and 4) or
+   farther (1, 3 and 5) equals c->val (1 yes, 0 no).
+   Name: worked out from what it does.
+   How the games differ: the "skipped" bit is actionFlags bit 1 in File 1 and enemy flag bit 1 (0xCB0) in File 2.
+   Games: Both games.
+   Versions: Japanese. */
 s32 TalkCond_ActorWithin800(TalkCond *c, DrawObjFull *p) {
     DrawObjFull *q = gEnemyList;
     s32 f;
@@ -618,9 +684,11 @@ s32 TalkCond_ActorWithin800(TalkCond *c, DrawObjFull *p) {
     return c->val == f;
 }
 
-/* Kind 0x12: whether a (shown, test_actor_c94_bit8_clear) thing is within (op c->not) arg of p across the
-   floor, as val says.
-   Both games. */
+/* Talk condition 0x12: TalkCond_ActorWithin800 with the distance c->arg (game units) in place of 800.
+   Name: worked out from what it does.
+   How the games differ: the "skipped" bit is actionFlags bit 1 in File 1 and enemy flag bit 1 (0xCB0) in File 2.
+   Games: Both games.
+   Versions: Japanese. */
 s32 TalkCond_ActorWithin(TalkCond *c, DrawObjFull *p) {
     DrawObjFull *q = gEnemyList;
     f32 r = c->arg;
@@ -671,8 +739,11 @@ s32 TalkCond_ActorWithin(TalkCond *c, DrawObjFull *p) {
     return c->val == f;
 }
 
-/* Kind 0x2E: p's talk command (0xDA9) is val (or not); none, or 0x80 ones, never.
-   Both games. */
+/* Talk condition 0x2E: answers 1 when the talk command the player gave (talkCmd) is c->val (c->not 0) or is not (any
+   other c->not); 0 for no command or one aimed at another player (bit 0x80).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s16 TalkCond_TalkCommand(TalkCond *c, DrawObjFull *p) {
     s32 k = p->talkCmd;
 
@@ -688,9 +759,13 @@ s16 TalkCond_TalkCommand(TalkCond *c, DrawObjFull *p) {
     return (s8)k != c->val;
 }
 
-/* A talk (or event) condition (8 bytes: its kind first) for p: each kind's check; 0xFF is
-   always true.
-   File 1 only. */
+/* Checks one talk condition (8 bytes, its number first) for character p and answers 1 (allowed) or 0: runs the
+   function for its number (0x00 to 0x30, listed in the switch; 0xFF is always allowed, unknown numbers never).
+   Talk_CheckEntry calls it for each of a line's four conditions whenever a character asks to talk. File 2's copy is
+   still in assembly (at 0x005CAB40).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s16 TalkCond_Check(u8 *c, DrawObjFull *p) {
     s16 r;
 

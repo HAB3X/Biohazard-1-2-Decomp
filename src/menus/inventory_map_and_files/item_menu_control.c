@@ -51,6 +51,7 @@ enum {
     place_inventory_cursor((menu)->boxRow, &(menu)->boxRow, gUiScreen->sel, 0, 0)
 
 /* Ends the picking of an item on the item screen.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 static void end_item_selection(void) {
@@ -59,6 +60,7 @@ static void end_item_selection(void) {
 
 /* Finds the first empty slot of one group of a character's extra items (their bag). Groups 0 to 2 have three slots each
    (from 1, 10 and 19); group 3 is the single slot 28. Out: the slot, or -1 when the group is full.
+   Name: worked out from what it does.
 
    match: the group number arrives in the second parameter, which then walks the slots, as in the original; the
    original's default path would read the number as an address.
@@ -103,6 +105,7 @@ static s32 find_free_extra_item_slot(DrawObjFull *o, u8 *group) {
      Step map (gUiScreen->step): START opens the list; ACTION moves over it and runs the chosen action; COMBINE, SWAP,
      STORE and MOVE pick the other item; HAND_OVER and USE wait for the action to end; MESSAGE waits for cancel; CONFIRM
      asks a question; AGAIN goes back to the list.
+   Name: worked out from what it does.
 
    match: the gotos join the ends of the steps where the game joins them.
 
@@ -622,6 +625,7 @@ enum {
     start_item_selection()
 
 /* Keeps the item screen on the player picked, unless the character shown is still one of its four listed players.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 static void reset_selected_player_if_unlisted(void) {
@@ -645,6 +649,7 @@ static void reset_selected_player_if_unlisted(void) {
 
 /* Says whether an item is a wide one, drawn across two cells side by side: the top bit (0x80) of a cell's first byte
    (present). Out: not 0 for a wide item, 0 for an ordinary one.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 static inline s32 takes_two_cells(u8 present) {
@@ -656,6 +661,7 @@ static inline s32 takes_two_cells(u8 present) {
      Step map (gMenu.part, then gMenu.partStep): START picks where the cursor starts; ITEMS: CURSOR moves over the
      carried items, ITEM has the box open, ROWS has an item picked up; BAG: CURSOR moves over the bag, ITEM has the box
      open, ROWS moves over the bag's cells, ROW_ITEM has a cell's box open.
+   Name: worked out from what it does.
 
    match: the count goes up before the cell is found, and most ends of a step leave the function at once.
 

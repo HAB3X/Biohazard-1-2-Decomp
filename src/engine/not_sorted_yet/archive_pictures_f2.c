@@ -36,6 +36,7 @@ typedef struct F2BundleEntry {
    scenario's file it takes the fourth piece (what it holds is not known yet), placed after the first one, starting
    at a place whose number divides by 64 (the memory system needs that); D_00313868 keeps where. In: where, the
    memory. Out: the two pieces' sizes added together. A file that cannot be read adds nothing.
+   Name: worked out from what it does.
 
    match: the place is taken as a number and copied into dst after the total and the work memory are set, as the
    original's order and registers show.

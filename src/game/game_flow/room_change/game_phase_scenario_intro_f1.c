@@ -1,6 +1,8 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 ONLY | game > game flow > room change > game_phase_scenario_intro_f1.c */
-/* File 1's phase 14: how a scenario begins, and its opening music. */
+/* File 1's phase 14: how a scenario begins, and its opening music.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "enums/character.h"
@@ -28,10 +30,22 @@ s32 Movie_GetState(void);
 void ScenarioIntro_StartMusic(s16 a);
 void Room_SendMemberNotice(s32 a);
 
-/* Phase 14, how a scenario begins: sets the scenario up, plays Outbreak's opening movie unless session mode 1 is on
-   (a button press skips it), runs the room's start script and the opening messages with their music, then fades and
-   goes to phase 1.
-   File 1 only. */
+/* Phase 14, how a scenario begins in File 1: the player sees Outbreak's opening movie (offline only; button 0x8000
+   skips it), then the scenario's opening scenes with their music, then the first room fades in (phase 1). Runs once
+   a frame from GameTask_RunPhase.
+   Step map (the step lives in gGame.step; times are frames at 30 a second):
+   0 set the scenario up and load its data;
+   1 online, or any scenario but Outbreak, skips to 6; else start the movie's sound;
+   2-3 start the opening movie when the sound stream is ready;
+   4 when it ends wait 40 frames (1.3 seconds), or 90 (3 seconds) after a skip;
+   5 count that wait down;
+   6 run the room's start script; play its queued opening scenes with music (7), or show them all at once and go to 9;
+   7 start the first scene and its movies when the music stream is ready;
+   8 play the scene until its movie ends or it is skipped (online: when every player has pressed skip);
+   9 fade out for 5 or 10 frames, put the players in their rooms and go to phase 1.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GamePhase_ScenarioIntro(void) {
     GameState *g = &gGame;
     u32 i;
@@ -131,6 +145,7 @@ void GamePhase_ScenarioIntro(void) {
             g->step++;
         }
         break;
+    /* Play the opening scene; skip button 0x8000 ends it (online it asks the others first). */
     case 8:
         if (Movie_IsRunning() == 0) {
             g->step++;
@@ -184,8 +199,11 @@ void GamePhase_ScenarioIntro(void) {
 }
 
 
-/* Whether Mark is one of the players (online it reads the roster of four).
-   File 1 only. */
+/* Says whether Mark is one of the characters in this game: 1 yes, 0 no (online it reads the four players' roster).
+   ScenarioIntro_StartMusic uses it to pick Outbreak's opening tune.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 IsMarkInGame(void) {
     s32 i;
 
@@ -205,10 +223,12 @@ s32 IsMarkInGame(void) {
     return 0;
 }
 
-/* Starts an opening tune on stream channel 1: Outbreak has one set of tunes by our character when Mark is not
-   playing and another when he is; The Hive, Below Freezing Point and Decisions, Decisions have one each; Hellfire
-   none.
-   File 1 only. */
+/* Starts the opening tune of the scenario's first scene on stream channel 1 (GamePhase_ScenarioIntro step 6):
+   Outbreak picks by our character from one list when Mark is not in the game and another when he is; The Hive, Below
+   Freezing Point and Decisions, Decisions have one tune each; Hellfire none. The argument is not read.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void ScenarioIntro_StartMusic(s16 a) {
     switch (gOptions.scenario) {
     case SCENARIO_OUTBREAK:

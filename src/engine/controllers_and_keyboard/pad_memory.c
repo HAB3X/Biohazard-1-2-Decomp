@@ -6,6 +6,7 @@
 
 /* flpad_ram_clear: fills a block of memory with zeros, for the controller code. In: dst, where the block starts;
    size, how many bytes. It clears four bytes at a time, then the one to three bytes left over.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0018E430

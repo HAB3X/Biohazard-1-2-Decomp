@@ -35,6 +35,7 @@ void mc_act_return(McJob *mc);
 
 /* mc_sync: memory card step, sync.
    0 when the last memory card command has finished, -1 while it runs.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 s32 mc_sync(McJob *mc) {
@@ -44,6 +45,7 @@ s32 mc_sync(McJob *mc) {
 /* mc_check_card: memory card step, check card.
    Is there a card in the port? Returns -1 while checking, else the card state: 0 none, 1 there, 2 just put in,
    3 not formatted (then it counts the card as empty, 8000 clusters).
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese. */
 s32 mc_check_card(McJob *mc) {
@@ -124,6 +126,7 @@ s32 mc_check_card(McJob *mc) {
 
 /* mc_check_file: memory card step, check file.
    Looks for the save's file: 0 found, 1 not there, 3 no save directory, 2 error.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese. */
 s32 mc_check_file(McJob *mc) {
@@ -167,6 +170,7 @@ s32 mc_check_file(McJob *mc) {
 
 /* mc_read_file: memory card step, read file.
    Reads the save's file into mc->buf: 0 done, 1 error.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 s32 mc_read_file(McJob *mc) {
@@ -195,6 +199,7 @@ s32 mc_read_file(McJob *mc) {
 /* mc_mkdir: memory card step, mkdir.
    Makes the save directory (an existing one is fine), then sets its attributes when the save's layout asks for it
    (McJob.setAttributes).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 s32 mc_mkdir(McJob *mc) {
@@ -248,6 +253,7 @@ s32 mc_mkdir(McJob *mc) {
 
 /* mc_create_file: memory card step, create file.
    Creates the file mc->path: 0 done, 1 failed, -1 while busy.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 s32 mc_create_file(McJob *mc) {
@@ -275,6 +281,7 @@ s32 mc_create_file(McJob *mc) {
 
 /* mc_write_file: mc_ stands for memory card step.
    Writes mc->size bytes from mc->buf into the file mc->path. Returns 0 when done, 1 when it failed, -1 while busy.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 s32 mc_write_file(McJob *mc) {
@@ -302,6 +309,7 @@ s32 mc_write_file(McJob *mc) {
 
 /* mc_delete_file: mc_ stands for memory card step.
    Deletes the file mc->path. Returns 0 when done, 1 when it failed, -1 while busy.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 mc_delete_file(McJob *mc) {
@@ -329,6 +337,7 @@ s32 mc_delete_file(McJob *mc) {
 
 /* mc_format: memory card step, format.
    Formats the card: 0 done, 1 failed, -1 while busy. The other one-command jobs below answer the same way.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 s32 mc_format(McJob *mc) {
@@ -356,6 +365,7 @@ s32 mc_format(McJob *mc) {
 
 /* mc_unformat: mc_ stands for memory card step.
    Unformats the card (wipes it back to blank). Returns 0 when done, 1 when it failed, -1 while busy.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 s32 mc_unformat(McJob *mc) {
@@ -383,6 +393,7 @@ s32 mc_unformat(McJob *mc) {
 
 /* Deletes the save's folder: first its files one at a time (when deleteFiles is set), then the folder itself. Returns 0
    when done, 1 when it failed, -1 while busy.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese. */
 s32 mc_delete_dir(McJob *mc) {
@@ -449,6 +460,7 @@ s32 mc_delete_dir(McJob *mc) {
 
 /* Lists the folder mc->path into mc->buf (up to 256 entries; the count goes in mc->count). Returns 0 when done, 1 when
    it failed, -1 while busy.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 s32 mc_get_dir(McJob *mc) {
@@ -478,6 +490,7 @@ s32 mc_get_dir(McJob *mc) {
 #ifdef VERSION_F2
 /* McActInit: memory card job, set up.
    File 2 also keeps the layout's fifth file's name (the directory it works in).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 2 only.
    Versions: Japanese. */
 void McActInit(s32 layout) {
@@ -491,6 +504,7 @@ void McActInit(s32 layout) {
 #else
 /* McActInit: memory card job, set up.
    Prepares the memory card work for the given save layout, with no job running.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 1 only.
    Versions: Japanese. */
 void McActInit(s32 layout) {
@@ -503,6 +517,7 @@ void McActInit(s32 layout) {
 
 /* McActMain: memory card job, main.
    Runs one step of the current memory card job.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 void McActMain(void) {
@@ -513,6 +528,7 @@ void McActMain(void) {
 
 /* McActStopSet: memory card job, stop set.
    Ends the current memory card job (the result is not used).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1-SYM 0x0027FEA0
@@ -522,6 +538,7 @@ void McActStopSet(s32 result) {
 }
 
 /* Job 0: no job. Does nothing.
+   Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese. */
 // src: MH1-SYM 0x0027FEC0
@@ -529,6 +546,7 @@ void mc_act_stop(McJob *mc) {
 }
 
 /* Ends the memory card job once its result is set (a result of -1: still running).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0027FED0
@@ -540,6 +558,7 @@ void mc_act_return(McJob *mc) {
 
 /* McActCheckSet: memory card job, check set.
    Starts job 1 (check the card in port 0).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 void McActCheckSet(void) {
@@ -552,6 +571,7 @@ void McActCheckSet(void) {
 
 /* Job 1: checks the card in each port in turn, one port per finished check, so the game always knows whether a card is
    there. It never ends.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x003DF6E0
@@ -566,6 +586,7 @@ void mc_act_check(McJob *mc) {
 
 /* McActLoadSet: memory card job, load set.
    Starts job 2: load the save from the card in port into buf.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 1 only.
    Versions: Japanese. */
 void McActLoadSet(s32 port, s32 buf) {
@@ -583,6 +604,7 @@ void McActLoadSet(s32 port, s32 buf) {
 
 /* Job 2: loads the save. Checks the card, checks the save file is there with the right size, and reads it. The result:
    0 loaded; MC_NO_CARD, MC_UNFORMATTED, MC_NO_SAVE, MC_BAD_SAVE (wrong size) or MC_BROKEN.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 void mc_act_load(McJob *mc) {
@@ -648,6 +670,7 @@ void mc_act_load(McJob *mc) {
 #ifdef VERSION_F2
 /* McActSave0Set: memory card job, save 0 set.
    Starts job 3: check for the save and read it into buf.
+   Name: from Monster Hunter 1's symbols.
    Games: File 2 only.
    Versions: Japanese. */
 // src: MH1-SYM 0x00280180
@@ -668,6 +691,7 @@ void McActSave0Set(s32 port, s32 buf, s32 flags) {
 #else
 /* McActSave0Set: memory card job, save 0 set.
    Starts job 3: check for the save and read it into buf.
+   Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese. */
 // src: MH1-SYM 0x00280180
@@ -690,6 +714,7 @@ void McActSave0Set(s32 port, s32 buf, s32 flags) {
 /* Job 3 in File 2: reads the save when there is one (with flags 0 it only checks it is there); when there is none, it
    checks the card has room to make one. The result: 0 found (or read); MC_NO_SAVE none but room for it; MC_NO_ROOM;
    MC_NO_CARD, MC_UNFORMATTED, MC_BAD_SAVE or MC_BROKEN.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void mc_act_read_or_check_room(McJob *mc) {
@@ -792,6 +817,7 @@ void mc_act_read_or_check_room(McJob *mc) {
 /* Job 3 in File 1: reads the save when there is one (with flags 0 it only checks it is there); when there is none, it
    answers whether the card has room to make one. The result: 0 found (or read); MC_NO_SAVE none but room for it;
    MC_NO_ROOM; MC_NO_CARD, MC_UNFORMATTED, MC_BAD_SAVE or MC_BROKEN.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 1 only.
    Versions: Japanese. */
 void mc_act_save0(McJob *mc) {
@@ -878,6 +904,7 @@ void mc_act_save0(McJob *mc) {
    Starts job 4, which writes each used file of the save layout to the card (mc_act_save). In File 2, buf holds
    files 4 to 6 one after another.
    match: the loop and the last store go through a pointer, the first stores through the name.
+   Name: from Monster Hunter 1's symbols.
    Games: File 2 only.
    Versions: Japanese. */
 void McActSaveSet(s32 port, s32 buf) {
@@ -905,6 +932,7 @@ void McActSaveSet(s32 port, s32 buf) {
 /* McActSaveSet: memory card job, save set.
    Starts job 4, which writes each used file of the save layout to the card (mc_act_save). In File 1, file 0 is
    written from buf.
+   Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese. */
 void McActSaveSet(s32 port, s32 buf) {
@@ -929,6 +957,7 @@ void McActSaveSet(s32 port, s32 buf) {
 
    Steps: 0 check the card, 1 make the folder, 2 pick the next file, 3 check it, 4 delete it, 5 make it, 6 write it
    (then back to 2 for the next file).
+   Name: from Monster Hunter 1's symbols.
 
    Games: Both games.
    Versions: Japanese. */
@@ -1066,6 +1095,7 @@ void mc_act_save(McJob *mc) {
 
 /* McActFormatSet: memory card job, format set.
    Starts job 5: format the card in port.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 void McActFormatSet(s32 port) {
@@ -1078,6 +1108,7 @@ void McActFormatSet(s32 port) {
 }
 
 /* Job 5: formats the card. The result: 0 done, MC_BROKEN when it failed.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 void mc_act_format(McJob *mc) {
@@ -1097,6 +1128,7 @@ void mc_act_format(McJob *mc) {
 }
 
 /* Job 6: unformats the card. The result: 0 done, MC_BROKEN when it failed.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 void mc_act_unformat(McJob *mc) {
@@ -1116,6 +1148,7 @@ void mc_act_unformat(McJob *mc) {
 }
 
 /* Job 7: deletes a save: checks the card, finds the save's file and deletes its folder. Nothing in the game starts it.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x003E0370
@@ -1174,6 +1207,7 @@ void mc_act_delete(McJob *mc) {
 }
 
 /* Job 8: deletes the save's folder. The result: 0 done, MC_BROKEN when it failed.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 void mc_act_remove(McJob *mc) {
@@ -1194,6 +1228,7 @@ void mc_act_remove(McJob *mc) {
 
 /* McActListSet: memory card job, list set.
    Starts job 9: list the directory dir of the card in port into buf.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 void McActListSet(s32 port, char *dir, s32 buf) {
@@ -1208,6 +1243,7 @@ void McActListSet(s32 port, char *dir, s32 buf) {
 
 /* Job 9: lists a folder once the card is there. The result: how many entries it has; or MC_NO_CARD, MC_UNFORMATTED,
    MC_NO_SAVE (no such entry), MC_BAD_SAVE (no such folder) or MC_BROKEN.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 void mc_act_list(McJob *mc) {
@@ -1259,6 +1295,7 @@ void mc_act_list(McJob *mc) {
 
 /* McActResult: memory card job, result.
    Returns the result code of the current memory card job.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1-SYM 0x00280CF0
@@ -1267,6 +1304,7 @@ s32 McActResult(void) {
 }
 
 /* The state of the card in a port: 0 none, 1 ok, 2 just put in, 3 unformatted.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1-SYM 0x00280D00
@@ -1276,6 +1314,7 @@ s32 McActConChk(s32 port) {
 
 /* McActNewClr: memory card job, clear new.
    Forgets which ports had a card put in.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1-SYM 0x00280D20
@@ -1284,6 +1323,7 @@ void McActNewClr(void) {
 }
 
 /* Answers non-zero when a card was put into port since McActNewClr, else 0.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 1 only.
    Versions: Japanese. */
 // src: MH2 0x003E0720
@@ -1295,6 +1335,7 @@ s32 McActNewChk(s32 port) {
 /* Works out how much card room the save needs and keeps it in the layout. First, when pack is given (a packed file: a
    count, then a place and size for each file), it takes the files' places and sizes from it. Room: each file's size in
    1 KB clusters, one more for every two files, and two for the folder. Returns the total.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 compute_card_clusters_needed(s32 *pack) {
@@ -1352,6 +1393,7 @@ s32 compute_card_clusters_needed(s32 *pack) {
 
 /* Fills in the save's icon file (icon.sys: what the PS2's own card screen shows for the save): its title, the icon
    models' file names, and the icon's background and lights. Only when the layout uses file 4.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void fill_card_icon_sys(McJob *mc) {
@@ -1387,6 +1429,7 @@ void fill_card_icon_sys(McJob *mc) {
 }
 
 /* Deletes each port's sceMc2 socket and ends the library.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void close_card_sockets(void) {

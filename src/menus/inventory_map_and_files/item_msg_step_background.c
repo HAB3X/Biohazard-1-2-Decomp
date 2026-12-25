@@ -48,6 +48,7 @@ extern u8 D_00723F9E[];
    Because the hardware may still be reading last frame's list, there are two lists, used in turn ("sides").
    In: onlySpark, 1 to draw just the spark, anything else for the whole backdrop.
    Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

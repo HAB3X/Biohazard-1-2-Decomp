@@ -13,6 +13,7 @@
 /* CpInetTcpClose: closes one internet connection (CpInet: network layer). In: sock, where the connection's number is
    kept. The number is always set to -1 ("no connection") afterwards, so the connection cannot be used by mistake. Out:
    0, or a failure number from the network program (below 0). A number already below 0 is not open: nothing is closed.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x002358E0

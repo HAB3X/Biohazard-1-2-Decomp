@@ -24,6 +24,7 @@ extern MapState gMapScreen;
    down) is set the same way from the floor's left and top edges, so the floor's corner lines up. Nothing happens
    while no map is loaded. File 2 also copies one more value of the floor's record to the view (byte 0x43, unk43;
    what it does is not known yet).
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -73,6 +74,7 @@ void center_map_view_on_player(MapView *view) {
    The sum is the same as in center_map_view_on_player. It also sets the view's zoom from the floor's record. Out: 1
    when filled in; 0 when no map is loaded or the floor is not placed in the level. File 1's copy is in
    item_screen_icons_f1.c.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

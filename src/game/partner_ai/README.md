@@ -133,10 +133,10 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
-| `mark_partner_watching_other` | Flags the partner (unk1048 & 2) when its watched character isn't the enemy unk106E names |
-| `func_007E3A20` | Without a target (0x106E) and with find_nearest_kind7_zone at its place: half the time |
-| `ZoneAtHeight` | Whether height y is within zone z (200 under it at most) |
-| `find_nearest_kind7_zone` | The nearest on kind 7 zone of id 4 at pos's height (within 10000); pos moves to its centre |
+| `mark_partner_watching_other` | Every frame of a fight plan: sets aiFlags bit 2 when the most dangerous enemy (dangerEnemy) is no longer the one the partner watches, or there is none (0xFF) |
+| `func_007E3A20` | Whether the partner leaves the fight to go to a place (fight step 4 in Partner_RunFightThink) |
+| `ZoneAtHeight` | Whether height y fits zone z: 1 when y lies from 200 game units below its top value up to its bottom value (top - 200 &lt;= y &lt;= bottom; y equal to top always ... |
+| `find_nearest_kind7_zone` | The nearest place a File 2 partner may go and stand at: a zone of kind 7 with 4 in its word at 0x4C, switched on, byte 0x3D 0, and at pos's height ... |
 
 ### [fighting_steps.c](fighting_steps.c)
 
@@ -221,16 +221,16 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
-| `roll_random_counter_times_30` | A random wait: 1-hi (at least lo) half-seconds, in frames |
-| `Partner_StepFollowFirstPlayer` | Thinking step following the first player, by unkFFF as maintain_reference_interaction by unk100B: walks to it (to select_position_node_query_mode's place when ... |
-| `run_flag8_reference_nav_goal` | The partner's step to the player's place: every 90 frames counts unkFFC[1] up (Partner_QueueAdLib 4 once it has), starts toward the player's nearest place when ... |
-| `func_00823FF0` | Thinking step: go to a place (0: pick and set off, 1: on the way, 2: wait there) |
-| `run_reference_offset_follow_goal` | @bug: mask is not set when unk1000[0] has just run out; test_single_actor_goal_interruption_mask gets what the register held |
-| `run_room_wander_follow_goal` | The partner's step to the player: starts for a place in its own room, or for the player's nearest place from another room; walks there, giving up when the ... |
-| `maintain_reference_interaction` | Following step toward the first player, by unk100B: 0 (and others) while the status 8 holds, 1 while that player is in action 0x30 with flag 0x1000000, 2 while ... |
-| `run_single_actor_timed_local_wander_goal` | Thinking step: wait, walk to another of the room's places (not unk100C), and repeat until the step's time (unk1000[1]) is used up or something calls for ... |
-| `turn_actor_toward_reference_actor` | While in our room (not action 0x3B): turns until it faces away enough from player 0 |
-| `Partner_StepWhileDown` | Thinking step while down (action 0x3B): every 180 frames (first after 10) Partner_QueueAdLib 2, then 3 |
+| `roll_random_counter_times_30` | A random wait for the wander goals: 1 to hi seconds (whole seconds, never under lo), answered in frames (30 a second) |
+| `Partner_StepFollowFirstPlayer` | Goal 10's thinking step in File 1 (help the player): the partner goes to the player's side and stays there |
+| `run_flag8_reference_nav_goal` | Goal 13's thinking step: the partner itself is dying (status bit 8) |
+| `func_00823FF0` | Goal 2's thinking step: walk to a place in its room and wait there a moment |
+| `run_reference_offset_follow_goal` | Goal 3's thinking step: stay beside the player |
+| `run_room_wander_follow_goal` | Goal 4's thinking step: go where the player is |
+| `maintain_reference_interaction` | Moving step 7: the partner, beside the player in trouble, turns to face the player and acts |
+| `run_single_actor_timed_local_wander_goal` | Goal 1's thinking step: wander about the room |
+| `turn_actor_toward_reference_actor` | Moving step 1: the partner turns to face the player |
+| `Partner_StepWhileDown` | Goal 14's thinking step: the partner is down (motion kind 0x3B) and waits to be helped up |
 
 ### [following_and_waiting_f2.c](following_and_waiting_f2.c)
 
@@ -238,35 +238,35 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
-| `run_partner_go_to_place_step` | The thinking step towards the place it stands at: heads there, waits near it, and ends when Partner_ShouldEndFightStep allows |
-| `run_partner_beside_lead_step` | The partner's step beside the lead: while what the lead does matches unkFFC[3], goes to him, remarks on arriving and waits there up to 300 frames |
+| `run_partner_go_to_place_step` | Fight action 23: the partner leaves the fight, walks to the nearest place it may stand at (find_nearest_kind7_zone) and stands there |
+| `run_partner_beside_lead_step` | Goal 10's thinking step in File 2 (help the player): the partner goes to the player's side and stays there |
 
 ### [going_to_other_rooms.c](going_to_other_rooms.c)
 
 | Function | What it does |
 |---|---|
-| `Partner_EnterOrLeaveRoom` | A partner entering (in our scenario's room) or leaving the room; mode 1 also resets its AI (Script_StartPartnerThread) |
-| `advance_off_room_waypoint_timer` | The moving step: waits the move's frames (estimate_actor_travel_units) out, arrives on unk101C's point at unk100E, and for a door (unk1054 4, 5, 8, 9, 11, 12) ... |
-| `Partner_SetActionForMoveStep2` | Sets the action that goes with moving step 2 (by unk1054's low byte) |
-| `RandBelow` | A random number below n (0 when n is) |
-| `apply_room_transition_effects` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `Partner_StartWalkToLink` | Asks Partner_ListReachableLinks8 for a way from the nearest place; moves to the link it gives (1: no way) |
-| `WayValue` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `lookup_policy_value` | The value in column col for (a, b) under key; 0 when there is none |
-| `classify_single_node_reverse_edge_action` | What the way into place of room is: 4, 5, 8, 9 or 11 from the ways of the places it leads to, else by its switch; -1 when nothing |
-| `Partner_TakeWayToRoom` | Takes the way from the partner's place by what it is (classify_single_node_reverse_edge_action: 4 and 5 doors, 8 and 9 passages, 11 a pair of places): how 1 ... |
+| `Partner_EnterOrLeaveRoom` | Brings a partner on screen or takes it off when the room the game shows changes |
+| `advance_off_room_waypoint_timer` | Moving step 2 off screen (walking, while the partner is in a room the game does not show) |
+| `Partner_SetActionForMoveStep2` | Sets the motion kind other players see for a partner off screen: while it walks (moving step 2), by the kind of way: 1 walk (3 run, unkFF2[0]), 0x1A for kinds ... |
+| `RandBelow` | A random number from 0 to n - 1 (0 when n is 0) |
+| `apply_room_transition_effects` | What a partner off screen went through in a room: run when it goes through a door from room into room here |
+| `Partner_StartWalkToLink` | Starts the partner walking (moving step 2) to a door it can reach from its nearest place (the first door Partner_ListReachableLinks8 lists) |
+| `WayValue` | The value in column col of the first row from r for room a, layout b; 0 when there is none (the rows end at a 0xFF) |
+| `lookup_policy_value` | A room's danger value off screen: the table for scenario key (D_008391A0), then the row for room a and layout b, then column col (the difficulty) |
+| `classify_single_node_reverse_edge_action` | What kind of way leads into another room from place of room: the kind of a way back into place from the places it leads to (4, 5, 8 or 9; 11 for 11 and 12), ... |
+| `Partner_TakeWayToRoom` | Takes the door at the partner's nearest place into the other room: how 0 only asks, how 1 goes through |
 
 ### [helping_the_player.c](helping_the_player.c)
 
 | Function | What it does |
 |---|---|
-| `Partner_TakeOfferedItem` | The partner takes an item the player offers it (the player in motion kind 0x15): walks within 80 of the player and, when admit_single_inventory_item finds room ... |
-| `run_owned_item_reference_goal` | Thinking step bringing the player the item unk108C: within 80 of it, holds it out (movement 9), giving up after 0x96 frames or when the player, the room or the ... |
-| `request_reference_facing_669340` | Fetching step: (0) goes to the first player while it faces it, until Char_StartPickUp stops asking for item unk1090, (1) once the item's owner isn't that ... |
-| `Partner_PickHealingItem` | Which item the partner obj (a medic, 7) would use on player: its own healing item (slot 0x1C, item 0x131) when the player is in danger with health under that ... |
-| `request_reference_facing_669270` | Moving step: admit_item_action_24_and_put_away_hand (action 0x15) facing player 0 |
-| `run_single_reference_request_6694c0` | Moving step: Char_UseItemOnCharacter on player 0 (action 0x12) with Partner_QueueAdLib 0xC |
-| `run_char_reference_item_goal` | The partner's step following the player: walks to it while it can (Partner_PickHealingItem), waits near it (within 80) for 300 frames and gives up; 1 while ... |
+| `Partner_TakeOfferedItem` | Goal 11's thinking step: take the item the player holds out (the player in motion kind 0x15, item wantItem) |
+| `run_owned_item_reference_goal` | Goal 12's thinking step in File 1: bring the player an item (unk108C[0]) and hold it out |
+| `request_reference_facing_669340` | Moving step 8: the partner takes the item the player holds out (wantItem) |
+| `Partner_PickHealingItem` | Which herb Cindy would use on the player: the Green+Red mix (0x131) in her bag's place 0x1C when the player is in danger, not dying, with health above 0 and ... |
+| `request_reference_facing_669270` | Moving step 9: the partner holds an item (unk108C[0]) out to the player |
+| `run_single_reference_request_6694c0` | Moving step 10: the partner uses its item (wantItem) on the player |
+| `run_char_reference_item_goal` | Goal 15's thinking step: Cindy takes the player a herb and uses it on them |
 
 ### [helping_the_player_f2.c](helping_the_player_f2.c)
 
@@ -274,8 +274,8 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
-| `choose_partner_item_for_lead` | The item among slots the partner should pick for the lead: for characters 3 and 7 first by the lead's state (low health, status, the partner's status), then by ... |
-| `pick_partner_item_for_request` | For a lead's request item (0x136, 0x137, 0x13A, 0x13C), picks the partner's item among its 0xF-0x12 (the one asked for first, an empty one at once) into \*out; ... |
+| `choose_partner_item_for_lead` | Which of the n items in slots the partner brings the player, in this order (each pick the best-ranked for the player: a lower ... |
+| `pick_partner_item_for_request` | What the partner does with a medicine it is given (picking_up_items.c): Recovery Medicine (0x136), Hemostat (0x137), Antidote (0x13A) or Antivirus (0x13C) |
 | `run_partner_bring_item_step` | A computer-run partner brings the lead player an item |
 
 ### [partner_items_f2.c](partner_items_f2.c)
@@ -284,8 +284,8 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
-| `Partner_RankCapsuleShooter` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `Partner_TakeItem` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `Partner_RankCapsuleShooter` | How useful is this capsule shooter right now? What the player sees: a partner holding a capsule shooter takes it out only when you need what it fires |
+| `Partner_TakeItem` | A partner takes an item |
 | `Partner_ChooseCapsuleMedicine` | What should the partner load an empty capsule shooter with? What the player sees: a partner with an empty capsule shooter loads it with the medicine you need ... |
 
 ### [partner_zone_tables_f1.c](partner_zone_tables_f1.c)
@@ -335,25 +335,25 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
-| `find_clear_room_node_beyond_range` | Of room's places anyone may use within the watched enemy's danger distance `which` of obj, the nearest to pos that nothing hides from it (-1: none) |
-| `room_node_has_action_twelve` | Whether place `place` of room id has a way of kind 12 |
-| `Dist_AtLeast` | 0 when pos is within r of to |
-| `Partner_FindChosenZone` | The room's zone that resolve_actor_applicable_room_condition's choice n names (by unk3F, + 1); NULL if none |
-| `find_region_for_actor_condition` | The same among zones[0..n) |
+| `find_clear_room_node_beyond_range` | A place to back off to: of the room's free places (in use, held by no one) at least the watched enemy's danger distance `which` (0 near, 1 middle, 2 far; ... |
+| `room_node_has_action_twelve` | Whether place `place` of room id has a way of kind 12 (a zone way) |
+| `Dist_AtLeast` | Whether pos is at least r game units from to: 1 yes, 0 nearer |
+| `Partner_FindChosenZone` | The room's zone for switch n, when that switch concerns this partner (resolve_actor_applicable_room_condition): the first zone whose byte 0x3F is n + 1 |
+| `find_region_for_actor_condition` | The same as Partner_FindChosenZone, looked for among the n zones in zones (the ones under the partner, D_0084E0A0) instead of the whole room |
 | `get_single_room_node_count` | How many places room id has |
-| `choose_weighted_admitted_room_node` | A place of room `room` to go to (not `not`; with check 1 only ones find_single_cross_room_link_by_triplet allows) that the partner can reach, picked at random ... |
-| `copy_single_room_node_xyz` | Place `place` of room id's: its point |
-| `sort_nearest_active_room_nodes` | The nearest place of the room (for who, any when &lt; 0) to pos; with flags & 1 the nearest that test_nav_segment_collision says is free to reach |
-| `find_group_zero_node_with_segment_filter` | Finds the nearest active room nodes of group 0 to a position, keeping only those with a segment (flag 1, plus flag 2 when how is 1) |
-| `find_nearest_group_zero_room_node` | Finds the nearest active room nodes of group 0 to a position (flag 2 added when how is 1) |
-| `test_nav_segment_collision` | Whether the way from `from` to `to` (10 up, `to` 20 up) is blocked by something other than the kinds a partner can pass (hit gets what it hit) |
-| `estimate_actor_travel_units` | How many frames motion takes the partner from `from` to `to`, by its speed for the motion's row (rows 0-6 also by unkB9B); half as many while gOptionsHalfRate |
-| `collect_actor_current_or_forward_regions` | collect_matching_region_objects at a point by the partner (by its action: where it stands, or ahead) |
-| `collect_matching_region_objects` | The zones (on, and not unk3D) at pos (kind 0x85: at the partner; 0x80/0x81 within r) whose top is near pos's height, into out by priority (unk32); how many |
-| `select_position_node_query_mode` | The place (of the room's, for id unk1E2) at pos: by mode 2, 1 or (0) as the partner's state says |
-| `find_chained_action_twelve_neighbor` | The place after place's first way on, along its kind 12 way; -1 when there is none |
-| `get_actor_destination_node` | The place the partner heads for: its own in this room, else the link's (unk10AA) |
-| `copy_actor_destination_xyz` | That place's position |
+| `choose_weighted_admitted_room_node` | A place of room `room` for the partner to walk to, picked at random by the places' weights: a place with more weight is picked more often |
+| `copy_single_room_node_xyz` | Copies the point of place `place` of room id into out (x, y, z, in game units) |
+| `sort_nearest_active_room_nodes` | The place of the room nearest to pos: only places in use, and of group who (any when who is below 0) |
+| `find_group_zero_node_with_segment_filter` | The place of group 0 nearest to pos with a clear way from pos (sort_nearest_active_room_nodes, flags 1); how 1 (climbing) adds flag 2 |
+| `find_nearest_group_zero_room_node` | The place of group 0 nearest to pos, clear way or not; how 1 (climbing) adds flag 2 |
+| `test_nav_segment_collision` | Whether something stands in the way from `from` to `to`: a line 10 game units above `from` to 20 above `to`, tested against the room's collision grid |
+| `estimate_actor_travel_units` | How many frames the partner takes to move from `from` to `to` with motion kind `motion`: the distance over its speed (D_00839280, game units a frame, by row ... |
+| `collect_actor_current_or_forward_regions` | The zones the partner is at, into a (how many it answers): every frame, as the partner looks round (choosing_a_goal.c, D_0084E0A0) |
+| `collect_matching_region_objects` | The room's zones at pos, into out, sorted by priority (byte 0x32, the lowest first); answers how many |
+| `select_position_node_query_mode` | The place of the partner's room nearest to pos, for the partner |
+| `find_chained_action_twelve_neighbor` | Two steps on from place: the place its first way leads to, then the place that place's kind 12 way (a zone way) leads to (the last such way when there are more) |
+| `get_actor_destination_node` | The place the partner heads for: its goal place when it is in its goal room, else the place of the door (link unk10AA) it is walking to |
+| `copy_actor_destination_xyz` | The point of the place the partner heads for (get_actor_destination_node), into out |
 
 ### [talking_f1.c](talking_f1.c)
 
@@ -361,8 +361,8 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
-| `Partner_QueueAdLib` | Queues the ad-lib for a situation, by the chance (in 100) for the partner's character |
-| `Partner_RollObeyAdLib` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `Partner_QueueAdLib` | Queues the partner's ad-lib for a situation (0 to 12; the file top lists them) |
+| `Partner_RollObeyAdLib` | Rolls whether the partner does as the player's ad-lib asks: you see it obey or ignore your call |
 
 ### [talking_f2.c](talking_f2.c)
 
@@ -370,35 +370,35 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
-| `Partner_RollObeyAdLib` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `Partner_RollObeyAdLib` | Rolls whether the partner does as the player's ad-lib of this kind asks (0 to 2, or OBEY_ONCE_PER_ROOM to try once in each room): you see it obey or ignore ... |
 | `Partner_QueueAdLib` | Queues the ad-lib for a situation |
-| `Partner_QueueAdLibEntry` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `Partner_QueueAdLibEntry` | Queues the partner's ad-lib for a situation: the number is the table's row, and SITUATION_CALL_FLAG set is ad-lib 9 in place of the table's |
 
 ### [using_items.c](using_items.c)
 
 | Function | What it does |
 |---|---|
-| `find_single_carried_item_id_by_type` | The item slot (in the character's four, 0xC84) holding item id; character 6 asks Char_FindItemSlot |
-| `combine_inventory_pair` | Combines item slots a and b (Item_Combine): 2 used a up, 3 used b up (then dropped from the partner, Char_LetGoOfItem) |
+| `find_single_carried_item_id_by_type` | Which of the partner's items is of kind id (an item id such as ITEM_GREEN_HERB): answers that item's number in the room's item list, or 0 when it carries none |
+| `combine_inventory_pair` | Combines two of the partner's items, a and b (Item_Combine), as a player does in the item menu: you see a herb mixed into another, or two stacks joined |
 | `flatten_single_actor_carried_item_ids` | File 2 clears the max slots first |
-| `combine_preferred_pairs_and_stacks` | The partner tidies its items: refills each of D_0083A238's from D_0083A228's, then merges pairs of part-full stacks that combine (Item_GetCombineKind 3) |
-| `combine_char_specific_items` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `service_inventory_combinations` | Combines the partner's items by preferred pair, by stack and by character (File 2 also reloads what it carries) |
-| `use_status_recovery_items` | Request 2's second pass: the partner uses item 0x137 when bleeding, a cure when poisoned (0xBA0 & 1), item 0x138 or (unhurt otherwise and its health low) a ... |
-| `use_percent_recovery_items` | Request 2's third pass: while its health is under its character's share, the partner uses healing items (0 from Item_UseOnCharacter stops it) |
-| `single_inventory_refresh_main_thunk` | Tidies the partner's items |
-| `service_inventory_auto_actions` | Request 2: the partner looks over its items (four passes) |
-| `Partner_StepUseItem` | Thinking step: the same with Char_StartUseItem and motion 0x17, without apply_actor_steering_flags |
-| `func_007DB970` | File 2: as Partner_StepUseItem, for weapon 0x3F |
-| `Partner_StepCombineItem` | Moving step: combines item wantItem with the one at itemPlace (combine_items; action 0x1C), pressing button 0x10 once should_stop_item_partner_action agrees |
-| `Partner_StepEquipItem` | Moving step: takes unk1090 in hand, then step 0 |
-| `Partner_StepReload` | Moving step: apply_item_partner_operation with unk1090, then step 0 |
-| `change_single_actor_current_item` | Takes item in hand: puts the old one back, makes the new one ours and loads its weapon |
-| `should_stop_item_partner_action` | Whether to switch weapons: nothing usable in hand, or the enemy within the character's range |
-| `apply_item_partner_operation` | ItemSlot_MovePairQuantity of the item in hand with item; 3 also runs Char_LetGoOfItem |
-| `DoneVal` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `repeat_item_operation_bounded` | Runs Item_UseOne on the item in hand up to n times (2: the item is used up); 1 when it did anything |
-| `combine_item_with_partner` | Combines item with at (ItemSlot_CombinePair; 2: its owner gives it up first); 1 when it did, noted in unkD92 |
+| `combine_preferred_pairs_and_stacks` | The partner mixes its herbs and joins its part-full stacks; you see its items change in its item list |
+| `combine_char_specific_items` | The partner uses the item only its character has: George his Medical Set, David his Junk Parts, Cindy her herb bag |
+| `service_inventory_combinations` | The first pass of the partner looking over its items: herb mixes and stacks, then its character's own item |
+| `use_status_recovery_items` | The second pass: the partner cures itself |
+| `use_percent_recovery_items` | The third pass: the partner heals itself while its health is at or under its character's share of the maximum (D_0083A1B0's second byte, per cent: Kevin 35, ... |
+| `single_inventory_refresh_main_thunk` | Puts the partner's items in order (Char_TidyItems): the last pass of looking over its items |
+| `service_inventory_auto_actions` | Item request 2: the partner looks over its items |
+| `Partner_StepUseItem` | Moving step 5 on screen (goal 8, change weapon): the partner takes its chosen weapon (wantItem) in hand |
+| `func_007DB970` | File 2's moving step 11 (goal 16): the same as Partner_StepUseItem for another item action File 2 added (func_0063D680: action 1, step 0xB8, motion kind 0x3F; ... |
+| `Partner_StepCombineItem` | Moving step 6 on screen (goal 9, reload): the partner loads its weapon from the rounds at itemPlace (combine_items with wantItem) |
+| `Partner_StepEquipItem` | Moving step 5 off screen (goal 8, change weapon, while the partner is in another room): takes its chosen weapon (wantItem) in hand at once, with no motion, ... |
+| `Partner_StepReload` | Moving step 6 off screen (goal 9, reload, while the partner is in another room): loads the weapon in hand at once (apply_item_partner_operation), with no ... |
+| `change_single_actor_current_item` | Takes item in hand at once: puts the old one away, then shows the new one in the partner's hand, marks the partner as its owner and sets the weapon kind it ... |
+| `should_stop_item_partner_action` | Whether the partner should stop loading its weapon (Partner_StepCombineItem asks every frame of the loading motion) |
+| `apply_item_partner_operation` | Loads the weapon in hand from item at once (ItemSlot_MovePairQuantity moves as many rounds as fit); when the rounds are used up (3), they leave the partner |
+| `DoneVal` | Gives back v unchanged; repeat_item_operation_bounded uses it to set its answer to 1 |
+| `repeat_item_operation_bounded` | Spends up to n rounds of the weapon in hand (Item_UseOne, one shot each), as if the partner had fought while in a room off screen ... |
+| `combine_item_with_partner` | Joins a room item to one of the partner's own (ItemSlot_CombinePair), for an item that tops up a stack it carries: you see the item vanish into the partner's ... |
 
 ### [using_items_f2.c](using_items_f2.c)
 
@@ -406,10 +406,10 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
-| `can_partner_use_item_entry` | Whether item entry e can be used here: not a kind with unk16 while unk28 is 0, nor entry 0x54 in stage 6 |
-| `load_partner_carried_items` | For each of the four items on the partner (unkC84) other than the one in hand: loads the first of 0x101-0x105 its kind (0x18-0x1B) allows |
-| `choose_partner_item_to_load` | The item the partner should load: choose_partner_item_for_lead's (while talk state 2) or the one of its own (below 0x190) with the most ... |
-| `func_007EE0E0` | Of D_00725530's row, which of four columns is greatest for p's id (Char_FindItemSlot 0x19E on) |
+| `can_partner_use_item_entry` | Whether a partner may pick up room item e |
+| `load_partner_carried_items` | Puts burst rounds back in the partner's grenade launchers: each launcher it carries (not the one in hand) that holds flame, acid, extinguisher or gas rounds ... |
+| `choose_partner_item_to_load` | Which item the partner brings the player for goal 12 (Partner_ChooseGoal, by chance) |
+| `func_007EE0E0` | Which lockpick Alyssa uses on a lock: you see her pick it with that one |
 
 ### [walking.c](walking.c)
 

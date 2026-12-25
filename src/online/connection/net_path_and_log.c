@@ -11,6 +11,7 @@
 
 /* SlashToBackslash: changes every "/" in a file's path into "\", the form the console's disc code wants. In: path,
    the text, changed in place. Out: always 0.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x0030E420
@@ -28,6 +29,7 @@ s32 SlashToBackslash(char *path) {
 /* InetDbgPrint: does nothing. It was the network code's log for the developers, emptied for the finished game; the
    calls to it are still there. In: three numbers (the calls seen pass 1, 26, 1 or 1, 27, 1 or 1, 7, 0; their use is
    not known), then a text pattern and its values.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x0030E460

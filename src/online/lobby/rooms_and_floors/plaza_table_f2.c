@@ -1,6 +1,11 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > plaza_table_f2.c */
-/* NETWK.BIN, File 2: the plaza settings the server sends, one 0x3C-byte entry for each of the ten plazas: getters for
-   one entry's fields, and whether the live table differs from the saved one. */
+/* NETWK.BIN, File 2: the plaza settings the server sends: one 0x3C-byte (60-byte) entry for each of the ten plazas (the
+   lobby's areas), then a few bytes for all of them. Getters for one entry's fields, and whether the live table differs
+   from the saved copy. An entry holds: byte 0 its kind, byte 1 its entry limit, byte 2 the tries that limit allows,
+   byte 3 the characters allowed, bytes 4-0x13 the NPCs allowed, two words of scenarios allowed (0x14, 0x18), and its
+   name (0x1C, 32 bytes).
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
@@ -22,68 +27,97 @@ typedef struct {
     char name[0x20];                /* 0x1C */
 } F2Record; /* 0x3C */
 
-/* Returns one of the plaza settings tables: 0 is the live one, 2 the saved copy.
-   File 2 only. */
+/* Answers one of the plaza settings tables: 0 the live one, 2 the saved copy (D_0062E6D8).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 u8 *PlazaTable_Get(s32 table) {
     return D_0062E6D8[table];
 }
 
-/* Returns plaza i's kind (the entry's first byte).
-   File 2 only. */
+/* Answers plaza i's kind (byte 0): 2 its game files are on the hard disk, 1 on the disc, so entering it may ask to
+   switch (PlazaList_CheckEntry). Runs when the player picks a plaza.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 u8 PlazaTable_GetKind(u16 i) {
     return PlazaTable_Get(0)[i * 0x3C];
 }
 
-/* Returns the first word of plaza i's allowed scenarios.
-   File 2 only. */
+/* Answers the first word of plaza i's allowed scenarios, one bit each. Runs when the scenario list is filled
+   (ScenarioPick_Fill) and when the player enters a plaza.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 PlazaTable_GetScenarioMask(u16 i) {
     return *(s32 *)(PlazaTable_Get(0) + i * 0x3C + 0x14);
 }
 
-/* Returns the second word of plaza i's allowed scenarios.
-   File 2 only. */
+/* Answers the second word of plaza i's allowed scenarios, one bit each. Runs when the scenario list is filled.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 PlazaTable_GetScenarioMask2(u16 i) {
     return *(s32 *)(PlazaTable_Get(0) + i * 0x3C + 0x18);
 }
 
-/* Returns plaza i's allowed characters, a bit mask.
-   File 2 only. */
+/* Answers plaza i's allowed characters, one bit each. Runs when the character choice is built (CharChoice_Build).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 u8 PlazaTable_GetCharacterMask(u16 i) {
     return PlazaTable_Get(0)[i * 0x3C + 3];
 }
 
-/* Returns plaza i's allowed NPCs, 16 bytes of bits.
-   File 2 only. */
+/* Answers plaza i's allowed NPCs: 16 bytes, one bit each. Runs when the character choice is built.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 u8 *PlazaTable_GetNpcMask(u16 i) {
     return PlazaTable_Get(0) + i * 0x3C + 4;
 }
 
-/* Returns the value that says what bars entry to plaza i.
-   File 2 only. */
+/* Answers plaza i's entry limit (byte 1; 0 is none). When it is the limit the player last met (D_003131A0), the
+   player's tries left decide entry; else the tries start from byte 2. Runs when the player picks a plaza
+   (PlazaList_CheckEntry) and when the room header draws its label.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 PlazaTable_GetEntryBar(u16 i) {
     return *(s8 *)(PlazaTable_Get(0) + i * 0x3C + 1);
 }
 
-/* Returns the third byte of plaza i's entry; what it sets is not known.
-   File 2 only. */
+/* Answers byte 2 of plaza i's entry: the tries its entry limit allows, kept as the tries left when the limit is new to
+   the player (w->unk8E5). Runs when the player picks a plaza.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 PlazaTable_GetByte2(u16 i) {
     return *(s8 *)(PlazaTable_Get(0) + i * 0x3C + 2);
 }
 
-/* Returns plaza i's name.
-   File 2 only. */
+/* Answers plaza i's name. Runs when the plaza list and the room header draw it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 u8 *PlazaTable_GetName(u16 i) {
     return PlazaTable_Get(0) + i * 0x3C + 0x1C;
 }
 
-/* Returns the fourth byte after the ten entries; what it sets is not known.
-   File 2 only. */
+/* Answers the fourth byte after the ten entries (0x25B). When it is not 0 the front end's menu has three pages, else
+   two (FrontMenu_MoveCursor); what else it sets is not known yet.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 PlazaTable_GetTrailingByte(void) {
     return *(s8 *)((u8 *)(PlazaTable_Get(0)) + 0x25B);
 }
 
-/* Returns 1 when the live plaza settings differ from the saved copy.
-   File 2 only. */
+/* Answers 1 when the live plaza settings differ from the saved copy in any entry or in the first three bytes after the
+   entries, else 0. Runs when the plaza settings screen checks for changes (PlazaSettings_TakeChanged).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 PlazaTable_IsChanged(void) {
     s32 i;
     u8 *a, *b;
@@ -103,8 +137,11 @@ s32 PlazaTable_IsChanged(void) {
     return 0;
 }
 
-/* Returns 1 when plaza i's live entry differs from the saved one.
-   File 2 only. */
+/* Answers 1 when plaza i's live entry differs from the saved one in any field, else 0. Runs while the lobby downloads
+   its files (Download_StepFiles) and for PlazaTable_IsChanged.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 PlazaTable_IsEntryChanged(s32 i) {
     F2Record *a;
     F2Record *b;

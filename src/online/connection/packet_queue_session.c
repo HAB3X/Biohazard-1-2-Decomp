@@ -17,6 +17,7 @@ void CngExitSession(CNGP2P *p);
 /* CngNetAQSendBuffReset: empties the store of data waiting to be sent to the other players, ready for the next
    frame's data. If the command store's position was never set, it is put at the start too. In: q, the online game's
    notes.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022ED30
@@ -29,6 +30,7 @@ void CngNetAQSendBuffReset(CNGAQ *q) {
 
 /* CngNetAQSessionInit_online: starts the online game's session, the link between the players' consoles (Cng: in-game
    network library; AQ: online packet queue).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022ED60
@@ -38,6 +40,7 @@ void CngNetAQSessionInit_online(CNGAQ *q) {
 
 /* CngNetAQSessionExit: leaves the game's session (Cng: in-game network library; AQ: online packet queue). The function
    it calls (CngExitSession) does nothing in File 1.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022ED70
@@ -47,6 +50,7 @@ void CngNetAQSessionExit(CNGAQ *q) {
 
 /* CngNetAQSessionExit_online: leaves the online game's session and switches off the code that runs it (Cng: in-game
    network library; AQ: online packet queue).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022ED80
@@ -57,6 +61,7 @@ void CngNetAQSessionExit_online(CNGAQ *q) {
 /* CngNetAQSessionWait: asks whether the online game's session is up and running; it does not wait, despite its name
    (Cng: in-game network library; AQ: online packet queue).
    Out: 1 when running (session state 3); 0 when not.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022ED90
@@ -74,6 +79,7 @@ stopped:
 /* CngNetAQSessionCheck: asks the same question as CngNetAQSessionWait (is the session running?) and gives the same
    answer (Cng: in-game network library; AQ: online packet queue). The game's per-frame code (aq_leaf.c) calls it by
    this name.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022EDD0
@@ -85,6 +91,7 @@ int CngNetAQSessionCheck(CNGAQ *q) {
    Does one frame's work of the online game's session, and adds one to the count of frames since our data last went
    out (dropPolls). Sending sets that count back to 0; when it passes the limit (drop), the next receive reports the
    session as broken (CngNetAQPacketReceive). Out: 1 while the session is running; 0 when it has stopped.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022EDE0

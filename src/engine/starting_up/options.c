@@ -143,6 +143,7 @@ extern f32 gViewMatrix[16]; /* the camera's view matrix */
 /* Puts each option back in range after loading a save, so a damaged save cannot break the game: a button layout past 5,
    a volume past 7, a screen shift past 10 either way or a brightness outside 0x38 to 0xA4 goes back to its default.
    Vibration and sound keep only their lowest bit.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void clamp_saved_options(void) {
@@ -172,6 +173,7 @@ void clamp_saved_options(void) {
 
 /* Puts the settings the save keeps back to their defaults (D_00231B30: stereo, both volumes 7, button layout 0,
    vibration on, brightness 0x80, no screen shift).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void reset_saved_settings(void) {
@@ -198,6 +200,7 @@ void func_001B6990(s32 id) {
 #endif
 
 /* Keeps the screen shift for the display: x as given, y made even (its lowest bit cleared).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void store_screen_adjust(s32 x, s32 y) {
@@ -206,6 +209,7 @@ void store_screen_adjust(s32 x, s32 y) {
 }
 
 /* Moves the picture by the screen shift from the OPTIONS menu (x, y); it passes them to store_screen_adjust.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void set_screen_adjust(s32 x, s32 y) {
@@ -214,6 +218,7 @@ void set_screen_adjust(s32 x, s32 y) {
 
 /* Sets the sound effects' volume: the master volume (ch -1) or one channel's. Volume 0 mutes all sound; a later volume
    above 0 unmutes it. Out: the sound driver's answer, -1 when it failed.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 set_sound_effect_volume(s32 ch, s32 vol) {
@@ -238,6 +243,7 @@ s32 set_sound_effect_volume(s32 ch, s32 vol) {
 }
 
 /* Sets the sound driver to stereo (mono 0) or mono (mono 1).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void queue_sdr_toggle_command_42(s32 mono) {
@@ -246,6 +252,7 @@ void queue_sdr_toggle_command_42(s32 mono) {
 
 /* Sets the music streams to mono (1) or stereo (0). Out: 0. The original never touches the argument before the call, so
    the switch does reach the library.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 forward_stream_parameter_and_return_zero(s32 mono) {
@@ -254,6 +261,7 @@ s32 forward_stream_parameter_and_return_zero(s32 mono) {
 }
 
 /* Applies the OPTIONS menu's stereo or mono setting to the sound effects and to the streams.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void apply_stereo_mono_option(s32 sound) {
@@ -263,6 +271,7 @@ void apply_stereo_mono_option(s32 sound) {
 
 /* Sets stream n's loudest level (vol 0 to 127, through the volume table gStreamVolumeLevels, in tenths of a decibel)
    and lowers its current level to it when it is above. Out: 0.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 set_stream_channel_max_level(s32 n, s32 vol) {
@@ -280,6 +289,7 @@ s32 set_stream_channel_max_level(s32 n, s32 vol) {
 
 #ifdef VERSION_F2
 /* Sets the voice and sound streams (1 and 2) to the sound effect volume (0 to 7) from the OPTIONS menu.
+   Name: worked out from what it does.
 
    How the games differ: File 1 also sets the sound effects' master volume here; File 2 does that in apply_bgm_volume.
 
@@ -294,6 +304,7 @@ void apply_se_volume(s32 vol) {
 }
 
 /* Sets the music volume (0 to 7) from the OPTIONS menu: the music stream (0) and the sound effects' master volume.
+   Name: worked out from what it does.
 
    How the games differ: File 1 sets only the music stream here; its sound effects' master volume is set in
    apply_se_volume.
@@ -309,6 +320,7 @@ void apply_bgm_volume(s32 vol) {
 #else
 /* Sets the sound effect volume (0 to 7) from the OPTIONS menu: the sound effects' master volume and the voice and sound
    streams (1 and 2).
+   Name: worked out from what it does.
 
    How the games differ: File 2 sets the master volume in apply_bgm_volume instead.
 
@@ -325,6 +337,7 @@ void apply_se_volume(s32 vol) {
 }
 
 /* Sets the music stream (0) to the music volume (0 to 7) from the OPTIONS menu.
+   Name: worked out from what it does.
 
    How the games differ: File 2 also sets the sound effects' master volume here.
 
@@ -336,6 +349,7 @@ void apply_bgm_volume(s32 vol) {
 #endif
 
 /* Sets the sound effects' master volume from the effect volume in the options, and clears the room sound records.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void apply_saved_effect_gain(void) {
@@ -344,6 +358,7 @@ void apply_saved_effect_gain(void) {
 }
 
 /* Clears the four room sound records (the sounds placed in the room, gRoomSounds).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void clear_all_four_room_sound_work_records(void) {
@@ -353,6 +368,7 @@ void clear_all_four_room_sound_work_records(void) {
 /* Sets up the running options for a new game. When the game runs it: at the start of a game. It sets the fixed values,
    copies the saved settings in, puts them in range, and marks the game offline with no scenario or room yet. Then it
    applies the screen shift, stereo or mono and both volumes.
+   Name: worked out from what it does.
 
    How the games differ: File 2 sets the first six values in another order and sets unkB5 to 1 (File 1: 0).
 
@@ -421,6 +437,7 @@ void start_session_options(void) {
 
 /* Takes the saved settings into the running options and applies the screen shift, stereo or mono and both volumes. When
    the game runs it: after the OPTIONS menu or a load changes them.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void apply_saved_options(void) {
@@ -439,6 +456,7 @@ void apply_saved_options(void) {
 }
 
 /* Stops the three sound streams (music, voices, sounds).
+   Name: worked out from what it does (first given by a fan's label list).
 
    How the games differ: File 1 stops only the streams that are playing (status 3); File 2 stops every one that exists
    and also clears its "started" mark.
@@ -479,6 +497,7 @@ void stop_three_stream_channels(void) {
 /* Sets up the three ADX sound streams. When the game runs it: at start-up and when a game starts. Each stream gets its
    volume from the options, its channel count (D_00239F50: 2 stereo, 1 mono), a work area and a handle from CRI's
    library. Out: 0; -1 when they were already set up (they are then only stopped).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 init_audio_streams(void) {
@@ -537,6 +556,7 @@ s32 init_audio_streams(void) {
 }
 
 /* Pauses stream n. Out: 0.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 pause_ADXT_channel(s32 n) {
@@ -546,6 +566,7 @@ s32 pause_ADXT_channel(s32 n) {
 }
 
 /* Stops stream n and clears its paused mark (File 2 also its "started" mark). Out: 0.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 stop_stream_channel(s32 n) {
@@ -558,6 +579,7 @@ s32 stop_stream_channel(s32 n) {
 }
 
 /* Ends stream n's seamless playlist and stops it (not while debug switch 0xE, streams off, is on; always off).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Stream_StopChannel(s32 n) {
@@ -570,6 +592,7 @@ void Stream_StopChannel(s32 n) {
 }
 
 /* Sets stream n's volume now and stops any fade. In: vol, 0 to 127, a share of the stream's loudest level. Out: 0.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 set_stream_channel_level(s32 n, s32 vol) {
@@ -584,6 +607,7 @@ s32 set_stream_channel_level(s32 n, s32 vol) {
 }
 
 /* Makes the next start of stream n wait (it loads but does not play) until release_stream_start_wait.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void arm_stream_start_wait(s32 n) {
@@ -593,6 +617,7 @@ void arm_stream_start_wait(s32 n) {
 }
 
 /* Lets stream n play, at its loudest level.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void release_stream_start_wait(s32 n) {
@@ -605,6 +630,7 @@ void release_stream_start_wait(s32 n) {
 /* Starts an ADX file on stream n, held until conditionally_release_stream_start_wait. In: byId 0: file is a name in the
    sound archive (partition 3); byId 1: file is a file number in partition ptid (0 when negative). Nothing when the name
    is not found or the stream is not set up.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void prepare_stream_channel_afs_start(s32 n, s32 byId, s32 file, s32 ptid) {
@@ -638,6 +664,7 @@ void prepare_stream_channel_afs_start(s32 n, s32 byId, s32 file, s32 ptid) {
 }
 
 /* Says whether stream n is ready to play: 1 ready or nothing to wait for, else CRI's answer.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 query_stream_channel_start_ready(s32 n) {
@@ -654,6 +681,7 @@ s32 query_stream_channel_start_ready(s32 n) {
 }
 
 /* Lets stream n play, when it exists.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void conditionally_release_stream_start_wait(s32 n) {
@@ -664,6 +692,7 @@ void conditionally_release_stream_start_wait(s32 n) {
 
 /* Adds the file name (from the sound archive, partition 3) to stream slot's seamless playlist. Nothing when the name is
    not found.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void select_stream_backend_afs_entry_by_name(s32 slot, const char *name) {
@@ -683,6 +712,7 @@ void select_stream_backend_afs_entry_by_name(s32 slot, const char *name) {
 
 /* Starts a fade of stream n's volume to limit (at most its loudest level) over the given frames.
    service_stream_volume_ramps runs the fade.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void configure_stream_channel_level_ramp(s32 n, s32 limit, s32 frames) {
@@ -694,6 +724,7 @@ void configure_stream_channel_level_ramp(s32 n, s32 limit, s32 frames) {
 }
 
 /* Says whether stream n is fading: 1 yes, 0 no.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 test_stream_channel_ramp_nonzero(s32 n) {
@@ -704,6 +735,7 @@ s32 test_stream_channel_ramp_nonzero(s32 n) {
 }
 
 /* Gives the game's session mode: 0 offline, 1 online (2 and 3 are other modes).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 get_session_mode_byte(void) {
@@ -711,6 +743,7 @@ s32 get_session_mode_byte(void) {
 }
 
 /* Says whether the session's sub-mode (gOptions.unk3B) is 1 or 2: 1 yes, 0 no.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 is_session_submode_1_or_2(void) {
@@ -724,6 +757,7 @@ s32 is_session_submode_1_or_2(void) {
 
 // src: PAL-SERVER 0x001A8730 GUESS (confidence: medium)
 /* Says whether the game is offline (SINGLE.BIN loaded): 1 offline, 0 online.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 is_session_offline(void) {
@@ -732,6 +766,7 @@ s32 is_session_offline(void) {
 
 /* Says whether player o is played on this console: offline the first character (the others are partners), online our
    own. 1 yes, 0 no; 0 for anything not a player.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 is_locally_controlled_actor(DrawObjFull *o) {
@@ -749,6 +784,7 @@ s32 is_locally_controlled_actor(DrawObjFull *o) {
 }
 
 /* Says whether o is an offline partner: a player character other than the first while offline. 1 yes, 0 no.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 is_secondary_actor_in_mode_zero(DrawObjFull *o) {
@@ -764,6 +800,7 @@ s32 is_secondary_actor_in_mode_zero(DrawObjFull *o) {
 }
 
 /* Runs the player resets that are waiting: offline every character's, online only ours.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void run_pending_player_resets(void) {
@@ -788,6 +825,7 @@ void run_pending_player_resets(void) {
 
 /* Sends a message to the other players through the loaded game mode program: SINGLE.BIN offline, NETAQ.BIN online.
    Modes 2 and 3 send nothing.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Session_SendMessage(s32 to, void *msg, s32 kind, s32 a3) {
@@ -807,6 +845,7 @@ void Session_SendMessage(s32 to, void *msg, s32 kind, s32 a3) {
 /* Tells the other consoles that this console's player is leaving its room (message 4, sub-type 1), through the game
    mode program. Online it sends only for our own player; announce_player_left_room sends for any player. Modes 2 and 3
    do nothing.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void announce_own_player_left_room(s32 player) {
@@ -824,6 +863,7 @@ void announce_own_player_left_room(s32 player) {
 }
 
 /* Says whether the session is running, from the game mode program. Modes 2 and 3 always say yes (1).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 is_session_up(void) {
@@ -840,6 +880,7 @@ s32 is_session_up(void) {
 }
 
 /* Says whether player i is in the session, from the game mode program. In modes 2 and 3 only player 0 is.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 is_player_in_session(s32 i) {
@@ -857,6 +898,7 @@ s32 is_player_in_session(s32 i) {
 
 /* Gives the player who is in room (its first player), or -1 when nobody is, from the game mode program. In modes 2 and
    3: player 0 when it is our room, else -1.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 get_first_room_owner(s32 room) {
@@ -873,6 +915,7 @@ s32 get_first_room_owner(s32 room) {
 }
 
 /* Starts the game mode program's session (offline: func_008201D0; online: func_00821B50). Modes 2 and 3 do nothing.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void route_session_op_8101D0_or_811BB0(s32 a) {
@@ -891,6 +934,7 @@ void route_session_op_8101D0_or_811BB0(s32 a) {
 
 /* Runs the game mode program's frame work before the game's (offline: not while the map is open). When the game runs
    it: once a frame, once the session is up.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void route_session_op_810200_or_811DE0(void) {
@@ -914,6 +958,7 @@ void route_session_op_810200_or_811DE0(void) {
 
 /* Runs the game mode program's frame work after the game's (offline: not while the map is open; it sends what the frame
    collected). When the game runs it: once a frame, once the session is up.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void route_session_op_810840_or_812920(void) {
@@ -936,6 +981,7 @@ void route_session_op_810840_or_812920(void) {
 }
 
 /* Online only: calls NETAQ.BIN's entry func_00820F30.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void invoke_overlay_810F40_in_mode1(void) {
@@ -945,6 +991,7 @@ void invoke_overlay_810F40_in_mode1(void) {
 }
 
 /* Tells the game mode program that player is in the room now (the enter message). Modes 2 and 3 do nothing.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void route_session_op_two_zero_args(u8 player) {
@@ -962,6 +1009,7 @@ void route_session_op_two_zero_args(u8 player) {
 }
 
 /* Calls the game mode program's entry (offline func_00820AA0, online func_008229C0). Modes 2 and 3 do nothing.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void route_session_op_810AC0_or_812B80(void) {
@@ -979,6 +1027,7 @@ void route_session_op_810AC0_or_812B80(void) {
 }
 
 /* Unpauses every stream that exists.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void unpause_three_nonnull_stream_channels(void) {
@@ -993,6 +1042,7 @@ void unpause_three_nonnull_stream_channels(void) {
 
 /* Runs the streams' volume fades. When the game runs it: once a frame. It also notes whether any stream is still
    loading (gOptions.adxBusy) and serves CRI's library.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void service_stream_volume_ramps(void) {
@@ -1056,6 +1106,7 @@ void service_stream_volume_ramps(void) {
 /* Gives a random number. In: which: 0 the game's seed as it is, 1 the next number from the second generator, 2 a byte
    the game keeps, 3 the next number from the game's generator. Each generator's next number is x * 176, kept below
    65,363 (0 counts as 1).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u16 random_number(s32 which) {
@@ -1088,6 +1139,7 @@ u16 random_number(s32 which) {
 
 /* Tells what stream n is doing. In: what: 0 its status (CRI's), 1 its volume, 2 its pan, 3 its error code, 4 whether it
    is paused.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 query_stream_channel(s32 n, s32 what) {
@@ -1120,6 +1172,7 @@ s32 func_001B98E0(s32 n, s32 fid, s32 ptid);
 
 /* Plays music bgm on stream n. When it is already the stream's music and paused, it fades it back in (over 60 frames)
    instead of starting it again. In: c, the partition. Out: 1 when it faded the music back in, else 0.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 request_stream_or_prior_transition(s32 n, s32 bgm, s32 c) {
@@ -1155,6 +1208,7 @@ s32 request_stream_or_prior_transition(s32 n, s32 bgm, s32 c) {
 
 /* Starts file fid of partition ptid (0 when negative) on stream n, at its loudest level. Nothing while debug switch 0xE
    (streams off) is on, or for stream 0 while switch 0xA (music off) is; both are always off. Out: 0.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 start_ADXT_archive_member(s32 n, s32 fid, s32 ptid) {
@@ -1181,6 +1235,7 @@ s32 start_ADXT_archive_member(s32 n, s32 fid, s32 ptid) {
 
 /* Starts stream n on the named file from the sound archive (partition 3), at its loudest level. Nothing when the name
    is not found, while debug switch 0xE is on, or for stream 0 while switch 0xA is. Out: 0.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 start_named_AFS_member(s32 n, const char *name) {
@@ -1206,6 +1261,7 @@ s32 start_named_AFS_member(s32 n, const char *name) {
 /* Plays voice clip id for character o on stream 2, at the volume its distance gives (falloff table 1). Players use
    their own voice archive, others archive 5. Out: 0, or -1 when there is no clip, no archive loaded or the stream is
    still getting ready.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 s32 request_actor_voice_stream(DrawObjFull *o, s32 unused, s32 id) {
@@ -1242,6 +1298,7 @@ s32 request_actor_voice_stream(DrawObjFull *o, s32 unused, s32 id) {
 }
 
 /* Clears the five bytes that say which voice archives are loaded.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void clear_voice_archive_slot_bytes(void) {
@@ -1254,6 +1311,7 @@ void clear_voice_archive_slot_bytes(void) {
 
 /* Starts the event music file (D_00231B18) on the music stream, held until it is let go
    (conditionally_release_stream_start_wait).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void start_owned_e3_mix_adx_on_channel_zero(void) {
@@ -1274,6 +1332,7 @@ void start_owned_e3_mix_adx_on_channel_zero(void) {
 
 /* Loads player's voice archive kind; notes kind + 1 for the player when it loaded, else 0. Only players 0 to 4. The
    name it builds is not used.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void load_voice_archive_slot(s32 player, s32 kind) {
@@ -1290,6 +1349,7 @@ void load_voice_archive_slot(s32 player, s32 kind) {
 }
 
 /* Gives character obj the controller (pad) number pad.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void set_object_pad(DrawObjFull *obj, s8 pad) {
@@ -1297,6 +1357,7 @@ void set_object_pad(DrawObjFull *obj, s8 pad) {
 }
 
 /* Gives each active character a controller, in order, from the connected pads.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Players_AssignPads(void) {
@@ -1318,6 +1379,7 @@ void Players_AssignPads(void) {
 /* Works out how a sound at pos sounds to the camera. Out: vol, from tbl (one entry for each 300 units of distance,
    eased between); pan, from where pos is across the screen (0x3F middle). Answer: 1, or 0 when the sound is out of
    range (4800 or more) or silent.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 compute_placed_sound_volume_pan(f32 *pos, s32 *tbl, s32 *vol, s32 *pan) {
@@ -1383,6 +1445,7 @@ s32 compute_placed_sound_volume_pan(f32 *pos, s32 *tbl, s32 *vol, s32 *pan) {
 
 /* Runs one sound placed in the room: starts it, then each frame follows the camera's distance and side, easing the
    volume and pan over 4 frames. A sound effect plays on bank 2, music on the room sound stream.
+   Name: worked out from what it does (first given by a fan's label list).
 
    How the games differ: the room sound stream is stream 1 in File 1 and stream 0 in File 2.
 
@@ -1458,6 +1521,7 @@ void service_room_sound_spatial(PlacedSound *s) {
 }
 
 /* Puts stream n's volume back to its kept level and unpauses it. Out: 0.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 restore_channel_level_and_unpause(s32 n) {
@@ -1469,6 +1533,7 @@ s32 restore_channel_level_and_unpause(s32 n) {
 
 /* Tells the other consoles that a player (0 to 3) is leaving its room (the same message as
    announce_own_player_left_room, but for any player), through the game mode program. Modes 2 and 3 do nothing.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void announce_player_left_room(s32 player) {
@@ -1486,6 +1551,7 @@ void announce_player_left_room(s32 player) {
 }
 
 /* Says whether player is the first player in their room, from the game mode program. Modes 2 and 3 answer 1.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 test_first_room_owner_by_session_mode(s32 player) {
@@ -1502,6 +1568,7 @@ s32 test_first_room_owner_by_session_mode(s32 player) {
 }
 
 /* Says whether player is in the current room, from the game mode program. Modes 2 and 3 answer 1.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 test_any_room_owner_by_session_mode(s32 player) {
@@ -1519,6 +1586,7 @@ s32 test_any_room_owner_by_session_mode(s32 player) {
 
 /* Copies the settings the save keeps (sound, volumes, buttons, vibration, brightness, screen shift) from the running
    options into gSavedOptions, ready to be saved.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Options_CopyToSave(void) {
@@ -1540,6 +1608,7 @@ void Options_CopyToSave(void) {
 }
 
 /* Starts stream n's seamless playlist from its first file, at its loudest level (not while debug switch 0xE is on).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void restart_stream_backend(s32 n) {

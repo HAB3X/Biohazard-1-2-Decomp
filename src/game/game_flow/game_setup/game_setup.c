@@ -2,7 +2,9 @@
 /* BOTH GAMES | game > game flow > game setup > game_setup.c */
 /* How a game starts and a room loads: clearing everything for a new game, loading a scenario's data and a room's
    resources, and clearing a room when the players leave it. The messages that play between rooms are in
-   game_flow/messages/. */
+   game_flow/messages/.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "game_setup.h"
@@ -58,9 +60,14 @@ void func_1B8E30(void);
 void func_1DABC0(DrawObjFull *o);
 #endif
 
-/* Empties the game's data tables, clears every subsystem (actors, items, effects, scripts, routes, crowd, sound) and
-   sets the three music numbers to -1.
-   Both games. */
+/* Empties the game's data tables and clears every part of the game (characters, enemies, items, shots, sounds,
+   zones, effects, tasks, jobs, lights, routes, the crowd, the messages) and sets the three music numbers to -1 (no
+   music). It runs when a game starts (Game_InitSession and func_005BA2B0).
+   Name: worked out from what it does.
+   How the games differ: File 2 clears a larger D_0039A3D0 (0x15A70 bytes against 0x129B0) and D_00470090 (0x7550
+   against 0x6D40).
+   Games: Both games.
+   Versions: Japanese. */
 void Game_ClearAllSubsystems(void) {
     D_0023BE31 = 0;
     D_0023BE30 = 0;
@@ -108,9 +115,12 @@ void Game_ClearAllSubsystems(void) {
     gGame.bgm[0] = -1;
 }
 
-/* Clears the model and motion caches, the scenario and room numbers and the game state, then everything else, as a
-   new game needs.
-   Both games. */
+/* Resets everything for a new game: the model and motion stores, the scenario and room numbers, the game state, then
+   all the parts of the game (Game_ClearAllSubsystems). GameTask_Init calls it when the game task starts, and the
+   start-up's data clear.
+   How the games differ: File 2 clears only the first 0xD4 bytes of gGame.
+   Games: Both games.
+   Versions: Japanese. */
 void func_005BA2B0(void) {
     reset_packet_groups_in_use();
     reset_memory_handles_in_use();
@@ -142,23 +152,30 @@ void func_005BA2B0(void) {
     Room_ClearActorRegistry();
 }
 
-/* Sets the scenario from the boot information (what the menus chose) and the room to 0.
-   Both games. */
+/* Sets the scenario the menus chose (from the boot information) and the room to 0. GamePhase_ScenarioIntro calls it
+   before a scenario starts.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Scenario_SetFromBootInfo(GameState *g) {
     gOptions.room = 0;
     gOptions.scenario = gBootInfo.scenario;
 }
 
 /* NOT USED BY FILE 2: its own is in game/game_flow/game_setup/scenario_load_f2.c. */
-/* File 1: loads what a scenario needs before it starts: the players' voices, models and motions, the scenario's
-   enemy, route, message and door files and its scripts. File 2 has its own in scenario_load_f2.c.
-   File 1 only. */
+/* Loads everything a scenario needs before it starts, behind the loading picture: the players' voices, models,
+   motions and weapon sounds, the room objects, the NPCs, the enemy list, the room and offline scripts, the messages,
+   the routes, the enemy placement and the doors. The start and play phases of the game task call it.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scenario_LoadAllResources(void) {
     s32 i;
     DrawObjFull *obj;
 
     gOptions.unk10[2] = 2;
     read_vblank_counter();
+    /* Each player's voices. */
     for (i = 0, obj = gPlayers; i < (s32)gCharacterCount; i++, obj++) {
         load_voice_archive_slot(i, obj->character);
     }
@@ -173,6 +190,7 @@ void Scenario_LoadAllResources(void) {
         load_actor_weapon_sound_bank_sync(obj);
         load_actor_voice_bank_slot4_plus(obj);
     }
+    /* The players, items and room objects, then the scenario's files. */
     Players_AssignPads();
     Players_ResetAllProgress();
     Scenario_ReloadItemSlots();
@@ -197,8 +215,11 @@ void Scenario_LoadAllResources(void) {
     gOptions.unk3E = 0;
 }
 
-/* Draws the loading status sprite once; the flag is cleared again when the load ends.
-   Both games. */
+/* Draws the loading picture once per load (gOptions.unk3E notes that it is up; the end of the load clears it). The
+   loaders call it before they start.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Loading_ShowStatusOnce(void) {
     if (gOptions.unk3E == 0) {
         Loading_DrawPictureThrice();
@@ -206,8 +227,11 @@ void Loading_ShowStatusOnce(void) {
     }
 }
 
-/* Loads the effect textures and the default textures, compacting memory before and after.
-   Both games. */
+/* Loads the effect textures and the default textures (asset key 0x2500), compacting memory before and after, when a
+   scenario loads.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Effects_LoadTextureLists(void) {
     flCompact();
     load_effect_texture_list();
@@ -215,9 +239,12 @@ void Effects_LoadTextureLists(void) {
     flCompact();
 }
 
-/* Gives each player a model slot (and the room it starts in) and voice, then loads the common and
-   scenario motions, the effects and the room's textures and model.
-   File 1 only. */
+/* When a scenario loads: gives each player a model slot, and online picks the room each player starts in from the
+   game mode's table (D_006D8630); then loads the common and scenario motions, the effects and the room objects'
+   textures and model.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scenario_LoadPlayerAndRoomAssets(void) {
     DrawObjFull *obj;
     s32 i;
@@ -258,8 +285,11 @@ void Scenario_LoadPlayerAndRoomAssets(void) {
     flCompact();
 }
 
-/* Loads a room's resources again (for the scenario, room and variant numbers) and gives each player a model slot.
-   Both games. */
+/* Loads a room's resources when the players change room (for the scenario, room and variant numbers) and makes sure
+   each player's model is in its slot. The room-change phases call it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Room_ReloadResources(void) {
     s32 i;
     DrawObjFull *obj;
@@ -277,9 +307,14 @@ void Room_ReloadResources(void) {
     read_vblank_counter();
 }
 
-/* Last step of loading a room: motions, enemy caches, NPC models, doors and items, players and sound, then the room's
-   overlay and doors.
-   Both games. */
+/* The last step of loading a room, before play starts in it: motions, enemies and their models, NPCs, then our
+   player's entry (Player_RunPendingInteraction), the items and room objects, one frame of every character so all
+   stand in place, the sound, and marks the room as seen. The room-change phases call it.
+   Name: worked out from what it does.
+   How the games differ: File 2 calls its own functions for the enemy kinds, the NPCs, the room objects, the
+   full-screen picture and the sound, and runs one more set-up for each active player.
+   Games: Both games.
+   Versions: Japanese. */
 void Room_FinishLoading(void) {
 #ifdef VERSION_F2
     DrawObjFull *p;
@@ -288,6 +323,7 @@ void Room_FinishLoading(void) {
 #endif
     read_vblank_counter();
     flCompact();
+    /* The motions, then the room's enemies and their model caches. */
     reload_motion_banks_on_room_change();
     flCompact();
 #ifdef VERSION_F2
@@ -302,6 +338,7 @@ void Room_FinishLoading(void) {
     Placement_CreateRoomEnemies();
 #endif
     flCompact();
+    /* The computer-run characters. */
     load_room_npc_models();
 #ifdef VERSION_F2
     func_00662DC0();
@@ -309,6 +346,7 @@ void Room_FinishLoading(void) {
     Npc_PlaceFromScenario();
 #endif
     flCompact();
+    /* Our player comes in by its door or lift, then the items and the room objects. */
     Rel_UpdateAll();
     Char_ClearRequestsAndPushWalls();
     Enemy_UpdateAll();
@@ -322,6 +360,7 @@ void Room_FinishLoading(void) {
 #else
     Grid_SetUpRoom();
 #endif
+    /* One frame of every character, so all stand in place before the picture shows. */
     Npcs_RunFrame();
     Players_Update();
     Players_PoseSkeletons();
@@ -355,10 +394,13 @@ void Room_FinishLoading(void) {
     gOptions.unk3E = 0;
 }
 
-/* Leaving a room: hides the players, saves the enemy sets and releases models, then clears the callbacks, routes, crowd
-   and contacts. When D_0023BB98 is 1, or a message is to play (gGame.msgPlaying), all the models go; otherwise one set
-   of them is kept for the next room.
-   Both games. */
+/* When the players leave a room: hides them, saves the enemy sets and frees the models, then clears the shots,
+   sounds, zones, effects, tasks, jobs, routes, the room grid and the crowd. When D_0023BB98 is 1 or a message
+   (cutscene) is to play all models go; otherwise one set is kept for the next room. The play phase and the message
+   player call it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Room_ClearForLeaving(void) {
     s32 i;
     DrawObjFull *o;
@@ -369,6 +411,7 @@ void Room_ClearForLeaving(void) {
         o->visible = 0; /* not drawn */
     }
     D_00470090[1] = 0;
+    /* Save where the enemies are, then free the models (all, or all but one set). */
     Enemy_SaveRoomToSets();
     func_00652360();
     if (D_0023BB98 == 1) {
@@ -388,6 +431,7 @@ void Room_ClearForLeaving(void) {
             Npcs_ReleaseModels(1);
         }
     }
+    /* Clear everything that lived in the room. */
     trim_model_part_arena_tail();
     Shot_ResetPool();
     SoundSlot_ResetPool();

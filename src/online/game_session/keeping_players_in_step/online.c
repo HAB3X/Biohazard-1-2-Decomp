@@ -1,6 +1,9 @@
 /* BOTH GAMES | online > game session > keeping players in step > online.c */
-/* Online: the licker's saved-pose check and step 15 (Licker_CheckSavedPose and Licker_EnterStep15, slot 0 of the
-   per-type tables) and the request that pairs two actors. */
+/* Parts of the online game that keep the players' consoles in step: the licker's check of a pose another console sent
+   (a licker is the crawling, long-tongued enemy), its slide step, the request that starts an action between two
+   characters, and (still a draft) picking a player to help.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -34,14 +37,18 @@
     (o)->act[3] = 0
 
 /* NOT USED BY FILE 2: its own is in online/game_session/keeping_players_in_step/online_f2.c. */
-/* Tells whether a licker can glide to the pose another player sent: it has one in action 1 with an allowed step and
-   is more than 10 and less than 500 units away. It keeps the way there, the turn and whether it is more than 200
-   away.
-   File 1 only. */
+/* Answers 1 when a licker can slide to the pose another console sent: it has one saved (in action 1, one of the listed
+   steps) and the place is more than 10 and less than 500 game units away; else 0. It also keeps the way there, how far
+   it must turn and whether the place is more than 200 units away. Runs from the enemies' pose check table
+   (gEnemyPoseChecks, slot 0 for the licker).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Licker_CheckSavedPose(SavedTargetThing *t) {
     f32 d;
     s32 r = 0;
 
+    /* Only when two of its bytes are clear (not named yet) and it has a saved pose. */
     if (FIELD(t, u8, VER(0xBA3, 0xBBB)) == 0) {
         if (FIELD(t, u8, VER(0xCCB, 0xCE3)) == 0) {
             if (t->hasSaved == 1) {
@@ -63,9 +70,11 @@ s32 Licker_CheckSavedPose(SavedTargetThing *t) {
                 case 18:
                 case 19:
                 case 20:
+                    /* The way to the saved place, its length and the turn still to make. */
                     Vec3_Sub(t->toTarget, t->savedPos, t->pos);
                     d = flvecCalcLength(t->toTarget);
                     t->turnError = t->savedYaw - t->yaw;
+                    /* Too near or too far: no slide. */
                     if (d <= 10.0f || d >= 500.0f) {
                         return 0;
                     }
@@ -83,19 +92,25 @@ s32 Licker_CheckSavedPose(SavedTargetThing *t) {
     return r;
 }
 
-/* Puts the licker in step 0x15 of action 1 without saving where it starts.
-   File 1 only. */
+/* Puts the licker in step 0x15 of action 1 (its slide to the saved pose), without saving where it starts. Runs from the
+   enemies' slide table (gEnemySlideStarts, slot 0 for the licker).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Licker_EnterStep15(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0x15);
 }
 
-/* Starts a request between two actors: the first goes into step 0xA1 of action 1 (sub-step 2 when the other is an
-   NPC), the request is recorded on both and the other players are told. When the other actor is of neither type 0 nor
-   type 1 it does nothing.
-   Both games. */
+/* Starts an action between two characters, from the action button (Char_CheckActionButton): character o goes into step
+   0xA1 of action 1 (sub-step 2 when p is a partner, an NPC), the request is marked on both, and the other consoles are
+   told. Does nothing when p is neither a player nor a partner.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void Char_StartJointAction(DrawObjFull *o, DrawObjFull *p) {
     switch (p->type) {
     case ACTOR_TYPE_PLAYER:
+        /* Another player: step 0xA1, mark the request on both and tell the others. */
         o->act[0] = 1;
         o->act[1] = 0xA1;
         o->act[2] = 0;
@@ -114,6 +129,7 @@ void Char_StartJointAction(DrawObjFull *o, DrawObjFull *p) {
         o->unkC66 = Char_GetNetId(p);
         break;
     case ACTOR_TYPE_NPC:
+        /* A partner: the same, from sub-step 2. */
         o->act[0] = 1;
         o->act[1] = 0xA1;
         o->act[2] = 2;
@@ -138,11 +154,14 @@ void Char_StartJointAction(DrawObjFull *o, DrawObjFull *p) {
                        motion kind and unkBD0 tests (b52 and b38 put it in the branch's), which shifts
                        everything after; every other early-return layout tried is further off */
 #include "online_externs.h"
-/* Picks a player within 100 units that this player can help: one standing, walking or in motion kind 3 that is in
-   danger or dying. This player must be a player character, not hurt or busy and not in motion kind 0x16. Offline, a
-   partner does not pick player 0 unless player 0 is dying. When this player is played here and the other is dying, it
-   counts that in the file notes and, for a player character, logs event 9 with its character. Returns the player, or 0.
-   Both games. */
+/* Picks a player within 100 game units that this character can help: one standing, walking or in motion kind 3 who is
+   in danger or dying. This character must be a player character, not hurt or busy, and not in motion kind 0x16. In a
+   game played alone, a partner does not pick player 0 unless player 0 is dying. When this character is played on this
+   console and the other is dying, it adds one to the file's note of that and, for a player character, logs event 9 with
+   its character. Answers the player, or 0. The action button code runs it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 Char_PickPlayerToHelp(DrawObjFull *o) {
     DrawObjFull *p;
 

@@ -1,6 +1,8 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | game > game flow > room change > room_change.c */
-/* GAME.BIN: the game's main task (slot 4) and its top-level states. */
+/* The results screen's sprite drawer, which draws its pictures and plain boxes.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -13,9 +15,6 @@
 #include "room_change_decls.h"
 #include "shared_types.h"
 #include "src/game/game_flow/room_change/game_phases.h"
-
-/* After the event: the pools are reset and each character gets its player's id (offline, all of
-   them get ours); Options.unk1E is the table entry for our id. */
 
 
 /* A 2D sprite (12 bytes): its picture (D_006D8F80), or (kind not 0) a plain box. */
@@ -56,26 +55,24 @@ typedef struct {
 } Work23BEA4;
 
 
-
 void Sprite2D_DrawTexRectScreen(SpriteQuad *q);
 void Sprite2D_DrawRectScreen(SpriteBox *b);
 
-/* Entering a room: its data, then everything in it. */
 
 #ifdef VERSION_F2
 #endif
-/* Both games. */
 
-/* Both games. */
-
-/* Both games. */
 
 #pragma push
 
 #pragma optimize_for_size off
 
-/* Draws n sprites in color using an explicit picture UV rectangle (or solid boxes when kind is nonzero).
-   Both games. */
+/* Draws n sprites of the results screen in colour color, once a frame while it shows (the cursor and picture-cursor
+   draws in screen_pictures.c call it): a sprite of kind 0 is a rectangle cut from one of the results pictures
+   (mirrored when flip is set), any other kind a plain box. opaque 1 draws the pictures without see-through.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void RoomChange_DrawSprites(Sprite2 *s, SpritePicW *d, s32 n, u32 color, s32 opaque) {
     /* Written this way so it rebuilds the original exactly; the game plays the same. match: kept in the
        optimize_for_size off block and written with gotos, as ScreenSprites_Draw. The same loop as a while or for is
@@ -140,7 +137,6 @@ test:
 
 #pragma pop
 
-/* Both games. */
 
 #ifdef VERSION_F2
 #endif

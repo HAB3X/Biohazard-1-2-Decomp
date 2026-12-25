@@ -37,6 +37,7 @@ extern char gCdromSuffix[];     /* ";1" */
    prefix and suffix ("cdrom0:" ... ";1"). The file is made, or emptied if it exists, and the bytes written. The two
    calls to the sound streamer (adxm, CRI's ADX sound code) keep its disc reading out of the way meanwhile. Out: 1 when
    written; 0 when the file could not be opened.
+   Name: from Monster Hunter 2's decomp.
 
    Games: Both games.
    Versions: Japanese. */

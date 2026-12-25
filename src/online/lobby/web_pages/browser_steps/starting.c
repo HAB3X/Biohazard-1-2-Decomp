@@ -1,9 +1,10 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > browser steps > starting.c */
-/* NETWK.BIN: starting the browser.
-   One function, run once when the browser opens: it clears the work area and the lists, points the browser's state
-   blocks into it, sets the default page style and loads the dictionary and the first picture.
-
-   Browser_Start is not in a step table: the lobby calls it once, when the browser opens. */
+/* NETWK.BIN: starting the lobby's web browser. One function, run once each time the browser opens (from the account
+   screens, the network settings' start page or a lobby page reload; it is not in a step table): it clears the browser's
+   work and lists, points the browser's state blocks into its work, sets the default page style and loads the kanji
+   dictionary and the font.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 
 #include "common.h"
 #include "netwk_browser.h"
@@ -25,12 +26,19 @@
 void *memset(void *, int, u32);
 s32 gfx_decode_image_dispatch(u8 *source, s32 to, s32 flags, s32);
 
-/* Clears the browser's work and loads its first pictures. mode 1 starts it with the page view on.
-   File 1 JP/US + File 2 only. */
+/* Starts the web browser, once each time it opens (the player opens a portal or lobby page). It first leaves the
+   network screens, then clears the browser's work and loads the kanji dictionary and font 7. mode 1 starts it with
+   initMode set (the first page gets a black background while it loads). For the lobby's own pages (BROWSER_TOP_LOBBY)
+   it only resets the requests and the state block and keeps the rest.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Browser_Start(u8 mode) {
     s32 i;
     s32 size;
 
+    /* Leave the network screens for the browser (File 2: Net_ScreensStartStop; File 1: Net_LoadOverlay), then reset
+       the transfers, the page cache and the HTML reader. */
 #ifdef VERSION_F2
     Net_ScreensStartStop(0);
 #else
@@ -43,6 +51,7 @@ void Browser_Start(u8 mode) {
     gBrowserAwaitingAnswer = 0;
     f2_D_0024B324 = 0;
 #endif
+    /* The lobby's own pages: reset the requests and the state block (1,480 bytes) and stop. */
     if (gBrowserTopMode == 1) {
         HttpTaskInitialize();
         memset(gBrowserState, 0, 0x5C8);
@@ -51,6 +60,8 @@ void Browser_Start(u8 mode) {
         gBrowserWork->netError = 0;
         return;
     }
+    /* The portal: point the state block and the small sub-block into the work and clear them; keep the account texts
+       when gBrowserKeepAccount asks for it. */
     BrowserWork_InitFreeList();
     HttpTaskInitialize();
     gBrowserAccount = gAccountTexts;
@@ -63,6 +74,7 @@ void Browser_Start(u8 mode) {
     memset(gBrowserSub, 0, 0x24);
     memset(gBrowserWork->colors, 0, 0x80);
     Browser_InitTextColors();
+    /* No page objects; the default style; a black background either way; no margins. */
     for (i = 0; i < PAGE_OBJ_COUNT; i++) {
         gBrowserWork->pageObj[i] = 0;
     }
@@ -79,6 +91,7 @@ void Browser_Start(u8 mode) {
         gBrowserState->bgColor = 0xFF000000;
     }
     Page_SetMargins(0, 0);
+    /* Clear what the last visit left: login, menu, focus, errors, the loaded pictures and the draw commands. */
     gBrowserWork->loginPosted = 0;
     gBrowserWork->gameMenuNo = 0;
     gBrowserWork->focus = 0;
@@ -93,10 +106,12 @@ void Browser_Start(u8 mode) {
     memset(gBrowserWork->texHeight, 0, sizeof(gBrowserWork->texHeight));
     memset(gBrowserWork->cmdBuf, 0, sizeof(gBrowserWork->cmdBuf));
     gBrowserWork->cmdPtr = gBrowserWork->cmdBuf;
+    /* A copy of the player's details (464 bytes) for the pages to edit; memory page 0 is the error page. */
     memcpy(gPersonalDataEdit, gPersonalData, 0x1D0);
     gBrowserWork->memPage[0] = gBrowserWork->errorPage;
     gBrowserWork->memPage[1] = NULL;
     gBrowserWork->memPage[2] = NULL;
+    /* Set up the keyboard, let 3 frames run, then load the kanji dictionary (when the file is there) and font 7. */
     Lobby_InitKeyboard();
     Frame_RunSystemFrames(3);
     reset_typing_engine();

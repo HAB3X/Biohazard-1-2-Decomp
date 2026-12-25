@@ -48,23 +48,23 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `empty_hook_before_file_open` | empty_hook_before_file_open: does nothing |
-| `flFileRead` | Reads size bytes of a disc file into buf: 1, or 0 when it can't be opened |
-| `flFileAppend` | Appends a buffer to the end of a named file under the game's folder |
-| `flFileLength` | The size of a disc file (0 when it can't be opened) |
-| `get_file_length` | Size in bytes of a file on the disc, 0 if it doesn't exist |
+| `empty_hook_before_file_open` | Does nothing |
+| `flFileRead` | Reads size bytes of disc file name into buf |
+| `flFileAppend` | Adds size bytes from buf to the end of file name |
+| `flFileLength` | Answers the size in bytes of disc file name, or 0 when it cannot be opened |
+| `get_file_length` | Answers the size in bytes of a file on the disc, or 0 when there is none |
 
 ### [file_systems.c](file_systems.c)
 
 | Function | What it does |
 |---|---|
-| `set_up_file_systems` | Sets the file system up: the host file system under the host prefix, the DVD one under the DVD prefix, then the audio library's file thread |
-| `reset_host_file_system` | Sets the host file system up again with root host (prefix for the room archive), and the DVD one when it has a root; with no host the DVD is the files' source |
-| `unload_host_file_list` | Unloads the host file system's file list (loads none) and forgets its name, so the next request reads it again |
-| `unload_dvd_file_list` | Unloads the DVD's file list (loads none) and forgets its name, so the next request reads it again |
-| `load_numbered_file_list` | Loads file list rNNN.dir for number n (-1: the default 0flist.dir, -2: the one on the HDD) |
-| `adx_error_callback` | Empty function; the ADX error callback is set to this |
-| `set_up_files_and_sound` | At boot: starts the file systems, the movie player and ADX sound, then loads the default file list and the sound archives |
+| `set_up_file_systems` | Sets the file systems up: the host one under root host and the DVD one under root dvd (either may be missing; the DVD wins when both are given), then the ... |
+| `reset_host_file_system` | Sets the host file system up again with root host (prefix for the room files), and the DVD one again when it has a root |
+| `unload_host_file_list` | Unloads the host file system's file list and forgets its name, so the next request reads it again |
+| `unload_dvd_file_list` | Unloads the DVD's file list and forgets its name, so the next request reads it again |
+| `load_numbered_file_list` | Loads file list rNNN.dir for number n (-1: the main list, 0flist.dir; -2: the one on the hard disk) |
+| `adx_error_callback` | Does nothing: the game gives it to the ADX library as the function to tell about errors, so errors are ignored |
+| `set_up_files_and_sound` | At start-up (start_boot_systems): starts the DVD file system, the movie player and ADX sound, then loads the main file list and the archive list (the game's ... |
 
 ### [hdd_install.c](hdd_install.c)
 
@@ -145,20 +145,20 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `load_mwo_image_and_init` | Copy a loaded overlay to where it runs and start it |
-| `read_whole_file_polled` | Read a whole file from the disc into buf |
-| `load_overlay` | Loads the program overlay with the given number into its slot (task.c lists the numbers) |
-| `is_overlay_loaded` | Is overlay `id` loaded in range `slot` (0: 0x540000, 1: 0x820000, 2: the network overlay last loaded)? |
-| `load_netdnas_overlay` | Loads overlay 4 (NETDNAS) and records it as the one to come back to |
-| `load_overlay_5_and_record` | Loads overlay 5 (NETHTTP) and records it as the one to come back to |
+| `load_mwo_image_and_init` | Copies an overlay just read from the disc to the address it runs at and starts it (MWo3_Init clears its empty data and runs its start-up code) |
+| `read_whole_file_polled` | Reads a whole file from the disc into buf, waiting until it is open and then until it is read (no other work goes on meanwhile) |
+| `load_overlay` | Loads overlay ovl (the numbers are at the top of this file) into its memory range and notes it there |
+| `is_overlay_loaded` | Answers 1 when overlay id is in the range slot names (0 the one at 0x540000, 1 the one at 0x820000, 2 the network overlay last loaded), else 0 |
+| `load_netdnas_overlay` | Loads overlay 4 (NETDNAS, the online disc check) and notes it as the network overlay to come back to |
+| `load_overlay_5_and_record` | Loads overlay 5 (NETHTTP, the web pages) and notes it as the network overlay to come back to |
 
 ### [power_off.c](power_off.c)
 
 | Function | What it does |
 |---|---|
-| `ps2HddPowerOffSet` | Starts the thread that waits for the console's power-off (PowerOffThread, woken through the semaphore by the CD/DVD library's power-off callback) |
-| `PowerOffThread` | Once woken: closes the files on the HDD and switches the expansion bay off through its driver (with no HDD, directly), then switches the console off through ... |
-| `PowerOffHandler` | The CD/DVD library's power-off callback: wakes the thread |
-| `end_power_off_thread` | Ends the power-off thread and its semaphore, closes the HDD's file system and switches the expansion bay off |
+| `ps2HddPowerOffSet` | Sets up the safe power-off: makes the semaphore (a signal one thread waits on and another gives), starts PowerOffThread waiting on it, and asks the CD/DVD ... |
+| `PowerOffThread` | File 2's power-off thread |
+| `PowerOffHandler` | Wakes the power-off thread; the CD/DVD library calls it when the player presses the power button |
+| `end_power_off_thread` | Takes the safe power-off down again before the game leaves for the disc's network settings program (yn_scecom_reboot): stops the library's call, ends the ... |
 
 Made by `tools/signs.py`.

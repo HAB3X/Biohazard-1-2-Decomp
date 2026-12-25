@@ -15,6 +15,7 @@
    item 4 calls it (run_chosen_popup_item); in File 2 that item opens the mailbox (Mailbox_Open), so mode 3 is most
    likely File 1's mailbox. In: o, the lobby screens' notes: o[1] is which mode is on screen, and o[0xE] to o[0x11]
    are the four step counters the mode keeps (one for each level of its steps).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void FrontEnd_SetMode3(u8 *o) {
@@ -27,6 +28,7 @@ void FrontEnd_SetMode3(u8 *o) {
 
 /* MemberRequest_GetResult: gives the result of the last "who is in this room" request to the server, as the server
    sent it.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 s8 MemberRequest_GetResult(void) {

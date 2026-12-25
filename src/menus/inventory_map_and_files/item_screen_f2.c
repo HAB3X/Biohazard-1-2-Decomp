@@ -85,6 +85,7 @@ u8 *find_room_message_block(u8 id);
 void decode_ff_xor_message_string(u8 *src, s8 *dst);
 
 /* Makes the actor visible. Identical to set_actor_visible_b; no C code calls either (they sit in a table).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void set_actor_visible_a(ActorF2 *a) {
@@ -92,6 +93,7 @@ void set_actor_visible_a(ActorF2 *a) {
 }
 
 /* Makes the actor visible. Identical to set_actor_visible_a.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void set_actor_visible_b(ActorF2 *a) {
@@ -103,6 +105,7 @@ void set_actor_visible_b(ActorF2 *a) {
 
 /* Draws the strip of three tab pieces across the top of the item message window, then the piece of the current tab
    (D_00723F9E) with its background scrolling.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void draw_screen_tab_strip(void) {
@@ -128,6 +131,7 @@ void draw_screen_tab_strip(void) {
 
 /* Copies the first string of a message table entry into a buffer (an empty one when there is none) and returns the
    buffer.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 char *copy_file_title_text(s32 id) {
@@ -143,6 +147,7 @@ char *copy_file_title_text(s32 id) {
 
 /* Copies the second string of a message table entry into a buffer (an empty one when there is none) and returns the
    buffer.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 char *copy_file_description_text(s32 id) {
@@ -159,6 +164,7 @@ char *copy_file_description_text(s32 id) {
 /* Returns the readable name of an item in a shared buffer (an empty string when it has none). Items numbered 10000
    and up belong to the room and take their name from the scenario's text record; the others are found by number range
    in the common item text. File 1's twin has the same name.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s8 *get_item_name_text(s32 itemId) {
@@ -265,6 +271,7 @@ extern u32 gCharacterCount;
 /* Works out where the item cursor of a player's slot sits on the item screen: the cell for the player's place among
    the other players in the room, then the cells laid two to a row (a full-width item takes a whole row). Stores the
    cell and the item count in the cursor record chosen by `which`, and returns the count through `out`.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void place_inventory_cursor(u8 count, u8 *out, s32 who, s32 mode, s32 which) {
@@ -391,6 +398,7 @@ void place_inventory_cursor(u8 count, u8 *out, s32 who, s32 mode, s32 which) {
    (update_special_item_list_page) is the same kind of page over the special items, without page turning.
 
    Nothing comes out: the function changes the menu's memory and plays the menu sounds.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void update_file_pages_menu(void) {
@@ -535,6 +543,7 @@ void update_file_pages_menu(void) {
 
 /* Draws the item screen's action buttons: a box for each action of the item (a list ended by 0xFF), a highlight on the
    chosen one and the action's label centred in the box.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void draw_item_action_buttons(void) {
@@ -595,6 +604,7 @@ void draw_item_action_buttons(void) {
 }
 
 /* Draws a two-line question with Yes and No, the picked answer (D_00720BE1) in red.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void draw_yes_no_question(void) {

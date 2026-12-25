@@ -18,10 +18,10 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `flPS2GetTextureBuffWidth` | Returns the exponent a texture of this width is set up with: the smallest power of two from 2 to 1024 that is at least the width, as its logarithm (1 when the ... |
-| `Tex_Swizzle4` | Swizzles a picture of 4-bit pixels (width x height, rows of width / 2 bytes) from p_input into the GS layout at p_output, one 128 x 128 page at a time |
-| `Tex_Swizzle8` | Swizzles a picture of 8-bit pixels (width x height) from p_input into the GS layout at p_output, one 128 x 64 page at a time |
-| `Tex_Swizzle8Kernel` | Swizzles one 8-bit page: copies it in four groups of two rows of 32 bytes each, picking the bytes through the column tables clm_tbl8_ptr; p_page_w is the ... |
+| `flPS2GetTextureBuffWidth` | Answers the width a texture of this many pixels is set up with, as a power of two: the smallest of 2, 4, 8 up to 1024 that is at least the width, given as its ... |
+| `Tex_Swizzle4` | Swizzles a picture of 4-bit pixels (width x height; each row width / 2 bytes) from p_input into the graphics chip's order at p_output, one page of 128 x 128 ... |
+| `Tex_Swizzle8` | Swizzles a picture of 8-bit pixels (width x height) from p_input into the graphics chip's order at p_output, one page of 128 x 64 pixels at a time |
+| `Tex_Swizzle8Kernel` | Swizzles one part of an 8-bit page: four groups of two rows of 32 bytes, picking each byte from the input by the column tables (clm_tbl8_ptr, one for each ... |
 
 ### [fltex.c](fltex.c)
 
@@ -57,7 +57,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `flPS2GetTextureInfoFromContext` | Fills a texture's entry from context c and works out its GS sizes; 0 when the width or height is not a power of two from 32 to 1024 |
+| `flPS2GetTextureInfoFromContext` | Fills in texture handle's entry in the texture table from the picture's description c, when the game makes a texture from a picture file (a BMP or TIM2 file, ... |
 
 ### [gs_tex_regs_p.c](gs_tex_regs_p.c)
 
@@ -85,7 +85,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `Tex_CreateFromTim2` | Makes a texture (and, for 4- and 8-bit pictures, a palette) from picture 0 of the TIM2 file tim2 with all its mip levels: copies the pixels into a heap block ... |
+| `Tex_CreateFromTim2` | Makes a texture from picture 0 of TIM2 file `file`, with all its mip levels, and for a 4- or 8-bit picture its palette too |
 
 ### [packet_tim2_p.c](packet_tim2_p.c)
 
@@ -149,9 +149,9 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `flPS2AddVramList` | Adds a texture's video memory record to the list after the given record |
-| `flPS2RewriteVramList` | Rewrites a video memory record for a texture, taking a new one when none is given |
-| `flPS2SearchVramSpace` | Searches the video memory list for a gap of len blocks at the given alignment |
+| `flPS2AddVramList` | Puts texture t into VRAM's list just after record after (or first, at the start of the texture room, when after is 0), at the first address after it that is ... |
+| `flPS2RewriteVramList` | Puts texture t in record at's place in VRAM, throwing out the textures after it that are in the way, and the one at held before |
+| `flPS2SearchVramSpace` | Looks along VRAM's list for a gap of len units, lined up on align |
 
 ### [vram.c](vram.c)
 
@@ -169,7 +169,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `VramSlot_Insert` | Links slot into the slot list after pos (at the head when pos is NULL) |
-| `VramSlot_FindVictim` | The slot from which texRec can take GS memory by evicting the textures there that are not among the handleCount handles (pass 0: only textures drawn on demand, ... |
+| `VramSlot_Insert` | Links slot into the slot list just after pos, or at the front when pos is 0 |
+| `VramSlot_FindVictim` | Finds where texture texRec can go by throwing out the textures already there |
 
 Made by `tools/signs.py`.

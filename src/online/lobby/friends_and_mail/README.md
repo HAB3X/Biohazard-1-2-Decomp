@@ -14,7 +14,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Mailbox_StepAddSenderToFriends` | Adds the sender of the message being read to the friend list, one step a frame |
+| `Mailbox_StepAddSenderToFriends` | Adds the sender of the message the player is reading to their friend list, then saves the list to the memory card |
 
 ### [friend_list_screens.c](friend_list_screens.c)
 

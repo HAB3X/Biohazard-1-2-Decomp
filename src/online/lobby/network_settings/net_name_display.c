@@ -1,8 +1,10 @@
 // cc: mwcps2-3.0.3-020716 -O3 -str readonly
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > network settings > net_name_display.c */
-/* NETWK.BIN: draws one of the network screens' texts (the connection's name, the user id, the progress and so on).
-   The function sits among network_screens.c's, but only compiler build 3.0.3 gives the game's code for it (that
-   file needs 3.0b52), so it has its own file. */
+/* NETWK.BIN: draws one of the texts on the network settings screens (the connection's name, the user ID, the progress
+   and so on). The function sits among network_screens.c's, but only compiler build 3.0.3 gives the game's code for it
+   (that file needs 3.0b52), so it has its own file.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "common.h"
 #include "netwk_ver.h"
 #include "capcom/types_4.h"
@@ -16,14 +18,23 @@
 #include "network_screens_decls.h"
 
 
-/* Net_disp_net_name: net draw net name.
-   Net_disp_net_name: Capcom's network common code, display network name.
-   Draws text number kind of the network screens at its place in the table: the connection's name, the user id,
-   the password as stars, whether a proxy is set and its address, the progress in percent, a name, an error number
-   and, in File 1, the postal code.
-   match: the password's length is narrowed to 16 bits where it is read and kept in an int, so it takes the
-   register before the counter's.
-   File 1 JP/US + File 2 only. */
+/* Draws text number kind of the network settings screens, at the place, size and colour its row of gNetNameDisp gives
+   (x -1 centres it). Runs every frame for each text the screen shows (draw_net_screens). The kinds:
+     0  the connection's name          5  the progress, in percent
+     1  the user ID                    6  a message (net_common_w.unk88)
+     2  the password, as stars         7  a name (net_common_w.unk64)
+     3  whether a proxy is set         8  an error number
+     4  the proxy's address            9-11  File 1: a 4-letter code (D_00639ADC) as one letter, a dot, three letters
+   A proxy is a computer the connection goes through on its way to the server.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+
+   How the games differ: File 2 draws nothing for kinds 9 to 11.
+
+   match: the password's length is narrowed to 16 bits where it is read and kept in an int, so it takes the register
+   before the counter's.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 src/main/net/netname01.c Net_disp_net_name (mh1-xbox, MIT), with Outbreak's texts and font calls
 void Net_disp_net_name(u32 kind) {
     char name[20];
@@ -38,6 +49,7 @@ void Net_disp_net_name(u32 kind) {
     u8 *settings = CNFile;
 
     memset(buf, 0, 0x80);
+    /* Build the text for this kind; half-width letters are widened to full width (Text_WidenToDoubleByte). */
     switch (kind) {
     case 0:
         memset(name, 0, 0x14);
@@ -98,6 +110,7 @@ void Net_disp_net_name(u32 kind) {
         break;
 #endif
     }
+    /* Draw it with this kind's row of gNetNameDisp: x, y, size, colour. */
     i = kind * 4;
     set_active_font_render_flag(1);
     set_active_font_draw_order_second_entry(-2);
@@ -125,6 +138,7 @@ char gNetNamePercentFmt[] = "%3d";                         /* the progress */
 char gNetNamePercentSign[] = "\x81\x93";                   /* the full-width percent sign after it */
 char gNetNameErrorFmt[] = "\x83\x47\x83\x89\x81\x5B: %d";  /* "eraa: %d", the error number */
 #ifndef VERSION_F2
-/* File 1 JP/US only. */
-char gNetNamePostDot[] = ".";                              /* between the postal code's parts */
+/* Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
+char gNetNamePostDot[] = ".";                              /* after the code's first letter */
 #endif

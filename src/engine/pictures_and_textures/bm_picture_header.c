@@ -22,6 +22,7 @@
        there is no see-through part (d[15] to d[17] are 0).
    When it stops it hands a line to plReport ("This is not BMP image." or "Not support except 24bit."), which keeps
    it and shows it nowhere in the shipped game. Out: 1 when the picture can be used, 0 when not.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */

@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | game > other characters > command steps > command_steps_f2.c */
-/* Steps of the commands of computer-run characters. */
-
+/* The update of a File 2 computer-run character (func_006A54C0), its states and its scene; and File 2's setup of
+   a giant bee.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "actord.h"
 #include "actor_f2.h"
@@ -42,8 +44,13 @@ void admit_actor_6c_command_sequence(Npc *n);
 
 void Npc_HoldCommandPhaseMove(Npc *n);
 
-/* Per-frame update of an NPC: the handler of its state, its common resources and pose, then the messages about it.
-   File 2 only. */
+/* Runs every frame for a computer-run character: File 2's NPC pool (still in assembly) gives it as the update by NPC
+   model, as File 1 does Npc26_Update. Its states: 0 reset, 1 start (func_006A55F0), 2 its scene while it lives
+   (func_006A5660), 3 hurt, 4 dead, 5 back to its saved pose, 6 walk its route to the next room, 7 a conversation
+   turn (func_006A5640). After the state it plays any queued message and sends its actions to the other players
+   online.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006A54C0(Npc *n) {
     switch (n->state) {
     case 0:
@@ -77,23 +84,27 @@ void func_006A54C0(Npc *n) {
     actor_command_post_update_original_noop(n);
 }
 
-/* Shows the actor, sets its state to 2 and steps its conversation turn.
-   File 2 only. */
+/* State 1 of func_006A54C0: goes to state 2, shows the character and steps its conversation turn.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006A55F0(Npc *n) {
     n->state = 2;
     n->visible = 1; /* drawn */
     Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
-/* Steps the NPC's conversation turn (Npc_StepConversationTurn).
-   File 2 only. */
+/* State 7 of func_006A54C0: steps the character's turn in a conversation (Npc_StepConversationTurn).
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006A5640(Npc *n) {
     Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
-/* State 2 of an NPC: runs its commands and its conversation turn while it lives; dying, it goes to state 3, dead, to
-   state 4 with no health. Either change is sent.
-   File 2 only. */
+/* State 2 of func_006A54C0, every frame: while the character lives it runs its scene
+   (admit_actor_6c_command_sequence) and its conversation turn. Hurt, it goes to state 3; dead, to state 4 with no
+   health, and the other players are told.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006A5660(Npc *n) {
     s32 life = Npc_GetLifeStatus(n);
 
@@ -112,8 +123,12 @@ void func_006A5660(Npc *n) {
     Npc_SendActionToOthers(n, 0);
 }
 
-/* For a few scenarios, starts the actor's command phase.
-   File 2 only. */
+/* Every frame while the character lives: runs its scene (Npc_HoldCommandPhaseMove) in the scenarios that use it:
+   Outbreak (1), Hellfire (2) and The Hive (28), and in Below Freezing Point (35) only for NPC models 0x84 and 0x26.
+   func_006A5660 calls it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 void admit_actor_6c_command_sequence(Npc *n) {
     switch (*(u16 *)0x3137BA) {
     case 1:
@@ -133,9 +148,11 @@ void admit_actor_6c_command_sequence(Npc *n) {
     }
 }
 
-/* Starts command request 0x64D: the NPC takes way 8 (restarting its action when it was not on it yet) unless it is
-   in the state 0x8000000, and the request is marked as pending.
-   File 2 only. */
+/* Starts scripted request 0x64D: the character takes way 8 (its actions start again when it was on another way)
+   unless it is held (status bit 0x8000000), and the request is marked as waiting.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline void request_command_phase_move(Npc *n) {
     n->scriptRequest = 0x64D;
     *(s16 *)&n->unkFD6 = 0;
@@ -155,8 +172,12 @@ static inline void request_command_phase_move(Npc *n) {
     }
 }
 
-/* Holds an NPC in its command's movement, asking for it again each time it ends, until the scenario lets it move on.
-   File 2 only. */
+/* The scene of admit_actor_6c_command_sequence, every frame: plays scripted request 0x64D, starting it again each
+   time it ends. Outside Outbreak, an NPC model 0x79 character moves on once event flag 0x28 is set (bit 8 of the
+   second event-flag word, D_0048FFF4).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Npc_HoldCommandPhaseMove(Npc *n) {
     u8 phase = n->scriptStep[2];
 
@@ -178,10 +199,18 @@ void Npc_HoldCommandPhaseMove(Npc *n) {
     }
 }
 
-/* Places the giant bee in the room: sets its collision sphere, floor and ceiling bounds, posture alignment on walls or
-   ceilings, or dead/hidden state from its enemy set, and seeds its initial action timers.
-   File 2 sets no ceiling here and starts a bee whose unk5 is set in posture 3.
-   File 2 only. */
+/* Sets up a giant bee when the room places it (the first entry of the giant bee's step table): its hit sphere and
+   collision, its floor height, its first action and timers. A bee marked in its data (unk_4 1) starts in the air
+   (action 0xD, posture 3) 400 game units above gGiantBeeHoverHeight with full health; a dead one lies on the floor
+   (or out of sight 4000 units down); one with a sub-kind (unkC2B) starts hidden in that kind's motion (action 5);
+   one on a wall or ceiling (posture 1 or 2) is turned to it, else it starts on the floor (posture 0) or in the air
+   (posture 3).
+   Name: worked out from what it does.
+   How the games differ: File 1's copy also sets the highest the bee may fly: 400 game units in scenario 0 and in
+   Decisions, Decisions room 0x46, 600 in its room 0x3F, else the room's own height; File 2 sets none here, and
+   starts a bee whose unk5 is set in posture 3.
+   Games: File 2 only.
+   Versions: Japanese. */
 void GiantBee_Init(Thing *t) {
     BeeTail *bee = (BeeTail *)t;
     Vec3 drop;

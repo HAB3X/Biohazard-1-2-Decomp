@@ -45,6 +45,7 @@ s32 Render_GetState(u8 cmd);
 
 /* Changes one drawing setting: cmd says which, arg is the new value. Everything that draws calls it (through
    flSetRenderState) before drawing. Settings the chip holds are sent to it only when they change. Out: always 1.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 Render_ApplyState(u8 cmd, u32 arg) {
@@ -385,6 +386,7 @@ s32 Render_ApplyState(u8 cmd, u32 arg) {
 }
 
 /* Reads back one drawing setting (the commands of Render_ApplyState). Out: its value, or 0 for one it does not keep.
+   Name: worked out from what it does.
 
    match: the order of the cases and of the defaults, here and in the two inner switches, sets the compare chains.
 
@@ -538,6 +540,7 @@ s32 Render_GetState(u8 cmd) {
 }
 
 /* Sets the colour the screen is cleared to each frame (0xAARRGGBB: see-through, red, green, blue).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Render_SetClearColour(u32 v) {
@@ -545,6 +548,7 @@ void Render_SetClearColour(u32 v) {
 }
 
 /* Gives the colour the screen is cleared to. It ignores its argument (the state reader passes the command number).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 Render_GetClearColour(s32 cmd) {
@@ -576,6 +580,7 @@ typedef union {
 /* flPS2SendRenderState_SCISSOR: flPS2 stands for Capcom's PS2 hardware code.
    Clips drawing to a rectangle on the screen (x, y, width, height), kept inside the screen, for context 0, 1 or 2
    (both). Capcom's name: "send render state, scissor".
+   Name: from Street Fighter III 3rd Strike's decomp.
    Games: Both games.
    Versions: Japanese. */
 s32 flPS2SendRenderState_SCISSOR(s32 dx, s32 dy, s32 dw, s32 dh, u32 context) {
@@ -656,6 +661,7 @@ s32 flPS2SendRenderState_SCISSOR(s32 dx, s32 dy, s32 dw, s32 dh, u32 context) {
 // src: sf3-3s-decomp flps2render.c flPS2SendRenderState_ZBUF
 /* Turns depth writing on or off (flag 0x8000) for context 0, 1 or 2 (both): whether what is drawn records how far away
    it is, so that things behind it are hidden.
+   Name: from Street Fighter III 3rd Strike's decomp.
    Games: Both games.
    Versions: Japanese. */
 s32 flPS2SendRenderState_ZBUF(u32 state, u32 context) {
@@ -702,6 +708,7 @@ s32 flPS2SendRenderState_ZBUF(u32 state, u32 context) {
 /* flPS2SendRenderState_TEST: flPS2 stands for Capcom's PS2 hardware code.
    Sends the alpha test and the depth test to the chip for context 0, 1 or 2 (both). The alpha test skips pixels by how
    see-through they are, against the alpha reference; the depth test skips pixels behind what is already drawn.
+   Name: from Street Fighter III 3rd Strike's decomp.
    Games: Both games.
    Versions: Japanese. */
 s32 flPS2SendRenderState_TEST(u32 state, u32 context) {
@@ -811,6 +818,7 @@ s32 flPS2SendRenderState_TEST(u32 state, u32 context) {
    Sends how see-through drawing blends with what is already on screen, for context 0, 1 or 2 (both). The flags give the
    operation (0xC00), the destination (0xF0) and the source (0xF); without flag 0x1000000 blending is off. Out: 1, or 0
    for a mix there is no blend for.
+   Name: from Street Fighter III 3rd Strike's decomp.
    Games: Both games.
    Versions: Japanese. */
 s32 flPS2SendRenderState_ALPHA(u32 state, u32 context) {
@@ -1111,6 +1119,7 @@ s32 flPS2SendRenderState_ALPHA(u32 state, u32 context) {
 
 // src: sf3-3s-decomp flps2render.c flPS2SendRenderState_FOGCOL
 /* Sends the fog's colour (0xRRGGBB) to the chip: a header, then the FOGCOL register write, queued for the chip.
+   Name: from Street Fighter III 3rd Strike's decomp.
    Games: Both games.
    Versions: Japanese. */
 s32 flPS2SendRenderState_FOGCOL(u32 fogcol) {
@@ -1129,6 +1138,7 @@ s32 flPS2SendRenderState_FOGCOL(u32 fogcol) {
 }
 
 /* Sets how pictures are smoothed (an index into filter_mode_265), applying it only when it changes.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00161500

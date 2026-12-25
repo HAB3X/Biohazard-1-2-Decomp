@@ -12,7 +12,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `AccountForm_SetText` | Stores one text of the account form; a text longer than a short field is cut to it |
+| `AccountForm_SetText` | Stores one text an account page handed back (from its list of values, Html_Csv) in its field of gBrowserAccount: kind picks the field (1, 2, 4 to 18; 3, 19 and ... |
 
 ### [back_forward_and_reload.c](back_forward_and_reload.c)
 
@@ -35,7 +35,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Page_DrawFocus` | Marks the focused item: a button gets its skin piece (by its shape, in the cursor's colour), anything else a blinking frame cut off at the foot |
+| `Page_DrawFocus` | Marks the item the player has picked on a lobby web page, every frame while the pointer is drawn: an image button gets its skin picture (by its shape, in the ... |
 
 ### [item_under_the_pointer.c](item_under_the_pointer.c)
 
@@ -72,10 +72,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `close_open_select_list` | Closes the open select list: puts the pointer 10 below the top of the list's field in view and plays the cancel sound |
-| `Select_Down` | Moves the open list's cursor down a row (DROPLIST_ROW_H); at the last row shown, scrolls a list of more than DROPLIST_ROWS options (listTop, its first option ... |
-| `Select_Up` | Moves the open list's cursor up a row; at the first row shown, scrolls the list back |
-| `check_pointer_move_allowed` | -1 when a key or button has already moved the choice: the Enter key or an arrow key was down last frame, an arrow key is down now, a direction button was held ... |
+| `close_open_select_list` | Closes the open select list: puts the pointer 10 pixels below the top of the list's field and plays the cancel sound |
+| `Select_Down` | Moves the open list's cursor down a row |
+| `Select_Up` | Moves the open list's cursor up a row; at the first row shown, the list scrolls back instead, until its first choice |
+| `check_pointer_move_allowed` | Answers -1 when a key or button has already moved the choice this frame: Enter or an arrow key was down last frame, an arrow key is down now, a direction ... |
 
 ### [reading_the_pad.c](reading_the_pad.c)
 

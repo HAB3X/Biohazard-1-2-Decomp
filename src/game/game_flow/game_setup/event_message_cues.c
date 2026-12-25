@@ -1,8 +1,10 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | game > game flow > game setup > event_message_cues.c */
-/* What a shown event message plays by time: its cues (caption lines), actions (scene flags, backdrop colour, camera
-   words) and vibrations. Msg_RunFrame runs them once a frame; the MsgPlay_ versions serve a message played in a room
-   change. */
+/* What an event message (cutscene) shows by time: its captions, room part changes and controller vibrations.
+   Msg_RunFrame runs them for the message shown as a scenario starts; the MsgPlay_ versions sit in the per-frame step
+   table of a message played in a room.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -33,9 +35,13 @@ void Msg_StartDueCues(void);
 void Msg_RunDueActions(void);
 void Msg_StartDueVibrations(void);
 
-/* Runs what is due this frame in the messages being shown (a cue, actions, vibrations), counts the cue down and
-   advances the message clock by one frame, or by two on half rate.
-   Both games. */
+/* Runs one frame of the event message (cutscene) shown as a scenario starts (GamePhase_ScenarioIntro calls it):
+   shows the captions, room part changes and vibrations whose time has come, moves the backdrop colour on, counts the
+   caption down and moves the message clock on. The clock counts in 60ths of a second: 2 a frame at half rate (30
+   frames a second, normal play), else 1.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Msg_RunFrame(void) {
     Msg_StartDueCues();
     Msg_RunDueActions();
@@ -49,15 +55,24 @@ void Msg_RunFrame(void) {
     }
 }
 
-/* Read through a call so the argument is loaded first.
-   Both games. */
+/* Returns its number unchanged. The caption code passes the caption time through it so the compiler loads that
+   number first, as the original does.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 static inline s32 Identity_S32(s32 v) {
     return v;
 }
 
-/* Starts the next cue of the loaded messages once the message clock reaches its time: its caption lines are shown
-   for the cue's duration (File 2 halves it only at the half frame rate).
-   Both games. */
+/* Shows the next caption of the scenario-start message when the message clock reaches its time (Msg_RunFrame, once a
+   frame): its lines appear for the caption's time. Then it moves on to the next caption; 0xFFFF as the next time
+   ends the list.
+   The message clock counts in 60ths of a second; at half rate (normal play, 30 frames a second) both times are
+   halved before they are compared.
+   Name: worked out from what it does.
+   How the games differ: File 2 halves the caption time only at half rate; File 1 always halves it.
+   Games: Both games.
+   Versions: Japanese. */
 void Msg_StartDueCues(void) {
     MsgCue *e = gNextMsgCue;
     u16 now;
@@ -78,6 +93,8 @@ void Msg_StartDueCues(void) {
         now >>= 1;
     }
     if (t == now) {
+        /* The captions: each is a count of lines and their texts. D_0023A950 gives the first line's place on screen
+           (a number kept in a pointer table) for that count; each further line is 22 pixels lower. */
         base = (u8 *)((s32)gOptions.unk6C + 0x10000);
         tab = (s32 *)(base + 4);
         memset(&gMsgCueFx, 0, sizeof(gMsgCueFx));
@@ -100,6 +117,7 @@ void Msg_StartDueCues(void) {
                         base + gMsgCueFx.data[i]);
             }
         }
+        /* Move on to the next caption; 0xFFFF ends the list. */
         e++;
         if (e->time == 0xFFFF) {
             e = NULL;
@@ -108,9 +126,14 @@ void Msg_StartDueCues(void) {
     gNextMsgCue = e;
 }
 
-/* Runs each action of the loaded messages whose time has come, once: kind 0 retires the entry, kind 1 sets the scene
-   flag table and the camera's two words, kind 2 starts the backdrop colour change (probably).
-   Both games. */
+/* Does each action of the scenario-start message whose time has come, once (Msg_RunFrame, once a frame). Kind 0 only
+   marks it done. Kind 1 sets which of the room's 128 parts show (one bit each, into D_00470090.partFlags) and the
+   room cameras' words unk1C and unk20. Kind 2 starts a backdrop colour change; it is not marked done.
+   The message clock counts in 60ths of a second; at half rate (normal play, 30 frames a second) both times are
+   halved before they are compared.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Msg_RunDueActions(void) {
     MsgAction *e = D_0023BD6C;
     u16 t;
@@ -133,6 +156,7 @@ void Msg_RunDueActions(void) {
         if (t == now) {
             if (e->kind == 0) {
                 e->time = 0xFFFF;
+            /* Kind 1: show or hide each of the room's 128 parts, then set the camera words. */
             } else if (e->kind == 1) {
                 for (j = 0; j < 8; j++) {
                     bits = e->bits[j];
@@ -152,9 +176,14 @@ void Msg_RunDueActions(void) {
     }
 }
 
-/* Same as Msg_RunDueActions, timed by the message work that gMsgWorkPtr points to (no caller has been found yet, so
-   it is not proven to be the message played in a room change).
-   Both games. */
+/* The same as Msg_RunDueActions for a message (cutscene) played in a room: timed by the message gMsgWorkPtr points
+   to. It sits in the message's per-frame step table (File 1's D_006D8A70, File 2's D_0071AC20), which Msg_Play runs
+   once a frame.
+   The message clock counts in 60ths of a second; at half rate (normal play, 30 frames a second) both times are
+   halved before they are compared.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void MsgPlay_RunDueActions(void) {
     MsgAction *e = D_0023BD6C;
     u16 t;
@@ -177,6 +206,7 @@ void MsgPlay_RunDueActions(void) {
         if (t == now) {
             if (e->kind == 0) {
                 e->time = 0xFFFF;
+            /* Kind 1: show or hide each of the room's 128 parts, then set the camera words. */
             } else if (e->kind == 1) {
                 for (j = 0; j < 8; j++) {
                     bits = e->bits[j];
@@ -196,9 +226,15 @@ void MsgPlay_RunDueActions(void) {
     }
 }
 
-/* Same as Msg_StartDueCues, timed by the message work that gMsgWorkPtr points to and reading the lines from the
-   room's speech data (File 2 runs it from a step table in message_frame_steps_f2.c; no caller in File 1 yet).
-   Both games. */
+/* The same as Msg_StartDueCues for a message (cutscene) played in a room: timed by the message gMsgWorkPtr points
+   to, with the caption text read from the room's speech data. It sits in the message's per-frame step table (File
+   1's D_006D8A70, File 2's D_0071AC20), which Msg_Play runs once a frame.
+   The message clock counts in 60ths of a second; at half rate (normal play, 30 frames a second) both times are
+   halved before they are compared.
+   Name: worked out from what it does.
+   How the games differ: File 2 halves the caption time only at half rate; File 1 always halves it.
+   Games: Both games.
+   Versions: Japanese. */
 void MsgPlay_StartDueCues(void) {
     MsgCue *e = gNextMsgCue;
     u16 t;
@@ -219,6 +255,8 @@ void MsgPlay_StartDueCues(void) {
         now >>= 1;
     }
     if (t == now) {
+        /* The captions: each is a count of lines and their texts. D_0023A948 gives the first line's place on screen
+           (a number kept in a pointer table) for that count; each further line is 22 pixels lower. */
         base = gOptions.speech;
         tab = (s32 *)(base + 4);
         memset(&gMsgCueFx, 0, sizeof(gMsgCueFx));
@@ -242,6 +280,7 @@ void MsgPlay_StartDueCues(void) {
                         base + gMsgCueFx.data[i]);
             }
         }
+        /* Move on to the next caption; 0xFFFF ends the list. */
         e++;
         if (e->time == 0xFFFF) {
             e = NULL;
@@ -250,8 +289,13 @@ void MsgPlay_StartDueCues(void) {
     gNextMsgCue = e;
 }
 
-/* Starts the controller vibration of each vibration entry whose time has come, once.
-   Both games. */
+/* Starts the controller vibration of each vibration entry of the scenario-start message whose time has come, once
+   (Msg_RunFrame, once a frame).
+   The message clock counts in 60ths of a second; at half rate (normal play, 30 frames a second) both times are
+   halved before they are compared.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Msg_StartDueVibrations(void) {
     MsgCall *e = gMsgCallList;
     u16 t;
@@ -275,9 +319,11 @@ void Msg_StartDueVibrations(void) {
     }
 }
 
-/* Same as Msg_StartDueVibrations, timed by the message work that gMsgWorkPtr points to (no caller has been found
-   yet).
-   Both games. */
+/* The same as Msg_StartDueVibrations for a message (cutscene) played in a room: timed by the message gMsgWorkPtr
+   points to. It sits in the message's per-frame step table, which Msg_Play runs once a frame.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void MsgPlay_StartDueVibrations(void) {
     MsgCall *e = gMsgCallList;
     u16 t;
@@ -301,8 +347,11 @@ void MsgPlay_StartDueVibrations(void) {
     }
 }
 
-/* Counts the running cue's duration down and clears the cue when it reaches 0.
-   Both games. */
+/* Counts the caption on screen down by one frame and clears it when its time runs out. Msg_RunFrame and Msg_Play
+   call it once a frame.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Msg_TickCue(void) {
     MsgFx *fx = &gMsgCueFx;
     s16 d;

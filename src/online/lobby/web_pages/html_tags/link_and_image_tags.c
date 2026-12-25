@@ -1,5 +1,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > html tags > link_and_image_tags.c */
-/* NETWK.BIN: the tags of links and pictures: <A>, <IMG>, <MAP> and <AREA>.
+/* NETWK.BIN: the web browser's handlers for the tags of links and pictures (a tag is a word in angle brackets in a web
+   page's HTML): <A> (a link), <IMG> (a picture), and <MAP> and <AREA> (an image map: parts of a picture that work as
+   links), with their settings. The browser's page reader runs each one from its tag tables when it meets the tag or one
+   of its settings. Each answers 0 (go on reading).
 
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
    LICENSES/borrowed-mh1.txt): src/lobby/f/lb_z74.c, src/lobby/f/lb_s16.c, src/lobby/f/lb_z140.c, src/lobby/f/lb_s09.c,
@@ -7,7 +10,10 @@
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/html_image_tags.c.
 
-   Some names are still listed by address or under another name; a #define gives each the name used here. */
+   Some names are still listed by address or under another name; a #define gives each the name used here.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 
 #define gToUpper gAreaToUpper
 
@@ -17,8 +23,10 @@
 #include "netwk_lobby_screens.h"
 #include "link_and_image_tags_decls.h"
 
-/* <IMG>: laid out at once
-   File 1 JP/US + File 2 only. */
+/* <IMG> with no settings: lays out the text before it, then the picture at once, at the standard 30 by 30 dots.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00745830
 // src: MH1 0x005FE5A0
 s32 start_image_tag(u8 **cur, u8 *text) {
@@ -28,35 +36,44 @@ s32 start_image_tag(u8 **cur, u8 *text) {
     return 0;
 }
 
-/* tagAct_103: web page, handle HTML tag 103.
-   <IMG ...>'s ">": the image is laid out
-   File 1 JP/US + File 2 only. */
+/* tagAct_103: tagAct_ stands for web page, handle HTML tag.
+   The ">" of <IMG ...>: lays out the picture with the settings read.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007459B0
 s32 tagAct_103(u8 **cur, u8 *text) {
     Layout_Image();
     return 0;
 }
 
-/* tagAct_700: web page, handle HTML tag 700.
-   <MAP NAME=...>
-   File 1 JP/US + File 2 only. */
+/* tagAct_700: tagAct_ stands for web page, handle HTML tag.
+   NAME=... in <MAP ...>: keeps the image map's name, for the areas that follow.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005FE740
 s32 tagAct_700(u8 **cur, u8 *text) {
     get_tag_in_parameter(cur, gHtml->mapName, HTML_ATTR_MAX);
     return 0;
 }
 
-/* tagAct_701: web page, handle HTML tag 701.
-   </MAP>: clears the name.
-   File 1 JP/US + File 2 only. */
+/* tagAct_701: tagAct_ stands for web page, handle HTML tag.
+   </MAP>: the image map ends; its name is cleared.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005FE770
 s32 tagAct_701(u8 **cur, u8 *text) {
     memset(gHtml->mapName, 0, sizeof(gHtml->mapName));
     return 0;
 }
 
-/* <AREA ...>'s ">": a rectangle is added to the map.
-   File 1 JP/US + File 2 only. */
+/* The ">" of <AREA ...>: when its shape is a rectangle (RECT, in any letter case), adds it to the image map as a link.
+   Other shapes are left out.
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00745D50
 s32 Html_TagAreaEnd(u8 **cur, u8 *text) {
     s32 i;
@@ -70,9 +87,11 @@ s32 Html_TagAreaEnd(u8 **cur, u8 *text) {
     return 0;
 }
 
-/* tagAct_031: web page, handle HTML tag 031.
-   <A ...>: puts out the text before the link.
-   File 1 JP/US + File 2 only. */
+/* tagAct_031: tagAct_ stands for web page, handle HTML tag.
+   <A ...>: a link starts; lays out the text before it.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005FF200
 s32 tagAct_031(u8 **cur, u8 *text) {
     gHtml->link = HTML_LINK_NONE;
@@ -80,8 +99,10 @@ s32 tagAct_031(u8 **cur, u8 *text) {
     return 0;
 }
 
-/* <A HREF=...>: a place in this page when it starts with "#", else another page.
-   File 1 JP/US + File 2 only. */
+/* HREF=... in <A ...>: where the link goes: a place in this page when it starts with "#", else another page.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005FF230
 s32 read_link_href_attribute(u8 **cur, u8 *text) {
     char buf[HTML_ATTR_MAX + 1];
@@ -97,9 +118,11 @@ s32 read_link_href_attribute(u8 **cur, u8 *text) {
     return 0;
 }
 
-/* tagAct_172: web page, handle HTML tag 172.
-   <A NAME=...>: marks a place in the page that links can go to.
-   File 1 JP/US + File 2 only. */
+/* tagAct_172: tagAct_ stands for web page, handle HTML tag.
+   NAME=... in <A ...>: marks a place in the page that links can go to.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005FF2B0
 s32 tagAct_172(u8 **cur, u8 *text) {
     char buf[HTML_ATTR_MAX + 1];
@@ -110,8 +133,11 @@ s32 tagAct_172(u8 **cur, u8 *text) {
     return 0;
 }
 
-/* Clears <IMG>'s attributes: 30 by 30 dots until WIDTH and HEIGHT say otherwise.
-   File 1 JP/US + File 2 only. */
+/* Clears a picture's settings before they are read: 30 by 30 dots until WIDTH and HEIGHT say otherwise, and no source,
+   text or map.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x00603E30
 void reset_image_record(void) {
     gHtml->imgWidth = gHtml->imgHeight = 30;
@@ -120,25 +146,31 @@ void reset_image_record(void) {
     memset(gHtml->imgUsemap, 0, sizeof(gHtml->imgUsemap));
 }
 
-/* <IMG ...>: ends the text before the image and clears the image's attributes.
-   File 1 JP/US + File 2 only. */
+/* <IMG ...> with settings: lays out the text before it and clears the picture's settings before they are read.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 start_image_with_attributes_tag(u8 **cur, u8 *text) {
     tagoutprintf3(text);
     reset_image_record();
     return 0;
 }
 
-/* tagAct_100: web page, handle HTML tag 100.
-   <IMG SRC=...>: keeps the name of the image.
-   File 1 JP/US + File 2 only. */
+/* tagAct_100: tagAct_ stands for web page, handle HTML tag.
+   SRC=... in <IMG ...>: keeps the picture's name.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 tagAct_100(u8 **cur, u8 *text) {
     get_tag_in_parameter(cur, gHtml->imgSrc, sizeof(gHtml->imgSrc));
     return 0;
 }
 
-/* tagAct_101: web page, handle HTML tag 101.
-   <IMG WIDTH=...>: keeps the width the image is drawn at.
-   File 1 JP/US + File 2 only. */
+/* tagAct_101: tagAct_ stands for web page, handle HTML tag.
+   WIDTH=... in <IMG ...>: keeps the width the picture is drawn at (dots).
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 tagAct_101(u8 **cur, u8 *text) {
     char value[HTML_ATTR_MAX + 8];
 
@@ -147,9 +179,11 @@ s32 tagAct_101(u8 **cur, u8 *text) {
     return 0;
 }
 
-/* tagAct_102: web page, handle HTML tag 102.
-   <IMG HEIGHT=...>: keeps the height the image is drawn at.
-   File 1 JP/US + File 2 only. */
+/* tagAct_102: tagAct_ stands for web page, handle HTML tag.
+   HEIGHT=... in <IMG ...>: keeps the height the picture is drawn at (dots).
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 tagAct_102(u8 **cur, u8 *text) {
     char value[HTML_ATTR_MAX + 8];
 
@@ -158,33 +192,41 @@ s32 tagAct_102(u8 **cur, u8 *text) {
     return 0;
 }
 
-/* tagAct_106: web page, handle HTML tag 106.
-   <IMG USEMAP=...>: keeps the name of the image map the image uses.
-   File 1 JP/US + File 2 only. */
+/* tagAct_106: tagAct_ stands for web page, handle HTML tag.
+   USEMAP=... in <IMG ...>: keeps the name of the image map the picture uses.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 tagAct_106(u8 **cur, u8 *text) {
     get_tag_in_parameter(cur, gHtml->imgUsemap, sizeof(gHtml->imgUsemap));
     return 0;
 }
 
-/* tagAct_710: web page, handle HTML tag 710.
-   <AREA ...>: clears the area's attributes before they are read.
-   File 1 JP/US + File 2 only. */
+/* tagAct_710: tagAct_ stands for web page, handle HTML tag.
+   <AREA ...>: clears the area's settings before they are read.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 tagAct_710(void) {
     memset(&gHtml->area, 0, sizeof(gHtml->area));
     return 0;
 }
 
-/* tagAct_711: web page, handle HTML tag 711.
-   <AREA SHAPE=...>: keeps the shape of the clickable area.
-   File 1 JP/US + File 2 only. */
+/* tagAct_711: tagAct_ stands for web page, handle HTML tag.
+   SHAPE=... in <AREA ...>: keeps the shape of the area (only RECT is used).
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 tagAct_711(u8 **cur, u8 *text) {
     get_tag_in_parameter(cur, gHtml->area.shape, sizeof(gHtml->area.shape));
     return 0;
 }
 
-/* tagAct_713: web page, handle HTML tag 713.
-   <AREA HREF=...>: keeps the address the area leads to.
-   File 1 JP/US + File 2 only. */
+/* tagAct_713: tagAct_ stands for web page, handle HTML tag.
+   HREF=... in <AREA ...>: keeps the address the area leads to.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 tagAct_713(u8 **cur, u8 *text) {
     get_tag_in_parameter(cur, gHtml->area.href, sizeof(gHtml->area.href));
     return 0;

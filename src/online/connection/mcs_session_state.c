@@ -13,6 +13,7 @@
 /* mcsls_set_status: moves the online game's session to a new state (connecting, running, error...) and starts that
    state from its first step: the step, the step's timer (stepTimer) and the queue timer (t_que) go back to 0, and so do
    three values whose use is not known yet (x08, x09, x0C) (mcsls: keeping online players in step). In: st, the state.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x002324A0
@@ -29,6 +30,7 @@ void mcsls_set_status(int st) {
 /* mcsls_set_error: records what went wrong with the online game and puts the session in its error state (mcsls: keeping
    online players in step). Only the first error is kept: once in the error state, later ones are ignored. In: err, the
    error; errA and errB, two more details.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x002324E0
@@ -50,6 +52,7 @@ void mcsls_set_error(int err, int errA, int errB) {
    limit the game keeps free; why that number is not known); 0 when nothing can go. A packet of 40 bytes in the
    list is treated as a fault, for reasons not known yet: error 5 is recorded, with code 21 (0x15), or 16 (0x10)
    when the connection has also been stalled for too long.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

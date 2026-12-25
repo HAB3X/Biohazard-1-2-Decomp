@@ -1,5 +1,7 @@
 /* BOTH GAMES | game > other characters > command steps > start_command.c */
-/* Start the command and wait for a response. */
+/* The scene that plays scripted request 0x64D over and over (admit_actor_6c_command_sequence starts it).
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -33,10 +35,12 @@ typedef struct {
     s8 flag1155;
 } CommandView;
 
-/* File 1 only. */
-/* Asks the character for command 0x64D: sets the request, goes to mode 8 with its steps cleared and makes it visible,
-   unless its state flag already forbids it.
-   File 1 only. */
+/* Starts scripted request 0x64D: the character takes way 8 (its actions start again when it was on another way)
+   unless it is held, and the request is marked as waiting.
+   Name: worked out from what it does.
+   How the games differ: File 2 also clears the word after the request.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline void request_6c_command(Npc *t, CommandView *v) {
     v->request = 0x64D;
 #ifdef VERSION_F2
@@ -58,8 +62,11 @@ static inline void request_6c_command(Npc *t, CommandView *v) {
     }
 }
 
-/* Repeat the request until the scenario flag advances actor 0x79 to phase 2.
-   File 1 only. */
+/* The scene of admit_actor_6c_command_sequence, every frame: plays scripted request 0x64D, starting it again each
+   time it ends. Outside Outbreak, an NPC model 0x79 character moves on once event flag 0x28 is set.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void initialize_actor_6c_command_phase(Npc *t) {
     CommandView *v = (CommandView *)t;
     u8 phase = v->phase;

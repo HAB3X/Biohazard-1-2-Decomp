@@ -4,7 +4,8 @@
    the animation events of several monsters, weapon bonus rolls, combining items, event-flag owners and the NPC pool.
 
    A monster or character runs one action at a time (act[0]), a step of it (act[1]) and pieces of the step (act[2]).
-   Distances and places are in game units; frames at 60 a second, or 30 with the half rate on.
+   Distances and places are in game units; frames at 30 a second (gFrameStep 2; 60 only in File 2's
+   COLLECTION).
 
    Games: File 2 only.
    Versions: Japanese. */

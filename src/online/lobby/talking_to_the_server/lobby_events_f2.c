@@ -1,6 +1,9 @@
 /* FILE 2 ONLY | online > lobby > talking to the server > lobby_events_f2.c */
-/* NETWK.BIN, File 2: handlers of the lobby's pushed events: a received message and a room member leaving.
- * Each function stands alone; read them in any order. */
+/* NETWK.BIN, File 2: what the game does when the lobby server sends news without being asked (a pushed event): a chat
+   line, a message from another player, or a player leaving the room. The login (LobbyLogin_RunStep) sets each one up as
+   the handler for its event; each stands alone.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
@@ -48,9 +51,12 @@ typedef struct {
 
 void cnLBS_Get_ChatMessage(F2Chat *);
 
-/* Shows a pushed chat line unless its kind does not belong on the screen: on screen 4 only a line of kind 4 from one
-   of the four listed players.
-   File 2 only. */
+/* A chat line came from the server: adds it to the chat log on screen (ChatLog_AddMessage), unless it does not belong
+   there. In a room (front end screen 4) only a room's line (kind 4) from one of the four players listed is shown; on
+   the other screens a room's line is left out.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Chat_ShowPushedLine(NetResult res) {
     F2Chat m;
     s32 i;
@@ -59,6 +65,7 @@ void Chat_ShowPushedLine(NetResult res) {
     cnLBS_Get_ChatMessage(&m);
     kind = m.kind;
     if (kind != 0) {
+        /* In a room: only a room's line from a listed player. */
         if (gNetFront[0] == 4) {
             if ((u8)kind != 4) {
                 return;
@@ -70,6 +77,7 @@ void Chat_ShowPushedLine(NetResult res) {
             }
             return;
         } else if ((u8)kind == 4) {
+            /* Elsewhere: a room's line is not shown. */
             return;
         }
     }
@@ -77,12 +85,11 @@ show:
     ChatLog_AddMessage(m.id, m.name, m.text, m.kind, m.unk11D, m.unk11E, m.unk11F);
 }
 
-/* A message from another player: unless the sender is in D_008B5440, moves the kept message lines down one (up to
-   8), puts the new one first and plays the arrival sound. D_008B5440 holds up to 30 senders whose messages are not
-   kept; the player adds a message's sender to it after a yes/no question (add_name_to_first_free_slot, called from
-   name_entry_f2.c),
-   so it works as a block list.
-   File 2 only. */
+/* A message (mail) came from another player: unless the sender is on the block list (D_008B5440, up to 30 ids), moves
+   the kept messages down one place (8 at most), puts the new one first, marks it new and plays the arrival sound. The
+   player adds a sender to the block list after a yes/no question (add_name_to_first_free_slot, from name_entry_f2.c).
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0054CAC0(NetResult res) {
     F2Recv m;
     s32 j;
@@ -90,10 +97,13 @@ void func_0054CAC0(NetResult res) {
 
     memset(&m, 0, sizeof(m));
     cnLBS_Get_RecvMessage(m.id, m.name, m.text);
+    /* Not a blocked sender: move the kept messages down one. */
     if (find_first_name_row(D_008B5440, 0x1E, m.id) == -1) {
         for (j = 6, i = 7; i > 0; i--, j--) {
             ((NetF2Work *)gNetFront)->line[i] = ((NetF2Work *)gNetFront)->line[j];
         }
+        /* The new message goes first: sender's id, name and text, marked new; one more message (8 at most), and a
+           sound. */
         strncpy(D_0062EBB4 + 1, m.id, 8);
         strncpy(D_0062E7C3, m.name, 0x10);
         strncpy(D_0062E7D7, m.text, 0x80);
@@ -109,8 +119,12 @@ void func_0054CAC0(NetResult res) {
     }
 }
 
-/* A player left: drops them from the four member slots, moves the others up and clears the last.
-   File 2 only. */
+/* A player left the room: on the room screens (front end screens 4 and 0xE), takes them out of the four member places
+   and moves the rest up, clearing the last place. On screen 0xE, when this console made the room, it also tells the
+   server the room's setting again (0x20000 when the game's files come from the hard disk, else 0x10000).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomMembers_DropLeaver(NetResult res) {
     char id[272];
     s32 i;
@@ -119,6 +133,7 @@ void RoomMembers_DropLeaver(NetResult res) {
 
     if (gNetFront[0] == 4 || gNetFront[0] == 0xE) {
         cnLBS_Get_RoomLeaveUser(id);
+        /* Find the player who left and clear their place. */
         for (i = 0; i < 4; i++) {
             F2RoomAt *r = F2_ROOM(i);
 
@@ -129,6 +144,7 @@ void RoomMembers_DropLeaver(NetResult res) {
                 break;
             }
         }
+        /* Move the players after them up one place; the last place is cleared. */
         for (j = i + 1; i < 4; i++, j++) {
             F2RoomAt *from = F2_ROOM(j);
             F2RoomAt *to = F2_ROOM(i);
@@ -140,6 +156,7 @@ void RoomMembers_DropLeaver(NetResult res) {
         memset(D_0063194C, 0, 8);
         memset(D_00631954, 0, 0x10);
         memset(D_00631968, 0, 0xF0);
+        /* The room's maker on screen 0xE: send the room's setting again. */
         flags = 0;
         if (gNetFront[0] == 0xE && D_0062EB7E[0] != 0) {
             flags |= gOptions.unk10[1] == 2 ? 0x20000 : 0x10000;
@@ -148,9 +165,12 @@ void RoomMembers_DropLeaver(NetResult res) {
     }
 }
 
-/* A member leaving the room (screen 0xC): removes it from the room's member list and from the 0x820-byte records at
-   0xC3048 of the data gScreenWorkMem points to, closing the gap.
-   File 2 only. */
+/* A player left the room while the room's member list is up (front end screen 0xC): takes them out of the four member
+   places, and out of the four 2,080-byte member records (at byte 0xC3048 of the screen's work memory), moving the rest
+   up and clearing the last.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomMember_Leave(NetResult res) {
     char id[272];
     s32 i;
@@ -160,6 +180,7 @@ void RoomMember_Leave(NetResult res) {
 
     if (gNetFront[0] == 0xC) {
         cnLBS_Get_RoomLeaveUser(id);
+        /* Find the player who left and clear their place. */
         for (i = 0; i < 4; i++) {
             F2RoomAt *r = F2_ROOM(i);
 
@@ -170,6 +191,7 @@ void RoomMember_Leave(NetResult res) {
                 break;
             }
         }
+        /* Move the players after them up one place; the last place is cleared. */
         for (j = i + 1; i < 4; i++, j++) {
             F2RoomAt *from = F2_ROOM(j);
             F2RoomAt *to = F2_ROOM(i);
@@ -181,6 +203,7 @@ void RoomMember_Leave(NetResult res) {
         memset(D_0063194C, 0, 8);
         memset(D_00631954, 0, 0x10);
         memset(D_00631968, 0, 0xF0);
+        /* The same for the member records: clear the leaver's, move the rest up, clear the last. */
         p = (u8 *)(gScreenWorkMem[0] + 0xC3048);
         for (i = 0; i < 4; i++, p += 0x820) {
             if (strcmp((char *)p + 4, id) == 0) {

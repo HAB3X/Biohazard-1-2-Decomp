@@ -39,6 +39,7 @@ int strcmp(const u8 *, const u8 *);
    button (kinds 3 and 5); struck-out or underlined text (17, 18) only when it leads somewhere; a link (2) unless it
    is the second half of the link just before it (same target). FOLLOW_ITEM also marks the pointer as on a link,
    even when the page does not move. Out: 1 when the pointer is now on the thing; 0 when not.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

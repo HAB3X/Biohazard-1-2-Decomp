@@ -23,6 +23,7 @@ void module_load_00232F60();
    It notes which kind was loaded (LoadedDeviceType): a modem for both the telephone modem and the other dial-up
    devices, as they connect the same way. It does nothing once the driver has been taken out again
    (Device_driver_rollbacked). Out: always 1.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
    Versions: Japanese. */

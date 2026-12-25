@@ -16,6 +16,7 @@
    The pages are drawn from four pictures (numbers 0x2600 to 0x2603 in the picture store). They are looked up every
    frame and kept in D_00723EB4 to D_00723EC0 (the four entries of gMenu.tex); until all four are loaded, nothing
    but the backdrop is drawn.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. File 2's copy is in item_window_page_f2.c. */

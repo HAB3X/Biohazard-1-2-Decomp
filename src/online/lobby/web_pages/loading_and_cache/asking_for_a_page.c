@@ -29,6 +29,7 @@ void To_NetErrorDialog(s32);
    It sends two things to the page's address: the user id (the one typed into the page's form if that differs from
    the saved account's, else the saved one) and the connection id. Out: 1 when sent; -1 when the form has no room for
    them.
+   Name: worked out from what it does.
 
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. File 2 also notes that an answer is awaited. */
@@ -60,6 +61,7 @@ s32 Browser_PostLogin(void) {
 
 
 /* SetNextURL: sets the address of the web page the viewer is to load next. In: url, the address.
+   Name: from Monster Hunter 2's decomp.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void SetNextURL(char *url) {
@@ -74,6 +76,7 @@ void SetNextURL(char *url) {
    the sign-in page (gSignInUrl), the ids are sent again; otherwise the page is simply loaded again. Out: 2
    when it is trying again; 0 when this was not the first page, or the tries are used up (three in File 1, two in
    File 2).
+   Name: worked out from what it does.
 
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
@@ -96,6 +99,7 @@ s32 return_to_start_address(void) {
 
 /* retry_page_load: tries once more to read the data of a page that failed. Out: 1 when it worked. Otherwise, or when
    the tries are used up (three in File 1, two in File 2), it puts up the "network error" box and answers 2.
+   Name: worked out from what it does.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 retry_page_load(void) {

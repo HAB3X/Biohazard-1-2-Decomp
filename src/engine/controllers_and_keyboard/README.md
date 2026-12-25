@@ -34,12 +34,12 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `PADDeviceInit` | Starts the controller libraries; returns 0 when either fails |
-| `PADPortOpen` | Opens a pad socket on the given port and slot |
-| `pad_copy` | Returns a copy of the pad data |
-| `vec_copy` | Returns a copy of the dead-zone values |
-| `tarPADInit` | Starts the pad system and sets every pad's data to the neutral state; returns 0 on failure |
-| `is_pad_connected` | Pad n is connected (type 0x8000: none) |
+| `PADDeviceInit` | Starts Sony's two controller libraries (sceDbcInit, then scePad2Init) |
+| `PADPortOpen` | Opens a socket for the controller in port port, slot slot, into pp, and notes it as opening (state 1) |
+| `pad_copy` | Answers a copy of the controller data it is given (a helper for tarPADInit) |
+| `vec_copy` | Answers a copy of the dead-zone values it is given (a helper for tarPADInit) |
+| `tarPADInit` | Starts the controllers: the libraries, every controller's data set to "nothing pressed", and the sockets, opened by gPadOpenMode: -1 port 0 slot 0 only; 0 ... |
+| `is_pad_connected` | Answers 1 when controller n is plugged in, else 0 (no status, or a type of 0 or 0x8000, which is none) |
 
 ### [pad_memory.c](pad_memory.c)
 
@@ -108,15 +108,15 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `clear_vibration_state` | Clears the vibration state |
-| `refresh_vibration_connection` | Turns vibration on when the pad in this port is connected and off, stopping any pattern, when it is not |
-| `submit_vibration_bytes` | Sends the two motor bytes to the pad's vibration actuators, when it has them |
-| `stop_vibration_pattern` | Switches both motors off and ends the running pattern |
-| `advance_vibration_pattern` | Counts the current step down and sends the next step's motor bytes when it ends; stops the pattern after its last step |
-| `run_vibration_task` | Task: keeps the vibration state current each frame and advances the pattern that is playing |
-| `start_vibration_pattern` | Starts vibration pattern n when the player's Vibration option is on and the pad has a motor; `port` is not used |
-| `start_vibration_pattern_ungated` | Starts vibration pattern n (0 to 8) from its first step even when the player has turned vibration off (it skips the option the other function checks); `port` ... |
-| `start_pad0_vibration` | Starts vibration pattern n on pad port 0, respecting the player's Vibration option |
-| `stop_pad0_vibration` | Stops the vibration on pad port 0 |
+| `clear_vibration_state` | Clears the vibration's state (gVibration): no pattern, no controller noted |
+| `refresh_vibration_connection` | Notes that the controller in this port can vibrate while it is connected (state 1); when it is not, it notes it cannot and forgets the running pattern |
+| `submit_vibration_bytes` | Sends the two motor settings to the controller, when it is connected and has motors: motor[0] the small motor (bit 0: on or off), motor[1] the large motor's ... |
+| `stop_vibration_pattern` | Turns both motors off and ends the running pattern |
+| `advance_vibration_pattern` | Plays the running pattern on: counts the step's time down and, when it runs out, sends the next step's motor settings |
+| `run_vibration_task` | The vibration task, every frame: step 0 clears the state once and runs on into step 1, which checks the controller is still connected and plays the running ... |
+| `start_vibration_pattern` | Starts vibration pattern n (0 to 8) from its first step, when the player's Vibration option is on and the controller can vibrate; port is not used |
+| `start_vibration_pattern_ungated` | Starts vibration pattern n (0 to 8) from its first step even when the player has turned vibration off, so the controller settings screen can show what it feels ... |
+| `start_pad0_vibration` | Starts vibration pattern n on the first controller, when the player's Vibration option is on |
+| `stop_pad0_vibration` | Stops the vibration on the first controller |
 
 Made by `tools/signs.py`.

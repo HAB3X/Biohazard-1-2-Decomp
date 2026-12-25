@@ -29,6 +29,7 @@ void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 color, s32 s
 /* get_open_file_page: says which file (document) the player is reading in the in-game menu, and which page of it. A
    level's script asks this, so that reading a certain page can set something off. Out: the file's number times
    65,536 plus the page number, while a file is open on the files page; otherwise -1.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 get_open_file_page(void) {
@@ -52,6 +53,7 @@ s32 get_open_file_page(void) {
    item screen is in its mode 16 (D_00720BE5 at 0x10: the mode is_item_page_ready, files_and_map_2.c, waits for;
    what the player sees then is not known yet). The line is built from the menu's "obtained" text (help text
    number 27, 0x1B) and the item's name, centred (10 dots a letter on the 640-dot screen) at 380 dots down.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
 void show_local_player_obtained_item_text(s32 item, u8 slot) {

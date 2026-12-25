@@ -12,7 +12,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `reset_steps_and_set_action_one` | Puts the NPC in action 0 and command state 1 and clears its script bytes |
+| `reset_steps_and_set_action_one` | State 0 of Npc26_Update (and File 2's func_006A54C0): clears the character's script steps, action and way and goes to state 1 |
 
 ### [command_steps_f1.c](command_steps_f1.c)
 
@@ -20,27 +20,27 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Npc0C_Update` | The update of NPC model 0x0C (the NPC pool sets it by model): runs the handler for the NPC's current command state, then its common updates |
-| `initialize_room_route_reset` | Clears the NPC's way and step bytes, puts it in action 0 and state 1 and, unless flag 0x80000 is set, shows it |
-| `Npc_SetCommandStep2` | Sets the NPC's command state to 2 and shows it |
-| `func_00692210` | Calls Npc_StepRestoreSavedPose with its arguments |
-| `func_00692220` | Calls Npc_WalkRouteToNextRoom with its arguments |
-| `func_00692230` | Calls Npc_WaitForLifeToSettle with its arguments |
-| `Npc0C_ConversationTurn` | Steps the NPC's conversation turn (Npc_StepConversationTurn) |
-| `func_00692250` | (empty) |
-| `advance_demo_room_script_phase` | Moves a demo room script to its next phase and clears its sub-phase state |
-| `start_motion_six_then_wait_fcc` | Starts way 6 and forces room camera 7, then waits for a sound bank and moves the demo script on |
-| `Npc_StepRoom8DemoTalk` | Plays room 8 demo phase 2 gestures, timed SPK speech lines and forced room cameras, then advances the demo phase |
-| `Npc_StepRoom8DemoExit` | Turns and walks the room 8 demo NPC out, sets event flag 3, and saves its record in room 11 |
-| `Npc_StepRoom11Patrol` | Walks the room 11 NPC back and forth across three patrol points, pausing 90 frames at flagged stops |
-| `Npc26_Update` | The update of NPC models 0x26, 0x79, 0x7C and 0x84 (the NPC pool sets it by model): runs the handler for the NPC's current command state, then its common ... |
-| `Npc26_Start` | Sets the NPC's command state to 2, shows it and steps its conversation turn (Npc_StepConversationTurn) |
-| `func_00692ED0` | Calls Npc_StepRestoreSavedPose with its arguments |
-| `func_00692EE0` | Calls Npc_WalkRouteToNextRoom with its arguments |
-| `func_00692EF0` | Calls Npc_WaitForLifeToSettle with its arguments |
-| `Npc26_ConversationTurn` | Steps the NPC's conversation turn (Npc_StepConversationTurn) |
-| `func_00692F10` | (empty) |
-| `admit_actor_6c_command_sequence` | For a few scenarios, starts the actor's command phase |
+| `Npc0C_Update` | Runs every frame for a computer-run character of NPC model 0x0C (the NPC pool gives it this update by model when the scenario places it): runs the step for its ... |
+| `initialize_room_route_reset` | State 0 of Npc0C_Update: clears the character's script steps, action and way (its walk-and-motion program), goes to state 1 and, unless it is held (status bit ... |
+| `Npc_SetCommandStep2` | State 1 of Npc0C_Update: goes to state 2 (its scripted steps) and shows the character |
+| `func_00692210` | State 5 of Npc0C_Update: puts the character back in its saved pose (Npc_StepRestoreSavedPose) |
+| `func_00692220` | State 6 of Npc0C_Update: walks the character's route to the next room (Npc_WalkRouteToNextRoom) |
+| `func_00692230` | State 3 of Npc0C_Update: waits while a hurt character's health settles (Npc_WaitForLifeToSettle) |
+| `Npc0C_ConversationTurn` | State 7 of Npc0C_Update: steps the character's turn in a conversation (Npc_StepConversationTurn) |
+| `func_00692250` | State 4 of Npc0C_Update (dead): does nothing |
+| `advance_demo_room_script_phase` | Moves a character's scripted scene on to its next phase and clears the phase's steps |
+| `start_motion_six_then_wait_fcc` | Phase 1 of the room 8 scene (dispatch_room8_four_demo_phases): starts the character's way 6, shows it and forces room camera 7; then, once its request has ... |
+| `Npc_StepRoom8DemoTalk` | Phase 2 of the room 8 scene, every frame: the character plays its scripted requests 0x64A (three times, turned to 0x271C, 55 degrees of the 0x10000-a-turn ... |
+| `Npc_StepRoom8DemoExit` | Phase 3 of the room 8 scene: the character turns 0x58E4 (125 degrees of the 0x10000-a-turn angle), walks off and sets event flag 3, and the forced camera is ... |
+| `Npc_StepRoom11Patrol` | The room 11 scene, every frame: the character walks back and forth along three points (gRoom11PatrolPoints) |
+| `Npc26_Update` | Runs every frame for a computer-run character of NPC model 0x26, 0x79, 0x7C or 0x84 (the NPC pool gives it this update by model): runs the step for its state, ... |
+| `Npc26_Start` | State 1 of Npc26_Update: goes to state 2, shows the character and steps its conversation turn |
+| `func_00692ED0` | State 5 of Npc26_Update: puts the character back in its saved pose (Npc_StepRestoreSavedPose) |
+| `func_00692EE0` | State 6 of Npc26_Update: walks the character's route to the next room (Npc_WalkRouteToNextRoom) |
+| `func_00692EF0` | State 3 of Npc26_Update: waits while a hurt character's health settles (Npc_WaitForLifeToSettle) |
+| `Npc26_ConversationTurn` | State 7 of Npc26_Update: steps the character's turn in a conversation (Npc_StepConversationTurn) |
+| `func_00692F10` | State 4 of Npc26_Update (dead): does nothing |
+| `admit_actor_6c_command_sequence` | Starts the character's command phase in the scenarios that use it: Outbreak (1), Hellfire (2) and The Hive (28), and in Below Freezing Point (35) only for NPC ... |
 
 ### [command_steps_f2.c](command_steps_f2.c)
 
@@ -48,14 +48,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `func_006A54C0` | Per-frame update of an NPC: the handler of its state, its common resources and pose, then the messages about it |
-| `func_006A55F0` | Shows the actor, sets its state to 2 and steps its conversation turn |
-| `func_006A5640` | Steps the NPC's conversation turn (Npc_StepConversationTurn) |
-| `func_006A5660` | State 2 of an NPC: runs its commands and its conversation turn while it lives; dying, it goes to state 3, dead, to state 4 with no health |
-| `admit_actor_6c_command_sequence` | For a few scenarios, starts the actor's command phase |
-| `request_command_phase_move` | Starts command request 0x64D: the NPC takes way 8 (restarting its action when it was not on it yet) unless it is in the state 0x8000000, and the request is ... |
-| `Npc_HoldCommandPhaseMove` | Holds an NPC in its command's movement, asking for it again each time it ends, until the scenario lets it move on |
-| `GiantBee_Init` | Places the giant bee in the room: sets its collision sphere, floor and ceiling bounds, posture alignment on walls or ceilings, or dead/hidden state from its ... |
+| `func_006A54C0` | Runs every frame for a computer-run character: File 2's NPC pool (still in assembly) gives it as the update by NPC model, as File 1 does Npc26_Update |
+| `func_006A55F0` | State 1 of func_006A54C0: goes to state 2, shows the character and steps its conversation turn |
+| `func_006A5640` | State 7 of func_006A54C0: steps the character's turn in a conversation (Npc_StepConversationTurn) |
+| `func_006A5660` | State 2 of func_006A54C0, every frame: while the character lives it runs its scene (admit_actor_6c_command_sequence) and its conversation turn |
+| `admit_actor_6c_command_sequence` | Every frame while the character lives: runs its scene (Npc_HoldCommandPhaseMove) in the scenarios that use it: Outbreak (1), Hellfire (2) and The Hive (28), ... |
+| `request_command_phase_move` | Starts scripted request 0x64D: the character takes way 8 (its actions start again when it was on another way) unless it is held (status bit 0x8000000), and the ... |
+| `Npc_HoldCommandPhaseMove` | The scene of admit_actor_6c_command_sequence, every frame: plays scripted request 0x64D, starting it again each time it ends |
+| `GiantBee_Init` | Sets up a giant bee when the room places it (the first entry of the giant bee's step table): its hit sphere and collision, its floor height, its first action ... |
 
 ### [command_steps_small_f2.c](command_steps_small_f2.c)
 
@@ -63,10 +63,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `func_006A5610` | State 5 of an NPC: steps its return to the saved place |
-| `func_006A5620` | State 6 of an NPC: steps its walk to the end of its route and into the next room |
-| `func_006A5630` | State 3 of an NPC (dying): looks for a change of its command |
-| `func_006A5650` | Empty function |
+| `func_006A5610` | State 5 of func_006A54C0: puts the character back in its saved pose (Npc_StepRestoreSavedPose) |
+| `func_006A5620` | State 6 of func_006A54C0: walks the character's route into the next room (func_00600A70) |
+| `func_006A5630` | State 3 of func_006A54C0: waits while a hurt character's health settles (Npc_WaitForLifeToSettle) |
+| `func_006A5650` | State 4 of func_006A54C0 (dead): does nothing |
 
 ### [room8_command_steps_f1.c](room8_command_steps_f1.c)
 
@@ -74,16 +74,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `classify_command_admission_or_tick_room8` | Runs the room 8 demo phases while the NPC lives; when it is hurt or dead, sets its state, zeroes its health and sends the change |
-| `dispatch_room8_four_demo_phases` | Room 8 runs one of four demo phase steps by the phase word at 0x1150; room 11 runs its waypoint cycle step |
-| `gate_actor_6c_command_adapter` | Runs the NPC's command sequence while it lives; when it is hurt or dead, sets its state, zeroes its health and sends the change |
+| `classify_command_admission_or_tick_room8` | State 2 of Npc0C_Update, every frame: while the character lives it runs its room 8 or room 11 scene (dispatch_room8_four_demo_phases) and its conversation turn |
+| `dispatch_room8_four_demo_phases` | Every frame while the character lives: in room 8 runs the step of its scene for its phase (0 wait hidden for event flag 2, 1 its first way and camera, 2 the ... |
+| `gate_actor_6c_command_adapter` | State 2 of Npc26_Update, every frame: while the character lives it runs its scene (admit_actor_6c_command_sequence) and its conversation turn |
 
 ### [start_command.c](start_command.c)
 
 | Function | What it does |
 |---|---|
-| `request_6c_command` | Asks the character for command 0x64D: sets the request, goes to mode 8 with its steps cleared and makes it visible, unless its state flag already forbids it |
-| `initialize_actor_6c_command_phase` | Repeat the request until the scenario flag advances actor 0x79 to phase 2 |
+| `request_6c_command` | Starts scripted request 0x64D: the character takes way 8 (its actions start again when it was on another way) unless it is held, and the request is marked as ... |
+| `initialize_actor_6c_command_phase` | The scene of admit_actor_6c_command_sequence, every frame: plays scripted request 0x64D, starting it again each time it ends |
 
 ### [wait_global4_then_resolve_target_enqueue_f1.c](wait_global4_then_resolve_target_enqueue_f1.c)
 
@@ -91,6 +91,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `wait_global4_then_resolve_target_enqueue` | Keeps the actor hidden until a global flag is set, then places it at its saved position, queues a request and moves the demo script on |
+| `wait_global4_then_resolve_target_enqueue` | Phase 0 of the room 8 scene, every frame: the character stays hidden until event flag 2 is set; then it is put at its door place (Switch_PlaceById) and its ... |
 
 Made by `tools/signs.py`.

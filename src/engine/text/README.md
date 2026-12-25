@@ -60,7 +60,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `unregister_render_callback` | Removes a per-frame callback |
 | `admit_text_priority_span` | Tells whether a line of size at y can be added: no when a line of a smaller priority number overlaps it on the screen or all 32 lines are in use |
 | `is_message_new` | Returns 0 when a line with the same text is already shown at y, else 1 |
-| `create_queued_text_record` | Puts up a line of text (fade 0: at once, else fading in) if nothing above prio is in its way; its alpha, or NULL |
+| `create_queued_text_record` | Puts up a line of text (fade 0: at once, else fading in) if nothing above prio is in its way; its alpha, or NULL. Name: worked out from what it does (first ... |
 | `create_text_message_unless_suppressed` | Shows a line of text with no fade, except that a line of priority below 6 is dropped while the game shows the text itself (an overlay is loaded and the game's ... |
 | `create_priority1_text_message_alpha` | Shows text at x, y for timer frames (prio 1, no fade) at alpha |
 | `clear_timed_messages` | Drops the text of every line in use that is timed and has a priority |
@@ -73,16 +73,16 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `clear_text_queue_and_unregister` | Clears the queue of text lines and takes their drawing off the frame's jobs |
 | `draw_queued_messages` | Each frame, when messages are switched on, draws every used line of the text queue at its position, size and colour |
 | `advance_queued_text_lifetimes` | Once a frame: counts down each line's timer, fades lines in and out, and removes finished ones |
-| `read_tag` | Reads the tag that starts with `c` ("&lt;p >", "&lt;c >") into tag; s is the text after `c` |
+| `read_tag` | Reads the tag that starts with `c` ("&lt;p >", "&lt;c >") into tag; s is the text after `c`. Name: worked out from what it does |
 | `measure_first_line_half_width` | Out: the width of a text's first line, counted in half-width letters (a Japanese character counts 2; tags count nothing) |
 | `draw_tagged_text_runs` | Draw a string at (x, y); \n starts a new line at x |
 | `remap_byte_to_extended_pair` | Gives the font code of a half-width character for fonts that are not Shift JIS: shifts the code into the font's range, with 0xA5 special |
 | `remap_single_byte_font_code` | Maps a one-byte character to a font code: Sony's ASCII-to-Shift-JIS table for encoding 0, else remap_byte_to_extended_pair |
 | `JisCell` | Out: the cell of a character in its row of the JIS character table (the second half of its code) |
 | `map_char_pair_to_glyph_index` | The character's glyph number in the font: row \* 94 + cell of its JIS code |
-| `expand_glyph_pixels_for_frame` | The glyph's pixels, expanded into this frame's upload buffer when the font is packed |
+| `expand_glyph_pixels_for_frame` | The glyph's pixels, expanded into this frame's upload buffer when the font is packed Name: worked out from what it does |
 | `expand_glyph_2bit_to_4bit` | Expands glyph g's 2-bit pixels to 4-bit ones at dst, turned a quarter when the list's turned member is set; returns the end |
-| `append_font_texture_glyph_packet` | GS packet: upload the glyph and draw it as a sprite at the list's position |
+| `append_font_texture_glyph_packet` | GS packet: upload the glyph and draw it as a sprite at the list's position Name: worked out from what it does (first given by a fan's label list) |
 | `draw_text_at_cursor` | Adds a string's characters to the main list, each with a black shadow unless the list's noShadow is set, the online mode is 3 or a disabled-feature query for ... |
 | `expand_glyph_pictures` | Expands the glyph pictures of s, one after another, into the buffer at p, and returns its new end |
 | `draw_text_immediately` | Draws s at the main list's pen without a shadow, as its own packet chain that is queued at once (the send-now mode), if the buffer has room |

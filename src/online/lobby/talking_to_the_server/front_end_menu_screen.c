@@ -1,9 +1,13 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > talking to the server > front_end_menu_screen.c */
-/* NETWK.BIN: front-end screen 10, a menu of choices from menu table 0x1F. Which menu it is is not known yet.
- * Start at FrontMenu_Run, which runs the screen's set-up step and then its running step.
- *
- * Moved here from a file that holds code from Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026
- * itsbigcforme67 and the mh1-xbox contributors; LICENSES/borrowed-mh1.txt): src/lobby/cnet/cnlbsh.c. */
+/* NETWK.BIN: front end screen 10 of the online screens. In File 1 it is a menu of choices from menu table 0x1F; in File
+   2 a screen of two or three scrolling lists. Which screen the player knows it as is not known yet. Start at
+   FrontMenu_Run, which runs the screen's set-up step and then its running step.
+
+   Moved here from a file that holds code from Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026
+   itsbigcforme67 and the mh1-xbox contributors; LICENSES/borrowed-mh1.txt): src/lobby/cnet/cnlbsh.c.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #include "common.h"
 #include "capcom/lbnet_proto.h"
 #include "netwk_front.h"
@@ -19,8 +23,10 @@ s32 FrontMenu_MoveCursor(void *, s8 *);
 s32 FrontMenu_NextState(void *, s8 *);
 void Screen_MakeKindWidgets(void *, s32);
 
-/* Runs front-end screen 10: its first step sets it up, the second runs it.
-   File 1 JP/US + File 2 only. */
+/* Each frame while front end screen 10 is up (FrontEnd_RunFrame): its first frame sets it up, the rest run it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void FrontMenu_Run(NetFrontWork *w) {
     switch (w->step) {
     case 0:
@@ -32,8 +38,10 @@ void FrontMenu_Run(NetFrontWork *w) {
     }
 }
 
-/* Sets the menu screen up: clears the widgets and the screen's work, then runs its first step.
-   File 1 JP/US + File 2 only. */
+/* Sets screen 10 up: clears the widgets and the screen's work, then runs its first step.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void FrontMenu_Setup(NetFrontWork *w) {
     w->step++;
     clear_overlay_callback_pool();
@@ -41,10 +49,12 @@ void FrontMenu_Setup(NetFrontWork *w) {
     func_005BF800(w);
 }
 
-/* The running step of front-end screen 10: runs the menu's current step; when the player backs out (-2),
-   FrontEnd_GoToScreen2 leaves for front-end screen 2 (in File 1, screen 12 when byte 3 of gLobbyRecord is 0), with the
+/* Each frame of screen 10 after the first: runs the screen's current step; when the player backs out (-2),
+   FrontEnd_GoToScreen2 leaves for front end screen 2 (in File 1, screen 12 when byte 3 of gLobbyRecord is 0), with the
    screen's steps back at 0.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void FrontMenu_RunStep(NetFrontWork *w) {
     w->unk456 = 1;
     switch (func_005BF800(w)) {
@@ -58,8 +68,10 @@ void FrontMenu_RunStep(NetFrontWork *w) {
     }
 }
 
-/* Runs the step held in the menu screen's work (File 2 has only the first two); -1 for any other step.
-   File 1 JP/US + File 2 only. */
+/* Runs the step held in screen 10's work: 0 the first step, 1 the cursor (File 1 also has 2, the next screen, and 3, a
+   scrolling list). Answers what the step answers: 1 going on, -2 backed out; -1 for any other step.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 func_005BF800(NetFrontWork *w) {
     s8 *step = (s8 *)w->unk8D0;
 
@@ -79,9 +91,11 @@ s32 func_005BF800(NetFrontWork *w) {
 }
 
 /* NOT USED BY FILE 2: its own is in online/lobby/menus/menu_screens_f2.c. */
-/* Screen 10's first step: puts up the widgets of menu table 0x1F with the cursor on the choice made last time. Which
-   menu this is is not known yet.
-   File 1 JP/US only. */
+/* Screen 10's first step: puts up the widgets of menu table 0x1F, with the cursor on the choice made last time, and
+   moves to the next step. Answers 1.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 FrontMenu_FirstStep(void *a, s8 *p) {
     p[0]++;
     p[6] = p[4];
@@ -93,13 +107,16 @@ s32 FrontMenu_FirstStep(void *a, s8 *p) {
 s32 cursor_nav_byte(s8 *, s32, s32);
 
 #ifdef VERSION_F2
-/* The list screen's running step (File 2's screen 10): the two shoulder buttons (0x800, 0x400) switch between its two
-   lists (three when PlazaTable_GetTrailingByte is set), the pad scrolls the list as PagedList_Scroll does, and cancel
-   returns -2.
-   File 2 only. */
+/* File 2's screen 10, each frame: the shoulder buttons (0x800 back, 0x400 on) switch between its two lists (three when
+   PlazaTable_GetTrailingByte is set, going round); cancel answers -2; otherwise the pad scrolls the list smoothly: up
+   and down by a line, left and right by two lines, and past 100 the list moves on one row. Answers 1 while it stays.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 FrontMenu_MoveCursor(void *work, s8 *step) {
     ListScroll *list = (ListScroll *)step;
 
+    /* The back shoulder button: the list before, going round; build its widgets. */
     if (input_pressed(0x800) != 0) {
         list->page--;
         if (PlazaTable_GetTrailingByte() != 0) {
@@ -113,6 +130,7 @@ s32 FrontMenu_MoveCursor(void *work, s8 *step) {
         ListWidget_Setup((s32)work, list);
         request_bank12_sound_by_event(0);
     } else if (input_pressed(0x400) != 0) {
+        /* The on shoulder button: the next list, going round. */
         list->page++;
         if (PlazaTable_GetTrailingByte() != 0) {
             if (list->page > 2) {
@@ -125,9 +143,11 @@ s32 FrontMenu_MoveCursor(void *work, s8 *step) {
         ListWidget_Setup((s32)work, list);
         request_bank12_sound_by_event(0);
     } else if (input_pressed(0x10) != 0) {
+        /* Cancel: back out. */
         request_bank12_sound_by_event(2);
         return -2;
     } else {
+        /* Held up or down: one line; left or right: two lines. No scrolling past either end. */
         if (test_requested_held_menu_input_mask(0x10001) != 0) {
             list->offset += list->lineHeight;
             if (list->top == 0 && list->offset > 0) {
@@ -149,6 +169,7 @@ s32 FrontMenu_MoveCursor(void *work, s8 *step) {
                 list->offset = 0;
             }
         }
+        /* Scrolled far enough: move the list on one row, within its ends. */
         if (list->offset < -100) {
             list->top++;
             if (list->rows - (s8)list->shown < list->top) {
@@ -166,11 +187,15 @@ s32 FrontMenu_MoveCursor(void *work, s8 *step) {
     return 1;
 }
 #else
-/* The menu screen's second step: moves the cursor; confirming takes the entry and goes on, cancelling returns -2.
-   File 1 JP/US only. */
+/* File 1's screen 10, its second step: moves the cursor; confirm takes the choice and goes on to the next step next
+   frame; cancel answers -2. Answers 1 while it stays.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 FrontMenu_MoveCursor(void *w, s8 *step) {
     switch (step[1]) {
     case 0:
+        /* Move the cursor (3 by 2 choices); confirm keeps the choice, cancel backs out. */
         if (cursor_nav_byte(step + 6, 3, 2) == 0) {
             if (input_pressed(0x20) != 0) {
                 step[1]++;
@@ -184,6 +209,7 @@ s32 FrontMenu_MoveCursor(void *w, s8 *step) {
         }
         break;
     case 1:
+        /* The next frame: on to the next step. */
         step[0]++;
         step[1] = 0;
         break;

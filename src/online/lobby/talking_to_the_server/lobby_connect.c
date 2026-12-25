@@ -15,6 +15,7 @@ void LobbyRecv_Reset(void);
 /* connect_ps2: opens the connection to the lobby server. In: addr and port, the server's internet address and door
    number; openArg, a setting passed on to the network layer. Out: the new connection's number (see the bug). It also
    gets ready to receive the server's first message.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    @bug: the function ends without giving an answer. The callers still get the connection's number, only because the
    last network call happens to leave it where an answer would be and LobbyRecv_Reset does not disturb it. On the
@@ -37,6 +38,7 @@ s32 connect_ps2(u32 addr, u16 port, s32 openArg) {
 
 /* LobbyRecv_Reset: gets ready to receive a new message from the lobby server. A message arrives in pieces, front
    part ("header") first; this forgets any half-received message, so the next bytes are taken as a header.
+   Name: worked out from what it does.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH2 0x007AF660

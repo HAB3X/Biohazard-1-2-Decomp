@@ -30,6 +30,7 @@ char gErrorPageCodeLabel[24] = "<br><br>\203G\203\211\201[\216\257\225\312\224\3
 /* BsHtmlMemcpy2: adds one piece of text to a web page being written in memory (Bs: lobby web browser). In: cursor, the
    place reached in the page, moved on to the piece's last byte (the end mark of a text, which the next piece then
    overwrites); src and n, the piece and its length with the end mark. Out: where the piece was put.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007417E0
@@ -47,6 +48,7 @@ void *BsHtmlMemcpy2(char **cursor, const void *src, s32 n) {
    and heading, in Japanese), the message, the label "error code:", the code, and a ready-made end, which has a
    "Back" link to the menu when asked for. In: buf, where to write the page; msg, the message; code, the error code's
    text; back, not 0 to add the Back link.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

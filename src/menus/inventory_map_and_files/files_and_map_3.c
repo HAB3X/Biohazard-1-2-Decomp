@@ -93,6 +93,7 @@ void draw_ui_sprites(UiSprite *list, s32 count, u32 color);
 
 /* Turns a place in the world (x, z) into a place on the map screen, by the scale and corner of the floor the map shows.
    Out: 1, or 0 when the map screen is not set up or that floor has no corner set (all -1).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 project_integer_world_xz(MapView *view, s32 x, s32 z, f32 *out) {
@@ -119,6 +120,7 @@ s32 project_integer_world_xz(MapView *view, s32 x, s32 z, f32 *out) {
 
 /* Writes the drawing commands for one picture of an item message (a 0x40-byte packet: its texture, then two corners
    with their texture places) and gives the end of the packet. In: uv, when given, gets where the texture places go.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void *append_sprite_geometry(u8 *p, s32 *s, void **uv) {
@@ -138,6 +140,7 @@ void *append_sprite_geometry(u8 *p, s32 *s, void **uv) {
 
 /* Finds the map's index-th group of room marks. With countOut: gives the group's marks and how many there are. Without:
    marks every mark of the group as seen and gives NULL. NULL also when the map is not loaded or the group is not there.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void *get_or_mark_marker_group(s32 index, s32 *countOut) {
@@ -187,6 +190,7 @@ void *get_or_mark_marker_group(s32 index, s32 *countOut) {
 
 /* Marks a room as seen on the map (reloading the map first when it is loaded) and marks every mark of the room's
    groups. Out: how many groups the room has.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 mark_room_seen(s32 room) {
@@ -242,6 +246,7 @@ s32 mark_room_seen(s32 room) {
 /* Draws the current message as subtitles. When the game runs it: each frame while a message shows. The speaker's text
    goes in one or two centred lines at the bottom (a line break splits it); the second text is drawn upright at the
    right. It fades out over its last 20 frames; when its time runs out or the message is closed, it ends.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void draw_message_subtitle(void) {
@@ -309,6 +314,7 @@ void draw_message_subtitle(void) {
 /* Fills the item box panel's 32 cells from the owner's stored items, for our own player only: each cell gets its item,
    text and details (an empty cell, or an item with no details, is marked unused). The owner's chosen item becomes the
    panel's cursor.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void load_storage_cells(StorageOwner *owner) {
@@ -353,6 +359,7 @@ void load_storage_cells(StorageOwner *owner) {
 /* Says whether two item entries hold the same item in a way that lets them go together: two stackable items (flag 2) of
    the same kind, or the same item among a few kinds that always pair (0x136, 0x137, 0x13A to 0x13D, the ammunition
    kinds from 0x9C (File 2: 0x9B) to 0x9F, and 0x72). Out: 1 yes, 0 no (also when b is empty).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 test_same_content_inventory_pair(InvEntry *a, InvEntry *b) {
@@ -385,6 +392,7 @@ s32 test_same_content_inventory_pair(InvEntry *a, InvEntry *b) {
 
 /* Counts the pictures in a list (it ends with a negative id). Static and defined before its caller: the original keeps
    the caller's list in a2 across the call.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 static s32 count_sprites(UiSprite *s) {
@@ -402,6 +410,7 @@ static s32 count_sprites(UiSprite *s) {
    row names (the one under the cursor lit green) and each setting: button layout (A to F) with its three buttons,
    vibration, music and effect volume, brightness and the screen's place. While the quit question is up (or the page is
    closing) it draws the question's lines instead.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void draw_options_screen(void) {
@@ -657,6 +666,7 @@ void draw_options_screen(void) {
    row names (the one under the cursor lit green) and each setting: button layout (A to F) with its three buttons,
    vibration, stereo or mono, music and effect volume, brightness and the screen's place. While the quit question is up
    (or the page is closing) it draws the question's lines instead.
+   Name: worked out from what it does.
 
    How the games differ: File 1 has the stereo or mono row (row 2); File 2 skips it.
 
@@ -923,6 +933,7 @@ void draw_options_screen(void) {
 #endif
 
 /* Frees every place record of type 4, then packs the 64-record pool so the records in use come first.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void deactivate_type_four_position_records(void) {
@@ -959,6 +970,7 @@ void deactivate_type_four_position_records(void) {
    to F), 1 vibration (turning it on gives a short buzz), 2 stereo or mono (File 1 only), 3 music volume (0 to 7), 4
    effect volume (0 to 7), 5 brightness, 6 the screen's place left-right, 7 up-down, 8 back to the defaults, 9 quit the
    game (a yes/no question), 10 close the page, 11 the quit's countdown.
+   Name: worked out from what it does.
 
    How the games differ: File 2 skips row 2 and has a row 12 (func_1B3820); on quitting it calls func_0063DA40 where
    File 1 turns the player into a zombie, and also sets gGame.unk2A.
@@ -1274,6 +1286,7 @@ void update_options_screen(void) {
 #ifdef VERSION_F1
 /* Runs one frame of File 1's suspend question (menu page 5): "Suspend the game?" On yes it saves the game to the memory
    card and marks it suspended; on no it closes the menu. When the game runs it: each frame while the question is up.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void SuspendScreen_Run(void) {

@@ -58,6 +58,7 @@ void reset_ui_state_for_previous_subpage(void);
    block of memory, one after the other. The places and lengths of all the pieces (15 at most) are listed in two
    tables: D_0076A6E0 (places) and D_0076A6A0 (lengths), the shared pieces first.
    In: nothing. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -450,6 +451,7 @@ u32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clut
    In: mode, 0 for the item messages, 1 for the map.
    Out: 1 when it had to load (the other is now gone); 0 when what was asked for was already loaded, or mode was
    neither 0 nor 1.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

@@ -16,6 +16,7 @@ void Screen_MakeKindWidgets(s32, s32);
 /* FrontMenu_NextState: moves the lobby's main menu (front end screen 10) on to its next step and builds the
    on-screen pieces of the page that comes next (kind o[4] + 1). In: a0, handed on unused; o, the menu's notes: o[0]
    its step, o[1] the step's sub-step, o[4] the page now shown, o[6] a counter cleared here. Out: always 1.
+   Name: worked out from what it does.
    Games: File 1 JP/US only.
    Versions: Japanese. */
 s32 FrontMenu_NextState(s32 a0, u8 *o) {
@@ -67,6 +68,7 @@ void func_005C1060(u8 *w) {
 /* FrontEnd_GoToScreen10: sends the lobby to its main menu (front end screen 10, run by FrontMenu_Run), starting from
    its first step. In: o, the lobby screens' notes: o[0] the screen, o[1] its step, o[0xE] to o[0x11] the deeper
    step counters, all cleared.
+   Name: worked out from what it does.
    Games: File 1 JP/US only.
    Versions: Japanese. */
 void FrontEnd_GoToScreen10(u8 *o) {
@@ -85,6 +87,7 @@ void FrontEnd_GoToScreen10(u8 *o) {
    number picks its spot from the table D_005E9F78; with the mark worth 0x80 (128) added, the rest of the number is
    kept in the piece instead, for the piece to place itself. Then it adds the page's heading (heading 22 plus the
    kind) and switches on the dark layer behind the pieces.
+   Name: worked out from what it does.
 
    Games: File 1 JP/US only.
    Versions: Japanese. */

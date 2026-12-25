@@ -23,6 +23,7 @@ char *Message_ReadTag(char *src);
    BODY and the three line-up tags (CENTER, LEFT, RIGHT) are left out; END ends the message; every other tag, known
    or not, is copied, so new lines (BR, LF), sizes and colours stay.
    In: src, the message; dst, where the copy goes. No end mark is written, so dst must be all zeros beforehand.
+   Name: worked out from what it does (first given by the PAL server project's labels).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -64,6 +65,7 @@ void Message_StripTags(char *src, char *dst) {
 
 /* Message_ReadTag: copies one tag, from its "<" up to and including its ">", into the tag store (gMessageTag). In:
    src, the place of the "<". Out: the place just after the ">".
+   Name: worked out from what it does (first given by the PAL server project's labels).
 
    @bug: the length is not checked. A tag longer than 31 characters writes past the end of the 32-byte store, and a
    "<" with no ">" after it makes the copy run on through memory. The game's own messages have neither, so the player

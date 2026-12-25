@@ -25,6 +25,7 @@ void Job_Clear(void *j);
    item away from a player and switches on one of the level's event marks (gWorldState.flags, a long row of on/off
    marks, 32 to each number). In: job, the job's notes: which player, which item, and the number of the mark. The job
    then ends.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void ItemJob_TakeItemAndSetFlag(ItemJob *job) {

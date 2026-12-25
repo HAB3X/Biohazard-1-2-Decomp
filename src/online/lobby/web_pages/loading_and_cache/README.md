@@ -55,13 +55,13 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Browser_SetWorkArea` | Takes work as the browser's work area: clears it and points the browser's other pointers into it |
-| `BsStrtblGet` | String idx of table kind (2 to 8), or 0 |
-| `Browser_InitHeap` | Sets up the browser's heap in the first 0x1A000 bytes of its work: one list from the first cell to the last |
-| `BrowserHeap_FindFreeCell` | The first unused cell of the browser's heap list |
-| `_inet_mem_get_this_cell` | The heap list cell of the block at address id; 0 when there is none |
-| `BsMemAlloc` | Takes size bytes (rounded up to 16) from the first gap in the browser's heap; returns the address or 0 |
-| `BsMemFree` | Unlinks the heap list cell with the given id |
+| `Browser_SetWorkArea` | Makes work the browser's work area: clears it and points the browser's other parts (its state, its address work, the account's edit copy) at their places ... |
+| `BsStrtblGet` | Answers text idx of fixed-text table kind: 2 the error pages, 3 the menu labels, 4 the status bar, 5 the login dialog, 6 the connection errors, 7 the ... |
+| `Browser_InitHeap` | Sets up the browser's heap over the first 0x1A000 bytes (104 KB) of its work area and clears them |
+| `BrowserHeap_FindFreeCell` | Answers the first of the 512 cells not in use, for a new block; 0 when all are in use |
+| `_inet_mem_get_this_cell` | Answers the heap cell of the block at address id, following the chain from the start; 0 when no block starts there |
+| `BsMemAlloc` | Hands out a block of size bytes from the browser's heap: answers its address, or 0 when size is 0, no gap is big enough or no cell is free |
+| `BsMemFree` | Gives back the block at address id: its cell is cleared and taken out of the chain |
 
 ### [conn_error_tables_f1.c](conn_error_tables_f1.c)
 
@@ -140,10 +140,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `percent_encode_text` | Writes every byte of s as %XX to d; returns the length written |
-| `sjis_pair_to_euc_row_cell` | A double-byte character from Shift-JIS to EUC-JP. File 2 also turns a second byte of 0xA0 into 0xFE of the row before |
-| `euc2sjis_sub` | Converts one double-byte character from EUC-JP to Shift-JIS |
-| `sjis_string_to_euc_in_place` | Converts s from Shift-JIS to EUC-JP in place; half-width katakana become '_' |
-| `euc_string_to_sjis_in_place` | Rewrites an EUC string as Shift-JIS in place; codes 0x8EA1 to 0x8EFE (half-width kana) lose the 0x8E. match: euc2sjis_sub is static here, so mwcc keeps len, i ... |
+| `percent_encode_text` | Writes every byte of text s into d in percent form (%XX; "A" becomes "%41"), ending it with a 0 byte |
+| `sjis_pair_to_euc_row_cell` | Turns one two-byte Shift-JIS character into its EUC-JP code: it works out the character's row and cell in the Japanese character table and sets the top bit of ... |
+| `euc2sjis_sub` | Turns one two-byte EUC-JP character into its Shift-JIS code (the reverse of sjis_pair_to_euc_row_cell) |
+| `sjis_string_to_euc_in_place` | Rewrites text s from Shift-JIS to EUC-JP where it lies |
+| `euc_string_to_sjis_in_place` | Rewrites text s from EUC-JP to Shift-JIS where it lies |
 
 Made by `tools/signs.py`.

@@ -1,6 +1,13 @@
 /* BOTH GAMES | engine > pictures and textures > packet_tim2.c */
-/* Making a texture and its palette from a TIM2 picture.
-   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/packet_tim2.c. */
+/* Making a texture (a picture the graphics chip paints onto models and menus) and its palette (its table of colours)
+   from a TIM2 file, Sony's picture file format. A TIM2 picture can hold mip levels: smaller copies, each half the width
+   and height of the last, drawn when the thing is far away.
+
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/packet_tim2.c. The defines below give the donor's names to
+   symbols the game's lists name otherwise.
+
+   Games: Both games.
+   Versions: Japanese. */
 /* The donor's names for symbols the game's lists name otherwise. */
 #define Tim2_GetClut plTIM2GetPaletteAddressFromImage
 #define Mem_GetAddr flPS2GetSystemBuffAdrs
@@ -26,16 +33,13 @@
 #include "capcom/tim2_file.h"
 
 
-/*
- * Makes a texture (and, for 4- and 8-bit pictures, a palette) from
- * picture 0 of the TIM2 file tim2 with all its mip levels: copies the
- * pixels into a heap block (swizzled when the record asks), turns
- * 32-bit alpha into the GS range, and uploads them. mode is passed to
- * Tex_SetupRec, Tex_Upload and the palette calls. Returns the texture
- * handle in the low 16 bits and the palette handle (0 if none) in the
- * high 16; 0 when the file is not TIM2.
- * Both games.
- */
+/* Makes a texture from picture 0 of TIM2 file `file`, with all its mip levels, and for a 4- or 8-bit picture its
+   palette too. Answers the texture's handle (its number) in the low 16 bits and the palette's (0 if none) in the high
+   16; 0 when the file is not TIM2. mode goes to the texture and palette set-up calls. Runs when a picture file is
+   loaded into the resource cache (rescache_alloc_load_variantA).
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00180210
 u32 Tex_CreateFromTim2(u8 *file, s32 mode) {
     Image levels[7];
@@ -53,6 +57,7 @@ u32 Tex_CreateFromTim2(u8 *file, s32 mode) {
     u32 size;
 
     palHandle = 0;
+    /* Take a free texture record and describe the picture's levels from the file. */
     texHandle = Tex_FindFree();
     texRec = &gTexRecs[(texHandle & 0xFFFF) - 1];
     lastLevel = Tim2_LastLevel(file);
@@ -60,12 +65,15 @@ u32 Tex_CreateFromTim2(u8 *file, s32 mode) {
         return 0;
     }
     Tex_SetupRec(levels, lastLevel + 1, texHandle, mode);
+    /* A block of memory for all the levels' pixels. */
     texRec->mem = flPS2GetSystemMemoryHandle(texRec->size, 2);
     dst = Mem_GetAddr(texRec->mem);
     levelWidth = texRec->width;
     levelHeight = texRec->height;
     for (i = 0; i <= lastLevel; i++) {
-        switch (levels[i].bpp) { /* bytes per pixel */
+        /* Each level by its pixel format: 0 4-bit, 1 8-bit (both reordered into the chip's layout when the record asks,
+           "swizzled"), 2 16-bit, 3 and 4 32-bit (4 with its see-through values changed to the chip's range). */
+        switch (levels[i].bpp) {
         case 0: /* 4 bits */
             size = (levelWidth * levelHeight) >> 1;
             src = Tim2_GetLevel(file, i);
@@ -98,11 +106,14 @@ u32 Tex_CreateFromTim2(u8 *file, s32 mode) {
             Tex_AlphaToGs(dst, levelWidth, levelHeight);
             break;
         }
+        /* The next level is half as wide and half as tall. */
         levelWidth >>= 1;
         levelHeight >>= 1;
         dst += size;
     }
+    /* Hand the texture to the graphics side. */
     Tex_Upload(texHandle, mode);
+    /* A 4- or 8-bit picture: its colours come from a palette, made the same way. */
     if (texRec->psm == GS_PSMT4 || texRec->psm == GS_PSMT8) {
         palHandle = Pal_FindFree();
         palRec = &gPalRecs[((palHandle & 0xFFFF0000) >> 16) - 1];

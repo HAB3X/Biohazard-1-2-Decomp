@@ -1,5 +1,7 @@
 /* FILE 1 ONLY | game > other characters > command steps > wait_global4_then_resolve_target_enqueue_f1.c */
-/* GAME.BIN (File 1 only): actor state ticks and script operations, addresses 0x662xxx to 0x692xxx. */
+/* Phase 0 of the room 8 scene.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -22,9 +24,12 @@ void Switch_PlaceById(u8 a, Thing *t);
 s32 enqueue_sound_bank_load();
 extern u8 D_0070C180[];
 
-/* Keeps the actor hidden until a global flag is set, then places it at its saved position, queues a request and
-   moves the demo script on.
-   File 1 only. */
+/* Phase 0 of the room 8 scene, every frame: the character stays hidden until event flag 2 is set; then it is put at
+   its door place (Switch_PlaceById) and its saved place and facing, sound bank 0xC starts loading, and the scene
+   moves on.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void wait_global4_then_resolve_target_enqueue(Thing *t) {
     WaitGoalView *g = (WaitGoalView *)t;
 

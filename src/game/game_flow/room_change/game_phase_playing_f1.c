@@ -1,5 +1,7 @@
 /* FILE 1 ONLY | game > game flow > room change > game_phase_playing_f1.c */
-/* File 1's phase 2 (playing) and its scenario-ending test. */
+/* File 1's phase 2 (play) and its scenario-ending test.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -25,10 +27,16 @@ extern u32 D_00306500;          /* buttons held */
 s32 Game_IsScenarioEnding(void);
 
 #ifdef NON_MATCHING /* not matching: 207 instructions differ (original: 171) */
-/* Phase 2: plays the game, or the map while it is open: runs the frame, counts the play time, and leaves for the
-   message (4), the room change (3), the end of the scenario (12) or the exit (15) when asked.
-   File 1 only. */
+/* Phase 2, play: runs once a frame while you play (GameTask_RunPhase). It runs one frame of the game world and
+   counts the play time, or, while the map is open, only the map. It leaves for a message (cutscene, phase 4), a door
+   to the next room (3), the end of the scenario (12) or leaving the game from the map (15) when one is asked for.
+   Not finished: a first draft that does not rebuild the original yet (207 instructions against the original's 171),
+   so the game uses the original's code.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GamePhase_Playing(void) {
+    /* While the map is open only the map runs; gGame byte 0xC7 2 leaves the game from the map. */
     if (gGame.mapOpen != 0) {
         func_006AE420(4, gGame.playerNo);
         gameplay_ui_update_dispatch();
@@ -41,6 +49,7 @@ void GamePhase_Playing(void) {
         }
         goto map;
     }
+    /* One frame of the game world, then whatever it asked for. */
     Game_UpdateFrame();
     if (Msg_IsUp() != 0) {
         invalidate_local_registry_ownership();
@@ -56,6 +65,8 @@ void GamePhase_Playing(void) {
         GamePhase_Enter(GAME_PHASE_SCENARIO_END);
         return;
     }
+    /* Count the play time. A door (gOptions.unk18) starts phase 3; online it adds 150 frames (5 seconds at 30 a
+       second) to playFrames when gOptions byte 0xB7 is set, else 360 (12 seconds). */
     PlayTime_Count();
     gGame.playFrames++;
     if (gOptions.unk18 != 0) {
@@ -71,6 +82,7 @@ void GamePhase_Playing(void) {
             }
         }
     }
+    /* Feature 0x52 with held button 0x100, or gGame.unk29: end the scenario now. */
     if (disabled_feature_query_zero(0x52) != 0 && (D_00306500 & 0x100)) {
         gGame.unk29 = 1;
     }
@@ -83,6 +95,7 @@ void GamePhase_Playing(void) {
         return;
     }
 map:
+    /* Offline: open or shut the map (button 0x4000), unless Map_IsBlocked says no. */
     if (get_session_mode_byte() != 1 && D_0023BB98 == 0) {
         if (FIELD(&gGame, u8, 0xC7) == 1) {
             gGame.mapOpen = 1;
@@ -103,8 +116,11 @@ map:
 }
 #endif
 
-/* Whether the scenario is ending (gGame.unkA6).
-   File 1 only. */
+/* Says whether the scenario is ending: gGame.unkA6, set when our character is out (ScenarioEnd_Countdown) or the
+   players asked to end it. GamePhase_Playing checks it each frame.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Game_IsScenarioEnding(void) {
     return gGame.unkA6;
 }

@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > game flow > room change > game_phases.c */
-/* The phases that wait or finish (5, 6 and 7) and the room reload; see game_task.c for the list of phases. */
+/* The game phases that wait or change room: 3 (through a door to the next room), 5 and 7 (the start of an online
+   game), 6 (waiting for a request to leave), and the room reload after a message. game_task.c lists every phase.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -24,9 +27,12 @@
 #include "game_phases_decls.h"
 
 
-/* Loads the current room again: model slots, scene, characters and their resources, with the loading flag set
-   meanwhile.
-   Both games. */
+/* Loads the current room again after a message (cutscene) has played in it (GamePhase_PlayMessage): its work,
+   resources, characters and camera, with the loading flag (gOptions.unk10[2]) set while it runs. The player sees the
+   room come back as it was.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Room_Reload(void) {
     gOptions.unk10[2] = 1;
     Room_ClearWork();
@@ -38,9 +44,12 @@ void Room_Reload(void) {
     gOptions.unk10[2] = 0;
 }
 
-/* Phase 5: clears gGame.unk29 (the start phase and the load flag also set it), steps through and goes on to phase 7,
-   the wait for the other players.
-   Both games. */
+/* Phase 5, before an online game starts: clears gGame.unk29, opens the message screen, starts the in-game drawing
+   and goes straight on to phase 7 (the wait for the other players). Its steps 0 to 2 run on into each other in one
+   frame. GameTask_RunPhase runs it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GamePhase_BeforeOnlineWait(void) {
     GameState *g = &gGame;
 
@@ -60,8 +69,12 @@ void GamePhase_BeforeOnlineWait(void) {
     }
 }
 
-/* Tells the other players our player number and three boot-info bytes (message 1).
-   Both games. */
+/* Tells the other players who we are as an online game starts: message 1 (8 bytes) with our player number and our
+   character, costume and model. GamePhase_WaitForOnlinePlayers sends it, and again about once a second (every 32
+   frames) until every player is known.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void OnlineStart_SendPlayerInfo(void) {
     u8 msg[8];
 
@@ -76,8 +89,11 @@ void OnlineStart_SendPlayerInfo(void) {
     Session_SendMessage(6, msg, 0, 4);
 }
 
-/* When the session is up, tells the other players the game's random seed (message 0).
-   Both games. */
+/* Sends the other players the game's random seed (message 0, its two low bytes), so every console has the same seed.
+   Only when the session is up; GamePhase_WaitForOnlinePlayers calls it once.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void OnlineStart_SendRandomSeed(void) {
     u8 msg[8];
 
@@ -94,9 +110,22 @@ void OnlineStart_SendRandomSeed(void) {
     }
 }
 
-/* Phase 7: starts an online game: waits for the other players, telling them about ours every 32 frames, sends the
-   random seed and goes on to phase 14; after 3600 frames or an error it leaves for phase 12.
-   Both games. */
+/* Phase 7, the start of an online game: the player waits while the consoles find each other. Runs once a frame from
+   GameTask_RunPhase.
+   Step map (the step lives in gGame.step):
+   0 call func_822300 (not known yet);
+   1 wait for func_822330, then clear the roster (every player's three bytes 0xFF) and the timer;
+   2 wait until refresh_joined_player_flags names who has joined;
+   3 send our player info;
+   4 wait until every player's info has come, sending ours again every 32 frames (about a second);
+   5 send the random seed;
+   6 wait until step2 is set (the C here does not set it);
+   7 keep the players for the game, run 3 frames and go on to phase 14 (the scenario's opening).
+   From step 2 to 6 a timer runs: after 3600 frames (2 minutes at 30 a second), or on a session error (D_0048C029
+   below 0), the game ends the session and goes to phase 12 (the scenario's end).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GamePhase_WaitForOnlinePlayers(void) {
     GameState *g;
     s8 *p;
@@ -165,12 +194,14 @@ void GamePhase_WaitForOnlinePlayers(void) {
         GamePhase_Enter(GAME_PHASE_SCENARIO_INTRO);
         break;
     }
+    /* The 2-minute time limit (3600 frames at 30 a second) while the players are found. */
     if (D_0023BEA0->step >= 2 && D_0023BEA0->step < 7) {
         D_0023BE9C++;
         if (D_0023BE9C >= 0xE10) {
             D_0048C029[0] = -2;
         }
     }
+    /* A session error, or the time ran out: end the session and the scenario. */
     if (D_0048C029[0] < 0) {
         D_0048C029[0] = -2;
         D_0023C290 = 1;
@@ -179,8 +210,11 @@ void GamePhase_WaitForOnlinePlayers(void) {
     }
 }
 
-/* Phase 6: when D_0048BF89 is set, sets D_0048BF8B, calls the session's end call and leaves for phase 12.
-   Both games. */
+/* Phase 6: waits, once a frame, for D_0048BF89 (a request to leave); then sets D_0048BF8B, ends the session and goes
+   to phase 12 (the scenario's end). GameTask_RunPhase runs it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GamePhase_WaitForExitRequest(void) {
     if ((s8)D_0048BF89[0] != 0) {
         D_0048BF8B[0] = 1;
@@ -201,9 +235,21 @@ void request_bank0_event_sound(s32 on);
 #define play_health_state_sound request_bank0_event_sound
 #endif
 
-/* Phase 3, a door to the next room: fades out and stops the sound (steps 0 to 2), takes the next scenario and room,
-   reloads the room (3, 4), then fades in and goes back to phase 2 (step 7).
-   Both games. */
+/* Phase 3, going through a door to the next room: the screen fades to black and the sound stops, the next room
+   loads, then the screen fades back in and play goes on (phase 2). Runs once a frame from GameTask_RunPhase.
+   Step map (the step lives in gGame.step):
+   0 clear the message queue, start the fade to black and turn the music down;
+   1 wait for the fade; set the loading flag;
+   2 stop every sound, clear the old room and take the next scenario and room;
+   3 load the next room's resources;
+   4 finish loading it and set the camera; clear the loading flag;
+   5-6 two empty steps (5 runs on into 6);
+   7 fade in from black and go back to phase 2 (play).
+   Name: worked out from what it does.
+   How the games differ: File 2 has its own fade check and sound helpers (the defines above), and turns channel 0
+   down twice where File 1 also does channel 1.
+   Games: Both games.
+   Versions: Japanese. */
 void GamePhase_ChangeRoom(void) {
     GameState *game = &gGame;
 

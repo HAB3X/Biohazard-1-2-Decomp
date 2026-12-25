@@ -17,6 +17,7 @@ s32 classify_font_char_span(char *s);
    by letter). Out: how many letters were written when it stopped at max; otherwise 0. It works through the text
    piece by piece: a tag changes the colour; a run of plain text is written, whole when max is 0, or one letter at a
    time (a Japanese letter is two bytes) while counting.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

@@ -12,6 +12,7 @@
 
 /* _decide_dialtype: remembers which way of dialling worked. A telephone modem can dial by tones or by pulses; once a
    call has gone through, the way that was used is kept (MyDialType) for the next call. Out: always 0.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00238060

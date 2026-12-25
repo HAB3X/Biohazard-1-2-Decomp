@@ -21,6 +21,7 @@
    (gMsgWork.things), wipes each one, and sets each one's type byte to 10 (what kind
    of actor type 10 is has not been read yet). When no cutscene
    is playing it does nothing. Nothing comes out.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void init_sixteen_model_work_records(DrawObjFull *o) {

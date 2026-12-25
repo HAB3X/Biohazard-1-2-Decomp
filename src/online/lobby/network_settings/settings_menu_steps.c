@@ -55,6 +55,7 @@
    What comes out. 0: the screens are still up, call again next frame. 1: a setting was chosen and it is the same as
    the one saved before. 2: a setting was chosen and it is a different one. -1: the player left without choosing, or
    an error closed the screens.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. The code is the same in both games, with no version switches. File 1's European disc has no

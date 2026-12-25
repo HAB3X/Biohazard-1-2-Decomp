@@ -1,6 +1,8 @@
 /* FILE 1 ONLY | game > other characters > commands > commands_f1.c */
-/* Command states of computer-run characters. */
-
+/* The updates of two kinds of computer-run character (NPC models 0xCE and 0xCB) and their states, the room 1 and
+   room 2 scenes, and the Decisions, Decisions scene (scenario 41).
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "object.h"
 #include "thing.h"
@@ -68,9 +70,14 @@ typedef struct {
 } CommandsScenarioView;
 void Npc_RunScenario29Job(Thing *t);
 
-/* The update of NPC model 0xCE (the NPC pool sets it by model): runs the handler for the NPC's current
-   command state, then its common updates.
-   File 1 only. */
+/* Runs every frame for a computer-run character of NPC model 0xCE (the NPC pool gives it this update by model when
+   the scenario places it): runs the step for its state (state 2: classify_command_admission_or_tick_room), then the
+   common updates. Its states: 0 reset, 1 start, 2 its room's scripted steps while it lives, 3 hurt (wait for its
+   health to settle), 4 dead (nothing), 5 back to its saved pose, 6 walk its route to the next room, 7 a conversation
+   turn. After the state it plays any queued message and sends its actions to the other players online.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void NpcCE_Update(Npc *n) {
     switch (n->state) {
     case 0:
@@ -104,8 +111,11 @@ void NpcCE_Update(Npc *n) {
     actor_command_post_update_original_noop(n);
 }
 
-/* Clears the NPC's way and step bytes, puts it in action 0 and state 1 and, unless flag 0x80000 is set, shows it.
-   File 1 only. */
+/* State 0 of NpcCE_Update: clears the character's script steps, action and way (its walk-and-motion program), goes
+   to state 1 and, unless it is held (status bit 0x80000), shows it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Npc_InitRoomRouteCommandStep1(Npc *n) {
     n->scriptStep[3] = 0;
     n->scriptStep[2] = 0;
@@ -131,45 +141,61 @@ void Npc_InitRoomRouteCommandStep1(Npc *n) {
     }
 }
 
-/* Sets the NPC's command state to 2, shows it and steps its conversation turn (Npc_StepConversationTurn).
-   File 1 only. */
+/* State 1 of NpcCE_Update: goes to state 2, shows the character and steps its conversation turn.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void NpcCE_Start(Npc *n) {
     n->state = 2;
     n->visible = 1; /* drawn */
     Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
 }
 
-/* Calls Npc_StepRestoreSavedPose with its arguments.
-   File 1 only. */
+/* State 5 of NpcCE_Update: puts the character back in its saved pose (Npc_StepRestoreSavedPose).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void NpcCE_RestorePose(Npc *n) {
     Npc_StepRestoreSavedPose(n);
 }
 
-/* Calls Npc_WalkRouteToNextRoom with its arguments.
-   File 1 only. */
+/* State 6 of NpcCE_Update: walks the character's route to the next room (Npc_WalkRouteToNextRoom).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void NpcCE_WalkRoute(Npc *n) {
     Npc_WalkRouteToNextRoom(n);
 }
 
-/* Calls Npc_WaitForLifeToSettle with its arguments.
-   File 1 only. */
+/* State 3 of NpcCE_Update: waits while a hurt character's health settles (Npc_WaitForLifeToSettle).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void NpcCE_WaitForLife(Npc *n) {
     Npc_WaitForLifeToSettle(n);
 }
 
-/* Steps the NPC's conversation turn (Npc_StepConversationTurn).
-   File 1 only. */
+/* State 7 of NpcCE_Update: steps the character's turn in a conversation (Npc_StepConversationTurn).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void NpcCE_ConversationTurn(Npc *n) {
     Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
 }
 
-/* (empty)
-   File 1 only. */
+/* State 4 of NpcCE_Update (dead): does nothing.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void NpcCE_Dead(Npc *n) {
 }
 
-/* Runs the room 1 or room 2 script routine selected by the actor's id (0x1E2) and phase (0x1150).
-   File 1 only. */
+/* Every frame while the character lives (classify_command_admission_or_tick_room calls it): runs the step of its
+   scripted scene for its room and phase. Room 1: 0 wait for a flag, 1 walk to the exit and leave, 2 stand. Room 2: 0
+   walk in to the waiting point, 1 wait for event flag 0x2A (wait_global400_then_advance), 2 walk the room 2 route.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void dispatch_room_one_two_script(Npc *n) {
 
     if (n->room == 1) {
@@ -209,8 +235,11 @@ void dispatch_room_one_two_script(Npc *n) {
     }
 }
 
-/* Waits for a global flag and then moves the room script on; resets the actor while its flag is clear.
-   File 1 only. */
+/* Phase 1 of the room 2 scene, every frame: once event flag 0x2A is set, moves the scene on and saves the
+   character's place; until then it stands (way 0) and is shown.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void wait_global400_then_advance(Npc *n) {
     if (gWorldState.flags[0x61] & 0x400) {
         Npc_AdvanceScriptPhase(n);
@@ -232,10 +261,15 @@ void wait_global400_then_advance(Npc *n) {
     }
 }
 
-/* NpcCB_Update: NPC callback, update.
-   The update of NPC model 0xCB (the NPC pool sets it by model): runs the handler for the NPC's current
-   command state, then its common updates.
-   File 1 only. */
+/* NpcCB_Update: CB stands for callback.
+   Runs every frame for a computer-run character of NPC model 0xCB (the NPC pool gives it this update by model when
+   the scenario places it): runs the step for its state (state 2: classify_command_admission_or_tick), then the
+   common updates. Its states: 0 reset, 1 start, 2 its room's scripted steps while it lives, 3 hurt (wait for its
+   health to settle), 4 dead (nothing), 5 back to its saved pose, 6 walk its route to the next room, 7 a conversation
+   turn. After the state it plays any queued message and sends its actions to the other players online.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void NpcCB_Update(Npc *n) {
     switch (n->state) {
     case 0:
@@ -269,8 +303,11 @@ void NpcCB_Update(Npc *n) {
     actor_command_post_update_original_noop(n);
 }
 
-/* Clears the NPC's way and step bytes, puts it in action 0 and state 1 and, unless flag 0x80000 is set, shows it.
-   File 1 only. */
+/* State 0 of NpcCB_Update: clears the character's script steps, action and way (its walk-and-motion program), goes
+   to state 1 and, unless it is held (status bit 0x80000), shows it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void initialize_room_route_command_reset(Npc *n) {
     n->scriptStep[3] = 0;
     n->scriptStep[2] = 0;
@@ -296,48 +333,63 @@ void initialize_room_route_command_reset(Npc *n) {
     }
 }
 
-/* NpcCB_Start: NPC callback, start.
-   Sets the NPC's command state to 2, shows it and steps its conversation turn (Npc_StepConversationTurn).
-   File 1 only. */
+/* NpcCB_Start: CB stands for callback.
+   State 1 of NpcCB_Update: goes to state 2, shows the character and steps its conversation turn.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void NpcCB_Start(Npc *n) {
     n->state = 2;
     n->visible = 1; /* drawn */
     Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
 }
 
-/* NpcCB_RestorePose: NPC callback, restore pose.
-   Calls Npc_StepRestoreSavedPose with its arguments.
-   File 1 only. */
+/* NpcCB_RestorePose: CB stands for callback.
+   State 5 of NpcCB_Update: puts the character back in its saved pose (Npc_StepRestoreSavedPose).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void NpcCB_RestorePose(Npc *n) {
     Npc_StepRestoreSavedPose(n);
 }
 
-/* NpcCB_WalkRoute: NPC callback, walk route.
-   Calls Npc_WalkRouteToNextRoom with its arguments.
-   File 1 only. */
+/* NpcCB_WalkRoute: CB stands for callback.
+   State 6 of NpcCB_Update: walks the character's route to the next room (Npc_WalkRouteToNextRoom).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void NpcCB_WalkRoute(Npc *n) {
     Npc_WalkRouteToNextRoom(n);
 }
 
-/* Calls Npc_WaitForLifeToSettle with its arguments.
-   File 1 only. */
+/* State 3 of NpcCB_Update: waits while a hurt character's health settles (Npc_WaitForLifeToSettle).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void NpcCB_WaitForLife(Npc *n) {
     Npc_WaitForLifeToSettle(n);
 }
 
-/* Steps the NPC's conversation turn (Npc_StepConversationTurn).
-   File 1 only. */
+/* State 7 of NpcCB_Update: steps the character's turn in a conversation (Npc_StepConversationTurn).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void NpcCB_ConversationTurn(Npc *n) {
     Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
 }
 
-/* (empty)
-   File 1 only. */
+/* State 4 of NpcCB_Update (dead): does nothing.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void NpcCB_Dead(Npc *n) {
 }
 
-/* Runs the NPC's room script when the scenario is 0x29.
-   File 1 only. */
+/* Every frame while the character lives (classify_command_admission_or_tick calls it): runs its scripted scene, only
+   in Decisions, Decisions (scenario 41, 0x29).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Npc_StepRoomScriptInScenario29(Thing *t) {
     switch (gOptions.scenario) {
     case SCENARIO_DECISIONS_DECISIONS:
@@ -346,9 +398,12 @@ void Npc_StepRoomScriptInScenario29(Thing *t) {
     }
 }
 
-/* Scenario 0x29: in room 0x50 runs the handler for the NPC's script phase (0x1150); in room 0x4C keeps it at request
-   0x64D (way 8), asking again each time it ends.
-   File 1 only. */
+/* The Decisions, Decisions scene of a character, every frame. In room 0x50 it runs the step for its phase: 0 wait,
+   then move on; 1 walk to a fixed place; 2 turn, then move to another place. In room 0x4C it plays scripted request
+   0x64D with way 8, starting it again each time it ends.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Npc_RunScenario29Job(Thing *t) {
     CommandsScenarioView *v = (CommandsScenarioView *)t;
 

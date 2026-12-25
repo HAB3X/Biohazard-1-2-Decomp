@@ -15,6 +15,7 @@
    It writes a small system message into the list of messages received, as if it had come over the network: which
    player dropped and which player is the host (the console in charge) from now on. In: dropped and master, the two
    player numbers.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
    Versions: Japanese. */
@@ -30,6 +31,7 @@ void mcsls_syssend_command_drop2(int dropped, int master) {
    report to the lobby (record_battle_result) (mcsls: keeping online players in step). A serious ("critical") error is
    given as its number plus 100; otherwise the ordinary error number. The file is in both games, but File 2's build has
    no such function: its report reads get_session_status_code instead.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 // src: MH1 0x00232B00
@@ -42,6 +44,7 @@ int mcsls_get_error_code(void) {
 
 /* mcsls_critical_error: records a serious error that ends the online game, such as a broken message (mcsls: keeping
    online players in step). In: code, which error.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00232B50
@@ -52,6 +55,7 @@ void mcsls_critical_error(int code) {
 
 /* CCnNetMsg_CnShareMSGDAT: copies a message list's 20-byte notes (where it is and how far it has been read), not the
    messages themselves. In: dst, the copy; src, the original.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void CCnNetMsg_CnShareMSGDAT(void *dst, void *src) {
@@ -60,6 +64,7 @@ void CCnNetMsg_CnShareMSGDAT(void *dst, void *src) {
 
 /* CCnNetMsg_Construct: makes a second set of notes for a message list, so a reader can look ahead without moving the
    original's place (CCnNetMsg: in-game network message). In: dst, the copy; src, the original.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void CCnNetMsg_Construct(void *dst, void *src) {

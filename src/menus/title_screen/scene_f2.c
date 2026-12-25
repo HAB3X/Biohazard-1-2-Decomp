@@ -10,6 +10,7 @@
 
 /* clamp_color: adds an amount to one part of a colour (red, green, blue or see-through) and keeps the answer between
    0 and 255, the range a colour part can hold. In: c, the colour part; add, the amount (it may be negative).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static inline s16 clamp_color(s16 c, s16 add) {
@@ -25,6 +26,7 @@ static inline s16 clamp_color(s16 c, s16 add) {
    It takes the second light colour, adds the scene's colour shift to each part, packs the four parts into one number
    and sets it as the drawing colour. Then it gives the drawing code the scene's three lights as they are. The game
    proper has the same function (Lights_ApplySecondSet, mode 2), which can also move the lights.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

@@ -34,6 +34,7 @@ void init_td_data(void);
 s32 finish_cell_tag(u8 **cur, u8 *text);
 
 /* Handles <TABLE ...> (a table with attributes): starts a new table; its attributes follow.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00747480
@@ -48,6 +49,7 @@ s32 start_table_with_attributes_tag(u8 **cur, u8 *text) {
 }
 
 /* Handles <TABLE> with no attributes: starts a new table at once.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007474E0
@@ -66,6 +68,7 @@ s32 start_table_tag(u8 **cur, u8 *text) {
 }
 
 /* Handles the ">" that ends a <TABLE ...> tag: sets the new table up from the attributes read and places it.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x006000A0
@@ -85,6 +88,7 @@ void finish_table_tag(u8 **cur, u8 *text) {
 }
 
 /* Reads <TABLE BORDER=n> (measuring pass): the frame round the table, one dot wider than given unless it is 0.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x00600120
@@ -103,6 +107,7 @@ s32 read_table_border_attribute(u8 **cur, u8 *text) {
 }
 
 /* Reads <TABLE BORDERCOLOR=...> (measuring pass): the colour of the table's frame.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x006003D0
@@ -119,6 +124,7 @@ s32 read_table_bordercolor_attribute(u8 **cur, u8 *text) {
 
 /* Handles </TABLE>: closes the table. Its size grows to hold its columns and rows; a table inside a cell adds its
    height to that cell, a table on the page moves the page's next line below it. Then it draws the table's frame.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00747960
@@ -211,6 +217,7 @@ s32 Html_TagEndTable(u8 **cur, u8 *text) {
 }
 
 /* Handles <TR ...>: starts a row. After the measuring pass its attributes are known, so it goes on from its first cell.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x00600850
@@ -238,6 +245,7 @@ s32 start_row_with_attributes_tag(u8 **cur, u8 *text) {
 }
 
 /* Handles <TR> with no attributes: the same as start_row_with_attributes_tag.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x00600930
@@ -257,6 +265,7 @@ s32 start_row_tag(u8 **cur, u8 *text) {
 
 /* Handles the ">" that ends a <TR ...> tag: sets the new row up from its table and places it; on the measuring pass it
    also keeps where its cells start in the page. Returns -1 outside a table.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x006009B0
@@ -280,6 +289,7 @@ s32 finish_row_tag(u8 **cur, u8 *text) {
 }
 
 /* Reads <TR BGCOLOR=...>: the row's background colour.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x00600AE0
@@ -295,6 +305,7 @@ s32 read_row_bgcolor_attribute(u8 **cur, u8 *text) {
 }
 
 /* Handles </TR>: closes the row. The table's next row goes below it, and the table grows to hold the row's width.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007480D0
@@ -342,6 +353,7 @@ s32 Html_TagEndTr(u8 **cur, u8 *text) {
 
 /* tagAct_052: tagAct_ stands for web page, handle HTML tag.
    Handles <TH ...>: starts a heading cell, in bold.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x00600CE0
@@ -361,6 +373,7 @@ s32 tagAct_052(u8 **cur, u8 *text) {
 }
 
 /* Handles <TH> with no attributes: the same as tagAct_052.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x00600D80
@@ -382,6 +395,7 @@ s32 start_heading_cell_tag(u8 **cur, u8 *text) {
 
 /* tagAct_053: tagAct_ stands for web page, handle HTML tag.
    Handles <TD ...>: starts a cell.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x00600E40
@@ -396,6 +410,7 @@ s32 tagAct_053(u8 **cur, u8 *text) {
 }
 
 /* Handles <TD> with no attributes: the same as tagAct_053.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x00600EA0
@@ -418,6 +433,7 @@ void set_cell_valign_offset(HtmlCell *cell);
 /* Handles the ">" that ends a <TD ...> or <TH ...> tag: lays the new cell out in its row (with its BACKGROUND picture
    on the drawing pass), carries on the cells above that reach down into this row (ROWSPAN), then sizes and places it. A
    ROWSPAN cell's text height covers the cells below that carry it on. Returns -1 outside a row.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 finish_cell_tag(u8 **cur, u8 *text) {
@@ -464,6 +480,7 @@ s32 finish_cell_tag(u8 **cur, u8 *text) {
 }
 
 /* Reads <TD NOWRAP> or <TH NOWRAP> (measuring pass): the cell's words stay on one line.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x00601420
@@ -477,6 +494,7 @@ s32 read_cell_nowrap_attribute(u8 **cur, u8 *text) {
 
 /* Handles </TD> and </TH>: closes the cell. The cell grows to hold its words, the row grows to hold the cell, and the
    row's next cell goes to its right. Then it draws the cell's box.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00748AC0
@@ -559,6 +577,7 @@ s32 Html_TagEndTd(u8 **cur, u8 *text) {
 }
 
 /* Clears <TABLE>'s attributes for the next table: no colours, 2 dots between cells.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x00604D20
@@ -569,6 +588,7 @@ void init_table_data(void) {
 }
 
 /* Clears <TR>'s attributes for the next row: no alignment, no colour.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x00604D70
@@ -579,6 +599,7 @@ void init_tr_data(void) {
 }
 
 /* Clears <TD>'s and <TH>'s attributes for the next cell: no colour, words wrap onto new lines.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x00604D90
@@ -591,6 +612,7 @@ void init_td_data(void) {
 
 /* Sets how far down the cell its words start: at the top for VALIGN=TOP (2) and in a <PRE> cell, at the bottom for
    BOTTOM (3), else in the middle (1). A ROWSPAN cell has its height in spanH.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x00604DE0
@@ -627,6 +649,7 @@ void set_cell_valign_offset(HtmlCell *cell) {
 }
 
 /* Reads <TABLE CELLPADDING=n> (measuring pass): the space inside each cell, round its words.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 read_table_cellpadding_attribute(u8 **cur, u8 *text) {
@@ -641,6 +664,7 @@ s32 read_table_cellpadding_attribute(u8 **cur, u8 *text) {
 }
 
 /* Reads <TABLE CELLSPACING=n> (measuring pass): the space between cells.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 read_table_cellspacing_attribute(u8 **cur, u8 *text) {
@@ -655,6 +679,7 @@ s32 read_table_cellspacing_attribute(u8 **cur, u8 *text) {
 }
 
 /* Reads <TABLE WIDTH=...> (measuring pass): dots, or a percentage of the width of the cell the table is in.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 read_table_width_attribute(u8 **cur, u8 *text) {
@@ -675,6 +700,7 @@ s32 read_table_width_attribute(u8 **cur, u8 *text) {
 }
 
 /* Reads <TABLE HEIGHT=...> (measuring pass): the table's height.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 read_table_height_attribute(u8 **cur, u8 *text) {
@@ -689,6 +715,7 @@ s32 read_table_height_attribute(u8 **cur, u8 *text) {
 }
 
 /* Reads <TABLE BGCOLOR=...> (measuring pass): the table's background colour; an empty value keeps the one before.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 read_table_bgcolor_attribute(u8 **cur, u8 *text) {
@@ -707,6 +734,7 @@ s32 read_table_bgcolor_attribute(u8 **cur, u8 *text) {
 
 /* tagAct_321: tagAct_ stands for web page, handle HTML tag.
    Reads <TR ALIGN=...>: how the row's words line up across (left, centre, right), from the table of alignments.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 tagAct_321(u8 **cur, u8 *text) {
@@ -719,6 +747,7 @@ s32 tagAct_321(u8 **cur, u8 *text) {
 
 /* tagAct_322: tagAct_ stands for web page, handle HTML tag.
    Reads <TR VALIGN=...>: how the row's words line up from top to bottom, from the table of alignments.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 tagAct_322(u8 **cur, u8 *text) {
@@ -730,6 +759,7 @@ s32 tagAct_322(u8 **cur, u8 *text) {
 }
 
 /* Reads <TD WIDTH=...> (measuring pass): dots, or a percentage of the table's width.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 read_cell_width_attribute(u8 **cur, u8 *text) {
@@ -750,6 +780,7 @@ s32 read_cell_width_attribute(u8 **cur, u8 *text) {
 }
 
 /* Reads <TD HEIGHT=...> (measuring pass): the cell's height.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 read_cell_height_attribute(u8 **cur, u8 *text) {
@@ -764,6 +795,7 @@ s32 read_cell_height_attribute(u8 **cur, u8 *text) {
 }
 
 /* Reads <TD ROWSPAN=n> (measuring pass): how many rows the cell reaches down over; 1 counts as none.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 read_cell_rowspan_attribute(u8 **cur, u8 *text) {
@@ -781,6 +813,7 @@ s32 read_cell_rowspan_attribute(u8 **cur, u8 *text) {
 }
 
 /* Reads <TD BGCOLOR=...> (measuring pass): the cell's background colour; an empty value keeps the one before.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 read_cell_bgcolor_attribute(u8 **cur, u8 *text) {
@@ -799,6 +832,7 @@ s32 read_cell_bgcolor_attribute(u8 **cur, u8 *text) {
 
 /* tagAct_319: tagAct_ stands for web page, handle HTML tag.
    Reads <TABLE BACKGROUND=...>: keeps the name of the table's background picture.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 tagAct_319(u8 **cur, u8 *text) {
@@ -807,6 +841,7 @@ s32 tagAct_319(u8 **cur, u8 *text) {
 }
 
 /* Reads <TD COLSPAN=n> (measuring pass): how many columns the cell reaches across; 1 counts as none.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 read_cell_colspan_attribute(u8 **cur, u8 *text) {
@@ -825,6 +860,7 @@ s32 read_cell_colspan_attribute(u8 **cur, u8 *text) {
 
 /* tagAct_3401: tagAct_ stands for web page, handle HTML tag.
    Reads <TD BACKGROUND=...>: keeps the name of the cell's background picture.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 tagAct_3401(u8 **cur, u8 *text) {
@@ -833,6 +869,7 @@ s32 tagAct_3401(u8 **cur, u8 *text) {
 }
 
 /* Reads <TD ALIGN=...> or <TH ALIGN=...> (measuring pass): how the cell's words line up across.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 read_cell_align_attribute(u8 **cur, u8 *text) {
@@ -847,6 +884,7 @@ s32 read_cell_align_attribute(u8 **cur, u8 *text) {
 }
 
 /* Reads <TD VALIGN=...> or <TH VALIGN=...> (measuring pass): how the cell's words line up from top to bottom.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 read_cell_valign_attribute(u8 **cur, u8 *text) {

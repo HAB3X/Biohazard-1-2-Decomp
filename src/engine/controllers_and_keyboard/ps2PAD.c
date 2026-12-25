@@ -45,6 +45,7 @@ void PADDeviceDestroy();
    small one (on or off). The game sets the big motor to level times 32 plus 15 (so 15 to 239) and switches the small
    one on, and sends both packed into two bytes: the small motor's on/off and the big motor's strength, split across
    the byte boundary as Sony's shaking code wants it.
+   Name: from Street Fighter III 3rd Strike's decomp.
 
    @bug: the test of the controller's shake type writes 3 into it where it meant to compare it with 3 (one = where
    == was meant). So every call sets the type to 3 and the other way (type 2, one byte) never runs. A controller of

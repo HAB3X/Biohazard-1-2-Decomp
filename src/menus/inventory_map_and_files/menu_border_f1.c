@@ -34,6 +34,7 @@ void create_text_message_unless_suppressed(s32 a, s32 b, s32 c, s32 d, s32 e, u8
    bottom, left and right of the 640 by 448 screen (screen places in dots, written in hex below: 0x280 is 640,
    0x1C0 is 448, 0x1B0 is 432, 0x270 is 624, 0x10 is 16). The depth record (the graphics chip's note of how near each
    dot is, which decides what hides what) is not written while the bars are drawn, so they hide nothing drawn later.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void draw_menu_border(void) {
@@ -82,6 +83,7 @@ void draw_menu_border(void) {
    character's own (by its character number, byte 0xB98) when it wears its own look (the look number at 0xBB4 is
    0), else the name that goes with the other look (the look number minus 1). The line is centred, 10 dots a letter,
    at 380 dots down.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

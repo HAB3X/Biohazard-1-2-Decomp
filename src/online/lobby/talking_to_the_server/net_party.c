@@ -11,6 +11,7 @@
 
 /* cnLBS_AnswerAdminMessage: tells the lobby server that its notice to the players (server message 0x6706) has been
    received.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0070AAD0
@@ -25,6 +26,7 @@ void cnLBS_AnswerAdminMessage(void) {
    found and then, for each one, the id (8 bytes), the name (16 bytes) and a small block of details from byte 28
    (0x1C, leaving 4 bytes free after the name), into the list of results (gUserSearchResults; the count goes to
    gUserSearchCount). Then it calls the function that was waiting for the answer.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void _cnet_RecvFromLbs_AnswerUserSearch(void) {

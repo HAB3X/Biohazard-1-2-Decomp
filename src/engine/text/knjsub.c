@@ -18,6 +18,7 @@
    two-byte number in the Shift JIS scheme; the font is laid out in rows and columns by the JIS scheme. In: code, the
    Shift JIS number. Out: the JIS number, row in the high byte and column in the low byte. (Font_SjisToJis in
    sjis_to_jis.c does the same job for another font; its comment explains the two schemes.)
+   Name: from Street Fighter III 3rd Strike's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/sf33rd/Source/PS2/mc/knjsub.c sjis2jis_nec
@@ -62,6 +63,7 @@ u32 sjis2jis_nec(u32 code) {
    forms. The narrow katakana letters (0xA1 to 0xDF) are looked up in two tables; three of them (the long-vowel mark
    and the two voicing marks) have codes of their own. Out: the Shift JIS number (the Japanese text code) of the
    wide form.
+   Name: from Street Fighter III 3rd Strike's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/sf33rd/Source/PS2/mc/knjsub.c ascii2sjis_sce

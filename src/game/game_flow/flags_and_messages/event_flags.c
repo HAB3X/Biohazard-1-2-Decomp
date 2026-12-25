@@ -6,8 +6,10 @@
      PlayerFlag_Set and PlayerFlag_Clear. Online, every player uses block 0; offline each player has a block.
      File 2 ignores a flag number of 512 or more; File 1 does not check.
    - FlagBank_Test and FlagBank_Set: a bank of 128 flags (D_0048AE10), and Map_IsLevelShown and Map_ShowLevel: the
-     16 map levels the player has been shown (gShownMapLevels).
-   The flag words of rooms and doors (FlagWord_Set and the like) are in door_flags.c. */
+     16 map floors the map shows (gShownMapLevels).
+   The flag words of rooms and doors (FlagWord_Set and the like) are in door_flags.c.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "game.h"
@@ -20,8 +22,12 @@
 
 void EventFlagOwner_Set(s32 id, s32 on, s32 player);
 
-/* Sets event flag n.
-   Both games. */
+/* Sets event flag n (one of the scenario's 512 event flags: a door opened, a scene seen, a puzzle solved). The flag
+   helpers below and many scenes call it.
+   Name: worked out from what it does.
+   How the games differ: File 2 ignores a flag number of 512 or more; File 1 does not check.
+   Games: Both games.
+   Versions: Japanese. */
 void EvFlag_Set(u32 n) {
 #ifdef VERSION_F2
     if (n >= 0x200) {
@@ -32,7 +38,10 @@ void EvFlag_Set(u32 n) {
 }
 
 /* Clears event flag n.
-   Both games. */
+   Name: worked out from what it does.
+   How the games differ: File 2 ignores a flag number of 512 or more; File 1 does not check.
+   Games: Both games.
+   Versions: Japanese. */
 void EvFlag_Clear(u32 n) {
 #ifdef VERSION_F2
     if (n >= 0x200) {
@@ -42,8 +51,11 @@ void EvFlag_Clear(u32 n) {
     gWorldState.flagBanks[6][n >> 5] &= ~(1 << (n & 0x1F));
 }
 
-/* Sets (on) or clears an event flag and tells the other players it was our player who did.
-   Both games. */
+/* Sets (on 1) or clears event flag id and tells the other players online that our player did it. Enemies, zones,
+   room scripts and jobs call it whenever something in the story happens.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void EvFlag_PutAsOurs(s32 id, s32 on) {
     if (on != 0) {
         EvFlag_Set(id);
@@ -53,8 +65,11 @@ void EvFlag_PutAsOurs(s32 id, s32 on) {
     EventFlagOwner_Set(id, on, (u8)(gGame.playerNo + 1));
 }
 
-/* Sets (on) or clears an event flag and tells the other players it came from the scenario, not from a player.
-   Both games. */
+/* Sets (on 1) or clears event flag id and tells the other players it came from the scenario, not from a player. Room
+   script flag ops (Scr_FlagOp) and the enemy set ops call it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void EvFlag_PutAsScenario(s32 id, s32 on) {
     if (on != 0) {
         EvFlag_Set(id);
@@ -64,8 +79,12 @@ void EvFlag_PutAsScenario(s32 id, s32 on) {
     EventFlagOwner_Set(id, on, 0);
 }
 
-/* Sets flag n in the flag block of a player (offline) or in block 0 (online).
-   Both games. */
+/* Sets flag n of a player: offline in that player's own block of 512 flags, online always in block 0 (each machine
+   keeps its own player's flags there).
+   Name: worked out from what it does.
+   How the games differ: File 2 ignores a flag number of 512 or more; File 1 does not check.
+   Games: Both games.
+   Versions: Japanese. */
 void PlayerFlag_Set(u32 n, u8 player) {
 #ifdef VERSION_F2
     if (n >= 0x200) {
@@ -79,8 +98,11 @@ void PlayerFlag_Set(u32 n, u8 player) {
     }
 }
 
-/* Clears flag n in the flag block of a player (offline) or in block 0 (online).
-   Both games. */
+/* Clears flag n of a player, in the same block PlayerFlag_Set uses.
+   Name: worked out from what it does.
+   How the games differ: File 2 ignores a flag number of 512 or more; File 1 does not check.
+   Games: Both games.
+   Versions: Japanese. */
 void PlayerFlag_Clear(u32 n, u8 player) {
 #ifdef VERSION_F2
     if (n >= 0x200) {
@@ -94,8 +116,10 @@ void PlayerFlag_Clear(u32 n, u8 player) {
     }
 }
 
-/* Sets (on) or clears flag n of a player.
-   Both games. */
+/* Sets (on 1) or clears flag n of a player. Jobs, zones and enemies call it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void PlayerFlag_Put(u32 n, s32 on, u8 player) {
     if (on != 0) {
         PlayerFlag_Set(n, player);
@@ -104,28 +128,39 @@ void PlayerFlag_Put(u32 n, s32 on, u8 player) {
     }
 }
 
-/* Whether flag n of the 128-flag bank D_0048AE10 is set. The caller must keep n below 128.
-   Both games. */
+/* Answers 1 when flag n of the bank of 128 flags at D_0048AE10 is set (the zones' and story items' once-only flags).
+   The caller must keep n below 128.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 FlagBank_Test(u32 n) {
     return (D_0048AE10[n >> 3] & (1 << (n & 7))) != 0;
 }
 
 /* Sets flag n of the 128-flag bank D_0048AE10; a number of 128 or more is ignored.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void FlagBank_Set(u32 n) {
     if (n < 0x80) {
         D_0048AE10[n >> 3] |= 1 << (n & 7);
     }
 }
 
-/* Whether the map shows level n (the low 4 bits of n pick one of 16).
-   Both games. */
+/* Answers 1 when the map already shows floor n (its low 4 bits pick one of 16). The message zones and the map screen
+   call it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Map_IsLevelShown(s32 n) {
     return (gWorldState.shownMapLevels & (1 << (n & 0xF))) != 0;
 }
 
-/* Makes the map show level n (0 to 15); a larger number is ignored.
-   Both games. */
+/* Makes the map show floor n (0 to 15), as when you find a floor map; a larger number is ignored. Room script ops
+   and the message zones call it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Map_ShowLevel(u32 n) {
     if (n < 0x10) {
         gWorldState.shownMapLevels |= 1 << n;

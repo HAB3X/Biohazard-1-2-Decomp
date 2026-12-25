@@ -9,6 +9,7 @@
 
 /* HttpTaskCleanup: switches off the two Sony libraries that fetch web pages (the secure one, then the plain one).
    The game runs it when it leaves the online lobby. Out: always 0.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x005D9620

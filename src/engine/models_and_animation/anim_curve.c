@@ -1,7 +1,13 @@
 /* BOTH GAMES | engine > models and animation > anim_curve.c */
-/* Motion curves: the value between two keys (linear and Hermite), in hand-written VU0 code.
-   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/anim_curve.c. */
-/* The donor's names for symbols the game's lists name otherwise. */
+/* Motion curves (how a value of a character's movement, such as a joint's turn, changes between two keys: a value at a
+   time): the value between two keys, on a straight line or on a smooth (Hermite) curve. Hand-written VU0 code (VU0 is
+   the PlayStation 2's small maths processor beside the main one); motion.c has the same Hermite curve in C.
+
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/anim_curve.c. The defines below give the donor's
+   names to symbols the game's lists name otherwise.
+
+   Games: Both games.
+   Versions: Japanese. */
 #define Anim_CubicKeys flFCVFcurveInterpolateHermite
 #define Anim_LerpKeys flFCVFcurveInterpolateLinear
 
@@ -11,8 +17,11 @@
 #pragma optimization_level 4
 
 /* clang-format off */
-/* The value at time on the line through (prevTime, prevValue) and (nextTime, nextValue).
-   Both games. */
+/* Answers the value at time on the straight line through key (prevTime, prevValue) and key (nextTime, nextValue).
+   Runs when a motion curve's value is worked out between two keys (keyframe.c).
+   Name: from Monster Hunter 2's decomp (the game's symbol is flFCVFcurveInterpolateLinear).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x002EC170
 // src: MH1 0x001710E0
 asm f32 Anim_LerpKeys(f32 time, f32 prevValue, f32 prevTime, f32 nextValue, f32 nextTime) {
@@ -49,9 +58,12 @@ asm f32 Anim_LerpKeys(f32 time, f32 prevValue, f32 prevTime, f32 nextValue, f32 
     nop
 }
 
-/* The value at time on the cubic between two keys (their values and times, the first key's
- * out slope and the second key's in slope).
- * Both games. */
+/* Answers the value at time on the smooth curve between two keys: their values and times, the slope the first key
+   leaves with and the slope the second arrives with (Hermite smoothing: the curve meets both keys and their slopes).
+   Runs when a motion curve's value is worked out between two keys (keyframe.c).
+   Name: from Monster Hunter 2's decomp (the game's symbol is flFCVFcurveInterpolateHermite).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x002EC1F0
 // src: MH1 0x00171160
 asm f32 Anim_CubicKeys(f32 time, f32 prevValue, f32 prevTime, f32 prevOutSlope, f32 nextValue, f32 nextTime,

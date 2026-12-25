@@ -25,6 +25,7 @@
    carries straight on into step 1. Step 1, every frame: the bar's length is the track's height (304 dots) times rows
    shown over rows in all (the whole track when everything fits). Its top is the track's top (72) plus one step for
    each row scrolled past, less the part of a row the list is still sliding through (in hundredths of a row).
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. File 2's twin is Lobby_RunScrollBar in option_screen_f2.c.

@@ -18,6 +18,7 @@
    does this as the picture is set up. It borrows a block of 256 KB (262,144 bytes) from the game's own memory, fills
    it with zeros and sends it to the graphics chip's memory 16 times, one 1024 by 64 strip after another, then gives
    the block back.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 void flPS2VramFullClear(void) {
@@ -50,6 +51,7 @@ void flPS2VramFullClear(void) {
    and that nothing follows it. In: tag, where to write; qwc, the list's length in 16-byte units (blocks of 16
    bytes, the size the copier moves at once); irq, 1 to have the copier signal when it has finished the list; one
    unused value. Out: the place just after the heading.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0016DB90
@@ -75,6 +77,7 @@ u32 *flPS2DmaAddEndTag(u32 *tag, s32 qwc, s32 irq, s32 unused) {
    Versions: Japanese. */
 /* Declared to give back a number, as the console's code that calls it expects, though it gives back nothing.
    match: typed s32 as the handler type sceGsSyncVCallback takes; it returns no value, as in the original.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1-SYM 0x0018C110

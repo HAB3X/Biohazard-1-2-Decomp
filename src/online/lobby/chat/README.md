@@ -22,9 +22,9 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `SendChat` | Sends the typed line as a chat message; the first byte of the lobby's work says where to |
-| `run_chat_line` | Runs the lobby's chat line each frame |
-| `ChatLog_SpawnLineObjs` | Makes the chat log's line widgets: 10, 5 or 11 by side |
+| `SendChat` | Sends the typed line as a chat message, to where the first byte of the lobby's work (gNetFront) says |
+| `run_chat_line` | Runs the lobby's chat line every frame on the lobby's screens (the plaza menu, a room's member list, the member screen) |
+| `ChatLog_SpawnLineObjs` | Makes the chat log's row widgets (small objects that each draw one row's button picture, update_chat_row_markers) when a room's detail screen is built ... |
 
 ### [chat_window.c](chat_window.c)
 
@@ -54,9 +54,17 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 **File 1 only.**
 
+| Function | What it does |
+|---|---|
+| `ChatWindow_DrawRows` | Draws the chat window's rows every frame on the lobby screens that show it (MemberList_DrawTexts, MemberList_DrawWidgets) |
+
 ### [chat_window_draw_f2.c](chat_window_draw_f2.c)
 
 **File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `ChatWindow_DrawRowsF2` | Draws the chat window's rows every frame on the lobby screens that show it (MemberList_DrawTexts, PlazaMenu_DrawPlayerCounts) |
 
 ### [lb_mix.c](lb_mix.c)
 

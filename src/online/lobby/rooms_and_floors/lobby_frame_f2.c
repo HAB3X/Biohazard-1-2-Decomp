@@ -25,6 +25,7 @@
    Out: screen 5's answer; 0 for every other screen.
 
    File 1's Lobby_RunFrame (online_front_end_short.c) has two screens fewer and another keyboard call.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Lobby_RunFrame(void) {

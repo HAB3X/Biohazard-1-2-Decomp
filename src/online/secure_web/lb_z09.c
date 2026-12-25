@@ -10,6 +10,7 @@
    name is Monster Hunter's: an ordinary step, not a test). It notes that the error came at stage 1 (error_stage: how
    far the fetch had got; 1 is just after the start) and moves the fetch to step 0x11 (17), which only tidies up. In:
    http, the fetch's notes.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005DB990

@@ -30,7 +30,7 @@ void load_netbio_partitions(void);
 void load_netdnas_overlay(void);
 void load_overlay(u32 ovl);
 void load_overlay_5_and_record(void);
-void load_room_nbd_bundle(u8 room, u8 a, u8 b);
+void load_room_nbd_bundle(u8 scenario, u8 room, u8 variant);
 s32 mount_hdd_partition_pfs0(s32 mode);
 void ps2HddPowerOffSet(void);
 s32 read_default_archive_member(const char *name, void *buf);

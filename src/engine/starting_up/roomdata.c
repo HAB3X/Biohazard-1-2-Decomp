@@ -1,6 +1,10 @@
 /* BOTH GAMES | engine > starting up > roomdata.c */
-/* The room's data (.rdt): up to 32 parts {offset, size}, each copied where its handler wants it
-   and handed to it. */
+/* Loading a room's data file (.rdt, named rSSSRRVV.rdt from the scenario, room and room variant numbers): it starts
+   with up to 32 parts, each an {offset, size} pair, and a table (D_00218F20) says, for each part, where it is copied
+   and which function (its handler) is handed it. Also loading the scenario's event file (dmSSS.bin). With
+   gOptions.useArchives 0 the files are read loose from data/rdt and data/edit/eve; else from the archives by name.
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
 #include "options.h"
 #include "collection_f2.h"
@@ -24,8 +28,11 @@ char D_00238728[] = "%s/dm%03d.bin";
 char D_00238738[] = "data/edit/eve";
 char D_00238748[] = "dm%03d.bin";
 
-/* Reads the current room's RDT file into its buffer and records its size.
-   Both games. */
+/* Reads the current room's .rdt file into the room buffer (gOptions.unk60) and keeps its size in gOptions.rdtSize. Runs
+   when a room loads (load_relocate_dispatch_room_sections).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void read_room_rdt(void) {
     char name[256];
     Options *o = &gOptions;
@@ -39,8 +46,21 @@ void read_room_rdt(void) {
     }
 }
 
-/* Loads the room's RDT file, turns its section offsets into pointers and runs each section's loader.
-   Both games. */
+/* Loads the current room's .rdt file and hands its parts to their handlers. Runs when a room finishes loading
+   (Room_FinishLoading).
+
+   Step map:
+     1  clear the 3 MB (0x300000-byte) room buffer and read the file into it.
+     2  turn each of the 32 parts' offsets into the part's address in the buffer.
+     3  for each row of D_00218F20 (up to the row marked 999): copy its part to one of two places in the second half of
+        the buffer (copy 0 at 1.5 MB in, copy 1 right after copy 0's part), each kept on a 4-byte boundary; a part that
+        is missing or empty counts as size 0.
+     4  call the row's handler: 0 with copy 0 and its size, 1 with copy 1, 2 with both, 99 with nothing; a handler whose
+        copy is empty is not called.
+   Name: worked out from what it does (first given by a fan's label list).
+
+   Games: Both games.
+   Versions: Japanese. */
 void load_relocate_dispatch_room_sections(void) {
     u8 *copy[2];
     s32 size[2];
@@ -52,8 +72,10 @@ void load_relocate_dispatch_room_sections(void) {
     u8 **copy1;
     s32 *size1;
 
+    /* Step 1: clear the buffer and read the file. */
     memset(gOptions.unk60, 0, 0x300000);
     read_room_rdt();
+    /* Step 2: offsets become addresses. */
     for (i = 0, e = (u32 *)gOptions.unk60; i < 32; i++, e += 2) {
         e[0] = (u32)(gOptions.unk60 + e[0]);
     }
@@ -62,9 +84,11 @@ void load_relocate_dispatch_room_sections(void) {
     size1 = &size[1];
     copy1 = &copy[1];
     size[0] = 0;
+    /* Copy 0 starts 1.5 MB into the buffer, on a 4-byte boundary. */
     copy[0] = (u8 *)((u32)gOptions.unk60 + 0x180000);
     copy[0] = (u8 *)(((u32)copy[0] + 3) & ~3);
     *size1 = 0;
+    /* Step 3: each row of the table copies its part. */
     for (; p->call != 999; p++) {
         if (p->part != 99 && p->slot != 99) {
             e = &parts[p->part * 2];
@@ -79,6 +103,7 @@ void load_relocate_dispatch_room_sections(void) {
                 size[p->slot] = 0;
             }
         }
+        /* Step 4: hand the copies to the row's handler. */
         if (p->fn != NULL) {
             switch (p->call) {
             case 99:
@@ -104,9 +129,12 @@ void load_relocate_dispatch_room_sections(void) {
     }
 }
 
-/* Load the room's dm file (mode 0: to Options.speech, 1: to unk6C + 0x10000); a missing one
-   leaves a zero word.
-   Both games. */
+/* Loads the scenario's event file (dmSSS.bin) into gOptions.unk6C + 0x10000 (mode 1) or the speech buffer (mode 0:
+   gOptions.speech). When there is no such file the buffer's first word is set to 0. Runs when the game's messages load
+   their resources (Msg_LoadResources, Msg_LoadShown). Name: worked out from what it does (first given by a fan's label
+   list).
+   Games: Both games.
+   Versions: Japanese. */
 void load_scenario_dm_event_file(s32 mode) {
     char name[128];
     Options *o = &gOptions;

@@ -31,6 +31,7 @@ void func_005C3950(DrawObjFull *o, s32 a);
 
    It keeps two bytes in gGame.unkB4 (not named yet): [0] the question's stage, [1] which take sound to play.
    File 1's copy is in menu_sprite_packets_f1.c; it differs only in where those two bytes are kept.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 update_item_prompt(DrawObjFull *o, s32 mode) {

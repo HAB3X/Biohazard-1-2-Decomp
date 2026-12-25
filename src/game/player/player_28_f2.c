@@ -596,7 +596,8 @@ void func_0058C570(Thing *t) {
 }
 
 /* The water monster's attack step 0: it plays motion 9 with two sounds and part 0 hidden, then comes up out of the
-   water (158 game units below the water line) with motion 2, stays up for a second (60 frames at 60 a second), and
+   water (158 game units below the water line) with motion 2, stays up for a second (60 sixtieths over gFrameStep:
+   30 frames at the game's 30 a second), and
    swims on at its speed until its next step.
 
    Games: File 2 only.

@@ -144,6 +144,7 @@ void start_parse_pass(s8 measure);
 #pragma optimization_level 4
 /* Reads the next text in double quotes ("...") from the page into dst (at most max letters, line breaks dropped) and
    moves the reading place past the closing quote. Returns 0 when read, 1 when a tag comes first, -1 at the page's end.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 html_parse.c Html_ReadQuoted
@@ -200,6 +201,7 @@ s32 Html_ReadQuotedText(char *dst, s32 max) {
 
 /* Looks up the word at text (in capitals, up to '>' or 30 letters) in the keyword table tbl (size bytes long). Returns
    the word's number, or 0 when it is not in the table.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00742450
@@ -241,6 +243,7 @@ u8 lookup_keyword(u8 *text, HtmlKeyword *tbl, u32 size) {
    scroll, go back or forward, cancel, reload), each a bit of gHtml->pageStyle. Also the page's exit number (EXIT=ON:n),
    the back link (BACK=ON:address, or BACK=ON;address;address... picked by the exit number), and the scroll and front
    label numbers.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Html_GameStyle(void) {
@@ -366,6 +369,7 @@ void Html_GameStyle(void) {
 /* At a '<' or '&' (or inside a tag), looks the text up in the current tag set, in capitals. When it is a tag there, it
    moves *cur past the tag's name, sets the reader's next mode (or marks a comment) and runs the tag's handler. Returns
    0 when a tag was handled (or an unknown tag skipped), 1 when the text is not a tag, -1 on an error.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 Html_ParseTag(u8 **cur, HtmlTagSet *set, u8 *text) {
@@ -452,6 +456,7 @@ s32 Html_ParseTag(u8 **cur, HtmlTagSet *set, u8 *text) {
    layout pass it runs a <GAME-STYLE> list found in the comment. On the drawing pass it reads the page keyword at the
    comment's start: the page's kind (pageKind), an access key (accessKey), the kind of <CSV> table (csvKind; a CSV table
    is lines of values split by commas), and with a CSV kind it reads the <CSV> block that follows.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Html_Comment(void) {
@@ -602,6 +607,7 @@ void Html_Comment(void) {
 
 /* Sets the reader and the layout up for one pass over the page (HTML_PASS_*): everything back to the start, with black
    text and blue links on white.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005F1760
@@ -659,6 +665,7 @@ void start_parse_pass(s8 pass) {
 /* Reads the page from where it is until the page's end (returns 0) or until maxTags tags have been handled (returns 1,
    so a big page is read over several frames); -1 on an error. Text between tags collects in text[], which is laid out
    when it nears its 128 bytes.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00744490
@@ -739,6 +746,7 @@ s32 Html_ParseSome(u16 maxTags) {
    drawing, 2 when done (or with no page). At the end it draws the page's button and tells the browser the page's kind.
    Steps: 0 start, 1 the measuring pass, 2 the layout pass, 3 the page's frame, 4 the drawing pass. Steps 0, 1 and 3 run
    on into the next step in the same call.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 Html_Parse(u8 *page, u16 maxTags, u8 inFrame) {
@@ -849,6 +857,7 @@ s32 Html_Parse(u8 *page, u16 maxTags, u8 inFrame) {
 }
 
 /* Sends Html_Parse back to its first step for the next page.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00744D70

@@ -16,6 +16,7 @@
    number is kept as two bytes: the high byte holds the 256s, the low byte the rest. The network sends the high byte
    first; the PlayStation 2 keeps the low byte first. In: host16, the number; only its low two
    bytes count. Out: the two bytes in the other order.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00308DE0
@@ -30,6 +31,7 @@ s32 sceNetGlueHtons(s32 host16) {
 /* sceNetGlueInetAton: turns an internet address written as text ("192.168.0.1") into the four-byte number the
    network code uses (the internet's standard "inet_aton"). In: str, the text; out, where to put the number. Out: 1
    when the text was an address, 0 when not (the number is then 0).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00308E00

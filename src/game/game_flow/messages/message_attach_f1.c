@@ -1,8 +1,10 @@
 // cc: mwcps2-3.0.3-020716 -O3 -str readonly
 /* FILE 1 ONLY | game > game flow > messages > message_attach_f1.c */
-/* GAME.BIN: attaching a message's thing (a prop of a cutscene) to a node of a set's or another thing's model, the
-   step Msg_RunActorMoves (message_frame.c) takes for a thing move of kind 3. It sits among the player code at
-   0x005417C0, away from the other message functions. */
+/* Fixing a message's thing (a prop in a cutscene) to a bone of a set's or another thing's model: the step
+   Msg_RunActorMoves (message_frame.c) takes for a thing move of kind 3. It sits among the player code at 0x005417C0,
+   away from the other message functions.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "message.h"
@@ -14,16 +16,23 @@
                        other way round (the game keeps 65536 in f2 and kTwoPi in f3) and multiply in the
                        other order. Only MW 3.0.3 gives the game's length and hazard nops; 3.0b38 and b52
                        come out 2 words short */
-/* Converts a 16-bit angle (65536 to the full turn) to radians.
-   File 1 only. */
+/* Turns an angle in 16-bit units (65536 a full turn) into radians (two pi a full turn) for Msg_AttachActor.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline f32 Msg_AngleToRadians(f32 a) {
     return a * kTwoPi / 65536.0f;
 }
 
-/* Puts a thing on node n of what it attaches to (a set's or another thing's model; category 10 keeps its node
-   matrices in another list). The thing takes the node's matrix and position, is moved by the move's offset scaled by
-   the target's scale, and is turned by the move's angles (0x10000 a turn).
-   File 1 only. */
+/* Fixes a message's thing (a prop in a cutscene) to bone n of what it attaches to, a set's or another thing's model,
+   so the prop moves with it. The thing takes the bone's matrix (its turn and place), is moved by the move's offset
+   (scaled by the target's size) and turned by the move's angles (0x10000 a full turn). Model category 10 keeps its
+   bone matrices in another list. Msg_RunActorMoves calls it for a thing move of kind 3.
+   Not finished: a first draft that does not rebuild the original yet (10 of 129 words differ: the three angle
+   conversions use two float registers the other way round), so the game uses the original's code.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Msg_AttachActor(MsgThing *t, s32 to, MsgThingMove *m, s32 n) {
     f32 rx, ry, rz;
     u16 *ang;

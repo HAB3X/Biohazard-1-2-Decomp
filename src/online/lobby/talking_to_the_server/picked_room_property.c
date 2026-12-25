@@ -13,6 +13,7 @@
    setting it is has not been read yet). The code that goes back from the
    lobby to the offline game reads it. The name is Monster Hunter 2's, where the same code belongs to a dialog box;
    here the value is a room setting.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007B18A0

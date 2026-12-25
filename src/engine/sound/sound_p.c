@@ -45,6 +45,7 @@ extern s32 gSndStageCount;
    match: the sizes are passed as unsigned long (64 bits on this compiler), as if the original's memcpy took an
    unsigned long size (a size_t of that type); with the plain u32 the game's early read of headSize (through a0,
    before the parameter is copied to s0) comes one instruction late. Found by the permuter.
+   Name: from Monster Hunter 2's decomp.
 
    Games: Both games.
    Versions: Japanese. */

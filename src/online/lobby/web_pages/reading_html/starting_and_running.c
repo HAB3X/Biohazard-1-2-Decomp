@@ -18,6 +18,7 @@ extern char *ParseArg;              /* the page's HTML */
 
 /* BsParseStart: starts reading a web page for the lobby's viewer, unless one is already being read (Bs: lobby web
    browser). In: page, the page's text.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005D93C0
@@ -36,6 +37,7 @@ void BsParseStart(char *page) {
    one of the console's timers) and stops. In: inFrame, passed on to the reader. Out: nothing (NULL) when no page is
    being read; otherwise the address of the state: 0 or 1 still reading, 2 finished. (3 is also handled but the
    reader never gives it.)
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

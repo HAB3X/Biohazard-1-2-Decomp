@@ -25,13 +25,12 @@
         red    (hemostat)           the player is bleeding
         green  (antidote)           the player is poisoned
         white  (antivirus)          the player's virus is over 30% of what kills that character
-
-   Games: File 2 only.
-   Versions: Japanese. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the virus count is turned
+   Name: worked out from what it does.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the virus count is turned
    into a decimal number as an unsigned one. The caller (weapons.c) hands the item number over as a byte; this
    function takes it as a full number and cuts it down itself. Both are needed for the compiler to build the original
    code.
+
    Games: File 2 only.
    Versions: Japanese. */
 u8 Partner_RankCapsuleShooter(DrawObjFull *o, s32 item) {
@@ -72,7 +71,7 @@ u8 Partner_RankCapsuleShooter(DrawObjFull *o, s32 item) {
 /* A partner takes an item.
 
    What the player sees: the partner picks the item up. If it has no free place it first gets rid of one of its own
-   items: the last one in its pockets that it gives a priority above 0 (and whose unk15 is 0 or less). That item is used
+   items: the last one in its pockets that it gives a rank above 0 and need not keep (info byte 0x15). That item is used
    up: it is gone from the game, not dropped on the floor. If no item qualifies, it leaves the new one.
    When the game runs it: when the partner's thinking has decided to take an item.
    In: o, the partner; kind, the item's number; place, where the item lay (above 0), or 0 when it lay nowhere.
@@ -81,12 +80,11 @@ u8 Partner_RankCapsuleShooter(DrawObjFull *o, s32 item) {
    Yoko carries more than the others: she has a second set of pockets (extraItems), used when the first is full.
 
    File 1's twin is in picking_up_items.c.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: "room" and "extra" are kept
+   Name: worked out from what it does (File 1's twin's name; the same steps and calls).
+   Written this way so it rebuilds the original exactly; the game plays the same. match: "room" and "extra" are kept
    as 16-bit numbers and added as such; with full-size numbers the compiler builds different code. The extra pockets
    are numbered from 1, so pocket i is extraItems[i + 1].
+
    Games: File 2 only.
    Versions: Japanese. */
 s32 Partner_TakeItem(DrawObjFull *o, s32 kind, s16 place) {
@@ -104,9 +102,9 @@ s32 Partner_TakeItem(DrawObjFull *o, s32 kind, s16 place) {
     if ((u8)kind == 0) {
         return 0;
     }
-    /* No free place anywhere: look for something to throw away. An item qualifies when its unk15 is 0 or less (what
-       that field holds is not known yet) and the partner's priority for it is above 0. The search does not stop at the
-       first one, so the last that qualifies is chosen. */
+    /* No free place anywhere: look for something to throw away. An item qualifies when the partner need not keep it
+       (info byte 0x15 is 0 or less) and its rank for it is above 0. The search does not stop at the first one, so the
+       last that qualifies is chosen. */
     if (room + extra <= 0) {
         from = 0;
         drop = 0;
@@ -166,7 +164,9 @@ s32 Partner_TakeItem(DrawObjFull *o, s32 kind, s16 place) {
    or the shooter still has a capsule in it.
 
    The order: a hemostat if the player is bleeding; if not, recovery medicine if the player's health is at or under 60%;
-   if not, an antidote if the player is poisoned.
+   if not, an antidote if the player is poisoned. Its caller, Partner_FindReloadItem (weapons.c), answers it as the
+   item that reloads the shooter.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

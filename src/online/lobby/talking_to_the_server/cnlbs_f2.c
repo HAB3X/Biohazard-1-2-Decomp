@@ -15,6 +15,7 @@
 /* UserSearch_TakeAnswerF2: takes the lobby server's answer to "where is this player?". If the search worked, it
    reads where the player is (which plaza, lobby and room, and what kind of place). Then it calls the function that
    was waiting for the answer.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 // src: MH1 0x005A2D10 (same shape as MH1's _cnet_RecvFromLbs_AnswerSearchUser, with File 2's own reader)
@@ -30,6 +31,7 @@ void UserSearch_TakeAnswerF2(void) {
 /* UserSearch_RequestByIdF2: asks the lobby server to find a player by their id (server request 0x6707). In: user_id,
    the id's text: 6 letters are sent (MH2V(6, 0xC) is 6 in this game; the same code built for Monster Hunter 2
    sends 12). Out: the request's running number, which pairs the answer with it.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 // src: MH1 0x005A2D50
@@ -46,6 +48,7 @@ int UserSearch_RequestByIdF2(int user_id) {
 /* Cnet_SendAfterEchoTest: sends lobby server message 0x61A1, which carries nothing but its number. File 2 sends it
    once, while signing in to the lobby: right after the fourth echo of the connection test and the "first data"
    message (Cnet_TakeEcho). What the server does with it is not known yet; the name says when it is sent.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 // src: MH1 0x005AB680
@@ -57,6 +60,7 @@ void Cnet_SendAfterEchoTest(void) {
 
 /* Cnet_GetPlazaCountF2: gives the number of plazas (the lobby's top-level areas) the server reported. In: count,
    where to put it. Out: always 0.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Cnet_GetPlazaCountF2(u16 *count) {

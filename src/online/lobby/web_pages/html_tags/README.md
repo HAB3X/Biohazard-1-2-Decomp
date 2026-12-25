@@ -31,9 +31,9 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | Function | What it does |
 |---|---|
 | `add_less_than_entity` | add_less_than_entity: the page reader found "&lt;" in a lobby web page: adds the character "&lt;" to the text being collected |
-| `add_greater_than_entity` | add_greater_than_entity: the same for "&gt;": adds ">" |
+| `add_greater_than_entity` | add_greater_than_entity: the same for "&gt;": adds ">". Name: worked out from what it does |
 | `add_quote_entity` | add_quote_entity: the same for "&quot;": adds a double quote mark |
-| `add_ampersand_entity` | add_ampersand_entity: the same for "&amp;": adds "&" |
+| `add_ampersand_entity` | add_ampersand_entity: the same for "&amp;": adds "&". Name: worked out from what it does |
 | `add_nbsp_entity` | add_nbsp_entity: the same for "&nbsp;": adds a space that a line may not be broken at |
 
 ### [character_entities_f2.c](character_entities_f2.c)
@@ -43,9 +43,9 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | Function | What it does |
 |---|---|
 | `add_less_than_entity` | add_less_than_entity: the page reader found "&lt;" in a lobby web page: adds the character "&lt;" to the text being collected |
-| `add_greater_than_entity` | add_greater_than_entity: the same for "&gt;": adds ">" |
+| `add_greater_than_entity` | add_greater_than_entity: the same for "&gt;": adds ">". Name: worked out from what it does |
 | `add_quote_entity` | add_quote_entity: the same for "&quot;": adds a double quote mark |
-| `add_ampersand_entity` | add_ampersand_entity: the same for "&amp;": adds "&" |
+| `add_ampersand_entity` | add_ampersand_entity: the same for "&amp;": adds "&". Name: worked out from what it does |
 | `add_nbsp_entity` | add_nbsp_entity: the same for "&nbsp;": adds a space that a line may not be broken at |
 | `add_apostrophe_entity` | add_apostrophe_entity: the same for "&#039;": adds an apostrophe |
 
@@ -53,24 +53,24 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `tagAct_000` | &lt;!--, &lt;HTML ...>, &lt;MAP ...> and ends that do nothing |
-| `start_html_tag` | &lt;HTML>, and the ">" of &lt;HTML ...>: starts the page at the top left with black text and blue links |
-| `tagAct_040` | &lt;/HTML>, &lt;/BODY>: puts out the text left |
-| `discard_text_read` | &lt;HEAD>, &lt;/HEAD>, &lt;TITLE>, &lt;BASE>, &lt;BODY ...>, and the ends of &lt;SCRIPT>, &lt;STYLE>, &lt;DIV ...> and &lt;OPTION ...>: drops the text read so far |
-| `tagAct_210` | &lt;/TITLE> |
-| `read_base_href_attribute` | &lt;BASE HREF=...>: on the drawing pass outside a frame, the address the page's links start from |
-| `tagAct_125` | &lt;BODY>: drops the text read so far and applies the default colours |
-| `tagAct_120` | &lt;BODY ...>'s ">": applies the attributes read |
-| `read_meta_content_attribute` | &lt;META CONTENT=...> of a refresh: the seconds to wait |
-| `tagAct_304` | &lt;META URL=...> of a refresh |
-| `finish_meta_tag` | &lt;META ...>'s ">": asks for a refresh outside a frame, on the drawing pass, or on any pass when it waits 0 seconds |
-| `apply_body_settings` | Sets the page's font size and the colours &lt;BODY> gave; on the drawing pass outside a frame, also the page's background |
-| `tagAct_121` | &lt;BODY BGCOLOR=...>: keeps the page's background colour as text for the colours applied at the tag's end |
-| `tagAct_122` | &lt;BODY BACKGROUND=...>: keeps the name of the page's background picture |
-| `tagAct_123` | &lt;BODY TEXT=...>: keeps the colour of the page's text as text |
-| `tagAct_124` | &lt;BODY LINK=...>: keeps the colour of the page's links as text |
-| `tagAct_300` | &lt;META ...>: clears the refresh settings before its attributes are read |
-| `read_meta_http_equiv_attribute` | &lt;META HTTP-EQUIV=...>: marks the tag as a page refresh when the value starts with REFRESH |
+| `tagAct_000` | Does nothing: the handler for tags the browser skips (&lt;!-- comments, &lt;HTML ...>, &lt;MAP ...> and some ends) |
+| `start_html_tag` | &lt;HTML>, or the ">" of &lt;HTML ...>: starts the page at its top left, with no text yet, black text and blue links |
+| `tagAct_040` | &lt;/HTML> and &lt;/BODY>: lays out the text still waiting |
+| `discard_text_read` | &lt;HEAD>, &lt;/HEAD>, &lt;TITLE>, &lt;BASE>, &lt;BODY ...>, and the ends of &lt;SCRIPT>, &lt;STYLE>, &lt;DIV ...> and &lt;OPTION ...>: drops the text read so far, so it is not shown |
+| `tagAct_210` | &lt;/TITLE>: shows the text read as the page's title (in the browser's title line) |
+| `read_base_href_attribute` | &lt;BASE HREF=...>: on the drawing pass, outside a frame, keeps the address the page's links start from |
+| `tagAct_125` | &lt;BODY>: drops the text read so far and sets the page's normal font and colours |
+| `tagAct_120` | The ">" of &lt;BODY ...>: sets the page's font and the colours its settings gave |
+| `read_meta_content_attribute` | CONTENT=... in &lt;META ...>, when the tag is a refresh: the seconds to wait before the next page loads |
+| `tagAct_304` | URL=... in &lt;META ...>, when the tag is a refresh: the next page's address |
+| `finish_meta_tag` | The ">" of &lt;META ...>: when the tag is a refresh outside a frame, asks for the next page after its wait |
+| `apply_body_settings` | Sets the page's font (normal size, bold as before) and the colours of its text, background and links, from what &lt;BODY> gave (a colour that cannot be read keeps ... |
+| `tagAct_121` | BGCOLOR=... in &lt;BODY ...>: keeps the page's background colour (as text) for the tag's end |
+| `tagAct_122` | BACKGROUND=... in &lt;BODY ...>: keeps the name of the page's background picture |
+| `tagAct_123` | TEXT=... in &lt;BODY ...>: keeps the colour of the page's text (as text) |
+| `tagAct_124` | LINK=... in &lt;BODY ...>: keeps the colour of the page's links (as text) |
+| `tagAct_300` | &lt;META ...>: clears the refresh settings before its settings are read |
+| `read_meta_http_equiv_attribute` | HTTP-EQUIV=... in &lt;META ...>: marks the tag as a refresh when the value starts with REFRESH. Name: worked out from what it does |
 
 ### [end_of_a_link.c](end_of_a_link.c)
 
@@ -157,23 +157,23 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `start_image_tag` | &lt;IMG>: laid out at once |
-| `tagAct_103` | &lt;IMG ...>'s ">": the image is laid out |
-| `tagAct_700` | &lt;MAP NAME=...> |
-| `tagAct_701` | &lt;/MAP>: clears the name |
-| `Html_TagAreaEnd` | &lt;AREA ...>'s ">": a rectangle is added to the map |
-| `tagAct_031` | &lt;A ...>: puts out the text before the link |
-| `read_link_href_attribute` | &lt;A HREF=...>: a place in this page when it starts with "#", else another page |
-| `tagAct_172` | &lt;A NAME=...>: marks a place in the page that links can go to |
-| `reset_image_record` | Clears &lt;IMG>'s attributes: 30 by 30 dots until WIDTH and HEIGHT say otherwise |
-| `start_image_with_attributes_tag` | &lt;IMG ...>: ends the text before the image and clears the image's attributes |
-| `tagAct_100` | &lt;IMG SRC=...>: keeps the name of the image |
-| `tagAct_101` | &lt;IMG WIDTH=...>: keeps the width the image is drawn at |
-| `tagAct_102` | &lt;IMG HEIGHT=...>: keeps the height the image is drawn at |
-| `tagAct_106` | &lt;IMG USEMAP=...>: keeps the name of the image map the image uses |
-| `tagAct_710` | &lt;AREA ...>: clears the area's attributes before they are read |
-| `tagAct_711` | &lt;AREA SHAPE=...>: keeps the shape of the clickable area |
-| `tagAct_713` | &lt;AREA HREF=...>: keeps the address the area leads to |
+| `start_image_tag` | &lt;IMG> with no settings: lays out the text before it, then the picture at once, at the standard 30 by 30 dots |
+| `tagAct_103` | The ">" of &lt;IMG ...>: lays out the picture with the settings read |
+| `tagAct_700` | NAME=... in &lt;MAP ...>: keeps the image map's name, for the areas that follow |
+| `tagAct_701` | &lt;/MAP>: the image map ends; its name is cleared |
+| `Html_TagAreaEnd` | The ">" of &lt;AREA ...>: when its shape is a rectangle (RECT, in any letter case), adds it to the image map as a link |
+| `tagAct_031` | &lt;A ...>: a link starts; lays out the text before it |
+| `read_link_href_attribute` | HREF=... in &lt;A ...>: where the link goes: a place in this page when it starts with "#", else another page |
+| `tagAct_172` | NAME=... in &lt;A ...>: marks a place in the page that links can go to |
+| `reset_image_record` | Clears a picture's settings before they are read: 30 by 30 dots until WIDTH and HEIGHT say otherwise, and no source, text or map |
+| `start_image_with_attributes_tag` | &lt;IMG ...> with settings: lays out the text before it and clears the picture's settings before they are read |
+| `tagAct_100` | SRC=... in &lt;IMG ...>: keeps the picture's name |
+| `tagAct_101` | WIDTH=... in &lt;IMG ...>: keeps the width the picture is drawn at (dots) |
+| `tagAct_102` | HEIGHT=... in &lt;IMG ...>: keeps the height the picture is drawn at (dots) |
+| `tagAct_106` | USEMAP=... in &lt;IMG ...>: keeps the name of the image map the picture uses |
+| `tagAct_710` | &lt;AREA ...>: clears the area's settings before they are read |
+| `tagAct_711` | SHAPE=... in &lt;AREA ...>: keeps the shape of the area (only RECT is used) |
+| `tagAct_713` | HREF=... in &lt;AREA ...>: keeps the address the area leads to |
 
 ### [table_tags.c](table_tags.c)
 
@@ -222,20 +222,20 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `start_bold_tag` | &lt;B>, &lt;STRONG>: bold text from here, in the open cell or on the page |
-| `Html_TagEndB` | &lt;/B>, &lt;/STRONG> |
-| `tagAct_042` | &lt;H1> to &lt;H6>: the font size of the heading's digit, which is just before \*cur; goes on after the tag's ">" |
-| `tagAct_193` | &lt;FONT>: back to the normal font size, 3 |
-| `start_font_with_attributes_tag` | &lt;FONT ...> |
-| `finish_font_tag` | &lt;FONT ...>'s ">": uses the colour and size read |
-| `tagAct_033` | &lt;/FONT>, &lt;/SMALL>, &lt;/BIG> |
-| `tagAct_602` | &lt;SMALL>: the font one size down, 1 at the least |
-| `tagAct_603` | &lt;BIG>: the font one size up, 7 at the most |
-| `tagAct_028` | &lt;U>: lays out the text before it and underlines what follows |
-| `tagAct_029` | &lt;/U>: lays out the text before it and stops underlining |
-| `tagAct_038` | &lt;STRIKE>: lays out the text before it and strikes out what follows |
-| `tagAct_039` | &lt;/STRIKE>: lays out the text before it and stops striking out |
-| `end_heading_tag` | &lt;/H1> to &lt;/H6>: lays out the text, ends the line and goes back to the font before the heading |
-| `tagAct_192` | &lt;FONT SIZE=...>: keeps the font size as text |
+| `start_bold_tag` | &lt;B> and &lt;STRONG>: text is bold from here, in the open table cell or on the page |
+| `Html_TagEndB` | &lt;/B> and &lt;/STRONG>: text is no longer bold (a table's heading cell, &lt;TH>, stays bold) |
+| `tagAct_042` | &lt;H1> to &lt;H6>: a heading |
+| `tagAct_193` | &lt;FONT> with nothing in it: back to the normal font size, 3 |
+| `start_font_with_attributes_tag` | &lt;FONT ...> with settings: lays out the text before it and starts a new font; its settings (colour, size) are read next |
+| `finish_font_tag` | The ">" that ends &lt;FONT ...>: takes the colour and size just read into use |
+| `tagAct_033` | &lt;/FONT>, &lt;/SMALL> and &lt;/BIG>: back to the font used before |
+| `tagAct_602` | &lt;SMALL>: the font one size smaller (1 at the least) |
+| `tagAct_603` | &lt;BIG>: the font one size bigger (7 at the most) |
+| `tagAct_028` | &lt;U>: what follows is underlined |
+| `tagAct_029` | &lt;/U>: stops underlining |
+| `tagAct_038` | &lt;STRIKE>: what follows is struck out (a line through it) |
+| `tagAct_039` | &lt;/STRIKE>: stops striking out |
+| `end_heading_tag` | &lt;/H1> to &lt;/H6>: lays out the heading, ends its line and goes back to the font used before it |
+| `tagAct_192` | SIZE=... inside &lt;FONT ...>: keeps the size's text, used when the tag ends |
 
 Made by `tools/signs.py`.

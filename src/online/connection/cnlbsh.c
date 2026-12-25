@@ -15,6 +15,7 @@
 /* write_col_numeric: writes a number as text with a fixed count of digits, filling with zeros in front (5 digits:
    "00042"). In: out, where to write; value, the number; width, how many digits. No end mark is written. Out: always
    0.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x0030AB90
@@ -33,6 +34,7 @@ static int write_col_numeric(char *out, int value, int width) {
 
 /* read_col_numeric: reads a number written as digits in text. In: str, the text; n, how many characters to look at.
    Characters that are not digits are skipped. Out: the number.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x005AE7F0
@@ -62,6 +64,7 @@ int n;
    plus an amount the caller gives (add, the same for both). In: out, where to write (10 characters and an end mark);
    in, the text holding the two 4-digit numbers; add, the amount. Out: 0; -1 when either text is missing. What the
    two numbers stand for in the lobby's messages is not known yet ("mmbbc" is Capcom's name, not explained).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
    Versions: Japanese. */

@@ -11,6 +11,7 @@
    to the internet provider. There are four ways, numbered 0 to 3, tried in the order 1, 3, 2, 0 and round again.
    PppRecognize is the way the try started with. Out: 0 when there is another way to try; -1 when the next way is the
    one it started with, so all four have been tried. Which way each number is has not been read yet.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00238070

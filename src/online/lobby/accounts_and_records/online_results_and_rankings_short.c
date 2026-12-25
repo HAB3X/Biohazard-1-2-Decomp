@@ -25,6 +25,7 @@ typedef struct {
 extern NetPadState gNetPad;
 
 /* Opens the chat line when a character key or the pad's 0x200 was pressed; returns whether it did.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 s32 open_chat_line_on_key(void) {
@@ -41,6 +42,7 @@ typedef struct { u8 pad[0xE74]; s32 unkE74; s32 unkE78; s32 unkE7C; } NetScroll;
 s32 SoftKeyboard_move();
 unsigned strlen(const char *);
 /* Sends what the keyboard holds as a chat line.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 static inline void SendChat(void) {
@@ -50,6 +52,7 @@ static inline void SendChat(void) {
 /* NOT USED BY FILE 2: its own is in online/lobby/chat/chat_line_f2.c. */
 /* The chat line: while the keyboard is up, sends the line on OK (Enter also checks it first) and returns 1; else
    button 0x100 turns the chat window on and off and 0x10 closes it.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 s32 run_chat_line(void) {
@@ -107,6 +110,7 @@ s32 run_chat_line(void) {
 
 /* Goes on to the next of the chat window's 50 lines, dropping the oldest when they are used up. A window that is
    shown and at its end moves along.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void advance_chat_window_line(void) {
@@ -130,6 +134,7 @@ void advance_chat_window_line(void) {
 }
 
 /* The list's "next" key with key repeat: 1 for a step of one, 5 for a page, 0 for nothing.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 List_ReadUpKey(void) {
@@ -167,6 +172,7 @@ s32 List_ReadUpKey(void) {
 }
 
 /* The answer to logging out or leaving (ConnectionEnded_RunLeaveSteps): goes on to its caption.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void handle_logout_answer(void) {
@@ -185,6 +191,7 @@ void init_dir3_room_frontend(void);
 void RoomList_DrawWidgets(NetWidget *o);
 
 /* Puts up the lobby list: its widgets, its header and the black background.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void LobbyList_Show(void) {
@@ -207,6 +214,7 @@ void LobbyList_Show(void) {
 
 /* The room list's widgets: the cursor bar and marks (by unk2), and with unk2 0 the selected floor's name and
    number under their captions.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void RoomList_DrawWidgets(NetWidget *o) {
@@ -254,6 +262,7 @@ void RoomList_DrawWidgets(NetWidget *o) {
 }
 
 /* The answer to entering a lobby: opens the room list, or goes back to the first step.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void handle_lobby_enter_answer(NetResult res) {
@@ -278,6 +287,7 @@ void handle_lobby_enter_answer(NetResult res) {
 extern u8 gLobbyRecords[], gLobbySelection[], gLobbyArea[], gLobbyFloor[];
 /* Resets the lobby front end for the room list (screen 2 in File 2): zeroes the step counters, the area, the floor, the
    lobby records and the selection, and resets the background.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
 void init_dir3_room_frontend(void) {
@@ -296,6 +306,7 @@ void init_dir3_room_frontend(void) {
 #else
 /* Resets the lobby front end for the room list: sets its state to 2, zeroes the step counters, area, floor, lobby
    records and selection, and resets the background.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void init_dir3_room_frontend(void) {
@@ -314,6 +325,7 @@ void init_dir3_room_frontend(void) {
 #endif
 
 /* Goes to step 4 of the room list, at the place how names, and closes every dialog and the keyboard.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void switch_front_subscreen(s8 *w, s32 how) {
@@ -354,6 +366,7 @@ void switch_front_subscreen(s8 *w, s32 how) {
 }
 
 /* Shows a dialog (unk15) in step 4 of the room list.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void show_lobby_message(s8 message) {
@@ -372,6 +385,7 @@ void run_room_list_phase(u8 *);
 void func_005A9930(u8 *);
 
 /* A frame of the room list: unless FrontEnd_HandleRequests takes it, runs the screen unk1 names.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void run_lobby_subscreen(u8 *w) {
@@ -416,6 +430,7 @@ void run_lobby_subscreen(u8 *w) {
 }
 
 /* Runs the room list's step unkE.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void run_room_list_phase(u8 *o) {
@@ -440,6 +455,7 @@ void run_room_list_phase(u8 *o) {
 
 void select_room_as_host();
 /* Runs the step unkF of step 3 of the room list.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void run_room_entry_steps(u8 *o) {
@@ -469,6 +485,7 @@ void CharChoice_Build(NetFrontWork *);
 void handle_room_create_answer(NetResult);
 
 /* The first step of making a room: asks the server for the one picked and waits.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void select_room_as_host(NetFrontWork *w) {
@@ -492,6 +509,7 @@ void Lobby_ReadRoomName(u16, u8 *);
 
 /* Reads the chosen plaza's room rules from the server, then copies the rooms found into the room list and fills the
    scenario pick list.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void RoomEntry_ReadRules(NetFrontWork *w) {
@@ -578,6 +596,7 @@ void RoomEntry_ReadRules(NetFrontWork *w) {
 }
 
 /* The answer to making a room: goes on as its host, or shows the server's message.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void handle_room_create_answer(NetResult res) {
@@ -611,6 +630,7 @@ void func_005AF970(NetResult res) {
 }
 
 /* The answer to sending the new room's settings: goes on to the next step.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void RoomSettings_OnResult(void) {
@@ -621,6 +641,7 @@ void RoomSettings_OnResult(void) {
 }
 
 /* The answer to setting the room's attributes: goes on to the next step.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void RoomAttributes_OnResult(void) {
@@ -631,6 +652,7 @@ void RoomAttributes_OnResult(void) {
 }
 
 /* The answer to sending our short record: goes on to the next step, whether it arrived or not.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void handle_short_record_send_answer(NetResult res) {
@@ -643,6 +665,7 @@ void handle_short_record_send_answer(NetResult res) {
 }
 
 /* The answer to asking for the room's rules: goes on to the next step, or shows message 0x48.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void handle_room_rules_answer(NetResult res) {
@@ -658,6 +681,7 @@ void handle_room_rules_answer(NetResult res) {
 }
 
 /* The answer to asking for the room's members: goes on to the next step.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void handle_room_members_answer(void) {
@@ -670,6 +694,7 @@ void handle_room_members_answer(void) {
 }
 
 /* The answer to leaving the lobby: goes back to the lobby list, or to the first step when it failed.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void handle_leave_lobby_answer(NetResult r) {
@@ -724,6 +749,7 @@ void func_005AFCC0(NetResult res) {
 }
 
 /* The answer to entering a room: goes on to the next step, or shows the server's message.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void handle_room_enter_answer(NetResult res) {
@@ -739,6 +765,7 @@ void handle_room_enter_answer(NetResult res) {
 }
 
 /* Goes on to the next sub-step, unk12.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void advance_screen_sub_step(void) {
@@ -757,6 +784,7 @@ void advance_screen_sub_step(void) {
    record (copied from the four members' records whenever the member shown changes), and runs the menu under it: its
    second entry goes on to the next phase, its third swaps the two views, cancel jumps to the second. The record's
    text scrolls when it is longer than five lines; in the other view the shoulder buttons turn the page.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Handoff_RunMemberScreen(NetFrontWork *w) {
@@ -974,6 +1002,7 @@ typedef struct { u8 unk0[BY_GAME(0x2C24, 0x2E6C)]; NetSlotName slots[4]; } NetSl
 
 /* The next room slot from i that is listed and is not D_00631CF4's, going up when dir is set and down when not; i
    itself when there is none.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 RoomSlot_FindNextListed(s32 i, s32 dir) {
@@ -1029,6 +1058,7 @@ void func_005B3B30(s8 *w) {
 }
 
 /* The answer to asking for a room's members: reads the four slots' ids, names and records.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void handle_room_member_slots_answer(NetResult res) {
@@ -1051,6 +1081,7 @@ void cnLBS_Get_RoomProperty(u16, u8 *);
 
 /* The answer to asking for the property of the room picked: keeps it, and its first byte in gLobbyDialogGrow; 0 when
    it failed.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void handle_room_property_answer(NetResult r) {
@@ -1067,6 +1098,7 @@ void handle_room_property_answer(NetResult r) {
 }
 
 /* The answer to asking for the number of users in the room picked: keeps it, 0 when it failed.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void handle_room_user_count_answer(NetResult res) {
@@ -1082,6 +1114,7 @@ void handle_room_user_count_answer(NetResult res) {
 }
 
 /* The answer to asking who has entered a room's match: keeps the two counts, 0 when it failed.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void handle_match_entry_answer(NetResult res) {
@@ -1096,6 +1129,7 @@ void handle_match_entry_answer(NetResult res) {
 
 
 /* The answer to asking for our room's name: keeps it, empty when it failed.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void handle_room_name_answer(NetResult res) {
@@ -1113,6 +1147,7 @@ void handle_room_name_answer(NetResult res) {
 void cnLBS_Get_RoomJoinInfo(u16, u16 *, u16 *, u16 *, u16 *, u16 *);
 
 /* The answer to asking for our room's join information: keeps its five counts, 0 when it failed.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void handle_room_join_info_answer(NetResult res) {
@@ -1133,6 +1168,7 @@ void handle_room_join_info_answer(NetResult res) {
 }
 
 /* The answer to asking for the room's rules: goes on to the next step, whether it came or not.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Room_TakeRulesAnswer(NetResult res) {
@@ -1148,6 +1184,7 @@ void Room_TakeRulesAnswer(NetResult res) {
 }
 
 /* The answer to setting the room's property to 1: goes on to the next step, or to step 2 of unkF 7 when it failed.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void RoomPropertyOn_OnResult(NetResult res) {
@@ -1163,6 +1200,7 @@ void RoomPropertyOn_OnResult(NetResult res) {
 }
 
 /* The answer to setting the room's property to 0: goes on to the next step, or to unkF 6 when it failed.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void RoomPropertyOff_OnResult(NetResult res) {
@@ -1178,6 +1216,7 @@ void RoomPropertyOff_OnResult(NetResult res) {
 }
 
 /* The answer to leaving the room: opens the room list again, or goes back to the first step when it failed.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Room_TakeLeaveAnswer(NetResult res) {
@@ -1200,6 +1239,7 @@ void Room_TakeLeaveAnswer(NetResult res) {
 }
 
 /* The answer to asking for the timing value: goes on to the next screen, or shows the server's message.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void handle_timing_value_answer(NetResult res) {
@@ -1220,6 +1260,7 @@ void handle_timing_value_answer(NetResult res) {
 }
 
 /* Goes to screen 9 from its first step.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void go_to_screen_9(void) {
@@ -1243,6 +1284,7 @@ void func_005BC370(void) {
 
 #ifdef VERSION_F2
 /* Opens the plaza list: clears the 30 entries, numbers them and asks the server for them (request 9).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void start_room_list_request(s8 *w) {
@@ -1273,6 +1315,7 @@ void start_room_list_request(s8 *w) {
 }
 #else
 /* Opens the plaza list: clears the 30 entries, numbers them and asks the server for them (request 8).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void start_room_list_request(s8 *w) {
@@ -1308,6 +1351,7 @@ void cnLBS_Get_PlazaStatus(u16, u8 *);
 void Lobby_ReadPlazaJoinedUsers(u16, u8 *);
 void Cnet_GetAnnexMember(u16, u8 *, u8 *, u8 *);
 /* The answer to asking for the plazas: numbers them and takes their status and name, or the server's message.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void handle_plaza_list_answer(NetResult res) {
@@ -1338,6 +1382,7 @@ void handle_plaza_list_answer(NetResult res) {
 }
 
 /* The reply with the four slots' players: reads them and fills their name rows.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void handle_room_member_names_answer(NetResult res) {
@@ -1370,6 +1415,7 @@ void Lobby_ReadLobbyJoinedUsers(u16, u8 *);
 void Lobby_CopyExplanation(u16, u8 *);
 /* The answer to asking for the lobbies: numbers them and takes their status, name and explanation, or the server's
    message.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void handle_lobby_list_answer(NetResult res) {
@@ -1401,6 +1447,7 @@ void handle_lobby_list_answer(NetResult res) {
 #define ROW_LAST BY_GAME(4, 0xB)
 
 /* Moves the row cursor left and right over the entries that exist, wrapping round.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void cycle_scenario_choices(u8 *w) {
@@ -1454,6 +1501,7 @@ void cycle_scenario_choices(u8 *w) {
 /* A room's number request (Lobby_AskRoomTimeLeft's callback): asks for the count of gLobbyFloor's room into
    gRoomRestTime, or
    clears it.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void handle_room_count_answer(NetResult res) {

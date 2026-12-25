@@ -9,7 +9,9 @@
    FlagWord_Set and FlagWord_Clear change one bit; the ...Told versions also send it to the other players
    (Net_SendFlagWord).
    When a character finishes at a door, Door_EndInteraction clears the in-use bits of the door and the one it leads to
-   and queues reaction 0x12 (Actor_QueueReaction), which Char_StartReaction (player.c) later runs. */
+   and queues reaction 0x12 (Actor_QueueReaction), which Char_StartReaction (player.c) later runs.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -50,20 +52,28 @@ typedef struct {
     u8 pose[4];         /* 0x30 */
 } DoorPoseTask;
 
-/* Clears bit `bit` of column `col` of the room's flag words.
-   Both games. */
+/* Clears bit bit (a door or switch number, 0 to 15) of column col of room row's flag words. Its Told version, the
+   room counters and the network flag messages call it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void FlagWord_Clear(s32 row, s32 bit, s32 col) {
     gWorldState.rooms[row][(u8)col] &= ~(1 << bit);
 }
 
-/* Sets bit `bit` of column `col` of the room's flag words.
-   Both games. */
+/* Sets bit bit of column col of room row's flag words. Its Told version and the network flag messages call it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void FlagWord_Set(s32 row, s32 bit, s32 col) {
     gWorldState.rooms[row][(u8)col] |= 1 << bit;
 }
 
-/* Sets (on) or clears door `bit`'s lock bit (column 2) in room `row` and tells the other players.
-   Both games. */
+/* Locks (on 1) or unlocks door bit of room row (its bit in column 2) and tells the other players. The door zones
+   call it when a door is unlocked or locked.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Door_SetLockedTold(u8 row, u8 bit, s32 on) {
     if (on != 0) {
         gWorldState.rooms[row][2] |= 1 << bit;
@@ -74,30 +84,41 @@ void Door_SetLockedTold(u8 row, u8 bit, s32 on) {
     }
 }
 
-/* Sets bit `bit` of column `col` and tells the other players.
-   Both games. */
+/* Sets bit bit of column col of room row and tells the other players. The door zones, the room switches and room
+   script op Scr_FlagWordSetTold call it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void FlagWord_SetTold(s32 row, s32 bit, s32 col) {
     FlagWord_Set(row, bit, col);
     Net_SendFlagWord(row, bit, 1, col);
 }
 
-/* Clears bit `bit` of column `col` and tells the other players.
-   Both games. */
+/* Clears bit bit of column col of room row and tells the other players. The door zones and Door_ClearInUseTold call
+   it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void FlagWord_ClearTold(s32 row, s32 bit, s32 col) {
     FlagWord_Clear(row, bit, col);
     Net_SendFlagWord(row, bit, 0, col);
 }
 
-/* Clears the in-use bit (column 3) of door `bit` in room `row` and tells the other players.
-   Both games. */
+/* Marks door bit of room row as no longer in use (column 3) and tells the other players, when a character has gone
+   through it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Door_ClearInUseTold(u8 row, u8 bit) {
     FlagWord_ClearTold(row, bit, 3);
 }
 
-/* For character o leaving the door it stood at (o->doorId): when it is our player, clears the in-use bit of that door
-   in the current room and, when the door's zone has kind 0, of the door the zone leads to (zone members unk44 and
-   unk48: the room and the door number there); also clears our player's D_00476DC5.
-   Both games. */
+/* When character o leaves the door it stood at (o->doorId): for our own player, marks that door and, for a kind-0
+   door zone, the door it leads to (zone bytes 0x44 and 0x48: that room and its door number) as no longer in use;
+   also clears our player's D_00476DC5. The room switches' update and the player steps call it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Door_ReleaseForPlayer(u8 *o) {
     u8 *z;
 
@@ -111,16 +132,22 @@ void Door_ReleaseForPlayer(u8 *o) {
     }
 }
 
-/* Queues reaction `code` for the actor: Char_StartReaction (player.c) runs the reaction table's function for it.
-   Both games. */
+/* Queues reaction code for a character (a short reaction such as standing still for a question, or the end of a door
+   walk): Char_StartReaction (player.c) runs the reaction table's function for it on the next frame. Jobs, doors and
+   item uses call it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Actor_QueueReaction(DrawObjFull *o, u8 code) {
     o->reactionPending = 1;
     o->reaction = code;
 }
 
-/* Ends a character's interaction at a door when the door has a record: clears the in-use bits of the door and of the
-   one it leads to (as Door_ReleaseForPlayer does), then queues reaction 0x12.
-   Both games. */
+/* Ends a character's walk through a door that has a record: marks the door and the one it leads to as no longer in
+   use (as Door_ReleaseForPlayer does), then queues reaction 0x12. The reaction steps call it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Door_EndInteraction(DrawObjFull *o) {
     u8 *d;
 
@@ -139,15 +166,20 @@ void Door_EndInteraction(DrawObjFull *o) {
     }
 }
 
-/* Calls Door_EndInteraction and nothing else (the original has this one-line function between two others).
-   Both games. */
+/* Calls Door_EndInteraction, nothing else. The door-entry and push steps call it when a door walk ends.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Door_EndInteractionAdapter(void *o) {
     Door_EndInteraction(o);
 }
 
-/* Queues reaction 0x12 when the actor's door has a record, otherwise 0x27 when the door is not open; does nothing when
-   the actor's door action is 0x2A, 0x2B or 0x2C.
-   Both games. */
+/* When a character's door walk ends: queues reaction 0x12 when its door has a record, else reaction 0x27 when that
+   door is not open (column 0). Door actions 0x2A, 0x2B and 0x2C queue nothing. The door-entry and push steps call
+   it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Actor_QueueDoorReaction(DrawObjFull *o) {
     if (o->doorAction != 0x2B && o->doorAction != 0x2C && o->doorAction != 0x2A) {
         if (D_004747C0[(u8)o->doorId][1] != 0) {
@@ -163,9 +195,12 @@ void Actor_QueueDoorReaction(DrawObjFull *o) {
 }
 
 #ifndef VERSION_F2
-/* Plays switch `chan` of the room as its flag says (bit `chan` of column 4): animation 0x1D when it is set, 0xC when
-   it is clear. Only the current room's switches play.
-   File 1 only. */
+/* Plays switch chan of the current room as its flag says (bit chan of column 4): motion 0x1D when it is on, 0xC when
+   it is off. Switches of other rooms only keep their flag. The network flag messages call it when another player
+   turns a switch.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Switch_PlayByFlag(u8 room, s32 chan) {
     u16 w;
 
@@ -184,11 +219,11 @@ void Switch_PlayByFlag(u8 room, s32 chan) {
 }
 #endif
 
-/* Locks (on) or unlocks door `bit` of room `room` (its bit in column 2 of the room's flag
-   words, not told to the others). In the current room it also creates a task that binds the door's model slot (the
-   zone's unk4C for a zone of kind 0, unk44 for kind 2) to a pose.
-   Both games. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: `slot` is an s32 that the
+/* Locks (on 1) or unlocks door bit of room room (its bit in column 2; not told to the others). In the current room
+   it also starts a task that ties the door's model to a pose, so the door shows its new state. The network flag
+   messages and the model pose tasks call it.
+   Name: worked out from what it does.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: `slot` is an s32 that the
    original leaves unset for door kinds other than 0 and 2; the clear mask is `(u16)~(1 << bit)`.
    Games: Both games.
    Versions: Japanese. */
@@ -224,9 +259,11 @@ void Door_SetLockedAndBindPose(u8 room, u8 bit, s32 on) {
 }
 
 #ifndef VERSION_F2
-/* Returns the sound code for a door model slot (0: 0xB, 1: 0xD), plus 8 when the model's kind (D_00472F10) is 1. The
-   lock-pick action passes it to request_bank1_sound_no_owner.
-   File 1 only. */
+/* Answers the sound code of a door: 0xB for slot 0, 0xD for slot 1, plus 8 when the door's model kind (D_00472F10)
+   is 1. The door zones and Door_PlayDoorSound pass it on to play the door's sound.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Door_ChooseSoundCode(u8 sel, u8 slot) {
     s32 r = 0;
 
@@ -249,11 +286,12 @@ s32 Door_ChooseSoundCode(u8 sel, u8 slot) {
 }
 #endif
 
-/* How far one use of a lock-pick wears a lock down: a random number from 0 up to the limit that table D_006E3850 gives
-   for
-   the game's difficulty (the low 2 bits), the row `base` and the kind of lock-pick the room item is (ITEM_LOCKPICK_I to
-   ITEM_LOCKPICK_P); 0 for any other item. Door and zone lock code subtracts it from the lock's strength.
-   Both games. */
+/* How far one try of a lock-pick wears a lock down: a random number from 0 up to the limit D_006E3850 gives for the
+   difficulty, the row base and the kind of lock-pick the room item is (ITEM_LOCKPICK_I to ITEM_LOCKPICK_P); 0 for
+   any other item. The door zones subtract it from the lock's strength.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Lockpick_RollProgress(s16 base, u8 index) {
     u16 id = gRoomItemId[index][0];
     s16 *table;

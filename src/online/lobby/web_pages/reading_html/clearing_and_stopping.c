@@ -15,6 +15,7 @@
 /* BsParseInitialize: gets the web page reader ready for a new page (Bs: lobby web browser). The lobby's screens are
    small web pages; the reader works through a page a little each frame. This clears what it was asked to do and what it
    found last time.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005D93A0
@@ -25,6 +26,7 @@ void BsParseInitialize(void) {
 
 /* BsParseCancel: stops the web page reader part-way through a page (the player left the page before it finished
    loading) (Bs: lobby web browser).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void BsParseCancel(void) {

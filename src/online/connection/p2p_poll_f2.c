@@ -23,6 +23,7 @@
      4, 5  finished: nothing more to do
    If the network itself reports an error (status 4), the link goes to state 5 and a serious session error (5) is
    recorded.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: File 2 only.
    Versions: Japanese. File 1's copy (session_exit_f1.c) does not record the serious session error. */

@@ -19,6 +19,7 @@ extern Sprite2D gLoadingSprite;    /* where and how big the "Now Loading" pictur
 /* Logo_Draw: draws one of the three start-up pictures over the whole screen (the notices shown when the console is
    switched on). In: logo, 1, 2 or 3. Nothing is drawn until the picture is loaded. It draws the picture flat on the
    screen, in one of two sizes (gLogoSprites): 512 dots wide for picture 1, the full 640 for pictures 2 and 3.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. File 2's start-up draws its notices with Boot_DrawNotice (boot_f2.c). */
 void Logo_Draw(s32 logo) {
@@ -48,6 +49,7 @@ void Logo_Draw(s32 logo) {
    368, 320) and keeps it there for three frames, so it is on both of the screen's picture buffers before a long load
    freezes the picture. Nothing happens if the picture itself is not loaded. File 2 first waits for the graphics
    hardware to finish its drawing commands.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Loading_DrawPictureThrice(void) {
@@ -76,6 +78,7 @@ void Loading_DrawPictureThrice(void) {
 /* Loading_DrawPicture: draws the "Now Loading" picture once, into the picture the game is drawing for the next
    frame, the same way and in the same place as Loading_DrawPictureThrice (gLoadingSpriteAgain holds the same
    place). The online lobby calls it before its loads.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Loading_DrawPicture(void) {

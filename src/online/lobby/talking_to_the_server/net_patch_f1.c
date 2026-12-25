@@ -9,6 +9,7 @@
 
 /* cnLBS_Answer_PatchFinish: tells the lobby server that an update to the game (a "patch") has finished downloading
    (cnLBS: lobby server request). It sends server message 0x6125. Out: always 0.
+   Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 // src: MH2 0x0070AFB0

@@ -361,6 +361,7 @@ char D_005FE140[] = "cdrom0:\\NTGUI2\\YN_FILEJ.BIN;1";       /* "cdrom0:\\NTGUI2
 #define PROXY_HTTPS_NAME ((u8 *)gNetSettingsWork + 0xFD8)
 
 /* Prints the names of the buttons the screen shows.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 yn_button_font
@@ -395,6 +396,7 @@ void yn_button_font(void) {
 }
 
 /* Draws the current screen's title, centred at the top in the title colour.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void yn_title_font(void) {
@@ -408,6 +410,7 @@ void yn_title_font(void) {
 
 /* Draws the current screen's fields, chosen by the screen's number (the work's byte 0x4D), then that screen's own
    lines.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void yn_message_font(void) {
@@ -483,6 +486,7 @@ void yn_message_font(void) {
 }
 
 /* Prints the current screen's lines.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void yn_message_font_sub(void) {
@@ -505,6 +509,7 @@ void yn_message_font_sub(void) {
 
 /* NOT USED BY FILE 2: its own is in online/lobby/network_settings/settings_drawing_f2.c. */
 /* The rows of the connection settings list, and the entry in use.
+   Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 // src: MH1 yn_connect_font_sub
@@ -549,6 +554,7 @@ void yn_connect_font_sub(void) {
 }
 
 /* Prints the network devices from the first one shown, the ones that are ready.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 yn_hard_font_sub
@@ -583,6 +589,7 @@ void yn_hard_font_sub(void) {
 #pragma push
 #pragma optimization_level 4
 /* Prints the three kinds of connection the list shows.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void yn_hard_more_font_sub(void) {
@@ -594,6 +601,7 @@ void yn_hard_more_font_sub(void) {
 }
 
 /* Prints the two memory card slots, dark when no card is in them.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void yn_memcard_font_sub(void) {
@@ -613,6 +621,7 @@ void yn_memcard_font_sub(void) {
 #pragma pop
 
 /* Prints the user ID, and the password as asterisks, each cut at 22 characters with two dots.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 Yn_UseridFontSub
@@ -651,6 +660,7 @@ void Yn_UseridFontSub(void) {
 }
 
 /* The four numbers of an address, each in three columns with leading blanks, separated by dots.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 yn_ipadrs_font_sub
@@ -689,6 +699,7 @@ void yn_ipadrs_font_sub(u8 *ip, s16 x, s16 y) {
 }
 
 /* Prints a port number: right-aligned, or all five digits while it is being edited.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 yn_port_font_sub
@@ -737,6 +748,7 @@ void yn_port_font_sub(u16 *port, s16 x, s16 y) {
 }
 
 /* Prints row n of the settings list: its number and name (cut to len bytes), or that it is not set.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void yn_prname_font_sub(u8 *src, s32 n, s16 x, s16 y, s32 len) {
@@ -758,6 +770,7 @@ void yn_prname_font_sub(u8 *src, s32 n, s16 x, s16 y, s32 len) {
 }
 
 /* Prints text at (x, y) cut to w bytes, or label when text is empty.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00ACCB70
@@ -775,6 +788,7 @@ void yn_adname_font_sub(u8 *text, char *label, s16 x, s16 y, s32 w) {
 
 
 /* Draws the current dialog's box and, where it has a choice, the cursor on it.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 yn_dialog_draw
@@ -805,6 +819,7 @@ void yn_dialog_draw(void) {
 }
 
 /* Prints the current dialog's text; yn_dialog_font_memcard gets the line that names the memory card slot.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 yn_dialog_font_sub
@@ -869,6 +884,7 @@ void yn_dialog_font_sub(void) {
 }
 
 /* Prints the current message's lines.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void print_message_lines(void) {
@@ -890,6 +906,7 @@ void print_message_lines(void) {
 
 
 /* Prints the dialog's lines without the last three, its buttons.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 yn_dialog_font_without_yesno
@@ -909,6 +926,7 @@ void yn_dialog_font_without_yesno(void) {
 }
 
 /* Prints one line of the dialog.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 yn_dialog_font_once
@@ -925,6 +943,7 @@ void yn_dialog_font_once(s32 line) {
 }
 
 /* Prints the current message's lines; File 1 puts the memory card slot's number (1 or 2) in line sel.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void yn_dialog_font_memcard(s32 sel) {
@@ -957,6 +976,7 @@ void yn_dialog_font_memcard(s32 sel) {
 
 /* NOT USED BY FILE 2: its own is in online/lobby/network_settings/settings_drawing_f2.c. */
 /* The summary of the chosen connection settings: its name, kind, login or addresses.
+   Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 // src: MH1 yn_dialog_font_setting
@@ -1054,6 +1074,7 @@ void yn_dialog_font_setting(void) {
 }
 
 /* Copies the dotted address src to dst with each of its four numbers right-aligned in three characters.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00ACD840
@@ -1081,6 +1102,7 @@ void yn_dialog_font_ip_sub(u8 *dst, u8 *src) {
 }
 
 /* Prints the current help text's lines.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void yn_help_font(void) {
@@ -1103,6 +1125,7 @@ void yn_help_font(void) {
 
 
 /* Sets the width and height of the glyphs printed after it.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void yn_set_size(s16 a, s16 b) {
@@ -1110,6 +1133,7 @@ void yn_set_size(s16 a, s16 b) {
 }
 
 /* Sets the draw order of the text printed after it.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void yn_set_z(s32 z) {
@@ -1117,6 +1141,7 @@ void yn_set_z(s32 z) {
 }
 
 /* Takes a half-width type and ignores it: it only runs a font routine that does nothing.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void yn_set_halftype(s32 type) {
@@ -1124,6 +1149,7 @@ void yn_set_halftype(s32 type) {
 }
 
 /* Always 1: the half-width type the text routines ask for.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 yn_get_halftype(void) {
@@ -1132,6 +1158,7 @@ s32 yn_get_halftype(void) {
 
 /* The x that centres the Shift-JIS string str on the 640-pixel screen: w pixels for each two-byte character and w / 2
    for each one-byte character.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s16 yn_center_x(char *str, s32 w) {
@@ -1160,6 +1187,7 @@ s16 yn_center_x(char *str, s32 w) {
 
 
 /* The length of s.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 Yn_Strlen(char *s) {
@@ -1169,6 +1197,7 @@ s32 Yn_Strlen(char *s) {
 /* Copies src to dst for printing: doubles each % sign, keeps two-byte characters whole and, when src is over max
    bytes, cuts it near max - 3 and ends it with dots: File 1 fills up to max, File 2 (as in MH2) puts two. A NULL
    src gives an empty dst.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00ACDBF0
@@ -1220,6 +1249,7 @@ void Yn_CopyForPrint(char *dst, u8 *src, s32 max) {
 }
 
 /* strcpy that gives an empty dst when src is NULL.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00ACDD00
@@ -1234,6 +1264,7 @@ void yn_strcpy(char *dst, char *src) {
 
 
 /* Starts editing a port number: keeps a pointer to it and a copy of its value, with the cursor on the first digit.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void yn_port_init(u16 *value) {
@@ -1244,6 +1275,7 @@ void yn_port_init(u16 *value) {
 }
 
 /* Keeps this frame's repeating button presses in the settings screens' work (what for is not worked out).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Yn_KeepRepeat(ObUnk18 *p) {
@@ -1251,6 +1283,7 @@ void Yn_KeepRepeat(ObUnk18 *p) {
 }
 
 /* Opens the soft keyboard on a copy of text; kind picks its character set.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void yn_keyboard_init(s32 kind, char *text) {
@@ -1277,6 +1310,7 @@ void yn_keyboard_init(s32 kind, char *text) {
 
 /* One frame of the on-screen keyboard over the settings screens. Returns 1 once it is closed, writing what was typed
    back in half-width characters when it was entered, and 0 while it is up.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 run_soft_keyboard(void) {
@@ -1296,6 +1330,7 @@ s32 run_soft_keyboard(void) {
 }
 
 /* Marks the on-screen keyboard as not up, so that it is not drawn this frame.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void clear_keyboard_shown(void) {
@@ -1303,6 +1338,7 @@ void clear_keyboard_shown(void) {
 }
 
 /* Full-width symbols, digits and letters become their half-width forms; the long-vowel dash and others stay.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void to_half_width(u8 *src, u8 *dst) {
@@ -1348,6 +1384,7 @@ void to_half_width(u8 *src, u8 *dst) {
 }
 
 /* Draws the current screen's picture parts: the backdrop (File 1), the parts and buttons, and the dialog over them.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void draw_screen_pictures(void) {
@@ -1374,6 +1411,7 @@ void draw_screen_pictures(void) {
 }
 
 /* Sets the work's state.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void set_yn_state(s32 state) {
@@ -1387,6 +1425,7 @@ void func_005CD370(void) {
 }
 
 /* A screen part: its sprites, then the ones that pulse.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void yn_sprite_draw_sub(s32 part, s32 x, s32 y) {
@@ -1409,6 +1448,7 @@ void yn_sprite_draw_sub(s32 part, s32 x, s32 y) {
 }
 
 /* Draws count sprites moved by x and y in one colour, mirroring each one's picture as its flip asks.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void draw_sprites(YnSprite *sprite, s32 count, s32 x, s32 y, s32 colour) {
@@ -1466,6 +1506,7 @@ void draw_sprites(YnSprite *sprite, s32 count, s32 x, s32 y, s32 colour) {
 
 /* Clears the start-up's settings, then copies the chosen ones: how the address is got with its login, host name or
    fixed addresses, the name servers, the kind of connection, and the proxy's addresses when it is used.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void yn_setup_allwork(NetcnfData *config) {
@@ -1542,6 +1583,7 @@ void yn_setup_allwork(NetcnfData *config) {
 }
 
 /* Copies the chosen settings, with their proxy settings, into the work the start-up code keeps.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void yn_backup_allwork(NetcnfData *data) {
@@ -1554,6 +1596,7 @@ void yn_backup_allwork(NetcnfData *data) {
 }
 
 /* Copies the saved proxy settings into the settings screens' work.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void yn_proxy_wk_load(void) {
@@ -1561,6 +1604,7 @@ void yn_proxy_wk_load(void) {
 }
 
 /* Copies the screens' proxy settings back into the saved ones.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void yn_proxy_wk_save(void) {
@@ -1569,6 +1613,7 @@ void yn_proxy_wk_save(void) {
 
 /* Shuts the game down (sound, pads, card sockets, interrupts, movies, the IOP link) and starts the disc's guide to the
    network settings.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void yn_scecom_reboot(void) {

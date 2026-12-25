@@ -62,7 +62,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `Png_ReadImage` | Reads the PNG picture's rows into dst, a texture of img's size |
 | `load_png_texture` | Makes a texture of a PNG picture |
 | `plBMPSetContextFromImage` | Reads a BMP picture's header and describes it in img: 24-bit RGB (3 bytes a pixel) or an 8-bit palette |
-| `bmp_pixel_data_offset` | Gives where the pixels of the BMP at p start (the offset at byte 0xA); NULL when it is not a BMP |
+| `bmp_pixel_data_offset` | Gives where the pixels of the BMP at p start (the offset at byte 0xA); NULL when it is not a BMP. Name: worked out from what it does (first given by the PAL ... |
 | `copy_bmp_rows_bottom_up` | Copies a BMP's pixels into the texture dst |
 | `upload_bmp_palette_to_clut` | Makes the palette of an 8-bit BMP picture: 256 colours, from the BMP's blue-green-red order and in the order the graphics chip wants (gClutOrder), each fully ... |
 | `Png_CreatePalette` | Makes the palette of an 8-bit PNG picture: its colours in the order the graphics chip wants (gClutOrder), see-through (alpha 0) where the tRNS chunk says so, ... |

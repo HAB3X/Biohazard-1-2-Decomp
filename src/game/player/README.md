@@ -167,8 +167,8 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 
 | Function | What it does |
 |---|---|
-| `get_enemy_target` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `Rel_UpdateAll` | Works out who is how far from whom, in which direction and out of whose sight: the players from each other (offline), from the enemies and from the NPCs, and ... |
+| `get_enemy_target` | The point of a monster that sight lines are drawn to: its bone unk551, or where it stands when its model has no bones (File 2 also when it has no model) |
+| `Rel_UpdateAll` | Works out who is how far from whom, in which direction, and who cannot see whom |
 
 ### [npc_step_motion_eight_idle_f1.c](npc_step_motion_eight_idle_f1.c)
 
@@ -438,10 +438,10 @@ Drafts that do not match the game yet: `Face_UpdateEyes`, `Coll_SphereCapsule`, 
 | `Char_PlayMotion27ThenIdle` | Plays the motion D_006D5820 of action 0x27, then puts the actor in action 1, step 0xCD. Runs from table D_006DED10[0xd6] |
 | `Char_PlayMotion2AThenNext` | Plays the motion D_006D5920 of action 0x2A, then puts the actor in action 1, step 0xBA. Runs from table D_006DED10[0xb9] |
 | `initialize_action3b_then_play` | Plays the motion D_006DC328 of action 0x3B and holds its last frame |
-| `NpcMark_InitTimers` | Sets the timers of an NPC's room mark when its state changes: state 1 with operation 1 waits delaySeconds (30 frames a second); state 2 waits 150 frames; state ... |
+| `NpcMark_InitTimers` | Sets the timers of an NPC's room mark when its state changes: state 1 with operation 1 waits delaySeconds (30 frames a second); state 2 waits 150 frames (5 ... |
 | `EnemySetMark_InitTimers` | Sets the timers of a compact record by its state |
 | `Mark_Update` | Runs the update for a scene record by its type |
-| `NpcMark_UpdateRoute` | A thing mark's step: 1 places it after its wait, 2 moves it round 7 spots every 150 frames |
+| `NpcMark_UpdateRoute` | A thing mark's step: 1 places it after its wait, 2 moves it round 7 spots every 150 frames (5 seconds) |
 | `EnemySetMark_UpdateRoute` | An enemy mark's step: 1 after its wait, 3 ... Called by Mark_Update |
 | `EnemySet_RunScenarioOp` | The scenario's own handler for a mark (by gOptions.scenario); 0 when it has none |
 | `EventFlagOwner_Set` | Sets a scenario flag's owner byte and, in an online session, sends the change to the others |
@@ -554,8 +554,8 @@ Drafts that do not match the game yet: `admit_item_action_24_and_put_away_hand`.
 
 | Function | What it does |
 |---|---|
-| `func_005D7F70` | Step handler: step 0 shows the enemy, sets event flag 0x43 unless it is already set, plays sound 0x34 and motion 0x19 and attaches contact descriptor 0x4A; ... |
-| `func_0062D980` | Step handler of an enemy that comes back: step 0 shows it with motion 8, full colour and full health, clears its set's flags (byte 0x45) and arms a timer of ... |
+| `func_005D7F70` | A monster's entrance: step 1 of its hidden action (table jtbl_0071C470, after hold_actor_hidden_until_scene_ready) |
+| `func_0062D980` | The scissortail coming back: step 2 of its hidden action (table jtbl_0071F708, run by Actor_UpdateInvulnerable) |
 
 Drafts that do not match the game yet: `Pick_Step`, `func_0070D990`.
 
@@ -1134,10 +1134,10 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 
 | Function | What it does |
 |---|---|
-| `actor_action_one_states21_22_motion` | Plays the list of motions of action 1 step 0x21 or 0x22, turning a remote player by the stored step meanwhile, then returns the character to idle |
-| `func_00703840` | Clears the actor's transition bytes and counts one more transition |
-| `Npc_StartConversation` | Raises flag 0x4000, resets the step and shows the actor when flag 0x8000000 is clear, and runs the two follow-up steps when bit 0x400 of the global flags is set |
-| `func_007038F0` | Sets the actor up for the pose 0x65B in state 8 and runs the two follow-up steps |
+| `actor_action_one_states21_22_motion` | Action 1's steps 0x21 and 0x22 (File 2's step table jtbl_006DED10): the character plays a list of animations one after another (step 0x21 the list D_006DF0A0, ... |
+| `func_00703840` | Moves an NPC's talk on to its next phase (unk1168 counts the phases) and clears three of its talk bytes (0xFEC, 0xFEE, 0xFEF; what they hold is not known yet) |
+| `Npc_StartConversation` | Phase 0 of an NPC's talk: sets the NPC's flag 0x4000 and puts it in state 0; once the world flag 0x400 (word 1) is set, it goes on to phase 1 and saves where ... |
+| `func_007038F0` | Phase 1 of an NPC's talk: makes the NPC safe from every hit, sets its value 0xFF0 to 0x65B (not known yet) and its health to 2, puts it in state 8, then goes ... |
 
 ### [player_action_30_descriptors.c](player_action_30_descriptors.c)
 
@@ -1191,11 +1191,11 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 | `actor_action_one_step4a_motion1010_hold` | Starts motion 0x1010 and holds it, ticking the animation |
 | `Player_TurnInPlace` | Turns the actor left (step 0x4B) or right (step 0x4C) at its turn speed while playing motion 0x1013 or 0x1014 |
 | `actor_action_one_states53_54_55` | Turns the actor at its turn speed (right for steps 0x53 and 0x54, left for 0x55) while playing motion 0x1012 |
-| `actor_action_one_step56_door` | Walks the actor to its door spot and plays motion 0x1016, then goes to step 0x4A |
+| `actor_action_one_step56_door` | Walks the actor to its door spot and plays motion 0x1016, then goes to step 0x4A. It is action 1's step 0x56 (File 1's step table D_006DED10) |
 | `actor_action_one_step57_door3` | Walks the actor to its door spot (way 3) and plays motion 0x1017, then returns to idle |
 | `actor_action_one_step58_vertical` | Walks to the door spot and plays a drop (motion 0x1018) until the actor reaches the floor, then lands with a footstep, a splash and motion 0x1019 |
-| `actor_action_one_step59_motion101a` | Stops the actor and plays motion 0x101A with a short guard time, then goes to step 0x4A |
-| `actor_action_one_step5a_halfturn` | Plays motion 0x101B, turns the actor round, plays 0x101C, then goes to step 0x4A |
+| `actor_action_one_step59_motion101a` | Stops the actor and plays motion 0x101A with a short guard time, then goes to step 0x4A. It is action 1's step 0x59 (File 1's step table D_006DED10 and File ... |
+| `actor_action_one_step5a_halfturn` | Plays motion 0x101B, turns the actor round, plays 0x101C, then goes to step 0x4A. It is action 1's step 0x5A (File 1's step table D_006DED10 and File 2's ... |
 | `Player_ConditionChangeMotion` | Plays the motion that changes the actor's look from its last health condition to its present one (table D_006E77B0), or returns to idle |
 | `Net_SendFlagWord` | A flag word change of gRoomState (row, bit, on, col) told to the others (online) |
 | `classify_timed_claim_slot_against_local` | Mark i's state for us: 0 ours (online, only when its value is up to date), else 2 when gClaimTimes has it, 1 when not |
@@ -1255,9 +1255,9 @@ Drafts that do not match the game yet: `Net_RecvFlagMsg`.
 
 | Function | What it does |
 |---|---|
-| `Player_ResetProgress` | Resets an active actor's progress and temporary modifiers from its category table and, offline, its AI state |
-| `initialize_or_restore_actor_slot_models` | Sets up actor obj as a character of the given type: its slot's model and parts, health, size, speeds and motions |
-| `Player_SetHealthClass` | Sets the actor's health class (0 to 3) from its flags and its health percentage; returns 0 |
+| `Player_ResetProgress` | Resets one player character for a new game: its chance of a critical hit from its character's table (D_00712280), its virus gauge to 0, two values at 0xD28 and ... |
+| `initialize_or_restore_actor_slot_models` | Sets up a player character as character `kind` when its model is loaded (model_loading.c): what the player sees is the character standing in the room with its ... |
+| `Player_SetHealthClass` | Works out a person's condition, the word the status screen shows: status bit 8 (dying) gives 3; status bit 2 (poisoned) gives DANGER; else the health in ... |
 
 ### [player_near_misses_f2.c](player_near_misses_f2.c)
 
@@ -1315,11 +1315,11 @@ Drafts that do not match the game yet: `func_00661020`.
 
 | Function | What it does |
 |---|---|
-| `Char_ClearPlayerTable` | Clears the table of the eight primary actors |
-| `NpcPool_Clear` | Clears a pool of ten records and lists each one in its free table |
-| `Npc_ClearPersistentTable` | Clears the 64 persistent descriptors of the auxiliary actors |
-| `func_00651E10` | Clears one entry of a table, or the whole table when the index is 0xFF |
-| `Room_ClearActorRegistry` | Clears the registry of the room's entities and its pending message buffers |
+| `Char_ClearPlayerTable` | Empties the table of the eight player characters (gPlayers) when a game starts |
+| `NpcPool_Clear` | Empties the pool of ten NPC records (gNpcPool) and puts every record on the free list, so the room can hand them out again |
+| `Npc_ClearPersistentTable` | Empties the 64 NPC records that last for the whole game (gNpcRecords) when a game starts |
+| `func_00651E10` | Empties one of the ten words of D_003614C0, or all ten when i is 0xFF (what they hold is not known yet) |
+| `Room_ClearActorRegistry` | Empties the room marks (D_0070F8B0, 0x848 bytes: the mark of each person or monster in the room, read in player_4.c) when a new game is set up (func_005BA2B0, ... |
 
 ### [player_room_start.c](player_room_start.c)
 

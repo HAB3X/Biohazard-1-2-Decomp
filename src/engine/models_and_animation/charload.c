@@ -73,6 +73,7 @@ void initialize_and_relocate_floor_grid_b(u8 *ground);
 s32 load_room_collision_files(u8 room, u8 a, u8 b);
 
 /* Sets the drawing settings that models are loaded under.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CF360 GUESS (confidence: high)
@@ -88,6 +89,7 @@ void set_model_load_render_state(void) {
 }
 
 /* Picks which textures a character uses, by kind and costume.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void select_actor_texture_list(DrawObjFull *obj, u8 kind, u8 costume) {
@@ -110,6 +112,7 @@ void select_actor_texture_list(DrawObjFull *obj, u8 kind, u8 costume) {
 }
 
 /* Makes room for the model of what a character holds (only for kinds that have one).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CF570 GUESS (confidence: medium)
@@ -136,6 +139,7 @@ void reserve_held_item_model_slot(DrawObjFull *obj, u8 kind) {
 
 /* Loads a character's model, by kind and costume, from loose files; the high detail model also gets room for the held
    item's model.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void load_character_model(DrawObjFull *obj, u8 kind, u8 costume) {
@@ -185,6 +189,7 @@ void load_character_model(DrawObjFull *obj, u8 kind, u8 costume) {
 
 /* Loads a model by its file name (build_texture_file_name; id -1: the current texture id base): the .AMO file sets the
    model up (1), the .AHI file its motion (2). The sum of what was loaded.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 load_model_by_file_name(u32 arg, s32 id, Slot1468 *m, u32 flags) {
@@ -229,6 +234,7 @@ s32 load_model_by_file_name(u32 arg, s32 id, Slot1468 *m, u32 flags) {
 }
 
 /* Sets a model up from its data (and its motion, when there is one).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 build_model_from_raw_sections(Slot1468 *m, s32 mode, void *model, void *motion, s16 *tex) {
@@ -249,6 +255,7 @@ extern char D_002476E0[];
 void decode_motion_file_20_groups(u16 *file, void *set, s32 size, s32 a);
 
 /* Loads kind's motion set file into its place unless it is already filled.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void load_character_motion_set_if_empty(u8 kind) {
@@ -265,6 +272,7 @@ void load_character_motion_set_if_empty(u8 kind) {
 }
 #else
 /* Left empty in the release.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void load_character_motion_set_if_empty(u8 kind) {
@@ -272,6 +280,7 @@ void load_character_motion_set_if_empty(u8 kind) {
 #endif
 
 /* Loads the scenario's effects model (ef%02d) and data file (efdata%02d.bin) into the effects slot (key 0x2000).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001D0040 GUESS (confidence: high)
@@ -320,6 +329,7 @@ void load_scenario_effects(void) {
 
 void load_slot_small_model(u8 *t, u8 slot, u16 id);
 /* Sets up the render states and loads the small model for a slot into the model at t + 0x70.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void load_slot_small_model(u8 *t, u8 slot, u16 id) {
@@ -348,6 +358,7 @@ void load_slot_small_model(u8 *t, u8 slot, u16 id) {
 }
 
 /* Loads the room's object textures (asset key 0x2A00) when the game reads loose files, not archives.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001D1640 GUESS (confidence: medium)
@@ -358,6 +369,7 @@ void load_room_object_textures(u16 room) {
 }
 
 /* The room's object model (objS%02d, textures 0x2A00).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void load_room_object_model(u8 room) {
@@ -385,6 +397,7 @@ void load_room_object_model(u8 room) {
 }
 
 /* Loads the room's texture list from loose files into buffer a or b; load_room_objects loads the rest.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void load_room_texture_list(u8 room, u8 a, u8 b) {
@@ -400,6 +413,7 @@ void load_room_texture_list(u8 room, u8 a, u8 b) {
 #pragma push
 #pragma opt_propagation off
 /* Loads the models and textures of a room's objects, or the saved ones when the session flag is set.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void load_room_objects(u8 room, u8 a, u8 b) {
@@ -426,6 +440,7 @@ void load_room_objects(u8 room, u8 a, u8 b) {
 #pragma opt_loop_invariants off
 /* Reads the room's effects file (e%03d%02d%02d.bin) into a RoomEffects block; prints "ROOM EFFECT OVER!!" when it is
    too big.
+   Name: worked out from what it does.
 
    How the games differ: the limit is 0x8000 bytes in File 1, 0x5000 in File 2.
 
@@ -530,6 +545,7 @@ extern u8 D_003B9490[][0x824];      /* per character: what they hold (byte 0: lo
 extern HeldEntry D_00355A40[];      /* (SUBMAIN.BIN) */
 
 /* Load the model of what a character holds into that character's slot.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void load_held_item_model(u8 held, u8 model) {
@@ -558,6 +574,7 @@ void load_held_item_model(u8 held, u8 model) {
 
 /* Loads a room's two collision files, the walls and then the floor, from loose files or the archive into the buffer
    at D_003065FC[0], and sets each up; returns 1 for the walls plus 2 for the floor.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CD160 GUESS (confidence: high)
@@ -612,6 +629,7 @@ s32 load_room_collision_files(u8 room, u8 a, u8 b) {
 }
 
 /* Loads a room's paired data files (collision data).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void room_collision_load_adapter(u8 room, u8 a, u8 b) {
@@ -620,6 +638,7 @@ void room_collision_load_adapter(u8 room, u8 a, u8 b) {
    1 when it was built. */
 /* Loads the model of a held item, model, from its file, with the textures already loaded for it (texture sets 1 for
    keys 0x1200 to 0x13FF, 2 for 0x1400 to 0x17FF). kind -1 uses the current asset key. Returns 1 when it loaded, else 0.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 load_held_item_model_file(s32 model, s32 kind, Slot1468 *slot, s32 flags) {
@@ -667,6 +686,7 @@ s32 load_held_item_model_file(s32 model, s32 kind, Slot1468 *slot, s32 flags) {
 
 /* Sets up the screen that lists the files: its model and picture in the work area after the frame's
    buffers.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void load_file_list_screen_model(void) {
@@ -718,6 +738,7 @@ extern u8 *gOptionsWorkMemory;          /* the load buffer (Options) */
 void load_model_picture_sets(u8 *data);
 
 /* Loads model n (by number, or by name when the named files are in use) into its slot, then its picture file.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void load_object_model_with_pictures(u8 n) {

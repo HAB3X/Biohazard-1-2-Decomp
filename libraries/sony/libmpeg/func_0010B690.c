@@ -42,9 +42,8 @@ int _getpic(sceMpeg *mp) {
         scePrintf(D_0021FD18);
         return -1;
     }
-    /* Step 2. No picture handed out yet. `stopped` is that mark: _endPicture (output.c) sets it when a picture is
-       ready. */
-    p->stopped = 0;
+    /* Step 2. No picture handed out yet: _endPicture (output.c) sets the mark when a picture is ready. */
+    p->pictureHandedOut = 0;
     /* Step 3. Read headers up to the next picture. For a newer (MPEG-2) movie, whose pictures can come as two
        half-pictures ("fields"), carry on to the picture whose structure is the one the movie started with, so each
        frame starts on its first half. */
@@ -93,7 +92,7 @@ int _getpic(sceMpeg *mp) {
             scePrintf(D_0021FD58);
             return -1;
         }
-        if (p->stopped)
+        if (p->pictureHandedOut)
             return 1;
     } while (p->is_end == 0);
     return 1;

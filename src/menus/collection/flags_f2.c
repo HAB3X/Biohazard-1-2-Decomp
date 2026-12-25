@@ -13,6 +13,7 @@
    marks stand for is not known yet. Each row is a run of 32-bit numbers, and each number holds 32 marks (one per
    bit): mark n is in number n / 32, bit n & 31 (the remainder). In: row, the table's row; n, which mark. Out: 1 when
    on, 0 when off.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 CollectionFlagsA_IsSet(s32 row, s32 n) {
@@ -23,6 +24,7 @@ s32 CollectionFlagsA_IsSet(s32 row, s32 n) {
 
 /* Collection_IsFlagSet: says whether a mark is on in the second table of marks (gCollectionFlags). In: row and n, as
    above. Out: 1 when on, 0 when off.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Collection_IsFlagSet(s32 row, s32 n) {
@@ -32,6 +34,7 @@ s32 Collection_IsFlagSet(s32 row, s32 n) {
 }
 
 /* Collection_SetFlagBit: switches a mark on in the second table. In: row and n, as above.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Collection_SetFlagBit(s32 row, s32 n) {
@@ -39,6 +42,7 @@ void Collection_SetFlagBit(s32 row, s32 n) {
 }
 
 /* Collection_ClearFlag: switches a mark off in the second table. In: row and n, as above.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Collection_ClearFlag(s32 row, s32 n) {

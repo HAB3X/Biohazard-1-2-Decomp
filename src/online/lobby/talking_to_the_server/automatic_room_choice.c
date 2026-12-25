@@ -1,9 +1,13 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > talking to the server > automatic_room_choice.c */
-/* NETWK.BIN: the automatic room choice, which looks through the plazas, lobbies and rooms for a room to join.
- * Start at service_auto_room_flow, which runs it each frame while nothing else holds the screen.
- *
- * Moved here from a file that holds code from Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026
- * itsbigcforme67 and the mh1-xbox contributors; LICENSES/borrowed-mh1.txt): src/lobby/cnet/cnlbs.c. */
+/* NETWK.BIN (the online program): the automatic room choice, which looks through the plazas (the lobby's areas), their
+   lobbies and rooms for a room to join, so the player gets into a game without picking one. Start at
+   service_auto_room_flow, which runs it each frame while nothing else holds the screen.
+
+   Moved here from a file that holds code from Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026
+   itsbigcforme67 and the mh1-xbox contributors; LICENSES/borrowed-mh1.txt): src/lobby/cnet/cnlbs.c.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "common.h"
 #include "capcom/lbnet_proto.h"
 #include "netwk_browser.h"
@@ -17,8 +21,11 @@ void dispatch_auto_room_search();
 void AutoRoom_RunFrame();
 void dispatch_auto_room_flow(u8 *);
 
-/* Each frame while nothing else holds the screen: runs the automatic room choice.
-   File 1 JP/US + File 2 only. */
+/* Runs the automatic room choice for one frame, when no request from the server needs the screen first
+   (FrontEnd_HandleRequests answers 0). Runs every frame while the automatic room choice is on screen.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void service_auto_room_flow(u8 *w) {
     if (FrontEnd_HandleRequests(w) == 0) {
         switch (((s8 *)w)[1]) {
@@ -32,8 +39,12 @@ void service_auto_room_flow(u8 *w) {
 #ifdef VERSION_F2
 void Room_StepEnterPickedLobby(u8 *);
 void Room_RunWaiting(u8 *, s32);
-/* Runs the stage of the automatic room choice that its work says.
-   File 2 only. */
+/* File 2: runs the stage of the automatic room choice its work notes (byte 0xE): 0 choose a lobby, 1 enter the lobby
+   picked, 2 enter a room, 3 wait in the room, 4 func_005D2B80. In stages 1 to 3 the chat line and the on-screen
+   keyboard work too. Runs every frame from service_auto_room_flow.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 void dispatch_auto_room_flow(u8 *o) {
     switch (*(s8 *)(o + 0xe)) {
     case 0:
@@ -50,6 +61,7 @@ void dispatch_auto_room_flow(u8 *o) {
         RoomEntry_Run(o);
         break;
     case 3: {
+        /* Stage 3: waiting in the room; a chat line answer of 0 sets the room's mark (byte 0x98A). */
         s32 r;
 
         softkbd_try_open();
@@ -66,8 +78,12 @@ void dispatch_auto_room_flow(u8 *o) {
     }
 }
 #else
-/* Runs the stage of the automatic room choice that its work says.
-   File 1 JP/US only. */
+/* File 1: runs the stage of the automatic room choice its work notes (byte 0xE): 0 the list of lobbies, 1 the room
+   search (dispatch_auto_room_search), 2 the joined room (AutoRoom_RunFrame). Runs every frame from
+   service_auto_room_flow.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void dispatch_auto_room_flow(u8 *o) {
     switch (*(s8 *)(o + 0xe)) {
     case 0:
@@ -85,8 +101,11 @@ void dispatch_auto_room_flow(u8 *o) {
 
 void PlazaList_Request(u8 *);
 
-/* Shows the status and runs the step of the room search: list thirty rooms, pick one, then join it.
-   File 1 JP/US only. */
+/* File 1's room search, one step a frame (byte 0xF), with the loading picture shown: 0 ask for the list of rooms, 1
+   pick one, 2 join it, 3 make a room when none suits, 4 show a notice and go back to the menu.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void dispatch_auto_room_search(u8 *w) {
     Loading_DrawPicture();
     w[0x44A] = 1;
@@ -111,9 +130,12 @@ void dispatch_auto_room_search(u8 *w) {
 
 void AutoRoom_StartMatch();
 
-/* Each frame while nothing else holds the screen: runs the step after the room was joined, then updates the lobby's
-   players.
-   File 1 JP/US only. */
+/* File 1, after a room was joined: runs its step (byte 0xF: 0 wait for the game to start, 1 start it, 2 nothing, 3
+   leave the room after a fade), then moves the lobby's player figures. Runs every frame, when no server request needs
+   the screen first.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void AutoRoom_RunFrame(u8 *w) {
     if (FrontEnd_HandleRequests(w) == 0) {
         switch (*(s8 *)(w + 0xF)) {
@@ -134,8 +156,12 @@ void AutoRoom_RunFrame(u8 *w) {
     }
 }
 
-/* Starts the match from the joined room, then waits before starting over.
-   File 1 JP/US only. */
+/* File 1: starts the game from the joined room. Step 0 runs on into step 1, which asks the server for the order of play
+   in the floor every frame until its answer moves the step on; step 2 tells the server the game starts; step 3 waits a
+   frame and starts over.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void AutoRoom_StartMatch(s8 *w) {
     switch (w[0x10]) {
     case 0:

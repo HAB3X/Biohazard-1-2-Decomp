@@ -22,6 +22,7 @@ s32 PlazaTable_GetEntryBar(s32);
    picture (drawn goes to 0). Then step 0 runs on into step 1. Step 1 draws it each frame: with mark 0x8000 the
    room's text and the area lines; with 0x4000 the title (the number's low byte picks it). Step 2 ends the
    heading.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 2 only.
    Versions: Japanese. File 1's draw_header_label (online_front_end_small.c) draws one text only. */

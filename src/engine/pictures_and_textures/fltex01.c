@@ -1,7 +1,12 @@
 /* BOTH GAMES | engine > pictures and textures > fltex01.c */
-/* Capcom's flPS2 textures: filling a texture's entry from a texture context.
-   From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/fl/fltex01.c. */
+/* Capcom's flPS2 textures (a texture is a picture the console's drawing chip, the GS, paints onto models and the
+   screen): filling in a texture's entry in the texture table from a description of the picture.
+
+   From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
+   LICENSES/borrowed-mh1.txt): src/main/fl/fltex01.c.
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "fltex.h"
 
 /* A texture as it is handed in. */
@@ -25,14 +30,20 @@ int flPS2GetTextureSize(int pix, int w, int h, int mips);
 
 s32 flLogOut(char *fmt, ...);
 
-/* Fills a texture's entry from context c and works out its GS sizes; 0 when the width or height is not a power of two
-   from 32 to 1024.
-   Both games. */
+/* Fills in texture handle's entry in the texture table from the picture's description c, when the game makes a texture
+   from a picture file (a BMP or TIM2 file, or a new empty texture): its size, its colour format, its count of smaller
+   copies (mips), who owns it (owner), and the sizes the GS works with. Width and height must each be 32, 64, 128, 256,
+   512 or 1024 pixels; any other gets a debug message ("Not supported width...%d" or the height one) and 0. Returns 1
+   when the entry is filled in.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00187DF0
 int flPS2GetTextureInfoFromContext(TEXCTX *c, int mips, int handle, int owner) {
     FlTexture *t = &flTexture[(handle & 0xFFFF) - 1];
     int n;
 
+    /* The entry is in use; take the owner, size and mip count from c; nothing loaded or locked yet. */
     t->be_flag = 1;
     t->flag = owner;
     t->desc = c->x0;
@@ -43,6 +54,8 @@ int flPS2GetTextureInfoFromContext(TEXCTX *c, int mips, int handle, int owner) {
     t->lock_ptr = 0;
     t->lock_flag = 0;
     t->tex_num = mips;
+    /* The colour format: 0 4 bits a pixel (16 colours from a palette), 1 8 bits (256), 2 16 bits, 3 24 bits, 4 32 bits.
+       */
     switch (c->fmt) {
     case 0:
         t->format = PSMT4;
@@ -65,6 +78,7 @@ int flPS2GetTextureInfoFromContext(TEXCTX *c, int mips, int handle, int owner) {
         t->bitdepth = 4;
         break;
     }
+    /* The width: refused unless it is one of the sizes above; then its width as the GS stores it. */
     n = c->w;
     switch (n) {
     case 0x400:
@@ -79,6 +93,7 @@ int flPS2GetTextureInfoFromContext(TEXCTX *c, int mips, int handle, int owner) {
         return 0;
     }
     t->tw = flPS2GetTextureBuffWidth(t->width, n);
+    /* The same for the height. */
     n = c->h;
     switch (n) {
     case 0x400:
@@ -93,6 +108,7 @@ int flPS2GetTextureInfoFromContext(TEXCTX *c, int mips, int handle, int owner) {
         return 0;
     }
     t->th = flPS2GetTextureBuffWidth(t->height, n);
+    /* How many blocks of the GS's picture memory (VRAM) it needs (block_align set to 0x20), and its size in bytes. */
     t->block_size = flPS2GetTextureVramBlock(t);
     t->block_align = 0x20;
     t->size = flPS2GetTextureSize(t->format, t->width, t->height, t->tex_num);

@@ -20,6 +20,7 @@
    stored as it grows; anything that is not a digit is skipped. If the text ends early, the numbers not reached keep
    their old values. Out: always 0. Capcom's table lists this function for the tag HREF, but the code reads corner
    numbers.
+   Name: from Monster Hunter 1's symbols.
 
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */

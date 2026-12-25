@@ -18,6 +18,7 @@
    The text is found by counting 4 bytes a line into the page's list of texts (off), as the original does.
    match: written as `off = i * 4` with a byte count, the original's order of work comes out (i * 4 ready before
    page 1's tests); with `gNetPageTexts[page][i]` two of the processor's working places swap.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

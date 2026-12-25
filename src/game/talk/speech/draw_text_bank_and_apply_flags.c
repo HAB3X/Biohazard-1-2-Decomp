@@ -1,5 +1,7 @@
 /* BOTH GAMES | game > talk > speech > draw_text_bank_and_apply_flags.c */
-/* GAME.BIN: small functions of the actors and the text bank. */
+/* GAME.BIN: showing a text bank entry and applying its room script flags.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -14,8 +16,13 @@ typedef struct {
 
 s32 *draw_text_bank_entries(TextBankParams *p, s32 f);
 
-/* Queues an entry of the text bank with its lines 0x16 apart, then applies its extra commands.
-   Both games. */
+/* Shows entry b of text bank a (text bank mode (0 the message pack gMsgPack, 1 the main load buffer, 2 one
+   interaction prompt)) at x c, y d, lines 22 (0x16) pixels apart and 24 (0x18) in size, with e and layer f passed on
+   to each line; then applies the room script flag row for it (Room_ApplyScriptFlagRow). The timed-text tasks call it
+   when their line comes up.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Text_DrawBankAndApplyFlags(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) {
     TextBankParams p;
 

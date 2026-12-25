@@ -17,6 +17,7 @@ extern NetMemCell gImageHeapCells[IMG_HEAP_CELLS];     /* the image heap's cells
 /* zcalloc: gets memory for unpacking a picture. The lobby's web pages have packed pictures; the unpacking code (the
    zlib library) asks for its working memory through this, and it comes from the web page viewer's own block of
    memory, not the console's. In: opaque, the block's notes; items and size, how many pieces and how big.
+   Name: from Monster Hunter 1's symbols.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1-SYM lobby 0x005ED6E0
@@ -25,6 +26,7 @@ void *zcalloc(void *opaque, u32 items, u32 size) {
 }
 
 /* zcfree: gives memory got with zcalloc back to that block. In: opaque, the block's notes; p, the memory.
+   Name: from Monster Hunter 1's symbols.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void zcfree(void *opaque, void *p) {
@@ -36,6 +38,7 @@ void zcfree(void *opaque, void *p) {
    The block is tracked by a list of up to 64 "cells", each saying where a used piece starts and how long it is. An
    empty block needs two marker cells: the first marks 16 bytes just before the block as used, the last marks the
    block's end, and the first points to the last. Everything between is free.
+   Name: from Monster Hunter 2's decomp.
 
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */

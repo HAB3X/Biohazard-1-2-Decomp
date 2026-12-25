@@ -17,6 +17,7 @@ u32 *build_file_icon_packet(MapState *w, u32 *p, u32 src, s32 clutIndex);
 /* get_file_icon_row: finds where one of the files page's pictures starts in memory. The pictures are stored one
    after another, each `fileStride` bytes long. In: w, the menu's picture notes (gMapScreen); y, which picture,
    counted from 0. Out: the address of its first dot.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 static u8 *get_file_icon_row(MapState *w, s32 y) {
@@ -26,6 +27,7 @@ static u8 *get_file_icon_row(MapState *w, s32 y) {
 /* append_file_icon_sprite: adds the drawing commands for one of the files page's pictures to this frame's list, and
    marks that there is something to send. In: y, which picture. It adds them only when the pictures are loaded and
    video memory is laid out for the menu (gOptionsVramKind 1); otherwise nothing is added.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void append_file_icon_sprite(s32 y) {

@@ -422,6 +422,7 @@ char *SpecialItem_CopyName(u16 id);
 char *get_results_chapter_line(s32 chapter, s32 line);
 
 /* Loads the screen's six pictures from result.tex.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void load_result_texture_six_views(void) {
@@ -449,6 +450,7 @@ void load_result_texture_six_views(void) {
 }
 
 /* Sets the text screen up: clears its work, loads its pictures and the three message files.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void init_single_text_screen(void) {
@@ -469,6 +471,7 @@ void init_single_text_screen(void) {
 
 /* Draws the list page: the backdrop and its pictures, the share of the chapter's events found, five lines of the list
    from the top one shown (with arrows when there are more above or below), and the names of the files picked up.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void draw_single_item_list_page(void) {
@@ -536,6 +539,7 @@ void draw_single_item_list_page(void) {
 }
 
 /* Answers line `line` of chapter `chapter`'s list, decoded into the work's line buffer.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 char *get_results_chapter_line(s32 chapter, s32 line) {
@@ -558,6 +562,7 @@ char *get_results_chapter_line(s32 chapter, s32 line) {
 }
 
 /* Answers the x that centres n letters (10 dots wide each) on the 640-dot-wide screen.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 static inline s32 Centred(s32 n) {
@@ -565,6 +570,7 @@ static inline s32 Centred(s32 n) {
 }
 
 /* Draws the note shown, each line centred.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void draw_results_note(void) {
@@ -600,6 +606,7 @@ void draw_results_note(void) {
 }
 
 /* Answers note k (below NOTES), decoded into the work's buffer.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 char *get_results_note_text(s32 k) {
@@ -628,6 +635,7 @@ char *get_results_note_text(s32 k) {
 /* Draws n sprites. A sprite of kind 0 shows part of one of the screen's pictures (D_0083A2A0 says which part), tinted
    color, mirrored when flip is set; any other kind is a plain rectangle of color. opaque picks the other way of
    blending with what is behind. As GAME.BIN's ScreenSprites_Draw.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void draw_single_sprites(SglSprite *s, s32 n, u32 color, s32 opaque) {
@@ -686,6 +694,7 @@ void draw_single_sprites(SglSprite *s, s32 n, u32 color, s32 opaque) {
 }
 
 /* Draws n sprites as draw_single_sprites does, all with the one picture part d.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void draw_single_sprites_one_picture(SglSprite *s, SglPicture *d, s32 n, u32 color, s32 opaque) {
@@ -740,6 +749,7 @@ void draw_single_sprites_one_picture(SglSprite *s, SglPicture *d, s32 n, u32 col
 }
 
 /* Answers the place of id in gNpcIdRecords, or 999 when it is not there (as GAME.BIN's NpcRecord_FindIndex).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u16 find_single_picture_index(u16 id) {
@@ -757,6 +767,7 @@ u16 find_single_picture_index(u16 id) {
 }
 
 /* Draws the moving cursor: the next 32-dot frame of picture 5 each time.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void draw_animated_cursor(void) {

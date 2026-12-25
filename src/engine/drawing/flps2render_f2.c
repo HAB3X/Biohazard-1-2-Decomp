@@ -16,6 +16,7 @@
    When the game runs it: when the picture is first switched on and whenever the graphics are set up again.
    The "GS" is the PlayStation 2's graphics chip. The name in the original code is flPS2InitRenderState.
    In: nothing. Out: always 1.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

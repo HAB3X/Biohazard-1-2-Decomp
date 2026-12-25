@@ -32,6 +32,7 @@ extern PlayerRecord gPlayers[];
    What goes in: the player's number (0 to 3). Nothing comes out.
    The "out of the game" marks sit at other places in the status number in each game (File 1: the marks in 0x4A0;
    File 2: those in 0x70).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void refresh_player_ui_status_bytes(s32 player) {
@@ -88,6 +89,7 @@ extern u32 gCharacterCount;      /* how many players */
    What it leaves behind: gUiScreen->players, four entries, each a player's number or 0xFF for an empty place; and
    the condition pictures of every listed player (refresh_player_ui_status_bytes).
    File 2 tests its own "out of the game" marks (those in 0x70, in place of 0x4A0).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void rebuild_menu_player_list(void) {

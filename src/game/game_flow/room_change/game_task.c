@@ -3,7 +3,9 @@
 /* The game's main task: GameTask_RunPhase runs the phase in gGame.state once a frame. Phase 0 (start) and phase 1
    (enter the room) are here; the other phases are in the files beside it. Phases: 0 start, 1 enter room, 2 play, 3
    door to the next room, 4 a message plays, 5 before the online wait, 6 wait for the exit request, 7 online wait for
-   the players, 8 back in the room, 12 scenario end, 13 results, 14 scenario intro, 15 leave the game. */
+   the players, 8 back in the room, 12 scenario end, 13 results, 14 scenario intro, 15 leave the game.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -35,9 +37,15 @@ void func_005D3D80(void);
 #endif
 
 
-/* Runs the current game phase (gGame.state) once a frame, between the session's start-of-frame and end-of-frame work
-   (phase 15 returns before the end-of-frame work); File 2 skips the phase while func_1AC0A0() is not 0.
-   Both games. */
+/* Runs the current game phase (gGame.state) once a frame for as long as a game is on: the phase decides what the
+   player sees (playing, a door, a message, results ...). Before and after it come the online session's start- and
+   end-of-frame work; phase 15 (leaving the game) returns before the end-of-frame work. GameTask_Run calls it.
+   Name: worked out from what it does.
+   How the games differ: File 2 skips the phase on a frame where func_1AC0A0() is not 0, calls func_1AC0F0 after it,
+   and several of its phases are still unnamed (func_005CEED0 is play, func_005CEB70 back in the room, func_005CFFF0
+   the scenario's end, func_005D3A00 the results, func_005D3D80 the scenario's opening).
+   Games: Both games.
+   Versions: Japanese. */
 void GameTask_RunPhase(void) {
     route_session_op_810200_or_811DE0();
 #ifdef VERSION_F2
@@ -124,9 +132,12 @@ void GameTask_RunPhase(void) {
     route_session_op_810840_or_812920();
 }
 
-/* The game task's callback: step 0 starts the task (GameTask_Init), step 1 runs the game phase each frame
-   (GameTask_RunPhase).
-   Both games. */
+/* The game task, run once a frame from the start of a game to its end: on its first frame it sets the game up
+   (GameTask_Init), then it runs the game phase every frame (GameTask_RunPhase). It is started as a task, so nothing
+   in the C calls it by name.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GameTask_Run(Task *t) {
     switch (t->step) {
     case 0:
@@ -139,8 +150,11 @@ void GameTask_Run(Task *t) {
     }
 }
 
-/* Switches to a game phase and clears its step counters and timer.
-   Both games. */
+/* Switches the game to phase state (see the list at the top of game_task.c) and starts it from step 0 with its
+   counters and timer cleared. Every phase calls it to go on to the next.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GamePhase_Enter(s8 state) {
     gGame.state = state;
     gGame.step3 = 0;
@@ -149,20 +163,24 @@ void GamePhase_Enter(s8 state) {
     gGame.timer = 0;
 }
 
-/* Phase 0, the start of the game: offline it goes to phase 8 (back into the saved room) when gBootInfo.resume is
-   set (the player chose to go on with a suspended game) and to phase 14, the scenario's opening, otherwise; online it
-   steps through its steps 0 to 2 and goes to phase 5.
-   Both games. */
+/* Phase 0, the first frame of a game (GameTask_RunPhase). Offline, a suspended game the player chose to go on with
+   (gBootInfo.resume) is loaded and goes to phase 8 (back into the saved room); a new game goes to phase 14 (the
+   scenario's opening). Online it waits two frames, marks the session and goes to phase 5 (before the online wait).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GamePhase_Start(void) {
     switch (gGame.step) {
     case 0:
         gOptions.unk19 = 0;
         D_0023BE98 = 0;
+        /* Online games take steps 1 and 2. */
         if (gOptions.online == 1) {
             gGame.step++;
             break;
         }
         func_001B69A0(1);
+        /* Going on with a suspended game: load it and return to its room. */
         if (gBootInfo.resume != 0) {
             if (gOptions.unk19 != 0) {
                 gGame.unk29 = 0;
@@ -173,6 +191,7 @@ void GamePhase_Start(void) {
             Scenario_LoadData();
             Scenario_LoadAllResources();
             GamePhase_Enter(GAME_PHASE_RETURN_TO_ROOM);
+        /* A new game: the scenario's opening. */
         } else {
             if (gOptions.unk19 != 0) {
                 gOptions.unk19 = 0;
@@ -185,6 +204,7 @@ void GamePhase_Start(void) {
     case 1:
         gGame.step++;
         break;
+    /* Online: mark the session and wait for the other players (phase 5). */
     case 2:
         set_session_byte_3243CD();
         func_001B69A0();
@@ -197,8 +217,11 @@ void GamePhase_Start(void) {
     }
 }
 
-/* Phase 1: loads the current room, fades in and goes on to phase 2 (playing).
-   Both games. */
+/* Phase 1, in one frame: loads the current room with the loading flag set, sets the camera, fades in from black and
+   goes on to phase 2 (play). GameTask_RunPhase runs it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GamePhase_EnterRoom(void) {
     gOptions.unk10[2] = 1;
     gGame.unk64 = 1;
@@ -213,9 +236,13 @@ void GamePhase_EnterRoom(void) {
     gOptions.unk10[2] = 0;
 }
 
-/* Clears the model slots and interaction records and, from the room saved for each player (or the current room),
-   sets the room of our player and of the four players.
-   Both games. */
+/* Gets the rooms ready to go back into after a message or as a scenario opens (GamePhase_PlayMessage,
+   GamePhase_ScenarioIntro): clears the room's work and the effects, loads the scenario's resources and, unless
+   D_0023BB98 is set, puts our player and the four player slots in the rooms saved for them (or all in the current
+   room when ours has none saved).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Players_RestoreRooms(void) {
     s32 i;
     u8 id;
@@ -223,6 +250,7 @@ void Players_RestoreRooms(void) {
     Room_ClearWork();
     Effect_ResetPool();
     Scenario_LoadAllResources();
+    /* Room 0 is "none saved". */
     if (D_0023BB98 == 0) {
         id = gWorldState.players[gGame.playerNo].room;
         if (id != 0) {

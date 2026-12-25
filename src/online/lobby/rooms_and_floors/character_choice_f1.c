@@ -44,6 +44,7 @@ typedef struct {
    direction moves on one. Then, as long as the character under the cursor is one that another player in the room
    holds, it keeps stepping the same way (wrapping round the ends). A character can be written two ways (kind), so
    the two are brought to the same form (lookup_id_to_byte) before they are compared.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */

@@ -18,6 +18,7 @@
    It makes the take-a-number lock for the shared block of memory if it does not exist yet, switches the "do not wait
    for answers" mode off, and then tries to make the link again and again until the network program is there, with a
    short pause between tries. Out: always 0.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    match: the volatile count of 65536 between tries is the original's busy wait; without volatile it is removed.
 
@@ -56,6 +57,7 @@ s16 Ave_SifBindRpc(void) {
    is already a multiple of 16 gets 16 more). Out: the network program's
    answer; AVE_ERR_RPC when the call itself failed. If the "do not wait" mode is on, the request is handed to
    Ave_SifCallRpcNb.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
    Versions: Japanese. */
@@ -77,6 +79,7 @@ s16 Ave_SifCallRpc(int cmd, int ssize, int rsize) {
 /* Ave_SifCallRpcNb: asks the network program to do one thing without waiting for the answer; the game looks for it
    later. In: as Ave_SifCallRpc. Out: 0 when the request was sent; AVE_ERR_RPC when the last request has not finished
    yet or the call failed.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00233CD0

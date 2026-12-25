@@ -24,6 +24,7 @@
    lead and trail are second copies of the two parts, kept as extra-large whole numbers (MWCC_LONG); they change no
    result.
    match: the original compiler did part of the sum with 64-bit numbers; those copies make it do so again.
+   Name: from Monster Hunter 2's decomp.
 
    Games: Both games.
    Versions: Japanese. */

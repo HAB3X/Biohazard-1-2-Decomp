@@ -25,6 +25,7 @@ void __initialize_cpp_rts(void *start, void *end, s32 unused0, s32 unused1);
    working memory it wants after those bytes; that memory is filled with zeros. Then the part's own start-up functions
    are run (the jobs its code asks to have done before anything else, listed in the header). FlushCache makes the
    processor forget its remembered copy of that memory, so it runs the new code and not what was there before.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void MWo3_Init(void *image, s32 size) {

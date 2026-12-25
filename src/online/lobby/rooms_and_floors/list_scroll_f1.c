@@ -33,6 +33,7 @@ typedef struct {
    for up and down (lineHeight), 12 for left and right. When offset passes 100 either way, the top row moves by one
    and offset starts again, so a row takes about 17 frames (about 9 with left or right). The list cannot go past its
    first or last row. Out: always 1.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */

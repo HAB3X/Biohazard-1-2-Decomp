@@ -46,6 +46,7 @@ s32 Movie_GetState(void);
      2  the choosing itself (CharSelect_RunChoice)
      3  finished
    Out: 0 while the screen is up; at step 3, -1 when the player backed out and 1 when a character was chosen.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */

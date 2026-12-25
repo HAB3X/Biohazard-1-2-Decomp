@@ -1,6 +1,13 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > character_choice_f2.c */
-/* NETWK.BIN, File 2: the room's character choice. CharChoice_Build fills the list; CharChoice_IsTaken
-   and CharChoice_AllTaken test it against the characters the room's four members already play. */
+/* NETWK.BIN (the online program), File 2: the list of characters a player can choose in a room. CharChoice_Build fills
+   the list; CharChoice_IsTaken and CharChoice_AllTaken check it against the characters the room's four members already
+   play, so two players never pick the same one.
+
+   Each entry of the list has a kind (0 one of the eight main characters, 1 an extra character the save has unlocked), a
+   version (sub: 0 the usual look, 1 to 4 unlocked versions) and a number (id).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
@@ -20,9 +27,12 @@ typedef struct {
     F2ListEntry e[1];               /* 0x1A */
 } F2ListView;
 
-/* 1 when one of the room's four members already plays the character in entry idx: the same kind and number
-   (entry 6 also counts as taken by a member of the other kind whose number is 91).
-   File 2 only. */
+/* Answers 1 when one of the room's four members already plays the character in entry idx, else 0. The same kind and
+   number counts; so does main character 6 (Yoko in the games' order) against extra character 91, which takes her place.
+   The cursor runs it to pass over taken characters.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static s32 CharChoice_IsTaken(NetFrontWork *w, s32 idx) {
     NetMiniData *m;
     s32 k;
@@ -32,10 +42,12 @@ static s32 CharChoice_IsTaken(NetFrontWork *w, s32 idx) {
     kind = &((F2ListView *)w)->e[idx].kind;
     id = &((F2ListView *)w)->e[idx].id;
     for (k = 0; k < 4; k++) {
+        /* Look at each member in turn; an empty place (no name) cannot take a character. */
         m = (NetMiniData *)((NetListedView *)w)->rec[k].info;
         if (((NetListedView *)w)->rec[k].name[0] == 0) {
             continue;
         }
+        /* A main character: taken by a member with the same number, or by extra character 91 when it is number 6. */
         if (*kind == 0) {
             if (m->kind != 0) {
                 if (!(*id == 6 && m->id - 1 == 0x5A)) {
@@ -45,6 +57,8 @@ static s32 CharChoice_IsTaken(NetFrontWork *w, s32 idx) {
                 continue;
             }
         } else if (m->kind == 0) {
+            /* An extra character: taken by main character 6 when it is number 91, or by a member with the same extra
+               number. */
             if (!(m->id == 6 && *id - 1 == 0x5A)) {
                 continue;
             }
@@ -56,13 +70,17 @@ static s32 CharChoice_IsTaken(NetFrontWork *w, s32 idx) {
     return 0;
 }
 
-/* Moves the character cursor one step (left goes back, any other direction goes on), passing over the characters
-   another member plays: File 2's CharChoice_MoveCursor, which asks CharChoice_IsTaken.
-   File 2 only. */
+/* Moves the character cursor one place, left going back and right going on, and passes over every character another
+   member already plays. Runs when the player presses left or right on the room's character list. File 2's form of
+   CharChoice_MoveCursor.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CharChoice_MoveCursorF2(NetFrontWork *w) {
     s32 cur;
     s32 step;
 
+    /* Left (SK_PAD_LEFT, 0x40004) goes back a place; anything else, right included, goes on. */
     if (input_pressed(0x40004) != 0) {
         step = -1;
     } else {
@@ -70,6 +88,7 @@ void CharChoice_MoveCursorF2(NetFrontWork *w) {
         step = 1;
     }
     cur = wrap_index_mod((u8 *)w, w->unk4);
+    /* Keep moving the same way while the place the cursor is on is taken. */
     for (;;) {
         if (!CharChoice_IsTaken(w, cur)) {
             break;
@@ -80,8 +99,11 @@ void CharChoice_MoveCursorF2(NetFrontWork *w) {
     w->unk4 = cur;
 }
 
-/* 1 when every character of the list is taken by one of the room's four members (CharChoice_IsTaken for each).
-   File 2 only. */
+/* Answers 1 when every character in the list is already played by one of the room's four members, else 0. The room then
+   has no character left for the player to choose.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 CharChoice_AllTaken(NetFrontWork *w) {
     s32 k;
     s32 i;
@@ -94,6 +116,7 @@ s32 CharChoice_AllTaken(NetFrontWork *w) {
     do {
         kind = &((F2ListView *)w)->e[i].kind;
         id = &((F2ListView *)w)->e[i].id;
+        /* The same test as CharChoice_IsTaken, for each entry of the list in turn. */
         found = 0;
         for (k = 0; k < 4; k++) {
             m = (NetMiniData *)((NetListedView *)w)->rec[k].info;
@@ -119,6 +142,7 @@ s32 CharChoice_AllTaken(NetFrontWork *w) {
         }
         /* match: the jump to the shared `return 0` after the loop puts that block behind `return 1`, as the
            original has it; `return 0;` here, or break and `return found`, lays it out inline. */
+        /* One free character is enough: answer 0. */
         if (found == 0) {
             goto no;
         }
@@ -135,9 +159,12 @@ typedef struct { u8 unk0[8]; u8 unk8[8]; u32 unk10[4]; } F2Unlocks; /* gSystemSa
 extern IdEntry gNpcIdRecords[];
 extern F2Unlocks gSystemSave;
 
-/* Builds the list of characters the plaza lets a player choose: each main character its mask allows, followed by
-   the versions of it (sub 1 to 4) the save has unlocked, then each unlocked extra character the plaza allows.
-   File 2 only. */
+/* Fills the room's character list: each main character the plaza (the lobby area) allows, each followed by its versions
+   (1 to 4) the save has unlocked, then each unlocked extra character the plaza allows. Runs when the character list
+   opens.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CharChoice_Build(u8 *w) {
     NetListView *v;
     NetListEntry *e;
@@ -149,6 +176,7 @@ void CharChoice_Build(u8 *w) {
     u8 versions;
 
     v = (NetListView *)w;
+    /* Empty the list (0x400 bytes) and look up which main characters this plaza allows (one bit each). */
     memset(v->e, 0, 0x400);
     n = 0;
     mask = PlazaTable_GetCharacterMask((ClassInfo_by39[0] - 1) & 0xFFFF);
@@ -158,6 +186,7 @@ void CharChoice_Build(u8 *w) {
             e->kind = 0;
             e->sub = 0;
             e->id = i;
+            /* The versions of this character the save has unlocked: one bit each, versions 1 to 4. */
             versions = gSystemSave.unk8[i];
             for (j = 0; j < 4; j++) {
                 if (versions & (1 << j)) {
@@ -169,6 +198,7 @@ void CharChoice_Build(u8 *w) {
             }
         }
     }
+    /* Then the extra characters: 128 of them, one bit each, unlocked in the save and allowed by this plaza. */
     bits = PlazaTable_GetNpcMask((ClassInfo_by39[0] - 1) & 0xFFFF);
     for (i = 0; i < 128; i++) {
         if (gSystemSave.unk10[i >> 5] & (1 << (i % 32))) {

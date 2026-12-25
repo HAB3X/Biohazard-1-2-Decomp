@@ -17,6 +17,7 @@ s32 measure_text_width(char *);
    (D_005F1ED0), the gap is filled with "1" (D_005F1EE0) in colour 3, then the colour goes back to 7: the colour tags
    "<C3>" and "<C7>" go round it. In the Japanese text (language 0) the 1 is first widened to a full-width letter.
    In: x and y, the place; msg, the line.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void MsgText_DrawLine(s16 x, s16 y, char *msg) {
@@ -53,6 +54,7 @@ void MsgText_DrawLine(s16 x, s16 y, char *msg) {
    lines, the list of lines (the list ends where there is no line, NULL); y, how far down the first goes. A line with
    no text in it is not drawn but keeps its space. The letters are 20 dots, in the plain grey-white colour
    (0x80808080), each line centred on the 640-dot screen (0x280) at 10 dots a letter.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void MsgText_DrawCentred(char **lines, s32 y) {

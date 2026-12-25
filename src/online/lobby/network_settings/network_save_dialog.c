@@ -24,6 +24,7 @@ typedef struct {
 } SpriteDef;                        /* 0x14 */
 
 /* Answers its argument unchanged (it makes the compiler treat the value as worked out).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 static inline s32 Value(s32 v) {
@@ -31,6 +32,7 @@ static inline s32 Value(s32 v) {
 }
 
 /* Draws count of the dialog's pictures, each moved down by dy and one pixel narrower on the right of its texture.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Sprites_DrawShifted(SpriteDef *def, s32 count, long dy) {
@@ -59,6 +61,7 @@ void Sprites_DrawShifted(SpriteDef *def, s32 count, long dy) {
    and by the card job's answer writes the settings, or asks first (yes/no) whether to overwrite, to format the card or
    to try again; each refusal or failure shows its message and starts over or gives up. Returns 1 when saved, -1 when
    the player gave up, 0 while working.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 s32 NetFile_Create(void) {
@@ -627,6 +630,7 @@ void func_00591C20(void) {
 /* Loads the network settings file from the memory card in slot 1, a step a frame. When its flags are good the game
    takes it as its network settings (CNFile). A card error shows its message first. Answers 1 when done, -1 after an
    error, 0 while working.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 s32 NetFile_Load(void) {
@@ -803,6 +807,7 @@ s32 func_00593730(s32 unused) {
 /* Saves the network settings to the memory card in slot 1, as Monster Hunter's SaveNetFile does: makes the save, writes
    the settings and shows "done". On a card error it shows its message until the card is back (then tries again) or the
    player gives up. Answers 1 when saved, -1 when given up, 0 while working.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 SaveNetFile(void) {
@@ -1003,6 +1008,7 @@ s32 SaveNetFile(void) {
    confirm takes it), checks the card, writes the file and shows that it is done. Each card error opens its own yes/no
    question: no card, not formatted (format it?), no room, an old file to write over, a failed write (try again?). "No"
    goes back to the slot question or gives up. Answers 1 when saved, -1 when given up, 0 while working.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 s32 NetFile_SaveToCard(void) {
@@ -1560,6 +1566,7 @@ s32 NetFile_SaveToCard(void) {
 
 /* Runs the main program's memory card check and save screens for the network settings: 0 while they run, 1 when they
    ended well, -1 when the card reported an error.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 s32 run_card_screen(void) {
@@ -1588,6 +1595,7 @@ s32 run_card_screen(void) {
 }
 
 /* Opens a message box on the save screen with message, and notes step as the step to go on to once it is shut.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x0028A110
@@ -1600,6 +1608,7 @@ void dialog_open_set(s8 step, s8 message) {
 }
 
 /* Shuts the save screen's message box, then goes on to step.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007D2890
@@ -1611,6 +1620,7 @@ void dialog_close_set(s8 step) {
 
 /* Turns a save screen message number into the web browser's error number for it; 0 for the messages that have none (the
    name is Capcom's, from Monster Hunter's symbols).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007D3370

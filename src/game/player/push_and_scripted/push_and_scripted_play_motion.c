@@ -2,7 +2,7 @@
 /* Three steps that play set animations: George's own special action (File 1), a walk to a spot with a wait (File 1),
    and one animation with a sound (both games).
 
-   Frames: 60 a second.
+   Frames: the game runs at 30 a second; the wait counts those frames. Blends count animation frames.
 
    Games: Both games.
    Versions: Japanese. */

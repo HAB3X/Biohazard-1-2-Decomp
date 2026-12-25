@@ -89,7 +89,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Shop_DrawTitle` | Draws five pictures and the shop's title text, centred at the top |
 | `Collection_UnlockEntry` | Unlocks collection entry n (0 to 10): entries 0 to 4 pass a number to the function of their group (func_0054D8C0 or func_0054D8F0), entries 5 to 10 set unlock ... |
 | `Title_RestartAtSub2` | Sends the title screen to sub-state 2 and clears its steps and timers |
-| `Title_DrawPictureB` | Draws two sprites of the picture loaded under key 0xB |
+| `Title_DrawPictureB` | Draws two sprites of the picture loaded under key 0xB. Name: worked out from what it does |
 | `func_0054FAA0` | Runs func_0034E0C0 unless feature 0xE is on |
 | `Title_GetSecondUnlockBit` | Returns bit n of the second unlock byte |
 | `Unlocks_TestBit0` | Returns bit 0 of the first unlock byte |
@@ -113,10 +113,10 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `draw_scrolling_menu_background` | Draws the scrolling menu background (shared by the options, install, shop and records screens): the picture loaded under key 9 at the two scroll offsets, which ... |
-| `draw_scrolling_menu_background_part` | The same as draw_scrolling_menu_background, not on page 5 steps 2 and 3 |
-| `draw_filled_rectangle` | A filled rectangle at depth z (0 is the far plane, negative wraps to the near end), x scaled to the screen's width; as Sprite2D_DrawTexRectAtDepth without a ... |
-| `Sprite_DrawScrollStrip` | Draws a 512-texel-wide strip of the current texture in the sprite's rectangle, starting u texels in: the scrolling menu background's two halves |
+| `draw_scrolling_menu_background` | Draws the scrolling menu background: the picture loaded under key 9, as two strips at their scroll offsets, which each frame's step moves on and wraps at 512 |
+| `draw_scrolling_menu_background_part` | The same as draw_scrolling_menu_background, except on page 5 of the menus at its steps 2 and 3, where it draws nothing |
+| `draw_filled_rectangle` | Draws a rectangle filled with one colour (r->color, at half brightness for the chip) at depth z (0 is the far end; a negative z wraps to the near end), its x ... |
+| `Sprite_DrawScrollStrip` | Draws a strip 512 texels (pixels of the picture) wide from the current picture into the sprite's rectangle, starting u texels in: one of the scrolling menu ... |
 
 ### [scene_f2.c](scene_f2.c)
 

@@ -39,6 +39,7 @@ s32 recv_buf_one[11] = {
    first; the second follows it, recv_buf_one bytes on). In: n, the player, counted from 1; 0 does nothing. The
    fields named by their place (x00, x11 and so on: x and the byte they sit at) are not understood yet; x11 and x21
    are set to 230 (0xE6).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

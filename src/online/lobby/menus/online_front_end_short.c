@@ -1,5 +1,14 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > menus > online_front_end_short.c */
-/* NETWK.BIN: short functions of the online front end. */
+/* NETWK.BIN (the online program): short parts of the online front end (the screens before and around the lobby):
+   loading the lobby's font and keyboard dictionary, File 1's first screen and its lobby frame, the progress bar, and
+   the download list's answer.
+
+   File 1's lobby screens (gLobbyScreen, run by Lobby_RunFrame): 0 the first screen, 1 the front end's screens, 3
+   connecting to the lobby server, 4 leaving to screen 5, 5 the lobby connection, 6 the account page, 7 the account
+   screens, 8 disconnecting, 9 the account page's way out (func_005BC370).
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "capcom/types_4.h"
 #include "netwk_front.h"
 #include "game_setup.h"
@@ -16,9 +25,15 @@
 #endif
 int load_missing_lobby_textures();
 
-/* Loads what the lobby needs: the font, its textures and the dictionary for the soft keyboard (File 2 loads an image
-   in place of the font).
-   File 1 JP/US + File 2 only. */
+/* Loads what the lobby needs: the font, the lobby's pictures and the dictionary the on-screen keyboard uses to turn
+   kana into kanji (none when it cannot be loaded). Runs when the front end starts or starts again.
+   Name: worked out from what it does.
+
+   How the games differ: File 1 loads font file 7; File 2 loads the eighth font into its own memory block. The
+   dictionary's place in the screen memory differs too (File 1 0x47640, File 2 0x32100).
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Lobby_LoadFontAndDictionary(void) {
     s32 loaded;
 
@@ -30,6 +45,7 @@ void Lobby_LoadFontAndDictionary(void) {
     set_active_font_render_flag(1);
     load_missing_lobby_textures(0, 0, 0);
     load_named_assets_pair();
+    /* Load the dictionary; when it loaded, hand it to the keyboard, else tell the keyboard there is none. */
     loaded = load_lobby_dictionary_into_workspace();
     if (loaded != 0) {
         AskRom_SetDictionary(gScreenWorkMem[0] + BY_GAME(0x47640, 0x32100), loaded);
@@ -40,21 +56,26 @@ void Lobby_LoadFontAndDictionary(void) {
 
 void Lobby_GetTimeLimit(s8 *);
 
-/* The front end's first screen: loads the font, then the dictionary for the soft keyboard, and goes on to screen 1
-   with its countdown set.
-   File 1 JP/US only. */
+/* File 1's first front end screen, over two frames: a black background and font file 7, then the keyboard's dictionary.
+   Then it goes on to screen 1 with a 2-minute silence timer (0xE10 frames at 30 a second) and the lobby's idle limit.
+   Lobby_RunFrame runs it every frame on screen 0.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void FrontEnd_FirstScreen(void) {
     s8 *w = gNetFront;
     s32 r;
 
     switch (gLobbyScreenStep[0]) {
     case 0:
+        /* Step 0: black background, load font file 7 and use it. */
         set_background_colour(0);
         load_font_and_start_text_list(7);
         set_active_font_render_flag(1);
         w[0x41B]++;
         break;
     case 1:
+        /* Step 1: load the dictionary, go to screen 1, set the 2-minute timer and the idle limit. */
         r = load_lobby_dictionary_into_workspace();
         if (r != 0) {
             AskRom_SetDictionary(gScreenWorkMem[0] + 0x47640, r);
@@ -74,10 +95,14 @@ void FrontEnd_FirstScreen(void);
 void FrontEnd_LeaveToScreen5(void);
 
 /* NOT USED BY FILE 2: its own is in online/lobby/rooms_and_floors/lobby_frame_f2.c. */
-/* The lobby's frame: takes the pad words, then runs the screen gLobbyScreen names (0 to 9). Only screen 5 passes its
-   result on.
-   File 1 JP/US only. */
+/* File 1's lobby, one frame: reads the controller (and the keyboard) for the online screens, then runs the screen
+   gLobbyScreen names (the list is at the top of this file). Answers what the lobby connection answers on screen 5, else
+   0. Runs every frame while File 1 is online.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 Lobby_RunFrame(void) {
+    /* Copy the controller's pressed, held and repeating buttons for the online screens. */
     populate_lobby_keyboard_snapshot_adapter();
     D_0062E67A[0] = 0;
     gNetPadPressed[0] = gCtrl[0];
@@ -114,8 +139,11 @@ s32 Lobby_RunFrame(void) {
     return 0;
 }
 
-/* Releases the scene and the widgets and goes to screen 5.
-   File 1 JP/US only. */
+/* Frees the 3D models, the overlay jobs and the per-frame jobs, resets the connection's tries and goes to screen 5 (the
+   lobby connection) from its first step. Runs on screen 4 of File 1's lobby.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void FrontEnd_LeaveToScreen5(void) {
     release_models_and_motion_caches();
     clear_overlay_callback_pool();
@@ -126,16 +154,22 @@ void FrontEnd_LeaveToScreen5(void) {
     D_008B90EC[0] = 0;
 }
 
-/* Sets gNetFrontVars.failState while the front end is in screen 5 of its work.
-   File 1 JP/US + File 2 only. */
+/* Marks that a request failed (gNetFrontVars.failState 1) while the front end is on its screen 5; on screen 6 (the
+   lost-connection screen) it does nothing. Runs from the lobby login's steps.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void mark_mode_five_session_notice_state_one(void) {
     if ((gNetFront[0] != 6) && (gNetFront[0] == 5)) {
         gNetFrontVars.failState = 1;
     }
 }
 
-/* Moves the progress bar on by its step, up to 100.
-   File 1 JP/US + File 2 only. */
+/* Moves the progress bar on by its step (100 split over the number of steps), stopping at 100 percent. Does nothing
+   once the bar is past 200 (255 hides it). Runs as each room list answer comes in.
+   Name: worked out from what it does (first given by the PAL server project's labels).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void progress_gauge_advance(void) {
     f32 newValue;
 
@@ -151,14 +185,19 @@ void progress_gauge_advance(void) {
 void *memset(void *, int, int);
 int memcpy();           /* declared this way: the original loads the source before the length */
 
-/* The download list's reply: keeps its rows and the file they describe.
-   File 1 JP/US only. */
+/* Takes the server's answer to the download list: keeps each row (what can be downloaded), then copies the first file's
+   data (up to 0x2100 bytes) into the screen memory and goes to the next step. On a failed answer (-1) it goes on
+   without the list. Nothing happens on the lost-connection screen (6). Runs from File 1's login steps.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void Download_TakeList(NetResult res) {
     u8 count;
     ObDlRow *rows;
     s32 i;
 
     if (gNetFront[0] != 6) {
+        /* The answer arrived: keep the rows and the first file's data. */
         if (res.val == 0) {
             cnLBS_Get_FileDownloadInfo(&count, &rows);
             for (i = 0; i < count; i++) {
@@ -170,6 +209,7 @@ void Download_TakeList(NetResult res) {
             gNetFrontStep3[0] = 0;
             gNetFrontStep2[0]++;
         } else if (res.val == -1) {
+            /* The request failed: go on without the list. */
             gNetFrontStep3[0] = 0;
             gNetFrontStep2[0]++;
         }

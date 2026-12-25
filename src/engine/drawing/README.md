@@ -94,7 +94,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `Dma_BuildLoadImage` | Builds the DMA chain that loads a picture of size bytes from data_ptr into GS memory at block dbp (width dbw, pixel format dpsm), at x, y and w by h pixels: ... |
+| `Dma_BuildLoadImage` | Builds, at buff_ptr, the DMA chain that copies a picture of size bytes from data_ptr into the graphics chip's memory: to block dbp (the memory's row width dbw, ... |
 
 ### [flps2math.c](flps2math.c)
 
@@ -144,9 +144,9 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `Gs_QueueTexFilter` | Queues a write of the TEX1 register for context ctx (0 context 1, else 2): bilinear filtering, or point sampling when the flags hold RF_TEX_NEAREST. Despite ... |
-| `Gs_SendTexRegisters` | Gs_SendTexRegisters: Capcom's PS2 hardware code, send texture register |
-| `Gs_BuildTexRegisters` | Gs_BuildTexRegisters: Capcom's PS2 hardware code, set texture register |
+| `Gs_QueueTexFilter` | Queues a change to how textures are smoothed in context ctx (0 context 1, else 2): blended between pixels (bilinear), or blocky (point sampling) when the flags ... |
+| `Gs_SendTexRegisters` | Makes texture h the one the next things are drawn with: fills the texture packet with its settings (under the current drawing flags, flSystemRenderOperation) ... |
+| `Gs_BuildTexRegisters` | Works out the graphics chip's six texture settings for texture h and writes them into the words given: TEXA (how see-through it is), TEX1 (smoothing and ... |
 
 ### [ingame.c](ingame.c)
 
