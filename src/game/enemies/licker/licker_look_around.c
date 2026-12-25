@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > licker > licker_look_around.c */
-/* Licker (type 0): action 1, the idle step in which it looks around (Licker_LookAroundStep). */
+/* Licker (type 0): action 1, the idle step in which it looks around (Licker_LookAroundStep).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -33,6 +39,7 @@ void Licker_StepRandomHeadTrack(Person *o, s32 mode);
 
 /* Action 1, step 2. Idles for a number of motion cycles, starting a random look around every one to two seconds;
    goes for a target when one comes near, else picks another idle when the cycles are over.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Licker_LookAroundStep(DrawObjFull *o) {

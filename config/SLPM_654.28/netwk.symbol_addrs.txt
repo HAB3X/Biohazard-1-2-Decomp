@@ -5386,7 +5386,7 @@ gOverlayCallbacks = 0x00639AF0;
 gAvatarMotions = 0x0063ADF0;
 // src: BEHAVIOUR flag_server_notice_1 and flag_server_notice_2 set it to 1 or 2: which server notice is waiting (read-names)
 gServerNoticeFlag = 0x0062E776;
-// src: BEHAVIOUR mail_account_screens_decls.h: the account screens' own 0xC-byte state; AccountScreens_Restart clears it, run_account_screens_frame runs on it (read-names)
+// src: BEHAVIOUR account_screens_decls.h: the account screens' own 0xC-byte state; AccountScreens_Restart clears it, run_account_screens_frame runs on it (read-names)
 gAccountScreensState = 0x006A7D60;
 // src: BEHAVIOUR netwk_personal.h: the player's personal data as the server keeps it; the browser edits a copy and BsCsMove05_CapRegist copies it back (read-names)
 gPersonalData = 0x008B59E0;

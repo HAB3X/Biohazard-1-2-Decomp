@@ -60,12 +60,13 @@ void rpccall_end(void)  {
 
 typedef int (*Fn223410)(void);
 
-/* One keyboard's key repeat state, counted up once per vertical blank while a key is held. */
+/* One keyboard's key repeat state, counted up once per TV picture (each "vertical blank", the pause between two
+   pictures) while a key is held. */
 typedef struct {
-    int state;
-    int count;
-    int unk8;
-    int unkC;
+    int state;    /* 0 no key repeating; 1 or 2 while one repeats */
+    int count;    /* TV pictures counted since the key went down */
+    int delay;    /* how many pictures before the first repeat (sceUsbKbSetRepeat); 0 switches repeat off */
+    int interval; /* how many pictures between repeats */
 } KbdRepeat;
 
 typedef struct {
@@ -85,6 +86,8 @@ typedef struct {
 
 extern G223410 USBKB;
 
+/* The answer-copying steps, one per request number (1 GetInfo, 2 Read, 3 GetLocation, 4 SetLEDStatus, 5
+   SetLEDMode); entry 0 is not used. */
 extern void * const dat_0048AB00[6];
 
 /* Finishes the request that was last sent: runs the step that copies that kind of answer to where the game asked for
@@ -96,6 +99,7 @@ int SetResult(void)  {
     int r = 0;
     int m = USBKB.mode;
     if (m >= 1 && m <= 5) r = ((Fn223410*)dat_0048AB00)[m]();
+    /* No request out, and no place for an answer (`result` in libusbkb.c's UsbKbState). */
     USBKB.mode = 0;
     USBKB.f98 = 0;
     return r;
@@ -112,11 +116,14 @@ int vblank_e_handler(void) {
     for (i = 0; i < USBKB.device_count; i++) {
         KbdRepeat *repeat = &USBKB.devices[i].repeat;
 
-        if (repeat->unk8 > 0 && repeat->unkC > 0 && repeat->state != 0 && repeat->state >= 0 && repeat->state < 3) {
+        if (repeat->delay > 0 && repeat->interval > 0 && repeat->state != 0 && repeat->state >= 0 && repeat->state < 3) {
             repeat->count++;
         }
     }
-    __asm__ __volatile__("sync"); /* match: end of an interrupt handler */
+    /* match: end of an interrupt handler. In plain words: this runs as an interruption (a short job the hardware
+       starts at each new picture), so it lets every memory write finish ("sync") and lets interruptions in again
+       ("ei") before it returns. */
+    __asm__ __volatile__("sync");
     __asm__ __volatile__("ei");
     return 0;
 }

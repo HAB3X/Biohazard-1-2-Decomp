@@ -17,8 +17,15 @@ extern void func_006D8848(void *context);
 extern s32 func_006D88A8(void *context, void *buffer, s32 *length, s32 mode);
 extern s32 func_006D9678(void *context, void *operation);
 
-/* Another program's copy of func_006EA180: runs one whole encryption-library operation in a single call and gives the
-   result's length through `length`. Out: 0, or the first step's error.
+/* File 2's copy of File 1's func_006EA180 (the same C): runs one whole encryption-library operation in a single call
+   and gives the result's length through `length`. A "context" is the working record such an operation keeps its state
+   in; when the caller gives none, a temporary one is made in this function's own memory (its "stack") and thrown away
+   after. It belongs to the encryption library (SSL: the code that keeps an internet connection private) that the online
+   disc check (DNAS, Sony's check that the disc is genuine before the game goes online) uses to talk to Sony's servers.
+   Its own name and its helpers' names are still their places in memory: the library's names are not known.
+   In: `supplied`, a working record to use (0 for a temporary one); `options`, settings to apply (0 for none);
+   `operation`, the operation; `buffer`, where the result goes; `length`, its length, given back; `mode`, passed on to
+   the collecting step (what it switches is not known yet). Out: 0, or the first step's error.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BBA190.c func_00BBA190

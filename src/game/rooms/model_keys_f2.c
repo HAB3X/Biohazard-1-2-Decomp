@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > rooms > model_keys_f2.c */
-/* The room model tasks read these curves through pointers in MAIN. */
+/* The room model tasks read these curves through pointers in MAIN.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "room_model_keys.h"
 
 /* Rotation in radians, through 0x24A56C. */

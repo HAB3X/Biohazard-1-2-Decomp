@@ -648,8 +648,10 @@ Char_HasItemOfSort = 0x00589C10; // type:func
 ItemSlot_SetModelShown = 0x0058A110; // type:func
 Item_SendOperation = 0x0058A180; // type:func
 ItemActor_FindNearestToPos = 0x0058A330; // type:func
-f2_func_0058A9A0 = 0x0058A9A0; // type:func
-f2_func_0058AA70 = 0x0058AA70; // type:func
+// src: BEHAVIOUR a placed time bomb (item 0xA1) goes off: sound, flash and light (rp-C14)
+TimeBomb_GoOff = 0x0058A9A0; // type:func
+// src: BEHAVIOUR a placed time bomb's time is up: operation 7 to the others, then TimeBomb_End (rp-C14)
+TimeBomb_TimeUp = 0x0058AA70; // type:func
 // src: BEHAVIOUR appends eligible owned item ids into bank list and regroups by category
 Item_AppendOwnedToBank = 0x0058ACC0; // type:func
 Item_RemoveFromBankList = 0x0058AF30; // type:func
@@ -1318,7 +1320,7 @@ AlphaHunter_IdleWatchForTarget = 0x005EA730; // type:func
 AlphaHunter_BackAwayStep = 0x005EB5D0; // type:func
 // src: BEHAVIOUR plays motion 6 then chooses an action; step 9 of the move table; what the motion is for is unknown
 AlphaHunter_PlayMotion6ThenChoose = 0x005EB6C0; // type:func guess
-// src: BEHAVIOUR step 10 of the move table D_006DAE50
+// src: BEHAVIOUR step 10 of the move table gAlphaHunterMoveSteps
 AlphaHunter_WaitAndWatch = 0x005EB760; // type:func
 // src: BEHAVIOUR step 1 of the hurt table: staggers back or forward and checks for a wall
 AlphaHunter_StaggerFromHit = 0x005EC560; // type:func
@@ -1498,12 +1500,14 @@ Char_LevelGunAndPlayShort = 0x0060DBB0; // type:func guess
 Char_StepTiltTurnF2 = 0x0060DD80; // type:func
 Char_LevelGunAndPlay = 0x0060E180; // type:func guess
 compose_related_actor_pair_node0d_pose_correction_from_timer_candidate = 0x0060F090; // type:func
-Route_ResetPointRecords = 0x00610030; // type:func
+// src: BEHAVIOUR empties the room's 32 route nodes (rp-C9)
+Nav_ResetNodes = 0x00610030; // type:func
 Nav_SetUp = 0x006100B0; // type:func
 Nav_ReadNodes = 0x00610110; // type:func
 // src: BEHAVIOUR empty; called every frame of play (rp-C9)
 Play_DoNothingEachFrame = 0x00610230; // type:func
-count_distinct_signed_neighbor_indices = 0x00610240; // type:func guess
+// src: BEHAVIOUR how many different neighbours a route node has (rp-C9)
+Nav_CountDistinctNeighbours = 0x00610240; // type:func
 Nav_GetCount = 0x006102E0; // type:func
 Nav_GetNodes = 0x006102F0; // type:func
 Nav_GetNextNode = 0x00610300; // type:func
@@ -1515,8 +1519,10 @@ Nav_NearestNodeFiltered = 0x006103A0; // type:func
 Nav_NeighbourToward = 0x00610570; // type:func
 Nav_RandomNeighbour = 0x00610960; // type:func
 Nav_NextPoint = 0x00610B10; // type:func
-resolve_actor_route_goal = 0x00610C30; // type:func guess
-resolve_actor_route_goal_with_trace = 0x00610DE0; // type:func guess
+// src: BEHAVIOUR as Nav_NextPoint, for a character that must have a clear line to where it walks (rp-C9)
+Nav_NextPointInSight = 0x00610C30; // type:func
+// src: BEHAVIOUR as Nav_NextPointInSight, without its unused second argument (rp-C9)
+Nav_NextPointInSightNoArg = 0x00610DE0; // type:func
 Epp_LookUpRespawnPoint = 0x00610F90; // type:func
 // src: BEHAVIOUR signed angle from the heading to a point on the floor plane (targeting_f1.c) (call sites: targeting_f2.c) (review-15)
 Enemy_GetAngleToPoint = 0x00611000; // type:func
@@ -4990,13 +4996,13 @@ Enemy45_SetStepTimers = 0x005E9140; // type:func
 // src: BEHAVIOUR function: Returns how far the alpha hunter must turn to face a target. (C name func_005EB980; called by turn_to_heading_then_play_motion, func_005EBB50; src/file2_only/game/enemies/alpha_hunter/alpha_
 AlphaHunter_GetTurnToTarget = 0x005EB980; // type:func
 // src: BEHAVIOUR step 1 of the attack action: turns to the target, then attack motion 0x13 (blind reading round 4)
-AlphaHunter_AttackStep1 = 0x005EBB50; // type:func
+AlphaHunter_MidRangeAttack = 0x005EBB50; // type:func
 // src: BEHAVIOUR step 2 of the attack action: the 200-range attack, motion 0x14, turning as it swings (blind reading round 4)
-AlphaHunter_AttackStep2F2 = 0x005EBCA0; // type:func
+AlphaHunter_TrackingAttackF2 = 0x005EBCA0; // type:func
 // src: BEHAVIOUR step 3 of the attack action: turns to the target, then attack motion 0x15 (blind reading round 4)
-AlphaHunter_AttackStep3 = 0x005EBDF0; // type:func
+AlphaHunter_AttackUnarmedTarget = 0x005EBDF0; // type:func
 // src: BEHAVIOUR step 5 of the attack action: the close slash, motion 0x1F (blind reading round 4)
-AlphaHunter_AttackStep5 = 0x005EC2E0; // type:func
+AlphaHunter_CloseAttack = 0x005EC2E0; // type:func
 // src: BEHAVIOUR Action 1, step 9. The same code as step 7: the original has it twice.
 Licker_SideStepTurnRepeatStep = 0x005F9600; // type:func
 // src: BEHAVIOUR Action 5, step 1 (File 2): does nothing.
@@ -6030,7 +6036,7 @@ Thanatos_OpenAndCrossDoor = 0x006D3330; // type:func
 D_00709504 = 0x0074DD64;
 D_007092A0 = 0x0074DB00;
 AlphaHunter_Update = 0x005EA0E0; // type:func
-D_006DAE20 = 0x0071CE80;
+gAlphaHunterActions = 0x0071CE80;
 D_006DAE10 = 0x0071CE58;
 D_0023AB1C = 0x00249B04;
 D_0023AB20 = 0x00249B08;

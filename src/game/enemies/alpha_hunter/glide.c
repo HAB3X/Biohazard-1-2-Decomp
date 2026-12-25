@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > alpha hunter > glide.c */
-/* Gliding an Alpha Hunter to a received network transform over 20 steps. */
+/* Gliding an Alpha Hunter to a received network transform over 20 steps.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "alpha_hunter.h"
 #include "alpha_hunter_actions.h"
@@ -12,6 +18,7 @@
 
 /* Glides the actor to its stored position and yaw over 20 frames with motion 1 or 3, then restores its saved action and
    timers.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void AlphaHunter_GlideToSentPose(GlideActor *a) {

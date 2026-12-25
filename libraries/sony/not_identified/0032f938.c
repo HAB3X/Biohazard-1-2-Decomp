@@ -11,13 +11,15 @@
 #include "sdk/sync.h"
 #include "cri/globals_2.h"
 
-/* Says whether the code is running inside a signal handler (interruptions held off) and not in the ordinary flow of
-   the program. Out: 1 inside a handler, 0 otherwise.
+/* Says whether the code is running inside an interruption (a short job the hardware starts in the middle of the
+   program, such as at each new TV picture, while further interruptions are held off) rather than in the ordinary flow
+   of the program. Some steps may only be used outside one. Out: 1 inside an interruption, 0 otherwise.
    Games: Both games.
    Versions: Japanese. */
 // src: GODHAND src/cod/0032f938.c QueryIntrContext
 unsigned int QueryIntrContext(void)  {
     unsigned int status;
+    /* Read the processor's status word. Its lowest bit (1) is "interruptions allowed": off inside one. */
     GH_MFC0_STATUS(status);
     return !(status & 1);
 }

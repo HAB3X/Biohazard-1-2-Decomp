@@ -11,9 +11,13 @@ typedef struct { char pad[0x28]; unsigned short f28; short p; unsigned short f2C
 typedef struct { int a, b, c, d; } M;
 extern int store_libmc2_device_geometry(int, M *);
 
-/* Passes the card's measurements from its header to the lowest layer of the library: page size, pages in an
-   erase-block, and the page count worked out from the block count. In: `x`, the card; `a`, the header. Out: the
-   layer's answer.
+/* Passes the card's measurements from its header (the card's first record, read when it is plugged in) to the part
+   of the library that reads and writes the card's pages (its smallest pieces): the page size (f28), how many pages
+   are wiped at once (f2C, an "erase block"), and the page count, worked out from f30, the card's size in kilobytes:
+   f30 << 10 (times 1,024) is the size in bytes, divided by the page size. The fourth value is always 1; what it
+   stands for is not known yet. Sony's name for it ("reset problem patch") suggests it was added to fix a problem
+   at card start-up; the code only passes these numbers on. In: `x`, the card; `a`, the header. Out: that part's
+   answer.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B7308.c _reset_problem_patch

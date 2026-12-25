@@ -1,7 +1,13 @@
 /* BOTH GAMES | game > enemies > licker > licker_turn_and_hidden_steps.c */
 /* Licker (type 0): the steps of turning away or on the spot, side stepping while turning, walking in, fading out
    when dead and
-   waiting hidden for its enemy set's signal. */
+   waiting hidden for its enemy set's signal.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -38,6 +44,7 @@ void Licker_LeaveRestingPoseStep(Thing *t);
 void Licker_ChooseNextAction(Thing *t);
 
 /* Action 5, step 3. Walks in (motion 6) for five seconds, then tells its enemy set it is out and goes to action 1.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Licker_WalkInStep(Thing *t) {
@@ -63,8 +70,12 @@ void Licker_WalkInStep(Thing *t) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/licker/licker_steps_f2.c. */
-/* Action 1, step 12. Side steps (motion 0xA or 0xB, by act[3]) while turning toward the target, until the wait
+/* Action 1, step 12. Side steps (motion 0xA or 11, by act[3]) while turning toward the target, until the wait
    ends. The code is the same as step 7: the original has it twice.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in licker_steps_f2.c.
+
    Games: File 1 only.
    Versions: Japanese. */
 void Licker_SideStepTurnRepeatStep(Thing *t) {
@@ -95,6 +106,7 @@ void Licker_SideStepTurnRepeatStep(Thing *t) {
 
 /* Action 1, step 10. Turns its back on the target (motion 0xC or 0xD) until it faces away or the wait ends, then
    goes to step 11 (back away).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Licker_TurnAwayStep(Thing *t) {
@@ -126,6 +138,7 @@ void Licker_TurnAwayStep(Thing *t) {
 
 /* Action 1, step 3. Turns on the spot to the side act[3] gives until the timer ends, then idles, unless a target
    comes within 250.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void tick_spin_in_place(Thing *t) {
@@ -162,6 +175,10 @@ void tick_spin_in_place(Thing *t) {
 /* NOT USED BY FILE 2: its own is in game/enemies/licker/licker_steps_f2.c. */
 /* Action 4, step 8. Fades the dead licker out over one second, then marks its enemy set as hidden, tells the others
    and goes to action 5, step 1.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in licker_steps_f2.c.
+
    Games: File 1 only.
    Versions: Japanese. */
 void Licker_FadeOutStep(Thing *t) {
@@ -197,6 +214,10 @@ void Licker_FadeOutStep(Thing *t) {
 /* NOT USED BY FILE 2: its own is in game/enemies/licker/licker_hidden_and_react_f2.c. */
 /* Action 5, step 4. Stays hidden until its enemy set is released, then shows (motion 6) for a number of seconds set
    by the room, tells the others and hides again.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in licker_hidden_and_react_f2.c.
+
    Games: File 1 only.
    Versions: Japanese. */
 void Licker_HiddenSignalStep(Thing *t) {

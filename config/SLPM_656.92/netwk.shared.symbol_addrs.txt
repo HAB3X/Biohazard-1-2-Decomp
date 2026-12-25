@@ -4241,7 +4241,7 @@ f2_D_00696863 = 0x00696863;
 f2_D_00696864 = 0x00696864;
 f2_D_00696873 = 0x00696873;
 f2_D_00696874 = 0x00696874;
-// src: BEHAVIOUR mail_account_screens_decls.h: the account screens' own 0xC-byte state; AccountScreens_Restart clears it, run_account_screens_frame runs on it (read-names)
+// src: BEHAVIOUR account_screens_decls.h: the account screens' own 0xC-byte state; AccountScreens_Restart clears it, run_account_screens_frame runs on it (read-names)
 gAccountScreensState = 0x00696DF0;
 kouho_work = 0x00696E00;
 gKbdCandText = 0x00696E01;

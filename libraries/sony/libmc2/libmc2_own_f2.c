@@ -2091,7 +2091,7 @@ s32 func_00188568();
    was used, or -1.
    Games: File 2 only.
    Versions: Japanese. */
-s32 func_001885A0(const Mc2SocketParam *in, void *work) {
+s32 func_001885A0(const sceMc2SocketParam *in, void *work) {
     DbcSocketParam s;
     s32 i;
     s32 h;

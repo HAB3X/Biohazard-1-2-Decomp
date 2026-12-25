@@ -9,15 +9,17 @@
 
 #include "http/bignum.h"
 
-/* likely: bn_zexpand (high; same instructions as nethttp's bn_zexpand; name held: already a symbol of the game) */
+/* Most likely OpenSSL's bn_zexpand: nethttp's bn_zexpand is the same instructions. It keeps its place-in-memory name
+   because the game already has a function of that name. func_006D4F60 is bn_expand2 (grows the number's memory). */
 /* Makes a big number (one held as a list of 32-bit pieces, for encryption sums) at least a wanted number of pieces
-   long, filling the new top pieces with zeros and growing its memory first if needed. In: `number`; `words`, the
-   length wanted.
+   long, filling the new top pieces with zeros and growing its memory first if needed. The online disc check's
+   encryption uses it. In: `number`; `words`, the length wanted.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4398.c func_00BA4398
 void func_006D4D30(BIGNUM *number, int words) {
     int i;
+    /* `top`: how many pieces are in use; `max`: how many fit in its memory; `d`: the pieces. */
     if (number->top < words) {
         if (number->max < words) {
             func_006D4F60(number, words);

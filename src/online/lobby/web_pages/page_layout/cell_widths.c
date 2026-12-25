@@ -1,9 +1,17 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > page layout > cell_widths.c */
-/* NETWK.BIN: the widths of a table's columns: measuring what is in the cells and sharing out the room.
+/* NETWK.BIN: the widths of a web page table's columns. The lobby shows some screens as web pages (HTML: text with tags
+   such as <TABLE>, <TR> for a row and <TD> for a cell). Before it draws a table, the page reader measures what is in
+   each cell (its narrowest width, where text breaks at every space, and its widest, with no breaks), works out where
+   each column's edge goes, and shares any room left over between the columns. Widths and places are in screen dots. A
+   column edge with HTML_SIZE_WIDTH set comes from a WIDTH the page gave, and does not move; one with HTML_SIZE_SPANNED
+   is inside a cell that spans several columns (COLSPAN).
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/layout_cells.c.
 
-   Some names are still listed by address or under another name; a #define gives each the name used here. */
+   Some names are still listed by address or under another name; a #define gives each the name used here.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 
 #include "capcom/common_9.h"
 #include "capcom/html.h"
@@ -17,9 +25,10 @@ void Layout_SpreadColumns(HtmlCell *table, HtmlCol *minCols, HtmlCol *maxCols, s
 /* match: built at optimization level 4; without the pragma this function compiles differently. */
 #pragma push
 #pragma optimization_level 4
-/* The cell of the row above in the same column that spans down into this
- * row (ROWSPAN >= 2), or NULL.
- * File 1 JP/US + File 2 only. */
+/* Answers the cell of the row above, in the same column, when it spans down into this row (ROWSPAN 2 or more), else
+   NULL. The page reader uses it while it lays out a table's rows. Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0074D9C0
 // src: MH1 0x00606000
 HtmlCell *Layout_CellAbove(HtmlCell *cell) {
@@ -43,9 +52,12 @@ HtmlCell *Layout_CellAbove(HtmlCell *cell) {
     return NULL;
 }
 
-/* Merges a row's column edges into the table's (both n long): a fixed
- * (WIDTH) edge wins, and the columns after a moved edge move with it.
- * File 1 JP/US + File 2 only. */
+/* Merges one row's column edges (row) into the table's (acc), both n long, so every edge ends up where the widest row
+   needs it. A fixed edge (from a WIDTH) wins: when the two disagree, the columns after the moved edge move with it.
+   Layout_MeasureColumns calls it for each row, once for the narrowest widths and once for the widest. Name: from
+   Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0074EDD0
 void Layout_MergeColumns(HtmlCol *acc, HtmlCol *row, s32 n) {
     s32 i;
@@ -53,6 +65,8 @@ void Layout_MergeColumns(HtmlCol *acc, HtmlCol *row, s32 n) {
     u16 shift;
 
     for (i = 0; i < n; i++) {
+        /* The table's edge is fixed. If the row's is fixed too, the one further left moves right to the other, and
+           everything after it with it. */
         if (acc[i].flags & HTML_SIZE_WIDTH) {
             if (row[i].flags & HTML_SIZE_WIDTH) {
                 if (acc[i].x < row[i].x) {
@@ -67,6 +81,8 @@ void Layout_MergeColumns(HtmlCol *acc, HtmlCol *row, s32 n) {
                     }
                 }
             } else {
+                /* The table's edge is fixed, the row's is not: move the row's edge to it, back (stopping at the row's
+                   next fixed edge) or on (with everything after it). */
                 if (acc[i].x < row[i].x) {
                     shift = row[i].x - acc[i].x;
                     for (j = i; j < n; j++) {
@@ -83,6 +99,8 @@ void Layout_MergeColumns(HtmlCol *acc, HtmlCol *row, s32 n) {
                 }
             }
         } else {
+            /* The row's edge is fixed, the table's is not: move the table's edge to it, push the edges after it along
+               (up to the next fixed one, which then moves everything after it), and take the row's flags. */
             if (row[i].flags & HTML_SIZE_WIDTH) {
                 if (acc[i].x < row[i].x) {
                     acc[i].x += (u16)(row[i].x - acc[i].x);
@@ -111,6 +129,7 @@ void Layout_MergeColumns(HtmlCol *acc, HtmlCol *row, s32 n) {
                     acc[i].flags = row[i].flags;
                 }
             } else {
+                /* Neither is fixed: the one further left moves right to the other, with everything after it. */
                 if (acc[i].x < row[i].x) {
                     shift = row[i].x - acc[i].x;
                     for (j = i; j < n; j++) {
@@ -127,9 +146,13 @@ void Layout_MergeColumns(HtmlCol *acc, HtmlCol *row, s32 n) {
     }
 }
 
-/* From a table's first row, on the pass given by measure: works out the column widths from what is in the cells, sets
-   each cell's place and width, and returns the columns' total width; else returns 0.
-   File 1 JP/US + File 2 only. */
+/* Works out a table's column widths, from its first row (row) on the pass given by measure: measures every row's cells,
+   merges them into the narrowest and widest edge lists, shares the table's room between the columns, then gives each
+   cell its place and width. Answers the columns' total width in dots, or 0 when this is not the right pass, row is not
+   the first row, or the table has more than HTML_COLS columns. Runs as the page reader lays out a page with a table.
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 u16 Layout_MeasureColumns(HtmlCell *row, s32 measure) {
     HtmlCol minCols[HTML_COLS];
     HtmlCol maxCols[HTML_COLS];
@@ -156,6 +179,8 @@ u16 Layout_MeasureColumns(HtmlCell *row, s32 measure) {
     }
     memset(minCols, 0, sizeof(minCols));
     memset(maxCols, 0, sizeof(maxCols));
+    /* Every row: the edges its cells need at their narrowest (rowMin) and widest (rowMax). Each cell adds its gap
+       (spacing plus padding on both sides). */
     curRow = row;
     n = 0;
     do {
@@ -166,6 +191,7 @@ u16 Layout_MeasureColumns(HtmlCell *row, s32 measure) {
         cell = curRow->first;
         if (cell != NULL) {
             do {
+                /* A cell spanning several columns: share its width out evenly, marking the inner edges as spanned. */
                 if (cell->colSpan > 1) {
                     wmin = wmax = 0;
                     spanMin = cell->minW;
@@ -204,6 +230,7 @@ u16 Layout_MeasureColumns(HtmlCell *row, s32 measure) {
                     rowMax[i].x = xmax;
                     rowMax[i].flags = cell->sizeFlags;
                 } else {
+                    /* A one-column cell: its narrowest and widest edges (a fixed width uses its narrowest for both). */
                     wmin = cell->minW + (row->spacing + row->padding * 2);
                     wmax = cell->maxW + (row->spacing + row->padding * 2);
                     if (wmin > wmax || (cell->sizeFlags & HTML_SIZE_WIDTH)) {
@@ -222,6 +249,7 @@ u16 Layout_MeasureColumns(HtmlCell *row, s32 measure) {
                 cell = cell->next;
             } while (cell != NULL);
         }
+        /* Keep the most columns any row has, and merge this row into the table's edges. */
         if (n < i) {
             n = i;
         }
@@ -229,7 +257,10 @@ u16 Layout_MeasureColumns(HtmlCell *row, s32 measure) {
         Layout_MergeColumns(maxCols, rowMax, n);
         curRow = curRow->next;
     } while (curRow != NULL);
+    /* Share the table's spare room between the columns. */
     Layout_SpreadColumns(row->parent, minCols, maxCols, n);
+    /* Every row again: give each cell its place and width from the final edges (a spanning cell takes all its
+       columns). */
     curRow = row;
     do {
         i = 0;
@@ -262,9 +293,13 @@ u16 Layout_MeasureColumns(HtmlCell *row, s32 measure) {
     return minCols[n - 1].x;
 }
 
-/* Places a form field w wide in the current table cell: while the page is measured, adds the field's box to the cell's
-   widest and narrowest widths; after that, lays the field out.
-   File 1 JP/US + File 2 only. */
+/* Places a form field (a text box, button, tick box or picture button) w wide in the current table cell. While the page
+   is measured it adds the field's box to the cell's widest and narrowest widths; on the later passes it lays the field
+   out (Layout_Input). Text and password boxes are w letters of 8 dots plus 8 (at least 8 letters); submit and reset
+   buttons the same (at least 2); radio buttons and tick boxes 20 dots; a picture button w dots. Name: from Monster
+   Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Layout_CellInput(u16 w) {
     u16 base = 0;
     u16 x;
@@ -287,6 +322,7 @@ void Layout_CellInput(u16 w) {
         Layout_Input(x, base + gHtml->cellPen.runY, &gHtml->cellPen.runX, &gHtml->cellPen.x, w);
         return;
     }
+    /* Measuring: the field's width in dots, by its kind. */
     ind = cell->indent;
     switch (gHtml->input.type) {
     case HTML_INPUT_TEXT:
@@ -311,6 +347,8 @@ void Layout_CellInput(u16 w) {
         boxW = w;
         break;
     }
+    /* Add it to the line, and grow the cell's widest and narrowest widths to hold it (with NOWRAP, the cell never
+       breaks the line, so its narrowest is its widest). */
     gHtml->cellPenX += boxW;
     gHtml->cellPen.lineUsed = 1;
     if (cell->maxW < ind + gHtml->cellPenX) {
@@ -325,8 +363,12 @@ void Layout_CellInput(u16 w) {
     }
 }
 
-/* MH2's Layout_SpreadColumns: gives a table's spare width to its columns by their widest and narrowest content.
-   File 1 JP/US + File 2 only. */
+/* Gives a table's spare room to its columns. The table is as wide as its WIDTH, else as its widest content. Each column
+   gets a share of the room past the narrowest widths, by how wide it would like to be, up to that wide; what is left
+   after that goes round again, and last to every column that may grow. minCols then holds the final edges. Name: from
+   Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Layout_SpreadColumns(HtmlCell *table, HtmlCol *minCols, HtmlCol *maxCols, s32 n) {
     u16 widest;
     u16 least;
@@ -342,6 +384,7 @@ void Layout_SpreadColumns(HtmlCell *table, HtmlCol *minCols, HtmlCol *maxCols, s
     u16 prevMin;
     s32 i;
 
+    /* The room inside the table's border and spacing. With no room past the narrowest widths, stop. */
     total = 0;
     if (!(table->sizeFlags & HTML_SIZE_WIDTH)) {
         table->w = maxCols[n - 1].x + (table->border + table->spacing) * 2;
@@ -356,6 +399,7 @@ void Layout_SpreadColumns(HtmlCell *table, HtmlCol *minCols, HtmlCol *maxCols, s
     }
     share = room - least;
     room = share;
+    /* Each column's narrowest and widest width (from the edge lists). */
     prevMin = prevMax = 0;
     for (i = 0; i < n; i++) {
         if (prevMin < minCols[i].x) {
@@ -379,6 +423,7 @@ void Layout_SpreadColumns(HtmlCell *table, HtmlCol *minCols, HtmlCol *maxCols, s
     if (total == 0) {
         total = n;
     }
+    /* The first share: by each column's widest width (total adds up the widest widths), never past it. */
     cnt = 0;
     used = given = 0;
     for (i = 0; i < n; i++) {
@@ -397,6 +442,7 @@ void Layout_SpreadColumns(HtmlCell *table, HtmlCol *minCols, HtmlCol *maxCols, s
             }
         }
     }
+    /* Room left over: share it again between the columns that are still short. */
     while (used != 0 && cnt != 0) {
         total = given;
         room = used;
@@ -421,6 +467,7 @@ void Layout_SpreadColumns(HtmlCell *table, HtmlCol *minCols, HtmlCol *maxCols, s
             }
         }
     }
+    /* Still room left: give it to every column that may grow (no HTML_SIZE_NO_GROW), by width. */
     if (used != 0) {
         total = 0;
         for (i = 0; i < n; i++) {
@@ -437,6 +484,7 @@ void Layout_SpreadColumns(HtmlCell *table, HtmlCol *minCols, HtmlCol *maxCols, s
             }
         }
     }
+    /* Turn the widths back into edges. */
     for (i = 0, total = 0; i < n; i++) {
         total += minW[i];
         minCols[i].x = total;

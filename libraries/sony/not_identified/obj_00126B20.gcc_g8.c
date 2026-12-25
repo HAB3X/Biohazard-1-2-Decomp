@@ -11,8 +11,11 @@ extern int errno[];
 
 int fstat(int fd, struct stat *st);
 
-/* Gets a file's details for the C library and stores the system's error number if it failed. The body is newlib's
-   _fstat_r. In: `reent`, the library's state; `fd`, the file; `st`, where to put the details. Out: 0, or -1.
+/* Gets a file's details (its size and kind) for the standard functions (the C library; newlib is the free C library the
+   game uses) and stores the error number if it failed. The standard functions ask before they read a file. The body is
+   newlib's _fstat_r ("reentrant": safe for several jobs at once, as each keeps its own error number). In: `reent`, the
+   asking job's own record, whose first word takes the error number; `fd`, the file; `st`, where to put the details.
+   Out: 0, or -1.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_00126B20.gcc_g8.c Newlib_FstatR

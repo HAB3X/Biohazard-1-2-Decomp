@@ -2052,8 +2052,8 @@ Item_CanDeployType3201 = 0x00582340; // type:func
 admit_use_flag40 = 0x00582390; // type:func
 // src: COMMUNITY unverified community label (probable)
 ItemSlot_MergePair = 0x00582870; // type:func
-// src: COMMUNITY unverified community label (probable)
-ItemSlot_ReplaceAndSplitCount = 0x005829B0; // type:func
+// src: BEHAVIOUR combination kinds 7 and 8 load other rounds into a grenade launcher (rp-C14)
+Combine_ChangeLauncherRounds = 0x005829B0; // type:func
 // src: BEHAVIOUR combination kinds 11 and 12: the two items swap counts (rp-C11)
 Combine_SwapCounts = 0x00582B30; // type:func
 // src: BEHAVIOUR combination kinds 13 and 14: as much of the second's count as fits goes into the first (rp-C11)
@@ -2062,8 +2062,8 @@ Combine_FillFirst = 0x00582BA0; // type:func
 Combine_UseMedicalSet = 0x00582C60; // type:func
 // src: BEHAVIOUR a recipe that also spends one charge of the vinyl tape (item 0x199) the owner carries (blind reading round 2)
 ItemCombine_UseVinylTape = 0x00582CB0; // type:func
-// src: COMMUNITY unverified community label (confirmed/static)
-consume_type19a_quantity = 0x00582E30; // type:func guess
+// src: BEHAVIOUR combination kinds 18 and 19 spend the junk parts to change an item (rp-C14)
+Combine_UseJunkParts = 0x00582E30; // type:func
 // src: COMMUNITY unverified community label (probable)
 ItemSlot_ChangeWithFollowUp = 0x00582EB0; // type:func
 // src: COMMUNITY unverified community label (probable)
@@ -2083,16 +2083,16 @@ ItemSlot_LetGoOfModel = 0x00583630; // type:func
 // src: BEHAVIOUR handgun, handgun SG, shotgun become their broken copies (rp-C11)
 ItemSlot_BreakGun = 0x00583720; // type:func
 // src: COMMUNITY unverified community label (probable)
-// src: COMMUNITY unverified community label (probable)
-Item_ClassifyBank199Recipe = 0x00583AD0; // type:func
+// src: BEHAVIOUR finds David's vinyl tape combinations (item 0x199) (rp-C14)
+Item_FindTapeCombine = 0x00583AD0; // type:func
 // src: BEHAVIOUR the item another item combines with by a given kind (rp-C11)
 Item_FindComboByKind = 0x00583C90; // type:func
 // src: BEHAVIOUR uses one of an item the actor holds (blind reading round 2)
 Char_UseItemById = 0x00583F10; // type:func
 // src: COMMUNITY unverified community label (probable)
 send_item_operation_if_held = 0x00584090; // type:func
-// src: COMMUNITY unverified community label (probable)
-consume_item_by_type_flags = 0x00584150; // type:func
+// src: BEHAVIOUR uses an item once by its kind flags (0x40000, 0x80000) (rp-C14)
+ItemSlot_UseOnceByKind = 0x00584150; // type:func
 // src: BEHAVIOUR takes the first copy of the item out of the actor's items (blind reading round 2)
 Char_ConsumeItemById = 0x005842A0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -2119,8 +2119,8 @@ ItemSlot_SetModelShown = 0x00585300; // type:func
 Item_SendOperation = 0x00585370; // type:func
 // src: COMMUNITY unverified community label (probable)
 Item_SendOperationWithPosition = 0x005853F0; // type:func
-// src: BEHAVIOUR online: does an item operation another machine reported (rp-C11)
-Item_DoRemoteOperation = 0x00585490; // type:func
+// src: BEHAVIOUR carries out an item operation another player's machine reported; File 2's name for its twin (rp-C14)
+Item_RunRemoteOperation = 0x00585490; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 count_active_type3200_instances = 0x005855A0; // type:func guess
 // src: COMMUNITY unverified community label (probable)
@@ -3406,7 +3406,7 @@ Target_UpdateSavedOffsetC = 0x005DE350; // type:func
 Char_StartStep8 = 0x005DE410; // type:func guess
 // src: BEHAVIOUR the alpha hunter's update for a frame (slot 22 of the enemy update table)
 AlphaHunter_Update = 0x005DE430; // type:func
-// src: BEHAVIOUR index 1 of the action table: updates its interest in players, runs the steps of D_006DAE50 (the community label was dispatch_actor_60f710_primary_one_cached_target_and_thirteen_states_candidate)
+// src: BEHAVIOUR index 1 of the action table: updates its interest in players, runs the steps of gAlphaHunterMoveSteps (the community label was dispatch_actor_60f710_primary_one_cached_target_and_thirteen_states_candidate)
 AlphaHunter_RunMoveAction = 0x005DE950; // type:func
 // src: BEHAVIOUR step 0 of the move table: sets a wait and starts an idle motion (the community label was initialize_actor_60f710_idle_motion)
 AlphaHunter_Idle = 0x005DE9B0; // type:func
@@ -3423,7 +3423,7 @@ AlphaHunter_RunAfterTarget = 0x005DF240; // type:func
 AlphaHunter_BackAwayStep = 0x005DF860; // type:func
 // src: BEHAVIOUR plays motion 6 then chooses an action; step 9 of the move table; what the motion is for is unknown
 AlphaHunter_PlayMotion6ThenChoose = 0x005DF950; // type:func guess
-// src: BEHAVIOUR step 10 of the move table D_006DAE50 (the community label was tick_actor_60f710_secondary_ten_motion18)
+// src: BEHAVIOUR step 10 of the move table gAlphaHunterMoveSteps (the community label was tick_actor_60f710_secondary_ten_motion18)
 AlphaHunter_WaitAndWatch = 0x005DF9F0; // type:func
 // src: COMMUNITY unverified community label (high)
 // src: BEHAVIOUR stands, then turns half round with motion 0x1C, repeatedly; step 12 of the move action table (the community label was tick_actor_60f710_secondary_twelve_repeated_half_turn_animation_candidate)
@@ -3431,10 +3431,10 @@ AlphaHunter_TurnInPlaceStep = 0x005DFC10; // type:func
 // src: BEHAVIOUR action 2 of the action table: AlphaHunter_TryStartAttack enters it for every slash and the pounce (blind reading round 4)
 AlphaHunter_RunAttackAction = 0x005DFD20; // type:func
 // src: BEHAVIOUR step 2 of the attack action: the 200-range attack, motion 0x14, turning as it swings (blind reading round 4)
-AlphaHunter_AttackStep2 = 0x005E0050; // type:func
+AlphaHunter_TrackingAttack = 0x005E0050; // type:func
 // src: COMMUNITY unverified community label (high)
 // src: COMMUNITY unverified community label (high)
-// src: BEHAVIOUR index 3 of the action table runs the hurt steps of jtbl_006DAEB0 (the community label was dispatch_actor_60f710_primary_three_and_tick_merged_recoil_variant_candidate)
+// src: BEHAVIOUR index 3 of the action table runs the hurt steps of gAlphaHunterHurtSteps (the community label was dispatch_actor_60f710_primary_three_and_tick_merged_recoil_variant_candidate)
 AlphaHunter_RunHurtAction = 0x005E0770; // type:func
 // src: BEHAVIOUR step 1 of the hurt table: staggers back or forward and checks for a wall (the community label was tick_recoil)
 AlphaHunter_StaggerFromHit = 0x005E08A0; // type:func
@@ -3453,7 +3453,7 @@ AlphaHunter_HopFromHitThenKnockDown = 0x005E10E0; // type:func
 AlphaHunter_RecoilThenRecoverOrDie = 0x005E1370; // type:func
 // src: BEHAVIOUR step 9 of the hurt table goes straight to the chase (the community label was tail_actor_60f710_primary_three_secondary_nine_to_secondary_three_transition)
 AlphaHunter_ResumeChase = 0x005E1440; // type:func
-// src: BEHAVIOUR index 4 of the action table runs the down steps of jtbl_006DAEE0 (the community label was dispatch_actor_60f710_primary_four_and_tick_merged_direction_two_restore_candidate)
+// src: BEHAVIOUR index 4 of the action table runs the down steps of gAlphaHunterDownSteps (the community label was dispatch_actor_60f710_primary_four_and_tick_merged_direction_two_restore_candidate)
 AlphaHunter_RunDownAction = 0x005E1450; // type:func
 // src: BEHAVIOUR step 1 of the down table: revives with posture 2 (the community label was tick_actor_60f710_primary_four_direction)
 AlphaHunter_GetUpPosture2 = 0x005E15A0; // type:func
@@ -3462,7 +3462,7 @@ AlphaHunter_LieDownPosture1 = 0x005E1670; // type:func
 // src: BEHAVIOUR step 3 of the down table: revives with posture 1 (the community label was tick_actor_60f710_primary_four_motion)
 AlphaHunter_GetUpPosture1 = 0x005E17A0; // type:func
 // src: COMMUNITY unverified community label (high)
-// src: BEHAVIOUR index 5 of the action table runs the hidden steps of jtbl_006DAF00 (the community label was dispatch_actor_60f710_primary_five_and_hide_merged_inactive_states_candidate)
+// src: BEHAVIOUR index 5 of the action table runs the hidden steps of gAlphaHunterHiddenSteps (the community label was dispatch_actor_60f710_primary_five_and_hide_merged_inactive_states_candidate)
 AlphaHunter_RunHiddenAction = 0x005E1AA0; // type:func
 // src: COMMUNITY unverified community label (high)
 // src: COMMUNITY unverified community label (high)
@@ -3877,14 +3877,14 @@ count_other_actors_in_motion_8 = 0x00601980; // type:func
 Typewriter_Update = 0x00601D10; // type:func
 // src: COMMUNITY unverified community label (high)
 start_motion_0x64_then_advance = 0x00601ED0; // type:func
-// src: COMMUNITY unverified community label (high)
-Route_ResetPointRecords = 0x00601F60; // type:func
-// src: COMMUNITY unverified community label (high)
-count_distinct_signed_neighbor_indices = 0x00602170; // type:func guess
-// src: COMMUNITY unverified community label (high)
-resolve_actor_route_goal = 0x00602B40; // type:func guess
-// src: COMMUNITY unverified community label (high)
-resolve_actor_route_goal_with_trace = 0x00602CF0; // type:func guess
+// src: BEHAVIOUR empties the room's 32 route nodes (rp-C9)
+Nav_ResetNodes = 0x00601F60; // type:func
+// src: BEHAVIOUR how many different neighbours a route node has (rp-C9)
+Nav_CountDistinctNeighbours = 0x00602170; // type:func
+// src: BEHAVIOUR as Nav_NextPoint, for a character that must have a clear line to where it walks (rp-C9)
+Nav_NextPointInSight = 0x00602B40; // type:func
+// src: BEHAVIOUR as Nav_NextPointInSight, without its unused second argument (rp-C9)
+Nav_NextPointInSightNoArg = 0x00602CF0; // type:func
 // src: COMMUNITY unverified community label (high)
 Epp_LookUpRespawnPoint = 0x00602EA0; // type:func
 // src: BEHAVIOUR signed angle from the heading to a point on the floor plane (targeting_f1.c) (call sites: targeting_f2.c) (review-15)
@@ -6822,8 +6822,8 @@ Licker_Flinch = 0x005EE410; // type:func
 Licker_FallDownStep = 0x005EEC80; // type:func
 // src: BEHAVIOUR function: The licker waits in place until it may start, then begins idling. (C name func_005EF5A0; table 6DBC80[0]; src/both_games/game/enemies/licker/licker_2.c:143)
 Licker_WaitToComeOutStep = 0x005EF5A0; // type:func
-// src: BEHAVIOUR step 0 of the attack action (jtbl_006DAE90): the close slash at a target on a quarter health, motion 0x12 (blind reading round 4)
-AlphaHunter_AttackStep0 = 0x005DFD40; // type:func
+// src: BEHAVIOUR step 0 of the attack action (gAlphaHunterAttackSteps): the close slash at a target on a quarter health, motion 0x12 (blind reading round 4)
+AlphaHunter_AttackWeakTarget = 0x005DFD40; // type:func
 // src: BEHAVIOUR (action 7 step 0: enters a room through its door slot and starts idle or roam)
 AlphaHunter_StepDoor = 0x005E2340; // type:func
 // src: BEHAVIOUR function: The gamma hunter plays one of two flinching motions and then picks what to do. (C name func_0057C040; table 6D62A0[0]; src/both_games/game/enemies/gamma_hunter/gamma_hunter.c:132)
@@ -7388,11 +7388,11 @@ AlphaHunter_ApproachTarget = 0x005DF030; // type:func
 // src: BEHAVIOUR step 6 of the move table: a hop forward
 AlphaHunter_HopForward = 0x005DF2E0; // type:func
 // src: BEHAVIOUR step 1 of the attack action: turns to the target, then attack motion 0x13 (blind reading round 4)
-AlphaHunter_AttackStep1 = 0x005DFED0; // type:func
+AlphaHunter_MidRangeAttack = 0x005DFED0; // type:func
 // src: BEHAVIOUR step 3 of the attack action: turns to the target, then attack motion 0x15 (blind reading round 4)
-AlphaHunter_AttackStep3 = 0x005E0110; // type:func
+AlphaHunter_AttackUnarmedTarget = 0x005E0110; // type:func
 // src: BEHAVIOUR step 5 of the attack action: the close slash, motion 0x1F (blind reading round 4)
-AlphaHunter_AttackStep5 = 0x005E05E0; // type:func
+AlphaHunter_CloseAttack = 0x005E05E0; // type:func
 // src: BEHAVIOUR step 2 of the hurt table: plays motion 0xC or 0xD, then goes down
 AlphaHunter_RecoverFromHit = 0x005E09C0; // type:func
 // src: BEHAVIOUR step 4 of the down table: fades out and returns elsewhere
@@ -9722,3 +9722,18 @@ gDogBounceOffset = 0x006DA978; // guess
 gDogDropInReach = 0x006DA9A0; // guess
 gDogBiteOffset = 0x006DA988; // guess
 gDogSlopeProbe = 0x006DA9B0; // guess
+gLickerActions = 0x006DBBA0; // guess
+gLickerMoveSteps = 0x006DBBC0; // guess
+gLickerAttackSteps = 0x006DBC20; // guess
+gLickerHurtSteps = 0x006DBC30; // guess
+gLickerDownSteps = 0x006DBC50; // guess
+gLickerHiddenSteps = 0x006DBC80; // guess
+gAlphaHunterActions = 0x006DAE20; // guess
+gAlphaHunterMoveSteps = 0x006DAE50; // guess
+gAlphaHunterAttackSteps = 0x006DAE90; // guess
+gAlphaHunterHurtSteps = 0x006DAEB0; // guess
+gAlphaHunterDownSteps = 0x006DAEE0; // guess
+gAlphaHunterHiddenSteps = 0x006DAF00; // guess
+gAlphaHunterEntranceSteps = 0x006DAF30; // guess
+// src: BEHAVIOUR empty in File 1; the player door step calls it where File 2 starts a door slot program (rp-C9)
+Door_EmptySlotStartHook = 0x00683D40; // type:func

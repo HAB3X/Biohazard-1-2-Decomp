@@ -1,4 +1,4 @@
-/* FILE 1 JP/US ONLY | online > lobby > accounts and records > mail_account_screens_f1.c */
+/* FILE 1 JP/US ONLY | online > lobby > accounts and records > account_list_marker_f1.c */
 /* The marker beside the chosen entry of the lobby's account lists. Part of NETWK.BIN, the program the disc loads for
    the online lobby.
    Games: File 1 JP/US only.

@@ -156,7 +156,7 @@ f32 find_floor_with_local_scratch(const f32 *p, u8 *sub, s32 want);
 s32 Coll_SweepSphereContacts(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *q,
         u32 mask, u32 mask2, s32 thing);
 void func_005E8600(void);
-void Route_ResetPointRecords(void);   /* (game/rooms/rooms.c) clears the nodes */
+void Nav_ResetNodes(void);   /* (game/rooms/rooms.c) clears the nodes */
 void Player_ForceDead(s32 a);
 void Players_Update(void);
 void Players_AfterUpdate(void);

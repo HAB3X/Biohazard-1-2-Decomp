@@ -91,7 +91,7 @@ void Game_ClearAllSubsystems(void) {
     Job_RunAndCleanAll();
     Job_ClearLargeRecords();
     Lights_Init();
-    Route_ResetPointRecords();
+    Nav_ResetNodes();
     RoomSound_ClearData();
     clear_room_grid_and_counters();
     Crowd_ClearFigures();
@@ -396,7 +396,7 @@ void Room_ClearForLeaving(void) {
     Task_ResetPool();
     Job_RunAndCleanAll();
     Job_ClearLargeRecords();
-    Route_ResetPointRecords();
+    Nav_ResetNodes();
     RoomSound_ClearData();
     clear_room_grid_and_counters();
     Crowd_ClearFigures();

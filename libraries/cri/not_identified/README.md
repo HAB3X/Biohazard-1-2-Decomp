@@ -33,10 +33,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [func_0016C158.c](func_0016C158.c) | Both games | `cvFsGetVolumeInfo` |
 | [func_0016C228.c](func_0016C228.c) | Both games | `cvFsSetDefVol` |
 | [func_00100B60.c](func_00100B60.c) | Both games | `__initialize_cpp_rts` |
-| [func_00140A40_f2.c](func_00140A40_f2.c) | File 2 only | `SJRMT_PutChunk` |
 | [func_00171D40.c](func_00171D40.c) | Both games | `htCiSetRootDir` |
-| [func_001409F0_f2.c](func_001409F0_f2.c) | File 2 only | `SJRMT_UngetChunk` |
-| [func_00140950_f2.c](func_00140950_f2.c) | File 2 only | `SJRMT_Reset` |
 | [func_00170248.c](func_00170248.c) | Both games | `dvCiSetRootDir` |
 | [getPicRate_f1.c](getPicRate_f1.c) | File 1 only | `getPicRate` |
 | [getPicRate_f2.c](getPicRate_f2.c) | File 2 only | `getPicRate` |

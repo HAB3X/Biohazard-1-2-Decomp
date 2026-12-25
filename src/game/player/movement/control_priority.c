@@ -1,5 +1,16 @@
 /* BOTH GAMES | game > player > movement > control_priority.c */
-/* Standing, walking, running, turning and aiming from the controls. */
+/* Two of File 1's control checks for floors of kind 3 (step set 1, steps 0x4A to 0x5A; water, as a good guess:
+   action_checks.c's file top says why). Each runs once a frame beside one step of action 1, from the control-check
+   table D_006DDB30, and picks what a button starts.
+
+   Code note: MoveCtrlView's names are the wrong way round. heldBtns (0xF78) is the controls' pressed word (buttons
+   pressed this frame) and edgeBtns (0xF80) is the held word (ctrl.cur). The comments here say what each test does.
+
+   How the games differ: File 2's copies are not rebuilt from C yet (func_00622570 in step_check_chains_f2.c is the one
+   for step 0x5A).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -22,19 +33,16 @@
 #include "batch_gameplay_step.h"
 #include "movement_2_decls.h"
 
-
-
-
-
-/* Control check of action 1 step 0x1A, from sub-step 0x15 on: control bit 0x20 starts step 0x1B. */
-
-/* In step 0x14 of its state, button 0x20 starts action 1, step 0x1E; returns 1 when it did. */
-
-/* Clears o's link (what hit it, and who); online a player first tells the others that who has linked to it. */
-
 #ifndef VERSION_F2
-/* Evaluates movement, interaction, and release transitions once clip 0x101C reaches frame 6.
-   File 1 only. */
+/* The control check of step 0x5A, the quick turn on a kind-3 floor (Char_PrioritizeControls starts it). Once the
+   turn's animation (motion 0x101C) has reached frame 6, a button can cut it short. For a player, in order: an empty
+   check, obstacles, the action button, zones and idle; an aim button pressed (0x440) starts step 0x59; then run, back
+   away and turn (all in step set 1). With forward not held, a held turn button turns on the spot, else it goes back to
+   standing (step 0x4A). Returns 1 once one starts. Name: worked out from what it does (0x101C is the motion it waits
+   for).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Char_StepClip101CRelease(DrawObjFull *actor) {
     MoveCtrlView *o = (MoveCtrlView *)actor;
 
@@ -87,8 +95,14 @@ s32 Char_StepClip101CRelease(DrawObjFull *actor) {
     return 0;
 }
 
-/* Evaluates prioritized player control checks while excluding the character matching D_0048BF7E[0].
-   File 1 only. */
+/* The control check of step 0x4A, standing on a kind-3 floor: what a button starts there. For a player, and not while
+   our own player has the map open (D_0048BF7E holds its number plus 1), in order: two empty checks, obstacles, the
+   action button, zones and idle; an aim button pressed (0x440) starts step 0x59; run pressed with back held (the quick
+   turn) starts step 0x5A; then run, walk, back away and turn (all in step set 1). Returns 1 once one starts. Name:
+   worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Char_PrioritizeControls(DrawObjFull *actor) {
     MoveCtrlView *o = (MoveCtrlView *)actor;
 

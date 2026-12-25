@@ -1,6 +1,12 @@
 /* FILE 2 ONLY | game > enemies > licker > licker_move_and_heading_f2.c */
 /* Licker (type 0), File 2: the moving action's dispatcher, the two chase steps, the recoil, moving by the motion's own
-   movement, snapping onto its surface, hiding in some rooms and finding which way it faces. */
+   movement, snapping onto its surface, hiding in some rooms and finding which way it faces.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -53,6 +59,7 @@ void Licker_LeaveRestingPoseStep(Thing *t);
 /* Returns v unchanged.
    Written this way so it rebuilds the original exactly; the game plays the same. match: the identity wrapper keeps
    the compiler's operand order of the vertical and depth position adds. File 2 only.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static inline f32 Identity_F32(f32 v) {
@@ -60,6 +67,7 @@ static inline f32 Identity_F32(f32 v) {
 }
 
 /* Is event flag n set? (The word is read into a local first: that is the original's operand order.)
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static inline s32 FlagTest(u32 *flags, s32 n) {
@@ -70,6 +78,7 @@ static inline s32 FlagTest(u32 *flags, s32 n) {
 
 /* Action 1 (moving): looks for players and enemies (all round when it is on the ceiling), picks a target in steps 4
    to 11, shows the licker on a step's first frame and runs the step.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Licker_RunMovingAction(Thing *t) {
@@ -97,7 +106,7 @@ void Licker_RunMovingAction(Thing *t) {
         t->color[3] = 0xFF;
         t->parts[t->params[0]] = 0;
     }
-    D_0071D880[t->act[1]](t);
+    gLickerMoveSteps[t->act[1]](t);
     if ((t->act[1] >= 0 && t->act[1] <= 2) || t->act[1] == 0xA) {
         Enemy_DripBlood(t, &t->unkC37);
     }
@@ -105,6 +114,7 @@ void Licker_RunMovingAction(Thing *t) {
 
 /* Action 1, step 5. Chases its target (motion 6) along the route points, steering clear of edges and walls, until its
    wait is over or the target is within 130. Then picks the next action.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Licker_ChaseWalkStep(Thing *t) {
@@ -145,6 +155,7 @@ void Licker_ChaseWalkStep(Thing *t) {
 
 /* Action 1, step 6. Chases its target (motion 7) along the route points, steering clear of edges and walls, until its
    wait is over or the target is within 130. Then picks the next action.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Licker_ChaseRunStep(Thing *t) {
@@ -184,6 +195,7 @@ void Licker_ChaseRunStep(Thing *t) {
 }
 
 /* Action 3, step 1. Plays the recoil (motion 0x22), then gets over the hit or goes down.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Licker_RecoilStep(Thing *t) {
@@ -202,6 +214,7 @@ void Licker_RecoilStep(Thing *t) {
 
 /* Moves the licker by its motion's movement this frame, turned and scaled as the licker is, and tilted with the
    wall or ceiling it holds on to.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Licker_ApplyMotionMovement(Thing *t) {
@@ -240,8 +253,9 @@ void Licker_ApplyMotionMovement(Thing *t) {
     t->pos[2] = Identity_F32(t->pos[2] + licker->vel.z);
 }
 
-/* Keeps the licker on its surface: looks 50 units out from it and 100 into it and moves the licker onto the point
+/* Keeps the licker on its surface: looks 50 game units out from it and 100 into it and moves the licker onto the point
    hit, when that is a floor, wall or ceiling that it may hold on to.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Licker_SnapToSurface(Thing *t) {
@@ -331,6 +345,7 @@ void Licker_PitchToSlopeF2(Thing *t) {
 }
 
 /* Hides the licker in scenarios 0x15 to 0x17 while the event flag with the number of the room we see is set.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Licker_HideInFlaggedRooms(Thing *t) {
@@ -345,6 +360,7 @@ void Licker_HideInFlaggedRooms(Thing *t) {
 }
 
 /* Returns which way it faces: its yaw, or on the ceiling a fixed direction turned by its yaw and its tilt.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s16 Licker_GetFacingAngle(Thing *t) {

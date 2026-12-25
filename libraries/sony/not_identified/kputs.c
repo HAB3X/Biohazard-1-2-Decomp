@@ -16,5 +16,6 @@ int Deci2Call(int, void *);
 void kputs(char *s) {
     char *a[1];
     a[0] = s;
+    /* Ask the debugging link (Deci2Call, the developer kit's system service) to print: request 0x10 with the text. */
     Deci2Call(0x10, a);
 }

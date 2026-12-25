@@ -1,7 +1,13 @@
 /* FILE 1 ONLY | game > enemies > licker > licker_goal_and_heading_f1.c */
 /* Licker (type 0), File 1: reaching for a goal point (Licker_ReachForGoalStep), moving by the motion's own movement
    and finding
-   which way it faces. */
+   which way it faces.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -37,6 +43,7 @@ typedef struct {
 /* Returns v unchanged.
    Written this way so it rebuilds the original exactly; the game plays the same. match: the identity wrapper keeps
    the compiler's operand order of the vertical and depth position adds. File 1 only.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 static inline f32 Identity_F32(f32 v) {
@@ -46,6 +53,7 @@ static inline f32 Identity_F32(f32 v) {
 /* Whether bit `bit` of a word is set (it only tests the bit). Written this way so it rebuilds the original exactly;
    the game plays the same. match: passing the table word through a parameter keeps the compiler's operand order of
    the bit test. File 1 only.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 static inline s32 IsBitSet(u32 word, s32 bit) {
@@ -71,6 +79,7 @@ s32 Geom_HeadingTo(const f32 *a, const f32 *b);
 
 /* Action 1, step 20. Reaches for a fixed goal point (the table entry numbered by act[3]), stretching one bone of
    its model; when the motion ends it rests (step 19) while that event flag is up, else it picks an idle step.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Licker_ReachForGoalStep(DrawObjFull *o) {
@@ -117,6 +126,7 @@ void Licker_ReachForGoalStep(DrawObjFull *o) {
 
 /* Moves the licker by its motion's movement this frame, turned and scaled as the licker is, and tilted with the
    wall or ceiling it holds on to.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Licker_ApplyMotionMovement(DrawObjFull *o) {
@@ -156,6 +166,7 @@ void Licker_ApplyMotionMovement(DrawObjFull *o) {
 }
 
 /* Returns which way it faces: its yaw, or on the ceiling a fixed direction turned by its yaw and its tilt.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s16 Licker_GetFacingAngle(FacingActor *a) {

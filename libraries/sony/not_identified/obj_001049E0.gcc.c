@@ -8,15 +8,17 @@
 
 void WaitDma(sceDmaChan *chan);
 
-/* Waits for a fast memory copy (DMA) on a channel to end, or checks whether it has. The body is Sony's sceDmaSync. In:
-   `chan`, the channel; `mode`, 1 to check, anything else to wait; `timeout` is not used. Out: when checking, 1 while
-   it still runs; otherwise 0.
+/* Waits for a fast memory copy ("DMA", direct memory access: the hardware copying data by itself while the program goes
+   on) on a channel to end, or checks whether it has. A "channel" is one of the hardware's ten copy lines (to the
+   graphics chip, the sound chip and so on). The game waits before it reuses memory a copy is still reading. The body is
+   Sony's sceDmaSync. In: `chan`, the channel; `mode`, 1 to check, anything else to wait; `timeout` is not used. Out:
+   when checking, 1 while it still runs; otherwise 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_001049E0.gcc.c sceDmaSync
 int sceDmaSync(sceDmaChan *chan, int mode, int timeout) {
     if (mode == 1) {
-        return chan->chcr.f.STR;
+        return chan->chcr.f.STR; /* the channel's "running" switch (STR, start) */
     }
     WaitDma(chan);
     return 0;

@@ -305,26 +305,26 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `PlazaList_Open` | Goes to the plaza list with plaza cls selected |
-| `PlazaList_RunStep` | Runs one frame of the plaza list |
-| `PlazaList_Step` | Runs one frame of the plaza list: asking, the answer, choosing and entering |
-| `PlazaList_StepRequest` | Empties the plaza, lobby and room lists and asks the server for the plazas |
-| `PlazaList_TakeAnswer` | Takes the server's answer about the plazas: fills the ten plaza records |
-| `PlazaList_TakeEntryAnswer` | Takes the server's answer to entering a plaza: goes on, or shows the server's message |
-| `LobbyList_TakeAnswerTexts` | Takes the server's answer with the lobbies' names and explanations |
-| `PersonalData_Open` | Goes to the personal data screen |
-| `PlazaScreen_Open` | Goes back to the screen inside a plaza, at the remembered plaza |
-| `PlazaExplain_Draw` | Widget callback: the explanation of the plaza the cursor is on |
-| `PlazaList_Restart` | Puts the plaza list back to its first step |
-| `LobbyList_TakeAnswer` | Takes the server's area list: numbers the areas and reads each one's status, player count and name, or shows the server's message |
-| `PlazaMenu_StepChoose` | The plaza menu's cursor step: with the chat line closed, moves the cursor between the lobby rows (up to six) and the five entries beside them; confirm picks ... |
-| `Lobby_LeaveForChosen` | After a short wait, leaves for the list the user being joined needs: the plaza list, or the room list of that lobby |
-| `Lobby_EnterChosenClass` | Enters the plaza of the user being joined |
-| `Lobby_TakeEnterAnswer` | Takes the server's answer to entering a lobby: the three lobby levels entered, or the server's message |
-| `LobbyListScreen_Open` | Goes to the lobby list screen and builds the character choices |
-| `Room_StepEnterPickedLobby` | Asks the server to enter the lobby picked, then waits |
-| `RoomEntry_Run` | Runs the step of the room screen: list, quick pick, make and enter, and the two waits after them |
-| `RoomList_Open` | Asks the server for the thirty rooms of the lobby and waits for them |
+| `PlazaList_Open` | Goes to the plaza list's "enter the chosen plaza" step with plaza cls chosen, and closes the on-screen keyboard |
+| `PlazaList_RunStep` | Runs one frame of the plaza list (PlazaList_Step) |
+| `PlazaList_Step` | Runs one frame of the plaza list, by its step: 0 ask the server, 1 choose, 2 enter a lobby, 3 enter the chosen plaza |
+| `PlazaList_StepRequest` | The plaza list's first step: empties the plaza, lobby and room lists and asks the server for the plazas (up to 15) |
+| `PlazaList_TakeAnswer` | Takes the server's answer with the plazas: numbers each plaza from 1 and reads its status, player count, name and explanation into gPlazaInfo, then moves the ... |
+| `PlazaList_TakeEntryAnswer` | Takes the server's answer to entering a plaza: goes on to the lobby list (init_dir3_room_frontend), or, when refused, keeps the server's message and goes to ... |
+| `LobbyList_TakeAnswerTexts` | Takes the server's answer with the lobbies: numbers each lobby from 1 and reads its status, player count and explanation into gLobbyRecords, then moves the ... |
+| `PersonalData_Open` | Goes to the personal data screen (front end screen 7, where you edit your own details), at its first step |
+| `PlazaScreen_Open` | Goes back to the plaza screen (front end screen 2) with the cursor on the plaza you were in (D_0062EE36), fading in over 10 frames with lobby music 3 |
+| `PlazaExplain_Draw` | Draws the explanation of the plaza the cursor is on, at 40, 350 on the screen (dots); the plaza screen's widget runs it each frame |
+| `PlazaList_Restart` | Puts the plaza screen (front end screen 2) back to its first step: resets the background and empties the lobby list and the cursor's choices |
+| `LobbyList_TakeAnswer` | Takes the server's answer with the lobbies: numbers each lobby from 1 and reads its status, player count and name into gLobbyRecords, then moves the screen's ... |
+| `PlazaMenu_StepChoose` | The plaza menu's cursor, once a frame while the chat line is closed: moves the cursor through the lobby rows (up to six) and the five entries beside them |
+| `Lobby_LeaveForChosen` | Counts a short wait down (d->timer, in frames), then leaves for the list the user you are joining needs: the plaza list, or the room list of that user's lobby |
+| `Lobby_EnterChosenClass` | Enters the plaza of the user you are joining (and their lobby, when they are in one) by asking the server; with no plaza known it goes back to the front end's ... |
+| `Lobby_TakeEnterAnswer` | Takes the server's answer to entering the joined user's plaza and lobby: on success it keeps the three levels entered (D_0062EE34 becomes 2); when refused it ... |
+| `LobbyListScreen_Open` | Goes to the lobby list screen (front end screen 0xE) at its first step, resets the background and builds the character choices |
+| `Room_StepEnterPickedLobby` | Asks the server to enter the lobby you picked, then waits for the answer (LobbyEnter_TakeAnswerF2) |
+| `RoomEntry_Run` | Runs the room screen's step: 0 the room list, 1 quick pick (the game picks a room for you), 2 make a room and enter it, 3 quick pick's own new room, 4 a ... |
+| `RoomList_Open` | Asks the server for the lobby's thirty rooms and waits for them (PlazaList_OnResult takes the answer) |
 
 ### [plaza_cursor_f2.c](plaza_cursor_f2.c)
 

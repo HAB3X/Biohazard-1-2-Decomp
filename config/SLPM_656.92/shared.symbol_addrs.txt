@@ -31,16 +31,23 @@ sceCdGetError = 0x00101B08; // type:func
 sceCdBreak = 0x00101BA0; // type:func
 sceCdMmode = 0x00101C58; // type:func
 sceCdReadClock = 0x00101D28; // type:func
-test_VU0_status_nibble_is_one = 0x00101E20; // type:func
+// src: BEHAVIOUR vi29's low four bits = 1: running, no D/T/force stop
+is_VU0_running = 0x00101E20; // type:func
 // src: BEHAVIOUR libdev's VU0 reset: it sets VU0's reset switch (vi28 bit 1, the PS2 manual's RS0), as sceDevVu1Reset does for VU1
 sceDevVu0Reset = 0x00101E38; // type:func
-read_VU_control_vi28_bit_two = 0x00101F60; // type:func
-read_VU_control_vi28_bit_three = 0x00101F70; // type:func
+// src: BEHAVIOUR libdev's sceDevVu1GetDBit with VU0's switch (vi28 bit 2, the PS2 manual's DE0)
+sceDevVu0GetDBit = 0x00101F60; // type:func
+// src: BEHAVIOUR libdev's sceDevVu1GetTBit with VU0's switch (vi28 bit 3, TE0)
+sceDevVu0GetTBit = 0x00101F70; // type:func
 classify_VU0_status = 0x00101F80; // type:func
-vcallmsr_at_address = 0x00101FC0; // type:func
-read_low16_VU_control_vi26 = 0x00101FD0; // type:func
-save_VU0_vector_and_selected_control_context_unless_running_predicate_candidate = 0x00101FE0; // type:func
-restore_VU0_vector_and_selected_control_context_unless_running_predicate_candidate = 0x00102150; // type:func
+// src: BEHAVIOUR libdev's sceDevVu1Exec for VU0 (start address in vi27, then vcallmsr)
+sceDevVu0Exec = 0x00101FC0; // type:func
+// src: BEHAVIOUR VU0's next program place, vi26 (the PS2 manual's TPC)
+sceDevVu0GetTpc = 0x00101FD0; // type:func
+// src: BEHAVIOUR saves vf0-31, vi0-15 and vi16-18/20-22 unless VU0 is running
+save_VU0_state = 0x00101FE0; // type:func
+// src: BEHAVIOUR puts back the saved state except vi17 unless VU0 is running
+restore_VU0_state = 0x00102150; // type:func
 sceVuCheckBusy = 0x001022B8; // type:func
 sceVu0MemWriteQ = 0x001022E8; // type:func
 sceVu0MemReadQ = 0x00102328; // type:func

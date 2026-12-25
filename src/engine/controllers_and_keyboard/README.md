@@ -57,14 +57,19 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `flupdate_pad_button_data` | Updates a pad's button state: previous, current, newly pressed, newly released and changed |
-| `count_button_hold_frames` | Counts how many frames each of 24 buttons has been held, up to 255 |
-| `scale_stick_axis` | A stick axis (0-255) to -127..127; the bytes 87 to 168 give 0 (the dead zone) |
-| `lever_analog_to_digital` | Returns the direction bits of a stick pushed past 37, picked from 16 slices of its angle; 0 near the centre |
-| `tarPADFixedAnalogSelectSwitch` | Stores the switch that locks the pads to analog mode |
-| `flPADFixedAnalogSelectSwitch` | Sets the analog lock; the same as tarPADFixedAnalogSelectSwitch |
-| `is_known_pad_in_port0` | Returns 1 when a controller of a known type is in port 0, else 0 |
-| `poll_pad_identify` | Boot check, called each frame: -1 while the pad in port 1 is still being identified; otherwise turns the analog lock on and returns 1 when a known pad is in, ... |
+| `flupdate_pad_button_data` | Updates a pad's buttons for the frame: last frame's, this frame's, the ones pressed just now, released just now, and either |
+| `count_button_hold_frames` | Counts how many frames each of the 24 buttons has been held (up to 255), and puts a released one back to 0 |
+| `poll_port0_pad` | Reads the first controller (port 0) into the game's input record (the first of gPadInputPorts), once a frame after the frame is sent: whether a known pad is ... |
+| `scale_stick_axis` | Turns a stick axis (0 to 255) into -127 to 127, scaled by D_00239CAC: values 88 to 167 give 0 (the dead zone, so a stick resting near the middle does not move ... |
+| `compute_stick_angle_and_magnitude` | Works out a stick's angle (in radians, and in degrees 0 to 360) and how far it is pushed (0 to 127) |
+| `lever_analog_to_digital` | Answers the direction bits of a stick pushed past 37 (of 127), from the 16 slices of its angle (22.5 degrees each), so the stick can act as the direction ... |
+| `read_pad_port0` | Reads port 0 into gPadStates: drops opposite directions pressed together (gDpadCancelTable), works out both sticks' angles and adds their direction bits (the ... |
+| `read_pad_socket` | Reads one controller socket, once a frame: the first frame after a pad is found it reads the pad's button profile (which parts it has) and picks its kind and ... |
+| `decode_controller_packet` | Reads a port's controller for this frame: flips the buttons (the pad sends 0 for pressed), maps each of the 16 hardware buttons to the game's bit through the ... |
+| `tarPADFixedAnalogSelectSwitch` | Keeps the switch that locks the pads to analog mode (v 1 locked) |
+| `flPADFixedAnalogSelectSwitch` | Sets the analog lock, as tarPADFixedAnalogSelectSwitch does |
+| `is_known_pad_in_port0` | Answers 1 when a controller of a known type is in port 0, else 0 |
+| `poll_pad_identify` | The boot's controller check, once a frame: answers -1 while the first pad is still being identified; then turns the analog lock on and answers 1 when a known ... |
 
 ### [ps2PAD.c](ps2PAD.c)
 

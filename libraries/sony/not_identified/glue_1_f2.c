@@ -7,12 +7,13 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
-#define open func_00114B08
+#define open func_00114B08 /* the name File 2's lists give this copy */
 
 extern int *__errno(void);
 
-/* The C library's "open a file". Not supported through this route on the console: it always fails with -1 and sets the
-   error number to "input/output error". The game opens files with sceOpen.
+/* The standard "open a file" function (the C library's open). On the console it is a stand-in that always fails:
+   it gives -1 and sets the error number to 5, "input/output error". The game opens files with Sony's own function
+   (sceOpen) instead. File 2 has two copies of it, each under its own name.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/glue.c open

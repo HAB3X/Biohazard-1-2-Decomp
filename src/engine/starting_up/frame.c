@@ -1,6 +1,13 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | engine > starting up > frame.c */
-/* The per-frame system step: set-up on the first frame, then each frame's work, flip and debug text. */
+/* The game's frame: the work done once for every picture shown. On the first call the system is set up; after that the
+   main loop runs one frame each time round: the game's tasks, then the flip (the finished picture swaps onto the screen
+   while the next is drawn behind it, so you never see one half-drawn), then the controllers, sound and movie. A
+   vertical blank (v-blank) is the moment the TV finishes one picture and starts the next. Also the developers' debug
+   text (printf-style lines drawn on screen in a small font; nothing in the finished game shows them to the player) and
+   a helper that draws a model's axes.
+   Games: Both games.
+   Versions: Japanese. */
 #include "capcom/render_state.h"
 #include "capcom/ee_stdarg.h"
 #include "system.h"
@@ -50,8 +57,12 @@ void flPS2DrawPreparation(void);
 s32 DmaQueue_AddChain(s32 mode, u32 entry, u32 *tag, DmaQueue *q);
 u32 flPS2GetSystemTmpBuff(u32 size, s32 align);
 
-/* The per-frame system step: on the first call it sets the system up, after that it runs once a frame.
-   Both games. */
+/* The main loop's one call per frame. The first time it starts the graphics at 640 by 448 dots (trying until it works),
+   sets up the game's memory and systems and starts the boot task. Every time after that it runs one frame of system
+   work (Frame_RunSystemFrames), counts the frame (gFrameCounter) and runs the game's tasks. Answers 0. Name: worked out
+   from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 run_system_frame_step(void) {
     switch (gFrameStepPhase) {
     case 0:
@@ -77,8 +88,10 @@ s32 run_system_frame_step(void) {
 }
 
 
-/* Ends movie playback: finishes Sofdec and stops the file system's threads if they are up.
-   Both games. */
+/* Ends a movie: finishes Sofdec (CRI's movie player) and stops the disc threads of the ADX sound manager when they are
+   running. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void end_movie_playback(void) {
     mwPlyFinishSfdFx();
     if (gDiscLockOn != 0) {
@@ -87,23 +100,27 @@ void end_movie_playback(void) {
     }
 }
 
-/* Runs the ADX sound manager's vertical blank work when it is active.
-   Both games. */
+/* Runs the ADX sound manager's work for the v-blank, while its disc threads are running. Name: worked out from what it
+   does.
+   Games: Both games.
+   Versions: Japanese. */
 void service_adx_vblank(void) {
     if (gDiscLockOn != 0) {
         ADXM_ExecVint(0);
     }
 }
 
-/* End of frame: ask the v-blank handler to flip, and wait until it has (when the frame took no longer than
-   its v-blank budget). */
 #ifdef VERSION_F2
 s32 Sound_SendRequests(s32 a);     /* File 2's sound control (not_sorted_yet/stubs_f2.c) */
 void tick_sync_counter(void);      /* File 2: asks for the swap unless D_0024AC1C counts down
    (not_sorted_yet/own1_f2.c) */
 
-/* Waits for the screen's vertical blank and swaps the displayed frame.
-   File 2 only. */
+/* Waits for the v-blank and swaps the shown picture, at the end of every frame. File 2 first sends the frame's sound
+   requests (Sound_SendRequests). When the frame finished within its v-blank budget it waits until the swap is done;
+   otherwise it waits for one v-blank only. While a movie streams from the disc it lets the movie player work (instead
+   of a plain v-blank wait). Name: from Monster Hunter 1's decomp (flmw01.c flmwFlip, the same steps).
+   Games: File 2 only.
+   Versions: Japanese. */
 void flmwFlip(void) {
     Sound_SendRequests(1);
     if (flPs2State.vcount <= flPs2State.swapWait) {
@@ -127,8 +144,12 @@ void flmwFlip(void) {
     }
 }
 #else
-/* Waits for the screen's vertical blank and swaps the displayed frame.
-   File 1 only. */
+/* Waits for the v-blank and swaps the shown picture, at the end of every frame. It first sends the frame's sound
+   requests (flSndControll) and asks for the swap. When the frame finished within its v-blank budget it waits until the
+   swap is done; otherwise it waits for one v-blank only. While a movie streams from the disc it lets the movie player
+   work (instead of a plain v-blank wait). Name: from Monster Hunter 1's decomp (flmw01.c flmwFlip, the same steps).
+   Games: File 1 only.
+   Versions: Japanese. */
 void flmwFlip(void) {
     flSndControll(1);
     if (flPs2State.vcount <= flPs2State.swapWait) {
@@ -153,27 +174,37 @@ void flmwFlip(void) {
 }
 #endif
 
-/* Returns 0.
-   Both games. */
+/* Answers 0: the frame step's check for going back to the front end never fires. Name: worked out from what it does
+   (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 constant_zero_leaf_1AF5C0(void) {
     return 0;
 }
 
-/* Seconds the last frame took (always 0 in this build)
-   Both games. */
+/* Answers how many seconds the last frame took: always 0 in this build. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 double get_frame_seconds(void) {
     return 0.0;
 }
 
-/* A printf-style stub: returns 1 and prints nothing.
-   Both games. */
+/* A debug text print that prints nothing (its body was left empty) and answers 1. Name: worked out from what it does
+   (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 disabled_positioned_debug_text_sink(s32 a, s32 b, s32 c, ...) {
     return 1;
 }
 
 
-/* Run `frames` frames of system work.
-   Both games. */
+/* Runs frames frames of system work, each one a whole flip (flFlip), then keeps the v-blank count. In File 2, while in
+   play, it first clears D_0024AC1C. Name: worked out from what it does.
+
+   How the games differ: only File 2 clears D_0024AC1C (its swap counter, see tick_sync_counter) while in play.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Frame_RunSystemFrames(s32 frames) {
     s32 i;
 
@@ -188,8 +219,6 @@ void Frame_RunSystemFrames(s32 frames) {
     D_003065C4[0] = read_vblank_counter();
 }
 
-/* Before the frame is sent */
-
 #ifdef VERSION_F2   /* File 2's names for what draw_frame and service_after_frame call */
 #define func_001B97C0 func_001BA950
 #define DrawList_SendFrame func_001B5920
@@ -199,8 +228,14 @@ void Frame_RunSystemFrames(s32 frames) {
 #define Movie_DecodeFrame run_movie_step_if_mode_one
 #endif
 
-/* Draws one frame: sets the render state, sends the draw lists, draws the screen effects and ends the frame.
-   Both games. */
+/* Draws the frame's picture: starts the render pass, sends the draw lists (every model and sprite queued this frame),
+   draws the screen effects (fades) and ends the pass. File 2 then calls func_001AC0E0. Nothing happens before the
+   system is set up. Name: worked out from what it does.
+
+   How the games differ: only File 2 calls func_001AC0E0 after the pass.
+
+   Games: Both games.
+   Versions: Japanese. */
 void draw_frame(void) {
     if (gFrameStepPhase != 0) {
         begin_render_pass_once();
@@ -215,8 +250,11 @@ void draw_frame(void) {
     }
 }
 
-/* After the frame is sent
-   Both games. */
+/* The work after each frame is sent: sound volume ramps (fades of the music), the first controller port, all the
+   controllers, the sound bank queue and the movie's next picture. Nothing happens before the system is set up. Name:
+   worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void service_after_frame(void) {
     if (gFrameStepPhase != 0) {
         service_stream_volume_ramps();
@@ -233,9 +271,13 @@ void service_after_frame(void) {
 #undef func_001B28C0
 #endif
 
-/* flFlip: Capcom's low-level library, flip.
-   One frame: finish the game's work on it, wait for the last one to be drawn and flipped, then send it.
-   Both games. */
+/* flFlip: fl stands for Capcom's low-level library.
+   One frame, start to end: draws it (draw_frame), waits for the graphics data to finish sending and for the swap
+   (flmwFlip), restarts timer 0 (it counts at the bus clock divided by 256, to time the next frame), sends the new
+   frame's data, clears the frame's scratch memory, prepares the next picture (flPS2DrawPreparation) and does the work
+   after the frame. Answers 1. Name: from Monster Hunter 1's decomp (flsys02.c flFlip, the same steps).
+   Games: Both games.
+   Versions: Japanese. */
 s32 flFlip(s32 unused) {
     draw_frame();
     flPS2DmaWait();
@@ -253,19 +295,23 @@ s32 flFlip(s32 unused) {
     return 1;
 }
 
-/* Returns the number of vertical blanks counted so far.
-   Both games. */
+/* Answers how many v-blanks have passed since the game started. Name: worked out from what it does (first given by a
+   fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 read_vblank_counter(void) {
     return ps2_v_counter;
 }
 
-/* Empty function.
-   Both games. */
+/* Does nothing: an empty step of draw_frame.
+   Games: Both games.
+   Versions: Japanese. */
 void func_001B97C0(void) {
 }
 
-/* Empty function.
-   Both games. */
+/* Does nothing: an empty step of draw_frame.
+   Games: Both games.
+   Versions: Japanese. */
 void func_001B28C0(void) {
 }
 
@@ -279,11 +325,17 @@ void func_001B28C0(void) {
 
 #pragma push
 #pragma optimization_level 4
-/* flPS2DrawPreparation: Capcom's PS2 hardware code, draw preparation.
-   Start the next frame: clear it (a full-screen sprite in the clear colour) and set the GS state.
-   match: -O4, with the register values packed by Sony's macros in the packet's own order (the same library in
-   Street Fighter III 3rd Strike, SF3, writes them so); at the file's plain flags the loads come in another order.
-   Both games. */
+/* flPS2DrawPreparation: flPS2 stands for Capcom's PS2 hardware code.
+   Starts the next picture: fills in the graphics chip's start packet (the drawing area, a full-screen box in the clear
+   colour to wipe the last picture, the depth test and depth buffer and the frame's place in the chip's memory), copies
+   it to the frame's scratch memory and queues it to be sent first. flFlip calls it once a frame. Name: from the game's
+   symbols (Monster Hunter 1's symbol table).
+
+   match: -O4, with the register values packed by Sony's macros in the packet's own order (the same library in Street
+   Fighter III 3rd Strike, SF3, writes them so); at the file's plain flags the loads come in another order.
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1-SYM 0x0018D5F0
 void flPS2DrawPreparation(void) {
     u32 *dst;
@@ -309,14 +361,18 @@ void flPS2DrawPreparation(void) {
 }
 #pragma pop
 
-/* Binds texture tex to entry i of render resource list n.
-   Both games. */
+/* Binds texture tex (a picture) to entry i of render resource list n (set_clay_texture). Name: worked out from what it
+   does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void bind_render_resource_in_arrays(u32 n, s32 i, s32 tex) {
     set_clay_texture(n, i, tex);
 }
 
-/* Sets the cell width and height of the debug text, once its font exists.
-   Both games. */
+/* Sets the debug text's letter size (a wide, b high, in dots), once its font exists. Name: worked out from what it does
+   (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void set_debug_font_cell_width_and_height(s32 a, s32 b) {
     if (gOptionsFontTbp[0] != 0) {
         gDebugFont[0] = a;
@@ -324,8 +380,11 @@ void set_debug_font_cell_width_and_height(s32 a, s32 b) {
     }
 }
 
-/* The clear colour from an RGBA word (halved channels, red and blue swapped), when gOptionsFontTbp is set.
-   Both games. */
+/* Sets the debug text's colour from an RGBA word (red, green, blue and see-through, a byte each): each colour is halved
+   (the chip's 0x80 is full brightness) and red and blue swap places; the see-through part keeps only its top bit. Only
+   once the font exists. Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void set_debug_text_color(u32 c) {
     if (gOptionsFontTbp[0] != 0) {
         gDebugFont[5] = ((c >> 16 & 0xFF) >> 1) |
@@ -333,8 +392,10 @@ void set_debug_text_color(u32 c) {
     }
 }
 
-/* Sets the position of the debug text cursor, once its font exists.
-   Both games. */
+/* Sets where the next debug text goes (a across, b down, in dots), once its font exists. Name: worked out from what it
+   does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void set_debug_text_cursor(s32 a, s32 b) {
     if (gOptionsFontTbp[0] != 0) {
         gDebugFont[2] = a;
@@ -342,8 +403,10 @@ void set_debug_text_cursor(s32 a, s32 b) {
     }
 }
 
-/* printf to the screen's debug text (draw_debug_text).
-   Both games. */
+/* Writes a printf-style line (fmt with its values filled in, up to 128 letters) as debug text at the cursor. Name:
+   worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void format_debug_text(const char *fmt, ...) {
     char buf[128];
     char *p;
@@ -356,8 +419,11 @@ void format_debug_text(const char *fmt, ...) {
     draw_debug_text(buf);
 }
 
-/* Draws the three axes of model matrix m, scale long, in red, green and blue.
-   Both games. */
+/* Draws the three axes of model matrix m (the model's position and turn) as lines scale long: red, green and blue, each
+   fading to grey at its far end. A debug drawing. Name: worked out from what it does (first given by a fan's label
+   list).
+   Games: Both games.
+   Versions: Japanese. */
 void draw_unit_axes(u32 m, f32 scale) {
     WorldLine l;
     Mat44 world;
@@ -366,6 +432,7 @@ void draw_unit_axes(u32 m, f32 scale) {
     flSetRenderState(RS_ZWRITE, 1);
     Mat_CopySlot(&world, 0);
     flSetRenderState(RS_MTX_SLOT(0), m);
+    /* Each axis: a line from the table D_00216930, its start scaled, in its colour. */
     for (i = 0; i < 3; i++) {
         *(Xyz *)l.v0 = *(Xyz *)D_00216930[i].v0;
         l.v0[0] *= scale;
@@ -386,11 +453,14 @@ void draw_unit_axes(u32 m, f32 scale) {
         l.color[1] |= 0x7F7F7F;
         project_and_emit_gouraud_line(&l);
     }
+    /* Put the world matrix back. */
     flSetRenderState(RS_MTX_SLOT(0), (u32)&world);
 }
 
-/* Runs draw_unit_axes with 20.0f on each of the model's entries.
-   Both games. */
+/* Draws the axes of every bone of a character's model (each 20 game units long), for debugging. Name: worked out from
+   what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void draw_actor_node_axes(DrawObjFull *o) {
     u32 i;
     u32 n = *(u16 *)((u8 *)o->model + 0x816);
@@ -400,8 +470,11 @@ void draw_actor_node_axes(DrawObjFull *o) {
     }
 }
 
-/* printf at (x, y) in color, in the debug text's 8x12 font (then back to 8x8 and white).
-   Both games. */
+/* Writes a printf-style line at x, y (dots) in colour color, in the 8 by 12 dot letters, then sets the debug text back
+   to 8 by 8 and white. The offline mode's debug lines use it. Name: worked out from what it does (first given by a
+   fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void draw_debug_text_colored(s32 x, s32 y, s32 color, const char *fmt, ...) {
     va_list ap;
 
@@ -415,8 +488,10 @@ void draw_debug_text_colored(s32 x, s32 y, s32 color, const char *fmt, ...) {
     set_debug_text_color(-1);
 }
 
-/* printf at (x, y) in color in font size `size` (then back to 8x8 and white).
-   Both games. */
+/* Writes a printf-style line at x, y (dots) in colour color, in letter size number size (from the table D_00239F68),
+   then sets the debug text back to 8 by 8 and white. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void printf_at_in_color(s32 x, s32 y, s32 size, s32 color, const char *fmt, ...) {
     va_list ap;
 
@@ -430,8 +505,10 @@ void printf_at_in_color(s32 x, s32 y, s32 size, s32 color, const char *fmt, ...)
     set_debug_text_color(-1);
 }
 
-/* printf at (x, y) in the 8x12 font, white.
-   Both games. */
+/* Writes a printf-style line at x, y (dots) in white, in the 8 by 12 dot letters, then sets the size back to 8 by 8.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void draw_debug_text_at_cursor(s32 x, s32 y, const char *fmt, ...) {
     va_list ap;
 

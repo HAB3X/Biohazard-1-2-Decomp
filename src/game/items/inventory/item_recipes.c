@@ -11,10 +11,6 @@
 #include "game_items_inventory_decls.h"
 #include "enums/item_id.h"
 
-#ifdef VERSION_F2
-#define Item_ClassifyBank199Recipe func_00588960
-#endif
-
 /* David's vinyl tape, and the combination kind its recipes give (17). */
 #define RECIPE_KIT 0x199
 #define COMBINE_CONVERT 0x11
@@ -31,10 +27,11 @@
    Pieces: find his tape; pick a's part of the list D_006D6540 (pairs of "other item, new item": the pesticide spray 1
    pair, the kitchen knife 2, the iron pipe 2, the long pole 1, the wooden stick 2, the concrete piece 1, the lighter 1,
    the battery 1); look for b there.
+   Name: worked out from what it does (finds David's vinyl tape combinations); one name in both games.
 
    Games: Both games.
    Versions: Japanese. */
-s16 Item_ClassifyBank199Recipe(ItemSlot *a, ItemSlot *b, s16 *result) {
+s16 Item_FindTapeCombine(ItemSlot *a, ItemSlot *b, s16 *result) {
     s32 hasKit;
     s32 i;
     s16 kind;

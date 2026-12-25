@@ -1,4 +1,4 @@
-/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > accounts and records > mail_account_screens.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > accounts and records > account_screens.c */
 /* NETWK.BIN: the lobby's account screens, which come up when the game goes online: they pick which account to use, show
    the account menu when the player has a choice, run the built-in web browser for the account pages, and ask before
    leaving. An account here is one entry of the connection settings' account list (gAccountList): its name, the lobby
@@ -22,7 +22,7 @@
 #include "engine_text_decls.h"
 #include "lobby_talking_to_the_server_decls.h"
 #include "lobby_web_pages_browser_steps_decls.h"
-#include "mail_account_screens_decls.h"
+#include "account_screens_decls.h"
 #include "capcom/browser.h"
 
 /* Forgets which accounts have been tried already: clears the tried list and its count.
@@ -533,7 +533,7 @@ s32 AccountFolder_RunMenu(s8 *screen, s8 *state) {
     NetFrontWork *w = (NetFrontWork *)screen;
     NetFriendMenu *m = (NetFriendMenu *)state;
 
-    (*(s16 *)(state + 0x14))++;
+    m->frames++;
     /* Step 0: the list. Steps 1 and 2 wait 8 frames, then answer 0 (opened) or -2 (leaving). */
     switch (m->step) {
     case 0:
@@ -580,7 +580,7 @@ s32 AccountFolder_RunMenu(s8 *screen, s8 *state) {
     NetFrontWork *w = (NetFrontWork *)screen;
     NetFriendMenu *m = (NetFriendMenu *)state;
 
-    (*(s16 *)(state + 0x14))++;
+    m->frames++;
     /* Step 0: the list. Steps 1 and 2 wait 8 frames, then answer 0 (opened) or -2 (leaving). */
     switch (m->step) {
     case 0:
@@ -934,7 +934,7 @@ s32 confirm_leave_account_menu(s8 *screen, s8 *state);
 s32 run_account_menu_step(s8 *state) {
     s8 *screen = gNetFront;
 
-    switch (state[0]) {
+    switch (((NetFriendMenu *)state)->screen) {
     case 0:
         return AccountMenu_Start(screen, state);
     case 1:
@@ -955,22 +955,24 @@ s32 run_account_menu_step(s8 *state) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 wait_for_account_notice(s8 *screen, s8 *state) {
-    switch (state[1]) {
+    NetFriendMenu *m = (NetFriendMenu *)state;
+
+    switch (m->step) {
     case 0:
-        state[1]++;
-        *(s32 *)(state + 0x18) = 0x13C;
+        m->step++;
+        m->wait = 0x13C;
         create_predefined_modal_text_callback(-0x65);
         break;
     case 1:
-        (*(s32 *)(state + 0x18))--;
-        if (*(s32 *)(state + 0x18) < 0x11E && input_pressed(0x20) != 0) {
+        m->wait--;
+        if (m->wait < 0x11E && input_pressed(0x20) != 0) {
             request_bank12_sound_by_event(1);
-            state[0] = 2;
-            state[1] = 0;
+            m->screen = 2;
+            m->step = 0;
             request_modal_close_by_id_or_all_marker(0x4C);
-        } else if (*(s32 *)(state + 0x18) < 0) {
-            state[0] = 2;
-            state[1] = 0;
+        } else if (m->wait < 0) {
+            m->screen = 2;
+            m->step = 0;
             request_modal_close_by_id_or_all_marker(0x4C);
         }
         break;
@@ -983,27 +985,29 @@ s32 wait_for_account_notice(s8 *screen, s8 *state) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 AccountMenu_BuildStep(s8 *screen, s8 *state) {
-    switch (state[1]) {
+    NetFriendMenu *m = (NetFriendMenu *)state;
+
+    switch (m->step) {
     case 0:
-        state[1]++;
-        *(s16 *)(state + 0x14) = 0;
-        *(s16 *)(state + 0x16) = 0x15;
+        m->step++;
+        m->frames = 0;
+        m->buildWait = 0x15;
         spawn_menu_widgets_from_table(0x20, 0, (u8 *)state + BY_GAME(6, 7), BY_GAME(D_0023C1DC, *(s8 *)&gAccountCount));
         break;
     case 1:
-        (*(s16 *)(state + 0x14))++;
-        if (*(s16 *)(state + 0x16) == 0) {
+        m->frames++;
+        if (m->buildWait == 0) {
             screen[BY_GAME(0x450, 0x454)] = 1;
-            if (state[4] == 0) {
-                state[0]++;
-                state[1] = 0;
+            if (m->showNotice == 0) {
+                m->screen++;
+                m->step = 0;
             } else {
-                state[0] = 3;
-                state[1] = 0;
-                state[4] = 0;
+                m->screen = 3;
+                m->step = 0;
+                m->showNotice = 0;
             }
         } else {
-            (*(s16 *)(state + 0x16))--;
+            m->buildWait--;
         }
         break;
     }
@@ -1024,9 +1028,11 @@ void register_render_callback();
    Games: File 2 only.
    Versions: Japanese. */
 s32 AccountMenu_Start(s8 *screen, s8 *state) {
-    state[0]++;
-    state[7] = 0;
-    state[8] = 0;
+    NetFriendMenu *m = (NetFriendMenu *)state;
+
+    m->screen++;
+    m->row = 0;
+    m->choice = 0;
     screen[0x454] = 0;
     clear_overlay_callback_pool();
     build_menu_node_list();
@@ -1043,10 +1049,11 @@ s32 AccountMenu_Start(s8 *screen, s8 *state) {
     s32 i;
     s32 kind;
     u8 total;
+    NetFriendMenu *m = (NetFriendMenu *)state;
 
-    state[0]++;
-    state[6] = 0;
-    state[7] = 0;
+    m->screen++;
+    m->cursor = 0;
+    m->row = 0;
     screen[0x450] = 0;
     *(s32 *)&D_0023C1DC = 0;
     /* First column: kinds 1 and 3. */

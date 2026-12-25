@@ -6,8 +6,10 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
-/* Finds the first place a character appears in a text. In: `s`, the text; `c`, the character. Out: its place counted
-   from 0, or -1 when it does not appear.
+/* File 2's copy of find_char_offset_or_minus_one (File 1's name; File 2's lists still call it by its place in
+   memory): finds the first place a character appears in a text. isWildFit uses it to find "?" and "*" in a
+   save-name pattern. In: `s`, the text; `c`, the character. Out: its place counted from 0, or -1 when it does not
+   appear.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_001821A8.c func_001821A8

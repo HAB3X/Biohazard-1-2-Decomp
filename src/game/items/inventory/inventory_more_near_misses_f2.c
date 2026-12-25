@@ -20,17 +20,18 @@ void func_00589360(u8 slot, DrawObjFull *who);
 
 extern u8 gRuleBits[];
 
-/* Combination kinds 18 and 19, the junk parts (File 2's copy of File 1's consume_type19a_quantity): used on another
+/* Combination kinds 18 and 19, the junk parts (File 2's copy of File 1's Combine_UseJunkParts): used on another
    item, they turn it into a new item; one of the junk parts is spent, and the last one goes.
 
    In: a, the item used (it must be the junk parts); b, the item that changes; c, what it becomes (below 0: no change).
    Out: 0 nothing happened; 1 it changed; 2 it changed and the junk parts are used up.
    Item 0x17 starts empty. The time bomb (0xA0) gets its fuse time: 600 frames, or 300 when the game runs at half rate.
    With the rule switch gRuleBits 1 on, the new item holds at least 1.
+   Name: worked out from what it does; File 2's copy of Combine_UseJunkParts.
 
    Games: File 2 only.
    Versions: Japanese. */
-s32 func_00587DC0(ItemSlot *a, ItemSlot *b, s32 c) {
+s32 Combine_UseJunkPartsF2(ItemSlot *a, ItemSlot *b, s32 c) {
     s32 r = 0;
     s16 item;
 
@@ -73,10 +74,11 @@ s32 func_00587DC0(ItemSlot *a, ItemSlot *b, s32 c) {
 
    How the games differ: File 1's cost depends on the character (6 Mark, 2 David, 4 others); File 2's on the lucky
    coin.
+   Name: worked out from what it does; File 2's copy of ItemSlot_TakeUseCost.
 
    Games: File 2 only.
    Versions: Japanese. */
-s32 func_00586CC0(ItemSlot *a, DrawObjFull *who) {
+s32 ItemSlot_TakeUseCostF2(ItemSlot *a, DrawObjFull *who) {
     u32 flags = ItemSlot_TypeInfo(a)->flags;
 
     if (*(u8 *)0x491366 & 1) {

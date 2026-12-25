@@ -20,10 +20,11 @@
 
    In: it, the item used (it must be the junk parts); target, the item that changes; id, what it becomes (below 0: no
    change). Out: 0 nothing happened; 1 it changed; 2 it changed and the junk parts are used up.
+   Name: worked out from what it does (combination kinds 18 and 19 use the junk parts).
 
    Games: File 1 only.
    Versions: Japanese. */
-s32 consume_type19a_quantity(ItemSlot *it, ItemSlot *target, s16 id) {
+s32 Combine_UseJunkParts(ItemSlot *it, ItemSlot *target, s16 id) {
     s32 r = 0;
 
     if (it->itemId != ITEM_JUNK_PARTS) {

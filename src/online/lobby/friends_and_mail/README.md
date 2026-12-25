@@ -160,15 +160,15 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `FriendCheck_Run` | Asks the server where a friend is (the picker starts this for a shown row with no answer from the last 90 seconds) and marks the row with the result |
-| `FriendPage_Run` | Runs the friends page (unk1 9): its state picks the part to run (start, friend picker, menu, and four more), and a part that returns 1 closes it |
-| `MsgDialog_StepMenu` | Dialog part: shows the dialog's menu; confirm goes on to part 4 after 8 frames, cancel goes back to the start |
-| `FriendPage_StepDelete` | Dialog part: the question whether to delete the chosen friend |
-| `MsgDialog_DrawList` | Widget task of the dialog's list: the first two widgets mark the chosen line (the second one scrolls), the others are the lines, hidden past the end of the ... |
-| `f2_func_005CFBF0` | Starts the user search: clears where the user was found and the kept results, reloads the friend list copy, builds the screen's widgets and moves on |
-| `UserSearch_StepAsk` | Target search step: asks the server which lobby the next of the three targets is in, then marks the target's row by the answer; with no target left it goes ... |
-| `UserSearch_StepKeepPlace` | Keeps the place the server found for the current target and goes on to the next target |
-| `LobbyChoice_TakeEntry` | Takes the picked entry back as the chosen lobby with its target, and asks the yes/no question |
+| `FriendCheck_Run` | Asks the server where a friend is, and marks the friend's row with the answer |
+| `FriendPage_Run` | Runs the friends page (front end screen 9), once a frame: its dialog's state picks the part to run: 0 build the rows, 1 the friend picker, 2 the menu, 3 the ... |
+| `MsgDialog_StepMenu` | The friends page's menu (for the chosen friend): shows it, moves its cursor over three entries; confirm goes on to part 4 after 8 frames, cancel goes back to ... |
+| `FriendPage_StepDelete` | The question "delete this friend?". Yes takes the friend out of the list (the rows after move up), saves the settings file and puts the cursor back on the ... |
+| `MsgDialog_DrawList` | Widget task of the friends list, once a frame: widget 0 and 1 mark the chosen row (1 is the glowing mark, in orange, its glow stepping each frame), the others ... |
+| `f2_func_005CFBF0` | Starts the user search: clears where the user was found and the kept answers, reloads the friend list copy, builds the screen's widgets and the list's rows ... |
+| `UserSearch_StepAsk` | The user search: asks the server which lobby the next of the three ids is in, then marks that row by the answer; with no id left it goes back to the list |
+| `UserSearch_StepKeepPlace` | Keeps the place the server found (plaza, lobby, room, kind and name) for the current id, and goes on to the next id |
+| `LobbyChoice_TakeEntry` | Takes the row you picked as the place to go (its plaza, lobby, room, kind and name, with the user's id and name), and asks the yes/no question to go there |
 
 ### [message_lines_f2.c](message_lines_f2.c)
 
@@ -189,12 +189,12 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `MsgTarget_StepFriendPicker` | Steps the friend picker of the message screen |
-| `MessageTargets_TakeName` | Takes the name entry's result: updates the friend names of the targets, or fills the chosen one |
-| `MsgDialog_DrawLineFrame` | Widget task: places the frame on the chosen line of the dialog; the fourth line has a different, faint frame |
-| `UserSearch_TakeNameIds` | Takes the name entry's result for the user search's ids, as MessageTargets_TakeName does for the message screen |
-| `name_entry_kbd_menu3` | Steps the yes or no question about the picked target's lobby, by pad or USB keyboard; yes waits 8 frames and shows its message |
-| `func_005CDE80` | Widget task of the mail screens' texts, by the widget's number: 0 the received list (number, sender's id and name, the unread count and the two rows below), 1 ... |
+| `MsgTarget_StepFriendPicker` | The friend picker, once a frame: while a friend's place is being asked for, it only runs that (FriendCheck_Run); otherwise the first of the seven shown rows ... |
+| `MessageTargets_TakeName` | Takes the name entry's answer (Recipient_Pick) for the message screen: rebuilds the list, gives a target with the same id the new name, clears the chosen ... |
+| `MsgDialog_DrawLineFrame` | Widget task, once a frame: puts the frame on the chosen row of the dialog, 40 dots from the left (row 4 at 256) |
+| `UserSearch_TakeNameIds` | Takes the name entry's answer for the user search's three ids, as MessageTargets_TakeName does for the message screen (it rebuilds the search's rows instead) |
+| `name_entry_kbd_menu3` | The question "go to this target's lobby?", once a frame, by pad or USB keyboard |
+| `func_005CDE80` | Widget task of the mail screens' texts, once a frame, by the widget's number: 0 the received list (number, the sender's id and name, the unread count and the ... |
 
 ### [player_list_f2.c](player_list_f2.c)
 

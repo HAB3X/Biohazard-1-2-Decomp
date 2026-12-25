@@ -5,12 +5,13 @@
    Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define isWildFit func_00182388
-extern int func_001821A8(char *s, char c);
+#define isWildFit func_00182388 /* File 2's lists still call it by its place in memory */
+extern int func_001821A8(char *s, char c); /* File 2's find_char_offset_or_minus_one */
 extern int Libc_Strncmp(char *a, char *b, int n) __asm__("strncmp");
 extern int strcmp(const char *a, const char *b);
 
-/* Says whether a name fits a pattern, where "?" stands for any one character and "*" for any run of characters. The
+/* Says whether a name fits a pattern ("is wild fit": "?" and "*" are "wildcards"), where "?" stands for any one
+   character and "*" for any run of characters. The
    save screens use patterns to list only this game's saves. In: `s`, the name; `p`, the pattern. Out: 1 when it fits,
    0 when not.
    Games: File 2 only.
@@ -32,15 +33,16 @@ int isWildFit(char *s, char *p) {
             return 0;
         p += n;
         s += n;
-        /* Step 3. Each "?" passes over one character of the name. */
+        /* Step 3. Each "?" passes over one character of the name. A name that runs out at a "?" counts as a fit. */
         while (*p == '?') {
             if (*s == 0)
                 return 1;
             s++;
             p++;
         }
-        /* Step 4. A "*": skip it, and try the rest of the pattern at every later place in the name where its next
-           character appears. */
+        /* Step 4. A "*": skip it (and any "*" or "?" right after it), and try the rest of the pattern at every later
+           place in the name where its next character appears. Trying it is this same function run again on what is
+           left of both. */
         if (*p != '*')
             continue;
         do

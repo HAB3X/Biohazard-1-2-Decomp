@@ -12,26 +12,26 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `flMotionSetBaseAddress` | Makes motion the current one |
-| `flCalcTransVelocity` | How far bone b's own motion moves it from time t0 to time t1 (its matrices' translations) |
-| `flBlendMotionEx` | Blends the pose of layer id of tree src into tree dst: dst's by weight a, src's by weight b |
-| `flBlendMotionExSub` | n = n \* a + m \* b over the nodes of layer id from n on (and m's matching ones): their scales and local matrices |
-| `clear_motion_links_over_node_tree` | Takes the motions off all of root's tree |
-| `find_and_clear_animation_track_links` | Takes the motions off layer id of root's tree |
-| `clear_anim_links_in_subtree` | Takes the motion off the nodes of layer id from root on (descending only into those) |
-| `flSetMotionEx` | Puts motion on root's nodes in layer id |
-| `flSetMotionExSub` | Gives the nodes of layer id from root on (descending only into those) the current motion and its tracks, in order |
-| `flFindGroupRoot` | The first node in layer id under root (depth first), or NULL |
-| `flGetMotionSetTime` | A motion's length in frames |
-| `flGetMotionSetLoopInfo` | A motion's unkC (and 1), or 0 when it has none |
-| `flPlayMotionExSI` | Poses root's layer id at frame |
-| `pose_layer_bones_at_frame` | Poses the bones of layer id from b on (its later siblings and their children too) from their motions at frame |
-| `sample_whole_node_tree_tail_adapter` | Poses b's whole tree at frame |
-| `Anim_PoseLayer` | Poses layer id of root's tree at frame |
-| `compute_node_matrix_at_time` | The matrix m of a node at time: v gets its scale, rotation and translation (the bind pose's, bind, with the channels track animates); last keeps each channel's ... |
-| `pose_all_bones_at_frame` | Poses b's whole tree (every bone, from its motion) at frame: pose_layer_bones_at_frame without the layer test |
-| `bind_motion_offsets_to_nodes` | Puts motion on every node of root's tree, whatever its layer |
-| `bind_sequential_motion_offsets` | Gives every node from root on the current motion and its tracks, in order (flSetMotionExSub without the layer test) |
+| `flMotionSetBaseAddress` | Makes motion (a handle) the current one, for the key readers too |
+| `flCalcTransVelocity` | Answers in out how far bone b's own motion moves it between times t0 and t1 (frames): the change in its matrix's place, in game units |
+| `flBlendMotionEx` | Mixes the pose of layer id of src's tree into dst's: dst's pose times weight a plus src's times weight b, for a smooth change from one motion to the next |
+| `flBlendMotionExSub` | The walk behind flBlendMotionEx: for each bone of layer id from n on (and m's matching bone), mixes its scales and its local matrix as n times a plus m times b |
+| `clear_motion_links_over_node_tree` | Takes the motion off every bone of n's tree, so none of them moves until a new one is set |
+| `find_and_clear_animation_track_links` | Takes the motion off the bones of layer id of root's tree |
+| `clear_anim_links_in_subtree` | The walk behind find_and_clear_animation_track_links: takes the motion off each bone of layer id from n on, going into the children only of bones in the layer |
+| `flSetMotionEx` | Starts motion (a handle) on the bones of layer id of root's tree: each bone of the layer, in order, takes the next of the motion's tracks |
+| `flSetMotionExSub` | The walk behind flSetMotionEx: gives each bone of layer id from n on the current motion and its next track (data), going into the children only of bones in the ... |
+| `flFindGroupRoot` | Answers the first bone of layer id in n's tree (looking down to the children first), or NULL when the layer has no bones |
+| `flGetMotionSetTime` | Answers motion's length, in frames |
+| `flGetMotionSetLoopInfo` | Answers 1, with motion's loop value (unkC, frames) in out, when the motion has one (flag 0x8000); else 0, with 0 in out |
+| `flPlayMotionExSI` | Poses the bones of layer id of root's tree at frame |
+| `pose_layer_bones_at_frame` | Poses the bones of layer id from b on (its later siblings and, for bones in the layer, their children) at frame: each starts from its bind pose, takes its ... |
+| `sample_whole_node_tree_tail_adapter` | Poses every bone of b's tree at frame (pose_all_bones_at_frame) |
+| `Anim_PoseLayer` | Poses layer id of root's tree at frame (flPlayMotionExSI); the player's actions use it |
+| `compute_node_matrix_at_time` | Builds a bone's matrix m at time (frames): v gets its nine channels (bind's, with the ones track animates read from their keys), then m is the scale, the three ... |
+| `pose_all_bones_at_frame` | Poses every bone of b's tree at frame, whatever its layer: as pose_layer_bones_at_frame, without the layer test |
+| `bind_motion_offsets_to_nodes` | Starts motion (a handle) on every bone of root's tree, whatever its layer: each takes the next of the motion's tracks |
+| `bind_sequential_motion_offsets` | The walk behind bind_motion_offsets_to_nodes: gives every bone from n on the current motion and its next track, as flSetMotionExSub does without the layer test |
 
 ### [anim_f2.c](anim_f2.c)
 

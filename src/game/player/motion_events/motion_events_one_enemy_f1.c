@@ -1,5 +1,9 @@
 /* FILE 1 ONLY | game > player > motion events > motion_events_one_enemy_f1.c */
-/* File 1 game overlay: the motion events of one enemy. File 2's matched code, with File 1's offsets and ids. */
+/* File 1's scenario motion events (motion set 10): one list for each scenario. The file's name is old; it holds no
+   enemy code.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "options.h"
 #include "motionm.h"
 #include "enums/scenario.h"
@@ -25,9 +29,14 @@ void motion_event_callback_5a0b70_no_op(MotionActor *t, f32 speed);
 void motion_event_callback_5a0b80_no_op(MotionActor *t, f32 speed);
 void motion_event_callback_5a0b90_no_op(MotionActor *t, f32 speed);
 
-/* Runs the motion event callback of the current room (most rooms have an empty one); every callback takes the actor and
-   its frame speed.
-   File 1 only. */
+/* File 1's scenario motion events (motion set 10): the scenario now played (gOptions.scenario) picks its own list.
+   Most are empty; scenario 1 (Outbreak) and 28 (The Hive) have events.
+   When the game runs it: once a frame for a character on motion set 10 (MotionEvents_Dispatch).
+   In: t, the character; speed. Out: nothing. File 2's copy is in motion_events_3_f2.c.
+   Name: worked out from what it does (the address keeps it apart; the job is the scenario's events).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void MotionEvents_00570310(MotionActor *t, f32 speed) {
     switch (gOptions.scenario) {
     case 0:

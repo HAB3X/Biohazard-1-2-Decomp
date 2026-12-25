@@ -687,3 +687,9 @@ sceNetcnfifAddEntry = 0x005C5F48; // type:func
 sceNetcnfifCheckSpecialProvider = 0x005C6278; // type:func
 // src: MH1-SYM yn 0x0053BEF8 (File 1's name for the same function)
 sceNetcnfifGetAddr = 0x005C6300; // type:func
+// src: BEHAVIOUR File 1's name for the same function (the same request, 8)
+sceNetcnfifCheckCapacity = 0x005C61C8; // type:func
+// src: BEHAVIOUR File 1's name for the same function (the same request, 7)
+sceNetcnfifDeleteAll = 0x005C6170; // type:func
+// src: BEHAVIOUR File 1's name for the same function (the same request, 9)
+sceNetcnfifCheckAdditionalAT = 0x005C6220; // type:func

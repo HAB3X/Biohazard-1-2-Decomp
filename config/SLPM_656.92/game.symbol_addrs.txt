@@ -238,8 +238,8 @@ dispatch_step_5E77B0 = 0x005E77B0; // type:func guess
 advance_substep_and_start_tracks = 0x005E77D0; // type:func guess
 // src: BEHAVIOUR action 10 step 0: takes its door, routes from the nearest node and starts action 7
 Zombie_ReturnThroughDoor = 0x005E8AD0; // type:func
-// src: BEHAVIOUR step 0 of the attack action (jtbl_006DAE90): the close slash at a target on a quarter health, motion 0x12 (blind reading round 4)
-AlphaHunter_AttackStep0F2 = 0x005EBA00; // type:func
+// src: BEHAVIOUR step 0 of the attack action (gAlphaHunterAttackSteps): the close slash at a target on a quarter health, motion 0x12 (blind reading round 4)
+AlphaHunter_AttackWeakTargetF2 = 0x005EBA00; // type:func
 // src: BEHAVIOUR File 2 own version, kept apart from the shared one of AlphaHunter_Flinch
 AlphaHunter_FlinchF2 = 0x005EC480; // type:func
 // src: BEHAVIOUR File 2 own version, kept apart from the shared one
@@ -1115,8 +1115,10 @@ Item_UseOnce = 0x00588F90; // type:func guess
 ItemSlot_UseUpAndCloseGapF2 = 0x00589150; // type:func guess
 Item_GetDropPoint = 0x0058A4D0; // type:func guess
 Item_PutDownPlaced = 0x0058A5D0; // type:func guess
-RoomItem_BurnOut = 0x0058AB30; // type:func guess
-ItemSlot_ReplaceAndSplitCountF2 = 0x00587840; // type:func guess
+// src: BEHAVIOUR ends a placed time bomb (item 0xA1) and takes it out of the game (rp-C14)
+TimeBomb_End = 0x0058AB30; // type:func
+// src: BEHAVIOUR File 2's copy of Combine_ChangeLauncherRounds (also the capsule shooters) (rp-C14)
+Combine_ChangeLauncherRoundsF2 = 0x00587840; // type:func
 ItemCombine_ReplaceTarget = 0x00587B30; // type:func guess
 // src: TWIN File 2's ItemCombine_UseVinylTape (blind reading round 2)
 ItemCombine_UseVinylTapeF2 = 0x00587C20; // type:func
@@ -2381,3 +2383,22 @@ gZombieThirdGrabPieces = 0x00726AF0; // guess
 gZombiePlacedGrabPieces = 0x00726B80; // guess
 gZombieChoosersOnWander = 0x00726DD0; // guess
 gZombieChoosersAfterAction = 0x00726E00; // guess
+gLickerActions = 0x0071D860; // guess
+gLickerMoveSteps = 0x0071D880; // guess
+gLickerAttackStepsF2 = 0x0071D8C0; // guess
+gLickerHurtStepsF2 = 0x0071D8D0; // guess
+gLickerDownStepsF2 = 0x0071D8F0; // guess
+gLickerHiddenStepsF2 = 0x0071D920; // guess
+gAlphaHunterMoveSteps = 0x0071CEB0; // guess
+gAlphaHunterAttackStepsF2 = 0x0071CEE0; // guess
+gAlphaHunterHurtStepsF2 = 0x0071CF00; // guess
+gAlphaHunterDownStepsF2 = 0x0071CF50; // guess
+gAlphaHunterHiddenStepsF2 = 0x0071CF70; // guess
+// src: BEHAVIOUR sets a placed time bomb off at once (operation 6) (rp-C14)
+TimeBomb_SetOffNow = 0x0058A920; // type:func
+// src: BEHAVIOUR File 2's copy of ItemSlot_TakeUseCost (the lucky coin halves the cost) (rp-C14)
+ItemSlot_TakeUseCostF2 = 0x00586CC0; // type:func
+// src: BEHAVIOUR File 2's copy of Combine_UseJunkParts (combination kinds 18 and 19) (rp-C14)
+Combine_UseJunkPartsF2 = 0x00587DC0; // type:func
+// src: BEHAVIOUR finds David's vinyl tape combinations; File 1's name for its twin (rp-C14)
+Item_FindTapeCombine = 0x00588960; // type:func

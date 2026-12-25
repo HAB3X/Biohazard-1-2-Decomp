@@ -201,14 +201,7 @@ typedef struct PadPort {
 } PadPort;
 
 /* libpad2, libvib, libdbc */
-typedef struct scePad2SocketParam {
-    s32 flag;
-    s32 port;
-    s32 slot;
-    s32 number;
-    u8 unk10[0x10];             /* not set by the game; the frame of
-                                   Pad_OpenSocket needs the 32 bytes */
-} scePad2SocketParam;
+#include "sdk/pad2_socket_param.h" /* scePad2SocketParam */
 
 s32 sceDbcInit(void);
 s32 sceDbcEnd(void);

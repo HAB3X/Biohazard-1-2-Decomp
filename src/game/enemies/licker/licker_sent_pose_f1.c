@@ -1,5 +1,11 @@
 /* FILE 1 ONLY | game > enemies > licker > licker_sent_pose_f1.c */
-/* Licker (type 0). */
+/* Licker (type 0).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -27,6 +33,7 @@ void Licker_ChangeAction(DrawObjFull *o, s32 act, s32 step);
 
 /* Glides an enemy to the pose another player sent over 20 frames, walking with motion 6 (7 when it is more than 200
    away), then takes over the action and timers sent with it.
+   Name: from a community label, not checked against the game.
    Games: File 1 only.
    Versions: Japanese. */
 void Licker_GlideToSentPose(Thing *t) {
@@ -69,6 +76,7 @@ void Licker_GlideToSentPose(Thing *t) {
 
 /* In scenario 2, room 0x23, event flag 0x85, 0x86 or 0x87 puts an actor in action 1, substate 0x12 with the flag's
    number in act[3], unless it is busy (act[1] 0xF or 0x12 and up); returns 1 when it did.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s32 Licker_StartEventAction(DrawObjFull *o) {

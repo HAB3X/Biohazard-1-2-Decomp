@@ -37,10 +37,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Offset` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `func_00683D40` | Does nothing in File 1; File 2 starts the program of the door's slot from the same place |
-| `task_swing_door_slot` | Swings the door's model about the vertical axis by the curve of the character's motion group, asking for the curve's sounds as the frames pass |
-| `task_slide_door_slot_in_two_moves` | Slides the door's model along x by a keyframed curve (the second pair of the move lists), tells the task that started it when each part is done, and lets go of ... |
+| `Offset` | Adds by to base |
+| `Door_EmptySlotStartHook` | Does nothing in File 1 |
+| `task_swing_door_slot` | A task that swings the door's model about the up-down line by the curve the character's motion group picks, playing the curve's sounds as the frames pass |
+| `task_slide_door_slot_in_two_moves` | A task that slides the door's model sideways (along x) by a curve (the second pair of the move lists), tells the task that started it when each part is done, ... |
 
 Drafts that do not match the game yet: `start_door_slot_program_for_character`, `task_slide_door_slot_along_z`, `set_door_slot_pose_from_first_key`.
 
@@ -50,8 +50,8 @@ Drafts that do not match the game yet: `start_door_slot_program_for_character`, 
 
 | Function | What it does |
 |---|---|
-| `start_door_slide_along_z_task` | For a player (type 0), starts the task that slides door model `model` along its own z; `set` picks the curve |
-| `task_swing_door_slot` | Swings the door's model about the vertical axis by the curve of the character's motion group, asking for the curve's sounds as the frames pass |
+| `start_door_slide_along_z_task` | For a player (type 0), starts the task that slides door model `model` forwards (along its own z); `set` picks the curve |
+| `task_swing_door_slot` | A task that swings the door's model about the up-down line by the curve the character's motion group picks, playing the curve's sounds as the frames pass |
 
 Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `start_door_slot_program_from_zone`.
 
@@ -114,9 +114,9 @@ Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `sta
 
 | Function | What it does |
 |---|---|
-| `Count_PushContact` | Counts frames facing a pushable object from its push side |
-| `Zone_MarkTouchingCharacter` | Asks the character in the zone to push its object unless already pushing that one |
-| `Char_TurnToGridExitSide` | Faces the character toward a free side of the object and requests the second push action |
+| `Count_PushContact` | Each frame a player stands in an object's push zone facing it (within 45 degrees) from a side it can be pushed from, counts the frames (up to 0xFF) and ... |
+| `Zone_MarkTouchingCharacter` | Asks the character in the push zone to start pushing the zone's object (asked action kind 1), when the object may move (File 1: the grid has room; File 2: a ... |
+| `Char_TurnToGridExitSide` | Turns the character to face the object from the side it stands at, when the object can be pushed that way, and asks for push action kind 2 |
 
 ### [room_switch_tables_f1.c](room_switch_tables_f1.c)
 
@@ -134,22 +134,22 @@ Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `sta
 
 | Function | What it does |
 |---|---|
-| `Nav_ReadNodes` | Takes the nodes in f into nodes (and the n by n matrix after them into mat); returns how many there are |
-| `Route_ResetPointRecords` | Clears the 32 route nodes, marks each one's four links as unset (-1) and resets the count |
-| `Nav_SetUp` | Sets the room's nodes up from f |
-| `Nav_GetCount` | How many route nodes there are |
-| `Nav_GetNodes` | The route nodes |
-| `Nav_GetNextNode` | The next node on the way from node from to node to (0xFF: none) |
-| `Nav_GetNodePos` | Node i's spot into out |
-| `count_distinct_signed_neighbor_indices` | How many different neighbours node n has |
-| `Nav_NearestNode` | The node nearest pos |
-| `flGetHierarchySI` | The route node nearest pos among those of one group (Nav_NearestNodeFiltered with no flags) |
-| `Nav_NearestNodeFiltered` | The node nearest pos (in group, unless negative) |
-| `Nav_NeighbourToward` | A neighbour of the node nearest pos to walk to (in group if not negative, within 45 degrees either side of ang if one is; at random, rather not back to node ... |
-| `Nav_RandomNeighbour` | A neighbour of the node nearest pos to walk to, at random (rather not back to node from unless a random 0-3 is under limit); its spot into out (or pos itself ... |
-| `Nav_NextPoint` | The next point on the way from b to a (through the room's nodes): the next node's spot, or a itself; the next node (-1 none) |
-| `resolve_actor_route_goal` | As Nav_NextPoint for o (an object, its spot at +0x38): a itself if o can see it from the same node, and the node o is at if it can see the next one |
-| `resolve_actor_route_goal_with_trace` | resolve_actor_route_goal without its unused argument |
+| `Nav_ReadNodes` | Reads the route nodes out of the room's file |
+| `Nav_ResetNodes` | Empties the room's route nodes: all 32 cleared, with no neighbours (-1) and a count of 0 |
+| `Nav_SetUp` | Sets the room's route nodes up from the nodes part f of the room's file (x is passed on, not read) |
+| `Nav_GetCount` | How many route nodes the room has |
+| `Nav_GetNodes` | The room's route nodes |
+| `Nav_GetNextNode` | The next node to walk to on the way from node from to node to, from the next-node table (0xFF: no way) |
+| `Nav_GetNodePos` | Writes route node i's spot into out |
+| `Nav_CountDistinctNeighbours` | How many different neighbours route node n has (a neighbour listed twice counts once) |
+| `Nav_NearestNode` | The route node nearest the spot pos, of any group (-1: none) |
+| `flGetHierarchySI` | The route node nearest the spot pos among those of one group (any group when group is negative; -1: none) |
+| `Nav_NearestNodeFiltered` | Finds the route node nearest the spot pos, with choices |
+| `Nav_NeighbourToward` | Picks the next route node for a wandering character to walk to, heading roughly one way |
+| `Nav_RandomNeighbour` | Picks the next route node for a wandering character to walk to, at random |
+| `Nav_NextPoint` | Finds where to walk next on the way from spot b to spot a, through the room's route nodes |
+| `Nav_NextPointInSight` | As Nav_NextPoint, for a character o that must have a clear line to where it walks |
+| `Nav_NextPointInSightNoArg` | The same as Nav_NextPointInSight, without its unused second argument |
 
 ### [rooms_2.c](rooms_2.c)
 

@@ -44,7 +44,7 @@ typedef struct DbcName {
 } DbcName;
 
 /* What sceDbcCreateSocket is given: which device to open a connection to. The game's own scePad2SocketParam
-   (include/libpad2.h: flag, port, slot, number) is this record without `type`. */
+   (include/sdk/pad2_socket_param.h: flag, port, slot, number, name) is this record without `type`. */
 typedef struct DbcSocketParam {
     int flag;     /* +0x00 the caller's options; libdbc's callers always set bit 0 */
     int type;     /* +0x04 DBC_TYPE_PAD or DBC_TYPE_MEMCARD */

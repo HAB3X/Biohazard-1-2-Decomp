@@ -10,18 +10,22 @@ extern int *__errno(void);
 
 extern void *EndOfHeap(void);
 
-/* Grows the pool the C library hands out memory from (the heap) by a number of bytes. The C library calls it when the
-   pool runs out. In: `incr`, how many bytes. Out: where the new part starts, or -1 when it would run past the memory
+/* Grows the pool the game's standard functions (the C library: text, files, memory) hand out memory from, the
+   "heap", by a number of bytes. They call it when the pool runs out, for example when the game asks for memory with
+   malloc. In: `incr`, how many bytes. Out: where the new part starts, or -1 when it would run past the memory
    set aside for the pool.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/glue.c sbrk
 void *sbrk(int incr)  {
-	extern char *heap_ptr __asm__("D_001EC2B4");  /* the game's static (initialised to _end) */
+	extern char *heap_ptr __asm__("D_001EC2B4");  /* the pool's current end; it starts at _end, the end of the
+	                                                 program's own memory */
 	char *prev, *end;
 	int eie, sr;
 
-	/* Step 1. Interruptions off, if they were on, so two callers cannot move the end of the pool at once. */
+	/* Step 1. Interruptions off, if they were on, so two callers cannot move the end of the pool at once. "mfc0 $12"
+	   reads the processor's status word; its bit 0x10000 says interruptions are allowed. "di" switches them off and
+	   "sync.p" waits for that to take effect; the word is read again until the bit really is off. */
 	asm volatile ("mfc0 %0, $12" : "=r" (eie));
 	eie &= 0x10000;
 	if (eie) {

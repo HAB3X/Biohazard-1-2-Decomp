@@ -51,12 +51,12 @@ s32 ItemSlot_MergePair(ItemSlot *a, ItemSlot *b);
 s32 Combine_SwapCounts(ItemSlot *a, ItemSlot *b);
 s32 Combine_FillFirst(ItemSlot *a, ItemSlot *b);
 void ItemSlot_ChangeItem(u8 slot, s32 id);
-s32 ItemSlot_ReplaceAndSplitCount(ItemSlot *a, ItemSlot *b, s32 item);
+s32 Combine_ChangeLauncherRounds(ItemSlot *a, ItemSlot *b, s32 item);
 s32 Combine_UseMedicalSet(ItemSlot *a, ItemSlot *b, s16 arg);
 s32 ItemCombine_UseVinylTape(ItemSlot *a, ItemSlot *b, s32 arg);
-s32 consume_type19a_quantity(ItemSlot *a, ItemSlot *b, s16 arg);
+s32 Combine_UseJunkParts(ItemSlot *a, ItemSlot *b, s16 arg);
 s32 ItemSlot_ChangeWithFollowUp(ItemSlot *a, ItemSlot *b, s16 arg);
-s16 Item_ClassifyBank199Recipe(ItemSlot *a, ItemSlot *b, s16 *arg);
+s16 Item_FindTapeCombine(ItemSlot *a, ItemSlot *b, s16 *arg);
 void Item_RecordCombineInFile(s16 kind, s16 arg, s16 x, DrawObjFull *o);
 s8 Item_Combine(u8 ia, u8 ib);
 void queue_actor_weapon_sound_bank(DrawObjFull *o);
@@ -224,7 +224,7 @@ s8 Combine_ChangeKeep(ItemSlot *a, ItemSlot *b, s32 arg) {
 /* Says whether two items can be combined, and how.
 
    What the player sees: when David (character 4) carries both items, some pairs (a knife, pipe, pole or stick with
-   another thing, for example) combine his own way, with his vinyl tape (Item_ClassifyBank199Recipe). Every other pair
+   another thing, for example) combine his own way, with his vinyl tape (Item_FindTapeCombine). Every other pair
    is looked up in a's rows of the combination list.
    When the game runs it: when the player picks two items to combine, and when the game checks whether two can be.
    In: a and b, the two item slots; arg, where the answer's extra number goes (usually the item the result becomes).
@@ -259,7 +259,7 @@ s16 Item_FindCombine(ItemSlot *a, ItemSlot *b, s16 *arg) {
         case ITEM_CONCRETE_PIECE:
         case ITEM_LIGHTER:
         case ITEM_BATTERY:
-            kind = Item_ClassifyBank199Recipe(a, b, arg);
+            kind = Item_FindTapeCombine(a, b, arg);
             if (kind != 0) {
                 return kind;
             }
@@ -413,10 +413,10 @@ s8 Item_Combine(u8 ia, u8 ib) {
             }
             break;
         case 7: /* a changes and the count is split */
-            r = ItemSlot_ReplaceAndSplitCount(a, b, arg);
+            r = Combine_ChangeLauncherRounds(a, b, arg);
             break;
         case 8:
-            r = ItemSlot_ReplaceAndSplitCount(b, a, arg);
+            r = Combine_ChangeLauncherRounds(b, a, arg);
             if (r == 3) {
                 r = 2;
             }
@@ -454,10 +454,10 @@ s8 Item_Combine(u8 ia, u8 ib) {
             r = ItemCombine_UseVinylTape(a, b, arg);
             break;
         case 18:
-            r = consume_type19a_quantity(a, b, arg);
+            r = Combine_UseJunkParts(a, b, arg);
             break;
         case 19:
-            r = consume_type19a_quantity(b, a, arg);
+            r = Combine_UseJunkParts(b, a, arg);
             if (r == 2) {
                 r = 3;
             }

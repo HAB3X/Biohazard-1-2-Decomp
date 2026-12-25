@@ -24,7 +24,7 @@
 
    Steps (w->step), as File 1's SaveScreen_Saving: 0 starts the check; 1 waits for it, then asks (2), writes at once (5)
    or shows an error; 2 the Yes / No question; 4 formats; 5 writes; 6 and SAVE_STEP_ERROR show the last message until a
-   button is pressed. Step 3 does nothing. File 2's message numbers are written as numbers here.
+   button is pressed. Step 3 does nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -51,7 +51,7 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
         case MC_NO_SAVE:
             /* No save on the card: fill in the whole save and ask "create it?" (cursor on No). */
             fill_and_sign_save_image(w);
-            w->msg = 0xA;
+            w->msg = CARD_MSG_ASK_CREATE;
             w->step = 2;
             w->subStep = 1;
             w->question = SAVE_ASK_CREATE;
@@ -63,14 +63,14 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
             break;
         case MC_BROKEN:
             /* The card could not be read: message 9, wait for a button. */
-            w->msg = 9;
+            w->msg = CARD_MSG_CHECK_FAILED;
             w->step = 6;
             w->error = 1;
             break;
         case MC_UNFORMATTED:
             /* An unformatted card: fill in the whole save and ask "format it?". */
             fill_and_sign_save_image(w);
-            w->msg = 0xE;
+            w->msg = CARD_MSG_ASK_FORMAT;
             w->step = 2;
             w->subStep = 1;
             w->question = SAVE_ASK_FORMAT;
@@ -84,7 +84,7 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
         case MC_BAD_SAVE:
         case 0:
             w->step = 5;
-            w->msg = 0x14;
+            w->msg = CARD_MSG_SAVING;
             McActSaveSet(w->port, w->buf1);
             start_save_of_file_n(2, 0);
             break;
@@ -99,16 +99,16 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
             w->error = r & 0xFF;
             switch (w->error) {
             case CARD_ERR_NO_CARD:
-                w->msg = 5;
+                w->msg = CARD_MSG_NO_CARD;
                 break;
             case CARD_ERR_UNFORMATTED:
-                w->msg = 6;
+                w->msg = CARD_MSG_UNFORMATTED;
                 break;
             case CARD_ERR_NO_SAVE:
-                w->msg = 7;
+                w->msg = CARD_MSG_NO_SAVE;
                 break;
             case CARD_ERR_NO_ROOM:
-                w->msg = 0x17;
+                w->msg = CARD_MSG_NO_ROOM;
                 break;
             }
             break;
@@ -128,7 +128,7 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
                 unregister_render_callback(draw_save_summary_panel);
                 MemcardWork.result = MC_BROKEN;
                 w->cardRemoved = 1;
-                w->msg = 5;
+                w->msg = CARD_MSG_NO_CARD;
                 w->step = 6;
                 w->error = 1;
                 w->yesNo = 0;
@@ -143,17 +143,17 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
                     switch (w->question) {
                     case SAVE_ASK_CREATE:
                         w->step = 5;
-                        w->msg = 0x14;
+                        w->msg = CARD_MSG_SAVING;
                         McActSaveSet(w->port, w->buf1);
                         break;
                     case SAVE_ASK_FORMAT:
                         w->step = 4;
-                        w->msg = 0xF;
+                        w->msg = CARD_MSG_FORMATTING;
                         McActFormatSet(w->port);
                         break;
                     case SAVE_ASK_TAKE_OVER:
                         w->step = 5;
-                        w->msg = 0x14;
+                        w->msg = CARD_MSG_SAVING;
                         McActSaveSet(w->port, w->buf1);
                         break;
                     }
@@ -181,11 +181,11 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
         switch (r = McActResult()) {
         case 0:
             w->step = 5;
-            w->msg = 0x14;
+            w->msg = CARD_MSG_SAVING;
             McActSaveSet(w->port, w->buf1);
             break;
         case MC_BROKEN:
-            w->msg = 0x10;
+            w->msg = CARD_MSG_FORMAT_FAILED;
             w->step = 6;
             w->error = 1;
             break;
@@ -201,18 +201,18 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
         /* Step 5: the write. Done: "saved" (0x15); failed: message 0x16; card unformatted: ask "format it?". */
         switch (r = McActResult()) {
         case 0:
-            w->msg = 0x15;
+            w->msg = CARD_MSG_SAVED;
             w->step = 6;
             w->error = 0;
             McActNewClr();
             break;
         case MC_BROKEN:
-            w->msg = 0x16;
+            w->msg = CARD_MSG_SAVE_FAILED;
             w->step++;
             w->error = 1;
             break;
         case MC_UNFORMATTED:
-            w->msg = 0xE;
+            w->msg = CARD_MSG_ASK_FORMAT;
             w->step = 2;
             w->question = SAVE_ASK_FORMAT;
             w->yesNo = 1;

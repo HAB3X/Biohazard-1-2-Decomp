@@ -36,11 +36,11 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Game: effects | [5](unfinished/file1.md#game-effects) | [12](unfinished/file2.md#game-effects) | 4 | 116 | 24% |
 | Game: enemies | [41](unfinished/file1.md#game-enemies) | [170](unfinished/file2.md#game-enemies) | 34 | 2,345 | 52% |
 | Game: game flow | [14](unfinished/file1.md#game-game-flow) | [28](unfinished/file2.md#game-game-flow) | 14 | 222 | 40% |
-| Game: items | [11](unfinished/file1.md#game-items) | [19](unfinished/file2.md#game-items) | 7 | 246 | 53% |
+| Game: items | [11](unfinished/file1.md#game-items) | [19](unfinished/file2.md#game-items) | 7 | 246 | 55% |
 | Game: not sorted yet | [62](unfinished/file1.md#game-not-sorted-yet) | [154](unfinished/file2.md#game-not-sorted-yet) | 45 | 790 | 36% |
 | Game: other characters | [1](unfinished/file1.md#game-other-characters) | [14](unfinished/file2.md#game-other-characters) | 4 | 233 | 37% |
 | Game: player | [60](unfinished/file1.md#game-player) | [345](unfinished/file2.md#game-player) | 54 | 1,473 | 37% |
-| Game: rooms | [17](unfinished/file1.md#game-rooms) | [46](unfinished/file2.md#game-rooms) | 26 | 279 | 34% |
+| Game: rooms | [17](unfinished/file1.md#game-rooms) | [46](unfinished/file2.md#game-rooms) | 26 | 279 | 35% |
 | Game: scripts | [10](unfinished/file1.md#game-scripts) | [57](unfinished/file2.md#game-scripts) | 10 | 513 | 43% |
 | Game: sound | 0 | [15](unfinished/file2.md#game-sound) | 0 | 42 | 60% |
 | Game: talk | [2](unfinished/file1.md#game-talk) | [10](unfinished/file2.md#game-talk) | 4 | 148 | 49% |
@@ -54,7 +54,7 @@ to understand the game.
 
 A shared function that both games build counts once under *Finished C*.
 
-Over the whole game: 6,622 of the games' own 12,403 finished functions are readable (53.4%).
+Over the whole game: 6,632 of the games' own 12,403 finished functions are readable (53.5%).
 
 To search this list on your own computer, without a disc: `python3 -I tools/todo.py enemies`.
 

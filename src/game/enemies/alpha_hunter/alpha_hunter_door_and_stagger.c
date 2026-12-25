@@ -1,6 +1,12 @@
 /* BOTH GAMES | game > enemies > alpha hunter > alpha_hunter_door_and_stagger.c */
 /* The alpha hunter, MA-124 (enemy type 22), both games: appearing at its stored place (entrance action) and
-   staggering from a hit (hurt step 1). */
+   staggering from a hit (hurt step 1).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -31,6 +37,7 @@ void Licker_SetMotion(Thing *t, s32 motion, f32 start);
 void Licker_ChangeAction(Thing *t, s32 act, s32 step);
 
 /* Appears at its stored place and heading, plays motion 1 for 30 frames, then idles or roams.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void AlphaHunter_AppearAtStoredPlace(Thing *t) {
@@ -61,6 +68,7 @@ void AlphaHunter_AppearAtStoredPlace(Thing *t) {
 
 /* Staggers back or forward from a hit (motion 0xB or 0xA), noting whether a wall is within 150 that way, then picks
    the next action.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void AlphaHunter_StaggerFromHit(Thing *t) {
@@ -102,10 +110,11 @@ void AlphaHunter_StaggerFromHit(Thing *t) {
 
 #ifdef VERSION_F2
 /* Step 3 of the hurt action: turns to face whoever hit it (partner), or away from them when the hit landed behind
-   (hitWhere), and hops away from them at 5 units a frame, backward or forward, with an upward speed of 12 (motion
+   (hitWhere), and hops away from them at 5 game units a frame, backward or forward, with an upward speed of 12 (motion
    0x1A or 0x1B). It
    lands on the floor with motion 5 (File 2: with no blend (straight into the new pose)) and then picks a target and
    its next action, or idles. File 2 only.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void AlphaHunter_HopFromHit(Thing *t) {

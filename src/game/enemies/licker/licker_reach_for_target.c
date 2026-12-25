@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > licker > licker_reach_for_target.c */
-/* Licker (type 0): action 2, the step in which it reaches for its target (Licker_ReachForTargetStep). */
+/* Licker (type 0): action 2, the step in which it reaches for its target (Licker_ReachForTargetStep).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -38,6 +44,7 @@ void Licker_ChangeAction(DrawObjFull *t, s32 a, s32 b);
 void Licker_StartReach(DrawObjFull *o, void *ptr);
 /* Action 2, step 1. Reaches for its target: starts a motion chosen by the distance to the target, stretches one
    bone of its model by the scale it works out, and goes back to action 1 when the motion ends.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Licker_ReachForTargetStep(DrawObjFull *o) {

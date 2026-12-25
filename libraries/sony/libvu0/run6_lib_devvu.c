@@ -29,7 +29,7 @@ typedef union {
     QuadPair pair;
 } Quad;
 
-s32 test_VU0_status_nibble_is_one(void);
+s32 is_VU0_running(void);
 
 /* Says whether the first vector unit (VU0, a maths co-processor) is in the middle of a program. Its control slot vi29
    (the status word) has four bits for VU0 at the bottom: 1 running, 2 stopped at a "D" mark, 4 stopped at a "T" mark,
@@ -37,7 +37,7 @@ s32 test_VU0_status_nibble_is_one(void);
    = 1). Out: 1 when it is running, 0 otherwise.
    Games: Both games.
    Versions: Japanese. */
-s32 test_VU0_status_nibble_is_one(void) {
+s32 is_VU0_running(void) {
     u32 status;
 
     CFC2(status, vi29);
@@ -73,7 +73,7 @@ void sceDevVu1Reset(void) {
    of control slot vi28. Out: 1 when on, 0 when off.
    Games: Both games.
    Versions: Japanese. */
-u32 read_VU_control_vi28_bit_two(void) {
+u32 sceDevVu0GetDBit(void) {
     u32 fbrst;
 
     CFC2(fbrst, vi28);
@@ -84,7 +84,7 @@ u32 read_VU_control_vi28_bit_two(void) {
    of control slot vi28. Out: 1 when on, 0 when off.
    Games: Both games.
    Versions: Japanese. */
-u32 read_VU_control_vi28_bit_three(void) {
+u32 sceDevVu0GetTBit(void) {
     u32 fbrst;
 
     CFC2(fbrst, vi28);
@@ -118,7 +118,7 @@ u32 sceDevVu1GetTBit(void) {
    In: `address`, the place.
    Games: Both games.
    Versions: Japanese. */
-void vcallmsr_at_address(u32 address) {
+void sceDevVu0Exec(u32 address) {
     address &= 0xFFFF;
     __asm__ __volatile__("ctc2 %0,$vi27" : : "r"(address));
     __asm__ __volatile__("vcallmsr $vi27");
@@ -127,7 +127,7 @@ void vcallmsr_at_address(u32 address) {
 /* Gives the place in its program the first vector unit will run next: control slot vi26, the low 16 bits only.
    Games: Both games.
    Versions: Japanese. */
-u32 read_low16_VU_control_vi26(void) {
+u32 sceDevVu0GetTpc(void) {
     u32 tpc;
 
     CFC2(tpc, vi26);
@@ -166,12 +166,12 @@ u32 read_VIF1_ERR(void) {
    program.
    Games: Both games.
    Versions: Japanese. */
-s32 save_VU0_vector_and_selected_control_context_unless_running_predicate_candidate(Vu0Context *context) {
+s32 save_VU0_state(Vu0Context *context) {
     u32 value;
     u128 *vf = context->vf;
 
     /* Step 1. Not while it is running. */
-    if (test_VU0_status_nibble_is_one()) {
+    if (is_VU0_running()) {
         return 0;
     }
     /* Step 2. The 32 number slots, 16 bytes each: sqc2 stores one slot at 0x10 bytes further on each time. */
@@ -267,11 +267,11 @@ s32 save_VU0_vector_and_selected_control_context_unless_running_predicate_candid
    - lhu/ctc2 pairs: put back the 16 counters vi0 to vi15 from 0x218 on, 2 bytes each.
    Games: Both games.
    Versions: Japanese. */
-s32 restore_VU0_vector_and_selected_control_context_unless_running_predicate_candidate(Vu0Context *context) {
+s32 restore_VU0_state(Vu0Context *context) {
     u128 *vf = context->vf;
 
     /* Not while it is running. */
-    if (test_VU0_status_nibble_is_one()) {
+    if (is_VU0_running()) {
         return 0;
     }
     __asm__ __volatile__(

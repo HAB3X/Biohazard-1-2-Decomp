@@ -24,9 +24,9 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `TitleNotice_Run` | One frame of a notice dialogue over the title picture: after 10 frames it waits for the player to accept it (is_confirm_pressed) or to cancel it |
-| `NetFile_RunScreen` | The settings file screen of File 1's network start, one step a frame: looks for the network settings file on the memory card; when it is there, asks whether to ... |
-| `ConnError_Show` | One frame of the connection error message: after 20 frames it puts up the dialogue box and shows the message for the error code in gConnErrorKind (-2, -3, -5 ... |
+| `TitleNotice_Run` | The first notice when you choose Network Play, over the title picture: it fades in over 10 frames, waits 10 more, then asks you to accept (confirm button) or ... |
+| `NetFile_RunScreen` | The network settings file screen of File 1's network start, one step a frame (the front end's mode 2) |
+| `ConnError_Show` | The connection error message, one frame at a time: after 20 frames it puts up the dialogue box and shows the message for the network library's error code ... |
 
 ### [cnf_work_f2.c](cnf_work_f2.c)
 
@@ -552,52 +552,52 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Download_TakeFiles` | Copies the files already received into one buffer |
-| `copy_lobby_halfword` | Copies a halfword of the lobby work to gAnnexPlayerCount |
-| `Cnet_SendConnPair` | Reads the connection pair from the reply, sends it back and asks for the next step |
-| `Cnet_TakeEcho` | Takes the server's echo, as Monster Hunter's network library does, then answers it |
-| `_cnet_RecvFromLbs_AnswerBillEstimate` | Does nothing: an empty function the game keeps |
-| `Cnet_SendPhone` | Sends the telephone number (cnet) |
-| `func_005565B0` | Does nothing: an empty function the game keeps |
-| `Lbs_SendMatchRecord` | Answers the server's request 0x6138 with the match record |
-| `Record_ReadPersonal` | Reads a personal record from the reply, with the option lists read for every row (the shared copy is _cnet_RecvFromLbs_AnswerPersonalRecordData, in cnlbsg.c) |
-| `Record_ReadPersonalText` | Reads a personal record's text and six bytes from the reply (the shared copy is _cnet_RecvFromLbs_AnswerPersonalRecordVide, in cnlbsg.c) |
-| `func_00557670` | Sends the lobby server the command that follows the connection pair |
-| `Notice_Read` | Reads a server notice, or reports the server's message |
-| `ServerNotice_GetFirst` | Gives the first value of the last server notice |
-| `ServerNotice_GetSecond` | Gives the second value of the last server notice |
-| `Lbs_RecvServerMsg` | Receives the server's message and signals event 2 |
-| `Request_SetResult` | Records the result of a send request |
-| `Reply_ReadPieceCount` | Reads how many pieces a reply has, when it has no error, and returns to its caller |
-| `Cnet_GetPlazaName` | Copies plaza n's name into dst |
-| `Cnet_GetPlazaPlayerCounts` | Copies the first n player counts of a plaza into out |
-| `Cnet_GetPlazaExplanation` | Copies plaza n's explanation into dst |
-| `Lbs_GetLobbyCount` | Gives the number of lobbies received |
-| `Cnet_GetLobbyName` | Copies lobby n's name into dst |
-| `Cnet_GetLobbyStatus` | Gives lobby n's status byte |
-| `Cnet_GetLobbyExplanation` | Copies lobby n's explanation into dst |
-| `Cnet_RecvLobbyCount` | Reply handler: reads how many lobbies there are |
-| `func_0055B2B0` | Reads one setting from the reply, when it has no error, and returns to its caller |
-| `func_0055B3E0` | Reads a second setting from the reply, when it has no error, and returns to its caller |
-| `func_0055BDF0` | Reads a third setting from the reply, when it has no error, and returns to its caller |
-| `func_0055C220` | Does nothing: an empty function the game keeps |
-| `func_0055C230` | Does nothing: an empty function the game keeps |
-| `Reply_ReadIdAndValues` | Reads an id and then n values from the reply |
-| `UserSearch_GetPlace` | Writes where the user searched for was found: the three lobby levels and the kind |
-| `UserSearch_Send` | Sends the user search request to the lobby server |
-| `UserSearch_CopyPlace` | Gives the found user's plaza, lobby, room and kind |
-| `UserSearch_ReadPlace` | Reads where a searched user was found from the reply: the three lobby levels and the kind |
-| `Patch_Recv` | Receives the patch data when the server has a patch |
-| `func_005607A0` | Does nothing: an empty function the game keeps |
-| `func_00560960` | Does nothing: an empty function the game keeps |
-| `func_00560970` | Does nothing: an empty function the game keeps |
-| `func_00560980` | Runs a network library hook |
-| `func_00560990` | Does nothing: an empty function the game keeps |
-| `Chat_Send` | Sends a chat message (cnet) |
-| `func_00560B80` | Reads a two-part reply and signals that a server notice has come |
-| `func_00560DE0` | Reads a two-part reply and signals that a server notice has come, for the second kind of notice |
-| `func_00561B20` | Does nothing: an empty function the game keeps |
-| `Lbs_RecvServerMsgCb` | Receives the server's message and returns to the caller waiting for it |
+| `Download_TakeFiles` | Takes the files the server sent: when the download worked (res.val 0) it copies the download list's rows into gDownloadFiles and each file's bytes into one ... |
+| `copy_lobby_halfword` | Copies the number of players in the annex (a lobby's extra area) into gAnnexPlayerCount for the online front end |
+| `Cnet_SendConnPair` | Runs when the server sends its connection pair (two numbers that pair this console with the server): reads it, sends it back, then sends the next command ... |
+| `Cnet_TakeEcho` | Runs when the server's echo comes back while you log in: adds the echo's time (sixteen times D_0064C6DC, in the server's ticks) to a total and sends another ... |
+| `_cnet_RecvFromLbs_AnswerBillEstimate` | Does nothing: the server's answer about the bill estimate (the price of play time) is ignored |
+| `Cnet_SendPhone` | Runs when the server asks for it: sends the telephone number (cnet: Capcom's lobby client) |
+| `func_005565B0` | Does nothing: an empty place in the lobby server's message table |
+| `Lbs_SendMatchRecord` | Runs when the server asks (request 0x6138) for the record of the last match: sends it, while one is kept (D_0064C4E8) |
+| `Record_ReadPersonal` | Reads one entry of a player's record (the numbers the records pages show) when the server sends it, while the record request waits (D_0064C608) |
+| `Record_ReadPersonalText` | Reads the text and six bytes of one entry of a player's record when the server sends them, while the record request waits, and counts one more entry read |
+| `func_00557670` | Sends the lobby server command 0x61A0 with one byte (D_00638E42) after the connection pair |
+| `Notice_Read` | Runs when a server notice comes: while a request waits for it (burst slot 0) and no error is set, it keeps the notice's two numbers and tells the request ... |
+| `ServerNotice_GetFirst` | Gives the first number of the last server notice |
+| `ServerNotice_GetSecond` | Gives the second number of the last server notice |
+| `Lbs_RecvServerMsg` | Runs when the server sends a message to show: reads it and signals event 2 |
+| `Request_SetResult` | Writes a send request's result (byte 0xC of the request) |
+| `Reply_ReadPieceCount` | Runs when an answer in pieces starts: reads how many pieces will follow (when there is no error), then lets the waiting request go on |
+| `Cnet_GetPlazaName` | Copies plaza room's name (plazas are numbered from 1) into dst; the plaza list draws it |
+| `Cnet_GetPlazaPlayerCounts` | Copies the first n player counts of plaza room's list into out, for the room list |
+| `Cnet_GetPlazaExplanation` | Copies plaza room's explanation (the line under its name) into dst, for the plaza list |
+| `Lbs_GetLobbyCount` | Gives the number of lobbies the server sent, for the lobby list |
+| `Cnet_GetLobbyName` | Copies lobby room's name (lobbies are numbered from 1) into dst, for the lobby list |
+| `Cnet_GetLobbyStatus` | Gives lobby room's status byte, for the lobby list |
+| `Cnet_GetLobbyExplanation` | Copies lobby room's explanation into dst, for the lobby list |
+| `Cnet_RecvLobbyCount` | Runs when the lobby list's answer starts: reads how many lobbies follow (when there is no error), then lets the waiting request go on |
+| `func_0055B2B0` | Runs when its server answer comes: reads one setting byte into D_00654904 (when there is no error), then lets the waiting request go on |
+| `func_0055B3E0` | As func_0055B2B0, for the setting byte D_00654905 |
+| `func_0055BDF0` | As func_0055B2B0, for the setting byte D_00654906 |
+| `func_0055C220` | Does nothing: an empty place in the lobby server's message table |
+| `func_0055C230` | Does nothing: an empty place in the lobby server's message table |
+| `Reply_ReadIdAndValues` | Reads an id and then n 2-byte numbers from the server's message |
+| `UserSearch_GetPlace` | Gives where the user you searched for is: the plaza, lobby and room numbers and a kind byte |
+| `UserSearch_Send` | Starts a search for a user (by id arg0) in the background (a request slot; arg1 is passed to the slot) |
+| `UserSearch_CopyPlace` | Gives where the user you searched for is, as UserSearch_GetPlace does (the two are the same code) |
+| `UserSearch_ReadPlace` | Reads where a searched-for user is from the server's answer: the plaza, lobby and room numbers and the kind byte |
+| `Patch_Recv` | Runs when part of a patch (an update the server sends) arrives: reads it while a patch is expected (D_0064C4E8) |
+| `func_005607A0` | Does nothing: an empty place in the lobby server's message table |
+| `func_00560960` | Does nothing: an empty place in the lobby server's message table |
+| `func_00560970` | Does nothing: an empty place in the lobby server's message table |
+| `func_00560980` | Runs when its server message comes: calls func_703A40 in the network library (what it does is not known yet) |
+| `func_00560990` | Does nothing: an empty place in the lobby server's message table |
+| `Chat_Send` | Sends your typed chat line |
+| `func_00560B80` | Runs when its server notice comes: reads an 8-byte part and a text of up to 0x300 bytes, then signals event 0xC (a notice has come) |
+| `func_00560DE0` | As func_00560B80, for the second kind of notice in the table (the same code) |
+| `func_00561B20` | Does nothing: an empty place in the lobby server's message table |
+| `Lbs_RecvServerMsgCb` | Runs when the server sends a message to show while a request waits: reads it and lets the request go on with answer 0x2B. Name: worked out from what it does |
 
 ### [net_downloads.c](net_downloads.c)
 

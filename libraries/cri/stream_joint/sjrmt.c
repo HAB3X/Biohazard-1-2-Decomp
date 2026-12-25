@@ -1,6 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > stream joint > sjrmt.c */
-/* CRI remote joints (SJRMT): stream joints that live on the IOP, used from the EE by remote calls.
+/* CRI remote pipes (SJRMT): pipes that live on the second processor (the IOP, which plays the sound), used from the
+   main processor (the EE) by remote calls: a message asking the second processor to run one of its functions and send
+   the answer back. Every call here sends its values in sjrmt_sbuf, through DTX_CallUrpc, and reads the answer from
+   sjrmt_rbuf.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sjrmt.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
@@ -21,17 +24,18 @@ enum SjRmtRpc {
     SJRMT_RPC_IS_GET_CHUNK = 42
 };
 
-extern int sjrmt_uuid[4];
-extern int sjrmt_sbuf[64];
-extern int sjrmt_rbuf[64];
-extern char *volatile sjrmt_build;
+extern int sjrmt_uuid[4];          /* the last kind mark SJRMT_GetUuid fetched */
+extern int sjrmt_sbuf[64];         /* the values sent with a call (64 words) */
+extern int sjrmt_rbuf[64];         /* the answer of a call (64 words) */
+extern char *volatile sjrmt_build; /* the library's version text */
 extern int sjrmt_init_cnt;
 
-/* Asks the second processor to make a ring pipe in its own memory, and gives its name for it. (A "stream joint", here
-   called a pipe, is how CRI's library hands sound and movie data from one part to the next: one part puts data in,
-   another takes it out.) In: `buf`, `bsize`, `xsize`, the pipe's memory there, its size and the size of its spare
-   tail.
-   Games: Both games; File 2 also has its own copy in func_001407B0_f2.c.
+/* Asks the second processor to make a ring pipe in its own memory, and gives back that pipe's number there. (A pipe
+   is CRI's queue: one part puts data in, another takes it out; a ring pipe goes round its memory again and again.)
+   In: `buf`, `bsize`, `xsize`: the pipe's memory there, its size and the size of its spare tail, in bytes. The call
+   (number 32) sends these 3 values and gets 1 back. No caller found.
+   Name: CRI's, from Monster Hunter's symbol list.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRBF_CreateRmt
 void *SJRBF_CreateRmt(int buf, int bsize, int xsize) {
@@ -42,10 +46,11 @@ void *SJRBF_CreateRmt(int buf, int bsize, int xsize) {
     return (void *)sjrmt_rbuf[0];
 }
 
-/* Asks the second processor to make a fixed-memory pipe over a block of data in its own memory, and gives its name for
-   it. In: `buf`, where the block starts there; `bsize`, its size in bytes. The request sends these 2 numbers and gets
-   1 back: the pipe.
-   Games: Both games; File 2 also has its own copy in func_00140808_f2.c.
+/* Asks the second processor to make a fixed-memory pipe over a block of data in its own memory, and gives back that
+   pipe's number there. In: `buf`, where the block starts there; `bsize`, its size in bytes. The call (number 33)
+   sends these 2 values and gets 1 back. No caller found.
+   Name: CRI's, from Monster Hunter's symbol list.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJMEM_CreateRmt
 void *SJMEM_CreateRmt(int buf, int bsize) {
@@ -55,8 +60,11 @@ void *SJMEM_CreateRmt(int buf, int bsize) {
     return (void *)sjrmt_rbuf[0];
 }
 
-/* Asks the second processor to make a list pipe in its own memory, and gives its name for it. In: `mode`, how
-   stretches are joined; `work`, `wksize`, the memory there for chain links.
+/* Asks the second processor to make a list pipe in its own memory, and gives back that pipe's number there. In:
+   `mode`, 1 to join stretches that touch in memory, 0 to keep them apart (as SJUNI_Create); `work`, `wksize`, the
+   memory there for chain links (16 bytes each). The call (number 34) sends 3 values and gets 1 back. The sound output
+   (ps2rna.c) makes one per sound channel, in join mode.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJUNI_CreateRmt
@@ -68,7 +76,9 @@ void *SJUNI_CreateRmt(int mode, int work, int wksize) {
     return (void *)sjrmt_rbuf[0];
 }
 
-/* Asks the second processor to end one of its pipes.
+/* Asks the second processor to end one of its pipes (call 35, no answer). The sound output (ps2rna.c) calls it when
+   it lets a channel go.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_Destroy
@@ -77,8 +87,10 @@ void SJRMT_Destroy(void *sjrmt) {
     DTX_CallUrpc(SJRMT_RPC_DESTROY, sjrmt_sbuf, 1, 0, 0);
 }
 
-/* Asks the second processor which kind one of its pipes is, and gives the four-number mark. The answer is kept in one
-   shared place, overwritten by the next call.
+/* Asks the second processor which kind one of its pipes is, and gives the kind mark: a fixed 16-byte number (a UUID)
+   in four words (call 36, 4 answers). The answer is kept in one shared place (sjrmt_uuid), overwritten by the next
+   call. No caller found.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_GetUuid
@@ -92,7 +104,8 @@ int *SJRMT_GetUuid(void *sjrmt) {
     return sjrmt_uuid;
 }
 
-/* Asks the second processor to empty one of its pipes.
+/* Asks the second processor to empty one of its pipes (call 37, no answer). No caller found.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_Reset
@@ -101,8 +114,10 @@ void SJRMT_Reset(void *sjrmt) {
     DTX_CallUrpc(SJRMT_RPC_RESET, sjrmt_sbuf, 1, 0, 0);
 }
 
-/* Asks the second processor for the next stretch on a line of one of its pipes. In: `line`; `nbyte`, the most wanted;
-   `ck`, where to put the stretch's address (in the second processor's memory) and length.
+/* Asks the second processor for the next stretch on a line of one of its pipes (call 38, 2 answers). In: `line`, the
+   line (0: free space, 1: data); `nbyte`, the most bytes wanted; `ck`, where to put the stretch's place in the second
+   processor's memory and its length in bytes. No caller found.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_GetChunk
@@ -115,7 +130,9 @@ void SJRMT_GetChunk(void *sjrmt, int line, int nbyte, SfdSjChunk *ck) {
     ck->len = sjrmt_rbuf[1];
 }
 
-/* Asks the second processor to put a stretch back on the line of its pipe that it was taken from.
+/* Asks the second processor to put a stretch back at the front of a line of one of its pipes, as if it had not been
+   taken (call 39, no answer). In: `line`; `ck`, the stretch. No caller found.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_UngetChunk
@@ -129,7 +146,9 @@ void SJRMT_UngetChunk(void *sjrmt, int line, SfdSjChunk *ck) {
     DTX_CallUrpc(SJRMT_RPC_UNGET_CHUNK, sjrmt_sbuf, 4, 0, 0);
 }
 
-/* Asks the second processor to put a stretch onto a line of one of its pipes.
+/* Asks the second processor to put a stretch onto the end of a line of one of its pipes (call 40, no answer). In:
+   `line`; `ck`, the stretch. Out: DTX_CallUrpc's answer. No caller found.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_PutChunk
@@ -143,7 +162,10 @@ int SJRMT_PutChunk(void *sjrmt, int line, SfdSjChunk *ck) {
     return DTX_CallUrpc(SJRMT_RPC_PUT_CHUNK, sjrmt_sbuf, 4, 0, 0);
 }
 
-/* Asks the second processor how many bytes a line of one of its pipes holds.
+/* Asks the second processor how many bytes a line of one of its pipes holds (call 41, 1 answer). In: `line` (0: free
+   space, 1: data). Out: the bytes. The sound code (adxrna.c) asks it how much sound waits on the second processor,
+   and the sound status display shows it.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_GetNumData
@@ -154,8 +176,10 @@ int SJRMT_GetNumData(void *sjrmt, int line) {
     return sjrmt_rbuf[0];
 }
 
-/* Asks the second processor whether a stretch of a given size could be taken from a line of one of its pipes. In:
-   `nbyte`, the size; `rbyte`, where to put how much is there. Out: 1 when it could.
+/* Asks the second processor whether a stretch of a given size could be taken from a line of one of its pipes (call
+   42). In: `line`; `nbyte`, the size in bytes; `rbyte`, where to put how much is there. Out: 1 when it could. It asks
+   for 1 answer but reads 2 (the second is the size): the library's code does this. No caller found.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_IsGetChunk
@@ -168,8 +192,11 @@ int SJRMT_IsGetChunk(void *sjrmt, int line, int nbyte, int *rbyte) {
     return sjrmt_rbuf[0];
 }
 
-/* Starts the calls to pipes on the second processor. The first caller starts the message links they travel over; later
-   callers are only counted.
+/* Starts the calls to pipes on the second processor. The first caller starts the message links they travel over
+   (DTX_Init); later callers are only counted. PS2RNA_Init calls it when the sound output starts.
+   match: (for programmers) the first line only reads the version text's pointer (it is marked volatile, so the read
+   stays); it does nothing else, but the game's code has that read.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_Init
@@ -181,7 +208,9 @@ void SJRMT_Init(void) {
     sjrmt_init_cnt++;
 }
 
-/* Counts one user of the calls to remote pipes out; the last one shuts the message links down.
+/* Counts one user of the remote pipes out; the last one shuts the message links down (DTX_Finish). The sound output
+   calls it when it shuts down.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_Finish

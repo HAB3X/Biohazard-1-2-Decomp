@@ -6,8 +6,8 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define Vu0_GetStat classify_VU0_status
-#define Vu0_Start vcallmsr_at_address
-#define Vu0_GetPc read_low16_VU_control_vi26
+#define Vu0_Start sceDevVu0Exec
+#define Vu0_GetPc sceDevVu0GetTpc
 
 int Vu0_GetStat(void);
 void Vu0_Start(unsigned short addr);

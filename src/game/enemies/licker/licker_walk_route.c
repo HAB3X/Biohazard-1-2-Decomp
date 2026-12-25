@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > licker > licker_walk_route.c */
-/* Licker (type 0): action 1, step 1, the walk along its route (Licker_WalkRouteStep). */
+/* Licker (type 0): action 1, step 1, the walk along its route (Licker_WalkRouteStep).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -31,6 +37,7 @@ void Licker_LeaveRestingPoseStep(Thing *t);
 
 /* Action 1, step 1. Walks along the route points (motion 6), steering clear of edges and walls, until its wait is
    over or it sees a target. File 2 steers with its own routine, and not in the frame it reacts to a target.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Licker_WalkRouteStep(Thing *t) {

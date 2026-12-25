@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > licker > licker_pounce.c */
-/* PounceLicker (type 0): action 2, step 2, the pounce on its target (Licker_PounceStep). */
+/* PounceLicker (type 0): action 2, step 2, the pounce on its target (Licker_PounceStep).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -50,6 +56,7 @@ void Licker_ChangeAction(Thing *t, s32 act, s32 step);
 /* Action 2, step 2. Pounces on its target with motion 0x1C, stretched or shortened to reach the target's height.
    When it gets hold of a player or partner it goes to step 3, otherwise it crouches (action 1, step 13; step 10 in
    File 2). File 2 also sets enemy flag 0x2000 when it takes the target.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Licker_PounceStep(Thing *t) {

@@ -180,7 +180,8 @@ typedef struct {
     s8 step;                        /* 0x01: the phase's step */
     s8 sub;                         /* 0x02: the step within it */
     u8 unk3;                        /* 0x03: cleared when the member search's saved names leave for a phase */
-    u8 unk4;
+    s8 showNotice;                  /* 0x04: 1 when the account menu shows its notice (wait_for_account_notice) once it
+                                       is built */
     s8 rowCount;                    /* 0x05: how many rows a list has (the member search's saved names) */
     s8 cursor;                      /* 0x06 */
     s8 row;                         /* 0x07: a list's row: the first row shown (saved names), the account (mail) */
@@ -189,8 +190,11 @@ typedef struct {
     s8 unkA;                        /* 0x0A in File 1, 0x0B in File 2: a yes/no cursor */
     u8 unkB;
     u8 unkC;
-    u8 unkD[0x18 - 0xD - BY_GAME(0, 1)];
-    s32 wait;                       /* 0x18 */
+    u8 unkD[0x14 - 0xD - BY_GAME(0, 1)];
+    s16 frames;                     /* 0x14: frames counted up by the account menu's build and list steps */
+    s16 buildWait;                  /* 0x16: frames left before the account menu's list takes the pad (21 at the
+                                       start) */
+    s32 wait;                       /* 0x18: frames to wait */
 } NetFriendMenu;
 extern s8 gNetMenuPartsClose[];
 extern u8 tmp_friend_data[];

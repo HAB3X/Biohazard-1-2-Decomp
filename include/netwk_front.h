@@ -137,8 +137,8 @@ typedef struct NetFrontWork {
     char memberId[0xF26 - 0xF0A];   /* 0xF0A: the member ID the user search typed or picked (8 bytes), then that
                                        member's saved comment (at 0xF12) */
     char messageText[0xFA6 - 0xF26]; /* 0xF26: the message the user search sends to that member */
-    u8 lobbyListOpen;               /* 0xFA6: 1 while the lobby list is up, so a screen that returns goes back to it
-                                       (gLobbyListOpen) */
+    s8 lobbyListOpen;               /* 0xFA6: 1 while the lobby list is up, so a screen that returns goes back to it
+                                       (gLobbyListOpen); signed, as the screens that test it read it */
     u8 requestResult;               /* 0xFA7: a member request's answer (gMemberRequestResult): 0 waiting, 1 failed,
                                        2 done */
     u16 foundLevel;                 /* 0xFA8: where the member search found the member: the lobby level, */

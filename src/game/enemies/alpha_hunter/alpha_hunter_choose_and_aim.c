@@ -1,6 +1,12 @@
 /* BOTH GAMES | game > enemies > alpha hunter > alpha_hunter_choose_and_aim.c */
 /* The alpha hunter, MA-124 (enemy type 22): choosing its next step, changing its motion, and aiming and turning at its
-   target. */
+   target.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -22,6 +28,7 @@ void Enemy_StartMotion(Thing *t, s16 motion, f32 start,
 
 /* Starts action 1 at step 1 (roam) or, one time in four, step 0 (idle), and tells the other players. In File 2 an enemy
    that another machine runs always idles.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void AlphaHunter_StartIdleOrRoam(Thing *t) {
@@ -51,6 +58,10 @@ void AlphaHunter_StartIdleOrRoam(Thing *t) {
 /* NOT USED BY FILE 2: its own is in game/enemies/alpha_hunter/alpha_hunter_choose_action_f2.c. */
 /* With a target: idles or roams when its interest in the target is under 250; else, unless something else starts first,
    goes for it (action 1, step 3).
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in alpha_hunter_choose_action_f2.c.
+
    Games: File 1 only.
    Versions: Japanese. */
 void AlphaHunter_ChooseNextAction(Thing *t) {
@@ -75,6 +86,7 @@ void AlphaHunter_ChooseNextAction(Thing *t) {
 
 /* Starts motion: blend 10 (0 when idle, 5 for action 1) per game frame; the same motion just
    runs on.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void AlphaHunter_ChangeMotion(Thing *t, s32 motion) {
@@ -95,6 +107,7 @@ void AlphaHunter_ChangeMotion(Thing *t, s32 motion) {
 
 /* Starts action act at step, keeps the old pair and tells the other players (event 0x20 for action 10, else
    1).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void AlphaHunter_ChangeAction(Thing *t, s32 act, s32 step) {
@@ -113,6 +126,7 @@ void AlphaHunter_ChangeAction(Thing *t, s32 act, s32 step) {
 }
 
 /* Starts motion with no blend (straight into the new pose); the same motion just runs on.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void AlphaHunter_ChangeMotionNoBlend(Thing *t, s32 motion) {
@@ -124,6 +138,7 @@ void AlphaHunter_ChangeMotionNoBlend(Thing *t, s32 motion) {
 }
 
 /* Clears the work block: not running, and all its angles 0.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void AlphaHunter_ClearAim(void) {
@@ -134,6 +149,7 @@ void AlphaHunter_ClearAim(void) {
 
 /* Aims t's work block at its target when it has one near (under 2000) and ahead (within
    0x6000), else straight; starts the aiming (state 8) when it is not running.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void AlphaHunter_AimBodyAtTarget(Thing *t, s32 aim) {
@@ -174,6 +190,7 @@ void AlphaHunter_AimBodyAtTarget(Thing *t, s32 aim) {
 }
 
 /* Turns t toward the point `to` by at most step.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void AlphaHunter_TurnTowardPoint(Thing *t, f32 *to, s16 step) {
@@ -190,6 +207,10 @@ void AlphaHunter_TurnTowardPoint(Thing *t, f32 *to, s16 step) {
 
 /* NOT USED BY FILE 2: its own is in game/enemies/alpha_hunter/alpha_hunter_steps_f2.c. */
 /* Goes for its target: action 1, step 3.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in alpha_hunter_steps_f2.c.
+
    Games: File 1 only.
    Versions: Japanese. */
 void AlphaHunter_StartChase(Thing *t) {
@@ -205,6 +226,7 @@ void AlphaHunter_StartChase(Thing *t) {
 
 /* Starts action 3 for a strong hit: step 7 in the air, else step 5, 6 or 2 by the kind of hit. Its posture
    becomes 1, or 2 for steps 6 and 2 when the flag that makes it fall is clear.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void AlphaHunter_StartStrongHurt(Thing *t) {
@@ -241,6 +263,7 @@ void AlphaHunter_StartStrongHurt(Thing *t) {
 }
 
 /* Whether t is in action 3 at step 2, 4, 5, 6 or 7.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 AlphaHunter_IsInStrongHurt(Thing *t) {
@@ -263,6 +286,7 @@ s32 AlphaHunter_IsInStrongHurt(Thing *t) {
 }
 
 /* Whether t is in action 4 at step 0 or 2, the steps it takes when it has no health left.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 AlphaHunter_IsDead(Thing *t) {
@@ -277,6 +301,7 @@ s32 AlphaHunter_IsDead(Thing *t) {
 
 /* Whether t, in action 4, is past frame 56 of motion 0x10 (step 1) or frame 50 of motion 0x11
    (step 3).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 AlphaHunter_IsGettingUpLate(Thing *t) {

@@ -17,8 +17,11 @@ typedef struct {
 extern Rec2BB358 D_00216018[];
 extern int func_001873D0(int, int);
 
-/* Says whether a memory card block lies in a part of the card marked as faulty. In: `i`, the card slot; `x`, the
-   block. Out: func_001873D0's answer for the erase-block that holds it.
+/* Says whether a memory card block lies in a part of the card marked as faulty: File 2's copy of func_00186F18
+   (func_002BB358_f1.c), still named by its place in memory. A card's memory is wiped in "erase blocks", groups of
+   pages cleared together; a worn-out one is "bad". The header's two sizes (num, den) turn the block's number into
+   its erase block's: x * num / den. In: `i`, the card slot; `x`, the block. Out: 1 when that erase block is on the
+   bad list (func_001873D0, File 2's func_00186EC0), 0 when not.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_00187418.c func_00187418

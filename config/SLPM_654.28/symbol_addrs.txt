@@ -10745,8 +10745,8 @@ E2011913_mwPlyFxCnvFrmZ32_inv_hn = 0x00221840;
 E2011914_mwPlyFxCnvFrmZ32_no_frm = 0x00221870;
 // src: COMMUNITY unverified community label (confirmed)
 thread_exit_syscall_with_embedded_cdvd_callback_registration_entry_candidate = 0x00100220; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-test_VU0_status_nibble_is_one = 0x00101EB8; // type:func
+// src: BEHAVIOUR vi29's low four bits = 1: running, no D/T/force stop
+is_VU0_running = 0x00101EB8; // type:func
 // src: BEHAVIOUR libdev's sceDevVu1Pause with VU0's force-stop switch (vi28 bit 0, FB0); KFIV calls it sceDevVu0Reset
 sceDevVu0Pause = 0x00101EE8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -10755,20 +10755,20 @@ resume_VU0_on_status_1_to_3 = 0x00101F48; // type:func
 sceDevVu0PutDBit = 0x00101F98; // type:func
 // src: BEHAVIOUR libdev's sceDevVu1PutTBit with VU0's switch (vi28 bit 3, the PS2 manual's TE0)
 sceDevVu0PutTBit = 0x00101FC8; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-read_VU_control_vi28_bit_two = 0x00101FF8; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-read_VU_control_vi28_bit_three = 0x00102008; // type:func
+// src: BEHAVIOUR libdev's sceDevVu1GetDBit with VU0's switch (vi28 bit 2, the PS2 manual's DE0)
+sceDevVu0GetDBit = 0x00101FF8; // type:func
+// src: BEHAVIOUR libdev's sceDevVu1GetTBit with VU0's switch (vi28 bit 3, TE0)
+sceDevVu0GetTBit = 0x00102008; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 classify_VU0_status = 0x00102018; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-vcallmsr_at_address = 0x00102058; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-read_low16_VU_control_vi26 = 0x00102068; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-save_VU0_vector_and_selected_control_context_unless_running_predicate_candidate = 0x00102078; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-restore_VU0_vector_and_selected_control_context_unless_running_predicate_candidate = 0x001021E8; // type:func
+// src: BEHAVIOUR libdev's sceDevVu1Exec for VU0 (start address in vi27, then vcallmsr)
+sceDevVu0Exec = 0x00102058; // type:func
+// src: BEHAVIOUR VU0's next program place, vi26 (the PS2 manual's TPC)
+sceDevVu0GetTpc = 0x00102068; // type:func
+// src: BEHAVIOUR saves vf0-31, vi0-15 and vi16-18/20-22 unless VU0 is running
+save_VU0_state = 0x00102078; // type:func
+// src: BEHAVIOUR puts back the saved state except vi17 unless VU0 is running
+restore_VU0_state = 0x001021E8; // type:func
 // src: SOR-SYM identical code (f1 main 00102420, f2 main 00102388; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name conditionally_set_VU1_control_request_from_priority_status_candidate
 sceDevVu1Pause = 0x00102420; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -13268,7 +13268,7 @@ gCardColorWhite = 0x00234B40;
 gCardTagClusters = 0x00234B48;
 gCardDecimalFmt = 0x00234B50;
 gCardTagPressButton = 0x00234B58;
-D_0023AB4C = 0x0023AB4C; // size:0x4
+gAlphaHunterMidRangePicks = 0x0023AB4C; // size:0x4
 // src: BEHAVIOUR pointer to the network settings screens' work (ObYnWork, include/netwk_yn.h); run_settings_screens and the yn_ steps use it
 gNetSettingsWork = 0x0023C224;
 // src: BEHAVIOUR ConnWork+4: connect_ps2's socket for the lobby server, passed to CpInetTcpGetStatus/Abort/Delete, cnLBS_RecvData and mcsls_init

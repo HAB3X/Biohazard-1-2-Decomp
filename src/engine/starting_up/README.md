@@ -158,31 +158,31 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `run_system_frame_step` | The per-frame system step: on the first call it sets the system up, after that it runs once a frame |
-| `end_movie_playback` | Ends movie playback: finishes Sofdec and stops the file system's threads if they are up |
-| `service_adx_vblank` | Runs the ADX sound manager's vertical blank work when it is active |
-| `flmwFlip` | Waits for the screen's vertical blank and swaps the displayed frame |
-| `constant_zero_leaf_1AF5C0` | Returns 0 |
-| `get_frame_seconds` | Seconds the last frame took (always 0 in this build) |
-| `disabled_positioned_debug_text_sink` | A printf-style stub: returns 1 and prints nothing |
-| `Frame_RunSystemFrames` | Run `frames` frames of system work |
-| `draw_frame` | Draws one frame: sets the render state, sends the draw lists, draws the screen effects and ends the frame |
-| `service_after_frame` | After the frame is sent |
-| `flFlip` | One frame: finish the game's work on it, wait for the last one to be drawn and flipped, then send it |
-| `read_vblank_counter` | Returns the number of vertical blanks counted so far |
-| `func_001B97C0` | Empty function |
-| `func_001B28C0` | Empty function |
-| `flPS2DrawPreparation` | Start the next frame: clear it (a full-screen sprite in the clear colour) and set the GS state |
-| `bind_render_resource_in_arrays` | Binds texture tex to entry i of render resource list n |
-| `set_debug_font_cell_width_and_height` | Sets the cell width and height of the debug text, once its font exists |
-| `set_debug_text_color` | The clear colour from an RGBA word (halved channels, red and blue swapped), when gOptionsFontTbp is set |
-| `set_debug_text_cursor` | Sets the position of the debug text cursor, once its font exists |
-| `format_debug_text` | printf to the screen's debug text (draw_debug_text) |
-| `draw_unit_axes` | Draws the three axes of model matrix m, scale long, in red, green and blue |
-| `draw_actor_node_axes` | Runs draw_unit_axes with 20.0f on each of the model's entries |
-| `draw_debug_text_colored` | printf at (x, y) in color, in the debug text's 8x12 font (then back to 8x8 and white) |
-| `printf_at_in_color` | printf at (x, y) in color in font size `size` (then back to 8x8 and white) |
-| `draw_debug_text_at_cursor` | printf at (x, y) in the 8x12 font, white |
+| `run_system_frame_step` | The main loop's one call per frame |
+| `end_movie_playback` | Ends a movie: finishes Sofdec (CRI's movie player) and stops the disc threads of the ADX sound manager when they are running |
+| `service_adx_vblank` | Runs the ADX sound manager's work for the v-blank, while its disc threads are running |
+| `flmwFlip` | Waits for the v-blank and swaps the shown picture, at the end of every frame |
+| `constant_zero_leaf_1AF5C0` | Answers 0: the frame step's check for going back to the front end never fires |
+| `get_frame_seconds` | Answers how many seconds the last frame took: always 0 in this build |
+| `disabled_positioned_debug_text_sink` | A debug text print that prints nothing (its body was left empty) and answers 1 |
+| `Frame_RunSystemFrames` | Runs frames frames of system work, each one a whole flip (flFlip), then keeps the v-blank count |
+| `draw_frame` | Draws the frame's picture: starts the render pass, sends the draw lists (every model and sprite queued this frame), draws the screen effects (fades) and ends ... |
+| `service_after_frame` | The work after each frame is sent: sound volume ramps (fades of the music), the first controller port, all the controllers, the sound bank queue and the ... |
+| `flFlip` | One frame, start to end: draws it (draw_frame), waits for the graphics data to finish sending and for the swap (flmwFlip), restarts timer 0 (it counts at the ... |
+| `read_vblank_counter` | Answers how many v-blanks have passed since the game started |
+| `func_001B97C0` | Does nothing: an empty step of draw_frame |
+| `func_001B28C0` | Does nothing: an empty step of draw_frame |
+| `flPS2DrawPreparation` | Starts the next picture: fills in the graphics chip's start packet (the drawing area, a full-screen box in the clear colour to wipe the last picture, the depth ... |
+| `bind_render_resource_in_arrays` | Binds texture tex (a picture) to entry i of render resource list n (set_clay_texture) |
+| `set_debug_font_cell_width_and_height` | Sets the debug text's letter size (a wide, b high, in dots), once its font exists |
+| `set_debug_text_color` | Sets the debug text's colour from an RGBA word (red, green, blue and see-through, a byte each): each colour is halved (the chip's 0x80 is full brightness) and ... |
+| `set_debug_text_cursor` | Sets where the next debug text goes (a across, b down, in dots), once its font exists |
+| `format_debug_text` | Writes a printf-style line (fmt with its values filled in, up to 128 letters) as debug text at the cursor |
+| `draw_unit_axes` | Draws the three axes of model matrix m (the model's position and turn) as lines scale long: red, green and blue, each fading to grey at its far end |
+| `draw_actor_node_axes` | Draws the axes of every bone of a character's model (each 20 game units long), for debugging |
+| `draw_debug_text_colored` | Writes a printf-style line at x, y (dots) in colour color, in the 8 by 12 dot letters, then sets the debug text back to 8 by 8 and white |
+| `printf_at_in_color` | Writes a printf-style line at x, y (dots) in colour color, in letter size number size (from the table D_00239F68), then sets the debug text back to 8 by 8 and ... |
+| `draw_debug_text_at_cursor` | Writes a printf-style line at x, y (dots) in white, in the 8 by 12 dot letters, then sets the size back to 8 by 8 |
 
 ### [g_mutant_motions.c](g_mutant_motions.c)
 

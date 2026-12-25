@@ -1,5 +1,15 @@
 /* BOTH GAMES | engine > models and animation > anim.c */
-/* The skeletal animation library: playing motions (memory handles) on a model's bones, each bone in a layer. */
+/* Capcom's skeleton animation: how a character's motions (a walk, a reload, a stumble) move its bones. A model's
+   skeleton is a tree of bones: each bone has a parent, a first child and a next sibling, and the walks here go down to
+   a bone's children first, then along to its siblings, then back up (with gotos, as Capcom wrote them). Each bone
+   belongs to a layer (an id): a group of bones that can play its own motion, so one part of the body can do something
+   else from the rest. A motion is a block of memory found by its handle; for each bone in order it has a track, the
+   keys (the values at chosen frames) of the bone's channels: three scales, three turns and three moves (0 to 8). Posing
+   a bone at a frame reads its channels from its track on top of its bind pose (the bone's resting place) and builds its
+   local matrix (a table of numbers that turns and moves it). The game poses its characters every frame through these.
+   Times are in the motion's frames.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "model.h"
@@ -40,17 +50,21 @@ s32 compute_node_matrix_at_time(AnimTrack *t, f32 *bind, f32 time, f32 *v, f32 *
 s32 pose_all_bones_at_frame(FlBone *b, f32 frame);
 s32 bind_sequential_motion_offsets(FlBone *n, u32 *data);
 
-/* flMotionSetBaseAddress: Capcom's low-level library, motion set base address.
-   Makes motion the current one.
-   Both games. */
+/* flMotionSetBaseAddress: fl stands for Capcom's low-level library.
+   Makes motion (a handle) the current one, for the key readers too. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00173A50
 void flMotionSetBaseAddress(s32 motion) {
     gMotionBase = flPS2GetSystemBuffAdrs(motion);
     flFCVSetBaseAddress(gMotionBase);
 }
 
-/* How far bone b's own motion moves it from time t0 to time t1 (its matrices' translations).
-   Both games. */
+/* Answers in out how far bone b's own motion moves it between times t0 and t1 (frames): the change in its matrix's
+   place, in game units. The walking steps use it to learn how far 20 frames of a motion carry a character. Answers 1.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00173BD0
 s32 flCalcTransVelocity(f32 t0, f32 t1, f32 *out, FlBone *b) {
     f32 m0[16];
@@ -68,17 +82,21 @@ s32 flCalcTransVelocity(f32 t0, f32 t1, f32 *out, FlBone *b) {
     return 1;
 }
 
-/* Blends the pose of layer id of tree src into tree dst: dst's by weight a, src's by weight b.
-   Both games. */
+/* Mixes the pose of layer id of src's tree into dst's: dst's pose times weight a plus src's times weight b, for a
+   smooth change from one motion to the next. Answers 1. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00173CA0
 s32 flBlendMotionEx(FlBone *dst, FlBone *src, u16 id, f32 a, f32 b) {
     flBlendMotionExSub(flFindGroupRoot(dst, id), flFindGroupRoot(src, id), a, b, id);
     return 1;
 }
 
-/* n = n * a + m * b over the nodes of layer id from n on (and m's matching ones): their scales
-   and local matrices.
-   Both games. */
+/* The walk behind flBlendMotionEx: for each bone of layer id from n on (and m's matching bone), mixes its scales and
+   its local matrix as n times a plus m times b. It goes into the children only of bones in the layer. Answers 1. Name:
+   from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00173D20
 s32 flBlendMotionExSub(FlBone *n, FlBone *m, f32 a, f32 b, u16 id) {
     FlBone *root = n;
@@ -114,8 +132,10 @@ top:
     return 1;
 }
 
-/* Takes the motions off all of root's tree.
-   Both games. */
+/* Takes the motion off every bone of n's tree, so none of them moves until a new one is set. Answers 1. Name: worked
+   out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 clear_motion_links_over_node_tree(FlBone *n) {
     FlBone *root = n;
 
@@ -140,8 +160,10 @@ top:
     return 1;
 }
 
-/* Takes the motions off layer id of root's tree.
-   Both games. */
+/* Takes the motion off the bones of layer id of root's tree. Answers 1. Name: worked out from what it does (first given
+   by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 find_and_clear_animation_track_links(FlBone *root, u16 id) {
     FlBone *n = flFindGroupRoot(root, id);
 
@@ -151,8 +173,11 @@ s32 find_and_clear_animation_track_links(FlBone *root, u16 id) {
     return 1;
 }
 
-/* Takes the motion off the nodes of layer id from root on (descending only into those).
-   Both games. */
+/* The walk behind find_and_clear_animation_track_links: takes the motion off each bone of layer id from n on, going
+   into the children only of bones in the layer. Answers 1. Name: worked out from what it does (first given by a fan's
+   label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 clear_anim_links_in_subtree(FlBone *n, u16 id) {
     FlBone *root = n;
 
@@ -181,8 +206,10 @@ top:
     return 1;
 }
 
-/* Puts motion on root's nodes in layer id.
-   Both games. */
+/* Starts motion (a handle) on the bones of layer id of root's tree: each bone of the layer, in order, takes the next of
+   the motion's tracks. Answers 1. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x001740F0
 s32 flSetMotionEx(FlBone *root, s32 motion, u16 id) {
     u32 *data;
@@ -199,9 +226,10 @@ s32 flSetMotionEx(FlBone *root, s32 motion, u16 id) {
     return 1;
 }
 
-/* Gives the nodes of layer id from root on (descending only into those) the current motion and
-   its tracks, in order.
-   Both games. */
+/* The walk behind flSetMotionEx: gives each bone of layer id from n on the current motion and its next track (data),
+   going into the children only of bones in the layer. Answers 1. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00174170
 s32 flSetMotionExSub(FlBone *n, u32 *data, u16 id) {
     FlBone *root = n;
@@ -231,9 +259,11 @@ top:
     return 1;
 }
 
-/* flFindGroupRoot: Capcom's low-level library, find group root.
-   The first node in layer id under root (depth first), or NULL.
-   Both games. */
+/* flFindGroupRoot: fl stands for Capcom's low-level library.
+   Answers the first bone of layer id in n's tree (looking down to the children first), or NULL when the layer has no
+   bones. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00174210
 FlBone *flFindGroupRoot(FlBone *n, u16 id) {
     FlBone *root = n;
@@ -260,16 +290,19 @@ top:
     return NULL;
 }
 
-/* flGetMotionSetTime: Capcom's low-level library, get motion set time.
-   A motion's length in frames.
-   Both games. */
+/* flGetMotionSetTime: fl stands for Capcom's low-level library.
+   Answers motion's length, in frames. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00174290
 f32 flGetMotionSetTime(s32 motion) {
     return flPS2GetSystemBuffAdrs(motion)->length;
 }
 
-/* A motion's unkC (and 1), or 0 when it has none.
-   Both games. */
+/* Answers 1, with motion's loop value (unkC, frames) in out, when the motion has one (flag 0x8000); else 0, with 0 in
+   out. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x001742B0
 s8 flGetMotionSetLoopInfo(s32 motion, f32 *out) {
     AnimMotion *m = flPS2GetSystemBuffAdrs(motion);
@@ -282,8 +315,9 @@ s8 flGetMotionSetLoopInfo(s32 motion, f32 *out) {
     return 0;
 }
 
-/* Poses root's layer id at frame.
-   Both games. */
+/* Poses the bones of layer id of root's tree at frame. Answers 1. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00174550
 s32 flPlayMotionExSI(FlBone *root, u16 id, f32 frame) {
     FlBone *b = flFindGroupRoot(root, id);
@@ -292,8 +326,11 @@ s32 flPlayMotionExSI(FlBone *root, u16 id, f32 frame) {
     return 1;
 }
 
-/* Poses the bones of layer id from b on (its later siblings and their children too) from their motions at frame.
-   Both games. */
+/* Poses the bones of layer id from b on (its later siblings and, for bones in the layer, their children) at frame: each
+   starts from its bind pose, takes its motion's channels when it has a motion, and gets its local matrix. Answers 1.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 pose_layer_bones_at_frame(f32 frame, FlBone *b, u16 id) {
     s32 i;
 
@@ -317,21 +354,27 @@ s32 pose_layer_bones_at_frame(f32 frame, FlBone *b, u16 id) {
     return 1;
 }
 
-/* Poses b's whole tree at frame.
-   Both games. */
+/* Poses every bone of b's tree at frame (pose_all_bones_at_frame). Name: worked out from what it does (first given by a
+   fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 sample_whole_node_tree_tail_adapter(FlBone *b, f32 frame) {
     return pose_all_bones_at_frame(b, frame);
 }
 
-/* Poses layer id of root's tree at frame.
-   Both games. */
+/* Poses layer id of root's tree at frame (flPlayMotionExSI); the player's actions use it. Name: worked out from what it
+   does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Anim_PoseLayer(FlBone *root, u16 id, f32 frame) {
     return flPlayMotionExSI(root, id, frame);
 }
 
-/* The matrix m of a node at time: v gets its scale, rotation and translation (the bind pose's,
-   bind, with the channels track animates); last keeps each channel's last key.
-   Both games. */
+/* Builds a bone's matrix m at time (frames): v gets its nine channels (bind's, with the ones track animates read from
+   their keys), then m is the scale, the three turns and the place. last keeps each channel's last key, so the next read
+   starts there. Answers 1. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 compute_node_matrix_at_time(AnimTrack *t, f32 *bind, f32 time, f32 *v, f32 *m, u16 *last) {
     s32 i;
     u8 *c;
@@ -341,12 +384,14 @@ s32 compute_node_matrix_at_time(AnimTrack *t, f32 *bind, f32 time, f32 *v, f32 *
     f32 *p;
     u8 *c2;
 
+    /* Start from the bind pose. */
     for (i = 0; i < 10; i++) {
         v[i] = bind[i];
     }
     if (t != NULL) {
         switch (t->flags & 0xF000) {
         case 0x1000:
+            /* Kind 0x1000: each key's value is used as stored. */
             c = (u8 *)(t->keys + (u32)gMotionBase);
             for (i = 0; i < t->n; i++, c += 8) {
                 k = c[1];
@@ -354,6 +399,8 @@ s32 compute_node_matrix_at_time(AnimTrack *t, f32 *bind, f32 time, f32 *v, f32 *
             }
             break;
         case 0x2000:
+            /* Kind 0x2000 (packed): the turns (channels 3 to 5) are in 0x10000 a full turn, so turn them into radians;
+               the rest are in sixteenths. */
             c2 = (u8 *)(t->keys + (u32)gMotionBase);
             for (j = 0; j < t->n; j++, c2 += 8) {
                 k2 = c2[1];
@@ -373,6 +420,7 @@ s32 compute_node_matrix_at_time(AnimTrack *t, f32 *bind, f32 time, f32 *v, f32 *
             break;
         }
     }
+    /* Build the matrix: scale, then the turns, then the place. */
     flmatMakeScale(m, v[0], v[1], v[2]);
     flmatRotXYZ33(m, v[3], v[4], v[5]);
     m[12] = v[6];
@@ -381,8 +429,10 @@ s32 compute_node_matrix_at_time(AnimTrack *t, f32 *bind, f32 time, f32 *v, f32 *
     return 1;
 }
 
-/* Poses b's whole tree (every bone, from its motion) at frame: pose_layer_bones_at_frame without the layer test.
-   Both games. */
+/* Poses every bone of b's tree at frame, whatever its layer: as pose_layer_bones_at_frame, without the layer test.
+   Answers 1. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 pose_all_bones_at_frame(FlBone *b, f32 frame) {
     s32 i;
 
@@ -404,8 +454,10 @@ s32 pose_all_bones_at_frame(FlBone *b, f32 frame) {
     return 1;
 }
 
-/* Puts motion on every node of root's tree, whatever its layer.
-   Both games. */
+/* Starts motion (a handle) on every bone of root's tree, whatever its layer: each takes the next of the motion's
+   tracks. Answers 1. Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 bind_motion_offsets_to_nodes(FlBone *root, s32 motion) {
     u32 *data;
     AnimMotion *m;
@@ -417,9 +469,11 @@ s32 bind_motion_offsets_to_nodes(FlBone *root, s32 motion) {
     return 1;
 }
 
-/* Gives every node from root on the current motion and its tracks, in order (flSetMotionExSub without the
-   layer test).
-   Both games. */
+/* The walk behind bind_motion_offsets_to_nodes: gives every bone from n on the current motion and its next track, as
+   flSetMotionExSub does without the layer test. Answers 1. Name: worked out from what it does (first given by a fan's
+   label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 bind_sequential_motion_offsets(FlBone *n, u32 *data) {
     FlBone *root = n;
 

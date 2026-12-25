@@ -1,6 +1,12 @@
 /* FILE 2 ONLY | game > enemies > licker > licker_start_and_recoil_f2.c */
 /* Licker (type 0), File 2's own versions of: walking onto the ceiling, the falling recoil, lying down, going on after a
-   hit and starting the first motion. File 1's are in licker.c and licker_choose_and_start.c. */
+   hit and starting the first motion. File 1's are in licker.c and licker_choose_and_start.c.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -26,6 +32,7 @@ void Licker_LeaveRestingPoseStep(Thing *t);
 void Licker_ChooseNextAction(Thing *t);
 
 /* Action 1, step 14. Walks on (motion 7) until it has reached the ceiling, then idles.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Licker_WalkOntoCeilingStep(Thing *t) {
@@ -49,6 +56,7 @@ void Licker_WalkOntoCeilingStep(Thing *t) {
 }
 
 /* Action 3, step 2. Plays the falling recoil (motion 0x23), then goes down (action 4).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Licker_RecoilFallStep(Thing *t) {
@@ -67,6 +75,7 @@ void Licker_RecoilFallStep(Thing *t) {
 
 /* Action 4, step 4. Plays motion 0x2D (settling on the floor), then lies there (step 7) or is dead (step 6), by its
    health.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Licker_LieDownStep(Thing *t) {
@@ -89,6 +98,7 @@ void Licker_LieDownStep(Thing *t) {
 
 /* Goes on after a hit. Without health, or when the knock-down is 1000, it goes down (action 4, step 4); after
    motion 0x21 it crouches (action 1, step 10); else it picks its next action.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Licker_AfterHitStep(Thing *t) {
@@ -106,6 +116,7 @@ void Licker_AfterHitStep(Thing *t) {
 
 /* Starts the motion of a licker that has just been set up: lying down in action 4 (0x2C in step 3, else 0x30), else
    motion 0.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Licker_StartFirstMotion(Thing *t) {
@@ -125,6 +136,7 @@ void Licker_StartFirstMotion(Thing *t) {
 
 /* Goes back to the motion of the given step after the licker has changed to another surface (File 2's step numbers:
    File 1's 11 and 17 are 14 here, and 12 is gone).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Licker_RestoreStepMotion(Thing *t, s8 kind) {

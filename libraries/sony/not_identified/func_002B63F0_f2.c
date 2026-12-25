@@ -6,10 +6,12 @@
    declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define isCorrFname func_00182278
+#define isCorrFname func_00182278 /* File 2's lists still call it by its place in memory */
 
-/* Checks that a file name uses only characters a memory card allows: no "?", no "*" and no control characters. Out: 1
-   when fine, 0 when not.
+/* Checks that a file name uses only characters a memory card allows ("is the file name correct"): no "?", no "*", and
+   nothing below 0x20 (the "control characters": invisible codes such as a line break). The test reads each letter as
+   a signed number, so every byte of 0x80 or more (a Japanese letter, for example) counts as below 0x20 and is refused
+   too. Out: 1 when fine, 0 when not.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B63F0.c isCorrFname

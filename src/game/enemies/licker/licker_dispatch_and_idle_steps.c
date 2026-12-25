@@ -1,7 +1,13 @@
 /* BOTH GAMES | game > enemies > licker > licker_dispatch_and_idle_steps.c */
 /* Licker (type 0), File 1: the dispatchers of actions 2 to 5 and the steps of idling, side stepping, turning,
    falling down
-   and waiting to come out. Which function runs each step is listed in licker.c. */
+   and waiting to come out. Which function runs each step is listed in licker.c.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -18,6 +24,10 @@
 
 /* NOT USED BY FILE 2: its own is in game/enemies/licker/licker_steps_f2.c. */
 /* Action 2 (attacking): shows the licker at full colour on its first frame and runs the step in act[1].
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in licker_steps_f2.c.
+
    Games: File 1 only.
    Versions: Japanese. */
 void Licker_RunAttackAction(Thing *t) {
@@ -28,12 +38,16 @@ void Licker_RunAttackAction(Thing *t) {
         t->color[0] = 0xFF;
         t->color[3] = 0xFF;
     }
-    jtbl_006DBC20[t->act[1]](t);
+    gLickerAttackSteps[t->act[1]](t);
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/licker/licker_steps_f2.c. */
 /* Action 4 (down or dead): on its first frame shows it at full colour and sets it to hold on to the floor, then
    runs the step in act[1].
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in licker_steps_f2.c.
+
    Games: File 1 only.
    Versions: Japanese. */
 void Licker_RunDownAction(Thing *t) {
@@ -45,12 +59,16 @@ void Licker_RunDownAction(Thing *t) {
         t->color[0] = 0xFF;
         t->color[3] = 0xFF;
     }
-    jtbl_006DBC50[t->act[1]](t);
+    gLickerDownSteps[t->act[1]](t);
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/licker/licker_steps_f2.c. */
 /* Action 3 (hurt): marks its enemy set as hurt, on the first frame shows it at full colour, then runs the step in
    act[1].
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in licker_steps_f2.c.
+
    Games: File 1 only.
    Versions: Japanese. */
 void Licker_RunHurtAction(Thing *t) {
@@ -62,12 +80,16 @@ void Licker_RunHurtAction(Thing *t) {
         t->color[0] = 0xFF;
         t->color[3] = 0xFF;
     }
-    jtbl_006DBC30[t->act[1]](t);
+    gLickerHurtSteps[t->act[1]](t);
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/licker/licker_steps_f2.c. */
 /* Action 5 (hidden): makes it unhittable, switches its floor handling off, on the first frame restores full colour,
    then runs the step in act[1].
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in licker_steps_f2.c.
+
    Games: File 1 only.
    Versions: Japanese. */
 void Licker_RunHiddenAction(Thing *t) {
@@ -80,7 +102,7 @@ void Licker_RunHiddenAction(Thing *t) {
         t->color[0] = 0xFF;
         t->color[3] = 0xFF;
     }
-    jtbl_006DBC80[t->act[1]](t);
+    gLickerHiddenSteps[t->act[1]](t);
 }
 
 #ifdef VERSION_F2
@@ -95,6 +117,10 @@ void Licker_ChooseNextAction(Thing *t);
 /* NOT USED BY FILE 2: its own is in game/enemies/licker/licker_steps_f2.c. */
 /* Action 2, step 0. Plays its close attack (motion 0x18 or 0x19, by act[3]) with the matching contact box, then
    picks the next action.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in licker_steps_f2.c.
+
    Games: File 1 only.
    Versions: Japanese. */
 void Licker_MeleeAttackStep(Thing *t) {
@@ -129,6 +155,10 @@ void Licker_PickIdleStep(Thing *t);
 /* NOT USED BY FILE 2: its own is in game/enemies/licker/licker_steps_f2.c. */
 /* Action 4, step 0. Puts the licker at its surface height (turned half round after the falling recoil, motion
    0x23), plays motion 0x29, then lies down: step 3 alive, step 2 dead.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in licker_steps_f2.c.
+
    Games: File 1 only.
    Versions: Japanese. */
 void Licker_FallDownStep(Thing *t) {
@@ -152,6 +182,7 @@ void Licker_FallDownStep(Thing *t) {
 /* Waits in its idle motion until its set record is released (gEnemySetsReleased), then, on the console that owns the
    room,
    tells the others and starts idling.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Licker_WaitToComeOutStep(Thing *t) {
@@ -190,6 +221,10 @@ void Licker_AfterHitStep(Thing *t);
 
 /* NOT USED BY FILE 2: its own is in game/enemies/licker/licker_steps_f2.c. */
 /* Action 3, step 0. Plays a reaction motion (0x1F plus the variant in act[3]), then goes on by its health.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in licker_steps_f2.c.
+
    Games: File 1 only.
    Versions: Japanese. */
 void Licker_Flinch(Thing *t) {
@@ -211,6 +246,7 @@ void Licker_LeaveRestingPoseStep(Thing *t);
 extern f32 gEnemySpeeds[][3];
 
 /* Action 1, step 8. Plays its idle motion once (the ceiling one on the ceiling), then picks the next action.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Licker_IdleThenChooseStep(Thing *t) {
@@ -241,7 +277,8 @@ void Licker_IdleThenChooseStep(Thing *t) {
     }
 }
 
-/* Action 1, step 9. Side steps (motion 0xB or 0xA, by act[3]) until the wait ends, then picks the next action.
+/* Action 1, step 9. Side steps (motion 0xB or 10, by act[3]) until the wait ends, then picks the next action.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Licker_SideStepOppositeStep(Thing *t) {
@@ -270,6 +307,7 @@ void Licker_SideStepOppositeStep(Thing *t) {
 
 /* Action 1, step 0. Idles until the wait, counted in loops of the motion, ends, then picks an idle step; goes for a
    target that comes within 250.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Licker_IdleStep(Thing *t) {
@@ -324,6 +362,10 @@ void Licker_ChangeAction(Thing *t, s32 act, s32 step);
 
    File 2 has its own copy of this step, in licker_steps_f2.c.
 
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in licker_steps_f2.c.
+
    Games: File 1 only.
    Versions: Japanese. */
 void Licker_SideStepTurnStep(Thing *t) {
@@ -358,8 +400,9 @@ void Licker_SideStepTurnStep(Thing *t) {
     }
 }
 
-/* Action 1, step 4. Turns on the spot (motion 0xC or 0xD) until it nearly faces its target or the wait ends, then
+/* Action 1, step 4. Turns on the spot (motion 0xC or 13) until it nearly faces its target or the wait ends, then
    goes on to the step saved in act[3].
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Licker_TurnToFaceTargetStep(Thing *t) {

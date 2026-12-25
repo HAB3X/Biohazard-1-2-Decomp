@@ -72,7 +72,7 @@ char *strcpy(char *to, const char *from);
 s32 func_00181E00(s32 a, s32 b);
 s32 func_00182858(s32 socket);
 s32 func_001877C0(void);
-s32 func_001885A0(Mc2SocketParam *param, void *work);
+s32 func_001885A0(sceMc2SocketParam *param, void *work);
 s32 func_001886F0(s32 socket);
 s32 func_00188758(s32 port);
 s32 func_001887A0(s32 socket);
@@ -186,7 +186,7 @@ s32 sceMc2End(void) {
    port and slot wanted, and memory for the card's data. Out: the connection's number, or an error code.
    Games: File 2 only.
    Versions: Japanese. */
-s32 sceMc2CreateSocket(Mc2SocketParam *param, void *work) {
+s32 sceMc2CreateSocket(sceMc2SocketParam *param, void *work) {
     s32 socket;
 
     if (D_00216010 == 0) {

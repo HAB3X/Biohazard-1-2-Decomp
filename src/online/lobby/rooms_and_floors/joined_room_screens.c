@@ -1756,7 +1756,8 @@ void restore_frontend_after_member_modes(s8 *w) {
 }
 #else
 /* Goes back from the member screens to where they were opened: on screen 14 to its step 3, with the cursor back on the
-   member; on screen 4 to the room's member screen (step2 6); else to the first menu (step 4 when byte 0xFA6 is set).
+   member; on screen 4 to the room's member screen (step2 6); else to the first menu (step 4 when the lobby list was
+   open).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void restore_frontend_after_member_modes(s8 *w) {
@@ -1774,7 +1775,7 @@ void restore_frontend_after_member_modes(s8 *w) {
         w[0x10] = 0;
         w[0x11] = 0;
     } else {
-        if (w[0xFA6] != 0) {
+        if (((NetFrontWork *)w)->lobbyListOpen != 0) {
             w[0xE] = 4;
         } else {
             w[0xE] = 0;

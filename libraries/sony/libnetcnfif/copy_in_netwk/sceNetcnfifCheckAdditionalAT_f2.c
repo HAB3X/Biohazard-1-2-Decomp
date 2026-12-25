@@ -1,30 +1,30 @@
-// cc: ee-gcc2.9-991111-01+as210 -O2 -G0
+// cc: ee-gcc2.9-991111-01 -O2 -G0
 /* FILE 2 ONLY | libraries > sony > libnetcnfif > copy in netwk > sceNetcnfifCheckAdditionalAT_f2.c */
-/* From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's permission): src/lib/func_0027CE58.c.
+/* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_0027CE58.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
-   Everything else of the file is a declaration here. Its data stays in the game's data.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define sceNetcnfifCheckAdditionalAT func_005C6170
 void Libc_Strcpy__as_strcpy(char *, const char *) __asm__("strcpy");
 typedef struct { char pad[0x24]; int serve; char pad2[0x18]; } RpcCd;
+extern RpcCd D_006B9780; /* the driver's connection record, filled in by sceNetcnfifSetup */
+/* The request area: the settings file's path goes 0x10 bytes in. */
 typedef struct { int x0; int x4; int x8; int xC; char name[0x400]; } McArg;
-extern RpcCd D_006B9780;
 extern McArg buf;
 extern int sceNetcnfifInit(void);
 extern int sce_call_rpc(RpcCd *, McArg *, int);
 
-/* Asks the network settings driver (a helper program on the console's second processor, the IOP) to run request 7: it
-   deletes every saved network setting in the settings file `name`. The driver is first made ready if it is not. Sony's
-   name for it is sceNetcnfifDeleteAll; the code keeps the donor's name, which File 2's symbol list calls
-   func_005C6170. In: `name`, the path the request works on. Out: the driver's answer.
+/* Asks the network settings driver (a helper program on the console's second processor, the IOP) to check the extra
+   dialling commands ("AT" commands, the text a modem is sent) in `name` (request 9). The driver is first made ready
+   if it is not. In: `name`, the path the request works on. Out: the driver's answer.
    Games: File 2 only.
    Versions: Japanese. */
-// src: SYPHON src/lib/func_0027CE58.c sceNetcnfifCheckAdditionalAT (with another RPC number)
+// src: SYPHON src/lib/func_0027CE58.c sceNetcnfifCheckAdditionalAT
 int sceNetcnfifCheckAdditionalAT(const char *name) {
     McArg *p;
+    /* Wipe the request area, put the path in and send the request. */
     sceNetcnfifInit();
     p = &buf;
     Libc_Strcpy__as_strcpy(p->name, name);
-    return sce_call_rpc(&D_006B9780, p, 7);  /* request 7 (the donor's copy sends 9) */
+    return sce_call_rpc(&D_006B9780, p, 9);
 }

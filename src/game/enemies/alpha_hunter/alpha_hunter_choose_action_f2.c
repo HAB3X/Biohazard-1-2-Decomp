@@ -1,7 +1,13 @@
 // cc: mwcps2-3.0b52-030722 -O3 -str readonly
 /* FILE 2 ONLY | game > enemies > alpha hunter > alpha_hunter_choose_action_f2.c */
 /* The alpha hunter, MA-124 (enemy type 22): File 2's own version of choosing its next action, with
-   the tests it uses. */
+   the tests it uses.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -19,6 +25,7 @@ s32 AlphaHunter_TryStartAttackF2(Thing *t);
 
 /* Picks the next action when the character has a target: an idle or roaming step while its score for the target is
    below 250, else a new target step.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void AlphaHunter_ChooseNextAction(Thing *t) {

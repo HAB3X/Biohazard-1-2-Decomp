@@ -1,5 +1,11 @@
 /* FILE 2 ONLY | game > player > movement > action_checks_f2.c */
-/* Checks whether a character walks, runs, backs away or turns, from the buttons held (File 2). */
+/* File 2's own copies of the checks that decide whether a character walks, runs, backs away or turns from the buttons
+   held. File 2's character data and status bits differ from File 1's, so the shared C of these checks does not rebuild
+   File 2; these do. action_checks.c's file top says how the checks fit together. In general File 1's status bit 0x2000
+   (steering with the stick) is 0x800000 here, and 0x80 is 0x20.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "object.h"
 #include "thing.h"
@@ -14,13 +20,13 @@
 #include "player_movement.h"
 #include "enums/actor_type.h"
 
-/* How a player character decides what to do next, File 2's own copies of the checks in action_checks.c.
+/* Starts walking when forward is held: the walking step (entry 3) of step set `set`. Returns 1 when it started. Name:
+   worked out from what it does.
 
-   File 2's character struct and status flags differ from File 1's, so the shared C of the walk, run and back-away
-   checks, the stop turn, the walk turn and the zones and idle check does not match there; these are the versions
-   that do. Read the opener of action_checks.c for how the checks fit together. Where a check differs from its File 1
-   twin, its own comment says how; in general the status flag File 1 tests as 0x2000 is 0x800000 here, and 0x80 is 0x20.
-   File 2 only. */
+   How the games differ: File 1's copy (action_checks.c) is the same.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Char_CheckWalk(DrawObjFull *o, u8 set) {
     if (o->ctrl.cur & CTRL_FORWARD) {
         Char_StartAction(o, 1, gWalkStepSets[set].s[3]);
@@ -29,9 +35,13 @@ s32 Char_CheckWalk(DrawObjFull *o, u8 set) {
     return 0;
 }
 
-/* Starts running when forward and run are held, unless a status flag of mask 0x28 is set (File 1 tests only flag 8
-   here): the running step of step set `set`. Returns 1 when it started.
-   File 2 only. */
+/* Starts running when forward and run are held: the running step (entry 6) of step set `set`. Not while status bits
+   0x28 are set. Returns 1 when it started. Name: worked out from what it does.
+
+   How the games differ: File 1 tests only status bit 8 (dying).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Char_CheckRun(DrawObjFull *o, u8 set) {
     u32 c;
 
@@ -46,9 +56,14 @@ s32 Char_CheckRun(DrawObjFull *o, u8 set) {
     return 0;
 }
 
-/* Starts backing away when back is held: entry 9 of step set `set`, or entry 5 (a turn) while a status flag is set
-   (File 1 0x80, File 2 0x20, in set 0; what the flag is for is not settled). Returns 1 when it started.
-   File 2 only. */
+/* Starts backing away when back is held: entry 9 of step set `set`. With status bit 0x20 set and step set 0 it starts
+   entry 5 instead, a turn (what the bit is for is not known yet). Returns 1 when it started. Name: worked out from
+   what it does.
+
+   How the games differ: File 1 tests bit 0x80, in any step set.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Char_CheckBackAway(DrawObjFull *o, u8 set) {
     if ((o->status & 0x20) && set == 0) {
         if (o->ctrl.cur & CTRL_BACK) {
@@ -64,9 +79,11 @@ s32 Char_CheckBackAway(DrawObjFull *o, u8 set) {
     return 0;
 }
 
-/* Starts the turn on the spot (entry 1 for a pressed right, 8, and entry 2 for a pressed left, 4) of step set
-   `set`. Returns 1 when a turn button was pressed.
-   File 2 only. */
+/* Starts a turn on the spot when a turn button is pressed: entry 1 of step set `set` for right (8), entry 2 for left
+   (4). Returns 1 when one was pressed. Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Char_CheckTurnPressed(DrawObjFull *o, u8 set) {
     if (o->ctrl.pressed & CTRL_RIGHT) {
         Char_StartAction(o, 1, gWalkStepSets[set].s[1]);
@@ -79,9 +96,14 @@ s32 Char_CheckTurnPressed(DrawObjFull *o, u8 set) {
     return 0;
 }
 
-/* With a status flag set (File 1 0x2000, File 2 0x800000), a held turn button (8 or 4) starts the turn on the spot
-   of step set `dir` at sub-step 1. Returns 1 when it did.
-   File 2 only. */
+/* While the player steers with the stick (status bit 0x800000), a held turn button (right 8, left 4) starts the turn
+   on the spot of step set `dir` at sub-step 1, so the turn carries on. Returns 1 when it did. Name: worked out from
+   what it does.
+
+   How the games differ: File 1's copy (step_check_chains.c) tests bit 0x2000.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 resume_turn_step_from_held_button(DrawObjFull *o, u8 dir) {
     u32 f;
 
@@ -100,10 +122,14 @@ s32 resume_turn_step_from_held_button(DrawObjFull *o, u8 dir) {
     return 0;
 }
 
-/* While running: when forward is let go, turns on the spot to the left (4) or right (8) with the entry of the
-   floor's step set or, with no turn held, ends the move (sub-step 1 set to 0xFF); when only run is let go, goes on
-   at walking pace (step 3). Returns 1 when something started or ended. Unlike File 1's, it does not list motion 4.
-   File 2 only. */
+/* While running: when you let go of forward, the character turns on the spot if a turn button is held (right 8, left
+   4; the step set comes from its motion kind) or else stops (sub-step 1 set to 0xFF); when you let go only of run, it
+   walks on (step 3). Returns 1 when it turned, stopped or slowed. Name: worked out from what it does.
+
+   How the games differ: File 1's copy also lists motion kind 4 for step set 0.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Char_CheckStopTurn(DrawObjFull *o) {
     u32 c = o->ctrl.cur;
     u8 k;
@@ -146,11 +172,16 @@ s32 Char_CheckStopTurn(DrawObjFull *o) {
     return 0;
 }
 
-/* Forward is let go while walking: turns on the spot to the left (4) or right (8) with the entry of the floor's
-   step set, unless a status flag is set (File 1 0x2000, File 2 0x800000; then a player goes through
-   Char_CheckTurn). With no turn button held the move ends (sub-step 1 set to 0xFF). Returns 1 when it did either.
-   Unlike File 1's, it does not list motion 4 and does not call the admission stub before the player check.
-   File 2 only. */
+/* When you let go of forward while walking, the character turns on the spot if a turn button is held (right 8, left 4;
+   the step set comes from its motion kind: 0x22 to 0x24 set 1, 0x2E and 0x2F set 2, others set 0), or else stops
+   (sub-step 1 set to 0xFF). While steering with the stick (status bit 0x800000) a player goes through Char_CheckTurn
+   instead. Returns 1 when it turned or stopped. Name: worked out from what it does.
+
+   How the games differ: File 1's copy also lists motion kind 4 and calls Char_StepAlwaysOne (which always answers 1)
+   before it stops.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Char_CheckWalkTurn(DrawObjFull *o) {
     u8 k;
     u32 c = o->ctrl.cur;
@@ -193,22 +224,39 @@ s32 Char_CheckWalkTurn(DrawObjFull *o) {
     return 0;
 }
 
-/* What a character does where it stands: touches the zones around it, starts a pending reaction or door (a pending
-   door in motion 0x16 starts step 0xDD when it has an action), takes a zone action (Char_DoZoneAction), or starts
-   the idle step 0xAE after unkBBD counts 20 or 40 frames in motions 1 and 3 (what unkBBD counts is a weak guess:
-   only Char_TouchZones raises it). Returns 1 when an action started. Unlike File 1's, it touches zone kind 8 where
-   File 1 touches 1, closes the game UI first for a player whose door is pending, and tests status mask 0x28 where
-   File 1 tests 0x90.
-   File 2 only. */
+/* What a character does where it stands: it touches the zones around it, starts a pending reaction or door, takes a
+   zone action, or leans against a pushable object.
+   When the game runs it: inside nearly every control check of action 1.
+   In: o, the character. Out: 1 when an action started (or a reaction is pending), else 0.
+   Steps:
+     1. Touch the zones round it (Char_TouchZones, kinds 7 and 8).
+     2. A reaction pending: drop any door request and answer 1.
+     3. A door request: a player's status screen closes; in motion kind 0x16 it starts step 0xDD when the door has an
+        action.
+     4. A zone action (Char_DoZoneAction): tell the other players (update kind 3).
+     5. unkBBD counts frames against something pushable; when it did not grow this frame it starts again from 0. After
+        40 frames (20 at 30 a second) while walking or running (motion kinds 1 and 3), with status bits 0x28 clear,
+        start step 0xAE (leaning on the object) for up to 1800 frames (30 seconds), and send message 3 about the object
+        (unkCB0).
+   Name: worked out from what it does.
+
+   How the games differ: File 1 touches zone kind 1 where this touches 8, does not close the status screen, and tests
+   status bits 0x90.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Char_CheckZonesAndIdle(DrawObjFull *o) {
     u8 old = o->unkBBD;
 
+    /* step 1: touch the zones round it */
     Char_TouchZones(o, 3, 7);
     Char_TouchZones(o, 3, 8);
+    /* step 2: a reaction waits: it goes first */
     if (o->reactionPending) {
         o->doorPending = 0;
         return 1;
     }
+    /* step 3: a door asked for */
     if (o->doorPending) {
         if (o->type == ACTOR_TYPE_PLAYER && !o->isNpc) {
             ItemMenu_CloseStatus();
@@ -223,13 +271,16 @@ s32 Char_CheckZonesAndIdle(DrawObjFull *o) {
             return 1;
         }
     }
+    /* step 4: a zone action */
     if (Char_DoZoneAction(o, 0)) {
         Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
         return 1;
     }
+    /* step 5: no push against the object this frame: the count starts again */
     if (o->unkBBD == old) {
         o->unkBBD = 0;
     }
+    /* 40 frames (20 at 30 a second) against it while walking or running: lean on it, for up to 30 seconds */
     if (!(o->status & 0x28) && o->unkBBD >= (gOptions.halfRate ? 20 : 40)) {
         switch (o->motionKind) {
         case 1:

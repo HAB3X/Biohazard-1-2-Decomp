@@ -23,7 +23,9 @@ extern int _sceMcFatGetNextClust(int,int,int*);
 extern int _sceMcFatFlushFatCache(int);
 extern int flush_libmc2_cluster_cache(int);
 
-/* Deletes a file, or an empty folder, from a memory card. This is the worker behind "delete save".
+/* Deletes a file, or an empty folder, from a memory card. This is the worker behind "delete save". Its own name is
+   still its place in memory (Sony's name is not known); func_00183D48 is the name check in func_002B8188_f1.c. An
+   entry's mode bits: 0x8000 in use, 0x20 a folder, 2 may be written.
    In: `dev`, the card; `path`. Out: 0 when deleted. 0x8101000D when the entry may not be written. 0x8101005A when a
    folder is not empty. 0x8101006F on a card error. Other codes from the search.
    Games: File 1 only.
@@ -41,22 +43,23 @@ int func_00185AD0(int dev, char *path) {
     err = func_00183D48(dev, path, full);
     if (err) return err;
     err = _sceMcFatSearchFile(dev, full, &st, &parent, &index);
-    if (err != 0x81010011) return err;
+    if (err != 0x81010011) return err; /* 0x81010011: "found" */
     /* Step 2. An entry that may not be written cannot be deleted. A folder must be empty. */
     if (!(st.mode & 2)) return 0x8101000D;
     if (st.mode & 0x20) {
         Libc_Strcpy__as_strcpy(tmp, full);
-        Libc_Strcat__as_strcat(tmp, D_002234A0);
+        Libc_Strcat__as_strcat(tmp, D_002234A0); /* add the pattern that lists everything in the folder */
         err = _sceMcFatGetDir(dev, tmp, 0, -1, 0, &cnt);
         if (err) return err;
         if (cnt > 0) return 0x8101005A;
     }
-    /* Step 3. Mark the entry as unused in its folder and write that out. */
+    /* Step 3. Mark the entry as unused in its folder (flip off its 0x8000 bit) and write that out. */
     st.mode ^= 0x8000;
     err = _SetEntryByPos(dev, &st, parent, index);
     if (err) return err;
     if (!flush_libmc2_cluster_cache(dev)) goto fail;
-    /* Step 4. Free the file's blocks: walk its chain, clearing the "in use" bit of each block, until the chain's end. */
+    /* Step 4. Free the file's blocks: walk its chain, clearing the "in use" bit (0x80000000) of each link, until the
+       chain's end (-1). -3 from the chain step, or a link already without the bit, also stops the walk. */
     { int first = st.cl;
     if (first == -1) return 0;
     cl = first; }
@@ -77,6 +80,7 @@ int func_00185AD0(int dev, char *path) {
 fail:
         return 0x8101006F;
     }
+    /* Done: mark the card's record as no longer busy with a job. */
     D_002688D8[dev].busy = 0;
     return 0;
 }
