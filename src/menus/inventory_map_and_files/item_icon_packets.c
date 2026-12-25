@@ -1,6 +1,10 @@
 /* BOTH GAMES | menus > inventory map and files > item_icon_packets.c */
-/* The item and file icons as GS packets (palette and texture uploads, sprites), the selected player of the item
-   screen and the cursor movement over single and double cells. */
+/* The item and file icons of the in-game menu as GS packets (blocks of drawing commands for the PS2's drawing chip:
+   palette and texture uploads, then sprites), the item page's frame (the chosen player, when the menu must close), and
+   the cursor over the item grid's single and double (wide) cells. Each packet buffer is kept twice: one is filled while
+   the other is sent. Positions are in screen pixels; the GS counts them in sixteenths.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "capcom/render_state.h"
@@ -63,8 +67,11 @@ typedef struct {
 #define WIDE_SLOT 0x80
 
 
-/* Sends the buffered item icon map packet to the drawing hardware and swaps the packet buffers.
-   Both games. */
+/* Sends the buffered map icon packet (gMapScreen) to the drawing chip once a frame, ended with an END tag, through the
+   DMA queue, then swaps the two packet buffers. When the menu is not open (the byte at 0x3065D5 or 0x3137F5 is not 1)
+   it only hides the map icons. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void send_item_icon_packets(void) {
     MapState *d = &gMapScreen;
     u32 *p;
@@ -90,8 +97,10 @@ void send_item_icon_packets(void) {
     d->npackets = 0;
 }
 
-/* Sends the buffered file icon packet to the drawing hardware and swaps the packet buffers.
-   Both games. */
+/* Sends the buffered file icon packet to the drawing chip once a frame, as send_item_icon_packets does the map's, then
+   swaps the two packet buffers. Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void enqueue_file_icon_packet(void) {
     MapState *d = &gMapScreen;
     u32 *p;
@@ -119,9 +128,12 @@ void enqueue_file_icon_packet(void) {
    sprite and texture packet words are identical */
 #ifdef NON_MATCHING
 
-/* Appends the draw packet of an item icon: the upload of its texture, then one textured sprite scaled to the screen
-   width and placed from the icon's own position. Returns the end of the packet.
-   Both games. */
+/* Appends the draw packet of an item icon: the upload of its texture, then one textured sprite scaled to the screen's
+   width (640 pixels in the game's coordinates) and placed from the icon's own position (halved in height when the
+   display is interlaced); shift halves the sprite's width that many times. Answers the end of the packet. The item page
+   runs it for each icon it draws. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 u32 *append_item_icon_sprite(ItemIcon *icon, u32 *p, u32 src, s32 shift) {
     s32 i;
     s32 offY;
@@ -183,9 +195,10 @@ u32 *append_item_icon_sprite(ItemIcon *icon, u32 *p, u32 src, s32 shift) {
 }
 #endif
 
-/* Keeps the inventory screen's owner on the selected player, unless the current owner is still one of its four
-   listed players.
-   Both games. */
+/* Puts the item page back on the player's own items, unless the player chosen now is still one of the four listed (the
+   others in the room).  Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void reset_selected_player_if_unlisted(void) {
     u8 sel;
     s32 i;
@@ -205,10 +218,15 @@ void reset_selected_player_if_unlisted(void) {
     }
 }
 
-/* Tells whether the selected player's screen must close, and closes it when it must.
-   @bug: the test (D_0048C016[0] & (1 << me)) == 1 is true only for player 0, so for every other player the mask
-   never closes the screen.
-   Both games. */
+/* Closes the player's own item page when it can no longer stay open: status bits 0x120 (File 1) or 0x140 (File 2) are
+   set, the motion kind is not 9 (unless D_0048BF7E is set), or the player's bit of D_0048C016 is set. Answers 1 when it
+   closed it, else 0. Runs every frame the item page is up (update_item_page). Name: worked out from what it does.
+
+   @bug: the test (D_0048C016[0] & (1 << me)) == 1 is true only for player 0, so for every other player the mask never
+   closes the screen.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 close_menu_if_not_usable(void) {
     DrawObjFull *p;
     s32 me = gGamePlayerNo[0];
@@ -238,6 +256,7 @@ s32 close_menu_if_not_usable(void) {
    What the player sees: their bag of items, and beside it the bags of the other players in the same room.
    When the game runs it: every frame while the in-game menu is on its items page.
    In and out: nothing; it works on the menu's notes (gUiScreen, gMenu).
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -270,9 +289,11 @@ void update_item_page(void) {
     }
 }
 
-/* Moves a menu cursor by the pressed direction (steps of 2 vertically, 1 horizontally) within a limit; returns 1
-   if it moved.
-   Both games. */
+/* Moves a menu cursor over a two-column grid by the held direction: up and down by 2 (one row), right and left by 1,
+   within 0 to limit - 1. Answers 1 when it moved, else 0. Name: worked out from what it does (first given by a fan's
+   label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 move_bounded_byte_cursor(Menu *menu, u8 *cur, s32 limit) {
     u16 bits = menu->repeat;
     s32 v;
@@ -291,9 +312,11 @@ s32 move_bounded_byte_cursor(Menu *menu, u8 *cur, s32 limit) {
     return 1;
 }
 
-/* Moves the cursor over the selected player's two-column item grid with the direction buttons, stepping over both
-   halves of a wide slot, and plays the cursor sound when it moves.
-   Both games. */
+/* Moves the cursor over the chosen player's two-column item grid by the held direction, stepping over both halves of a
+   wide slot (bit 0x80 of present), and plays the cursor sound when it moves. count is the number of cells. Runs every
+   frame the item cursor can move. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void move_item_cursor(Menu *menu, s32 count, u8 *cursor) {
     s32 wide;
     s32 pos;
@@ -309,6 +332,7 @@ void move_item_cursor(Menu *menu, s32 count, u8 *cursor) {
     ui = gUiScreen;
     pos = old;
     sel = &ui->sel;
+    /* Which column the cursor is in: wide slots take two. */
     for (; i < pos; i++) {
         if (PLAYER_ITEMS(ui, *sel)->slot[i].present & WIDE_SLOT) {
             column += 2;
@@ -318,6 +342,7 @@ void move_item_cursor(Menu *menu, s32 count, u8 *cursor) {
     }
     switch (menu->repeat & 0xF) {
     case 1:
+        /* Up: back a row (one wide slot or two narrow ones). */
         if (pos > 1) {
             wide = PLAYER_ITEMS(ui, *sel)->slot[pos].present & WIDE_SLOT;
             pos--;
@@ -329,6 +354,7 @@ void move_item_cursor(Menu *menu, s32 count, u8 *cursor) {
         }
         break;
     case 2:
+        /* Down: on a row, when there is one. */
         if (column + 2 < count) {
             if (pos != count - 1) {
                 wide = PLAYER_ITEMS(ui, *sel)->slot[pos].present & WIDE_SLOT;
@@ -342,11 +368,13 @@ void move_item_cursor(Menu *menu, s32 count, u8 *cursor) {
         }
         break;
     case 8:
+        /* Right: to the next cell when this one is narrow and on the left. */
         if (!(PLAYER_ITEMS(ui, *sel)->slot[pos].present & WIDE_SLOT) && column % 2 == 0) {
             pos++;
         }
         break;
     case 4:
+        /* Left: back when this one is narrow and on the right. */
         if (!(PLAYER_ITEMS(ui, *sel)->slot[pos].present & WIDE_SLOT) && column % 2 != 0) {
             pos--;
         }

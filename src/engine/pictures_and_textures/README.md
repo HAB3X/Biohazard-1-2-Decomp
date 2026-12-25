@@ -107,12 +107,12 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `flCreateTextureHandle` | Creates a texture handle from img (one mip level) with mode (the TexRec mode: 1 and 4 keep it out of GS memory) |
-| `Tex_Upload` | Sends the texture to GS memory unless mode is TEX_MODE_DEFERRED or TEX_MODE_ON_DEMAND (it becomes TEX_MODE_ON_DEMAND also when no GS memory is free) |
-| `Tex_SendLevels` | Queues the upload of every mip level of rec from its heap pixels (mem) to its GS address (Tex_LevelVram), one load-image chain per level |
-| `Tex_LevelVram` | GS address (256-byte blocks) of mip level level of rec: its vram plus the sizes of the levels before it |
-| `Pal_SetupRec` | Fills the palette record of handle from img: format (16, 24 or 32 bits), mode, size as a texture (16 x 16 for 256 colours, 8 x 2 for 16), one level, GS memory ... |
-| `Pal_Upload` | Sends the palette of handle to GS memory unless mode is 1 or 4 (mode 4 also when no GS memory is free), as Tex_Upload does for textures |
+| `flCreateTextureHandle` | Makes a texture handle from img (one mip level) with mode (the record's mode: 1 and 4 keep it out of GS memory for now) |
+| `Tex_Upload` | Sends the texture of handle to GS memory, unless mode is TEX_MODE_DEFERRED or TEX_MODE_ON_DEMAND (the texture goes up later) |
+| `Tex_SendLevels` | Queues the copy of every mip level of rec from its pixels in main memory (mem) to its place in GS memory (Tex_LevelVram), one DMA chain per level (DMA: the ... |
+| `Tex_LevelVram` | Answers where mip level level of rec starts in GS memory (in 256-byte blocks): its start plus the sizes of the levels before it |
+| `Pal_SetupRec` | Fills the palette record of handle from img: its format (16, 24 or 32 bits a colour), mode, size as a picture (16 by 16 for 256 colours, 8 by 2 for 16), one ... |
+| `Pal_Upload` | Sends the palette of handle to GS memory unless mode is 1 or 4 (it becomes 4 when no GS memory is free), as Tex_Upload does for textures |
 
 ### [texture_f1.c](texture_f1.c)
 
@@ -134,16 +134,16 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `plTIM2GetMipmapTextureNum` | Mipmap levels after the first |
-| `plTIM2SetContextFromImage` | Describes each mipmap level's pixels (fmt[0..mipmaps-1]) |
-| `plTIM2SetPaletteContextFromImage` | Describes the palette |
-| `plTIM2GetPixelAddressFromImage` | Returns the address of a TIM2 image's pixels for a mip level |
-| `plTIM2GetPaletteAddressFromImage` | Returns the address of a TIM2 image's palette |
-| `validate_single_picture_tim2_header` | A TIM2 file with one picture? |
-| `InputTim2AlignRegulation` | n rounded up to the file's alignment |
-| `get_tim2_picture_header` | Picture header `index` of a TIM2 file (built with opt_lifetimes off: p and ph stay apart) |
-| `locate_tim2_mip_pixels` | The image of a mipmap level |
-| `locate_tim2_palette` | The palette, or NULL |
+| `plTIM2GetMipmapTextureNum` | Answers how many mipmap levels the file's picture has after the first (0 for a file that is not a one-picture TIM2) |
+| `plTIM2SetContextFromImage` | Describes each mipmap level's pixels in fmt[0] to fmt[levels - 1]: width and height (halved each level), bytes a pixel, bytes a row, and where red, green, blue ... |
+| `plTIM2SetPaletteContextFromImage` | Describes the picture's palette in fmt: 16, 24 or 32-bit colours (clut types 1 to 3), 16 colours for a 4-bit picture or 256 for an 8-bit one, as one row |
+| `plTIM2GetPixelAddressFromImage` | Answers where mipmap level mip's pixels start in the file |
+| `plTIM2GetPaletteAddressFromImage` | Answers where the picture's palette starts in the file, or NULL when it has none |
+| `validate_single_picture_tim2_header` | Answers 1 when the file starts "TIM2", is version 3 (or version 4 with format 0 or 1) and holds one picture; else 0 |
+| `InputTim2AlignRegulation` | Answers n rounded up to the file's alignment: 16 bytes when its format byte is 0, else 128 |
+| `get_tim2_picture_header` | Answers picture index's header, stepping over the file header and the earlier pictures |
+| `locate_tim2_mip_pixels` | Answers where mipmap level mip's pixels start: after the picture header (and its mipmap header when it has more than one level), plus the padded sizes of the ... |
+| `locate_tim2_palette` | Answers where the picture's palette starts (after its padded headers and its pixels), or NULL when it has none |
 
 ### [vr01.c](vr01.c)
 

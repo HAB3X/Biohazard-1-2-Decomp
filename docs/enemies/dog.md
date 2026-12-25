@@ -50,7 +50,7 @@ Each row is one moment of its life, in the order a player meets them, with where
 | Moment | Action, step | Function | What the player sees |
 |---|---|---|---|
 | It waits out of sight | 5, step 0 | `Dog_WaitForSignalStep` | It stays hidden until its enemy set is released, then goes to action 5, step 1. |
-| It wanders | 1, step 0 | `Dog_MoveStep0` | It idles until its wait ends or a target comes into range. |
+| It wanders | 1, step 0 | `Dog_IdleStep` | It idles until its wait ends or a target comes into range. |
 | It notices you | 1 | `Dog_ChooseTargetAction` | It chooses to chase, circle or leap at you, from your distance, which way you face and a random roll. |
 | It chases you | 1, step 4 | `Dog_ChaseStep` | It runs at you, turning a little each frame. |
 | It attacks | 2, steps 0 to 2 | `Dog_LeapAttackStep` | It leaps at you (step 0), lunges and grabs (step 1) and bites while it holds you (step 2). |
@@ -65,7 +65,7 @@ These tables are made from the enemy's step tables in the code; each row number 
 
 ### The actions
 
-Source: File 1: `D_006DA8A0` in `src/game/enemies/dog/step_tables_f1.c`; File 2: `D_006DA8A0` in `src/game/enemies/dog/step_tables_f2.c`.
+Source: File 1: `gDogActions` in `src/game/enemies/dog/step_tables_f1.c`; File 2: `gDogActions` in `src/game/enemies/dog/step_tables_f2.c`.
 
 | Action (act[0]) | File 1 function | File 2 function | What the code says it does |
 |---|---|---|---|
@@ -78,18 +78,18 @@ Source: File 1: `D_006DA8A0` in `src/game/enemies/dog/step_tables_f1.c`; File 2:
 
 ### The steps of action 1
 
-Source: File 1: `D_006DA8C0` in `src/game/enemies/dog/step_tables_f1.c`; File 2: `D_0071C590` in `src/game/enemies/dog/step_tables_f2.c`.
+Source: File 1: `gDogMoveSteps` in `src/game/enemies/dog/step_tables_f1.c`; File 2: `gDogMoveSteps` in `src/game/enemies/dog/step_tables_f2.c`.
 
 | Step (act[1]) | File 1 function | File 2 function | What the code says it does |
 |---|---|---|---|
-| 0 (0x0) | `Dog_MoveStep0` | `Dog_SearchIdleStepF2` | File 1: Action 1, step 0: idles in the motion the variant gives until its wait ends or a target comes into range; steps 5 and 6 play motion 0x10 first. File 2: File 2: idles looking for a target. |
-| 1 (0x1) | `Dog_MoveStep1` | `func_005DB170` | Written this way so it rebuilds the original exactly; the game plays the same. (File 2: no C yet) |
-| 2 (0x2) | `Dog_MoveStep2` | `Dog_MoveStep3` | File 1: Action 1, step 2: plays motion 0x12, then goes on to the step in the action's fourth number. File 2: Action 1, step 3: plays motion 4, then picks the next action. |
-| 3 (0x3) | `Dog_MoveStep3` | `func_005DB3C0` | Action 1, step 3: plays motion 4, then picks the next action. (File 2: no C yet) |
+| 0 (0x0) | `Dog_IdleStep` | `Dog_SearchIdleStepF2` | File 1: Action 1, step 0: idles in the motion the variant gives until its wait ends or a target comes into range; steps 5 and 6 play motion 0x10 first. File 2: File 2: idles looking for a target. |
+| 1 (0x1) | `Dog_RoamStep` | `Dog_RoamStepF2` | Written this way so it rebuilds the original exactly; the game plays the same. (File 2: no C yet) |
+| 2 (0x2) | `Dog_MoveStep2` | `Dog_ReactToTargetStep` | File 1: Action 1, step 2: plays motion 0x12, then goes on to the step in the action's fourth number. File 2: Action 1, step 3: plays motion 4, then picks the next action. |
+| 3 (0x3) | `Dog_ReactToTargetStep` | `Dog_ChaseStepF2` | Action 1, step 3: plays motion 4, then picks the next action. (File 2: no C yet) |
 | 4 (0x4) | `Dog_ChaseStep` | `func_005DB5B0` | Action 1, step 4: runs at its target, turning a little each frame. (File 2: no C yet) |
 | 5 (0x5) | `Dog_RushTargetStep` | `Dog_MoveStep6` | File 1: Action 1, step 5: the dog runs at its target. File 2: Action 1, step 6: plays motion 0xD, then goes on to the step in the action's fourth number. |
 | 6 (0x6) | `Dog_MoveStep6` | `Dog_IdleWaitStepF2` | File 1: Action 1, step 6: plays motion 0xD, then goes on to the step in the action's fourth number. File 2: File 2: waits in place in one of two idle motions (2 or 3; 2 for kind 0x41). |
-| 7 (0x7) | `Dog_MoveStep7` | `func_005DBB40` | Action 1, step 7: moves with motion 7, turning toward the target, until the wait ends or the target is more than 500 units away. (File 2: no C yet) |
+| 7 (0x7) | `Dog_ApproachTargetStep` | `func_005DBB40` | Action 1, step 7: moves with motion 7, turning toward the target, until the wait ends or the target is more than 500 units away. (File 2: no C yet) |
 | 8 (0x8) | `Dog_MoveStep8` | `Dog_GlideToSentPose` | File 1: Action 1, step 8: with a target, plays motion 0xB, then picks the next action. File 2: Glides the dog over 20 frames to the pose another player sent, walking with motion 5 (8 when it is more than 200 away), then takes over the action and timers sent with it. |
 | 9 (0x9) | `Dog_CircleTargetStep` | nil (no row) | Action 1, step 9: circles the target with motion 6, a quarter turn to the side the variant gives, until the wait ends or the target is more than 800 units away. |
 | 10 (0xA) | `Dog_WatchTargetStep` | nil (no row) | Action 1, step 10: watches its target with motion 2. |
@@ -101,7 +101,7 @@ Source: File 1: `D_006DA8C0` in `src/game/enemies/dog/step_tables_f1.c`; File 2:
 
 ### The steps of action 2
 
-Source: File 1: `jtbl_006DA900` in `src/game/enemies/dog/step_tables_f1.c`.
+Source: File 1: `gDogAttackSteps` in `src/game/enemies/dog/step_tables_f1.c`.
 
 | Step (act[1]) | File 1 function | File 2 function | What the code says it does |
 |---|---|---|---|
@@ -111,7 +111,7 @@ Source: File 1: `jtbl_006DA900` in `src/game/enemies/dog/step_tables_f1.c`.
 
 ### The steps of action 3
 
-Source: File 1: `jtbl_006DA910` in `src/game/enemies/dog/step_tables_f1.c`; File 2: `jtbl_0071C5D0` in `src/game/enemies/dog/step_tables_f2.c`.
+Source: File 1: `gDogHurtSteps` in `src/game/enemies/dog/step_tables_f1.c`; File 2: `gDogHurtSteps` in `src/game/enemies/dog/step_tables_f2.c`.
 
 | Step (act[1]) | File 1 function | File 2 function | What the code says it does |
 |---|---|---|---|
@@ -124,7 +124,7 @@ Source: File 1: `jtbl_006DA910` in `src/game/enemies/dog/step_tables_f1.c`; File
 
 ### The steps of action 4
 
-Source: File 1: `jtbl_006DA930` in `src/game/enemies/dog/step_tables_f1.c`; File 2: `jtbl_0071C5F0` in `src/game/enemies/dog/step_tables_f2.c`.
+Source: File 1: `gDogDownSteps` in `src/game/enemies/dog/step_tables_f1.c`; File 2: `gDogDownSteps` in `src/game/enemies/dog/step_tables_f2.c`.
 
 | Step (act[1]) | File 1 function | File 2 function | What the code says it does |
 |---|---|---|---|
@@ -137,18 +137,18 @@ Source: File 1: `jtbl_006DA930` in `src/game/enemies/dog/step_tables_f1.c`; File
 
 ### The steps of action 5
 
-Source: File 1: `jtbl_006DA950` in `src/game/enemies/dog/step_tables_f1.c`; File 2: `jtbl_0071C610` in `src/game/enemies/dog/step_tables_f2.c`.
+Source: File 1: `gDogHiddenSteps` in `src/game/enemies/dog/step_tables_f1.c`; File 2: `gDogHiddenSteps` in `src/game/enemies/dog/step_tables_f2.c`.
 
 | Step (act[1]) | File 1 function | File 2 function | What the code says it does |
 |---|---|---|---|
 | 0 (0x0) | `Dog_WaitForSignalStep` | `Dog_WaitForSignalStepF2` | File 1: Keeps the dog hidden until its set is released, then, on the machine that owns the room, tells the others and goes to action 5, step 1. File 2: File 2's version of Dog_WaitForSignalStep: step 0 hides the dog; step 1 starts action 5, step 1 once this machine owns the room and the flag of its set is raised. |
 | 1 (0x1) | `Dog_WakeUpStep` | same | Action 5, step 1: plays motion 8 (7 in File 2) for as many seconds as its parameter says, then releases the dog: tells the other machines and picks its next action. |
 | 2 (0x2) | `Dog_WaitOutDelayStep` | same | A dog hidden until its enemy set calls it while this machine owns the room; after the number of seconds the set gives it tells the others and enters action 5, step 3. |
-| 3 (0x3) | `Dog_DropInStep` | `func_005DDB90` | Written this way so it rebuilds the original exactly; the game plays the same. (File 2: no C yet) |
+| 3 (0x3) | `Dog_DropInStep` | `Dog_DropInStepF2` | Written this way so it rebuilds the original exactly; the game plays the same. (File 2: no C yet) |
 | 4 (0x4) | `Dog_AmbushRestStep` | `Dog_HiddenReturnStepF2` | File 1: Action 5, step 4: rests, with motions 0x14 and 0x15 in turn, until its set may start. File 2: File 2's version of Dog_HiddenReturnStep: step 0 hides the dog; step 1, once this machine owns the room and the timer of its set is off, finds a place for it in the room and moves it there. |
 | 5 (0x5) | `Dog_HiddenReturnStep` | nil (no row) | Action 5, step 5: stays hidden after it died, with its health back, until its set's timer has run out; then it comes back at the room's place for it, resting (action 5, step 3), or where it was, in action 1. |
 
 ## Still to find out
 
 - File 2's attack action (`func_005DBEC0`) has no C yet, so File 2 has no attack step table here.
-- Some names do not match their row: File 2's step 2 runs `Dog_MoveStep3` (File 1's step 3).
+- Some names do not match their row: File 2's step 2 runs `Dog_ReactToTargetStep` (File 1's step 3).

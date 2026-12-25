@@ -241,8 +241,8 @@ CharStep jtbl_006DED10[226] = {
     play_paired_related_actor_motion,
     initialize_action3b_then_play,
     initialize_numeric_action27_contact,
-    Char_AlignToSavedGoalF2,
-    Char_AlignToSavedGoalF2,
+    Char_PlayQuarterTurnAtSpotF2,
+    Char_PlayQuarterTurnAtSpotF2,
     /* 0xD0 to 0xDF */
     Char_StepSideRoll,
     Char_StepSideRoll,

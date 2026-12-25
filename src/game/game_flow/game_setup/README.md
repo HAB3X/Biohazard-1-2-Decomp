@@ -144,7 +144,7 @@ Drafts that do not match the game yet: `CharModel_ClearSlot`.
 
 | Function | What it does |
 |---|---|
-| `Scenario_LoadAllResources` | Loads everything a scenario needs before it starts: the players' voices, models and motions, the item and room placements, the scenario's enemy, route and ... |
+| `Scenario_LoadAllResources` | Loads everything a scenario needs while the loading screen shows: the players' weapon sounds and voices, models and motions, the item and room-object ... |
 
 ### [transition_players.c](transition_players.c)
 

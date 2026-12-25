@@ -23,8 +23,6 @@
 
 extern FilesBackground *gFilesBackground;
 
-/* Keeps one of the files screen's sparks inside the box x 522..580, y 334..392 and flips its velocity on the side it
-   hit. */
 void bounce_spark_in_box(s32 i);
 
 typedef struct {
@@ -49,9 +47,12 @@ extern Slot3C gRoomItems[];
 /* match: level 4 for this function: at the file's level 53 of its 65 instructions differ and it is 4 longer. */
 #pragma push
 #pragma optimization_level 4
-/* Keeps spark i of the files background inside its box: a spark that reaches an edge is put back on it and turns
-   round on that axis.
-   File 2 only. */
+/* Keeps spark i of the files screen's background inside its box (x 522 to 580, y 334 to 392 on screen): a spark
+   that reaches an edge is put back on it and turns round on that axis. Runs every frame for each spark while the files
+   screen is up.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void bounce_spark_in_box(s32 i) {
     FilesBackground *bg = gFilesBackground;
 
@@ -74,9 +75,12 @@ void bounce_spark_in_box(s32 i) {
 }
 #pragma pop
 
-/* Stores another player's room and position in the table of remembered positions with a 90-frame wait (the map shows
-   it).
-   File 2 only. */
+/* Stores another player's room and position (in game units) in the map's table of remembered positions, with a wait of
+   90 frames, so the map can show where they were. It skips the local player and does nothing with no map loaded.
+   Runs when another player's update (kind 11) comes in over the network.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void remember_far_player_position(s32 p) {
     DrawObjFull *o;
 
@@ -90,12 +94,16 @@ void remember_far_player_position(s32 p) {
     }
 }
 
-/* Item confirm screen, kind A (the item screen asks it for the first of the two kinds of confirmation; the one that
-   also refreshes the local player's notice): confirm sends the item to the selected player and closes the screen,
-   cancel just closes it. Returns 0 on cancel and 1 otherwise.
-   File 2 only. */
+/* The item screen's confirm question, kind A (giving an item to the chosen player). Confirm (pad bit 0x20) hands the
+   item over when it is still there (func_00660390, last argument 0), with the yes sound, and closes the item screen;
+   the other player's notice and this character's voice follow. Cancel (pad bit 0x10) closes only the question. Runs
+   every frame while the question is up; answers 0 on cancel, else 1.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 run_item_confirm_screen_a(Menu *menu, Choice *c) {
     gItemModelShown[0] = 1;
+    /* Confirm: hand the item over if it is still in the room's table, else the "no" sound. */
     if (menu->pressed & 0x20) {
         if (gRoomItems[c->item].used != 0) {
             func_00660390(gGamePlayerNo[0], gUiScreen->sel, c->id, c->item, 0);
@@ -111,6 +119,7 @@ s32 run_item_confirm_screen_a(Menu *menu, Choice *c) {
         }
         close_status_menu();
     }
+    /* Cancel: back to the item screen. */
     if (menu->pressed & 0x10) {
         request_bank_zero_sound_event_one();
         D_00389744[0]--;
@@ -120,11 +129,15 @@ s32 run_item_confirm_screen_a(Menu *menu, Choice *c) {
     return 1;
 }
 
-/* Item confirm screen, kind B: like kind A but with the helper's last argument 1 and no refresh of the local player's
-   notice. Returns 0 on cancel and 1 otherwise.
-   File 2 only. */
+/* The item screen's confirm question, kind B: as kind A (run_item_confirm_screen_a), but the hand-over helpers get 1 as
+   their last argument and this character says nothing. Runs every frame while the question is up; answers 0 on cancel,
+   else 1.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 run_item_confirm_screen_b(Menu *menu, Choice *c) {
     gItemModelShown[0] = 1;
+    /* Confirm: hand the item over if it is still there, else the "no" sound. */
     if (menu->pressed & 0x20) {
         if (gRoomItems[c->item].used != 0) {
             func_00660390(gGamePlayerNo[0], gUiScreen->sel, c->id, c->item, 1);
@@ -139,6 +152,7 @@ s32 run_item_confirm_screen_b(Menu *menu, Choice *c) {
         }
         close_status_menu();
     }
+    /* Cancel: back to the item screen. */
     if (menu->pressed & 0x10) {
         request_bank_zero_sound_event_one();
         D_00389744[0]--;
@@ -162,6 +176,7 @@ s32 run_item_confirm_screen_b(Menu *menu, Choice *c) {
      1  wait for the answer; "no" or the timer running out ends the choice
      2  the question "pick this item up?"; backing out tells the others the item is free again
      3  the player's own bag: pick the slot, then the item is taken
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. File 1's copy is in files_and_map_f1.c; it differs only in where two remembered bytes are
@@ -256,9 +271,12 @@ s32 run_room_item_take_request(Menu *menu, Choice *c) {
     return 1;
 }
 
-/* Returns the next player in the menu's player list after the selected one (forward when pad bit 8 is held, else
-   backward, skipping empty entries), or -1 when there is none.
-   File 2 only. */
+/* Answers the next player in the item screen's list of four after the chosen one: forward when pad bit 8 (right) is
+   held, else backward, skipping empty places (0xFF); -1 when there is none. Runs when the player turns to another
+   character's items.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 find_next_listed_player(u16 buttons) {
     u8 *selp;
     s32 me;
@@ -268,12 +286,14 @@ s32 find_next_listed_player(u16 buttons) {
 
     s = gUiScreen;
     selp = &s->sel;
+    /* Where the chosen player is in the list. */
     for (me = 0; me < 4; me++) {
         if (s->players[me] == *selp) {
             break;
         }
     }
     k = me;
+    /* Right: step forward round the list; else step back. */
     if (buttons & 8) {
         for (n = 0; n < 4; n++) {
             k = (k + 1) & 3;
@@ -298,9 +318,12 @@ s32 find_next_listed_player(u16 buttons) {
     return -1;
 }
 
-/* While byte 0 of the work block is 0, draws the model of the selected item: the screen's extra cell when the
-   local player's motion kind is 9, else the cell gItemCellA points at, when that cell is in use.
-   File 2 only. */
+/* Draws the chosen item's 3D model on the item screen, lit by the screen's three lights from a fixed camera: the item
+   in the screen's extra cell (0x1CA0) when the local player's motion is 9, else the cell gItemCellA points at. It draws
+   nothing while byte 0 of the screen's state is set or the cell is empty. Runs every frame while the item screen is up.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_item_screen_item_model(void) {
     u8 buf[592];
     UiScreen *ui = gUiScreen;
@@ -312,6 +335,7 @@ void draw_item_screen_item_model(void) {
         } else {
             sel = gItemCellA[0];
         }
+        /* Set the drawing up (depth writes, a clear, the fixed camera, the lights), then draw the model. */
         if (sel[0] != 0) {
             flSetRenderState(RS_ZWRITE, 1);
             Sprite2D_FillScreenRect(0, 0);

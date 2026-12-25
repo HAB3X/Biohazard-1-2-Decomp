@@ -56,9 +56,9 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `List_MoveCursor` | Moves the dialog's chosen line (BrowserSub.dlgCursor) up or down from the pad, the stick or the arrow keys, keeps it in 1..arg0 and calls play_cursor_sound ... |
-| `parse_list_entry_fields` | Reads a list entry's name and text from a comma-separated record, and sets the entry's state from the digit after them |
-| `Html_Csv` | Reads the quoted texts of a page's &lt;CSV> block (the parse position is on "&lt;CSV>") into the account form's store, by the block's kind: the session's or the ... |
+| `List_MoveCursor` | Moves a page dialog's chosen line (BrowserSub.dlgCursor) up or down from the pad, the stick or the arrow keys, keeps it between 1 and arg0 (the line count) and ... |
+| `parse_list_entry_fields` | Reads list entry n's name (12 letters at most) and text (244 bytes at most) from a comma-separated record, then sets its state from the digit after them: '0' ... |
+| `Html_Csv` | Reads the quoted texts of a page's &lt;CSV> block (the reader is on "&lt;CSV>") into the account form's store, by the block's kind: the session's or the account's ... |
 
 ### [moving_the_focus.c](moving_the_focus.c)
 

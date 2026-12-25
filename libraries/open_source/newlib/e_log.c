@@ -17,9 +17,6 @@
 #include "libc/ieee_words.h"
 #include "libc/newlib_math.h"
 
-/* The symbol lists call it Math_AcosKernel; the code is fdlibm's logarithm, byte for byte. */
-#define __ieee754_log Math_AcosKernel
-
 // src: DW4 src/newlib/e_log.c __ieee754_log
 /* match: macros, not static const: the original's constants sit only in the literal pool */
 #define ln2_hi 6.93147180369123816490e-01

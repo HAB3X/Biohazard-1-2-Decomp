@@ -9,6 +9,7 @@ int MPSDEL_CheckDelim(unsigned char *p);
 
 /* Does nothing: a step of starting the next movie file in seamless playback (one movie straight after another),
    empty in this version.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001493A0.gcc.c func_001493A0 (the same bytes as this function, under the donor's name)

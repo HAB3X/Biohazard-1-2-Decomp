@@ -1,5 +1,9 @@
 /* FILE 2 ONLY | online > lobby > accounts and records > name_entry_f2.c */
-/* NETWK.BIN, File 2: the lobby's name and password entry steps, driven by the pad and the keyboard. */
+/* NETWK.BIN, File 2: four question steps of the lobby's mail screens: blocking a mail's sender, the "send this mail?"
+   question and the sending to each recipient, and removing a recipient. Each step function runs every frame (60 a
+   second on these screens) while its question is up, moving through numbered steps (d->step); timers count frames.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
@@ -18,14 +22,18 @@ s32 find_first_name_row(u8 *, s32, char *);
 void Mail_RequestSendF2(char *, char *, void *);
 s32 send_mail_to_targets(NetF2Work *w, NetF2Dialog *d);
 
-/* Blocks the sender of the mail picked: asks yes or no, then adds the name to the refused senders (D_008B5440),
-   whose mail is dropped; says so when the name is already there or the list is full.
-   File 2 only. */
+/* The mailbox's "refuse mail from this sender?" question. On yes it adds the sender's id to the refused list
+   (D_008B5440, 30 names), whose mail is then dropped, and says so; it says so instead when the name is already there,
+   or that the list is full. Runs every frame while the question is up; answers -1 (the screen goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Mailbox_StepBlockSender(NetF2Work *w, NetF2Dialog *d) {
     s8 *u = (s8 *)w + 0x8F8;        /* [0xB]: this question's yes/no cursor, byte 0x903 of the work */
 
     switch (d->step) {
     case 0:
+        /* Step 0: already refused: skip to the closing message (316 frames, about 5 seconds). */
         d->step++;
         if (find_first_name_row(D_008B5440, 0x1E, w->edit.id) != -1) {
             d->step = 7;
@@ -34,6 +42,7 @@ s32 Mailbox_StepBlockSender(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 1:
+        /* Step 1: open the yes/no box with the cursor on "no", and wait 16 frames. */
         d->step++;
         u[0xB] = 1;
         d->timer = 0x10;
@@ -46,6 +55,7 @@ s32 Mailbox_StepBlockSender(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 3:
+        /* Step 3: left or right moves the cursor; confirm takes the answer, cancel goes back to the mailbox. */
         Cursor_NavRepeat(&u[0xB], 1, 3);
         if (input_confirm_pressed() != 0) {
             w->questionUp = 1;
@@ -60,6 +70,7 @@ s32 Mailbox_StepBlockSender(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 4:
+        /* Step 4: after 8 frames, on yes add the name (step 6 when the list is full); on no go back. */
         d->timer--;
         if (d->timer < 0) {
             if (u[0xB] == 0) {
@@ -77,6 +88,7 @@ s32 Mailbox_StepBlockSender(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 5:
+        /* Step 5: "refused" message. */
         d->timer--;
         if (d->timer == 0) {
             d->step = 7;
@@ -85,6 +97,7 @@ s32 Mailbox_StepBlockSender(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 6:
+        /* Step 6: "the list is full" message. */
         d->timer--;
         if (d->timer == 0) {
             d->step++;
@@ -93,6 +106,7 @@ s32 Mailbox_StepBlockSender(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 7:
+        /* Step 7: the message stays 316 frames; after the first 136 a button (pad bits 0x30) closes it early. */
         d->timer--;
         if (d->timer < 0 || (d->timer < 0xB4 && input_pressed(0x30) != 0)) {
             d->state = 2;
@@ -105,11 +119,16 @@ s32 Mailbox_StepBlockSender(NetF2Work *w, NetF2Dialog *d) {
     return -1;
 }
 
-/* Asks yes or no (message -0x7A) before the mail is sent; on yes runs send_mail_to_targets.
-   File 2 only. */
+/* The write-mail screen's "send this mail?" question (message -0x7A); on yes it shows "sending" (message 0x5C) and
+   sends the mail (send_mail_to_targets). Left (pad bits 0x40004, the USB left arrow 0x50 or Shift+Tab) picks yes, right
+   (pad bits 0x80008, the right arrow 0x4F or Tab) picks no. Runs every frame while the question is up; answers 0.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 WriteMail_StepConfirmSend(NetF2Work *w, NetF2Dialog *d) {
     switch (d->step) {
     case 0:
+        /* Step 0: open the yes/no box with the cursor on "no"; wait 16 frames. */
         d->step++;
         w->yesNoCursor = 1;
         w->questionUp = 0;
@@ -122,6 +141,7 @@ s32 WriteMail_StepConfirmSend(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 2:
+        /* Step 2: move the cursor with a tick sound when it moves; confirm or cancel ends the question. */
         if (input_pressed(0x40004) != 0 || gNetUsbKey[0] == 0x50 ||
             (gNetUsbKey[0] == 0x2B && (gNetUsbMods[0] & 0x22))) {
             if (w->yesNoCursor != 0) {
@@ -146,6 +166,7 @@ s32 WriteMail_StepConfirmSend(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 3:
+        /* Step 3: an 8-frame pause, then close the box. */
         if (--d->timer < 0) {
             d->step++;
             w->questionUp = 0;
@@ -154,6 +175,7 @@ s32 WriteMail_StepConfirmSend(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 4:
+        /* Step 4: no goes back to the mail; yes shows "sending". */
         if (--d->timer < 0) {
             if (w->yesNoCursor != 0) {
                 d->state = 1;
@@ -169,6 +191,7 @@ s32 WriteMail_StepConfirmSend(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 5:
+        /* Step 5: send until every recipient is done. */
         if (send_mail_to_targets(w, d) != 0) {
             d->state = 1;
             d->step = 0;
@@ -179,12 +202,16 @@ s32 WriteMail_StepConfirmSend(NetF2Work *w, NetF2Dialog *d) {
     return 0;
 }
 
-/* Sends the written mail to each of the three recipients in turn, shows how many arrived and waits for a button;
-   returns 1 when finished.
-   File 2 only. */
+/* Sends the written mail to each of the three recipients that has an id, one after another, waiting for the server's
+   answer each time; then shows the result text (D_005FD170 then D_005FD190) until a button (pad bits 0x30) closes it.
+   WriteMail_StepConfirmSend runs it every frame of its last step; answers 1 when it has finished, else 0.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 send_mail_to_targets(NetF2Work *w, NetF2Dialog *d) {
     switch (d->sub) {
     case 0:
+        /* Part 0: after the wait, start at the first recipient with the message's opening text. */
         if (--d->timer < 0) {
             d->sub++;
             w->unk13F0 = 0;
@@ -194,6 +221,7 @@ s32 send_mail_to_targets(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 1:
+        /* Part 1: the next recipient with an id gets the mail; after the third, close the "sending" box. */
         w->unk1044 = 0;
         for (;;) {
             if (w->unk13F0 > 2) {
@@ -214,6 +242,7 @@ s32 send_mail_to_targets(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 2:
+        /* Part 2: wait for the server's answer (WriteMail_TakeSendAnswer sets unk1044), then the next one. */
         if (w->unk1044 != 0) {
             w->unk13F0++;
             d->unk6++;
@@ -221,6 +250,7 @@ s32 send_mail_to_targets(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 3:
+        /* Part 3: show the result text 76 frames. */
         if (--d->timer < 0) {
             d->sub++;
             d->timer = 0x4C;
@@ -235,6 +265,7 @@ s32 send_mail_to_targets(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 5:
+        /* Part 5: wait for a button, then close it. */
         if (input_pressed(0x30) != 0) {
             d->sub++;
             d->timer = 6;
@@ -250,11 +281,15 @@ s32 send_mail_to_targets(NetF2Work *w, NetF2Dialog *d) {
     return 0;
 }
 
-/* Asks yes or no (message -0x78) before the chosen recipient is removed; on yes empties that recipient.
-   File 2 only. */
+/* The write-mail screen's "remove this recipient?" question (message -0x78); on yes it empties the chosen recipient.
+   The cursor moves as in WriteMail_StepConfirmSend. Runs every frame while the question is up; answers 0.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 WriteMail_StepConfirmRemoveRecipient(NetF2Work *w, NetF2Dialog *d) {
     switch (d->step) {
     case 0:
+        /* Step 0: open the yes/no box with the cursor on "no"; wait 16 frames. */
         d->step++;
         w->yesNoCursor = 1;
         w->questionUp = 0;
@@ -267,6 +302,7 @@ s32 WriteMail_StepConfirmRemoveRecipient(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 2:
+        /* Step 2: move the cursor with a tick sound when it moves; confirm or cancel ends the question. */
         if (input_pressed(0x40004) != 0 || gNetUsbKey[0] == 0x50 ||
             (gNetUsbKey[0] == 0x2B && (gNetUsbMods[0] & 0x22))) {
             if (w->yesNoCursor != 0) {
@@ -291,6 +327,7 @@ s32 WriteMail_StepConfirmRemoveRecipient(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 3:
+        /* Step 3: an 8-frame pause, then close the box. */
         if (--d->timer < 0) {
             d->step++;
             w->questionUp = 0;
@@ -299,6 +336,7 @@ s32 WriteMail_StepConfirmRemoveRecipient(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 4:
+        /* Step 4: no goes back to the mail; yes goes on. */
         if (--d->timer < 0) {
             if (w->yesNoCursor != 0) {
                 d->state = 1;
@@ -313,6 +351,7 @@ s32 WriteMail_StepConfirmRemoveRecipient(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 5:
+        /* Step 5: empty the recipient and go back to the mail. */
         memset(&w->target[d->sel], 0, sizeof(NetF2Target));
         d->state = 1;
         d->step = 0;

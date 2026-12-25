@@ -15,7 +15,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | Function | What it does |
 |---|---|
 | `AvatarGrid_CheckPosition` | The cell at pos: 2 outside the grid, 1 blocked, 0 clear; -1 without a cell or position |
-| `AvatarScene_LoadFog` | Loads a scene's fog file and applies its first record to the render state |
+| `AvatarScene_LoadFog` | Loads a lobby scene's light file (data/rom/netwk/ followed by the name scene holds; the function's name says fog, but the code sets a light) and sets its first ... |
 | `AvatarScene_StepStart` | One step of the avatar scene start-up: audio ramp, short delays, sprites and models; 1 once the last step ran |
 | `Avatar_Get` | Returns where a lobby avatar's record is (the eight records are 4,320 bytes each) |
 | `AvatarScene_LoadLights` | Loads a scene's light file and adds each of its records to the pool of eight |
@@ -24,10 +24,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `Avatar_LoadModelFile` | Loads an avatar's model file from the COMMON folder (a player character by character and costume, or an NPC), unpacks its textures and builds its model and ... |
 | `AvatarScene_MoveDebugCamera` | A developer camera: with the camera pad's buttons it moves and turns the lobby camera, faster with one button held and slower with another; one button ... |
 | `Avatar_SetMotion` | Puts the lobby avatar's five animation layers on a new motion from its own motion rows |
-| `Avatar_HoldAction` | Holds an avatar action for at least 30 frames: a new request starts it (play_actor_sound_unless_dialog(target, 0)), the 30-frame timer starts over whenever the ... |
-| `Avatar_StickToButtons` | Turns the stick's camera-relative heading into a forward button plus a left or right one in the controls, then refreshes the newly pressed and released masks |
-| `Avatar_ShowTextLines` | Plays a lobby avatar's text lines one after another: each is drawn centred near the bottom of the screen until its frame count runs out, or at once when the ... |
-| `Avatar_WalkToPlace` | An avatar's entry action |
+| `Avatar_HoldAction` | Keeps an avatar's action going for at least 30 frames: a new request (unk5) starts it, with sound 0 on its target; the 30-frame timer starts over whenever the ... |
+| `Avatar_StickToButtons` | Turns the stick into walking buttons for an avatar in the 3D lobby: the stick's heading, taken from the camera's view, against the avatar's facing picks a ... |
+| `Avatar_ShowTextLines` | An avatar's talking action: plays its text lines one after another, each drawn centred near the bottom of the screen (y 350, size 20) until its frame count ... |
+| `Avatar_WalkToPlace` | An avatar's entry action in the 3D lobby |
 
 ### [character_choice_f1.c](character_choice_f1.c)
 
@@ -85,7 +85,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `InetDisconnect_Start` | Starts the lobby's disconnect task: clears the front end's steps, sets its screen state to 8 and clears the disconnect values |
 | `InetDisconnect_Run` | The lobby's disconnect task (a step of the front end): drops the connection, waits until it is down (InetDisconnect_Poll), shows the message and resets when ... |
 | `enter_screen_mode` | Switches the front end to screen 6 with the given mode: clears its steps, the keyboard and the busy flag, then sets up the server id for mode 7 or clears it ... |
-| `ConnEnded_DrawCaption` | Draws one of two captions (which one by the flag) beside the buttons of the connection ended screens, lower for kind 5; kinds other than 1, 3 and 5 draw nothing |
+| `ConnEnded_DrawCaption` | Draws one of the two captions of the "connection ended" screens beside their buttons: D_005FA1B0 at x 190 when other is 0, else D_005FA1D0 at x 220; at y 283 ... |
 
 ### [connection_lost_steps_f1.c](connection_lost_steps_f1.c)
 
@@ -233,17 +233,17 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `MsgDialog_DrawCaptions` | Widget task: draws the two captions under a list while the dialog is of the first two kinds |
-| `Mailbox_StepList` | Steps the list of received mails (8), then write mail and user search; OK on a mail opens its menu |
-| `Mailbox_StepMessageMenu` | The menu on the mail picked: block the sender, reply (writes a mail to them) or add the sender as a friend; cancel goes back to the list |
-| `MsgDialog_TakeResult` | Once the request's result is in, picks the dialog's next step and sound: 1, 2 or another failure |
-| `MsgDialog_ShowResult` | The dialog's timed message: waits, shows the message for 136 frames, then leaves; sub 3 shows the result's own text |
-| `Lobby_FindBlocker` | What stops the player entering the chosen lobby: 0 nothing, 1 to 4 a reason from its records and the options |
-| `MsgDialog_PlaceFrame` | Widget task: places and sizes the frame around the dialog's chosen line; the second widget scrolls it |
-| `MsgDialog_DrawButtons` | Widget task: draws the two button captions at the foot of the screen until the screen changes to 4 |
-| `FriendList_StepQuestion` | Steps the yes/no question about the friend list (up to 50 entries); returns 1 when it is cancelled |
-| `FriendPicker_Step` | Steps the friend picker: moves the cursor, and on confirm copies the friend's id and name into to |
-| `Room_StepLeave` | Screen step: asks the server to let the player leave the room, waits for the answer, then starts the next part of the screen with a one-minute countdown |
+| `MsgDialog_DrawCaptions` | Widget task: draws the two captions under a list (text D_005DCEC8 and D_005DCECC, size 18) while the dialog's kind is 0 or 1; else it hides them |
+| `Mailbox_StepList` | Moves the cursor over the mailbox, a frame at a time: rows 0 to 7 are the received mails, 8 "write mail" and 9 "user search". Confirm on a mail opens its menu ... |
+| `Mailbox_StepMessageMenu` | The menu on the mail chosen: 0 blocks the sender (state 7), 1 replies (a new mail to the sender, after 8 frames), 2 adds the sender as a friend (state 8); ... |
+| `MsgDialog_TakeResult` | Waits for the server's answer to the dialog's request, then picks the next step and sound: 1 is a failure (step 4, the error sound 5), 2 a success (step 5, ... |
+| `MsgDialog_ShowResult` | Shows the dialog's result message: waits the timer out, shows the message for 136 frames, closes it and goes back to the dialog's first state |
+| `Lobby_FindBlocker` | Says what stops the player entering the chosen lobby: 0 nothing; 1 no tries left; 2, 3 or 4 a lobby kind the player's option byte (gOptions.unk10[1]) does not ... |
+| `MsgDialog_PlaceFrame` | Widget task: places the frame around the dialog's chosen line (x 40, or 256 for line 3; y from D_0024AB10) and picks its picture |
+| `MsgDialog_DrawButtons` | Widget task: draws the two button captions at the foot of the screen (y 408, size 18) until the front end's screen becomes 4, when it takes itself off |
+| `FriendList_StepQuestion` | The yes/no question about the friend list: step 0 counts the friends (up to 50) and opens the question (text -0x51); step 1 answers it |
+| `FriendPicker_Step` | The list of friends to pick from, a frame at a time |
+| `Room_StepLeave` | Screen step: asks the server to let the player leave the room (request 0x19), waits for the answer, then goes back to the screen's step 2 with D_0062EBA0 at ... |
 
 ### [lobby_entry_f2.c](lobby_entry_f2.c)
 
@@ -523,22 +523,23 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `PlazaMenu_Return` | Goes back to the plaza menu and closes the message box |
-| `PlazaMenu_Run` | Runs one frame of the menu inside a plaza (choose a lobby, mail, friends, players, search): the step it is on |
-| `unused_screen_check` | Does nothing |
-| `Levels_TakeEnterAnswer` | Takes the server's answer to entering the plaza and lobby levels |
-| `PlazaMenu_StepEnterFirstLobby` | Menu row 0: asks the server to enter the first lobby and waits |
-| `PlazaMenu_TakeLobbyEntryAnswer` | Takes the server's answer to entering a lobby: opens its room list, or stays on the menu |
-| `Panel_Setup` | Widget callback: sets up the left or right panel (byte 3) |
-| `Match_TakeEntryAnswer` | Takes the server's answer to entering the match: goes on, or shows the failure |
-| `RoomScreen_Run` | Runs the room screen, unless FrontEnd_HandleRequests started something: its sub-page, the member page or the user search, then sends the match data when it is ... |
-| `Room_SubpageDispatcher` | Runs the part of the room page it is on |
-| `RoomPage_StepAskMembers` | The room page's second part: asks for the four slots' players, waits 16 frames and goes on to the next part |
-| `RoomSlots_TakePlayers` | Takes the server's list of the four slots' players and fills in their name rows |
-| `RoomSlots_DrawMark` | Places the member list's cursor mark and sizes its scroll bar |
-| `RoomIcon_SetLabel` | Widget callback: picks the label for the picked room's scenario or rule, and where it goes |
-| `MemberPage_Open` | Makes the member page the screen's page |
-| `MemberPage_Run` | Runs the member page; when it closes, goes back to the page it was opened from |
+| `PlazaMenu_Return` | Goes back to the plaza menu (screen step 3) and closes modal box 0x4C; how 0 goes back to its sub-step 2, any other how to its start |
+| `PlazaMenu_Run` | Runs the menu inside a plaza (choose a lobby, mail, friends, players, search), a frame at a time: 0 enter, 1 choose, 2 act on the choice, 3 the front end's ... |
+| `unused_screen_check` | The answer callback of the plaza's request for its players (cnLBS_Read_PlazaJoinUser, plaza_select_f2.c): it does nothing with the answer |
+| `Levels_TakeEnterAnswer` | Takes the server's answer to entering the plaza and lobby levels (request 8): goes on to the next sub-step, with unk98F 1 on success, 2 on failure |
+| `PlazaMenu_StepEnterFirstLobby` | Menu row 0: asks the server to enter the first lobby of floor 1 (request 5) and waits for the answer |
+| `PlazaMenu_TakeLobbyEntryAnswer` | Takes the server's answer to entering a lobby (request 5): success opens its room list; failure goes back to the menu's start and closes modal box 0x4C. Name: ... |
+| `Panel_Setup` | Widget task: places the left (index 0) or right panel (pictures 0x10B and 0x10C) at x 24 or 128, y 320; the left one shows only on floor 0 |
+| `Match_TakeEntryAnswer` | Takes the server's answer to entering the match (request 0x14): success goes on to the next sub-step; failure shows screen mode 4 |
+| `RoomScreen_Run` | Runs the room screen, a frame at a time, unless FrontEnd_HandleRequests started something: its sub-page (0), the member page (1) or the user search (2) |
+| `Room_SubpageDispatcher` | Runs the part of the room page it is on: 0 ask for the timing, 1 ask for the members, 2 fill in the player's own record, 3 the member screen, 4 func_005B3B30 |
+| `RoomPage_StepAskMembers` | The room page's second part: asks for the four slots' players and the player count, waits 16 frames and goes on to the next part |
+| `RoomSlots_TakePlayers` | Takes the server's list of the four slots' players: clears the member list (0xEA0 bytes), then for each slot reads the member and copies their name into the ... |
+| `RoomSlots_DrawMark` | Widget task: places the member list's cursor mark (channel 0) or its scroll bar (any other channel), from D_0024AA10 |
+| `RoomIcon_SetLabel` | Widget task: picks the label picture for the chosen room's scenario (from f2_D_005E88B0, by scenario and sub) or rule (picture 0xCD), and its place (x 49 to ... |
+| `MemberPage_Open` | Makes the member page the screen's page, from its first step |
+| `MemberPage_Run` | Runs the member page: step 0 fills the list from the chat's members; step 1 runs it until it closes, then goes back to the page it came from (the room's step 3 ... |
+| `use_one_try` | Takes one off the tries left to enter a limited lobby (D_003131A0[1]); when the lobby's limit (D_0062E6D4) has changed, it first takes that lobby's limit and ... |
 
 ### [room_slots_f2.c](room_slots_f2.c)
 
@@ -559,10 +560,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Room_EnterScreen` | Enters the room screen (screen 4) and asks the server for the chosen room's members, its name and three more lists |
-| `Room_RequestLists` | Moves to screen part 2 and asks for the room's lists: members, name and two more |
-| `QuickEntry_PickRoom` | Picks the room to enter by itself: a waiting room (state 3) with the chosen scenario's bits whose mark (attribute bit 16 or 17) fits options byte 0x11, and ... |
-| `SavedMembers_StepDelete` | The delete question of the friend list: asks, removes the friend, saves, and moves the cursor back |
+| `Room_EnterScreen` | Opens the room screen (screen 4) for the chosen room (gLobbyFloor) and asks the server for five of its lists: the members, the players, the time left, who has ... |
+| `Room_RequestLists` | Goes to the room screen's second part (step 2) and asks the server again for four of the room's lists: the members, the players, the time left and who has ... |
+| `QuickEntry_PickRoom` | The quick entry's choice of room, made for the player: first a waiting room (state 3) for the chosen scenario (attribute bits 20 to 23 against gOptions.unkB5) ... |
+| `SavedMembers_StepDelete` | The friend list's "delete this friend?" question |
 
 ### [room_steps_f2.c](room_steps_f2.c)
 
@@ -570,16 +571,16 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `LobbyList_DrawCursor` | Widget task: the cursor over the area list, hidden unless the first area is chosen |
-| `RoomList_Enter` | Enters the room list screen at page n (1 up; 5 and over are the fifth row's later pages) |
-| `Room_EnterScreen` | Enters the room screen (screen 4) and asks the server for the chosen room's members, its name and three more lists |
-| `MsgTarget_StepNameEntry` | Handles the answer of the name entry for a message's target: on 1 fills in the name from the friend list and clears the three entries; returns 1 once the entry ... |
-| `LobbyList_StepChoose` | Screen step: picks an entry of the area list; the cancel button leaves |
-| `QuickEntry_PickRoom` | Picks the room to enter by itself: a waiting room (state 3) the player's kind may join, else an open one (state 1); after a set number of frames without ... |
-| `Room_StepReadMembers` | Screen step: reads the chosen room's member list and name, asks the server for one more list, then restarts the countdown for the next part |
-| `Room_StepStartChoice` | Screen step: the room's yes/no choice (always yes from four members); yes goes to part 2, and start sends the match start |
-| `Room_StepReturnToPlaza` | Screen step: goes back from the room to the chosen plaza and follows the server's answer |
-| `Room_RequestLists` | Moves to screen part 3 and asks for the room's lists: members, name and two more |
+| `LobbyList_DrawCursor` | Widget task: the cursor over the area list, placed on the chosen area (D_005E81A0); a second widget (index not 0) is its glow, fading in a loop of 64 steps |
+| `RoomList_Enter` | Opens the room list screen (screen 3) at page n (1 up; 5 and over are the fifth row's later pages), with the keyboard closed and the list cleared |
+| `Room_EnterScreen` | Opens the room screen (screen 4) and asks the server for the chosen room's members, its player count, its time left, the match's entries and the room's details |
+| `MsgTarget_StepNameEntry` | Runs the on-screen keyboard for a message's "to" name, a frame at a time |
+| `LobbyList_StepChoose` | Screen step: moves over the area list; confirm takes the area's id and goes on, cancel goes back to the second screen |
+| `QuickEntry_PickRoom` | Picks a room to enter by itself (quick entry): first a waiting room (state 3) that the player's option byte (gOptions.unk10[1]) allows, else an open one (state ... |
+| `Room_StepReadMembers` | Screen step: asks the server, one answer at a time, for the chosen room's members and name, its player count and the match's entries, then sets the room's ... |
+| `Room_StepStartChoice` | Screen step: the room's yes/no choice; with four members the answer is always yes |
+| `Room_StepReturnToPlaza` | Screen step: goes back from the room to the plaza (request 0x23) and follows the server's answer: 1 shows the plaza's screens again, 2 goes back to front-end ... |
+| `Room_RequestLists` | Moves to the room screen's step 3 and asks the server again for the room's members, its player count, its time left and the match's entries |
 
 ### [scenario_pick_f2.c](scenario_pick_f2.c)
 

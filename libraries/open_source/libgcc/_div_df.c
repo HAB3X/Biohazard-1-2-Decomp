@@ -58,7 +58,8 @@ static inline const fp_number_type_df *dfDivideParts(fp_number_type_df *numerato
     u64 bit;
 
     /* Step 1. Special cases. A "not a number" on either side is the answer. Infinity by infinity and zero by zero have
-       no answer. Anything by infinity is zero; anything by zero is infinity. */
+       no answer. Anything by infinity: the fraction and power are cleared, but the kind of number is left as it was; anything
+       by zero is infinity. */
     if (dfIsNaN(numerator)) return numerator;
     if (dfIsNaN(denominator)) return denominator;
     numerator->sign ^= denominator->sign;

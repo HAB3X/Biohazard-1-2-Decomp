@@ -12,7 +12,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `init_boot_graphics_and_image` | Resets the graphics hardware, clears video memory and draws the boot image with its palette |
+| `init_boot_graphics_and_image` | Resets the graphics hardware, clears all of video memory, sets up the 640 by 448 screen and shows the boot picture near the bottom left (x 16, y 400) |
 
 ### [boot_f2.c](boot_f2.c)
 
@@ -255,18 +255,20 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `clear_heap_checkpoints` | Clears the table of heap checkpoints and its two counters |
-| `clear_session_settings` | Clears the session settings and the heap checkpoints |
-| `push_front_arena_checkpoint` | Records a heap position in the first free of eight checkpoint slots (hangs when all are used) |
-| `alloc_front_arena_bytes` | Take memory under the innermost mark |
-| `pop_front_arena_checkpoint` | Gives back everything taken since a mark (and the marks inside it) |
-| `empty_leaf_1AF900_preserving_v0` | Empty function |
-| `initialize_small_unaligned_bump_arena` | Sets up the small bump allocator over the given memory range |
-| `alloc_small_arena_bytes` | Takes size bytes from the small bump allocator and returns their address, or 0 when it is full |
-| `CharPads_Clear` | Fills a table with 0xFF bytes |
-| `func_001A85B0` | Returns 1 |
-| `init_new_game_state` | Clears the game state and sets the starting flags of a new game |
-| `allocate_game_system_memory` | Memory for the game's systems: a 5.75 MiB block from the heap, split into named areas |
+| `clear_heap_checkpoints` | Clears the eight heap checkpoints and their two "most used" counters |
+| `clear_session_settings` | Clears the game's settings (gOptions, 0xE0 bytes) and the heap checkpoints, at start-up |
+| `push_front_arena_checkpoint` | Marks the heap's position (flGetFrame) in the first free one of eight checkpoint slots, so everything taken after it can be given back at once ... |
+| `alloc_front_arena_bytes` | Takes size bytes from the heap under the newest checkpoint, counts them against it, and answers their address |
+| `pop_front_arena_checkpoint` | Gives back everything taken since checkpoint mark, and clears that checkpoint and the ones made after it |
+| `empty_leaf_1AF900_preserving_v0` | Does nothing; start-up calls it (allocate_game_system_memory) |
+| `initialize_small_unaligned_bump_arena` | Sets up the small arena over size bytes from base: nothing used yet |
+| `alloc_small_arena_bytes` | Takes size bytes from the small arena, in order, and answers their address, or 0 when too little is left |
+| `CharPads_Clear` | Sets the eight characters' pad numbers (gCharacterPads) to 0xFF: no pad yet |
+| `func_001A85B0` | Answers 1, whatever it is given; File 1's start-up calls it |
+| `Build_MakeStamp` | Writes the build id, "YYMMDDhhmm", into gVersionStamp from the date and time the program was built (the compiler's "Mon DD YYYY" and "hh:mm:ss" texts): the ... |
+| `PatchInitCS` | Clears the update-patch buffers (two of 32 KB) and fills in the patch record's build id (8 letters of gVersionStamp) and version text (4 letters) |
+| `init_new_game_state` | Clears the system save (unlocks and records) and sets a new game's starting values: the first unlocks, the flags listed in D_002167D0, and each scenario's name ... |
+| `allocate_game_system_memory` | Start-up of the game's systems: resets the frame counter, the pads and the session, takes the systems' 5.75 MB block (0x5C0000) from the heap and clears it, ... |
 
 ### [gamestart.c](gamestart.c)
 
@@ -293,16 +295,16 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `initialize_model_part_record_arena` | Takes the game's work memory (again), with room for count entries |
-| `record_pool_reserve` | A part buffer of count entries for owner |
-| `clear_two_shared_motion_bank_cursors` | Resets the two shared motion bank cursors to zero |
-| `func_001B1D30` | (empty) |
-| `reload_motion_banks_on_room_change` | The scenario's player motions, when they differ from the ones loaded |
-| `trim_model_part_arena_tail` | trim_model_part_arena_tail: tidies the memory that holds the pieces of 3D models |
-| `EnemyType_SharesModels` | Whether enemy type `type` shares its models (its bit in D_006D6150), as 0 or 1 |
-| `RoomEnemies_CollectKinds` | The enemy kinds (and their models) the room's enemy sets have now, for the two enemy groups: the lists before are kept in prev\*, and D_0023BD84/5 say the ... |
+| `initialize_model_part_record_arena` | Takes the game's model work memory (again): a heap checkpoint, then room for count part records (0x98 bytes each) and 0x2B680 bytes more, cleared, and sets up ... |
+| `record_pool_reserve` | Answers a part buffer of count records for owner: one handed out before and free again when there is one, else the next count records of the work memory |
+| `clear_two_shared_motion_bank_cursors` | Clears the record of which player motion set is loaded, so the next room loads the scenario's set |
+| `func_001B1D30` | Does nothing with the model it is given |
+| `reload_motion_banks_on_room_change` | Loads the scenario's player motion set (D_0048B5B0, by room) when it differs from the one loaded, after letting go of the old one |
+| `trim_model_part_arena_tail` | Tidies the model work memory: finds the last of the 100 buffer places still owned and empties every place after it, taking their records off the count in use, ... |
+| `EnemyType_SharesModels` | Answers 1 when enemy type type shares its models with others (its bit in D_006D6150), else 0 |
+| `RoomEnemies_CollectKinds` | Lists the enemy kinds (variants) and models the room's enemy sets have now, for the two enemy groups (two kinds of enemy can be loaded at once), keeping the ... |
 | `EnemySet_IsInPlayersArea` | EnemySet_IsInPlayersArea: says whether a set of enemies belongs to the part of the level the player is in |
-| `clear_model_part_arena` | Gives the game's work memory back, when it is taken |
+| `clear_model_part_arena` | Gives the model work memory back (to its heap checkpoint), when it is taken |
 
 ### [main.c](main.c)
 

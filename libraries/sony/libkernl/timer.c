@@ -535,15 +535,15 @@ int cbTimerHandler(int cause, void *arg, void *addr) {
    Versions: Japanese. */
 static inline u_long readSystemTime(void) {
     /* Step 1. Read the chip's count, its settings, and the tally of wrap-rounds. */
-    u_long now = *(volatile unsigned int *)0x10001000;      /* timer 0's count */
-    unsigned int mode = *(volatile unsigned int *)0x10001010;      /* timer 0's mode */
+    u_long now = T2_COUNT;      /* timer 2's count */
+    unsigned int mode = T2_MODE;  /* timer 2's settings */
     u_long high = g_Timer.overflows;
     int shift;
 
     /* Step 2. The "wrapped round" light is on, so the tally is one behind: read the count again and use the tally plus
        one. */
     if (mode & 0x800) {                              /* it overflowed since the last interrupt */
-        now = *(volatile unsigned int *)0x10001000;
+        now = T2_COUNT;
         high++;
     }
     /* Step 3. Find the chip's speed (0, 1 or 2) and turn it into how far the answer must be scaled up: by 1, by 16 or

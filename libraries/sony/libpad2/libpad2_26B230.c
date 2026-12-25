@@ -11,6 +11,8 @@ extern int scePad2DeleteSocket(int i);
 
 /* Shuts the controller library down, closing every controller connection still open. Out: 1 when done, or the error
    from a connection that would not close.
+   Called by Pad_EndLibs.
+   Name: from Sony's library names (Syphon Filter's decomp).
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B230.c scePad2End

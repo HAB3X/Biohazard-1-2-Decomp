@@ -1,27 +1,22 @@
 // cc: ee-gcc2.96 -O2 -G0 -g -fno-builtin
 /* BOTH GAMES | libraries > open source > newlib > strtol_1.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/newlib/strtol.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
-   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
-   their code).
+   The function below compiles to the same bytes as Outbreak's. DW4's file is strtol.c, but the game's symbol lists
+   and its code (it calls _strtoul_r) show this function is strtoul.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define _strtol_r _strtoul_r
 #include "libc/newlib_reent.h"
 #include "cri/stdlib_2.h"
 
-long _strtol_r(struct _reent *, const char *, char **, int);
+unsigned long _strtoul_r(struct _reent *rptr, const char *nptr, char **endptr, int base);
 
-long _strtol_r(struct _reent *rptr, const char *nptr, char **endptr, int base);
-
-// src: DW4 src/newlib/strtol.c strtol
-long strtol(const char *s, char **ptr, int base) __asm__("strtoul");
-
-/* Reads a whole number written as text in a given base (the C library's strtol). In: `s`, the text; `ptr`, where to
-   put the place the number ended; `base`, 2 to 36, or 0 to tell from the text. Out: the number.
+/* Reads a whole number with no minus sign written as text in a given base (the C library's strtoul). It hands the
+   work to _strtoul_r. In: `s`, the text; `ptr`, where to put the place the number ended; `base`, 2 to 36, or 0 to
+   tell from the text (a leading 0x is base 16, a leading 0 base 8). Out: the number.
    Games: Both games.
    Versions: Japanese. */
-long strtol(const char *s, char **ptr, int base)  {
-    return _strtol_r(_REENT, s, ptr, base);
+// src: DW4 src/newlib/strtol.c strtol (the same bytes as this function, under the donor's name)
+unsigned long strtoul(const char *s, char **ptr, int base)  {
+    return _strtoul_r(_REENT, s, ptr, base);
 }

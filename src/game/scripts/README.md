@@ -12,13 +12,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Actor_StepCameraSequence` | Camera step sequence (mode 1 to 3 at +0xD6D, countdown at +0xD6E): when the countdown ends it queues the next camera task from the D_0023B3B0 table and ... |
+| `Actor_StepCameraSequence` | Runs a scripted actor's three-shot camera move, once a frame: modes 1 to 3 each wait out a countdown (frames, from D_0023B3B0's table, divided by the frame ... |
 
 ### [enemy_zone.c](enemy_zone.c)
 
 | Function | What it does |
 |---|---|
-| `Scr_SetFlagWhenEnemiesInZone` | Op 0x167 raises the event or scene flag for enemies with scene flag args[3] |
+| `Scr_SetFlagWhenEnemiesInZone` | Room script op 0x167: sets a flag when enemies are in a kind 12 zone (args: zone number, 0 event flag or 1 scene flag, the flag, the enemies' scene flag, mode) |
 
 ### [find_player_behind_actor_f1.c](find_player_behind_actor_f1.c)
 
@@ -26,7 +26,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Actor_FindPlayerBehind` | Returns the index of the first of the four players behind the actor, within 500 units, that the actor may act on, or -1 (it turns the actor half round for the ... |
+| `Actor_FindPlayerBehind` | Finds the first of the four players behind actor t: one t would notice if it faced the other way, within 500 game units and a 0x5550 angle (a third of a turn; ... |
 
 ### [room_model_turn.c](room_model_turn.c)
 
@@ -61,8 +61,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Scr_PickRangeAction` | Picks a near or far (>120) action triple from D_007093F0 and sets a random wait from D_0023B3D0 |
-| `Scr_RemapAbsentChars` | Records absent playable character indices in ABSENT_CHARS and remaps placeholder NPC and spawn models |
+| `Scr_PickRangeAction` | Picks enemy e's next action, three numbers from D_007093F0, by its kind, whether its target is near or far (more than 120 game units) and a random row (0 to ... |
+| `Scr_RemapAbsentChars` | Lists the playable characters nobody plays (of the eight), then turns every stand-in model into one of them: NPC models and the model numbers in D_0048A010's ... |
 
 ### [script_op_select_npc_item_f1.c](script_op_select_npc_item_f1.c)
 
@@ -70,14 +70,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `script_op_select_npc_item` | Room script command, select object resource |
+| `script_op_select_npc_item` | Room script op: the first NPC of model args[0] that carries an item with id args[1] (in one of its four item places) holds that item |
 
 ### [script_op_select_resource.c](script_op_select_resource.c)
 
 | Function | What it does |
 |---|---|
-| `Scr_SelectItemById` | Room script command, select actor resource by ID. Script op: selects the attached resource of player args[0] when the item id args[1] is in one of that ... |
-| `Scr_SelectItemByType` | Room script command, select actor type resource |
+| `Scr_SelectItemById` | Room script op: player args[0] takes in hand the item with id args[1] (at byte 4) when they carry it |
+| `Scr_SelectItemByType` | Room script op: every player of character args[0] takes in hand the item with id args[1] (at byte 4) when they carry it, looked up as Scr_SelectItemById does |
 
 ### [script_op_set_resource_flag10_f1.c](script_op_set_resource_flag10_f1.c)
 
@@ -85,7 +85,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `script_op_set_resource_flag10` | Script op: the room's extra thing args[0] (0-0x1F) gets flag 0x10 |
+| `script_op_set_resource_flag10` | Room script op: room object args[0] (its script number, 0 to 31) gets flag 0x10 |
 
 ### [script_ops_pair_flag_and_room_pick_f1.c](script_ops_pair_flag_and_room_pick_f1.c)
 
@@ -93,7 +93,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `script_op_set_flag_on_actor_pair_match` | Script command: sets an event flag when a character matching the two given bytes is found; returns 0 |
+| `script_op_set_flag_on_actor_pair_match` | Room script op: sets event flag args[2] when some player's last hitter is an enemy of kind args[0] whose byte 4 is args[1] |
 
 Drafts that do not match the game yet: `ScriptOp_MoveEnemySetToPlayer`.
 
@@ -379,7 +379,7 @@ Drafts that do not match the game yet: `func_0066B860`, `Script_SetPlayerRow`, `
 
 | Function | What it does |
 |---|---|
-| `Enemy_StartMotionForSet` | Starts motion `motion` from frame start, blending by blend, with each layer's motion bank as variation set has it (D_007092A0[set]): Thanatos_SetMotion's steps ... |
+| `Enemy_StartMotionForSet` | Starts motion motion on enemy t from frame start, blending in over blend, with each animation layer's motion bank taken from variation set set (D_007092A0[set]) |
 
 ### [scripts_11_f1.c](scripts_11_f1.c)
 
@@ -603,7 +603,7 @@ Drafts that do not match the game yet: `task_slide_door_slot_along_z`.
 
 | Function | What it does |
 |---|---|
-| `Thanatos_SetMotion` | Same as GMutant_SetMotion with the tables D_0074CC14 and D_0074C908, after passing the motion to func_006D47F0 |
+| `Thanatos_SetMotion` | Starts motion motion on Thanatos (the big boss) from frame start, blending in over blend, with each layer's motion bank from set set (D_0074C908) |
 
 ### [scripts_drafts_f2.c](scripts_drafts_f2.c)
 
@@ -642,8 +642,8 @@ Drafts that do not match the game yet: `task_slide_door_slot_along_z`.
 
 | Function | What it does |
 |---|---|
-| `script_op_give_slot_partner_item` | Script op: gives the item args->item to the computer-controlled partner in player slot args->player |
-| `script_op_give_partner_item` | Script op: gives the item args[2] (count args[6]) to the computer-controlled partner whose character is args[0] |
+| `script_op_give_slot_partner_item` | Room script op: gives a new item (id, its setting, count) to the computer-controlled partner in player place args->player |
+| `script_op_give_partner_item` | Room script op: gives a new item (id args[2], its setting args[4], count args[6]) to the computer-controlled partner whose character is args[0] |
 
 ### [scripts_queue_requests_f1.c](scripts_queue_requests_f1.c)
 
@@ -651,8 +651,8 @@ Drafts that do not match the game yet: `task_slide_door_slot_along_z`.
 
 | Function | What it does |
 |---|---|
-| `script_op_queue_selected_actor_request` | Script command: queues a request with an argument for the selected player actor |
-| `script_op_queue_selected_actor_parameter` | Script command: queues a request with an argument and a parameter for the selected player actor |
+| `script_op_queue_selected_actor_request` | Room script op: asks your own player to act out request args[0] (with no extra value, 0xFFFF) |
+| `script_op_queue_selected_actor_parameter` | Room script op: asks your own player to act out request args[0], with the extra value args[1] |
 
 ### [scripts_room_script_load.c](scripts_room_script_load.c)
 
@@ -723,7 +723,7 @@ Drafts that do not match the game yet: `Script_RunForAllPlayers`.
 
 | Function | What it does |
 |---|---|
-| `Zone_StartInteractionForCharacter` | Starts what a zone of a given kind asks of the character that steps into it: kinds 3 and 4 start a timed job; kinds 2, 13, 14, 26, 27, 31, 33 and 34 aim the ... |
+| `Zone_StartInteractionForCharacter` | Starts what a zone asks of the player who steps into it, by the zone's kind: - 3 and 4: start a job (a short task that runs each frame) with the zone's ... |
 
 ### [thanatos_scripted_steps.c](thanatos_scripted_steps.c)
 
@@ -737,6 +737,6 @@ Drafts that do not match the game yet: `Script_RunForAllPlayers`.
 
 | Function | What it does |
 |---|---|
-| `Thanatos_FollowTarget` | Keeps an actor on its target: copies the target's position to the actor's vector at 0xC60 while the byte at 0xD84 is clear, runs the handler for the current ... |
+| `Thanatos_FollowTarget` | Keeps Thanatos on its target each frame: with no target it picks the next; otherwise it copies the target's position (while byte 0xD84 is clear), runs the step ... |
 
 Made by `tools/signs.py`.

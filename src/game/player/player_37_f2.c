@@ -1,5 +1,13 @@
 /* FILE 2 ONLY | game > player > player_37_f2.c */
-/* Player. */
+/* File 2's pieces of monsters and NPCs, not yet sorted: simple motion steps, fly-chases, idle lookouts and the choice
+   of the next idle step, File 2 zombie steps, start positions for a room's monsters, the poison effect under a
+   character, a Wild Things enemy-set route step, and NPC talk.
+
+   A character or monster runs one action at a time (act[0]), a step of it (act[1]) and pieces of the step (act[2]).
+   Ticks: a sixtieth of a second. Distances and places are in game units.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -59,8 +67,11 @@ void func_007036D0(void *arg0);
 void Npc_RunTalk(u8 *arg0);
 void func_007039B0(void *arg0);
 
-/* Starts motion 1, then sends the actor to action 1, substate 9 when the animation ends.
-   File 2 only. */
+/* Starts motion 1, then sends the actor to action 1, step 9 when the animation ends. Runs from table D_0071C400[0x2].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_StartMotion1(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -75,8 +86,11 @@ void Enemy_StartMotion1(Thing *t) {
     }
 }
 
-/* Starts motion 0 and counts down the actor's wait, then runs its next step.
-   File 2 only. */
+/* Starts motion 0 and counts down the actor's wait, then runs its next step. Runs from table D_0071C400[0x3].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_WaitThenFinish(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -93,8 +107,12 @@ void Enemy_WaitThenFinish(Thing *t) {
     }
 }
 
-/* Starts motion 0xC, then sends the actor to action 1, substate 6 when the animation ends.
-   File 2 only. */
+/* Starts motion 0xC, then sends the actor to action 1, step 6 when the animation ends. Runs from table
+   D_0071C400[0x8].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_StartMotionC(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -112,7 +130,10 @@ void Enemy_StartMotionC(Thing *t) {
 }
 
 /* Starts motion 0x15 and clears the actor's counter, then runs its next step when the animation ends.
-   File 2 only. */
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_GetUpFromKnockdown(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -128,9 +149,12 @@ void Enemy_GetUpFromKnockdown(Thing *t) {
     }
 }
 
-/* In step 0 sets the byte at 0xCE5 to 30 and the timer at 0x12 to half a second (15 or 30 frames, by the 30-frames
-   option); always returns 0.
-   File 2 only. */
+/* In piece 0 sets the byte at 0xCE5 to 30 and the timer at 0x12 to half a second (15 or 30 frames, by the 30-frames
+   option); always returns 0. Runs from table D_0071ED30[0x7f].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 init_actor_frame_counts(ActorD *a) {
     switch (a->act[2]) {
     case 0:
@@ -140,9 +164,12 @@ s32 init_actor_frame_counts(ActorD *a) {
     return 0;
 }
 
-/* Render work that, while its owner is flagged 2, in this room and above the height at 0x184 (tested when unk188 is 1),
-   creates effect 7 at the owner's floor every 30 to 37 ticks and plays sound 0x16; it ends when the owner is gone.
-   File 2 only. */
+/* Render work that, while its owner is flagged 2, in this room and above the height at 0x184 (tested when unk188 is
+   1), creates effect 7 at the owner's floor every 30 to 37 ticks and plays sound 0x16; it ends when the owner is gone.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_SpawnUnderOwnerPeriodically(RenderWork *rw) {
     ActorD *owner = rw->unk24;
     RenderWork *fx;
@@ -172,9 +199,11 @@ void Effect_SpawnUnderOwnerPeriodically(RenderWork *rw) {
 }
 
 /* Walks after the target in motion 8: turns toward the goal (or the target, when gNavNodeCount is 0) by at most unkBDA
-   a
-   frame, and answers the target when the wait ends or it is near enough.
-   File 2 only. */
+   a frame, and answers the target when the wait ends or it is near enough. Runs from table D_0071F680[0x6].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_FlyChaseA(Thing *t) {
     s16 left;
 
@@ -218,9 +247,11 @@ void Enemy_FlyChaseA(Thing *t) {
 }
 
 /* Walks after the target in motion 9: turns toward the goal (or the target, when gNavNodeCount is 0) by at most unkBDC
-   a
-   frame, and answers the target when the wait ends or it is near enough.
-   File 2 only. */
+   a frame, and answers the target when the wait ends or it is near enough. Runs from table D_0071F680[0x7].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_FlyChaseB(Thing *t) {
     s16 left;
 
@@ -264,8 +295,11 @@ void Enemy_FlyChaseB(Thing *t) {
 }
 
 /* Runs the handler for the actor's current step after setting the actor's flags and, on the first tick, its full
-   colour.
-   File 2 only. */
+   colour. Runs from table D_0071F660[0x5].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Actor_UpdateInvulnerable(ActorD *a) {
     a->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -279,9 +313,12 @@ void Actor_UpdateInvulnerable(ActorD *a) {
     jtbl_0071F708[a->act[1]](a);
 }
 
-/* Loads the table of start positions and places every active actor that has not started yet at the position and heading
-   its slot names.
-   File 2 only. */
+/* Loads the table of start positions and places every active actor that has not started yet at the position and
+   heading its slot names.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void load_spawn_table_and_place_actors(s32 *table) {
     u8 i;
     ActorD *actor;
@@ -311,8 +348,10 @@ void load_spawn_table_and_place_actors(s32 *table) {
 }
 
 /* Takes one thing out of the room's thing list, queues it in D_00386BA0 (up to 10) and clears its 0x1180 bytes,
-   keeping its kind. Returns 0 when the queue is full.
-   File 2 only. */
+   keeping its kind. Returns 0 when the queue is full. Called by func_00652820.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_006511E0(Thing *t) {
     u8 kind;
 
@@ -355,8 +394,10 @@ s32 func_006511E0(Thing *t) {
 
 /* Finds the active entry of the first list (gNpcList) whose character byte is who. If its id (0x1E2) is the current
    one in gOptionsRoom, finds the active entry of the second list with that id, copies the pose across, hides the first
-   one and restarts it in action 7. Returns 0 when it did that, 1 otherwise.
-   File 2 only. */
+   one and restarts it in action 7. Returns 0 when it did that, 1 otherwise. Called by Scr_NpcAction.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00652820(s32 who) {
     Thing *a;
     Thing *b;
@@ -394,8 +435,11 @@ s32 func_00652820(s32 who) {
 }
 
 /* Starts the actor's chosen motion (re-picking it unless the actor came from the matching state) and clears its
-   counters.
-   File 2 only. */
+   counters. Runs from table gZombieIdlePieces[0x0].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_StartIdle(Thing *t) {
     t->act[2]++; /* on to the next piece */
     if (t->prevAct[0] != 1 || (t->prevAct[1] != 0 && t->prevAct[1] != 6)) {
@@ -408,15 +452,22 @@ void Zombie_StartIdle(Thing *t) {
 }
 
 /* Moves to the next phase and starts motion 0x13.
-   File 2 only. */
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_StartMotion13(Thing *t) {
     t->act[2]++; /* on to the next piece */
     Zombie_SetMotionBlend(t, 0x13, 0);
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
-/* Plays motion 0x13 and waits for the target to be near, then counts down a wait and moves the actor to action 4.
-   File 2 only. */
+/* Plays motion 0x13 and waits for the target to be near, then counts down a wait and moves the actor to action 4. Runs
+   from table gZombieMoveSteps[0x22].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_WaitUntilNear(Thing *t) {
     f32 reach;
 
@@ -451,8 +502,12 @@ void Zombie_WaitUntilNear(Thing *t) {
     }
 }
 
-/* Plays motion 0x12 and waits for the target to be near, then counts down a wait and moves the actor to action 4.
-   File 2 only. */
+/* Plays motion 0x12 and waits for the target to be near, then counts down a wait and moves the actor to action 4. Runs
+   from table gZombieMoveSteps[0x23].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_WaitUntilNear2(Thing *t) {
     f32 reach;
 
@@ -488,15 +543,22 @@ void Zombie_WaitUntilNear2(Thing *t) {
 }
 
 /* Moves to the next phase and starts motion 0x13.
-   File 2 only. */
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_StartMotion13B(Thing *t) {
     t->act[2]++; /* on to the next piece */
     Zombie_SetMotionBlend(t, 0x13, 0);
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
-/* When the animation reaches its end, moves to the next phase and starts motion 0x29 with a count of 4.
-   File 2 only. */
+/* When the animation reaches its end, moves to the next phase and starts motion 0x29 with a count of 4. Runs from
+   table D_00726A60[0x4].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_ThenMotion29(Thing *t) {
     if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
@@ -507,7 +569,11 @@ void Zombie_ThenMotion29(Thing *t) {
 }
 
 /* Starts the given motion (with a blend unless the actor is in action 0) or ticks it when it is already playing.
-   File 2 only. */
+   Called by Npc_InitActor, func_006F20D0.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_StartMotionBlended(Thing *t, s32 motion) {
     f32 blend = 10.0f * (f32)gFrameStep;
 
@@ -523,7 +589,10 @@ void Enemy_StartMotionBlended(Thing *t, s32 motion) {
 
 /* Wild Things' enemy-set operation: runs a route record of kind x 0 or 1; y 0 starts it, y 1 moves it on (as
    Route_StepKind0Record, with a second kind). Other kinds return 0. y is read as a byte (the callers pass an int).
-   File 2 only. */
+   Called by EnemySet_RunScenarioOp.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_006F2740(void *a, void *b, u8 x, s32 y) {
     s32 r = 0;
 
@@ -550,11 +619,13 @@ s32 func_006F2740(void *a, void *b, u8 x, s32 y) {
     return r;
 }
 
-/* Idles with motion 0 for a random number of loops, then picks the next idle step (Enemy_PickNextIdleStep). Once it has
-   a target, or its countdown unk12 runs, it goes after it (Enemy_GoAfterTarget): at once for the countdown, after a
-   short wait
-   for the target.
-   File 2 only. */
+/* Idles with motion 0 for a random number of loops, then picks the next idle step (Enemy_PickNextIdleStep). Once it
+   has a target, or its countdown unk12 runs, it goes after it (Enemy_GoAfterTarget): at once for the countdown, after
+   a short wait for the target. Runs from table D_0074EC50[0x0].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_IdleLookout(Thing *t) {
     s16 n;
 
@@ -604,8 +675,11 @@ void Enemy_IdleLookout(Thing *t) {
 
 /* Idles with motion 1 once, then picks the next idle step (Enemy_PickNextIdleStep). Once it has a target, or its
    countdown unk12 runs, it goes after it (Enemy_GoAfterTarget): at once for the countdown, after a short wait for the
-   target. File 2 only.
-   File 2 only. */
+   target. Runs from table D_0074EC50[0x1].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_IdleLookout2(Thing *t) {
     s16 n;
 
@@ -648,11 +722,13 @@ void Enemy_IdleLookout2(Thing *t) {
     }
 }
 
-/* Idles with motion 6 for a random number of loops, then picks the next idle step (Enemy_PickNextIdleStep). Once it has
-   a target, or its countdown unk12 runs, it goes after it (Enemy_GoAfterTarget): at once for the countdown, after a
-   short wait
-   for the target.
-   File 2 only. */
+/* Idles with motion 6 for a random number of loops, then picks the next idle step (Enemy_PickNextIdleStep). Once it
+   has a target, or its countdown unk12 runs, it goes after it (Enemy_GoAfterTarget): at once for the countdown, after
+   a short wait for the target. Runs from table D_0074EC50[0x6].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_IdleLookout3(Thing *t) {
     s16 n;
 
@@ -700,8 +776,12 @@ void Enemy_IdleLookout3(Thing *t) {
     }
 }
 
-/* Slides the actor up to a height limit while its rotation eases back, then moves to action 5, substate 3.
-   File 2 only. */
+/* Slides the actor up to a height limit while its rotation eases back, then moves to action 5, step 3. Runs from table
+   D_0074EC50[0xa].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_FloatUp(Thing *t) {
     s16 n;
 
@@ -759,7 +839,10 @@ void Enemy_FloatUp(Thing *t) {
 }
 
 /* Plays motion 0x15 on the actor and restarts it when told to.
-   File 2 only. */
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_LoopMotion15(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -778,8 +861,12 @@ void Enemy_LoopMotion15(Thing *t) {
     }
 }
 
-/* Keeps the actor hidden until its record is active, then shows it, starts motion 7 and turns it each frame.
-   File 2 only. */
+/* Keeps the actor hidden until its record is active, then shows it, starts motion 7 and turns it each frame. Runs from
+   table D_0074ECD0[0x0], D_0074ECD0[0x1].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_AppearAndSpin(Thing *t) {
     t->moveFlags = 5;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -802,9 +889,13 @@ void Enemy_AppearAndSpin(Thing *t) {
     }
 }
 
-/* Saves the actor's action and picks the next substate of action 1: one of the other two in its D_0074ECE0 row (by
-   unkB9F), or 9 when the substate was 7 or more.
-   File 2 only. */
+/* Saves the actor's action and picks the next step of action 1: one of the other two in its D_0074ECE0 row (by
+   unkB9F), or 9 when the step was 7 or more. Called by Crow_IdleLookout, Crow_IdleLookout3, Crow_IdleLookout4,
+   Enemy_GoAfterTarget, Enemy_IdleLookout and others.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_PickNextIdleStep(Thing *t) {
     s8 i;
 
@@ -838,8 +929,11 @@ void Enemy_PickNextIdleStep(Thing *t) {
     t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
-/* Reads the enemy's step when it has a target and is in action 1; nothing uses it.
-   File 2 only. */
+/* Reads the enemy's step when it has a target and is in action 1; nothing uses it. Called by Enemy_InitStepTimer.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 static void Enemy_NoOpCheck(Thing *t) {
     if (t->target != NULL) {
         if (t->act[0] == 1) {
@@ -853,8 +947,12 @@ static void Enemy_NoOpCheck(Thing *t) {
     }
 }
 
-/* The same timer set-up for the other actor kind.
-   File 2 only. */
+/* The same timer set-up for the other actor kind. Called by Enemy_EnterActionStep, Enemy_GoAfterTarget,
+   Enemy_PickNextIdleStep, func_006F6F10.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_InitStepTimer(Thing *t) {
     u8 phase;
 
@@ -882,8 +980,11 @@ void Enemy_InitStepTimer(Thing *t) {
     Enemy_NoOpCheck(t);
 }
 
-/* Puts the actor in action 3 and picks its substate from the given kind and whether it has a flag set.
-   File 2 only. */
+/* Puts the actor in action 3 and picks its step from the given kind and whether it has a flag set.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_EnterDamageStep(Thing *t, u8 k) {
     t->act[0] = 3;
     t->act[2] = 0;
@@ -913,15 +1014,21 @@ void Enemy_EnterDamageStep(Thing *t, u8 k) {
     }
 }
 
-/* Sets the actor's mode to 2 and its first state byte to 1.
-   File 2 only. */
+/* Sets the actor's mode to 2 and its first state byte to 1. Called by func_00703560.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_007036D0(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0xFEB) = 2;
     *(s8 *)((u8 *)arg0 + 1) = 1;
 }
 
-/* Runs the NPC's command sequence while it lives; when it is hurt or dead, sets its state and sends the change.
-   File 2 only. */
+/* Runs the NPC's command sequence while it lives; when it is hurt or dead, sets its state and sends the change. Called
+   by func_00703560.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Npc_RunTalk(u8 *arg0) {
     s32 life;
 
@@ -941,9 +1048,11 @@ void Npc_RunTalk(u8 *arg0) {
     Npc_SendActionToOthers(arg0, 0);
 }
 
-/* Sets flag 0x4000 on the actor and clears bit 0 of its control value, then runs the next step when the actor is
-   idle.
-   File 2 only. */
+/* Sets flag 0x4000 on the actor and clears bit 0 of its control value, then runs the next step when the actor is idle.
+   Called by func_007037C0.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_007039B0(void *arg0) {
     *(s32 *)((u8 *)arg0 + 0xBB8) = (s32)(*(s32 *)((u8 *)arg0 + 0xBB8) | 0x4000);
     *(u16 *)((u8 *)arg0 + 0x546) = (u16)(*(u16 *)((u8 *)arg0 + 0x546) & 0xFFFE);
@@ -953,8 +1062,11 @@ void func_007039B0(void *arg0) {
     }
 }
 
-/* Starts motion 0 and counts down the actor's wait, then runs its next step.
-   File 2 only. */
+/* Starts motion 0 and counts down the actor's wait, then runs its next step. Runs from table D_007507F0[0x2].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_PlayThenFinish(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -972,8 +1084,10 @@ void Enemy_PlayThenFinish(Thing *t) {
 
 /* Starts animation "motion" for an enemy from frame "start", unless it already plays that one. In action 1 (moving
    about) the old animation blends into the new one over five frames (step 11 uses the blend the other way round);
-   actions 0 and 5 switch at once. Many File 2 enemies use it; it is the same code as Crow_SetMotion.
-   In: t, the enemy; motion; start. Out: nothing.
+   actions 0 and 5 switch at once. Many File 2 enemies use it; it is the same code as Crow_SetMotion. In: t, the enemy;
+   motion; start. Out: nothing. Called by Crow_IdleLookout, Crow_IdleLookout3, Crow_IdleLookout4, Crow_ThreePartMotion,
+   Enemy_AppearAndSpin and others.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

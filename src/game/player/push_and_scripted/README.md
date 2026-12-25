@@ -37,7 +37,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Char_GoToDoorAndStartModelF2` | Steps 0x71 to 0x73 of action 1 (File 2's align_states71_72): the character goes to a door's spot, starts the door moving and plays the step's animation, then ... |
-| `Char_GoToSpotThenPlayMotionF2` | Step 0x7F of action 1 (File 2's align_then_play_descriptor399): the character goes to a spot, plays one animation there with no shadow and goes on to step ... |
+| `Char_GoToSpotThenPlayMotionF2` | Step 0x7F of action 1 (File 2's twin of File 1's align_then_play_descriptor399): the character walks to a set spot, plays one animation there (D_0071DD10) with ... |
 | `Char_EdgeSideways` | Steps 0x82 and 0x83 of action 1 (File 2's play_side_motion_and_classify_collision): the character moves sideways, one way or the other, with no shadow |
 | `Char_WalkToSpotThenPlayDoorEntry` | Step 0x88 of action 1: a character's work at a door begins |
 | `Char_EndInteractionAndWaitF2` | Step 0x89 of action 1 (File 2's finish_interaction_then_loop_ab9_pair): the character ends its work at a door and holds its waiting animation (one for door ... |
@@ -204,8 +204,8 @@ Drafts that do not match the game yet: `Player_StepPairedAction`.
 
 | Function | What it does |
 |---|---|
-| `func_0060D7E0` | Plays the animation D_0071E010 to its end, then goes on to action 2, step 0x10; from piece 5 it goes to step 0xF as soon as the animation is past frame 40 |
-| `func_0060E340` | Plays the animation D_0071E088 to its end, then goes on to action 2, step 0x14; from piece 5 it goes to step 0x13 as soon as the animation is past frame 40 |
+| `func_0060D7E0` | George's special action (File 2's action-2 step table f2_D_00720000, entries 0xD and 0x17): he plays the animation D_0071E010 through, and then goes on to ... |
+| `func_0060E340` | The second form of Yoko's special action (File 2's action-2 step table f2_D_00720000, entry 0x1A; the first form, entry 0x10, is Char_StepTiltTurnF2): she ... |
 
 ### [push_and_scripted_tilt_and_turn.c](push_and_scripted_tilt_and_turn.c)
 

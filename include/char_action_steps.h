@@ -185,7 +185,7 @@ void func_0055DA90(DrawObjFull *o);
 void play_paired_related_actor_motion(DrawObjFull *o);
 void initialize_action3b_then_play(DrawObjFull *o);
 void initialize_numeric_action27_contact(DrawObjFull *o);
-void Char_AlignToSavedGoalF2(DrawObjFull *o);
+void Char_PlayQuarterTurnAtSpotF2(DrawObjFull *o);
 void Char_StepSideRoll(DrawObjFull *o);
 void play_d2_d3_recovery_motion(DrawObjFull *o);
 void play_d4_d5_two_motions(DrawObjFull *o);

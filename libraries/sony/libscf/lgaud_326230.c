@@ -12,6 +12,8 @@ extern short gConfig; /* the test console's settings (lgaud_326190.c); its first
 
 /* Gives the time zone chosen in the console's settings, in minutes ahead of Greenwich. Out: the minutes; 540 (Japan,
    nine hours) on an older console with no zone setting. A test console gives the value sceScfSetT10kConfig set.
+   Called by sceScfGetLocalTimefromRTC.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326230.c sceScfGetTimeZone
@@ -37,6 +39,8 @@ extern unsigned char gConfigDateNotation;
 
 /* Gives the date order chosen in the console's settings: year-month-day (0), month-day-year (1) or day-month-year (2).
    Out: the choice's number; 0 on older consoles without the setting.
+   No C file in the tree calls it.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326230.c sceScfGetDateNotation
@@ -62,6 +66,8 @@ extern unsigned char gConfigSummerTime;
 
 /* Says whether summer time (daylight saving) is switched on in the console's settings. Out: 1 when on; 0 when off or
    on older consoles without the setting.
+   Called by sceScfGetLocalTimefromRTC.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326230.c sceScfGetSummerTime
@@ -86,6 +92,8 @@ extern unsigned char gConfigTimeNotation;
 
 /* Gives the choice of 24-hour (0) or 12-hour (1) clock from the console's settings. Out: the choice's number; 0 on
    older consoles without the setting.
+   No C file in the tree calls it.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326230.c sceScfGetTimeNotation

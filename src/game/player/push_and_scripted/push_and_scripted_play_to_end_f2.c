@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > player > push and scripted > push_and_scripted_play_to_end_f2.c */
-/* File 2's two steps that play one set animation to its end and then hand the character to action 2.
+/* File 2's own copies of two of the characters' special actions: George's, and the second form of Yoko's. Each plays
+   one set animation to its end and then hands the character on to another step of action 2 (aiming and the special
+   actions). File 2's action-2 step table f2_D_00720000 holds the eight characters' specials twice, Kevin to Cindy at
+   entries 0xA to 0x11 and again at 0x14 to 0x1B.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -14,9 +17,21 @@
 
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
-/* Plays the animation D_0071E010 to its end, then goes on to action 2, step 0x10; from piece 5 it goes to step 0xF as
-   soon as the animation is past frame 40. For this machine's own character the action is counted in D_00389660.
-   Runs once a frame while the character is in this step (File 2's step table in game_ptr_tables_f2.c).
+/* George's special action (File 2's action-2 step table f2_D_00720000, entries 0xD and 0x17): he plays the animation
+   D_0071E010 through, and then goes on to action 2, step 0x10.
+   When the game runs it: once a frame while he is in that step.
+   In: o, the character. Out: nothing. Pieces, by act[2]:
+     0  set up: motion kind 0x41, its start saved, no root motion this frame, aim level; our own player's count of
+        these actions (D_00389660) goes up by 1
+     1  nothing can hit him; start the animation, blended in over 10 frames
+     2  play to frame 40
+     3  play to the end
+     4  go on to action 2, step 0x10
+     5  (entered from elsewhere) play to frame 40, then go on to action 2, step 0xF
+   A change of animation asked from outside starts the step again from piece 0.
+   Code note: piece 0 runs on into piece 1.
+
+   How the games differ: File 1's George step is Char_PlayMotionThenStep10 (push_and_scripted_play_motion.c).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -39,6 +54,7 @@ void func_0060D7E0(DrawObjFull *o) {
         if (is_locally_controlled_actor(o) == 1) {
             D_00389660[0]++;
         }
+        /* runs on into piece 1 */
     case 1:
         o->act[2]++; /* on to the next piece */
         o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -80,9 +96,12 @@ void func_0060D7E0(DrawObjFull *o) {
     }
 }
 
-/* Plays the animation D_0071E088 to its end, then goes on to action 2, step 0x14; from piece 5 it goes to step 0x13
-   as soon as the animation is past frame 40. For this machine's own character the action is counted in D_00389660.
-   Runs once a frame while the character is in this step (File 2's step table in game_ptr_tables_f2.c).
+/* The second form of Yoko's special action (File 2's action-2 step table f2_D_00720000, entry 0x1A; the first form,
+   entry 0x10, is Char_StepTiltTurnF2): she plays the animation D_0071E088 through, and then goes on to action 2, step
+   0x14. The pieces are func_0060D7E0's, with step 0x13 after piece 5.
+   When the game runs it: once a frame while she is in that step.
+   In: o, the character. Out: nothing.
+   Code note: piece 0 runs on into piece 1.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -105,6 +124,7 @@ void func_0060E340(DrawObjFull *o) {
         if (is_locally_controlled_actor(o) == 1) {
             D_00389660[0]++;
         }
+        /* runs on into piece 1 */
     case 1:
         o->act[2]++; /* on to the next piece */
         o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */

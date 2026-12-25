@@ -12,13 +12,12 @@
 #define one 1.0
 #define tiny 1.0e-300
 
-/* Works out a square root in double precision, bit by bit in whole-number arithmetic. The name says arc sine, but the
-   code is newlib's __ieee754_sqrt. In: `x`. Out: its square root; zero, infinity and "not a number" come back as they
+/* Works out a square root in double precision, bit by bit in whole-number arithmetic (newlib's __ieee754_sqrt). In: `x`. Out: its square root; zero, infinity and "not a number" come back as they
    are; a negative number gives "not a number".
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/e_sqrt.c __ieee754_sqrt
-double Math_AsinfImpl(double x)  {
+double __ieee754_sqrt(double x)  {
     double z;
     int sign = (int)0x80000000;
     unsigned r, t1, s1, ix1, q1;

@@ -11,6 +11,8 @@ extern void* memset(void* d, int c, unsigned int n);
 /* Clears the two stored readings of a controller connection, and fills their button bytes with 0xFF, the value for
    "nothing pressed". The second processor copies new readings straight into this memory ("DMA", direct memory
    access, in the name). In: `i`, the connection.
+   Called by scePad2GetState, scePad2CreateSocket.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B7C0.c scePad2InitDmaDBuff

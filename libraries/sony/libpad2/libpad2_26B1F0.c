@@ -16,6 +16,7 @@ extern unsigned int pad2_started[4];
 
 /* Starts the controller library. The game calls it once at start-up, before it opens any controller. In: `mode` is not
    used. Out: 1.
+   Name: from Sony's library names (Syphon Filter's decomp).
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B1F0.c scePad2Init

@@ -1,6 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | menus > inventory map and files > map_screen_control.c */
-/* GAME.BIN: the map screen's controls. */
+/* GAME.BIN: the map screen's controls (page 2 of the in-game menu): changing the floor and the level, the three sizes,
+   and moving the map with the stick. Map_DrawScreen (map_screen_draw.c) draws what this sets up.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -13,8 +16,11 @@
 #include "map_screen_control.h"
 #include "enums/scenario.h"
 
-/* How fast a stick moves the map.
-   Both games. */
+/* Answers how far the right stick moves the map this frame: up to 4 map units, by how far the stick is pushed (0 to
+   127).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 static inline s16 stick_speed(Menu *pad) {
     return 4.0f * (pad->rmag / 127.0f);
 }
@@ -37,10 +43,15 @@ static inline s16 stick_speed(Menu *pad) {
    File 2 only. */
 #define IS_UNDERBELLY_LEVEL_3() (gOptions.scenario == SCENARIO_UNDERBELLY && gMapDefinition->shownLevel == 3)
 
-/* Runs the map screen, a frame: the buttons change the floor or the level and close it, one stick changes its size and
-   the other moves it, not further than its rooms reach. Opened by a button, it goes away with the button once that was
-   held.
-   Both games. */
+/* Runs the map screen, every frame while it is up. The buttons change the floor (pad bits 0x400 and 0x800) or the level
+   (confirm, 0x20) and close it (cancel, 0x10); the left stick changes its size (half, normal, one and a half); the
+   right stick moves it, not further than its rooms reach. Opened by holding the map button (0x200) alone for 10 frames,
+   it shows only while the button is held (the quick map); a shorter press opens the full map screen. It closes when the
+   player's character is no longer in its normal state (act[0] 1).
+   Steps (gMapDefinition->step): 0 the controls, 1 a size change, 2 the next level.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Map_RunScreen(void) {
     Menu *pad = &gMenu;
     DrawObjFull *player = &gPlayers[gUiScreen->sel];
@@ -50,15 +61,19 @@ void Map_RunScreen(void) {
     s16 x;
     s16 y;
 
+    /* The character is not in its normal state: close the map. */
     if (player->act[0] != 1) {
         close_status_menu();
         return;
     }
+    /* The blink count for the map's marks. */
     gMapDefinition->blink++;
     switch (gMapDefinition->quick) {
     case 0:
         break;
     case 1:
+        /* Quick map, just opened: the map button held alone for 10 frames goes on to the quick map; let go sooner, the
+           full screen opens. */
         center_map_view_on_player(gMapDefinition);
         if (D_0023BB98 == 1) {
             gMapDefinition->quick = 0;
@@ -86,6 +101,7 @@ void Map_RunScreen(void) {
         }
         break;
     case 2:
+        /* Quick map: show the player's floor while the map button is held; let go, it closes. */
         center_map_view_on_player(gMapDefinition);
         if ((pad->held & 0x200) && !(pad->held & 0xD20)) {
             gMapDefinition->floor = find_npc_floor((Npc *)player);
@@ -98,8 +114,10 @@ void Map_RunScreen(void) {
         }
         return;
     }
+    /* The full map screen, by step. */
     switch (gMapDefinition->step) {
     case 0:
+        /* Step 0. Cancel closes; confirm on a map with more than one level goes to the next level (step 2). */
         if (pad->pressed & 0x10) {
             close_status_menu();
             return;
@@ -109,6 +127,8 @@ void Map_RunScreen(void) {
             return;
         }
 #ifdef VERSION_F2
+        /* File 2: the floor buttons go to the next or the floor before of this level, skipping floors not shown (not
+           while Jim is in the underbelly's room 4). */
         if (is_jim_in_underbelly_room_4() == 0 && gMapDefinition->nrooms != 0) {
             if ((pad->pressed & 0x400) && gMapDefinition->shownGroup != 0xFF) {
                 n = gMapDefinition->floor;
@@ -147,6 +167,7 @@ void Map_RunScreen(void) {
             return;
         }
 #else
+        /* File 1: the same, with the page sound first. */
         if (gMapDefinition->nrooms != 0) {
             if (pad->pressed & 0x400) {
                 play_bank_sound_default(10, 0);
@@ -178,6 +199,8 @@ void Map_RunScreen(void) {
             }
         }
 #endif
+        /* The left stick pushed up or down past half way: bigger or smaller (step 1), after the 8-frame wait from the
+           last change. */
         if (gMapDefinition->sizeWait != 0) {
             gMapDefinition->sizeWait--;
         } else if (pad->ly != 0) {
@@ -192,6 +215,7 @@ void Map_RunScreen(void) {
                 return;
             }
         }
+        /* The right stick moves the map. */
         oldX = gMapDefinition->panX;
         oldY = gMapDefinition->panY;
         if (pad->ry != 0) {
@@ -208,6 +232,7 @@ void Map_RunScreen(void) {
                 gMapDefinition->panX += stick_speed(pad);
             }
         }
+        /* A move that would take the rooms off the middle of the screen is undone. */
         if (oldX != gMapDefinition->panX || oldY != gMapDefinition->panY) {
             x = 320 - (s32)(1.5f * gMapDefinition->panX) - (s32)(1.5f * gMapDefinition->centreX);
             y = 224 - (s32)(1.5f * gMapDefinition->panY) - (s32)(1.5f * gMapDefinition->centreY);
@@ -228,6 +253,7 @@ void Map_RunScreen(void) {
         }
         break;
     case 1:
+        /* Step 1: grow or shrink by 0.3 a frame to the next size (0.5, 1 or 1.5), then wait 8 frames. */
         switch (gMapDefinition->smaller) {
         case 0:
             gMapDefinition->magnify += 0.3f;
@@ -278,6 +304,7 @@ void Map_RunScreen(void) {
         }
         break;
     case 2:
+        /* Step 2: the next level that has a floor (File 2 passes over the underbelly's level 3). */
 #ifdef VERSION_F2
         if (!IS_UNDERBELLY_LEVEL_3()) {
             do {

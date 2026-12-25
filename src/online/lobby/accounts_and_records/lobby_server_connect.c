@@ -1,5 +1,11 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > accounts and records > lobby_server_connect.c */
-/* NETWK.BIN: the steps that connect the game to the lobby server and retry when the connection fails. */
+/* NETWK.BIN: connecting to the servers. LobbyServer_Connect connects to the lobby server of the chosen account; the
+   LobbyConnect_ steps connect to the game server when a match starts, and retry when the connection fails. Words: a
+   "socket" is one network connection; TCP is the kind of connection used (status 4 is "open"); a "message" is one block
+   the server and the game send each other, with a 12-byte header. Times are in frames (the front end runs 60 frames a
+   second).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "capcom/sk_g.h"
@@ -12,9 +18,11 @@
 
 s32 CpInetTcpRecv(s32, void *, s16);
 
-/* Reads one lobby message from sock: the 12 header bytes into hdr, then the payload (hdr bytes 4-5, big-endian,
-   long) into data, part by part when it is longer than max. Returns -1 on a socket error, 1 when the message is
-   complete, the part number when data filled up, else 0. The receive state is the one LobbyRecv_Reset clears.
+/* Reads one lobby message from sock: the 12 header bytes into hdr, then the body (its length is header bytes 4 and 5,
+   high byte first) into data, part by part when it is longer than max bytes. Out: -1 on a socket error, 1 when the
+   message is complete, the part number when data filled up, else 0 (wait for more). The receive state is the one
+   LobbyRecv_Reset clears. The game runs it every frame while it waits for a message. Name: worked out from what it
+   does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 receive_lobby_packet(s32 sock, u8 *hdr, u8 *data, u32 max) {
@@ -28,6 +36,7 @@ s32 receive_lobby_packet(s32 sock, u8 *hdr, u8 *data, u32 max) {
     if (gLobbyTcpStatus[0] != 4) {
         return -1;
     }
+    /* The header first, once 12 bytes have come in (D_0031E83A counts the bytes waiting). */
     if (gLobbyRecvHdrDone == 0 && D_0031E83A[0] >= 0xCU) {
         if (CpInetTcpRecv(sock, hdr, 0xC) != 0xC) {
             return -1;
@@ -39,6 +48,7 @@ s32 receive_lobby_packet(s32 sock, u8 *hdr, u8 *data, u32 max) {
         D_0031E83A[0] -= 0xC;
         gLobbyRecvGot = 0;
     }
+    /* Then the body: as much as has come in, up to the space left in data. */
     if (gLobbyRecvHdrDone != 0) {
         got = gLobbyRecvGot;
         n = gLobbyRecvSize - got;
@@ -72,7 +82,8 @@ s32 receive_lobby_packet(s32 sock, u8 *hdr, u8 *data, u32 max) {
     return 0;
 }
 
-/* Clears the state of the steps that connect to the lobby server.
+/* Clears the state of LobbyServer_Connect's steps (8 bytes), so the next connection starts from its first step. Name:
+   worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void LobbyConnect_Reset(void) {
@@ -81,8 +92,8 @@ void LobbyConnect_Reset(void) {
 
 s32 LobbyServer_Connect(s32);
 
-/* Runs one step of the connection to the lobby server; returns 1 once it is connected, 0 while it is still working and
-   -1 on failure.
+/* Runs one step of the connection to the lobby server, a frame at a time: answers 1 once it is connected, 0 while it is
+   still working and -1 on failure. Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 poll_lobby_connect(void) {
@@ -98,9 +109,10 @@ s32 poll_lobby_connect(void) {
     }
 }
 
-/* Connects to the lobby server of the chosen account: reads the account's "host:port" text, looks the host up, opens
-   the connection and waits up to 20 seconds for it to open. Returns 0 once connected, -1 on failure and -2 while
-   working.
+/* Connects to the lobby server of the chosen account, one step a frame: reads the account's "host:port" text, looks the
+   host up, opens the connection and waits up to 20 times 60 frames (20 seconds) for it to open. Out: 0 once connected,
+   -1 on failure and -2 while working.  poll_lobby_connect runs it every frame. Name: worked out from
+   what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 LobbyServer_Connect(s32 unused) {
@@ -110,6 +122,8 @@ s32 LobbyServer_Connect(s32 unused) {
 
     switch (*(s16 *)D_0023C200) {
     case 0:
+        /* Step 0: find the chosen account among the ten (by its 12-letter name), copy its server text (up to 64
+           letters), and read the port number after the ':'. */
         D_006A7C90[0] = 0;
         D_0023C1D4 = 0;
         D_0023C1D8 = 0;
@@ -142,6 +156,8 @@ s32 LobbyServer_Connect(s32 unused) {
         *(s16 *)D_0023C200 = 1;
         return -2;
     case 1:
+        /* Step 1: look the host's name up (a DNS lookup: the internet's name-to-number service), then open the
+           connection (the port with its two bytes swapped, as the network wants). */
         switch (InetDnsGetIPAddress(&D_0023C206, &D_0023C1D8, &addr, D_006A7C90)) {
         case 0:
             return -2;
@@ -161,6 +177,7 @@ s32 LobbyServer_Connect(s32 unused) {
         D_0023C202 = 0x3C;
         return -2;
     case 2:
+        /* Step 2: every 60 frames, check whether it is open; give up after 20 checks. */
         if (0 < --D_0023C202) {
             return -2;
         }
@@ -189,14 +206,16 @@ s32 LobbyServer_Connect(s32 unused) {
     return -1;
 }
 
-/* Clears the retry counters of the connection to the game server.
+/* Clears the game-server connection's step and retry counters (8 bytes), so the next connection starts from step 0.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void LobbyConnect_ResetRetries(void) {
     memset(&gInetRetry, 0, 8);
 }
 
-/* Connection step 0: counts the attempt, resets the wait counters and closes the old socket.
+/* Connection step 0: counts the attempt (on to step 1), resets the wait counters and closes any old socket. Name:
+   worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void LobbyConnect_StepStart(void) {
@@ -207,8 +226,8 @@ void LobbyConnect_StepStart(void) {
     CpInetTcpDelete(gConnSocket);
 }
 
-/* Connection step 1: opens a connection to the game server's address and waits 300 frames for it; after more than three
-   tries it gives up (step 99).
+/* Connection step 1: when its wait runs out, opens a connection to the game server's address and waits 300 frames for
+   it (step 2 watches it); after three tries it gives up (step 99). Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void LobbyConnect_StepOpenSocket(void) {
@@ -238,7 +257,7 @@ void LobbyConnect_StepOpenSocket(void) {
 void LobbyToMcsInit(s8, s8, u8 *);
 
 /* Connection step 3: starts the lobby's message exchange on the new socket (LobbyToMcsInit) and allows 1,800 frames for
-   the server's challenge.
+   the server's challenge. Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void LobbyConnect_StepStartMessages(void) {
@@ -251,8 +270,9 @@ void LobbyConnect_StepStartMessages(void) {
 s32 receive_lobby_packet(s32, u8 *, u8 *, u32);
 void mmbbc_encode(u8 *, u8 *, u16);
 
-/* Connection step 4: waits for the server's challenge (message 0x1031) and answers it with the account's secret text
-   encoded with the server's number. Gives up (step 99) when the time runs out, on a read error or on a short send.
+/* Connection step 4: waits for the server's challenge (message 0x1031) and answers it with the account's secret text,
+   encoded with the number the server sent (header bytes 6 and 7). Gives up (step 99) when the time runs out, on a read
+   error or on a short send. Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void LobbyConnect_StepAnswerChallenge(void) {
@@ -276,8 +296,11 @@ void LobbyConnect_StepAnswerChallenge(void) {
         D_31F843[0] = 5;
         return;
     }
+    /* By the message's kind (header bytes 2 and 3). */
     switch ((u16)((u16)(recv_header[2] << 8) | recv_header[3])) {
     case 0x1031:
+        /* The answer: the secret encoded (10 bytes), in a message of the same kind and number, sent as one block
+           (header and body). */
         mmbbc_encode(coded, D_008B5BC1, (u16)(recv_header[6] << 8) + recv_header[7]);
         Mcs_SetSendCommand(&send_work, 0x1031);
         SetSendCategory(&send_work, 2);
@@ -298,22 +321,24 @@ void LobbyConnect_StepAnswerChallenge(void) {
     }
 }
 
-/* Connection step 5: moves on to the next step.
+/* Connection step 5: moves on to step 6. Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void LobbyConnect_StepAdvance(void) {
     gInetRetry.a = (s16) (gInetRetry.a + 1);
 }
 
-/* Connection step 6: the connection is ready, so it starts the game from the lobby.
+/* Connection step 6: the connection is ready, so it starts the game from the lobby; the match begins. Name: worked out
+   from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void LobbyConnect_StepStartGame(void) {
     start_game_from_lobby();
 }
 
-/* Connection failed (step 99): sets the lobby's avatars, widgets and keyboard up again and returns the account screens
-   to their first state.
+/* Connection failed (step 99): sets the lobby's avatars (the players' figures), widgets and keyboard up again and sends
+   the account screens back to their first state; the player is back in the lobby menus. Name: worked out from what it
+   does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void LobbyConnect_StepFailed(void) {
@@ -337,7 +362,9 @@ void LobbyConnect_StepFailed(void);
 void LobbyServer_WaitConnect(void);
 void LobbyConnect_StepAnswerChallenge(void);
 
-/* Runs the connection step the retry counter names; returns 1 after the last step (6) has run.
+/* Runs the connection step the step counter (gInetRetry.a) names, one a frame while a match starts: 0 start, 1 open, 2
+   wait for it to open, 3 start the messages, 4 answer the challenge, 5 on, 6 start the game, 99 failed. Out: 1 after
+   step 6 has run, else 0. Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 LobbyConnect_RunStep(void) {
@@ -370,7 +397,9 @@ s32 LobbyConnect_RunStep(void) {
     return 0;
 }
 
-/* Waits for the TCP connection to open, stepping back to retry after a pause when it fails or takes too long.
+/* Connection step 2: waits for the connection to open (on to step 3). When the wait runs out or the socket fails, it
+   closes the socket and steps back to step 1, which tries again after 10 frames (more on a failure). Name: worked out
+   from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void LobbyServer_WaitConnect(void) {

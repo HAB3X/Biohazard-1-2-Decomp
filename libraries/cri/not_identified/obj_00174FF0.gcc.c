@@ -11,6 +11,7 @@
 
 /* Once a movie's file has been read to its end, tells the movie decoder that no more data is coming, so it can finish
    with what it has. In: `ply`, the player.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00174FF0.gcc.c func_001750D8 (the same bytes as this function, under the donor's name)
@@ -24,6 +25,7 @@ void mwPlyChkSupply(MwsfdPly *ply) {
 }
 
 /* Sets a movie player's sound volume.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00174FF0.gcc.c func_001753D8 (the same bytes as this function, under the donor's name)
@@ -32,6 +34,7 @@ void MWSFRNA_SetOutVol(MwsfdPly *ply, int vol) {
 }
 
 /* Gives a movie player's sound volume.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00174FF0.gcc.c func_001753F0 (the same bytes as this function, under the donor's name)
@@ -40,6 +43,7 @@ int MWSFRNA_GetOutVol(MwsfdPly *ply) {
 }
 
 /* Sets how far left or right one sound channel of a movie plays. In: `ply`, the player; `ch`, the channel; `pan`.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00174FF0.gcc.c func_00175408 (the same bytes as this function, under the donor's name)

@@ -18,8 +18,8 @@ extern struct reent_00127298 { int _errno; };
    (newlib's _open_r). Out: the file number, or -1.
    Games: Both games.
    Versions: Japanese. */
-// src: SYPHON src/lib/libc/libc_127228.c Newlib_OpenR
-int Newlib_OpenR(struct reent_00127298* ptr, int fd, void* buf, unsigned int cnt)  {
+// src: SYPHON src/lib/libc/libc_127228.c Newlib_OpenR (the same bytes as this function, under the donor's name)
+int _open_r(struct reent_00127298* ptr, int fd, void* buf, unsigned int cnt)  {
     int ret;
     errno = 0;
     if ((ret = Libc_Open(fd, buf, cnt)) == -1 && errno != 0)

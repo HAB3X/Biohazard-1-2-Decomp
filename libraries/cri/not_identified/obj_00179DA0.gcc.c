@@ -7,6 +7,7 @@
 
 /* Stores a switch at byte 100 of a picture-conversion worker's record: whether interlaced half-pictures are handled
    separately.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_00179DA0.gcc.c func_0017A4E8 (the same bytes as this function, under the donor's name)
@@ -15,6 +16,7 @@ void SFX_SetSplitField(char *sfx, int sw) {
 }
 
 /* Gives the switch at byte 100 of a picture-conversion worker's record.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_00179DA0.gcc.c func_0017A4F0 (the same bytes as this function, under the donor's name)

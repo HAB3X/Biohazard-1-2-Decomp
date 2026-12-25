@@ -10,12 +10,12 @@ typedef char Sint8;
 typedef signed int Sint32;
 
 typedef struct {
-    Sint8 unk0;
-    Sint8 unk1;
-    Sint8 unk2;
+    Sint8 used;
+    Sint8 devtype;
+    Sint8 stat;      /* 2: reading (SRD_GetStat) */
     char pad3[0x2D];
     Sint32 fd;
-    Sint32 unk34;
+    Sint32 error;    /* the last error number */
 } SRD_OBJ;
 
 typedef SRD_OBJ* SRD;
@@ -31,7 +31,8 @@ s32 sceCdGetError();
 
 /* While a disc read is going on, asks the drive whether it has hit an error. A player would see such an error as the
    game stalling on a scratched disc. In: `srd`, the request record. Out: 1 when the drive reports an error (stored in
-   the record and printed for developers), 0 otherwise or when the check is switched off.
+   the record and printed for developers); 0 when it reports none (0) or -1, when no read is going on, or when the
+   check is switched off. The members are named as in srd.c (SrdObj).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME y8to5.c srd_check_dvd_error
@@ -41,12 +42,14 @@ s32 srd_check_dvd_error(SRD srd) {
     if (srd_geterror_call == 0) {
         return 0;
     }
-    if (srd->unk2 != 2) {
+    if (srd->stat != 2) {
         return 0;
     }
 
     srd_debug_geterror = 1;
 
+    /* Ask the drive for its error, holding the "resource" lock if the game asked for that. The SRD_SetHistory marks
+       let developers see where the console was if it hangs in the call. */
     if (srd_geterror_locked == 1) {
         SVM_LockRsc();
         SRD_SetHistory(0x1400);
@@ -61,8 +64,8 @@ s32 srd_check_dvd_error(SRD srd) {
 
     srd_debug_geterror = 0;
 
-    if ((cd_err + 1) >= 2U) {
-        srd->unk34 = cd_err;
+    if ((cd_err + 1) >= 2U) {           /* neither 0 (no error) nor -1 */
+        srd->error = cd_err;
         scePrintf(D_0021E1A0 /* "SRD: Drive Error (sceCdGetError = 0x%x)\r\n" */, cd_err);
         return 1;
     }

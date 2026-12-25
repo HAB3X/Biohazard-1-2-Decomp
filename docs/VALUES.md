@@ -644,8 +644,8 @@ are functions nobody has named yet; many of the long lower-case names are old gu
 | 0xCB | 203 | `play_paired_related_actor_motion` | same | Plays one half of a paired motion while the character it is linked to plays the other, then runs the zone's action. |
 | 0xCC | 204 | `initialize_action3b_then_play` | same | Plays the motion D_006DC328 of action 0x3B and holds its last frame. |
 | 0xCD | 205 | `initialize_numeric_action27_contact` | same | Plays the looping motion of action 0x27 and ticks its animation. |
-| 0xCE | 206 | `align_actor_to_saved_goal` | `Char_AlignToSavedGoalF2` | File 1: Walks to a spot, plays a motion, turns a quarter turn with the next one and goes on to step 0xCD (steps 0xCE and 0xCF turn opposite ways). File 2: Normal action, steps 0xCE and 0xCF: a character walks to a spot, plays one animation, turns a quarter turn into a second one, and goes on to step 0xCD. |
-| 0xCF | 207 | `align_actor_to_saved_goal` | `Char_AlignToSavedGoalF2` | File 1: Walks to a spot, plays a motion, turns a quarter turn with the next one and goes on to step 0xCD (steps 0xCE and 0xCF turn opposite ways). File 2: Normal action, steps 0xCE and 0xCF: a character walks to a spot, plays one animation, turns a quarter turn into a second one, and goes on to step 0xCD. |
+| 0xCE | 206 | `align_actor_to_saved_goal` | `Char_PlayQuarterTurnAtSpotF2` | File 1: Walks to a spot, plays a motion, turns a quarter turn with the next one and goes on to step 0xCD (steps 0xCE and 0xCF turn opposite ways). File 2: Normal action, steps 0xCE and 0xCF: a character walks to a spot, plays one animation, turns a quarter turn into a second one, and goes on to step 0xCD. |
+| 0xCF | 207 | `align_actor_to_saved_goal` | `Char_PlayQuarterTurnAtSpotF2` | File 1: Walks to a spot, plays a motion, turns a quarter turn with the next one and goes on to step 0xCD (steps 0xCE and 0xCF turn opposite ways). File 2: Normal action, steps 0xCE and 0xCF: a character walks to a spot, plays one animation, turns a quarter turn into a second one, and goes on to step 0xCD. |
 | 0xD0 | 208 | `Char_StepSideRoll` | same | Rolls to one side (substate 0xD0 or 0xD1); by what the probe finds there it rolls on, stops after one of two distances and enters that follow-up substate, or stays in place. |
 | 0xD1 | 209 | `Char_StepSideRoll` | same | Rolls to one side (substate 0xD0 or 0xD1); by what the probe finds there it rolls on, stops after one of two distances and enters that follow-up substate, or stays in place. |
 | 0xD2 | 210 | `play_d2_d3_recovery_motion` | same | Plays the motion of step 0xD2 or 0xD3, turns a quarter turn to that step's side and goes back to step 0xCD. |
@@ -712,7 +712,7 @@ set them, which say which moves use them.
 | 0x24 | 36 | not named yet | 2 | `func_0064BF20`, `Player_TurnLoopB` | none found |
 | 0x25 | 37 | not named yet | 6 | `actor_phase_sequence_motion02fc`, `actor_phase_sequence_motion02fd` | `Partner_ChooseGoal` |
 | 0x26 | 38 | not named yet | 2 | `Char_PlayShortMotionThenStandF2`, `Char_PlayShortMotionThenStand` | none found |
-| 0x27 | 39 | not named yet | 11 | `Char_AlignToSavedGoalF2`, `align_actor_to_saved_goal` | `run_single_waypoint_actions_six_seven` |
+| 0x27 | 39 | not named yet | 11 | `Char_PlayQuarterTurnAtSpotF2`, `align_actor_to_saved_goal` | `run_single_waypoint_actions_six_seven` |
 | 0x28 | 40 | not named yet | 2 | `Char_FallDownLieAndGetUp` | `Player_RoomStartOwn` |
 | 0x29 | 41 | not named yet | 2 | `Char_PlayConditionMotion`, `Player_ConditionChangeMotion` | none found |
 | 0x2A | 42 | not named yet | 5 | `Char_PlayMotion2AThenNext`, `Char_PlayHoldMotion1` | none found |

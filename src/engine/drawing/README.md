@@ -28,12 +28,14 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `flPS2DmaInitControl` | Sets up a two-buffer DMA queue of the given size with its interrupt handler |
-| `flPS2DmaAddQueue` | Queues a packet for the frame being built: the entry (a DMA address) goes on the current buffer's list of queue q |
-| `IntGsStoreImageHandler` | GS finish interrupt: start reading the image back |
-| `flPS2DmaInterrupt` | The DMA-end interrupt of the queue's channel: once the packet just sent has finished, sends the next queued entry |
-| `start_dma_send` | Starts sending the frame just built (the kick), and switches to filling the other buffer |
-| `flPS2DmaWait` | Wait until the frame being drawn has been sent |
+| `flPS2DmaInitControl` | Sets up queue q: two lists of size entries (from the system memory), the DMA-end handler for its channel and the GS's "finish" handler for read-backs |
+| `flPS2DmaAddQueue` | Queues a packet for the frame being built: the entry (a DMA address with its kind in the top 4 bits) goes on the current list of queue q |
+| `DmaQueue_AddChain` | Queues a packet, or chains it onto the previous one when that one can be lengthened: its END tag becomes a NEXT to the new packet, or its REFE becomes a REF ... |
+| `IntGsStoreImageHandler` | The GS's "finish" interrupt: the drawing before a read-back has ended, so start copying the picture back out |
+| `send_entry` | Sends one queued entry down the DMA channel: a packet chain (kinds 0, 1, 3 to 5) goes as it is; a read-back (kind 2) first lets the GS's "finish" interrupt ... |
+| `flPS2DmaInterrupt` | The DMA-end interrupt of the queue's channel: once the packet just sent has finished, sends the next queued entry of the frame being drawn, until the list is ... |
+| `start_dma_send` | Starts sending the frame just built (the kick), and switches to filling the other list |
+| `flPS2DmaWait` | Waits until the frame being drawn has been sent and the channel has stopped |
 | `flPS2DmaTerminate` | Finishes everything queued: waits for the frame being drawn, then sends and waits for the one being built |
 
 ### [drawlist.c](drawlist.c)
@@ -59,12 +61,13 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `Fade_StepFullAndArea` | Steps the full-screen fade, then the area fade: its alpha moves by step toward the target area's, and it ends when it arrives (mode 1) or goes on holding the ... |
 | `FullFade_ClearAndDraw` | Queues the screen-clear rectangle (colour 0, mode 0: it clears the depth buffer), then, unless the feature is off or the full-screen fade is idle, draws a ... |
 | `FullFade_IsRunning` | Whether the full-screen fade is in its running state (1) |
-| `Brightness_DrawTint` | The brightness option: above 0x80 the screen is brightened (added white), below it darkened |
+| `Brightness_DrawTint` | Applies the brightness option (gOptions.brightness, 0x80 the middle) by laying one see-through rectangle over the whole 640 by 448 screen: above 0x80 it adds ... |
 | `Fade_DrawFullAndArea` | The frame's screen effects: the full-screen fade (outside the game only), then the area fade over its rectangle |
 | `AreaFade_Start` | Starts area fade `id` (1-based, an index into gFadeAreas): the colour's alpha goes from the area's `from` to its `to` over its `frames`, in the colour ... |
 | `Fade_ResetAll` | Resets both fades: the area fade goes idle with no target, then clear_fullscreen_fade empties the full-screen fade (gFullscreenFade) |
 | `Letterbox_Update` | Task: each frame moves the black letterbox bars' alpha up (mode 1) or down (mode 2) over their set duration |
-| `Letterbox_SetBars` | picture |
+| `SetRect` | Sets rectangle r's corners: (x0, y0) top left and (x1, y1) bottom right, in screen dots (pixels) |
+| `Letterbox_SetBars` | Sets the size of the two black bars a cutscene puts across the top and the bottom of the picture |
 | `Letterbox_Start` | Starts the bars: they fade in over `frames` (out == 0) or fade out (out != 0) |
 | `LevelFade_Update` | Task: each frame moves the level fade's level by its step, toward 1.0 (mode 1) or 0.0 (mode 2) |
 | `LevelFade_ToColour` | Fades the picture out to the colour: the level rises from 0 to 1 over `frames` (halved at double rate), so the cover grows |
@@ -133,8 +136,8 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `Gs_SetupDisplay` | Sets the display up for a TV mode, frame mode and pixel depths: resets the GS, takes GS memory for the two frame buffers and the Z buffer, builds the two draw ... |
-| `Gs_ShowFrame` | Shows frame buffer buf (0 or 1): sends its draw environment (gDrawEnv[buf], with the field's drawing offset when the frames are interlaced) and waits for the ... |
+| `Gs_SetupDisplay` | Sets the TV picture up: resets the GS (the PS2's drawing chip) for a TV mode (NTSC, PAL, or PAL at NTSC's height), a frame mode (whole frames or interlaced ... |
+| `Gs_ShowFrame` | Shows frame buffer buf (0 or 1) on the TV: sends its draw environment (with the field's half-line offset when the picture is interlaced) and waits for the ... |
 
 ### [gsstate.c](gsstate.c)
 

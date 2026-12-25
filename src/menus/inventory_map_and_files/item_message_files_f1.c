@@ -1,6 +1,10 @@
 /* FILE 1 ONLY | menus > inventory map and files > item_message_files_f1.c */
-/* File 1's loading of the item message files, the position records of the other players, the item name and text
-   pieces and small helpers of the menu (voice stream, item detail test). */
+/* File 1's loading of the item message files (the item names and texts the menus show), where the other players were
+   last seen for the map, the special items' names and texts, and small helpers of the in-game menu (a voice, the item
+   counts, the menu's background). The files are in data\rom\scene\item_msg\: itmsg.dat, the scenario's
+   itmsg<number>.dat and spitem.dat; the names with "e" (itmsge.dat) are the ones for the other language setting.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -67,8 +71,10 @@ void store_position_record(PosPoolEntry *rec);
 u8 *ItemSlot_GetInfo(u8 id, void *base);
 
 
-/* Tells whether the map is loaded and has seen the given room.
-   File 1 only. */
+/* Answers 1 when the map is loaded and the player has seen room (gMapData.seen), else 0; the map screen draws only the
+   rooms you have been in. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 test_room_seen(s32 unused, s32 room) {
     MapData *m = &gMapData;
 
@@ -78,9 +84,13 @@ s32 test_room_seen(s32 unused, s32 room) {
     return 0;
 }
 
-/* Loads the map display's pictures and message table, with the map definition when which is 1 and the files screen's
-   otherwise; -1 loads again whichever was loaded last.
-   File 1 only. */
+/* Loads the item message files: itmsg.dat (into D_0023BFC0), the scenario's itmsg<number>.dat (D_0023BFC4; from the
+   room archive when the game reads archives) and spitem.dat (D_0023BFD0). which 1 first opens the map (the map screen's
+   own load); 0, 2 and 3 load them with the menu's icon pictures; -1 loads again whichever was loaded last. The names
+   with "e" are the ones for the other language setting. The scenario's set-up, the results screens and a player action
+   step call it. Nothing loads while an event scene plays (D_0048BF88). Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void load_item_message_files(s32 which) {
     char name[256];
     char *p;
@@ -88,6 +98,8 @@ void load_item_message_files(s32 which) {
     s32 n;
 
     if (D_0048BF88[0] == 0) {
+        /* Note which kind is loaded now (D_0048C00C[0] the menu's, [1] the map's); -1 picks the last one and loops
+           once. */
         for (;;) {
             s32 a;
 
@@ -116,6 +128,7 @@ void load_item_message_files(s32 which) {
             }
             break;
         }
+        /* The map: open the map view, then the three files. */
         if (which == 1) {
             if (gMapDefinition != NULL) {
                 D_0023BFB4 = open_map_view(gMapDefinition);
@@ -169,10 +182,12 @@ void load_item_message_files(s32 which) {
             D_0048C00C[1] = 1;
             return;
         }
+        /* The menu's files are already in: only load the icon pictures again. */
         if (D_0048C00C[0] != 0) {
             D_0023BFB4 = load_menu_icon_images();
             return;
         }
+        /* The menu: the three files, then the icon pictures. */
         D_0023BFC0 = NULL;
         buf = D_00306610[0];
         D_0023BFC4 = NULL;
@@ -218,9 +233,11 @@ void load_item_message_files(s32 which) {
     }
 }
 
-/* Returns the first string of entry n of the special items' message table, stored with every byte inverted, decoded
-   into D_00720770; NULL when the table is not loaded.
-   File 1 only. */
+/* Answers the name of special item n from spitem.dat: the file keeps it with every byte inverted (each bit flipped), so
+   it is decoded into D_00720770. NULL when the file is not loaded. Entries are 0x108 bytes; the name starts at byte 4.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 u8 *SpecialItem_CopyName(s32 n) {
     if (D_0023BFD0 == NULL) {
         return NULL;
@@ -229,8 +246,10 @@ u8 *SpecialItem_CopyName(s32 n) {
     return D_00720770;
 }
 
-/* The same for the entry's second string (at 0x18), decoded into D_00720680.
-   File 1 only. */
+/* As SpecialItem_CopyName, for the entry's second text (at byte 0x18), decoded into D_00720680. Name: worked out from
+   what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 u8 *copy_special_item_description(s32 n) {
     if (D_0023BFD0 == NULL) {
         return NULL;
@@ -239,14 +258,18 @@ u8 *copy_special_item_description(s32 n) {
     return D_00720680;
 }
 
-/* Starts the character's voice stream, picked by its kind.
-   File 1 only. */
+/* Starts a character's voice (a sound streamed from the disc), picked by which character it is (D_006FFCE0). Name:
+   worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Char_PlayVoiceStream(DrawObjFull *o) {
     return request_actor_voice_stream(o, 0, D_006FFCE0[o->character]);
 }
 
-/* Records another player's room, position and a 90-frame wait for the map display.
-   File 1 only. */
+/* Keeps another player's room and position (not ours) for the map, with a 90-frame count (wait) the map reads. Name:
+   worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void remember_far_player_position(s32 p) {
     DrawObjFull *o;
 
@@ -260,22 +283,27 @@ void remember_far_player_position(s32 p) {
     }
 }
 
-/* Clears 0x174 bytes of an object and marks it as in use.
-   File 1 only. */
+/* Clears an object's 0x174 bytes and marks it in use (byte 4 at 1).
+   Games: File 1 only.
+   Versions: Japanese. */
 void func_006AE3D0(u8 *o) {
     memset(o, 0, 0x174);
     FIELD(o, u8, 4) = 1;
 }
 
-/* Returns a counter minus one.
-   File 1 only. */
+/* Answers the open menu page's number, counted from 0. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 MenuPage_GetIndex(void) {
     return gOpenMenuPage[0] - 1;
 }
 
-/* Stores in gCellListKind the byte at offset 0x10 of the item info for an inventory slot (0 when the slot is empty);
-   base == NULL selects the current inventory's slot, else a slot at +0x1D38 of the global base.
-   File 1 only. */
+/* Answers which list of actions an item cell has (byte 0x10 of its item's info: the row of D_006D8AB0 the action box
+   shows), 0 for an empty cell, and keeps it in gCellListKind. base NULL reads the chosen character's carried cell idx;
+   else the bag's cell idx. ItemMenu_Run calls it. Name: worked out from what it
+   does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 ItemMenu_GetCellListKind(s32 idx, u8 *base) {
     InvCell *slot;
     s32 v;
@@ -295,10 +323,13 @@ s32 ItemMenu_GetCellListKind(s32 idx, u8 *base) {
     return v;
 }
 
-/* Decides from the mode flags and the content id whether an inventory entry's detail is shown: the low ids and a few
-   special ones follow the flags, some id ranges are shown unless a global bit is set, and the ids around 0x136 and
-   0x199 are always shown.
-   File 1 only. */
+/* Whether the item page draws an item's count (draw_item_counts asks it). Unless rule bit 1 is set: the cell's flag 1
+   shows it for guns and sprays (ids under 0x64, ITEM_SURVIVAL_KNIFE) and Kevin's .45 and Mark's handgun (0x190 and
+   0x191); flags 0xC02 always show it; and so do the four bottles (0x9C to 0x9F), the firebomb (0x72) and the wrench
+   (0x198). Always: the vinyl tape and junk parts (0x199 and 0x19A), the recovery medicine, hemostat, antidote, large
+   recovery medicine and the two antivirus (0x136, 0x137, 0x13A to 0x13D). Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 item_shows_count(s32 flags, s32 id) {
     if (!(gRuleBits[0] & 1)) {
         if (((flags & 1) && (id < 0x64 || (u32)(id - 0x190) <= 1)) || (flags & 0xC02)) {
@@ -323,22 +354,27 @@ s32 item_shows_count(s32 flags, s32 id) {
     return 0;
 }
 
-/* Draws the interface background and its four 16-pixel border rectangles.
-   File 1 only. */
+/* Draws the in-game menu's background and its border (four 16-pixel strips). Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_menu_backdrop_and_border(void) {
     draw_menu_backdrop();
     draw_menu_border();
 }
 
-/* (empty)
-   File 1 only. */
+/* Does nothing; the game keeps it in a table of scene callbacks (functions a scene calls at set times). Name: worked
+   out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void empty_context_callback(void) {
 }
 #ifdef NON_MATCHING /* 1 word: the original leaves a nop in the delay slot of the type-5 test; ours fills it */
 
-/* Puts a position record into the table of 64 position records: a type 5 record is stored as type 4, a used slot with
-   the same id is replaced, and when the table is full the oldest record is dropped to make room.
-   File 1 only. */
+/* Puts a position record (a place on the map to mark) into the table of 64: a kind 5 record goes in as kind 4; a record
+   with the same id is replaced when it is kind 4 (else the new one is dropped); when the table is full, the oldest
+   record is dropped to make room. Bit 0x80 of the kind marks a slot in use. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void store_position_record(PosPoolEntry *rec) {
     PosPoolEntry *e;
     s32 i;
@@ -375,8 +411,10 @@ void store_position_record(PosPoolEntry *rec) {
 }
 #endif
 
-/* Calls collect_unowned_flagged_item_positions.
-   File 1 only. */
+/* Gathers the places of the items nobody holds, for the map (collect_unowned_flagged_item_positions). Name: worked out
+   from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void collect_item_positions(void) {
     collect_unowned_flagged_item_positions();
 }

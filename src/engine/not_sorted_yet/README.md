@@ -183,8 +183,8 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `load_cockpit_pictures` | Loads pictures 0x2600 to 0x2603 from one packed file and then, unless it is already cached, the language's or the numbered picture as 0x2604 |
-| `load_init_tex_pictures` | Loads the pictures of the init.tex bundle into the resource cache: at most four, the last one under the id 0xA |
+| `load_cockpit_pictures` | Loads the cockpit pictures (the on-screen status pictures) from data\rom\scene\pit_tex\cockpit.tex as pictures 0x2600 to 0x2603, then, unless it is cached ... |
+| `load_init_tex_pictures` | Loads the pictures of the init.tex bundle into the resource cache: at most four, the last one under the id 0xA. Name: worked out from what it does |
 | `load_demo_common_pictures` | The same bundle read for the ids 1 up: each picture's cache entry is stored in the array given |
 | `Profile_DecodeInPlace` | Decodes a profile container in place: each halfword after the 16-byte header is xored with a running key (the key starts at the halfword at 2 and steps by x \* ... |
 | `update_flagged_player_objects` | Once the game is idle, updates each player object that is flagged and clears its flag |
@@ -192,10 +192,10 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `request_bank0_event_sound` | Asks for a sound effect from bank 0: 0x50 or 0x51 in three of the game's modes, else 0 or 1, plus 2 when the player's first counter is under 40 percent of the ... |
 | `load_npc_motion_table_if_allowed` | Loads the motion table of the character with this id (one of the ids listed in D_00247710, ended by -1) into the roster grid, from the file named after the id ... |
 | `count_text_cells` | Counts the cells a text takes on screen: a two-byte (Japanese) letter counts 2, a line break none, the two three-letter tags &lt;p> and &lt;c> (the strings at ... |
-| `count_text_cells_by_encoding` | The same count for the file's text encoding: with a UTF-8 font, glyphs the font has count 1 and others 2, a control character 2, the tags none; with any other ... |
+| `count_text_cells_by_encoding` | Counts the cells (letter places) a text takes on screen, for the text's encoding |
 | `RoomSounds_EndAndClearF2` | File 2's RoomSounds_EndAndClear, for leaving the room: each of the four active slots whose sound does not loop plays its end sound (the next sound, id + 1) at ... |
 | `encode_profile_container` | Encodes a profile container in place (the decoder is Profile_DecodeInPlace): 16 random bytes, the header halfwords, then each halfword of the rest is added to ... |
-| `start_object_stream` | Starts the stream with this id on channel ch + 1 for the object o, from the stream slot the object names (4 when its byte 2 is set), and sets the channel's ... |
+| `start_object_stream` | Starts the sound stream with this id (0 to 0xC7; a higher id plays 0) on channel ch + 1 for the object o, from the stream slot the object names (4 when its ... |
 | `load_select_pictures` | Loads the pictures of the third picture bundle under the ids 0x4200 up and stores each one's cache entry in the array given |
 
 ### [stubs_f1.c](stubs_f1.c)

@@ -12,6 +12,7 @@ int MPS_Init(int nhn, void *work);
 int SFLIB_SetErr(void *sfd, int err);
 
 /* Stands in for a movie-decoder function this version does not support: reports error 0xFF000501.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_001804F0.gcc.c func_00180518 (the same bytes as this function, under the donor's name)
@@ -21,6 +22,7 @@ int SFMEM_AddRead(void *sfd) {
 
 /* Starts the part of the movie library that splits a movie file into its picture and sound streams, with room for 8
    movies. Out: 0, or an error number (0xFF000D01) when it could not start.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_001804F0.gcc.c func_00180640 (the same bytes as this function, under the donor's name)
@@ -41,6 +43,7 @@ int SFMPS_Init() {
 }
 
 /* Answers 0. Here it serves as a self-check that finds nothing wrong.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_001804F0.gcc.c scePad2GetSide (the same bytes as this function, under the donor's name)

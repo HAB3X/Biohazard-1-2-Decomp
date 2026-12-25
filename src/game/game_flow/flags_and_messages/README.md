@@ -48,9 +48,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Actor_StartDoorModelProgram` | Passes the actor and a door's model slot on to the function that chooses the model's program (its own name is not settled; File 2's copy is still func_00690E30) |
-| `Player_StartYawModelTask` | For a player (type 0): creates a task that binds model slot `model` to its own pose and follows the player |
-| `Player_StartZModelTask` | Like Player_StartYawModelTask, with the task for the local z curve |
+| `Actor_StartDoorModelProgram` | Passes actor o and a door's model slot on to the function that picks the model's program (how the door model moves) |
+| `Player_StartYawModelTask` | For a player (type 0): starts a task that ties model slot model to the task's own pose and keeps it with the player, so a door the player swings turns with them |
+| `Player_StartZModelTask` | Like Player_StartYawModelTask, with the task that slides the model along its own z line (a sliding door) |
 
 ### [room_counters_f1.c](room_counters_f1.c)
 
@@ -58,14 +58,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `IsFlagged` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `RoomCounter_Decrease` | Counts counter `slot` of room `room` down by `amount` frames |
+| `IsFlagged` | Answers set & mask (not 0 when one of mask's bits is set) |
+| `RoomCounter_Decrease` | Counts counter slot of room room down by amount frames |
 
 ### [timed_text.c](timed_text.c)
 
 | Function | What it does |
 |---|---|
-| `TimedText_Request` | Starts the task that shows line `text` of text kind `mode`, after `delay` frames and for `life` frames |
+| `TimedText_Request` | Shows line text of text kind mode at the bottom of the screen, after delay frames and for life frames: the lock-pick messages, item messages and the like |
 
 ### [timed_text_shortcuts.c](timed_text_shortcuts.c)
 

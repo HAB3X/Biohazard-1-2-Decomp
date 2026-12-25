@@ -28,9 +28,9 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `find_first_name_row` | Returns the first row whose name matches the first 8 characters of the given name, or -1 |
 | `find_empty_name_slot` | Returns the first unused row of the list, or -1 when every row is in use |
 | `classify_pending_names` | Returns 1 when any of the 50 pending names is in state 1, else 2 when any is in state 3, else 0 |
-| `spawn_friend_list_widgets` | The friend list's widgets: its frame, a mark and a cursor for each of up to 7 friends (the front work's count, 0x8D5), the two scroll arrows and, with friends, ... |
-| `animate_friend_cursor` | The friend list's pulsing cursor beside the chosen row: hidden when that friend is busy, shown otherwise; its brightness follows a sine wave |
-| `draw_friend_list_heading` | Draws the friend list's captions: the count of names shown, the page and the number of friends saved; its second widget is the shine that pulses over the ... |
+| `spawn_friend_list_widgets` | Builds the friend list screen's widgets (things drawn on the screen, each with its own small task run every frame): its frame, a row picture and a name line ... |
+| `animate_friend_cursor` | Widget task: the friend list's pulsing cursor beside the chosen row: hidden when that friend's state (unk18) is over 1, shown otherwise; its see-through amount ... |
+| `draw_friend_list_heading` | Widget task: draws the friend list's captions (channel 0): the count of names shown with the page when there is one, the number of friends saved (of 50), and ... |
 | `show_friend_row` | Shows the row's picture |
 
 ### [friend_list_screens_f1.c](friend_list_screens_f1.c)
@@ -39,14 +39,14 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `alloc_message_browser_text_cb` | Makes the widget that draws the message list (MailList_DrawTexts) for a channel |
-| `draw_message_browser_resource` | Draws the message list's display list |
-| `MailList_DrawTexts` | The mail list's texts, by the widget's kind: 0 the list (each mail's sender id and name, the chosen one larger and lit; "no mail" when empty) with the count of ... |
-| `MailView_Draw` | Draws a message's screen: the sender, the date and subject, then the body, four lines of 48 columns or the page draw_tagged_text_default_font draws |
-| `FriendList_DrawSaved` | Draws the friend list's saved friends: its title and up to seven rows of number, name, comment and counter from the row shown first, the chosen row lit |
-| `func_005B9290` | Places the friend list's cursor widgets: the arrow and the shine at the chosen row, and a mark at each row's place; hidden when the list is empty |
-| `FriendWidget_Light` | Lights the widget when the lobby selection is on its entry (widget 0 for selection 3 and 1, widget 2 for 4, 2 and 1) |
-| `update_friend_selection_frame` | Places the row's cursor beside the chosen row and scrolls its shine |
+| `alloc_message_browser_text_cb` | Makes the widget that draws the mail list's texts (MailList_DrawTexts) for screen channel chan |
+| `draw_message_browser_resource` | Draws the mail list's fixed pictures and texts (the list D_005DDD1C) |
+| `MailList_DrawTexts` | Widget callback that draws the mail screens' texts, by the widget's kind: 0 the mail list (each mail's sender id and name, the chosen one larger and lit; "no ... |
+| `MailView_Draw` | Draws a mail's screen: the sender (in two-byte letters), the subject, then the body in up to four lines of 48 letters, 22 units apart; when D_0062EB0C is set ... |
+| `FriendList_DrawSaved` | Draws the friend list's saved friends page: its title with the number of friends, then up to seven rows of number, name (8 letters), comment (16 letters) and ... |
+| `func_005B9290` | Widget callback that places the friend list's cursor widgets: widget 0 the arrow and widget 1 the shine at the chosen row (the shine fades in a 64-step cycle), ... |
+| `FriendWidget_Light` | Widget callback that lights the widget when the lobby menu's cursor is on its entry: widget 0 for menu place 3, 1, widget 2 for place 4, 2, 1 |
+| `update_friend_selection_frame` | Widget callback that places the cursor frame beside the chosen row of the list and, for the second widget (w[3] set), scrolls its shine in a 64-step cycle; ... |
 
 ### [friend_picker_f2.c](friend_picker_f2.c)
 
@@ -95,8 +95,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `MemberList_FillFromChat` | Fills the member list with everyone who has a line in the chat window, once each, leaving the player out, then draws its rows |
-| `MemberPage_AddFriends` | The member page's steps: the player marks listed members to add as friends (left and right on a row; a full friend list refuses), cancel asks whether to add ... |
+| `MemberList_FillFromChat` | Fills the member list with everyone who has a line in the chat window (50 lines), once each and leaving the player out, then makes the page's widgets |
+| `MemberPage_AddFriends` | The member page's steps: the player marks listed members to add as friends (left and right on a row; a full friend list refuses with sound 5), cancel asks ... |
 
 ### [member_lookup_screens_f1.c](member_lookup_screens_f1.c)
 
@@ -225,20 +225,20 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `UserSearch_OpenFromMenu` | Opens the user search from the plaza menu: restarts it and makes it the screen's page |
-| `UserSearch_TakeResults` | Takes the server's answer to a search that comes without a message: keeps where the user is |
-| `UserSearch_RunInDialog` | Runs the user search inside another screen's dialog; when it ends, that dialog goes back to its first state |
-| `UserSearch_TakeAnswer` | Takes the server's answer to a user search: where the user is and their message, or the server's own message |
-| `UserSearch_Open` | Puts the user search back to its first step |
-| `UserSearch_Step` | Runs one frame of the user search: its menu, the search, and joining a found user |
-| `UserSearch_StepMenu` | The search menu, three ids and send: confirm edits an id or starts the search, cancel leaves, and on a found user in another lobby the join button (0x200) asks ... |
-| `UserSearch_IsJoinable` | Returns 1 when the chosen result was found in a lobby other than the current one, so the player can join them there |
-| `UserSearch_RunSearch` | Looks for the three ids one after another: the step the dialog is on |
-| `UserSearch_StepStartSearch` | Empties the results, shows the searching box and waits a moment |
-| `UserSearch_StepKeepFailure` | Keeps the server's failure text as the row of the id just searched, then goes to the next id |
-| `List_BuildSearchRows` | Makes the rows of the user search list, with its own heading |
-| `JoinFound_Run` | Goes to a found user: the step the dialog is at (question, check, enter) |
-| `JoinFound_StepCheckEntry` | After a short wait, checks what bars entry to the found user's plaza; enters when nothing does |
+| `UserSearch_OpenFromMenu` | Opens the user search from the plaza menu: puts it back to its first step and makes it the screen's page (2) |
+| `UserSearch_TakeResults` | Takes the server's answer to a search that comes without a message (request 0x24): on success (state 2) it keeps where the user is, else marks a failure (state ... |
+| `UserSearch_RunInDialog` | Runs the user search inside another screen's dialog (the received mail screen); when the search ends, that dialog goes back to its first state |
+| `UserSearch_TakeAnswer` | Takes the server's answer to a user search (request 0x1E): on success (state 2) where the user is, then it asks for their place message; on a failure (state 1) ... |
+| `UserSearch_Open` | Puts the user search back to its first step (clears its 24 bytes of state) |
+| `UserSearch_Step` | Runs one frame of the user search, by its state: 0 the opening (f2_func_005CFBF0), 1 the menu, 2 the search, 3 an id's name entry, 4 joining a found user |
+| `UserSearch_StepMenu` | The search menu: three ids and "send". Confirm on an id edits it; confirm on "send" starts the search (sound 5 when no id is set); cancel leaves; and on a user ... |
+| `UserSearch_IsJoinable` | Answers 1 when the chosen result was found in a plaza (kind 3) other than the one the player is in (another class, area or floor), so the player can join them ... |
+| `UserSearch_RunSearch` | The search: looks for the ids one after another, by the dialog's step: 0 start, 1 ask the server, 2 keep where the user is, 3 keep the failure |
+| `UserSearch_StepStartSearch` | Empties the results, shows the "searching" box (message 0x64) and waits 16 frames, then asks the server |
+| `UserSearch_StepKeepFailure` | Keeps the server's failure text as the result of the id just searched, then goes on to the next id |
+| `List_BuildSearchRows` | Makes the user search list's widgets (its rows) from the screen's list D_0024AB0C (by kind), each at its place, with the list's heading (0x12) and the dark ... |
+| `JoinFound_Run` | Goes to a found user, by the dialog's step: 0 the "go there?" question (LobbyChoice_TakeEntry), 1 name_entry_kbd_menu3, 2 the entry check, 3 and 4 the result ... |
+| `JoinFound_StepCheckEntry` | After the wait, checks whether anything bars entry to the found user's plaza (Lobby_FindBlocker); enters it when nothing does, else keeps the reason (unk1044, ... |
 
 ### [user_search_request.c](user_search_request.c)
 
@@ -252,23 +252,23 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `WriteMail_RunInDialog` | Runs write mail inside another screen's dialog; when it ends, that dialog goes back to its first state |
-| `WriteMail_Open` | Puts write mail back to its first step |
-| `WriteMail_Step` | Runs one frame of the write mail screen: its menu, a recipient, the text, sending |
-| `WriteMail_StepMenu` | The write mail menu: rows 0 to 2 are the recipients, 3 the text, 4 send (refused with no recipient); cancel leaves, the 0x200 button opens more on a filled ... |
-| `WriteMail_TypeText` | Types the mail's text on the software keyboard |
-| `WriteMail_TakeSendAnswer` | Takes the server's answer to sending the mail: adds a sent or a failed line to the result message |
-| `List_BuildOwnedRows` | Builds the widgets of the write mail screen from one of its two tables |
-| `Footer_DrawMessages` | Widget callback: the two button hints at the bottom of the write mail screen |
-| `MsgTarget_AnySet` | 1 when any of the three message targets has an id |
-| `MsgTarget_Reset` | Puts the choice of a message target (Recipient_Pick) back to its first part and clears the target |
-| `Recipient_Pick` | Fills one recipient id: asks from the friend list or typed, then runs that way |
-| `Recipient_PickFriend` | @bug: r is not set when the step is neither 0 nor 1 |
-| `Recipient_StepOpenFriendList` | Builds the friend list rows and widgets for picking |
-| `Recipient_TypeId` | Types the recipient's id: opens the software keyboard, then follows it |
-| `MsgTarget_OpenKeyboard` | Opens the software keyboard on a message target's id and goes on a step |
-| `MsgTarget_TakeFriend` | Takes the friend picked from the list as the recipient |
-| `WriteMail_RunThenRestart` | The same as WriteMail_RunInDialog, for a second caller |
-| `WriteMail_StepSetup` | First step of write mail: clears the widgets and builds the screen's rows |
+| `WriteMail_RunInDialog` | Runs write mail inside the mailbox's dialog, a frame at a time; when it ends, the mailbox goes back to its first state |
+| `WriteMail_Open` | Puts write mail back to its first step (its 0x18-byte state), so it builds its screen again |
+| `WriteMail_Step` | Runs the write mail screen, a frame at a time, by its step: 0 set up, 1 the menu, 2 confirm the send, 3 type the text, 4 a recipient, 5 confirm the removal of ... |
+| `WriteMail_StepMenu` | The write mail menu: rows 0 to 2 are the recipients, 3 the text, 4 send (refused with the error sound when there is no recipient); cancel leaves (answer 1) |
+| `WriteMail_TypeText` | Types the mail's text on the software keyboard (up to 0x60 letters), placed at x 76, y 280: step 0 opens it, step 1 follows it until the player finishes or ... |
+| `WriteMail_TakeSendAnswer` | Takes the server's answer to sending the mail (request 0x1D) and adds a line to the result message: the recipient's id and name with "sent" on success (result ... |
+| `List_BuildOwnedRows` | Builds the write mail screen's widgets from table kind of D_0024AB08 (each with its picture, task and place), then the room header and the black backdrop |
+| `Footer_DrawMessages` | Widget task: the two button hints at the bottom of the write mail screen (y 408, size 18) |
+| `MsgTarget_AnySet` | Answers 1 when any of the three recipients has an id, else 0 |
+| `MsgTarget_Reset` | Puts the choice of a recipient (Recipient_Pick) back to its first part and clears the recipient being chosen |
+| `Recipient_Pick` | Fills one recipient, a frame at a time: first the question "from the friend list?", then the friend list or typing the id |
+| `Recipient_PickFriend` | Picks the recipient from the friend list: step 0 builds the list, step 1 runs the picker |
+| `Recipient_StepOpenFriendList` | Builds the friend list's rows and widgets for picking, with the cursor at the top, and starts the friends' checks |
+| `Recipient_TypeId` | Types the recipient's id: step 0 opens the software keyboard, step 1 follows it |
+| `MsgTarget_OpenKeyboard` | Opens the software keyboard (at x 76, y 280) on a recipient's id (6 letters) and goes on a step |
+| `MsgTarget_TakeFriend` | Takes the friend or mail sender chosen (w->edit) as the first recipient and opens write mail (or the user search when dlg->unkE is not 0); the other two ... |
+| `WriteMail_RunThenRestart` | The same as WriteMail_RunInDialog, for the message screens' dialog (message_dialogs_f2.c) |
+| `WriteMail_StepSetup` | Write mail's first step: clears the widgets and builds the screen (table 0), then goes on to the menu |
 
 Made by `tools/signs.py`.

@@ -33,6 +33,7 @@
 #define Player_StartZModelTask start_door_slide_along_z_task
 #endif
 #include "door_entry_and_revive_decls.h"
+#include "enums/condition.h"
 
 
 #ifdef VERSION_F2
@@ -105,8 +106,9 @@ void Char_GoToDoorAndStartModelF2(DrawObjFull *o) {
         switch (o->motion) {
         case 0x201B:
         case 0x201C:
-            /* File 2 blends in from 16 frames back for character type 2 (byte 0xBB2), 8 for the others */
-            Char_StartMotionRef(o, 0.0f, *((u8 *)o + 0xBB2) == 2 ? -16.0f : -8.0f, (MotRef *)(D_0071DC90 + k * 8));
+            /* File 2 blends in from 16 frames back in danger, 8 otherwise */
+            Char_StartMotionRef(o, 0.0f, o->condition == CONDITION_DANGER ? -16.0f : -8.0f,
+                                (MotRef *)(D_0071DC90 + k * 8));
             break;
         default:
             Char_StartMotionRef(o, 0.0f, 20.0f, (MotRef *)(D_0071DC90 + k * 8));
@@ -135,14 +137,24 @@ void Char_GoToDoorAndStartModelF2(DrawObjFull *o) {
 #endif
 
 #ifdef VERSION_F2
-/* Step 0x7F of action 1 (File 2's align_then_play_descriptor399): the character goes to a spot, plays one animation
-   there with no shadow and goes on to step 0x81, which holds the pose.
-   When the game runs it: once a frame while the character is in step 0x7F.
-   In: o, the character. Out: nothing.
+/* Step 0x7F of action 1 (File 2's twin of File 1's align_then_play_descriptor399): the character walks to a set spot,
+   plays one animation there (D_0071DD10) with no shadow, and goes on to step 0x81, sitting against a wall (struck_f2.c
+   also ends in step 0x81).
+
+   What the player sees: the character walks to its place and settles down into the sitting pose. Which scenes use this
+   step is not known yet.
+   When the game runs it: once a frame while the character is in step 0x7F (the step table jtbl_006DED10).
+   In: o, the character. standPos and standHeading are the spot. Out: nothing. Pieces, by act[2]:
+     0 and others  walk to the spot (Char_StepToDoorSpot); there, piece 1
+     1             start the animation, blended in from 16 frames back in danger, 8 otherwise
+     2             play it to its end
+     0xFF          go on to step 0x81
+   While it plays: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation does,
+   and movement flag 0x10 (not known yet) is set. What others see it doing is motion kind 0x31 (not named yet).
    Name: worked out from what it does.
 
-   How the games differ: File 2 sets status bit 0x2000 (File 1: 0x800000) and blends the animation in from 16 frames
-   back for character type 2, 8 for the others (File 1: 10 for all).
+   How the games differ: File 2 sets status bit 0x2000 (File 1: 0x800000) and its blend depends on danger (File 1: 10
+   for all).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -181,8 +193,8 @@ void Char_GoToSpotThenPlayMotionF2(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
-        /* File 2 blends in from 16 frames back for character type 2 (byte 0xBB2), 8 for the others */
-        Char_StartMotionRef(o, 0.0f, *((u8 *)o + 0xBB2) == 2 ? -16.0f : -8.0f, (MotRef *)D_0071DD10);
+        /* File 2 blends in from 16 frames back in danger, 8 otherwise */
+        Char_StartMotionRef(o, 0.0f, o->condition == CONDITION_DANGER ? -16.0f : -8.0f, (MotRef *)D_0071DD10);
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) { /* the animation has ended */
@@ -342,8 +354,8 @@ void Char_WalkToSpotThenPlayDoorEntry(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, 0.0f, VER(20.0f, *((u8 *)o + 0xBB2) == 2 ? -16.0f : -8.0f), (MotRef *)(D_006DC220
-            + base * 8));
+        Char_StartMotionRef(o, 0.0f, VER(20.0f, o->condition == CONDITION_DANGER ? -16.0f : -8.0f),
+                            (MotRef *)(D_006DC220 + base * 8));
         *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
         o->unk_C4E = o->rot[1];
         o->timer3 = gOptions.halfRate ? 10 : 20;

@@ -138,6 +138,11 @@ const UQItype __clz_tab[256] = {
     (count) = SI_TYPE_SIZE - (__clz_tab[__xr >> __a] + __a);		\
   } while (0)
 
+/* Turns a 64-bit whole number into its negative (5 becomes -5), working on its two 32-bit halves: the low half is
+   negated, and the high half is negated less one more when the low half was not 0 (the borrow). It is built into
+   __divdi3 below, not a function of its own in the game.
+   Games: Both games.
+   Versions: Japanese. */
 static inline DItype
 __negdi2 (DItype u) {
   DIunion w;
@@ -151,6 +156,11 @@ __negdi2 (DItype u) {
   return w.ll;
 }
 
+/* Divides one 64-bit whole number with no sign by another, the long way, using the console's 32-bit divides (the
+   console has no 64-bit divide). In: `n`, the number; `d`, the divisor; `rp`, where to put the remainder (0: not
+   wanted). Out: the whole-number answer. It is built into __divdi3 below, not a function of its own in the game.
+   Games: Both games.
+   Versions: Japanese. */
 static inline UDItype
 __udivmoddi4 (UDItype n, UDItype d, UDItype *rp) {
   DIunion ww;
@@ -294,6 +304,11 @@ __udivmoddi4 (UDItype n, UDItype d, UDItype *rp) {
 }
 
 
+/* Divides one signed 64-bit whole number by another (the C compiler calls it for "a / b" on 64-bit numbers). It
+   makes both numbers positive, divides with __udivmoddi4, and gives the answer a minus sign when exactly one of
+   them was negative. In: `u`, the number; `v`, the divisor. Out: the answer, rounded towards zero.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_119F58.c __divdi3
 DItype
 __divdi3 (DItype u, DItype v) {

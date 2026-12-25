@@ -1,7 +1,14 @@
 // cc: mwcps2-3.0b52-030722 -O3,p -sdatathreshold 0 -str readonly
 /* BOTH GAMES | online > connection > ave_wrap_results.c */
-/* The AVE TCP wrapper's calls that read results back: socket, PPP, DHCP, DNS and interface state.
-   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/ave_wrap.c. */
+/* The AVE network module's calls that read results back: a connection's options and state, and what the dial-up link
+   (PPP), the automatic address service (DHCP), name lookup (DNS) and the network adapter report. AVE is Capcom's
+   network code that runs on the PS2's second chip (the IOP); the main chip asks it through an RPC (a remote call: the
+   request and its answer travel through a shared block, SifRpcWork). Every call here takes a lock first so only one
+   request is out at a time (Ave_SifCallRpcSemaWait), makes the call, copies the answer and frees the lock. The game
+   uses them while it connects to the online service and while it is connected. From Monster Hunter 2's decomp
+   (mh2-decomp, CC0): src/sub_main/ave_wrap.c.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "capcom/common_9.h"
 #include "capcom/sif_2.h"
@@ -13,25 +20,26 @@
 
 char *strcpy(char *dst, char *src);
 
-/*
- * Reads option number option of TCP connection sock
- * (AVE_FN_GET_OPT). The result is the length of the option: when
- * it is no more than len, that many bytes are copied to dst. Returns the
- * result (negative on error).
- * Both games.
- */
+/* Reads option number option of connection sock (AVE_FN_GET_OPT). The answer is the option's length in bytes: when it
+   is no more than len, that many bytes are copied to dst. Answers that length, below 0 on an error. CpInetTcpGetOption
+   uses it.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00306390
 // src: MH1 0x00233FD0
 s16 Ave_GetOpt(s16 sock, s16 option, s16 len, void *dst) {
     s16 callResult;
     AvePayload *payload;
 
+    /* Take the lock, fill in the request and make the call. */
     Ave_SifCallRpcSemaWait();
     payload = &SifRpcWork.data;
     payload->tcpOpt.sock = sock;
     payload->tcpOpt.option = option;
     payload->tcpOpt.len = len;
     callResult = Ave_SifCallRpc(AVE_FN_GET_OPT, 294, 294);
+    /* An error: free the lock and pass it on. */
     if (callResult < 0) {
         Ave_SifCallRpcSemaSignal();
         return callResult;
@@ -43,13 +51,12 @@ s16 Ave_GetOpt(s16 sock, s16 option, s16 len, void *dst) {
     return callResult;
 }
 
-/*
- * Reads the state of TCP connection sock (AVE_FN_TCP_STAT). On success
- * stores the connection state, the room left to send and the bytes
- * waiting to be read in *state, *sendSpace and *recvLen. Returns the
- * wrapper result (negative on error, the outputs then unchanged).
- * Both games.
- */
+/* Reads the state of connection sock (AVE_FN_TCP_STAT): its state, the room left to send and the bytes waiting to be
+   read, into *state, *sendSpace and *recvLen. Answers the call's result (below 0 on an error, the outputs then as they
+   were). Sony's network glue (sceNetGlueConnect, Recv, Send) uses it.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00306520
 // src: MH1 0x002341B0
 s16 Ave_TcpStat(s16 sock, u16 *state, u16 *sendSpace, u16 *recvLen) {
@@ -71,14 +78,13 @@ s16 Ave_TcpStat(s16 sock, u16 *state, u16 *sendSpace, u16 *recvLen) {
     return callResult;
 }
 
-/*
- * Ave_PppStatus: AVE TCP network module, dial-up connection (PPP) status.
- * Reads the status of the PPP connection (AVE_FN_PPP_STATUS) and
- * copies it to *out (AveInfo: phase, speed, error, the DNS servers PPP
- * was given). Returns the wrapper result (negative on error, *out then
- * unchanged).
- * Both games.
- */
+/* Ave_PppStatus: Ave_ stands for AVE TCP network module, Ppp for dial-up connection (PPP).
+   Reads the dial-up link's state (AVE_FN_PPP_STATUS) into *out: its phase, speed, error, and the DNS servers it was
+   given. Answers the call's result (below 0 on an error, *out then as it was). CpInetPppGetStatus and CpInetPppGetDns
+   use it.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00306B30
 // src: MH1 0x002347D0
 s16 Ave_PppStatus(AveInfo *out) {
@@ -97,13 +103,12 @@ s16 Ave_PppStatus(AveInfo *out) {
     return callResult;
 }
 
-/*
- * Ave_PppGetUsbDeviceId: AVE TCP network module, dial-up connection (PPP) get USB device ID.
- * Reads the USB device id of the PPP (modem) device
- * (AVE_FN_PPP_GET_USB_DEVICE_ID) into *out. Returns the wrapper result; CpInetPppGetUsbDeviceID uses *out
- * only when the result is 1, and treats anything else as no device.
- * Both games.
- */
+/* Ave_PppGetUsbDeviceId: Ave_ stands for AVE TCP network module, Ppp for dial-up connection (PPP).
+   Reads the USB id of the dial-up device (the modem; AVE_FN_PPP_GET_USB_DEVICE_ID) into *out. Answers the call's
+   result; CpInetPppGetUsbDeviceID uses *out only when it is 1, and takes anything else as no device.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00306C00
 // src: MH1 0x002348A0
 s16 Ave_PppGetUsbDeviceId(s32 *out) {
@@ -122,14 +127,13 @@ s16 Ave_PppGetUsbDeviceId(s32 *out) {
     return callResult;
 }
 
-/*
- * Ave_DhcpGetDns: AVE TCP network module, automatic network address (DHCP) get DNS.
- * Reads what DHCP gave for name resolution (AVE_FN_DHCP_GET_DNS): copies
- * the domain name string to domain and the two DNS server addresses to
- * *primaryDns and *secondaryDns. Returns the wrapper result (negative on error, the
- * outputs then unchanged).
- * Both games.
- */
+/* Ave_DhcpGetDns: Ave_ stands for AVE TCP network module, Dhcp for automatic network address (DHCP).
+   Reads what DHCP gave for name lookup (AVE_FN_DHCP_GET_DNS): the domain name into domain and the two DNS server
+   addresses into *primaryDns and *secondaryDns. Answers the call's result (below 0 on an error, the outputs then as
+   they were). CpInetDhcpGetDns uses it.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00306EE0
 // src: MH1 0x00234B80
 s16 Ave_DhcpGetDns(char *domain, s32 *primaryDns, s32 *secondaryDns) {
@@ -150,13 +154,12 @@ s16 Ave_DhcpGetDns(char *domain, s32 *primaryDns, s32 *secondaryDns) {
     return callResult;
 }
 
-/*
- * Ave_DhcpGetGateway: AVE TCP network module, automatic network address (DHCP) get gateway.
- * Reads the router (gateway) address DHCP gave into *out
- * (AVE_FN_DHCP_GET_GATEWAY). Returns the wrapper result (negative on
- * error, *out then unchanged).
- * Both games.
- */
+/* Ave_DhcpGetGateway: Ave_ stands for AVE TCP network module, Dhcp for automatic network address (DHCP).
+   Reads the router (gateway) address DHCP gave into *out (AVE_FN_DHCP_GET_GATEWAY). Answers the call's result (below 0
+   on an error, *out then as it was). CpInetDhcpGetGateway uses it.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00306F90
 // src: MH1 0x00234C30
 s16 Ave_DhcpGetGateway(s32 *out) {
@@ -175,13 +178,12 @@ s16 Ave_DhcpGetGateway(s32 *out) {
     return callResult;
 }
 
-/*
- * Reads the address and netmask DHCP gave, and a third word (seen: its
- * caller drops it), into *address, *netmask and *broadcast
- * (AVE_FN_DHCP_GET_IF_INFO). Returns the wrapper result (negative on
- * error, the outputs then unchanged).
- * Both games.
- */
+/* Reads the address and netmask DHCP gave, and a third word (its caller drops it), into *address, *netmask and
+   *broadcast (AVE_FN_DHCP_GET_IF_INFO). Answers the call's result (below 0 on an error, the outputs then as they were).
+   CpInetDhcpGetIfInfo uses it.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00307070
 // src: MH1 0x00234D10
 s16 Ave_DhcpGetIfInfo(s32 *address, s32 *netmask, s32 *broadcast) {
@@ -202,13 +204,12 @@ s16 Ave_DhcpGetIfInfo(s32 *address, s32 *netmask, s32 *broadcast) {
     return callResult;
 }
 
-/*
- * Ave_DnsInit: AVE TCP network module, DNS set up.
- * Starts the resolver with domain name domain (an empty string when
- * NULL) and the DNS servers primaryDns and secondaryDns (AVE_FN_DNS_INIT). Returns
- * the wrapper result.
- * Both games.
- */
+/* Ave_DnsInit: Ave_ stands for AVE TCP network module.
+   Starts name lookup with domain name domain (an empty one when NULL) and the DNS servers primaryDns and secondaryDns
+   (AVE_FN_DNS_INIT). Answers the call's result. CpInetDnsInitialize uses it.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x003071B0
 // src: MH1 0x00234E50
 s16 Ave_DnsInit(char *domain, s32 primaryDns, s32 secondaryDns) {
@@ -229,13 +230,12 @@ s16 Ave_DnsInit(char *domain, s32 primaryDns, s32 secondaryDns) {
     return callResult;
 }
 
-/*
- * Asks the AVE module how many device records it has for the network
- * devices (AVE_FN_DG_GET_DEVICE_INFO_NUM) and, when the result is not
- * negative, stores the first word of the reply in *out. Returns the wrapper
- * result; CpInetDevChanged reads 1 as "the devices changed".
- * Both games.
- */
+/* Asks the AVE module how many network device records it has (AVE_FN_DG_GET_DEVICE_INFO_NUM) and, when the result is
+   not below 0, stores the first word of the answer in *out. Answers the call's result; CpInetDevChanged reads 1 as "the
+   devices changed".
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x003073C0
 // src: MH1 0x00235060
 s16 Ave_DgGetDeviceInfoNum(s32 *out) {
@@ -250,13 +250,12 @@ s16 Ave_DgGetDeviceInfoNum(s32 *out) {
     return callResult;
 }
 
-/*
- * Reads interface option number option (AVE_FN_DG_GET_OPTION). The
- * result is the length of the option: when it is no more than len, that
- * many bytes are copied to dst. Returns the result (negative on error).
- * Seen: option 8, 4 bytes, nonzero once the connection is usable.
- * Both games.
- */
+/* Reads the network adapter's option number option (AVE_FN_DG_GET_OPTION). The answer is the option's length in bytes:
+   when it is no more than len, that many bytes are copied to dst. Answers that length, below 0 on an error. Seen:
+   option 8, 4 bytes, not 0 once the connection is usable. CpInetNdgGetStatus uses it.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00307510
 // src: MH1 0x002351B0
 s16 Ave_DgGetOption(s32 option, s32 len, void *dst) {
@@ -279,9 +278,12 @@ s16 Ave_DgGetOption(s32 option, s32 len, void *dst) {
     return callResult;
 }
 
-/* Starts a DHCP request without waiting for the answer (AVE_FN_DHCP_REQUEST_NB). File 1 sends the second word
-   16 bytes after the first, File 2 right after it.
-   Both games. */
+/* Starts a DHCP request (asking the network for an address) without waiting for the answer (AVE_FN_DHCP_REQUEST_NB).
+   Answers the call's result. CpInetDhcpRequestNb uses it.
+   Name: from Monster Hunter 1's symbols.
+   How the games differ: File 1 sends the second word 16 bytes after the first, File 2 right after it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00234CB0
 s32 Ave_DhcpRequestNb(s32 address, s32 dhcpArg) {
     s32 r;

@@ -272,10 +272,10 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `func_00550C90` | A task step like Title_RunSelectTask's for another screen: step 0 sets it up (Title_ClearScreenWork), step 1 runs it every frame (func_0055BC70) |
 | `run_select_state_machineF2` | The select screen, every frame: reads the pad, goes back to the title after 9000 idle frames, runs the step the screen is on (set-up, the scenario, character, ... |
 | `run_scenario_stepF2` | Select step 8: choose a scenario on the wheel |
-| `Wheel_Layout` | Lays the wheel out from the picked entry (those off screen hidden, the picked one in its own colour), and shows the entry before it when it reaches onto the ... |
-| `ScenarioWheel_FadeArrowF2` | Fades element 0x24 or 0x25 (the scenario wheel's arrows) in, holds it and fades it out again, over and over; File 2's twin of ScenarioWheel_FadeArrow |
-| `Wheel_ShowEntries` | Lays the wheel out, then shows entries 0x24 on for as many as there are, 0x23-0x3D, and hides 0x3E-0x63 and the two fading ones (0x24, 0x25) |
-| `CharWheel_FadeArrowF2` | Fades element 0x18 or 0x19 (the character wheel's arrows) in, holds it and fades it out again, over and over; File 2's twin of CharWheel_FadeArrow (whose ... |
+| `Wheel_Layout` | Lays the scenario wheel's 35 entries out from the picked one (w->cur), each in its place from the gWheelX, gWheelY, gWheelWidth and gWheelHeight tables: an ... |
+| `ScenarioWheel_FadeArrowF2` | Fades element 0x24 or 0x25 (the scenario wheel's arrows) in, holds it and fades it out again, over and over: the alpha (see-through amount, 0 to 255) follows a ... |
+| `Wheel_ShowEntries` | Lays the wheel out, then sets which elements show |
+| `CharWheel_FadeArrowF2` | Fades element 0x18 or 0x19 (the character wheel's arrows) in, holds it and fades it out again, over and over, as ScenarioWheel_FadeArrowF2 does (16 frames in, ... |
 | `Title_MoveListCursorF2` | Moves cursor cur back by step on pad bit 1 and forward on bit 2, within 0 to n - 1, and sounds when it moved; the same code as File 1's Title_MoveListCursor |
 | `Cursor_MoveClamped` | Moves cursor cur back by step on pad bit 4 and forward on bit 8, within 0 to n - 1, and sounds when it moved |
 

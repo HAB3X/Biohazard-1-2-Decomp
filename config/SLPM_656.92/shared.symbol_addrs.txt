@@ -162,7 +162,8 @@ _b2d = 0x001089B8; // type:func
 _d2b = 0x00108B50; // type:func
 _ratio = 0x00108CD8; // type:func
 _mprec_log10 = 0x00108DA8; // type:func
-Newlib_OpenR = 0x00108E18; // type:func
+// src: MH1-SYM 0x0019EED0 (paired place; and newlib's _open_r shape: clears errno, calls the open routine, keeps a failure's errno; Newlib_FopenR calls it)
+_open_r = 0x00108E18; // type:func
 _printf_r = 0x00108E78; // type:func
 printf = 0x00108ED8; // type:func
 qsort = 0x00108F48; // type:func
@@ -574,9 +575,12 @@ sceSifAddRebootNotifyHandler = 0x0011F380; // type:func
 sceSifRemoveRebootNotifyHandler = 0x0011F438; // type:func
 sceSifExecNotifyHandler = 0x0011F490; // type:func
 __ieee754_atan2 = 0x0011F538; // type:func
-Math_AcosKernel = 0x0011F878; // type:func
-Math_AsinfImpl = 0x0011FE80; // type:func
-Math_Atan2Kernel = 0x001201A0; // type:func
+// src: BEHAVIOUR (newlib e_log.c's code byte for byte: the natural logarithm; log calls it)
+__ieee754_log = 0x0011F878; // type:func
+// src: BEHAVIOUR (newlib e_sqrt.c's code: the square root; sqrt calls it)
+__ieee754_sqrt = 0x0011FE80; // type:func
+// src: BEHAVIOUR (fdlibm's float arc cosine, libgcc_2.c; acosf calls it)
+__ieee754_acosf = 0x001201A0; // type:func
 __ieee754_atan2f = 0x001205C8; // type:func
 __ieee754_rem_pio2f = 0x001207A8; // type:func
 Math_Sqrtf = 0x00120B58; // type:func
@@ -9592,7 +9596,8 @@ get_PS2RNA_channel_pan = 0x0013EDB0; // type:func
 PS2RNA_Flush = 0x0013EE10; // type:func
 SJUNI_GetUuid = 0x0013FEA0; // type:func
 SJUNI_EntryErrFunc = 0x0013FEA8; // type:func
-SVM_UnlockUsr = 0x00141498; // type:func
+// src: MH1-SYM 0x002136C8 (paired place; it gives back kind 1000, the kind SVM_LockEtc takes)
+SVM_UnlockEtc = 0x00141498; // type:func
 SVM_GetLockType = 0x001414B0; // type:func
 SVM_ExecSvrVsync1 = 0x00141C98; // type:func
 SVM_DelCbTestAndSet = 0x00141EE0; // type:func

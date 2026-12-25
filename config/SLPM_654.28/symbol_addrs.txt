@@ -218,7 +218,8 @@ mwPlyStartSeamless = 0x00162310; // type:func
 mwPlySetLpFlg = 0x001623A0; // type:func
 mwPlyReleaseSeamless = 0x001624E8; // type:func
 mwPlyEntryAfs = 0x00162548; // type:func
-Math_Atan2Kernel = 0x00120220; // type:func
+// src: BEHAVIOUR (fdlibm's float arc cosine, libgcc_2.c; acosf calls it)
+__ieee754_acosf = 0x00120220; // type:func
 __ieee754_atan2f = 0x00120648; // type:func
 atanf = 0x00121E80; // type:func
 floorf = 0x00122210; // type:func
@@ -1694,8 +1695,8 @@ _d2b = 0x00108BE8; // type:func
 _ratio = 0x00108D70; // type:func
 // src: MH1-SYM 0x0019EE60
 _mprec_log10 = 0x00108E40; // type:func
-// MH1's table has _open_r at the paired place (0x0019EED0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
-Newlib_OpenR = 0x00108EB0; // type:func
+// src: MH1-SYM 0x0019EED0 (paired place; and newlib's _open_r shape: clears errno, calls the open routine, keeps a failure's errno; Newlib_FopenR calls it)
+_open_r = 0x00108EB0; // type:func
 // src: MH1-SYM 0x0019EF30
 _printf_r = 0x00108F10; // type:func
 // src: MH1-SYM 0x0019F000
@@ -2465,9 +2466,11 @@ sceSifExecNotifyHandler = 0x0011F510; // type:func
 // src: MH1-SYM 0x001AA538
 __ieee754_atan2 = 0x0011F5B8; // type:func
 // src: MH1-SYM 0x001AA878
-Math_AcosKernel = 0x0011F8F8; // type:func
+// src: BEHAVIOUR (newlib e_log.c's code byte for byte: the natural logarithm; log calls it)
+__ieee754_log = 0x0011F8F8; // type:func
 // src: MH1-SYM 0x001AB438
-Math_AsinfImpl = 0x0011FF00; // type:func
+// src: BEHAVIOUR (newlib e_sqrt.c's code: the square root; sqrt calls it)
+__ieee754_sqrt = 0x0011FF00; // type:func
 // src: MH1-SYM 0x001AC798
 __ieee754_rem_pio2f = 0x00120828; // type:func
 // src: MH1-SYM 0x001ACB48
@@ -4382,8 +4385,8 @@ SVM_UnlockSync = 0x001414D0; // type:func
 SVM_UnlockRsc = 0x001414E8; // type:func
 // src: MH1-SYM 0x002136B0
 SVM_UnlockThrd = 0x00141500; // type:func
-// MH1's table has SVM_UnlockEtc at the paired place (0x002136C8); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
-SVM_UnlockUsr = 0x00141518; // type:func guess
+// src: MH1-SYM 0x002136C8 (paired place; it gives back kind 1000, the kind SVM_LockEtc takes)
+SVM_UnlockEtc = 0x00141518; // type:func
 // src: MH1-SYM 0x002136E0
 SVM_GetLockType = 0x00141530; // type:func
 // src: MH1-SYM 0x002136F0

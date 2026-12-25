@@ -14,6 +14,7 @@ extern void SyncDCache(Pad2Reading* a, Pad2Reading* b);
 /* Picks the newer of a connection's two stored readings. The second processor writes readings into two halves of the
    memory in turn, each with a running count that goes up by one each time; the larger count is the newer one.
    scePad2Read uses it. In: `idx`, the connection. Out: the newer reading.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B890.c scePad2GetSide
@@ -31,6 +32,8 @@ Pad2Reading* scePad2GetSide(int idx) {
 /* Picks the newer of a connection's two stored readings, as scePad2GetSide does; scePad2GetState and
    scePad2GetButtonProfile use it. The one difference: it refreshes the cache up to 0x100 (256) bytes on, one byte
    further than scePad2GetSide's 0xFF. In: `idx`, the connection. Out: the newer reading.
+   Called by scePad2GetButtonProfile, scePad2GetState.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B890.c scePad2GetSide2

@@ -14,6 +14,7 @@
 #include "vu0.h"
 #include "model.h"
 #include "pickup_and_door_leave_steps_decls.h"
+#include "enums/condition.h"
 
 
 /* Normal action, step 0x1A: a character walks to its spot beside something, bends to it, and waits for the "pick this
@@ -86,7 +87,7 @@ void Char_AlignAndHoldForPickUpConfirm(DrawObjFull *o) {
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
-        Char_StartMotion(o, 0x204A, 0.0f, VER(-10.0f, *((u8 *)o + 0xBB2) == 2 ? -16.0f : -8.0f));
+        Char_StartMotion(o, 0x204A, 0.0f, VER(-10.0f, o->condition == CONDITION_DANGER ? -16.0f : -8.0f));
         *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
         o->unk_C4E = o->rot[1];
         o->timer3 = gOptions.halfRate ? 10 : 20;

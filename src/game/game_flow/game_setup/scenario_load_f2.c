@@ -1,6 +1,8 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > game flow > game setup > scenario_load_f2.c */
-/* File 2's Scenario_LoadAllResources (File 1's is in game_setup.c): loads what a scenario needs before it starts. */
+/* File 2's Scenario_LoadAllResources (File 1's is in game_setup.c): loads what a scenario needs before it starts.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "game_setup.h"
@@ -18,9 +20,12 @@
 void WeaponSound_LoadBank(DrawObjFull *o);
 void load_character_voice_bank(DrawObjFull *o);
 
-/* Loads everything a scenario needs before it starts: the players' voices, models and motions, the item and room
-   placements, the scenario's enemy, route and message files, its door records and the players' voice members.
-   File 2 only. */
+/* Loads everything a scenario needs while the loading screen shows: the players' weapon sounds and voices, models and
+   motions, the item and room-object placements, the scenario's enemy, route, script and message files, its door
+   records and the players' voice members (character 6's for NPC model 0x5B). File 1's copy is in game_setup.c.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Scenario_LoadAllResources(void) {
     s32 i;
     s32 model;

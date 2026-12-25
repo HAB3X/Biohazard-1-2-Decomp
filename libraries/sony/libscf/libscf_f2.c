@@ -42,6 +42,8 @@ int IsT10K(void);
 
 /* Gives the screen shape chosen in the console's settings: 4:3 (0), full (1) or 16:9 (2). Out: the choice's number. On a
    developer's test console a fixed value is given.
+   No C file in the tree calls it.
+   Name: from Monster Hunter's symbol table.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libscf.c sceScfGetAspect
@@ -57,6 +59,8 @@ int sceScfGetAspect(void)  {
 /* Gives the digital sound output setting ("S/PDIF", the console's optical sound socket) from the console's settings.
    Out: 0 when the digital output is on, 1 when it is off. On a developer's test console
    a fixed value is given.
+   No C file in the tree calls it.
+   Name: from Monster Hunter's symbol table.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libscf.c sceScfGetSpdif
@@ -88,6 +92,8 @@ void AdjustTime(sceCdCLOCK *t, int min);
 
 /* Turns the console clock's reading, which is always Japan time, into the owner's local time. In: `rtc`, the reading,
    changed in place.
+   Called by pack_card_timestamp.
+   Name: from Monster Hunter's symbol table.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libscf.c sceScfGetLocalTimefromRTC

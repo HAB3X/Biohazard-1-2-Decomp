@@ -1,7 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > scripts > start_zone_interaction.c */
 /* What a zone asks of the character that steps into it: where to stand and which way to face, the flags it sets, and
-   the action it then starts. */
+   the action it then starts.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -26,11 +28,18 @@
         break;                                  \
     }
 
-/* Starts what a zone of a given kind asks of the character that steps into it: kinds 3 and 4 start a timed job;
-   kinds 2, 13, 14, 26, 27, 31, 33 and 34 aim the character at the zone (some also set flags); every kind but 3 and
-   4 then queues the kind as the character's reaction. Kinds 2 and 34 ask it to face the zone. In File 2, kinds 13 and
-   14 also check a condition.
-   Both games. */
+/* Starts what a zone asks of the player who steps into it, by the zone's kind:
+   - 3 and 4: start a job (a short task that runs each frame) with the zone's numbers; nothing more.
+   - 2 and 34: a place in front of the zone to stand, used only when the player already faces the zone.
+   - 13, 14, 26, 27, 31, 33: a place to stand and a way to face, beside the zone's model (13, 14 and 33 also set the
+     door action and flags; 34 sets flags too).
+   - 1, 5 to 12, 15, 16: nothing to set.
+   Every kind that does not stop early then queues the kind as the player's reaction (what the player does next).
+   Flags: mode 1 an event flag, mode 2 a flag of the player who touched it (player 0 online).
+   Name: worked out from what it does.
+   How the games differ: in File 2, kinds 13 and 14 first check a condition on the character.
+   Games: Both games.
+   Versions: Japanese. */
 void Zone_StartInteractionForCharacter(ProxyCmd *c) {
     f32 offset[3];
     f32 facing[3];
@@ -43,6 +52,7 @@ void Zone_StartInteractionForCharacter(ProxyCmd *c) {
     s32 slot;
     s32 row;
 
+    /* only players; offline each player has its own jobs, online only player 0 */
     if (o->type != ACTOR_TYPE_PLAYER) {
         return;
     }
@@ -51,6 +61,7 @@ void Zone_StartInteractionForCharacter(ProxyCmd *c) {
     } else {
         who = 0;
     }
+    /* the zone's turn and the position of its model */
     Mtx_SetAngles(0, c->yaw, 0, (Mat44 *)mat);
     flmatGetTrans(zonePos, &D_00470090.partMtx[c->pose].m[0][0]);
     switch (c->kind) {

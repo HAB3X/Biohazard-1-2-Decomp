@@ -21,22 +21,22 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `BsUrlCompare_SS` | Compares two URLs, as strncmp over a URL's length |
-| `BsUrlCopy_SS` | Copies a URL, cut to BROWSER_URL_LEN - 1 characters and always terminated |
-| `Browser_SetUrl` | Points work's URL at url (its callers pass gBrowserWork) |
-| `BsUrlBaseSet` | Sets the base address that relative links are read against |
-| `Url_ClearBase` | Clears the base address |
-| `bs_url_end` | Returns the end of a URL's path: its '?', its '#' or its end |
-| `Url_FindLastSlash` | Returns the last '/' before end, or NULL when there is none from start on |
-| `bs_url_slash` | Returns the first '/' from p up to end, or NULL |
-| `bs_url_slash_slash` | Returns the first "//" in url up to end, or NULL |
-| `bs_url_dot_slash` | Returns the first "/./" in url up to end, or NULL |
+| `BsUrlCompare_SS` | Compares two web addresses (URLs), as strncmp does over an address's longest length (BROWSER_URL_LEN): 0 when they are the same |
+| `BsUrlCopy_SS` | Copies a web address, cut to BROWSER_URL_LEN - 1 letters and always ended with a 0 byte |
+| `Browser_SetUrl` | Points the browser work's address at url (its callers pass gBrowserWork), so the browser loads that page next |
+| `BsUrlBaseSet` | Sets the base address that a page's relative links (ones without the server's name) are read against |
+| `Url_ClearBase` | Clears the base address (256 bytes), so relative links go against the page's own address again |
+| `bs_url_end` | Answers the end of an address's path: its '?' (the start of the page's questions to the server), its '#' (a place on the page) or its end |
+| `Url_FindLastSlash` | Answers the last '/' before end, or NULL when there is none from start on: the end of an address's folder |
+| `bs_url_slash` | Answers the first '/' from pos up to end, or NULL. Name: from Monster Hunter 1's decomp (mh1-xbox) |
+| `bs_url_slash_slash` | Answers the first "//" from pos up to end, or NULL. Name: from Monster Hunter 1's decomp (mh1-xbox) |
+| `bs_url_dot_slash` | Answers the first "/./" ("this folder") from pos up to end, or NULL. Name: from Monster Hunter 1's decomp (mh1-xbox) |
 | `bs_url_dot_dot_slash` | bs_url_dot_dot_slash: looks for "/../" in a web address |
-| `BsUrlParse` | Resolves url in place against base, or against the page's base URL when base is NULL or empty: made absolute, "//" collapsed, "/../" and "/./" removed (for ... |
-| `bs_url_extension` | The last '.' of the path's last segment, or NULL |
-| `bs_url_path` | The path of the address p: after "file://", else from the first '/' after the "//"; NULL when there is none |
-| `Url_ExtToContentType` | Returns url's file type by its extension, case ignored: URL_TYPE_HTML (".htm", ".html"), _PNG, _BMP, _MMBBIN, or URL_TYPE_NONE |
-| `Url_ResolveRelative` | Makes url absolute in place: a relative url gets base's directory (or base's host, for a url starting with '/') in front; a directory (isBase, no file name) ... |
+| `BsUrlParse` | Tidies a link's address in place before the browser follows it: makes it whole against base (or the page's base address when base is NULL or empty), takes out ... |
+| `bs_url_extension` | Answers the last '.' of the address's last part (the file name's extension, as in ".png"), looking back from p, or NULL when the last part has none |
+| `bs_url_path` | Answers where the path of address p starts: after "file://" for a file address, else at the first '/' after the "//" (past the server's name); NULL when there ... |
+| `Url_ExtToContentType` | Answers what kind of file url names, by its extension, upper or lower case: URL_TYPE_HTML (".htm", ".html", a page), _PNG, _BMP (pictures), _MMBBIN, or ... |
+| `Url_ResolveRelative` | Makes url whole in place: a relative url gets base's folder (or base's server, for a url starting with '/') in front; a folder (isBase, no file name) and a ... |
 
 ### [asking_for_a_page.c](asking_for_a_page.c)
 
@@ -115,14 +115,14 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `bs_request_queue_free_node` | Clears a node of the queue that starts at head and moves it to the queue's end, where it is free again |
-| `BsRouteCurrent` | The address of the page shown |
-| `BrowserReq_Page` | Queues the load of the page at \*url |
-| `start_page_request` | Starts a queued page request: resolves its URL against the current page, takes the page cache node and, unless it is cached already, an HTTP request to fill it |
-| `bs_request_set_task_image` | Starts a queued image request, as start_page_request does a page's; without a cache node it stays queued |
+| `bs_request_queue_free_node` | Takes node off the queue that starts at head, clears it (its address, 256 bytes) and puts it back at the queue's end, where it is free again |
+| `BsRouteCurrent` | Answers the address of the page the lobby's browser shows now; new requests resolve their addresses against it |
+| `BrowserReq_Page` | Queues the load of the page at \*url: a page request, tagged with the next page number and the current page as its referer (the page it came from) |
+| `start_page_request` | Starts a queued page request: resolves its address against the current page, takes the page's cache node and, unless the page is cached already, an HTTP ... |
+| `bs_request_set_task_image` | Starts a queued picture request, as start_page_request does a page's: a picture with no free cache node stays queued for a later frame |
 | `BrowserReq_UpdateAll` | Runs the request queue for a frame: steps each running request and takes what came of it, and starts the queued ones while an HTTP request is free |
-| `BsRequestCheck` | Takes the result of the request for \*url once it has ended: a finished page goes into the history and its text is the result; a finished picture gets its ... |
-| `BsRequestCancelAll` | Cancels every request: running ones are told to stop, queued and finished ones fail with result 7 |
+| `BsRequestCheck` | Takes the result of the request for \*url once it has ended |
+| `BsRequestCancelAll` | Cancels every request: running ones are told to stop; queued and finished ones fail with result 7 |
 
 ### [resizing_a_memory_block.c](resizing_a_memory_block.c)
 

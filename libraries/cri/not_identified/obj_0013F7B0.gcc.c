@@ -6,6 +6,7 @@
    Games: Both games. Versions: Japanese. */
 
 /* Gives the decimal number at byte 36 of a record: likely: the length of a measured frame in seconds.
+   Name: from a Capcom game's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0013F7B0.gcc.c func_0013F858 (the same bytes as this function, under the donor's name)
@@ -14,6 +15,7 @@ float ADXAMP_GetFrmLen(char *amp) {
 }
 
 /* Stores the time between frames in a record.
+   Name: from a Capcom game's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0013F7B0.gcc.c func_0013F860 (the same bytes as this function, under the donor's name)
@@ -22,6 +24,7 @@ void ADXAMP_SetFrmPrd(char *amp, float frmprd) {
 }
 
 /* Gives the time between frames held in a record.
+   Name: from a Capcom game's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0013F7B0.gcc.c func_0013F868 (the same bytes as this function, under the donor's name)

@@ -12,6 +12,6 @@ Built into the disc check installer (File 2). Only File 2 has it, so these files
 |---|---|---|
 | [libc_f2.c](libc_f2.c) | File 2 only | `func_006AF310` |
 | [libc_1_f2.c](libc_1_f2.c) | File 2 only | `func_006AF318` |
-| [pagealloc_f2.c](pagealloc_f2.c) | File 2 only | `func_006AF320`, `func_006AF398`, `slab_new`, `func_006AF5A8` |
+| [pagealloc_f2.c](pagealloc_f2.c) | File 2 only | `map_pages`, `malloc_pages`, `malloc_make_chunks`, `malloc_bytes` |
 
 Made by `tools/signs.py`.

@@ -17,6 +17,7 @@
 
 /* Shows the message for why the connection ended: kinds 1, 3, 4 and 6 show their own text, 5 and 7 the server's
    message, 0 and 2 none.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void show_connection_ended_message(s8 kind) {
@@ -46,6 +47,7 @@ void ConnError_RunSteps(NetFrontWork *);
 
 /* Runs the connection ended steps the front end's fourth step byte names: 0 to 2 ConnEnded_RunSteps, 3 to 7
    ConnError_RunSteps.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void route_connection_ended_steps(u8 *o) {
@@ -80,6 +82,7 @@ s32 ConnectionEnded_RunLeaveSteps(NetFrontWork *, u8);
 
 /* The connection ended steps for reasons 0 to 2: fades out, plays the reason's sound, leaves the lobby and closes
    the socket, then shows the account page (reasons 0 and 2) or goes out of online mode (reason 1).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void ConnEnded_RunSteps(NetFrontWork *w) {
@@ -170,6 +173,7 @@ void ConnEnded_RunSteps(NetFrontWork *w) {
 /* The connection error steps for reasons 3 to 7: shows the message, leaves the lobby, closes the socket and waits
    for the confirm button (reason 7 waits 90 frames instead). Then reason 7 shows the account page, reason 3 goes
    out of online mode and the others reload the lobby page.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void ConnError_RunSteps(NetFrontWork *w) {
@@ -292,6 +296,7 @@ void ConnError_RunSteps(NetFrontWork *w) {
 /* The connection error steps for reasons 3 to 7: shows the message, leaves the lobby, closes the socket and waits
    for the confirm button (reason 7 waits 90 frames instead). Then reason 7 shows the account page, reason 3 goes
    out of online mode and the others reload the lobby page.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void ConnError_RunSteps(NetFrontWork *w) {
@@ -397,6 +402,7 @@ void ConnError_RunSteps(NetFrontWork *w) {
 #endif
 
 /* Restarts the leave steps of ConnectionEnded_RunLeaveSteps.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void reset_wait_overlay_state(u8 *o) {
@@ -412,6 +418,7 @@ void ConnEnded_DrawCaption(s32, u8);
 /* Leaves the lobby from the screen's "leave" question (in steps): logs out (kind 0, 2 and 7) or leaves the
    lobby (1 to 5), waits up to 900 frames, then shows the caption (ConnEnded_DrawCaption) until it is confirmed.
    Returns 1 when done.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 ConnectionEnded_RunLeaveSteps(NetFrontWork *w, u8 kind) {
@@ -495,6 +502,7 @@ s32 ConnectionEnded_RunLeaveSteps(NetFrontWork *w, u8 kind) {
 s32 InetDisconnectAll(void *, void *);
 
 /* Returns 1 once the network connection has been taken down (InetDisconnectAll), 0 while it is still closing.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 poll_lobby_network_down(void) {
@@ -506,6 +514,7 @@ s32 poll_lobby_network_down(void) {
 }
 
 /* Closes the socket and returns 2.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 close_lobby_socket(void) {
@@ -515,6 +524,7 @@ s32 close_lobby_socket(void) {
 }
 
 /* Clears the two values that InetDisconnect_Poll uses.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void InetDisconnect_ClearState(void) {
@@ -524,6 +534,7 @@ void InetDisconnect_ClearState(void) {
 
 /* Returns 1 once the lobby's network connection has been taken down (InetDisconnectAll), 0 while it is still
    closing.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 InetDisconnect_Poll(void) {
@@ -538,6 +549,7 @@ void InetDisconnect_ClearState(void);
 
 /* Starts the lobby's disconnect task: clears the front end's steps, sets its screen state to 8 and clears the
    disconnect values.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void InetDisconnect_Start(void) {
@@ -553,6 +565,7 @@ s32 InetDisconnect_Poll(void);
 
 /* The lobby's disconnect task (a step of the front end): drops the connection, waits until it is down
    (InetDisconnect_Poll), shows the message and resets when the confirm button is pressed.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void InetDisconnect_Run(void) {
@@ -617,6 +630,7 @@ void InetDisconnect_Run(void) {
 
 /* Switches the front end to screen 6 with the given mode: clears its steps, the keyboard and the busy flag, then sets
    up the server id for mode 7 or clears it for the other modes.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void enter_screen_mode(int mode) {
@@ -638,13 +652,18 @@ void enter_screen_mode(int mode) {
     }
 }
 
-/* Draws one of two captions (which one by the flag) beside the buttons of the connection ended screens, lower for kind
-   5; kinds other than 1, 3 and 5 draw nothing.
+/* Draws one of the two captions of the "connection ended" screens beside their buttons: D_005FA1B0 at x 190 when other
+   is 0, else D_005FA1D0 at x 220; at y 283 for kinds 1 and 3, 352 for kind 5 (pixels). Other kinds draw nothing. Runs
+   every frame while such a screen shows its caption. Name: worked out from what it does.
+
+   How the games differ: File 2 sets the letter size (20) first; File 1 keeps the size already set.
+
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void ConnEnded_DrawCaption(s32 other, u8 kind) {
     f32 y;
 
+    /* The first caption. */
     if (other == 0) {
         switch (kind) {
         case 1:
@@ -663,6 +682,7 @@ void ConnEnded_DrawCaption(s32 other, u8 kind) {
 #endif
         draw_lobby_text(0xBE, y, 2, D_005FA1B0);
     } else {
+        /* The second caption, in the same places. */
         switch (kind) {
         case 1:
         case 3:

@@ -11,6 +11,7 @@ int MWSST_CalcAdxWorkSize(int *size0, int *size1, int *size2);
 
 /* Sets how little unread data a movie's file reader may hold before it reads more, if the player has such a reader.
    In: `ply`; `min`.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_00178850.gcc.c func_00178B48 (the same bytes as this function, under the donor's name)
@@ -21,6 +22,7 @@ void MWSFLSC_SetFlowLimit(MwsfdPly *ply, int min) {
 }
 
 /* Says how many bytes of work memory Dolby Digital sound needs: the three parts together.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_00178850.gcc.c func_00178CA8 (the same bytes as this function, under the donor's name)

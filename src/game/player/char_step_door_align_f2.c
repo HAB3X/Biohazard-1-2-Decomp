@@ -18,6 +18,7 @@
 #include "relation.h"
 #include "char_action_steps.h"
 #include "char_step_door_align_f2_decls.h"
+#include "enums/condition.h"
 
 /* A character walks to a set spot, lines itself up there, and goes on to step 0x34 of the normal action.
 
@@ -81,13 +82,13 @@ void Char_StepDoorAlignF2(DrawObjFull *o) {
         or_primary_motion_track_flags_82(o);
         switch (o->act[1]) {
         case 0x33:
-            Char_StartMotion(o, 0x205B, 0.0f, VER(6.0f, *((u8 *)o + 0xBB2) == 2 ? -16.0f : -8.0f));
+            Char_StartMotion(o, 0x205B, 0.0f, VER(6.0f, o->condition == CONDITION_DANGER ? -16.0f : -8.0f));
             *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
             *(s16 *)o->unkC4E = o->rot[1];
             v->alignFrames = gOptions.halfRate ? 0xA : 0x14;
             break;
         case 0x5D: /* File 2 does not turn round here and has no 0x64 */
-            Char_StartMotion(o, 0x205C, 0.0f, *((u8 *)o + 0xBB2) == 2 ? -16.0f : -8.0f);
+            Char_StartMotion(o, 0x205C, 0.0f, o->condition == CONDITION_DANGER ? -16.0f : -8.0f);
             break;
         }
         break;

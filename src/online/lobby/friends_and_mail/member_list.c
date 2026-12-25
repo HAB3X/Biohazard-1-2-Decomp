@@ -1,5 +1,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > friends and mail > member_list.c */
-/* NETWK.BIN: the chat member list: the people who have spoken in the chat window, each marked as friend or not. */
+/* NETWK.BIN: the chat member list: the people who have spoken in the chat window, each marked as a friend or not, and
+   the page where the player picks some of them to add as friends.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #include "common.h"
 #include "netwk_ver.h"
 #include "collection_f2.h"
@@ -45,9 +48,13 @@ void spawn_friend_list_widgets(u8 *screen);
 
 #pragma push
 #pragma optimization_level 4 /* match: the loop only comes out this way at level 4 */
-/* Fills the member list with everyone who has a line in the chat window, once each, leaving the player out, then
-   draws its rows.
-   File 1 JP/US + File 2 only. */
+/* Fills the member list with everyone who has a line in the chat window (50 lines), once each and leaving the player
+   out, then makes the page's widgets. Each member's state: 0 not a friend, 2 a friend under the same name, 3 a friend
+   under another name; the page also counts the friend list's free rows (of 50). Runs when the player opens the member
+   page.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void MemberList_FillFromChat(u8 *screen) {
     s32 i;
     ChatLogSenders *log;
@@ -60,6 +67,7 @@ void MemberList_FillFromChat(u8 *screen) {
     memset(D_006A7330, 0, sizeof(D_006A7330));
     list = (NetMemberPage *)(screen + BY_GAME(0x8D0, 0x8F8));
     log = (ChatLogSenders *)(gScreenWorkMem[0] + BY_GAME(0xD7640, 0xC2100));
+    /* Each chat line's sender, once, with their state and the line's mark. */
     list->count = 0;
     for (i = 0; i < 50; i++) {
         if (log->from[i][0] != 0 && log->name[i][0] != 0 && FriendList_IsNewName(log->from[i]) != 0) {
@@ -77,6 +85,7 @@ void MemberList_FillFromChat(u8 *screen) {
             list->count++;
         }
     }
+    /* How many friend rows are still free. */
     found = find_empty_name_slot(tmp_friend_data, 0x32);
     if (found == -1) {
         list->freeFriendRows = 0;
@@ -88,10 +97,15 @@ void MemberList_FillFromChat(u8 *screen) {
 #pragma pop
 
 /* The member page's steps: the player marks listed members to add as friends (left and right on a row; a full friend
-   list refuses), cancel asks whether to add the marked ones, yes puts them into the friend list (a friend met again
-   has the meeting counted on one screen), saves the settings file and shows that it is done. Returns 0 when the page
-   is over, else -1. File 1 leaves and re-enters the match entry around the save; File 2 updates the friend marks.
-   File 1 JP/US + File 2 only. */
+   list refuses with sound 5), cancel asks whether to add the marked ones, and yes puts them into the friend list (a
+   friend met again has the meeting counted on screen 0xE in File 1, 0xC in File 2) and saves the network file. Runs
+   every frame while the page is up; answers 0 when the page is over, else -1. Step 4 (the "added" message 0x75, 76
+   frames) is not reached from here.
+   Name: worked out from what it does.
+   How the games differ: File 1 leaves and enters the room's match again around the save; File 2 updates the friend
+   marks after it.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 MemberPage_AddFriends(u8 *w) {
     s32 i;
     s32 added;
@@ -101,6 +115,8 @@ s32 MemberPage_AddFriends(u8 *w) {
 
     switch (p->step) {
     case 0:
+        /* Step 0: the list. Up and down move the cursor (seven rows shown); left and right mark or unmark a member;
+           cancel (pad bit 0x10) goes on. */
         switch (p->sub) {
         case 0:
             p->sub++;
@@ -136,6 +152,9 @@ s32 MemberPage_AddFriends(u8 *w) {
         }
         break;
     case 1:
+        /* Step 1, by classify_pending_names: none marked (0) ends the page, 2 adds them at once; 1 asks "add them?"
+           (yes/no box 3, the cursor on "no"), then after 16 frames confirm or cancel; after 8 and 6 more frames yes
+           goes on and no goes back to the list. */
         switch (p->sub) {
         case 0:
             switch (classify_pending_names()) {
@@ -199,6 +218,7 @@ s32 MemberPage_AddFriends(u8 *w) {
         }
         break;
     case 2:
+        /* Step 2: put the marked members into the friend list; save if any went in. */
         added = 0;
         for (i = 0; i < p->count; i++) {
             m = &D_006A7330[i];
@@ -219,6 +239,7 @@ s32 MemberPage_AddFriends(u8 *w) {
         }
         break;
     case 3:
+        /* Step 3: the save. */
         switch (p->sub) {
 #ifdef VERSION_F2
         case 0:
@@ -274,6 +295,7 @@ s32 MemberPage_AddFriends(u8 *w) {
         }
         break;
     case 4:
+        /* Step 4: the "added" message, 76 frames. */
         switch (p->sub) {
         case 0:
             p->sub++;
@@ -298,6 +320,7 @@ s32 MemberPage_AddFriends(u8 *w) {
         }
         break;
     case 5:
+        /* Step 5: the page is over. */
         w[BY_GAME(0x456, 0x45A)] = 1;
         return 0;
     }

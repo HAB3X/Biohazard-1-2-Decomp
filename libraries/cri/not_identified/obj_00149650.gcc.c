@@ -18,6 +18,7 @@ void func_0012C628() {
 }
 
 /* Hands a sound's header details to the sound output. Out: 0.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00149650.gcc.c func_00149678 (the same bytes as this function, under the donor's name)
@@ -27,6 +28,7 @@ int ADXRNA_SetStmHdInfo(void *rna, char *info) {
 }
 
 /* Counts one more user of a part of the movie library and returns the count.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00149650.gcc.c func_00149698 (the same bytes as this function, under the donor's name)

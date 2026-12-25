@@ -1,6 +1,8 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* FILE 2 ONLY | game > scripts > scripts_22_f2.c */
-/* GAME.BIN, File 2: motion starts of two kinds of actor with their own tables. */
+/* GAME.BIN, File 2: starting Thanatos's motions, with its own tables.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "ver.h"
 #include "options.h"
@@ -15,8 +17,12 @@
 void start_motion_on_unmarked_tracks(Thing *t, s16 motion,
     s32 blend, f32 start);
 
-/* Same as GMutant_SetMotion with the tables D_0074CC14 and D_0074C908, after passing the motion to func_006D47F0.
-   File 2 only. */
+/* Starts motion motion on Thanatos (the big boss) from frame start, blending in over blend, with each layer's motion
+   bank from set set (D_0074C908). When that motion already plays, it only moves it on by one frame. The same steps
+   as GMutant_SetMotion with Thanatos's own tables.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Thanatos_SetMotion(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
     func_006D47F0(t, motion, set, start, blend);
     if (((DrawObjFull *)t)->unk1F2 != D_0074CC14[motion][0]) {
