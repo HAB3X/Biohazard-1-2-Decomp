@@ -2,7 +2,18 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > e_cbc_d.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (e_cbc_d.c).
    DES CBC: key set-up and block processing.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - scrambling method (cipher: DES, triple DES, RC2, RC4): a way of scrambling data with a key so only a key holder can
+     read it.
+   - block: the fixed-size piece of data a method works on at a time (8 bytes for DES and RC2, 64 for MD5 and SHA-1).
+   - starting value (IV): extra bytes mixed into the first block, so the same message scrambles differently each time.
+   - block chaining (CBC): each block is mixed with the scrambled block before it.
+   - working record (CTX): the record that holds one job in progress, such as a fingerprint sum or a scrambling, between
+     calls.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/evp/e_cbc_d.c */
@@ -80,7 +91,11 @@ void des_cbc_cipher();
 
 #endif
 
-/* Sets single DES up with a key and a starting value.
+/* Sets single DES up: keeps the 8-byte starting value when one is given and makes the working copy of it, then
+   prepares the 8-byte key.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_cbc_d.c des_cbc_init_key
@@ -100,7 +115,11 @@ int enc;
     }
 }
 
-/* Scrambles or unscrambles data with single DES, each block chained to the one before.
+/* Scrambles or unscrambles `inl` bytes with single DES (one 8-byte key), each 8-byte block chained to the one before.
+   The working record says which way.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_cbc_d.c des_cbc_cipher

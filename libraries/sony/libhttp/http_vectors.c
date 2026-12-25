@@ -29,7 +29,9 @@ signed char enlen[256] = {
 /* the length of each byte once encoded in a URL */
 
 /* Works out how long a stretch of text becomes once every character not allowed in a web address is written as "%" and
-   two digits. In: `s`, `n`, the text and its length. Out: the new length.
+   two digits. sceURLLibEscapeN calls it for the form data the game sends. In: `s`, `n`, the text and its length. Out:
+   the new length.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int url_encoded_lenN(const unsigned char *s, unsigned int n) {
@@ -41,7 +43,9 @@ int url_encoded_lenN(const unsigned char *s, unsigned int n) {
     return len;
 }
 
-/* Frees a list of texts that ends with a 0 entry: each text, then the list itself. In: `v`, the list.
+/* Frees a list of texts that ends with a 0 entry: each text, then the list itself. The login code uses it for its
+   lists (parse, sceHTTPFreeAuthList). In: `v`, the list.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void freevec(void **v) {

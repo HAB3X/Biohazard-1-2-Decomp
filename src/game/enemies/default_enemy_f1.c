@@ -10,10 +10,14 @@
 
 void Enemy_StartMotionOnAllTracks(Thing *t, s32 motion, f32 start, f32 blend);
 
-/* Runs the do-nothing enemy for one frame: on its first frame it is shown and starts animation 0x64; after that the
-   animation just plays on.
+/* Runs, for one frame, an enemy whose type has no update of its own: on its first frame it is shown and starts
+   animation 0x64 (number 100); after that the animation just plays on.
 
+   When the game runs it: once a frame for each such enemy; it is the first ("Default") entry of File 1's table of
+   enemy updates (update_slots_f1.c), used for every type the table gives no row of its own. You see it stand and play
+   that one animation.
    In: t, the enemy. Out: nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */

@@ -24,8 +24,8 @@ void yn_mc_set_current(u8 *, s32);
 /* match: the count is taken as a 64-bit value here, which gives the original register use in read_settings_list */
 s64 yn_netcnf_get_num(YnNetcnf *n);
 
-/* match: the field is reached through a byte pointer, which gives the original loads and stores in
-   read_settings_list */
+/* Reads a member of the settings work as an unsigned byte. Code note: read_settings_list needs it to rebuild the
+   original's loads and stores. */
 #define YN_U8(field) (*(u8 *)&gNetSettingsWork->field)
 #define W gNetSettingsWork
 
@@ -39,9 +39,11 @@ void end_settings_screens(void) {
     yn_netcnf_exit((YnNetcnf *)gNetSettingsWork->unk1180);
 }
 
-/* Goes to settings screen v, remembering the screen it came from (for going back), clears the answer, shows message 1
-   and plays the confirm sound. Name: worked out from what it does.
-   Runs when the player picks a settings screen in the list.
+/* Goes to settings step v, remembering the step it came from (for going back), clears the answer, puts up message 1
+   (the settings screens' message number 1; its words are in the game's message table and are not read yet) and
+   plays menu sound 1 (the sound menu_sounds.c calls the "back" sound; here it plays on going forward too).
+   Name: worked out from what it does.
+   Runs when the player picks an entry in the settings list (Yn_NetcnfMenuMove).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void go_to_settings_screen(s8 v) {
@@ -52,8 +54,12 @@ void go_to_settings_screen(s8 v) {
     request_network_menu_sound_event_one();
 }
 
-/* Answers 1 when the memory card being read has been taken out of its slot, else 0. The settings screens check it while
-   they read or write the card. Name: worked out from what it does.
+/* Answers 1 when the memory card being read has been taken out of its slot, else 0. The settings list
+   (Yn_NetcnfMenuMove) checks it every frame while it reads or writes the card; the player then sees the list read
+   again. Name: worked out from what it does.
+   How it tells: the check of both slots (yn_mc_device_check_all) leaves two sets of marks, one bit (on/off switch)
+   per slot: cards that can be used, and cards not formatted. Either set counts as "a card is there". When neither
+   has a mark for the slot in use, the card has gone.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 is_card_slot_lost(void) {
@@ -61,8 +67,8 @@ s32 is_card_slot_lost(void) {
     u8 *mc;
 
     if (yn_mc_device_check_all(&gNetSettingsWork->cardCheck) >= 0) {
-        mc = (u8 *)gNetSettingsWork + 0x10D8;
-        seen |= ((mc[2] | mc[3]) >> 1) & 3;
+        mc = (u8 *)gNetSettingsWork + 0x10D8;   /* the card check's notes in the settings work */
+        seen |= ((mc[2] | mc[3]) >> 1) & 3;      /* both sets together: bit 0 slot 1, bit 1 slot 2 */
         if (!(seen & (1 << yn_mc_get_current(mc)))) {
             return 1;
         }
@@ -95,8 +101,10 @@ void draw_step_part(void) {
     }
 }
 
-/* Looks on the memory card for the settings used last time and, when it finds them, sets them up without asking, then
-   waits for confirm (0x20) and answers 1. Otherwise it answers -1 when none matches, -2 with no memory card, -3 when
+/* Looks on the memory card for the settings used last time and, when it finds them, sets them up without asking, shows
+   the "connected" message (YN_MSG_CONNECTED), waits for confirm and answers 1. The settings screens' start
+   (run_settings_screens) tries it first, so a player who set up before goes straight on. Otherwise it answers -1 when
+   none matches, -2 with no memory card, -3 when
    the matching setting's device cannot be used, -4 when the proxy settings (a go-between server some providers need)
    differ from last time, and -5 when the card's settings file has the wrong magic number (its first bytes, which mark
    the kind of file). 0 while it works, once a frame. Name: worked out from what it does.
@@ -124,14 +132,14 @@ s32 offer_stored_settings(void) {
         break;
     case 2:
         /* Step 2: read the list; find last time's setting in it; check its device can be used; set it up and show
-           message 0x34. */
+           the "connected" message (number 52). */
         r = read_settings_list();
         if (r == 1) {
             i = yn_netcnf_pastdata_check((YnConfig *)D_0035EF00, (YnCombo *)gNetSettingsWork->entries,
                                          gNetSettingsWork->entryCount);
             if (i >= 0) {
-                /* match: the entry's byte offset is added to the work pointer as an integer (as in MH2's Yn_Connect),
-                   which keeps it in one register across the calls */
+                /* Code note: the entry's place is worked out as a plain sum, as in MH2's Yn_Connect, to rebuild the
+                   original's instructions. */
                 k = i * sizeof(YnEntry);
                 id = ((ObYnWork *)(k + (s32)gNetSettingsWork))->entries[0].id;
                 if (id < 0) {
@@ -159,11 +167,12 @@ s32 offer_stored_settings(void) {
         gNetSettingsWork->msg = 0;
         return -1;
     case 3:
+        /* Step 3 (nothing here sets it): clear the message and answer -1, none found. */
         gNetSettingsWork->step = 0;
         gNetSettingsWork->msg = 0;
         return -1;
     case 4:
-        /* Steps 4 and 5: wait for confirm, then answer 1. */
+        /* Steps 4 and 5: wait for the confirm button, then play the "chosen" sound and answer 1. */
         if (gMenuPad.pressed & 0x20) {
             gNetSettingsWork->step = 0;
             gNetSettingsWork->msg = 0;
@@ -185,8 +194,10 @@ s32 offer_stored_settings(void) {
 
 /* Reads the list of saved settings from the memory card, one step a frame: finds the cards in the two slots, picks one,
    checks it has a settings file and reads its three lists. Answers 0 while busy, 1 when the list is ready, -2 with no
-   card, -1 when no slot has a file or a list is empty, -3 when the file's magic number is wrong. Name: worked out from
-   what it does.
+   card, -1 when no slot has a file or a list is empty, -3 when the file's magic number is wrong (its first bytes, which
+   mark the kind of file). The settings screens' start (run_settings_screens) and offer_stored_settings run it each
+   frame until it answers; the player sees the "checking the memory card" screen meanwhile. Name: worked out from what
+   it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 read_settings_list(void) {
@@ -194,7 +205,7 @@ s32 read_settings_list(void) {
     u8 slot;
     s64 count;
 
-    /* The original loads the state and the slot unsigned in this function; ObYnWork declares them signed. */
+    /* Code note: the step and the slot are read as unsigned bytes here (YN_U8), as the original does. */
     switch (YN_U8(scanStep)) {
     case 0:
         /* Step 0: clear the list and the card check (runs on into step 1). */
@@ -204,8 +215,8 @@ s32 read_settings_list(void) {
         gNetSettingsWork->unk27 = 0;
         gNetSettingsWork->scanSlot = YN_U8(slot);
         reset_card_screen(&gNetSettingsWork->cardCheck);
-        memset(gNetSettingsWork->unk1180, 0, 0x19D40);
-        memset(gNetSettingsWork->entries, 0, 0x258);
+        memset(gNetSettingsWork->unk1180, 0, 0x19D40);   /* the settings file's work: 105,792 bytes */
+        memset(gNetSettingsWork->entries, 0, 0x258);     /* the list's entries: 600 bytes */
     case 1:
         /* Step 1: see which slots hold a card; none: answer -2. */
         if (yn_mc_device_check_all(&gNetSettingsWork->cardCheck) >= 0) {
@@ -292,10 +303,18 @@ s32 read_settings_list(void) {
     return 0;
 }
 
-/* Draws the parts the current settings screen shows (W->drawnParts), once a frame: its frame pictures, the cursor bar
-   at the chosen row (rows 26, 28 or 56 dots apart, by the screen), the scroll arrows when the list is longer than the
-   screen, and on the screens where you type the "done" button only when what is needed is filled in. Every screen then
-   gets pictures 4 and 6. Name: worked out from what it does.
+/* Draws the picture parts the current settings screen shows (W->drawnParts, its number), once a frame from
+   draw_screen_pictures: its frame pictures, the cursor bar at the chosen row, the scroll arrows when the list is
+   longer than the screen, and on the screens where you type, the "done" button only when what is needed is filled
+   in. Every screen then gets pictures 4 and 6. Pictures are numbered parts of the screens' picture table; which
+   picture each number is has been checked only where a comment says so.
+   Screens tied to game words so far: 1 the list of saved settings; 3 the memory card slot page; 8 and 10 number
+   entry (addresses); 15 the first proxy page ("use a proxy?"); 16 the second proxy page (its server and port). The
+   others are not tied to a screen the player names yet. Their cursors read counters of the settings work that are
+   not named yet either (the unk members).
+   How far apart the cursor's rows are, in dots: 26 on screen 1; 40 on screen 2; 56 on screens 3, 5, 6, 7, 9, 10 and
+   15; 28 on screens 4, 8, 13 and 17; 24 on screen 16. Pictures 0xE and 0xF are the scroll arrows (screens 4, 13, 17).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void draw_settings_screen(void) {
@@ -313,15 +332,18 @@ void draw_settings_screen(void) {
         }
         break;
     case 2:
+        /* Screen 2: its frame (0x21) and the cursor, rows 40 dots apart. */
         yn_sprite_draw_sub(0x21, 0, 0);
         yn_sprite_draw_sub(8, 0, (s16)(W->listDetail * 0x28));
         break;
     case 3:
+        /* Screen 3, the memory card slot page: its frames and the cursor, rows 56 dots apart. */
         yn_sprite_draw_sub(0xA, 0, 0);
         yn_sprite_draw_sub(0xB, 0, 0);
         yn_sprite_draw_sub(9, 0, (s16)(W->unk11 * 0x38));
         break;
     case 4:
+        /* Screen 4: the frame, the scroll arrows past three rows, the cursor (28 dots a row) on the row under it. */
         yn_sprite_draw_sub(0xB, 0, 0);
         if (W->unk27 >= 4) {
             yn_sprite_draw_sub(0xE, 0, 0);
@@ -330,6 +352,8 @@ void draw_settings_screen(void) {
         yn_sprite_draw_sub(0x12, 0, (s16)((W->unk12 - W->unk1D) * 0x1C));
         break;
     case 17:
+        /* Screen 17: the frames, the scroll arrows, a mark on its chosen row when that row is on screen, and the cursor
+           (28 dots a row). */
         yn_sprite_draw_sub(0xB, 0, 0);
         yn_sprite_draw_sub(0xD, 0, 0);
         yn_sprite_draw_sub(0xE, 0, 0);
@@ -344,12 +368,15 @@ void draw_settings_screen(void) {
         yn_sprite_draw_sub(0x11, 0, (s16)((W->unk1A - W->unk1C) * 0x1C));
         break;
     case 5:
+        /* Screen 5: the frames, the chosen answer's mark and the cursor (56 dots a row). */
         yn_sprite_draw_sub(0xB, 0, 0);
         yn_sprite_draw_sub(0xD, 0, 0);
         yn_sprite_draw_sub(0x13, 0, (s16)(W->unk4B5 * 0x38));
         yn_sprite_draw_sub(0x14, 0, (s16)(W->cursor * 0x38));
         break;
     case 6:
+        /* Screen 6: the frames, the "done" button once both of its two texts are filled in, and the cursor (56 dots a
+           row). */
         yn_sprite_draw_sub(0xB, 0, 0);
         yn_sprite_draw_sub(0xC, 0, 0);
         if (W->unk4BC != 0 && W->unk6BC != 0) {
@@ -358,6 +385,7 @@ void draw_settings_screen(void) {
         yn_sprite_draw_sub(0x12, 0, (s16)(W->listTop * 0x38));
         break;
     case 7:
+        /* Screen 7: the frames, the chosen answer's mark and the cursor (56 dots a row). */
         yn_sprite_draw_sub(0xB, 0, 0);
         yn_sprite_draw_sub(0xC, 0, 0);
         yn_sprite_draw_sub(0xD, 0, 0);
@@ -365,7 +393,8 @@ void draw_settings_screen(void) {
         yn_sprite_draw_sub(0x16, 0, (s16)(W->proxyCursor * 0x38));
         break;
     case 8:
-        /* Screens 8 and 10: number entry (addresses): the cursor on the row, or on the digit being typed. */
+        /* Screen 8: number entry (three addresses): the "done" button once all three are set; the cursor on the row
+           (28 dots a row), or on the digit being typed (55 dots a digit). */
         yn_sprite_draw_sub(0xB, 0, 0);
         yn_sprite_draw_sub(0xC, 0, 0);
         if (Yn_IsAddressSet(&W->addrs[0]) != 0 && Yn_IsAddressSet(&W->addrs[4]) != 0 &&
@@ -379,6 +408,7 @@ void draw_settings_screen(void) {
         }
         break;
     case 9:
+        /* Screen 9: the frames, the chosen answer's mark and the cursor (56 dots a row). */
         yn_sprite_draw_sub(0xB, 0, 0);
         yn_sprite_draw_sub(0xC, 0, 0);
         yn_sprite_draw_sub(0xD, 0, 0);
@@ -386,6 +416,8 @@ void draw_settings_screen(void) {
         yn_sprite_draw_sub(0x19, 0, (s16)(W->unk17 * 0x38));
         break;
     case 10:
+        /* Screen 10: one address to type; the "done" button once it is filled in; the cursor on the row (56 dots a row)
+           or on the digit being typed (55 dots a digit). */
         yn_sprite_draw_sub(0xB, 0, 0);
         yn_sprite_draw_sub(0xC, 0, 0);
         if (Yn_IsAddressSet(&W->addrs[12]) != 0) {
@@ -398,6 +430,7 @@ void draw_settings_screen(void) {
         }
         break;
     case 11:
+        /* Screen 11: the frames, the "done" button once its text is filled in, and the cursor on its one row. */
         yn_sprite_draw_sub(0xB, 0, 0);
         yn_sprite_draw_sub(0xC, 0, 0);
         if (W->unkAD0 != 0) {
@@ -406,15 +439,18 @@ void draw_settings_screen(void) {
         yn_sprite_draw_sub(0x12, 0, (s16)(0x1C));
         break;
     case 14:
+        /* Screen 14: the frames, the "done" button and the cursor on its one row. */
         yn_sprite_draw_sub(0xB, 0, 0);
         yn_sprite_draw_sub(0xC, 0, 0);
         yn_sprite_draw_sub(0xD, 0, 0);
         yn_sprite_draw_sub(0x12, 0, (s16)(0x1C));
         break;
     case 12:
+        /* Screen 12: its frame only. */
         yn_sprite_draw_sub(0xA, 0, 0);
         break;
     case 13:
+        /* Screen 13: the frame, the scroll arrows past three entries, the cursor (28 dots a row). */
         yn_sprite_draw_sub(0xB, 0, 0);
         if (W->entryCount > 3) {
             yn_sprite_draw_sub(0xE, 0, 0);
@@ -423,6 +459,9 @@ void draw_settings_screen(void) {
         yn_sprite_draw_sub(0x12, 0, (s16)((W->unk19 - W->unk1E) * 0x1C));
         break;
     case 15:
+        /* Screen 15, the first proxy page: "use a proxy" or "do not": the chosen answer's mark and the cursor (56 dots
+           a
+           row). */
         yn_sprite_draw_sub(0xB, 0, 0);
         yn_sprite_draw_sub(0xD, 0, 0);
         yn_sprite_draw_sub(0x13, 0, (s16)((1 - W->proxyUse) * 0x38));

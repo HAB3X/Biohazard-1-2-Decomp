@@ -67,8 +67,12 @@
 #ifndef NOPROTO
 #else
 #endif
-/* Picks the cipher for a connection: the first choice in the preferred list that is also in the other list and that
-   this side has the right certificate or temporary key for. Out: the choice, or nothing.
+/* Picks the cipher (the way of scrambling data) for a connection. It walks the `have` list in its own order and takes
+   the first choice that is also in the preferred list (`pref`) and that this side has the right certificate or
+   temporary key for. Out: the choice, or nothing.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 #line 467 /* the line number is part of the binary */
@@ -85,7 +89,8 @@ STACK *have, *pref;
     CERT *cert;
     unsigned long alg, mask, emask;
 
-    /* Lets see which ciphers we can supported */
+    /* Find which key kinds this side's certificate allows (the original's note: "Lets see which ciphers we can
+       supported"). */
     if (s->cert != NULL) {
         cert = s->cert;
     } else {
@@ -98,6 +103,7 @@ STACK *have, *pref;
 
     sk_set_cmp_func(pref, ssl_cipher_ptr_id_cmp);
 
+    /* Walk the `have` list in order; skip choices our certificate cannot serve (export choices use the export mask). */
     for (i = 0; i < sk_num(have); i++) {
         c = (SSL_CIPHER *)sk_value(have, i);
         alg = c->algorithms & (SSL_MKEY_MASK | SSL_AUTH_MASK);
@@ -117,6 +123,7 @@ STACK *have, *pref;
             continue;
         }
 
+        /* Take the first one the preferred list also holds. */
         j = sk_find(pref, (char *)c);
         if (j >= 0) {
             ret = (SSL_CIPHER *)sk_value(pref, j);

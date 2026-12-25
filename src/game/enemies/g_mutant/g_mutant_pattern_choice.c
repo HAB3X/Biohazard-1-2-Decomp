@@ -30,10 +30,12 @@ void effect_family_noop(Thing *t, s32 a, s32 b, s32 c, s32 d);
 
 /* NOT USED BY FILE 2: its own is in game/enemies/g_mutant/g_mutant_set_motion_f2.c. */
 /* Start one of the G mutant's animations: each of its animation layers is first set to the animation set its variation
-   uses (D_006E0690), then the animation starts. File 2's copy also checks whether it is already playing.
+   uses (a table gives one animation set for each of its three variations, the versions of the G mutant), then the
+   animation starts. File 2's copy also checks whether it is already playing.
 
    When the game runs it: as most steps begin. In: t; motion; set, its variation (0 to 2); start, the first frame;
    blend, the frames to change over. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -47,9 +49,11 @@ void GMutant_SetMotion(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
 
 /* NOT USED BY FILE 2: its own is in game/enemies/g_mutant/g_mutant_hit_effect_f2.c. */
 /* Runs the effect of the hit the G mutant took (from the list of hit effects; 0x1D is its enemy type, 29), calls
-   effect_family_noop (which does nothing), and clears a counter the attacker keeps for the hit.
+   effect_family_noop (which does nothing), and sets back to 0 a frame counter the attacker keeps (what it counts is not
+   known yet).
 
    When the game runs it: when the G mutant is hit. In: t, the G mutant. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -59,14 +63,15 @@ void GMutant_RunHitEffect(Thing *t) {
     Player_ClearFrameCounterD2C(gGMutantAttacker);
 }
 
-/* The G mutant takes the next move of its pattern (D_006E0710: each row lists moves such as stand and walk). It gets a
-   random wait of 3 to 10 seconds (D_0070BF30) and the next point of its route towards its goal. Moves 5 and 6 should be
-   taken only by chance, a chance that grows with its health: a roll of 0 to 99 at or above it moves the pattern on and
-   rolls again. Because of the @bug in GMutant_StepPatternCursor the cursor goes back to 0 each time, so after the first
-   call the move is always the row's first one (2: walk along the route). If this machine does not run its room, it
-   stands instead.
+/* The G mutant takes the next move of its pattern (a table of four patterns; each row lists moves such as stand and
+   walk). It gets a random wait of 3 to 10 seconds (from a table of waits) and the next point of its route towards its
+   goal. Moves 5 and 6 should be taken only by chance, a chance GMutant_GetKeepChanceFromHealth gives from its health
+   left: a roll of 0 to 99 at or above it moves the pattern on and rolls again. Because of the @bug in
+   GMutant_StepPatternCursor the cursor goes back to 0 each time, so after the first call the move is always the row's
+   first one (2: walk along the route). If this machine does not run its room, it stands instead.
 
    When the game runs it: when a move ends (from GMutant_ChooseNext). In: t, the G mutant. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -98,10 +103,12 @@ checkStep:
     }
 }
 
-/* Tells whether the G mutant is in step 2 at piece 2 or 3, or in step 4 at piece 0 or 1. The name guesses that these
-   are the pieces of its death route; that is not checked.
+/* Tells whether the G mutant is in step 2 at piece 2 or 3, or in step 4 at piece 0 or 1, whatever its action. In the
+   hurt action these are the heavy hit's second animation and the start of being held back by hits. The name's "death
+   route" is a guess from a fan's label; what these pieces share is not checked.
 
    When the game runs it: when it is hit. In: t, the G mutant. Out: 1 when it is, 0 when not.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */

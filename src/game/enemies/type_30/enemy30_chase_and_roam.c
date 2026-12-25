@@ -3,7 +3,9 @@
    chasing its target in swinging turns, and standing still.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
+   gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
+   units.
 
    Games: Both games.
    Versions: Japanese. */
@@ -40,8 +42,9 @@ void Enemy30_ChaseTurn(Thing *t) {
         t->act[2]++; /* on to the next piece */
         switch_motion_with_action_blend(t, 4);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
-        /* Unless it was already chasing: start the weave afresh (it changes side every second) on the side in act[3].
-           */
+        /* Unless it was already chasing: start the weave afresh on the side in act[3] (kept in the lowest mark of
+           unkC37). The first change of side comes after one second (60 sixtieths); after that Enemy30_SwingTurn
+           changes side every 2 seconds. */
         if (t->prevAct[1] != 6) {
             t->turnStep = 0;
             t->timer2 = 60 / gFrameStep;
@@ -55,7 +58,8 @@ void Enemy30_ChaseTurn(Thing *t) {
             if (t->targetDist < 150.0f) {
                 choose_approach_or_contact_step(t);
             } else {
-                /* weave towards the target; 0x638E is the most it may turn */
+                /* weave towards the target; 0x638E (about 140 degrees) gives Enemy30_SwingTurn a turn of about 2
+                   degrees a frame */
                 Enemy30_SwingTurn(t, t->targetAngle, 0x638E);
             }
         }
@@ -82,8 +86,9 @@ void Enemy30_StandAndWait(Thing *t) {
         switch_motion_with_action_blend(t, 0);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         if (t->prevAct[0] == 4 && t->prevAct[1] == 1) {
-            /* The offset (gEnemy30ChaseOffset) turned to its heading; angles run 0 to 65535 for a full turn and kTwoPi
-               turns that into radians. Last frame's position moves too, so it does not look like a step. */
+            /* The offset (gEnemy30ChaseOffset: 17 game units to its side) turned to its heading; angles run 0 to
+               65535 for a full turn, and kTwoPi turns that into the turn tool's units (two pi, about 6.28, to a full
+               turn). Last frame's position moves too, so it does not look like a step. */
             offset = gEnemy30ChaseOffset;
             flvecRotY((f32 *)&offset, kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f);
             Vec3_Add(t->pos, t->pos, (f32 *)&offset);
@@ -103,7 +108,7 @@ void Enemy30_StandAndWait(Thing *t) {
    does something else at random. If it finds a target first, it chooses what to do about it.
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
-   Name: from a community label, not checked against the game.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */
@@ -113,19 +118,22 @@ void Enemy30_Roam(Thing *t) {
         t->act[2]++; /* on to the next piece */
         switch_motion_with_action_blend(t, 3);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
-        /* Unless it was already roaming: start the weave afresh on a random side. */
+        /* Unless it was already roaming: start the weave afresh on a random side (the lowest mark of unkC37). */
         if (t->prevAct[1] != 3) {
             t->turnStep = 0;
             t->timer2 = 60 / gFrameStep;
             t->unkC37 = random_number(1) & 1;
         }
-        t->act[3] = (random_number(1) & 0x1F) - 0xF; /* the direction it roams: a random -15 to 16, off its heading */
+        /* the direction it roams: a random -15 to 16 angle units off its heading; with 0x10000 to a full turn that
+           is almost straight ahead */
+        t->act[3] = (random_number(1) & 0x1F) - 0xF;
         break;
     case 1:
         if (--t->timer1 < 0) {
             Enemy30_PickRandomStep(t);
         } else {
-            Enemy30_SwingTurn(t, t->act[3], 0x2AAB); /* weave; 0x2AAB is the most it may turn */
+            /* weave; 0x2AAB (60 degrees) gives Enemy30_SwingTurn a turn of about 1 degree a frame */
+            Enemy30_SwingTurn(t, t->act[3], 0x2AAB);
             if (Enemy_PickTarget(t, 0xFA)) {
                 choose_approach_or_contact_step(t);
             }

@@ -3,7 +3,18 @@
 /* netdnas: the TLS 1.0 pseudo-random function: P_MD5 over the first half of the secret XOR P_SHA1 over the second
    (the halves share a byte when the length is odd). Adapted from OpenSSL_0_9_2b, ssl/t1_enc.c (tls1_PRF). See
    THIRD_PARTY.md.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - secure web program (nethttp): the program on the disc (PROG/NETHTTP.BIN) that fetches the online login pages over a
+     secure connection.
+   - symbol, likely: line: a symbol is a name the game's name lists give a function; a "likely:" line is our best guess
+     of the library's name for a function still named by its address.
+   - fingerprint (digest: MD5, SHA-1): a short sum worked out from data; any change to the data changes the sum.
+   - bit: one binary digit, 0 or 1; 8 bits make a byte.
+   - exclusive-or: joins two numbers bit by bit: each result bit is 1 where the two bits differ.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -67,10 +78,14 @@
 extern s32 func_00709E28(const EVP_MD *digest, const u8 *secret, s32 secretLength, const u8 *seed, s32 seedLength,
                          u8 *out, s32 outputLength); /* tls1_P_hash */
 
-/* The key-stretching sum of the TLS 1.0 protocol: splits the secret in two halves, stretches one with MD5 and one
-   with SHA-1 over the same seed, and mixes the two results. All the keys of a connection come from it. Out: 1, or 0
-   on failure.
-   likely: tls1_PRF (high; same instructions as nethttp's tls1_PRF; name held: already a symbol of the game)
+/* The key-stretching sum of TLS 1.0 (one version of the secure-connection rules): it turns a short
+   shared secret into as many key bytes as asked for. It splits the secret into two halves (sharing the middle byte when
+   the length is odd), stretches the first with MD5 and the second with SHA-1 over the same mixing text (`seed`), and
+   joins the two results byte by byte with an exclusive-or (each bit is 1 where the two differ). All the keys of a
+   connection come from it. Out: 1, or 0 on failure.
+   Likely library name: tls1_PRF. The secure web program has the same code under that name; this copy keeps its address
+   as its name, because that name is already taken.
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDA3D8.c func_00BDA3D8

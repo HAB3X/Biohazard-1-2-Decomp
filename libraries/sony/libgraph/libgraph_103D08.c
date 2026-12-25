@@ -7,7 +7,10 @@
    Games: Both games. Versions: Japanese. */
 
 
-/* Fills a block of memory with zeros, one byte at a time. In: the block, and how many bytes.
+/* Fills a block of memory with zeros, one byte at a time. sceDmaReset uses it to blank a settings record. In:
+   `arg0`, the block; `arg1`, how many bytes. Inside, `var_a0` walks along the block and `var_v0` counts the bytes
+   left.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_103D08.c memclr
@@ -31,7 +34,9 @@ void memclr(signed char *arg0, int arg1)  {
 extern const unsigned int dch[10];
 
 /* Gives the hardware address of one of the console's ten fast memory copiers (DMA channels). In: the channel's number,
-   0 to 9. Out: its address, or 0 for a number out of range.
+   0 to 9. Out: its address, or 0 for a number out of range. The game's start-up (init_iop_and_graphics_hardware) and
+   CRI's movie player (MWDMA_WaitEnd and others) use it.
+   Name: Sony's, from Syphon Filter's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_103D08.c sceDmaGetChan

@@ -15,6 +15,7 @@
    In: m, the message; src, the bytes; n, how many. If they do not fit in the message's memory, it reports error 4,
    which ends the online game, and adds nothing.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Every message the online game builds goes through it, each time a value is added.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022C760

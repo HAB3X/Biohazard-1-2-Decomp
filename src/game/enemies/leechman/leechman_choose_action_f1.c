@@ -40,11 +40,14 @@ s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed); /* > 0: the motion has ended 
    In: t, the Leech Man; motion, the motion's number; start, the frame to start it at.
    Out: nothing. If that motion is playing already, it is moved on by one frame instead.
 
-   How the change looks: the old animation fades into the new one over 40 frames, except that these start at once:
-   motion 5 (coming out of hiding), 0x21 and 0x22 (the turns while lying down), motions 15 to 22 (the two grabs), and
-   motion 6 when it follows motion 5. Coming out of a walk or run (2 or 3) into standing (0) or motion 14, two settings
-   go on the main animation first (bits 2 and 0x80; what they change is not known yet).
+   How the change looks: the old animation fades into the new one over 40 animation frames (about 1.3 seconds at 30 a
+   second), except that these start at once: motion 5 (coming out of hiding), 0x21 and 0x22 (the turns while lying
+   down), motions 15 to 22 (the two grabs), and motion 6 when it follows motion 5. Coming out of a walk or run (2 or 3)
+   into standing (0) or motion 14, two settings go on the main animation first (bits 2 and 0x80; what they change is not
+   known yet).
 
+   When the game runs it: from the Leech Man's steps, whenever it changes what it does.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_PlayMotion(Thing *t, s32 motion, f32 start) {
@@ -81,6 +84,7 @@ void Leechman_PlayMotion(Thing *t, s32 motion, f32 start) {
                                                             2 (turn); else step 3 (wander)
       it was doing something else                           step 0, and its minimum stay of a minute starts again
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_ChooseIdleStep(Thing *t) {
@@ -156,6 +160,7 @@ void Leechman_ChooseIdleStep(Thing *t) {
    piece 10; and a chase or wait towards a target more than a quarter turn to the side becomes a turn on the spot (step
    6).
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_ChooseAction(Thing *t) {
@@ -266,6 +271,7 @@ s32 Enemy_BothOnUnmarkedFloor(Thing *t);
    but the Leech Man whose group is 2. The group is a number its enemy set gives it; which rooms of The Hive 0x1B and
    0x20 are is not known yet.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s32 Leechman_IsRoomClosed(u8 flag, u16 room) {
@@ -286,12 +292,14 @@ s32 Leechman_IsRoomClosed(u8 flag, u16 room) {
 /* Can the Leech Man attack its target from where it stands?
 
    In: t, the Leech Man.
-   Out: 1 when it has a target, the target's floor is not marked (Enemy_BothOnUnmarkedFloor), and the target is
-   within 100 units, in the half circle in front of it (0x8000 is half a turn), seen from bone 0x15. Otherwise 0.
+   Out: 1 when it has a target, both stand on ordinary floor (Enemy_BothOnUnmarkedFloor: no special floor marks under
+   either), and the target is within 100 units, in the half circle in front of it (0x8000 is half a turn), seen from
+   bone 0x15. Otherwise 0.
 
-   The three tests stay three separate "return" lines; the game plays the same either way. match: joined into one
-   test, the compiler lays the jumps out differently from the original.
+   Code note: the three tests stay three separate "return" lines so it rebuilds exactly; the game plays the same.
 
+   When the game runs it: from Leechman_ChooseAction, when it decides whether to attack.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s32 Leechman_CanAttackNearTarget(Thing *t) {

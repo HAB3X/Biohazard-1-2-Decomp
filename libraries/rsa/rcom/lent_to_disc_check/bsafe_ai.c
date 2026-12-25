@@ -1,14 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > bsafe_ai.c */
-/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai.c).
+/* NETDNAS.BIN and NETHTTP.BIN: the descriptor of a chained scrambler, from RSA's scrambling library (BSAFE). A
+   descriptor is a fixed table that names one kind of scrambling job and holds the routines that store its settings and
+   build it; a caller picks a scrambler by giving an algorithm record (the record of one job) a descriptor and its
+   settings. A chained scrambler is a block scrambler (DES, AES and so on: it scrambles fixed-size blocks) with a
+   chaining rule (ECB none, CBC, OFB, CFB and their variants: how each block is mixed with the one before) and a filling
+   rule ("nopad" none, "pad" standard filling, "stream" none needed). The caller names each by text; the three tables
+   below list the names the library knows.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai.c
-/*
- * AIT_FeedbackCipher: the algorithm info type of a block cipher in a feedback mode, with the tables
- * that name the ciphers, the feedback modes and the paddings.
- */
 #include "rcom/bsafe_aitype.h"
 #include "rcom/ah.h"
 #include "rcom/bsafe.h"
@@ -16,10 +18,8 @@
 typedef struct BsafeInfoCacheFwd BsafeInfoCacheFwd;
 
 
-/* The parameters name the cipher, the feedback mode and the padding, each with its own parameters.
- * The AddInfo looks the names up in the attribute tables below; the cipher and the feedback mode add
- * their parameters through the AddInfo of their AIT, and the 40-byte entry goes into the cache under
- * key. Padding type 2 (stream) needs feedback type 6 or 7 (cfb, cfb_pipelined), otherwise BE_ALGORITHM_INFO. */
+/* The 40 bytes of stored settings of a chained scrambler: the three names (copied), the block scrambler's and the
+   chaining rule's own stored settings, their descriptors, and the filling and chaining kinds. */
 
 typedef struct FeedbackCipherInfo {
     B_BLK_CIPHER_W_FEEDBACK_PARAMS params;  /* 0, copied names; the cached cipher and feedback infos
@@ -62,8 +62,10 @@ static int AIFeedbackCipherNewHandler();
 extern B_AlgorithmInfoTypeVTable bsafe_ai_V_TABLE;
 extern B_AlgorithmInfoType AIT_FeedbackCipher;
 
-/* Hands back the descriptor for "a block scrambler with a chaining rule". (An algorithm is chosen in this library by
-   passing one of these descriptors, with its settings, to an algorithm record.) Out: 0.
+/* Gives the descriptor for a chained scrambler (a block scrambler with a chaining rule and a filling rule). Out: 0.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int AI_FeedbackCipher(void **info)
@@ -72,9 +74,15 @@ int AI_FeedbackCipher(void **info)
     return 0;
 }
 
-/* Takes the settings for a block scrambler with a chaining rule: the scrambler's name, the chaining rule's name and
-   the filling rule's name, each with its own settings. The names are looked up in tables and the settings stored in
-   the algorithm record. Out: 0, or an error for an unknown name or bad settings.
+/* Stores a chained scrambler's settings in an algorithm record. The caller names the block scrambler, the chaining rule
+   and the filling rule by text, each with its own settings. Each name is looked up in its table; the stream filling
+   rule (2) is refused unless the chaining rule is one of the two stream kinds (CFB, 6 or 7). The block scrambler's and
+   the chaining rule's own settings are stored through their descriptors, the names are copied, and the 40-byte record
+   of it all is filed under this descriptor. Out: 0; the bad-settings error; an error for a name not in its table; or
+   the out-of-memory error.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 static int AITFeedbackCipherAddInfo(void *key, BsafeAlgorithmObj *algorithm,
@@ -86,6 +94,7 @@ static int AITFeedbackCipherAddInfo(void *key, BsafeAlgorithmObj *algorithm,
     FeedbackCipherInfo *info;
     int status;
 
+    /* Look up the three names in their tables. */
     if ((status = GetInternalAttributes(&encryption, bsafe_ai_FEEDBACK_ENCRYPTION_TABLE,
                                         params->encryptionMethodName)) != 0)
         return status;
@@ -95,9 +104,11 @@ static int AITFeedbackCipherAddInfo(void *key, BsafeAlgorithmObj *algorithm,
     if ((status = GetInternalAttributes(&padding, bsafe_ai_FEEDBACK_PADDING_TABLE,
                                         params->paddingMethodName)) != 0)
         return status;
+    /* Stream filling only goes with a stream chaining rule (CFB, kinds 6 and 7). */
     if (padding->type == 2 && feedback->type != 6 && feedback->type != 7)
         return BE_ALGORITHM_INFO;
 
+    /* The 40-byte record, and a copy of the block scrambler's name; then its own settings are stored. */
     if ((status = B_MemoryPoolAlloc(&algorithm->cache.pool, (void **)&info, 40)) != 0)
         return status;
     info->paddingType = padding->type;
@@ -114,6 +125,7 @@ static int AITFeedbackCipherAddInfo(void *key, BsafeAlgorithmObj *algorithm,
                                       encryption->ait)) != 0)
         return status;
 
+    /* The same for the chaining rule. */
     if ((status = B_MemoryPoolAllocAndCopy
          (&algorithm->cache.pool, (void **)&info->params.feedbackMethodName, params->feedbackMethodName,
           T_strlen(params->feedbackMethodName) + 1)) != 0)
@@ -127,6 +139,7 @@ static int AITFeedbackCipherAddInfo(void *key, BsafeAlgorithmObj *algorithm,
                                       feedback->ait)) != 0)
         return status;
 
+    /* A copy of the filling rule's name; then the record is marked and filed under this descriptor. */
     if ((status = B_MemoryPoolAllocAndCopy
          (&algorithm->cache.pool, (void **)&info->params.paddingMethodName, params->paddingMethodName,
           T_strlen(params->paddingMethodName) + 1)) != 0)
@@ -136,7 +149,11 @@ static int AITFeedbackCipherAddInfo(void *key, BsafeAlgorithmObj *algorithm,
     return B_InfoCacheAddInfo(&algorithm->cache, key, info);
 }
 
-/* Builds the chained scrambler from the settings stored by AITFeedbackCipherAddInfo.
+/* Builds the chained scrambler record from the settings AITFeedbackCipherAddInfo stored, when a job starts. Out: the
+   new record; or 0 when no settings were stored or memory runs out.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 static int AIFeedbackCipherNewHandler(void *key, BsafeAlgorithmObj *algorithm)

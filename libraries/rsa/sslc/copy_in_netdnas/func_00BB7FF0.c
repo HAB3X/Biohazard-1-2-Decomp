@@ -4,7 +4,18 @@
    (data, short name, long name, number). Returns its number, or 0. RCOM 1.1.0, the crypto library under the overlay's
    SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7FF0.c.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - symbol, likely: line: a symbol is a name the game's name lists give a function; a "likely:" line is our best guess
+     of the library's name for a function still named by its address.
+   - packed item (ASN.1, DER): the standard layout certificates and keys are stored in: each item is a kind number, a
+     length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
+   - look-up table (hash table): a table that finds an entry fast through a number worked out from the entry (its
+     look-up number).
+   - @bug: a mistake in the original code, kept because the game has it.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
@@ -27,10 +38,15 @@ extern LHASH *D_00757B70;                          /* the added-object table */
 extern int func_006E7EA0();                        /* likely init_added */
 extern ASN1_OBJECT *func_006E89B8(ASN1_OBJECT *o); /* likely OBJ_dup */
 
-/* @bug: when func_006E89B8 fails, the error path frees the four entries of ao before any has been set. */
-/* Adds a new method name to the library's table of names, so it can be found by number, by short name, by long name
-   and by its packed form. Out: the name's number, or 0 on failure.
-   likely: OBJ_add_object (high; SSLeay's obj_dat.c function, including that error path)
+/* @bug: when copying the name record fails (func_006E89B8, the copy function), the error path frees the four table
+   entries before any of them has been set, so it may free whatever happens to be in that memory. */
+/* Adds a new name (an identifier such as "sha1", with its number and packed form) to the library's table of added
+   names, so it can be found four ways: by number, by short name, by long name and by its packed form. It copies the
+   name record, makes one table entry for each way that has a value, and replaces any older entry. The copy's marks
+   (0x01, 0x04, 0x08: parts the library made and must free later) are cleared, so the table keeps them for good.
+   Out: the name's number, or 0 on failure.
+   Likely library name: OBJ_add_object (SSLeay's obj_dat.c function, the same error path included).
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB7FF0.c func_00BB7FF0

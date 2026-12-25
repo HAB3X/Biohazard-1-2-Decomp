@@ -43,7 +43,8 @@ int sceUsbKbEnd(void)  {
 	int err = 0;
 	int intr, ret;
 
-	/* Step 1. With interruptions off, stop the key-repeat timer, which runs each time the TV finishes a picture. */
+	/* Step 1. With interruptions off (the hardware signals that break into the program's work are held back for a
+	   moment), stop the key-repeat timer, which runs each time the TV finishes a picture (60 times a second). */
 	intr = DIntr();
 	ret = RemoveIntcHandler(USBKB_INTC_VBLANK_END, USBKB.intc);
 	if (ret == 0)

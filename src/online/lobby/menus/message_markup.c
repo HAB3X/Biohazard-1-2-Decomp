@@ -24,6 +24,7 @@ void apply_markup_tag(NetHtmlRun *);
 void copy_markup_tag(void);
 
 /* Answers 1 when c is the first byte of a two-byte Japanese (Shift JIS) character (0x80 to 0x9F, 0xE0 to 0xFF), else 0.
+   The tag readers below ask it for each letter, so a Japanese character is never read as part of a tag.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -31,12 +32,13 @@ static inline int is_kanji_lead(u8 c) {
     return (c >= 0x80 && c < 0xA0) || (c >= 0xE0 && c < 0x100);
 }
 
-/* Reads the tags that follow one another at the text cursor (D_0064AF7C) and notes what each asks for in run, stopping
-   after a tag that ends a line (BR, LF) or the text (END). Text that does not start with a tag is left alone. Runs when
-   the lobby splits a text into pieces to draw and when it draws a pop-up menu's help.
+/* Reads the tags (markers in angle brackets such as <BR> or <COLOR=3> that set how a text is drawn) that follow one
+   another at the place being read in the text, and notes what each asks for in run, stopping after a tag that ends a
+   line (BR, LF) or the text (END). Text that does not start with a tag is left alone. Runs when the lobby splits a
+   text into pieces to draw (split_text_into_segments), for messages and a pop-up menu's help.
    Name: worked out from what it does.
 
-   match: the return in the taken arm leaves the branch delay slots empty
+   Code note: the early return is kept where the original has it.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -57,9 +59,10 @@ void read_markup_tags(NetHtmlRun *run) {
     }
 }
 
-/* Copies the tag's text up to its closing bracket (>) into D_0064A9E0 and moves the text cursor past the bracket. A tag
-   with no closing bracket within 25 (0x19) letters, or with a Japanese character in it, is read as END and notes error
-   2 (D_0064AF81). read_markup_tags runs it for each tag.
+/* Copies the tag's text up to its closing bracket (>) into the tag store (a 30-byte text) and moves the place being
+   read past the bracket. A tag with no closing bracket within 25 (0x19) letters, or with a Japanese character in it,
+   is read as the text "END" and notes error 2 in the tag reader's error mark. read_markup_tags runs it for each
+   tag.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -103,11 +106,13 @@ void copy_markup_tag(void) {
         (to) = (c) - 'A' + 10;                  \
     }
 
-/* Works out which tag the text in D_0064A9E0 is (the first name of the list at the top of this file found in it) and
-   notes it in run: its bit in run->flags and its size, colour or line count. A digit out of range gives size 5, colour
-   7, or at most 9 lines. Notes the tag's number in D_0064AF82. read_markup_tags runs it for each tag.
+/* Works out which tag the tag store holds (the first name of the tag list found in it) and notes it in run: which tag
+   it was, and its letter size, colour or line count. A digit out of range gives size 5, colour 7, or at most 9 lines.
+   It also notes the tag's number in the tag reader's last-tag mark, and sets its line mark to 1 after BODY or to 2
+   after BR or LF (a line ended). read_markup_tags runs it for each tag.
 
-   The bits: 1 BODY, 2 SIZE, 4 COLOR or C, 8 BR, 0x10 CENTER, 0x20 LEFT, 0x40 RIGHT, 0x80 END, 0x100 LF.
+   run->flags notes the tags seen, one number per tag, added together: 1 BODY, 2 SIZE, 4 COLOR or C, 8 BR (line break),
+   0x10 CENTER, 0x20 LEFT, 0x40 RIGHT, 0x80 END, 0x100 LF (line feed).
    Name: worked out from what it does (Monster Hunter 1's decomp calls its copy Analysis_TagCode).
 
    Games: Both games.

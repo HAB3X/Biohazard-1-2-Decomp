@@ -17,9 +17,11 @@
 
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_f2.c. */
-/* Starts surface effect kind on the floor under pos, but only when that floor is of collision kind 0x81 (which
-   floors those are is not known yet). scale, when given, becomes the effect's size (its velocity words, used as a
-   size with flag 4). An enemy's animation event (Enemy_SpawnFloorEffectAtFrame) calls it.
+/* Starts a surface effect (an effect drawn on a floor or water, picked by its number, kind) on the floor under pos,
+   but only when that floor is of collision kind 0x81 (which floors those are is not known yet). scale, when given,
+   becomes the effect's size: it is written into the effect's three speed numbers, and the effect's switch 4 is set,
+   which tells the effect to read them as a size instead. An enemy's animation event (Enemy_SpawnFloorEffectAtFrame)
+   calls it.
    @bug: the spawn gives NULL when the effect pool is full, and the size write does not test for it.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -41,7 +43,8 @@ void Effect_SpawnSurfaceEffectOnFloor(u8 *pos, f32 *scale, s32 kind) {
     }
 }
 
-/* Notes the height a player (number 0 to 3) is at, in D_0070E4C0, as they start to fall; the water splash later
+/* Notes the height a player (number 0 to 3) is at, in a table of four heights, one for each player (D_0070E4C0), as
+   they start to fall; the water splash later
    sizes itself from it. The fall steps call it (Actor_StepFall, Player_DropIntoWater).
    Name: worked out from what it does.
    Games: Both games.
@@ -55,11 +58,13 @@ void Effect_RecordHeight(Actor *t) {
 #pragma push
 #pragma optimization_level 3
 /* Makes the splash you see and hear when a character falls into water or moves in it. which 1: a splash sound and
-   two splashes at the water's height, sized 1 to 2 times by how far they fell (each 100 game units of fall adds one
-   size); which 0x12: two ripples 110 game units ahead while the character stands in water. The fall steps and the
-   animation events (MotEvent_Effect) call it.
+   two splashes (surface effects 1 and 4) at the water's height, sized 1 to 2 times by how far they fell (each 100 game
+   units of fall adds one size); which 0x12: two ripples (surface effects 3 and 1) 110 game units ahead while the
+   character stands in water. Each splash gets switch 4, which makes it read its three speed numbers as its size. The
+   fall steps and the animation events (MotEvent_Effect) call it.
+   Code note: built with the compiler's optimisation turned down to level 3, as the original was, so it rebuilds
+   exactly (match: the #pragma lines around it).
    Name: worked out from what it does.
-   match: built at -O3, the compiler setting the original used here.
    Games: Both games.
    Versions: Japanese. */
 void Eff_SpawnWaterSplash(DrawObjFull *o, s32 which) {
@@ -110,8 +115,9 @@ void Eff_SpawnWaterSplash(DrawObjFull *o, s32 which) {
 }
 #pragma pop
 
-/* Works out where an effect starts on a character: at the character, or at joint node of its model (0xFF: none),
-   plus an offset x, z turned the way the character faces, and 3 game units higher than out's height.
+/* Works out where an effect starts on a character: at the character, or at one joint (a moving point of the model's
+   skeleton, number node; 0xFF: none, use the character's own place), plus an offset x, z turned the way the character
+   faces. The caller sets out's height first; this adds 3 game units to it.
    Eff_SpawnWaterSplash uses it.
    Name: worked out from what it does.
    Games: Both games.

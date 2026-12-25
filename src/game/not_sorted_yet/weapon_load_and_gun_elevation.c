@@ -41,9 +41,12 @@ extern Thing gEnemyPool[50];
 s16 Item_GetWeaponKind(s32 slot);
 ItemInfo *ItemSlot_GetInfo(s32 i);
 
-/* Whether o can load the weapon in slot now (not full, and ammunition of its kinds at hand,
-   Char_FindItemPlaceForUse). Answers 1 when it can, else 0. Char_CheckReload, Item_SelectUseAction and (File 1)
-   Char_DrawItemForUse ask it.
+/* Answers 1 when a character can reload the weapon in its item place slot now, else 0. No when it is dying (status 8),
+   when slot is 0, or when the weapon is full already. Otherwise it goes by the weapon's class (its flags 0x20, 0x40,
+   0x80 or 0x100 in gWeapons; which weapons are in each class is not sorted out yet): classes 0x20 and 0x40 can be
+   topped up from loose rounds (Char_FindItemPlaceForUse, use 0xC) or else loaded, classes 0x80 and 0x100 only loaded
+   (use 1); yes when the character carries something that fits. Any other class: no. Char_CheckReload,
+   Item_SelectUseAction and (File 1) Char_DrawItemForUse ask it, so the reload choice only shows when it can work.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -81,11 +84,14 @@ s32 Char_CanLoadWeapon(DrawObjFull *o, s32 slot) {
 }
 
 #ifndef VERSION_F2
-/* Our player's gun elevation (0xBC8) from the stick's up and down (ctrl bits 1, 2): eased toward +-0x1FFF when
-   smooth, else set to +-0x2000; a computer partner (offline) aims at its target's thing (0xCDC, an enemy set slot)
-   instead, within +-0x2000. File 2's own version, which also aims with button 0x800, is in player/player_38_f2.c.
-   Angles are 0x10000 a full turn, so 0x2000 is an eighth of a turn (45 degrees). Char_ItemStepReady and
-   Char_EndItemUse call it every frame while a gun is raised.
+/* File 1: tilts our player's gun up or down while it is raised, so the player can aim at things above or below. The
+   stick's up and down (the forward and back controls) tilt it: with smooth set, it eases toward 0x1FFF up or down (just
+   under an eighth of a turn, 45 degrees; 0x10000 is a full turn) by 0x492 a frame (about 6 degrees), and back to level
+   by 0xAAA a frame (15 degrees); without smooth it jumps straight to 0x2000 or level. A computer partner (offline)
+   instead aims at the enemy it is after (the enemy's place in the room's enemy list, byte 0xCDC), within 0x2000 up or
+   down, and keeps its gun level when it has a special reason to (single_actor_special_reason_or_slot_flag). NPCs and
+   other players' characters are left alone. File 2's own version, which also aims with the use-item control, is in
+   player/player_38_f2.c. Char_ItemStepReady and Char_EndItemUse call it every frame while a gun is raised.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */

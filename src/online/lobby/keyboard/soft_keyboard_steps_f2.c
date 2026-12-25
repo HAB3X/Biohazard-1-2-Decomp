@@ -19,9 +19,12 @@
 #include "online_lobby_keyboard_f2_decls.h"
 
 /* Answers 1 for a key the keyboard will not type, else 0: on the first two boards (lpSKey->board 0 and 1, the kana
-   boards) the keys drawn with eleven glyphs (0x98, 0x99, 0xA8, 0xB5 to 0xB9, 0xE0, 0xE1, 0xF3; which characters they
-   show is not worked out yet), and on every board the full-width space (Shift-JIS 0x81 0x40, D_005F16A0). s is the
-   key's record: its glyph, then its character from byte 2. Runs for each key typed (SoftKeyboard_IsKeyRefused).
+   boards) the keys drawn with eleven of the font's letter pictures (glyphs 0x98, 0x99, 0xA8, 0xB5 to 0xB9, 0xE0,
+   0xE1, 0xF3; which characters they show is not worked out yet), and on every board the full-width space (the wide
+   blank Japanese text uses, the two bytes 0x81 0x40, kept in D_005F16A0). s is the key's record: its glyph, then its
+   character from byte 2. In a name, SoftKeyboard_IsKeyRefused asks it for each key every time the keyboard is drawn
+   (to grey refused keys out), and sk_moji_input asks it for each key typed (f_sk.c calls it by Capcom's name,
+   yn_mask_char_check).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -57,7 +60,8 @@ s32 softkbd_char_refused(u8 *s) {
 }
 
 /* softkbd_stub_check_zero: softkbd stands for soft keyboard.
-   Always answers 0: the item-name check refuses nothing here. SoftKeyboard_IsKeyRefused asks it.
+   Always answers 0: the check for input mode 15 refuses nothing here (what mode 15 is for is not yet worked out).
+   SoftKeyboard_IsKeyRefused asks it for each key when that mode's keyboard is drawn.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -77,6 +81,7 @@ s32 softkbd_stub_minus_one(void) {
 /* The space key (the pad's or the USB keyboard's): with nothing typed waiting for conversion it types a space (only
    when which is 0; a click plays while the on-screen keyboard shows); with letters waiting it starts converting them to
    kanji; while converting it picks the next choice of kanji, or the one before with Shift held.
+   Runs when the player presses Space on the USB keyboard or the pad's space key (hk_kbd_input, SoftKeyboard_move).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -106,6 +111,7 @@ void softkbd_key_space(s32 which) {
 }
 
 /* Sets *p to 0 when it is not 0 already (a helper for softkbd_key_home).
+   Called by the Home key (softkbd_key_home).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -118,6 +124,7 @@ static inline void clear_if_set(u16 *p) {
 /* softkbd_key_home: softkbd stands for soft keyboard.
    The Home key: puts the cursor at the start of the letters waiting for conversion, or, with none waiting, at the start
    of the text. While converting, neither moves. The cursor's blink starts again and a click plays.
+   Runs when the player presses Home on the USB keyboard (hk_kbd_input).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -142,15 +149,17 @@ void softkbd_switch_width(void) {
 }
 
 /* softkbd_try_open: softkbd stands for soft keyboard.
-   Opens the chat line for typing when the player starts to type (a typing key or the controller's button 0x200,
-   is_typing_key_pressed) and neither the chat line nor the chat window already has the keys. Answers 1 when it opened,
+   Opens the chat line for typing when the player starts to type (a typing key, or the controller's button 0x200,
+   not yet tied to a named button; is_typing_key_pressed) and neither the chat line nor the chat window already has
+   the keys. Answers 1 when it opened,
    else 0. Runs every frame on the lobby screens that have a chat line (PlazaMenu_StepChoose and others).
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: File 2 only.
    Versions: Japanese. */
 s32 softkbd_try_open(void) {
     if (D_0062DE03[0] == 0 && gChatFocus[0] == 0 && is_typing_key_pressed() != 0) {
-        /* Open the chat line (D_0062DE03) with nothing in it yet (D_0062DE04). */
+        /* Open the chat line: its "open" byte (D_0062DE03) set and its step (D_0062DE04) at 0, so run_chat_line sets
+           it up next frame. */
         D_0062DE04[0] = 0;
         D_0062DE03[0] = 1;
         return 1;
@@ -176,7 +185,8 @@ s32 Softkey_free_1(void) {
     return 0;
 }
 
-/* Reads which USB keyboard keys are down into D_0062DCE8. Runs every frame in the lobby (Lobby_RunFrame).
+/* Reads which USB keyboard keys are down into the lobby's copy of the keyboard's state (D_0062DCE8, six bytes: the key,
+   the new key, the modifier keys and their changes; hk_get_key_state). Runs every frame in the lobby (Lobby_RunFrame).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

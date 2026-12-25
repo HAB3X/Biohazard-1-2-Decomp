@@ -15,12 +15,14 @@
 #include "game_enemies_giant_bee_decls.h"
 #include "enums/act_giant_bee.h"
 
-/* Action 3, step 7: the bee is hit on a wall. It lets go (motion 0x11), falls (motion 0x10 from frame 18), lands on
-   the floor (motion 0x13), then goes to action 4: step 1 (get up) when alive; when dead, step 2 (respawn) when
-   its enemy set's respawn byte is 1, else step 0 (fade away). A splash plays if it falls into water.
+/* Action 3, step 7: the bee is hit on a wall. It lets go (motion 0x11), falls (its fall motion, 0x10, from animation
+   frame 18), lands on the floor (motion 0x13), then goes to action 4: step 1 (get up) when alive; when dead, step 2
+   (respawn) when its enemy set's respawn setting is 1 (it comes back), else step 0 (fade away). A splash plays if it
+   falls into water.
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void GiantBee_FallFromWallStep(Thing *t) {
@@ -76,12 +78,13 @@ void GiantBee_FallFromWallStep(Thing *t) {
     }
 }
 
-/* Action 3, step 8: the bee is hit on the ceiling. It lets go (motion 4), its heading bounces off the ceiling, it
-   falls (motion 0x10 from frame 18) to the floor and lands (motion 0x13), then goes to action 4 as after step 7. A
-   splash plays if it falls into water.
+/* Action 3, step 8: the bee is hit on the ceiling. It lets go (motion 4), turns its heading away from the ceiling
+   (Char_BounceHeadingOffWall, as a ball bounces off a wall), it falls (its fall motion, 0x10, from animation frame 18)
+   to the floor and lands (motion 0x13), then goes to action 4 as after step 7. A splash plays if it falls into water.
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void GiantBee_FallFromCeilingStep(Thing *t) {
@@ -131,10 +134,11 @@ void GiantBee_FallFromCeilingStep(Thing *t) {
 
 /* Action 5, step 3: the bee stays hidden until its enemy set is released, then appears at once. With a wall near, it
    clings to the nearest one and stands still (action 1, step 10) for the set's start delay; with none, it idles on
-   the floor (action 1, step 0). The other players are told (message 0x32).
+   the floor (action 1, step 0). The other players' machines are told it has appeared (message 0x32).
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void GiantBee_AppearOnWallNowStep(Thing *t) {
@@ -150,7 +154,7 @@ void GiantBee_AppearOnWallNowStep(Thing *t) {
         t->visible = 0; /* not drawn */
         t->posture = 1; /* on a wall */
         if (gEnemySets[t->set].released != 0) {
-            /* Shown; the set's delay in frames (60 a second). */
+            /* Shown; the set's delay, in seconds, turned into frames (30 a second in play). */
             t->visible = 1; /* drawn */
             delay = gEnemySets[t->set].startDelay;
             t->timer1 = delay * 60 / gFrameStep;
@@ -169,19 +173,20 @@ void GiantBee_AppearOnWallNowStep(Thing *t) {
                 t->act[3] = 0;
                 t->posture = 0;
             }
-            t->unkC2B = 0; /* its hidden step, as message 0x1E sends it */
+            t->unkC2B = 0; /* clears its hidden step (unkC2B) */
             Enemy_SendChangedMessage(t, 0x32);
         }
         break;
     }
 }
 
-/* Starts the hurt action (action 3) for a hit the bee lives through. On the floor the step is the hit's strength
-   (0, 1 or 2: the fall-and-land steps); on a wall step 7, on the ceiling step 8; in the air 3, 4 or 5 by strength
-   (flinch, or drop).
+/* Starts the hurt action (action 3) for a hit the bee lives through. On the floor the step is the hit's strength (0
+   light, 1 medium, 2 hardest) (0, 1 or 2: the fall-and-land steps); on a wall step 7, on the ceiling step 8; in the air
+   3, 4 or 5 by strength (flinch, or drop).
 
    When the game runs it: when a hit lands and the bee is still alive. In: t, the bee. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void GiantBee_StartHitReaction(Thing *t) {

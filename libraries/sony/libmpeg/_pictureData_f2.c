@@ -18,6 +18,8 @@ int _slice0(_sceMpegDecoder *dec, int MBAmax);
    decodes strip after strip, then finishes the last block.
    In: `dec`, the movie decoder. Out: 1 when the picture was decoded, 0 when it was given up (a damaged picture is
    skipped), 4 when the game stopped the movie.
+   _decPicture calls it for every picture while a film plays.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _pictureData
@@ -25,7 +27,8 @@ int _pictureData(_sceMpegDecoder *dec) {
     int MBAmax;
     int ret;
 
-    /* Step 1. Start at the first block. A picture stored as one interlaced half has half as many blocks. */
+    /* Step 1. Start at the first block. A picture stored as one interlaced half (only the odd lines or only the even
+       lines; the TV shows the two halves in turn) has half as many blocks. */
     dec->mb_buffer = 0;
     MBAmax = dec->mb_width * dec->mb_height;
     dec->mb_count = 0;

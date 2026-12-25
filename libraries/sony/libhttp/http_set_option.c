@@ -17,6 +17,7 @@ int sceHTTPLibRestartThreads(struct sceHTTPClient *conn);
    each request: the address, the method, the body and so on. Text and addresses are copied, and the old copies freed.
    In: `conn`; `option`, which setting; then its value or values. Out: 0 when set, -1 on a bad value, no memory or an
    unknown setting.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPSetOption(struct sceHTTPClient *conn, int option, ...) {
@@ -137,8 +138,8 @@ int sceHTTPSetOption(struct sceHTTPClient *conn, int option, ...) {
         ret = 0;
         break;
     }
-    /* The body to send. Three ways: use the caller's memory as it is; copy it with unsafe characters written as %xx;
-       or copy it unchanged. */
+    /* The body to send. Three ways: use the caller's memory as it is; copy it with each character not allowed in a web
+       address written as "%" and two hexadecimal digits (a space becomes %20); or copy it unchanged. */
     case SCE_HTTP_OPT_POST_DATA: {
         void *data = va_arg(ap, void *);
         int len = va_arg(ap, int);
@@ -202,7 +203,7 @@ int sceHTTPSetOption(struct sceHTTPClient *conn, int option, ...) {
         ret = 0;
         break;
     /* The game's functions to call when a request finishes, when a piece of the reply arrives, and when the connection
-       opens. The caller's data base register is saved with each. */
+       opens. The value the caller's code needs to find its own data ($gp) is saved with each. */
     case SCE_HTTP_OPT_REQUEST_CB: {
         http_request_cb cb = va_arg(ap, http_request_cb);
         int arg = va_arg(ap, int);

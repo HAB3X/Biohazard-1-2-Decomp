@@ -18,7 +18,9 @@
 #include "npc_script_f1.h"
 #ifdef NON_MATCHING
 
-/* Puts the character on way mode (its actions start again when the way changes) and shows it.
+/* File 2 draft helper: sets the character's way (how it moves) to mode and shows it; a new way starts its actions
+   again. Only the draft Npc67_WalkToSpot below uses it, for way 1 (walk) and way 0xD (turn, then stand), so "resting"
+   in its name only fits the second.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -37,10 +39,13 @@ static void set_resting_mode(ActorSaved *a, u8 mode) {
 extern f32 D_006FD8E0[3];
 void Npc67_AdvancePhase(Npc *a);
 
-/* Phase 1 of NPC model 0x67's room 0x16 scene, every frame: the character walks to a fixed place (D_006FD8E0);
-   within 20 game units it turns to 0x5780 (about 123 degrees; 0x10000 is a full turn), plays way 0xD and the scene
-   moves on. Not finished: a first draft that does not rebuild the original yet (59 instructions for 70), so the game
-   uses the original's code.
+/* File 2: phase 1 of NPC model 0x67's room 0x16 scene (room 22), every frame: the character walks (way 1, unless it is
+   held: status bit 0x08000000, a scripted action running) to a set place (D_006FD8E0). Within 20 game units it turns to
+   face 0x5780 (about 123 degrees; 0x10000 is a full turn; way 0xD, turn to a given facing, then stand), marks that a
+   scripted move is under way (byte 0xFE8 set to 1; the way sets it back to 0 when the turn is done) and the scene moves
+   on to phase 2.
+   Not finished: a first draft that does not rebuild the original yet (it comes out 11 instructions shorter), so the
+   game uses the original's code.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

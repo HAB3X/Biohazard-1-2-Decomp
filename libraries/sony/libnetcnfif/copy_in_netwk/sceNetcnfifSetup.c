@@ -12,6 +12,7 @@ extern int ginit; /* 1 once the library is connected to the driver */
 
 /* Connects to the network settings driver on the second processor (the IOP), so requests can be sent to it. Only the
    first call does anything. Out: 0 when connected, -1 when the request link failed.
+   sceNetcnfifInit calls it before every request to the driver.
    Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
@@ -19,8 +20,8 @@ extern int ginit; /* 1 once the library is connected to the driver */
 int sceNetcnfifSetup(void) {
     int i;
     if (ginit) return 0;
-    /* Ask for the driver's service and wait for the reply. `serve` stays empty while the driver is not up yet: then
-       run about 65,536 rounds of four do-nothing instructions ("nop") as a short pause, and ask again. */
+    /* Ask for the driver's service and wait for the reply. The reply stays empty while the driver is not up yet:
+       then pause briefly (65,536 rounds of doing nothing) and ask again. */
     while (1) {
         if (sceSifBindRpc(&netcnfif_driver, NETCNFIF_SERVICE, 1) < 0) return -1;
         while (sceSifCheckStatRpc(&netcnfif_driver.rpcd));

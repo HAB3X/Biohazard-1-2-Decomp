@@ -2,7 +2,9 @@
 /* File 1's pieces of the player and NPC code not yet sorted: special hurt steps, firing while held, facing a wall,
    a player whose virus gauge filled, a player's once-a-frame update and what runs after all players moved (head,
    face, play record), round-by-round loading, member notices, the update of NPC models 0x64 and 0x6A, and four near
-   misses kept for later work (-DNON_MATCHING). Frames: 30 a second. Distances are in game units.
+   misses kept for later work. A "near miss" is C that does not yet rebuild the original byte for byte; the game uses
+   the original machine code for it, and this C is built only when the project is asked for drafts. Frames: 30 a
+   second. Distances are in game units.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -123,10 +125,12 @@ s32 Npc_StepConversationTurn(Npc *n, u8 *c);
    with the return-0 load */
 #ifdef NON_MATCHING
 
-/* A near miss kept for later work (built only with -DNON_MATCHING). Answers 1 when the character's animation `slot`
-   suits the one-layer trick of advance_motion_with_temp_track_ids: no such animation, or a player or NPC whose
-   animation's layout number (its second halfword) is 0x16, or 0x49 in form 1 and 0x24 otherwise; else 0.
-   Name: worked out from what it does.
+/* A near miss kept for later work (see the file top). Answers 1 when the character's animation `slot` suits the
+   one-layer trick of advance_motion_with_temp_track_ids: no such animation, or a player or NPC whose animation's
+   layout number (the second number of its record) is 0x16, or 0x49 in form 1 and 0x24 otherwise; else 0.
+   When it runs: from advance_motion_with_temp_track_ids, each time a character's animation moves on. The player sees
+   nothing of it.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -163,11 +167,13 @@ s32 Motion_IsLayoutCompatible(Thing *t, s64 slot) {
 when Model_RestoreBoneParts is a static function of this file, so it belongs in that function's
 unit */
 
-/* A near miss kept for later work (built only with -DNON_MATCHING). Moves a character's animation layers on by `tick`
+/* Code note: 3 of its 59 machine words still differ. It rebuilds exactly when the bone-part helper it calls sits in
+   this same file, so it belongs with that helper; the game uses the original machine code meanwhile.
+   A near miss kept for later work (see the file top). Moves a character's animation layers on by `tick`
    animation frames and answers what the first layer's move answers (above 0: it ended). With a one-layer set that suits
    (Motion_IsLayoutCompatible) it hides some bone parts for the move and puts them back after. scripted_actor_motion.c
    and player_3.c call it.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -195,7 +201,10 @@ s8 advance_motion_with_temp_track_ids(f32 tick, DrawObjFull *o) {
 /* When a character is hit during some special animations, this picks the hurt step at once instead of the usual one,
    and answers 1 (player.c's hit handling calls it): motionKind 0xB in step 0x47 falls (action 3, step 0, height class
    2); 0x31 goes to hurt step 0x15; 0x27 to 0x14; 0x1A to 0x12; 0x30 in step 0xC5 or 0xC8 goes on to step 0xC7 or 0xCA
-   of action 1; 0x28 only loses all health. Else it answers 0.
+   of action 1; 0x28 only loses all health. Else it answers 0. (motionKind is what others see the character doing:
+   0x1A going through a door or lift, 0x27 the cry-and-animation step, 0x31 falling off an edge.)
+   What the player sees: a character hit in one of these moves reacts in the move's own way, for example falling from
+   the edge it stood on, instead of the usual flinch.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -260,9 +269,10 @@ s32 override_hit_reaction(DrawObjFull *o) {
 }
 
 /* While a character is held (action 5, flag 0x800000) and aims (an offline computer partner aims at once), this checks
-   whether the gun in hand can be fired while held (weapon flag 0x800) and has rounds: then it sets the top bit of
-   struggle and answers 1, else 0. player.c and File 2's copy call it.
-   Code note (match): the original loads the byte signed; written this way so it rebuilds the original exactly.
+   whether the gun in hand can be fired while held (weapon flag 0x800) and has rounds: then it marks the character's
+   struggle count (the presses still needed to get free) with its top bit, the note that a shot is wanted, and
+   answers 1, else 0. player.c and File 2's copy call it.
+   What the player sees: a held character can shoot its way free instead of struggling.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -282,8 +292,8 @@ s32 ready_held_item_use(DrawObjFull *o) {
     if (o->ctrl.cur & CTRL_AIM_ANY) {
         item = o->handItem;
         if (item != 0 && (gWeapons[(u16)o->weaponKind].flags & 0x800) && gRoomItemCount[(u8)item][0] != 0) {
-            /* Written this way so it rebuilds the original exactly; the game plays the same. match: the original loads
-               the byte signed. */
+            /* match: (kept this way to rebuild the original exactly) the byte is read as a signed number, as the
+               original does; the game plays the same. */
             *(s8 *)&o->struggle |= ~0x7F;
             return 1;
         }
@@ -294,9 +304,9 @@ s32 ready_held_item_use(DrawObjFull *o) {
    the three components */
 #ifdef NON_MATCHING
 
-/* A near miss kept for later work (built only with -DNON_MATCHING). Puts `out` part way from `from` to `to`, eased in
+/* A near miss kept for later work (see the file top). Puts `out` part way from `from` to `to`, eased in
    and out (a Hermite curve): `elapsed` out of `total` frames of the move (all the way when total is 0). The walks to a
-   spot and paired grabs use it.
+   spot and paired grabs use it; you see the character glide smoothly into place.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -357,8 +367,9 @@ s32 prepare_contact_alignment(DrawObjFull *o, s32 tolerance, f32 radius) {
    as pointers advanced with the record */
 #ifdef NON_MATCHING
 
-/* A near miss kept for later work (built only with -DNON_MATCHING). Sets an NPC up from its model's records: its health
-   (a random maximum in its health band, times its start fraction), speed, turn rate, size and three more values. Runs
+/* A near miss kept for later work (see the file top). Sets an NPC up from its model's records: its health (a random
+   maximum in its health band, times its start fraction), speed, turn rate, size and three more values the code copies
+   without showing their use (two bytes and a number at 0xAA8, 0xB99 and 0xBBE). Runs
    when an NPC or a picture model is set up (player_model_slots.c, screen_pictures.c).
    Name: worked out from what it does.
 
@@ -400,9 +411,11 @@ void initialize_custom_actor(DrawObjFull *o) {
 /* A player's virus gauge is full: the character dies and is out of play (its gauge set to the maximum). Runs from the
    item screen, the map and the online messages when that happens.
    Steps: for another machine's player, it leaves its room, drops its item claims and lets go of any push box or floor
-   grid it held. Then (once: status bit 4) it is set down, drops what it holds and starts dying (motionKind 0xA0,
-   "dying"): action 4, step 0 when it was free to fall at once (in our room with flag 0x100, or elsewhere in a normal
-   action 1 step), else action 4, step 8 with status bit 0x1000. This machine's own player tells the others.
+   grid it held. Then (once: status bit 4, "out of play", stops it running again) it is set down, drops what it holds
+   and starts dying (what others see it doing: 0xA0, "dying"): the dead action at its first step, step 0, when it was
+   free to fall at once (in our room with flag 0x100, or elsewhere in a normal action 1 step), else the dead action's
+   step 8 with status bit 0x1000 (what that bit is for is not known yet). This machine's own player tells the others.
+   What the player sees: the character collapses and dies; that player is out.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -529,7 +542,8 @@ void Player_BecomeZombie(DrawObjFull *o) {
 
 /* A player's once-a-frame update: clears the things that last one frame (item events, used slot, move flags, head turn,
    being hit), gives it a shadow unless the room has none, wipes another machine's player's controls online (they come
-   by message), then runs its step (Player_Step), its move and its matrix.
+   by message), then runs its step (Player_Step), its move and its matrix (the numbers that place and turn its model).
+   What the player sees: each character moving, one frame at a time.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -560,9 +574,13 @@ void reset_player_frame_and_step(DrawObjFull *o) {
 
 /* Runs once a frame after all the players have moved: for each player in our room it checks floor switches, turns the
    head (by what it is doing), updates the face, and adds to this player's play record (distance walked, and frames
-   spent in each health state: Fine, Caution, Danger, or status 1 or 2). Both the play phase and the room start call it.
-   Code note (match): the head calls with one argument rely on the 1 left in a1 by the act[0] test, as in the original.
-   Name: worked out from what it does.
+   spent in each health state: Fine, Caution, Danger, or bleeding or poisoned, status 1 or 2). It also swaps the
+   walking steps for water (Char_RemapStep) and, for a character holding an item ready (status bit 0x80000000),
+   updates the held item (Char_UpdateHeldItem). Both the play phase and the room start call it.
+   What the player sees: characters turn their heads to look about, and the results screen's play record grows.
+   Code note: match: (kept this way to rebuild the original exactly) some head calls pass one number fewer than the
+   function takes, as the original does; the game plays the same.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -648,10 +666,12 @@ void Players_AfterUpdate(void) {
     }
 }
 
-/* Step 0x38's round-by-round loading for loading style 0x20 (Char_StepReload): one round goes in at the hands'
-   animation frame unk20C; at the animation's end it goes on to `nextAct` when the gun is full, the rounds ran out, or
-   this machine's player let go of the use-item button.
-   Code note (match): the original leaves the let-go arm through its own jump.
+/* Step 0x38's round-by-round loading for loading style 0x20 (Char_StepReload): one round goes in when the hands'
+   animation reaches a set frame (kept in the animation layer, unk20C); at the animation's end it goes on to `nextAct`
+   when the gun is full, the rounds ran out, or this machine's player let go of the use-item button.
+   What the player sees: the character pushes rounds in one at a time until full or you let go.
+   Code note: match: (kept this way to rebuild the original exactly) the let-go case ends in a way of its own, as in
+   the original.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -674,16 +694,18 @@ void advance_item_use_phase_a(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
         } else if (o->kind == gGame.playerNo && !(o->ctrl.cur & CTRL_USE_ITEM)) {
             o->act[3] = 0xFF;
             o->act[2] = nextAct;
-            /* Written this way so it rebuilds the original exactly; the game plays the same. match: the original leaves
-               this arm through its own jump. */
+            /* match: (kept this way to rebuild the original exactly) this case ends in a way of its own, as in the
+               original; the game plays the same. */
             return;
         }
     }
 }
 
-/* In action 1, step 0xF, puts the character's place into its matrix, turns it to stand along the axis at 0xD00 (mode
-   byte 0xBA3) and builds the matrix again. item_use_and_interaction_jobs.c calls it.
-   Name: worked out from what it does.
+/* In action 1, step 0xF (moving forward on a lift floor), puts the character's place into its matrix (the numbers that
+   place and turn its model), turns it to stand along a direction the character keeps (a three-number direction, with
+   a mode number beside it that says how) and builds the matrix again. item_use_and_interaction_jobs.c calls it. The
+   player sees the character stand along the slope or lift it is on.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -698,10 +720,10 @@ void align_actor_up_and_build_matrix(Thing *t) {
 }
 
 /* Passes on the use of an item on another player (the item screen's confirm boxes call it): offline it shows the
-   item's notice lines at once; online, for this machine's player, it sends the notice to the others (message kind
-   0xD, 8 bytes), and offline with the other player in the same room it keeps `value` in that player's record for 150
-   frames (5 seconds at 30 a second).
-   Name: worked out from what it does.
+   item's notice lines at once; online, for this machine's player, it sends the notice to the others (a short message,
+   kind 0xD, "an item was used on you"), and offline with the other player in the same room it keeps `value` in that
+   player's record for 150 frames (5 seconds at 30 a second). The player sees the notice of the item used.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -730,9 +752,9 @@ void route_item_notice_to_peers(s32 actor, s32 other, s32 id, s32 value,
     }
 }
 
-/* Tells the other players' machines that this player is in (message 6, notice kind 1, 8 bytes). File 1's scenario start
-   (game_phase_scenario_intro_f1.c) sends it.
-   Name: worked out from what it does.
+/* Tells the other players' machines that this player is in the game (a short member message, kind 6 with notice kind
+   1, "I am here"). File 1's scenario start (game_phase_scenario_intro_f1.c) sends it. The player sees nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -747,9 +769,10 @@ void Room_SendMemberNotice(void) {
     Session_SendMessage(6, m, 0, 4);
 }
 
-/* Marks player p[4] in the session's member mask D_0048C02B (one bit each). aq09.c calls it when a member notice
-   arrives.
-   Name: worked out from what it does.
+/* Marks a player as present in the session's list of members (a set of yes/no marks, one bit for each player, kept in
+   game memory); the player's number is the fifth byte of the member notice p. aq09.c calls it when a member notice
+   arrives online. The player sees nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -760,9 +783,10 @@ void mark_member_bit(u8 *p) {
     D_0048C02B[0] |= bit;
 }
 
-/* Makes an effect from the resource table's entry for `id` (with its size and colour reset). Out: the effect, or NULL.
-   player_4.c uses it. File 2's copy is Effect_AllocFromId.
-   Name: worked out from what it does.
+/* Makes an effect from the game's list of effect pictures and models (the entry for `id`), with its size and colour
+   reset. Out: the effect, or NULL when none is free. player_4.c uses it; the player sees that effect appear. File 2's
+   copy is Effect_AllocFromId.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -781,7 +805,7 @@ void *allocate_render_work(s16 id) {
 
 /* The once-a-frame update of NPC models 0x64 and 0x6A (the NPC pool picks it by model): runs the step for the NPC's
    command state (0 set up, 1 start, 2 normal, 3 hurt, 4 dead, 5 put the saved pose back, 6 walk to the next room, 7
-   talk), then the updates every NPC gets.
+   talk), then the updates every NPC gets. The player sees that person move about, talk and react.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -820,8 +844,8 @@ void Npc64_Update(Npc *n) {
 }
 
 /* Command state 2 of NPC models 0x64 and 0x6A: while the NPC is well it runs its room-script phases and its
-   conversation turn; when it is hurt (life status 1) it goes to state 3, when dead to state 4 with no health, and tells
-   the others.
+   conversation turn; when it is hurt (Npc_GetLifeStatus answers 1) it goes to state 3, when dead (any other answer
+   but 0, well) to state 4 with no health, and tells the others.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -845,9 +869,10 @@ void Npc64_UpdateNormal(Npc *n) {
 }
 
 /* Mode 0: unless `gate` is set, rolls the timers of the enemies that move between rooms (roll_relocation_timers); mode
-   1: unless `gate` is set, asks func_0069C4C0 about a and b. Out: what that answered, else 0. The leech man's target
-   search and player_3.c and player_4.c call it.
-   Name: worked out from what it does.
+   1: unless `gate` is set, passes a and b (two numbers its callers give; what they are is not known yet) to
+   func_0069C4C0, a function not decompiled yet. Out: what that answered, else 0. The leech man's target search and
+   player_3.c and player_4.c call it. The player sees enemies wander between rooms when their timers run out.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */

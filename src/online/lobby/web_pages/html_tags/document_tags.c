@@ -35,7 +35,8 @@ s32 tagAct_000(u8 **cur, u8 *text) {
     return 0;
 }
 
-/* <HTML>, or the ">" of <HTML ...>: starts the page at its top left, with no text yet, black text and blue links.
+/* <HTML>, or the ">" of <HTML ...>: starts the page at its top left, with no text yet, black text ("#000000",
+   lit_457_006677A0) and blue links ("#0000FF", lit_458_006677A8).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -61,7 +62,7 @@ s32 start_html_tag(u8 **cur, u8 *text) {
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-// src: MH1 0x005FE580 (the same code as lay_out_text_for_tag, other symbols)
+// src: MH1 0x005FE580 (an address MH1's symbols also give tagAct_210 and tagAct_047; this one calls tagoutprintf4)
 s32 tagAct_040(u8 **cur, u8 *text) {
     tagoutprintf4(text);
     return 0;
@@ -79,17 +80,17 @@ s32 discard_text_read(u8 **cur, u8 *text) {
 }
 
 /* tagAct_210: tagAct_ stands for web page, handle HTML tag.
-   </TITLE>: shows the text read as the page's title (in the browser's title line).
+   </TITLE>: shows the text read as the page's title (in the browser's title line), through Disp_Title.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-// src: MH1 0x005FE580 (the same code as lay_out_text_for_tag, other symbols)
+// src: MH1 0x005FE580 (an address MH1's symbols also give tagAct_040 and tagAct_047; this one calls Disp_Title)
 s32 tagAct_210(u8 **cur, u8 *text) {
     Disp_Title(text);
     return 0;
 }
 
-/* <BASE HREF=...>: on the drawing pass, outside a frame, keeps the address the page's links start from.
+/* <BASE HREF=...>: on the drawing pass, outside a web-page frame, keeps the address the page's links start from.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -156,8 +157,8 @@ s32 tagAct_304(u8 **cur, u8 *text) {
     return 0;
 }
 
-/* The ">" of <META ...>: when the tag is a refresh outside a frame, asks for the next page after its wait. That is on
-   the drawing pass, or on either pass when the wait is 0 seconds.
+/* The ">" of <META ...>: when the tag is a refresh outside a web-page frame, asks for the next page after its wait.
+   That is on the drawing pass, or on either pass when the wait is 0 seconds.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -174,8 +175,8 @@ s32 finish_meta_tag(u8 **cur, u8 *text) {
 }
 
 /* Sets the page's font (normal size, bold as before) and the colours of its text, background and links, from what
-   <BODY> gave (a colour that cannot be read keeps the one before). On the drawing pass, outside a frame, it also sets
-   the page's background colour and picture.
+   <BODY> gave (a colour that cannot be read keeps the one before). On the drawing pass, outside a web-page frame, it
+   also sets the page's background colour and picture.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

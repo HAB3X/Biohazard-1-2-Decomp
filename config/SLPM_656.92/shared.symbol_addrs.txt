@@ -2597,7 +2597,8 @@ SFSET_GetTrHn = 0x00175630; // type:func
 SFD_GetSofdecHeader = 0x00175660; // type:func
 SFTIM_Init = 0x001756F8; // type:func
 SFTIM_Finish = 0x00175708; // type:func
-Sofdec_initialize_clock_callbacks_rational_records_and_prediction_state_candidate = 0x00175710; // type:func
+// src: MH1-SYM 0x001EA580 (the same size there)
+SFTIM_InitHn = 0x00175710; // type:func
 SFTIM_InitTtu = 0x00175910; // type:func
 SFTIM_InitTcode = 0x00175958; // type:func
 SFTIM_UpdateItime = 0x00175978; // type:func
@@ -2612,7 +2613,8 @@ sftim_GetVtimeTmr = 0x00175C28; // type:func
 SFTIM_IsStagnant = 0x00175CC0; // type:func
 sftim_IsAudioStagnant = 0x00175D00; // type:func
 Sofdec_convert_cached_clock118_by_sample_rate_over22500_candidate = 0x00175D80; // type:func
-Sofdec_video_position_in_audio_rate = 0x00175DD0; // type:func
+// src: MH1-SYM 0x001EAC48 (the same size there)
+SFTIM_GetVideoStartSample = 0x00175DD0; // type:func
 Sofdec_store_audio_synchronization_position_pair_candidate = 0x00175E48; // type:func
 SFD_GetTime = 0x00175E58; // type:func
 SFTIM_GetTimeSub = 0x00175ED0; // type:func
@@ -2622,7 +2624,8 @@ SFTIM_GetNowTime = 0x001760D8; // type:func
 sftim_GetTimeNone = 0x00176170; // type:func
 sftim_GetTimeVsync = 0x001761B8; // type:func
 sftim_GetTimeUfrm = 0x00176218; // type:func
-query_external_movie_clock_with_optional_delta_accumulation_candidate = 0x00176238; // type:func
+// src: MH1-SYM 0x001EB0B0 (the same size there)
+sftim_GetTimeExtClock = 0x00176238; // type:func
 SFTIM_ChkRegularTime = 0x00176330; // type:func
 request_movie_clock_step = 0x00176380; // type:func
 SFD_CmpTime = 0x00176438; // type:func

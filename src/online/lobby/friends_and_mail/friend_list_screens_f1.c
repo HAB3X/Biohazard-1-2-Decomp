@@ -15,8 +15,9 @@
 #include "online_lobby_friends_and_mail_decls.h"
 #include "friend_list_screens_f1_decls.h"
 
-/* Makes the widget that draws the mail list's texts (MailList_DrawTexts) for screen channel chan. Runs when a mail
-   screen opens.
+/* Makes the widget that draws the mail screens' texts every frame (MailList_DrawTexts); chan picks which texts (0 the
+   mail list, 1 a mail being read, 2 a mail being written). "cb" in the fan label: callback, the code a widget runs.
+   Runs when a mail screen opens (func_005A9A20); from then on the player sees that screen's texts.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -31,7 +32,8 @@ void alloc_message_browser_text_cb(s32 chan) {
     }
 }
 
-/* Draws the mail list's fixed pictures and texts (the list D_005DDD1C). Runs every frame while the mail list is up.
+/* Draws the mail list's fixed pictures and texts, from the game's list of them (D_005DDD1C: each item's place, size,
+   colour and text). Runs every frame while the mail list is up; the lobby's table of drawing tasks names it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -42,7 +44,10 @@ void draw_message_browser_resource(void) {
 /* Widget callback that draws the mail screens' texts, by the widget's kind: 0 the mail list (each mail's sender id and
    name, the chosen one larger and lit; "no mail" when the list is empty) with the count of unread mails; 1 the mail
    being read and 2 the mail being written (sender id and name, then the body in up to four lines of 48 letters, 22
-   units apart). Runs every frame while a mail screen is up.
+   pixels apart). Places are in pixels of the 640-wide layout: "no mail" at x 221, y 224 (0xDD, 0xE0); the unread
+   count at x 456 and 510, y 64 (0x1C8, 0x1FE, 0x40). The numbers given to ui_draw_set_color are entries in the lobby
+   text's colour list (0 the usual, 0xF the lit row, 0x15 the captions, 0xD the sender). Runs every frame while a mail
+   screen is up.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -79,7 +84,8 @@ void MailList_DrawTexts(NetWidget *o) {
                     ui_draw_set_size(0x10);
                     ui_draw_set_color(0);
                 }
-                /* match: the view moved on by k lines (indexing line[k] adds the array's offset too early) */
+                /* Code note: the mail k is reached by moving the whole view on k lines; writing line[k] gives the
+                   same mail but does not rebuild the original byte for byte. */
                 m = (NetMailView *)((u8 *)w + k * sizeof(NetMailLine));
                 y = &D_005E9790[on][k];
                 x = D_0023B7D8[on];
@@ -165,8 +171,10 @@ void MailList_DrawTexts(NetWidget *o) {
 }
 
 /* Draws a mail's screen: the sender (in two-byte letters), the subject, then the body in up to four lines of 48
-   letters, 22 units apart; when D_0062EB0C is set the body is a tagged page instead (draw_tagged_text_default_font).
-   Runs every frame while a mail is open.
+   letters, 22 pixels apart. When the lobby's byte D_0062EB0C (byte 0x8DC of its work) is set, the body is instead a
+   text with tags (codes inside the text that change colour or size), drawn by
+   draw_tagged_text_default_font from x 70, y 136. The captions sit at the places in the table D_005E9C00, the values
+   0x34 (52) pixels to their right. No call to it and no table naming it was found in the code; it may be unused.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -218,9 +226,12 @@ void MailView_Draw(void) {
     }
 }
 
-/* Draws the friend list's saved friends page: its title with the number of friends, then up to seven rows of number,
-   name (8 letters), comment (16 letters) and counter, from the first row shown (list[7]), the chosen row's number lit;
-   a "no friends" line when there are none. Runs every frame while the page is up.
+/* Draws the friend list's saved friends page: its title with the number of friends (list[5], byte 5 of the lobby's
+   selection), then up to seven rows of number, ID (8 letters), name (16 letters) and the count kept with each friend
+   (unk18; what it counts is not yet worked out), from the first row shown (list[7]), the chosen row's number lit; a
+   "no friends" line when there are none. The texts are built with the patterns D_005FA7D8 (title), D_005FA7E0 (row
+   number) and D_005FA7E8 (the count and its word). No call to it and no table naming it was found in the code; it
+   may be unused.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -268,7 +279,9 @@ void FriendList_DrawSaved(void) {
 
 /* Widget callback that places the friend list's cursor widgets: widget 0 the arrow and widget 1 the shine at the chosen
    row (the shine fades in a 64-step cycle), widgets 2 and up a mark at each row's place except the chosen one; all
-   hidden when the list is empty. Runs every frame while the list is up.
+   hidden when the list is empty. D_0062EB05 is the number of friends listed and D_0062EB06 the chosen row (bytes 5
+   and 6 of the lobby's selection); the tables D_005E9C20 and D_005E9C1C hold each row's height on screen. No call to
+   it and no table naming it was found in the code; it may be unused.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void func_005B9290(NetWidget *w) {
@@ -314,8 +327,10 @@ void func_005B9290(NetWidget *w) {
     }
 }
 
-/* Widget callback that lights the widget when the lobby menu's cursor is on its entry: widget 0 for menu place 3, 1,
-   widget 2 for place 4, 2, 1. The first frame sets its colour. Runs every frame while the menu is up.
+/* Widget callback that lights a widget when the lobby's selection matches it: widget 0 when the selection's bytes 0
+   and 1 hold 3 and 1, widget 2 when bytes 0 to 2 hold 4, 2 and 1 (which menu entries those are is not yet worked
+   out). The first frame gives it a fixed colour (0x32003CFF). No call to it and no table naming it was found in the
+   code; it may be unused.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -340,8 +355,12 @@ void FriendWidget_Light(s8 *w) {
     }
 }
 
-/* Widget callback that places the cursor frame beside the chosen row of the list and, for the second widget (w[3] set),
-   scrolls its shine in a 64-step cycle; hidden when the list is empty. Runs every frame while the list is up.
+/* Widget callback that places the cursor frame (picture 0x69) at x 40 beside the chosen row of the mail list (heights
+   from D_005E9760) and, for the second widget (its number, w[3], not 0), gives it the next picture (0x6A), the colour
+   0xFF804000 and a shine that fades in a loop of 64 frames (about 2 seconds); hidden when the list is empty
+   (D_0062EBB0, the mail count, is 0). The widget's bytes it sets: 0x22 the picture, 0x24 its flags, 0x26 and 0x28 its
+   x and y, 0x2C its colour, 0x3A the fade speed, 0x40 the fade, 0x42 to 0x46 the shine's sizes. Runs every frame
+   while the mail list is up; the lobby's table of widget tasks names it.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */

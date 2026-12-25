@@ -38,7 +38,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `Page_WaitPostThenLeave` | Waits until the browser's request has been answered, then quits the browser and moves it to its end mode (2) |
 | `Browser_Timers` | Counts down the browser's timers, one a frame: the page's style wait, the page's own reload delay (a web page can ask to load another address after a time; it ... |
 | `Page_CreateFrame` | Loads the browser's pictures (sets 3 and 4) and sets up each part drawn around the page: the backing, the page, the two scroll bars, the status line, the menu, ... |
-| `BsQuitMain` | The browser's end mode, each frame: runs the current step of closing the browser, then sets the drawing state (render state 0x14 to 0xFF000000) |
+| `BsQuitMain` | The browser's end mode, each frame (30 a second) while the browser closes: runs the current step of closing it, then keeps the background black (render state ... |
 
 ### [leaving.c](leaving.c)
 
@@ -54,7 +54,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Page_ClampScroll` | Keeps scroll position \*pos at most max; a position within it is pulled back by back pixels, so the anchor shows a little in from the edge |
+| `Page_ClampScroll` | Keeps a scroll position (pos) at most the furthest the page can scroll (max); a position within that is pulled back by a few pixels (back: 20 across, 40 down), ... |
 | `lay_out_arrived_page` | Page step 4: runs once the page has been read |
 
 ### [page_steps.c](page_steps.c)
@@ -64,7 +64,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `BsNormalMode` | One frame of the lobby's web browser (the game's own viewer for the online service's web pages) in its normal mode: empties the list of things to draw, runs ... |
 | `BsInitMain` | Runs the browser's start's current step (from the table gBrowserStartSteps) |
 | `Page_FreeObjs` | Gives back every object (a link, a picture, a form box) the last page made, up to the first empty place in the list, and empties those places |
-| `Browser_TakeStartUrl` | A start step: copies the first page's address (gBrowserStartUrl), marks whether it is one of the KDDI account pages (the session or the next address; the ... |
+| `Browser_TakeStartUrl` | A start step: clears the browser's result, copies the first page's address (gBrowserStartUrl), marks whether it is one of the KDDI account pages (KDDI is the ... |
 | `Browser_StartFirstPage` | A start step: sets up the page's frame (scroll bars and status line shown), asks for the first page, clears the six login boxes (17 bytes each) and fills in ... |
 | `Browser_RunLobbyStep` | Mode 1 (running a page): runs the page's current step (from gBrowserLobbySteps), then the picture loader (Loading_Request) |
 | `Page_RequestStep` | Page step 0: asks for the page |

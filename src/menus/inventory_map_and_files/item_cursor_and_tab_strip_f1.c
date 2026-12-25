@@ -40,16 +40,17 @@ typedef struct {
 #define LIST_Y(n) ((s16)(D_006FFC80[n][1] + 0x30))
 #define ROW_STEP 0x34
 /* Works out where the item menu's cursor sits on screen, in pixels, for entry `entry` of player `player`'s list, and
-   stores it with the entry's double-width mark in one of the menu's two cursor records (`second` picks which).
+   stores it with the entry's double-width mark (an item that takes a whole row) in one of the menu's two cursor
+   records (`second` picks which).
    `which` picks the list: 0 the player's own items, 1 and 2 the two extra rows. Each entry is 0x34 (52) pixels on
    from the one before, two to a row; a double-width entry takes a whole row. The player's list sits lower the more
    other players in the same room come before them. Runs while the item menu is open, each time the cursor moves.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
-/* REG-ONLY, 221 words off, confidence high: asm read in full; the three list cases repeat the same counting loop,
-   which the original writes out each time with its own s16 truncations; next: write the loops out and keep x and y as
-   s16 locals
+/* Not matching yet: 221 of its words differ, only in which of the processor's working places (registers) hold the
+   values. The three list cases repeat the same counting loop, which the original writes out each time, cutting its
+   numbers to 16 bits each time. Next step: write the loops out and keep x and y as 16-bit locals.
    File 1 only. */
 #ifdef NON_MATCHING
 void place_inventory_cursor(u8 entry, u8 *outEntry, s32 player, s32 which, s32 second) {
@@ -141,7 +142,7 @@ void place_inventory_cursor(u8 entry, u8 *outEntry, s32 player, s32 which, s32 s
     }
 
     /* Store the entry, its double-width mark and the place in the first or second cursor record; the second also
-       marks itself in use (byte 0x23). */
+       marks itself in use (its byte 35, not named yet). */
     if (second == 0) {
         D_00720B80[0xC] = entry;
         D_00720B80[0xD] = (row->flags & 0x80) ? 1 : 0;
@@ -174,8 +175,9 @@ extern u8 D_00723F9E;           /* the chosen column */
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
-/* REG-ONLY, 61 words off, confidence high: asm read in full; the original copies the two sprite templates word by word
-   through registers; next: copy as nine words in a loop
+/* Not matching yet: 61 of its words differ, only in which of the processor's working places (registers) hold the
+   values; the original copies the two picture templates 4 bytes at a time. Next step: copy them as nine 4-byte words
+   in a loop.
    File 1 only. */
 #ifdef NON_MATCHING
 void draw_screen_tab_strip(void) {

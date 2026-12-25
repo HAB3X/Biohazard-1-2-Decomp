@@ -14,12 +14,15 @@ extern int scale_libmc2_cluster_read_to_pages(int, void *, int, int);
 /* Finds which block of the card holds a given entry of the "which block follows which" table. The table's own blocks
    are listed in a second, smaller list, read through a one-block store in memory. In: `idx`, the card; `n`, the entry;
    `err`, where to put an error code. Out: the block's number.
+   Called by _sceMcFatReadFatData and _sceMcFatWriteFatData, when the card library follows a file from block to block.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/lookup_libmc2_allocation_word.c lookup_libmc2_allocation_word
 int lookup_libmc2_allocation_word(int idx, int n, int *err) {
     MC2Super *sb = &D_00211F98[idx];
-    /* Split the entry's number: which block of the small list, and which line in it. */
+    /* Split the entry's number: divided by 65,536 it gives which block of the small list; the rest, divided by 256,
+       gives which line in it (256 lines a block). */
     int hi = n / 0x10000;
     int lo = n / 0x100 - hi * 0x100;
     int v;

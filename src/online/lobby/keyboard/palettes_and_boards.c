@@ -31,8 +31,8 @@ void kbd_reibun_input_sub() {
     }
 }
 
-/* match: static, so sk_zen_han_chg's call keeps the registers the original keeps. The twin is read once as an int
-   (what is returned) and once as a byte (the bit tested), as Capcom's code does. */
+/* Code note: it is "static" (only this file can call it) and reads the twin twice, once as a whole number (what it
+   answers) and once as one byte (to test its bar), as the original does. */
 /* sk_zen_han_check: sk_ stands for soft keyboard, zen for full-width, han for half-width.
    The full-width or half-width twin of a board, or -1 when it has none or the input mode bars it. Name: from Monster
    Hunter 1's symbol table (the same functions in the same order).
@@ -49,13 +49,12 @@ static s8 sk_zen_han_check(u8 board) {
     return -1;
 }
 
-/* match: a K&R definition with pal a u8, as palette_ng_sub2 is written (File 2 sets pal to 10 with daddiu, the sign
-   of a byte variable); each case's assignments in the order the original makes them; the barred tests nested, each
-   leaf storing and returning on its own; the default value set at the default label, which FREE and PHRASES jump to;
-   File 2's own cases. The last barred test jumps to one `return 1` after the stores (the original branches straight
-   to the epilogue on a barred d and falls into d's store); the locals in the order b, d, a, c (nm-3 and nm-3b). */
+/* Code note: written in the old C style (the parameter's type after the brackets), with each case's settings in the
+   original's order and its tests nested as the original has them, so the rebuilt program comes out byte for byte the
+   same. */
 /* Switches to palette pal (KBD_MODE_*) if the input mode allows one of its boards: the palette's own, then those
-   tied to it (pal | 8, pal + 5, pal + 13 or the digit board); *palette gets pal and *board that board, and 0 comes
+   tied to it (its small or lower-case board, pal | 8; its half-width board, pal + 5; its half-width small board,
+   pal + 13; or the digit board); *palette gets pal and *board that board, and 0 comes
    back. 0 at once when pal is already shown; 1 when no board is allowed. The free-key and phrase palettes also need the
    entry kind to have texts for them. Runs when the keyboard changes palette. Name: from Monster Hunter 1's symbol table
    (the same functions in the same order).
@@ -169,7 +168,8 @@ barred:
    twin. 0: made or allowed; 1: refused.
    Called when the player switches palettes or boards on the on-screen keyboard, and every frame it is drawn (to grey
    out the switch keys that are refused).
-   match: an old-style definition, as Capcom's callers pass it different kinds of value.
+   Code note: written in the old C style (the parameters' types after the brackets), as the original was: its
+   callers pass it different kinds of value.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -288,9 +288,9 @@ void sk_zen_han_chg(void) {
     request_bank12_sound_by_event(se);
 }
 
-/* match: -O4 for this function (the second branch keeps lpSKey's buffer in the original's registers); n is an int and
-   sk_letlenB takes an int, so the call and the sum use n unmasked. The goto shares the tail (show the cursor, play
-   the sound) between the two branches, as Capcom's code does. */
+/* Code note, match: the original was built at optimization level 4 for this function (the #pragma lines);
+   n is kept as a whole number, and the goto shares the ending (show the cursor, play the sound) between the two
+   branches, as the original does. */
 #pragma push
 #pragma optimization_level 4
 /* sk_backspace: sk_ stands for soft keyboard.
@@ -416,7 +416,7 @@ void sk_pltchange(s32 back) {
     }
 }
 
-/* match: the twin is read once as an int and once as a byte, as in sk_zen_han_check. */
+/* Code note: the twin is read twice, once as a whole number and once as one byte, as in sk_zen_han_check. */
 /* sk_daisyo_check: sk_ stands for soft keyboard, daisyo for big and small.
    The twin of a board in big and small (daisyo, Capcom's word for big and small): small or big kana, or small letters
    or capitals (KBD_SET_SHIFTED); -1 when it has none or the input mode bars it. Name: from Monster Hunter 1's symbol
@@ -504,7 +504,8 @@ void kbd_free_set(void) {
     }
 }
 
-/* Lets kbdExecServer read the USB keyboard again: the front end clears the flag once a frame. Runs once a frame. Name:
+/* Lets kbdExecServer read the USB keyboard again: clears the mark that says it has read the keyboard this frame
+   (softkeyboard.polled). The front end runs it once a frame. Name:
    from Monster Hunter 1's symbol table (the same functions in the same order).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -513,8 +514,9 @@ void kbdExecServer_flag_clear(void) {
 }
 
 /* True for a key a name may not use (sk_moji_input asks while a name is typed): on the hiragana and katakana boards,
-   the keys drawn with eleven glyphs (KbdKey.glyph 0x98, 0x99, 0xA8, 0xB5 to 0xB9, 0xE0, 0xE1 and 0xF3). Which
-   characters those glyphs show is not yet worked out. Runs for each key typed in a name. Name: from Monster Hunter 1's
+   the keys drawn with eleven of the font's letter pictures (glyphs: the key's picture number, KbdKey.glyph, is 0x98,
+   0x99, 0xA8, 0xB5 to 0xB9, 0xE0, 0xE1 or 0xF3). Which characters those pictures show is not yet worked out. Runs
+   for each key typed in a name. Name: from Monster Hunter 1's
    symbol table (the same functions in the same order).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */

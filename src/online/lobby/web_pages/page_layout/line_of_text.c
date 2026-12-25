@@ -3,7 +3,7 @@
    byte, two bytes for a Japanese letter, or a no-break space), wrapping to the next line when the line is full, and
    putting the line on the page or in a table cell. All of these run while a page is laid out, letter by letter and tag
    by tag; the page holds up to 1000 lines (HTML_LINES). The pen is where the next letter goes. Positions and widths are
-   in screen pixels.
+   in screen pixels. The page is laid out in three passes (parser.c): measuring, laying out, drawing.
 
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
    LICENSES/borrowed-mh1.txt): src/lobby/f/lb_aw.c, src/lobby/f/lb_ax.c, src/lobby/f/lb_z131.c, src/lobby/f/lb_z132.c,
@@ -51,7 +51,8 @@ void next_line(void) {
     }
 }
 
-/* The same, moving *linePtr with it.
+/* Goes to the next line, as next_line does, and also moves the caller's line entry (linePtr) on to it; on the last of
+   the 1000 lines both stay where they are.
    Called while the lobby's web browser lays out a page's text.
    Name: worked out from what it does.
    Games: Both games.
@@ -69,8 +70,8 @@ void next_line_at(HtmlLine **linePtr) {
     (*linePtr)++;
 }
 
-/* Wraps to the next line and returns the x it starts at; the second pass keeps the finished line's width, its left edge
-   plus x.
+/* Wraps to the next line and returns the x (across, in dots) it starts at; the layout pass (the second of the three)
+   keeps the finished line's width, its left edge plus x.
    Called while the lobby's web browser lays out a page's text.
    Name: worked out from what it does.
    Games: Both games.
@@ -87,9 +88,10 @@ u16 wrap_to_next_line(HtmlLine **linePtr, u16 x) {
     return gHtml->pen.runX + (gHtml->indent + gHtml->pen.left);
 }
 
-/* Before something w dots wide at (*xPtr, *yPtr): in a table, the cell's own version decides; on the drawing pass,
-   moves *xPtr by the line's left edge and centring; else wraps when it would pass the page's width.
-   Called while the lobby's web browser lays out a page's text.
+/* Before something w dots wide at the place it is given (xPtr and yPtr, across and down): in a table, the cell's own
+   version decides; on the drawing pass, moves the place across by the line's left edge and centring; else it wraps
+   when something is already on the line and the item would pass the page's width.
+   Called while the lobby's web browser lays out a form box (Layout_Input calls it).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -114,7 +116,7 @@ void wrap_before_item(u16 *xPtr, u16 *yPtr, u16 w, HtmlLine **linePtr) {
     }
 }
 
-/* Breaks the line of text on the page: lays out the buffer and goes to the next line.
+/* Breaks the line of text on the page: draws the words waiting for the line (Disp_Text) and goes to the next line.
    Called while the lobby's web browser lays out a page's text.
    Name: worked out from what it does.
    Games: Both games.
@@ -133,7 +135,8 @@ void break_text_line(HtmlLine **line) {
     set_MAX_Y_SIZE(&gHtml->pen);
 }
 
-/* Adds the two-byte character at *src to the line; leaves *src at its second byte.
+/* Adds the two-byte (Japanese) character at the text place src to the line, leaves src at its second byte and moves
+   the pen a full letter's width.
    Called while the lobby's web browser lays out a page's text.
    Name: worked out from what it does.
    Games: Both games.
@@ -179,7 +182,9 @@ void add_one_byte_char(u8 **src, HtmlPen *pen) {
     pen->x += gHtml->halfW;
 }
 
-/* Places the text collected for the line, if there is any, and starts the next run where it ends.
+/* Draws the words collected for the line, if there are any (Disp_Text), and starts the next run of words (the words
+   drawn together in one go) where they end. Called while the lobby's web browser lays out a page's text, each time a
+   tag ends a run of words (tagoutprintf3, tagoutprintf4 and tagoutprintf6 call it).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -195,9 +200,11 @@ void place_line_text(HtmlLine *line) {
     }
 }
 
-/* Lays out the waiting text; what follows goes on from its end.
-   Called while the lobby's web browser lays out a page's text.
-   Name: from Monster Hunter 1's symbols.
+/* Lays out the waiting text; what follows goes on from its end. In a table the text goes to the cell's version,
+   Layout_TextInCell.
+   Called while the lobby's web browser lays out a page's text, when a tag that does not end the line is read.
+   Name: from Monster Hunter 1's symbols (Capcom's name: "tag out printf", the text written out before a tag; the
+   numbers 3, 4 and 6 tell the kinds apart).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x00604790
@@ -219,9 +226,9 @@ void tagoutprintf3(u8 *text) {
     *text = 0;
 }
 
-/* Lays out the waiting text and ends the line.
-   Called while the lobby's web browser lays out a page's text.
-   Name: from Monster Hunter 1's symbols.
+/* Lays out the waiting text and ends the line. In a table the text goes to the cell's version, tagoutprintf4_t.
+   Called while the lobby's web browser lays out a page's text, when a tag that ends the line (such as <BR>) is read.
+   Name: from Monster Hunter 1's symbols (Capcom's name: "tag out printf", as tagoutprintf3).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x00604850
@@ -242,9 +249,10 @@ void tagoutprintf4(u8 *text) {
     *text = 0;
 }
 
-/* Lays out the waiting text and ends the line unless it is empty.
-   Called while the lobby's web browser lays out a page's text.
-   Name: from Monster Hunter 1's symbols.
+/* Lays out the waiting text and ends the line unless it is empty. In a table the text goes to the cell's version,
+   Layout_TextAndEndNonemptyCellLine.
+   Called while the lobby's web browser lays out a page's text, when a tag such as </P> or <CENTER> is read.
+   Name: from Monster Hunter 1's symbols (Capcom's name: "tag out printf", as tagoutprintf3).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x006048E0
@@ -266,8 +274,9 @@ void tagoutprintf6(u8 *text) {
     *text = 0;
 }
 
-/* As wrap_to_next_line, with the pen and the indent of the table cell.
-   Called while the lobby's web browser lays out a page's text.
+/* Wraps to the next line in a table cell and returns the x (across, in dots) it starts at: the layout pass keeps the
+   finished line's width; the pen goes to the next line, and the cell's new line is aligned again (set_align_data).
+   Called while the lobby's web browser lays out a picture, box or list in a cell.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -284,8 +293,9 @@ u16 wrap_to_next_line_in_cell(HtmlCell *cell, HtmlLine **linePtr, u16 x) {
     return gHtml->cellPen.runX + (cell->indent + gHtml->cellPen.left);
 }
 
-/* As place_line_text, with the pen of the table cell.
-   Called while the lobby's web browser lays out a page's text.
+/* Draws the words collected for the line in a table cell, if there are any (Disp_Text_t), and starts the next run of
+   words where they end.
+   Called while the lobby's web browser lays out a cell's text, each time a tag ends a run of words.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -323,8 +333,10 @@ void tagoutprintf_cr_t(HtmlLine **line) {
     set_align_data(cell);
 }
 
-/* tagoutprintf3 in a table cell: also keeps the height of the cell's text.
-   Called while the lobby's web browser lays out a page's text.
+/* Lays out the waiting text in a table cell; what follows goes on from its end. The layout pass also keeps the height
+   of the cell's text.
+   Called while the lobby's web browser lays out a cell's text, when a tag that does not end the line is read
+   (tagoutprintf3 calls it in a table).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -345,8 +357,9 @@ void Layout_TextInCell(u8 *text) {
     *text = 0;
 }
 
-/* tagoutprintf4 in a table cell.
-   Called while the lobby's web browser lays out a page's text.
+/* Lays out the waiting text in a table cell and ends the line; the layout pass keeps the height of the cell's text.
+   Called while the lobby's web browser lays out a cell's text, when a tag that ends the line is read (tagoutprintf4
+   calls it in a table).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -369,8 +382,10 @@ void tagoutprintf4_t(u8 *text) {
     *text = 0;
 }
 
-/* tagoutprintf6 in a table cell.
-   Called while the lobby's web browser lays out a page's text.
+/* Lays out the waiting text in a table cell and ends the line unless it is empty; the layout pass keeps the height of
+   the cell's text.
+   Called while the lobby's web browser lays out a cell's text, when a tag such as </P> is read (tagoutprintf6 calls it
+   in a table).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

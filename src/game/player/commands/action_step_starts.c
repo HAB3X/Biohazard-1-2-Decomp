@@ -16,9 +16,10 @@
 #include "game.h"
 #include "gamedecl.h"
 
-/* Marks the item messages, map and files screen as not loaded (and clears gGame.unkBD), then loads the item message
-   files again (load_item_message_files). The script command script_op_select_paired_control_action calls it. Name:
-   worked out from what it does.
+/* Marks the item messages, map and files screen as not loaded (and clears gGame.unkBD, a byte of the game's state
+   not named yet), then loads the item message files again (load_item_message_files). Called when a room script ends
+   a scripted paired move (script_op_select_paired_control_action with 0), so the item messages, the map and the
+   files screen are ready again when the player opens them. Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

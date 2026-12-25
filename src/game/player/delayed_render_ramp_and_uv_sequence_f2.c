@@ -14,15 +14,17 @@ typedef struct Obj250L Obj250L;
 void advance_uv_grid(void *owner, void *grid);
 void Effect_InitFollowerRender(Obj250L *p, void *scratch);
 
-/* A following effect of numbers 1 to 4: it waits its number times 200 frames, then its strength (ramp) rises from 0
-   to 1 over 60 frames, while its picture steps through a sheet of 2 by 4 pictures, one every 2 frames.
-   Runs once a frame for such an effect (Effect_StepFollowing picks it by the effect's number, unk4); what it looks like
-   in the game is not shown here. In: p, the effect; g, its picture sheet. Out: nothing.
+/* A following effect of numbers 1 to 4 (four of the seven effects of room 0x14 in the scenario "Outbreak"): it
+   waits its number times 200 frames (about 6.7 seconds each at 30 a second), then its strength (ramp) rises from 0
+   to 1 over 60 frames (2 seconds), while its picture steps through a sheet of 2 by 4 pictures, one every 2 frames.
+   Runs once a frame for such an effect (Effect_StepFollowing picks it by the effect's number, unk4); which scenery
+   it shows in that room is not traced yet. In: p, the effect; g, its picture sheet. Out: nothing.
    Name: worked out from what it does.
 
    Stages (act[0]):
-     0     sets up its drawing, the delay and the sheet (its start delay from D_23A7FB by number)
-     1     the fade-in and the sheet; its age (timer0) stops at 1201 frames
+     0     sets up its drawing, the delay and the sheet (the sheet's own start delay from the delay table D_23A7FB, by
+           number)
+     1     the fade-in and the sheet; its age (timer0) stops at 1201 frames (about 40 seconds)
      2     hides it
      3     frees it
 

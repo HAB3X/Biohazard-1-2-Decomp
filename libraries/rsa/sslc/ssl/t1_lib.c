@@ -78,6 +78,9 @@ long tls1_default_timeout();
 extern SSL_METHOD TLSv1_data;
 
 /* Gives how long a TLS session stays usable: 2 hours, in seconds.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
+   table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_lib.c tls1_default_timeout
@@ -88,6 +91,8 @@ long tls1_default_timeout() {
 }
 
 /* Gives the base function table for TLS 1 connections.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by TLSv1_client_method.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_lib.c tlsv1_base_method
@@ -96,6 +101,8 @@ SSL_METHOD *tlsv1_base_method() {
 }
 
 /* Frees a connection's TLS state (the same as SSL 3's).
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link; the library reaches it through a table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_lib.c tls1_free

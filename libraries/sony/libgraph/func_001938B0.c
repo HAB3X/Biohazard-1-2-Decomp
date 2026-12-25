@@ -12,10 +12,11 @@ extern int scePrintf(const char *fmt, ...);
 extern char D_0021A560[];
 
 /* Sends a picture from main memory into the graphics chip's own memory, where it can be used as a texture (the surface
-   pattern of a model or a screen). The body is Sony's sceGsExecLoadImage; this copy belongs to the network settings
-   screens.
+   pattern of a model or a screen). The game uses it at start-up for the first pictures (init_boot_graphics_and_image)
+   and when it clears the chip's memory (flPS2VramFullClear).
    In: `pkt`, the header made by sceGsSetDefLoadImage; `img`, the picture. Out: 0 when both were sent on their way, -1
    when the chip's data channel never came free.
+   Name: Sony's, from Pro Evolution Soccer 6's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libdma/sceGsExecLoadImage.c sceGsExecLoadImage
@@ -30,8 +31,8 @@ int sceGsExecLoadImage(void *pkt, void *img) {
         }
     }
 
-    /* Step 2. Send the header: 6 units of 16 bytes. An address in the processor's fast scratch memory is marked as
-       such. */
+    /* Step 2. Send the header: 6 pieces of 16 bytes. The processor has a small fast memory of its own (scratch
+       memory, at addresses starting 0x7); an address there gets the mark that tells the copier to look there. */
     *((volatile int *)0x1000A020) = 6;
     if ((((unsigned int)pkt) & 0x70000000) == 0x70000000) {
         *((volatile int *)0x1000A010) = (((unsigned int)pkt) & 0x0FFFFFFF) | 0x80000000;

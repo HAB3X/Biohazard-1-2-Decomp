@@ -89,13 +89,17 @@ extern SavedRec gNpcRecords[];
 
 #ifdef NON_MATCHING
 
-/* File 2's draft of the control check of step 0xBE, a timed button press (File 1's, also a draft, is in
-   player_start_action_steps.c). In piece 2: a computer partner (unkBB4 set) rolls against its chance for its health
-   level (D_006D58F0; level 4 while bleeding, 5 while poisoned) and goes to piece 3 or 4. A player who presses (flag
-   0x20) while the animation is before frame 130 goes to piece 3 between frames 120 and 130 (in time), else to piece 4
-   (too soon), and the change is sent to the other machines. Out: 1 when a player's press was sent, else 0.
+/* File 2's draft of the timed button press of step 0xBE (File 1's, also a draft, is in player_start_action_steps.c).
+   In step 0xBE the character steps into a spot and plays one long move there (Char_SlideIntoSpotThenEndAction); during
+   it the player can press the action button (confirm, bit 0x20 of the controls) at the right moment. This check runs
+   every frame beside the step, in its piece 2: a press between animation frames 120 and 130 (4 to 4.3 seconds into
+   the animation at 30 a second) is in time and goes to piece 3, which ends in step 0xBF; an earlier press is too soon
+   and goes to piece 4, which ends in step 0xC0; either way the other machines are told. With no press the move ends
+   in step 0xC1. A computer partner (unkBB4 set) does not press: it rolls against its chance of success for its
+   character and health level (the table D_006D58F0; level 4 while bleeding, 5 while poisoned). Out: 1 when a
+   player's press was sent, else 0.
    Name: worked out from what it does.
-   Code note: a draft (NON_MATCHING), 2 words off: the original leaves the delay slot of the 130 test empty.
+   Code note: a draft. It does what the original does, but 2 of its machine instructions differ.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -132,15 +136,17 @@ s32 choose_step_3_or_4_by_chance_or_frames(ActorM *a) {
 }
 #endif
 
-/* Action 1, step 0xC2 in File 2 (action_tables_f2.c; reaction 0x14 starts it): the character lines up with a saved goal
-   spot and heading, then plays out its animation. Piece 0 sets the goal from the saved place; piece 1 starts the
-   animation (D_006D5970) and moves the goal on by the animation's own travel over 20 animation frames; piece 2 eases
-   the character to the goal over 10 frames (a third of a second at 30 a second; 20 at 60 a second) while the animation
-   plays; piece 0xFF ends it back in normal standing (action 1, step 0, motion 0x2050). An animation change ordered from
-   outside ends it at once.
+/* Action 1, step 0xC2 in File 2: the character lines up at a spot a room script saved for it (its place and facing,
+   savedPos and savedYaw) and plays one animation there (kept in D_006D5970; others see motion kind 0x30, an
+   interaction at a room spot), then stands again. Reaction 0x14 starts it (Player_StartAction1StepC2AndTell in File
+   1); which room spots use it is not known yet. Runs every frame while the character is in this step.
+   Pieces (act[2]): 0 takes the saved spot as the goal and runs on into 1 (no break); 1 starts the animation and moves
+   the goal on by how far the animation itself carries the character over its first 20 frames; 2 slides the character
+   onto the goal over 10 frames (a third of a second at 30 a second; 20 frames at 60 a second) while the animation
+   plays; 0xFF finishes the room job waiting for this (func_00590380) and goes back to normal standing (action 1, step
+   0, the standing animation 0x2050). An animation change ordered from outside ends it at once, standing.
    Name: worked out from what it does.
-   Code note: the goal is moved on through x, y, z members, which gives the original's operand order; written this way
-   so it rebuilds the original exactly.
+   Code note: match: (kept this way to rebuild the original exactly) the goal is moved on one direction at a time.
    How the games differ: File 1's is in player_action_30_descriptors.c.
 
    Games: File 2 only.
@@ -150,8 +156,11 @@ void Char_AlignAction30ToGoal(ActorAlign *a) {
     f32 total;
     s32 i;
 
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     a->unk546 |= 0x1F;
-    a->unk32 = 0xFF;
+    a->unk32 = 0xFF; /* nothing can hit it */
+    /* an animation change ordered from outside: stand again at once */
     if (Char_TakeMotionChange(a) != 0) {
         FINISH_ALIGNMENT(a);
         return;
@@ -159,9 +168,10 @@ void Char_AlignAction30ToGoal(ActorAlign *a) {
     switch (a->act[2]) {
     case 0:
         a->act[2]++; /* on to the next piece */
-        a->unk54B = 0x30;
-        a->unkD14 = 1;
+        a->unk54B = 0x30; /* what others see it doing: motion kind 0x30, an interaction at a room spot */
+        a->unkD14 = 1; /* 1 while a special animation is being started */
         Char_SaveStart(a); /* remember where it stands as this begins */
+        /* the goal: the saved spot, at the character's own height */
         a->unk4E4[0] = 0.0f;
         a->unk4E4[1] = 0.0f;
         a->unk4E4[2] = 0.0f;
@@ -208,8 +218,9 @@ void Char_AlignAction30ToGoal(ActorAlign *a) {
     }
 }
 
-/* Starts animation motion on every animation layer of a character from its third animation set (motions[2]), from
-   frame start with a blend of blend animation frames. File 2's enemy and NPC steps use it.
+/* Starts one animation (number `motion`) of a character's third animation set on all its animation layers, at
+   animation frame `start`, blending into it from the old pose over `blend` animation frames. File 2's monster and
+   NPC steps use it.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -219,8 +230,9 @@ void start_motion_on_all_tracks_set_two(DrawObjFull *o, s32 motion, f32 start,
     Actor_StartMotionOnAllTracks(o, o->motions[2], motion, start, blend);
 }
 
-/* Adds up how many times the four players used the item the room counts (gWorldState.countedItemUses). A room puzzle
-   job (room_puzzle_jobs_f2.c) shows how many are still wanted.
+/* Adds up how many times the four players have used the one item a room puzzle counts (gWorldState.countedItemUses).
+   A room puzzle's script step (a "job", one running task of a room script; room_puzzle_jobs_f2.c) uses the total to
+   show how many more uses are wanted. Which item it counts is set by the puzzle.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -235,7 +247,8 @@ u16 PlayerSet_SumCounters(void) {
     return total;
 }
 
-/* Answers entry i (0 to 11) of the 16-byte rows at D_007530B2, or 0 for any other i. Its callers are not in C yet.
+/* Answers the first number of row i (0 to 11) of a File 2 table of twelve rows (D_007530B2; each row is 16 bytes),
+   or 0 for any other i. What the table holds, and when the game asks, is not known yet: its callers are not in C yet.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -246,10 +259,11 @@ s32 func_005DA920(u8 i) {
     return 0;
 }
 
-/* Online: tells the other players' machines that this player asked to skip the message on screen (pressed START), with
-   message kind 0x10 and the five numbers that name the message. It sends only in session modes 1 and 2 and only if this
-   player has not already asked; then it marks this player's skip here (Msg_MarkPlayerAcknowledged).
-   Name: worked out from what it does (the name says item; a later rename can say message).
+/* Online: tells the other players' machines that this player asked to skip the message on screen (pressed START), in
+   a message of kind 0x10 with the five numbers that name the message on screen. It sends only in an online game
+   (session modes 1 and 2) and only if this player has not asked already; then it marks this player's skip here
+   (Msg_MarkPlayerAcknowledged).
+   Name: worked out from what it does. The name says "Item", but it sends a message skip; it is listed for a rename.
    How the games differ: File 1's is in player_27_f1.c.
 
    Games: File 2 only.
@@ -270,9 +284,11 @@ void Item_SendAck(u16 *ack) {
     Msg_MarkPlayerAcknowledged(gGamePlayerNo[0], ack);
 }
 
-/* Picks which of a character's two model parts shows (partShown 0 or 1), by its animation: part 1 for motion 0x96
-   before frame 10, motions 0x12C and 0x12D before frame 1, and motions 0x64 to 0x6A; part 0 otherwise. Its callers are
-   not in C yet.
+/* Picks which of a character's two swappable model parts is drawn (one of two versions of the same piece of the
+   model; which piece, such as a hand holding or not holding something, is not known yet). The second version shows
+   while animation 0x96 is before its 10th animation frame, while animations 0x12C and 0x12D are on their first frame,
+   and through all of animations 0x64 to 0x6A; the first version shows otherwise. What those animations are, and
+   when the game asks, is not known yet: its callers are not in C yet.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -315,9 +331,11 @@ void Char_SetPartVisibility(DrawObjFull *o) {
     }
 }
 
-/* Draws the four digits of a number-code entry screen: for each it writes the mark (0x31 on the selected digit, 0x37 on
-   the others) and the digit's letter into the screen's table D_0070E2A4 (digits 0 to 9 from the letters at D_24A414, 10
-   and up from D_24A418). Its callers are not in C yet.
+/* Updates the four digits shown on a number-code screen (the screen where the player dials a code, such as a lock's
+   four-digit number). For each digit it sets its colour code (0x31 for the digit being changed, 0x37 for the others)
+   and the letter to draw, in the screen's list of text pieces (D_0070E2A4): 0 to 9 count on from the letter code of
+   "0" (kept at D_24A414), 10 and up from a second letter code (kept at D_24A418). Which rooms use it is not known yet:
+   its callers are not in C yet.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -347,15 +365,17 @@ void CodeMenu_UpdateDisplay(CodeMenu *m) {
             base = (u16)(D_24A418[0] << 8) | D_24A418[1];
             g = base + (u8)(v - 10);
         }
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the casts mask the
-           16-bit sum again for each store, as the original does. */
+        /* match: (kept this way to rebuild the original exactly) the letter code is stored as its two halves, each
+           cut from the sum again, as the original does. */
         e[0xA] = (u16)g >> 8;
         e[0xB] = (u16)g;
     }
 }
 
-/* Ends a room-script job: when its count is 0 it tells the character (reaction 0), clears the job's two player flags
-   (args[0] and args[1]) for its player and clears the job.
+/* Ends a room-script job (one running task of a room script, such as waiting for a player to use something): when
+   its count of uses is 0 the character stops what it is doing (reaction 0, the "cancel" reaction), then the job's two
+   player flags (whose numbers are its first two settings) are cleared for its player, and the job is freed. Runs when
+   an interaction job finishes for a player (InteractionJob_FinishForPlayer) and from the job function tables.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -369,8 +389,10 @@ void Job_End(Job *j, void *o) {
     Job_Clear(j);
 }
 
-/* The room job of File 2's scenarios 21 to 23 (D_006D66F0, the room job by scenario): runs the job's kind from
-   D_0074FDA0; offline, for players other than the first, from D_0074FDB0.
+/* Runs one room job (one running task of a room script) for Showdown 1, 2 and 3 (scenarios 21 to 23; the list of
+   room-job functions by scenario, D_006D66F0, points here). The job's kind picks its function from that scenario's
+   list (D_0074FDA0); offline, for the computer partners (any player but the first), from a second list (D_0074FDB0).
+   Runs for each running job of those scenarios.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -383,8 +405,10 @@ void Job_DispatchA(Job *j) {
     }
 }
 
-/* State 0 of an NPC (func_00703560): clears its script steps and its action, sets it to state 1, and, unless status bit
-   0x8000000 is on, clears its way and shows it.
+/* State 0 of an NPC (a computer-run survivor): starts it fresh. Its script steps and its action go back to 0, it is
+   set to state 1, and, unless status bit 0x8000000 is on (what that bit is for is not known yet), its way of moving
+   (way; 0 is standing) is cleared and it is drawn. Runs from an NPC's state table (func_00703560 in player_30_f2.c)
+   (when that state comes up is not shown here).
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -414,7 +438,9 @@ void Npc_Reset(Npc *n) {
     }
 }
 
-/* Saves an NPC's position, heading, room and phase in its record (gNpcRecords).
+/* Saves an NPC's place, facing, room and phase (the part of its script it has reached) in its record (gNpcRecords),
+   which keeps the NPC while it is in another room. Runs when an NPC starts a conversation (Npc_StartConversation) and
+   in two NPC steps (func_007038F0, func_007039B0).
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -428,8 +454,9 @@ void Npc_SaveRecordPlace(Npc *n) {
     r->unk28 = n->phase;
 }
 
-/* The room job of File 2's scenario 10 (D_006D66F0): runs the job's kind from D_00750AF0; offline, for players other
-   than the first, from D_00750B30.
+/* Runs one room job for Underbelly (scenario 10; D_006D66F0 points here): the job's kind picks its function from
+   Underbelly's list (D_00750AF0), or offline, for the computer partners, from a second list (D_00750B30). Runs for each
+   running job of Underbelly.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -442,8 +469,9 @@ void Job_DispatchB(Job *j) {
     }
 }
 
-/* The room job of File 2's scenario 20 (D_006D66F0): runs the job's kind from D_00751090; offline, for players other
-   than the first, from D_007510B0.
+/* Runs one room job for Training Ground (scenario 20; D_006D66F0 points here): the job's kind picks its function from
+   Training Ground's list (D_00751090), or offline, for the computer partners, from a second list (D_007510B0). Runs for
+   each running job of Training Ground.
    Name: worked out from what it does.
 
    Games: File 2 only.

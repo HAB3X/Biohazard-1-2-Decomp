@@ -45,7 +45,7 @@ typedef struct {
    Runs every frame while a character is in action 1, step 0x23 (entry 0x23 of both games' action 1 step table; the
    cutscene enemy code in cutscene_actor.c also uses it); you see the character act out the scene. In: o, the
    character. Out: nothing.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */
@@ -53,14 +53,17 @@ void Char_StepScriptedMotion(DrawObjFull *o) {
     s32 pending;
     ScriptedView *v = (ScriptedView *)o;
 
-    /* For this frame: walls do not stop it, it keeps its floor, nothing can hit it, bit 0x10 (not known yet). */
+    /* For this frame: walls do not stop it, it keeps its floor, nothing can hit it, movement mark 0x10 (not known
+       yet). */
     o->moveFlags |= 0x17;
     switch (v->step) {
-    /* Piece 0: pick the motion bank (D_0048D990 when unkB40 is 1, else D_004B9AF0) and start the script's animation,
-       its blend scaled by Char_BlendTimeFactor. */
+    /* Piece 0: pick the motion bank, the set of loaded animations to play from: D_0048D990 when unkB40 is 1 (byte
+       0xB40: scripted motions run at half speed while it is set), else D_004B9AF0 (both are loaded animation sets the
+       game frees when it unloads the messages' scenes, message_data.c); then start the script's animation, its
+       blend scaled by Char_BlendTimeFactor. */
     case 0:
         v->step++;
-        o->motionKind = 0x14; /* what others see it doing: number 0x14 (not named yet) */
+        o->motionKind = 0x14; /* what others see it doing: number 0x14, acting in a cutscene (not named yet) */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->motions[0] = o->unkB40 == 1 ? D_0048D990 : D_004B9AF0;
         /* The animation must not move it this frame. */
@@ -75,7 +78,8 @@ void Char_StepScriptedMotion(DrawObjFull *o) {
         advance_motion_with_temp_track_ids(Char_MotionSpeedFactor(o), o);
         break;
     }
-    /* A second-layer animation is waiting, and the character's form is not 1: start it on layer 2. */
+    /* A second-layer animation is waiting, and the character's form (byte 0x54D: which of its models it shows) is not
+       1: start it on layer 2, from the loaded animation set D_0048CD00. */
     pending = v->pendingTrack;
     if (pending != 0 && o->form != 1) {
         Actor_StartMotionTrack(o, D_0048CD00, (s16)pending, 2, 0.0f, 0.0f);

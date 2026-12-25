@@ -1,7 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BC6BC8.c */
-/* netdnas: encrypts a block with an RSA public key; returns the output length, or 0.
-   The words these comments use are explained in libraries/README.md.
+/* netdnas: scrambles a short message with an RSA public key. The words these comments use are explained in
+   libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "ssl/netdnas_sslc.h"
@@ -9,10 +9,15 @@
 extern SslcPkCtx *func_006F7038(SslcRsa *rsa); /* rsa_get_pk_ctx */
 extern SslcPkCrypt func_006EDEA8; /* PK_pub_enc */
 
-/* Scrambles a short stretch of bytes with an RSA public key and the chosen filling. Out: the number of bytes
-   written, or 0 on failure.
-   likely: RSA_public_encrypt (high; byte-identical siblings in nethttp, told apart by their order and spacing, which
-   are the same here; name held: already a symbol of the game)
+/* Scrambles a short stretch of bytes (shorter than the key) with an RSA public key and the chosen filling. RSA is a
+   public-key scrambler: the public key, which anyone may hold, scrambles data or checks a signature; only the private
+   key turns scrambled data back or makes a signature. The filling (padding) is the set of extra bytes the standard adds
+   so the data fills a whole block; the caller picks which kind. Out: the number of bytes written, or 0 on failure.
+   Probably SSL-C's RSA_public_encrypt (SSL-C is RSA's secure-connection library): its instructions are the same as the
+   routine of that name in NETHTTP.BIN, the game's secure web program, where routines with the same instructions are
+   told apart by their order, which is the same here. It keeps its address name because the game's symbol list already
+   gives that name to the NETHTTP.BIN copy.
+   Runs during the DNAS check (Sony's online disc check, run before the game goes online).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC6BC8.c func_00BC6BC8

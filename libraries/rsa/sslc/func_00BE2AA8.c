@@ -49,6 +49,8 @@ typedef struct X509_sig_st {
 extern X509_ALGOR *X509_ALGOR_new(void);
 
 /* Makes an empty signature record. Out: the record, or nothing with an error noted.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by d2i_X509_SIG.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE2AA8.c func_00BE2AA8

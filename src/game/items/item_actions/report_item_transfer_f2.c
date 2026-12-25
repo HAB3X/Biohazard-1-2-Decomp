@@ -16,17 +16,20 @@
 
 /* Notes in the game's record of the play that an item changed hands.
 
-   When the game runs it: when a character receives an item.
+   When the game runs it: when a character receives an item (File 2's Item_PickUpFromRoom and Item_CombineRoomAndHeld,
+   both still machine code).
    In: o, the character who gets the item; owner, the number (from 1) of the player it comes from, or 0 for none; item,
    the item's slot. Out: nothing.
-        from a player (not one in the states 0x3F0 rules out): if the receiver is played on this machine, "items given
-        to me" goes up and event 0xB is written; if the giver is played on this machine, "items taken from me" goes
-        up and event 0xA is written. Each event names the item and the other character.
-        from nobody: event 0x20, if the receiver is played on this machine.
+   What it records depends on where the item came from:
+   - from a player who is not down (none of the status marks 0x3F0, File 2's downed and similar states): if the
+     receiver is played on this machine, "items given to me" goes up and file event 11 (0xB) is written; if the giver
+     is played on this machine, "items taken from me" goes up and file event 10 (0xA) is written. Each event names the
+     item and the other character;
+   - from nobody: file event 32 (0x20, "picked up an item"), if the receiver is played on this machine.
 
    Name: worked out from what it does.
-   How the games differ: File 2's player records are 0x1100 bytes long and it tests status bits 0x3F0; the VER() pairs
-   keep File 1's numbers beside them.
+   How the games differ: File 2's character records are longer (4,352 bytes, 0x1100, against File 1's 4,320) and it
+   tests status marks 0x3F0 where File 1 tests 0x5E4; the code writes each such number as a File 1 / File 2 pair.
 
    Games: File 2 only.
    Versions: Japanese. */

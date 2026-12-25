@@ -30,9 +30,9 @@ void close_open_select_list(void) {
     Lobby_PlayCancelSound();
 }
 
-/* Moves the open list's cursor down a row. At the last row shown, a list of more than DROPLIST_ROWS choices scrolls
-   instead (listTop is the first choice shown). The list opens below its field, or above it when listUp is set. The
-   cursor sound plays when something moved. Runs from the page's move step (Page_Navigate).
+/* Moves the open list's cursor down a row. At the last row shown, a list of more than 10 choices (DROPLIST_ROWS)
+   scrolls instead (listTop is the first choice shown). The list opens below its field, or above it when listUp is set.
+   The cursor sound plays when something moved. Runs from the page's move step (Page_Navigate).
    Name: from Monster Hunter 2's decomp.
    Games: File 2 only.
    Versions: Japanese. */

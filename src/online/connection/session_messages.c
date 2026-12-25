@@ -19,8 +19,8 @@ void CngNet_MSG_Clear(CCnNetMsg *);
 
 void CngNet_MSG_ReadTop(CCnNetMsg *);
 
-/* match: the byte goes in as an int here (u8 at the definition): the original masks nothing on the way
-   through, and its callers pass unmasked ints. */
+/* Code note: declared here with a whole number for the byte (the definition says one byte), so the byte passes through
+   unchanged, as in the original. */
 void CngNet_MSG_WriteU8(CNGMSG *m, int v);
 
 void CngNet_MSG_WriteFloat32(CCnNetMsg *, f32);
@@ -44,9 +44,9 @@ int CnInetCheckMcsPacket2(void *msg, s32 *len);
 void CCnNetMsg_CnPurgeData(CCnNetMsg *, int);
 int CCnNetMsgBob_CnGetReadSize(CCnNetMsg *);
 
-/* Receives up to 900 bytes from the socket into the message, no more than it has room for, and answers the byte count
-   (below 0 for a socket error). Runs every frame of an online game when the server has sent something
-   (CnInetMcsReceive).
+/* Receives up to 900 bytes from the socket (the numbered line to the other computer) into the message, no more than it
+   has room for, and answers the byte count (below 0 for an error). Runs every frame of an online game when the server
+   has sent something (CnInetMcsReceive).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -65,8 +65,8 @@ int CnInetStreamRecv(int sock, CCnNetMsg *m) {
     return r;
 }
 
-/* Remembers the session's socket and empties its 1,024-byte receive buffer. Runs when an online game's session starts;
-   answers 0.
+/* Remembers the session's socket (the numbered line to the server) and empties its 1,024-byte receive buffer (the
+   memory where what arrives waits to be read). Runs when an online game's session starts; answers 0.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -77,9 +77,12 @@ int CnInetMcsInitialize(int sock) {
     return 0;
 }
 
-/* Takes every whole packet that has come in from the server into out (at most max bytes): a type-1 packet (12 bytes or
-   more) gets a 2-byte front (its length and the mark 0x60), a type-2 packet (2 bytes or more) goes in as it is. Runs
-   every frame of an online game. Answers the byte count, -16 for a broken packet, or the socket's error (below 0).
+/* Takes every whole packet (block of data) that has come in from the server into out (at most max bytes). The server
+   sends two kinds, told apart by their first byte (see CnInetCheckMcsPacket2): a type-1 packet (12 bytes or more, with
+   a 12-byte heading) gets a 2-byte front put on it (its length and the mark 0x60), so it reads like the other kind; a
+   type-2 packet (2 bytes or more, its first byte its size) goes in as it is. Which messages of the game each kind
+   carries is not known yet. Runs every frame of an online game. Answers the byte count, -16 (-0x10) for a broken
+   packet, or the socket's error (below 0).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -145,9 +148,10 @@ int CnInetMcsReceive(s8 *out, s16 max) {
 }
 
 /* Looks at the first packet waiting in the receive buffer without taking it, and sets len to its size in bytes. A first
-   byte of 40 (0x28) starts a type-1 packet, whose size is in its third and fourth bytes (plus its 12-byte header); any
-   other first byte is the packet's own size. Answers 1 or 2 for a whole packet of that type, 0 when it is not all here
-   yet, -1 for a broken one (a size below 2). CnInetMcsReceive uses it.
+   byte of 40 (0x28) starts a type-1 packet: it skips the second byte and a 2-byte number, and reads the size from the
+   fifth and sixth bytes (highest byte first), plus its 12-byte heading; it waits until 6 bytes have come before it
+   reads them. Any other first byte is the packet's own size (type 2). Answers 1 or 2 for a whole packet of that type, 0
+   when it is not all here yet, -1 for a broken one (a size below 2). CnInetMcsReceive uses it.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -157,7 +161,8 @@ int CnInetCheckMcsPacket2(void *msg, s32 *len) {
     int t;
     int n;
 
-    /* Read through a copy of the buffer's header, so the real read place does not move. */
+    /* Read through a copy of the message's notes (where its bytes are and how far they have been read), so the real
+       read place does not move. */
     CCnNetMsgBob_Construct(&tmp, msg);
     n = CCnNetMsgBob_CnGetReadSize(&tmp);
     if (n < 2) {
@@ -193,7 +198,8 @@ int CCnNetMsg_CnGetReadSize(CCnNetMsg *m) {
     return m->size - m->rd;
 }
 
-/* Answers how many bytes have been written into a message. The mcs session uses it.
+/* Answers how many bytes have been written into a message. The session code (mcsls_*, which keeps the online players'
+   consoles in step) uses it.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -202,7 +208,7 @@ int CCnNetMsg_CnGetMsgSize(CCnNetMsg *m) {
     return m->size;
 }
 
-/* Answers how many more bytes fit in a message. The mcs session uses it.
+/* Answers how many more bytes fit in a message. The session code (mcsls_*) uses it before it adds to a message.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -211,7 +217,7 @@ int CCnNetMsg_CnGetBuffSizeLeft(CCnNetMsg *m) {
     return m->cap - m->size;
 }
 
-/* Answers the place of a message's next unread byte. The mcs session uses it.
+/* Answers the place in memory of a message's next unread byte, so the session code (mcsls_*) can read it there.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -220,8 +226,9 @@ u8 *CCnNetMsg_CnGetReadTopPtr(CCnNetMsg *m) {
     return m->buf + m->rd;
 }
 
-/* Copies a message's 20-byte header (its buffer, sizes and read place) into another, so the copy can read ahead without
-   moving the first one. CnInetCheckMcsPacket2 uses it.
+/* Copies a message's 20 bytes of notes (where its bytes are, its sizes and its read place) into another, so the copy
+   can read ahead without moving the first one. "Bob" in Capcom's name: "byte order big", the copy reads numbers highest
+   byte first, the internet's order. CnInetCheckMcsPacket2 uses it.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -230,7 +237,8 @@ void CCnNetMsgBob_Construct(void *a, void *b) {
     memcpy(a, b, 0x14);
 }
 
-/* Answers how many unread bytes a header copy (CCnNetMsgBob_Construct) still has. CnInetCheckMcsPacket2 uses it.
+/* Answers how many unread bytes a copy of a message's notes (made by CCnNetMsgBob_Construct) still has.
+   CnInetCheckMcsPacket2 uses it.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -239,7 +247,8 @@ int CCnNetMsgBob_CnGetReadSize(CCnNetMsg *m) {
     return m->size - m->rd;
 }
 
-/* Moves a message's read place back to its start and clears its extra word. The mcs session uses it.
+/* Moves a message's read place back to its start and clears its 4-byte value at 0x14 (use not known yet). The session
+   code (mcsls_*) uses it to read a message again.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
@@ -249,7 +258,8 @@ void CCnNetMsg_CnReadTop(CCnNetMsg *m) {
     m->x14 = 0;
 }
 
-/* Empties a message and clears its extra word. The mcs session uses it.
+/* Empties a message and clears its 4-byte value at 0x14 (use not known yet). The session code (mcsls_*) uses it before
+   it builds or receives a new message.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -259,7 +269,8 @@ void CCnNetMsg_CnClear(CCnNetMsg *m) {
     m->x14 = 0;
 }
 
-/* Copies the next n bytes of a message into dst and moves the read place on. CnInetMcsReceive uses it to take packets.
+/* Copies the next n bytes of a message into dst and moves the read place on. CnInetMcsReceive uses it each frame of an
+   online game to take the packets that came in.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -268,7 +279,7 @@ void CCnNetMsg_CnRead(CCnNetMsg *m, void *dst, int n) {
     CngNet_MSG_Read((CNGMSG *)m, dst, n);
 }
 
-/* Adds a 2-byte number to the end of a message. The mcs session uses it to build what it sends.
+/* Adds a 2-byte number to the end of a message. The session code (mcsls_*) uses it to build what it sends.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -277,7 +288,7 @@ void CCnNetMsg_CnWriteU16(CCnNetMsg *m, u16 v) {
     CngNet_MSG_WriteU16((CNGMSG *)m, v);
 }
 
-/* Adds one byte to the end of a message. The mcs session uses it to build what it sends.
+/* Adds one byte to the end of a message. The session code (mcsls_*) uses it to build what it sends.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -286,9 +297,9 @@ void CCnNetMsg_CnWriteU8(CCnNetMsg *m, int v) {
     CngNet_MSG_WriteU8((CNGMSG *)m, v);
 }
 
-/* Adds the network time (a 4-byte decimal number, the session's shared clock) to a message. The mcs session's clock
-   sync (mcs_session_sync.c) sends it.
-   Called when a ping is sent during an online game.
+/* Adds the network time (the session's shared clock, in seconds, as a 4-byte number with a fraction) to a message. The
+   session code that keeps the consoles' clocks together sends it in a ping (a short "are you there?" message that also
+   measures how long the answer takes) during an online game.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -297,7 +308,7 @@ void CCnNetMsg_CnWriteNetTime(CCnNetMsg *m, f32 t) {
     CngNet_MSG_WriteFloat32(m, t);
 }
 
-/* Reads the next 2-byte number from a message. The mcs session uses it on what came in.
+/* Reads the next 2-byte number from a message. The session code (mcsls_*) uses it on what came in.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -306,7 +317,7 @@ int CCnNetMsg_CnReadU16(void *a) {
     return CngNet_MSG_ReadU16(a);
 }
 
-/* Reads the next byte from a message. The mcs session uses it on what came in.
+/* Reads the next byte from a message. The session code (mcsls_*) uses it on what came in.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -315,7 +326,8 @@ int CCnNetMsg_CnReadU8(void *a) {
     return CngNet_MSG_ReadU8(a);
 }
 
-/* Reads the network time (a 4-byte decimal number) from a message. The mcs session uses it on what came in.
+/* Reads the network time (the session's shared clock, in seconds, as a 4-byte number with a fraction) from a message.
+   The session code (mcsls_*) uses it on the clock messages that came in.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
@@ -325,7 +337,8 @@ f32 CCnNetMsg_CnReadNetTime(CCnNetMsg *m) {
 }
 
 /* Drops the first n bytes of a message (all it has read when n is 0 or less) and moves the rest to the front; a message
-   with nothing left is emptied. CnInetMcsReceive uses it after each read, so a part packet waits for its rest.
+   with nothing left is emptied. CnInetMcsReceive uses it after each read, so a packet that has only partly arrived
+   waits at the front for the rest of its bytes.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -347,9 +360,10 @@ void CCnNetMsg_CnPurgeData(CCnNetMsg *m, int n) {
 }
 
 /* CpInetTcpSelect2: CpInet stands for network layer.
-   Answers 1 when the socket is ready for kind: 0 connected, 2 something to read, 3 room to send (kind 1 never is).
-   Answers 0 when it is not, -6 when kind 2 or 3 asks of a socket that is not connected, or the status call's error.
-   CnInetMcsReceive asks it (kind 2) each frame before it reads.
+   CpInetTcpSelect2 (CpInet: the game's internet calls). Answers 1 when the socket is ready for the question asked: 0
+   "is it connected?", 2 "is there something to read?", 3 "is there room to send?" (question 1 is never answered yes).
+   Answers 0 when it is not, -6 when question 2 or 3 asks of a socket that is not connected, or AVE's error when the
+   socket's status cannot be read. CnInetMcsReceive asks it question 2 each frame before it reads.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */

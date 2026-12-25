@@ -45,9 +45,10 @@ extern s8 gOverlayMid;              /* overlay at 0x6C0000 */
 extern u8 gLastNetOverlay[];     /* the network overlay last loaded (4 to 6), also the one to come back to */
 
 
-/* Copies an overlay just read from the disc to the address it runs at and starts it (MWo3_Init clears its empty data
-   and runs its start-up code). Answers 1 when done, 0 when the file is not an overlay (it must start with "MWo") or is
-   empty. load_overlay runs it.
+/* Copies an overlay (a program part loaded from the disc only while it is needed, as the game moves between its big
+   parts) just read from the disc to the address it runs at and starts it: MWo3_Init clears its working memory (the part
+   of it that starts empty) and runs its start-up code. Answers 1 when done, 0 when the file is not an overlay (it must
+   start with "MWo") or is empty. load_overlay runs it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -91,9 +92,9 @@ s32 read_whole_file_polled(const char *name, void *buf) {
 /* Loads overlay ovl (the numbers are at the top of this file) into its memory range and notes it there. Runs when the
    game moves between its big parts: start-up, the title, the game itself, the online screens.
 
-   Overlay 0 is SUBMAIN: loading it also notes the three ranges as empty. NETDNAS (and File 2's INSDNAS) loads only when
-   GAME is not in, since GAME also covers their range; NETHTTP loads only with NETWK. An overlay already in is not
-   loaded again.
+   Overlay 0 is SUBMAIN: loading it also notes the three ranges as empty. Loading overlay 2 empties the middle range
+   (0x6C0000), since overlay 2 covers it too. NETDNAS (and File 2's INSDNAS) loads only when GAME is not in, since GAME
+   also covers their range; NETHTTP loads only with NETWK. An overlay already in is not loaded again.
    Name: worked out from what it does.
 
    How the games differ: File 1 reads each overlay by its name from gOverlayPaths; File 2 reads "BIN\N.DAT", with N the
@@ -156,10 +157,11 @@ void load_overlay(u32 ovl) {
     /* Read the file to its place, start it and patch it; note it in its range when it started. */
     buf = PS2_RAM(gOverlayAddrs[ovl]);
 #ifdef VERSION_F2
-    sprintf(path, D_0022A798, ovl);
+    sprintf(path, D_0022A798, ovl); /* D_0022A798: File 2's file name pattern "BIN\N.DAT" */
 #endif
     if (read_whole_file_polled(VER(gOverlayPaths[ovl], path), buf) != 0) {
         ok = load_mwo_image_and_init(buf);
+        /* The update's records number the program parts from 1 (0 is the main program), so overlay ovl is ovl + 1. */
         apply_overlay_patch(ovl + 1);
         if (ovl != 0 && ok == 1) {
             *slot = ovl;

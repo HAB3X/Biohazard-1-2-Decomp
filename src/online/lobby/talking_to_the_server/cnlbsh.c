@@ -51,8 +51,10 @@ void _cnet_RecvFromLbs_AnswerLogOut(void) {
     }
 }
 
-/* Handles the server's answer to the shutdown request (0x6006), as _cnet_RecvFromLbs_AnswerLogOut does: 0 for the
-   callback when it went through, else -1 and the server's message is kept. Runs when that answer arrives.
+/* The server's answer to the request to close the connection (command 0x6006), as _cnet_RecvFromLbs_AnswerLogOut does
+   it: the request's function hears 0 when it went through, else -1, with the server's message kept. Runs when that
+   answer arrives, while the game leaves the lobby after the connection was lost (Lobby_RequestShutDown sends the
+   request).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -73,7 +75,7 @@ void _cnet_RecvFromLbs_AnswerShutDown(void) {
 
 /* The server says it is shutting down: keeps its message and raises event 2, whose handler (flag_server_notice_1) has
    the lobby show the notice. Runs when that notice arrives.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 // src: MH1 0x005ADAC0
@@ -85,7 +87,7 @@ void _cnet_RecvFromLbs_NoticeShutDown(void) {
 /* _cnet_RecvFromLbs_NoticeShutDownOpponent: _cnet_RecvFromLbs_ stands for message from the lobby server.
    The server says another player was cut off (notice 0x6004): raises event 6; on the game start screen its handler
    marks the start failed. Runs when that notice arrives.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005ADAF0
@@ -95,7 +97,7 @@ void _cnet_RecvFromLbs_NoticeShutDownOpponent(void) {
 
 /* The server cancels the match being set up: keeps its message and raises event 7; on the game start screen its handler
    (mark_mode5_notice_state2) marks the start failed. Runs when that notice arrives.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005ADB00
@@ -106,7 +108,7 @@ void _cnet_RecvFromLbs_NoticeMatchCancel(void) {
 
 /* The server says the lobby is full: keeps its message and raises event 8, whose handler (flag_server_notice_2) has the
    lobby show the notice. Runs when that notice arrives.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005ADB30
@@ -115,12 +117,11 @@ void _cnet_RecvFromLbs_NoticeLobbyFull(void) {
     _cnetEvent_JumpCallBack(8, 0);
 }
 
-/* Sets the category of the message w is building (2 is an answer, as SetSendCommand reads it).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
-   callers' arguments arrive promoted to int.
-
+/* Sets the category byte of the message being built (w): 2 makes it an answer, as SetSendCommand reads it. Runs when
+   the game answers the server's challenge as it connects (LobbyConnect_StepAnswerChallenge).
+   Name: from Monster Hunter 1's symbols.
+   Code note: written in C's old style, as Monster Hunter's source has it; the shared list of these functions gives no
+   input types, so each input arrives as a full 4-byte number, as in the original.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AE070
@@ -130,14 +131,13 @@ s8 v; {
     w->cat = v;
 }
 
-/* Adds a string of len bytes to the message w is building: first its length plus 2, then the sum of its plain bytes,
-   then the string scrambled with lbs_encode_ex (keyed on the message's sequence number), so it cannot be read on the
-   wire.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
-   callers' arguments arrive promoted to int.
-
+/* Adds a text of len bytes to the message being built (w is the message being built (send_work for nearly every
+   message).): first its length plus 2, then the total of its plain bytes (so the server can check it), then the text
+   scrambled with lbs_encode_ex, so it cannot be read on the line. The scrambling uses the message's order number and
+   the number the server sent at login. Runs for every text the game sends (room names, passwords, chat lines, mails).
+   Name: from Monster Hunter 1's symbols.
+   Code note: written in C's old style, as Monster Hunter's source has it; the shared list of these functions gives no
+   input types, so each input arrives as a full 4-byte number, as in the original.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AE1C0
@@ -154,13 +154,11 @@ int len; {
     SetSendStringData(w, buf, len);
 }
 
-/* The same code as SetSendStringData2 under its other name: adds len bytes of src, scrambled, after their length and
-   sum.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
-   callers' arguments arrive promoted to int.
-
+/* The same code as SetSendStringData2 under its other name: adds len bytes of text, scrambled, after their length and
+   total. Runs for the login password and the personal details (name, post code, address, telephone, mail address).
+   Name: from Monster Hunter 1's symbols.
+   Code note: written in C's old style, as Monster Hunter's source has it; the shared list of these functions gives no
+   input types, so each input arrives as a full 4-byte number, as in the original.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AE260
@@ -177,12 +175,11 @@ int len; {
     SetSendStringData(w, buf, len);
 }
 
-/* Sends the message w built to the lobby server: the 12-byte header and its data bytes (w->total).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
-   callers' arguments arrive promoted to int.
-
+/* Sends the message w has built to the lobby server: the 12-byte header and then its data (as many bytes as w's total
+   says). Runs at the end of every message the game sends.
+   Name: from Monster Hunter 1's symbols.
+   Code note: written in C's old style, as Monster Hunter's source has it; the shared list of these functions gives no
+   input types, so each input arrives as a full 4-byte number, as in the original.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AE300
@@ -210,7 +207,7 @@ int cnLBS_Set_RoomRuleFinish(int cb) {
 
 /* Copies the text message in the packet just received into CnetSys_w.srvmsg, cleared first. Runs for the notices above
    and when the lobby screens read a server message.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005ADCE0
@@ -220,14 +217,12 @@ void __cnet_Recv_ServerMessage(void) {
 }
 
 /* Starts a new message in w for command cmd: clears its data, looks up the command's two code bytes and its category in
-   the command tables, and gives it a sequence number (a count that tells the messages apart). An answer (category 2)
-   repeats the number of the request it answers; anything else takes the next number. Answers the sequence number. Runs
-   first for nearly every message the game sends.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
-   callers' arguments arrive promoted to int.
-
+   the command tables, and gives it an order number. An answer (category 2) takes the number of the request it answers;
+   anything else takes the next number of the game's own count. Gives back the game's own count as it now stands (for an
+   answer, that is not the number the answer carries). Runs first for nearly every message the game sends.
+   Name: from Monster Hunter 1's symbols.
+   Code note: written in C's old style, as Monster Hunter's source has it; the shared list of these functions gives no
+   input types, so each input arrives as a full 4-byte number, as in the original.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005ADEE0
@@ -255,7 +250,7 @@ int cmd; {
         w->seq_h = (int)seq_no >> 8;
         w->seq_l = seq_no;
     }
-    /* The header's last bytes are fixed: three 0xFF bytes and a 0. */
+    /* The header's last four bytes are fixed: a 0, then three 0xFF bytes (the code sets them out of order). */
     w->x0D = 0xFF;
     w->x0E = 0xFF;
     w->x0F = 0xFF;
@@ -263,15 +258,14 @@ int cmd; {
     return seq_no;
 }
 
-/* Scrambles len bytes from in into out, so they cannot be read on the wire: each byte is mixed (XOR, a bit-by-bit flip
-   where the key has a 1) with a letter of the 8-letter key string encrypt_str, the low byte of key plus the byte's
-   place, and extra. Answers the sum of the plain bytes (kept to 15 bits) for the server to check, or -1 without both
-   buffers. Runs whenever a string goes into a message.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
-   callers' arguments arrive promoted to int.
-
+/* Scrambles len bytes from in into out, so they cannot be read on the line. Each byte is mixed twice with XOR (a
+   bit-by-bit flip wherever the mixing byte has a 1): once with a letter of the 8-letter key text encrypt_str, and once
+   with one sum: extra plus the low byte of key plus the byte's place. Gives back the total of the plain bytes (kept to
+   15 bits) for the server to check, or -1 when either place is missing. Runs whenever a text goes into a message (and
+   for the lobby's web page requests: http_test_13).
+   Name: from Monster Hunter 1's symbols.
+   Code note: written in C's old style, as Monster Hunter's source has it; the shared list of these functions gives no
+   input types, so each input arrives as a full 4-byte number, as in the original.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AE320
@@ -298,12 +292,11 @@ int extra; {
     return sum & 0x7FFF;
 }
 
-/* Reads one byte from the packet just received into dst.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
-   callers' arguments arrive promoted to int.
-
+/* Reads one byte from the message just received into dst. Runs from many readers: the player count and side of a game,
+   the room's rule count and its name and password permissions.
+   Name: from Monster Hunter 1's symbols.
+   Code note: written in C's old style, as Monster Hunter's source has it; the shared list of these functions gives no
+   input types, so each input arrives as a full 4-byte number, as in the original.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005ADD20
@@ -312,12 +305,11 @@ void *dst; {
     GetRecvData8(dst, recv_work);
 }
 
-/* Reads two 2-byte numbers from the packet just received, into first and second.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
-   callers' arguments arrive promoted to int.
-
+/* Reads two 2-byte numbers from the message just received, the first into first and the second into second. Runs when a
+   room's time left arrives (_cnet_RecvFromLbs_AnswerRoomRestTime).
+   Name: from Monster Hunter 1's symbols.
+   Code note: written in C's old style, as Monster Hunter's source has it; the shared list of these functions gives no
+   input types, so each input arrives as a full 4-byte number, as in the original.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005ADE10
@@ -327,12 +319,11 @@ void *second; {
     GetRecvData16(second, GetRecvData16(first, recv_work));
 }
 
-/* Reads a 2-byte number into first, then a 4-byte one into second, from the packet just received.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
-   callers' arguments arrive promoted to int.
-
+/* Reads a 2-byte number into first, then a 4-byte number into second, from the message just received. Runs when a
+   room's properties arrive (_cnet_RecvFromLbs_BothRoomProperty).
+   Name: from Monster Hunter 1's symbols.
+   Code note: written in C's old style, as Monster Hunter's source has it; the shared list of these functions gives no
+   input types, so each input arrives as a full 4-byte number, as in the original.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005ADE50
@@ -342,12 +333,11 @@ void *second; {
     GetRecvData32(second, GetRecvData16(first, recv_work));
 }
 
-/* Reads a 2-byte number into first, then one byte into second, from the packet just received.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
-   callers' arguments arrive promoted to int.
-
+/* Reads a 2-byte number into first, then one byte into second, from the message just received. Runs when the server
+   says whether a room has a password (_cnet_RecvFromLbs_BothRoomPasswordInfo).
+   Name: from Monster Hunter 1's symbols.
+   Code note: written in C's old style, as Monster Hunter's source has it; the shared list of these functions gives no
+   input types, so each input arrives as a full 4-byte number, as in the original.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005ADDD0 (same shape as __cnet_Recv_WordLong)

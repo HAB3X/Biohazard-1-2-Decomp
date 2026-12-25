@@ -1,9 +1,11 @@
 /* BOTH GAMES | game > enemies > type 30 > type_30_motion_and_target.c */
-/* Enemy type 30 (probably the small creatures the G mutant lets loose; see type_30_motion_and_target.c): starting its
-   animations, choosing what to do about its target, starting a new step, and working out jumps and falls.
+/* Enemy type 30 (probably the small creatures the G mutant lets loose; not proven yet): starting its animations,
+   choosing what to do about its target, starting a new step, and working out jumps and falls.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
+   gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
+   units.
 
    Games: Both games.
    Versions: Japanese. */
@@ -26,12 +28,10 @@ void choose_approach_or_contact_step(Thing *t);
 
 /* NOT USED BY FILE 2: its own is in game/enemies/type_30/type_30_switch_motion_f2.c. */
 /* Start an animation for enemy type 30. While it moves (action 1) the change blends over 10 frames, except from
-   animations 7, 0xC and 0xF; in an attack (action 2) only from animation 8. When it is already playing that animation,
-   it just moves on a frame.
-
-   When the game runs it: as most steps begin. In: t, the enemy; motion, the animation's number. Out: nothing.
-
-   Name: from a community label, not checked against the game.
+    animations 7, 0xC and 0xF; in an attack (action 2) only from animation 8. 10 frames is a third of a second. When it
+   is already playing that animation, it just moves on a frame.
+   Runs as most of its steps begin. In: t, the enemy; motion, the animation's number. Out: nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    How the games differ: File 2 has its own, in type_30_switch_motion_f2.c.
 
@@ -62,12 +62,12 @@ void switch_motion_with_action_blend(Thing *t, s32 motion) {
     No target: nothing changes.
     Its interest in the target is under 250: it does something at random.
     It notices the target within 300 game units: it attacks (action 2).
-    The target is more than 300 away: it walks (step 5, 2 times in 16) or roams after it (step 6, 14 in 16).
+     The target is more than 300 game units away: it walks at it (step 5, Enemy30_ApproachStep, 2 times in 16) or runs
+    at it weaving from side to side (step 6, Enemy30_ChaseTurn, 14 in 16).
     Else it stands and waits (step 4), or turns to the target (step 7) when the target is more than 0x800 (about 11
     degrees) off to either side.
-
-   When the game runs it: when a wait runs out, from many steps. In: t, the enemy. Out: nothing.
-   Name: from a community label, not checked against the game.
+   Runs when a wait runs out, from many of its steps; you see it pick what to do next. In: t, the enemy. Out: nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */
@@ -85,7 +85,8 @@ void choose_approach_or_contact_step(Thing *t) {
         Enemy30_PickRandomStep(t);
         return;
     }
-    /* does it notice the target? (Enemy_Notices weighs 0x3FFC and 0xB; what each is, is not known yet) */
+    /* Does it notice the target? Npc_MayInteractWith asks Enemy_Notices: the target must be within 300 game units and
+       inside a view 0x3FFC wide (about a quarter of the way round; 0x10000 is all round). The 0xB is not read. */
     if (Npc_MayInteractWith(t, p, 0x3FFC, 0xB, 300.0f)) {
         next = 4;
     } else if (!(t->targetDist <= 300.0f)) {
@@ -127,8 +128,8 @@ void choose_approach_or_contact_step(Thing *t) {
 /* Start action `act` at step `step`: remember the old pair (prevAct), set the new step's wait and tell the other
    players' machines.
 
-   When the game runs it: from the enemy's steps, when one ends. In: t, the enemy; act and step. Out: nothing.
-   Name: from a community label, not checked against the game.
+    Runs from the enemy's steps, when one ends. In: t, the enemy; act and step. Out: nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */
@@ -143,28 +144,30 @@ void set_action_and_step_keeping_previous(Thing *t, s32 act, s32 step) {
     t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
-/* Start a jump or a fall. v is the upward speed to start with, h the height it ends below where it is now, and gravity
-   takes gFrameStep off the speed each frame. The answer, how many frames it takes, goes in timer1.
-
-   When the game runs it: as a fall or a leap starts. In: t, the enemy; h; v. Out: nothing.
-   Name: from a community label, not checked against the game.
+/* Start a jump or a fall. v is the upward speed to start with (game units a frame), h how far below where it is now
+   the fall ends, and gravity takes 2 game units a frame off the speed each frame (gFrameStep, 2 in play). The answer,
+   how many frames it takes, goes in timer1.
+   Runs as a fall or a leap starts, from set_flight_rate and the fall steps. In: t, the enemy; h; v. Out: nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */
 void init_vertical_flight_frames(Thing *t, f32 h, f32 v) {
     f32 step = gFrameStep;
 
-    FIELD(t, f32, VER(0xD04, 0xD1C)) = v; /* the upward speed */
-    t->unkD0 = step; /* the pull of gravity each frame */
-    /* frames until it is h below: (v + the square root of v squared + 2 g h) / g */
+    FIELD(t, f32, VER(0xD04, 0xD1C)) = v; /* the upward speed: velocity.y, at 0xD04 in File 1, 0xD1C in File 2 */
+    t->unkD0 = step; /* the pull of gravity each frame (unkD0 is accel[1]) */
+    /* How many frames until it is h below where it started: it rises while its speed lasts and comes back down,
+       faster each frame. The school formula for that (v plus the square root of v squared plus twice gravity times
+       h, all over gravity) gives the count. */
     t->timer1 = (v + Math_SafeSqrt(v * v + 2.0f * step * h)) / step;
 }
 
-/* After a fall, choose how it gets up or dies, by its health. From step 0 (lying): alive, get up (step 1); dead, step
-   2. From step 4 (fallen down): alive, get up (step 5); dead, step 6.
-
-   When the game runs it: when a fall animation ends. In: t, the enemy. Out: nothing.
-   Name: from a community label, not checked against the game.
+/* After a fall, choose how it gets up or dies, by its health. From step 0 (lying): alive, get up (step 1); dead,
+   step 2 (Enemy30_FallWithEffectsStep, falling one way). From step 4 (fallen down): alive, get up (step 5); dead,
+   step 6 (Enemy30_FallOtherWayStep, falling the other way).
+   Runs when a fall animation ends. In: t, the enemy. Out: nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */
@@ -184,11 +187,12 @@ void Enemy30_GetUpOrDie(Thing *t) {
     }
 }
 
-/* After a flinch: when it has no health left or is worn down (knockDown 1000 or more), it falls down (action 4, step 4)
-   if alive, or dies (step 7). Else it chooses what to do about its target.
+/* After a flinch: when it has no health left or is worn down (its knock-down count, which builds up with each hit,
+   has reached 1000), it falls down (action 4, step 4) if alive, or dies (step 7). Else it chooses what to do about its
+   target.
 
-   When the game runs it: when the flinch ends. In: t, the enemy. Out: nothing.
-   Name: from a community label, not checked against the game.
+   Runs when the flinch ends (Enemy30_PlayHurtMotion). In: t, the enemy. Out: nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */
@@ -207,11 +211,13 @@ void select_action_4_by_hp_or_knockdown(Thing *t) {
     }
 }
 
-/* Start a jump that goes up and comes down to the same height. n is the whole number of frames it rises, from the
-   height h, the speed v and gravity (gFrameStep a frame); the upward speed is n times gravity.
+/* Start a leap that rises and comes back down to the height it left from. First it works out n: how many whole frames
+   the leap takes to climb, from the height h, the speed v and gravity (2 game units a frame, gFrameStep). Then the
+   upward speed is set to n times gravity, so it climbs for exactly n frames and falls for n more.
 
-   When the game runs it: as a leap starts. In: t, the enemy; h; v. Out: 2 times n, the frames the whole jump takes.
-   Name: from a community label, not checked against the game.
+   Runs as a leap starts, from Enemy30_LeapAtTarget. In: t, the enemy; h; v. Out: 2 times n, the frames the whole leap
+   takes.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */

@@ -6,13 +6,16 @@
         6     the grab was broken from outside (the enemy was hit)
         0x62  the enemy has reached the next stage of the hold
         0x63  the enemy lets go
-   Each function below is one step of the character's action 5; act[2] is the piece of the step (each step does its
-   work over several frames, one piece at a time).
+   Each function below is one step of the character's action 5 (being held); a "piece" is a part of the step (each step
+   does its work over several frames, one piece at a time).
 
    Words and numbers used below:
      - grabLock is what other characters and enemies see the character doing (motionKind in actor_fields.h): 0xB0
        held by an enemy (enemies leave it alone), 0xA0 dying, 0 nothing special.
-     - The D_006DD... tables list each grab's animations for the character, one row for each sex (cg->sex picks it).
+     - Each grab has a table of its animations for the character, one row for each sex (the character's sex picks
+       it).
+     - Numbers written 0x... (animation, sound and signal numbers) are in hexadecimal (counting in sixteens), as
+       the game stores them. Action 1, step 74 (0x4A) is a File 1 step whose use is not known yet.
      - Char_TakeHitByKind(o, N): the grab hurts; N is the row of damage the hit takes (in player.c).
      - "Blend" is how many frames the change from the old pose to the new animation takes. A few grabs pass a negative
        blend (-8, -32); what that does is not known yet.
@@ -44,11 +47,12 @@
    When the game runs it: once a frame while the character is held in this grab.
    In: o, the character. Out: nothing. It ends back on its feet (safe from hits for one second) or dead.
 
-   The pieces, by the number in act[2]:
+   The pieces, in the order the step runs them:
      0      tie the character and the licker together (signal 1 to the licker)
      1, 2   start the held animation
      3      the first hurt
-     4      held: turned at frame 12, hurt at each loop, until the licker lets go (signal 0x63)
+     4      held: turned at frame 12, hurt at each loop, until the licker lets go (signal 0x63), or until the
+            grab is broken from outside (signal 6) once the held animation has ended
      5      tell the licker it is coming free (signal 4); start pulling free
      6      at frame 21: more than 1 health point, recover (7); else at the end, fall dead (8)
      7      when the recovery ends, the end (0xFF)
@@ -83,9 +87,9 @@ void Char_StepPairedGrab3(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     }
-    /* After the first frame, check on the enemy. Gone or holding someone else: the end piece (0xFF). No longer
-       in its grab: from the letting-go piece (5). (partner is a place in the enemy table, so it is never NULL; the
-       test is the original's.) */
+    /* After the first frame, check on the enemy. Gone or holding someone else: the end piece (0xFF). No longer in its
+       grab: from the letting-go piece (5). (The enemy is found by its place in the enemy table, so the test for no
+       enemy never fires; the original has it too.) */
     if (o->act[2] != 0) {
         partner = &gEnemyPool[gEnemySets[cg->grabEnemySet].obj];
         if (partner == NULL) {
@@ -152,7 +156,7 @@ void Char_StepPairedGrab3(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         o->timer1 = 0;
         o->timer2 = 0;
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, &D_006DD1E0[cg->sex * 3]);
         cg->easeStartPos = *(PairedGrabVec3 *)o->pos;
@@ -189,7 +193,7 @@ void Char_StepPairedGrab3(DrawObjFull *o) {
     case 5:
         /* Tell the enemy the character is coming free (signal 4). */
         ((CharPairedGrabView *)partner)->grabSignal = 4;
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         o->act[2]++; /* on to the next piece */
         Char_StartMotionRef(o, 0.0f, 10.0f, &D_006DD1E0[cg->sex * 3 + 1]);
@@ -197,7 +201,7 @@ void Char_StepPairedGrab3(DrawObjFull *o) {
     case 6:
         if (cg->hp > 1 && Motion_PassesFrame(o, 0, 21.0f, 1.0f)) {
             o->act[2]++; /* on to the next piece */
-            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+            /* put two marks on the main animation (what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
             Char_StartMotionRef(o, 0.0f, 10.0f, &D_006DD1E0[cg->sex * 3 + 2]);
         } else if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
@@ -213,7 +217,7 @@ void Char_StepPairedGrab3(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         /* With no health left: fall dead (animation 0x1043). */
         set_head_node_height_by_mode(o, 0);
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x1043, 0.0f, 10.0f);
         break;
@@ -254,18 +258,19 @@ void Char_StepPairedGrab3(DrawObjFull *o) {
 
 /* Action 5, grab kind 8: the character's side. Which enemy holds this way is not known yet.
 
-   What the player sees: the character is held with its back to the enemy and hurt each time the held animation loops.
+   What the player sees: the character is held, turned to the opposite of the enemy's heading (half a turn round from
+   the way the enemy faces), and hurt each time the held animation loops.
    When the enemy lets go it plays the letting-go animation; when the player breaks free by pressing buttons it throws
    the enemy off.
    When the game runs it: once a frame while the character is held in this grab.
    In: o, the character. Out: nothing. It always ends back on its feet, safe from hits for one second.
 
-   The pieces, by the number in act[2]:
+   The pieces, in the order the step runs them:
      0      tie the character and the enemy together (signal 1 to the enemy)
      1, 2   start the held animation
      3, 4   held, hurt at each loop, until the enemy lets go (signal 0x63)
      5, 6   tell the enemy it is coming free (signal 4); play the letting-go animation; then the end
-     10, 11  the player broke free (the struggle code, struggle_mash_steps.c, puts the grab here): tell the enemy it is
+     10, 11  the player broke free by pressing buttons (the struggle code puts the grab here): tell the enemy it is
             thrown off (signal 5); play the breaking-free animation; then the end
      0xFF   the end: one second safe from hits, then standing
    Name: worked out from what it does.
@@ -296,9 +301,9 @@ void Char_StepPairedGrab8(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     }
-    /* After the first frame, check on the enemy. Gone or holding someone else: the end piece (0xFF). No longer
-       in its grab: from the letting-go piece (5). (partner is a place in the enemy table, so it is never NULL; the
-       test is the original's.) */
+    /* After the first frame, check on the enemy. Gone or holding someone else: the end piece (0xFF). No longer in its
+       grab: from the letting-go piece (5). (The enemy is found by its place in the enemy table, so the test for no
+       enemy never fires; the original has it too.) */
     if (o->act[2] != 0) {
         partner = &gEnemyPool[gEnemySets[cg->grabEnemySet].obj];
         if (partner == NULL) {
@@ -362,7 +367,7 @@ void Char_StepPairedGrab8(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         o->timer1 = 0;
         o->timer2 = 0;
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, &D_006DD410[cg->sex * 3]);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -404,7 +409,7 @@ void Char_StepPairedGrab8(DrawObjFull *o) {
     case 5:
         /* Tell the enemy the character is coming free (signal 4). */
         ((CharPairedGrabView *)partner)->grabSignal = 4;
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         o->act[2]++; /* on to the next piece */
         Char_StartMotionRef(o, 0.0f, 10.0f, &D_006DD410[cg->sex * 3 + 1]);
@@ -416,7 +421,7 @@ void Char_StepPairedGrab8(DrawObjFull *o) {
         break;
     case 10:
         o->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         /* Tell the enemy it is being thrown off (signal 5). */
         ((CharPairedGrabView *)partner)->grabSignal = 5;
@@ -451,7 +456,7 @@ void Char_StepPairedGrab8(DrawObjFull *o) {
    When the game runs it: once a frame while the character is held in this grab.
    In: o, the character. Out: nothing. It always ends back on its feet, safe from hits for one second.
 
-   The pieces, by the number in act[2]:
+   The pieces, in the order the step runs them:
      0      tie the character and the enemy together (signal 1 to the enemy)
      1, 2   start the held animation; the first hurt
      3, 4   held, hurt at each loop, until the enemy lets go (signal 0x63, on to 6)
@@ -486,8 +491,9 @@ void Char_StepPairedGrab7(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     }
-    /* After the first frame, check on the enemy. Gone, holding someone else, or no longer in its grab: the end
-       piece (0xFF). (partner is a place in the enemy table, so it is never NULL; the test is the original's.) */
+    /* After the first frame, check on the enemy. Gone, holding someone else, or no longer in its grab: the end piece
+       (0xFF). (The enemy is found by its place in the enemy table, so the test for no enemy never fires; the original
+       has it too.) */
     if (o->act[2] != 0) {
         partner = &gEnemyPool[gEnemySets[cg->grabEnemySet].obj];
         if (partner == NULL) {
@@ -551,7 +557,7 @@ void Char_StepPairedGrab7(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         o->timer1 = 0;
         o->timer2 = 0;
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, &D_006DD440[cg->sex * 2]);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -576,7 +582,7 @@ void Char_StepPairedGrab7(DrawObjFull *o) {
     case 5:
         /* Tell the enemy the character is coming free (signal 4). */
         ((CharPairedGrabView *)partner)->grabSignal = 4;
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         o->act[2] = 6;
     case 6:
@@ -586,7 +592,7 @@ void Char_StepPairedGrab7(DrawObjFull *o) {
         break;
     case 7:
         o->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, &D_006DD440[cg->sex * 2 + 1]);
         break;
@@ -621,7 +627,7 @@ void Char_StepPairedGrab7(DrawObjFull *o) {
    short (the enemy is gone, or another animation was ordered) ends in action 1, step 0x4A instead; what that step is in
    File 1 is not known yet.
 
-   The pieces, by the number in act[2]:
+   The pieces, in the order the step runs them:
      0      tie the character and the enemy together (signal 1 to the enemy)
      1, 2   start the held animation, at its place beside the enemy
      3, 4   held, hurt, until the enemy lets go (signal 0x63, on to 6)
@@ -655,8 +661,9 @@ void Char_StepPairedGrab17(DrawObjFull *o) {
         Char_SaveStart(o); /* remember where it stands as this begins */
         return;
     }
-    /* After the first frame, check on the enemy. Gone, holding someone else, or no longer in its grab: the end
-       piece (0xFF). (partner is a place in the enemy table, so it is never NULL; the test is the original's.) */
+    /* After the first frame, check on the enemy. Gone, holding someone else, or no longer in its grab: the end piece
+       (0xFF). (The enemy is found by its place in the enemy table, so the test for no enemy never fires; the original
+       has it too.) */
     if (o->act[2] != 0) {
         partner = &gEnemyPool[gEnemySets[cg->grabEnemySet].obj];
         if (partner == NULL) {
@@ -711,7 +718,7 @@ void Char_StepPairedGrab17(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
     case 2:
         o->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &D_006DD4A0[cg->sex * 2]);
         o->rot[1] = partner->rot[1];
@@ -732,7 +739,7 @@ void Char_StepPairedGrab17(DrawObjFull *o) {
         if (cg->grabSignal == 0x63) {
             cg->grabSignal = 0;
             o->act[2] = 6;
-            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+            /* put two marks on the main animation (what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
             Char_StartMotionRef(o, 0.0f, 0.0f, &D_006DD4A0[cg->sex * 2 + 1]);
             o->rot[1] = partner->rot[1];
@@ -746,7 +753,7 @@ void Char_StepPairedGrab17(DrawObjFull *o) {
         /* Tell the enemy the character is coming free (signal 4). */
         ((CharPairedGrabView *)partner)->grabSignal = 4;
         o->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &D_006DD4A0[cg->sex * 2 + 1]);
         o->rot[1] = partner->rot[1];
@@ -765,7 +772,7 @@ void Char_StepPairedGrab17(DrawObjFull *o) {
         break;
     case 7:
         o->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x1048, 0.0f, 10.0f);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -805,10 +812,9 @@ void Char_StepPairedGrab17(DrawObjFull *o) {
    go, or the player breaks free, it drops, lands (animation 0x1048) and is dead.
    When the game runs it: once a frame while the character is held in this grab.
    In: o, the character. Out: nothing. After the drop it is dead (action 4, step 4). A grab cut short ends on its feet,
-   safe from hits for one second; in deep water (floor kind 3) it goes to action 1, step 0x4A instead (probably its
-   standing-in-water step; not checked).
+   safe from hits for one second; in deep water (floor kind 3) it goes to action 1, step 74 (0x4A) instead.
 
-   The pieces, by the number in act[2]:
+   The pieces, in the order the step runs them:
      0      tie the character and the enemy together (signal 1 to the enemy)
      1, 2   start the held animation, at its place beside the enemy
      3, 4   held, hurt, until the enemy lets go (signal 0x63, on to 6)
@@ -847,8 +853,9 @@ void Char_StepPairedGrab19(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     }
-    /* After the first frame, check on the enemy. Gone, holding someone else, or no longer in its grab: the end
-       piece (0xFF). (partner is a place in the enemy table, so it is never NULL; the test is the original's.) */
+    /* After the first frame, check on the enemy. Gone, holding someone else, or no longer in its grab: the end piece
+       (0xFF). (The enemy is found by its place in the enemy table, so the test for no enemy never fires; the original
+       has it too.) */
     if (o->act[2] != 0) {
         partner = &gEnemyPool[gEnemySets[cg->grabEnemySet].obj];
         if (partner == NULL) {
@@ -908,7 +915,7 @@ void Char_StepPairedGrab19(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
     case 2:
         o->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &D_006DD4C0[cg->sex * 2]);
         o->rot[1] = partner->rot[1];
@@ -929,7 +936,7 @@ void Char_StepPairedGrab19(DrawObjFull *o) {
         if (cg->grabSignal == 0x63) {
             cg->grabSignal = 0;
             o->act[2] = 6;
-            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+            /* put two marks on the main animation (what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
             Char_StartMotionRef(o, 0.0f, 0.0f, &D_006DD4C0[cg->sex * 2 + 1]);
             o->rot[1] = partner->rot[1];
@@ -943,7 +950,7 @@ void Char_StepPairedGrab19(DrawObjFull *o) {
         /* Tell the enemy the character is coming free (signal 4). */
         ((CharPairedGrabView *)partner)->grabSignal = 4;
         o->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &D_006DD4C0[cg->sex * 2 + 1]);
         o->rot[1] = partner->rot[1];
@@ -962,7 +969,7 @@ void Char_StepPairedGrab19(DrawObjFull *o) {
         break;
     case 7:
         o->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x1048, 0.0f, 10.0f);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -1012,12 +1019,12 @@ void Char_StepPairedGrab19(DrawObjFull *o) {
 /* Action 5, grab kind 11: the character's side. Which enemy holds this way is not known yet.
 
    What the player sees: the character faces the way the enemy faces and goes through two stages of the hold, each
-   started by the enemy (signal 0x62), and is hurt in the last one. With 1 health point or less it falls dead; when the
-   enemy lets go it pulls free; when the player breaks free it throws the enemy off.
+   started by the enemy (signal 0x62), and is hurt from the second stage on. With 1 health point or less it falls dead;
+   when the enemy lets go it pulls free; when the player breaks free it throws the enemy off.
    When the game runs it: once a frame while the character is held in this grab.
    In: o, the character. Out: nothing. It ends back on its feet (safe from hits for one second) or dead.
 
-   The pieces, by the number in act[2] (the six animations are in D_006DD530, six for each sex):
+   The pieces, in the order the step runs them (the grab's table holds six animations for each sex):
      0      tie the character and the enemy together (signal 1 to the enemy)
      1      the first stage; wait for signal 0x62
      2      the second stage; wait for signal 0x62; the first hurt
@@ -1053,8 +1060,9 @@ void Char_StepPairedGrab11(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     }
-    /* After the first frame, check on the enemy. Gone, holding someone else, or no longer in its grab: the end
-       piece (0xFF). (partner is a place in the enemy table, so it is never NULL; the test is the original's.) */
+    /* After the first frame, check on the enemy. Gone, holding someone else, or no longer in its grab: the end piece
+       (0xFF). (The enemy is found by its place in the enemy table, so the test for no enemy never fires; the original
+       has it too.) */
     if (o->act[2] != 0) {
         partner = &gEnemyPool[gEnemySets[cg->grabEnemySet].obj];
         if (partner == NULL) {
@@ -1120,7 +1128,7 @@ void Char_StepPairedGrab11(DrawObjFull *o) {
         cg->vel[0] = 0.0f;
         cg->vel[1] = 0.0f;
         cg->vel[2] = 0.0f;
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &D_006DD530[cg->sex * 6]);
         break;
@@ -1130,7 +1138,7 @@ void Char_StepPairedGrab11(DrawObjFull *o) {
         if (cg->grabSignal == 0x62) {
             cg->grabSignal = 0;
             o->act[2]++; /* on to the next piece */
-            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+            /* put two marks on the main animation (what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
             Char_StartMotionRef(o, 0.0f, 0.0f, &D_006DD530[cg->sex * 6 + 1]);
             Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -1142,7 +1150,7 @@ void Char_StepPairedGrab11(DrawObjFull *o) {
         if (cg->grabSignal == 0x62) {
             cg->grabSignal = 0;
             o->act[2]++; /* on to the next piece */
-            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+            /* put two marks on the main animation (what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
             Char_StartMotionRef(o, 0.0f, 0.0f, &D_006DD530[cg->sex * 6 + 2]);
             Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -1164,7 +1172,7 @@ void Char_StepPairedGrab11(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         /* Tell the enemy the character is coming free (signal 4). */
         ((CharPairedGrabView *)partner)->grabSignal = 4;
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 8.0f, &D_006DD530[cg->sex * 6 + 4]);
         break;
@@ -1175,7 +1183,7 @@ void Char_StepPairedGrab11(DrawObjFull *o) {
         break;
     case 6:
         o->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 8.0f, &D_006DD530[cg->sex * 6 + 5]);
         /* Tell the enemy it is being thrown off (signal 5). */
@@ -1191,7 +1199,7 @@ void Char_StepPairedGrab11(DrawObjFull *o) {
         cg->hp = 0; /* no health left */
         /* Tell the enemy the character is coming free (signal 4). */
         ((CharPairedGrabView *)partner)->grabSignal = 4;
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, &D_006DD530[cg->sex * 6 + 3]);
         break;
@@ -1235,13 +1243,14 @@ void Char_StepPairedGrab11(DrawObjFull *o) {
 
 /* Action 5, grab kind 12: the character's side. Which enemy holds this way is not known yet.
 
-   What the player sees: the character faces the enemy and goes through one stage of the hold (started by the enemy,
-   signal 0x62), hurt while held. If the hold runs to its end (the enemy finishes, signal 0x63), the character has no
+   What the player sees: the character is turned to the opposite of the enemy's heading (half a turn round from the
+   way the enemy faces) and goes through the two stages of the hold (the enemy moves it on with signal 0x62), hurt
+   while held. If the hold runs to its end (the enemy finishes, signal 0x63), the character has no
    health left and falls dead. If the player breaks free first, it pulls free or throws the enemy off and stands.
    When the game runs it: once a frame while the character is held in this grab.
    In: o, the character. Out: nothing. It ends dead, or back on its feet (safe from hits for one second).
 
-   The pieces, by the number in act[2] (the five animations are in D_006DD590, five for each sex):
+   The pieces, in the order the step runs them (the grab's table holds five animations for each sex):
      0      tie the character and the enemy together (signal 1 to the enemy)
      1      the first stage; wait for signal 0x62; the first hurt
      2      the second stage, hurt at each loop, until the enemy finishes (signal 0x63, on to 7)
@@ -1276,8 +1285,9 @@ void Char_StepPairedGrab12(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     }
-    /* After the first frame, check on the enemy. Gone, holding someone else, or no longer in its grab: the end
-       piece (0xFF). (partner is a place in the enemy table, so it is never NULL; the test is the original's.) */
+    /* After the first frame, check on the enemy. Gone, holding someone else, or no longer in its grab: the end piece
+       (0xFF). (The enemy is found by its place in the enemy table, so the test for no enemy never fires; the original
+       has it too.) */
     if (o->act[2] != 0) {
         partner = &gEnemyPool[gEnemySets[cg->grabEnemySet].obj];
         if (partner == NULL) {
@@ -1343,7 +1353,7 @@ void Char_StepPairedGrab12(DrawObjFull *o) {
         cg->vel[0] = 0.0f;
         cg->vel[1] = 0.0f;
         cg->vel[2] = 0.0f;
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &D_006DD590[cg->sex * 5]);
         break;
@@ -1353,7 +1363,7 @@ void Char_StepPairedGrab12(DrawObjFull *o) {
         if (cg->grabSignal == 0x62) {
             cg->grabSignal = 0;
             o->act[2]++; /* on to the next piece */
-            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+            /* put two marks on the main animation (what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
             Char_StartMotionRef(o, 0.0f, 0.0f, &D_006DD590[cg->sex * 5 + 1]);
             Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -1364,7 +1374,7 @@ void Char_StepPairedGrab12(DrawObjFull *o) {
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 2) {
             Char_TakeHitByKind(o, 0x17); /* the grab hurts: take the damage for this kind of hit */
         }
-        /* The enemy lets go (signal 0x63). */
+        /* The enemy finishes the hold (signal 0x63): the character falls dead (piece 7). */
         if (cg->grabSignal == 0x63) {
             cg->grabSignal = 0;
             o->act[2] = 7;
@@ -1374,7 +1384,7 @@ void Char_StepPairedGrab12(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         /* Tell the enemy the character is coming free (signal 4). */
         ((CharPairedGrabView *)partner)->grabSignal = 4;
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, -8.0f, &D_006DD590[cg->sex * 5 + 3]);
         break;
@@ -1385,7 +1395,7 @@ void Char_StepPairedGrab12(DrawObjFull *o) {
         break;
     case 5:
         o->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, -8.0f, &D_006DD590[cg->sex * 5 + 4]);
         /* Tell the enemy it is being thrown off (signal 5). */
@@ -1401,7 +1411,7 @@ void Char_StepPairedGrab12(DrawObjFull *o) {
         cg->hp = 0; /* no health left */
         /* Tell the enemy the character is coming free (signal 4). */
         ((CharPairedGrabView *)partner)->grabSignal = 4;
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, &D_006DD590[cg->sex * 5 + 2]);
         break;
@@ -1445,15 +1455,17 @@ void Char_StepPairedGrab12(DrawObjFull *o) {
 
 /* Action 5, grab kind 18: the character's side. Which enemy holds this way is not known yet.
 
-   What the player sees: the character is pulled to one point of the enemy's body (bone 29 of its skeleton), facing away
-   from it, and hurt while held. When the enemy lets go it is thrown (animation 0x1042, with sound 0xCB and a dust
-   effect), sinks 16 units over two thirds of a second, and is knocked down.
+   What the player sees: the character is pulled to one point of the enemy's body (bone 29 of its skeleton), turned to
+   the opposite of the enemy's heading (half a turn round from the way the enemy faces), and hurt while held. When the
+   enemy lets go it is thrown (animation 0x1042, with sound 0xCB and a dust effect), sinks 16 units over two thirds of a
+   second, and is knocked down.
    When the game runs it: once a frame while the character is held in this grab.
    In: o, the character. Out: nothing. It always ends knocked down (Char_KnockDown), safe from hits for one second.
 
-   The pieces, by the number in act[2]:
+   The pieces, in the order the step runs them:
      0      tie the character and the enemy together (signal 1 to the enemy)
-     1, 2   pull it to the enemy: two held animations blended by distance (all of the near one within 150 units)
+     1, 2   pull it to the enemy: two held animations mixed by distance, all of the near one when it stands on the
+            enemy, sliding evenly to all of the far one at 150 game units or more
      3, 4   held at the point, hurt, until the enemy lets go (signal 0x63)
      5, 6   tell the enemy it is coming free (signal 4); the letting-go animation
      7, 8   thrown: animation 0x1042, the dust, and the sink
@@ -1490,9 +1502,9 @@ void Char_StepPairedGrab18(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     }
-    /* After the first frame, check on the enemy. Gone or holding someone else: the end piece (0xFF). No longer
-       in its grab: from the letting-go piece (5). (partner is a place in the enemy table, so it is never NULL; the
-       test is the original's.) */
+    /* After the first frame, check on the enemy. Gone or holding someone else: the end piece (0xFF). No longer in its
+       grab: from the letting-go piece (5). (The enemy is found by its place in the enemy table, so the test for no
+       enemy never fires; the original has it too.) */
     if (o->act[2] != 0) {
         partner = &gEnemyPool[gEnemySets[cg->grabEnemySet].obj];
         if (partner == NULL) {
@@ -1556,7 +1568,7 @@ void Char_StepPairedGrab18(DrawObjFull *o) {
     case 2:
         o->act[2]++; /* on to the next piece */
         o->timer1 = 0;
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         diff.x = partner->pos[0] - o->pos[0];
         diff.y = partner->pos[1] - o->pos[1];
@@ -1604,7 +1616,7 @@ void Char_StepPairedGrab18(DrawObjFull *o) {
     case 5:
         /* Tell the enemy the character is coming free (signal 4). */
         ((CharPairedGrabView *)partner)->grabSignal = 4;
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         o->act[2]++; /* on to the next piece */
         o->rot[1] = partner->rot[1] + 0x8000;
@@ -1655,11 +1667,12 @@ void Char_StepPairedGrab18(DrawObjFull *o) {
    What the player sees: the character plays the grab's animation facing the way the enemy faces. Then it is put 160
    units below the floor and plays the second animation, which brings it up again.
    When the game runs it: once a frame while the character is held in this grab.
-   In: o, the character. Out: nothing. At the end of the grab it goes to action 1, step 0x4A (what that step is in File
-   1 is not known yet). A grab cut short ends on its feet, safe from hits for one second; in deep water (floor kind 3)
-   in step 0x4A.
+   In: o, the character. Out: nothing. At the end of the grab it goes to action 1, step 74 (0x4A; what that step is in
+   File 1 is not known yet). Unlike the other grabs it never asks whether the enemy is still in its grab: only the enemy
+   being gone or holding someone else cuts it short. A grab cut short ends on its feet, safe from hits for one second;
+   in deep water (floor kind 3) in step 0x4A.
 
-   The pieces, by the number in act[2]:
+   The pieces, in the order the step runs them:
      0      tie the character and the enemy together (signal 1 to the enemy)
      1, 2   start the first animation, facing the enemy's way
      3, 4   play it to its end
@@ -1693,8 +1706,9 @@ void Char_StepPairedGrab21(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     }
-    /* After the first frame, check on the enemy. Gone, holding someone else, or no longer in its grab: the end
-       piece (0xFF). (partner is a place in the enemy table, so it is never NULL; the test is the original's.) */
+    /* After the first frame, check on the enemy. Gone, holding someone else, or no longer in its grab: the end piece
+       (0xFF). (The enemy is found by its place in the enemy table, so the test for no enemy never fires; the original
+       has it too.) */
     if (o->act[2] != 0) {
         partner = &gEnemyPool[gEnemySets[cg->grabEnemySet].obj];
         if (partner == NULL) {
@@ -1748,7 +1762,7 @@ void Char_StepPairedGrab21(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
     case 2:
         o->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &D_006DD610[cg->sex * 2]);
         o->rot[1] = partner->rot[1];
@@ -1764,7 +1778,7 @@ void Char_StepPairedGrab21(DrawObjFull *o) {
     case 5:
         o->act[2]++; /* on to the next piece */
         o->pos[1] = cg->floorY - 160.0f;
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, -32.0f, &D_006DD610[cg->sex * 2 + 1]);
         break;
@@ -1809,10 +1823,10 @@ void Char_StepPairedGrab21(DrawObjFull *o) {
    0x62) it is held at the enemy's own place, turned with it, and plays the last animation; then it is dead.
    When the game runs it: once a frame while the character is held in this grab.
    In: o, the character. Out: nothing. At the end it is dead (action 4, step 8: dies and is hidden). A grab cut short
-   ends on its feet, safe from hits for one second; in deep water (floor kind 3) it goes to action 1, step 0x4A
-   (probably its standing-in-water step; not checked).
+   ends on its feet, safe from hits for one second; in deep water (floor kind 3) it goes to action 1, step 74
+   (0x4A).
 
-   The pieces, by the number in act[2]:
+   The pieces, in the order the step runs them:
      0      tie the character and the enemy together (signal 1 to the enemy)
      1      start the held animation
      2      wait for signal 0x62; then start the last animation (from frame 1, or 2 at 30 frames a second)
@@ -1842,8 +1856,9 @@ void Char_StepPairedGrab26(DrawObjFull *o) {
         Char_SaveStart(o); /* remember where it stands as this begins */
         return;
     }
-    /* After the first frame, check on the enemy. Gone, holding someone else, or no longer in its grab: the end
-       piece (0xFF). (partner is a place in the enemy table, so it is never NULL; the test is the original's.) */
+    /* After the first frame, check on the enemy. Gone, holding someone else, or no longer in its grab: the end piece
+       (0xFF). (The enemy is found by its place in the enemy table, so the test for no enemy never fires; the original
+       has it too.) */
     if (o->act[2] != 0) {
         partner = &gEnemyPool[gEnemySets[cg->grabEnemySet].obj];
         if (partner == NULL) {
@@ -1895,7 +1910,7 @@ void Char_StepPairedGrab26(DrawObjFull *o) {
         cg->vel[2] = 0.0f;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x1010, 0.0f, 2.0f);
         break;
@@ -1905,7 +1920,7 @@ void Char_StepPairedGrab26(DrawObjFull *o) {
         if (cg->grabSignal == 0x62) {
             o->act[2]++; /* on to the next piece */
             cg->active1 = 1;
-            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+            /* put two marks on the main animation (what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
             Char_StartMotionRef(o, 2.0f / (gOptions.halfRate ? 1.0f : 2.0f), 0.0f, &D_006DD6F0[cg->sex * 2 + 1]);
             *(PairedGrabVec3 *)o->pos = *(PairedGrabVec3 *)partner->pos;
@@ -1967,7 +1982,7 @@ void Char_StepPairedGrab26(DrawObjFull *o) {
    When the game runs it: once a frame while the character is held in this grab.
    In: o, the character. Out: nothing. It always ends back on its feet, safe from hits for one second.
 
-   The pieces, by the number in act[2]:
+   The pieces, in the order the step runs them:
      0      tie the character and the enemy together (signal 1 to the enemy)
      1, 2   start the held animation and work out where it must stand
      3, 4   eased into place and turned; hurt at each loop, until the enemy lets go (signal 0x63)
@@ -2001,8 +2016,9 @@ void Char_StepPairedGrab6(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     }
-    /* After the first frame, check on the enemy. Gone, holding someone else, or no longer in its grab: the end
-       piece (0xFF). (partner is a place in the enemy table, so it is never NULL; the test is the original's.) */
+    /* After the first frame, check on the enemy. Gone, holding someone else, or no longer in its grab: the end piece
+       (0xFF). (The enemy is found by its place in the enemy table, so the test for no enemy never fires; the original
+       has it too.) */
     if (o->act[2] != 0) {
         partner = &gEnemyPool[gEnemySets[cg->grabEnemySet].obj];
         if (partner == NULL) {
@@ -2066,7 +2082,7 @@ void Char_StepPairedGrab6(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         o->timer1 = 0;
         o->timer2 = 0;
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, &D_006DD7B0[cg->sex * 2]);
         ((Vec3 *)&localOfs)->x = 140.0f;
@@ -2115,7 +2131,7 @@ void Char_StepPairedGrab6(DrawObjFull *o) {
     case 5:
         /* Tell the enemy the character is coming free (signal 4). */
         ((CharPairedGrabView *)partner)->grabSignal = 4;
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         o->act[2]++; /* on to the next piece */
         Char_StartMotionRef(o, 0.0f, 10.0f, &D_006DD7B0[cg->sex * 2 + 1]);
@@ -2145,14 +2161,14 @@ void Char_StepPairedGrab6(DrawObjFull *o) {
 /* Action 5, grab kind 23: the character's side. Which enemy holds this way is not known yet.
 
    What the player sees: the grab's animation and where the character is held depend on whether the enemy is in front of
-   it or behind (two offsets, D_006DD910). It is eased into place and hurt while held, and let go when the enemy
-   signals.
+   it or behind (two places beside it, from a table). It is eased into place and hurt while held, and let go when the
+   enemy signals.
    When the game runs it: once a frame while the character is held in this grab.
    In: o, the character. Out: nothing. It always ends back on its feet, safe from hits for one second.
 
-   The pieces, by the number in act[2]:
+   The pieces, in the order the step runs them:
      0      tie the character and the enemy together (signal 1 to the enemy)
-     1, 2   in front or behind (kept in act[3]): start that animation
+     1, 2   in front or behind (the step keeps which): start that animation
      3, 4   eased into place; hurt at each loop, until the enemy lets go (signal 0x63)
      5      tell the enemy it is coming free (signal 4); then the end
      0xFF   the end: one second safe from hits, then standing
@@ -2184,8 +2200,9 @@ void Char_StepPairedGrab23(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     }
-    /* After the first frame, check on the enemy. Gone, holding someone else, or no longer in its grab: the end
-       piece (0xFF). (partner is a place in the enemy table, so it is never NULL; the test is the original's.) */
+    /* After the first frame, check on the enemy. Gone, holding someone else, or no longer in its grab: the end piece
+       (0xFF). (The enemy is found by its place in the enemy table, so the test for no enemy never fires; the original
+       has it too.) */
     if (o->act[2] != 0) {
         partner = &gEnemyPool[gEnemySets[cg->grabEnemySet].obj];
         if (partner == NULL) {
@@ -2251,7 +2268,7 @@ void Char_StepPairedGrab23(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         o->timer1 = 0;
         o->timer2 = 0;
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         if (o->act[3] == 0) {
             Char_StartMotionRef(o, 0.0f, 10.0f, &D_006DD830[cg->sex * 2 + 1]);
@@ -2306,7 +2323,7 @@ void Char_StepPairedGrab23(DrawObjFull *o) {
     case 5:
         /* Tell the enemy the character is coming free (signal 4). */
         ((CharPairedGrabView *)partner)->grabSignal = 4;
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+        /* put two marks on the main animation (what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         o->act[2] = 0xFF;
         break;

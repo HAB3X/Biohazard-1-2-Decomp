@@ -3,8 +3,7 @@
 /* The alpha hunter, MA-124 (enemy type 22): File 2's own version of choosing its next action, with
    the tests it uses.
 
-   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   When the game runs them: the steps call it when they end or need a new plan. Distances are game units.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -23,8 +22,14 @@
 #include "enums/act_alpha_hunter.h"
 s32 AlphaHunter_TryStartAttackF2(Thing *t);
 
-/* Picks the next action when the character has a target: an idle or roaming step while its score for the target is
-   below 250, else a new target step.
+/* Picks the alpha hunter's next action when it has a target. The steps call it when they end (a flinch, a hop, a
+   swing, standing and aiming); what the player sees is the hunter going for them, or losing interest.
+     - a hunter run by another player's machine (online) just goes back to idling (action 1, step 0); that machine
+       sends what it does
+     - while its interest in the target (a score it keeps for each player and NPC from what it sees) is below 250, it
+       idles or roams (AlphaHunter_StartIdleOrRoam)
+     - otherwise it tries to start an attack (AlphaHunter_TryStartAttackF2); with none it starts the chase (action 1,
+       step 3) with fresh step timers and tells the other players' machines
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

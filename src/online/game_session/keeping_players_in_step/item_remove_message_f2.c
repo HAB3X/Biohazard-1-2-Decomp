@@ -21,10 +21,10 @@ typedef struct {
 } ItemJob;
 void Job_Clear(void *j);
 
-/* ItemJob_TakeItemAndSetFlag: a small job (one of the game's short tasks, run once and then cleared) that takes an
-   item away from a player and switches on one of the level's event marks (gWorldState.flags, a long row of on/off
-   marks, 32 to each number). In: job, the job's notes: which player, which item, and the number of the mark. The job
-   then ends.
+/* ItemJob_TakeItemAndSetFlag: a small job (one of the game's short tasks, run once and then cleared) that takes an item
+   away from a player and switches on one of the level's event marks (gWorldState.flags, a long row of on/off marks, 32
+   to each number). In: job, the job's notes: which player, which item, and the number of the mark. The job then ends.
+   It is one entry of File 2's table of in-game jobs (game_extra_tables_f2.c); which event starts it is not known yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -32,7 +32,7 @@ void ItemJob_TakeItemAndSetFlag(ItemJob *job) {
     u32 id;
 
     Char_ConsumeItemById(&gPlayers[job->player], job->item);
-    /* Mark number id: number id / 32 of the row (id >> 5), bit id % 32 within it (id & 0x1F). */
+    /* Mark number id: it sits in number id / 32 of the row, as mark id % 32 (the remainder) of that number's 32. */
     id = job->flagBit;
     gWorldState.flags[id >> 5] |= 1 << (id & 0x1F);
     Job_Clear(job);

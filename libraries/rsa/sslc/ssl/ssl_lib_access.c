@@ -71,6 +71,9 @@
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
 /* Gives the number of the protocol version a connection speaks.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_access.c SSL_version
@@ -81,6 +84,9 @@ SSL *s;
 }
 
 /* Sets the program's own function a connection calls with data for the program, and the value handed to it.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_access.c SSL_set_app_data_cb
@@ -93,6 +99,9 @@ char *arg;
 }
 
 /* Gives the value handed to a connection's alert function.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_access.c SSL_get_alert_info_cb_arg
@@ -103,6 +112,9 @@ SSL *s;
 }
 
 /* Gives the value handed to the program's own data function stored on a connection.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_access.c SSL_get_app_data_cb_arg

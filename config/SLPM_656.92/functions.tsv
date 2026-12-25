@@ -8395,7 +8395,7 @@ main	00175630	12	SFSET_GetTrHn	C
 main	00175660	37	SFD_GetSofdecHeader	C	169AF0 1698D0
 main	001756F8	4	SFTIM_Init	C	
 main	00175708	2	SFTIM_Finish	C	
-main	00175710	128	Sofdec_initialize_clock_callbacks_rational_records_and_prediction_state_candidate	C	176670 175910
+main	00175710	128	SFTIM_InitHn	C	176670 175910
 main	00175910	17	SFTIM_InitTtu	C	175958
 main	00175958	8	SFTIM_InitTcode	C	
 main	00175978	39	SFTIM_UpdateItime	C	
@@ -8410,7 +8410,7 @@ main	00175C28	37	sftim_GetVtimeTmr	C	1752E8
 main	00175CC0	15	SFTIM_IsStagnant	C	175D00 1698D0
 main	00175D00	32	sftim_IsAudioStagnant	C	1752E8 175C28
 main	00175D80	19	Sofdec_convert_cached_clock118_by_sample_rate_over22500_candidate	C	15B740
-main	00175DD0	30	Sofdec_video_position_in_audio_rate	C	15B740
+main	00175DD0	30	SFTIM_GetVideoStartSample	C	15B740
 main	00175E48	3	Sofdec_store_audio_synchronization_position_pair_candidate	C	
 main	00175E58	29	SFD_GetTime	C	169AF0 1698D0 175ED0
 main	00175ED0	43	SFTIM_GetTimeSub	C	175FF8 15B740
@@ -8422,7 +8422,7 @@ main	001760D8	37	SFTIM_GetNowTime	C	169B88 1752E8 169BA0
 main	00176170	18	sftim_GetTimeNone	C	176330
 main	001761B8	23	sftim_GetTimeVsync	C	176330
 main	00176218	8	sftim_GetTimeUfrm	C	176330
-main	00176238	61	query_external_movie_clock_with_optional_delta_accumulation_candidate	C	176330 175B80
+main	00176238	61	sftim_GetTimeExtClock	C	176330 175B80
 main	00176330	20	SFTIM_ChkRegularTime	C	
 main	00176380	23	request_movie_clock_step	C	169AF0 1698D0
 main	001763E0	22	SFD_SetUsrIsSkipFn	C	169AF0 1698D0
@@ -8684,7 +8684,7 @@ main	0017CE88	16	SFXLIB_Error	C
 main	0017CEC8	3	SFX_SetCcirFx	C	
 main	0017CED8	3	SFX_GetCcirFx	C	
 main	0017CEE8	3	func_0017CEE8	C	
-main	0017CEF8	3	func_0017CEF8	C	
+main	0017CEF8	3	SFX_GetForceSplit	C	
 main	0017CF08	2	SFX_SetCompoMode	C	
 main	0017CF10	2	SFX_GetCompoMode	C	
 main	0017CF18	3	SFX_SetOutBufSize	C	
@@ -13235,7 +13235,7 @@ demo	0054CCB0	291	Shop_SoundPlayerStep	C	54E2C0 54AB90 1B8000 1ADDD0 1B9B00 5447
 demo	0054D140	26	func_0054D140	C	1C15A0
 demo	0054D1B0	230	Shop_DrawSoundPlayer	C	1B5010 1B5040 1B5050 1B4FD0 54BDB0 54E3B0 54AE10 54D140 10AC68 1B6150 1B4FF0 1B5090 10A4D8
 demo	0054D550	134	Shop_LeaveStep	C	54AB90 1B8000 1ADDD0 1BB9E0 5447C0
-demo	0054D770	26	Collection_UnlockPicture	C	
+demo	0054D770	26	Collection_UnlockCostume	C	
 demo	0054D7E0	54	CollectionEntry_MarkUnlockedFiles	C	
 demo	0054D8C0	9	func_0054D8C0	C	
 demo	0054D8F0	7	func_0054D8F0	C	

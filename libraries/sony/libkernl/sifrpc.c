@@ -22,6 +22,8 @@ sceSifRpcRendPkt *_sceRpcGetFPacket2(sceSifRpcState *state, int index);
 /* Carries out one request the second processor has made of the main processor, and sends the answer back. Example: the
    network settings driver asks the main processor to read a memory card file for it.
    In: `serve`, the request and the service it is for.
+   sceSifRpcLoop calls it for each waiting request.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifExecRequest
@@ -82,7 +84,8 @@ void sceSifExecRequest(sceSifServeData *serve)  {
     dmat[n].size = SIF_CMD_PACKET_SIZE;
     dmat[n].mode = 0;
     n++;
-    /* Step 7. Hand the list to the link. If the link is full, wait a moment and try again. */
+    /* Step 7. Hand the list to the link. If the link is full, pause (count down from 1,048,576 doing nothing) and try
+       again. */
     do {
         id = sceSifSetDma(dmat, n);
         if (!id) {

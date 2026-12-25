@@ -49,8 +49,8 @@ typedef struct {
     u16 yaw; /* 0xFF4 */
 } MotionView;
 
-/* Unless the character is held (status bit 0x80000), puts it on way mode (its actions start again when the way
-   changes) and shows it.
+/* Sets the character's way (how it moves) to mode and shows it, unless it is held (status bit 0x80000: a scripted
+   action running); a new way starts its own step again. start_scripted_motion uses it.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -68,8 +68,9 @@ static inline void SetActorMode(Thing *t, MotionView *v, u8 mode) {
     }
 }
 
-/* Answers 1 when Mark is in the game, in the same room as the character and free (none of status bits 0x1F0).
-   Npc_StepScriptedJob (scripted_jobs.c) calls it as one step of a character's scripted job.
+/* Answers 1 when Mark (character 1; the "character one" of the name) is in the game, in the same room as the
+   computer-run character, and up (not dying, dead or down: none of his status bits 0x1F0), else 0. Phase 14 of
+   Npc_StepScriptedJob (scripted_jobs.c) waits on it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -86,8 +87,9 @@ s32 test_character_one_present_in_room(Actor *t) {
     return 0;
 }
 
-/* Answers 1 when test_near_script_position passes, or when event flag 3 is set and event flag 0x11 is clear.
-   Npc_StepScriptedJob (scripted_jobs.c) calls it as one step of a character's scripted job.
+/* Answers 1 when test_near_script_position passes, or when event flag 3 is set and event flag 0x11 is clear, else 0.
+   (The "flag8" of the name is the bit value 8, which is event flag 3.) Phase 1 of Npc_StepScriptedJob (scripted_jobs.c)
+   waits on it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -104,36 +106,37 @@ s32 test_near_position_or_event_flag8(Thing *t) {
     return 0;
 }
 
-/* Answers 1 when the character's scripted request has ended (scriptKind is 0). Npc_StepScriptedJob (scripted_jobs.c)
-   calls it as one step of a character's scripted job.
+/* Answers 1 when the character's scripted move has ended (its scriptKind, byte 0xFCC, is back to 0), else 0. Phases 3,
+   7 and 11 of Npc_StepScriptedJob (scripted_jobs.c) wait on it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 s32 test_actor_signed_fcc_equals_zero(Npc *n) {
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: `!(x != 0)` gives the
-       original's sltu/xori; `x == 0` gives sltiu. */
+    /* match: (kept this way to rebuild the original exactly) written as "not (not 0)", which gives the original's two
+       instructions; "is 0" gives one other instruction. */
     return !(n->scriptKind != 0);
 }
 
-/* Answers 1 when the character is within 100 game units of a fixed place (D_006FB678), or when bit 3 of D_0048AFEC
-   is clear. Npc_StepScriptedJob (scripted_jobs.c) calls it as one step of a character's scripted job.
+/* Answers 1 when the character is within 100 game units of a set place ((9180, 500, 13060); D_006FB678), or when room
+   5's mark 8 is clear (bit 8 of room 5's first state word, D_0048AFEC; what it stands for is not known yet), else 0.
+   Phases 1 to 4 of Npc_StepScriptedJob (scripted_jobs.c) ask it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 s32 test_near_script_position(Thing *t) {
     Vec3 p = D_006FB678;
 
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: 100.0f on the left; the
-       other order compiles to c.lt, the original has c.le. */
+    /* match: (kept this way to rebuild the original exactly) 100 is written first: the other order gives a different
+       compare instruction from the original's. */
     if (100.0f > Char_GetDistance(t, &p.x) || !(D_0048AFEC[0] & 8)) {
         return 1;
     }
     return 0;
 }
 
-/* Walks the character towards the idx-th of three fixed places (D_006FB690), kept as its goal, on way 1 (unless it
-   is held, status bit 0x80000). Npc_StepScriptedJob (scripted_jobs.c) calls it as one step of a character's scripted
-   job.
+/* Walks the character (way 1, unless it is held: status bit 0x80000, a scripted action running) toward the idx-th of
+   three set places ((9510, 500, 12880), (8280, 500, 13110), (8410, 900, 13410); D_006FB690), kept as its goal. Phases
+   2, 6 and 10 of Npc_StepScriptedJob (scripted_jobs.c) call it every frame.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -158,9 +161,9 @@ void Npc_WalkToScriptPosition(Thing *t, s32 idx) {
     }
 }
 
-/* Turns the character to face kind's way (0: 0, 1: 0x4000, a quarter turn; 2: 0x9000, of the 0x10000-a-turn angle),
-   plays way 0xD and tells the other players; once that ends, puts it back to standing (way 0). Npc_StepScriptedJob
-   (scripted_jobs.c) calls it as one step of a character's scripted job.
+/* Turns the character to face kind's way (0: 0; 1: 0x4000, a quarter turn; 2: 0x9000, about 200 degrees; 0x10000 is a
+   full turn) with way 0xD (turn to a given facing), and tells the other players; once the turn ends, it stands (way 0).
+   Phases 3, 7 and 11 of Npc_StepScriptedJob (scripted_jobs.c) call it every frame.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -188,9 +191,10 @@ void start_scripted_motion(Thing *t, s32 kind) {
     }
 }
 
-/* Answers 1 when the step is done: within 250 game units of a fixed place (D_006FB6B8) it queues the character's
-   message; else, while bit 3 of D_0048AFEC is clear, it tells the other players. Otherwise it answers 0.
-   Npc_StepScriptedJob (scripted_jobs.c) calls it as one step of a character's scripted job.
+/* Answers 1 when this step of the job is done: within 250 game units of a set place ((8390, 500, 13020); D_006FB6B8) it
+   queues the character's change message (Npc_QueueTransitionMessage, kind 1) for the other players; else, while room
+   5's mark 8 is clear (D_0048AFEC), it tells the other players its action. Otherwise it answers 0. Phase 5 of
+   Npc_StepScriptedJob (scripted_jobs.c) waits on it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */

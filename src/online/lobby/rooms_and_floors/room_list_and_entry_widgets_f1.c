@@ -13,7 +13,8 @@
 #include "netwk_lobby_screens.h"
 
 /* Builds the widgets of front end screen kind from its table (each row: picture, place, task), then adds the screen's
-   header and turns on the dark backing pass. Runs when such a screen opens.
+   heading (heading kind 0xD) and turns on the dark layer behind the lobby's windows. Runs when such a screen opens
+   (func_005A9A20).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -60,9 +61,11 @@ void func_005AB360(void) {
     }
 }
 
-/* The arrow that tells the player a message is waiting: while the front end's mark (gNetFront byte 0x981) is set it
-   flips between pictures 0x39 and 0x3A every 12 frames (0.4 seconds), and plays sound 3 once when the mark came with a
-   sound request (byte 0x983). Without the mark it shows picture 0x39. Runs every frame.
+/* The arrow that tells the player a message is waiting: while the front end's "message waiting" mark is set it flips
+   between pictures 0x39 and 0x3A every 13 frames (the count runs from 12 down past 0; under half a second), and plays
+   sound 3 once when the mark came with the front end's "play the sound" mark (which it then clears). Without the
+   mark it shows picture 0x39. Runs every frame while the member list or a joined room's screen is up
+   (func_005AB360 starts it).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -86,7 +89,7 @@ void BlinkArrow_Run(u8 *obj) {
         }
         break;
     case 1:
-        /* Step 1: blinking. Stop when the message is gone; else flip the picture every 12 frames. */
+        /* Step 1: blinking. Stop when the message is gone; else flip the picture every 13 frames. */
         if (f[0x981] == 0) {
             w[4] = 0;
             *(s16 *)(w + 0x22) = 0x39;
@@ -131,9 +134,10 @@ void MemberList_BuildWidgets(u8 *w) {
     enable_special_black_overlay_pass();
 }
 
-/* The member list's widgets, each frame. Widget 0 writes the floor's line (its number and name) and how many of its
-   members are marked out of all of them, then the chat rows. Widget 1 is the chat window's arrow, hidden while the chat
-   has the cursor. Step 2 frees the widget.
+/* The member list's widgets, each frame. Widget 0 writes the floor's line (its number and name) and how many of the
+   player's received mails are unread out of all of them, then the chat rows. Widget 1 is the chat window's arrow,
+   hidden while the chat has the cursor. Widget 2 draws nothing. Step 2 frees the widget. Runs every frame while the
+   member list is up (MemberList_BuildWidgets made them).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -152,7 +156,7 @@ void MemberList_DrawWidgets(NetWidget *o) {
         /* fallthrough */
     case 1:
         kind = o->channel;
-        /* Widget 0: the floor's line, then "marked of all" from each member's mark (0x9D bytes per member). */
+        /* Widget 0: the floor's line, then "unread of all", counting the unread mark of each kept mail. */
         if (kind == 0) {
             line = D_005DDFC0[0];
             ui_draw_set_size(line[0].size);

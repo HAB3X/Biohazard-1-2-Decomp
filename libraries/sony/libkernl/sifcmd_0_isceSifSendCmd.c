@@ -14,8 +14,12 @@
 unsigned int _sceSifSendCmd(unsigned int cid, int mode, void *packet, int size, void *src,
                                    void *dest, int len);
 
-/* Sends a short message to the second processor. This is sceSifSendCmd in the form for signal handlers. Out: a ticket
-   for the transfer, or 0 when it could not be sent.
+/* Sends a short message to the second processor. This is sceSifSendCmd in the form for use inside an interruption
+   handler (code that runs the moment hardware breaks in). Out: a ticket for the transfer, or 0 when it could not be
+   sent.
+   The request link calls it from inside its message handlers (_request_bind, _request_rdata) and from its retry alarms
+   (_alarm_bind, _alarm_rdata).
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c isceSifSendCmd

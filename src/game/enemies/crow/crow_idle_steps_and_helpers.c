@@ -3,7 +3,8 @@
    the helpers for the floor below it, a vector and a rotation matrix.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers: play runs at 30 frames a second. A count written N / gFrameStep (the frame step, 2 in play) lasts N 60ths
+   of a second, so 60 / gFrameStep is one second. Distances are game units.
 
    Games: Both games.
    Versions: Japanese. */
@@ -24,8 +25,10 @@
 s8 Actor_AdvanceMotionTracks(void *o, f32 speed);   /* a DrawObjFull or a Thing */
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 
-/* Action 1, step 3: plays motion 3 once, then picks the next step, or waits and goes for a target that has come within
-   250 game units.
+/* Action 1, step 3: plays motion 3 once, then picks the next step. When its interest in someone reaches 250 (of 8191;
+   Enemy_PickTarget's interest limit, not a distance) it waits a random time and goes for them if they are still
+   there; a stirred crow takes off at once.
+   Runs once a frame while a standing crow is in this step; you see it fidget, then take off after someone.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -67,7 +70,8 @@ void Crow_MoveStep3(Thing *o) {
     }
 }
 
-/* Action 1, step 4: the same as step 3, with motion 4.
+/* Action 1, step 4: the same as step 3, with motion 4 (it goes for someone once its interest in them reaches 250).
+   Runs once a frame while a standing crow is in this step; you see it fidget, then take off after someone.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -110,14 +114,14 @@ void Crow_MoveStep4(Thing *o) {
 }
 
 /* Returns the height of the floor under the crow when something blocks the line 3000 game units straight down from it,
-   else
-   -1.
+   else -1.
+   Runs during the crow's dives (Crow_DivePeckStep, Crow_DiveLatchStep), so the crow pulls out before it hits the
+   ground.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 f32 Crow_FindFloorBelow(DrawObjFull *o) {
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: declared before v, which
-       puts it at the top of the frame. */
+    /* Code note: kind is declared first, as in the original, so the rebuilt game matches byte for byte. */
     u8 kind;
     f32 v[3];
 
@@ -131,7 +135,9 @@ f32 Crow_FindFloorBelow(DrawObjFull *o) {
     return -1.0f;
 }
 
-/* Sets the x, y and z of a vector.
+/* Sets the three parts of a direction or place (across, up, along: x, y and z) at once.
+   Used by the crow's dives and falls to set a speed or a pull in one call.
+   Name: from Monster Hunter 1's decomp (mh1j: SetVector, at 0x1207D0; the "// src" tag below).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x001207D0
@@ -141,7 +147,9 @@ void SetVector(Vec3 *v, f32 x, f32 y, f32 z) {
     v->z = z;
 }
 
-/* Builds the rotation matrix for three angles, in units of 0x10000 to a full turn.
+/* Builds the table of numbers (a rotation matrix) that turns things by three angles, given in 65536ths of a full turn
+   (0x10000 is one turn).
+   Used to turn an enemy's move by the way it faces (File 2's crow, the giant bee and others) before it is drawn.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

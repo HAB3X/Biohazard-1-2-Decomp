@@ -13,16 +13,18 @@
 /* A dog has jumped at the character: it falls (one way when the dog is in front, the other when it is behind), is
    bitten on the floor, and then gets up, kicks the dog off or dies.
    Runs every frame while the character is in action 5, step 8 (entry 8 of the paired-motion tables D_006DD850 and
-   D_0071EA20); you see it pinned and bitten by the dog. In: o, the character. Out: nothing.
+   D_0071EA20, the tables the games run for a character held by an enemy); you see it pinned and bitten by the dog.
+   In: o, the character. Out: nothing. The holder is kept in unkB24.
    Name: worked out from what it does.
 
    Pieces (act[2]):
      0     takes the dog that hit it as its holder and tells the dog "caught"
      1, 2  faces the dog (or turns its back) and starts falling over
-     3     lands on the floor; the first bite (hit kind 0x1A)
+     3     lands on the floor; the first bite (hit kind 0x1A, the number of this hold's first hurt in the game's
+           table of hits)
      4     bitten on the floor (hit kind 0x1B on each bite) until the dog sends its end signal or health runs out
      5, 6  the dog lets go: it gets up
-     7, 8  it kicks the dog off
+     7, 8  it kicks the dog off (only other code sets piece 7; which code is not traced yet)
      9, 10 dies of the bites
      0xFF  one second of not being hit, then stands
 
@@ -38,7 +40,8 @@ void Char_HeldByDog(DrawObjFull *o) {
     u8 step = o->act[2];
     s32 freed;
 
-    /* This frame: its animation moves it its own distance and (File 1) nothing can hit it (actor.h's MOVE_ bits). */
+    /* This frame: its animation moves it its own distance and (File 1) nothing can hit it (the frame's movement
+       marks, moveFlags). */
     o->moveFlags |= VER(0xC, 8);
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     /* Something outside the step asked for a new animation: stand up at once, blending over 10 frames. */
@@ -173,8 +176,8 @@ void Char_HeldByDog(DrawObjFull *o) {
             o->act[2] = 0xFF;
         }
         break;
-    /* Pieces 7 and 8: tell the dog "I pushed you off" and play the kick to its end. Piece 7 is set from outside
-       this function. */
+    /* Pieces 7 and 8: tell the dog "I pushed you off" and play the kick to its end. Only other code sets piece 7
+       (which code is not traced yet). */
     case 7:
         o->act[2]++; /* on to the next piece */
         if (by != NULL) {
@@ -194,7 +197,8 @@ void Char_HeldByDog(DrawObjFull *o) {
         }
         break;
     /* Piece 10: health 0. A computer character starts dying at once (action 4, step 10) and drops what it holds; a
-       player character picks its end through Char_PickEndAction. Status bit 0x40000 (File 2 0x100000) is cleared:
+       player character picks its end through Char_PickEndAction. The "falling dead" mark (status bit 0x40000, File
+       2 0x100000) is cleared:
        what it is for is not known yet. */
     case 10:
         o->status &= VER(~0x40000, ~0x100000);

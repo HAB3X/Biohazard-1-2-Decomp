@@ -18,8 +18,9 @@
 
 void *memset(void *, int, int);
 
-/* Clears the connection's state (the first 16 of InetSys's 18 bytes, the game's numbers, the 4,096-byte buffer, the
-   modem status and ConnWork) and marks the socket as not set (-1). Runs when the game starts going online
+/* Clears the connection's state (the first 16 of InetSys's 18 bytes, the game's session numbers kept in InetGame, the
+   4,096-byte buffer, the modem status and ConnWork) and marks the socket (the number of the open internet connection)
+   as not set (-1). Runs when the game starts going online
    (CnInetNetworkAveTcpPoll, CnfWork_Connect).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
@@ -34,8 +35,9 @@ void InetConnectInitialize(void) {
     gConnSocket[0] = -1;
 }
 
-/* Keeps sock, the connection to the lobby server, for the online game session and sets two of its TCP options: 0x2008
-   to 1 and 0x2001 to 0 (what the two options do is not known yet). Runs when the lobby starts its messages
+/* Keeps sock, the connection to the lobby server, for the online game session and sets two of its connection
+   settings through CpInetTcpGetOption and CpInetTcpSetOption, which hold the setting numbers (0x2008 is set to 1 and
+   0x2001 to 0; what the two do is not known yet). Runs when the lobby starts its messages
    (LobbyConnect_StepStartMessages).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
@@ -60,11 +62,13 @@ void LobbyToMcsInitSocket(s32 sock) {
 #endif
 
 /* Gets the online game session ready after the lobby: keeps the number of players (num) and this console's player
-   number (me), the line speed in hundreds of bits a second (from the modem when it is one, else 99,900), and clears the
+   number (me), the line speed (from the modem when it is one, else 99,900 bits a second; kept in hundreds of bits a
+   second), and clears the
    session's counts. Runs while the lobby connects (LobbyConnect_StepOpenSocket, LobbyConnect_StepStartMessages).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
-   How the games differ: File 2 keeps the counts in D_0032CE82, File 1 right after the two numbers in InetGame. File 1
+   How the games differ: File 2 keeps the counts in a block of its own (D_0032CE82), File 1 right after the two numbers
+   in InetGame. File 1
    also reads a number from name's sixth letter on (atoi) and does nothing with it.
 
    Games: Both games.
@@ -99,8 +103,9 @@ void LobbyToMcsInit(s8 num, s8 me, char *name) {
 #endif
 }
 
-/* Starts the name lookup with two name servers: the ones the player set by hand (MyDns1, MyDns2), or else the ones the
-   modem link (PPP) or the cable's DHCP gave. Then empties both caches of names already looked up. Does nothing without
+/* Starts the name look-up with two name servers (the machines that turn a server's name into its address): the ones
+   the player set by hand (MyDns1, MyDns2), or else the ones the modem link (PPP) or the cable's DHCP gave (out[2] and
+   out[3] of their status). Then empties both stores of names already looked up. Does nothing without
    a network device. Runs while the connection starts (prot_00 in net_connection.c, and the steps of DNAS, Sony's online
    disc check).
    Name: from Monster Hunter 1's decomp (mh1-xbox).

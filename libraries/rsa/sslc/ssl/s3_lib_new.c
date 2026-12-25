@@ -75,6 +75,9 @@
 /* SSL 3: makes a connection's SSL 3 state record with its two running-fingerprint records, and resets it. Out: 1, or
    0 with an error noted.
    @bug: when a digest context cannot be allocated the new state is leaked.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by tls1_new; the library
+   reaches it through a table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_new
@@ -84,17 +87,17 @@ SSL *s;
     SSL3_CTX *s3;
 
     if ((s3 = (SSL3_CTX *)Malloc(sizeof(SSL3_CTX))) == NULL) {
-        SSLerr(147, ERR_R_MALLOC_FAILURE);
+        SSLerr(147, ERR_R_MALLOC_FAILURE); /* error note: ssl3_new, "out of memory" */
         goto err;
     }
     memset(s3, 0, sizeof(SSL3_CTX));
 
     if ((s3->finish_dgst1 = EVP_MD_CTX_new()) == NULL) {
-        SSLerr(147, ERR_R_MALLOC_FAILURE);
+        SSLerr(147, ERR_R_MALLOC_FAILURE); /* error note: ssl3_new, "out of memory" */
         goto err;
     }
     if ((s3->finish_dgst2 = EVP_MD_CTX_new()) == NULL) {
-        SSLerr(147, ERR_R_MALLOC_FAILURE);
+        SSLerr(147, ERR_R_MALLOC_FAILURE); /* error note: ssl3_new, "out of memory" */
         goto err;
     }
 

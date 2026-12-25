@@ -14,8 +14,10 @@ extern void *xcalloc(u32 count, u32 size);
 
 extern char *sceHTTPLibStrsave(const char *s);
 
-/* Makes a full, separate copy of a web address that has been split into its parts (scheme, host, path and so on). In:
-   `src`, the address. Out: the copy, or 0 when there is no memory or nothing to copy.
+/* Makes a full, separate copy of a web address that has been split into its parts (scheme, host, path and so on).
+   sceHTTPSetOption calls it when the game sets a connection's address. In: `src`, the address. Out: the copy, or 0
+   when there is no memory or nothing to copy.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00C07690.c func_00C07690

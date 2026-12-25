@@ -2,7 +2,8 @@
 /* Alpha Hunter (type 22): backward hop, turn-and-pounce leap, and ceiling drop-in arrival.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers count frames, 30 a second in play; a count written as N * 60 / gFrameStep is N seconds in frames (gFrameStep
+   is 2 at 30 frames a second). Distances are game units.
 
    Games: Both games.
    Versions: Japanese. */
@@ -17,8 +18,8 @@
 #include "game_enemies_alpha_hunter_decls.h"
 #include "enums/act_alpha_hunter.h"
 
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original passes the hunter,
-   which it does not read. */
+/* Code note: the original passes the hunter to AlphaHunter_CountDownCooldowns, which does not read it; the
+   declaration keeps that so the code rebuilds exactly. */
 void AlphaHunter_CountDownCooldowns(Thing *t);
 void Enemy_RunKnockbacks();
 void Enemy_UpdateTargetRelation(Thing *t, ActorHead *target);
@@ -36,10 +37,22 @@ void Char_RotatedDisplacement(Thing *o);
 #define HUNTER_ACT_HIDDEN VER(ALPHA_HUNTER_ACT_RUN_HIDDEN_ACTION, ALPHA_HUNTER_ACT_RUN_HIDDEN_ACTION_F2)
 
 
-/* Runs the alpha hunter for one frame: points gHunterWork at its work block, remembers where it was, answers a hit,
-   sets its collision sphere, runs its action (gAlphaHunterActions), lets zones see it, moves it by its motion and
-   tells the other players what changed. An active hunter whose enemy set is not in our room hides (action 5, step 1).
-   Both games: File 2 also shows it each frame, lets zones of kind 4 see it and turns its aim.
+/* Runs the alpha hunter for one frame; the game's enemy update calls it every frame for each alpha hunter. In order:
+     - points gHunterWork at this hunter's work record (aiming, cooldowns), which sits in its own record (at 0xCD8 in
+       File 1, 0xCF0 in File 2); remembers where it was; clears its per-frame switches
+     - keeps its target and knock-down count up to date
+     - answers a hit that has landed: when the answer starts a hurt or down step it gets fresh step timers and tells
+       the other players' machines (message 2)
+     - notes its pose and takes its body turn from the hunters' shared pose
+     - a hunter with no health left is skipped by players' aim and by partners; a living one is not
+     - counts down its two attack waits and runs its action (gAlphaHunterActions)
+     - when it is shown, lets the room's trigger zones (parts of the room that start something when a character steps
+       in) see it within 50 game units; moves it by its motion unless the step said not to; puts it in the list of
+       things that can be hit; runs its knock-backs
+     - tells the other players' machines what changed
+   A hunter whose enemy set is not in our room hides (action 5, step 1).
+   How the games differ: File 2 also shows it each frame, lets zones of kind 4 (File 1: kind 1) see it and puts its
+   extra joint turns on its model (AlphaHunter_ApplyAimTurns).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -94,13 +107,23 @@ void AlphaHunter_Update(Thing *t) {
 }
 
 
-/* Action 0 of the alpha hunter: sets it up when it appears (shadow, hit shape, collision sphere, aim cleared). Then
-   it hides when its enemy set's room is not ours, lies down when the set says it is dead or down, hides behind its
-   entrance (unkC2B) when it has one, and otherwise starts moving with fresh step timers and tells the others.
-   File 1 only. */
 #ifndef VERSION_F2
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the room test reads the
-   enemy set rows as bytes, as gEnemySetsDead does.
+/* Action 0 of the alpha hunter: sets it up as its room loads. Shown, no motion yet, on the floor, players' aim and
+   partners skip it, no route node yet. It gets the first entry of the game's table of shadows (D_0023AB1C) and of
+   hit shapes (D_0023AB20), its body turn from the hunters' shared pose, its collision switches 0x20FFFF (which kinds
+   of thing it bumps into; what each switch stands for is not known yet), bone 24 (0x18) as the bone others look at,
+   and 13 (0xD) in a byte whose use is not known yet; its aim is cleared and two bytes of its work record are set to 0.
+   Then one of four starts:
+     - its enemy set is in another room: it hides (action 5, step 1)
+     - its set is marked dead or down: it lies down (action 4, at the step its record gives, piece 3) with no health
+     - it has an entrance to make (the record's entrance value, unkC2B, is not 0): it hides at that hidden step, with
+       its motion for that entrance
+     - otherwise: it stands (motion 0), starts idling (action 1, step 0), gets fresh step timers
+       (AlphaHunter_SetStepTimers) and tells the other players' machines
+   Every start but the entrance at hidden step 2 also resets its appearance fade (unk_CA0 -1 "off", unk_CA1 255) and
+   hides model part 1.
+   Runs every frame it is in action 0 (in practice once: every start moves it on to another action).
+   Code note: the room test reads the enemy set rows as bytes, as gEnemySetsDead does, so it rebuilds exactly.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -181,8 +204,12 @@ void AlphaHunter_Init(Thing *t) {
 #endif
 
 #ifndef VERSION_F2
-/* Hops backward (action 1, step 7) at frame 18 with speed 20 opposite its facing direction and 32 upward, falls to the
-   floor, plays landing motion 5, and chooses its next target action.
+/* Action 1, step 7: the hunter hops backward. The player sees it spring back away from them. It plays the take-off
+   (motion 4) and on its frame 18 leaves the ground moving 20 game units a frame straight back from its heading and 32
+   up; each frame 3.2 game units a frame are taken off the rising speed (the word D_00239E3C), so it comes down. Nothing
+   can hit it from the take-off until it is in the air (its no-hit timer, unk32, set to 0xFF: for ever). When it
+   reaches the floor it plays the landing (motion 5) and chooses its next action.
+   Runs every frame it is in that step.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -243,8 +270,13 @@ void AlphaHunter_BackHop(Thing *t) {
 #endif
 
 #ifndef VERSION_F2
-/* Turns toward its target during motion 0x16, leaps forward at frame 18, lands once the jump arc and
-   motion finish, plays recovery motion 0x17, and picks its next action.
+/* Action 2, step 4: the pounce. The player sees the hunter crouch, turn to them and leap at them. During motion 0x16
+   it turns toward where the target was (up to 0x800, about 11 degrees, a frame), and nothing can hit it (its no-hit
+   timer, unk32, set to 0xFF). On the motion's frame 18 it leaps forward at 16 game units a frame and 32 up, and takes
+   part in hits and collision again (contactFlags loses its value 1, "left out"). Each frame 3.2 game units a frame
+   are taken off the rising speed (the word D_00239E3C). It lands once both the jump has reached the floor and the
+   motion has ended (unk10: 0 in the air, 1 landed), plays the recovery motion 0x17, and picks its next action.
+   Runs every frame it is in that step.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -313,8 +345,16 @@ void AlphaHunter_TurnAndPounce(Thing *t) {
 #endif
 
 #ifndef VERSION_F2
-/* Waits for its enemy set to trigger and its start delay to expire, rises upward while playing
-   motion 4, leaps forward along its facing direction, and lands with motion 5.
+/* Action 5 (hidden), step 4, File 1's copy: the hunter drops into the room from above. It waits, hidden, until its
+   enemy set has started (the set's value at 0x2E, unk2E, is not 0), then its start delay (the set's value at 0x41,
+   unk41, in seconds). Then it shows and rises 16 game units a frame for ten times its sixth parameter in frames while
+   playing motion 4, and leaps forward along its heading at 10 game units a frame (the place D_006DAF18 holds 0, 0, 10)
+   and 16 up; each frame 3.2 game units a frame are taken off the rising speed (the word D_00239E3C), so it comes
+   down. It lands on the floor, or back at the height it rose from when there is no floor within 2000 game units
+   below, with motion 5, and then chooses to idle or roam. All the while walls do not stop it and nothing can hit it
+   (move switches 5, no-hit timer 0xFF), and players' aim and partners skip it (enemyFlags 1 and 0x200; 8 not known
+   yet).
+   Runs every frame it is in that step.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

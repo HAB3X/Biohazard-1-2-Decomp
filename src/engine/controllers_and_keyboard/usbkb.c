@@ -67,7 +67,9 @@ extern void *D_00322598[];       /* the word after gUsbKbKeys; each read writes 
 extern s32 D_0023BC98;
 s32 sceUsbKbRead(s32 no, void *data);
 
-/* UsbKb_StartLibrary: set-up step 1, starts Sony's keyboard library.
+/* UsbKb_StartLibrary: set-up step 1, starts Sony's keyboard library. The set-up runs while the game starts, one step a
+   frame (UsbKb_RunSetupStep calls the step from its list), so a USB keyboard plugged in can be read later; the player
+   sees nothing while it runs.
 
    In: step, the set-up's step number, which this step changes.
    Out: 1 and the next step when the library started. 0, with the step back at 0, when the set-up is over: the
@@ -105,8 +107,10 @@ s32 UsbKb_StartLibrary(s8 *step) {
 /* UsbKb_WaitForKeyboard: USB keyboard, wait for keyboard.
    Set-up step 2, asks whether a keyboard is plugged in.
 
-   The question goes to the console's second processor and the answer comes back a little later, so this step can
-   take a few frames: it stays on the same step until the answer is in.
+   The set-up runs one step a frame while the game starts (UsbKb_RunSetupStep), and again from read_usb_keyboard for a
+   keyboard plugged in later. The question goes to the console's second processor (the IOP, a separate chip that runs
+   the USB, disc and controller hardware) and the answer comes back a little later, so this step can take a few frames:
+   it stays on the same step until the answer is in.
    In: step, the set-up's step number, which this step changes.
    Out: 1 while waiting for the answer, or with the next step chosen when a keyboard is there. 0, with the step back
    at 0, when asking failed or no keyboard is plugged in: the set-up is over.
@@ -246,7 +250,7 @@ u8 *read_usb_keyboard(void) {
 #endif
     /* Not set up yet (a keyboard plugged in late): do one step of the second set-up list instead of reading. */
     if (gUsbKbReady == 0) {
-        D_00219080[localTaskNum](&localTaskNum);
+        D_00219080[localTaskNum](&localTaskNum); /* D_00219080: the second list of set-up steps (see the file's top) */
         return NULL;
     }
     /* The keyboard was unplugged (-1): nothing to read. */
@@ -264,7 +268,7 @@ u8 *read_usb_keyboard(void) {
     }
     /* Write the word after the answer first (the seventh key then lands on its first byte: the @bug above). Then
        pack the answer: modifier keys, lights, then the first seven key numbers (copied last to first). */
-    D_00322598[0] = &D_0023BC98;
+    D_00322598[0] = &D_0023BC98; /* the place of a word in the game's data (D_0023BC98, use not known yet) */
     gUsbKbKeys[0] = gUsbKbRead.mkey;
     gUsbKbKeys[1] = gUsbKbRead.led;
     for (i = 6; i >= 0; i--) {
@@ -282,6 +286,7 @@ u8 *read_usb_keyboard(void) {
    Versions: Japanese. */
 // src: MH1 0x0023D370
 s32 UsbKb_RunSetupStep(void) {
+    /* jtbl_00219060: the list of set-up step functions, in step order (see the file's top). */
     return jtbl_00219060[localTaskNum](&localTaskNum);
 }
 

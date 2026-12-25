@@ -27,11 +27,14 @@ extern ItemObj *gLastItemObj;         /* its last */
 
 void ItemSlot_ClearReservations(u8 p);
 
-/* Takes a free item thing from the pool, cleared, and adds it to the list of item things in use.
+/* Takes a free item thing from the pool (the game's fixed store of 64 item things, made once and reused), cleared,
+   and adds it to the chain of item things in use (each one links to the one before and after it, so the game can
+   walk them all each frame).
 
-   In: at, 0 to add it at the end of the list, anything else at the front. Out: the item thing; NULL when all 64 are in
-   use.
-   Used whenever an item's 3D object is made (and by the room's grid objects).
+   In: at, 0 to add it at the end of the chain, anything else at the front. Out: the item thing; nothing (NULL) when
+   all 64 are in use.
+   Used whenever an item's 3D object is made (ItemActor_New and others), and for the room's own objects
+   (Grid_NewActor, Grid_CreateActor), which share the same store.
    Name: worked out from what it does.
 
    Games: Both games.

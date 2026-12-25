@@ -1,20 +1,23 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > alga.c */
-/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (alga.c).
+/* NETDNAS.BIN and NETHTTP.BIN: picking an implementation, from RSA's scrambling library (BSAFE). The library may have
+   more than one implementation (way of doing the sums) of each scrambler; when a job starts it picks one from the
+   caller's list (the chooser). The inner routines (the "algae") have their own error numbers, which the outer library
+   turns into its own.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/alga.c
-/*
- * The algae choice of BSAFE: AlgaChoiceChoose picks the implementation of an algorithm, and
- * ConvertAlgaeError translates its return codes into BE_* codes.
- */
 #include "rcom/ah.h"
 
-/* Picks the implementation an algorithm will use. It goes through the list of candidates the caller allows; for each
-   one that fits the algorithm and the direction (scramble or unscramble) it fetches the key in the form that
-   candidate wants and tries to start it. The first that starts is installed. Out: 0, or the last error when none
-   fits.
+/* Picks the implementation a job will use. It goes through the caller's list in order; for each entry that is for this
+   scrambler and this direction (scramble or unscramble), it fetches the key in the form that entry wants (when it wants
+   one) and tries to bring it to life. The first that starts is kept. Out-of-memory, hardware and cancel errors stop the
+   search at once; other errors move on to the next entry. Out: 0; the stopping error; the last error met; or the
+   not-in-chooser error when no entry fits.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int AlgaChoiceChoose(void *this_, void *methodsSlot, int mode, void *key, int initArg,
@@ -54,12 +57,18 @@ int AlgaChoiceChoose(void *this_, void *methodsSlot, int mode, void *key, int in
     return status;
 }
 
-/* Turns an error number from the inner scrambling routines into the outer library's numbering (cancelled, wrong
-   data, wrong key size, out of memory and so on); numbers it does not know become 550.
+/* Turns an error number from the inner scrambling routines (0 to 20) into the outer library's numbering: for example 1
+   cancelled, 2 wrong data, 5 wrong input data, 6 input too short, 10 no room for output, 16 out of memory, 18 hardware
+   error; 19 and 20 become 550 and 551. Numbers it does not know become the general wrong-data error. Out: the outer
+   number (0 stays 0).
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int ConvertAlgaeError(int status)
 {
+    /* One inner number to one outer number. */
     switch (status) {
     case 0:
         return 0;

@@ -24,10 +24,11 @@ void AQQuickSort(AQNODE **v, int n);
 void AQQuickSortSub(AQNODE **v, int lo, int hi);
 
 /* AQGetFreeNode: AQ stands for online packet queue.
-   Answers the first free node in the list's pool (0 when all are in use; bit 0x20 of a node's flag marks it in use).
-   Each node is esize + 8 bytes: the links before and after, then the command from its time stamp on. CngNetAQdataToObj
-   asks it for each command that arrives.
-   Called for each command received in an online game.
+   AQGetFreeNode (AQ: the message queue between consoles). The queue keeps the commands that come in from the other
+   consoles in a fixed store of places ("nodes"), each holding one command and links to the commands before and after it
+   in the list (a chain). This answers the first free place in the store (0 when all are in use; a place's mark 0x20
+   says it is in use). Each place takes the command's size (esize) plus 8 bytes: the two links, then the command from
+   its time stamp on. CngNetAQdataToObj asks it for each command that arrives from another player in an online game.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -47,9 +48,9 @@ AQNODE *AQGetFreeNode(AQLIST *l) {
     return 0;
 }
 
-/* Reads one received command from the message m and puts it at the end of list a, or list b when bit 7 of mode is set.
-   Answers 1, or 0 when the list is full. The online game runs it for each command in a packet from another console
-   (CngNetAQDataTrans2Work).
+/* Reads one received command from the message m and puts it at the end of one of the queue's two lists of received
+   commands: the first, or the second when mode has its top mark set (0x80). Answers 1, or 0 when the list is full. The
+   online game runs it for each command in a block of data (a packet) from another console (CngNetAQDataTrans2Work).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -66,7 +67,7 @@ int CngNetAQdataToObj(AQUNIT *w, void *m, u8 mode) {
     } else {
         l = &w->a;
     }
-    /* Refuse when the list is full or has no free node. */
+    /* Refuse when the list is full or has no free place. */
     if (AQListHasRoom(w, mode) == 0) {
         return 0;
     }
@@ -74,7 +75,7 @@ int CngNetAQdataToObj(AQUNIT *w, void *m, u8 mode) {
     if (n == 0) {
         return 0;
     }
-    /* Link the node in at the end of the chain. */
+    /* Add the place at the end of the list: the old last one links on to it. */
     if (l->count == 0) {
         n->prev = 0;
         l->head = n;
@@ -84,8 +85,9 @@ int CngNetAQdataToObj(AQUNIT *w, void *m, u8 mode) {
     }
     l->tail = n;
     n->next = 0;
-    /* Read the command's heading (player, kind, length, time stamp, id, flags), then its body, rounded up to 4 bytes.
-       */
+    /* Read the command's heading (player, kind, length, time stamp, id, a byte at 0x0A, flags), then its body,
+       rounded up to 4 bytes. The byte at 0x0A is always made 0x7F or 0xFF (its top bit kept, the other seven set);
+       what it marks is not known yet. */
     p.pl = CngNet_MSG_ReadU16(m);
     p.kind = CngNet_MSG_ReadU8(m);
     len = &p.len;
@@ -105,10 +107,11 @@ int CngNetAQdataToObj(AQUNIT *w, void *m, u8 mode) {
     return 1;
 }
 
-/* Takes the next command that is due from list a, or list b when bit 7 of mode is set, and answers it (0 when none is
-   due by now). The list is first sorted by time stamp when a command came since the last sort. What it answers starts
-   at the command's time stamp; the command's data is 8 bytes further in. The online game asks it each frame for the
-   other players' commands to carry out (get_next_received_command).
+/* Takes the next command that is due from the first list of received commands, or the second when mode has its top mark
+   set (0x80), and answers it (0 when none is due by now: its time stamp is later than now). The list is first sorted by
+   time stamp when a command came since the last sort. The answer points at the command's time stamp; the command's own
+   data starts 8 bytes after it. The online game asks it each frame for the other players' commands to carry out
+   (get_next_received_command).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -144,7 +147,9 @@ u8 *CngNetAQcommandExec(AQUNIT *w, u8 mode, u32 now) {
 }
 
 /* AQListHasRoom: AQ stands for online packet queue.
-   Answers 1 while the list that flag's bit 7 picks has room for another command, else 0.
+   AQListHasRoom (AQ: the message queue between consoles). Answers 1 while the list of received commands that flag picks
+   (the first, or the second when its top mark 0x80 is set) has room for another command, else 0. CngNetAQdataToObj asks
+   it before it stores each command that arrives.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -158,9 +163,9 @@ s32 AQListHasRoom(AQUNIT *u, u8 flag) {
     return 0;
 }
 
-/* Puts a command list in order of time stamp, earliest first: makes a list of its nodes (at most 256), sorts that and
-   links the nodes again in the new order.
-   Called every frame of an online game, before the received commands are carried out.
+/* Puts a list of received commands in order of time stamp, earliest first: makes a plain list of its places (at most
+   256), sorts that and links the places again in the new order. CngNetAQcommandExec calls it only when a new command
+   has come in since the last sort, before it hands out the next command due.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -173,8 +178,8 @@ void CngNetAQcommandSort(AQLIST *l) {
     UpdateAQcommandList(l, v);
 }
 
-/* Copies the list's nodes, in chain order, into v, for the sort.
-   Called by CngNetAQcommandSort.
+/* Copies the places of a list of received commands, from first to last, into the plain list v, for the sort. Called by
+   CngNetAQcommandSort.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -188,8 +193,8 @@ void MakePointerList(AQNODE **v, AQLIST *l) {
     }
 }
 
-/* Links the list's nodes again in v's order: the first is the head, the last the tail, each linked to its neighbours.
-   Called by CngNetAQcommandSort.
+/* Links the places of a list of received commands again in v's sorted order: the first in v becomes the list's first,
+   the last its last, and each is linked to the ones before and after it. Called by CngNetAQcommandSort.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -216,8 +221,8 @@ void UpdateAQcommandList(AQLIST *l, AQNODE **v) {
 }
 
 /* AQQuickSort: AQ stands for online packet queue.
-   Sorts n command nodes by time stamp, earliest first (a quick sort: split the list around a middle value, then sort
-   each side the same way). Nothing to do for fewer than 2.
+   AQQuickSort (AQ: the message queue between consoles). Sorts n received commands by time stamp, earliest first (a
+   quick sort: split the list around a middle value, then sort each side the same way). Nothing to do for fewer than 2.
    Called by CngNetAQcommandSort.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
@@ -229,9 +234,9 @@ void AQQuickSort(AQNODE **v, int n) {
     }
 }
 
-/* Sorts v[lo] to v[hi] by time stamp around the middle node's time: moves the earlier ones left and the later ones
-   right, then sorts each side the same way.
-   Called by AQQuickSort, and by itself for each side.
+/* Sorts the part of the list from place lo to place hi by time stamp, around the time of the command in the middle:
+   moves the earlier ones to the front and the later ones to the back, then sorts each side the same way. Called by
+   AQQuickSort, and by itself for each side.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -257,7 +262,7 @@ void AQQuickSortSub(AQNODE **v, int lo, int hi) {
         }
         break;
     }
-    /* Sort the left side, then the right side, when they hold more than one node. */
+    /* Sort the front side, then the back side, when they hold more than one command. */
     if (lo < i - 1) {
         AQQuickSortSub(v, lo, i - 1);
     }

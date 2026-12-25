@@ -18,6 +18,8 @@ extern int _sceMcFatGetNextClust(int, int, int *);
    many bytes (0 for "to the end"). Out: how many bytes were read, or an error code: 0x8101000D the file may not be
    read, 0x81010002 it is a folder, 0x81010016 the start is past the end, 0x8101006F card error, 0x81019002 the file's
    chain of blocks is broken.
+   The card worker (basic_thread) runs it for the "read a file" job.
+   Name: Sony's, from Syphon Filter's decomp.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B96D0.c _sceMcFatReadFile

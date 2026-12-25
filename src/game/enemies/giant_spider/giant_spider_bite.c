@@ -16,8 +16,9 @@ extern u8 gFrameStep;
 
 void GiantSpider_ChooseAction(Thing *t);
 
-/* Plays a stagger motion, then goes down (action 4, step 4 or 5, by its health) when it ends.
-   Action 4, step 3. Runs every frame of the step; you see the spider stagger.
+/* Action 4, step 3: the spider staggers (its stagger motion, 0xE), then goes down on its back when it ends: step 4 (get
+   up from its back) alive, step 5 (die on its back) dead.
+   Runs every frame of the step; you see the spider stagger and fall.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -41,8 +42,10 @@ void GiantSpider_StaggerStep(Thing *t) {
     }
 }
 
-/* While it has a target, bites: plays the bite motion with a hit zone, then chooses its next action.
-   Action 2, step 3. Runs every frame of the step; you see the spider bite.
+/* Action 2, step 3: while it has a target, the spider bites: it plays its bite motion (0xC) with its bite sound (0x80);
+   its attack can hurt meanwhile. When the motion ends it chooses its next action and rests 5 seconds (timer3 = 0x12C /
+   gFrameStep: 300 60ths).
+   Runs every frame of the step; you see the spider bite.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -55,13 +58,15 @@ void GiantSpider_BiteStep(Thing *t) {
         case 0:
             t->act[2]++; /* on to the next piece */
             GiantSpider_PlayMotion(t, 0xC, 0.0f);
+            /* Its attack can hurt (bit 0 of its contact byte off). */
             t->parts[33] &= 0xFE;
             Sound_StartFromBank(t, 0x80, 1);
             break;
         case 1:
-            profile = t->speedRow;
+            profile = t->speedRow; /* (read and not used) */
             if (Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
                 GiantSpider_ChooseAction(t);
+                /* A 5-second rest before it may act again. */
                 t->timer3 = 0x12C / gFrameStep;
             }
             break;

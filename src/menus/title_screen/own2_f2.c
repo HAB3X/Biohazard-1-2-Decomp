@@ -25,8 +25,9 @@ s32 flReloadTexture(s32 n, s32 *handles);
 
 s32 D_00568710[8] = { 0, 29360768, -1, 0, 29360640, 0, 0, 0 };
 
-/* Draws the scrolling menu background: the picture loaded under key 9, as two strips at their scroll offsets, which
-   each frame's step moves on and wraps at 512. Runs every frame on the COLLECTION's screens and the other File 2 menus.
+/* Draws the scrolling menu background: the picture stored under number 9, as two strips at their scroll offsets, which
+   each frame's step moves on and wraps at 512 picture dots. Runs every frame on the COLLECTION's screens and the other
+   File 2 menus.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -36,8 +37,8 @@ void draw_scrolling_menu_background(void) {
     tex = rescache_lookup_current(9);
     if (tex != 0) {
         begin_render_pass_once();
-        /* The drawing settings: blend operation 0, alpha test 5, smooth sampling, no depth writes; then the picture and
-           the blend mode. */
+        /* The drawing settings: the usual blending, see-through dots skipped (alpha test 5 with level 0), smooth
+           sampling, and nothing noted for depth (so later drawing covers it); then the picture and the blend mode. */
         flSetRenderState(RS_BLEND_OP, 0);
         flSetRenderState(RS_ALPHA_TEST, 5);
         flSetRenderState(RS_ALPHA_REF, 0);
@@ -51,8 +52,9 @@ void draw_scrolling_menu_background(void) {
     }
 }
 
-/* The same as draw_scrolling_menu_background, except on page 5 of the menus at its steps 2 and 3, where it draws
-   nothing. Runs every frame from the options menu's step.
+/* The same as draw_scrolling_menu_background, except while the options menu's work (D_0023BE40) is on page 5 (its
+   unk1) at step 2 or 3 (its unk4): then it draws nothing and that page's own picture shows alone. step_options_menu
+   puts it on the drawing list, so it runs every frame of the options menu.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -86,9 +88,10 @@ u32 D_005688C0[16] = {
     0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
 };
 
-/* Draws a rectangle filled with one colour (r->color, at half brightness for the chip) at depth z (0 is the far end; a
-   negative z wraps to the near end), its x stretched from 640 to the screen's width. Like Sprite2D_DrawTexRectAtDepth
-   without a picture. Runs when File 2's menus draw their boxes and text backings.
+/* Draws a rectangle filled with one colour (r->color, at half brightness, as the graphics chip counts colour) at depth
+   z (0 is the far end; a negative z wraps to the near end), its x stretched from 640 to the screen's width. Like
+   Sprite2D_DrawTexRectAtDepth without a picture. The layout drawers (draw_collection_layout_spritesF2,
+   Layout_DrawSpritesOwnTex) call it for their kind-2 boxes, every frame on File 2's menus.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -103,8 +106,9 @@ void draw_filled_rectangle(Rect2D *r, s32 z) {
     u32 c;
 
     if (flPs2State.drawOff == 0) {
-        /* Turn the rectangle's corners into the chip's places: centre the screen in the drawing area, stretch x, and
-           halve y when flPs2State.field is 0. */
+        /* Turn the rectangle's corners into the graphics chip's places: centre the screen in its 4096-wide drawing
+           area, stretch x, and halve y when flPs2State.field is 0. The chip counts places in 16ths of a dot, so
+           every place is multiplied by 16. */
         ox = (0x1000 - flPs2State.width) / 2 * 16;
         oy = (0x1000 - flPs2State.dispHeight) / 2 * 16;
         sx = flPs2State.width / 640.0f;
@@ -120,8 +124,9 @@ void draw_filled_rectangle(Rect2D *r, s32 z) {
         x1 += ox;
         y0 += oy;
         y1 += oy;
-        /* Build the drawing packet in the fast scratch memory: its header, the colour (red, green, blue, alpha) and the
-           two corners, then queue it. */
+        /* Build the drawing order for the chip (a packet: a short list of numbers it reads) in the processor's small
+           quick memory: its opening words (D_005688C0), the colour (red, green, blue, see-through) and the two
+           corners, then add it to the list the chip draws from. */
         flPS2_Mem_move16_16A((u128 *)D_005688C0, (u128 *)PS2_SPR(0x70000000), 3);
         c = convert_color_to_half_intensity(r->color, 1);
         *(u64 *)PS2_SPR(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) |
@@ -132,9 +137,10 @@ void draw_filled_rectangle(Rect2D *r, s32 z) {
     }
 }
 
-/* Draws a strip 512 texels (pixels of the picture) wide from the current picture into the sprite's rectangle, starting
-   u texels in: one of the scrolling menu background's two strips. The sprite's own u0 and u1 are not read. NETWK's
-   Prim_ScrollSprite is the same code. Runs twice a frame for the scrolling background.
+/* Draws a strip 512 texels (dots of the picture) wide from the current picture into the screen box s describes,
+   starting u texels in: one of the scrolling menu background's two strips. s's own left and right picture places (u0
+   and u1) are not read. NETWK.BIN (the online program) has the same code as Prim_ScrollSprite. Runs twice a frame
+   for the scrolling background.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -164,8 +170,8 @@ void Sprite_DrawScrollStrip(f32 u, Sprite2D *s) {
         }
         x += ox;
         y += oy;
-        /* Build the drawing packet: its header, the colour, then for each corner the picture's place (half a texel in)
-           and the screen's place at the nearest depth. */
+        /* Build the drawing order for the chip (as in draw_filled_rectangle): its opening words, the colour, then for
+           each corner the picture's place (half a texel in) and the screen's place at the nearest depth. */
         flPS2_Mem_move16_16A((u128 *)D_00568900, (u128 *)PS2_SPR(0x70000000), 3);
         c = convert_color_to_half_intensity(s->color, 0);
         *(u64 *)PS2_SPR(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) |
@@ -173,7 +179,7 @@ void Sprite_DrawScrollStrip(f32 u, Sprite2D *s) {
         *(u64 *)PS2_SPR(0x70000030) = (s64)((s32)(16.0f * u) + 8) | ((s64)(s->v0 * 16 + 8) << 16);
         *(u64 *)PS2_SPR(0x70000038) = ((s64)(u32)flPs2State.zMax << 32) | ((s64)x | ((s64)y << 16));
         /* The strip's right edge: 511 texels on from u, plus half a texel. */
-        /* match: the half texel added in its own statement (in one expression 16.0 and v1 swap registers) */
+        /* Code note: the half texel is added in its own line, as the original does it. */
         right = 16.0f * (511.0f + u);
         right += 8;
         *(u64 *)PS2_SPR(0x70000040) = (s64)right | ((s64)(s->v1 * 16 + 8) << 16);

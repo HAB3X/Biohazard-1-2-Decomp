@@ -2,6 +2,19 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > pem > pem_lib_readbio.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (pem_lib_readbio.c).
    PEM_read_bio: reads one PEM block, returning its name, header lines and decoded bytes.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - block: the fixed-size piece of data a method works on at a time (8 bytes for DES and RC2, 64 for MD5 and SHA-1).
+   - data channel (BIO): the library's way of reading and writing: a file, a memory area or a network connection all
+     look the same through it. Channels can be chained, each passing data on to the next.
+   - error noted: the library writes a fault number to its error list; no player ever sees it.
+   - text-armoured file (PEM), base-64: a key or certificate written as plain letters between BEGIN and END lines;
+     base-64 writes any 3 bytes as 4 letters or digits.
+   - @bug: a mistake in the original code, kept because the game has it.
+   - #line lines: they set the source line number the error notes carry; the game's code holds those numbers, so they
+     must stay.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/pem/pem_lib.c */
@@ -80,7 +93,13 @@ extern char D_0071D3C0[];
 extern char D_0071D3C8[];
 
 /* Reads one text-armoured block from a data channel: the "-----BEGIN name-----" line, any heading lines, the base-64
-   body, and the matching END line. Out: 1 with the name, headings and bytes handed back, or 0 with an error noted.
+   body, and the matching END line. Lines are read up to 254 characters each (into a 256-byte area); the body is kept in
+   an area that starts at 1024 bytes and grows. Every full body line is 64 characters plus its line end (65); a shorter
+   one is the last. The body is then turned back into bytes. Out: 1 with the name, headings and bytes handed back, or 0
+   with an error noted.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/pem/pem_lib_readbio.c PEM_read_bio
@@ -265,8 +284,8 @@ long *len;
     EVP_ENCODE_CTX_free(ctx);
     return (1);
 err:
-    /* @bug: the guard of the second free tests nameB instead of headerB (harmless:
-     * BUF_MEM_free checks for NULL). */
+    /* @bug: the check before freeing the heading area tests the name area instead; it does no harm, because
+       BUF_MEM_free does nothing when given nothing. */
     if (ctx != NULL) {
         EVP_ENCODE_CTX_free(ctx);
     }

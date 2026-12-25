@@ -4,7 +4,8 @@
    wait-for-release steps; the originals are in perch_and_landing.c.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers: play runs at 30 frames a second. A count written N / gFrameStep (the frame step, 2 in play) lasts N 60ths
+   of a second, so 60 / gFrameStep is one second. Distances are game units.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -19,8 +20,11 @@ void Vec3_Set(Vec3 *v, f32 x, f32 y, f32 z);
 #define SetVector Vec3_Set
 #define Crow_StartAction Enemy_EnterActionStep
 
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the AND through a helper
-   keeps the original's operand order. File 2 only.
+/* Answers whether one mark is set in a word of marks (word AND mask; not 0 when it is set). The second copy of
+   Crow_WaitReleaseTakeOff below uses it to test the room's event mark.
+
+   Code note: the test is a separate tiny function because the original was built that way; written in place, the
+   rebuilt game would not match byte for byte. The game plays the same.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -28,7 +32,11 @@ static inline u32 CrowFlagBit(u32 word, u32 mask) {
     return word & mask;
 }
 
-/* The second copy of Crow_DescendAndLand.
+/* The other enemy's copy of Crow_DescendAndLand (perch_and_landing.c): it levels out and sinks 4.5 game units a
+   frame, starts its landing animation (8) 22.5 game units above the floor, and stands once it has landed. Runs once a
+   frame while that enemy comes down to land (entry 9 of the table D_0074EC50 in game_ptr_tables_f2.c, the same place as
+   the crow's step). Which enemy type uses this copy is not known yet; it shares the crow's code but calls its own
+   motion and action functions.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -74,7 +82,10 @@ void Crow_DescendAndLand2(Thing *t) {
     }
 }
 
-/* The second copy of Crow_DiveAndLand.
+/* The other enemy's copy of Crow_DiveAndLand (perch_and_landing.c): hit, it drops to the ground, lands and flies off
+   again; if it has not landed within half a second it springs up instead. Runs once a frame in entries 4 and 5 of that
+   enemy's table D_0074ECB0 (game_ptr_tables_f2.c), the crow's hurt steps. Which enemy type uses this copy is not known
+   yet; it shares the crow's code but calls its own motion and action functions.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -132,7 +143,11 @@ void Crow_DiveAndLand2(Thing *t) {
     }
 }
 
-/* The second copy of Crow_WaitReleaseTakeOff.
+/* The other enemy's copy of Crow_WaitReleaseTakeOff (perch_and_landing.c): it waits out of sight until the room lets
+   it out and its start delay has run out, then shows itself, sets its event mark, flies in and goes after its target.
+   Like File 2's crow, it is kept hidden on every frame it waits to be let loose. Runs once a frame in entry 2 of that
+   enemy's table D_0074ECD0 (game_ptr_tables_f2.c), the crow's waiting step. Which enemy type uses this copy is not
+   known yet; it shares the crow's code but calls its own motion and action functions.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

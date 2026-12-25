@@ -52,8 +52,9 @@ void GamePhase_ReturnToRoom(void) {
     gOptions.unk10[2] = 0;
 }
 
-/* Loads the item message lists and then the map file into the main load buffer, one after the other, each starting
-   at a multiple of 64 bytes. GamePhase_LeaveGame calls it before the network screens.
+/* Loads the item message lists and then the map file into the game's main memory area for loaded files, one after the
+   other; each starts at the next place in memory whose number divides by 64 (the loader needs that).
+   GamePhase_LeaveGame calls it before the network screens.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

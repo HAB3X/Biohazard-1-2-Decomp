@@ -13,7 +13,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | Function | What it does |
 |---|---|
 | `cmd_delete` | The Delete key: removes the letter at the cursor from the letters typed (two bytes), or, when none are waiting, from the text (one letter, one or two bytes) |
-| `hk_yn_hardkeyboard_check` | Answers 1 when a letter typed on the USB keyboard may go into a name, else 0: a one-byte letter (its second byte a space) when it is printable ASCII (space to ... |
+| `hk_yn_hardkeyboard_check` | Answers 1 when a letter typed on the USB keyboard may go into a name, else 0: a one-byte letter (its second byte a space) when it is a printable plain letter, ... |
 | `cmd_kakutei_all` | Enters the letters typed: makes them full width and puts them into the text at the cursor, as far as the text's length allows |
 | `kbd_insert` | Puts s into d at pos and answers the length put in, in bytes |
 
@@ -27,15 +27,15 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `sk_set_etc_data` | Picks the key layout of the current board, then finds the key under the cursor |
 | `dakuten_ck_sub` | Tells whether a key types a voicing mark: KBD_MARK_DAKUTEN for ゛, KBD_MARK_HANDAKUTEN for ゜, 0 for any other key |
 | `dakuten_ck_ten` | Puts the ゛ mark on the kana before the cursor (か to が) |
-| `dakuten_ck_han` | Puts the ゜ mark on the kana before the cursor (は to ぱ) |
+| `dakuten_ck_han` | dakuten_ck_han: dakuten stands for voicing mark, ck for check, han for handakuten (the "half" voicing mark ゜, the p-sound mark; it has nothing to do with ... |
 | `SoftKeyboard_alive_check` | Says whether the keyboard is open (1) or closed (0) |
 | `SoftKeyboard_exit` | Closes the keyboard and cancels what was typed, for example when the screen behind it closes |
-| `SoftKeyboard_pos_set` | Places the keyboard on the screen (x across, y down) |
+| `SoftKeyboard_pos_set` | Places the keyboard on the screen (x across, y down, in pixels of the 640-wide layout) |
 | `sk_skb_exec` | Hands typing back to the on-screen keyboard: the first pad press after the USB keyboard was used calls it, and the key cursor comes back onto the keys |
 | `sk_skb_kill` | Hands typing to the USB keyboard: a USB key press calls it, and the key cursor leaves the keys |
 | `sk_kbd_act_exec` | Marks the keyboard open |
 | `sk_kbd_act_kill` | Marks the keyboard closed |
-| `sk_disp_palette_set` | Sets the palette shown to the one the current board belongs to |
+| `sk_disp_palette_set` | Sets the palette shown to the one the current board belongs to (a palette is a group of boards: kana, alphabet, symbols, the free keys and the fixed phrases) |
 | `sk_palette_cursor_set` | On the free-key and fixed-phrase palettes, puts the key cursor where that palette's keys start |
 | `sk_daisyo_chg` | Switches the board to its twin: small and big kana, or small letters and capitals, keeping the key cursor where it is |
 | `SoftKeyboard_set` | Opens the keyboard |
@@ -56,7 +56,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `setup_rw_sub` | Gives the free-key and fixed-phrase boards of a group (board_tbl[n + 4] and [n + 5]) the cursor positions, grid and texts of the kind of entry the keyboard is ... |
+| `setup_rw_sub` | Gives the free-key and fixed-phrase boards of a group (the fifth and sixth boards from n in the board list, board_tbl) the cursor positions, grid and texts of ... |
 | `setup_rw_moji` | Gives the palette keys of every board (key 4 opens the free keys, key 5 the fixed phrases) the label and action of the kind of entry's sets |
 
 ### [kbd.c](kbd.c)
@@ -67,7 +67,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `comkan_init` | Opens the kana-to-kanji converter's dictionary (the list that turns typed sounds into kanji) for a new entry |
 | `sk_letlenB` | Answers the size in bytes (1 or 2) of the character that ends at byte pos of str, so the cursor and the backspace key step back over a whole character |
 | `sk_letlenU` | Answers the size in bytes (1 or 2) of the character that starts at byte pos of str, so the cursor and the delete key step over a whole character |
-| `Han2zen` | Copies the two-byte characters of src to dst, turning each one whose first byte is an English letter into the full-width letter (A becomes 0x82 0x60, a becomes ... |
+| `Han2zen` | Copies the two-byte characters of src to dst, turning each one whose first byte is an English letter into the full-width letter: the wide letter Japanese text ... |
 | `cmd_dakuten` | The ゛ key of the on-screen keyboard |
 | `cmd_handakuten` | The ゜ key of the on-screen keyboard |
 
@@ -75,15 +75,15 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `IsSjisLead` | True for the first byte of a two-byte (Shift JIS) character |
+| `IsSjisLead` | True when the character code c (one byte, a number from 0 to 255) is the first half of a two-byte Japanese letter |
 | `hk_key_eisuu` | The Caps Lock key (英数, alphanumeric): from a kana board, goes to the first alphabet board the input mode allows; with Shift, on an alphabet board, switches ... |
 | `ConvertHira` | Converts the clause to hiragana when it has more than one candidate; else steps to the next candidate |
 | `hk_key_f6` | The F6 key: converts what is typed to hiragana |
 | `hk_key_f7` | The F7 key: converts what is typed to katakana |
 | `delete_all` | Ctrl+Delete: cuts the text off at the cursor, and shows the cursor at once |
 | `hk_key_end` | The End key: puts the cursor at the end of the letters typed, or of the text when none are typed |
-| `hk_cursor_mv` | Moves the on-screen key cursor one step in a direction (KBD_DIR_\*) until it is on a different key |
-| `hk_cursor_check` | True when the USB arrow keys and Enter act on the on-screen key grid: only while the USB keyboard has the keyboard (skbActive clear) and nothing is being ... |
+| `hk_cursor_mv` | Moves the on-screen key cursor one step in a direction (KBD_DIR_\*: up, down, left or right) until it is on a different key |
+| `hk_cursor_check` | True when the USB arrow keys and Enter act on the on-screen key grid: only while the USB keyboard is doing the typing (the on-screen keys are not in use) and ... |
 | `CursorBefore` | True while the cursor is before the end of the typed letters |
 | `hk_key_r_cursor` | The Right arrow: on the key grid, moves the key cursor; else moves the cursor along the letters typed, or along the text when none are (with Ctrl, to the end) |
 | `hk_key_l_cursor` | The Left arrow: on the key grid, moves the key cursor; else moves the cursor back along the letters typed, or along the text when none are (with Ctrl, to the ... |
@@ -94,7 +94,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `hk_key_muhenkan` | The no-conversion key (無変換): enters the letters typed as they are; while converting, takes the clause back to its kana (cmd_muhenkan) |
 | `hk_key_han_zen` | The half/full-width key: switches the board between full and half width |
 | `backspace_all` | Ctrl+Backspace: removes everything before the cursor (pos), shows the cursor at once and returns how many bytes went |
-| `StrLen` | Returns the length of the string |
+| `StrLen` | Returns the length of the text s in bytes (a two-byte Japanese letter counts 2) |
 | `roma_ck_sub` | Takes the romaji typed just before the cursor and, when it spells a syllable in roma_tbl, replaces it in the letters typed with that syllable's kana in the ... |
 | `hk_roma_ck` | Turns the romaji just typed into kana in the form asked for (mode: KBD_KANA_HIRA, _KATA or _HALF): tries the last three, two and one letters against roma_tbl, ... |
 | `sk_yn_check` | True in the name input modes, where each character is checked |
@@ -102,7 +102,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `sk_yn_kigou_func` | Enter on a name's symbol board: shows the symbol candidates, or while choosing, enters the symbol chosen |
 | `kbd_disp_input` | Draws the line being typed at (x, y): scrolls it so the cursor stays in view (44 characters wide), masks a password with '\*', then draws the letters not yet ... |
 | `hk_kbd_input` | A newly pressed key of the USB keyboard: takes the keyboard over from the pad, then runs the function for that key |
-| `IsAsciiLetter` | IsAsciiLetter: is the byte an ASCII letter (A to Z or a to z) |
+| `IsAsciiLetter` | IsAsciiLetter: is the character code c a plain English letter, A to Z or a to z (ASCII: the usual one-byte code for English text) |
 | `hk_kbd_input_sub` | hk_kbd_input_sub: hard keyboard, keyboard input, sub |
 
 ### [palettes_and_boards.c](palettes_and_boards.c)
@@ -118,8 +118,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `sk_daisyo_check` | The twin of a board in big and small (daisyo, Capcom's word for big and small): small or big kana, or small letters or capitals (KBD_SET_SHIFTED); -1 when it ... |
 | `sk_board_ptr_replace` | Picks the layout shown for the board: names (SK_INPUT_NAME_\*) and input modes SK_INPUT_CAPITALS and SK_INPUT_DIAL have layouts of their own; in a name the ... |
 | `kbd_free_set` | Going to the free-key palette: enters the letters typed, then asks Softkey_free_0 for the free keys |
-| `kbdExecServer_flag_clear` | Lets kbdExecServer read the USB keyboard again: the front end clears the flag once a frame |
-| `yn_mask_char_check` | True for a key a name may not use (sk_moji_input asks while a name is typed): on the hiragana and katakana boards, the keys drawn with eleven glyphs ... |
+| `kbdExecServer_flag_clear` | Lets kbdExecServer read the USB keyboard again: clears the mark that says it has read the keyboard this frame (softkeyboard.polled) |
+| `yn_mask_char_check` | True for a key a name may not use (sk_moji_input asks while a name is typed): on the hiragana and katakana boards, the keys drawn with eleven of the font's ... |
 | `SoftKeyboard_IsKeyRefused` | SoftKeyboard_IsKeyRefused: says whether a key of the on-screen keyboard cannot be used right now |
 
 ### [romaji_tables_f1.c](romaji_tables_f1.c)
@@ -136,17 +136,17 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `softkbd_char_refused` | Answers 1 for a key the keyboard will not type, else 0: on the first two boards (lpSKey->board 0 and 1, the kana boards) the keys drawn with eleven glyphs ... |
-| `softkbd_stub_check_zero` | Always answers 0: the item-name check refuses nothing here |
+| `softkbd_char_refused` | Answers 1 for a key the keyboard will not type, else 0: on the first two boards (lpSKey->board 0 and 1, the kana boards) the keys drawn with eleven of the ... |
+| `softkbd_stub_check_zero` | Always answers 0: the check for input mode 15 refuses nothing here (what mode 15 is for is not yet worked out) |
 | `softkbd_stub_minus_one` | Always answers -1 |
 | `softkbd_key_space` | The space key (the pad's or the USB keyboard's): with nothing typed waiting for conversion it types a space (only when which is 0; a click plays while the ... |
 | `clear_if_set` | Sets \*p to 0 when it is not 0 already (a helper for softkbd_key_home) |
 | `softkbd_key_home` | The Home key: puts the cursor at the start of the letters waiting for conversion, or, with none waiting, at the start of the text |
 | `softkbd_switch_width` | Switches the keyboard between its half-width and full-width boards (sk_zen_han_chg) |
-| `softkbd_try_open` | Opens the chat line for typing when the player starts to type (a typing key or the controller's button 0x200, is_typing_key_pressed) and neither the chat line ... |
+| `softkbd_try_open` | Opens the chat line for typing when the player starts to type (a typing key, or the controller's button 0x200, not yet tied to a named button; ... |
 | `unused_return_zero` | Always answers 0 |
 | `Softkey_free_1` | Always answers 0 and types nothing: in File 2 a key on the free keys palette does nothing here |
-| `UsbKbd_Poll` | Reads which USB keyboard keys are down into D_0062DCE8 |
+| `UsbKbd_Poll` | Reads which USB keyboard keys are down into the lobby's copy of the keyboard's state (D_0062DCE8, six bytes: the key, the new key, the modifier keys and their ... |
 
 ### [usb_keys.c](usb_keys.c)
 

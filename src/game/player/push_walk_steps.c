@@ -14,8 +14,9 @@
 #include "grabbed.h"
 #include "push_walk_steps.h"
 
-/* Start a step of action 1 unless it is in it already. START_NEW_STEP looks at the step only; START_OTHER_STEP also
-   at the action, for when it may be in another action by now. */
+/* START_NEW_STEP and START_OTHER_STEP: start a step of action 1 unless the character is in it already.
+   START_NEW_STEP looks at the step only; START_OTHER_STEP also at the action, for when it may be in another action by
+   now. */
 #define START_NEW_STEP(step)                                                  \
     if (o->act[1] != step) {                                                  \
         start_step(o, 1, step);                                               \
@@ -25,8 +26,8 @@
         start_step(o, 1, step);                                               \
     }
 
-/* Whether it walks backwards: the place is more than a quarter turn (0x4000) from where it faces, but the heading it
-   ends with is within a quarter turn of it. */
+/* IS_BACKWARDS: whether it walks backwards: the place is more than a quarter turn (0x4000) from where it faces, but
+   the heading it ends with is within a quarter turn of it. */
 #define IS_BACKWARDS(o, way)                                                  \
     ((u16)((way) - (o)->rot[1] + 0x4000) >= 0x8000 && (u16)((o)->pushEndHeading - (o)->rot[1] + 0x4000) < 0x8000)
 
@@ -35,19 +36,23 @@
    backing away, or running.
    Runs every frame of such a move (Char_StepNetPush, online only, for characters this machine does not run); you see
    the other player walk or run to where they are. In: o, the character. Out: nothing.
-   Name: worked out from what it does.
+   Name: worked out from what it does ("push" here is that online move towards the reported place, pushStep and
+   pushEnd, not the pushing of an object).
 
-   Each way of moving has its own steps, and it keeps to the way it is in:
+   Each way of moving has its own steps (step numbers of action 1, in hex), and it keeps to the way it is in:
      usual (set 0)        0 stand, 1 and 2 turn, 3 walk (under 3.5 a frame), 6 run, 9 back away
      set 1 (0x4A to 0x55) 0x4A stand, 0x4B and 0x4C turn, 0x4D walk (under 1.2), 0x50 run, 0x53 back away
-     set 2 (0x74 to 0x7C) 0x74 stand, 0x75 and 0x76 turn, 0x77 walk, 0x7A back away
-     against a wall       0x81, edging sideways 0x82 and 0x83
+     set 2 (0x74 to 0x7C) 0x74 stand, 0x75 and 0x76 turn, 0x77 walk, 0x7A back away (the way of moving step 0x63
+                          leads into after a climb)
+     sitting at a wall    0x81, edging sideways 0x82 and 0x83
      step 0xCD            0xCD, its sideways moves 0xD0 and 0xD1
      a shouldered pair    (motionKind 0x16) 0x98 stand, 0x9B forward, 0x9E back
-   Under 0.5 a frame counts as standing; turns under 128 a frame (under 0x100, or 0x40 while status bit 0x80 is set,
-   in set 0) count as not turning. Status bit 0x80 (File 2 0x20) also stops backing away in set 0.
+   Speeds are in game units a frame. Under 0.5 a frame counts as standing; turns under 128 a frame (of the 65536 in a
+   full turn; in set 0 under 0x100, or 0x40 while mark 0x80 is set in its status) count as not turning. That status
+   mark (File 2: 0x20; what else it changes is not known yet) also stops backing away in set 0.
 
-   How the games differ: in File 2 a character with its weapon up (status bit 0x40000) stays in action 2 (aiming):
+   How the games differ: in File 2 a character with its weapon up (mark 0x40000 in its status) stays in action 2
+   (aiming):
    it walks aiming (step 0x32) when moved 0.6 a frame or more, and stands aiming (step 1, or step 2 at piece 0x1E for
    weapons with flag 8 in gWeapons) when slower, keeping its count in act[3]. File 2's shouldered pair also stands
    when moved under 0.5 a frame.
@@ -68,7 +73,7 @@ void Char_ChoosePushStep(DrawObjFull *o) {
         return;
     }
 #ifdef VERSION_F2
-    /* File 2: weapon up. D_002492A4 holds 0.6. */
+    /* File 2: weapon up. D_002492A4 is a number kept in the game's data: 0.6 game units a frame. */
     if (o->status & 0x40000) {
         if (o->act[0] == 2) {
             switch (o->act[1]) {

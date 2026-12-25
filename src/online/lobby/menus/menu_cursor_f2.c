@@ -37,7 +37,9 @@ void Widget_AlphaFadeIn(F2FadeWidget *w);
 
 /* Each frame: the cursor over the area row the player has chosen (gLobbySelection). Widget 0 is a shine whose picture
    slides along once every 32 frames (about 1 second); widget 1 is the cursor itself, a different picture for the left
-   and right columns (rows 0 to 4, 5 to 9). PlazaList_Build makes both.
+   and right columns (rows 0 to 4, 5 to 9; pictures 0x133 and 0x134 of the lobby's picture set, the shine 0x137).
+   PlazaList_Build makes both when the plaza list (the list of the lobby's areas) opens; they run every frame it is
+   up.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00546CA0(NetWidget *w) {
@@ -68,15 +70,14 @@ void func_00546CA0(NetWidget *w) {
                 w->pic = 0x134;
             }
         }
-        /* match: the row through .b, then through .m; by one expression mwcc reuses the first read */
-        /* Put it on the chosen row. */
+        /* Put it on the chosen row. Code note: the row is read once each way, as in the original. */
         w->x = at.pos[gLobbySelection.b[7]][0];
         w->y = at.pos[gLobbySelection.m.unk7][1];
         break;
     }
 }
 
-/* Widget_CbRowHighlight: Cb stands for callback.
+/* Widget_CbRowHighlight: Cb stands for callback, a job the lobby runs by itself every frame for an on-screen piece.
    Each frame: one area row's highlight in the plaza list, bright on the chosen row. The first frame places it and
    starts it bright (the chosen row) or clear (the others); after that it fades out when the cursor leaves its row and
    in when the cursor comes to it. PlazaList_Build makes one per row.
@@ -203,8 +204,9 @@ void Backdrop_Scroll(NetWidget *w) {
     }
 }
 
-/* Clears File 2's two backdrop widgets of the online screens (D_006357F0) and gives them their numbers (0 and 1), full
-   colour and drawing depth. Runs when the online screens start or start again (FrontEnd_Setup, FrontEnd_Restart).
+/* Clears the two moving backdrop pictures behind File 2's online screens and gives them their numbers (0 and 1), full
+   colour and their drawing depth (-0x4A, -74: how far back they sit, so the other pieces draw over them). Runs when the
+   online screens start or start again (FrontEnd_Setup, FrontEnd_Restart).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -220,8 +222,8 @@ void Menu_SetUpBackdropWidgets(void) {
     D_006357F0[1].w.pic = 0;
 }
 
-/* Each frame: scrolls one backdrop widget's picture by its own speed (D_0024A630, by its number), starting again after
-   512 steps. The backdrop drawing (draw_two_overlay_chains) runs it.
+/* Each frame: scrolls one of the two backdrop pictures by its own speed (from a small table, by its number), in
+   texture steps a frame, starting again after 512 steps. The backdrop drawing (draw_two_overlay_chains) runs it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

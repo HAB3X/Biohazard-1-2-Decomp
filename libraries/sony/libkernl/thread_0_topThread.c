@@ -34,9 +34,11 @@ extern int topSema;
 
 extern char D_0021A598[];
 
-/* The helper job's whole life (see InitThread): sleep until a signal handler leaves a note, carry the note out, sleep
-   again. It never returns.
+/* The helper job's whole life (see InitThread): sleep until an interruption handler leaves a note, carry the note out,
+   sleep again. It never returns.
    In: `queue`, the list of notes.
+   InitThread starts it as the helper job at start-up.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/thread.c topThread

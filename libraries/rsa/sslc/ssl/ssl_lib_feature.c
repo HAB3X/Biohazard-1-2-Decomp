@@ -71,6 +71,9 @@
 #include "ssl/ssl/ssl_locl_2.h"
 
 /* Says whether a connection picked up an earlier session, skipping the full key agreement.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_feature.c SSL_reuse
@@ -83,6 +86,9 @@ SSL *s;
 extern int ssl_feature_mask;
 
 /* Switches every optional part of the library off. Out: 1.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSL_library_cleanup and
+   SSL_library_init.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_feature.c SSL_feature_reset

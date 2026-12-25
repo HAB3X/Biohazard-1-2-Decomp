@@ -3,7 +3,8 @@
    starting an action (Crow_StartAction).
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers: play runs at 30 frames a second. A count written N / gFrameStep (the frame step, 2 in play) lasts N 60ths
+   of a second, so 60 / gFrameStep is one second. Distances are game units.
 
    Games: Both games.
    Versions: Japanese. */
@@ -17,8 +18,11 @@
 #include "game_enemies_crow_decls.h"
 
 
-/* Changes motion only when the crow is playing a different one. Action 1 blends for five frames per game
-   frame, with the sign reversed in step 11. Actions 0 and 5 start without a blend.
+/* Starts a new motion (animation) for the crow, only when it is playing a different one. While moving about
+   (action 1) the change is blended in, with a blend value of 5 times the frame step (10 in play); in step 11 the
+   blend value is negative (what that does is not known yet). In every other action the new motion starts at
+   once, without a blend.
+   Called by every crow step that changes its animation.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -46,8 +50,10 @@ void Crow_SetMotion(Thing *t, s32 motion, f32 start) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/crow/crow_attack_steps_f2.c. */
-/* Goes on to another step of action 1 and tells the other players: from steps 0 to 6 one or two on, at random, in the
-   round of three that the crow's variant picks; from step 7 up, step 9.
+/* Chooses the crow's next step when it is not after anyone, and tells the other players. Each crow has one of four
+   rows of three standing steps (its variant, a version of the crow type, picks the row). From a step in its row it
+   moves at random to one of the other two; from any step of 7 or more (flying) it goes to step 9 (coming down to land).
+   Runs when a standing crow's wait is over; you see it change to another fidget, or land.
    Name: worked out from what it does.
 
    How the games differ: File 2 has its own, in crow_attack_steps_f2.c.
@@ -87,8 +93,9 @@ void Crow_ChooseNextMoveStep(Thing *t) {
     t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
-/* With a target, takes off (action 1, step 7), or goes on to the next move step when its interest in the target is
-   under 250 and its timer is clear.
+/* With a target, takes off (action 1, step 7); but when its interest in the target is under 250 (of 8191) and its
+   stir timer is 0, it only goes on to its next standing step.
+   Runs when a standing crow has watched someone for a while; you see it take off, or carry on standing.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -111,7 +118,9 @@ void Crow_TakeOffOrChooseNextStep(Thing *t) {
     t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
-/* Starts an action at a step, keeps the old pair and tells the other players.
+/* Starts an action at a step: it remembers the action and step it was in, starts the new step's timers and tells the
+   other players (message 1).
+   Runs whenever File 1's crow moves to a new action, such as back to flying after an attack.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

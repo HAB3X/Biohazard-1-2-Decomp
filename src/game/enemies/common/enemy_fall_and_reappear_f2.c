@@ -21,9 +21,12 @@ void Enemy_ChooseStepNearPoint(ActorF2 *a, s32 slot, Vec3 *pos);
 /* A zombie's pause: it stands and plays its animation until the pause is over.
 
    In: a, the zombie. Out: nothing; when timer1 runs out the action ends. If the animation ends first and timer0 has run
-   out, f2_func_00687AD0 picks what follows.
+   out, other code (f2_func_00687AD0, not turned into C yet) picks what follows.
    How it differs from Zombie_PauseTick: timer1 ends the pause at 0, not below 0.
+   When the game runs it: every frame of the pause; it is the second of a pair of zombie steps in the game's data
+   (D_00249DA8, zombie_step_pairs_f2.c).
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_PauseTickEndAtZero(ActorF2 *a) {
@@ -47,12 +50,14 @@ void Zombie_PauseTickEndAtZero(ActorF2 *a) {
 
 /* An enemy drops down to the floor.
 
-   What the player sees: the enemy plays its dropping animation, then falls 5 units a frame until it lands.
-   When the game runs it: once a frame while the enemy is in this action.
+   What the player sees: the enemy plays its dropping animation, then falls 5 game units a frame until it lands.
+   When the game runs it: once a frame while the enemy is in this action; no C code calls it by name (it is reached
+   through an enemy's table of actions), so which enemies use it and the action's number are not known yet.
    In: a, the enemy. Out: nothing; on landing it goes to action 4, step 1.
 
    The pieces, by the number in act[2]: 0 starts animation 1; 1 plays it up to frame 16; 2 is the fall.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy_FallToFloorAction(ActorF2 *a) {
@@ -89,17 +94,19 @@ void Enemy_FallToFloorAction(ActorF2 *a) {
 /* An enemy that was killed comes back.
 
    What the player sees: the enemy plays an animation and fades away; later it is back at a set place, whole again.
-   When the game runs it: once a frame while the enemy is in this action.
+   When the game runs it: once a frame while the enemy is in this action; no C code calls it by name (it is reached
+   through an enemy's table of actions), so which enemy uses it is not known yet.
    In: a, the enemy. Out: nothing.
 
    The pieces, by the number in act[2]:
         0, 1  play animation 2 to its end
-        2     fade out: its colour level (unkCE4, 255 is full) drops by 8 a frame, about 32 frames; then it is
-              not drawn, and the level is set back to full for next time
-        3     back: drawn, at the place D_0074E9C8, with full health; the room's record no longer says dead;
-              its next step is chosen
+        2     fade out: its colour level (the first of its four colour bytes, 255 is full) drops by 8 a frame, about
+              32 frames (a second); then it is not drawn, and the level is set back to full for next time
+        3     back: drawn, at a fixed place kept in the game's data (D_0074E9C8: 7431, 100, 2664 in game units),
+              with full health; the room's record no longer says dead; its next step is chosen
         5     hidden at once, then piece 3
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy_ReappearAction(ActorF2 *a) {

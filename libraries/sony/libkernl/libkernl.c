@@ -122,9 +122,9 @@ void printfloat(f64 value) {
         }
     }
     /* Step 3. Print six digits after "0.".
-       @bug: ftoi expects a double's raw stored bits, but gets an ordinary whole number here (the value times a
-       million, at most 1,000,000). Read as raw bits, any such number is a tiny double, so ftoi answers 0 and every
-       number prints as "0.0" with its power of ten. */
+       @bug: ftoi expects the number in the form the processor stores it, but gets an ordinary whole number here (the
+       value times a million, at most 1,000,000). Read in that stored form, any such number is a tiny fraction, so ftoi
+       answers 0 and every number prints as "0.0" with its power of ten. */
     digits = ftoi((u64)(value * 1000000.0));
     kprintf(D_0021A640 /* "0.%d" */, digits);
     /* Step 4. Print the power of ten, with a "+" when it is not negative. */

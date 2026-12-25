@@ -3,7 +3,22 @@
 /* netdnas: DER-encodes the to-be-signed part of an X.509 certificate; with pp null only the length is computed. SSL-C
    2.1.0, the overlay's SSL library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE02C8.c.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - symbol, likely: line: a symbol is a name the game's name lists give a function; a "likely:" line is our best guess
+     of the library's name for a function still named by its address.
+   - packed item (ASN.1, DER): the standard layout certificates and keys are stored in: each item is a kind number, a
+     length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
+   - string record: a record holding a run of bytes, its length and its kind.
+   - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
+     vouches for it.
+   - public key, private key: the two halves of a key pair: anyone can scramble or check with the public one; only the
+     private one's holder can unscramble or sign.
+   - signature: a fingerprint scrambled with a private key; anyone with the public key can check it.
+   - serial number: the number the issuer gives each certificate it signs.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
@@ -38,9 +53,12 @@ extern int func_006CD698(ASN1_STRING *a, unsigned char **pp);  /* likely i2d_ASN
 extern int func_00711010(X509_PUBKEY *a, unsigned char **pp);  /* likely i2d_X509_PUBKEY */
 extern int func_00711A28(X509_VAL *a, unsigned char **pp);     /* likely i2d_X509_VAL */
 
-/* Packs the main body of a certificate (version, serial number, signer, dates, owner, public key and extras). With
-   no output given it only works out the length. Out: the length.
-   likely: i2d_X509_CINF (high; SSLeay's x_cinf.c function: same member order and implicit and explicit tags)
+/* Writes the main body of a certificate as a packed item: its version, serial number, signing method, issuer's name,
+   dates it is good between, owner's name, public key, the two optional identity numbers and its extra fields. The
+   version and the extra fields go inside extra numbered wrappers (kinds [0] and [3]), as the certificate rules ask.
+   With no output given it only works out the length. Out: the length in bytes.
+   Likely library name: i2d_X509_CINF (SSLeay's x_cinf.c function packs the same parts in this order).
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE02C8.c func_00BE02C8

@@ -2,7 +2,13 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > rc4 > rc4_skey.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rc4_skey.c).
    RC4_set_key and RC4_options: the key schedule and the build's options string.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - scrambling method (cipher: DES, triple DES, RC2, RC4): a way of scrambling data with a key so only a key holder can
+     read it.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/rc4/rc4_skey.c */
@@ -65,7 +71,11 @@
 #include "ssl/crypto/rc4/rc4.h"
 #include "ssl/crypto/rc4/rc4_locl.h"
 
-/* Prepares an RC4 key: shuffles the 256 numbers of its table by the key bytes.
+/* Prepares an RC4 key: fills its table with the numbers 0 to 255 in order, then shuffles them, swapping each place
+   with one picked from the key bytes (`len` bytes, used over and over).
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rc4/rc4_skey.c RC4_set_key
@@ -101,7 +111,11 @@ unsigned char *data;
 /* SSL-C: a fixed options string. */
 extern char D_0071D798[];
 
-/* Gives a short text that says how this RC4 was built.
+/* Gives a short text that says how this RC4 was built: "rc4(i f)", SSLeay's shorthand for its build choices (the
+   letters are not spelled out in the code). Out: the text.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rc4/rc4_skey.c RC4_options

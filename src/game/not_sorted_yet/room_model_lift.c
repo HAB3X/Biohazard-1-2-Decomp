@@ -29,9 +29,11 @@ extern u8 D_00470090[];
 void bind_model_slot_to_pose(s32 slot, void *pose);
 void Model_ClearSlotFlag(u8 n);
 
-/* Adds rise to height. It is there only for the build: see the note.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the sum as a call keeps the
-   matrix height as the first operand.
+/* Adds rise to height (both in game units). Task_LiftRoomModelWithSound uses it every frame only so the rebuilt code
+   adds the two in the original's order; the game plays the same without it.
+   Name: worked out from what it does.
+   match: (kept this way to rebuild the original exactly) as a call, the model's height stays the first number of the
+   sum.
    Games: Both games.
    Versions: Japanese. */
 static inline f32 Raised(f32 height, f32 rise) {
@@ -40,15 +42,19 @@ static inline f32 Raised(f32 height, f32 rise) {
 
 #pragma push
 #pragma opt_loop_invariants off
-/* A task, run every frame, that lifts a room model along a fixed curve of keys (D_0023B330: heights in game units
-   against times in 60ths of a second, so two keys' worth each frame at 30 a second), with a bank-2 sound at the
-   start, and lets the model go at the last key. Job_StepPairVerticalCurve (File 1) and Job_StartRoomModelLift (File
-   2) start it.
+/* A small task that lifts a room model (a part of the room the game moves) along a set path, so the player sees it
+   rise. Runs every frame until the model reaches the end of the path. The path is a list of points (D_0023B330), each a
+   height in game units at a time in 60ths of a second; the model's height between two points is worked out in
+   proportion. Each frame the task moves on two 60ths at 30 frames a second (one at 60), so the lift takes the same time
+   at either rate. It plays a sound from sound table 2 when it starts, and at the end it lets the model go where it
+   stopped. Job_StepPairVerticalCurve (File 1) and Job_StartRoomModelLift (File 2) start it.
    Name: worked out from what it does.
+
    How the games differ: File 1 plays sound 0xAA (170) and File 2 sound 3; File 2 also sets event flag 0x29 when it
    ends.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the original reads the step
-   limit again on every pass, so loop-invariant motion is off.
+   match: (kept this way to rebuild the original exactly) a #pragma stops the compiler moving the end-of-path test out
+   of the loop, because the original reads it again on every pass.
+
    Games: Both games.
    Versions: Japanese. */
 void Task_LiftRoomModelWithSound(SlotTask *t) {

@@ -95,6 +95,8 @@ extern int X509_get_pubkey_parameters(EVP_PKEY *pkey, STACK *chain);
    other side sent and then from the trusted store, until one that signed itself is reached; then checks every link.
    This is the step that decides whether the game trusts the server. Out: 1 when the chain holds; 0 or less when not,
    with the reason kept in the working record.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link; called by sslcert_do_verify_cb.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDEF90.c func_00BDEF90
@@ -110,6 +112,8 @@ int X509_verify_cert(X509_STORE_CTX *ctx) {
     int num;
     int (*cb)();
     STACK *sktmp = (void *)0;
+    /* Step 1: there must be a certificate to check; start the chain (the list from the server's certificate up to
+       a trusted one) with it. `cb` is the program's checking function, or null_cb, which passes on the answer. */
     if (ctx->cert == ((void *)0)) {
         ERR_put_error(11, 236, 159, (void *)0, 0);
         return -1;
@@ -130,6 +134,8 @@ int X509_verify_cert(X509_STORE_CTX *ctx) {
         ERR_put_error(11, 236, 1 | 32, (void *)0, 0);
         goto end;
     }
+    /* Step 2: add the issuers the server sent too (untrusted), one by one, up to the depth limit, until one
+       signed itself. */
     num = ctx->chain->num;
     x = (X509 *)ctx->chain->data[num - 1];
     depth = ctx->depth;
@@ -159,6 +165,8 @@ int X509_verify_cert(X509_STORE_CTX *ctx) {
         break;
     }
 
+    /* Step 3: a self-signed last certificate. On its own it is error 18 (X509_V_ERR_DEPTH_ZERO_SELF_SIGNED_CERT,
+       "self-signed"); further up the chain it is set aside to see whether the trusted store has it. */
     i = ctx->chain->num;
     x = (X509 *)ctx->chain->data[i - 1];
     if (X509_NAME_cmp(X509_get_subject_name(x), X509_get_issuer_name(x)) == 0) {
@@ -185,6 +193,7 @@ int X509_verify_cert(X509_STORE_CTX *ctx) {
         if (X509_NAME_cmp(X509_get_subject_name(x), xn) == 0) {
             break;
         }
+        /* Step 4: look the next issuer up in the trusted store and add it. */
         ok = X509_STORE_get_by_subject(ctx, 1, xn, &obj);
         if (ok != 1) {
             if (ok == (-1)) {
@@ -206,6 +215,9 @@ int X509_verify_cert(X509_STORE_CTX *ctx) {
         num++;
     }
 
+    /* Step 5: the chain does not end in a trusted self-signed certificate. Error 20 (the issuer is not in the
+       store), or 2 (the issuer could not be found), or 19 (a self-signed certificate the store does not trust);
+       the checking function decides whether to go on. */
     xn = X509_get_issuer_name(x);
     if (X509_NAME_cmp(X509_get_subject_name(x), xn) != 0) {
         if ((chain_ss == ((void *)0)) || (X509_NAME_cmp(X509_get_subject_name(chain_ss), xn) != 0)) {
@@ -229,6 +241,7 @@ int X509_verify_cert(X509_STORE_CTX *ctx) {
             goto end;
         }
     }
+    /* Step 6: check the signatures and dates along the chain (the program's own check, or internal_verify). */
     X509_get_pubkey_parameters((void *)0, ctx->chain);
     if (ctx->ctx->verify != ((void *)0)) {
         ok = ctx->ctx->verify(ctx);

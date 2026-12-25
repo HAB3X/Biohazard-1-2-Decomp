@@ -15,7 +15,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | [friends_and_mail/](friends_and_mail) | Friend lists and messages | 159 |
 | [japanese_typing/](japanese_typing) | Turning typed letters into Japanese | 17 |
 | [keyboard/](keyboard) | The on-screen and USB keyboards | 110 |
-| [menus/](menus) | The lobby's menus and options | 431 |
+| [menus/](menus) | The lobby's menus and options | 432 |
 | [network_settings/](network_settings) | Setting up the network connection | 230 |
 | [rooms_and_floors/](rooms_and_floors) | Choosing an area and a room, and waiting in it | 302 |
 | [talking_to_the_server/](talking_to_the_server) | The messages to and from the lobby server | 496 |

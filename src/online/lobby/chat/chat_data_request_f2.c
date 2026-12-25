@@ -11,7 +11,9 @@
    number 0xF7); what the bytes hold is up to the caller (Req: request). The answer comes later, so the request takes
    one of the "waiting for the server" slots. In: to, the other player's id; data and n, the bytes and how many; done,
    the function to call when the server answers. Out: the slot's number, or -1 when every slot is taken and nothing was
-   sent.
+   sent. Room_SendMatchData calls it to send the match's data before a match, and RoomMembers_TakeJoiner when a
+   player joins the room.
+   Name: worked out from what it does (Monster Hunter 2's symbols call the same code LobbyReq_TownMsgTo).
    Games: File 2 only.
    Versions: Japanese. */
 // src: MH2 0x00700FE0

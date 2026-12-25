@@ -6,7 +6,8 @@
    is. The game calls the step's function once a frame.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers: play runs at 30 frames a second. A count written N / gFrameStep (the frame step, 2 in play) lasts N 60ths
+   of a second, so 60 / gFrameStep is one second. Distances are game units.
 
    Games: File 2 only.
    Versions: Japanese. */

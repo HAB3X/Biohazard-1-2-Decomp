@@ -39,7 +39,9 @@ extern int Deci2Call(int cmd, void* arg);
 
 #define Deci2Call(a0, a1) ((void)Deci2Call((a0), (a1)))
 
-/* Takes a channel of the developer's debugging cable for one user at a time. In: `s`, the channel.
+/* Takes a channel of the developer's debugging cable for one user at a time. It sends the console's debugging
+   request 8 ("lock"). In: `a`, the channel. No code in either game calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games; File 2 also has its own copy in deci2_2_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_4.c sceDeci2ExLock
@@ -48,7 +50,10 @@ void sceDeci2ExLock(int a) { int r[4]; r[0] = a; Deci2Call(-8, r); }
 
 #define Deci2Call(a0, a1) ((void)Deci2Call((a0), (void *)(a1)))
 
-/* Lets go of a channel taken with sceDeci2ExLock. In: `s`, the channel.
+/* Lets go of a channel taken with sceDeci2ExLock. It sends the console's debugging request 9 ("unlock"). In: `a`,
+   the channel.
+   No code in either game calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games; File 2 also has its own copy in deci2_2_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_4.c sceDeci2ExUnLock

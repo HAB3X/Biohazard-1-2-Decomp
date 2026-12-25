@@ -1,5 +1,6 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > msg_lines_f2.c */
-/* NETWK.BIN, File 2: a centred list of message lines in which a mark stands for the converted text D_005F1EE0.
+/* NETWK.BIN, File 2: the message lines of the web pages' message box (network save, kept login), each centred; a
+   gap mark in a line is filled with the number 1 in a highlight colour.
    Games: File 2 only.
    Versions: Japanese. */
 #include "common.h"
@@ -13,10 +14,11 @@
 void Font_SetHalfType(s32);
 s32 measure_text_width(char *);
 
-/* MsgText_DrawLine: writes one line of a lobby message at a place on screen. If the line holds the gap mark "%s"
-   (D_005F1ED0), the gap is filled with "1" (D_005F1EE0) in colour 3, then the colour goes back to 7: the colour tags
-   "<C3>" and "<C7>" go round it. In the Japanese text (language 0) the 1 is first widened to a full-width letter.
-   In: x and y, the place; msg, the line.
+/* MsgText_DrawLine: writes one line of a message at a place on screen. If the line holds a gap mark (the two
+   letters "%s"), the gap is filled with the number 1 in colour 3, then the colour goes back to colour 7. In the
+   Japanese text (language 0) the 1 is first widened to a full-width letter (the wide form Japanese text uses, as
+   wide as a kana). MsgText_DrawCentred calls it for each line of the web pages' message box (the network save and
+   the kept login); messages that name a number fill it this way. In: x and y, the place in dots; msg, the line.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -50,10 +52,11 @@ void MsgText_DrawLine(s16 x, s16 y, char *msg) {
     draw_tagged_text_line(x, y, out, 0);
 }
 
-/* MsgText_DrawCentred: writes several lines of a lobby message, each centred on the screen, 20 dots apart. In:
-   lines, the list of lines (the list ends where there is no line, NULL); y, how far down the first goes. A line with
-   no text in it is not drawn but keeps its space. The letters are 20 dots, in the plain grey-white colour
-   (0x80808080), each line centred on the 640-dot screen (0x280) at 10 dots a letter.
+/* MsgText_DrawCentred: writes several lines of a message, each centred on the screen, 20 dots apart. The web pages'
+   message box (BrowserDlg_DrawMsgBox) calls it every frame for the network save and kept-login messages. In: lines,
+   the list of lines (the list ends at an empty entry); y, how far down the first goes, in dots. A line with no text
+   in it is not drawn but keeps its space. The letters are 20 dots, in plain grey-white (half-strength red, green and
+   blue, fully solid), each line centred on the 640-dot screen at 10 dots a letter.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

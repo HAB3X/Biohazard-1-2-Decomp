@@ -99,8 +99,8 @@ void mpvhook_Destroy(M2vObj *lower) {
 }
 
 /* Calls the MPEG-2 decoder's function for each block of a picture. It only passes the call on to the MPEG-2 decoder,
-   through the table of its functions filled at start-up (mpv_InstallHooks), when that table has been filled. Nothing in
-   the game calls it.
+   through the table of its functions filled at start-up (mpv_InstallHooks), when that table has been filled. MPEG-2
+   decoders use it as their stand-in when the game gives no function of its own for this (m2v_SetCond).
    Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */

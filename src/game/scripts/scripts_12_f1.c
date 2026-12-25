@@ -76,11 +76,12 @@ extern Thing *D_0023C028;
 void Enemy_StartMotionForSet(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 void Enemy_RecoverFromHit(Thing *t);
 
-/* Room script op 0x57: resets and switches on every kind 5 zone (a spot the player can check) with id args[0], giving
-   it args[1] (word 0x50), args[2] (byte 0x58) and args[3] (word 0x56). Nothing happens in a room with no zones. Returns
-   0 (the script goes on).
+/* Room script op 0x57: resets and switches on every kind 5 zone (a spot the player can check) with id args[0], and
+   gives it three numbers: args[1] (its main value, the one ops 0x55 and 0x134 also set), args[2] and args[3] (two
+   more; what all three hold for the player is not known yet). Nothing happens in a room with no zones. Returns 0 (the
+   script goes on). You can now check that spot.
    Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 2 keeps args[2] at byte 0x6C.
+   How the games differ: the two games keep args[2] at different places in the zone's record.
    Games: File 1 only.
    Versions: Japanese. */
 s32 script_op_restart_kind5_zone(u32 *args) {
@@ -115,9 +116,11 @@ s32 script_op_restart_kind5_zone(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x60: unless our character is out of the game, marks them gone (D_0048BF89, D_00389696) and has them
-   leave the room for a while (Player_LeaveRoomTemporarily), telling the others. Returns 0 (the script goes on).
-   Name: worked out from what it does (first given by a fan's label list).
+/* Room script op 0x60: unless our character is out of the game, sets two marks of the game's state that say they are
+   away (two bytes; which code reads them is not known yet) and has them leave the room for a while
+   (Player_LeaveRoomTemporarily), telling the others. Returns 0 (the script goes on). You see your character leave.
+   Name: worked out from what it does (first given by a fan's label list). The name does not fit: it publishes no
+   "terminal actor".
    Games: File 1 only.
    Versions: Japanese. */
 s32 script_op_publish_terminal_actor(u32 *args) {
@@ -130,7 +133,8 @@ s32 script_op_publish_terminal_actor(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x64: sets every player's form byte (0x54D) to args[0]. Returns 0 (the script goes on).
+/* Room script op 0x64: sets every player's "form" number to args[0] (which version of the character's body and
+   moves the game uses; what each number picks is not known yet). Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -144,9 +148,10 @@ s32 script_op_set_all_actor_byte54d(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x93: starts a task that moves one of the room script's models along a set path
-   (SceneCurve_StepSlotMatrix) each frame. args[0] picks the model through the script's table at 0x8004, args[1] goes in
-   byte 4, args[2] picks the path and args[3] goes in word 0x10. Returns 0 (the script goes on).
+/* Room script op 0x93: starts a task (a small job the game runs each frame) that moves one of the room script's
+   models along a set path. args[0] picks the model from the script's list of models, args[2] picks the path from the
+   script's list of paths, and args[1] and args[3] are two more numbers the task keeps (what they hold is not known
+   yet). Returns 0 (the script goes on). You see a piece of the room move along its path.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -166,10 +171,12 @@ s32 Scr_NewModelCallbackTask(u8 *args) {
     return 0;
 }
 
-/* Room script op 0xC3, an if on room object args[0] (looked up in D_003967B3): with args[1] not 0 it passes when the
-   object exists; with 0 it passes when it does not exist or is moving (flag 2). When the test fails it skips to the
-   matching else or endif and returns 2 (the script reads on from there); when it passes it returns 0.
-   Name: worked out from what it does (first given by a fan's label list).
+/* Room script op 0xC3, an if on room object args[0] (a moving piece of the room; a fixed table turns the script's
+   number into the object): with args[1] not 0 it passes when the object exists; with 0 it passes when it does not
+   exist or is moving. When the test fails it skips to the matching else or endif and returns 2 (the script reads on
+   from there); when it passes it returns 0.
+   Name: worked out from what it does (first given by a fan's label list). The name says "item", but it tests a room
+   object.
    Games: File 1 only.
    Versions: Japanese. */
 s32 script_op_if_mapped_item_present(u8 *args) {
@@ -195,8 +202,10 @@ s32 script_op_if_mapped_item_present(u8 *args) {
     return 0;
 }
 
-/* Room script op 0xE9, an if on a use counter (gSessionCounters; offline each player has their own, online all share
-   player 0's). With args[1] not 0 it passes while counter args[0] is above 0 and takes one off; with args[1] 0 it
+/* Room script op 0xE9, an if on a use counter: one of two numbers the script sets (op 0xE8, in scripts_2.c) and
+   counts down, for example how many times something may still happen; in single play each player has their own,
+   online all share player 0's. With args[1] not 0 it passes while counter args[0] is above 0 and takes one off; with
+   args[1] 0 it
    passes when the counter is 0, and a counter above 0 loses one and fails. When the test fails it skips to the matching
    else or endif and returns 2 (the script reads on from there); when it passes it returns 0.
    Name: worked out from what it does (first given by a fan's label list).
@@ -234,10 +243,11 @@ s32 script_op_condition_use_counter(u32 *args) {
     return 0;
 }
 
-/* Room script op 0xED, an if on two flags of the same number args[0]: a scene flag (gWorldState.flags) and the fourth
-   flag bank's. With args[1] not 0 it passes when the scene flag is set and the bank flag clear; with args[1] 0 it fails
-   only when both are set. When the test fails it skips to the matching else or endif and returns 2 (the script reads on
-   from there); when it passes it returns 0.
+/* Room script op 0xED, an if on two flags of the same number args[0]: a scene flag (kept in the world state for this
+   play-through) and the flag of that number in the world state's fourth group of flags (op 0x0C sets those). Why the
+   scripts pair them is not known yet. With args[1] not 0 it passes when the scene flag is set and the other clear;
+   with args[1] 0 it fails only when the scene flag is set and the other clear. When the test fails it skips to the
+   matching else or endif and returns 2 (the script reads on from there); when it passes it returns 0.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -272,11 +282,13 @@ s32 Scr_IfFlagPair(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x134: resets and switches on every kind 5 zone with id args[0], giving it args[1] (word 0x74),
-   args[2] (word 0x70), args[3] (word 0x50) and args[4] (word 0x6A), and clearing word 0x6C. Op 0x57 with every value.
-   Returns 0 (the script goes on).
+/* Room script op 0x134: resets and switches on every kind 5 zone (a spot the player can check) with id args[0] and
+   fills four of its values: args[3] its main value (the one op 0x57 also sets), args[4] a second value (the one op
+   0x55 sets from its args[2]), args[1] and args[2] two more; it also clears one more value. Op 0x57 sets the main
+   value and two others, so the two ops share only the main value. What each value holds for the player is not known
+   yet. Returns 0 (the script goes on). You can now check that spot.
    Name: worked out from what it does.
-   How the games differ: File 2 keeps args[4] at 0x68 and clears 0x6A.
+   How the games differ: the two games keep args[4] (and the value cleared) at different places in the zone's record.
    Games: File 1 only.
    Versions: Japanese. */
 s32 Scr_RestartKind5ZoneFull(u32 *args) {
@@ -318,8 +330,8 @@ s32 Scr_RestartKind5ZoneFull(u32 *args) {
 }
 
 /* Room script op 0x152, an if: with args[0] not 0 it passes when no player is out of the game; with 0 it passes when at
-   least one is. When the test fails it skips to the matching else or endif and returns 2 (the script reads on from
-   there); when it passes it returns 0.
+   least one is (the name reads as the second case). When the test fails it skips to the matching else or endif and
+   returns 2 (the script reads on from there); when it passes it returns 0.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -350,10 +362,12 @@ s32 script_op_if_any_player_out_of_game(s32 *args) {
 /* Room script op 0x153, an if on how many players are in room args[0]. With room -1 the count is all the players, which
    must be args[1]. Otherwise args[1] is the number wanted: 1 to 4 counts the players there in the game, 6 all of them;
    7 to 10 (6 added) counts those there out of the game instead; 5 is "at least one". The if passes when the count is
-   right and args[2] is 1, or wrong and args[2] is 0. When the test fails it skips to the matching else or endif and
-   returns 2 (the script reads on from there); when it passes it returns 0.
+   right and args[2] is 1, or wrong and args[2] is 0. For example args[1] 2 asks "are exactly two players in the game
+   in that room?", and 8 asks "are exactly two players there out of the game?". When the test fails it skips to the
+   matching else or endif and returns 2 (the script reads on from there); when it passes it returns 0.
    Name: worked out from what it does.
-   How the games differ: File 2's op 0x153 (Scr_IfPlayerCount) counts players by a mark instead of a room.
+   How the games differ: File 2's op 0x153 (Scr_IfPlayerCount) counts the players that have a given mark, not those in
+   a room.
    Games: File 1 only.
    Versions: Japanese. */
 s32 Scr_IfPlayerCountInRoom(u32 *args) {
@@ -414,8 +428,10 @@ s32 Scr_IfPlayerCountInRoom(u32 *args) {
 }
 
 /* Room script op 0x168: moves the first enemy set (a group of enemies placed together) whose flag is args[0] and group
-   number args[1] to the point args[2], args[3], args[4] (game units), facing args[5]. Returns 0 (the script goes on).
-   Name: worked out from what it does (first given by a fan's label list).
+   number args[1] to the point args[2], args[3], args[4] (game units), facing args[5] (0x10000 is a full turn).
+   Returns 0 (the script goes on). The enemies of that set then appear there.
+   Name: worked out from what it does (first given by a fan's label list). The "record transform" in the name is the
+   enemy set's record and its place and turn.
    Games: File 1 only.
    Versions: Japanese. */
 s32 script_op_update_record_transform(u32 *args) {
@@ -450,10 +466,11 @@ s32 script_op_update_record_transform(u32 *args) {
 }
 
 /* Room script op 0x170: sets how many are left of the carried item args[0] (such as bullets) to args[1], at most the
-   item's full count. An item with flag 0x40000 and a count of 0 is taken away instead. Offline, item 0x1F is left alone
-   when bit 0 of gRuleBits (a rule of the game being played) is set. Returns 0 (the script goes on).
+   item's full count. An item with item flag 0x40000 (what that flag marks is not known yet) and a count of 0 is taken
+   away instead. In single play, item 31 (0x1F, the nail gun) is left alone when the first of the game's rule settings
+   is on. Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 2 skips item 0x1F online too.
+   How the games differ: File 2 skips the nail gun online too.
    Games: File 1 only.
    Versions: Japanese. */
 s32 script_op_set_item_count_capped(u16 *args) {
@@ -483,8 +500,10 @@ s32 script_op_set_item_count_capped(u16 *args) {
     return 0;
 }
 
-/* Room script op 0x172: sets scene flag args[1] when our character carries item args[0], and clears it when not.
-   Nothing happens for an inactive player or a computer-controlled partner. Returns 0 (the script goes on).
+/* Room script op 0x172: sets scene flag args[1] (a flag kept in the world state for this play-through) when our
+   character carries item args[0], and clears it when not, so the script can later act on whether you have it (a
+   line of talk, a door). Nothing happens for an inactive player or a computer-controlled partner. Returns 0 (the
+   script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -509,9 +528,14 @@ s32 Scr_SetFlagIfHasItem(u32 *args) {
     return 0;
 }
 
-/* Motion step (act[2] 0xFF, 0 to 3): starts motion 5 or 0x19/0x1A by the current frame and act[1], waits for the
-   animation and the view check, then hands over to Enemy_RecoverFromHit. Runs every frame while the enemy is in this
-   action.
+/* A hit-reaction step of the room script's Thanatos (the first two entries of its list of reaction steps). Its own
+   step number (act[2]) runs: 255 (0xFF) or 0 to start, 1, 2, 3. To start, it picks by the motion now playing: when
+   that is one particular motion (the first of a small fixed list), it plays motion 5 first (blended over 5 motion
+   frames), then motion 25 or 26 (0x19 or 0x1A, by the action's sub-number: 0 picks 25); otherwise it plays 25 or 26
+   at once (blended over 10 frames). While that plays, it notes when the target comes into Thanatos's view (within
+   0x1554 of his heading, about 30 degrees; 0x10000 is a full turn) by setting his first timer to -1. When the motion
+   ends it hands over to Enemy_RecoverFromHit. Starting from 255 also tells the other players (message 0x3C). Runs
+   every frame while Thanatos is in this action: you see him reel from the hit.
    Games: File 1 only.
    Versions: Japanese. */
 void func_006D1360(Thing *t) {
@@ -560,10 +584,14 @@ void func_006D1360(Thing *t) {
 extern u32 D_00709280[];
 Obj250L *Effect_SpawnWithCounter(s32 id, Mat44 *m, f32 *ofs, s32 counter);
 
-/* Motion step (act[2] 0xFF, 0 to 3): starts motion 5 or 0x17 by the motion now playing, and at frame 110 of 0x17 puts
-   effect 0x81 on the floor under two bones of its model; then hands over to Enemy_RecoverFromHit unless feature 0x27 is
-   off. Alongside (act[3]), motion D_0070958E swaps its shadow from frame 104 to frame 284. Runs every frame while the
-   enemy is in this action; you see dust rise under its feet.
+/* A hit-reaction step of the room script's Thanatos (the third entry of its list of reaction steps). Its own step
+   number (act[2]) runs 255 (0xFF) or 0 to start, then 1 to 3. It starts motion 5 first when the motion now playing
+   is one particular motion (the first of a small fixed list), then motion 23 (0x17); at frame 110 of motion 23 it
+   puts a dust effect (effect 0x81) on the floor under two of his bones (joints of the model's skeleton).
+   Then it hands over to Enemy_RecoverFromHit, unless switch 0x27 of the game's feature switches says to hold. A
+   second step number (act[3]) runs beside it: while a second particular motion plays, it swaps his shadow from that
+   motion's frame 104 to its frame 284. Runs every frame while Thanatos is in this action; you see dust rise under
+   his feet.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -642,8 +670,9 @@ void Scr_MotionStepSpawningFloorEffects(Thing *t) {
 
 /* A scripted Thanatos's run of leaps: like Thanatos_ScriptedJumpAtTarget it crouches, leaps up and comes down, but each
    time it comes down on the next waypoint of its route (Enemy_StepToWaypoint, starting at a random one), and it leaps
-   again 30 frames into each landing until its count of leaps (D_0023B3B8, 1 to 4 picked at random) runs out. Each
-   landing raises dust (0x81) and sets landed; the last ends the action (Enemy_RecoverFromHit) when its motion ends.
+   again at frame 30 of each landing motion (a frame of the animation, not a second) until its count of leaps (one of
+   four numbers from a small fixed table, picked at random) runs out. Each landing raises dust (effect 0x81) and marks
+   him as landed; the last ends the action (Enemy_RecoverFromHit) when its motion ends.
    Runs every frame while it leaps; you see it bound from point to point. Speeds are game units per frame.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -819,11 +848,13 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
 
 extern Vec4f **D_006F4D2C[];
 
-/* Sets up an enemy of the kind Enemy_RecoverFromHit finishes: targets the first player in play (D_0023C028), builds its
-   matrix, shows it, starts motion 0, sets its full hp and the hp it staggers at (1000 less), clears its motion layers'
-   byte 0x1B, its timers and prevAct, and gives it its collision mask, shadow, hit shape and start pose. Its name stays
-   a number: the File 1 pointer tables hold 0x006D0150 as a pair of screen coordinates. Runs once when the enemy
-   appears.
+/* Sets up the room script's Thanatos as he appears: he targets the first player in play (kept in a shared place the
+   steps read), gets his place and turn (the 4x4 grid of numbers that places a model), is shown, starts motion 0, and
+   gets his full hit points and the hit points at which he staggers (1000 less). It clears each animation layer's
+   motion bank number, his timers and his last action, and gives him which walls he collides with, his shadow, the
+   shape hits test against, and his start pose. Runs once when he appears.
+   Its name stays a number for now: the same number also shows up in File 1's data as a plain value, so a rename
+   needs care.
    Games: File 1 only.
    Versions: Japanese. */
 void func_006D0150(Thing *t) {

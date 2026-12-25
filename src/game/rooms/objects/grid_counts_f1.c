@@ -73,8 +73,8 @@ void Grid_DecrementCount(u8 id) {
 }
 
 /* Says whether room object id can take one more character: 1 when it is in use, not moving (flag 2 clear) and below
-   its type's limit, else 0. The push zone checks it before a character starts to push, and the online code before it
-   moves a shared object.
+   its type's limit, else 0. The side area's climb offer checks it before a character climbs on
+   (Zone_MarkTouchingCharacter), and the online code before it moves a shared object.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -91,12 +91,16 @@ s32 Grid_HasCapacity(u8 id) {
 }
 
 s32 Grid_IsPushPathFree(s32 id, s32 dir);
-/* Says whether the room object in slot id can be pushed one cell (50 game units) towards dir (1 is +y, 2 +x, 4 -y, 8
-   -x): 1 when the strip of cells it would move into is free on the grid and no other object stands there, else 0.
-   The push zone asks before a character pushes it.
-   Not finished: a draft that behaves the same but does not rebuild the original yet (272 instructions against 256:
-   the early returns put the last load in another place, and the slot address and id mask use other registers), so
-   the game uses the original's code.
+/* Says whether the room object in slot id can be pushed one square (50 game units) towards dir: 1 towards +y (the
+   grid's y runs along the room's z, front to back), 2 towards +x (across), 4 towards -y, 8 towards -x. Out: 1 when the
+   strip of squares it would move into is free on the grid (no wall or fixed furniture there) and no other object
+   stands there, else 0.
+   What the player sees: a character on top of the box only climbs down a side with room below it.
+   When the game runs it: when a character on top of an object faces a side to climb down (Char_TurnToGridExitSide,
+   push_zone.c).
+   Code note: not yet rebuilt exactly (NON_MATCHING): 272 compiled instructions against the original's 256 (the early
+   endings put the last read in another place, and the object's address and number are kept in other places), so the
+   game uses the original's code.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -118,7 +122,8 @@ s32 Grid_IsPushPathFree(s32 id, s32 dir) {
     if (s->y < 0 || s->y >= gRoomGrid.height) {
         return 0;
     }
-    /* the room's taken-square table counts squares from 1, objects from 0; check the row the push enters */
+    /* the room's taken-square table counts squares from 1, objects from 0; check the row the push enters. A row of the
+       table is 96 on/off marks in three 32-bit words: square c is mark c % 32 ("& 0x1F") of word c / 32 (">> 5"). */
     px = s->x + 1;
     py = s->y + 1;
     switch ((u8)dir) {
@@ -177,12 +182,18 @@ s32 Grid_IsPushPathFree(s32 id, s32 dir) {
 #endif
 
 void Grid_AddCollision(RoomExtraSlot *s);
-/* Makes room object s solid: its box (its cells, at least 300 game units high unless it has side areas) becomes
-   collision walls; a side with something within 90 game units in front of it is pushed out by that much. Runs when
-   the object is placed in a room (Grid_SetUpRoom) or moves.
-   Not finished: a draft that behaves the same but does not rebuild the original yet (345 instructions against 342:
-   the original keeps the slot pointer and the corner offsets in other registers and uses a bigger stack frame), so
-   the game uses the original's code.
+/* Makes room object s solid: its box (its squares, its own height) becomes collision walls; a side with something
+   within 90 game units in front of it is pushed out by that much. Only objects people may stand on (their kind's
+   mostStanding above 0) get side areas to climb from (Grid_MakeAreas) and keep their own height; the walls of any
+   other object go up to at least 300 game units, so nobody can climb onto it.
+   The box's sides: D_006E5910 gives the way each side faces (for the 90-unit look), D_006E58F0 the corners of each
+   side's two triangles, D_006E58C0 the facing given to each triangle; the shape's height comes from D_006EF480 (the
+   place shapes: one row per shape).
+   What the player sees: characters bump into the box instead of walking through it.
+   When the game runs it: when the object is placed in a room (Grid_SetUpRoom) or moves.
+   Code note: not yet rebuilt exactly (NON_MATCHING): 345 compiled instructions against the original's 342 (the
+   original keeps the object's address and the corner shifts in other places and uses more room on the stack, its
+   store of temporary values), so the game uses the original's code.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -224,7 +235,7 @@ void Grid_AddCollision(RoomExtraSlot *s) {
         z0 = gRoomGrid.pos[2] + 50.0f * (s->y + r[1]);
         z1 = gRoomGrid.pos[2] + 50.0f * (s->y + r[3]);
     }
-    /* too tall to climb when no one may stand on it */
+    /* no one may stand on it (no side areas to climb from): make it too tall to climb, at least 300 game units */
     if (gRoomObjTypes[s->kind].mostStanding <= 0 && y1 - y0 < 300.0f) {
         y1 = 300.0f + y0;
     }
@@ -263,6 +274,7 @@ void Grid_AddCollision(RoomExtraSlot *s) {
         c[2] = (box[k][2] + (box[j][2] + (box[i][2] + box[i + 1][2]))) / 4.0f;
         Vec3_Scale(dir, dirs.v[i / 2], 90.0f);
         Vec3_Add(to, c, dir);
+        /* 0x4FFFF: which walls count for this look (every kind, the low 16 marks, with wall flag 0x40000) */
         if (Coll_IsBlockedOnGrid0(c, to, 0x4FFFF, 0, &hit)) {
             Vec3_Add(offs[i], offs[i], dir);
             Vec3_Add(offs[i + 1], offs[i + 1], dir);

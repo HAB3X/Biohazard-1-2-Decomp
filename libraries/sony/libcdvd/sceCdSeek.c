@@ -9,8 +9,10 @@
 #include "sdk/libcdvd.h"
 
 
-/* Moves the drive's laser to a block of the disc without reading, so a later read there starts sooner. In: `lbn`, the
-   block's number. Out: 1 when the move was started, 0 when the disc is not ready or the drive is busy.
+/* Moves the drive's laser to a block of the disc without reading, so a later read there starts sooner. CRI's file
+   reader (SRD_SetDvdSeekPos) calls it before a read. In: `lbn`, the block's number. Out: 1 when the move was started,
+   0 when the disc is not ready or the drive is busy.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/sceCdSeek.c sceCdSeek

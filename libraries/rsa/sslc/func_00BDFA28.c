@@ -33,9 +33,13 @@ extern X509_NAME_ENTRY *X509_NAME_ENTRY_dup(X509_NAME_ENTRY *ne);
 extern void X509_NAME_ENTRY_free(X509_NAME_ENTRY *a);
 
 /* Puts a copy of a part into a certificate name at a given place, in the group before, the group after, or a new
-   group of its own. Out: 1, or 0 with an error noted.
-   @bug: when a new set is opened, the renumbering raises the inserted entry and leaves out the last one. SSLeay does
-   the same.
+   group of its own (a name is a list of parts, each tagged with its group's number). Out: 1, or 0 with an error
+   noted.
+   @bug: when it opens a new group, the renumbering raises the new part's own number and misses the last part.
+   SSLeay, the older library SSL-C grew from, does the same.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDFA28.c func_00BDFA28

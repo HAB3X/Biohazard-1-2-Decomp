@@ -25,11 +25,15 @@
    room loads again and play goes on (phase 2), or the scenario ends (phase 12) when it was the last scene or our
    character is out. Runs once a frame from GameTask_RunPhase.
    Step map (the step lives in gGame.step):
-   0 tell the others we left the room, turn the music down and start the fade (straight to 2 when gGame.unk65 is set);
+   0 tell the others we left the room, turn the music down and start the fade to black, 16 frames (about half a
+     second); straight to 2 when the game record's mark unk65 is set (not known yet; Room_ClearForLeaving then frees
+     the room's own models too);
    1 keep the world running until the fade is done, then stop every sound;
-   2 stop the sounds, free the textures and start the message (when D_0048BF88 is 0, fade and go to 4);
+   2 stop the sounds, free the textures and start the message; when D_0048BF88[0] is 0 (not known yet; the scene's
+     end and the results text clear it) it fades and goes to 4 instead;
    3 play the message until it ends, running its characters, enemies, faces, doors and effects each frame;
-   4 the scenario ends here when gGame.unk29 or ownCharOut is set, else open the message screen;
+   4 the scenario ends here when the "end the scenario" request (gGame.unk29) or ownCharOut (our character is out)
+     is set, else open the message screen;
    5 free the scene's models, load the room again, fade in and go back to phase 2.
    Name: worked out from what it does.
    Games: File 1 only.

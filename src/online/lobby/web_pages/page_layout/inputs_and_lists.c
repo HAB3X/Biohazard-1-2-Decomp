@@ -26,7 +26,7 @@
 
 void Layout_WrapBefore(u16 *xPtr, u16 *yPtr, u16 w, HtmlLine **linePtr);
 
-/* match: these functions are built at -O4; the game's -O3 gives other code. */
+/* Code note (match:): the original used other compiler settings for these functions (the pragma lines). */
 
 #pragma push
 #pragma optimization_level 4
@@ -45,9 +45,13 @@ void Layout_PenNewLine(HtmlPen *pen, HtmlLine **linePtr) {
     pen->lineUsed = 0;
 }
 
-/* Answers the key code (1 to 4, or 17) that the access key a page comment set (HtmlState.accessKey) gives a link, an
-   input or a map area, and clears it: 9, 10 and 44 give 1; 11 and 45 give 2; 8 and 46 give 3; 40 gives 4; 47 gives 17;
-   others 0. Layout_Input asks it for each control it draws.
+/* Answers the field mark (1 to 4, or 17) for the page keyword that the last page comment set (gHtml->accessKey, a
+   number from gPageCommentKeywords in parser.c), and clears that keyword. The mark goes with a link, a form box or a
+   map area, so the browser knows which box is which: 1 to 3 are the log-in boxes (Draw_TextInput keeps them to 16
+   letters). The keywords: 9 INPUT-IDS, 10 INPUT-ID and 44 CHG-IMG-BUTTON-1 give 1; 11 INPUT-PWD and 45
+   CHG-IMG-BUTTON-2 give 2; 8 INPUT-PWS and 46 CHG-IMG-BUTTON-3 give 3; 40 INPUT-SFIELD gives 4; 47 CHG-IMG-BUTTON-4
+   gives 17; any other 0 (no mark). Runs on the drawing pass for each box, picture link and map area
+   (Layout_Input, Layout_DrawImage, Layout_MapArea call it).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

@@ -19,8 +19,8 @@
 int CngNet_MSG_Init();
 
 /* CngIsHost: Cng stands for in-game network library.
-   Answers whether this console hosts the online game (s->isHost). CngNetAQIsHost asks it.
-   Called during an online game when the code needs to know who hosts it.
+   CngIsHost (Cng: Capcom's online library). Answers whether this console hosts the online game (the session's "host"
+   mark). CngNetAQIsHost asks it. Called during an online game when the code needs to know who hosts it.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -30,8 +30,8 @@ s8 CngIsHost(CNGP2P *s) {
 }
 
 /* CngGetConnectID: Cng stands for in-game network library.
-   Answers this console's number in the session (s->me). CngNetAQConnectIdGet asks it.
-   Called during an online game when the code needs this console's number.
+   CngGetConnectID (Cng: Capcom's online library). Answers this console's number in the session (the online game the
+   players share). CngNetAQConnectIdGet asks it. Called during an online game when the code needs this console's number.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -40,7 +40,7 @@ int CngGetConnectID(CNGP2P *s) {
     return s->me;
 }
 
-/* Answers where the session's join count is (s->num), for CngNetAQJoinNumGet.
+/* Answers the place in memory of the session's count of joined players, so CngNetAQJoinNumGet can read the count there.
    Called during an online game when the code counts the players.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
@@ -51,7 +51,8 @@ u8 *CngGetSessionInfo(CNGP2P *s) {
 }
 
 /* CngHostIPSet: Cng stands for in-game network library.
-   Copies the host's address (its IP, as text) into the session. CngNetAQHostIPSet uses it before joining.
+   CngHostIPSet (Cng: Capcom's online library). Copies the host's address (its IP address: the console's number address
+   on the internet, written as text) into the session. CngNetAQHostIPSet uses it before joining.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -61,8 +62,8 @@ void CngHostIPSet(CNGP2P *s, char *ip) {
 }
 
 /* CngSessionTimeGet: Cng stands for in-game network library.
-   Answers the session's clock in seconds (s->elapsed). CngNetAQNetTimeGet asks it.
-   Called every frame of an online game.
+   CngSessionTimeGet (Cng: Capcom's online library). Answers the session's clock: the seconds since the session started.
+   CngNetAQNetTimeGet asks it. Called every frame of an online game.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -72,9 +73,11 @@ f32 CngSessionTimeGet(CNGP2P *s) {
 }
 
 /* CngNetAQInit: Cng stands for in-game network library, AQ for online packet queue.
-   Sets the command queue q up: its receive and send messages (8,192 bytes each, in aq_receive_buff and aq_send_buff;
-   the queue itself is its receive message, its first member) and its session link (CngNetMcsP2PInit). The online game's
-   start (func_00821B50) runs it.
+   CngNetAQInit (Cng: Capcom's online library; AQ: the message queue between consoles). Sets the command queue q up:
+   clears its 2-byte value at 0x1CC (use not known yet), then its receive and send messages (8,192 bytes each, in
+   aq_receive_buff and aq_send_buff; the receive message sits at the very start of the queue's notes, so the queue
+   itself is passed for it) and its session link (CngNetMcsP2PInit). Runs as the online game's session is set up
+   (func_00821B50).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -87,9 +90,10 @@ void CngNetAQInit(CNGAQ *q) {
 }
 
 /* CngNetAQDataPut: Cng stands for in-game network library, AQ for online packet queue.
-   Adds one command (a message to the other players) to the queue of commands to send: copies pkt into the next slot
-   (each slot is q->esize bytes) and marks it with this console's number (the low 5 bits of its flags). Answers 1, or 0
-   when pkt is empty, has no player, length or id, is longer than a slot, or the queue is full. The online game's
+   CngNetAQDataPut (Cng: Capcom's online library; AQ: the message queue between consoles). Adds one command (a message
+   to the other players) to the queue of commands to send: copies pkt into the next slot (each slot is q->esize bytes)
+   and marks it with this console's number (kept in the flags byte's lowest five bits, room for 0 to 31). Answers 1, or
+   0 when pkt is empty, has no player, length or id, is longer than a slot, or the queue is full. The online game's
    message code (enqueue_outgoing_net_message) uses it whenever it has something to tell the others.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
@@ -130,7 +134,8 @@ int CngNetAQDataPut(CNGAQ *q, AQPKT *pkt) {
     slot->time = pkt->time;
     slot->id = pkt->id;
     slot->x0A = pkt->x0A;
-    /* The flags' top 3 bits stay; the low 5 become this console's number (0 when it has none). */
+    /* The flags byte: its three top marks (0xE0) stay; its lowest five bits become this console's number (0 when it
+       has none). */
     flags = pkt->flags & 0xE0;
     cid = CngNetAQConnectIdGet(q) & 0xFF;
     if (cid != 0xFF) {
@@ -151,10 +156,12 @@ int CngNetAQDataPut(CNGAQ *q, AQPKT *pkt) {
 }
 
 /* CngNetAQPacketMake: Cng stands for in-game network library, AQ for online packet queue.
-   Builds the packet to send from the queued commands, each rounded up to 4 bytes. When they all fit (q->ssize bytes)
-   they all go in order. Otherwise the most urgent go first (urgency, the low 4 bits of a command's byte 2, from 4 down
-   to 1); an urgency 4 command that does not fit is kept for the next packet, a less urgent one is dropped. Answers 0
-   when nothing was queued, else 1. CngNetAQPacketSend runs it each time it sends (once a frame during an online game).
+   CngNetAQPacketMake (Cng: Capcom's online library; AQ: the message queue between consoles). Builds the packet to send
+   from the queued commands, each rounded up to 4 bytes. When they all fit (q->ssize bytes) they all go in order.
+   Otherwise the most urgent go first (urgency 4 down to 1, kept in the lowest four bits of a command's third byte, its
+   kind: a number 0 to 15); an urgency 4 command that does not fit is kept for the next packet, a less urgent one is
+   dropped. Answers 0 when nothing was queued, else 1. CngNetAQPacketSend runs it each time it sends (once a frame
+   during an online game).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -237,11 +244,13 @@ int CngNetAQPacketMake(CNGAQ *q) {
 }
 
 /* CngNetTimeGet: Cng stands for in-game network library.
-   Answers the seconds since its first call, from the console's timer 1. The first call sets the timer to count
-   horizontal blanks (the TV draws a picture line by line; a blank comes after each line: mode 0x83 at 0x10000810, the
-   count at 0x10000800). Each call adds the count since the last call, scaled by D_00239C80 (1.0256) / 16,000, so about
-   15,600 blanks make a second; a call in which the 16-bit count wrapped round adds nothing. The session code
-   (CngNetMcsP2PPoll and the session start) uses it for its clock.
+   CngNetTimeGet (Cng: Capcom's online library). Answers the seconds since its first call, from timer 1, one of the
+   console's hardware counters. The first call sets the timer to count horizontal blanks (the TV draws a picture line by
+   line; a blank comes after each line). It does that by writing the timer's setting (0x83: count blanks) to the timer's
+   control place in the hardware, 0x10000810; the count itself is read from 0x10000800. Each call adds the count since
+   the last call, times 1.0256 (a fixed number kept at D_00239C80) and divided by 16,000, so about 15,600 blanks make a
+   second. The counter only goes up to 65,535 and then starts again from 0; a call in which that happened adds nothing.
+   The session code (CngNetMcsP2PPoll and the session start) uses it for its clock.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */

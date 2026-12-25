@@ -5,7 +5,8 @@
    stages that leave and take up its resting crouch.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers count game frames, 30 a second in play. A count written N / gFrameStep is in 60ths of a second
+   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units.
 
    Games: Both games.
    Versions: Japanese. */
@@ -30,9 +31,15 @@ s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 void Licker_ChangeAction(Thing *t, s32 act, s32 step);
 void Licker_ChooseNextAction(Thing *t);
 
-/* Picks the next action toward its target when a step has finished, unless (File 1 only) scenario 2 wants it
-   elsewhere. It idles when the target interests it too little, leaves or takes up its resting motions first, and
-   turns first (step 4) when a target within 130 is behind it.
+/* Picks the licker's next action toward its target when a step has finished.
+   File 1 first lets an event take it over (Licker_StartEventAction: in scenario 2, Hellfire, room 0x23, event flags
+   0x85 to 0x87 send it to walk to a goal, action 1, step 18). It idles when the target holds too little of its interest
+   (under 250 of 8191), else it asks Licker_PickResponseAction. Before the chosen step: when it is crouching (motion 4
+   or 5) it leaves the crouch first (piece 10), when it attacks with a reach or pounce (attack steps 1 and 2) without
+   crouching it takes up the crouch first (piece 12); a move toward a target within 130 game units and more than a
+   quarter turn to the side turns first (step 4, keeping the chosen step in act[3]). Then it sets the step's timers and
+   sends its state online.
+   Called whenever one of its steps ends; you see it decide to chase, attack or crouch.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -67,9 +74,14 @@ void Licker_ChooseNextAction(Thing *t) {
     t->tellOthers = 7;
 }
 
-/* Starts an action at a step: remembers the old action, clears act[2] and act[3], sets the step's timers and tells
-   the others.
-   Name: from a community label, not checked against the game.
+/* Starts an action at a step: remembers the old action, clears the step's piece and variant (act[2] and act[3]), sets
+   the step's timers and sends its state online.
+   Called by many licker steps when they move it on.
+   Name: worked out from what it does (first given by a fan's label list).
+
+   How the games differ: this file is built for both games, but only File 1 uses this copy: File 2's own
+   (Licker_StartActionSavingOld) is still in assembly, and its steps call that one.
+
    Games: File 1 only.
    Versions: Japanese. */
 void Licker_ChangeAction(Thing *t, s32 act, s32 step) {
@@ -83,9 +95,16 @@ void Licker_ChangeAction(Thing *t, s32 act, s32 step) {
     t->tellOthers = 7;
 }
 
-/* Starts a motion from a frame, blending -6 into motions 0x15 to 0x17 and 10 frames in action 1 (not from a few
-   motions); a motion that is playing already plays on.
+/* Starts one of the licker's motions (animations) from a start frame. Into its crouch-leaving and crouch-taking motions
+   (0x15, 0x16, 0x17) it uses blend -6 (a negative number is the game's other blend form; what it changes is not known
+   yet); in action 1 the old motion fades into the new over 10 animation frames, except after its corner and fall
+   motions (8, 9, 0xE to 0x11, 0x13, 0x26). A motion that is playing already plays on.
+   Called by every licker step that changes its motion.
    Name: worked out from what it does.
+
+   How the games differ: this file is built for both games, but only File 1 uses this copy: File 2's own
+   (Licker_SetMotionF2) is still in assembly.
+
    Games: File 1 only.
    Versions: Japanese. */
 void Licker_SetMotion(Thing *t, s32 motion, f32 start) {
@@ -113,8 +132,11 @@ void Licker_SetMotionF2(Thing *t, s32 motion,
 #define START_MOTION VER(Licker_SetMotion, \
                          Licker_SetMotionF2)
 
-/* Stages 10 to 13 of act[2] that several steps share: motion 0x15 leaves the resting crouch, and motion 0x16 (0x17
-   on the ceiling) takes it up again, then the step itself starts.
+/* Pieces 10 to 13 that several steps share, for its resting crouch: 10 starts the motion that leaves the crouch (0x15)
+   and 11 waits for it to end; 12 starts the motion that takes up the crouch (0x16, or 0x17 on the ceiling) and 13 waits
+   for animation frame 22 of it, where the crouch is reached. Then the step itself starts (piece 0).
+   Called by the licker's idle, side-step, turn and walk steps when they are in those pieces (Licker_ChooseNextAction
+   and Licker_PickIdleStep send them there); you see it rise from or sink into its crouch.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -153,8 +175,13 @@ void Licker_LeaveRestingPoseStep(Thing *t) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/licker/licker_hidden_and_react_f2.c. */
-/* Starts an idle step of action 1: from the plain idle it picks at random one of four idle steps (0 to 3), leaving
-   its resting crouch first, then sets the step's timers and tells the others.
+/* Starts an idle step of action 1. After its plain idle (step 0) it picks at random: walk its route (step 1) 3 times in
+   8, look around (step 2) 1 in 8, spin on the spot (step 3) 2 in 8, idle again (step 0) 2 in 8; after any other step it
+   idles. It leaves its resting crouch first (piece 10) when it was crouching, then sets the step's timers and sends its
+   state online.
+   First, File 1 lets an event take it over (Licker_StartEventAction: in scenario 2, Hellfire, room 0x23, event flags
+   0x85 to 0x87 send it to walk to a goal).
+   Called when an idle or wait runs out, or the target holds too little interest.
    Name: worked out from what it does.
 
    How the games differ: File 2 has its own, in licker_hidden_and_react_f2.c.
@@ -199,7 +226,10 @@ void Licker_PickIdleStep(Thing *t) {
     t->tellOthers = 7;
 }
 
-/* Clears the numbers the look-around step keeps between frames.
+/* Clears the numbers the look-around step (action 1, step 2) keeps between frames: six 16-bit numbers and one byte of
+   the licker's record (at 0xD33 to 0xD41 in File 1, 0xD4B to 0xD59 in File 2; what each holds is not named yet), so a
+   new look starts afresh.
+   Called by Licker_LookAroundStep when a look starts; you see it look about from the start again.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -210,8 +240,10 @@ void Licker_ClearLookHistory(Actor *t) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/licker/licker_start_and_recoil_f2.c. */
-/* Goes on after a hit. Without health, or when the knock-down is 1000, it goes down (action 4, step 4); after
-   motion 0x21 it crouches (action 1, step 13); else it picks its next action.
+/* Goes on after a flinch or recoil. With no health left, or once it has taken enough hits to be knocked down (its
+   knock-down count at 1000 or more), it goes down (action 4, step 4); after its big flinch (motion 0x21) it crouches
+   and waits (action 1, step 13); else it picks its next action.
+   Called by Licker_Flinch and Licker_RecoilStep when their motion ends.
    Name: worked out from what it does.
 
    How the games differ: File 2 has its own, in licker_start_and_recoil_f2.c.

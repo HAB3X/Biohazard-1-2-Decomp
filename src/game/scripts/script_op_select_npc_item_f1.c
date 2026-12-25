@@ -49,8 +49,9 @@ typedef struct {
 
 extern NpcRecord gNpcRecords[0x40];
 
-/* Room script op: the first NPC of model args[0] that carries an item with id args[1] (in one of its four item
-   places) holds that item. Returns 0 (the script goes on).
+/* Room script instruction 0x3D (61): the first NPC (a person the game runs) of the model the script names that
+   carries the item the script names (in one of its four item places) holds that item in hand. Returns 0 (the script
+   goes on). Runs from a room's script: you see the person holding the item.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */

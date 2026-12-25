@@ -33,9 +33,13 @@ void start_dma_send(void);
 #define DMA_TAG_REF 0x30000000
 #define DMA_TAG_END 0x70000000
 
-/* flPS2DmaInitControl: flPS2 stands for Capcom's PS2 hardware code, Dma for DMA copy.
-   Sets up queue q: two lists of size entries (from the system memory), the DMA-end handler for its channel and the GS's
-   "finish" handler for read-backs. Runs once at start-up. Name: from Monster Hunter 1's decomp (mh1-xbox's fldma01.c
+/* flPS2DmaInitControl: flPS2 stands for Capcom's PS2 hardware code, Dma for DMA copy. Sets up queue q, the list of
+   drawing data the copier (DMA: the console's copier, which moves data to the graphics chip, the GS, while the
+   processor gets on with other work) sends each frame: two lists of size entries (from the system memory), one being
+   filled while the other is sent. It also hands the console two short tasks to run when the hardware signals (an
+   interrupt: the console stops the game for a moment to run it): one when the copier's channel (its numbered lane)
+   finishes a send, and one when the graphics chip finishes a drawing that is to be read back into memory (a read-back).
+   Runs once at start-up (init_iop_and_graphics_hardware). Name: from Monster Hunter 1's decomp (mh1-xbox's fldma01.c
    has the same code).
    Games: Both games.
    Versions: Japanese. */
@@ -52,16 +56,18 @@ void flPS2DmaInitControl(DmaQueue *q, s32 size, s32 (*handler)(s32)) {
     q->handlerId = AddDmacHandler(q->channel, handler, 0);
     q->flags = 0;
     EnableDmac(q->channel);
+    /* D_0023BA70 keeps the handler's number, so the network settings can take it away again. */
     D_0023BA70 = AddIntcHandler(0, IntGsStoreImageHandler, 0);
 }
 
 /* match: built at optimization level 4 while the rest of the file is at level 3 (6 words differ without it). */
 #pragma push
 #pragma optimization_level 4
-/* flPS2DmaAddQueue: flPS2 stands for Capcom's PS2 hardware code, Dma for DMA copy.
-   Queues a packet for the frame being built: the entry (a DMA address with its kind in the top 4 bits) goes on the
-   current list of queue q. Answers 0 when it was queued, -1 when the list is full. The drawing code runs it for each
-   packet it makes. Name: from Auto Modellista's symbols (the same code).
+/* flPS2DmaAddQueue: flPS2 stands for Capcom's PS2 hardware code, Dma for DMA copy. Queues a packet (a block of drawing
+   data with its heading) for the frame being built: the entry (the place in memory the copier reads it from, with its
+   kind, 0 to 5, in the number's first hex digit) goes on the current list of queue q. Nothing may be chained onto it
+   afterwards (the last-packet note is cleared). Answers 0 when it was queued, -1 when the list is full. The drawing
+   code runs it for each packet it makes. Name: from Auto Modellista's symbols (the same code).
    Games: Both games.
    Versions: Japanese. */
 s32 flPS2DmaAddQueue(u32 entry, DmaQueue *q) {
@@ -83,13 +89,15 @@ s32 flPS2DmaAddQueue(u32 entry, DmaQueue *q) {
 }
 #pragma pop
 
-/* Queues a packet, or chains it onto the previous one when that one can be lengthened: its END tag becomes a NEXT to
-   the new packet, or its REFE becomes a REF (which goes on after it), so both go in one send. Mode 1: the new packet
-   cannot be lengthened itself; mode 2: never chain. Answers 0 when it was queued, -1 when the list is full. Name: from
-   Monster Hunter 2's decomp.
+/* Queues a packet, or chains it onto the previous one when that one can be lengthened, so both go in one send. Each
+   packet starts with a heading (a tag) whose kind says what the copier does after it: END "stop here", NEXT "go on to
+   this address", REFE "send from that address, then stop", REF "send from that address, then go on". Chaining turns the
+   last packet's END into a NEXT pointing at the new packet, or its REFE into a REF. Mode 2: never chain. Mode 1: when
+   the new packet was chained, nothing may be chained onto it in turn; when it could not be chained, it is queued on its
+   own and remembered as usual. Answers 0 when it was queued, -1 when the list is full. Name: from Monster Hunter 2's
+   decomp.
 
-   match: the original puts the plain queueing first and reaches it again by goto from the chain tests; the (u32 *) cast
-   keeps the index operand order.
+   match: the plain queueing comes first and the chain tests jump back to it (goto), as in the original.
 
    Called every frame for each block of data sent to the graphics chip (pictures, palettes, fonts).
    Games: Both games.
@@ -179,9 +187,10 @@ full:
    queue is empty. Type 2 entries read an image back from the GS: the GS "finish" interrupt starts that
    transfer (IntGsStoreImageHandler). */
 
-/* The GS's "finish" interrupt: the drawing before a read-back has ended, so start copying the picture back out. Name:
-   from Monster Hunter 1's decomp (mh1-xbox's fldma01.c registers the same handler).
-   Runs when the graphics chip has finished a drawing that is to be read back.
+/* The graphics chip's (the GS's) "finish" signal handler: the drawing before a read-back (a picture copied from the
+   graphics chip back into main memory) has ended, so start copying the picture back out. Name: from Monster Hunter 1's
+   decomp (mh1-xbox's fldma01.c registers the same handler). Runs, as an interrupt (the console stops the game for a
+   moment to run it), when the graphics chip has finished a drawing that is to be read back.
    Games: Both games.
    Versions: Japanese. */
 s32 IntGsStoreImageHandler(s32 cause) {
@@ -189,11 +198,13 @@ s32 IntGsStoreImageHandler(s32 cause) {
 
     if (gStoreImageQuadwords != 0) {
         chan = flPs2State.dmaChan[1];
+        /* Turn the data gate round: from the graphics chip to main memory (VIF1_STAT's 0x800000 and GS_BUSDIR 1). */
         HW_REG32(VIF1_STAT) = 0x800000;     /* FDR: VIF1 FIFO from GS to memory */
         HW_REG64(GS_BUSDIR) = 1;
         iDisableIntc(GS_INTC);
         chan->chcr.TTE = 1;
         chan->chcr.TIE = 0;
+        /* adxt: where the picture goes (only the name is a sound library's word: it holds this address). */
         sceDmaRecvN(chan, (void *)adxt, gStoreImageQuadwords);
         adxt = 0;
         gStoreImageQuadwords = 0;
@@ -202,13 +213,15 @@ s32 IntGsStoreImageHandler(s32 cause) {
     return 0;
 }
 
-/* Sends one queued entry down the DMA channel: a packet chain (kinds 0, 1, 3 to 5) goes as it is; a read-back (kind 2)
-   first lets the GS's "finish" interrupt through, so that IntGsStoreImageHandler collects the image. inInterrupt picks
-   the calls that are safe inside an interrupt and skips the cache flush (writing the processor's cached memory out, so
-   the DMA reads what was written). Name: worked out from what it does.
+/* Sends one queued entry down the copier's lane (its DMA channel): a packet chain (kinds 0, 1, 3 to 5) goes as it is; a
+   read-back (kind 2) first lets the graphics chip's "finish" signal through, so that IntGsStoreImageHandler collects
+   the picture. inInterrupt picks the calls that are safe inside an interrupt (a short task the hardware runs between
+   the game's steps) and skips the cache flush (writing the processor's quick copy of memory out, so the copier reads
+   what was written). Runs once a frame, when start_dma_send starts the frame's sending. Name: worked out from what it
+   does.
 
-   match: the original inlines the sending switch into flPS2DmaInterrupt and into start_dma_send; q is passed in as the
-   caller's pointer, the packet address is recomputed from entry at each use.
+   match: the original writes these steps out again inside flPS2DmaInterrupt; here they sit in one helper that the
+   compiler copies into start_dma_send.
 
    Games: Both games.
    Versions: Japanese. */
@@ -249,14 +262,13 @@ static inline void send_entry(DmaQueue *q, sceDmaChan *chan, u32 entry, s32 inIn
     }
 }
 
-/* flPS2DmaInterrupt: flPS2 stands for Capcom's PS2 hardware code, Dma for DMA copy.
-   The DMA-end interrupt of the queue's channel: once the packet just sent has finished, sends the next queued entry of
-   the frame being drawn, until the list is empty. Runs each time the PS2 says a copy ended. Name: from Monster Hunter
-   1's decomp (mh1-xbox's flsys02.c passes it to flPS2DmaInitControl).
+/* flPS2DmaInterrupt: flPS2 stands for Capcom's PS2 hardware code, Dma for DMA copy. The copier's "send finished" task
+   (an interrupt: the hardware stops the game for a moment to run it): once the packet just sent has finished, sends the
+   next queued entry of the frame being drawn, until the list is empty. Runs each time the console says a copy ended,
+   many times a frame. Name: from Monster Hunter 1's decomp (mh1-xbox's flsys02.c passes it to flPS2DmaInitControl).
 
-   match: the handler ends in Sony's ExitHandler() (SYNC_EI), an `__asm__ volatile`: with it MWCC keeps each local in
-   one register for the whole function and shares nothing across the call or between blocks, which is how the original
-   reads (the queue entry in $s1 from its first read, b * 4 worked out again after the call).
+   match: the handler ends with Sony's ExitHandler() (SYNC_EI), written as machine instructions; that is what makes
+   the compiler lay the function out as the original does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -270,7 +282,9 @@ s32 flPS2DmaInterrupt(s32 channel) {
 
     switch (channel) {
     case 1:
-        /* Only when the channel has stopped, and (in chain mode) only for a tag that asked for an interrupt. */
+        /* Only when the lane has stopped, and (when it follows a chain of headings) only for a heading that asked for
+           the signal. The lane's control word: 0x100 is "still running"; its 0xC part says how it sends, 4 is "follow
+           the chain"; 0x80 and 0x80000000 mark that the heading asked for the signal. */
         chcr = HW_REG32(gDmaChannelChcr[q->channel]);
         if (chcr & 0x100) {
             break;                          /* still running */
@@ -294,8 +308,8 @@ s32 flPS2DmaInterrupt(s32 channel) {
             q->rd[b] = 0;
         }
         switch (ENTRY_KIND(entry)) {
-        case ENTRY_READ_BACK:               /* a read-back finished: back to normal */
-            /* A read-back has finished: put the GS and VIF1 back as they were. */
+        case ENTRY_READ_BACK:
+            /* A read-back has finished: put the graphics chip and its data gate (VIF1) back as they were. */
             q->flags = 0;
             HW_REG32(VIF1_STAT) = 0;
             HW_REG64(GS_BUSDIR) = 0;
@@ -340,9 +354,8 @@ s32 flPS2DmaInterrupt(s32 channel) {
     SYNC_EI();
     return 0;
 }
-/* start_dma_send: dma stands for DMA copy.
-   Starts sending the frame just built (the kick), and switches to filling the other list. Runs once a frame, when the
-   frame's drawing is built. Name: worked out from what it does.
+/* start_dma_send: dma stands for DMA copy. Starts sending the frame just built, and switches to filling the other list.
+   Runs once a frame, when the frame's drawing is built. Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void start_dma_send(void) {
@@ -386,16 +399,17 @@ s32 flPS2DmaWait(void) {
 #ifdef VERSION_F2
 #endif
 
-// src: MH1 0x0016F050
-/* flPS2DmaTerminate: flPS2 stands for Capcom's PS2 hardware code, Dma for DMA copy.
-   Finishes everything queued: waits for the frame being drawn, then sends and waits for the one being built. Answers 0
-   when nothing was queued, else 1. The game runs it before it changes memory the queue may still read (flCompact).
+/* flPS2DmaTerminate: flPS2 stands for Capcom's PS2 hardware code, Dma for DMA copy. Finishes everything queued: waits
+   for the frame being drawn, then sends and waits for the one being built. Answers 0 when nothing was queued at all, or
+   (after the wait) when nothing was waiting in the list being built; else 1. The game runs it before it changes memory
+   the queue may still read (flCompact).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    How the games differ: File 2 also sets D_0024AC1C to 2 (what that is for is not known yet).
 
    Games: Both games.
    Versions: Japanese. */
+// src: MH1 0x0016F050
 s32 flPS2DmaTerminate(void) {
     if (flPs2VIF1Control.count[0] == 0 && flPs2VIF1Control.count[1] == 0) {
         return 0;

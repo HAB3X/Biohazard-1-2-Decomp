@@ -22,10 +22,10 @@
 void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c);
 void MotEvent_Sound(s32 id, Thing *t, s32 a, s32 b, f32 speed);
 
-/* File 2's motion events of other-character kind 0 (Char_RunMotionEvents): an effect (kind 0x14) at frame 0x1A of
+/* File 2's motion events of kind 0 (a Licker; see Char_RunMotionEvents): an effect (kind 0x14) at frame 0x1A of
    animation 3 (and its twin 0x35).
-   When the game runs it: once a frame for such a character. In: the character; speed, animation frames this frame.
-   Out: nothing. File 1's copy is MotEvent_Effect14AtFrame1A.
+   When the game runs it: once a frame for a character playing that kind's animations. In: the character only (the
+   effect call takes no speed). Out: nothing. File 1's copy is MotEvent_Effect14AtFrame1A.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -40,9 +40,10 @@ void func_00576470(DrawObjFull *o) {
     }
 }
 
-/* File 2's motion events of other-character kind 0xC (Char_RunMotionEvents): sound 0x19 at frames 0x32 and 0x5A of
-   animation 3 (and 0x35).
-   When the game runs it: once a frame for such a character. In: the character; speed, animation frames this frame.
+/* File 2's motion events of kind 0xC (an enemy type not identified yet; see Char_RunMotionEvents): sound number 25
+   (0x19) at frames 0x32 and 0x5A of animation 3 (and 0x35). Which sound that is has not been checked.
+   When the game runs it: once a frame for a character playing that kind's animations. In: the character; speed,
+   animation frames this frame.
    Out: nothing.
 
    Games: File 2 only.
@@ -59,10 +60,10 @@ void func_00576B20(Thing *t, f32 speed) {
     }
 }
 
-/* File 2's motion events of other-character kind 0x14 (Char_RunMotionEvents): the same effect as kind 0
+/* File 2's motion events of kind 0x14 (a Regis Licker; see Char_RunMotionEvents): the same effect as kind 0
    (func_00576470).
-   When the game runs it: once a frame for such a character. In: the character; speed, animation frames this frame.
-   Out: nothing. File 1's copy is start_effect_for_motion_3_or_0x35.
+   When the game runs it: once a frame for a character playing that kind's animations. In: the character only (no
+   speed). Out: nothing. File 1's copy is start_effect_for_motion_3_or_0x35.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -77,9 +78,10 @@ void func_00576F70(DrawObjFull *o) {
     }
 }
 
-/* File 2's motion events of other-character kind 0x1A (Char_RunMotionEvents): a footstep at frame 0x24 of animation 1
-   (and 0x33) and at frame 0x28 of animation 2 (and 0x34).
-   When the game runs it: once a frame for such a character. In: the character; speed, animation frames this frame.
+/* File 2's motion events of kind 0x1A (a Neptune, the shark; see Char_RunMotionEvents): a footstep at frame 0x24 of
+   animation 1 (and 0x33) and at frame 0x28 of animation 2 (and 0x34).
+   When the game runs it: once a frame for a character playing that kind's animations. In: the character; speed,
+   animation frames this frame.
    Out: nothing. File 1's copy is motion1_2_kind2_audio_at_variant_frame.
 
    Games: File 2 only.
@@ -100,9 +102,10 @@ void func_005772D0(Thing *t, f32 speed) {
     }
 }
 
-/* File 2's motion events of other-character kind 0x23 (Char_RunMotionEvents): a sound at frame 0x3C of animation 2
-   (and 0x34).
-   When the game runs it: once a frame for such a character. In: the character; speed, animation frames this frame.
+/* File 2's motion events of kind 0x23 (an enemy type not identified yet; see Char_RunMotionEvents): a sound at frame
+   0x3C of animation 2 (and 0x34).
+   When the game runs it: once a frame for a character playing that kind's animations. In: the character; speed,
+   animation frames this frame.
    Out: nothing.
 
    Games: File 2 only.

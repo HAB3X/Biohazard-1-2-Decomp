@@ -13,6 +13,8 @@
 
 /* Withdraws a service the main processor offered. In: `serve`, the service; `queue`, its waiting line. Out: the list
    entry that was found (0 when the service was not on the list).
+   The network settings call it when they close their callback job (sce_delete_callback_thread).
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifRemoveRpc

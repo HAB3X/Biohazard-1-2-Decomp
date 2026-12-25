@@ -1,7 +1,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > page layout > tables_rows_and_cells.c */
 /* NETWK.BIN: where a lobby web page's tables, rows and cells go (an HTML table: <TABLE> holds rows <TR>, a row holds
-   cells <TD> or heading cells <TH>), and the cells that span several rows (ROWSPAN). The page is laid out in two
-   passes: the measuring pass works out every size, the drawing pass places and draws. A cell's pen is where its next
+   cells <TD> or heading cells <TH>), and the cells that span several rows (ROWSPAN). The page is laid out in three
+   passes: the measuring pass works out the tables' sizes, the layout pass measures again with those sizes known, and
+   the drawing pass places and draws. A cell's pen is where its next
    text goes. Places and sizes are in pixels; the page is 584 pixels wide.
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/layout_tables.c.
@@ -53,12 +54,13 @@ void set_align_data(HtmlCell *cell) {
     }
 }
 
-/* match: these functions are built at -O4; the game's -O3 gives other code. */
+/* Code note (match:): the original used other compiler settings for these functions (the pragma lines). */
 #pragma push
 #pragma optimization_level 4
 /* Opens a table, row or cell of the given kind (1 <TABLE>, 2 <TR>, 3 <TH>, 4 <TD>): takes the next entry of the cell
-   list, puts it on the stack of open cells and, while measuring, links it as its parent's last child. Runs when the
-   page reader meets one of those tags. Out: 0, or -1 when the list is full or tables are nested too deep. Name: from
+   list, puts it last on the list of open cells (cellStack, the newest last) and, while measuring, adds it after the
+   other cells inside the one around it (its parent: a row's table, a cell's row). Runs on every pass when the page
+   reader meets one of those tags. Out: 0, or -1 when the list is full or tables are nested too deep. Name: from
    Monster Hunter 2's decomp; the symbol lists call it SetTableData.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -104,8 +106,9 @@ s32 Layout_OpenCell(s32 kind) {
     return 0;
 }
 
-/* While measuring, gives a table its <TABLE> attributes: width, height, border, spacing between cells and padding
-   inside them (at least 2 with a border); a table is never narrower than its borders and spacing. Name: from Monster
+/* While measuring, gives a table the settings written in its <TABLE> tag: width, height, border, spacing between cells
+   and padding inside them (at least 2 dots with a border); a table is never narrower than its borders and spacing.
+   Runs when a <TABLE> tag has been read (finish_table_tag calls it). Name: from Monster
    Hunter 2's decomp; the symbol lists call it set_TABLE_data_1st.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -144,7 +147,8 @@ void Layout_TableFromAttrs(HtmlCell *table) {
 }
 
 /* Places a table: a top-level table at the page's pen (centred inside <CENTER>), a nested one inside its cell, moved by
-   the cell's ALIGN and VALIGN on the drawing pass. Out: 0, or -1 for a nested table with no cell. Name: from Monster
+   the cell's ALIGN and VALIGN on the drawing pass. Out: 0, or -1 for a nested table with no cell. Runs on every pass
+   when a <TABLE> tag has been read (finish_table_tag calls it). Name: from Monster
    Hunter 2's decomp; the symbol lists call it set_TABLE_position.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -235,8 +239,9 @@ s32 Layout_TableOrigin(HtmlCell *table) {
 
 #pragma pop
 
-/* While measuring, gives a new row its number and its table's settings, <TR>'s attributes, and the table's width less
-   its border and spacing. Name: from Monster Hunter 1's decomp (mh1-xbox).
+/* While measuring, gives a new row its number, its table's border and spacing, the colour and alignment written in its
+   <TR> tag (the reader keeps them with a cell's settings, tdAttr), and the table's width less its border and spacing.
+   Runs when a <TR> tag has been read (finish_row_tag calls it). Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x00605730
@@ -257,7 +262,8 @@ void start_row_layout(HtmlCell *row, HtmlCell *table) {
     }
 }
 
-/* Places a row: its table's place and pen, plus the spacing. Name: from Monster Hunter 2's decomp; the symbol lists
+/* Places a row: its table's place and pen, plus the spacing. Runs on every pass when a <TR> tag has been read
+   (finish_row_tag calls it). Name: from Monster Hunter 2's decomp; the symbol lists
    call it set_TR_position.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -270,8 +276,9 @@ void Layout_RowOrigin(HtmlCell *row, HtmlCell *table) {
     row->penY = 0;
 }
 
-/* Gives a new cell the next column of its row; while measuring, also the row's settings, with the cell's own ALIGN and
-   VALIGN first. Name: from Monster Hunter 1's decomp (mh1-xbox).
+/* Gives a new cell the next column of its row; while measuring, also the row's settings, the NOWRAP setting, and the
+   cell's own colour, with its own ALIGN and VALIGN first. Runs on every pass when a <TD> or <TH> tag has been read
+   (finish_cell_tag calls it, and the ROWSPAN functions below). Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x00605810
@@ -301,7 +308,8 @@ void start_cell_layout(HtmlCell *cell, HtmlCell *row) {
 }
 
 /* Sizes a cell: while measuring, from <TD WIDTH HEIGHT COLSPAN ROWSPAN> (a ROWSPAN cell's height is shared among its
-   rows); on the drawing pass, at least its row's height. Name: from Monster Hunter 2's decomp.
+   rows); on the later passes (layout and drawing), at least its row's height. Runs when a <TD> or <TH> tag has been
+   read (finish_cell_tag calls it). Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0074D230
@@ -344,7 +352,8 @@ void Layout_CellSize(HtmlCell *cell, HtmlCell *row) {
 }
 
 
-/* Places a cell in its row, inside its padding. Name: from Monster Hunter 2's decomp; the symbol lists call it
+/* Places a cell in its row, inside its padding. Runs on every pass when a <TD> or <TH> tag has been read
+   (finish_cell_tag calls it). Name: from Monster Hunter 2's decomp; the symbol lists call it
    set_TH_TD_position.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -381,8 +390,9 @@ void position_cell_pen(HtmlCell *cell, HtmlCell *row) {
     }
 }
 
-/* Finds the cell this cell continues, or NULL: while measuring, the cell in the same column of the row above when its
-   ROWSPAN reaches here; on the drawing pass, the one spanPrev names. Name: from Monster Hunter 1's decomp (mh1-xbox).
+/* Finds the cell this cell continues, or 0 (none): while measuring, the cell in the same column of the row above when
+   its ROWSPAN reaches here; on the drawing pass, the one spanPrev names. Runs when a cell's tag has been read
+   (continue_rowspan_cells calls it). Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x00605F10

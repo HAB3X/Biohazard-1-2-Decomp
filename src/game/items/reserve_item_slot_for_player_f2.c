@@ -14,10 +14,12 @@
 #include "enemy.h"
 #include "caterpillar_init_f1.h"
 
-/* Reserves an item slot for a player who is picking the item up, unless the player has flag 0x2000000.
+/* Reserves an item slot for a player who is picking the item up, so no one else can take it meanwhile, unless the
+   player's items have already been dropped (flag 0x2000000, which Char_DropHeldItems sets when the player goes down).
 
    How the games differ: File 1's is ItemSlot_Reserve.
-   No C function calls it yet (its callers are still assembly).
+   When it runs: when a player swaps items with another player (called only from File 2 code not yet turned into C,
+   swap_owned_resource_contents_with_peer_claims_and_authority_reporting_candidate).
    Name: worked out from what it does.
 
    Games: File 2 only.

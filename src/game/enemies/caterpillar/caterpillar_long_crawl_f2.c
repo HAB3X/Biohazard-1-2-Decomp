@@ -44,20 +44,23 @@
    When the game runs it: every frame of the step. In: t, the caterpillar. Out: nothing.
 
    Step map:
-     first  after 10 seconds, when the target is past z 1280 and inside a 30-degree view of the room's own
-            "ahead" (heading 0) for 30 frames, go for it (action 1, step 5)
+     first  after 10 seconds, when the target is past 1280 game units along the room's depth (z) and inside a
+            30-degree view of the room's own "ahead" (heading 0) for 30 frames in a row (1 second; this count is
+            plain frames, not divided by gFrameStep), go for it (action 1, step 5)
      0xFF   pick the next route point; turn toward it if it is to one side, else crawl and tell the other players
             (message 0x3B)
      0      crawl
      1      crawl to the point; within 50 and once timer0 is out, take the next point (message 0x44; none: pick
             another move) with a timer of 2, 3 or 5 seconds; when the point goes out of view, turn
      2      turn on the spot (about 2.6 degrees a frame) until the motion ends or the point is in a 30-degree view
-     after  pieces 0 and 1: after 20 seconds (or when unkD8A is set), head back to the nearest route point (action
-            1, step 5); heal every 3 seconds
+     after  pieces 0 and 1: after 20 seconds (or when a switch of the caterpillar's, unkD8A, is on; what sets it is
+            not known yet), head back to the nearest route point (action 1, step 5); heal every 3 seconds
 
-   Written this way so it rebuilds the original exactly; the game plays the same. match: turnStep is unsigned (as the
-   constant for the other way shows) and is read as signed; "side" is narrowed again for the second test.
+   Code note: the turn step is kept as a number with no minus sign (0xFE2C is the turn the other way) and read back
+   as one that can be negative, and "side" is cut down to a small number again for the second test, as the original
+   does, so the code rebuilds exactly.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Caterpillar_CrawlFarAlongRoute(Thing *t) {

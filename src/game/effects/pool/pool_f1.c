@@ -19,9 +19,11 @@
 #include "engine_maths_decls.h"
 s32 Effect_SamplePartPose(Obj250L *e, void *part, s32 id);
 
-/* Reads one part's pose for this frame from its effect's track (track id - 1): size, place and angles, turned by the
-   effect's matrix (or the camera's with part flag 0x80000) and placed from the effect's offset. Returns 1, or 0 when
-   there is no part or no track. The delayed-effect updates call it once a frame for each part.
+/* Reads one part's pose for this frame from its effect's track (track id - 1): size, place and angles, and the
+   part's colour values from their channels. The place is turned the way the effect is turned (its matrix: a grid of
+   numbers that holds a turn and a place); a part with its switch 0x80000 on is also turned with the camera, so its
+   offset stays the same on screen. Then it is placed from the effect's offset. Returns 1, or 0 when there is no part
+   or no track. The delayed-effect updates call it once a frame for each part.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -75,9 +77,12 @@ typedef struct {
 void add_matrix_translation_xyz(f32 *m, f32 x, f32 y, f32 z);
 void Mtx_RotAnglesZYX(s32 x, s32 y, s32 z, f32 *m);
 
-/* Builds the matrix a part of an effect is drawn with: its size, then its angles (kind 0x12 turns in the order z, y,
-   x), turned by the effect's matrix (or the camera's with flag 0x800) and moved to its place and the effect's. The
-   effect draw (Effect_DrawQueuedPart) calls it for each part, once a frame.
+/* Works out how a part of an effect is drawn this frame: its size, then its turn, then its place, all kept together
+   in one matrix (a grid of numbers that holds a size, a turn and a place). The part is turned by its own three angles
+   (an effect of kind 18, 0x12, applies them in the other order: around the depth axis first), then the way the effect
+   is turned; with the switch 0x800 on it is instead turned to face the camera, so the player always sees it head-on.
+   Then it is moved to its own place and the effect's. What the player sees: each part of an effect where it should be,
+   at the right size and turn. The effect draw (Effect_DrawQueuedPart) calls it for each part, once a frame.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -111,9 +116,10 @@ void Effect_BuildPartMatrix(Obj250L *e, ChildPlace *part, s32 flags, f32 *out) {
     add_matrix_translation_xyz(out, t[0], t[1], t[2]);
 }
 
-/* Queues for drawing each part of effect o that changed this frame (o->unkF4), by its distance from the camera at
-   its place (moved by the effect's matrix when it has one). Effect_QueueList0 calls it for an effect with flags
-   0x8000 and 0x2000.
+/* Queues for drawing (adds to the list the game draws later this frame) each part of effect o that its part reader
+   placed this frame (the effect keeps a yes/no for each part), sorted by its distance from the camera, at its place
+   (turned and moved with the effect when the effect has its own turn and place). Effect_QueueList0 calls it for an
+   effect with both switches 0x8000 (drawn in the 3D world) and 0x2000 (drawn part by part).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -147,10 +153,17 @@ void Eff_QueueParts(Obj250L *o) {
     }
 }
 
-/* Reads one part's pose for this frame from its effect's track, with the extras flags ask for: 8 sets every channel
-   to 1, 0x100 reads the size channel (Effect_SamplePartChannel11), else the piece channels; 1 adds the effect's
-   extra offset, 2 its angles, 4 its sizes; 0x20 moves the part toward the camera. Returns 1, or 0 when there is no
-   part or no track. Most effect updates call it once a frame for each part.
+/* Reads one part's pose for this frame from its effect's track. The caller's flags (usually the effect's own
+   switches) ask for extras:
+        8      the part's colour values all set to 1 (full)
+        0x100  the colour values read from the fade channel (Effect_SamplePartChannel11), times the effect's level
+               (else they are read from the part's normal colour channels)
+        1      a second offset of the effect added to the place
+        2      the effect's own angles added to the part's (a random heading, for example)
+        4      the effect's three size numbers multiply the part's size
+        0x20   the part moved toward the camera, so it shows in front of what it sits on
+   Returns 1, or 0 when there is no part or no track. Most effect updates call it once a frame for each part, with
+   their own switches.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -179,6 +192,7 @@ s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags) {
             } else {
                 Eff_SamplePieceChannels(e, (PieceScalePart *)p);
             }
+            /* The second offset: three numbers kept 0x18 bytes into the effect's speed block (0xD8 of its record). */
             if (flags & 1) {
                 x.trans.x += *(f32 *)&e->unkC0[0x18];
                 x.trans.y += *(f32 *)&e->unkC0[0x1C];

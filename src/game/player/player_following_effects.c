@@ -22,9 +22,12 @@
 #define D_00341EB0 Actor_DrawByKind
 #endif
 
-/* Makes a following effect of number b (Effect_StepFollowing picks its update by the number) that follows target.
-   Answers the effect, or NULL when none is free. effect_and_shot_tasks_f1.c makes number 0; Effect_SpawnRoom14Followers
-   numbers 1 to 7.
+/* Makes a following effect: a short-lived picture drawn by the game's effect code that moves with something (target,
+   or nothing for the room ones), with its own number `b` (Effect_StepFollowing picks its once-a-frame update by that
+   number). It is shown at once, drawn like the game's other things, and takes the game's shared drawing settings
+   (D_0036397C). Answers the effect, or nothing (NULL, an empty pointer) when no effect slot is free.
+   effect_and_shot_tasks_f1.c makes number 0; Effect_SpawnRoom14Followers makes numbers 1 to 7. What they look like
+   is not shown here.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -40,15 +43,17 @@ Obj250L *Effect_NewFollowing(void *target, s32 b) {
     e->unk30 = b;
     FIELD(e, u8, 0x1FE) = 1;
     e->target = target;
+    /* its once-a-frame update and how it is drawn */
     e->update = Effect_StepFollowing;
     e->draw = D_00341EB0;
     e->unk1F4 = D_0036397C;
     return e;
 }
 
-/* In the scenario "Outbreak", room 0x14, with at least 8 effects free: makes the seven following effects 1 to 7
-   (stopping when one cannot be made). Runs when the room's effects start (effects_pools_and_room_camera.c). What they
-   look like in the game is not shown here.
+/* In the scenario Outbreak, room 0x14 (20), when at least 8 effect slots are free (the count of free slots,
+   D_0023BDC0): makes the seven following effects 1 to 7 of that room (stopping when one cannot be made). Runs when the
+   room's effects start (effects_pools_and_room_camera.c). What they look like in the game is not shown here: their
+   updates are in Effect_StepFollowing.
    Name: worked out from what it does.
 
    Games: Both games.

@@ -20,6 +20,9 @@ M2C_UNK ASN1_OBJECT_free(s32);
 s32 OBJ_dup(s32);
 
 /* Sets which part of a name an entry is. Out: 1, or 0 with an error noted.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by
+   X509_NAME_ENTRY_create_by_OBJ.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDFD38.c func_00BDFD38

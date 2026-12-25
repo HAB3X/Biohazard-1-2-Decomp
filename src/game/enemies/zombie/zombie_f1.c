@@ -15,11 +15,18 @@
 
    A zombie's kind (unk4, from its enemy set) picks how it moves in action 1 (gZombieMoveByKind) and how it picks its
    next move (the three gZombieChoosers... tables): 0 ordinary, 1 follows a script, 2 and 5 watch room zones, 3 and 4
-   are not kept on the floor, 6 hops to its set's place, 9 lies in wait.
+   are not kept on the floor, 6 hops to its set's place, 7 keeps near its home spot, 8 patrols, 9 lies in wait, 10
+   looks ahead for obstacles before it picks a move (Zombie_ChooseStartStep). Kinds 8 and 10 move as kind 0 does.
 
-   The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
-   the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
-   pieces are numbered from 0.
+   The "Runs every frame it is in" lines give each function's place in the enemy's tables: act[0] is the action,
+   act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"; docs/enemies/zombie.md
+   lists them in words). Steps and pieces are numbered from 0. A motion is one of its animations, by number: 5 its
+   chase walk, 8 its walk, 0xB and 0xD its uphill and downhill walks, 0x32 and 0x33 its two lying poses.
+   Times: a count set as N / gFrameStep is N 60ths of a second (gFrameStep is 2 in normal play, which runs 30 frames
+   a second); a plain count lowered by 1 a frame counts 30 a second (30 is one second). Distances are game units.
+   Angles: 0x10000 is a full turn. moveFlags: 1 walls do not stop it, 2 it keeps to its floor, 4 nothing can hit it,
+   8 (MOVE_UNSCALED) its motion moves it by the motion's own distance, not scaled to its size, so its feet match the
+   slope or door it walks.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -82,9 +89,10 @@ s32 Zombie_CanChaseTarget(Thing *t);
 s32 Zombie_ChooseActionByTargetHeight(Thing *t);
 s32 Enemy_TurnYawLimited(Actor *t, s16 turn, s16 step);
 
-/* Whether bit `bit` of a word is set. Written this way so it rebuilds the original exactly; the game plays the same.
-   match: passing the flag word through a parameter keeps the compiler's order of the bit test.
-
+/* Whether switch number `bit` (0 to 31) of a 32-bit flag word is on (a flag word holds 32 on/off switches).
+   Zombie_MoveKind2 uses it to test one of the room's event flags. Code note: the word is passed in as a parameter so
+   the original rebuilds exactly.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 static inline s32 IsBitSet(u32 word, s32 bit) {
@@ -94,9 +102,9 @@ static inline s32 IsBitSet(u32 word, s32 bit) {
 /* Action 1, moving about. Each frame it updates how interested the zombie is in each player (by sight range and
    angle), picks a target within 4,000 game units, then runs the move function for its kind (gZombieMoveByKind).
 
-   A scripted zombie (scripted = 1) skips the interest update: its script decides where it goes.
-
-   Runs every frame it is in action 1.
+   A scripted zombie (scripted = 1) skips the interest update: its script decides where it goes. unkBD0 is its
+   second sight range (from its set's byte 0x4B) and unkD55 its notice setting, both passed on as they are.
+   Runs every frame it is in action 1; you see it notice you and come your way.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -108,7 +116,8 @@ void Zombie_Move(Thing *t) {
     gZombieMoveByKind[t->unk4](t);
 }
 
-/* Action 1 for an ordinary zombie (kind 0): runs its current step (gZombieMoveSteps).
+/* Action 1 for an ordinary zombie (kind 0): runs its current step (gZombieMoveSteps): idling, walking its route,
+   chasing you and so on.
 
    Runs every frame it is in action 1.
    Steps: the 38 in gZombieMoveSteps (step_tables_f1.c, numbered there).
@@ -119,8 +128,9 @@ void Zombie_MoveKind0(Thing *t) {
     gZombieMoveSteps[t->act[1]](t);
 }
 
-/* Action 1 for a scripted zombie (kind 1): runs the current stage of its script (gZombieScriptStages, by unkD58), then
-   its current step.
+/* Action 1 for a scripted zombie (kind 1), one that walks a set path and waits at set marks as the room's script
+   says: runs the current stage of its script (gZombieScriptStages; unkD58 is the stage number), then its current
+   step.
 
    Runs every frame it is in action 1.
    Steps: gZombieMoveSteps, listed at Zombie_MoveKind0 above.
@@ -135,8 +145,10 @@ void Zombie_MoveScripted(Thing *t) {
 /* Starts the next stage of a scripted zombie's script. Runs when a stage begins.
 
    Each room has a script pattern for this zombie (gZombieScriptPatterns); the pattern picks a list of commands, one
-   list for playing offline and one for online. If the enemy set says some commands were already done (scriptStep, for
-   a zombie coming back into the room), it skips that many, then runs the next command.
+   list for playing offline and one for online. A command tells it to walk to a mark, turn, wait for a time or for a
+   flag, and so on (Zombie_RunScriptOp). If the enemy set says some commands were already done (scriptStep, for a
+   zombie coming back into the room), it skips that many, then runs the next command.
+   Called by Zombie_RunScriptOp and the script stages when a stage begins.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -160,13 +172,15 @@ void Zombie_StartScript(Thing *t) {
     for (i = 0; i < count; i++) {
         Zombie_ReadScriptCommand(t);
     }
-    t->unkD7B = count - 1;
+    t->unkD7B = count - 1; /* its count of commands read; Zombie_RunScriptCommand adds one as it reads the next */
     Zombie_RunScriptCommand(t);
 }
 
-/* Action 1 for kind 2, a zombie that reacts to room zones. Before running its current step it finds which of its zones
-   (params[4] of them) it stands in and notes it in unkD58. unkD5B becomes 1 once that zone's event flag (bank 6) is
-   set, and stays 1; outside every zone it goes back to 0.
+/* Action 1 for kind 2, a zombie that reacts to room zones (areas of the floor the room lists). Before running its
+   current step it finds which of its zones (params[4] of them) it stands in and notes the zone's number in unkD58.
+   unkD5B becomes 1 once that zone's event flag is set (an event flag is a switch the game keeps for the story; these
+   are in bank 6), and stays 1 while it is in a zone; outside every zone it goes back to 0. Its steps read the two
+   notes.
 
    Runs every frame it is in action 1.
    Steps: gZombieMoveSteps, listed at Zombie_MoveKind0 above.
@@ -188,6 +202,7 @@ void Zombie_MoveKind2(Thing *t) {
         t->unkD5B = 0; /* in none of them */
     } else {
         t->unkD58 = i; /* note the zone; unkD5B stays 1 once the zone's event flag is set */
+        /* the flag's word is its number / 32 (>> 5), its switch in that word the number % 32 (& 0x1F) */
         if (t->unkD5B != 0 || IsBitSet(gWorldState.flagBanks[6][*ev >> 5], *ev & 0x1F)) {
             t->unkD5B = 1;
         } else {
@@ -198,7 +213,7 @@ void Zombie_MoveKind2(Thing *t) {
 }
 
 /* Action 1 for kind 3: runs its current step, then sets noFloor so the game does not put it down on the floor below it
-   this frame.
+   this frame (the code does not say why kind 3 is kept off the floor).
 
    Runs every frame it is in action 1.
    Steps: gZombieMoveSteps, listed at Zombie_MoveKind0 above.
@@ -222,8 +237,8 @@ void Zombie_MoveKind4(Thing *t) {
     t->noFloor = 1; /* it is not put on the floor */
 }
 
-/* Action 1 for kind 5: notes in the word at 0xD60 whether it stands in its zone (zone params[3]: 1 inside, 0 outside),
-   then runs its current step.
+/* Action 1 for kind 5: notes in its in-zone word (kept at 0xD60) whether it stands in the zone its set names
+   (params[3]): 1 inside, 0 outside; then runs its current step, which reads the note.
 
    Runs every frame it is in action 1.
    Steps: gZombieMoveSteps, listed at Zombie_MoveKind0 above.
@@ -240,7 +255,8 @@ void Zombie_MoveKind5(Thing *t) {
     gZombieMoveSteps[t->act[1]](t);
 }
 
-/* Action 1 for kind 8: runs its current step.
+/* Action 1 for kind 8 (a zombie that patrols; Zombie_ChoosePatrolStepBySlope picks its moves): runs its current
+   step, as kind 0 does.
 
    Runs every frame it is in action 1.
    Steps: gZombieMoveSteps, listed at Zombie_MoveKind0 above.
@@ -251,7 +267,7 @@ void Zombie_MoveKind8(Thing *t) {
     gZombieMoveSteps[t->act[1]](t);
 }
 
-/* Action 1 for kind 9: runs its current step.
+/* Action 1 for kind 9 (a zombie that lies in wait): runs its current step, as kind 0 does.
 
    Runs every frame it is in action 1.
    Steps: gZombieMoveSteps, listed at Zombie_MoveKind0 above.
@@ -262,7 +278,8 @@ void Zombie_MoveKind9(Thing *t) {
     gZombieMoveSteps[t->act[1]](t);
 }
 
-/* Action 1 for kind 10: runs its current step.
+/* Action 1 for kind 10 (a zombie that looks ahead for obstacles before it picks a move, Zombie_ChooseStartStep):
+   runs its current step, as kind 0 does.
 
    Runs every frame it is in action 1.
    Steps: gZombieMoveSteps, listed at Zombie_MoveKind0 above.
@@ -273,7 +290,8 @@ void Zombie_MoveKind10(Thing *t) {
     gZombieMoveSteps[t->act[1]](t);
 }
 
-/* Action 1, step 0, idling: runs its current piece (gZombieIdlePieces: 0 start, 1 idle, 2 wait then react).
+/* Action 1, step 0, idling: runs its current piece (gZombieIdlePieces: 0 start, 1 idle, 2 wait then react). You see
+   it stand and sway on the spot.
 
    Runs every frame it is in action 1 (Zombie_Move), step 0.
    Pieces (gZombieIdlePieces): 0 Zombie_IdleStart, 1 Zombie_IdleLoop, 2 Zombie_WaitThenReact.
@@ -287,7 +305,7 @@ void Zombie_Idle(Thing *t) {
 /* Step 0, piece 0: the zombie starts its idle motion, then goes on to piece 1.
 
    It picks a new idle motion unless it comes straight from idling (step 0) or pausing (step 6), so it does not change
-   motion for no reason. The motion is kept in the byte named pickup.
+   motion for no reason. The motion is kept in its byte at 0xB8 (named pickup; for a zombie it holds the idle motion).
 
    Runs every frame it is in action 1 (Zombie_Move), step 0 (Zombie_Idle), piece 0.
    Name: worked out from what it does.
@@ -300,11 +318,12 @@ void Zombie_IdleStart(Thing *t) {
     }
     Zombie_SetMotionBlend(t, t->pickup, 0);
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
-    t->unkC37 = 0;
+    t->unkC37 = 0; /* not walking */
 }
 
-/* Step 1 (walking its route), piece 2: the zombie walks on until timer0 runs out. Then, if it has a target (enemyFlags
-   0x800), it picks its next move (Zombie_StartWander); if not, it goes back to piece 1 and walks on.
+/* Step 1 (walking its route), piece 2: the zombie walks on until timer0 runs out (a wait rolled from its set's wait
+   row by Zombie_WalkRouteTurnTimer, 30 a second). Then, if it has a target (enemyFlags 0x800), it picks its next
+   move (Zombie_StartWander); if not, it goes back to piece 1 and walks on.
 
    Runs every frame it is in action 1 (Zombie_Move), step 1 (Zombie_WalkRoute), piece 2.
    Name: worked out from what it does.
@@ -321,8 +340,9 @@ void Zombie_WalkRouteRecheck(Thing *t) {
     Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
 }
 
-/* Action 1, step 2, walking up a slope (the slope byte unkD45 is 1). Its motion moves it by its own distance
-   (MOVE_UNSCALED) and it runs its current piece (gZombieWalkSlopePlusPieces).
+/* Action 1, step 2, walking up a slope (its slope note unkD45 is 1 uphill, -1 downhill, 0 flat). Its walk moves it
+   by the motion's own distance (moveFlags 8), so its feet keep to the slope, and it runs its current piece
+   (gZombieWalkSlopePlusPieces).
 
    Runs every frame it is in action 1 (Zombie_Move), step 2.
    Pieces (gZombieWalkSlopePlusPieces): 0 Zombie_WalkSlopePlusStart, 1 Zombie_WalkSlopePlusLoop, 2
@@ -345,11 +365,11 @@ void Zombie_WalkSlopePlusStart(Thing *t) {
     t->act[2]++; /* on to the next piece */
     Zombie_SetMotionBlend(t, 0xB, 0);
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
-    t->unkC37 = 0;
+    t->unkC37 = 0; /* not in its flat walk */
 }
 
-/* Step 2, piece 2: the same check as Zombie_WalkRouteRecheck on the uphill walk: when timer0 runs out it picks its
-   next move if it has a target, else goes back to piece 1.
+/* Step 2, piece 2: the same check as Zombie_WalkRouteRecheck on the uphill walk: when timer0 runs out (a rolled
+   wait, 30 a second) it picks its next move if it has a target, else goes back to piece 1.
 
    Runs every frame it is in action 1 (Zombie_Move), step 2 (Zombie_WalkSlopePlus), piece 2.
    Name: worked out from what it does.
@@ -366,8 +386,8 @@ void Zombie_WalkSlopePlusRecheck(Thing *t) {
     Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
 }
 
-/* Action 1, step 3, walking down a slope (unkD45 is -1). Its motion moves it by its own distance (MOVE_UNSCALED) and
-   it runs its current piece (gZombieWalkSlopeMinusPieces).
+/* Action 1, step 3, walking down a slope (its slope note unkD45 is -1). Its walk moves it by the motion's own
+   distance (moveFlags 8), so its feet keep to the slope, and it runs its current piece (gZombieWalkSlopeMinusPieces).
 
    Runs every frame it is in action 1 (Zombie_Move), step 3.
    Pieces (gZombieWalkSlopeMinusPieces): 0 Zombie_WalkSlopeMinusStart, 1 Zombie_WalkSlopeMinusLoop, 2
@@ -390,11 +410,11 @@ void Zombie_WalkSlopeMinusStart(Thing *t) {
     t->act[2]++; /* on to the next piece */
     Zombie_SetMotionBlend(t, 0xD, 0);
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
-    t->unkC37 = 0;
+    t->unkC37 = 0; /* not in its flat walk */
 }
 
-/* Step 3, piece 2: the same check as Zombie_WalkRouteRecheck on the downhill walk: when timer0 runs out it picks its
-   next move if it has a target, else goes back to piece 1.
+/* Step 3, piece 2: the same check as Zombie_WalkRouteRecheck on the downhill walk: when timer0 runs out (a rolled
+   wait, 30 a second) it picks its next move if it has a target, else goes back to piece 1.
 
    Runs every frame it is in action 1 (Zombie_Move), step 3 (Zombie_WalkSlopeMinus), piece 2.
    Name: worked out from what it does.
@@ -412,7 +432,7 @@ void Zombie_WalkSlopeMinusRecheck(Thing *t) {
 }
 
 /* Action 1, step 4, chasing its target: runs its current piece (gZombieChasePieces: 0 start, 1 first strides, 2
-   chase).
+   chase). You see it walk after you.
 
    Runs every frame it is in action 1 (Zombie_Move), step 4.
    Pieces (gZombieChasePieces): 0 Zombie_ChaseStart, 1 Zombie_ChaseEntryLoop, 2 Zombie_ChaseLoopTimeout.
@@ -426,17 +446,19 @@ void Zombie_Chase(Thing *t) {
 /* Step 4, piece 0: the zombie starts after its target.
 
    If it was already chasing (its last step was 4 too), it carries straight on at piece 2 at 1.5 times its speed and
-   turns toward the next point of its route to the target. Otherwise it takes a motion from gZombieChaseMotions (the
-   row is its set's params[0], the column timer0): motion 5 starts the chase at once (piece 2); any other starts with
-   the walk motion 8 first (piece 1).
+   turns toward the next point of its route to the target. Otherwise it takes a motion from gZombieChaseMotions (a
+   table of chase walks: the row is its chase style, from its set's params[0], the column a random 0 to 7 that
+   Zombie_SetWait put in timer0): motion 5 starts the chase at once (piece 2); any other starts with the walk motion
+   8 first (piece 1). The motion speed it plays at is its set's speed row (gEnemySpeedsColumn1, three numbers a row:
+   the first is the walk speed).
 
    Runs every frame it is in action 1 (Zombie_Move), step 4 (Zombie_Chase), piece 0.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_ChaseStart(Thing *t) {
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the chase's own fields
-       go through a second pointer. */
+    /* Code note: the chase's own fields are reached through a second name for the zombie (MotionView), so the
+       original rebuilds exactly. */
     MotionView *m = (MotionView *)t;
     s8 v;
     u8 k;
@@ -460,20 +482,22 @@ void Zombie_ChaseStart(Thing *t) {
         t->act[2] = 2;
         Zombie_SetMotionBlend(t, m->motion, 0);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
-        t->unkC37 = 0;
+        t->unkC37 = 0; /* not in its walk 8 */
     } else {
         /* Any other first plays the walk motion 8 (piece 1). */
         t->act[2]++; /* on to the next piece */
         Zombie_SetMotionBlend(t, 8, 0);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
-        t->unkC37 = 1;
+        t->unkC37 = 1; /* in its walk 8 */
     }
     Enemy_UpdateChaseGoal(t, 0); /* work out the route to its target */
 }
 
-/* Action 1, step 5, piece 1: the zombie rushes forward and slows down. Its motion speed (unkC40) drops a little every
-   frame until it is back to normal. It stops rushing and picks its next move when it has played the motion timer1
-   times, or at once when it walks onto a slope.
+/* Action 1, step 5, piece 1: the zombie rushes forward and slows down. Its motion speed (unkC40, set higher by the
+   piece before) drops by 0.02 (D_00239E78) every frame until it is back to normal (1). It stops
+   rushing and picks its next move when it has played the motion timer1 times (a count the piece before sets), or at
+   once when it walks onto a slope. You see it lunge forward, then slow to a walk.
+   Runs every frame it is in action 1 (Zombie_Move), step 5 (Zombie_Rush), piece 1.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -495,10 +519,11 @@ void Zombie_RushLoop(Thing *t) {
     }
 }
 
-/* Action 1, step 6, piece 1: the zombie stands and waits for timer1 frames, then picks its next move.
-
-   timer0 is a short hold before it may attack. Once it has run out, at the end of each loop of the motion the zombie
-   checks whether it can chase its target; if so it attacks now (Zombie_ChooseActionByTargetHeight).
+/* Action 1, step 6, piece 1: the zombie stands and waits for timer1 (2 to 5 seconds, set by Zombie_SetWait), then
+   picks its next move. timer0 (one second) is a hold before it may attack. Once that is over, at the end of each
+   loop of its motion it checks whether it may go for its target (Zombie_CanChaseTarget); if so it grabs or attacks
+   at once, when the target is close (Zombie_ChooseActionByTargetHeight). You see it pause, then lunge at you.
+   Runs every frame it is in action 1 (Zombie_Move), step 6 (Zombie_Pause), piece 1.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -518,8 +543,8 @@ void Zombie_PauseLoop(Thing *t) {
     }
 }
 
-/* Action 1, step 7, chasing up a slope: its motion moves it by its own distance (MOVE_UNSCALED) and it runs its
-   current piece (gZombieChaseSlopePlusPieces).
+/* Action 1, step 7, chasing you up a slope: its walk moves it by the motion's own distance (moveFlags 8), so its
+   feet keep to the slope, and it runs its current piece (gZombieChaseSlopePlusPieces).
 
    Runs every frame it is in action 1 (Zombie_Move), step 7.
    Name: worked out from what it does.
@@ -530,8 +555,8 @@ void Zombie_ChaseSlopePlus(Thing *t) {
     gZombieChaseSlopePlusPieces[t->act[2]](t);
 }
 
-/* Action 1, step 8, chasing down a slope: its motion moves it by its own distance (MOVE_UNSCALED) and it runs its
-   current piece (gZombieChaseSlopeMinusPieces).
+/* Action 1, step 8, chasing you down a slope: its walk moves it by the motion's own distance (moveFlags 8), so its
+   feet keep to the slope, and it runs its current piece (gZombieChaseSlopeMinusPieces).
 
    Runs every frame it is in action 1 (Zombie_Move), step 8.
    Name: worked out from what it does.
@@ -542,7 +567,8 @@ void Zombie_ChaseSlopeMinus(Thing *t) {
     gZombieChaseSlopeMinusPieces[t->act[2]](t);
 }
 
-/* Action 1, step 10, patrolling: runs its current piece (gZombiePatrolPieces).
+/* Action 1, step 10, patrolling: it walks the route its enemy set gives it, point to point, until it has a target;
+   runs its current piece (gZombiePatrolPieces).
 
    Runs every frame it is in action 1 (Zombie_Move), step 10.
    Pieces (gZombiePatrolPieces): 0 Zombie_PatrolStart, 1 Zombie_PatrolEntry, 2 Zombie_PatrolLoop, 3
@@ -555,10 +581,11 @@ void Zombie_Patrol(Thing *t) {
 }
 
 /* Action 1, step 13 (going round something to reach its target), piece 1: the zombie turns on the spot to the heading
-   it stored (the word at 0x10) without moving.
-
-   If it was walking (unkC37 is 1) it turns three times as fast. When it faces the heading it goes on to piece 2: on a
-   slope it switches to the slope chase (step 7 up, step 8 down); if it was standing it starts the walk motion 8.
+   the piece before stored (in the word at 0x10) without moving.
+   If it was walking (unkC37 is 1) it turns three times as fast and plays its motion at the speed in gPushLimitShare
+   (a shared number, 1.8). When it faces the heading it goes on to piece 2: on a slope it switches to the slope chase
+   (step 7 up, step 8 down); if it was standing it starts the walk motion 8. You see it turn toward you round a
+   corner.
 
    Runs every frame it is in action 1 (Zombie_Move), step 13 (Zombie_ChaseAround), piece 1.
    Name: worked out from what it does.
@@ -588,8 +615,9 @@ void Zombie_ChaseAroundTurn(Thing *t) {
     }
 }
 
-/* Action 1, step 15, going to a point up a slope: its motion moves it by its own distance (MOVE_UNSCALED) and it runs
-   its current piece (gZombieGoSlopePlusPieces).
+/* Action 1, step 15, going uphill to the point its chase round an obstacle picked (Zombie_ChaseAround): its walk
+   moves it by the motion's own distance (moveFlags 8), so its feet keep to the slope, and it runs its current piece
+   (gZombieGoSlopePlusPieces).
 
    Runs every frame it is in action 1 (Zombie_Move), step 15.
    Name: worked out from what it does.
@@ -600,8 +628,9 @@ void Zombie_GoSlopePlus(Thing *t) {
     gZombieGoSlopePlusPieces[t->act[2]](t);
 }
 
-/* Action 1, step 16, going to a point down a slope: its motion moves it by its own distance (MOVE_UNSCALED) and it
-   runs its current piece (gZombieGoSlopeMinusPieces).
+/* Action 1, step 16, going downhill to the point its chase round an obstacle picked: its walk moves it by the
+   motion's own distance (moveFlags 8), so its feet keep to the slope, and it runs its current piece
+   (gZombieGoSlopeMinusPieces).
 
    Runs every frame it is in action 1 (Zombie_Move), step 16.
    Name: worked out from what it does.
@@ -612,7 +641,8 @@ void Zombie_GoSlopeMinus(Thing *t) {
     gZombieGoSlopeMinusPieces[t->act[2]](t);
 }
 
-/* Action 1, step 19, walking straight at its target: runs its current piece (gZombieChaseDirectPieces).
+/* Action 1, step 19, walking straight at its target: runs its current piece (gZombieChaseDirectPieces). You see it
+   come straight at you.
 
    Runs every frame it is in action 1 (Zombie_Move), step 19.
    Pieces (gZombieChaseDirectPieces): 0 Zombie_ChaseDirectStart, 1 Zombie_ChaseDirectLoop, 2 Zombie_ChaseInHomeCircle.
@@ -635,8 +665,8 @@ void Zombie_ChaseDirect(Thing *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_ChaseDirectStart(Thing *t) {
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the chase's own fields
-       go through a second pointer. */
+    /* Code note: the chase's own fields are reached through a second name for the zombie (MotionView), so the
+       original rebuilds exactly. */
     MotionView *m = (MotionView *)t;
     s8 v;
     u8 k;
@@ -660,17 +690,18 @@ void Zombie_ChaseDirectStart(Thing *t) {
         t->act[2] = 2;
         Zombie_SetMotionBlend(t, m->motion, 0);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
-        t->unkC37 = 0;
+        t->unkC37 = 0; /* not in its walk 8 */
     } else {
         t->act[2]++; /* on to the next piece */
         Zombie_SetMotionBlend(t, 8, 0);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
-        t->unkC37 = 1;
+        t->unkC37 = 1; /* in its walk 8 */
     }
-    Enemy_UpdateChaseGoal(t, 0);
+    Enemy_UpdateChaseGoal(t, 0); /* work out the way to its target */
 }
 
 /* Action 1, step 21, walking to its mark (a spot its script names): runs its current piece (gZombieWalkToMarkPieces).
+   You see a scripted zombie walk to a set place.
 
    Runs every frame it is in action 1 (Zombie_Move), step 21.
    Name: worked out from what it does.
@@ -680,8 +711,9 @@ void Zombie_WalkToMark(Thing *t) {
     gZombieWalkToMarkPieces[t->act[2]](t);
 }
 
-/* Action 1, step 22, acting at its mark. While it does this nothing can hit it and walls do not stop it (moveFlags
-   MOVE_NO_WALLS and MOVE_NO_HITS). It runs its current piece (gZombieActAtMarkPieces).
+/* Action 1, step 22, at its mark: it turns to the heading its script's mark gives and stays there for the mark's
+   wait, playing motion 5, then gets up and goes on (Zombie_ActAtMarkDone). While it does this nothing can hit it and
+   walls do not stop it (moveFlags 5). It runs its current piece (gZombieActAtMarkPieces).
 
    Runs every frame it is in action 1 (Zombie_Move), step 22.
    Pieces (gZombieActAtMarkPieces): 0 Zombie_ActAtMarkStart, 1 Zombie_ActAtMarkTurn, 2 Zombie_ActAtMarkNext, 3
@@ -695,8 +727,9 @@ void Zombie_ActAtMark(Thing *t) {
     gZombieActAtMarkPieces[t->act[2]](t);
 }
 
-/* Step 22, piece 0: reads this script stage's mark (gZombieMarks) for the heading to turn to and how long to wait
-   there, then starts motion 5 and goes on to piece 1. With no stage (unkD58 below 0) it picks its next move instead.
+/* Step 22, piece 0: reads this script stage's mark (gZombieMarks; unkD58 is the stage number) for the heading to turn
+   to and how long to wait there (in frames, 30 a second), then starts motion 5 and goes on to piece 1. With no
+   stage (unkD58 below 0) it picks its next move instead.
 
    Runs every frame it is in action 1 (Zombie_Move), step 22 (Zombie_ActAtMark), piece 0.
    Name: worked out from what it does.
@@ -713,13 +746,14 @@ void Zombie_ActAtMarkStart(Thing *t) {
         return;
     }
     r = gZombieMarks[slot];
-    *(s16 *)t->unk10 = r[t->params[3]].heading;
+    *(s16 *)t->unk10 = r[t->params[3]].heading; /* kept in its word at 0x10 for the turn piece */
     t->timer1 = r[t->params[3]].wait;
     Zombie_SetMotionBlend(t, 5, 0);
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
-/* Action 1, step 28, lying on the floor after a grab: runs its current piece (gZombieLieAfterGrabPieces).
+/* Action 1, step 28, on the floor after a grab: runs its current piece (gZombieLieAfterGrabPieces). You see it lie
+   where it fell after letting go of you, then get up.
 
    Runs every frame it is in action 1 (Zombie_Move), step 28.
    Name: worked out from what it does.
@@ -729,8 +763,11 @@ void Zombie_LieAfterGrab(Thing *t) {
     gZombieLieAfterGrabPieces[t->act[2]](t);
 }
 
-/* Step 28, piece 1: the same wait as Zombie_PauseLoop, on the floor. After timer1 frames it picks its next move; once
-   timer0 has run out it may attack sooner, at the end of a loop of its motion, if it can chase its target.
+/* Step 28, piece 1: the same wait as Zombie_PauseLoop, on the floor. After timer1 (4 to 8 seconds, from
+   Zombie_SetWait) it picks its next move. timer0 (3 seconds) is a hold: once it is over, at the end of each loop of
+   its motion it checks whether it may go for its target, and if so grabs or attacks at once when the target is
+   close, without waiting out timer1.
+   Runs every frame it is in action 1 (Zombie_Move), step 28 (Zombie_LieAfterGrab), piece 1.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -750,10 +787,11 @@ void Zombie_LieAfterGrabWait(Thing *t) {
     }
 }
 
-/* Action 1, step 29 (going to the route point beside its target), piece 1: the zombie steps toward the point (goalPos)
-   and turns to its stored heading (turnStep). When it faces it, it starts motion 0x57 and goes on to piece 2.
-
-   It gives up and picks its next move when it has no target or its target's status bit 0x20000000 is off.
+/* Action 1, step 29 (going to the route point beside its target), piece 1: the zombie steps up to 10 units a frame
+   toward the point (goalPos) and turns, at most 0x400 (1/64 of a turn) a frame, to its stored heading (turnStep).
+   When it faces it, it starts motion 0x57 and goes on to piece 2. It gives up and picks its next move when it has
+   no target or its target's status bit 0x20000000 is off (that bit marks a character that has left the room, so the
+   zombie follows it to the door).
 
    Runs every frame it is in action 1 (Zombie_Move), step 29 (Zombie_GoToTargetNode), piece 1.
    Name: worked out from what it does.
@@ -778,7 +816,8 @@ void Zombie_GoToTargetNodeTurn(Thing *t) {
     }
 }
 
-/* Action 1, step 36, lying still for a while: runs its current piece (gZombieLieForAWhilePieces).
+/* Action 1, step 36, lying still for a while (2 seconds, set by Zombie_SetWait): runs its current piece
+   (gZombieLieForAWhilePieces).
 
    Runs every frame it is in action 1 (Zombie_Move), step 36.
    Name: worked out from what it does.
@@ -788,7 +827,8 @@ void Zombie_LieForAWhile(Thing *t) {
     gZombieLieForAWhilePieces[t->act[2]](t);
 }
 
-/* Action 2, step 4, a lunge at its target: runs its current piece (gZombieLungePieces).
+/* Action 2, step 4, a lunge at its target: runs its current piece (gZombieLungePieces). You see it throw itself at
+   you.
 
    Runs every frame it is in action 2 (Zombie_RunGrab), step 4.
    Name: worked out from what it does.
@@ -798,9 +838,10 @@ void Zombie_Lunge(Thing *t) {
     gZombieLungePieces[t->act[2]](t);
 }
 
-/* Action 2, step 7: the zombie hops to its enemy set's place before it attacks (kind 6 zombies start here). Walls do
-   not stop it, nothing hits it, its motion moves it by its own distance (moveFlags 13) and its animation does not move
-   it on its own. It runs its current piece (gZombieHopToSetPlacePieces).
+/* Action 2, step 7: the zombie hops to its enemy set's place before it attacks (kind 6 zombies start here); you see
+   it jump across to its spot. Walls do not stop it, nothing hits it, its motion moves it by its own distance
+   (moveFlags 13 = 1 + 4 + 8) and its animation does not move it on its own. It runs its current piece
+   (gZombieHopToSetPlacePieces).
 
    Runs every frame it is in action 2 (Zombie_RunGrab), step 7.
    Pieces (gZombieHopToSetPlacePieces): 0 Zombie_HopToSetPlaceStart, 1 Zombie_HopToSetPlaceLoop, 2 Zombie_HoldSetOffset.
@@ -813,7 +854,8 @@ void Zombie_HopToSetPlace(Thing *t) {
     gZombieHopToSetPlacePieces[t->act[2]](t);
 }
 
-/* Action 2, step 9, turning round to attack: runs its current piece (gZombieTurnAttackPieces).
+/* Action 2, step 9, turning round to attack: runs its current piece (gZombieTurnAttackPieces). You see it swing round
+   and strike at you.
 
    Runs every frame it is in action 2 (Zombie_RunGrab), step 9.
    Pieces (gZombieTurnAttackPieces): 0 Zombie_TurnAttackStart, 1 Zombie_TurnAttackTurn, 2 Zombie_TurnAttackStrike, 3
@@ -828,8 +870,9 @@ void Zombie_TurnAttack(Thing *t) {
 /* Step 9, piece 0: the zombie stores the heading to its target and turns to attack.
 
    When the target is well behind it (more than about 112 degrees to either side) it first plays its half-turn (motion
-   0x71, piece 1). Otherwise it goes straight to the attack motion 0x6D (piece 3). Either way it takes part in hits and
-   collision again (contactFlags bit 1 off) and clears enemyFlags 0x20 (turned on someone who hit it).
+   0x71, piece 1). Otherwise it goes straight to the attack motion 0x6D (piece 3). Either way its contact goes on
+   (the bit worth 1 of contactFlags is cleared), so its blow can touch you, and it clears enemyFlags 0x20 (turned on
+   someone who hit it).
 
    Runs every frame it is in action 2 (Zombie_RunGrab), step 9 (Zombie_TurnAttack), piece 0.
    Name: worked out from what it does.
@@ -849,12 +892,13 @@ void Zombie_TurnAttackStart(Thing *t) {
         t->act[2] += 3;
         Zombie_SetMotionBlend(t, 0x6D, 0);
     }
-    /* Take part in hits and collision again, and forget it was turning on whoever hit it. */
+    /* Contact on, and forget it was turning on whoever hit it. */
     t->contactFlags &= 0xFE;
     t->enemyFlags &= ~0x20;
 }
 
-/* Action 2, step 12, turning round to swipe: runs its current piece (gZombieTurnSwipePieces).
+/* Action 2, step 12, turning round to swipe: runs its current piece (gZombieTurnSwipePieces). You see it swing round
+   and swipe at you.
 
    Runs every frame it is in action 2 (Zombie_RunGrab), step 12.
    Pieces (gZombieTurnSwipePieces): 0 Zombie_TurnSwipeStart, 1 Zombie_TurnSwipeTurn, 2 Zombie_TurnSwipeStrike, 3
@@ -887,13 +931,13 @@ void Zombie_TurnSwipeStart(Thing *t) {
         t->act[2] += 3;
         Zombie_SetMotionBlend(t, 0x73, 0);
     }
-    /* Take part in hits and collision again, and forget it was turning on whoever hit it. */
+    /* Contact on, and forget it was turning on whoever hit it. */
     t->contactFlags &= 0xFE;
     t->enemyFlags &= ~0x20;
 }
 
 /* Action 4, down: runs its current step (gZombieDownSteps: lying, the ways of getting up, shrinking away, fading out
-   and coming back).
+   and coming back). You see it on the floor, then rising, or fading away.
 
    Runs every frame it is in action 4.
    Steps: the 13 in gZombieDownSteps (substeps_f1.c, numbered there).
@@ -904,9 +948,11 @@ void Zombie_Downed(Thing *t) {
     gZombieDownSteps[t->act[1]](t);
 }
 
-/* Action 4, step 10: a dead zombie that will come back (its set's respawn byte is 1) fades out of play to reappear
-   elsewhere. Players and partners do not aim at it, nothing hits it, and bit 0x08 of its set's dead byte is cleared.
-   It runs its current piece (gZombieRelocatePieces: lie, wait, fade, move to a room point, lie again, hide).
+/* Action 4, step 10: a dead zombie that will come back (its set says respawn 1) fades out of play to reappear
+   elsewhere. Players and partners do not aim at it, nothing hits it (moveFlags 4) and it carries enemy flag 8 (not
+   known yet). Bit 8 of its set's dead byte is cleared, so a hit on it later tints its model again
+   (Zombie_ReactToHit sets that bit after the tint). It runs its current piece (gZombieRelocatePieces: lie, wait, fade,
+   move to a room point, lie again, hide). You see the body fade away.
 
    Runs every frame it is in action 4 (Zombie_Downed), step 10.
    Pieces (gZombieRelocatePieces): 0 Zombie_RelocateStart, 1 Zombie_FadeWait, 2 Zombie_FadeOut, 3
@@ -924,8 +970,9 @@ void Zombie_Relocate(Thing *t) {
     gZombieRelocatePieces[t->act[2]](t);
 }
 
-/* Step 10, pieces 0 and 4: the zombie forgets every target and lies in motion 0x32 for 20 frames. When act[3] is set
-   it blends into the motion; otherwise it cuts straight to it.
+/* Step 10, pieces 0 and 4: the zombie forgets every target and lies in motion 0x32 for 20 frames (two thirds of a
+   second). When act[3] is set (it went down while getting up, Zombie_ReactToHit) it blends into the motion;
+   otherwise it cuts straight to it.
 
    Runs every frame it is in action 4 (Zombie_Downed), step 10 (Zombie_Relocate), pieces 0 and 4.
    Name: worked out from what it does.
@@ -942,7 +989,8 @@ void Zombie_RelocateStart(Thing *t) {
     }
 }
 
-/* Action 4, step 11: as step 10 (Zombie_Relocate), for a zombie lying in its other pose. Runs its current piece
+/* Action 4, step 11: as step 10 (Zombie_Relocate), for a zombie that fell the other way (its fall pose unkBA3 is 1;
+   it lies in motion 0x33 instead of 0x32), with the same flags. Runs its current piece
    (gZombieRelocateOtherPosePieces).
 
    Runs every frame it is in action 4 (Zombie_Downed), step 11.
@@ -961,7 +1009,8 @@ void Zombie_RelocateOtherPose(Thing *t) {
     gZombieRelocateOtherPosePieces[t->act[2]](t);
 }
 
-/* Step 11, pieces 0 and 4: as Zombie_RelocateStart, with the other lying motion 0x33.
+/* Step 11, pieces 0 and 4: as Zombie_RelocateStart, with the other lying motion 0x33 (it fell the other way), for 20
+   frames (two thirds of a second).
 
    Runs every frame it is in action 4 (Zombie_Downed), step 11 (Zombie_RelocateOtherPose), pieces 0 and 4.
    Name: worked out from what it does.
@@ -981,8 +1030,9 @@ void Zombie_RelocateStartOtherPose(Thing *t) {
 /* Action 5, step 29: a hidden zombie that walks into view later. While it waits nothing hits it and nobody aims at it.
 
    Pieces:
-     0  hidden, not drawn, until its enemy set is released; then it waits the set's startDelay seconds
-     1  when that wait is over it appears and starts walking (motion 0xA) for params[5] seconds
+     0  hidden, not drawn, until its enemy set is released; then it waits the set's startDelay seconds, and the other
+        players are told it is coming (Enemy_ClearAndSendEvent)
+     1  when that wait is over it appears and starts walking (motion 0xA) for as many seconds as its set's params[5]
      2  walks until that time is up, then picks its next move
 
    Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 29.
@@ -1023,8 +1073,8 @@ void Zombie_WaitThenSlowWalkIn(Thing *t) {
     }
 }
 
-/* Action 7 (doors), step 1, opening a door: its motion moves it by its own distance (MOVE_UNSCALED) and it runs its
-   current piece (gZombieOpenDoorPieces).
+/* Action 7 (doors), step 1, opening a door: its motion moves it by the motion's own distance (moveFlags 8), so it
+   lines up with the door, and it runs its current piece (gZombieOpenDoorPieces). You see it push the door open.
 
    Runs every frame it is in action 7 (Zombie_UseDoor), step 1.
    Pieces (gZombieOpenDoorPieces): 0 Zombie_OpenDoorStart, 1 Zombie_TurnToDoorFacing, 2 Zombie_ProbeZoneAhead, 3
@@ -1047,10 +1097,11 @@ void Zombie_OpenDoorStart(Thing *t) {
     t->act[2]++; /* on to the next piece */
     Zombie_SetMotionBlend(t, 4, 0);
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
-    t->unkC37 = 1;
+    t->unkC37 = 1; /* marks it as walking, so a walk started next picks up mid-stride */
 }
 
-/* Action 7, step 3, clearing the doorway: runs its current piece (gZombieClearDoorwayPieces).
+/* Action 7, step 3, clearing the doorway: once through a door it steps on out of the door frame; runs its current
+   piece (gZombieClearDoorwayPieces).
 
    Runs every frame it is in action 7 (Zombie_UseDoor), step 3.
    Name: worked out from what it does.
@@ -1061,8 +1112,8 @@ void Zombie_ClearDoorway(Thing *t) {
 }
 
 /* Action 7, step 4, coming in by a door. While it comes in walls do not stop it, it stays on its floor, nothing hits
-   it, its motion moves it by its own distance (moveFlags 0xF), and nobody aims at it. It runs its current piece
-   (gZombieComeInDoorPieces).
+   it, its motion moves it by its own distance (moveFlags 0xF = 1 + 2 + 4 + 8), and nobody aims at it. It runs its
+   current piece (gZombieComeInDoorPieces). You see a zombie come through a door into your room.
 
    Runs every frame it is in action 7 (Zombie_UseDoor), step 4.
    Pieces (gZombieComeInDoorPieces): 0 Zombie_ComeInDoorStart, 1 Zombie_WaitThenFollowRoute, 2
@@ -1079,7 +1130,7 @@ void Zombie_ComeInDoor(Thing *t) {
 }
 
 /* Action 7, step 5, walking out by a door: the same protection as Zombie_ComeInDoor, then its current piece
-   (gZombieWalkOutOfDoorPieces).
+   (gZombieWalkOutOfDoorPieces). You see it walk out of the doorway into the room.
 
    Runs every frame it is in action 7 (Zombie_UseDoor), step 5.
    Name: worked out from what it does.
@@ -1092,8 +1143,9 @@ void Zombie_WalkOutOfDoor(Thing *t) {
     gZombieWalkOutOfDoorPieces[t->act[2]](t);
 }
 
-/* Action 7, step 6, coming in by a door linked to another room: the same protection as Zombie_ComeInDoor, then its
-   current piece (gZombieComeInLinkedDoorPieces).
+/* Action 7, step 6, coming in by a door linked to another room: the same as Zombie_ComeInDoor, except that its first
+   piece (Zombie_ComeInLinkedDoorStart) finds the door through the room's link to the next room; the later pieces are
+   the same. It runs its current piece (gZombieComeInLinkedDoorPieces).
 
    Runs every frame it is in action 7 (Zombie_UseDoor), step 6.
    Pieces (gZombieComeInLinkedDoorPieces): 0 Zombie_ComeInLinkedDoorStart, 1 Zombie_WaitThenFollowRoute, 2
@@ -1109,7 +1161,8 @@ void Zombie_ComeInLinkedDoor(Thing *t) {
     gZombieComeInLinkedDoorPieces[t->act[2]](t);
 }
 
-/* Action 10, coming back into the room: runs its current step (gZombieReenterSteps).
+/* Action 10, coming back into the room: runs its current step (gZombieReenterSteps). You see a zombie that left come
+   back in.
 
    Runs every frame it is in action 10.
    Steps (gZombieReenterSteps): 0 Zombie_ReturnToRoomStart, 1 Zombie_WaitInitialIncline, 2 Zombie_AppearSequence, 3
@@ -1122,13 +1175,12 @@ void Zombie_ReenterRoom(Thing *t) {
 }
 
 /* Picks what a kind 10 zombie does next, when its last move ends (gZombieChoosersAfterMove, row 10).
-
-   It probes 120 game units ahead at 110 game units up. If something solid is there it goes to step 18 (approach the
-   obstacle). Otherwise it tosses a coin:
-   - a zombie placed whatever the room's owner (always) idles at step 0 or step 32 (walking its route to the next
-     door);
-   - any other either idles (step 0) or walks its route (step 1; step 2 or 3 on a slope). Then it sets its wait and its
-     event code 0.
+   It looks 120 game units ahead, at 110 game units up, for a door (Coll_DoorLockAhead, which answers the door's lock
+   state). A door in lock state 1 sends it to step 18 (approach the obstacle). Otherwise it tosses a coin:
+   - a zombie whose set places it in every scenario (always) idles (step 0) or walks its route to the next door
+     (step 32);
+   - any other idles (step 0) or walks its route (step 1; step 2 or 3 on a slope).
+   Then it sets the step's wait and tells the other players (event code 0).
 
    Held in row 10 of gZombieChoosersAfterMove, which Enemy_SaveOldActionAndEnd runs.
    Name: worked out from what it does.
@@ -1140,7 +1192,7 @@ void Zombie_ChooseStartStep(Thing *t) {
     f32 probe[4];
     s8 incline;
 
-    /* Probe 120 game units ahead, 110 up: something solid there sends it to approach it (step 18). */
+    /* Look 120 game units ahead, 110 up: a door in lock state 1 there sends it to approach it (step 18). */
     probe[1] = 110.0f;
     probe[0] = 0.0f;
     probe[2] = 120.0f;
@@ -1179,7 +1231,7 @@ void Zombie_ChooseStartStep(Thing *t) {
 
    Kind 6 zombies take step 5 and kind 9 step 7. The others go by how hard the hit was (hitStrength):
    - 0, light: a flinch (Zombie_PickFlinchMotion). A zombie standing or walking (motion 5, 8, 0x66 or 0x67) also gets
-     act[3] bit 0x10 four times in five.
+     act[3] bit 0x10, 79 times in 100.
    - 1: step 1.
    - 2, hard: a stagger (Zombie_PickStagger), posture 1 or 2 by the stagger picked.
 

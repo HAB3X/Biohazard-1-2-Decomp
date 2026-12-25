@@ -4,9 +4,16 @@
    line, the menu, the soft keyboard (the keyboard drawn on screen, for typing with the controller), the pointer and the
    dialog box. Each part is an object: a _Create function makes it and gives it an _Update step (run each frame: it
    follows the part's state, shown, pressed or hidden) and a _Draw step. The objects are kept in layers drawn in order
-   (2 the bars and status line, 3 the menu, 4 the keyboard, 8 the pointer); the Bs...Trans functions draw one layer.
-   Start at DlgVScroll_Create; the draw steps of the scroll bars, status line and dialog box, and the box's _Update, are
-   in windows_and_scroll_bars.c.
+   (2 the bars and status line, 3 the menu, 4 the keyboard, 6 the dialog box, 8 the pointer); the Bs...Trans functions
+   draw one layer. Start at DlgVScroll_Create; the draw steps of the scroll bars, status line and dialog box, and the
+   box's _Update, are in windows_and_scroll_bars.c. Page_CreateFrame (frame.c) runs every _Create when the browser
+   builds its window.
+
+   Places and sizes are in screen pixels (the screen is 640 by 448). Each _Create also clears four fields of the
+   object the game never uses (unk4C, unk50, unkE, unk10: only ever cleared).
+
+   Each part's state, set by the browser and followed by its _Update: hidden, shown, pressed (a scroll bar's arrow),
+   or closing (the object's state becomes 99, BOBJ_STATE_FREE, and its draw step frees it).
 
    BsDialogTrans and BsCursorTrans are from Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/browser_dialogs.c.
 
@@ -26,7 +33,9 @@
 u32 strlen(const char *);
 s32 SoftKeyboard_move(u8 *, s32, s32);
 
-/* Draws layer 2's objects: the scroll bars and the status line.
+/* Draws layer 2's objects: the scroll bars and the status line. Runs once a frame while a lobby web page is up:
+   MoveAndTransSet (queueing_the_passes.c) puts it on the frame's draw list, and the leave step (BsQuit01_Push1) does
+   too.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -34,7 +43,8 @@ void BsHScrlBarTrans(void) {
     PageObj_DrawLayer(BLAYER_BARS);
 }
 
-/* Makes the bar at the page's right edge (mode 1): 16 by 380, below the top margin.
+/* Makes the scroll bar at the page's right edge (mode 1): 16 by 380 pixels, 624 pixels across less the right margin,
+   below the top margin. It starts shown.
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -68,7 +78,9 @@ void DlgVScroll_Create(s32 mode) {
     }
 }
 
-/* The right bar's step: its look follows the state dlgVScrollState; 3 and 4, a press, go back to 2 on the fourth frame.
+/* The right scroll bar's step, each frame: its look follows the bar's state (dlgVScrollState). 1 hidden; 2 shown;
+   3 the up arrow pressed and 4 the down arrow pressed, each shown pressed for 4 frames and then back to shown;
+   5 closing (the object's state 99: its draw frees it).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -100,7 +112,10 @@ void DlgVScroll_Update(BrowserObj *obj) {
     }
 }
 
-/* Draws layer 2's objects, as BsHScrlBarTrans does.
+/* Draws layer 2's objects, as BsHScrlBarTrans does. The names of the three (BsHScrlBarTrans, this, BsTitleBarTrans)
+   speak of one bar each, but each draws the whole bars layer, and all three are queued every frame, so the layer is
+   drawn three times. Runs once a frame while a lobby web page is up: MoveAndTransSet (queueing_the_passes.c) puts it on
+   the frame's draw list, and the leave step (BsQuit01_Push1) does too.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -108,7 +123,8 @@ void BsVScrlBarTrans(void) {
     PageObj_DrawLayer(BLAYER_BARS);
 }
 
-/* Makes the bar at the page's bottom edge (mode 1): 584 by 16.
+/* Makes the scroll bar at the page's bottom edge (mode 1): 584 by 16 pixels, from the left margin, 412 pixels down
+   less the bottom margin. It starts shown.
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -142,7 +158,9 @@ void DlgHScroll_Create(s32 mode) {
     }
 }
 
-/* The bottom bar's step, as DlgVScroll_Update with dlgHScrollState.
+/* The bottom scroll bar's step, each frame: its look follows the bar's state (dlgHScrollState). 1 hidden; 2 shown;
+   3 the left arrow pressed and 4 the right arrow pressed, each shown pressed for 4 frames and then back to shown;
+   5 closing (the object's state 99: its draw frees it).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -174,7 +192,9 @@ void DlgHScroll_Update(BrowserObj *obj) {
     }
 }
 
-/* Draws layer 2's objects, as BsHScrlBarTrans does.
+/* Draws layer 2's objects, as BsHScrlBarTrans does. The name says title bar, but it draws the whole bars layer (see
+   BsVScrlBarTrans). Runs once a frame while a lobby web page is up: MoveAndTransSet (queueing_the_passes.c) puts it on
+   the frame's draw list, and the leave step (BsQuit01_Push1) does too.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -182,7 +202,9 @@ void BsTitleBarTrans(void) {
     PageObj_DrawLayer(BLAYER_BARS);
 }
 
-/* Makes the line under the bottom bar (mode 1), as wide as the screen less its margins.
+/* Makes the status line under the bottom bar (mode 1): the strip that shows the page's title, its address, or the
+   text of what the pointer is on. 20 pixels tall, as wide as the screen less its margins, 428 pixels down less the
+   bottom margin. It starts showing the title.
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -215,7 +237,9 @@ void DlgStatus_Create(s32 mode) {
     }
 }
 
-/* The line's step: its look follows the state dlgStatusState.
+/* The status line's step, each frame: its look follows the line's state (dlgStatusState). 1 the page's title, 2 a
+   label and the page's address, 3 the text of what the pointer is on (the object shows each as state 1 to 3);
+   4 hidden; 5 closing (the object's state 99: its draw frees it).
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -239,7 +263,8 @@ void DlgStatus_Update(BrowserObj *obj) {
     }
 }
 
-/* Draws layer 3's objects: the menu.
+/* Draws layer 3's objects: the page's menu. Runs once a frame while a lobby web page is up: MoveAndTransSet
+   (queueing_the_passes.c) puts it on the frame's draw list, and the leave step (BsQuit01_Push1) does too.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -247,7 +272,7 @@ void BsToolMenuTrans(void) {
     PageObj_DrawLayer(BLAYER_MENU);
 }
 
-/* Makes the menu (mode 1): 200 by 150 at 200, 150.
+/* Makes the page's menu (mode 1): 200 by 150 pixels, its top left corner at 200, 150. It starts hidden.
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -280,7 +305,8 @@ void DlgMenu_Create(s32 mode) {
     }
 }
 
-/* The menu's step: its look follows the state dlgMenuState.
+/* The menu's step, each frame: its look follows the menu's state (dlgMenuState). 0 hidden; 1 shown; 2 closing (the
+   object's state 99: its draw frees it).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -298,8 +324,10 @@ void DlgMenu_Update(BrowserObj *obj) {
     }
 }
 
-/* Starts typing on msg with room for len characters (at most 255), and keeps a copy of it as the soft keyboard's text:
-   an empty one when msg is too long.
+/* Opens the soft keyboard on a box's text, with room for the given number of letters (at most 255), in the keyboard
+   layout the box asks for (its third value, named color here: 1 to 5, Page_Click picks it), and keeps a copy of the
+   text as the keyboard's text (an empty one when the text is longer than 255). Runs when the player clicks a text or
+   password box (Page_Click); the keyboard appears on screen.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -315,8 +343,10 @@ void Browser_OpenKeyboard(char *msg, s16 len, s32 color) {
     SoftKeyboard_set(0, color, len, msg);
 }
 
-/* A frame of the soft keyboard, for whatever form text is being typed: draws and steps it, and on its answer ends
-   it and returns the typed text (1 accepted; -1 cancelled: the first byte is then -1), else 0.
+/* A frame of the soft keyboard, for whatever form text is being typed: draws it (letters 22 by 22 pixels, the
+   keyboard at 64, 300) and moves it on. When the player accepts, it closes the keyboard and returns the typed text.
+   When the player cancels, it closes it and returns the text with its first letter set to -1 (no real letter has that
+   value), so the caller can tell. While typing goes on it returns nothing (0).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -341,7 +371,8 @@ char *Browser_RunKeyboard(void) {
     return 0;
 }
 
-/* Draws layer 4's objects: the soft keyboard.
+/* Draws layer 4's objects: the soft keyboard. Runs once a frame while a lobby web page is up: MoveAndTransSet
+   (queueing_the_passes.c) puts it on the frame's draw list, and the leave step (BsQuit01_Push1) does too.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -349,7 +380,8 @@ void BsSoftKbdTrans(void) {
     PageObj_DrawLayer(BLAYER_KEYBOARD);
 }
 
-/* Makes the soft keyboard's object (mode 1).
+/* Makes the soft keyboard's object (mode 1). It has no place or size of its own (0 by 0 at 0, 0: the keyboard code
+   places itself); the object starts shown and the keyboard's state starts at 2, waiting (BDLG_INPUT_IDLE).
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -382,7 +414,8 @@ void DlgInput_Create(s32 mode) {
     }
 }
 
-/* The soft keyboard's step: its look follows the state dlgInputState.
+/* The soft keyboard's step, each frame: its look follows the keyboard's state (dlgInputState). 1 open (shown);
+   2 waiting (hidden); 3 closing (the object's state 99: its draw frees it).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -400,7 +433,8 @@ void DlgInput_Update(BrowserObj *obj) {
     }
 }
 
-/* Draws layer 8's objects: the pointer.
+/* Draws layer 8's objects: the pointer. Runs once a frame while a lobby web page is up: MoveAndTransSet
+   (queueing_the_passes.c) puts it on the frame's draw list, and the leave step (BsQuit01_Push1) does too.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -410,7 +444,8 @@ void BsCursorTrans(void) {
     PageObj_DrawLayer(BLAYER_POINTER);
 }
 
-/* Makes the pointer (mode 1): 20 by 20 at 150, 100.
+/* Makes the pointer (mode 1): 20 by 20 pixels at 150, 100, shown. Its pulse step (glow) starts at 5; the draw sets it
+   to 15 (40 in File 2) on its first frame.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -444,7 +479,8 @@ void DlgPointer_Create(s32 mode) {
     }
 }
 
-/* The pointer's step: its look follows the state dlgPointerState.
+/* The pointer's step, each frame: its look follows the pointer's state (dlgPointerState). 1 shown; 2 hidden (a
+   dialog has the pad); 3 closing (the object's state 99: its draw frees it).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -462,22 +498,19 @@ void DlgPointer_Update(BrowserObj *obj) {
     }
 }
 
-/* Draws layer 6's objects: the dialog box.
-   Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+/* page object number i (NetBrowserWork.pageObj holds them as words) */
 #define PAGE_OBJ(i) ((BrowserObj *)gBrowserWork->pageObj[i])
-/* object i again, through the address of its slot taken as a number (see DlgPointer_Draw's match: note) */
+/* object i again, through the address of its slot taken as a number (see DlgPointer_Draw's Code note) */
 #define PAGE_OBJ_BY_SLOT(i) (*(BrowserObj **)((u32)&gBrowserWork->pageObj[i]))
 #define POINTER_GLOW_STEP BY_GAME(15, 40)   /* how fast the frame's glow pulses (File 2's is faster) */
 /* Draws the pointer, or the focus (the frame round the link or box the player will pick). Nothing on a plain page, nor
    while the browser's first page is asked for, read or fading in. When the page has no free pointer, the focused link's
-   frame pulses. With one, the pointer is tested against the page's links and form boxes: the one under it is framed
-   (with the other halves of a link split over two lines) and becomes the focus, and the pointer is drawn active.
-
-   match: between the x test and the width test the object is read again through the address of its slot, taken as a
-   number, into `target`, and the width test spells that read out once more (the compiler joins the two); the height is
-   read through `target`, x and y through the plain list. The original works this one address out apart from the list's
-   other reads (lui/ori, then a load at offset 0), as it does in Page_Click and Page_PointAt, which have the same form.
+   frame pulses; with nothing in focus the pointer is parked at the bottom left (twice the left margin across, 414
+   pixels down). With a free pointer, the pointer is tested against the page's links and form boxes: the one under it
+   is framed (with the other halves of a link split over two lines) and becomes the focus, and the pointer is drawn
+   active. Runs every frame while the page is up (BsCursorTrans draws the pointer's layer).
+   Code note: the object under test is read a second way (PAGE_OBJ_BY_SLOT) for the width and height tests; the
+   original reads it so, and so do Page_Click and Page_PointAt.
    Name: worked out from what it does.
 
    How the games differ: the glow's step is 40 in File 2.
@@ -675,7 +708,9 @@ done:
     }
 }
 
-/* Draws the dialog box's layer of page objects.
+/* Draws layer 6's objects: the dialog box. MoveAndTransSet (queueing_the_passes.c) queues it every frame, and alone
+   while the browser starts or the first page loads; the leave step (BsQuit01_Push1) and File 2's dialog set-up
+   (Browser_SetupDialog) queue it too.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -685,7 +720,8 @@ void BsDialogTrans(void) {
     PageObj_DrawLayer(BLAYER_BOX);
 }
 
-/* Makes the dialog box (mode 1): 213 by 128 at 213, 128.
+/* Makes the dialog box (mode 1): 213 by 128 pixels, its top left corner at 213, 128. It starts with no box to show
+   (box kind 1, BDLG_KIND_NONE).
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -723,7 +759,9 @@ void DlgBox_Create(s32 mode) {
 
 /* Draws the soft keyboard's text box and, when the keyboard closes, takes what was typed: into the page's text or
    password box, or, for a sign-up field, into the record being edited (gPersonalDataEdit). With nothing being edited
-   the text is an address to go to.
+   the text is an address to go to. Box 08 goes into box 00's field (the record keeps one field for both); box 03
+   always takes 8 letters. At the end the page is marked as loading its images again (PAGE_LOAD_IMAGES), so the
+   browser checks its pictures once more before the page counts as done. Runs every frame while the keyboard is up.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

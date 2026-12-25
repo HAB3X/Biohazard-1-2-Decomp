@@ -12,11 +12,13 @@ extern GsInfo2EB8 *sceGsGetGParam(void);
 
 /* Writes a prepared set of display settings to the graphics chip, so the TV shows that picture. The game does this at
    every screen swap. In: `db`, the settings.
+   Name: Sony's, from Syphon Filter's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_102EB8.c sceGsPutDispEnv
 void sceGsPutDispEnv(unsigned long *db)  {
-    /* On version 1 of the graphics chip the settings go to the first display circuit; on later versions, to the second. */
+    /* The library's record (sceGsGetGParam) holds the chip's version, read at start-up by sceGsResetGraph. On version
+       1 the settings go to the chip's first picture reader (display circuit); on later versions, to the second. */
     if (sceGsGetGParam()->x6 == 1) {
         *(volatile unsigned long *)0x12000000 = db[0];
         *(volatile unsigned long *)0x12000070 = db[2];
@@ -38,9 +40,11 @@ extern unsigned long long *sceGsGetGParam(void);
 #endif /* merge_units */
 #define sceGsGetGParam() ((unsigned long long *)sceGsGetGParam()) /* merge_units */
 
-/* Works out where the depth buffer can start in the graphics chip's memory: just after the screen pictures. In:
-   `mode`, the colour format; `width`, `height`, the picture's size. Out: the start, in the chip's 8 KB pages
-   (2,048 words each).
+/* Works out where the depth buffer can start in the graphics chip's memory: just after the screen pictures. The depth
+   buffer is the record of how far away each dot is, so nearer shapes hide farther ones. The screen set-up asks it once
+   at start-up (sceGsSetDefDBuff, sceGsSetDefDrawEnv). In: `mode`, the colour format; `width`, `height`, the picture's
+   size. Out: the start, in the chip's 8 KB pages (2,048 four-byte values each).
+   Name: Sony's, from Syphon Filter's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_102EB8.c sceGszbufaddr
@@ -52,7 +56,8 @@ int sceGszbufaddr(short mode, short width, short height)  {
     short count;
     if(mode&2)y=(height+63)/64;
     else y=(height+31)/32;
-    /* An interlaced field-mode screen keeps one picture; any other keeps two. */
+    /* An interlaced field-mode screen (the TV shows half the lines on each pass, each a new half-picture) keeps one
+       picture; any other keeps two. */
     if((*p&0x0000FFFF0000FFFFULL)==1) count=x*y;
     else count=x*y*2;
     return count;

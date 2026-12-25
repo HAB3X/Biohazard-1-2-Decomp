@@ -53,8 +53,9 @@ extern ItemValue gItemTypeProps[];
 extern u8 D_491146[];
 
 /* Draws one item model that RoomItems_DrawAll queued by camera distance, lit by the two lights nearest it. A carried
-   item (flag 0x20000) uses the normal scene light plus those two; an item with flag 0x1000 is lit by a white copy of
-   the first scene light pointed along its D_006D5C00 direction.
+   item (flag 0x20000, "in a hand") uses the normal scene light plus those two; an item lit by its glint (flag 0x1000)
+   is lit by a white copy of the first scene light pointed along one of the directions in the table D_006D5C00,
+   picked by the item's own number at byte 0xE.
    Runs once a frame for each such item, when the queue is drawn.
    Name: worked out from what it does.
 
@@ -92,9 +93,12 @@ void RoomItem_DrawLit(RenderQueueEntry *q) {
 }
 
 /* Starts an item object for model id that appears only after a wait (activate_delayed_item_at_zero counts it down).
-   In: frame, the wait in sixtieths of a second (halved into frames at the game's 30 a second); x, passed on to
-   func_005B1910.
-   Out: the object, NULL when none is free.
+   When it runs: when a room script puts an item back with a wait (ItemPlace_PutBack); the player sees the item
+   appear when the wait is over.
+   In: frame, the wait in sixtieths of a second (halved into frames in normal play, 30 a second); x, passed on to
+   func_005B1910 (not turned into C yet: File 2's starter for the effect some items carry where they lie, as File 1's
+   Item_SpawnPickUpEffect).
+   Out: the object, or nothing (NULL) when none is free.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -131,9 +135,11 @@ ItemObj *Item_StartDelayedUpdate(s32 id, s32 frame, void *x) {
 }
 
 /* Starts the object of an item lying in the room for model id, hidden until its wait ends (ItemActor_WaitToShow).
-   In: frame, the wait in sixtieths of a second (halved into frames at the game's 30 a second); x, passed on to
-   func_005B1910.
-   Out: the object, NULL when none is free.
+   When it runs: when a character puts a placed item down (Item_PutDownPlaced); the player sees it appear on the
+   floor once the wait ends.
+   In: frame, the wait in sixtieths of a second (halved into frames in normal play, 30 a second); x, passed on to
+   func_005B1910 (File 2's starter for the effect some items carry where they lie; see Item_StartDelayedUpdate).
+   Out: the object, or nothing (NULL) when none is free.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -169,10 +175,13 @@ ItemObj *ItemActor_Create(s32 id, s32 frame, void *x) {
     return o;
 }
 
-/* Changes the model an item object shows to model id: its update (by the item row's kind, D_006D5C30) and its model's
-   parts (RoomModel_LoadBlockSet). With no such model the object is marked as having none.
+/* Changes the model an item object shows to model id: the function that moves it each frame (picked by the item row's
+   kind from the table D_006D5C30) and its model's parts (RoomModel_LoadBlockSet). With no such model the object is
+   marked as having none.
+   When it runs: when an item turns into another item (ItemSlot_SetItem), so its model changes with it.
 
-   How the games differ: File 1 finds the model in the room's model list and copies its bones instead.
+   How the games differ: File 1 finds the model in the room's model list and copies the places of its movable parts
+   instead.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -189,9 +198,10 @@ void rebind_room_item_to_id(ItemObj *o, u16 id) {
     }
 }
 
-/* Empties every item table as a scenario starts (Item_ReloadRoom): the 256 item slots (0x3C00 bytes, 60 each), the
-   combinations, the item rows, the item-by-id index (0xFF: none), the 129 item screen display rows (model size 50 and
-   no turns), and the four counted-use words; no item is counted (0xFFFF).
+/* Empties every item table as a scenario starts (Item_ReloadRoom): the 256 item slots, the combinations, the item
+   rows, the table that turns an item number into its kind (0xFF: none), the 129 item screen display rows (model size
+   50, half size, and no turns), the 32 bytes of picked-up marks (D_491146), and the scenario's "counted item": each
+   player's tally goes to 0 and no item is counted (item number 0xFFFF).
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -220,7 +230,8 @@ void RoomItems_ClearAll(void) {
     gWorldState.countedItem = 0xFFFF;
 }
 
-/* An empty function: does nothing.
+/* An empty function: does nothing. A File 2 script routine (func_00674190) calls it; the original program has it, so
+   it stays to rebuild the original exactly.
 
    Games: File 2 only.
    Versions: Japanese. */

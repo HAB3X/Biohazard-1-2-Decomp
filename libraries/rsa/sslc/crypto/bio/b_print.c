@@ -2,7 +2,20 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bio > b_print.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (b_print.c).
    BIO_printf: formats into a static 1024 byte buffer and writes it to a BIO.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - data channel (BIO): the library's way of reading and writing: a file, a memory area or a network connection all
+     look the same through it. Channels can be chained, each passing data on to the next.
+   - holding area (buffer): memory that gathers data before it is passed on; a holding channel is a channel that keeps
+     one.
+   - list (stack): a growing list of entries.
+   - @bug: a mistake in the original code, kept because the game has it.
+   - match: note, Code: note: notes for programmers on why a line is spelled as it is: only that spelling rebuilds the
+     game's exact code.
+   - RSA, DSA: the two kinds of key pair the library signs and scrambles with.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Stolen from tjh's ssl/ssl_trc.c stuff. */
 
@@ -64,7 +77,8 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* The code keeps the address names (func_...) of the decomp it came from; each line below turns one into the
+   library's own name. */
 #define R_DIAG_count D_00715370
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -74,12 +88,19 @@ extern int R_DIAG_count;
 
 extern char D_0071B3A8[];
 
-/* match: the original's __FILE__ string stays in the game's data. */
+/* match: the lock call passes the source file's name (__FILE__), for error notes; the game's own copy of that text
+   is used, so the bytes match. */
 #undef __FILE__
 #define __FILE__ D_0071B3A8
 
-/* Writes formatted text to a data channel, as printf does to the screen. Out: the number of bytes written.
-   @bug: vsprintf writes into the 1024 byte buffer without a limit. SSLeay does the same.
+/* Writes text to a data channel, filling in values the way C's printf does (a pattern such as "%d items" with the
+   numbers to put in). The text is first built in a shared holding area of 1024 bytes. Out: the number of bytes
+   written.
+   @bug: the text is built with no check against the area's size, so text longer than 1024 bytes would spill over
+   the memory after it. SSLeay does the same.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/b_print.c BIO_printf
@@ -87,10 +108,10 @@ int BIO_printf(BIO *bio, ...) {
     VAR_BDEFN(args, BIO *, bio);
     char *format;
     int ret;
-    MS_STATIC char hugebuf[1024]; /* 10k in one chunk is the limit */
+    MS_STATIC char hugebuf[1024]; /* the holding area: 1024 bytes (SSLeay's note here said 10k, from a larger copy) */
     char diagbuf[16];
 
-    /* SSL-C: stack diagnostics hook */
+    /* SSL-C adds a check here of how deep the calls go (RSA's debug tools read it); it changes nothing else. */
     diagbuf[0] = '\0';
     R_DIAG_check_stack((unsigned int)diagbuf, __FILE__, 26, ++R_DIAG_count);
 

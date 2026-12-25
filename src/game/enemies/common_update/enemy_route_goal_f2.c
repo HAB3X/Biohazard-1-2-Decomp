@@ -17,10 +17,18 @@
 #include "crow_actions.h"
 u8 Nav_NeighbourToward(u8 *route, f32 *pos, s8 from, s32 a, s8 group, s16 ang);
 
-/* Moves the enemy along a route of the given group (any group when it is set to follow any): from the node at its feet
-   when restarting, else on to the next node once it is within 50 units of the one it walks to, and tells the other
-   players.
+/* Keeps an enemy walking along a route of the given group (any group when it is set to follow any). A route is a
+   chain of points (route points) laid out in the room for enemies to walk between.
+
+   With restart 0 it plans afresh from the route point at its feet; otherwise, once it is within 50 game units of the
+   point it walks to, it picks the next one. Each new point is sent to the other players (message 56), except for an
+   enemy a script moves.
+
+   Runs every frame an enemy walks a route (the alpha hunter, the giant spider, the leechman, the licker and others);
+   you see it walk from point to point.
    Name: worked out from what it does.
+
+   How the games differ: File 1's copy also sends the first point of a fresh plan for an enemy a script moves.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy_UpdateRouteGoal(Thing *t, s32 restart, s8 group) {

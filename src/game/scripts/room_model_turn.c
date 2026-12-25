@@ -1,6 +1,6 @@
 /* BOTH GAMES | game > scripts > room_model_turn.c */
-/* GAME.BIN: room script op 0x95, which turns one of the room's models when a room counter runs out or an event flag
-   arrives, in both script tables.
+/* GAME.BIN: room script instruction 0x95 (149), which lets the player swing one of the room's models (a door that
+   turns with the player) when a room countdown runs out or an event flag arrives, in both script tables.
    Games: Both games.
    Versions: Japanese. */
 #include "common.h"
@@ -12,14 +12,17 @@
 #include "job.h"
 #include "room_model_turn.h"
 
-/* Gives room counter index of the current room (File 1 has 24 a room, File 2 has 32).
+/* Gives countdown number index of the current room. Each room has 24 countdowns in File 1 and 32 in File 2; each
+   holds frames left, and the game counts it down while a switch is held (room_counters_f1.c).
+   Used by the two script instructions below. Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 static inline u16 *RoomCounter(s32 index) {
     return &VER(gRoomCounters, D_004776E0)[gOptions.room][index];
 }
 
-/* Whether event flag n is set.
+/* Whether event flag n is set (not 0: set). Used by the two script instructions below. Name: worked out from what it
+   does.
    Games: Both games.
    Versions: Japanese. */
 static inline s32 RoomEventSet(u32 n) {
@@ -28,11 +31,14 @@ static inline s32 RoomEventSet(u32 n) {
     return *w & (1 << (n & 0x1F));
 }
 
-/* Room script op 0x95: turns one of the room's models (the player's turn-model task) when room counter args[2] has
-   run out and flag args[4] is not set yet, or at once when the flag comes first (the counter is then cut to 0). It
-   also tells the player's interaction job in slot args[3] to finish, starts the turn of model args[0] (mode 6 when
-   args[1] is set) and sets the flag. Answers 0 (go on).
-   Name: worked out from what it does.
+/* Room script instruction 0x95 (149): the player swings one of the room's models round with them (a door): it
+   starts a task that ties the model to the player's turn. The script gives five numbers: the model (its place in the
+   room script's model list), the turn's mode, a countdown of this room, a job slot and an event flag.
+   It acts when the countdown has run out and the flag is not set yet, or at once when the flag comes first (the
+   countdown is then cut to 0). It then tells the player's interaction job in that slot to finish (and clears that
+   job's player flag when it has one), starts the model's turn (mode 6 when the mode number is not 0) and sets the
+   flag. In single play it uses our own player's jobs; online, player 0's. Answers 0 (go on).
+   Runs from the room's script; you see the model swing round with the player. Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 Scr_TriggerRoomModelTurn(u32 *args) {
@@ -80,11 +86,15 @@ s32 Scr_TriggerRoomModelTurn(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x95 in the per-player table (gScriptOpHandlersPerPlayer, single play): the same as
-   Scr_TriggerRoomModelTurn, but it only waits for the counter, and it closes the player's interaction job in slot
-   args[3] itself when that job is at step 6 (it shuts the item status, lets go of the claim and ends the job).
-   Answers 0 (go on).
-   Name: worked out from what it does (first given by a fan's label list).
+/* Room script instruction 0x95 (149) in the per-player table (gScriptOpHandlersPerPlayer, used in single play): the
+   same model swing as Scr_TriggerRoomModelTurn, with three differences. It acts only once the countdown has run out
+   while the flag is still not set (an early flag does not start it). It closes our player's interaction job in that
+   slot itself when that job has reached its step 6: it shuts the item status screen, gives the player reaction 0x1C,
+   clears the job's player flag, lets go of the job's claim (the mark that stops two players using one thing at once)
+   and ends the job. And it always uses our own player.
+   Answers 0 (go on). Runs from the room's script in single play; you see the model swing round with the player.
+   Name: worked out from what it does (first given by a fan's label list). The name does not fit: it starts no
+   callback.
    Games: Both games.
    Versions: Japanese. */
 s32 script_op_start_actor_callback(u32 *args) {

@@ -3,8 +3,8 @@
  *
  * From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
  * LICENSES/borrowed-mh1.txt): src/lobby/f/lb_cli.c.
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 #include "capcom/g_alias.h"
 #include "capcom/lbsys_g.h"
 #include "capcom/lobby_b.h"

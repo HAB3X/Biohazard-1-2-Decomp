@@ -12,6 +12,7 @@
 extern int __sce_eh_sema_id;
 
 /* Makes the two locks the C library needs at start-up: one for handing out memory, one for C++ error handling.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/initsys.c supplement_crt0

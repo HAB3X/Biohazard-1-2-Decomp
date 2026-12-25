@@ -24,11 +24,12 @@ extern Vec4f **D_006F4CF4[];
 
 
 /* The G mutant chooses its next action. First it is put back to normal: not worn down, its attack does not hurt
-   (contact mark 1 on), its normal shadow and hit shapes, normal collisions. Then: while it is set to follow a target
-   (targetHoldFrames is not 0) it follows (action 5); else it forgets the players and takes the next move of its pattern
+   (contact mark 1 on), its normal shadow and hit shapes, normal collisions. Then: while it still holds on to a target
+   (its hold time is not 0) it follows (action 5); else it forgets the players and takes the next move of its pattern
    (action 1).
 
    When the game runs it: when a move ends. In: t, the G mutant. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -44,22 +45,23 @@ void GMutant_ChooseNext(Thing *t) {
     t->prevQuat = t->quat;
     t->collMask = 0x20FFFF; /* what it bumps into (0x20FFFF), and what its attack hurts (nothing) */
     t->collMask2 = 0;
-    FIELD(t, u8, VER(0xD2B, 0xD43)) = 0; /* a byte at 0xD2B (not known yet) */
+    FIELD(t, u8, VER(0xD2B, 0xD43)) = 0; /* its "seen" mark (seenFlag in g_mutant_actions.h) is cleared */
     if (t->targetHoldFrames != 0) {
         GMutant_StartFollowPattern(t);
         return;
     }
     Enemy_ForgetTargets(t);
-    FIELD(t, u8, VER(0xD24, 0xD3C)) = 6; /* 6 (not known yet) into the byte at 0xD24 */
+    FIELD(t, u8, VER(0xD24, 0xD3C)) = 6; /* its pattern cursor (patCol) to 6, as at set-up */
     GMutant_StartNextPatternStep(t);
-    FIELD(t, s16, VER(0xD12, 0xD2A)) = 1; /* 1 into the number at 0xD12 (not known yet) */
+    FIELD(t, s16, VER(0xD12, 0xD2A)) = 1; /* its cue timer (cueTicks) to 1, as at set-up */
 }
 
 /* Keeps the G mutant's second animation layer on the same animation as the first. When the second has ended, it is
-   started on `motion` at the first layer's frame.
+   started on the animation it is given (motion) at the first layer's frame, so the two move together.
 
    When the game runs it: while it walks or chases along its route. In: t; motion. Out: 1 when the two agree (or were
    just brought together); 0 while the second layer is still playing its own animation to the end.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -78,6 +80,7 @@ s32 GMutant_SyncSecondTrack(Thing *t, s32 motion) {
    online, this machine runs the room it is in.
 
    When the game runs it: while it walks its route (GMutant_WalkAlongRoute). In: t, the G mutant. Out: 1 yes, 0 no.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

@@ -21,7 +21,7 @@ Built into GAME.BIN, SUBMAIN.BIN. A file whose name ends in `_f1` or `_f2` is fo
 
 | Function | What it does |
 |---|---|
-| `has_bit` | Returns not 0 when a word of door flags has a door's bit set |
+| `has_bit` | Answers not 0 when one of the room's door flag lists (w) has door number bit's mark on |
 | `Zone_OnDoorTouched` | Decides what happens when someone steps up to a door that has no other side (one that does not lead to another room) |
 | `Zone_StepDoor` | Decides what happens when someone steps up to a door between two rooms |
 
@@ -29,14 +29,14 @@ Built into GAME.BIN, SUBMAIN.BIN. A file whose name ends in `_f1` or `_f2` is fo
 
 | Function | What it does |
 |---|---|
-| `clear_record_log` | Empties the log of the play: every entry is cleared and put back among the free ones |
+| `clear_record_log` | Empties the log of the play (the list of what happened that the results screen shows): every entry is cleared and put back among the free ones, and the "thrown ... |
 | `Records_ClearForScenario` | Starts a scenario's record afresh, and counts the scenario's scoring events |
 
 ### [records.c](records.c)
 
 | Function | What it does |
 |---|---|
-| `TestBit` | The same test as BIT, through a pointer to the word |
+| `TestBit` | Answers not 0 when flag i is on in a list of on/off flags kept 32 to a word: the same test as BIT, done another way (it first finds the word that holds flag i) |
 | `test_event_condition` | Tells whether one condition of a scoring event holds now |
 | `alloc_record_node` | Takes a free log entry, cleared, and adds it at the end of the log |
 | `drop_low_level_records` | Makes room in a full log by throwing out its least important entries |

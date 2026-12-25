@@ -35,9 +35,11 @@ extern int topSema;
 
 extern ThreadRequestQueue topArg;
 
-/* Called from a signal handler to give the next job of one priority its turn. The handler cannot do it on the spot, so
-   it leaves a note for the helper job (see InitThread).
+/* Called from an interruption handler (code that runs the moment hardware breaks in) to give the next job of one
+   priority its turn. The handler cannot do it on the spot, so it leaves a note for the helper job (see InitThread).
    In: `priority`, 0 to 127. Out: `priority`, or -1 for a bad priority or when there is no helper job.
+   No code in either game calls it.
+   Name: Sony's, from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/thread.c iRotateThreadReadyQueue

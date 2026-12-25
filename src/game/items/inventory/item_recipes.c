@@ -21,10 +21,11 @@
    What the player sees: David combines two of these items (a knife or a pipe with another thing, for example), and they
    become one new weapon.
    When the game runs it: from Item_FindCombine, when David carries both items.
-   In: a and b, the two item slots; result, where the new item's number goes. Out: kind 0x11 (combination kind 17,
+   In: a and b, the two item slots; result, where the new item's number goes. Out: combination kind 17 (0x11,
    ItemCombine_UseVinylTape) when the pair is in his list, 0 when not (or he has no tape).
 
-   Pieces: find his tape; pick a's part of the list D_006D6540 (pairs of "other item, new item": the pesticide spray 1
+   Pieces: find his tape; pick a's part of David's recipe list (D_006D6540 in the program's data; pairs of "other
+   item, new item": the pesticide spray 1
    pair, the kitchen knife 2, the iron pipe 2, the long pole 1, the wooden stick 2, the concrete piece 1, the lighter 1,
    the battery 1); look for b there.
    Name: worked out from what it does (finds David's vinyl tape combinations); one name in both games.

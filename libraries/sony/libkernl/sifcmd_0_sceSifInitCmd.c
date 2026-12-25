@@ -51,6 +51,8 @@ void _change_addr(sceSifCmdChangeAddr *packet, sceSifCmdState *state);
 
 /* Starts the message link between the game's main processor and the second processor. Nothing on the disc, sound,
    controller or network side works before this. Runs once at start-up; later calls do nothing.
+   sceSifInitRpc calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c sceSifInitCmd
@@ -64,9 +66,9 @@ void sceSifInitCmd(void)  {
         return;
     }
     _cmd_init_check = 1;
-    /* matching construct: permutation search — field store order */
     /* Step 2. Fill in the link's record: where messages arrive, an empty table of functions for Sony's kinds, no table
-       yet for the game's kinds, and the shared status numbers. */
+       yet for the game's kinds, and the shared status numbers. (Code note: the parts are filled in the original's
+       order.) */
     _data_table.pktbuf = UNCACHED(_pckt_buffer);
     _data_table.unused = UNCACHED(_send_buffer);
     _data_table.sysCount = SIF_SYS_CMD_MAX;

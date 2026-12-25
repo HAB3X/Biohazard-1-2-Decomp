@@ -63,6 +63,7 @@ void bs_request_queue_free_node(BSNODE *head, BSNODE *node) {
         }
         memset(node->url, 0, 0x100);
         node->used = 0;
+        /* x108: the node's tag (its load number and marks, BrowserNode.tag at the same place), 2 bytes. */
         memset(&node->x108, 0, 2);
     }
 }
@@ -95,9 +96,11 @@ void BrowserReq_Page(char **url) {
 }
 
 /* Starts a queued page request: resolves its address against the current page, takes the page's cache node and, unless
-   the page is cached already, an HTTP request (a fetch from the server) to fill it. A bad address fails with result 2;
-   no free cache node with result 8. BrowserReq_UpdateAll runs it while an HTTP request is free. Name: worked out from
-   what it does (Monster Hunter 2's decomp calls it BrowserReq_StartPage).
+   the page is cached already, an HTTP request (a fetch from the server) to fill it. A bad address fails with result 2.
+   The cache always makes room (PageCache_Get frees the oldest page); it gives no node, and the request fails with
+   result 8, only for a posted page (a form's answer), which must not be sent again: a move in the history to one no
+   longer cached, or any reload of one. BrowserReq_UpdateAll runs it while an HTTP request is free. Name: worked out
+   from what it does (Monster Hunter 2's decomp calls it BrowserReq_StartPage).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 BrowserReq_StartPage
@@ -143,8 +146,10 @@ void start_page_request(BrowserReqNode *r) {
     }
 }
 
-/* Starts a queued picture request, as start_page_request does a page's: a picture with no free cache node stays queued
-   for a later frame. BrowserReq_UpdateAll runs it while an HTTP request is free. Name: from Monster Hunter 1's decomp
+/* Starts a queued picture request, as start_page_request does a page's. The picture cache makes room by freeing its
+   oldest picture (ImgCache_Get); it gives no node only while another request is loading the same picture, or when a
+   reload finds a copy from an older load (that copy is freed to be fetched again). Then the request stays queued for
+   a later frame. BrowserReq_UpdateAll runs it while an HTTP request is free. Name: from Monster Hunter 1's decomp
    (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

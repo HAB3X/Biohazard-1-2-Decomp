@@ -23,8 +23,9 @@ extern u16 gRoomItemId[];
 
 /* Character o's gun in slot breaks (ItemSlot_BreakGun): if o held it, it is put away and the hand is empty.
    Runs from the struggle steps (Char_TransformHeldItem), and when another player's machine reports it.
-   In: mode 0: run on o's own machine only; mode 1: on the others only (NPCs skip the test). Out: ItemSlot_BreakGun's
-   answer (1 broke, 0 not); -1 when this machine skips it. Except in mode 1, o notes it (event 0x8000) for the others.
+   In: mode 0: run on o's own machine only; mode 1: on the others only (computer-run people, NPCs, skip the test).
+   Out: ItemSlot_BreakGun's answer (1 broke, 0 not); -1 when this machine skips it. Except in mode 1, o sets the note
+   0x8000 ("a gun broke") in its item news (o->itemEvents), which its next update message carries to the others.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -64,10 +65,11 @@ s32 remap_item_content(DrawObjFull *o, s32 mode, s8 slot) {
     return result;
 }
 
-/* Counts an item that changed hands, for the game's record and the results screen: when character o took item from
-   player owner (number + 1) who was not downed (status 0x5E4), o's machine counts one more given to it
-   (gItemsGivenCount, record 0xB) and the owner's machine one more taken from it (gItemsTakenCount, record 0xA). An
-   item from nobody is logged as picked up (record 0x20) on o's own machine.
+/* Counts an item that changed hands, for the player's file and the results screen: when character o took item from
+   player owner (number + 1) who was not down (none of the status marks 0x5E4, the downed and similar states), o's
+   machine counts one more given to it (gItemsGivenCount, file event 11, 0xB) and the owner's machine one more taken
+   from it (gItemsTakenCount, file event 10, 0xA). An item from nobody is logged as picked up (file event 32, 0x20) on
+   o's own machine.
    Runs after every pick-up, swap or combine that moves an item between characters.
    Name: worked out from what it does.
 

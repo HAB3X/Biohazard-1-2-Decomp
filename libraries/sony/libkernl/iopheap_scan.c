@@ -17,6 +17,7 @@ extern sceSifClientData cd;
 
 /* Connects to the second processor's memory service. The game calls it once at start-up, before asking for any memory
    on that side. Out: 0 when connected, -1 when the request link failed.
+   Name: Sony's, from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifInitIopHeap
@@ -24,7 +25,8 @@ int sceSifInitIopHeap(void)  {
     int i;
 
     while (1) {
-        /* Ask to connect. If the service is not up yet, wait a moment and ask again. */
+        /* Ask to connect. If the service is not up yet, pause (count down from 1,048,576 doing nothing) and ask
+           again. */
         if (sceSifBindRpc(&cd, IH_SERVER, 0) < 0) {
             return -1;
         }

@@ -11,7 +11,12 @@
 
 void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start);
 
-/* Move, step 3: the tentacle tip stands (animation 0) until its wait runs out, then chooses its next action.
+/* Move, step 3: the tentacle tip stands (animation 0) until its wait (timer1, in frames at 30 a second) runs out,
+   then chooses its next action.
+
+   Runs every frame it is in action 1, step 3; you see it sit still facing its target. In: t, the tentacle tip.
+   Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

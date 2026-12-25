@@ -3,7 +3,13 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BN_sub_word: subtracts one unsigned word from a signed number, in place. Derived from SSLeay / OpenSSL (notice
    below).
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - big number (BIGNUM): a number too large for one machine word, kept as a row of pieces of 64 bits each, lowest piece
+     first.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from SSLeay 0.9.1b, crypto/bn/bn_word.c (BN_sub_word).
@@ -65,12 +71,18 @@
  * [including the GNU Public Licence.]
  */
 
-/* the shared headers below still use these donor placeholders */
+/* The shared headers below still use the address names (func_...) of the decomp the code came from; these lines
+   turn them into the library's own names. */
 #define func_00BA45C8 bn_expand2
 #define func_00BA5F08 BN_add_word
 #include "http/bignum.h"
 
-/* Subtracts one ordinary number from a big number, borrowing upwards. Out: 1, or 0 on failure.
+/* Subtracts one ordinary number from a big number, borrowing upwards. A negative big number has the number added to
+   its size instead; zero becomes minus the number; a one-piece number smaller than the number turns negative. Out: 1,
+   or 0 when memory runs out.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA6058.c func_00BA6058

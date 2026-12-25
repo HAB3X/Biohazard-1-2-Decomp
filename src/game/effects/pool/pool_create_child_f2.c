@@ -29,8 +29,10 @@ void Effect_InitParts(Obj250L *p, EffectDef *def, EffectPartDef *parts, s32 mask
 extern u8 Effect_DrawQueuedPart[];
 
 /* Makes a new effect: takes a slot for effect id from the pool, picks its variant, finds its definition, and sets
-   its update, its draw, its offset ofs, its flags (plus 0x2000 and 0x8000) and, when m is given, a copy of the
-   matrix it follows; then sets up its parts (mask picks which). Returns the effect, or NULL when no slot is free or
+   its update, its draw, its offset ofs and its switches (flags). It always adds the switches 0x8000 (drawn in the 3D
+   world, not as a flat picture) and 0x2000 (its parts are drawn, and freed at the end, one by one). When m is given
+   it keeps a copy of m: a matrix, a grid of numbers that holds a turn and a place, which the effect is then measured
+   from. Then it sets up its parts (mask picks which). Returns the effect, or NULL when no slot is free or
    the variant has no definition (0xFF or more). Most effect starters call it (Effect_SpawnSurfaceEffect and others).
    Name: worked out from what it does.
    Games: File 2 only.
@@ -63,8 +65,9 @@ Obj250L *Effect_Spawn(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 fla
 }
 
 /* Places one part of an effect for this frame: reads the part's size, angles and position from track id of the
-   effect's animation, fades its channels, turns the position by the matrix the effect follows (and by the camera's
-   for a part with flag 0x80000), and adds the effect's offset. Returns 1 when it placed the part, 0 when there is no
+   effect's animation, and its colour values from their channels. It turns the place the way the effect is turned (the
+   effect's matrix, when it has one); a part with its switch 0x80000 on is also turned with the camera, so its offset
+   stays the same on screen. Then it adds the effect's offset. Returns 1 when it placed the part, 0 when there is no
    part or id is 0. The effect updates call it each frame for every part.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -105,11 +108,17 @@ s32 Effect_SamplePartPose(Obj250L *e, void *part, s32 id) {
 }
 
 
-/* Places one part of an effect for this frame, like Effect_SamplePartPose, with the effect's flags deciding the
-   extras: 8 full colour, 0x100 channel 11's fade, else the normal fade; 1 adds a second offset; 4 scales position
-   and size by the effect's size words; 2 adds the effect's own angles; 0x20 moves the part toward the camera.
+/* Places one part of an effect for this frame, like Effect_SamplePartPose. The caller's flags (usually the effect's
+   own switches) ask for extras:
+        8      the part's colour values all set to 1 (full)
+        0x100  the colour values read from the fade channel (Effect_SamplePartChannel11), times the effect's level
+               (else they are read from the part's normal colour channels)
+        1      a second offset of the effect added to the place
+        4      the effect's three size numbers multiply the part's place and size
+        2      the effect's own angles added to the part's (a random heading, for example)
+        0x20   the part moved toward the camera, so it shows in front of what it sits on
    Returns 1 when it placed the part, 0 when there is no part or id is 0. The falling and simple effect updates call
-   it each frame for every part.
+   it each frame for every part, with their own switches.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -137,6 +146,7 @@ s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags) {
             } else {
                 Eff_SamplePieceChannels(e, (PieceScalePart *)p);
             }
+            /* The second offset: three numbers kept 0x18 bytes into the effect's speed block (0xD8 of its record). */
             if (flags & 1) {
                 x.trans.x += *(f32 *)&e->unkC0[0x18];
                 x.trans.y += *(f32 *)&e->unkC0[0x1C];

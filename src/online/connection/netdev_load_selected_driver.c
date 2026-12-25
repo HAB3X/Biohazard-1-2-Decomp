@@ -17,12 +17,14 @@ void module_load_00232F60();
    First it unloads the small program that was looking for USB devices. Then, by the kind of device:
      a telephone modem     its own driver (one of two makes), then the dial-up ("PPP") part and the modem helper of
                            the network program, and the link to the network program is started
-     a network adaptor     the glue module, then the parts that get an address from the network (DHCP) and that log
-                           in over the cable (PPP)
+     a network adaptor     the device glue program (the part that lets the network program use the adaptor), then
+                           the parts that get an address from the network (DHCP) and that log in over the cable
+                           (PPP); the line to the network program is started later, by DeviceLoadDriver2
      another dial-up device (ISDN adaptors and the like)  its own driver, then the same two parts as a modem
    It notes which kind was loaded (LoadedDeviceType): a modem for both the telephone modem and the other dial-up
    devices, as they connect the same way. It does nothing once the driver has been taken out again
-   (Device_driver_rollbacked). Out: always 1.
+   (Device_driver_rollbacked). The settings screens' hardware check (yn_hard_type_check) calls it; the player sees
+   nothing. Out: always 1.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
@@ -34,8 +36,8 @@ int DeviceLoadDriver(void) {
     if (Device_driver_rollbacked != 0) {
         return 1;
     }
-    /* lit_317_0036CDD0 is "Capcom_USB_Device_Searcher": take the device searcher out of memory if it is there.
-       lit_347_0036CE08, passed below, is an empty text (no arguments). */
+    /* Take the USB device searcher ("Capcom_USB_Device_Searcher") out of memory if it is there. The one-byte text
+       passed to some programs below is empty: no arguments. */
     r = sceSifSearchModuleByName(lit_317_0036CDD0);
     if (0 <= r) {
         module_unload_00232D00(r);
@@ -57,7 +59,7 @@ int DeviceLoadDriver(void) {
         LoadedDeviceType = NET_DEV_MODEM;
         break;
     case NET_DEV_ETHERNET:
-        /* A network adaptor: the glue module, then the address (DHCP) and log-in (PPP) parts. */
+        /* A network adaptor: the device glue program, then the address (DHCP) and log-in (PPP) parts. */
         module_load_00232F60(INET_DEVGLUE_LOCATION, 1, lit_347_0036CE08, 0, 0);
         module_load_00232F60(INET_AVEDHCP_LOCATION, 0, 0, 0, 0);
         module_load_00232F60(INET_AVEPPP_LOCATION, 1, lit_347_0036CE08, 0, 0);

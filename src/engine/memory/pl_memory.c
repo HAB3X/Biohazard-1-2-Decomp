@@ -28,6 +28,7 @@ s32 plReport(const char *fmt, ...) {
 /* plMemset: Capcom's shared library, memset.
    Fills a block of memory with one value (memset: "set memory"), a byte at a time; a byte is the smallest piece
    of memory, one number from 0 to 255. In: p, the block; value, the byte; size, how many bytes.
+   The memory heap uses it to clear its block records (plmemInit, plmemPullHandle).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
@@ -44,16 +45,16 @@ void plMemset(void *p, u8 value, s32 size) {
    Copies a block of memory to another place (memmove: "move memory"), safely even when the two places overlap.
    In: dst, where to; src, where from; size, how many bytes. When the target starts inside the source it copies from
    the last byte backwards, so no byte is overwritten before it has been copied; otherwise forwards.
+   The memory heap uses it to slide blocks together when it closes the gaps (plmemCompact).
    Name: from Monster Hunter 2's decomp.
-
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x001833E0
 void plMemmove(void *dst, void *src, s32 size) {
     s32 i;
     /* The two places being copied: cursor[0] where to, cursor[1] where from. Both move one byte each step.
-       match: kept as a list of two, as the same library's notes for programmers in Street Fighter III 3rd Strike
-       have it; two separate names lose a copy of the "from" place that the original makes before each read. */
+       Code note: kept as a pair, as the same library's records in Street Fighter III 3rd Strike have it; as two
+       separate names the rebuilt code differs. */
     s8 *cursor[2];
 
     cursor[0] = dst;

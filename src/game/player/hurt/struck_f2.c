@@ -122,9 +122,8 @@ void Char_StepStruckF2(DrawObjFull *o) {
                end up neither straight forwards nor straight back. */
             if (by == NULL || by->active == 0) {
                 dir = *(Vec3 *)o->hitDir;
-                /* The up-down part is read as the second number of the three. Written this way so it rebuilds the
-                   original exactly; the game plays the same. match: y as the vector's second number, or its address
-                   is kept */
+                /* The up-down part is read as the second number of the three. match: (kept this way to rebuild the
+                   original exactly) reading it by position, not by name, gives the original code. */
                 if (!(flAbs(((f32 *)&dir)[1]) < 1.0f) || o->hurtStep == 0xC) {
                     if (o->hitStrength == 0) {
                         dir.x = o->forward[0] * (random_number(1) ? -1.0f : 1.0f);
@@ -140,8 +139,8 @@ void Char_StepStruckF2(DrawObjFull *o) {
                     dir.y *= -1.0f;
                     dir.z *= -1.0f;
                 }
-            /* Somebody: the line from them to the character; or, when the hit carries a turn of its own (byte 0x14C,
-               in 256ths of a full turn), the attacker's heading turned by that much. */
+            /* Somebody: the line from them to the character; or, when the hit carries a turn of its own (a number in
+               the character's hit record, in 256ths of a full turn), the attacker's heading turned by that much. */
             } else if (o->unk14C == 0) {
                 dir.x = o->pos[0] - by->pos[0];
                 dir.y = o->pos[1] - by->pos[1];
@@ -289,9 +288,10 @@ void Char_StepStruckF2(DrawObjFull *o) {
                 o->accel[2] = 0.0f;
             }
         }
-        /* Has it reached the floor? Then, once the animation is past frame unk8, on to piece 5. On one of the room's
-           moving objects (status mark 0x1000000) the floor is that object's height: D_00397214[0] plus the
-           object's own rise (func_0068B270 of object number unkCB0). */
+        /* Has it reached the floor? Then, once the animation is past the frame where its flight ends (the same frame
+           number piece 3 used for the throw's length), on to piece 5. Standing on one of the room's push-and-climb
+           objects (status mark 0x1000000, a box or cabinet) the floor is that object's top: a base height kept in
+           game memory plus the object's own height (room object number kept in the character). */
         floor = Coll_GetFloorHeight(o->pos, &kind, 0xFF) - 0.1f;
         if (o->status & 0x1000000) {
             floor = D_00397214[0] + func_0068B270(o->unkCB0);
@@ -326,7 +326,7 @@ void Char_StepStruckF2(DrawObjFull *o) {
                 o->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
                 /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
                 or_primary_motion_track_flags_82(o);
-                /* the slump: row 12 or 11 of the characters' shared animation list D_006D57D0 */
+                /* the slump: row 12 or 11 of the characters' shared list of animations */
                 Char_StartMotionRef(o, 0.0f, 10.0f, (MotRef *)&D_006D57D0[(o->act[3] ? 12 : 11) * 8]);
                 break;
             }
@@ -366,7 +366,7 @@ void Char_StepStruckF2(DrawObjFull *o) {
         o->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
-        /* the slump: row 11 or 12 of the characters' shared animation list D_006D57D0 */
+        /* the slump: row 11 or 12 of the characters' shared list of animations */
         Char_StartMotionRef(o, 0.0f, 10.0f, (MotRef *)&D_006D57D0[(o->act[3] == 0 ? 11 : 12) * 8]);
         break;
     case 11:
@@ -394,8 +394,8 @@ void Char_StepStruckF2(DrawObjFull *o) {
     }
     if (o->pushLocal[2] < -10.0f) {
         o->pushLocal[2] = -10.0f;
-        /* The return here changes nothing in the game. Written this way so it rebuilds the original exactly; the
-           game plays the same. match: an early return keeps the slots after the branches above empty. */
+        /* This return changes nothing in the game. match: (kept this way to rebuild the original exactly) the
+           original has it. */
         return;
     }
 }

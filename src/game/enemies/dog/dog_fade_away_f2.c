@@ -18,11 +18,13 @@ void Enemy_SendChangedMessage(ActorD *a, s32 x, s32 slot, s32 y);
 /* Action 4, step 5: a dead dog fades out over one second.
 
    Pieces:
-     0  its health is 0; start a one-second count (kept in timer0 and timer1)
+     0  its health is 0; start a one-second count (60 / frame step frames: 30 at the normal 30 frames a second; kept
+        in two timers)
      1  each frame its colour and see-through level drop with the count. At the end it goes hidden (action 5, step 4,
-        where it waits to come back), its hidden step is kept as 5 and the other players are told (message 0x32)
-   Nothing can hit it or aim at it meanwhile.
-   Runs every frame of the step; you see the body fade away. One second is 60 frames.
+        where it waits to come back), its hidden step is kept as 5 (step 4 plus 1) and the other players are told
+        (message 50, the hidden step)
+   Nothing can hit it or aim at it meanwhile; its animation is held still (speed 0).
+   Runs every frame of the step; you see the body fade away.
    Name: worked out from what it does.
 
    How the games differ: File 1's Dog_FadeAwayStep goes to hidden step 5.

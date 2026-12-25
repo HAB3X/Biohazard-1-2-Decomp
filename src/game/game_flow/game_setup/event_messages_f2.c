@@ -20,7 +20,8 @@
 
 extern u8 D_00755BA0[0x80];
 
-/* Turns sound stream channel 0 back to its level and resumes it. Nothing in the C calls it by name.
+/* Turns the first streamed sound (channel 0: sound played straight from the disc, such as music or speech) back to
+   its level and lets it play on. Only parts of the game still kept as the original machine code call it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -28,7 +29,8 @@ void StreamChannel0_Resume(void) {
     restore_channel_level_and_unpause(0);
 }
 
-/* Stops sound stream channel 0. Nothing in the C calls it by name.
+/* Stops the first streamed sound (channel 0: sound played straight from the disc, such as music or speech). Only parts
+   of the game still kept as the original machine code call it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -36,8 +38,8 @@ void StreamChannel0_Stop(void) {
     Stream_StopChannel(0);
 }
 
-/* Empties the event message queue, clears the message work and the 128 bytes of D_00755BA0 (the online lookup table
-   Msg_LoadAckFlags reads) when a game is set up (Game_ClearAllSubsystems).
+/* Empties the event message queue, clears the message's working record (gMsgWork) and File 2's 128-byte table of
+   message answers (D_00755BA0, which Msg_LoadAckFlags reads) when a game is set up (Game_ClearAllSubsystems).
    Name: worked out from what it does.
    How the games differ: File 1's copy (event_messages.c) has no D_00755BA0 to clear.
    Games: File 2 only.
@@ -50,22 +52,23 @@ void Msg_ClearQueue(void) {
     memset(D_00755BA0, 0, sizeof(D_00755BA0));
 }
 
-/* Does nothing; it fills slots 10 to 14 of File 2's per-frame message step table D_0071AC20 (File 1's
-   Msg_RunEmptySlot).
+/* Does nothing; it fills slots 10 to 14 of File 2's list of jobs Msg_Play runs each frame of a cutscene (File 1's
+   copy is Msg_RunEmptySlot).
    Games: File 2 only.
    Versions: Japanese. */
 void func_005C25E0(void) {
 }
 
-/* Does nothing. Nothing in the C calls it by name.
+/* Does nothing. Only parts of the game still kept as the original machine code use it.
    Games: File 2 only.
    Versions: Japanese. */
 void func_005C5670(void) {
 }
 
 /* Says whether character o is too busy to use an item now: 1 busy, 0 free. Busy when it is not in action 1 (moving
-   about normally) or is in one of eleven steps of it (0x1A ... 0xCD, and 0xBA). A partner run by the computer in an
-   offline game is free only in steps 0 to 11. Char_ItemActionBlocked calls it when an item is used.
+   about normally) or is in one of eleven steps of it (0x1A, 0x34, 0x4A, 0x6D, 0x74, 0x81, 0x98, 0xA3, 0xC5, 0xCD and
+   0xBA; which character moves these are is not named yet). A partner run by the computer in an offline game is free
+   only in steps 0 to 11. Char_ItemActionBlocked calls it when an item is used.
    The second argument (what is used) is not read.
    Name: worked out from what it does.
    Games: File 2 only.

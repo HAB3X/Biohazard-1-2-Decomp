@@ -123,10 +123,12 @@ const char *gNetbio02Names[6] = {
 };
 #endif
 
-/* Opens the three NETBIO files when the game starts: NETBIO00.DAT (the game's data, partition 10), NETBIO01.DAT (the
-   sound, 13) and, in File 1, NETBIO02.DAT (the movies, 14), waiting until each is open (state 3). Then it sets up
-   the two records for the room files (partitions 11 and 12) and opens the default room's archive and the sound
-   archives.
+/* Opens the three NETBIO files when the game starts: NETBIO00.DAT (the game's data), NETBIO01.DAT (the sound) and, in
+   File 1, NETBIO02.DAT (the movies). Each big file holds smaller archives (packs of files). CRI's file library opens
+   each archive as a "partition": a numbered slot it reads that archive's files through. NETBIO00 gets slot 10, NETBIO01
+   slot 13 and NETBIO02 slot 14; the game waits until each reports state 3 (open). Then it sets up the two records for
+   the room files (slots 11 and 12) and opens the default room's archive and the sound archives. Also runs when the game
+   switches between reading from the hard disk and the disc (switch_file_source_hdd_or_disc).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -158,8 +160,9 @@ void load_netbio_partitions(void) {
 }
 
 /* Finds an archive inside NETBIO00.DAT by its file name: the path's last part in capitals with the dot made an
-   underscore ("r001.afs" is looked up as "R001_AFS"). Out: its place in the list gNetbio00Names, or -1 when it is
-   not there.
+   underscore ("r001.afs" is looked up as "R001_AFS"). Out: its place in the list gNetbio00Names, or -1 when it is not
+   there. Asked when a scenario's or a room part's archive is opened (select_room_archive,
+   load_nested_archive_partition).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -194,8 +197,11 @@ s32 find_data_archive_member(const char *path) {
     return -1;
 }
 
-/* Opens archive `name` from inside NETBIO00, 01 or 02 (afs 0, 1 or 2) as partition ptid, with ptinfo for the
-   library's notes, and waits until it is open. Does nothing when the name is not in that file's list.
+/* Opens one archive (name: its file name) from inside one of the big NETBIO files (afs: 0 NETBIO00, 1 NETBIO01, 2
+   NETBIO02) as partition number ptid (the slot CRI's file library reads it through), with ptinfo as the memory where
+   the library keeps its notes on the archive, and waits until it is open. Does nothing when the name is not in that
+   file's list. Runs when the game starts (the room and sound archives), when a scenario loads (its effects and movie
+   archives) and when the online lobby opens.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -230,6 +236,7 @@ void load_nested_archive_partition(const char *name, void *ptinfo, s32 ptid, s32
 }
 
 /* As find_data_archive_member, for the sound archives inside NETBIO01.DAT (gNetbio01Names). Out: the place, or -1.
+   Asked each time a sound archive opens (load_nested_archive_partition with afs 1).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -266,7 +273,8 @@ s32 find_audio_archive_member(const char *path) {
 
 #ifdef VERSION_F2
 /* As find_data_archive_member, for the movie archives inside NETBIO02.DAT (gNetbio02Names). Out: the place, or -1.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: worked out from what it does (first given by a fan's label list). Asked when a movie archive is to be opened
+   (load_nested_archive_partition with afs 2).
    Games: File 2 only.
    Versions: Japanese. File 2 has no movie archive and always answers -1. */
 s32 find_movie_archive_member(const char *path) {
@@ -274,7 +282,8 @@ s32 find_movie_archive_member(const char *path) {
 }
 #else
 /* As find_data_archive_member, for the movie archives inside NETBIO02.DAT (gNetbio02Names). Out: the place, or -1.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: worked out from what it does (first given by a fan's label list). Asked each time a movie archive opens
+   (load_nested_archive_partition with afs 2), before a scenario's movies play.
    Games: File 1 only.
    Versions: Japanese. File 2 has no movie archive and always answers -1. */
 s32 find_movie_archive_member(const char *path) {
@@ -309,7 +318,9 @@ s32 find_movie_archive_member(const char *path) {
 }
 #endif
 
-/* Opens the archive holding a room part's files (name, from inside NETBIO00.DAT) as that part's partition.
+/* Opens the archive holding a room part's files (name, from inside NETBIO00.DAT) as that part's partition (the slot the
+   file library reads it through). The third value is not used (both callers pass 0x6000). Runs at start-up for
+   ROMDATA.AFS and when a new scenario's archive is opened (select_room_archive).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -5369,8 +5380,10 @@ const char *gRoomPartNames[1344] = {
 };
 #endif
 /* Opens ROMDATA.AFS as the room partition, with the list of the file names inside it (gRoomPartNames, 1344 names in
-   File 1, 1397 in File 2), then the sound archives. If the room records or ROMDATA's notes are missing, the game
-   stops here for good (an endless loop), as there is nothing it could load.
+   File 1, 1397 in File 2), then the sound archives. ROMDATA's notes are the memory CRI's file library keeps on the
+   archive (the block D_00306618's first word points at). If the room records or that memory are missing, the game stops
+   here for good (an endless loop), as there is nothing it could load. Runs once when the game starts, at the end of
+   load_netbio_partitions.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. File 2 opens the sound effects before the music and voices; File 1 after. */
@@ -5402,7 +5415,8 @@ void start_default_room_archive(void) {
 #endif
 }
 
-/* Opens the sound effects archive, ADXSND.AFS, as partition 3.
+/* Opens the sound effects archive, ADXSND.AFS, as partition 3 (the file library's slot for it). Runs once when the game
+   starts (start_default_room_archive).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -5413,8 +5427,10 @@ void initialize_adxsnd_archive_descriptor(void) {
 const char *gSoundArchiveNames[2] = { "bgm.afs", "pl00_vo.afs" };
 s32 gSoundArchiveCounts[2] = { 96, 1024 };
 
-/* Opens the music archive BGM.AFS (96 files) and the voice archive PL00_VO.AFS (1024 files) as partitions 0 and 1.
-   Each gets its share of gSoundPartitions, sized by its number of files.
+/* Opens the music archive BGM.AFS (96 files) and the voice archive PL00_VO.AFS (1024 files) as partitions 0 and 1 (the
+   file library's slots for them). Runs once when the game starts (start_default_room_archive). Each gets its share of
+   gSoundPartitions, the memory where the library keeps its notes: 4 bytes per file plus one, and 0x11C (284) bytes more
+   for the archive itself, rounded down to a whole 4 bytes.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */

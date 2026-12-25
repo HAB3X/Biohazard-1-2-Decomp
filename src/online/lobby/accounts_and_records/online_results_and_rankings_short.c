@@ -24,7 +24,12 @@ typedef struct {
 } NetPadState;
 extern NetPadState gNetPad;
 
-/* Opens the chat line when a character key or the pad's 0x200 was pressed; returns whether it did.
+/* Opens the chat line when the player starts typing (a key that makes a letter, or the controller's button bit 0x200,
+   both tested by is_typing_key_pressed). It sets the chat line's "open" byte (D_0062E243, byte 0x13 of the lobby's
+   work) and puts its step (D_0062E244, byte 0x14) back to 0, so run_chat_line sets the line up on the next frame.
+   Answers 1 when it opened the line, else 0.
+   Runs every frame on File 1's plaza menu, room member screens and hand-over member page, after run_chat_line finds
+   no chat line open.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -41,7 +46,8 @@ typedef struct { u8 pad[0xE74]; s32 unkE74; s32 unkE78; s32 unkE7C; } NetScroll;
 
 s32 SoftKeyboard_move();
 unsigned strlen(const char *);
-/* Sends what the keyboard holds as a chat line.
+/* Sends the typed text (D_0062E778) as a chat message to the channel the lobby's byte D_00306645 names, plus one.
+   run_chat_line calls it when the player sends a line.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -50,25 +56,36 @@ static inline void SendChat(void) {
 }
 
 /* NOT USED BY FILE 2: its own is in online/lobby/chat/chat_line_f2.c. */
-/* The chat line: while the keyboard is up, sends the line on OK (Enter also checks it first) and returns 1; else
-   button 0x100 turns the chat window on and off and 0x10 closes it.
+/* File 1's chat line, run every frame on the lobby's plaza, room and hand-over screens. While the on-screen keyboard
+   is open (D_0062E243 set by open_chat_line_on_key) it runs the keyboard and answers 1, so the screen ignores the
+   controller. Otherwise the controller's button bit 0x100 shows or hides the chat window, and cancel hides it; it
+   then answers 1 when cancel hid the window, else 1 while the window is shown and 0 when it is not.
+   (Button bit 0x100 is not yet tied to a named controller button; include/ctrl_bits.h lists the named ones.)
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 s32 run_chat_line(void) {
+    /* The keyboard is open (D_0062E243 set; D_0062E244 is its step: 0 not yet set up). */
     if (D_0062E243[0] != 0) {
         if (D_0062E244[0] == 0) {
+            /* First frame: an empty line (128 bytes), the keyboard placed at x 76, y 280 on screen, at most 36 letters,
+               and its opening sound. */
             D_0062E244[0]++;
             memset(D_0062E778, 0, 0x80);
             SoftKeyboard_pos_set(76.0f, 0x118);
             SoftKeyboard_set(0, 0, 0x24, D_0062E778);
             request_bank1_sound_no_owner(0, 0x42);
         } else {
+            /* The keyboard has gone: mark it closed. */
             if (!SoftKeyboard_alive_check()) {
                 D_0062E243[0] = 0;
                 D_0062E244[0] = 0;
                 return 1;
             }
+            /* Run the keyboard (held buttons, and pressed or repeating ones). It answers 0 every frame it stays open;
+               on a chat line Enter also answers 0 but first copies the typed text into D_0062E778. So 0 with text:
+               send it and close. 0 with nothing typed: neither send nor close (the keyboard stays up). 1: entered;
+               send it unless it is blank (Chat_CanSend also checks it), then close. -1: cancelled; just close. */
             switch ((s8)SoftKeyboard_move(D_0062E778, gNetPad.unk0, gNetPad.unk8 | gNetPad.unk10)) {
             case 0:
                 if (strlen(D_0062E778) != 0) {
@@ -85,6 +102,7 @@ s32 run_chat_line(void) {
                 }
                 D_0062E243[0] = 0;
                 D_0062E244[0] = 0;
+                /* Case 1 runs on into case -1 to close the keyboard. */
                 /* fallthrough */
             case -1:
                 SoftKeyboard_exit();
@@ -93,6 +111,8 @@ s32 run_chat_line(void) {
         }
         return 1;
     }
+    /* No keyboard: button bit 0x100 shows or hides the chat window (with the confirm or cancel sound); with the
+       window shown, cancel hides it. */
     if (input_pressed(0x100) != 0) {
         gChatFocus[0] ^= 1;
         if (gChatFocus[0] == 0) {
@@ -108,18 +128,22 @@ s32 run_chat_line(void) {
     return gChatFocus[0];
 }
 
-/* Goes on to the next of the chat window's 50 lines, dropping the oldest when they are used up. A window that is
-   shown and at its end moves along.
+/* Moves the chat log on to its next line when a new chat message arrives (ChatLog_AddMessage calls it). The log keeps
+   50 lines in a ring: unkE74 is the newest line, unkE7C the oldest and unkE78 the first line the window shows. When
+   the newest catches up with the oldest, the oldest is dropped. If the chat window has the focus and its view starts
+   at the line being dropped, the view moves on with it, so the player keeps seeing the newest chat.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void advance_chat_window_line(void) {
     NetScroll *s = (NetScroll *)(gScreenWorkMem[0] + BY_GAME(0xD7640, 0xC2100));
 
+    /* The newest line moves on one, wrapping after 50 (0x32). */
     s->unkE74++;
     if (s->unkE74 >= 0x32) {
         s->unkE74 -= 0x32;
     }
+    /* It reached the oldest line: drop that line, and move the view with it while the window has the focus. */
     if (s->unkE74 == s->unkE7C) {
         s32 old = s->unkE7C;
 
@@ -133,13 +157,19 @@ void advance_chat_window_line(void) {
     }
 }
 
-/* The list's "next" key with key repeat: 1 for a step of one, 5 for a page, 0 for nothing.
+/* Reads the chat window's Up key, with key repeat: answers 1 to move the view up one line, 5 to move it up a page,
+   0 for nothing. Up is the controller's up (button bits 0x10001: CTRL_MENU_UP 0x1
+   plus bit 0x10000) or the keyboard's Up Arrow (USB key code 0x52);
+   Page Up (USB code 0x4B) moves a page. A fresh press acts at once, then a held key waits 20 frames (two thirds of a
+   second; the game runs 30 frames a second) and repeats every 4 frames. The wait is counted in D_0023C1BC.
+   Called every frame by the chat window's drawing (ChatWindow_DrawRows) while the window has the focus.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 List_ReadUpKey(void) {
     NetPadState *pad = &gNetPad;
 
+    /* Newly pressed (unk8 the buttons, unk1A the key): act now and wait 20 frames before repeating. */
     if (gNetPad.unk8 & 0x10001) {
         D_0023C1BC = 0x14;
         return 1;
@@ -152,10 +182,12 @@ s32 List_ReadUpKey(void) {
         D_0023C1BC = 0x14;
         return 5;
     }
+    /* Still waiting: count down. */
     if (D_0023C1BC != 0) {
         D_0023C1BC--;
         return 0;
     }
+    /* Held (unk0 the buttons, unk18 the key): repeat every 4 frames. */
     if (pad->unk0 & 0x10001) {
         D_0023C1BC = 4;
         return 1;
@@ -171,7 +203,9 @@ s32 List_ReadUpKey(void) {
     return 0;
 }
 
-/* The answer to logging out or leaving (ConnectionEnded_RunLeaveSteps): goes on to its caption.
+/* The server's answer to the "leave the lobby" request that ConnectionEnded_RunLeaveSteps sends when the connection
+   is ending (request 0x1F; File 2 0x20). If the leave steps are waiting at their step 2 (D_0062E659, byte 0x429 of
+   the lobby's work), it moves them on to step 3, so the ending screen goes on.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -184,19 +218,21 @@ void handle_logout_answer(void) {
     }
 }
 
-/* Starts the room front end for the third floor kind: clears its step bytes, the area and floor, the lobby records and
-   the selection, and resets the background. */
 void init_dir3_room_frontend(void);
 
 void RoomList_DrawWidgets(NetWidget *o);
 
-/* Puts up the lobby list: its widgets, its header and the black background.
+/* Puts up File 1's lobby list: one helper widget (a small object that draws itself every frame) whose task is
+   RoomList_DrawWidgets, the list's row widgets (from table 6, one per lobby, gLobbyCount of them), its header and the
+   black background. The helper widget starts in use and drawn, with picture number 60 (0x3C).
+   PlazaMenu_RunSteps calls it when the lobby list opens.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void LobbyList_Show(void) {
     u8 *t = allocate_first_free_overlay_callback();
 
+    /* Only when a free widget slot was found. */
     if (t != 0) {
         t[0] = 1;
         t[1] = 1;
@@ -210,10 +246,11 @@ void LobbyList_Show(void) {
     }
 }
 
-/* A view of a per-floor count of the plaza list at its address (one every 0x15C). */
-
-/* The room list's widgets: the cursor bar and marks (by unk2), and with unk2 0 the selected floor's name and
-   number under their captions.
+/* The task (the code a widget runs every frame) of the lobby list's widgets, while File 1's lobby list is up. Each
+   widget's channel says what it is: channel 1 and 2 widgets are row marks placed at their row's height (from the
+   table D_005E97C8); channel 2 also gets the colour 0xFF804000 and fades. A channel 0 widget draws the header: its
+   caption, the chosen lobby's joined-users count (gLobbyList's count for the first row shown plus the cursor) and the
+   caption under it. A widget is drawn only while its number is below the number of lobbies. Step 2 frees the widget.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -224,6 +261,7 @@ void RoomList_DrawWidgets(NetWidget *o) {
 
     switch (o->step) {
     case 0:
+        /* Step 0, first frame: place the widget by its channel, then run on into step 1. */
         o->step++;
         o->y = 0;
         o->x = 0;
@@ -238,6 +276,7 @@ void RoomList_DrawWidgets(NetWidget *o) {
         }
         /* fallthrough */
     case 1:
+        /* Step 1, every frame: drawn only for a lobby that exists; channel 0 draws the header text. */
         o->drawn = 0;
         if (o->index < *(u16 *)gLobbyCount) {
             o->drawn = 1;
@@ -261,7 +300,10 @@ void RoomList_DrawWidgets(NetWidget *o) {
     }
 }
 
-/* The answer to entering a lobby: opens the room list, or goes back to the first step.
+/* The server's answer to "enter this lobby" (request 5), sent by File 1's plaza menu (PlazaMenu_RunSteps) and File
+   2's Lobby_StepEnter when the player picks a lobby. Answers are ignored on the connection-lost screens (screen 6)
+   or when that request is not awaited. Success opens the lobby's room list (init_dir3_room_frontend); a failure
+   puts the plaza menu back to its first step and closes every message box (0x4C closes them all).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -280,13 +322,11 @@ void handle_lobby_enter_answer(NetResult res) {
     }
 }
 
-/* Opens the room list from its first step with the rooms cleared. File 1 also closes the keyboard and the chat
-   window.
-   File 1 only. */
 #ifdef VERSION_F2
 extern u8 gLobbyRecords[], gLobbySelection[], gLobbyArea[], gLobbyFloor[];
-/* Resets the lobby front end for the room list (screen 2 in File 2): zeroes the step counters, the area, the floor, the
-   lobby records and the selection, and resets the background.
+/* Opens the room list (File 2's screen 2) from its first step: zeroes the step counters, the area, the floor, the
+   lobby records and the selection, and resets the background. Runs when the player enters a lobby, and when leaving
+   a room or a search sends them back to the room list. ("dir3" in the fan label is not explained by the code.)
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
@@ -304,8 +344,10 @@ void init_dir3_room_frontend(void) {
     memset(gLobbySelection, 0, 0x20);
 }
 #else
-/* Resets the lobby front end for the room list: sets its state to 2, zeroes the step counters, area, floor, lobby
-   records and selection, and resets the background.
+/* Opens File 1's room list (screen 3) from its first step: closes the on-screen keyboard, resets the member list
+   (Lb_mix_init_member), zeroes byte 1 of the lobby's work and the step counters, resets the background, zeroes the
+   floor and clears the plaza records (PlazaInfo, 0x28C8 bytes). Runs when the player enters a lobby, and when leaving
+   a room or a member search sends them back to the room list. ("dir3" in the fan label is not explained by the code.)
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -324,7 +366,11 @@ void init_dir3_room_frontend(void) {
 }
 #endif
 
-/* Goes to step 4 of the room list, at the place how names, and closes every dialog and the keyboard.
+/* Sends the room list to its step 4 (dispatch_room_leave_modal: the message and leaving step) and closes every
+   message box and the keyboard. how picks where step 4 starts: 0 its sub-step 0 at part 2; 1 sub-step 0 (File 2:
+   sub-step 3); 2 sub-step 2; 3 sub-step 2 at part 2. It also clears byte 1 (back to the room list itself), two
+   flags of the page (bytes 0x962 and 0x443) and sets two cursors (bytes 0x458, 0x459; File 2 0x45C, 0x45D) to 2.
+   Called by FrontEnd_HandleRequests and the room entry screens when a server notice or an error must be shown.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -365,7 +411,9 @@ void switch_front_subscreen(s8 *w, s32 how) {
     SoftKeyboard_exit();
 }
 
-/* Shows a dialog (unk15) in step 4 of the room list.
+/* Shows message box number `message` (kept in gLobbyMessage) through the room list's step 4 (step 4, part 1), from
+   its first frame. The answer handlers below call it when the server refuses a request: 0x14 shows the server's
+   own message, 0x48 a failure notice.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -377,14 +425,15 @@ void show_lobby_message(s8 message) {
     gNetFrontStep4[0] = 0;
 }
 
-/* Steps the room list request: shows the room rows and a waiting message, clears the plaza records, starts the request
-   timeout and then waits for the answer. */
 void start_room_list_request();
 void run_room_entry_steps();
 void run_room_list_phase(u8 *);
 void func_005A9930(u8 *);
 
-/* A frame of the room list: unless FrontEnd_HandleRequests takes it, runs the screen unk1 names.
+/* One frame of the room list, run every frame by FrontEnd_RunFrame while the player is in a lobby. Unless
+   FrontEnd_HandleRequests deals with a server notice this frame, it runs the page byte 1 of the lobby's work names:
+   0 the room list itself, 1 the member page, 2 the user search, 3 the mailbox (File 1: func_005A9930), and in
+   File 2 also 9 the friends page.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -429,7 +478,8 @@ void run_lobby_subscreen(u8 *w) {
     }
 }
 
-/* Runs the room list's step unkE.
+/* Runs the room list's current step (byte 0xE of the lobby's work), every frame: 0 asking the server for the list,
+   1 the list itself (pick a room), 2 joining the room picked, 3 making a new room, 4 a message or leaving.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -454,7 +504,9 @@ void run_room_list_phase(u8 *o) {
 }
 
 void select_room_as_host();
-/* Runs the step unkF of step 3 of the room list.
+/* Runs the parts of making a new room (the room list's step 3), every frame, by byte 0xF: 0 ask the server to make
+   the room, 1 read the rules and fill the scenario pick list, 2 the room entry screen, 3 typing the room's text,
+   4 sending the room's settings.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -484,7 +536,10 @@ void show_lobby_message(s8);
 void CharChoice_Build(NetFrontWork *);
 void handle_room_create_answer(NetResult);
 
-/* The first step of making a room: asks the server for the one picked and waits.
+/* The first part of making a room. Frame 0 builds the character choice for the new room (CharChoice_Build), starts
+   the request timer and asks the server to make a room in the floor picked (cnLBS_RoomCreate, request 9; File 2 10);
+   later frames wait for the answer (handle_room_create_answer) or a timeout.
+   Runs every frame of the room list's step 3, part 0, after the player chooses to make a room.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -507,8 +562,12 @@ void select_room_as_host(NetFrontWork *w) {
 void func_005AF970(NetResult);
 void Lobby_ReadRoomName(u16, u8 *);
 
-/* Reads the chosen plaza's room rules from the server, then copies the rooms found into the room list and fills the
-   scenario pick list.
+/* The second part of making a room, after the server made it. Step 0 shows the waiting message (box 0x76) for 16
+   frames (about half a second); step 1 asks the server for the floor's room rules (request 0xA; File 2 0xB); step 2
+   waits; step 3 copies the areas the answer lists into gNetAreaList (cleared first, 0x29555 bytes), with each area's
+   name, members and links, puts up the room entry widgets and fills the scenario pick list. File 1 builds that list
+   itself: scenarios 0 to 4 that the save marks as unlocked.
+   Runs every frame of the room list's step 3, part 1, once the server has made the room.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -595,7 +654,10 @@ void RoomEntry_ReadRules(NetFrontWork *w) {
     }
 }
 
-/* The answer to making a room: goes on as its host, or shows the server's message.
+/* The server's answer to "make a room" (select_room_as_host). Success marks that the room holds a match (D_0062EB7E,
+   byte 0x94E of the lobby's work) and goes on to reading the rules; a refusal (-1) shows the server's own message
+   (box 0x14).
+   Runs once, when the server answers select_room_as_host's request.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -614,7 +676,8 @@ void handle_room_create_answer(NetResult res) {
     }
 }
 
-/* The answer to request 0xA of unk42B (File 2: 0xB): goes on to the next step, or shows message 0x48.
+/* The server's answer to "read the floor's room rules" (request 0xA; File 2 0xB), sent by RoomEntry_ReadRules while
+   a room is being made. Success moves on to copying the rules; a refusal shows a failure notice (box 0x48).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void func_005AF970(NetResult res) {
@@ -629,7 +692,8 @@ void func_005AF970(NetResult res) {
     }
 }
 
-/* The answer to sending the new room's settings: goes on to the next step.
+/* The server's answer to the new room's settings (request 0xB), sent by Room_Make while a room is being made: goes
+   on to the next part. Ignored on the connection-lost screens (screen 6).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -640,7 +704,8 @@ void RoomSettings_OnResult(void) {
     }
 }
 
-/* The answer to setting the room's attributes: goes on to the next step.
+/* The server's answer to the new room's attributes (its extra settings; request 0xD), sent by Room_Make: goes on to
+   the next part.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -651,7 +716,8 @@ void RoomAttributes_OnResult(void) {
     }
 }
 
-/* The answer to sending our short record: goes on to the next step, whether it arrived or not.
+/* The server's answer to sending the player's short record (the brief play record other players see in the room;
+   request 0xC, File 2 0xD), sent by Room_Enter and Room_Make: goes on to the next part, whether it arrived or not.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -664,7 +730,8 @@ void handle_short_record_send_answer(NetResult res) {
     }
 }
 
-/* The answer to asking for the room's rules: goes on to the next step, or shows message 0x48.
+/* The server's answer to "send the chosen room's rules" (request 0xE; File 2 0xF), sent by ChosenRoom_Open when the
+   player opens a room: goes on to the next part, or shows a failure notice (box 0x48).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -680,7 +747,8 @@ void handle_room_rules_answer(NetResult res) {
     }
 }
 
-/* The answer to asking for the room's members: goes on to the next step.
+/* The server's answer to "send the chosen room's members" (request 0xF; File 2 0x10), sent by ChosenRoom_Open: goes
+   on to the next part. (It tests for screen 6 a second time before moving on; the second test changes nothing.)
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -693,7 +761,9 @@ void handle_room_members_answer(void) {
     }
 }
 
-/* The answer to leaving the lobby: goes back to the lobby list, or to the first step when it failed.
+/* The server's answer to "leave the lobby" (request 0x11; File 2 0x12), sent by schedule_leave_after_error after an
+   error: success goes back to the front end's second screen (FrontEnd_ResetToSecondScreen); a failure puts the
+   current screen back to its first part and closes every message box.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -711,7 +781,8 @@ void handle_leave_lobby_answer(NetResult r) {
     }
 }
 
-/* The answer to leaving the room: opens the room list again, or goes to screen mode 4 when it failed.
+/* The server's answer to "leave the room" (request 0x12; File 2 0x13), sent by Room_LeaveAfterError: success opens
+   the room list again; a failure sends the front end to its screen 4 (enter_screen_mode(4)).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void func_005AFC50(NetResult res) {
@@ -730,8 +801,9 @@ void func_005AFC50(NetResult res) {
 }
 
 
-/* The answer to leaving the room (request 0x13): goes back to the room list's first step, or to screen mode 4 when
-   it failed.
+/* The server's answer to "leave the room" (request 0x13), sent by Room_Enter when entering a room fails part way:
+   success puts the room list back to its first part and clears the room picked (D_0062EBA9, byte 0x979, set to -1:
+   none); a failure sends the front end to its screen 4.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void func_005AFCC0(NetResult res) {
@@ -748,7 +820,8 @@ void func_005AFCC0(NetResult res) {
     }
 }
 
-/* The answer to entering a room: goes on to the next step, or shows the server's message.
+/* The server's answer to "enter this room" (request 0x10; File 2 0x11), sent by Room_Enter when the player joins a
+   room: goes on to the next part, or shows the server's own message (box 0x14).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -764,7 +837,9 @@ void handle_room_enter_answer(NetResult res) {
     }
 }
 
-/* Goes on to the next sub-step, unk12.
+/* The server's answer to the match data that Room_SendMatchData sends: moves that screen's sub-step (byte 0x12 of the
+   lobby's work) on one, unless the connection-lost screens (screen 6) are up.
+   Runs once, when the server answers.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -780,10 +855,13 @@ void advance_screen_sub_step(void) {
 #define MEMBER_VIEW_STEP MemberView_Step
 #endif
 
-/* The hand-over screen's member page: builds the room's detail or the match details, shows the picked member's
-   record (copied from the four members' records whenever the member shown changes), and runs the menu under it: its
-   second entry goes on to the next phase, its third swaps the two views, cancel jumps to the second. The record's
-   text scrolls when it is longer than five lines; in the other view the shoulder buttons turn the page.
+/* The hand-over screen's member page (the screen before a match where the room's players are listed), every frame
+   while it is up. It builds the room's detail or the match details, shows the picked member's record (copied from the
+   four members' records whenever the member shown changes), and runs the three-entry menu under it: the second entry
+   goes on to the next phase, the third swaps the two views, cancel jumps the cursor to the second. The record's text
+   scrolls when it is longer than five lines; in the other view button bits 0x80 and 0x40 turn its four pages.
+   Memory used: the four members' records at gScreenWorkMem + 0xD8588 (File 2 0xC3048), the record shown at
+   + 0xDA608 (0xC50C8) and the room's details for the match at + 0xDD6C0 (0xC9180).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -795,8 +873,10 @@ void Handoff_RunMemberScreen(NetFrontWork *w) {
 
     switch (w->step2) {
     case 0:
-        /* Step 0: build the room's detail (step3 0) or the match details; show the picked member's record. */
-        /* match: both builders are called with w although they take nothing from it here: it is still in a0 */
+        /* Step 0: build the room's detail (step3 0) or the match details; show the picked member's record. Then wait
+           11 frames, set the page's flag bytes unk456 and unk43A (what reads them is not yet worked out) and put the
+           record's scroll line (D_0023C1C8) and the other view's (unk97E) back to the top. */
+        /* Code note: both builders get w though they do not use it; the original code passes it, so ours must. */
         if (w->step3 == 0) {
             RoomDetail_Build(w);
         } else {
@@ -820,7 +900,7 @@ void Handoff_RunMemberScreen(NetFrontWork *w) {
         memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
         break;
     case 1:
-        /* Step 1: wait 10 frames. */
+        /* Step 1: count the 11 frames down (10 to below 0; about a third of a second), then set flag unk450. */
         w->countdown--;
         if (w->countdown < 0) {
             w->step2++;
@@ -828,7 +908,8 @@ void Handoff_RunMemberScreen(NetFrontWork *w) {
         }
         break;
     case 2:
-        /* Step 2: keep the shown record up to date, then run the menu (unless a chat line is open). */
+        /* Step 2: keep the shown record up to date, then run the menu (unless a chat line is open). unk962 stays set
+           while this step runs. */
         w->unk962 = 1;
         if (w->step3 == 0) {
             p = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(0xD8588, 0xC3048));
@@ -1000,8 +1081,11 @@ void cnLBS_Get_RoomMemberList(u16, u8 *, u8 *, u8 *);
 typedef struct { char name[0x3A8]; } NetSlotName;
 typedef struct { u8 unk0[BY_GAME(0x2C24, 0x2E6C)]; NetSlotName slots[4]; } NetSlotsView;
 
-/* The next room slot from i that is listed and is not D_00631CF4's, going up when dir is set and down when not; i
-   itself when there is none.
+/* Finds the next of the room's four member slots after slot i that holds a player other than the one named in
+   D_00631CF4 (the name that slot is compared with; what writes it is not yet worked out), going up when dir is set and
+   down when not, and wrapping from slot 3 back to slot 0 (and the other way). Answers i itself when no slot fits.
+   The member page calls it when the player moves to the next or previous member (MemberView_Step, File 2's
+   MemberList_ShiftShown).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1027,9 +1111,11 @@ found:
     return i;
 }
 
-/* Shows message 0x14 for 0x4C frames and then runs reset_screen_object_and_close_keyboard; its third step leaves the
-   annex (request 0x6211)
-   and waits.
+/* A hand-over screen step, run every frame by the hand-over screens (dispatch_handoff_phases, File 2's
+   Room_SubpageDispatcher). Step 0 shows the server's message (box 0x14) and sets a countdown of 76 frames (about 2.5
+   seconds); step 1 counts it down, then resets the screen and closes the keyboard; step 2 asks the server to leave the
+   annex (the side room players wait in before a match; Annex_RequestExit, request 0x21, File 2 0x22); step 3 waits
+   for the answer.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void func_005B3B30(s8 *w) {
@@ -1057,7 +1143,9 @@ void func_005B3B30(s8 *w) {
     }
 }
 
-/* The answer to asking for a room's members: reads the four slots' ids, names and records.
+/* The server's answer to "send the room's member list", asked when the player enters or refreshes a room
+   (Room_EnterScreen, refresh_joined_room_directory). It clears gRoomMembers (0xEA0 bytes: four slots of 0x3A8) and, on
+   success, reads each of the four slots' id, name and record into the lobby's work.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1079,8 +1167,10 @@ void handle_room_member_slots_answer(NetResult res) {
 
 void cnLBS_Get_RoomProperty(u16, u8 *);
 
-/* The answer to asking for the property of the room picked: keeps it, and its first byte in gLobbyDialogGrow; 0 when
-   it failed.
+/* The server's answer to "send the room's property" (a 4-byte value the server keeps for the room), asked when the
+   room screen refreshes (refresh_joined_room_directory). It keeps the value in the floor's plaza record (PlazaInfo,
+   byte 0x14; D_006294B8 is the same place) and copies its first byte into gLobbyDialogGrow; on a failure the value is
+   0.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1097,7 +1187,9 @@ void handle_room_property_answer(NetResult r) {
     }
 }
 
-/* The answer to asking for the number of users in the room picked: keeps it, 0 when it failed.
+/* The server's answer to "how many players are in this room", asked when the player enters or refreshes a room. It
+   keeps the count in the floor's plaza record (PlazaInfo's joined count; D_006294A6 is the same place); 0 on a
+   failure.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1113,7 +1205,10 @@ void handle_room_user_count_answer(NetResult res) {
     }
 }
 
-/* The answer to asking who has entered a room's match: keeps the two counts, 0 when it failed.
+/* The server's answer to "who has entered this room's match", asked when the player enters or refreshes a room. It
+   reads the room's number from the answer (the 2 bytes at byte 6 of the result) and keeps the match's two player
+   counts the server gives (D_0062E682 and D_0062E684, bytes 0x452 and 0x454 of the lobby's work); both 0 on a
+   failure.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1128,7 +1223,8 @@ void handle_match_entry_answer(NetResult res) {
 }
 
 
-/* The answer to asking for our room's name: keeps it, empty when it failed.
+/* The server's answer to "send our room's name", asked when the room screen refreshes: keeps the name in the floor's
+   plaza record (PlazaInfo's name; D_00629618 is the same place), empty on a failure.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1146,7 +1242,9 @@ void handle_room_name_answer(NetResult res) {
 
 void cnLBS_Get_RoomJoinInfo(u16, u16 *, u16 *, u16 *, u16 *, u16 *);
 
-/* The answer to asking for our room's join information: keeps its five counts, 0 when it failed.
+/* The server's answer to "send our room's join information", asked when the player enters or refreshes a room: keeps
+   the five numbers the server gives (PlazaInfo's ri[0] to ri[4]; what each counts is not yet worked out), all 0 on a
+   failure.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1167,7 +1265,8 @@ void handle_room_join_info_answer(NetResult res) {
     }
 }
 
-/* The answer to asking for the room's rules: goes on to the next step, whether it came or not.
+/* The server's answer to "send our room's rules" (request 0x15; File 2 0x16), asked when the room screen refreshes:
+   goes on to the next part, whether the rules came or not.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1183,7 +1282,9 @@ void Room_TakeRulesAnswer(NetResult res) {
     }
 }
 
-/* The answer to setting the room's property to 1: goes on to the next step, or to step 2 of unkF 7 when it failed.
+/* The server's answer to setting the room's property to 1 (request 0x16; File 2 0x17), sent by
+   JoinedRoom_AskMatchEntry when the host opens the room's match for entry. Success goes on to the next part; a
+   failure jumps to part 7, sub-step 2, of the joined-room screen.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1199,7 +1300,9 @@ void RoomPropertyOn_OnResult(NetResult res) {
     }
 }
 
-/* The answer to setting the room's property to 0: goes on to the next step, or to unkF 6 when it failed.
+/* The server's answer to setting the room's property back to 0 (request 0x17; File 2 0x18), sent by func_005B2660
+   when the host closes the match's entry. Success goes on to the next part; a failure jumps to part 6 of the
+   joined-room screen.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1215,7 +1318,9 @@ void RoomPropertyOff_OnResult(NetResult res) {
     }
 }
 
-/* The answer to leaving the room: opens the room list again, or goes back to the first step when it failed.
+/* The server's answer to "leave the room" (request 0x18; File 2 0x19), sent by Room_ShowMessageThenLeave after a
+   message: success opens the room list again; a failure puts the screen back to its first part and closes every
+   message box.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1238,7 +1343,10 @@ void Room_TakeLeaveAnswer(NetResult res) {
     }
 }
 
-/* The answer to asking for the timing value: goes on to the next screen, or shows the server's message.
+/* The server's answer to Room_RequestTiming (request 0x20; File 2 0x21), the request sent before a match starts to
+   line up the players' start time. Success goes on to the next step; a failure shows the server's own message
+   (box 0x14) through step 4.
+   Runs once, when the server answers.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1259,7 +1367,8 @@ void handle_timing_value_answer(NetResult res) {
     }
 }
 
-/* Goes to screen 9 from its first step.
+/* Sends the lobby to its screen 9 (the account page's way out, func_005BC370) from its first step. Runs when the
+   connection is dropped (InetDisconnect_Run) or File 2's lobby page reloads (LobbyPage_Reload).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1271,7 +1380,9 @@ void go_to_screen_9(void) {
     gNetFrontStep4[0] = 0;
 }
 
-/* Screen 9: goes on to screen 6 when gBrowserKeepAccount is set, else releases the pictures, effects, shells and items.
+/* The lobby's screen 9, run every frame by Lobby_RunFrame while it is up: when the player chose to keep the account
+   (gBrowserKeepAccount set) it opens the account page again (AccountPage_Start); else it frees the online screens'
+   moving objects (clr_move_work) as the lobby closes.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void func_005BC370(void) {
@@ -1283,7 +1394,10 @@ void func_005BC370(void) {
 }
 
 #ifdef VERSION_F2
-/* Opens the plaza list: clears the 30 entries, numbers them and asks the server for them (request 9).
+/* The room list's step 0, every frame, File 2: part 0 clears the room entry's frame count (byte 0x974), makes the row
+   widgets, shows the waiting message (box 0x76) and sets byte 0x45A; part 1 clears the 30 plaza records (0x15C bytes
+   each), numbers them 1 to 30 and asks the server for the floor's rooms (request 9; 0xB7 is the most it may send);
+   part 2 waits for the answer.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1314,7 +1428,10 @@ void start_room_list_request(s8 *w) {
     }
 }
 #else
-/* Opens the plaza list: clears the 30 entries, numbers them and asks the server for them (request 8).
+/* The room list's step 0, every frame, File 1: part 0 clears the list's first row shown (byte 0x444), byte 0x445 and
+   the chosen entry (0x94C), makes the row widgets and shows the waiting message (box 0x76); part 1 clears the 30
+   plaza records (0x15C bytes each), numbers them 1 to 30 and asks the server for the floor's rooms (request 8; 0xB7
+   is the most it may send); part 2 waits for the answer.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -1350,7 +1467,10 @@ void start_room_list_request(s8 *w) {
 void cnLBS_Get_PlazaStatus(u16, u8 *);
 void Lobby_ReadPlazaJoinedUsers(u16, u8 *);
 void Cnet_GetAnnexMember(u16, u8 *, u8 *, u8 *);
-/* The answer to asking for the plazas: numbers them and takes their status and name, or the server's message.
+/* The server's answer to "send the plaza list" (request 3), sent by File 1's plaza menu (PlazaMenu_RunSteps) when it
+   opens. An answer of 2 (still coming) is ignored. Success reads the number of plazas and, for each, numbers it and
+   takes its status and its joined-users count (Lobby_ReadPlazaJoinedUsers); it takes no name. Either way it puts the
+   plaza menu back to its first step; a failure also keeps the server's message.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -1381,7 +1501,11 @@ void handle_plaza_list_answer(NetResult res) {
     }
 }
 
-/* The reply with the four slots' players: reads them and fills their name rows.
+/* The server's answer to "send the annex's members" (the side room before a match), asked by Annex_RequestLists. It
+   clears gRoomMembers (0xEA0 bytes) and, on success, reads each of the four slots' id, name and record into the
+   lobby's work (from byte 0x2C24, one slot every 0x3A8 bytes), then fills the four member rows at gScreenWorkMem +
+   0xD8588 (0x820 bytes each): the name at byte 4, and bytes 0 and 1 set to 1 (in use, shown) when there is a name.
+   Then it moves the screen on a part.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -1413,8 +1537,10 @@ void Cnet_GetLobbyCount();
 void Cnet_GetLobbyStatusAt(u16, u8 *);
 void Lobby_ReadLobbyJoinedUsers(u16, u8 *);
 void Lobby_CopyExplanation(u16, u8 *);
-/* The answer to asking for the lobbies: numbers them and takes their status, name and explanation, or the server's
-   message.
+/* The server's answer to "send the lobby list" (request 7), sent by File 1's plaza menu when the player picks a
+   plaza. An answer of 2 (still coming) is ignored. Success reads the number of lobbies and, for each, numbers it and
+   takes its status, joined-users count and explanation (no name), then moves the menu to step 4 (the lobby list); a
+   failure keeps the server's message.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -1446,7 +1572,11 @@ void handle_lobby_list_answer(NetResult res) {
 #define ROW_FIRST BY_GAME(0, 1)
 #define ROW_LAST BY_GAME(4, 0xB)
 
-/* Moves the row cursor left and right over the entries that exist, wrapping round.
+/* On the room entry screen (RoomEntryScreen_Run, every frame), moves the scenario cursor left or right through the
+   scenarios that can be picked, wrapping round, with a click sound when it moves. Left is button bits 0x40004 (the
+   controller's left, CTRL_LEFT 0x4, plus bit 0x40000), right 0x80008 (CTRL_RIGHT 0x8 plus 0x80000). Each row holds a
+   scenario number, or less than 0 when that row has none; it skips those, giving up after 16 tries. The scenario
+   under the cursor is copied into byte 6 of the lobby's work.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1498,9 +1628,9 @@ void cycle_scenario_choices(u8 *w) {
 #undef ROW_FIRST
 #undef ROW_LAST
 
-/* A room's number request (Lobby_AskRoomTimeLeft's callback): asks for the count of gLobbyFloor's room into
-   gRoomRestTime, or
-   clears it.
+/* The server's answer to "how much time is left in this room" (Lobby_AskRoomTimeLeft's callback), asked by
+   Room_RequestLists on the room screen: reads the room's time left into gRoomRestTime, or clears it on a failure.
+   (The fan label says "count"; the code reads the time left.)
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

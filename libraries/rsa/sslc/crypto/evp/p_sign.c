@@ -2,6 +2,17 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > p_sign.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (p_sign.c).
    EVP_SignFinal: signs a copy of the running digest with a key of an accepted type.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - signature: a fingerprint scrambled with a private key; anyone with the public key can check it.
+   - fingerprint (digest: MD5, SHA-1): a short sum worked out from data; any change to the data changes the sum.
+   - error noted: the library writes a fault number to its error list; no player ever sees it.
+   - public key, private key: the two halves of a key pair: anyone can scramble or check with the public one; only the
+     private one's holder can unscramble or sign.
+   - #line lines: they set the source line number the error notes carry; the game's code holds those numbers, so they
+     must stay.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/evp/p_sign.c */
@@ -69,8 +80,12 @@
 #ifdef undef
 #endif
 
-/* Finishes a signature: takes the fingerprint of everything fed in (on a copy, so feeding can go on), checks the key
-   is of a kind the method signs with, and signs. Out: 1, or 0 with an error noted.
+/* Finishes a signature: takes the fingerprint of everything fed in (on a copy, so feeding can go on), checks the
+   private key is one of the up-to-4 kinds the fingerprint method may sign with, and signs the fingerprint. Out: 1, or
+   0 with an error noted.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/p_sign.c EVP_SignFinal

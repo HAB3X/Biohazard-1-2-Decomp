@@ -445,16 +445,19 @@ s32 Select_ListClick(s32 i) {
 #endif
 
 /* Follows the link the player clicked (page object i; its address is in s1). The portal's own commands come first:
-     - mmbb://EXIT; : the link becomes the part after the exitArgs-th ';'.
+     - mmbb://EXIT; : the link holds several addresses split by ';'; the browser's count (exitArgs) says which one to
+       follow (0 the first), and the link becomes that one.
      - BB_DOD_KIYAKU: opens the terms page on the disc.
-     - REGIST_CHECK?: asks whether to sign up, or says which boxes are still empty.
+     - REGIST_CHECK?: asks whether to sign up, or, when any sign-up box is still empty, puts up the "fill in every box"
+       message.
      - NEW_REGU_OK and NEW_REGU_NG: show their two messages.
      - GAME_MENU_n: leaves the browser for the game's menu n.
      - BUTTON_OK: keeps the sign-up details typed and leaves.
      - the cancel link: puts the details back as they were and leaves.
      - BACK_TO_MENU: sends the session's ids to the MMBB data's next address.
    Then #name scrolls the page to the mark of that name, and any other link opens its page. While the page's pictures
-   still load, the request waits until they are in.
+   still load, the request waits until they are in (To_ReqCancelWait with the step to do then: 9 open the address,
+   11 leave for the game's menu, 12 leave cancelled). Runs when the player clicks a link (Page_Click).
    Name: from Monster Hunter 2's decomp.
 
    How the games differ: on BACK_TO_MENU File 2 clears the browser's mode (File 1 keeps the account), and File 2 notes
@@ -474,7 +477,8 @@ void Link_Follow(s32 i) {
     u8 letter;
     s32 digit;
 
-    /* Nothing while the page is still being laid out, or for an empty link. */
+    /* Nothing during the page's style wait (the first 30 frames, 1 second, after the page set its look), or for an
+       empty link. */
     if (gBrowserState->styleWait != 0) {
         return;
     }
@@ -514,7 +518,9 @@ next:
             Browser_ResetToModeOne();
         }
     } else if (memcmp(PAGE_OBJ(i)->s1, gLinkRegistCheck, strlen(gLinkRegistCheck)) == 0) {
-        /* REGIST_CHECK?: an empty box shows message 8, else message 7 asks to sign up. */
+        /* REGIST_CHECK?: an empty box puts up the one-button "a box is empty" message (box kind 8,
+           BDLG_KIND_REGISTER_INCOMPLETE, in the dialog's OK step, mode 6); else the yes/no "send the sign-up?" box
+           (box kind 7, BDLG_KIND_REGISTER_ASK, in the sign-up step, mode 5, BsCsMove05_CapRegist). */
         if (gBrowserState->page == PAGE_LOAD_DONE) {
             if (gPersonalDataEdit->box01[0] == 0 || gPersonalDataEdit->box02 == 0 || gPersonalDataEdit->box03[0] == 0 ||
                 gPersonalDataEdit->box05[0] == 0 || gPersonalDataEdit->box00[0] == 0 ||
@@ -529,7 +535,8 @@ next:
             gBrowserSub->dlgCursor = 1;
         }
     } else if (memcmp(PAGE_OBJ(i)->s1, gLinkNewReguOk, strlen(gLinkNewReguOk)) == 0) {
-        /* NEW_REGU_OK and NEW_REGU_NG: messages 9 and 10. */
+        /* NEW_REGU_OK and NEW_REGU_NG: box kinds 9 and 10, their two messages, with the dialog in its do-nothing
+           step (mode 8, Dialog_NoStep). */
         if (gBrowserState->page == PAGE_LOAD_DONE) {
             gBrowserWork->dlgBoxKind = 9;
             gBrowserSub->dlgMode = 8;
@@ -554,7 +561,7 @@ next:
             To_QuitMain_Init(0);
         }
     } else if (memcmp(PAGE_OBJ(i)->s1, gLinkButtonOk, strlen(gLinkButtonOk)) == 0) {
-        /* BUTTON_OK: keep the details and leave (once the pictures are in). */
+        /* BUTTON_OK: keep the details and leave (once the pictures are in: wait step 11, PAGE_STEP_GAME_MENU). */
         memcpy(&gPersonalData, gPersonalDataEdit, sizeof(gPersonalData));
         if (gBrowserState->page == PAGE_LOAD_IMAGES) {
             To_ReqCancelWait(0xB);
@@ -563,7 +570,8 @@ next:
         bs_end_type = 1;
         To_QuitMain_Init(0);
     } else if (memcmp(PAGE_OBJ(i)->s1, gPageCancelLink, strlen(gPageCancelLink)) == 0) {
-        /* Cancel: put the details back and leave cancelled. */
+        /* Cancel: put the details back and leave cancelled (end type 2; after the pictures: wait step 12,
+           PAGE_STEP_CANCEL). */
         memcpy(gPersonalDataEdit, &gPersonalData, sizeof(gPersonalData));
         if (gBrowserState->page == PAGE_LOAD_IMAGES) {
             To_ReqCancelWait(0xC);
@@ -950,11 +958,15 @@ void Form_Submit(s32 button) {
     }
 }
 
-/* Acts on the answer of a portal data page, by its kind (BrowserState.pageMode), once its result is "OK":
-     - a session answer (1, 2) sends the connection id and the user id to the session address; returns 1.
-     - the server list or a result (4, 5) keeps the id typed and ends the portal; returns 0.
-     - the menu and the portal's page (6, 7) return 2.
-   Returns -1 when the result is not "OK", -2 when an id did not fit in the form, -9 for any other kind.
+/* Acts on the answer of a portal data page, by its kind (BrowserState.pageMode, the <CSV> block's kind), once its
+   result is "OK":
+     - a session answer (1 CSV_KIND_SESSION, 2 CSV_KIND_ACCOUNT) sends the connection id and the user id to the
+       session address; returns 1.
+     - the server list or a result (4 CSV_KIND_SERVERS, 5 CSV_KIND_RESULT) keeps the id typed and ends the portal;
+       returns 0.
+     - the menu and the portal's page (6 CSV_KIND_MENU, 7 CSV_KIND_PORTAL) return 2.
+   Returns -1 when the result is not "OK", -2 when an id did not fit in the form, -9 for any other kind. Runs when a
+   data page has been read (lay_out_arrived_page), and again when a failed one is tried once more (retry_page_load).
    Name: from Monster Hunter 2's decomp.
 
    How the games differ: File 2 notes that it waits for an answer after sending.
@@ -1015,7 +1027,8 @@ s8 Portal_HandleData(void) {
         To_BodyMain_RcvSrc();
         gBrowserState->bgColor = 0xFF000000;
         return 1;
-    /* Server list or result: keep the id typed, count the servers and end the portal. */
+    /* Server list or result: keep the id typed, count the servers (the count is not used afterwards) and end the
+       portal. */
     case 4:
     case 5:
         if ((u8)gBrowserState->formLoginId[0] != 0 &&

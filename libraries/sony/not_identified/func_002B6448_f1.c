@@ -16,6 +16,7 @@ extern char D_00223438[];
 
 /* Checks that the last part of a path can be used as a new name on a memory card: under 32 characters, and not "." or
    "..". Out: 1 when fine, 0 when not.
+   Name: worked out from what it does. No C or asm code in the game calls it.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/test_libmc2_valid_basename.c test_libmc2_valid_basename

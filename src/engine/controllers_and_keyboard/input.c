@@ -23,8 +23,9 @@ s32 PADDeviceInit(void) {
     return scePad2Init(0) == 1;
 }
 
-/* Opens a socket for the controller in port port, slot slot, into pp, and notes it as opening (state 1). Runs when the
-   controllers start.
+/* Opens a socket (Sony's name for an open line to one controller, which the game then reads it through) for the
+   controller in one port (the socket on the console) and slot (0 unless a multitap adds more), keeps it in the port's
+   record, and notes the record as opening (state 1). Runs when the controllers start (tarPADInit).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -36,7 +37,7 @@ void PADPortOpen(s32 port, s32 slot, PadPort *pp) {
     param.number = 0;
     param.port = port;
     param.slot = slot;
-    param.flag = 2;
+    param.flag = 2; /* Sony's socket-mode setting; the game always asks for 2 */
     socket = scePad2CreateSocket(&param, pp->buffer);
     pp->socket = socket;
     if (socket >= 0) {
@@ -67,10 +68,12 @@ static inline PadVec vec_copy(PadVec value) {
     return value;
 }
 
-/* Starts the controllers: the libraries, every controller's data set to "nothing pressed", and the sockets, opened by
-   gPadOpenMode: -1 port 0 slot 0 only; 0 every slot of port 0 (port 1 slot 0 when port 0 has none); anything else port
-   0 slot 0, then the slots of port gPadOpenMode. Then the sticks' dead zones (D_00239F10). Answers 1, or 0 when the
-   libraries fail. Runs when the controller system starts (flPADInitialize).
+/* Starts the controllers when the game starts (flPADInitialize): Sony's controller libraries, every controller's data
+   set to "nothing pressed", and the sockets (open lines to each controller). Which sockets open depends on a set-up
+   number, gPadOpenMode. At -1 only the first slot of port 0 (the first controller socket) opens. At 0 every slot of
+   port 0 opens, or the first slot of port 1 when port 0 has none. At any other number the first slot of port 0 opens,
+   then every slot of the port that number names. Then each stick gets its dead zone (the push near the middle that
+   counts as none) from a built-in list (D_00239F10). Answers 1, or 0 when the libraries fail to start.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -84,7 +87,8 @@ s32 tarPADInit(void) {
         return 0;
     }
     ps2PADWorkClear();
-    /* The neutral state: no status, no buttons pressed (a pad bit is 0 when its button is down). */
+    /* The neutral state: no status, no buttons pressed. The controller sends each button as one on-off digit, 0 while
+       the button is down, so all ones (0xFFFF) is nothing pressed. */
     ps2pad_clear.status = 0xFF;
     ps2pad_clear.buttons = 0xFFFF;
     ps2pad_backup[0] = pad_copy(ps2pad_clear);
@@ -94,7 +98,7 @@ s32 tarPADInit(void) {
     first->port = 0;
     first->slot = 0;
     first->vibrate = 0;
-    first->buffer = D_00292B80;
+    first->buffer = D_00292B80; /* the work memory Sony's library reads this controller into */
     /* Open the sockets by gPadOpenMode. */
     if (gPadOpenMode == -1) {
         PADPortOpen(0, 0, &ps2slot[0]);

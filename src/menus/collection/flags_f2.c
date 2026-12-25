@@ -9,10 +9,10 @@
 #include "menus_collection_f2_decls.h"
 #include "menus_title_screen_types.h"
 
-/* CollectionFlagsA_IsSet: says whether a mark is on in the first table of marks (D_003130D8). Which unlocks the
-   marks stand for is not known yet. Each row is a run of 32-bit numbers, and each number holds 32 marks (one per
-   bit): mark n is in number n / 32, bit n & 31 (the remainder). In: row, the table's row; n, which mark. Out: 1 when
-   on, 0 when off.
+/* Says whether a mark is on in the first table of marks. Which unlocks the marks stand for is not known yet. Each row
+   holds its marks 32 to each 4 bytes: mark n sits in the (n / 32)th group, at place n % 32. In: row, the table's row;
+   n, which mark. Out: 1 when on, 0 when off. The shop asks (through CollectionFlagsA_IsSetByte) when it lists and
+   picks its entries (Shop_BrowseStep, Shop_DrawList).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -22,8 +22,9 @@ s32 CollectionFlagsA_IsSet(s32 row, s32 n) {
     return (w & (1 << (n & 0x1F))) != 0;
 }
 
-/* Collection_IsFlagSet: says whether a mark is on in the second table of marks (gCollectionFlags). In: row and n, as
-   above. Out: 1 when on, 0 when off.
+/* Says whether a mark is on in the second table of marks: the things bought in the shop, one row per shop list (row 3
+   is the music). In: row and n, as above. Out: 1 when on, 0 when off. The shop and the COLLECTION's picture and
+   preview screens ask when they list what may be shown.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -33,7 +34,8 @@ s32 Collection_IsFlagSet(s32 row, s32 n) {
     return (w & (1 << (n & 0x1F))) != 0;
 }
 
-/* Collection_SetFlagBit: switches a mark on in the second table. In: row and n, as above.
+/* Switches a mark on in the second table (the things bought). In: row and n, as above. Runs when the shop counts a
+   purchase's points down (Shop_CountPointsDown, through Collection_SetFlag); the bought entry then shows as owned.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -41,7 +43,8 @@ void Collection_SetFlagBit(s32 row, s32 n) {
     gCollectionFlags[row][n / 32] |= 1 << (n & 0x1F);
 }
 
-/* Collection_ClearFlag: switches a mark off in the second table. In: row and n, as above.
+/* Switches a mark off in the second table (the things bought). In: row and n, as above. Collection_SetFlag calls it
+   when asked to clear; the shop itself only ever sets marks, so nothing the player does clears one.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

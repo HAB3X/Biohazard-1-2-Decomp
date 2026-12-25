@@ -70,6 +70,8 @@
 
 /* Sends what is left of the any-version greeting straight to the write channel. Out: the total sent when done; the
    channel's answer when it could not go yet.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl23_client_hello.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s23_pkt.c ssl23_write_bytes
@@ -103,6 +105,8 @@ SSL *s;
 
 /* Reads straight from the read channel until `n` bytes of the server's first answer are in. Out: `n`, or the
    channel's answer when they are not all in yet.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl23_get_server_hello.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s23_pkt.c ssl23_read_bytes

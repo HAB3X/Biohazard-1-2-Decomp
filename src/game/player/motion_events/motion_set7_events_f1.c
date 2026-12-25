@@ -40,6 +40,8 @@ void MotEvent_Sound(s32 frame, MotionActor *t, s32 n, s32 base, f32 speed);
 
 /* File 1's motion events of motion set 7: footsteps, sounds and effects of the layer-1 animations 0x65 to 0x68, 0x6B,
    0x122 to 0x124 and 0x12C.
+   What the animations show, judged by their events (the game's data has no names for them): 0x65 to 0x68 are walking
+   and running (footsteps with a puff effect at the foot), 0x12C a few quick steps; the others have no events.
    When the game runs it: once a frame for a character on motion set 7 (MotionEvents_Dispatch, motion_events.c).
    In: the character; speed, animation frames this frame. Out: nothing.
    Name: worked out from what it does.

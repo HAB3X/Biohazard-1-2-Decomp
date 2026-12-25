@@ -40,8 +40,10 @@ extern int topSema;
 
 extern ThreadRequestQueue topArg;
 
-/* Asks the console which job was running when the signal broke in. One request to the console's built-in program,
-   written in assembly. Out: the job's number.
+/* Asks the console which job was running when the interruption broke in. One request to the console's built-in
+   program (request -47, written in the processor's own instructions). Out: the job's number.
+   iWakeupThread calls it.
+   Name: Sony's, from Digimon World 4's decomp (its thread.c).
    Games: Both games.
    Versions: Japanese. */
 static inline int iGetThreadId(void)  {
@@ -50,9 +52,13 @@ static inline int iGetThreadId(void)  {
     return thread;
 }
 
-/* Called from a signal handler to wake a sleeping job. Any other job is woken on the spot. For the job that was broken
-   into, a note is left for the helper job (see InitThread).
+/* Called from an interruption handler (code that runs the moment hardware breaks in) to wake a sleeping job. Any other
+   job is woken on the spot. For the job that was broken into, a note is left for the helper job (see InitThread).
    In: `thread`, the job's number. Out: the job's number, or -1 when the number is bad or there is no helper job.
+   The request link (_request_call), the sound library (adxm_iWakeupThread) and two alarm functions
+   (wake_thread_on_alarm, al_cbfunc) call it from inside interruption handlers.
+   Name: Sony's iWakeupThread, from Digimon World 4's decomp; the __asm__ line near the top links it under a fan's label
+   (interrupt_wakeup_thread_or_defer_current_thread_candidate), and Sony's name goes to the console request it makes.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/thread.c iWakeupThread

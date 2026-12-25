@@ -2,8 +2,8 @@
 /* Zombie (type 1), both games: two short waits, lying for ten updates (Zombie_LieForTenUpdates) and walking toward
    its route goal until its wait ends (Zombie_WalkRouteGoalUntilWait).
 
-   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   When the game runs them: each runs every frame the zombie is in its step or piece. Times: a plain count lowered by
+   1 a frame counts 30 a second. Angles: 0x10000 is a full turn.
 
    Games: Both games.
    Versions: Japanese. */
@@ -23,7 +23,10 @@ void Enemy_SaveOldActionAndEnd(Thing *t);
 void Enemy_UpdateRouteGoal(Thing *t, s32 restart, s8 group);
 void Enemy_TurnTowardPoint(Thing *t, f32 *pos, s16 a);
 
-/* Plays its lying motion for ten updates, then picks what to do next.
+/* A zombie that was hit lies in its lying motion for 10 frames (a third of a second), then picks what to do next
+   (Zombie_ChooseAfterGetUp). Kind 9 (the zombie that lies in wait) takes this step when hit: you see it flinch on
+   the floor.
+   Runs every frame it is in action 3 (hit), step 7 in File 1, step 8 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -31,8 +34,8 @@ void Zombie_LieForTenUpdates(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
-        t->timer1 = 0xA;
-        Zombie_SetMotionBlend(t, VER(0x33, 0x13), 0);
+        t->timer1 = 0xA; /* 10 frames, a third of a second */
+        Zombie_SetMotionBlend(t, VER(0x33, 0x13), 0); /* its lying motion (File 1's number, File 2's) */
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
@@ -44,8 +47,10 @@ void Zombie_LieForTenUpdates(Thing *t) {
     }
 }
 
-/* Walks the zombie toward its route goal until its wait ends, then picks what to do next; when it has a target it
-   goes on to the next piece.
+/* A zombie on its slow route walk walks on toward the goal on its route, turning slowly, until its wait runs out
+   (timer1: 5 to 15 seconds, from Zombie_SetWait), then picks what to do next. When it has a target it rolls a wait
+   from its set's wait row and goes on to the next piece. You see it shuffle along its route.
+   Runs every frame it is in action 1, step 26 (Zombie_SlowRouteWalk), piece 1, in both games.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -53,9 +58,11 @@ void Zombie_WalkRouteGoalUntilWait(Thing *t) {
     if (--t->timer1 <= 0) {
         Enemy_SaveOldActionAndEnd(t);
     } else {
-        Enemy_UpdateRouteGoal(t, 1, (s8)t->unkB9D);
+        Enemy_UpdateRouteGoal(t, 1, (s8)t->unkB9D); /* move its goal along its route (unkB9D: its route group) */
+        /* turn slowly, at most 0x40 (1/1024 of a turn) a frame, toward the goal (kept at 0xC44 in File 1, 0xC60 in
+           File 2) */
         Enemy_TurnTowardPoint(t, (f32 *)((u8 *)t + VER(0xC44, 0xC60)), 0x40);
-        if (t->enemyFlags & 0x800) {
+        if (t->enemyFlags & 0x800) { /* enemy flag 0x800: it has a target */
             t->act[2]++; /* on to the next piece */
             t->timer0 = Enemy_RollWaitFrames(t->waitRow);
         }

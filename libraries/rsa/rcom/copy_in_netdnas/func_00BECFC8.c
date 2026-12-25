@@ -1,13 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BECFC8.c */
-/* netdnas: returns a key's info of a type, making it and caching it when it is not there yet.
-   The words these comments use are explained in libraries/README.md.
+/* netdnas: gives a key record's key in a wanted form. The words these comments use are explained in
+   libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/netdnas_bsafe.h"
 
-/* Gives a key record's key in one form: from what is stored, or converted on request and then kept. Out: 0, or an
-   error when no key is set.
+/* Gives a key record's key in the form the descriptor given names. When the record already stores that form, it gives
+   it; otherwise the descriptor converts the key into that form from what is stored, and the result is kept for next
+   time. Out: 0; or an error number for no record, a record with no key, or a failed conversion.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check (Sony's online disc check, run before the game goes online).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BECFC8.c func_00BECFC8

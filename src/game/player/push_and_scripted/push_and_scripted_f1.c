@@ -4,12 +4,13 @@
    D_006DDB30 (game_ptr_tables_f1.c): step 0xAF (at the object), step 0xB2 (pushing together) and step 0xB4 (ending a
    push). They decide who leads the push and which push step comes next.
 
-   Words used here: unkCB0 is the object's slot in gRoomObjects (0 when there is none; character.h calls it
-   pushObject). Status bit 0x4000000 is PUSH_LEADER: this character moves the object and the others follow it. Motion
+   Words used here: unkCB0 (the byte at 0xCB0 of the character) is the object's slot in gRoomObjects, the room's
+   object list (0 when there is none; character.h calls it pushObject). The mark 0x4000000 in a character's status is
+   PUSH_LEADER: this character moves the object and the others follow it. Motion
    kind 8 is pushing. Grid_ClassifyPush (objects.c) answers 0 when the object can move the way the character faces, 1
    when it cannot move (gone, or blocked), 2 when it already moves another way, 3 or 4 for two object flags (0x20 and
-   2; what they are is not known yet). Steps: 0xB0 shoves with a sound, 0xB1 sends message 4 and stands, 0xB2 pushes
-   together, 0xB4 ends the push.
+   2; what they are is not known yet). Steps (written in hex, base 16): 0xAF at the object, 0xB0 shoves with a sound,
+   0xB1 sends message 4 and stands, 0xB2 pushes together, 0xB4 ends the push.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -32,7 +33,8 @@ typedef struct {
 
 s8 Grid_ClassifyPush(u8 id, Actor *o);
 
-/* Puts the character in action 1 at the given step, from its first piece, and remembers where it stands.
+/* Puts the character in action 1 (normal moving about) at the given step, from its first piece, and remembers where it
+   stands. The push checks below call it whenever they move the character on to its next push step.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -48,9 +50,10 @@ static inline void Char_StartAction1Step(DrawObjFull *o, u8 step) {
 /* File 1's control check for step 0xAF of action 1 (the character at an object it is about to push). It decides the
    next push step: follow another pusher of the same object, or, once the animation reaches piece 3, push alone.
 
+   What the player sees: the character joins a push another player leads, or, alone, pushes, shoves or lets go.
    When the game runs it: once a frame beside step 0xAF.
    In: o, the character. Out: 1 when it started a new step (the old step ends), else 0.
-      Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -76,7 +79,8 @@ s32 Grid_SettleSharedPusher(DrawObjFull *o) {
     for (i = 0; i < gCharacterCount; i++) {
         if (o->kind != i) {
             if ((gPlayers[i].status & 0x04000000) && id == ((ActorUnnamedMembers *)&gPlayers[i])->unkCB0) {
-                /* 1 to 3 (it cannot move, or moves another way, or flag 0x20): give up (step 0xB1); 0 and 4 go on */
+                /* 1 to 3 (it cannot move, or moves another way, or has object flag 0x20, not known yet): give up
+                   (step 0xB1); 0 and 4 go on */
                 switch (Grid_ClassifyPush(id, &o->actor)) {
                 case 0:
                     break;
@@ -93,9 +97,10 @@ s32 Grid_SettleSharedPusher(DrawObjFull *o) {
                     break;
                 }
                 {
-                    /* steps[i][0] is player i's step (act[1]). Written this way so it rebuilds the original
-                       exactly; the game plays the same. match: the other actor's step byte as an array of its own,
-                       so it is re-read after the store */
+                    /* steps[i][0] is player i's step (act[1]): each player's record is 0x10E0 bytes (4320) long,
+                       and the step sits 9 bytes into it. match: (kept this way to rebuild the original exactly) the
+                       game reads the other player's step afresh after setting its own, so the code reaches it
+                       through this list of steps */
                     u8 (*steps)[0x10E0] = (u8 (*)[0x10E0])((u8 *)gPlayers + 9);
 
                     /* the leader is pushing (step 0xB2): push with it */
@@ -122,7 +127,7 @@ s32 Grid_SettleSharedPusher(DrawObjFull *o) {
     if (o->act[2] == 3) {
         switch (Grid_ClassifyPush(id, &o->actor)) {
         case 0: /* it can move: lead the push (step 0xB2) */
-            o->status |= 0x04000000;
+            o->status |= 0x04000000; /* PUSH_LEADER: it leads the push */
             Char_StartAction1Step(o, 0xB2);
             return 1;
         case 1: /* it cannot move: shove with a sound (step 0xB0) */
@@ -146,6 +151,8 @@ s32 Grid_SettleSharedPusher(DrawObjFull *o) {
    object; the one with the higher player number gives up leading. When the push animation reaches piece 3, the push
    ends (step 0xB4).
 
+   What the player sees: two players push one object together; one of them keeps leading it, and the push ends when
+   the animation does.
    When the game runs it: once a frame beside step 0xB2.
    In: o, the character. Out: 1 when it started a new step, else 0.
    Name: worked out from what it does.
@@ -171,7 +178,8 @@ s32 Char_YieldSharedGrid(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return 1;
     }
-    /* two leaders of one object: the one with the higher player number stops leading */
+    /* two leaders of one object (both with PUSH_LEADER, 0x04000000, in their status): the one with the higher player
+       number stops leading */
     if (o->status & 0x04000000) {
         for (i = 0; i < gCharacterCount; i++) {
             if (o->kind != i) {
@@ -200,8 +208,8 @@ s32 Char_YieldSharedGrid(DrawObjFull *o) {
 
    When the game runs it: once a frame beside step 0xB4.
    In: o, the character. Out: 1 when it started a new step, else 0.
-   What the player sees: holding forward keeps the object moving; letting go ends the push (step 0xB1, the
-   character stands).
+   What the player sees: holding forward keeps the object moving, alone or behind the player who leads; letting go
+   ends the push (step 0xB1, the character stands).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -229,13 +237,15 @@ s32 Char_JoinSharedGridPush(DrawObjFull *o) {
         Char_StartAction1Step(o, 0xB1);
         return 1;
     }
+    /* another character leads the push of this object (PUSH_LEADER, 0x04000000, in its status): follow it */
     for (i = 0; i < gCharacterCount; i++) {
         if (o->kind != i) {
             if ((gPlayers[i].status & 0x04000000) && id == ((ActorUnnamedMembers *)&gPlayers[i])->unkCB0) {
                 {
-                    /* steps[i][0] is player i's step (act[1]). Written this way so it rebuilds the original
-                       exactly; the game plays the same. match: the other actor's step byte as an array of its own,
-                       so it is re-read after the store */
+                    /* steps[i][0] is player i's step (act[1]): each player's record is 0x10E0 bytes (4320) long,
+                       and the step sits 9 bytes into it. match: (kept this way to rebuild the original exactly) the
+                       game reads the other player's step afresh after setting its own, so the code reaches it
+                       through this list of steps */
                     u8 (*steps)[0x10E0] = (u8 (*)[0x10E0])((u8 *)gPlayers + 9);
 
                     /* the leader is pushing (step 0xB2): push with it */
@@ -261,7 +271,7 @@ s32 Char_JoinSharedGridPush(DrawObjFull *o) {
     /* nobody else leads: the object's answer picks the step */
     switch (Grid_ClassifyPush(id, &o->actor)) {
     case 0: /* it can move: lead the push (step 0xB2) */
-        o->status |= 0x04000000;
+        o->status |= 0x04000000; /* PUSH_LEADER: it leads the push */
         Char_StartAction1Step(o, 0xB2);
         return 1;
     case 1: /* it cannot move: shove with a sound (step 0xB0) */

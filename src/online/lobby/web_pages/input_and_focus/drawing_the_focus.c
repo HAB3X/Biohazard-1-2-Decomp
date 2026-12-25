@@ -45,18 +45,17 @@ void Page_DrawFocus(BrowserObj *cursor) {
         color = 0xFF0A0A0A;
     }
 #endif
-    /* match: integer address arithmetic, as the original's code shows (each member's offset built with lui/ori and
-       added, then a load at 0): the focus member is read through its address taken as a number, and the focus number
-       is scaled in its own step and added to the table's address as a number. A plain pageObj[focus], or the same
-       sums on u8 pointers, folds the big offsets into the loads and is 1 to 2 instructions short */
+    /* Find the item with the focus. Code note: the focus number and the item are read through their places taken as
+       plain numbers, times 4 bytes per item; the plain way (pageObj[focus]) gives shorter code than the original. */
     idx = *(u16 *)((u32)&gBrowserWork->focus);
     idx *= 4;
     item = *(BrowserObj **)((u32)gBrowserWork->pageObj + idx);
     /* The item with the focus (gBrowserWork->focus picks it from the page's objects). */
     switch (item->kind) {
     case PAGE_OBJ_IMAGE:
-        /* An image button, on a page without the status bar: its skin piece by the button's shape (low 4 bits of field;
-           shape 1 with bit 0x10 uses piece 3), and the page's frame again on styled pages. */
+        /* An image button, on a page without the status bar: its skin piece by the button's shape, and the page's
+           frame again on styled pages. The item's field holds the shape (1 to 4, its last hex digit) and a back
+           button mark (16, 0x10); shape 1 with that mark uses piece 3. */
         if (!((gBrowserState->style & PAGE_STYLE_STATUS_BAR) >> 2)) {
             switch (item->field & 0xF) {
             case 1:

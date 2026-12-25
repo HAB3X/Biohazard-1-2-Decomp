@@ -24,6 +24,9 @@ extern Alarm *freeAlarms;
 /* Cancels an alarm before it rings. Example: the web library cancels its time limit when the server answers in time.
    In: `id`, the alarm's ticket from SetTimerAlarm. Out: 0 when cancelled, KE_ILLEGAL_ID for a ticket that is not
    current.
+   The web library and the online check (dnasnet_StopTimeout) call it to cancel a time limit when the server has
+   answered.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/timeralarm.c ReleaseTimerAlarm

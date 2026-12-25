@@ -15,28 +15,28 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_SwitchTargetToAttacker` | Makes an enemy turn on whoever just hit it, with a chance of the given number in 32 |
 | `Actor_TurnTowardPoint` | Turns an actor toward a point by at most the given step this frame |
 | `Enemy_CopyPoseAndAdvanceStep` | Moves one enemy onto another's place and angles and starts its next step; the place is also written to its enemy set |
-| `set_shared_control_byte` | Stores one byte in a table of control bytes (D_00719F80) |
-| `EnemySet_StartRandomTimer` | Sets an enemy set's timer to one of eight values, picked at random from the row for the difficulty and the enemy type (gSetTimerByDifficulty) |
-| `Actor_MoveByMotionStep` | Moves an actor by what its animation moves it this frame (root motion), turned the way it faces and scaled by its width and depth (not when move flag 8 is set, ... |
-| `Enemy_HoldTargetForRandomFrames` | Makes the enemy hold on to its target (enemy flag 0x20) and answers for how many frames: a number of seconds picked at random from a table of four rows of ... |
+| `set_shared_control_byte` | Stores one value in a shared table of 80 one-byte values; its only caller is room script command 0x102 (Script_SetSharedControlByte) |
+| `EnemySet_StartRandomTimer` | Sets an enemy set's wait timer to one of eight values, picked at random from the row for the difficulty and the enemy type (gSetTimerByDifficulty) |
+| `Actor_MoveByMotionStep` | Moves an actor by the distance its animation moves it this frame, turned the way it faces and stretched by its width and depth, times its speed factor |
+| `Enemy_HoldTargetForRandomFrames` | Makes the enemy hold on to its target (sets its "holding on" mark) and answers for how many frames: a number of seconds picked at random from a table of four ... |
 | `Enemy_FindFirstPlayerInPlay` | Answers the first of the enemy's four listed players who is in play, or 0 when none is |
 | `Enemy_IsSetInOtherRoom` | Answers 1 when the enemy's set belongs to another room than the one loaded now, else 0 |
 | `Enemy_AddKnockDown` | Adds a hit to the enemy's knock-down counter; Enemy_DecayKnockDown counts it down again |
 | `Enemy_DecayKnockDown` | Counts the knock-down counter down by one every other frame, to 0, so an enemy gets over the hits it took |
-| `Enemy_UnpackInterestRows` | Sets the enemy's interest in each player and NPC from the four packed words another machine sent |
-| `Enemy_CanActOnMessageClass` | Answers whether an enemy may act on a message of the given class (1 yes, 0 no) |
+| `Enemy_UnpackInterestRows` | Sets the enemy's interest in each player and NPC from four numbers another machine sent |
+| `Enemy_CanActOnMessageClass` | Answers whether an enemy may act on a message from another player's machine (1 yes, 0 no) |
 | `Enemy_CanSlideToSavedPose` | Answers whether this enemy can slide to the pose another machine sent, by asking its type's own check (gEnemyPoseChecks) |
 | `Enemy_StartSlideToSavedPose` | Starts the slide to a sent pose, with its type's own function (gEnemySlideStarts) |
-| `Enemy_ZeroHandlerA` | Answers 0: the pose check for types that do not slide |
-| `Enemy_EmptyHandlerA` | Does nothing: the slide start for types that do not slide |
-| `Enemy_EmptyHandlerB` | Does nothing: the door action for types that have none |
+| `Enemy_ZeroHandlerA` | Answers 0: the entry in the per-type table of pose checks (gEnemyPoseChecks) for types that do not slide |
+| `Enemy_EmptyHandlerA` | Does nothing: the entry in the per-type table of slide starts (gEnemySlideStarts) for types that do not slide |
+| `Enemy_EmptyHandlerB` | Does nothing: the entry in the per-type table of door actions (gEnemyDoorActions) for types that have none |
 | `Enemy_RunDoorAction` | Starts the enemy's door action with its type's own function (gEnemyDoorActions) |
-| `Enemy_ZeroHandlerB` | Answers 0: the hit reaction for types that have none here |
+| `Enemy_ZeroHandlerB` | Answers 0: the entry in the per-type table of hit reactions (gEnemyHitReactions) for types that have none here |
 | `Enemy_DispatchHitReaction` | Runs the enemy's hit reaction with its type's own function (gEnemyHitReactions) and passes on its answer |
-| `Enemy_EmptyHandlerC` | Does nothing: the flag action for types other than zombies |
-| `Enemy_RunFlagAction` | Passes a flag it was sent to the enemy's type's own function (gEnemyFlagActions) |
+| `Enemy_EmptyHandlerC` | Does nothing: the entry in the per-type table of scripted-death actions (gEnemyFlagActions) for types other than zombies |
+| `Enemy_RunFlagAction` | Passes a number it was sent to the enemy's type's own function (gEnemyFlagActions) |
 | `Enemy_IsInterestedInPlayerTarget` | Answers 1 when the enemy's target is a player and its interest in them has reached 4000 (a zombie) or 250 (any other type), else 0 |
-| `Actor_RunActionFive` | Action 5 of a player character or NPC: runs the step it is in (D_006DD850) |
+| `Actor_RunActionFive` | Action 5 of a player character or NPC, being held by an enemy (a zombie's or a dog's grab, a bite): runs the step it is in, from the table of held steps (one ... |
 
 ### [common_update_f2.c](common_update_f2.c)
 
@@ -44,61 +44,61 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_FollowPendingTargetF2` | When its set's flag 0x20 is up (this clears it), makes an enemy go after the player or NPC its target number (unkC43) names |
-| `Enemy_HasActionTwoFlag` | Tells whether an enemy in action 2 has the flag its type tests |
+| `Enemy_FollowPendingTargetF2` | When its set carries the "follow" mark (this clears it), makes an enemy go after the player or NPC whose number it keeps as its target number |
+| `Enemy_HasActionTwoFlag` | Tells whether an enemy is still holding someone in its grip: it is attacking (action 2) and its "holding" mark is on (the Neptune shark keeps its own byte for ... |
 | `Enemy_CopyPoseAndAdvanceStep` | Starts the next step of one enemy with the position and angles of another, and writes the position to its enemy set |
 | `Enemy_FindFirstPlayerInPlay` | Returns the first of the four players listed for the enemy that is in play and neither dead nor fading out, or 0 |
-| `Enemy_SetFullColour` | Sets the enemy's colour to full white at full opacity |
-| `Enemy_CountKillForPlayer` | Counts a kill for a player when it is asked to and the enemy is not marked as exempt: adds one, up to 100, to the player's count, taking the killer from the ... |
-| `Enemy_ClearHiddenStep` | Clears the enemy's hidden step and its set's, and tells the other players: event 0x32, or with the flag set the nearest route point as its goal and event 0x1E. ... |
-| `move_actor_by_rotated_offset` | Moves an actor by an offset turned to face a point, unless it is already within the given range of that point |
-| `Actor_TriggerOnMotionFrame` | Calls the function that takes a flag mask with 2 to the power of the given bit once the actor's motion has crossed the given frame |
-| `Actor_RunActionFiveF2` | Action 5 of a player character or NPC: runs the step it is in (D_0071EA20) |
-| `Char_ReturnToStanding` | Puts a character back to standing (action 1, motion 0x2050) and tells the other players |
-| `Enemy_WriteKillCreditMsg4` | Message 4, write: puts the player who killed the enemy into the message, taken from the owner of the hit when there is one, else from the hitter |
-| `Enemy_ApplyHealthMsg8` | Message 8, apply: gives an enemy set the health the message carries and, if its enemy is here, the enemy too; that also clears the set's timer |
-| `Enemy_WriteSetTimerMsg9` | Message 9, write: puts the set's timer and one set byte into the message |
-| `Enemy_ApplySetTimerMsg9` | Message 9, apply: sets the set's timer to the sender's plus one (at most 254) and takes the set byte |
-| `Enemy_WriteAllFieldsMsg` | Writes the enemy's whole state: its position, heading and health go to its set, and with its action and timers to the message |
-| `Enemy_ApplyPlaceXMsg20` | Message 20, apply: moves a set's enemy to the x position in the message and puts it in action 2, step 3 |
-| `Enemy_WriteMoveStepMsg28` | Message 28, write: puts the enemy's position and heading in its set, and its step, timer and one byte in the message |
-| `Enemy_ApplyMoveStepMsg28` | Message 28, apply: puts a set's enemy in the step of action 1 that the message names, with its timer and byte |
-| `Enemy_ApplyHurtStartMsg29` | Message 29, apply: puts a set's enemy in action 3 with the position, heading, health and hit bytes of the message |
-| `Enemy_ApplyGoalMsg30` | Message 30, apply: gives a set the packed position of the message and its hidden step |
-| `func_006EB720` | Writes the enemy's whole state as Enemy_WriteAllFieldsMsg does, with byte 0xD93 in the set's byte 0x39 in place of its posture, and the set's bytes 0x43, 0x45 ... |
-| `func_006EB9E0` | The same as func_006EB720 without the set's byte 0x39 in the message |
-| `Enemy_WritePlaceByteFullMsg40` | Message 40, write: puts the enemy's position, heading and posture in its set, then writes the message |
-| `Enemy_WritePlaceByteFullMsg41` | Message 41, write: puts the enemy's position, heading and posture in its set, then writes the message |
-| `Enemy_WritePlaceFullMsg42` | Message 42, write: puts the enemy's position and heading in its set, then writes the message |
-| `Enemy_WritePlaceFullMsg46` | Message 46, write: puts the enemy's position and heading in its set, then writes message 47 |
-| `Enemy_WriteNumberByteMsg50` | Message 50, write: puts the enemy's number and one byte in the message; the set keeps the byte as its hidden step |
-| `Enemy_WriteSetByteMsg52` | Message 52, write: puts the enemy's number and one byte of its set in the message; the given set keeps the byte |
-| `Enemy_ApplySetByteMsg52` | Message 52, apply: gives the set the byte of the message |
-| `Enemy_ApplyPlaceMsg53` | Message 53, apply: gives a set the packed position of the message and clears its byte |
-| `Enemy_ApplyDeathMsg54` | Message 54, apply: puts a set's enemy in action 2 with no health left (health -1, the set's too) |
-| `Enemy_WriteRouteBytesMsg56` | Message 56, write: puts the enemy's route node and one more route byte in the message |
-| `Enemy_ApplyRouteBytesMsg56` | Message 56, apply: gives a set's enemy the two route bytes of the message |
-| `Enemy_WriteSetFlagsMsg57` | Message 57, write: puts one byte of the enemy's set in the message |
-| `Enemy_ApplySetFlagsMsg57` | Message 57, apply: gives the set the byte of the message |
-| `Enemy_ApplyHitBytesMsg63` | Message 63, apply: gives a set and its enemy the health of the message, and the enemy the bytes of the hit |
-| `Enemy_WriteDeadMsg66` | Message 66, write: puts the enemy's position, heading and health in its set, which is marked dead, and one byte in the message |
-| `Enemy_ApplyDeadMsg66` | Message 66, apply: puts a set's enemy in action 4 with no health left, with the byte of the message, and marks the set dead |
-| `Enemy_ApplyHitBytesSameAsMsg63` | Does what Enemy_ApplyHitBytesMsg63 does, for another enemy type, with one member different |
-| `Enemy_ApplyDeadStartToSet` | Puts a set's enemy in action 4 with no health left, at the set's position, with the step and hit bytes from the message, and marks the set dead |
-| `Enemy_ApplyGoalMsg76` | Message 76, apply: gives a set the packed position of the message and its hidden step; byte for byte the same as Enemy_ApplyGoalMsg30 |
-| `Enemy_WriteDeadStartMsg89` | Message 89, write: writes what Enemy_WriteDeadStartBytes writes, the place, step and hit bytes of a dead enemy |
-| `Enemy_ApplyGoalStepMsg90` | Message 90, apply: gives a set the packed position of the message and its hidden step; byte for byte the same as Enemy_ApplyGoalMsg30 |
-| `Enemy_PackInterest` | Packs rows of the enemy's interest table, a given number of 13-bit values, into the bit stream and returns where the stream ends |
-| `Enemy_UnpackInterest` | Reads a given number of 13-bit values from the bit stream into one row of the enemy's interest table and returns where the stream ends |
-| `Enemy_ZeroHandlerC` | Reject a saved pose for types that do not slide |
-| `Enemy_EmptyHandlerD` | Do nothing for types without a slide |
+| `Enemy_SetFullColour` | Sets the enemy's colour to full white at full opacity, so it is drawn as normal again |
+| `Enemy_CountKillForPlayer` | Counts a kill for a player: adds one, up to 100, to that player's kill count |
+| `Enemy_ClearHiddenStep` | Brings a hidden enemy out: clears its hidden step (the step it waited in) and its set's, and tells the other players |
+| `move_actor_by_rotated_offset` | Moves an actor by a short distance it is given, turned to point at a place, unless it is already within the given range of that place (in game units) |
+| `Actor_TriggerOnMotionFrame` | Once the actor's animation passes the given frame, starts a camera move with the value 1, 2, 4 or 8 (2 to the power of `bit`) |
+| `Actor_RunActionFiveF2` | Action 5 of a player character or NPC, being held by an enemy (a zombie's or a dog's grab, a bite): runs the step it is in, from the table of held steps (one ... |
+| `Char_ReturnToStanding` | Puts a character back to standing (action 1, the standing animation) and tells the other players |
+| `Enemy_WriteKillCreditMsg4` | Message 4, write: puts the player who killed the enemy into the message |
+| `Enemy_ApplyHealthMsg8` | Message 8, apply: gives an enemy set the health the message carries and, if its enemy is here, the enemy too; that also switches off the set's wait timer |
+| `Enemy_WriteSetTimerMsg9` | Message 9, write: puts the set's wait timer and one of the enemy's values (not known yet) into the message, and keeps that value in the set too |
+| `Enemy_ApplySetTimerMsg9` | Message 9, apply: sets the set's wait timer to the sender's plus one (at most 254; 255 is off) and takes the other value in the message (not known yet) |
+| `Enemy_WriteAllFieldsMsg` | Writes the enemy's whole state: its position, heading, posture and health go to its set; its action and step, two more values (not known yet), heading, health, ... |
+| `Enemy_ApplyPlaceXMsg20` | Message 20, apply: moves a set's enemy to the x position in the message and starts step 3 of its attack (action 2) |
+| `Enemy_WriteMoveStepMsg28` | Message 28, write: puts the enemy's position and heading in its set, and its step of moving about (action 1), its timer and one more value (not known yet) in ... |
+| `Enemy_ApplyMoveStepMsg28` | Message 28, apply: puts a set's enemy in the step of moving about (action 1) that the message names, with its timer and the other value Message 28 carries |
+| `Enemy_ApplyHurtStartMsg29` | Message 29, apply: starts a set's enemy being hurt (action 3) with the position, heading, health and hit details of the message |
+| `Enemy_ApplyGoalMsg30` | Message 30, apply: gives a set the place in the message (a packed position) and its hidden step |
+| `func_006EB720` | Writes the enemy's whole state for the other players' machines, as Enemy_WriteAllFieldsMsg does, with three differences: the set gets one of the enemy's values ... |
+| `func_006EB9E0` | Writes the enemy's whole state for the other players' machines, the same as func_006EB720 except that the message leaves out the last of the set's values |
+| `Enemy_WritePlaceByteFullMsg40` | Message 40, write: puts the enemy's position, heading and posture in its set, then writes the message with func_006EC7E0 (still machine code: it writes a ... |
+| `Enemy_WritePlaceByteFullMsg41` | Message 41, write: the same as message 40, but the message is written by func_006ECA70 (still machine code; it too writes a packed position and the enemy's ... |
+| `Enemy_WritePlaceFullMsg42` | Message 42, write: puts the enemy's position and heading in its set, then writes the message with func_006ECD30 (still machine code: it writes a packed ... |
+| `Enemy_WritePlaceFullMsg46` | Message 46, write: puts the enemy's position and heading in its set, then writes the rest as message 47 does (Enemy_WriteActionTargetMsg47, still machine code; ... |
+| `Enemy_WriteNumberByteMsg50` | Message 50, write: puts the enemy's number and its hidden step (the step it waits in while hiding, plus one) in the message; the set keeps the hidden step too |
+| `Enemy_WriteSetByteMsg52` | Message 52, write: puts the enemy's number and its set's script count (for zombies, how many script commands it has run) in the message, and keeps the count in ... |
+| `Enemy_ApplySetByteMsg52` | Message 52, apply: gives the set the script count of the message (for zombies, how many script commands it has run) |
+| `Enemy_ApplyPlaceMsg53` | Message 53, apply: gives a set the place in the message (a packed position) and sets its script count back to 0 |
+| `Enemy_ApplyDeathMsg54` | Message 54, apply: puts a set's enemy in action 2 (for most enemies, attacking) with no health left (health -1, the set's too) and gives it the first shared ... |
+| `Enemy_WriteRouteBytesMsg56` | Message 56, write: puts the route point the enemy goes to next, and one more value about its route (not known yet), in the message |
+| `Enemy_ApplyRouteBytesMsg56` | Message 56, apply: gives a set's enemy the next route point and the other route value of the message |
+| `Enemy_WriteSetFlagsMsg57` | Message 57, write: puts the route point the enemy's set was last at (0xFF when it is off its route) in the message |
+| `Enemy_ApplySetFlagsMsg57` | Message 57, apply: gives the set the route point the message carries, the one it was last at (0xFF: off its route) |
+| `Enemy_ApplyHitBytesMsg63` | Message 63, apply: gives a set and its enemy the health of the message, the enemy the hit details, and sets a mark on the enemy (not known yet) |
+| `Enemy_WriteDeadMsg66` | Message 66, write: puts the enemy's position, heading and health in its set, which is marked dead, and one of the enemy's values (not known yet) in the message |
+| `Enemy_ApplyDeadMsg66` | Message 66, apply: puts a set's enemy down dead (action 4) with no health left, gives it the value of the message (not known yet), makes it impossible to hit, ... |
+| `Enemy_ApplyHitBytesSameAsMsg63` | Does what Enemy_ApplyHitBytesMsg63 does, with two differences: the set takes the health the enemy gets (not the set's own health in the message), and the mark ... |
+| `Enemy_ApplyDeadStartToSet` | Puts a set's enemy down dead (action 4) with no health left, at the set's position, with the step of dying and the hit details (and how hard it was hit) from ... |
+| `Enemy_ApplyGoalMsg76` | Message 76, apply: gives a set the place in the message (a packed position) and its hidden step; it does exactly what Enemy_ApplyGoalMsg30 does |
+| `Enemy_WriteDeadStartMsg89` | Message 89, write: writes what Enemy_WriteDeadStartBytes writes: the place, the step of dying and the hit details of an enemy that has just died |
+| `Enemy_ApplyGoalStepMsg90` | Message 90, apply: gives a set the place in the message (a packed position) and its hidden step; it does exactly what Enemy_ApplyGoalMsg30 does |
+| `Enemy_PackInterest` | Writes the enemy's interest in a given number of players or NPCs (one row of its interest table) into a message, squeezed to 13 binary digits each (0 to 8191, ... |
+| `Enemy_UnpackInterest` | Reads the enemy's interest in a given number of players or NPCs (one row of its interest table) from a message, 13 binary digits each (0 to 8191), and returns ... |
+| `Enemy_ZeroHandlerC` | Answers 0: the entry in the per-type table of pose checks for types that do not slide to a sent place |
+| `Enemy_EmptyHandlerD` | Does nothing: the entry in the per-type table of slide starts for types without a slide |
 
 ### [enemy_damage_and_route_goal.c](enemy_damage_and_route_goal.c)
 
 | Function | What it does |
 |---|---|
 | `Enemy_ApplyHitDamage` | Takes a hit's damage off the enemy's health |
-| `Enemy_SetTargetById` | Makes a player or NPC the enemy's target from one number: with bit 7 (0x80) set it is NPC number (the rest, 0 to 9), else player number (0 to 3) |
+| `Enemy_SetTargetById` | Makes a player or NPC the enemy's target from one number: a number of 128 or more is an NPC (the number less 128, 0 to 9), a smaller one a player (0 to 3) |
 | `Enemy_UpdateRouteGoal` | Keeps an enemy walking along a route of the given group (any group when it is set to follow any) |
 | `Enemy_UpdateChaseGoal` | Keeps an enemy on its way to its target: straight at it when it can see it, else along a route round what is in the way |
 | `Enemy_FindNextRouteDoorPose` | Finds the door an enemy's route of rooms takes out of the room it is in |
@@ -108,16 +108,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_ClassifySlopeFacing` | Says how the enemy stands on the slope of the floor under a point: 1 facing down it, 0 along it, -1 across it (0xFF); 0 off a floor of kind 1 |
+| `Enemy_ClassifySlopeFacing` | Says which way the enemy faces on the slope of the floor under a point |
 | `Enemy_TurnBy` | Turns the enemy's heading by the given difference when that is within one step either way (returns 1), else by one step toward it (returns 0) |
-| `Enemy_UpdateFloorAndSlope` | Finds the floor under the enemy and puts it on it, then classifies the slope at a point 18 game units ahead of it, 18 behind it or at its middle, as the byte ... |
-| `Enemy_FollowPendingTarget` | When the set's follow flag is up, clears it and makes the player or NPC that the target number names the enemy's target, for as many seconds as the table gives ... |
+| `Enemy_UpdateFloorAndSlope` | Finds the floor under the enemy and puts it on it, then checks the slope (Enemy_ClassifySlopeFacing) at a point that depends on last frame's answer, which the ... |
+| `Enemy_FollowPendingTarget` | When the set's follow mark is on, clears it and makes the player or NPC whose number the enemy keeps as its target number its target |
 | `EnemySet_ClearFollowFlag` | Clears the follow flag of an enemy set |
-| `Enemy_FindAttacker` | Returns the player, NPC, enemy or object that hit the enemy, named by the hit's kind and number (a player, an NPC, the enemy of a set, or an object of two ... |
-| `Enemy_RunHitReaction` | Answers a hit: remembers who or what hit the enemy, runs the handler for the kind of hit and clears the attacker's frame count |
+| `Enemy_FindAttacker` | Returns the player, NPC, enemy or thing that hit the enemy |
+| `Enemy_RunHitReaction` | Answers a hit: remembers who or what hit the enemy, runs the hit effect for the kind of hit (from the table of hit effects, one per kind) and sets back to 0 a ... |
 | `Enemy_MoveAllOntoFloor` | Moves every enemy, by what carries it or into the walls, then puts it on its floor |
-| `pick_random_available_motion` | Picks at random one of the ids in a list (ended by 0xFFFF) out of the first 16 that a motion lookup accepts for the enemy; 0 when it accepts none |
-| `Enemy_TickEverySecond` | Counts frames for an enemy that this machine runs and returns 1 once a second, 0 otherwise |
+| `pick_random_available_motion` | Picks at random one animation from a list of animation numbers, among the first 16 that this enemy has (a number it lacks is skipped); 0 when it has none of ... |
+| `Enemy_TickEverySecond` | Counts frames for an enemy that this machine runs and returns 1 about once a second, 0 otherwise |
 
 ### [enemy_handlers_f1.c](enemy_handlers_f1.c)
 
@@ -133,7 +133,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_ApplyHitDamage` | Takes the hit's damage off the enemy's health unless it cannot die |
+| `Enemy_ApplyHitDamage` | Takes the hit's damage off the enemy's health unless it cannot die (health 32767, the highest) |
 
 ### [enemy_packed_place_messages_f2.c](enemy_packed_place_messages_f2.c)
 
@@ -141,11 +141,11 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_WriteActionPlaceMsg34` | Message 34, write: puts the enemy's four action numbers, heading and packed position in the message |
-| `Enemy_ApplyNumberByteMsg50` | Message 50, apply: copies the byte of the message into the set and into the enemy found for it |
-| `Enemy_WritePlaceMsg53` | Message 53, write: puts the enemy's position in its set and the packed position in the message |
-| `Enemy_ApplySetHealthMsg78` | Message 78, apply: gives a set the packed position, health and two bytes of the message |
-| `Enemy_ApplySetBytesMsg79` | Message 79, apply: gives a set the packed position and two bytes of the message |
+| `Enemy_WriteActionPlaceMsg34` | Message 34, write: puts the enemy's action, step and the two numbers after them (act[0] to act[3]: the action, the step inside it, the piece of that step and a ... |
+| `Enemy_ApplyNumberByteMsg50` | Message 50, apply: gives the set and its enemy the hidden step the message carries (the step it waits in while hiding, plus one; 0 when it is not hiding) |
+| `Enemy_WritePlaceMsg53` | Message 53, write: puts the enemy's position in its set, and in the message squeezed into fewer bytes by encode_float_xyz (a packed position) |
+| `Enemy_ApplySetHealthMsg78` | Message 78, apply: gives a set the place (a packed position), health, dead mark and last route point of the message |
+| `Enemy_ApplySetBytesMsg79` | Message 79, apply: gives a set the place (a packed position), hidden step and last route point of the message |
 
 ### [enemy_place_messages_f2.c](enemy_place_messages_f2.c)
 
@@ -153,17 +153,17 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_WritePlaceBytesMsg18` | Message 18, write: puts the enemy's position, heading and four of its state bytes in its set and in the message |
-| `Enemy_ApplyPlaceBytesMsg18` | Message 18, apply: takes a free enemy for the set, gives it the position, heading and state bytes of the message and returns it (NULL when none is free) |
-| `Enemy_WriteHurtStartMsg29` | Message 29, write: puts the enemy's position, heading and health in its set and the message, with its hit bytes |
-| `Enemy_WriteTimerActionMsg61` | Message 61, write: puts the enemy's position, heading, timer, action and step in its set and the message |
-| `Enemy_WriteActionBytesMsg68` | Message 68, write: puts the enemy's position and heading in its set and the message, with its four action numbers and four state bytes |
-| `Enemy_WriteHealthPlaceMsg71` | Message 71, write: puts the enemy's position, heading and health in its set, and its position, heading, action and one state byte in the message |
-| `Enemy_WriteTimerStepMsg74` | Message 74, write: puts the enemy's position and heading in its set and the message, with its timer, step and one state byte |
-| `Enemy_ApplyTimerStepMsg74` | Message 74, apply: takes a free enemy for the set, gives it the position, heading, timer and state byte of the message and puts it in action 2 at the step the ... |
-| `Enemy_ApplySetHealthFlagMsg` | Does what Enemy_ApplySetHealthMsg78 does and also clears one set byte when the set is of type 1 and its next byte is 1 |
-| `Enemy_WriteTargetActionMsg87` | Message 87, write: puts the enemy's position, heading and action bytes in its set and the message, then writes the rest with the helper that packs the interest ... |
-| `Enemy_ApplyFollowMsg88` | Message 88, apply: takes a free enemy for the set and makes it follow the player the message names |
+| `Enemy_WritePlaceBytesMsg18` | Message 18, write: puts the enemy's position and heading in its set and in the message, and four more values in the message only: two of the enemy's values ... |
+| `Enemy_ApplyPlaceBytesMsg18` | Message 18, apply: gives the set the position and heading of the message; then finds the set's enemy, if it is in this room, and gives it the position, ... |
+| `Enemy_WriteHurtStartMsg29` | Message 29, write: puts the enemy's position, heading and health in its set and the message, with one more value (not known yet) and the hit details (who hit ... |
+| `Enemy_WriteTimerActionMsg61` | Message 61, write: puts the enemy's position and heading in its set and the message, and its timer, action and step in the message only |
+| `Enemy_WriteActionBytesMsg68` | Message 68, write: puts the enemy's position and heading in its set and the message, and in the message also its action, step and the two numbers after them, ... |
+| `Enemy_WriteHealthPlaceMsg71` | Message 71, write: puts the enemy's position, heading and health in its set, and its position, heading, action and the number of the door it uses in the message |
+| `Enemy_WriteTimerStepMsg74` | Message 74, write: puts the enemy's position and heading in its set and the message, and its timer, step and one more value (not known yet) in the message only |
+| `Enemy_ApplyTimerStepMsg74` | Message 74, apply: gives the set the position and heading of the message; then finds the set's enemy, if it is in this room, gives it the position, heading, ... |
+| `Enemy_ApplySetHealthFlagMsg` | Does what Enemy_ApplySetHealthMsg78 does (place, health, dead mark and last route point), and for a zombie set (type 1) whose value after the dead mark is 1 ... |
+| `Enemy_WriteTargetActionMsg87` | Message 87, write: puts the enemy's position and heading in its set and the message, and in the message also its action, step, one more value (not known yet) ... |
+| `Enemy_ApplyFollowMsg88` | Message 88, apply: finds the set's enemy, if it is in this room, gives the set the dead mark of the message (which carries the follow mark), and makes the ... |
 
 ### [enemy_route_goal_f2.c](enemy_route_goal_f2.c)
 
@@ -171,7 +171,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_UpdateRouteGoal` | Moves the enemy along a route of the given group (any group when it is set to follow any): from the node at its feet when restarting, else on to the next node ... |
+| `Enemy_UpdateRouteGoal` | Keeps an enemy walking along a route of the given group (any group when it is set to follow any) |
 
 ### [enemy_saves_action_in_set_f1.c](enemy_saves_action_in_set_f1.c)
 
@@ -179,7 +179,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_HasActionTwoFlag` | Tells whether an enemy's present attack should be written into the room's record of it |
+| `Enemy_HasActionTwoFlag` | Tells whether an enemy is still in the part of its attack where it holds someone in its grip |
 
 ### [enemy_small_messages_f2.c](enemy_small_messages_f2.c)
 
@@ -189,9 +189,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Enemy_WriteHealthMsg8` | Message 8, write: puts the enemy's health in the message; the set keeps it too |
 | `Enemy_WritePlaceXMsg20` | Message 20, write: puts the enemy's x position in the message |
-| `Enemy_WriteActionTimersMsg55` | Message 55, write: puts the enemy's action numbers, two timers and target in the message; the set keeps its health |
-| `Enemy_ApplyActionTimersMsg55` | Message 55, apply: gives a set's enemy the action numbers, timers and target of the message |
-| `Enemy_ApplySetTimerMsg73` | Message 73, apply: sets the timer of the set to the value of the message |
+| `Enemy_WriteActionTimersMsg55` | Message 55, write: puts the enemy's action, step and the two numbers after them, two of its timers and its target number in the message; the set keeps its ... |
+| `Enemy_ApplyActionTimersMsg55` | Message 55, apply: gives a set's enemy the action, step and two numbers after them, the two timers and the target number of the message, so it does the same ... |
+| `Enemy_ApplySetTimerMsg73` | Message 73, apply: sets the set's wait timer to the value of the message |
 
 ### [enemy_switch_target_f2.c](enemy_switch_target_f2.c)
 
@@ -205,7 +205,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_TakeNoticedTarget` | Makes an enemy that is already after someone take the character it is with (its partner) as its target, when it notices them within its sight range |
+| `Enemy_TakeNoticedTarget` | Makes an enemy that is already holding on to a target turn on whoever last did something to it (its "partner"; when it has just been hit, the one who hit it), ... |
 
 ### [knockdown_f1.c](knockdown_f1.c)
 
@@ -246,6 +246,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `transform_local_offset_by_actor_yaw` | Gives the world position of an offset from the actor, turned by the actor's heading |
+| `transform_local_offset_by_actor_yaw` | Works out a place near an actor: it takes a distance given as so far sideways, up and forward, turns it the way the actor faces, and adds it to the actor's ... |
 
 Made by `tools/signs.py`.

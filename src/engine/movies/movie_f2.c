@@ -24,8 +24,10 @@ char D_0035F8C8[] = "PS2ys.sfd";
 char D_0035F938[] = "PS2opening.sfd";
 
 
-/* Plays the game-over movie (PS2youdead.sfd) once, full screen, with its sound (Died.adx). Nothing in the C calls it
-   yet. Name: worked out from what it does.
+/* Plays the game-over movie (PS2youdead.sfd) once, with its sound (Died.adx). It uses movie kind 0, the in-game
+   kind: a 512 by 320 player with the smaller memory and the slower read rate (1.5 million bits a second). Like every
+   movie but the small one it is still drawn across the whole width of the screen. Nothing in the C calls it yet.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void play_game_over_movie(void) {
@@ -182,8 +184,10 @@ void play_title_movie(void) {
     mwPlyStartSeamless(gMovie->ply);
 }
 
-/* Puts two header messages (0x1E, then 0x16 with first's speaker) in front of the shown messages and moves those after
-   first up behind them, for scenario 6's movies. Movie_PlayMessageMoviesF2 runs it. Name: worked out from what it does.
+/* Puts two header messages (text 30, 0x1E, then text 22, 0x16, with first's speaker; what the two texts say is not
+   in the code) in front of the shown messages and moves those after first up behind them, for the movies of
+   scenario 6 (End of the Road). It also sets D_0024B044, which makes the next ending movie ending 9
+   (play_ending_movie). Movie_PlayMessageMoviesF2 runs it. Name: worked out from what it does.
 
    @bug: the copy loop runs one time too many, so it also copies rest[j], which nothing set (the stack's old bytes), to
    the entry after the last moved one. The count is then set to 2, so the moved messages are not counted either.
@@ -217,8 +221,9 @@ static void Msg_InsertTwoHeaders(s32 first, s32 n) {
     D_0024B044 = 1;
 }
 
-/* The same with a third header: 0x1E, 0x16 (first's speaker) and 0x1E with number 1. Movie_PlayMessageMoviesF2 runs it.
-   Name: worked out from what it does.
+/* The same with a third header: text 30 (0x1E), text 22 (0x16, first's speaker) and text 30 with number 1. It also
+   clears D_0024B044, so the next ending movie is the one its number gives (play_ending_movie).
+   Movie_PlayMessageMoviesF2 runs it. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static void Msg_InsertThreeHeaders(s32 first, s32 n) {
@@ -260,13 +265,14 @@ static inline s32 IsInGame(void) {
     return gOptions.inGame != 0;
 }
 
-/* File 2's Movie_PlayMessageMovies: queues the movie of every shown message (D_0035F730 names its file from the
-   message's three bytes: text, number, speaker) and starts them one after another. In a game in scenario 6, a message
-   0x16 or 0x17 without a number is first replaced (Msg_InsertTwoHeaders, Msg_InsertThreeHeaders). The Collection's
-   movie list runs it. Name: worked out from what it does.
+/* File 2's Movie_PlayMessageMovies: queues the movie of every shown message and starts them one after another; you
+   see the story movie. Each movie's file name is made from the message's three bytes (text, number, speaker) by the
+   name pattern in D_0035F730, and get_stage_list_value finds its file number in the scenario's list (despite its
+   name, that function looks up a name in the current scenario's list). In a game in scenario 6 (End of the Road), a
+   message 22 or 23 (0x16, 0x17) without a number is first replaced (Msg_InsertTwoHeaders, Msg_InsertThreeHeaders).
+   The Collection's movie list runs it (start_recorded_scene). Name: worked out from what it does.
 
-   match: the two replacing functions are static: only then does the compiler keep the file number in a2 from the call
-   that finds it.
+   Code note: the two replacing functions are static, so the program comes out the same as the original.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -343,8 +349,10 @@ again:
     set_background_colour(0);
 }
 
-/* Plays an ending movie once, full size (512 by 448): n picks PS2end02<n - 1>.sfd by number (9 when D_0024B044 is set,
-   which Msg_InsertTwoHeaders sets), 0 the default PS2ending.sfd. File 2's ending code runs it (helpers_own1_f2.c).
+/* Plays an ending movie once, full size (512 by 448 pixels); you see the scenario's ending. n picks PS2end02<n - 1>.sfd
+   by number, 0 the default PS2ending.sfd. When D_0024B044 is on (Msg_InsertTwoHeaders turns it on during End of the
+   Road's message movies), any n but 0 becomes 9, ending file PS2end028.sfd, and the switch is turned off again. File
+   2's ending code runs it (Ending_Start in helpers_own1_f2.c).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

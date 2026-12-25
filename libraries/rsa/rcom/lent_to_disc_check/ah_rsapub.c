@@ -1,13 +1,13 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > ah_rsapub.c */
-/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ah_rsapub.c).
+/* NETDNAS.BIN and NETHTTP.BIN: the RSA scrambler that works with a public key, and its standard filling (PKCS #1), from
+   RSA's scrambling library (BSAFE). RSA is a public-key scrambler: the public key, which anyone may hold, scrambles
+   data for the key's owner or checks the owner's signature. RSA works on one block the size of the key; the filling is
+   the extra bytes the standard adds to fill the block out.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/ah_rsapub.c
-/*
- * The RSA public key encryptor (AH_RSAEncrypPublicConstructor) and its PKCS #1 padding.
- */
 #include "rcom/ah.h"
 #include "rcom/bsafe.h"
 #include "rcom/bsafe_aitype.h"
@@ -19,8 +19,12 @@ static int AHRsaPkcsUnpad();
 extern AHRsaMethods ah_rsapub_ahRsaPublicMethods;
 
 
-/* Makes the RSA scrambler that works with a public key, in the memory given or in fresh memory. Out: the record, or
-   0 when memory runs out.
+/* Makes an RSA scrambler record that works with a public key, in the memory given or in newly taken memory, with the
+   standard filling routines below (fill for scrambling, take off for checking signatures). Out: the record, or 0 when
+   memory runs out.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void *AH_RSAEncrypPublicConstructor(void *this_, BsafeExtendedError *extError)
@@ -36,8 +40,13 @@ void *AH_RSAEncrypPublicConstructor(void *this_, BsafeExtendedError *extError)
     return t;
 }
 
-/* Fills data out to a full RSA block in the standard way for scrambling: the bytes 00 02, then random bytes that are
-   never zero, then a 00, then the data. Out: 0, or an error when the data leaves no room.
+/* Fills collected data out to a full RSA block the standard way for scrambling (type 2): the bytes 0 and 2, then random
+   bytes that are never 0 (from the random-byte maker given), then a 0 byte, then the data, moved to the end of the
+   block. The random bytes make the same message scramble differently each time. Out: 0; the too-long error when the
+   data leaves less than 3 bytes of room; or the random-byte maker's error.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 static int AHRsaPkcsPad(AH_RSAEncryption *this_, void *randomAlg, void *surrender)
@@ -70,8 +79,12 @@ static int AHRsaPkcsPad(AH_RSAEncryption *this_, void *randomAlg, void *surrende
     return 0;
 }
 
-/* Takes the standard filling off an RSA block used for a signature: it must begin 00 01, continue with 0xFF bytes,
-   and reach a 00; what follows is the signed value. Out: 0, or an error for wrong filling.
+/* Takes the standard filling off an RSA block checked as a signature (type 1): the block must begin with the bytes 0
+   and 1, go on with bytes of 255 (0xFF), and reach a 0 byte; what follows is the signed value. Out: 0, with where the
+   signed value starts and its length; or the wrong-data error for wrong filling.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 static int AHRsaPkcsUnpad(AH_RSAEncryption *this_, ITEM *out, unsigned int len)

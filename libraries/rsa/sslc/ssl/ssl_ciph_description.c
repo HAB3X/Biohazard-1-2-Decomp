@@ -119,6 +119,9 @@ extern char D_0071F4F0[];
 /* Writes one line that describes a cipher choice: name, protocol version, key agreement, authentication, scrambling
    method, fingerprint and whether it is export strength. Out: the text (fresh memory when none is given).
    @bug: an export ephemeral Diffie-Hellman suite is described as "DSA(bits)".
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c SSL_CIPHER_description
@@ -259,11 +262,11 @@ int len;
         buf = Malloc(128);
         if (buf == NULL) {
 #line 892 /* the line number is part of the binary */
-            SSLerr(216, 33);
+            SSLerr(216, 33); /* error note: ssl_cipher_description, "out of memory" */
             return (NULL);
         }
     } else if (len < 128) {
-        SSLerr(216, 16);
+        SSLerr(216, 16); /* error note: ssl_cipher_description, reason 16 (not in ssl.h) */
         return (NULL);
     }
 

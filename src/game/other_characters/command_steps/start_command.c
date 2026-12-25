@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > other characters > command steps > start_command.c */
-/* The scene that plays scripted request 0x64D over and over (admit_actor_6c_command_sequence starts it).
+/* The scene that plays scripted motion 0x64D over and over (admit_actor_6c_command_sequence starts it). Only File 1
+   uses these functions, so the File 2 build leaves them out; the lines here written for File 2 are never built. File
+   2's own version is request_command_phase_move and Npc_HoldCommandPhaseMove in command_steps_f2.c. Words used here
+   (state, way, request, held) are explained in command_steps.c.
    Games: Both games.
    Versions: Japanese. */
 
@@ -35,10 +38,13 @@ typedef struct {
     s8 flag1155;
 } CommandView;
 
-/* Starts scripted request 0x64D: the character takes way 8 (its actions start again when it was on another way)
-   unless it is held, and the request is marked as waiting.
+/* Starts scripted motion 0x64D (what it looks like is not known yet): the character takes way 8 (play a scripted
+   motion; its actions start again when it was on another way) unless it is held, and the motion is marked as waiting to
+   start and under way. Used by initialize_actor_6c_command_phase. Only File 1 uses it (see the top of this file).
    Name: worked out from what it does.
-   How the games differ: File 2 also clears the word after the request.
+
+   How the games differ: the File 2 lines (never built) also clear the word after the motion number.
+
    Games: File 1 only.
    Versions: Japanese. */
 static inline void request_6c_command(Npc *t, CommandView *v) {
@@ -62,8 +68,10 @@ static inline void request_6c_command(Npc *t, CommandView *v) {
     }
 }
 
-/* The scene of admit_actor_6c_command_sequence, every frame: plays scripted request 0x64D, starting it again each
-   time it ends. Outside Outbreak, an NPC model 0x79 character moves on once event flag 0x28 is set.
+/* The scene of admit_actor_6c_command_sequence, every frame while the character lives: plays scripted motion 0x64D,
+   starting it again each time it ends. Outside Outbreak, an NPC model 0x79 character moves on (and so stops) once event
+   flag 0x28 is set. Its name says "initialize", but it runs every frame. Only File 1 uses it (see the top of this
+   file).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */

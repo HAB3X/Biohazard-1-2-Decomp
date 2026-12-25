@@ -71,6 +71,9 @@ int tls1_PRF();
 
 /* TLS: works the 48-byte master secret out from the shared secret, with the label "master secret" and both sides'
    random bytes. Out: 48, or 0 on failure.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
+   table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_generate_master_secret

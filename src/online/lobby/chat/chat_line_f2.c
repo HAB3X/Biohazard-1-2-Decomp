@@ -20,6 +20,7 @@
 void Chat_Send(u8, char *, s32);
 
 /* Sends the typed line as a chat message, to where the first byte of the lobby's work (gNetFront) says.
+   run_chat_line calls it when the player sends a line.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -28,9 +29,10 @@ static inline void SendChat(void) {
 }
 
 /* Runs the lobby's chat line every frame on the lobby's screens (the plaza menu, a room's member list, the member
-   screen). Typing a key opens the on-screen keyboard (softkbd_try_open sets D_0062DE03); while it is open this returns
-   1 (the screen ignores the pad). Otherwise one button shows or hides the chat window and cancel hides it; it then
-   returns 1 when cancel hid the window, else 1 while the window is shown and 0 when it is not.
+   screen). Typing a key opens the on-screen keyboard (softkbd_try_open sets the chat line's "open" byte,
+   D_0062DE03, byte 0x13 of the lobby's work; D_0062DE04, byte 0x14, is the line's step). While it is open this
+   returns 1 (the screen ignores the controller). Otherwise one button shows or hides the chat window and cancel hides
+   it; it then returns 1 when cancel hid the window, else 1 while the window is shown and 0 when it is not.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -52,8 +54,10 @@ s32 run_chat_line(void) {
                 D_0062DE04[0] = 0;
                 return 1;
             }
-            /* Run the keyboard. 0: Enter on a chat line; send what was typed, if anything, and close. 1: entered; send
-               it unless it is blank (Chat_CanSend also masks banned words), then close. -1: cancelled; just close. */
+            /* Run the keyboard. It answers 0 every frame it stays open; on a chat line Enter also answers 0 but first
+               copies the typed text into gChatText. So 0 with text: send it and close. 0 with nothing typed: neither
+               send nor close (the keyboard stays up). 1: entered; send it unless it is blank (Chat_CanSend also
+               masks banned words), then close. -1: cancelled; just close. */
             switch ((s8)SoftKeyboard_move(gChatText, gNetPad[0], gNetPadPressed[0] | gNetPadRepeat[0])) {
             case 0:
                 if (strlen(gChatText) != 0) {
@@ -79,8 +83,8 @@ s32 run_chat_line(void) {
         }
         return 1;
     }
-    /* No keyboard: pad bit 0x100 shows or hides the chat window (with the confirm or cancel sound); with the window
-       shown, the cancel bit 0x10 hides it. */
+    /* No keyboard: the controller's button 0x100 (a button number not yet tied to a named button) shows or hides the
+       chat window, with the confirm or cancel sound; with the window shown, the cancel button (0x10) hides it. */
     if (input_pressed(0x100) != 0) {
         gChatFocus[0] ^= 1;
         if (gChatFocus[0] == 0) {
@@ -99,6 +103,7 @@ s32 run_chat_line(void) {
 /* Makes the chat log's row widgets (small objects that each draw one row's button picture, update_chat_row_markers)
    when a room's detail screen is built (RoomDetail_Build). side picks how many rows: 0 ten, 1 five, 2 eleven. It stops
    early when no widget slot is free.
+   Runs once when that screen is built; from then on the player sees the row markers.
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: File 2 only.
    Versions: Japanese. */

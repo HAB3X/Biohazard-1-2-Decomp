@@ -13,7 +13,9 @@ extern char D_0021A440[];
 /* Fills in the header for sending a picture into the graphics chip's memory (see sceGsExecLoadImage).
    In: `lp`, the header to fill; `dbp`, `dbw`, where in the chip's memory and how wide that area is; `dpsm`, the
    picture's format; `x`, `y`, `w`, `h`, the place and size. Out: the header's size in 16-byte units, or 0 when the
-   picture is too big for one send.
+   picture is too big for one send. sceGsExecLoadImage's callers fill it first (init_boot_graphics_and_image,
+   flPS2VramFullClear).
+   Name: Sony's, from SOCOM II's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/gs_setdefloadimage.c sceGsSetDefLoadImage
@@ -21,7 +23,8 @@ int sceGsSetDefLoadImage(sceGsLoadImage *lp, short dbp, short dbw, short dpsm,
 			 short x, short y, short w, short h) {
 	int size = 0;
 
-	/* Step 1. Work out the picture's size in 16-byte units from its format: 32, 24, 16, 8 or 4 bits for each dot. */
+	/* Step 1. Work out the picture's size in 16-byte units from its format: each dot takes 32, 24, 16, 8 or 4 bits
+	   (on-off values; 8 make a byte). */
 	switch (dpsm) {
 	case SCE_GS_PSMCT32:
 	case SCE_GS_PSMZ32:

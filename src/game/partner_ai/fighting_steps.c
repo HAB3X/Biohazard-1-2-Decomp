@@ -33,6 +33,18 @@
    Times: the code halves each time at gOptions.halfRate, and the game runs that way, at 30 frames a second, so
    0x12C frames (0x258 at 60 a second) is 10 seconds. Distances are in game units.
 
+   Words used below:
+     - the player "held by an enemy": the player's action 5, the grabs and bites (held_by_... files);
+     - a task's stop mask: the hex number in its name, made of yes-or-no bits, one per stop event
+       (Partner_ShouldEndFightStep in fighting_plans.c lists every bit); each opening lists its events in words;
+     - the enemy "hurt" or "knocked down": its set's marks 0x10 (its hurt action puts it on) and 2 (a hit put it
+       on when the enemy's knock-down count reached its limit); "dies": its mark 1;
+     - a "rapid-fire weapon": weapon flag 8, a weapon that fires while the button is held, so each shot counts
+       five times; a "gun that takes rounds": weapon flag 0x10, whose item count is the rounds left;
+     - a "moving row": the row of the fight's moving step (moving step 3) the action starts: 3 stand still, 4 aim,
+       fire, stand, 5 walk up until in reach, 6 walk up, aim, fire, stand, 7 aim and wait for reach, fire, stand.
+       A moving step that has ended sets the partner's moving step back to 0 (none).
+
    File 1's Partner_FightStepKind2 is from Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026
    itsbigcforme67 and the mh1-xbox contributors; LICENSES/borrowed-mh1.txt): src/game/em/em07_ai.c.
    Games: Both games.
@@ -49,14 +61,14 @@ s32 dispatch_alt_task_with_status(DrawObjFull *obj, s32 k);
 #define ACTOR_DEF(t) ((t)->def)
 #endif
 
-/* Fight task 100, the one every plan runs while the player is in action 5. You see the partner turn on the
+/* Fight task 100, the one every plan runs while the player is held by an enemy. You see the partner turn on the
    enemy nearest the player, walk up to it and fire. Runs every frame while a plan is on task 100; answers 1 when the
    task is over. Set-up: no minimum time, a 10-second limit. Stage 1 runs fight action 13 (fire once at the enemy
-   nearest the player, five times with a flag-8 weapon). When a stop event comes, stage 2 lets the action stop
+   nearest the player, five times with a rapid-fire weapon). When a stop event comes, stage 2 lets the action stop
    aiming and stand before the task ends.
    Stops (mask 0xFEEE004): the usual ones (file top) but not the player's trouble or a new ad-lib; also when the item
-   in hand changes, is used up or is gone, when the enemy dies or its set gets bit 0x10 or 2, and when the player
-   leaves action 5.
+   in hand changes, is used up or is gone, when the enemy dies, is hurt or is knocked down, and when the player is
+   no longer held.
    Name: worked out from what it does (the hex number is its stop mask).
    Games: Both games.
    Versions: Japanese. */
@@ -90,11 +102,13 @@ s32 run_nested_cond13_0feee004(DrawObjFull *obj) {
     return 0;
 }
 
-/* Fight task 60, the one every plan runs when the partner has nothing usable in hand. Runs every frame while a
-   plan is on task 60; answers 1 when the task is over. Set-up: at least 2 seconds, at most 15. It runs fight action
-   22: aim, press the use button until the enemy is in reach (3 seconds at most), then fire 1 to 3 times.
+/* Fight task 60: aim and wait for the enemy to come into reach, then fire. Every plan may pick it by chance
+   (select_policy_task_random, weapons.c) when the item in hand is not a used-up one: the hands are empty or the
+   item still has a count, such as a loaded gun. Runs every frame while a plan is on task 60; answers 1 when the
+   task is over. Set-up: at least 2 seconds, at most 15. It runs fight action 22: aim, press the use button until the
+   enemy is in reach (3 seconds at most), then fire 1 to 3 times.
    Stops (mask 0xEFBD004): the usual ones and the player's trouble (file top); also when the item in hand is used up
-   or gone, when the partner bleeds, and when the enemy dies or its set gets bit 2.
+   or gone, when the partner bleeds, and when the enemy dies or is knocked down.
    Name: worked out from what it does (the hex number is its stop mask).
    Games: Both games.
    Versions: Japanese. */
@@ -125,8 +139,9 @@ s32 run_nested_cond22_0efbd004(DrawObjFull *obj) {
 
 /* Fight tasks 150, 160, 200 and 210 of the class 0 plans: move about. You see the partner walk on to the spot it
    was heading for. Runs every frame while one of those tasks is on; answers 1 when it is over. Set-up: at least 3
-   seconds, at most 10; with a 70% chance it sets aiFlags bit 0x10, so enemies do not notice it on the way (see
-   dispatch_alt_task_with_status). Then it runs move-about row 2.
+   seconds, at most 10; with a 70% chance it puts on the "unnoticed" mark (0x10 in aiFlags, the partner's fight
+   marks), so enemies do not notice it on the way (see dispatch_alt_task_with_status). Then it runs move-about row 2
+   (the move-about table's rows 1 to 3 all walk on to the spot already chosen).
    Stops (mask 0xEF01004): the usual ones and the player's trouble (file top).
    Name: worked out from what it does.
    Games: Both games.
@@ -158,8 +173,9 @@ s32 run_nested_alt_task2_random(DrawObjFull *obj) {
 }
 
 /* Fight tasks 200 and 210 of every plan but class 0's: move about. The same as run_nested_alt_task2_random,
-   but it names move-about row 1 (rows 1 to 3 run the same code, so the partner does the same). Runs every frame while
-   one of those tasks is on; answers 1 when it is over.
+   but it names move-about row 1 (the move-about table's rows 1 to 3 all walk on to the spot already chosen, so the
+   partner does the same). Stops (mask 0xEF01004): the usual ones and the player's trouble (file top). Runs every
+   frame while one of those tasks is on; answers 1 when it is over.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -197,17 +213,19 @@ s32 single_policy_optional_gate_always_false(DrawObjFull *obj, s32 k) {
     return 0;
 }
 
-/* Runs fight action k (row k of jtbl_00839C10, listed at the file top) for one frame. Answers 1 when the action
-   has finished. Called by every task here. Name: worked out from what it does.
+/* Runs fight action k (row k of the fight-action table jtbl_00839C10 at the bottom; the actions are listed at the
+   file top) for one frame. Answers 1 when the action has finished. Called by every task here, every frame.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 dispatch_single_policy_condition_by_id(DrawObjFull *obj, s32 k) {
     return jtbl_00839C10[k](obj, k);
 }
 
-/* Runs move-about row k (jtbl_00839C70: rows 1 to 3 walk on to the spot already chosen; the others finish at
-   once) for one frame. Answers 1 when the row has finished. When the task set aiFlags bit 0x10 it first sets status bit
-   0x2000000; File 1's Npc_MayInteractWith lets no enemy notice a character with that bit.
+/* Runs move-about row k (the move-about table jtbl_00839C70: rows 1 to 3 walk on to the spot already chosen; the
+   others finish at once) for one frame. Answers 1 when the row has finished. When the task put on the "unnoticed"
+   mark (0x10 in aiFlags) it first puts the "unnoticed" status mark on the partner (status bit 0x2000000; File 1's
+   Npc_MayInteractWith lets no enemy notice a character with it). Called every frame by the move-about tasks.
    Name: worked out from what it does.
    How the games differ: File 2 sets status bit 0x8000 instead.
    Games: Both games.
@@ -223,8 +241,9 @@ s32 dispatch_alt_task_with_status(DrawObjFull *obj, s32 k) {
     return jtbl_00839C70[k](obj, k);
 }
 
-/* Starts the fight's moving step (moving step 3, Partner_RunMoveReason) on its row v (file top). It clears
-   aiFlags bit 4 first, because that step sets the bit again when it ends. Answers 0.
+/* Starts the fight's moving step (moving step 3, Partner_RunMoveReason) on its row v (file top). It first takes
+   off the "moving step ended" mark (4 in aiFlags), because that step puts it on again when it ends and the
+   actions wait for it. Always answers 0 (nothing to report). The fight actions call it when they start a move.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -238,7 +257,7 @@ s32 start_single_actor_action_three_behavior(DrawObjFull *obj, s32 v) {
 /* Fight task 50 of the class 0 plans: fire once. Runs every frame while a class 0 plan is on task 50; answers 1
    when the task is over. Set-up: when the enemy is out of the weapon's reach, the plan switches to task 200 (move
    about, moving reason 2) instead. Otherwise at least 2 seconds, at most 10, and stage 1 runs fight action 1 (aim
-   and fire once, five times with a flag-8 weapon).
+   and fire once, five times with a rapid-fire weapon).
    Stops (mask 0xEF01004): the usual ones and the player's trouble (file top).
    Name: worked out from what it does (the hex number is its stop mask).
    Games: Both games.
@@ -318,7 +337,7 @@ s32 run_nested_cond2_0ef3d004(DrawObjFull *obj) {
    2); otherwise at least 3 seconds, at most 30. Stage 1 runs fight action 6, which keeps firing at the enemy until a
    stop event comes; stage 2 then lets the action stop aiming and stand before the task ends.
    Stops (mask 0xEFBD004): the usual ones and the player's trouble (file top); also when the item in hand is used up
-   or gone, when the partner bleeds, and when the enemy dies or its set gets bit 2.
+   or gone, when the partner bleeds, and when the enemy dies or is knocked down.
    Name: worked out from what it does (the hex number is its stop mask).
    Games: Both games.
    Versions: Japanese. */
@@ -404,7 +423,7 @@ s32 run_nested_cond6_0ef3d004(DrawObjFull *obj) {
 /* Fight task 50 or 51 of plans run_policy_cat1_bucket1, _cat1_random and _cat2_bucket1. The same as
    run_nested_cond6_0efbd004 (keep firing until a stop event, then stop aiming and stand) with stop mask 0xEFFF004: the
    usual ones and the player's trouble (file top); also when the item in hand changes, is used up or is gone, when the
-   partner bleeds, and when the enemy dies or its set gets bit 0x10 or 2.
+   partner bleeds, and when the enemy dies, is hurt or is knocked down.
    Runs every frame while one of those plans is on that task; answers 1 when the task is over.
    Name: worked out from what it does (the hex number is its stop mask).
    Games: Both games.
@@ -592,7 +611,8 @@ s32 run_nested_cond10_0ef31004_alt2(DrawObjFull *obj) {
 
 /* Fight tasks 50, 150 and 160 of plan run_policy_cat5_bucket2: fire. Runs every frame while that plan is on one
    of them; answers 1 when the task is over. Set-up (a frame of its own): at least 3 seconds, at most 30; with a
-   weapon of flag 0x10 stage 1 fires 3 times (fight action 3), with any other stage 2 fires once (action 1).
+   gun that takes rounds (weapon flag 0x10) stage 1 fires 3 times (fight action 3), with any other stage 2 fires
+   once (action 1).
    Stops (mask 0xEF0D004): the usual ones and the player's trouble (file top); also when the item in hand is used up
    or gone.
    Name: worked out from what it does.
@@ -788,13 +808,15 @@ s32 run_nested_target_relation_conds(DrawObjFull *obj) {
 
 /* Fight tasks 50, 150 and 160 of plans run_policy_cat6_bucket0 and _bucket2. Runs every frame while one of those
    plans is on such a task; answers 1 when the task is over. Set-up (a frame of its own): at least 3 seconds, at most
-   30; then it picks by the weapon and the danger band the fight started with (unk104C[4]: 0 near, 1 middle, 2 far):
-     weapon of flag 0x10: near, stage 1, walk to the near distance (action 9); otherwise 90% stage 2, walk up and fire
+   30; then it picks by the weapon and the danger band the fight started with (kept in unk104C[4]: 0 near, 1 middle, 2
+   far):
+     a gun that takes rounds (weapon flag 0x10): near, stage 1, walk to the near distance (action 9); otherwise 90%
+     stage 2, walk up and fire
      1 to 3 times (action 20), 10% stage 3, walk to the middle distance (action 10);
      any other weapon: stage 4 (walk up and fire 1 to 3 times, action 20, then on to stage 3), except: middle, 30%
      stage 3; far, 30% stage 5, stand for 3 seconds and end.
    Stops (mask 0xEFFDF04): the usual ones and the player's trouble (file top); also when the item in hand is used up
-   or gone, when the partner bleeds, and when the enemy dies or its set gets bit 0x10 or 2.
+   or gone, when the partner bleeds, and when the enemy dies, is hurt or is knocked down.
    Name: worked out from what it does.
    How it differs from run_nested_desc_random_tasks_alt: other chances, and stage 4 fires 1 to 3 times, not once.
    Games: Both games.
@@ -807,7 +829,8 @@ s32 run_nested_desc_random_tasks(DrawObjFull *obj) {
         obj->holdTimer = gOptions.halfRate ? 0x5A : 0xB4; /* may not stop for 3 seconds */
         obj->stepLimit = gOptions.halfRate ? 0x384 : 0x708; /* gives up after 30 seconds */
         obj->stepFrames = 0; /* the fight ends if it leaves the player's room */
-        /* Pick the stage by the weapon (flag 0x10) and the danger band the fight began with (unk104C[4]: 0 near,
+        /* Pick the stage by the weapon (flag 0x10) and the danger band the fight began with (kept in unk104C[4]: 0
+           near,
            1 middle, 2 far). */
         if (gWeapons[(u16)obj->weaponKind].flags & 0x10) {
             if (obj->unk104C[4] == 0) {
@@ -885,7 +908,7 @@ s32 run_nested_desc_random_tasks(DrawObjFull *obj) {
 }
 
 /* Fight tasks 50, 150 and 160 of plan run_policy_cat6_bucket1. The same as run_nested_desc_random_tasks with
-   other chances (70% and 30% with a weapon of flag 0x10; 50% at middle and far with any other), and its stage 4 walks
+   other chances (70% and 30% with a gun that takes rounds; 50% at middle and far with any other), and its stage 4 walks
    up and fires once (fight action 15) before stage 3. Runs every frame while that plan is on such a task; answers 1
    when the task is over.
    Name: worked out from what it does.
@@ -899,7 +922,8 @@ s32 run_nested_desc_random_tasks_alt(DrawObjFull *obj) {
         obj->holdTimer = gOptions.halfRate ? 0x5A : 0xB4; /* may not stop for 3 seconds */
         obj->stepLimit = gOptions.halfRate ? 0x384 : 0x708; /* gives up after 30 seconds */
         obj->stepFrames = 0; /* the fight ends if it leaves the player's room */
-        /* Pick the stage by the weapon (flag 0x10) and the danger band the fight began with (unk104C[4]: 0 near,
+        /* Pick the stage by the weapon (flag 0x10) and the danger band the fight began with (kept in unk104C[4]: 0
+           near,
            1 middle, 2 far). */
         if (gWeapons[(u16)obj->weaponKind].flags & 0x10) {
             if (obj->unk104C[4] == 0) {
@@ -984,9 +1008,10 @@ s32 single_task_step_immediate_complete(void) {
     return 1;
 }
 
-/* Fight action 1: aim and fire once, five times with a flag-8 weapon (one Partner_StepFireWeapon holds the button
-   down for). It starts moving row 4 (aim, fire, stand) and answers 1 when that moving step has ended (aiStep back
-   to 0). Name: worked out from what it does.
+/* Fight action 1: aim and fire once, five times with a rapid-fire weapon (weapon flag 8: Partner_StepFireWeapon
+   holds the button down for it). It starts moving row 4 (aim, fire, stand) and answers 1 when that moving step has
+   ended (the moving step back
+   to 0, none). Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 task_step_action4_1_or_5_units(DrawObjFull *obj) {
@@ -1008,8 +1033,8 @@ s32 task_step_action4_1_or_5_units(DrawObjFull *obj) {
     return 0;
 }
 
-/* Fight action 2: as action 1 (task_step_action4_1_or_5_units), but fires 1 to 3 times (five times as many with
-   a flag-8 weapon). Answers 1 when the moving step has ended. Name: worked out from what it does.
+/* Fight action 2: aim and fire 1 to 3 times (five times as many with a rapid-fire weapon), through moving row 4
+   (aim, fire, stand). Answers 1 when that move has ended. Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 task_step_action4_random_units(DrawObjFull *obj) {
@@ -1034,8 +1059,8 @@ s32 task_step_action4_random_units(DrawObjFull *obj) {
     return 0;
 }
 
-/* Fight action 3: as action 1 (task_step_action4_1_or_5_units), but fires 3 times (15 with a flag-8 weapon).
-   Answers 1 when the moving step has ended. Name: worked out from what it does.
+/* Fight action 3: aim and fire 3 times (15 with a rapid-fire weapon), through moving row 4 (aim, fire, stand).
+   Answers 1 when that move has ended. Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 task_step_action4_3_or_15_units(DrawObjFull *obj) {
@@ -1060,9 +1085,10 @@ s32 task_step_action4_3_or_15_units(DrawObjFull *obj) {
     return 0;
 }
 
-/* Fight action 6: keep firing at the watched enemy (moving row 4 with 256 shots, 20 at a Thanatos whose def is
-   0), so in practice until the task stops it. Part 100, which the task's stage 2 sets: stand still (moving row 3),
-   then finish when that moving step ends. Answers 1 when finished.
+/* Fight action 6: keep firing at the watched enemy (moving row 4 with 256 shots; 20 at a Thanatos, enemy kind
+   0x2B, whose definition number, def, is 0), so in practice until the task stops it. When the task's stage 2 sends
+   it to its stopping part (part 100), it stands still (moving row 3), then finishes when that move ends. Answers 1
+   when finished.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1075,7 +1101,8 @@ s32 task_step_action4_target_units(DrawObjFull *obj) {
         /* no break: runs on into the next case in the same frame */
     case 1:
         obj->thinkStep[3]++;
-        /* 20 shots at a Thanatos whose def is 0, else 256 (in practice: until the task stops it) */
+        /* 20 shots at a Thanatos (kind 0x2B) whose definition number is 0, else 256 (in practice: until the task
+           stops it) */
         if (t->kind == 0x2B && ACTOR_DEF(t) == 0) {
             obj->countdown = 0x14;
         } else {
@@ -1103,9 +1130,9 @@ s32 task_step_action4_target_units(DrawObjFull *obj) {
     return 0;
 }
 
-/* Fight action 8: walk to a spot at the enemy's far danger distance, on the partner's side (send_partner_near_enemy
-   kind 2). The same as eft01_set with kind 2. When no spot is found, the plan switches to task 200 (move about,
-   moving reason 2). Answers 1 when the walk has ended. Name: worked out from what it does.
+/* Fight action 8: walk to a spot at the enemy's far danger distance, on the partner's side (the spot finder
+   send_partner_near_enemy picks it). The same as eft01_set with kind 2. When no spot is found, the plan switches to
+   task 200 (move about, moving reason 2). Answers 1 when the walk has ended. Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 single_task_step_route_request_kind_two(DrawObjFull *obj) {
@@ -1140,13 +1167,14 @@ s32 single_task_step_route_request_kind_two(DrawObjFull *obj) {
 }
 
 /* eft01_set: eft stands for effect.
-   Walks the partner to the spot send_partner_near_enemy picks for `kind`: kinds 0 to 2 at the enemy's near,
+   Walks the partner to the spot the spot finder (send_partner_near_enemy) picks for `kind`: kinds 0 to 2 at the enemy's
+   near,
    middle or far danger distance on the partner's side, 4 to 6 the same on the far side of the enemy, 3 to the player.
    Used by the fight actions 9, 10, 11, 17, 18 and 19. When no spot is found, the plan switches to task 200 (move
    about) and it answers 0; otherwise it answers 1 once Partner_StepWalk says the walk has ended (it arrived, there is
    no way on, or the way leads through a doorway).
-   Name: from Monster Hunter's decomp (mh1-xbox, its 0x00102B00), where code of the same bytes has this name; here it
-   walks the partner, so the name does not describe it.
+   Name: from Monster Hunter's decomp (mh1-xbox, its function at 0x00102B00), where code with the very same bytes
+   has this name; in this game the code walks the partner, so the name does not describe what it does here.
    Games: Both games.
    Versions: Japanese. */
 s32 eft01_set(DrawObjFull *obj, s32 kind) {
@@ -1201,13 +1229,14 @@ s32 single_task_step_route_kind_one_thunk(DrawObjFull *obj) {
    calls it em07_local_init.
    Games: Both games.
    Versions: Japanese. */
-// src: MH1 0x0058F500
+// src: MH1 0x0058F500 (the borrowed function's place in Monster Hunter's program)
 s32 Partner_FightStepKind2(DrawObjFull *obj) {
     return eft01_set(obj, 2);
 }
 
 /* Fight action 12: walk to a doorway into another room (Partner_StartWalkToLink). Answers 1 when there is no
-   way there, or when Partner_StepWalk says the walk has ended. Name: worked out from what it does.
+   way there, or when Partner_StepWalk says the walk has ended. Name: worked out from what it does (the number 823040 is
+   left over from an earlier label: no function in either game sits at that address).
    Games: Both games.
    Versions: Japanese. */
 s32 single_task_step_request_823040_and_wait(DrawObjFull *obj) {
@@ -1237,8 +1266,9 @@ s32 single_task_step_request_823040_and_wait(DrawObjFull *obj) {
 }
 
 /* Fight action 13: turn on the enemy nearest the player, walk up to it, aim and fire once (five times with a
-   flag-8 weapon), through moving row 6. With no enemy near the player it finishes at once. Part 100, which the task's
-   stage 2 sets: stand still (moving row 3), then finish when that ends. Answers 1 when finished.
+   rapid-fire weapon), through moving row 6. With no enemy near the player it finishes at once. When the task's
+   stage 2 sends it to its stopping part (part 100), it stands still (moving row 3), then finishes when that ends.
+   Answers 1 when finished.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1285,8 +1315,8 @@ s32 task_step_reference_target_action6(DrawObjFull *obj) {
     return 0;
 }
 
-/* Fight action 14: the same as action 1 (task_step_action4_1_or_5_units), written another way: aim and fire
-   once, five times with a flag-8 weapon. Answers 1 when the moving step has ended.
+/* Fight action 14: aim and fire once, five times with a rapid-fire weapon, through moving row 4 (aim, fire,
+   stand); the partner does the same as in action 1. Answers 1 when that move has ended.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1312,8 +1342,10 @@ s32 task_step_action4_1_or_5_units_alt(DrawObjFull *obj) {
     return 0;
 }
 
-/* Fight action 15: as action 13 (task_step_reference_target_action6), but on the enemy already watched, and only
-   while it is still active. Answers 1 when finished. Name: worked out from what it does.
+/* Fight action 15: walk up to the enemy already watched, aim and fire once (five times with a rapid-fire weapon),
+   through moving row 6; it finishes at once when that enemy is gone. When the task's stage 2 sends it to its
+   stopping part (part 100), it stands still, then finishes. Answers 1 when finished.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 task_step_active_target_action6(DrawObjFull *obj) {
@@ -1352,7 +1384,8 @@ s32 task_step_active_target_action6(DrawObjFull *obj) {
     return 0;
 }
 
-/* Fight action 16: walk to the player (send_partner_near_enemy kind 3). When the partner is not in the player's
+/* Fight action 16: walk to the player (the spot finder send_partner_near_enemy, kind 3). When the partner is not in the
+   player's
    room, or no way is found, the plan switches to task 200 (move about). Answers 1 when the walk has ended.
    Name: worked out from what it does.
    Games: Both games.
@@ -1411,8 +1444,9 @@ s32 single_task_step_route_kind_six_thunk(DrawObjFull *obj) {
     return eft01_set(obj, 6);
 }
 
-/* Fight action 20: walk up to the watched enemy, aim and fire 1 to 3 times (five times as many with a flag-8
-   weapon), through moving row 6. Finishes at once when the enemy is no longer active. Answers 1 when finished.
+/* Fight action 20: walk up to the watched enemy, aim and fire 1 to 3 times (five times as many with a rapid-fire
+   weapon), through moving row 6 (walk up, aim, fire, stand). Finishes at once when the enemy is gone. Answers 1
+   when finished.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1444,7 +1478,8 @@ s32 task_step_active_random_action6(DrawObjFull *obj) {
     return 0;
 }
 
-/* Fight action 21: walk up to the watched enemy until it is in the weapon's reach (moving row 5). Finishes at
+/* Fight action 21: walk up to the watched enemy until it is in the weapon's reach (moving row 5, walk up until in
+   reach). Finishes at
    once when the enemy is no longer active. Answers 1 when finished. Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1477,9 +1512,9 @@ s32 task_step_active_target_action5(DrawObjFull *obj) {
     return 0;
 }
 
-/* Fight action 22: aim and press the use button until the enemy is in reach, waiting 3 seconds at most
-   (unk1046), then fire 1 to 3 times (five times as many with a flag-8 weapon), through moving row 7. Answers 1 when
-   finished.
+/* Fight action 22: aim and press the use button until the enemy is in reach, waiting 3 seconds at most (the
+   aiming wait at unk1046, which the moving step counts down), then fire 1 to 3 times (five times as many with a
+   rapid-fire weapon), through moving row 7 (aim and wait for reach, fire, stand). Answers 1 when finished.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

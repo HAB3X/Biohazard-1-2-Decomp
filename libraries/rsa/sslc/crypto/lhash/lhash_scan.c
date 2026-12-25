@@ -2,7 +2,16 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > lhash > lhash_scan.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (lhash.c).
    lh_strhash: the string hash the table uses by default.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - fingerprint (digest: MD5, SHA-1): a short sum worked out from data; any change to the data changes the sum.
+   - look-up table (hash table): a table that finds an entry fast through a number worked out from the entry (its
+     look-up number).
+   - keyed fingerprint (HMAC): a fingerprint mixed with a secret key, so only key holders can make it.
+   - bit: one binary digit, 0 or 1; 8 bits make a byte.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/lhash/lhash.c */
@@ -72,7 +81,7 @@
 #else
 #endif
 
-/*
+/* SSLeay's older text look-up number, kept switched off as a comment in its source:
 static unsigned long lh_strhash(str)
 char *str;
     {
@@ -88,7 +97,12 @@ char *str;
     return(ret);
     } */
 
-/* Works out the look-up number of a text.
+/* Works out the look-up number of a text, for look-up tables keyed by name. Each character, with its place counted in
+   256s, is squared and mixed into the running number, which is first rotated by a few bits picked from the
+   character; the top and bottom 16 bits are mixed at the end. Out: the number; 0 for no text or empty text.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/lhash/lhash.c lh_strhash
@@ -103,7 +117,7 @@ char *c;
     if ((c == NULL) || (*c == '\0')) {
         return (ret);
     }
-/*
+/* SSLeay's switched-off idea: use the first 4 bytes of the text's MD5 fingerprint.
     unsigned char b[16];
     MD5(c,strlen(c),b);
     return(b[0]|(b[1]<<8)|(b[2]<<16)|(b[3]<<24));

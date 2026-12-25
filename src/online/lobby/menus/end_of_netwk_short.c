@@ -42,8 +42,14 @@ void Room_RequestLeave(void (*)(NetResult));
 void RoomLeave_OnResult(NetResult);
 void PlazaListShort_OnResult(NetResult);
 
-/* Step 2 of the quick entry (screen 13): sends our short record, enters the chosen room (up to 0x708 frames for the
-   answer in unk979), asks for Room_RequestLeave's answer and reads the plaza list again.
+/* Joins the room the automatic room search picked. It sends the server our short record (NetMiniData: our character,
+   the scenario and our play statistics), asks to enter the room, then waits up to 0x708 frames (60 seconds
+   at 30 a second) for the server to say whether we got in (the work's unk979: 0 in, 1 refused). In: it asks for the
+   room's lists, which takes the player on to the joined room. Refused or out of time: it asks to leave the room and
+   reads the plaza list again, so the search can pick another room.
+   Runs every frame of step 2 of File 1's automatic room search (dispatch_auto_room_search); the player sees the
+   loading picture.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void QuickEntry_Enter(u8 *b) {
@@ -83,7 +89,7 @@ void QuickEntry_Enter(u8 *b) {
         w->unk974 = 0x708;
         break;
     case 4:
-        /* Step 4: in: ask for the room's lists. */
+        /* Step 4: count the 60 seconds down. In: ask for the room's lists. Refused or out of time: go on to step 5. */
         w->unk974--;
         if (!w->unk979) {
             Room_RequestLists();
@@ -111,10 +117,15 @@ void QuickEntry_Enter(u8 *b) {
 }
 
 #ifdef VERSION_F2
-/* The quick entry's own room, File 2's order (the attributes go before the room is made, and the short record names
-   the picked entry): makes a room on the floor, reads the floor's room rules and copies them
-   to the found rooms, sends our short record (with the picked entry's kind and level), sets the room's attributes
-   (the disc and the mode), makes the room from the entry's name, password and picked values, and reads the room lists.
+/* Makes a room of our own when the automatic room search finds none to join. Step 0 asks the server for a new room on
+   the floor with us as its host. Steps 2 and 4 read the floor's room rules (the choices a room can be set to, such as
+   the scenario) and copy them into our list. Step 5 sends our short record (our character, the picked entry's two kind
+   numbers, the scenario and our play statistics). Step 7 sets the room's settings word (our character, whether the hard
+   disk is used, and the scenario). Step 9 sends the new room's name, password and rule choices. Step 11 asks for the
+   room's lists, which takes the player into the room. The steps between wait for the server's answers.
+   Runs every frame of step 3 of File 2's room entry (RoomEntry_Run); the player sees the loading picture.
+   Name: worked out from what it does.
+   How the games differ: File 2 sets the settings word before it sends the name and rules; File 1 after.
    Games: File 2 only.
    Versions: Japanese. */
 void QuickEntry_MakeRoom(u8 *b) {
@@ -184,6 +195,7 @@ void QuickEntry_MakeRoom(u8 *b) {
         w->step3++;
         break;
     case 5:
+        /* Step 5: send our short record, with the picked entry's two kind numbers. */
         start_request_timeout();
         w->awaitedRequest = 0xD;
         d = (NetMiniData *)(b + NET_FRONT_MINI_DATA);
@@ -209,6 +221,7 @@ void QuickEntry_MakeRoom(u8 *b) {
         w->step3++;
         break;
     case 9:
+        /* Step 9: send the new room's name, password and rule choices. */
         start_request_timeout();
         w->awaitedRequest = 0xC;
         strcpy(make.name, (char *)D_005FFF52);
@@ -231,9 +244,15 @@ void QuickEntry_MakeRoom(u8 *b) {
     }
 }
 #else
-/* The quick entry's own room: makes a room on the floor, reads the floor's room rules and copies them to the found
-   rooms, sends our short record, makes the room from the entry's name, password and picked values, sets its
-   attributes (the disc and the mode), and reads the room lists.
+/* Makes a room of our own when the automatic room search finds none to join. Step 0 asks the server for a new room
+   on the floor with us as its host. Steps 2 and 4 read the floor's room rules (the choices a room can be set to, such
+   as the scenario) and copy them into our list. Step 5 sends our short record (our character, the scenario and our
+   play statistics). Step 7 sends the new room's name, password and rule choices. Step 9 sets the room's settings word
+   (our character, whether the hard disk is used, and the scenario). Step 11 asks for the room's lists, which takes
+   the player into the room. The steps between wait for the server's answers.
+   Runs every frame of step 3 of File 1's automatic room search (dispatch_auto_room_search); the player sees the
+   loading picture.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void QuickEntry_MakeRoom(u8 *b) {
@@ -316,6 +335,7 @@ void QuickEntry_MakeRoom(u8 *b) {
         w->step3++;
         break;
     case 7:
+        /* Step 7: send the new room's name, password and rule choices. */
         start_request_timeout();
         w->awaitedRequest = 0xB;
         strcpy(make.name, (char *)D_005FFF52);
@@ -354,9 +374,15 @@ void QuickEntry_MakeRoom(u8 *b) {
 void request_modal_close_by_id_or_all_marker(s32);
 
 #ifdef VERSION_F2
-/* Shows the notice step by step: closes the keyboard and opens the notice text, waits 8 frames, then up to 0x708
-   frames or a button press, then closes it and returns the front end to mode 11. Unlike File 1 it does not wait for
-   the message's sound.
+/* Tells the player the room could not be entered or made, then goes back to the lobby. Step 0 closes the on-screen
+   keyboard and puts up the lobby's ready-made message -0x52. Steps 1 and 2 wait 8 frames (about a quarter of a second
+   at 30 a second). Step 3 keeps the message up for 0x708 frames (60 seconds) or until the player presses confirm or
+   cancel (input mask 0x30). Step 4 closes the message (box 0x4C) and sends the front end to screen 11, which puts the
+   player back in the lobby.
+   Runs every frame of step 4 of File 2's room entry (RoomEntry_Run).
+   Name: worked out from what it does.
+   How the games differ: File 1 fades the screen in and clears the lobby's small jobs and figures first, and waits for
+   the fade before it leaves; File 2 closes the keyboard instead and does not wait.
    Games: File 2 only.
    Versions: Japanese. */
 void show_notice_then_return_to_menu(NetFrontWork *w) {
@@ -388,8 +414,14 @@ void show_notice_then_return_to_menu(NetFrontWork *w) {
     }
 }
 #else
-/* Shows the notice step by step: closes the keyboard and opens the notice text, waits for its sound and 8 frames,
-   then up to 0x708 frames or a button press, then closes it and returns the front end to mode 11.
+/* Tells the player the room could not be entered or made, then goes back to the lobby. Step 0 fades the screen in
+   over 10 frames, clears the small jobs on screen (overlay callbacks) and the lobby's figures, and puts up the lobby's
+   ready-made message -0x52. Step 1 waits for the fade to end, steps 2 and 3 wait 8 frames (about a quarter of a
+   second at 30 a second), then keep the message up for 0x708 frames (60 seconds) or until the player presses confirm
+   or cancel (input mask 0x30). Step 4 waits for any fade to end, closes the message (box 0x4C) and sends the front end
+   to screen 11, which puts the player back in the lobby.
+   Runs every frame of step 4 of File 1's automatic room search (dispatch_auto_room_search).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void show_notice_then_return_to_menu(NetFrontWork *w) {
@@ -433,8 +465,14 @@ void on_match_entry_answer(NetResult);
 #pragma push
 #pragma optimization_level 4
 #define PLAYER_ID(i) (((NetMiniData *)((NetListedView *)w)->rec[i].info)->id)
-/* The match-start steps (unk10): fades out, asks the server, plays the floor's music, brings the other players'
-   avatars into the room (activate_lobby_avatar_slot), then ours, and arms the countdown (unk95C) when waiting.
+/* Brings the player into the room the automatic room search joined. Steps 0 and 1 fade the screen and the music out
+   over 16 frames (about half a second at 30 a second). Steps 2 and 3 tell the server we enter the room's match and
+   wait for its answer. Step 4 loads the floor's camera spot and song, and brings the other players' little figures
+   into the room. Step 5 waits 0x3C frames (2 seconds), fades the screen in and brings our own figure in. Step 6
+   starts the countdown to the match (the work's unk95C: 0x708 * 2 frames, 2 minutes) when the room holds a match
+   (unk94E), moves the room on to its next stage, and turns on the idle-time and connection checks (unk456).
+   Runs every frame of the joined room's first stage (AutoRoom_RunFrame); the player watches the room fill.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void MatchStart_Run(NetFrontWork *w) {
@@ -444,7 +482,7 @@ void MatchStart_Run(NetFrontWork *w) {
 
     switch (w->step3) {
     case 0:
-        /* Step 0: fade out. */
+        /* Step 0: fade the screen and the music out. */
         fade_screen_out(0, 1);
         configure_stream_channel_level_ramp(0, 0, 0x10);
         w->countdown = 0x10;
@@ -468,14 +506,15 @@ void MatchStart_Run(NetFrontWork *w) {
         wait_request_or_leave();
         break;
     case 4:
-        /* Step 4: the floor's camera spot; bring the other players' characters into the room. */
-        /* The original passes the work's unk6 to both, which take nothing. */
+        /* Step 4: the floor's camera spot and song (the work's unk6 is the chosen scenario entry, which picks the
+           song); bring the other players' figures into the room. The original passes unk6 to the first two as well,
+           which take nothing. */
         LobbyCamera_LoadSpot(w->unk6);
         create_overlay_draw_item_26(w->unk6);
         start_ADXT_archive_member(0, D_005DB040[w->unk6].id, 0);
         configure_stream_channel_level_ramp(0, 0x7F, 1);
         floor = cnLbc_CheckInFloorOrder(2) - 1;
-        /* match: i cleared before the count's address is taken, as the original's registers show */
+        /* Code note: i is set to 0 before the count is looked up, as in the original. */
         i = 0;
         count = &PlazaInfo[floor].joined;
         for (; i < *count; i++) {
@@ -503,6 +542,7 @@ void MatchStart_Run(NetFrontWork *w) {
         }
         break;
     case 6:
+        /* Step 6: start the 2-minute countdown when the room holds a match; move the room on either way. */
         if (w->unk94E != 0) {
             w->unk95C = (gOptionsHalfRate[0] != 0 ? 0x708 : 0xE10) * 2;
             w->step2++;
@@ -518,8 +558,11 @@ void MatchStart_Run(NetFrontWork *w) {
 }
 #pragma pop
 
-/* Restarts the front end on screen 13 at its first step, clearing its step counters, the background, the lobby
-   area and floor and the plaza list.
+/* Starts File 1's automatic room choice (screen 13, where the game finds a room for the player) from its first
+   stage, the list of lobbies. It clears the screen's steps, its background work, the lobby area and floor chosen and
+   the plaza list.
+   Runs when the player chooses the automatic room choice on File 1's top menu (TopMenu_RunStep).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void init_auto_frontend_mode13(void) {
@@ -534,8 +577,10 @@ void init_auto_frontend_mode13(void) {
     memset(PlazaInfo, 0, 0x28C8);
 }
 
-/* Moves the front end to screen 13 at step 1 (the lobby area stays), clearing the step counters, the floor and the
-   plaza list.
+/* Moves File 1's automatic room choice (screen 13) on to its second stage, the room search, once the player is in a
+   lobby. It keeps the lobby area and clears the steps, the background work, the floor and the plaza list.
+   Runs when the server lets the player into the lobby (LobbyEntry_OnResult).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void enter_auto_frontend_mode13(void) {
@@ -549,8 +594,12 @@ void enter_auto_frontend_mode13(void) {
     memset(PlazaInfo, 0, 0x28C8);
 }
 
-/* Sets up the room exit: clears the background and the busy flag, closes the keyboard and marks state 2; with
-   reopen it also sets two more flags.
+/* Takes the player out of a room that has closed during File 1's automatic room choice. It sets the screen to its
+   joined-room stage, step 3 (leave the room after a fade), clears the background work and the busy mark, closes the
+   on-screen keyboard and marks the server's "room closed" note (byte 0x459) as handled (2). With reopen set it also
+   sets the work's bytes 0x443 and 0x49C to 1 (what they do here is not known yet).
+   Runs when FrontEnd_HandleRequests finds the "room closed" note on screen 13.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void init_auto_room_exit(s8 *w, s32 reopen) {
@@ -577,8 +626,11 @@ void init_auto_room_exit(s8 *w, s32 reopen) {
     w[0x459] = 2;
 }
 
-/* Answer to the lobby request awaited as 5: on success enters the automatic front-end mode 13; otherwise closes
-   the modal box 0x4C and resets to front-end mode 11.
+/* Takes the server's answer to "let me into this lobby" (request 5) for File 1's automatic room choice. Let in: the
+   choice moves on to its room search. Refused: the message on screen (box 0x4C) closes and the player goes back to
+   the lobby (screen 11).
+   Runs when the server answers the request LobbyList_Step sends.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void LobbyEntry_OnResult(NetResult res) {
@@ -603,9 +655,14 @@ void cnLBS_Get_RoomPasswordInfo(u16, u8 *);
 void cnLBS_Get_RoomProperty(u16, s32 *);
 void cnLBS_Get_ServerMessage(void *);
 
-/* As consume_room_browse_results, for the plaza list shown with a wait: done or failed, it goes on to the next screen
-   step
-   (gNetFrontStep2) with D_0062EBA0[0] at 0x708.
+/* Takes the server's answer to "send me the list of rooms" (request 8 in File 1, 9 in File 2). On success it fills the
+   plaza list (PlazaInfo) with each room's number, status, player count, name, join counts, password setting and
+   settings word. Done or failed, it moves the screen on to its next step (picking a room) with 0x708 frames (60
+   seconds at 30 a second) for the pick (the work's unk970); on failure it also keeps the server's message. A
+   progress answer (2) only reads the progress count.
+   Runs when the server answers PlazaList_Request (File 1's automatic room search) or RoomList_Open (File 2's room
+   entry).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void PlazaList_OnResult(NetResult res) {
@@ -662,8 +719,14 @@ void cnLBS_Get_RoomPasswordInfo(u16, u8 *);
 void cnLBS_Get_RoomProperty(u16, s32 *);
 void cnLBS_Get_ServerMessage(void *);
 
-/* The answer to the short plaza-list request: on success fills PlazaInfo (each plaza's number, name and status, fewer
-   fields than PlazaList_OnResult reads) and clears gNetFrontStep4 too.
+/* Takes the server's answer to the shorter "send me the list of rooms" request. On success it fills the plaza list
+   (PlazaInfo) with each room's number, status, password setting and settings word, and in File 2 its player count
+   too; it reads no names, unlike PlazaList_OnResult. Done or failed, it moves the screen back to picking a room with
+   0x708 frames (60 seconds at 30 a second) for the pick and clears the inner steps; on failure it also keeps the
+   server's message.
+   Runs when the server answers the request a refused room entry sends (QuickEntry_Enter in File 1,
+   Room_StepMakeAndEnter in File 2).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void PlazaListShort_OnResult(NetResult res) {
@@ -718,8 +781,10 @@ void PlazaListShort_OnResult(NetResult res) {
     }
 }
 
-/* Answer to the player's mini-data upload: once it ends with success or -1, clears the awaited request and moves
-   the lobby screen on one step.
+/* Takes the server's answer to our short record (our character, scenario and play statistics). Once the answer is a
+   success or an error (-1), it stops waiting and moves the room steps on one step.
+   Runs when the server answers the record QuickEntry_Enter, QuickEntry_MakeRoom or Room_StepMakeAndEnter sends.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void on_user_mini_data_answer(NetResult res) {
@@ -733,8 +798,10 @@ void on_user_mini_data_answer(NetResult res) {
 
 void cnLBS_Get_ServerMessage(void *);
 
-/* Answer to the room-entry request: on success moves the lobby screen on one step; otherwise fetches the server's
-   message, restarts step 4 and goes to step 5 to show it.
+/* Takes the server's answer to "let me into this room". Let in: the room steps move on one step. Refused: it keeps the
+   server's message and goes to step 5, which asks to leave the room.
+   Runs when the server answers the entry QuickEntry_Enter or Room_StepMakeAndEnter asks for.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void on_room_entry_answer(NetResult res) {
@@ -750,8 +817,11 @@ void on_room_entry_answer(NetResult res) {
     }
 }
 
-/* Answer to the lobby request awaited as 0x13 (File 1) or 0x14 (File 2): on success restarts step 4 and goes to
-   step 7; otherwise returns to screen mode 4.
+/* Takes the server's answer to "I am leaving this room" (request 0x13 in File 1, 0x14 in File 2). Left: it goes to step
+   7, which reads the room list again, and clears the room entry's outcome (unk979). Failed: the online session ends
+   ("connection ended" screen 6, reason 4).
+   Runs when the server answers Room_RequestLeave, after a refused room entry.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void RoomLeave_OnResult(NetResult res) {
@@ -767,8 +837,10 @@ void RoomLeave_OnResult(NetResult res) {
     }
 }
 
-/* Answer to the lobby request awaited as 9 (File 1) or 10 (File 2): on success marks it done and moves one step
-   on; on -1 fetches the server's message and goes back to step 1 of the second step counter.
+/* Takes the server's answer to "make me a new room" (request 9 in File 1, 10 in File 2). Made: it marks that the
+   room holds a match (unk94E) and moves on one step. Error (-1): it keeps the server's message and goes back to
+   picking a room, with 0x708 frames (60 seconds at 30 a second) for it.
+   Runs when the server answers step 0 of QuickEntry_MakeRoom.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void func_005D3010(NetResult res) {
@@ -788,8 +860,11 @@ void func_005D3010(NetResult res) {
     }
 }
 
-/* Answer to the lobby request awaited as 0xA (File 1) or 0xB (File 2): on success moves one step on; on -1 goes
-   back to step 1 of the second step counter with a 0x708 timer.
+/* Takes the server's answer to "send me this floor's room rules" (request 0xA in File 1, 0xB in File 2). Read: it
+   moves on one step. Error (-1): it goes back to picking a room, with 0x708 frames (60 seconds at 30 a second) for
+   it.
+   Runs when the server answers step 2 of QuickEntry_MakeRoom.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void RoomRules_OnResult(NetResult res) {
@@ -807,7 +882,9 @@ void RoomRules_OnResult(NetResult res) {
     }
 }
 
-/* Answer to the lobby request awaited as 0xB: clears it and moves the lobby screen on one step.
+/* Takes the server's answer to the new room's name, password and rules (request 0xB): it stops waiting and moves
+   on one step.
+   Runs when the server answers step 7 of File 1's QuickEntry_MakeRoom.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void func_005D3170(void) {
@@ -817,7 +894,8 @@ void func_005D3170(void) {
     }
 }
 
-/* Answer to the lobby request awaited as 0xD: clears it and moves the lobby screen on one step.
+/* Takes the server's answer to the room's settings word (request 0xD): it stops waiting and moves on one step.
+   Runs when the server answers step 9 of File 1's QuickEntry_MakeRoom.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void func_005D31C0(void) {
@@ -834,8 +912,10 @@ void Lobby_ReadRoomJoinedUsers(u16, u8 *);
 typedef struct { u8 unk0[0x2C24]; u8 unk2C24[8]; u8 unk2C2C[0x14]; u8 unk2C40[0x3A8 - 0x1C]; } NetFrontRoom;
 void cnLBS_Get_RoomMemberList(u16, u8 *, u8 *, u8 *);
 
-/* Answer to the room-member request: clears the member buffer and, on success, reads the member list of each of
-   the four rooms.
+/* Takes the server's answer to "who is in this room". It clears our copy of the room members (gRoomMembers), and on
+   success reads the member list of each of the four places the room screen lists.
+   Runs when the server answers the first of the requests Room_RequestLists sends as the player enters a room.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void RoomMembers_TakeAllRooms(NetResult res) {
@@ -854,8 +934,10 @@ void RoomMembers_TakeAllRooms(NetResult res) {
     }
 }
 
-/* Answer to the room-member request: on success reads who has joined the current floor's room into the plaza list;
-   otherwise clears that floor's entry.
+/* Takes the server's answer to "how many players are in this room". On success it copies the count into the room's
+   entry in the plaza list (PlazaInfo); on failure it clears the floor's mark in the plaza marks (D_006294A6).
+   Runs when the server answers the second of the requests Room_RequestLists sends.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void RoomMembers_TakeAnswer(NetResult res) {
@@ -870,8 +952,11 @@ void RoomMembers_TakeAnswer(NetResult res) {
     }
 }
 
-/* Answer to the match-entry join request: on success reads the last received number and the joining user;
-   otherwise clears both.
+/* Takes the server's answer to "who has entered this room's match". On success it reads which room the server
+   named last, then that room's two counts of players waiting to start a game (into the work's unk452 and unk454);
+   on failure both counts go to 0.
+   Runs when the server answers the last of the requests Room_RequestLists sends.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void MatchEntry_TakeJoinAnswer(NetResult res) {
@@ -884,8 +969,10 @@ void MatchEntry_TakeJoinAnswer(NetResult res) {
     }
 }
 
-/* Answer to the match-entry request: on success moves one step on; otherwise goes back to step 0 of the third
-   counter and step 3 of the second.
+/* Takes the server's answer to "enter me in this room's match" (request 0x16 in File 1, 0x17 in File 2). Entered: the
+   steps move on one. Refused: the room goes to its step 3 from the start.
+   Runs when the server answers the entry MatchStart_Run (File 1) or Room_StepReadMembers (File 2) asks for.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void on_match_entry_answer(NetResult res) {
@@ -900,8 +987,10 @@ void on_match_entry_answer(NetResult res) {
     }
 }
 
-/* Answer to the lobby request awaited as 0x18 (File 1) or 0x19 (File 2): on success restarts step 4 and moves one
-   step on; otherwise returns to screen mode 4.
+/* Takes the server's answer to "I am leaving this room" (request 0x18 in File 1, 0x19 in File 2) when the player
+   leaves a joined room. Left: the steps move on one. Failed: the online session ends ("connection ended" screen 6,
+   reason 4).
+   Runs when the server answers leave_joined_room_after_fade (File 1) or Room_StepLeave (File 2).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void func_005D3450(NetResult res) {
@@ -916,8 +1005,11 @@ void func_005D3450(NetResult res) {
     }
 }
 
-/* Sets element e up from picture d, shown, with no tint; kept as its starting place too (the netwk copy of the title
-   screens' element set-up, without its fourth byte).
+/* Sets one picture of the character choice screen up from its entry in a table: which picture page and part, where
+   on screen and how big, shown and with no tint, and remembers that place and size as its start. It is the online
+   program's copy of the title screen's set-up, minus one byte the online screen does not use.
+   Runs for each picture CharSelect_Init sets up.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 static inline void UiElem_SetFromDef(UiElem *e, const UiDef *d) {
@@ -940,9 +1032,12 @@ static inline void UiElem_SetFromDef(UiElem *e, const UiDef *d) {
     e->color = -1;
 }
 
-/* Sets up the character-select screen: the start sounds, font 6 and its text list, a black background, the boot
-   information's four player slots cleared (one player), the screen work cleared, its 27 pictures loaded, and its
-   elements set from the character table (up to 56, to its 0xFF end) and then 4 from D_005ED250.
+/* Gets the character choice screen ready. It loads the start sounds, font 6 and its text list, sets a black
+   background, clears the four players' characters, costumes and models in the start-up details (one player, no
+   partners), clears the screen's work, loads its 27 pictures, and sets its pictures up: up to 56 from the character
+   table (to its end mark 0xFF), then up to 4 more from a second table (D_005ED250).
+   Runs when the player opens the character choice from File 1's top menu (CharSelect_RunTask).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void CharSelect_Init(void) {
@@ -982,7 +1077,10 @@ void CharSelect_Init(void) {
     }
 }
 
-/* Stops the three music streams, frees the character selection's textures and reloads the lobby font.
+/* Cleans up after the character choice: stops the three music streams, frees the screen's 27 pictures (0x1B) and
+   loads the lobby's font again.
+   Runs when the character choice closes (CharSelect_RunChoice).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void release_char_selection_assets(void) {
@@ -995,7 +1093,12 @@ s32 Sprite2D_DrawTexRectScreen(Sprite2D *s);
 
 void load_demo_common_textures(void *);
 
-/* Clears the 0x218-byte demo workspace, stores v in it, and loads the common demo textures when v is 0.
+/* Gets the opening pictures of a chosen game ready. It clears their 0x218-byte work and notes v there: 0 shows the
+   pictures (the way in from the top menu's character choice, which also loads the title screen's six pictures they
+   use), 1 skips them (the other ways in).
+   Runs before func_005D4A70 plays them (CharSelect_RunTask with 0; CharList_RunTask and RoomSettings_AskReturn
+   with 1).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void DemoWork_Setup(s32 v) {
@@ -1008,8 +1111,10 @@ void DemoWork_Setup(s32 v) {
     }
 }
 
-/* Moves to the next step, restarts the frame count, loops the chosen scenario's movie and starts the area fade
-   (the screen work at D_003065FC, as func_005D4A70 reads it).
+/* Ends the opening pictures: moves func_005D4A70 to its next step, restarts its frame count, starts the chosen
+   scenario's short film looping and starts screen fade 10 (the fade table's 10th entry).
+   Runs once, when the pictures are done or skipped (func_005D4A70).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 static inline void StartFadeOut(NetBootWork *w) {
@@ -1019,7 +1124,13 @@ static inline void StartFadeOut(NetBootWork *w) {
     AreaFade_Start(0xA);
 }
 
-/* A screen's steps: waits for its menu (unless skipped) to choose 5, plays out for 0x78 frames and returns 1.
+/* Plays the opening pictures of the game the player chose, then hands back to the screen that called it. Step 0
+   runs the pictures (DemoWork_StepPictures) until they reach their last step, 5, unless they are skipped, then
+   starts the scenario's short film (StartFadeOut). Step 1 counts frames: at 0x6E (about 3.7 seconds at 30 a
+   second) it starts screen fade 9, at 0x78 (4 seconds) it ends the film and loads the font again. Step 2 frees the
+   title screen's pictures if they were loaded. Step 3 resets the fades. Out: 1 once it is done, else 0.
+   Runs every frame of the "opening pictures" steps of CharSelect_RunTask, CharList_RunTask and
+   RoomSettings_AskReturn.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 s32 func_005D4A70(void) {
@@ -1059,8 +1170,10 @@ s32 func_005D4A70(void) {
     return 0;
 }
 
-/* Draws texture tex (when it is set) on the 2D sprite s: one textured rectangle on the screen. The same code as
-   draw_title_picture, with this program's addresses.
+/* Draws one flat picture on screen: picture tex (nothing when it is 0) at the place and size s gives. It is the
+   online program's copy of the title screen's draw_title_picture.
+   Runs every frame for each shown opening picture (DemoWork_StepPictures).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void Lobby_DrawPicture(s32 tex, Sprite2D *s) {
@@ -1078,8 +1191,12 @@ void Lobby_DrawPicture(s32 tex, Sprite2D *s) {
     }
 }
 
-/* The opening pictures, a step a frame: sets the four pictures up, opens the frame, fades the flash out while it
-   widens, lets the colours settle, waits 60 frames; then draws those that are shown.
+/* Moves the opening pictures on one frame and draws them. The player sees four pictures: a back picture, a frame that
+   opens up from a thin line, a white flash inside it that fades as it widens, and the back pictures dimming to grey.
+   Steps: 0 set the four pictures up; 1 open the frame; 2 fade the flash; 3 dim the colours; 4 hold for 60 frames
+   (2 seconds at 30 a second); 5 done (func_005D4A70 waits for this step). Every frame it draws the shown pictures.
+   Runs every frame of step 0 of func_005D4A70, unless the pictures are skipped.
+   Name: worked out from what it does (the lobby's smaller copy of the title screen's menu pictures).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void DemoWork_StepPictures(NetBootWork *w) {
@@ -1172,7 +1289,7 @@ void DemoWork_StepPictures(NetBootWork *w) {
         break;
     }
     case 4:
-        /* Step 4: wait 60 frames. */
+        /* Step 4: hold for 60 frames (2 seconds). */
         w->frames++;
         if (w->frames >= 60) {
             w->picStep++;
@@ -1200,7 +1317,12 @@ typedef struct {
 } NetAccountPage;
 #define ACCOUNT ((NetAccountPage *)gBrowserState)
 
-/* Sets up the new account fields from the typed ones for the page chosen (loginSave); page 0x52 clears them all.
+/* Fills in the login ID and password to keep, from what the player typed on the web page they saved from. The page's
+   number (gBrowserWork->loginSave) picks which fields: 0xB and 0x33 the typed ID with a blank password, 0xC the
+   typed ID and password, 0x1F the typed name with a blank password, 0x20 the typed name and its password, 0x34 only
+   the new password, 0x50 nothing; 0x52 clears both the kept and the typed ID and password.
+   Runs when the player keeps a changed login (step 3 of Account_SaveChanged).
+   Name: from Monster Hunter 1 (its function of this name has 95% the same code).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void BsMcSetupIDPW(void) {
@@ -1241,8 +1363,13 @@ void BsMcSetupIDPW(void) {
 
 void BsMcSetupIDPW(void);
 
-/* Writes the changed account into the save file (at 0x960 and 0x96B), keeping the old fields to put back if the
-   save (SaveNetFileBr) fails.
+/* Saves a changed login (ID and password) to the memory card, a step a frame. Steps 0 to 2 wait a frame each. Step 3
+   keeps a copy of the old ID (11 bytes from byte 0x960 of the settings file, CNFile) and password (9 bytes from
+   0x96B), fills in the new ones (BsMcSetupIDPW) and copies them into the file. Step 4 saves (SaveNetFileBr): on
+   success it goes on to step 5, which closes the message box; on failure it puts the old ID and password back and
+   closes the box. Steps 0x64 and 0x65 (100 and 101) are a short way out: a frame's wait, then the box closes.
+   Runs every frame while the web page's login question saves the answer (Dialog_SaveLogin).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Account_SaveChanged(void) {
@@ -1292,7 +1419,8 @@ void Account_SaveChanged(void) {
     }
 }
 
-/* Sets the dialog box kind to 4 and stores v in its value field.
+/* Puts up the web page's message box (box kind 4) showing error v.
+   Runs when a memory card save made from a web page fails (SaveNetFileBr, with the error from mc_bs_chg).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void func_005D5B30(s32 v) {
@@ -1304,8 +1432,12 @@ s32 FriendList_PutName(u8 *, u8 *, u8 *);
 void FriendList_CountName(u8 *, u8 *);
 
 #ifdef VERSION_F2
-/* For each pending contact row, checks whether the friend list already holds it and updates it; moves on one step
-   (refilling the friend timers if any was found).
+/* Step 2 of bringing the friend list up to date after a game: adds each newly met player (the rows
+   FriendList_ScanPlayers found) to the spare copy of the friend list, counting the meeting for each one the list had
+   room for, and moves on one step. When any went on the list, it restarts the friend timers (FriendTimers_Fill) so the
+   new friends are looked up soon.
+   Runs once, from dispatch_contact_reconcile.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 FriendList_MergeFound(u8 *w, s8 *s) {
@@ -1329,8 +1461,11 @@ s32 FriendList_MergeFound(u8 *w, s8 *s) {
     return 0;
 }
 #else
-/* For each pending contact row, checks whether the friend list already holds it and updates it; moves on one step
-   (refilling the friend timers if any was found).
+/* Step 2 of bringing the friend list up to date after a game: adds each newly met player (the rows
+   FriendList_ScanPlayers found) to the spare copy of the friend list, counting the meeting for each one the list had
+   room for, and moves on one step. File 1 has no friend timers, so nothing is restarted.
+   Runs once, from dispatch_contact_reconcile.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 s32 FriendList_MergeFound(u8 *w, s8 *s) {
@@ -1353,8 +1488,13 @@ typedef struct { char name[8]; char comment[0x10]; s32 unk18; u8 unk1C[0x14]; } 
 typedef struct { s8 step; u8 unk1[4]; s8 count; } NetFriendStep;
 s32 find_first_name_row(void *, u8, char *);
 
-/* Takes in the four players of the match: their comment into the friend list (counting the meeting), or, for a new
-   one that MatchPlayer_Get allows, a row of the new-friend list gFoundFriends.
+/* Step 1 of bringing the friend list up to date after a game: looks at the four players of the game just played,
+   skipping empty places and the player themself. A player already on the friend list gets their latest comment and
+   one more meeting counted (unless their count is switched off, -1). A new player who allows it goes on the list of
+   newly met players (gFoundFriends) for step 2 to add. It first copies the friend list into its spare copy, which
+   these changes go into.
+   Runs once, from dispatch_contact_reconcile.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 FriendList_ScanPlayers(void *front, NetFriendStep *s) {
@@ -1393,7 +1533,12 @@ s32 FriendList_ScanPlayers(void *front, NetFriendStep *s) {
     return 0;
 }
 
-/* Waits for SaveNetFile_ForLobby and closes the window as it answered; 1 once done.
+/* Step 4 of bringing the friend list up to date after a game: saves it. Step 0 copies the spare friend list (with the
+   changes) into the settings file. Step 1 saves to the memory card (SaveNetFile_ForLobby) until it answers: on
+   failure the changes are thrown away (the list in use is copied back over the spare copy); on success the spare copy
+   becomes the list in use. Out: 1 once done, else 0.
+   Runs every frame of that step, from dispatch_contact_reconcile.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 FriendList_SaveStep(s32 unused, s8 *state) {
@@ -1421,7 +1566,10 @@ s32 FriendList_SaveStep(s32 unused, s8 *state) {
     return 0;
 }
 
-/* Shows modal message 0x7A, waits 60 frames, closes the modal (id 0x4C) and moves on to the next step.
+/* Step 3 of bringing the friend list up to date after a game: shows the lobby's ready-made message 0x7A for 0x3C
+   frames (2 seconds at 30 a second), closes it (box 0x4C) and moves on to the save.
+   Runs every frame of that step, from dispatch_contact_reconcile.
+   Name: worked out from what it does (the name's "one second" is wrong: the wait is 2 seconds).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 show_notice_one_second(s32 unused, s8 *state) {
@@ -1453,7 +1601,11 @@ void Cnet_GetLobbyCount();
 void Cnet_GetLobbyStatusAt(u16, u8 *);
 void Lobby_ReadLobbyJoinedUsers(u16, u8 *);
 void Lobby_CopyExplanation(u16, u8 *);
-/* The lobby list's reply: asks for each lobby's status, name and explanation, or shows the server's message.
+/* Takes the server's answer to "send me the list of lobbies" (request 7). On success it reads, for each lobby, its
+   number, status, player count and explanation into the lobby list (no names), and moves the screen on one step;
+   on failure it keeps the server's message. A progress answer (2) is skipped.
+   Runs when the server answers the request LobbyList_Step sends.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void LobbyList_TakeReply(NetResult res) {
@@ -1483,7 +1635,14 @@ void LobbyList_TakeReply(NetResult res) {
 void Lbs_RefreshLobbyList();
 void wait_request_or_leave();
 void PlazaList_OnResult();
-/* The lobby list screen: asks for the lobbies, waits, then enters the chosen one.
+/* The first stage of File 1's automatic room choice: gets the player into a lobby. Step 0 asks the server for the list
+   of lobbies (request 7), ends the film on screen and loads the font again, clears the small jobs on screen and the
+   lobby's figures, and fades the screen in. Steps 1 and 3 wait for the server's answers. Step 2 notes the lobby area of
+   the chosen scenario entry (from the downloaded scenario records), asks to enter the lobby the player chose (request
+   5; LobbyEntry_OnResult takes the answer) and gives the room search 0x708 frames (60 seconds at 30 a second). The
+   loading picture shows the whole time.
+   Runs every frame of that stage (dispatch_auto_room_flow).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void LobbyList_Step(s8 *w) {
@@ -1491,6 +1650,7 @@ void LobbyList_Step(s8 *w) {
     w[0x44A] = 1;
     switch (w[0xF]) {
     case 0:
+        /* Step 0: ask for the list of lobbies. */
         start_request_timeout();
         w[0x42B] = 7;
         Lbs_RefreshLobbyList(0, 0xB, LobbyList_TakeReply);
@@ -1502,9 +1662,11 @@ void LobbyList_Step(s8 *w) {
         break;
     case 1:
     case 3:
+        /* Steps 1 and 3: wait for the server's answer. */
         wait_request_or_leave();
         break;
     case 2:
+        /* Step 2: ask to enter the chosen lobby; the room search then has 60 seconds. */
         gLobbyArea[0] = read_profile_record_byte_two_when_valid(w[6]);
         start_request_timeout();
         w[0x42B] = 5;
@@ -1516,7 +1678,12 @@ void LobbyList_Step(s8 *w) {
     }
 }
 
-/* Opens the plaza list: clears the 30 entries, numbers them and asks the server for them.
+/* The first step of File 1's automatic room search: asks for the list of rooms. Step 0 resets the list's cursor and
+   chosen entry, turns the idle-time and connection checks off (byte 0x456) and clears the small jobs on screen and
+   the lobby's figures. Step 1 clears the 30 entries of the plaza list, numbers them 1 to 30 and asks the server for
+   them (request 8; PlazaList_OnResult takes the answer). Step 2 waits for it.
+   Runs every frame of step 0 of the room search (dispatch_auto_room_search).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void PlazaList_Request(s8 *w) {

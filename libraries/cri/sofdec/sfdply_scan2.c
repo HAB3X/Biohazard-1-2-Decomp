@@ -5,7 +5,6 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 /* likely: SFTIM_InitHn (high; DW4's code) */
-#define SFTIM_InitHn Sofdec_initialize_clock_callbacks_rational_records_and_prediction_state_candidate
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mcp.h"
 #include "cri/mps_ob.h" /* Outbreak's layout */

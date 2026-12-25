@@ -14,6 +14,8 @@
 /* Runs when the second processor says its message arrival area has moved. Remembers the new address so later messages
    go to the right place.
    In: `packet`, the message; `state`, the link's record.
+   sceSifInitCmd registers it; the link calls it when that message arrives.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c _change_addr

@@ -46,9 +46,10 @@ extern char gRoomFileListPathFmt[];   /* "%s\\r%03d.dir" */
 extern char gRoomFileListNameFmt[];   /* "r%03d.dir" */
 extern char gBackslash[];   /* "\\" */
 
-/* Sets the file systems up: the host one under root host and the DVD one under root dvd (either may be missing; the DVD
-   wins when both are given), then the library's file reading thread (a task that runs beside the game). At start-up
-   only the DVD is given.
+/* Sets up where the game reads its files from. A "file system" here is one place files come from: the host (a
+   developer's computer linked to the console) or the DVD. Each has a "root", the folder its files start from: host for
+   the host's and dvd for the disc's (either may be missing; the DVD wins when both are given). Then it starts the
+   library's file reading thread (a task that runs beside the game). At start-up only the DVD is given.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -88,6 +89,7 @@ void set_up_file_systems(const char *host, const char *dvd) {
     /* Start the file reading thread; the disc is locked in. */
     ADXPS2_SetupThrd(NULL);
     gDiscLockOn = 1;
+    /* How much the disc and host file code prints for developers: level 2. Nothing a player sees. */
     set_htci_and_dvci_debug_level(2);
 }
 
@@ -122,7 +124,9 @@ void reset_host_file_system(const char *host, const char *prefix) {
     }
 }
 
-/* Unloads the host file system's file list and forgets its name, so the next request reads it again.
+/* Unloads the host file system's file list (the host is a developer's computer linked to the console; the shipped game
+   reads from the disc) and forgets its name, so the next request reads it again. Runs before a new file list is loaded
+   (load_numbered_file_list).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -133,7 +137,8 @@ void unload_host_file_list(void) {
     }
 }
 
-/* Unloads the DVD's file list and forgets its name, so the next request reads it again.
+/* Unloads the DVD's file list and forgets its name, so the next request reads it again. Runs before a new file list is
+   loaded (load_numbered_file_list).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -160,7 +165,7 @@ s32 load_numbered_file_list(s32 n) {
     } else {
         prm = &gDiscListParams;
     }
-/* match: a missing list goes round again as the default one; written as an else it grows (tried) */
+/* match: the jump back (goto) is needed; written as an else the code grows (tried). */
 again:
     /* The list's name; a numbered list that is missing goes round again as the main one. */
     if (n == -2) {
@@ -187,7 +192,7 @@ again:
     }
     memset(prm, 0, sizeof(*prm));
     prm->name = name;
-    prm->nameLen = 0x20;
+    prm->nameLen = 0x20; /* room for a name of 32 letters */
     prm->bufSize = gFileListBufSizes[gFileSystem];
     prm->buf = gFileListBufs[gFileSystem];
     if (gFileSystem == 0) {

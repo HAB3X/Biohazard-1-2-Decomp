@@ -11,6 +11,9 @@ extern int scale_libmc2_cluster_write_to_pages(int, int *, int, int);
 
 /* Writes out the blocks waiting in a card's "waiting to be written" store, if any, and marks the store empty (also
    when the write fails). In: `i`, the card. Out: 1 when nothing was waiting; otherwise the write's result.
+   Called by func_00185AD0, func_00186288, _sceMcFatRename and _sceMcpWriteUserClustOnCache, after the card
+   library changes a memory card.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/flush_libmc2_cluster_cache.c flush_libmc2_cluster_cache

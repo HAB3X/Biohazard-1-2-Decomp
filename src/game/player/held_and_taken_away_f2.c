@@ -17,8 +17,8 @@
 /* Keeps a number between two others. */
 #define KEEP_BETWEEN(n, low, high) (n) = (n) > (high) ? (high) : (n) < (low) ? (low) : (n)
 
-/* Where an enemy stands, read from its matrix. Code note: as a Vec3 to rebuild the original (match: as a Vec3, for
-   the order of the loads). */
+/* Where an enemy stands, read from its matrix (the numbers that hold its place and turn). Code note: read as one
+   three-number group, which keeps the original's order of reads. */
 #define SPOT(t) ((Vec3 *)&(t)->mtx[12])
 
 /* One of the two hurt animations (entry 1 or 2 of the motion set), at random. */
@@ -28,18 +28,18 @@
    enemy, hidden, and put into action 1, step 186 (0xBA), the struggle where mashing must beat the virus gauge
    (check_virus_gauge_full).
    Runs every frame while the character is in action 5, step 22 (entry 22 of File 2's paired-motion table
-   D_0071EA20); you see it hurt in the enemy's hold and then vanish into it. Which enemy starts this step is not shown
-   here. In: o, the character. Out: nothing.
+   D_0071EA20, the table File 2 runs for a character held by an enemy); you see it hurt in the enemy's hold and then
+   vanish into it. Which enemy starts this step is not traced yet. In: o, the character. Out: nothing.
    Name: worked out from what it does.
 
    Pieces (act[2]):
      0        pairs with the enemy and stands at (-50, 0, 440) game units from it, in its own directions
-     1        waits up to one second for the enemy to be ready; the first hit (kind 0x30)
-     2, 3     hurt over and over (kind 0x31 and a cry each time the animation ends)
-     10 to 13 let go: 16 more frames, then the getting-free animation
-     20, 21   taken: health set to 1, 10 frames
-     22, 23   pulled to gTakenAwaySpot over 30 frames, speeding up, with cries
-     24, 25   hidden for 46 frames
+     1        waits up to one second for the enemy to be ready; the first hit (hit kind 0x30, this grab's first hurt)
+     2, 3     hurt over and over (hit kind 0x31 and a cry each time the animation ends)
+     10 to 13 let go: about a quarter of a second more (16 sixtieths), then the getting-free animation
+     20, 21   taken: health set to 1, a sixth of a second (10 sixtieths)
+     22, 23   pulled to gTakenAwaySpot over half a second (30 sixtieths), speeding up, with cries
+     24, 25   hidden for about three quarters of a second (46 sixtieths)
      30       starts action 1, step 186
      0xFF     one second of not being hit, then stands
 
@@ -58,8 +58,8 @@ void Char_HeldAndTakenAway(DrawObjFull *o) {
     Enemy *who;
     u8 step = o->act[2];
 
-    /* For this frame: walls do not stop it, it keeps its floor, its animation moves it its own distance, bit 0x10
-       (not known yet). */
+    /* For this frame: walls do not stop it, it keeps its floor, its animation moves it its own distance, movement
+       mark 0x10 (not known yet). */
     o->moveFlags |= 0x1B;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     /* Something outside the step asked for a new animation: stand up at once, blending over 10 frames. */
@@ -138,7 +138,8 @@ void Char_HeldAndTakenAway(DrawObjFull *o) {
         flvecRotY((f32 *)&from, -(kGpTwoPi * (f32)(s32)(u16)who->rot[1] / 65536.0f));
         from.x = -50.0f;
         from.y = 0.0f;
-        /* z kept between 440 and 440: always 440. Code note: through the array (match: through the array). */
+        /* The depth (z) kept between 440 and 440: always 440. Code note: written through the list form, as the
+           original's code needs. */
         KEEP_BETWEEN(((f32 *)&from)[2], 440.0f, 440.0f);
         flvecRotY((f32 *)&from, kGpTwoPi * (f32)(s32)(u16)who->rot[1] / 65536.0f);
         ((Vec3 *)o->pos)->x = from.x + SPOT(who)->x;

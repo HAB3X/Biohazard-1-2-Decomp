@@ -16,8 +16,8 @@
 #include "enums/character.h"
 
 
-/* match: Capsule_TouchSphere needs optimisation level 4 (without the pragma it is 359 instructions, not 353); the
-   two short functions match either way. */
+/* match: the original was built with the compiler's optimisation level 4 for this file; Capsule_TouchSphere
+   needs it to rebuild. */
 #pragma optimization_level 4
 
 
@@ -81,7 +81,7 @@ s32 Capsule_TouchSphere(f32 *center, Capsule *cap, f32 *out, f32 sphereRadius) {
     if (hit_sphr_sphr(center, cap->mid, sphereRadius, cap->len) == 0) {
         return 0;
     }
-    /* How far the centre is from the capsule's line (axisDist), along perp, square to the line. */
+    /* How far the centre is from the capsule's line (axisDist), measured at a right angle to the line. */
     flvecCopy(dir, cap->dir);
     delta[0] = cap->a[0] - center[0];
     delta[1] = cap->a[1] - center[1];
@@ -146,7 +146,7 @@ s32 Capsule_TouchSphere(f32 *center, Capsule *cap, f32 *out, f32 sphereRadius) {
         return 1;
     }
     /* Beside the side. The centre on the line itself: any direction square to the line will do. */
-    if (flAbs(axisDist) < D_00239EB8) {
+    if (flAbs(axisDist) < D_00239EB8) {   /* closer than 0.001 game units */
         /* A probe 5 units across from the foot; when that too lies along the line, try again 5 units up. (The retry
            moves foot, not probe, so it gets the same answer, and the answer point ends 5 units higher.) */
         flvecCopy(probe, foot);
@@ -155,7 +155,7 @@ s32 Capsule_TouchSphere(f32 *center, Capsule *cap, f32 *out, f32 sphereRadius) {
         delta[1] = probe[1] - cap->b[1];
         delta[2] = probe[2] - cap->b[2];
         flvecOuterProduct(normal, delta, dir);
-        if (flvecInnerProduct(normal, normal) < D_00239EB8) {
+        if (flvecInnerProduct(normal, normal) < D_00239EB8) {   /* 0.001: no direction found */
             foot[1] += 5.0f;
             delta[0] = probe[0] - cap->b[0];
             delta[1] = probe[1] - cap->b[1];
@@ -181,11 +181,13 @@ s32 Capsule_TouchSphere(f32 *center, Capsule *cap, f32 *out, f32 sphereRadius) {
     return 1;
 }
 
-/* Moves the four hanging bones of Cindy's avatar when she wears her first costume (other avatars are left alone), in
-   two pairs: each bone hangs from a point on bone 0 (or bone 2) toward the matching point on bone 2 (or 0), a set
-   distance out (D_00239E98, D_00239E9C), and is pushed out of the capsules round bones 0 to 1 and 2 to 3 (radius 10.5
-   game units). The game's own copy of this code is Char_UpdateHangingBones. update_lobby_avatars runs it every frame
-   for each avatar in the lobby.
+/* Moves the four hanging bones of Cindy's avatar when she wears her first costume (other avatars are left alone). A
+   bone is one piece of a model's skeleton; these four hang between two other bones and swing with them, so that part
+   of her model moves as she walks (which part it is has not been checked). They work in two pairs: each bone hangs
+   from a point on bone 0 (or bone 2) toward the matching point on bone 2 (or 0), a set distance out (one distance
+   for the first bone of a pair, another for the second), and is pushed out of the capsules round bones 0 to 1 and
+   2 to 3 (radius 10.5 game units), so it does not sink into her body. The game's own copy of this code is
+   Char_UpdateHangingBones. update_lobby_avatars runs it every frame for each avatar in the lobby.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -203,18 +205,18 @@ void Avatar_UpdateHangingBones(DrawObjFull *avatar) {
     s8 *bones;
 
     if (avatar->character == CHARACTER_CINDY && avatar->costume == 0) {
-        /* Which bones: two tables of eight bone numbers (the first four hang from, the last four hang), one for form 1.
-           */
+        /* Which bones: two tables of eight bone numbers (the first four hang from, the last four hang); the second
+           table is for her zombie form (form 1). */
         bones = D_0023B408;
         if (avatar->form == 1) {
             bones = D_0023B410;
         }
         for (i = 0; i < 4; i++) {
-            /* match: the bone table is stepped through as bytes (as an array of pointers the adds swap) */
+            /* Code note: the table is read as bytes to rebuild the original's order of adds. */
             from[i] = *(FlBone **)&((Slot1468 *)avatar->model)->blockTable[bones[i] * 4];
             hung[i] = *(FlBone **)&((Slot1468 *)avatar->model)->blockTable[bones[i + 4] * 4];
         }
-        /* The two points on bones 0 and 2 (D_005D61E0 turned by each bone, then moved to it). */
+        /* The two points on bones 0 and 2: two fixed offsets, turned the way each bone faces, then moved to it. */
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 2; j++) {
                 flvecApplyMat33(points[j + i * 2], D_005D61E0[j], from[i * 2]->world[0]);

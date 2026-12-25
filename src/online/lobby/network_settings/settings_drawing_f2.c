@@ -19,14 +19,21 @@
 void Yn_CopyShortened(u8 *dst, u8 *src, s32 max);
 s32 yn_mc_get_current(u8 *);
 
-/* match: the name the card's setting n was read under, netcnf.data[n].attachIfc, added up in this order (the member
-   access adds in another order) */
+/* The name the card's setting n was read under (its interface name). Code note: worked out as a plain sum to rebuild
+   the original's order of adds. */
 #define SETTING_NAME(n) ((char *)gNetSettingsWork + (n) * 0x1340 + 0xAF00)
 
-/* Draws two rows of the saved settings list from the first row shown, each "number name": in colour 0x80000080 when
-   the entry is empty or its dial-up setting has no PPPoE, 0x80404040 when it cannot be used, and a stand-in text
-   (D_005FC5F8) when its name is not found; then, once two or more are listed, the adapter chosen (its name and maker).
-   Runs every frame while the settings list is up.
+/* Draws two rows of the saved connection settings list from the first row shown, each "number. name", then the line
+   for the entry under the cursor. The player sees the settings list of the network settings screens; yn_message_font
+   draws it every frame while that list is up.
+   Colours: plain white (0x80808080); red (0x80000080) for an empty entry or a dial-up (modem) setting, which this game
+   cannot use. An entry the list marks as not usable (state 2), or whose name is not found on the card, is drawn in
+   red with "cannot be used" in place of its name. (The code first sets dark grey, 0x80404040, for state 2, but the
+   red always replaces it before anything is drawn, so the grey is never seen.)
+   Last, once the list is set up (its detail level is 2 from the list's first step), the line for the entry under the
+   cursor: its adapter's name and maker, or "connection device: cannot be used".
+   Names are shortened to fit (Yn_CopyShortened) and turned from UTF-8, the way Sony's settings file stores text, into
+   Shift-JIS, the way this game's font reads Japanese text.
    Name: from Monster Hunter 1's symbols.
    Games: File 2 only.
    Versions: Japanese. */
@@ -37,10 +44,10 @@ void yn_connect_font_sub(void) {
     s32 i;
     s32 idx;
     u8 *dev;
-    s32 off; /* match: the offset is its own local so that the sum reads it first (addu a0,v0,a0) */
+    s32 off; /* Code note: its own local, to rebuild the original's order of adds. */
 
     yn_set_pal(0x80808080);
-    /* Two rows: the colour by the entry's state, then its shortened name (turned from UTF-8 into Shift-JIS). */
+    /* Two rows, 26 dots apart from 204 down: the colour by the entry's state, then its shortened name. */
     for (i = 0; i < 2; i++) {
         if (gNetSettingsWork->unk1E + i >= gNetSettingsWork->entryCount) {
             break;
@@ -68,7 +75,7 @@ void yn_connect_font_sub(void) {
         yn_printf(0x2C, i * 0x1A + 0xCC, text);
         yn_set_pal(0x80808080);
     }
-    /* The adapter of the entry the cursor is on. */
+    /* The adapter of the entry the cursor is on, at 265 down. */
     if (gNetSettingsWork->listDetail >= 2) {
         s32 n = gNetSettingsWork->cursor;
         s32 st = gNetSettingsWork->entries[n].state;
@@ -83,9 +90,16 @@ void yn_connect_font_sub(void) {
     }
 }
 
-/* Draws the summary of the chosen setting, one line under another from y 130: the adapter (name and maker), the kind of
-   connection, then the login name (PPPoE), the host name (DHCP) or the address, netmask and router, and the two name
-   servers (a stand-in text, D_005FA330, when empty). Runs every frame while the summary is up.
+/* Draws the summary of the chosen connection setting, one line under another 25 dots apart from 130 down. The player
+   sees it when they look at one setting; yn_dialog_font_sub draws it every frame while that summary is up. The lines:
+   - the adapter (name and maker), or "cannot be used" in red;
+   - the kind of connection;
+   - for a PPPoE setting (the kind where the provider asks for a login): the login name; for a DHCP setting (the
+     kind where the provider hands the console its address): the console's host name; else the fixed addresses:
+     the console's address, the netmask (which addresses count as the home network) and the router's address;
+   - the two name servers (the computers that turn site names into addresses). An empty first one shows a stand-in
+     text; an empty second one shows the same stand-in when the first is empty too, else the "not set" text.
+   An empty host name shows the stand-in too.
    Name: from Monster Hunter 1's symbols.
    Games: File 2 only.
    Versions: Japanese. */
@@ -97,12 +111,12 @@ void yn_dialog_font_setting(void) {
     s32 kind;
     s32 y;
     u8 *dev;
-    s32 off; /* match: the offset is its own local, so that the sum reads it first */
+    s32 off; /* Code note: its own local, to rebuild the original's order of adds. */
 
     y = 0x82;
     e = &gNetSettingsWork->entries[gNetSettingsWork->cursor];
     config = (NetcnfData *)e->config;
-    /* The adapter line, or a stand-in line (f2_D_005FC890) in colour 0x80000080. */
+    /* The adapter line, or "cannot be used" in red. Then back to white. */
     if (e->state == 1 &&
         ((off = gNetSettingsWork->cursor * 0x1340, dev = (u8 *)(off + (s32)gNetSettingsWork), HAS_PHONE(dev) == 0) ||
          IFC_TYPE(dev) != 2 || PPPOE(dev) != 0xFF)) {
@@ -193,8 +207,10 @@ void yn_dialog_font_setting(void) {
     }
 }
 
-/* Draws a message line at (x, y); a D_005FC9A8 mark in it is replaced by the memory card slot's number (in full-width
-   digits when the language is Japanese), between two colour tags. The settings screens use it for their card messages.
+/* Draws a message line at (x, y), in dots; a gap mark in it is replaced by the memory card slot's number (in
+   full-width digits, the wide form Japanese text uses, when the language is Japanese), between two colour tags that
+   colour the number. The settings screens' drawing calls it for their memory card messages (shared code names it
+   Yn_PrintLine and yn_print_line), so the player reads "the memory card in slot 1" with the slot they use.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -228,7 +244,9 @@ void Yn_PrintSlotLine(s16 x, s16 y, char *msg) {
 }
 
 /* Copies a name from src to dst for display, doubling each % (so the printer shows it), and ends it with ".." once it
-   passes max - 3 letters (a 3-byte UTF-8 letter counts as 2). yn_connect_font_sub uses it for the settings' names.
+   passes max - 3 letters. In UTF-8 (the way Sony's settings file stores text) a Japanese letter takes three bytes of
+   memory; it counts as 2 here, since it is drawn twice as wide. yn_connect_font_sub uses it for the settings' names,
+   so a long name fits its row.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -239,7 +257,7 @@ void Yn_CopyShortened(u8 *dst, u8 *src, s32 max) {
 
     if (src != NULL) {
         n = 0;
-        /* Letter by letter: a 3-byte letter whole, else one byte (a % twice). */
+        /* Letter by letter: a Japanese letter (three bytes) whole, else one plain letter (a % twice). */
         while (*src != 0) {
             last = dst;
             if (*src >= 0x80) {

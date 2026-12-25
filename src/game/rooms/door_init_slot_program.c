@@ -39,15 +39,18 @@ extern u8 D_006ED780[][2]; /* for each number in a program, two bytes; the first
 /* Starts a door slot's program.
 
    What the player sees: the door begins its own animation.
-   When the game runs it: when something starts a door moving.
+   When the game runs it: when the room's doors and switches are brought up to date (Room_UpdateDoorsAndSwitches), for
+   each door slot that should start moving.
    In: slot, which of the room's door slots.
-   Out: nothing; the slot is set up at the first step of its program. If the room has no door zone with this id, nothing
-   happens.
+   Out: nothing; the slot is set up at the first step of its program (D_006ED840, the programs, and D_006ED780, the
+   model part for each number, above). If the room has no door zone with this id, nothing happens.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
 void start_door_slot_program_from_zone(u8 slot) {
-    DoorSlotEntry *s = &((DoorSlotWork *)D_00470090)->entries[slot]; /* the slot's own record in the room's work area */
+    /* the slot's own record in the room's work area (D_00470090, the current room's data) */
+    DoorSlotEntry *s = &((DoorSlotWork *)D_00470090)->entries[slot];
     /* the trigger zone that belongs to this door (zone kind 0 or 2), or nothing */
     DoorRec *z = (DoorRec *)Zone_FindDoor(slot);
     u8 model; /* which model the door uses */

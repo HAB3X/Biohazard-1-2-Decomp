@@ -16,9 +16,11 @@ extern int scePrintf(const char *format, ...);
 
 extern const char D_0071AC70[];
 
-/* Sends data over a secure (SSL, "https") connection; the data is encrypted on the way out. In: `client`, the
-   connection; `buffer`, `length`, the data. Out: how many bytes went, or a negative number on failure (the
-   connection's SSL error is then set to -2002).
+/* Sends data over a secure (SSL, "https") connection; the data is scrambled (encrypted) on the way out. send_stream
+   calls it for every send on a secure connection. In: `client`, the connection; `buffer`, `length`, the data. Out: how
+   many bytes went, or a negative number on failure. A failure prints the SSL library's error number for developers
+   and sets the connection's SSL error to -2002, the library's number for a failed secure send or receive.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00C0D088.c func_00C0D088

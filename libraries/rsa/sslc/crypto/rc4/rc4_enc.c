@@ -2,7 +2,16 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > rc4 > rc4_enc.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rc4_enc.c).
    RC4: encrypts or decrypts a stream with the key's running state.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - scrambling method (cipher: DES, triple DES, RC2, RC4): a way of scrambling data with a key so only a key holder can
+     read it.
+   - match: note, Code: note: notes for programmers on why a line is spelled as it is: only that spelling rebuilds the
+     game's exact code.
+   - exclusive-or: joins two numbers bit by bit: each result bit is 1 where the two bits differ.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/rc4/rc4_enc.c */
@@ -65,7 +74,11 @@
 #include "ssl/crypto/rc4/rc4.h"
 #include "ssl/crypto/rc4/rc4_locl.h"
 
-/* Scrambles or unscrambles data with RC4: each byte is mixed with the next byte of a stream made from the key.
+/* Scrambles or unscrambles `len` bytes with RC4: each byte is mixed (exclusive-or) with the next byte of a stream of
+   bytes made from the key's shuffled table, which keeps shuffling as it goes. The same step does both ways.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rc4/rc4_enc.c RC4
@@ -97,7 +110,7 @@ unsigned char *outdata;
             tx=d[x], \
             (in) )^((unsigned char)d[tz])
 
-    /* match: the library does not unroll the loop */
+    /* match: one byte a turn; SSLeay's version, which does 8 bytes a turn, builds different code. */
     do {
         RC4_LOOP(*(indata++), *(outdata++));
     } while (--len);

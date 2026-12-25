@@ -14,10 +14,13 @@
 
 void func_007E97D0(DrawObjFull *o, u32 n);
 
-/* D_007F23C0 (by scenario, -1 ends): a table of mode numbers and its count (func_007E97D0).
-   D_008391A0 (by scenario, -1 ends): seven-byte rows (0xFF ends): a room, a second byte matched with D_003137BE[0]
-   and the mode number there
-   (Partner_SetModesForRoom). Both are declared in choosing_a_goal_f2_decls.h. */
+/* Two tables by scenario number (-1 ends each), declared in choosing_a_goal_f2_decls.h:
+   D_007F23C0, the mode-set table: for each scenario a block of mode numbers and how many sets it has
+   (func_007E97D0 reads it);
+   D_008391A0, the room table: seven-byte rows (0xFF ends): the room, its layout (matched with gOptions.roomVariant,
+   D_003137BE), the mode set for that room (byte 2, which Partner_SetModesForRoom reads), then four danger values by
+   difficulty (bytes 3 to 6, which lookup_policy_value in going_to_other_rooms.c reads). It is one table: each
+   reader takes its own bytes of the same row. */
 
 /* One partner mode, 56 bytes: the same rows as File 1's PartnerMode (choosing_a_goal.c). */
 typedef struct {
@@ -649,17 +652,26 @@ u8 D_007F1E70[8][8] = {
     { 1, 1, 2, 2, 0, 1, 1, 1 },
 };
 
-/* Starts a computer partner's brain afresh when the scenario starts: no goal, no moving step, no queued ad-lib,
-   the idle remark in 60 frames, its level with the lead player (D_007F1E70), mode 0 of the scenario's table, and
-   three random timers in frames (WAIT_FRAMES: halved at half rate): 0x10B2 7200 to 14399, 0x10D4 3600 to 5399,
-   0x106E 180 to 599. Does nothing for a player the pad controls (isNpc 0).
+/* Starts a computer partner's brain afresh: no goal, no moving step, no queued ad-lib, the idle remark in 60 frames
+   (2 seconds), its level with the lead player (the pair-of-characters table D_007F1E70 above), mode set 0 of the
+   scenario's table, and three random timers in 60ths of a second (WAIT_FRAMES halves the count at the normal 30
+   frames a second): the no-roll timer at 0x10B2 2 to 4 minutes, the no-help-roll timer at 0x10D4 60 to 90 seconds,
+   and the timer at 0x106E 3 to 10 seconds. For any player it first clears the first word of the offline script's
+   buffer (D_008534C0); the rest is skipped for a player the pad controls (isNpc 0). No C or assembly in our tree
+   names it, so its caller is not known yet (likely a table of addresses).
    Name: worked out from what it does.
    How the games differ: File 1's copy is Partner_ResetBrain (choosing_a_goal.c).
    Games: File 2 only.
    Versions: Japanese. */
 void Partner_Restart(DrawObjFull *o) {
+    /* Every player, partner or not: the offline script buffer's first byte back to 0. */
     *(u8 *)D_008534C0 = 0;
     if (o->isNpc != 0) {
+        /* Tell the room the partner is here again (func_006605C0, in the place of File 1's Room_RegisterActor; not
+           in C yet), then a room message carrying 0. Clear the on-screen mark (unk105B to "not known", 0xFF), the
+           new-room mark, the script stop (unkFF1), the three queued ad-libs and their delays, the failed ad-lib's
+           room, the "wishes changed" mark, the walk mark, the script's kept item (unk10A0) and File 2's marks at
+           0x10BA. */
         func_006605C0(0, o->kind);
         Partner_SendRoomMessage(o, 0);
         o->unk105B = 0xFF;
@@ -686,11 +698,13 @@ void Partner_Restart(DrawObjFull *o) {
     }
 }
 
-/* Gives partner o the scenario's mode set n: the mode number comes from the scenario's table (D_007F23C0) by n,
-   o's character and the lead player's character; mode 0 when the scenario has no table, n is past its end or the
-   number is past the 87 modes. The mode's wishes become its own; the "now" and danger parts are cleared. Called
-   when a partner restarts (n 0) and when a room starts (Partner_SetModesForRoom). Fields 0x10D8 to 0x10F3 are
-   File 2's mode pointer and wish parts (object.h has no members there yet).
+/* Gives partner o the scenario's mode set n: the mode number comes from the mode-set table (D_007F23C0) by n, o's
+   character and the lead player's character; mode 0 when the scenario has no table, n is past its end or the number
+   is past the 87 modes. The mode's wishes become its own; the "now" and danger parts are cleared. You see the
+   partner's behaviour change (bolder, more careful) when it enters certain rooms. Called when a partner restarts (n
+   0) and when a room starts (Partner_SetModesForRoom). The character keeps the set number in mode and the mode
+   number in f2_unk100C. Bytes 0x10D8 to 0x10F3 of a File 2 character hold where its mode's row is and its wish
+   parts; the shared character type has no names there yet, so the code reaches them by their place.
    Games: File 2 only.
    Versions: Japanese. */
 void func_007E97D0(DrawObjFull *o, u32 n) {
@@ -727,8 +741,9 @@ void func_007E97D0(DrawObjFull *o, u32 n) {
     memset((u8 *)o + 0x10EC, 0, 8);
 }
 
-/* When a room starts, gives players 0 to 2 the mode set for this room in this scenario (D_008391A0, by room and
-   D_003137BE[0]; 0 when the room is not listed). Called from the room start (player_room_start.c).
+/* When a room starts, gives players 0 to 2 the mode set for this room in this scenario (byte 2 of the room table
+   D_008391A0's row for the room and its layout, gOptions.roomVariant, which the code reads as D_003137BE[0]; set 0
+   when the room is not listed). Called from the room start (player_room_start.c).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -758,12 +773,14 @@ void Partner_SetModesForRoom(void) {
 }
 
 /* One frame of a computer partner's brain, File 2's copy of Partner_StepFrame. Runs every frame for each partner.
-   Its pad is cleared, then it looks (func_007E9AD0), thinks and moves, and its moves press its buttons and stick.
-   It does nothing while option byte unk10[2] is set, while a script stops it (unkFF1), while unkBD0 or
-   gGameDifficulty[3] is set, or with status bit 0x40.
+   Its pad is cleared, then it looks (func_007E9AD0, File 2's copy of func_00822520), thinks and moves, and its moves
+   press its buttons and stick. It does nothing while the game is loading (gOptions.unk10[2]), while a room script
+   has stopped it (unkFF1, script op 0x1A4), while a scripted reaction holds it (unkBD0), while a scripted paired
+   move has control (gGameDifficulty[3]: the byte three after the difficulty, the same byte File 1 names
+   D_0048C01D) or while it is dead (status bit 0x40).
    Name: worked out from what it does.
-   How the games differ: File 2 tests gGameDifficulty[3] and status bit 0x40 (File 1: D_0048C01D[0] and 0x20), and
-   makes the partner unhittable for the frame while flag 0x800 at 0x10BA is set.
+   How the games differ: File 2's "dead" bit is 0x40 (File 1 0x20), and File 2 makes the partner unhittable for the
+   frame while flag 0x800 at 0x10BA is set.
    Games: File 2 only.
    Versions: Japanese. */
 void update_partner_frame(DrawObjFull *obj) {
@@ -774,8 +791,8 @@ void update_partner_frame(DrawObjFull *obj) {
     obj->ctrl.prev[0] = 0;
     for (i = 0; i < 2; i++) {
         /* Both sticks at rest. Written this way so it rebuilds the original exactly; the game plays the same.
-           Code note: reached as the object's start + i * 8 + the right stick's offset; from &ctrl.rmag the two
-           registers of the sum swap. */
+           Code note: the stick is found by counting bytes from the start of the character (8 bytes per stick);
+           naming the field adds the two parts in the other order. */
         ((CtrlStick *)((u8 *)obj + i * 8 + 0xFA8))->mag = 0;
         ((CtrlStick *)((u8 *)obj + i * 8 + 0xFA8))->angle = 0;
         ((CtrlStick *)((u8 *)obj + i * 8 + 0xFA8))->x = 0;
@@ -799,10 +816,13 @@ void update_partner_frame(DrawObjFull *obj) {
     }
 }
 
-/* Goal 16's thinking step: starts moving step 11 (func_007DB970, using weapon 0x3F) and waits for it to end;
-   then sorts the partner's items if an item event waits, and picks goal 3 (stay beside the player) when the u16 at
-   0xCBE is 0x3201, 0x2B02 or 0xA0, else ends the goal. What 0xCBE holds is not known yet. Returns 1 when the item
-   events started something.
+/* Goal 16's thinking step: starts moving step 11 (func_007DB970, an item action File 2 added: action 1, step 0xB8,
+   motion kind 0x3F) and waits for it to end; then sorts the partner's items if an item event waits, and picks goal
+   3 (stay beside the player) when the number at 0xCBE (unkCAE) is 0x3201, 0x2B02 or 0xA0, else ends the goal. Step
+   0xB8 reads the same number to pick its sound (0x3201 and 0x2B02 sound 0x28, 0x2CF4 sound 0x38, 0xA0 none); what
+   it stands for is not known yet. Answers 1 (think again this frame) when the item events started something, else
+   0. You see the partner play the item's motion, then come back to your side. The goal table runs it while goal 16
+   is on.
    Name: worked out from what it does (the step number is the moving step it starts).
    Games: File 2 only.
    Versions: Japanese. */

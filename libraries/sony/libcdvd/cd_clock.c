@@ -14,6 +14,8 @@ extern char D_002192F8[];
 /* Reads the date and time from the console's built-in clock, which the disc drive's chip looks after. The game uses it
    to date its saves.
    In: `rtc`, where to put the date and time. Out: 1 when read, 0 when the drive was busy or did not answer.
+   Name: Sony's library name, from SOCOM II's decomp. Part of Sony's disc library; called by MemcardInit,
+   pack_card_timestamp, poll_cd_clock and others.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/cd_clock.c sceCdReadClock

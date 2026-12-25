@@ -18,8 +18,10 @@ extern u8 gScoreRecords[0xE8];
 extern u8 D_0035D430[0x40];
 extern u8 D_0035D3F0[0x40];
 
-/* Empties the log of the play: every entry is cleared and put back among the free ones.
-
+/* Empties the log of the play (the list of what happened that the results screen shows): every entry is cleared and
+   put back among the free ones, and the "thrown out" importance level goes back to 0. Records_ClearForScenario calls
+   it when a scenario starts.
+   Name: worked out from what it does (an early guess, in lower case).
    Games: Both games.
    Versions: Japanese. */
 void clear_record_log(void) {
@@ -40,9 +42,12 @@ void clear_record_log(void) {
 /* Starts a scenario's record afresh, and counts the scenario's scoring events.
 
    When the game runs it: when a scenario starts.
-   Out: nothing; the score, the log and both "done" lists are cleared, and D_003896A4 holds how many different events
-   the scenario's two event tables list (an event listed twice counts once). Written this way so it rebuilds the
-   original exactly; the game plays the same. match: optimization level 4; at the default level 10 instructions differ.
+   Out: nothing; the score, the log and both "done" lists are cleared, and a count in the score records
+   (D_003896A4[0]) holds how many different events the scenario's two event tables list (an event listed twice counts
+   once).
+   Name: worked out from what it does.
+   Code note: match: this function is built with a different build setting (optimization level 4), as in the
+   original.
 
    Games: Both games.
    Versions: Japanese. */
@@ -55,12 +60,12 @@ void Records_ClearForScenario(void) {
     clear_record_log();
     memset(D_0035D430, 0, sizeof(D_0035D430));
     memset(D_0035D3F0, 0, sizeof(D_0035D3F0));
-    /* "seen" is one bit per event number, so that each is counted once. */
+    /* "seen" keeps one on/off mark per event number (64 marks in two words), so that each is counted once. */
     seen[1] = 0;
     seen[0] = 0;
     scenario = D_00359AC0[gOptions.scenario];
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: one loop per table; a
-       loop over the two compiles to 21 instructions fewer than the original. */
+    /* The two tables, one after the other. Code note: match: the original has one loop for each table, not one loop
+       over both. */
     for (e = D_00359AF0[scenario][0]; e->cond[0] != EVENT_LIST_END; e++) {
         if (!(seen[e->id >> 5] & (1 << (e->id & 0x1F)))) {
             seen[e->id >> 5] |= 1 << (e->id & 0x1F);

@@ -59,11 +59,15 @@ typedef struct {
 
 HistoryPair *Talk_FindHistorySlot(s32 id);
 
-/* A room-part curve task, every frame while it lives: moves a room part (a model slot's matrix in the room,
-   D_00470090 from 0xB20) along ten channels of keys: three angles, three offsets added to its place, and on the
-   tenth channel a sound to play when its key is reached. It waits delay frames first, then steps one key frame each
+/* A room-part curve task, every frame while it lives: moves a part of the room's model, such as a door or a
+   lift (one of the room's model slots: its position and turn, kept as a 4x4 table of numbers, a matrix, in the
+   room's data D_00470090 from 0xB20 on), along ten channels of keys (a key is a value at a frame; between keys the
+   value moves in a straight line): three angles, three distances added to its place, three channels that nothing
+   reads, and on the tenth channel a sound to play when its key is reached. You see the part swing or slide, with
+   its sound. It waits delay frames first, then steps one key frame each
    game frame (30 a second); when every channel is past its last key it ends, writing the matrix back to the slot
-   when channel 0 asks. Its keys are direct pointers. Room_StartPairCurveOnce starts it.
+   when channel 0 asks. Its keys are given as places in memory, not as places in the room data. Room_StartPairCurveOnce
+   starts it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -143,9 +147,11 @@ void CurveTask_StepSlotMatrix(CurveTask *t) {
     }
 }
 
-/* Notes where speech file p for speech slot slot is (kind 0: its two line tables, at the offsets held at 0x10 and
-   0x14; any other kind: the file itself) and which slot each player's character uses (slot 4 is the non-player
-   characters'). Called when the scenario's speech files load (refresh_spk_spm_resource_tables).
+/* Notes where speech file p for speech slot slot is. The game keeps five speech slots, one for each player's
+   character's lines (0 to 3) and slot 4 for the non-player characters'. For kind 0 it notes the file's two line
+   tables (the file says where they start, in the numbers at its bytes 0x10 and 0x14); for any other kind the file
+   itself. It also notes which slot each player's character uses. Called when the scenario's speech files load
+   (refresh_spk_spm_resource_tables).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */

@@ -1,7 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BDD580.c */
-/* netdnas: returns the store's lookup for a method, adding one first when there is none.
-   The words these comments use are explained in libraries/README.md.
+/* netdnas: adds a way of looking up certificates. The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -69,9 +68,12 @@
 extern int func_00709AB0(STACK *stack, char *value); /* likely sk_push */
 
 /* Adds a way of looking certificates up to a certificate store, or gives the existing one when the store already has
-   that way. Out: the look-up record, or 0 on failure.
-   likely: X509_STORE_add_lookup (high; same instructions as nethttp's X509_STORE_add_lookup; name held: already a
-   symbol of the game)
+   that way. A certificate is a signed record that proves a server is who it says it is; the store is the list of
+   certificates the game trusts, and a look-up way is a set of routines that finds certificates in it. Out: the look-up
+   record, or 0 on failure. Probably SSL-C's X509_STORE_add_lookup (SSL-C is RSA's secure-connection library): its
+   instructions are the same as the routine of that name in NETHTTP.BIN, the game's secure web program. It keeps its
+   address name because the game's symbol list already gives that name to the NETHTTP.BIN copy.
+   Runs during the DNAS check (Sony's online disc check, run before the game goes online).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD580.c func_00BDD580

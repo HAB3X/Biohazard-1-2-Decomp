@@ -32,8 +32,9 @@ s32 cnLBS_Send_LoginFinish(void) {
     return 0;
 }
 
-/* _cnet_RecvFromLbs_RequestTelephoneNumber: _cnet_RecvFromLbs_ stands for message from the lobby server.
-   The server's request 0x6102: sends it the telephone number.
+/* The server asks for the telephone number (command 0x6102; the online service's accounts were tied to a telephone
+   line): sends it the number from the login settings. Runs during the login, when the server asks (the lobby's table of
+   message readers calls it).
    Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -41,7 +42,9 @@ void _cnet_RecvFromLbs_RequestTelephoneNumber(void) {
     __cnet_SendSet_TelephoneNumber();
 }
 
-/* The server's request 0x6189 (register personal data): the game does nothing with it.
+/* The server's request to register the player's personal details (command 0x6189): File 1 does nothing with it; it
+   keeps a reader for the message but answers nothing, so the server's request goes unanswered. Runs when that message
+   arrives (the lobby's table of message readers calls it).
    Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -87,9 +90,10 @@ s32 Cnet_GetRoomCount(u16 *count) {
     return 0;
 }
 
-/* Copies the number of the plaza, lobby or room the server sent last into id. Answers 0. The room capacity event
-   (CallBack_Event_RoomCapacity) reads it.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
+/* Copies into id the number of the plaza, lobby or room the server sent news of last. Always gives back 0. The news
+   listeners read it to know which entry to update: the room property, room capacity and room status events, the player
+   counts and the game sign-up counts.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 cnetGet_Room_LastRecvNumber(u16 *id) {
@@ -109,7 +113,9 @@ int snapshot_area_data_block(int unused, CNET_RULETBL *d) {
 }
 
 /* _cnet_RecvFromLbs_AnswerRoomSetName: _cnet_RecvFromLbs_ stands for message from the lobby server.
-   The answer to request 0x6609 (set the room's name): nothing to do.
+   The answer to setting the room's name (command 0x6609): nothing to do. The room setup job does not wait for it; it
+   waits only for the answer to "settings finished". Runs when that message arrives (the lobby's table of message
+   readers calls it).
    Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -117,7 +123,9 @@ void _cnet_RecvFromLbs_AnswerRoomSetName(void) {
 }
 
 /* _cnet_RecvFromLbs_AnswerRoomSetRule: _cnet_RecvFromLbs_ stands for message from the lobby server.
-   The answer to request 0x660B (set the room's rules): nothing to do.
+   The answer to setting one of the room's rules (command 0x660B): nothing to do. The room setup job does not wait for
+   it; it waits only for the answer to "settings finished". Runs when that message arrives (the lobby's table of message
+   readers calls it).
    Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -135,8 +143,9 @@ s32 cnLBS_Get_AllocationProgressCount(u16 *count) {
     return 0;
 }
 
-/* Copies the number of players in the annex (a part of the lobby; what the player sees of it is not known yet) into
-   value. Answers 0.
+/* Copies into value the number of players in the annex (a side area of the lobby), as the server last sent it. Always
+   gives back 0. The annex screen reads it to show the count (Annex_ReadPlayerCount, AnnexCount_OnResult; File 2's
+   copy_lobby_halfword).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -146,9 +155,10 @@ s32 Cnet_GetAnnexPlayerCount(u16 *value) {
 }
 
 /* __cnet_Send_PatchLineCheck: __cnet_ stands for lobby client.
-   Answers the server's message 0x6124 (the line check for an update patch) with a 16-bit value. Answers the packet's
-   sequence number.
-   Name: from Monster Hunter 2's decomp.
+   Answers the server's line check during a patch download (command 0x6124) with value, the 2-byte number the server
+   sent, so the server sees the line works. Gives back the message's order number. Runs from
+   _cnet_RecvFromLbs_ReqestPatchLineCheck.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 int __cnet_Send_PatchLineCheck(int value) {
@@ -161,31 +171,38 @@ int __cnet_Send_PatchLineCheck(int value) {
 }
 
 /* _cnet_RecvFromLbs_NoticePatchFooter: _cnet_RecvFromLbs_ stands for message from the lobby server.
-   The server's notice 0x6123 (the end of an update patch): nothing to do.
+   News of the end of a patch (command 0x6123): nothing to do; the patch is checked when the server says it is complete
+   (_cnet_RecvFromLbs_RequestPatchFinish). Runs when that message arrives (the lobby's table of message readers calls
+   it).
    Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void _cnet_RecvFromLbs_NoticePatchFooter(void) {
 }
 
-/* The server's request 0x6110 (the rules' version): nothing to do.
+/* The server asks for the version of the service's terms the player agreed to (command 0x6110; "reguration" is Capcom's
+   spelling of regulation): nothing to do, and no answer is sent. Runs when that message arrives (the lobby's table of
+   message readers calls it).
    Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void _cnet_RecvFromLbs_RequestRegurationVersion(void) {
 }
 
-/* The server's notice 0x6111 (where the rules are): nothing to do.
+/* News of where the service's terms can be read (command 0x6111): nothing to do. Runs when that message arrives (the
+   lobby's table of message readers calls it).
    Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void _cnet_RecvFromLbs_NoticeRegurationAddress(void) {
 }
 
-/* The answer with the server's rules ("reguration" in Capcom's spelling). Monster Hunter 1 passes it on to
-   _cnet_RecvFromLbs_AnswerBrowserMethodGet; Outbreak jumps to 0x00714A40, outside NETWK.BIN. In NETHTTP.BIN that
-   address is func_00714A40 of cp_http.c, the step that reads the body of a web answer; whether that program is the one
-   in memory here is not known.
+/* File 1's reader for the answer to a lobby web page request (command 0x6801, LOBBY_CMD_HTTP_GET); Capcom's name calls
+   it the data of the service's terms ("reguration" is Capcom's spelling of regulation). Monster Hunter 1 passes it to
+   its web page reader; Outbreak calls code outside this program at address 0x00714A40, which in the web page program
+   (NETHTTP.BIN) is the step that reads the body of a web answer. Whether that program is the one in memory at the time
+   is not known. File 2's twin is func_00560980. Runs when that message arrives (the lobby's table of message readers
+   calls it).
    Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -193,7 +210,8 @@ void _cnet_RecvFromLbs_AnswerRegurationData(void) {
     func_00714A40();
 }
 
-/* The answer to request 0x6112 (agree to the rules): nothing to do.
+/* The answer to "the player agrees to the terms" (command 0x6112): nothing to do. Runs when that message arrives (the
+   lobby's table of message readers calls it).
    Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */

@@ -17,10 +17,11 @@ void Player_ClearFrameCounterD2C(DrawObjFull *o);
 extern void *D_24B17C;
 
 /* Runs the effect of the hit the G mutant took (blood, sparks and the like, from the list of hit effects; 0x1D is its
-   enemy type, 29), then clears a counter the attacker keeps for the hit. File 1's copy also calls effect_family_noop,
-   which does nothing.
+   enemy type, 29), then sets back to 0 a frame counter the attacker keeps (what it counts is not known yet). File 1's
+   copy also calls effect_family_noop, which does nothing.
 
    When the game runs it: when the G mutant is hit. In: t, the G mutant. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

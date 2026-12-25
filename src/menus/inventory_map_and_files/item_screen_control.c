@@ -78,7 +78,7 @@
    How the games differ: list 17 is a two-answer question in File 2; File 1 goes straight to its first answer. When Yoko
    puts an item in her bag, File 2 closes the box; File 1 keeps it open.
 
-   match: the gotos join the ends of the steps where the game joins them.
+   match: the jumps (goto) join the ends of the steps where the game joins them.
 
    Games: Both games.
    Versions: Japanese. */
@@ -234,7 +234,7 @@ s32 ItemMenu_RunScreen(InvCell *cell) {
                 }
                 break;
             case 5:
-                /* Examine: show the item's model for 120 frames. */
+                /* Examine: show the item's model for 120 frames (4 seconds). */
                 gItemModelShown[0] = 1;
                 gUiScreen->unk3046 = 120;
                 break;

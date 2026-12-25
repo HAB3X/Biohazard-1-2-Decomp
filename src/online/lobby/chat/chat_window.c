@@ -16,8 +16,11 @@
 #define CHAT_LOG ((NetChatLog *)(gScreenWorkMem[0] + BY_GAME(0xD7640, 0xC2100)))
 
 /* Reads the scroll-down keys of the chat and message lists: down on the pad or the down arrow key (USB key 0x51) gives
-   1 line, Page Down (USB key 0x4E) gives 5. A new press counts at once; a held key repeats after 20 frames and then
-   every 4. Answers 0 when there is nothing. Runs every frame while such a list is up.
+   1 line, Page Down (USB key 0x4E) gives 5. Down on the controller is button bits 0x20002 (CTRL_MENU_DOWN 0x2 plus
+   bit 0x20000). A new press counts at once; a held key repeats after 20 frames (two thirds of a second; the game runs
+   30 frames a second) and then every 4 frames (about an eighth of a second). The wait is counted in D_0023C1C0.
+   Answers 0 when there is nothing. Called every frame by the chat window's drawing (ChatWindow_DrawRows,
+   ChatWindow_DrawRowsF2) while the window has the focus.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -59,8 +62,10 @@ s32 Chat_ReadScrollKeys(void) {
 }
 
 #ifdef VERSION_F2
-/* Answers 1 when byte c starts a two-byte Japanese letter (Shift-JIS: 0x80 to 0x9F or 0xE0 to 0xFF).
-   Called for each byte when a chat line is added to the log.
+/* Answers 1 when the character code c (one byte, a number from 0 to 255) is the first half of a two-byte Japanese
+   letter. In Shift-JIS, the way the game stores Japanese text, those first halves are the codes 0x80 to 0x9F and 0xE0
+   to 0xFF; every other code is a letter on its own. Called for each letter when a long chat line is cut in two
+   (ChatLog_AddMessage), so a two-byte letter is never split.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -72,7 +77,16 @@ inline s32 IsLead0(s8 c);
 
 /* Adds a chat message to the window, unless PlayerList_MarkSeen says to leave this sender out: a line of at most 66
    letters counting the sender's name, the rest on the next line (a two-byte letter is never split). Runs when a chat
-   message comes in or the player sends one. File 1's copy is in chat_window_f1.c (64 letters, no player list).
+   message comes in (Chat_FetchMessage) or the server pushes a line (Chat_ShowPushedLine). File 1's copy is in
+   chat_window_f1.c (64 letters, no player list).
+   In: from, the sender's id; name, the sender's name; text, what they said; a, the row's marker (non-zero shows a
+   button picture beside the row, update_chat_row_markers); b, c and d, colour marks for the sender's id, the name and
+   the message: a digit '0' to '7' picks one of eight colours (ChatLog_SetLineColour), anything else the usual colour.
+   A player's line (one with a sender id) counts 7 letters more than the name and text, but leaves the text 13 fewer
+   on its first line (the id's mark takes room the width test does not count; the two numbers differ in the game
+   itself); a line with no id counts and leaves 1.
+   @bug buf holds 47 letters and its end mark, but the room on the first line can be up to 65 letters when the name is
+   short, so such a line writes past the end of buf.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -86,7 +100,7 @@ void ChatLog_AddMessage(char *from, char *name, char *text, s32 a, s32 b, s32 c,
     if (PlayerList_MarkSeen(from, name, b) != 0) {
         return;
     }
-    /* Keep the sender and the line's marks. */
+    /* Keep the sender, the row's marker and the three colour marks. */
     strcpy(log->from[log->next], from);
     strcpy(log->name[log->next], name);
     log->unkE80[log->next] = a;
@@ -140,16 +154,20 @@ void clear_chat_log(void) {
     memset(CHAT_LOG, 0, 0xF48);
 }
 
-/* Sets the text colour for one line of the chat log: kind 0 the sender's mark, kind 1 the name (the player's own stands
-   out in colour 0x15), kind 2 the message (colour 0x14 while the chat line has the focus). A digit mark ('0' to '7')
-   picks one of eight colours instead. Runs every frame for each line drawn.
+/* Sets the text colour for one line of the chat log before a part of it is drawn. The numbers are entries in the
+   lobby text's colour list (ui_draw_set_color). Kind 0, the sender's id: colour 0x10. Kind 1, the name: 0x11, or 0x15
+   for the player's own name (D_0062FC0C holds it). Kind 2, the message: 0 normally, 0x14 while the chat window has the
+   focus. A colour mark kept with the line ('0' to '7', from ChatLog_AddMessage) picks one of eight colours
+   (D_0023B7C8) instead; for the message only while the window has no focus. Runs every frame for each line drawn
+   (ChatWindow_DrawRows, ChatWindow_DrawRowsF2).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void ChatLog_SetLineColour(s32 i, u8 kind) {
     u8 *work = (u8 *)(gScreenWorkMem[0] + BY_GAME(0xD7640, 0xC2100));
-    s32 c;                          /* match: held unmasked, each use takes its byte */
+    s32 c; /* Code note: kept as a whole number, cut to one byte at each use, as the original does. */
 
+    /* D_002193E9 is the C library's letter-kind table; kind 4 there is a digit '0' to '9'. */
     switch (kind) {
     case 0:
         c = work[i + 0xEB2];
@@ -216,8 +234,12 @@ s32 Chat_CanSend(char *text) {
     return 1;
 }
 
-/* Widget callback that shows the row's button picture beside it (lower for the second kind) while the pad hint is on;
-   hidden when the row is empty. Runs every frame while the chat window is up.
+/* The task (the code a widget runs every frame) of a chat row's marker widget: while the chat window is up, it shows
+   a button picture just after the sender's name on its row (w[3] is the row) when that row's marker is set
+   (D_0062EB40, the lobby's chatRowFlag list) and the saved profile's mode setting is on
+   (read_profile_signed_mode_byte); otherwise it hides it. Placed 4 pixels after the name's end (D_0062EB50, the
+   lobby's chatRowNameEnd list), at the row's height: rows are 20 pixels apart, from y 0x60 (96) in the small window
+   (w[2] set) or else 0x6D (109; File 2 0x54, 84). The picture's number is the marker plus 0x5F (File 2 0x63).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -249,24 +271,17 @@ void Text_CensorEntry(u8 *text, s32 size) {
 
 #include "chat_window_decls.h"
 
-/* Looks through the text for each word of the banned-word list (D_00218300) and replaces a match with full-width
-   asterisks when it stands alone: at the start of the text, or with a listed separator letter (D_00218290) before it
+/* Looks through the text for each word of the game's banned-word list (D_00218300, a list of words ending with an
+   empty one) and replaces a match with full-width asterisks when it stands alone: at the start of the text, or with
+   one of the two-byte separator letters listed in D_00218290 before it
    and a separator or the end of the text after it. A match at the start is masked whatever follows. A match that does
    not stand alone stops the search for that word, so a later match of the same word stays unmasked. Runs when a chat
    line or entry is checked (Chat_CanSend, Text_CensorEntry).
    Name: worked out from what it does (first given by a fan's label list).
 
-   match: three forms the compiled code proves, where the original's own spelling cannot be told. (1) The word loop
-   stands in an outer loop on the same test that runs once (`while ... { for ... return; }`): the original tests the
-   first word in a block at the function's end, entered by a jump, which is where a loop's test goes; an `if` puts that
-   test at the top. A `for (; test;)` outside, a `while` inside, or a hand-written `goto check` with the check at the
-   end compile the same. (2) Inside the search loop the text's address and the word's address each pass through a number
-   once: here the two strlen arguments. The compiler moves such a conversion out of the loops as a register move, which
-   later falls away; what stays is the empty block it stood in (the jump after the first-word test) and three empty
-   delay slots. Any one use of the text with any one use of the word gives the same code (the comparisons `hit == text`
-   and `end == text + textLen`, or strstr's arguments). (3) The byte after the match is read through its address taken
-   as a number, as Page_Click reads its objects: the original adds the 1 in a register outside the separator loop
-   instead of in the load. The second separator loop shares the first one's counter; the masking loop has its own.
+   Code note: three odd spellings below are there only so the rebuilt program comes out byte for byte the same as the
+   original; they do not change what the function does. The outer `while` around the word loop runs once; the two
+   strlen calls turn their address into a number first; and the byte after a match is read as `*(char *)((u32)&end[1])`.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

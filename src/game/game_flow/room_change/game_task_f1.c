@@ -16,10 +16,11 @@
 #include "engine_starting_up_decls.h"
 
 
-/* Sets the game up on the game task's first frame (GameTask_Run step 0), as a scenario starts: clears the two scene
-   blocks, marks the game as in play, enters phase 0, makes room for 0x12C0 (4800) model part records, stops any fade
-   and registers the cleanup function. D_00306659 1 tells the title screen to come back to its main menu after the
-   game.
+/* Sets the game up on the game task's first frame (GameTask_Run step 0), as a scenario starts: resets everything for a
+   new game (func_005BA2B0), clears the two records that hold the scene's state, marks the game as in play, clears the
+   debug setting D_0023BB94, enters phase 0, makes room for 4800 (0x12C0) records of model parts (the pieces each model
+   is drawn from), stops any fade and registers the cleanup function. Setting the byte D_00306659 to 1 tells the title
+   screen to come back to its main menu after the game.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

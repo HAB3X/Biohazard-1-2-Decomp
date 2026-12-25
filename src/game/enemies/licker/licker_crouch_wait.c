@@ -2,7 +2,8 @@
 /* Licker (type 0): action 1, the step in which it crouches and waits (Licker_CrouchWaitStep).
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers count game frames, 30 a second in play. A count written N / gFrameStep is in 60ths of a second
+   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units.
 
    Games: Both games.
    Versions: Japanese. */
@@ -29,14 +30,17 @@ void Licker_ChooseNextAction(DrawObjFull *o);
 void Licker_SetMotion(DrawObjFull *o, s32 motion,
                                                                                      f32 start);
 
-/* Action 1, step 13 (File 2: step 10). Crouches (motion 4, or 5 on the ceiling; blended in after motion 0x21) until
-   its wait ends, then picks the next action.
+/* Action 1, step 13 (File 2: step 10): the licker crouches (motion 4, or 5 on the ceiling) until its wait (1 to 2
+   seconds) ends, then picks its next action. After its big flinch (motion 0x21) the crouch starts at animation frame 22
+   (the third input of Licker_SetMotion is the frame to start on), so it goes straight into the crouched pose.
+   Piece 2 starts the crouch again from frame 22; piece 10 goes back to piece 0.
+   Runs every frame it is in that step; you see it crouch, waiting.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Licker_CrouchWaitStep(DrawObjFull *o) {
     CrouchAlignView *v = (CrouchAlignView *)o;
-    f32 blend = 0.0f;
+    f32 blend = 0.0f; /* in fact the animation frame to start on */
     s32 frames;
 
     switch (o->act[2]) {

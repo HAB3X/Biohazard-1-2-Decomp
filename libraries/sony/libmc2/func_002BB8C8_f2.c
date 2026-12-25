@@ -13,6 +13,8 @@ extern int sceDbcDeleteSocket(int);
 
 /* Closes one of the memory card library's two connections and frees its record. In: `i`, which record. Out: 1 when
    closed, 0 when the record was not in use.
+   sceMc2DeleteSocket calls it when the game closes its card connections.
+   Name: Sony's, from Viewtiful Joe's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB8C8.c _sceMcCoreDeleteSocket (with Outbreak's socket entry size)

@@ -22,8 +22,10 @@ int AddIntcHandler(int, int, int);
 
 int RemoveIntcHandler(int, int);
 
-/* Sets the function to run each time the TV finishes a picture, or removes it when given 0. The game's frame timing
-   can hang on this. In: `arg0`, the function. Out: the function that was set before.
+/* Sets the function to run each time the TV finishes a picture, or removes it when given 0. The game's screen set-up
+   (Gs_SetupDisplay) sets its own function here, which counts the TV's pictures to time the game's frames; the network
+   start-up (yn_scecom_reboot) clears it. In: `arg0`, the function. Out: the function that was set before.
+   Name: Sony's, from Syphon Filter's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_1037A8.c sceGsSyncVCallback
@@ -31,11 +33,13 @@ int sceGsSyncVCallback(int arg0)  {
     int temp_s2;
     int temp_s0;
 
-    /* The library's settings record (sceGsGetGParam) keeps the function now set (at 0x8) and its handler number
-       from the system (at 0xC). Signal 2 is the start of each picture on the screen (vertical blank). */
+    /* The library's settings record (sceGsGetGParam) keeps the function now set (at byte 0x8) and the number the
+       system gave it when it was registered (at byte 0xC). Hardware signal 2 is the vertical blank: the short gap after
+       the TV finishes one picture and before it starts the next. */
     temp_s0 = sceGsGetGParam();
     temp_s2 = F_(temp_s0, 0x8, int);
-    /* Removing: stop the signal (DisableIntc), take the old function out, and forget it. */
+    /* Removing: stop the signal, take the old function out, and forget it. Alloc_Lock(2) is the system call
+       DisableIntc(2): the #define at the top swaps the donor's name for it. */
     if (arg0 == 0) {
         Alloc_Lock(2);
         RemoveIntcHandler(2, F_(temp_s0, 0xC, int));

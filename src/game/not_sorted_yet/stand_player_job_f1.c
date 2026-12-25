@@ -1,5 +1,5 @@
 /* FILE 1 ONLY | game > not sorted yet > stand_player_job_f1.c */
-/* File 1's room job that holds our player at a spot for a moment, then sets a flag.
+/* File 1's Below Freezing Point room job that stands our player at a set place for a moment, then sets an event flag.
    Games: File 1 only.
    Versions: Japanese. */
 
@@ -29,10 +29,9 @@ typedef struct {
 
 void Job_Clear(Job *job);
 
-/* Event job: stands this machine's player at a table point (the job's third argument) with reaction 22, waits (half
-   as long in room 19), then sets the event flag named by the second argument and ends. The wait is 60 frames (2
-   seconds at 30 a second), or 30 in room 0x13. It is row 2 of D_006D65A0, the job table of Below Freezing Point
-   (scenario 35); it runs every frame while the job lives.
+/* Below Freezing Point (job 2 of its list, D_006D65A0): makes our player stand at one of the set places (D_006D6660,
+   picked by args[2]) facing its way (reaction 0x16, 22), waits 60 frames (2 seconds), or 30 frames (1 second) in room
+   0x13 (room 19 of Below Freezing Point), then sets event flag args[1] and ends.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -57,6 +56,7 @@ void Job_StandPlayerThenSetFlag(Job *job) {
             wait->timer = 0x3C;
         }
         job->step++;
+        /* The job's leaving step: if the room is left now, step 2 runs (it still sets the flag). */
         job->unk3 = 2;
     case 1:
         if (--wait->timer >= 0) {

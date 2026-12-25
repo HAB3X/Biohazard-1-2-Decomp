@@ -58,6 +58,8 @@ extern int X509_REVOKED_cmp(X509_REVOKED **a, X509_REVOKED **b);
 /* Makes an empty record for the main body of a list of withdrawn certificates. Out: the record, or nothing with an
    error noted.
    @bug: when a later allocation fails, what was already allocated, the object too, is never freed.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link; called by X509_CRL_new and d2i_X509_CRL_INFO.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE1A28.c func_00BE1A28

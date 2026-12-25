@@ -34,7 +34,9 @@ void *memset(void *, int, int);
 u32 strlen(const char *);
 
 /* IsSjisLead: is Shift-JIS text lead.
-   True for the first byte of a two-byte (Shift JIS) character.
+   True when the character code c (one byte, a number from 0 to 255) is the first half of a two-byte Japanese letter.
+   Shift JIS is the way the game stores Japanese text; its two-byte letters start with 0x80 to 0x9F or 0xE0 and up.
+   Called when typed text is checked or drawn: the USB keyboard's Enter, romaji, and the lobby's tagged texts.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -45,6 +47,7 @@ static inline s32 IsSjisLead(u8 c) {
 /* hk_key_eisuu: hard keyboard, key letters and digits.
    The Caps Lock key (英数, alphanumeric): from a kana board, goes to the first alphabet board the input mode allows;
    with Shift, on an alphabet board, switches between capitals and small letters, unless the input mode forbids it.
+   Runs when the player presses the alphanumeric (英数) key on the USB keyboard (hk_kbd_input).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -113,7 +116,8 @@ void hk_key_eisuu(void) {
 }
 
 /* ConvertHira: convert hiragana.
-   Converts the clause to hiragana when it has more than one candidate; else steps to the next candidate.
+   Converts the clause to hiragana when it has more than one candidate; else steps to the next candidate. Runs when
+   the player presses F6 on the USB keyboard (hk_key_f6).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -130,10 +134,12 @@ static inline void ConvertHira(void) {
     }
 }
 
-/* match: the gotos share the sound at the end, as Capcom's code does; written with ifs the call is copied. */
+/* Code note: the gotos share the sound at the end, as the original does; written with ifs the rebuilt code holds a
+   second copy of the call. */
 /* hk_key_f6: hard keyboard, key F6.
    The F6 key: converts what is typed to hiragana. In a name it enters the letters as typed
    (hk_key_muhenkan), except on a symbol board, where it shows the symbol candidates (handle_convert_key).
+   Runs when the player presses F6 on the USB keyboard (hk_kbd_input).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -173,10 +179,11 @@ sound:
     request_bank12_sound_by_event(se);
 }
 
-/* match: as hk_key_f6. */
+/* Code note: its gotos share the sound at the end, the same as hk_key_f6's. */
 /* hk_key_f7: hard keyboard, key F7.
    The F7 key: converts what is typed to katakana. In a name it enters the letters as typed
    (hk_key_muhenkan), except on a symbol board, where it shows the symbol candidates (handle_convert_key).
+   Runs when the player presses F7 on the USB keyboard (hk_kbd_input).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -219,6 +226,7 @@ sound:
 }
 
 /* Ctrl+Delete: cuts the text off at the cursor, and shows the cursor at once.
+   Called when the player presses Delete with Ctrl on the USB keyboard (hk_key_delete).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -231,14 +239,16 @@ void delete_all(char *text, s32 pos) {
 
 #ifdef VERSION_F2
 /* hk_key_end: hard keyboard, key end.
-   The End key: puts the cursor at the end of the letters typed, or of the text when none are typed.
+   The End key: puts the cursor at the end of the letters typed, or of the text when none are typed. Runs when the
+   player presses End on the USB keyboard (hk_kbd_input).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 2 only.
    Versions: Japanese. */
 void hk_key_end(void) {
     if (lpSKey->converting == 0) {
         if ((u8)lpSKey->kana[0] != 0) {
-            /* match: the cast moves where the compiler loads kanaPos */
+            /* Code note: kanaPos is compared without a cast, as the original does; a cast here rebuilds the code in
+               another order. */
             if (lpSKey->kanaPos < strlen((char *)lpSKey->kana)) {
                 lpSKey->kanaPos = strlen(lpSKey->kana);
             }
@@ -253,12 +263,14 @@ void hk_key_end(void) {
     request_bank12_sound_by_event(1);
 }
 #else
-/* The End key, while letters are typed: puts the cursor at the end of the text. */
-// hk_key_end: hard keyboard, key end.
-//! @bug File 1 only: End moves the cursor of the text, not of the letters typed, and only while letters are typed.
-//! File 2's End moves the typed letters' cursor, or the text's when no letters are typed.
-// Games: File 1 only.
-// Versions: Japanese; not in the PAL release.
+/* hk_key_end: hard keyboard, key end.
+   The End key on the USB keyboard, while letters are typed: puts the cursor at the end of the text. Runs when the
+   player presses End.
+   @bug File 1 only: End moves the cursor of the text, not of the letters typed, and only while letters are typed.
+   File 2's End moves the typed letters' cursor, or the text's when no letters are typed.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void hk_key_end(void) {
     s32 se = 5;
 
@@ -276,8 +288,9 @@ void hk_key_end(void) {
 }
 #endif
 
-/* Moves the on-screen key cursor one step in a direction (KBD_DIR_*) until it is on a different key. The column
-   wraps round from 1 to 20; the row stops at 0 and 3.
+/* Moves the on-screen key cursor one step in a direction (KBD_DIR_*: up, down, left or right) until it is on a
+   different key. The column wraps round from 1 to 20; the row stops at 0 and 3. Runs when the player presses an
+   arrow key on the USB keyboard while it works the key grid (hk_key_u_cursor and the other three).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -317,9 +330,11 @@ void hk_cursor_mv(s16 dir) {
 }
 
 /* hk_cursor_check: hard keyboard, check cursor.
-   True when the USB arrow keys and Enter act on the on-screen key grid: only while the USB keyboard has the keyboard
-   (skbActive clear) and nothing is being converted, on the free-key palette or the phrase palette. (freeKeysFailed
-   would rule the free-key palette out, but nothing in Outbreak sets it.)
+   True when the USB arrow keys and Enter act on the on-screen key grid: only while the USB keyboard is doing the
+   typing (the on-screen keys are not in use) and nothing is being converted, on the free-key palette or the phrase
+   palette. (A mark that the free keys could not be set up would rule the free-key palette out, but nothing in
+   Outbreak sets it.)
+   Asked when the USB arrow keys or Enter are pressed, and every frame the keyboard is drawn.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -343,6 +358,7 @@ s32 hk_cursor_check(void) {
 }
 
 /* True while the cursor is before the end of the typed letters.
+   Called when the player presses the right arrow on the USB keyboard (hk_key_r_cursor).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -408,6 +424,7 @@ void hk_key_r_cursor(void) {
 /* The Left arrow: on the key grid, moves the key cursor; else moves the cursor back along the letters typed, or
    along the text when none are (with Ctrl, to the start). While converting, goes to the previous clause; with Shift,
    or when the pad has the keyboard, it makes the clause shorter instead.
+   Runs when the player presses the left arrow on the USB keyboard, or left on the pad while converting.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -461,6 +478,7 @@ void hk_key_l_cursor(void) {
 }
 
 /* The Up arrow: on the key grid, moves the key cursor up; while converting, goes to the previous candidate.
+   Runs when the player presses the up arrow on the USB keyboard (hk_kbd_input).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -474,6 +492,7 @@ void hk_key_u_cursor(void) {
 }
 
 /* The Down arrow: on the key grid, moves the key cursor down; while converting, goes to the next candidate.
+   Runs when the player presses the down arrow on the USB keyboard (hk_kbd_input).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -490,6 +509,7 @@ void hk_key_d_cursor(void) {
    The Katakana/Hiragana key: with Alt, switches between typing kana and typing romaji. Else, with Shift, shows the
    katakana board, and without Shift (or with Shift when katakana is already shown) the hiragana board; nothing on
    the half-width katakana board or when the input mode bars kana.
+   Runs when the player presses the katakana/hiragana key on the USB keyboard (hk_kbd_input).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -532,6 +552,7 @@ void hk_key_kata_hira(void) {
    The conversion key (変換): starts converting what is typed to kanji; while converting, goes to the next candidate,
    or with Shift to the previous one. In a name it enters the letters as typed (hk_key_muhenkan), except on a symbol
    board, where it shows the symbol candidates (handle_convert_key).
+   Runs when the player presses the convert (変換) key on the USB keyboard (hk_kbd_input).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -566,6 +587,7 @@ void hk_key_henkan(void) {
 /* hk_key_muhenkan: hard keyboard, key no conversion.
    The no-conversion key (無変換): enters the letters typed as they are; while converting, takes the clause back to
    its kana (cmd_muhenkan). Only on a full-width board with letters typed.
+   Runs when the player presses the no-conversion (無変換) key on the USB keyboard, and from F6, F7 and convert.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -583,6 +605,7 @@ void hk_key_muhenkan(void) {
 #ifndef VERSION_F2
 /* hk_key_han_zen: hard keyboard, key half-width full-width.
    The half/full-width key: switches the board between full and half width. File 2's own copy is softkbd_switch_width.
+   Runs when the player presses the half/full-width key on the USB keyboard (hk_kbd_input).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -593,6 +616,7 @@ void hk_key_han_zen(void) {
 
 /* Ctrl+Backspace: removes everything before the cursor (pos), shows the cursor at once and returns how many bytes
    went.
+   Called when the player presses Backspace with Ctrl on the USB keyboard (hk_key_backspace).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -609,7 +633,8 @@ s32 backspace_all(char *text, s32 pos) {
 #include "other_keys_and_romaji_decls.h"
 extern char small_tsu_hira[], small_tsu_kata[], small_tsu_half[];
 
-/* Returns the length of the string.
+/* Returns the length of the text s in bytes (a two-byte Japanese letter counts 2). roma_ck_sub uses it on the romaji
+   just typed.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -618,9 +643,10 @@ static inline u32 StrLen(char *s) {
 }
 
 /* Takes the romaji typed just before the cursor and, when it spells a syllable in roma_tbl, replaces it in the
-   letters typed with that syllable's kana in the form asked for (KBD_KANA_*). src holds one cell per letter: an ASCII
-   letter and a padding byte; a Shift JIS lead byte shows it is not romaji. A doubled consonant leaves a small tsu
-   (っ, ッ, or the one-byte half-width ｯ).
+   letters typed with that syllable's kana in the form asked for (KBD_KANA_*). src holds two bytes per letter: a plain
+   English letter and a filler byte; a first byte of a two-byte Japanese letter shows it is not romaji. A doubled
+   consonant leaves a small tsu (っ, ッ, or the one-byte half-width ｯ). hk_roma_ck runs it each time the player types a
+   letter on a kana board with the USB keyboard.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -659,8 +685,7 @@ s32 roma_ck_sub(s32 mode, char *src) {
     /* Look for the letters in the romaji table (238 spellings in File 1, 240 in File 2). */
     for (i = 0; i < BY_GAME(238, 240); i++) {
         char *t = roma_tbl[i].spell;
-        /* match: the length is taken from the table entry, not from t; through t the pointer and the table offset
-           swap registers. */
+        /* Code note: the length is taken from the table entry, not from t, as the original does. */
         s32 tlen = strlen(roma_tbl[i].spell);
 
         if (tlen == blen && strncmp(buf, t, blen) == 0) {
@@ -668,7 +693,7 @@ s32 roma_ck_sub(s32 mode, char *src) {
             lpSKey->kana[lpSKey->kanaPos - len] = 0;
             e = roma_tbl[i].kana[mode];
             for (j = 127; (sk = lpSKey)->kanaPos < j; j--) {
-                /* match: the original reads the byte unsigned here */
+                /* Code note: the byte is read as a 0 to 255 number here, as the original does. */
                 sk->kana[j] = ((u8 *)&sk->kana[j])[-1];
             }
             strcat(lpSKey->kana, e);
@@ -703,7 +728,7 @@ s32 roma_ck_sub(s32 mode, char *src) {
 /* hk_roma_ck: hard keyboard, check romaji (Latin letters).
    Turns the romaji just typed into kana in the form asked for (mode: KBD_KANA_HIRA, _KATA or _HALF): tries the last
    three, two and one letters against roma_tbl, then an N not followed by Y becomes ん. Returns 1 when it changed the
-   letters typed.
+   letters typed. Runs each time the player types a letter on a kana board with the USB keyboard (hk_kbd_input_sub).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -743,7 +768,8 @@ s32 hk_roma_ck(s32 mode) {
     return 1;
 }
 
-/* True in the name input modes, where each character is checked.
+/* True in the name input modes, where each character is checked. Asked whenever a key is typed, a board changes or
+   a conversion starts, so names follow their own rules.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -757,7 +783,8 @@ s32 sk_yn_check(void) {
 }
 
 /* In a name, the symbol boards (full-width and half-width) offer their symbols as candidates: sets the mark that says
-   so, or clears it on any other board.
+   so, or clears it on any other board. Called whenever the board changes (the keyboard opens, big or small, another
+   palette, full or half width, the USB mode keys).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -778,6 +805,7 @@ void sk_set_yn_kigou_f(void) {
 }
 
 /* Enter on a name's symbol board: shows the symbol candidates, or while choosing, enters the symbol chosen.
+   Runs when the player presses the symbol key in a name (sk_cmd_input, hk_kbd_input).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -791,18 +819,14 @@ void sk_yn_kigou_func(void) {
     }
 }
 
-/* match: the character width is a float local (charWidth), and each column's x is `x + col * charWidth`: with the
-   literal 10.0f the compiler gives the column's conversion and the width each other's float registers at four of
-   the five places (nm-3b, 24 Dec). Also as the original does: &firstShown taken in each branch of the two scroll
-   tests, with its own pointer for each test; the text's length read before the first-shown test; the kana pointer
-   taken before its test, read as u8 (as f_hk.c does); the terminator stored before the 43 limit is computed; and
-   the original's sharing of locals between the blocks (off: the scroll distance, then the bytes to skip; col: the
-   '*' loop, then the column), which register choice follows (nm-3). */
+/* Code note: several odd spellings below (the letter width kept as a named value, charWidth; the scroll tests each
+   taking &firstShown; named values reused between blocks) are there only so the rebuilt program comes out byte for
+   byte the same as the original. */
 /* Draws the line being typed at (x, y): scrolls it so the cursor stays in view (44 characters wide), masks a
    password with '*', then draws the letters not yet converted, or while converting the clauses before, being and
-   after conversion in their own colours, and the blinking cursor.
-   Capcom's name (Monster Hunter's symbols, next after sk_yn_kigou_func).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   after conversion in their own colours, and the blinking cursor. Runs every frame while the keyboard is drawn
+   (DispSoftkeyboard).
+   Name: from Monster Hunter 1's decomp (mh1-xbox; Capcom's name, next after sk_yn_kigou_func in its symbols).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void kbd_disp_input(f32 x, s16 y) {
@@ -962,7 +986,8 @@ void kbd_disp_input(f32 x, s16 y) {
 /* A newly pressed key of the USB keyboard: takes the keyboard over from the pad, then runs the function for that
    key. Enter presses the key under the cursor on the free-key and phrase palettes, or else enters the text; any other
    key types its own character. File 2's version: on Enter in the first name input mode it also removes the full-width
-   letters from the text. Space, Home and the half/full-width key go to File 2's own copies (softkbd_key_space,
+   English letters (A to Z and a to z) from the text; other full-width letters stay. Space, Home and the
+   half/full-width key go to File 2's own copies (softkbd_key_space,
    softkbd_key_home, softkbd_switch_width).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 2 only.
@@ -1017,7 +1042,8 @@ void hk_kbd_input(char *unused) {
             sk_speaking();
             /* In the first name mode, remove every full-width English letter from the text. */
             if (lpSKey->inputMode == SK_INPUT_NAME_FIRST) {
-                /* full-width letters: lead byte, then 0x60-0x79 (A to Z) or 0x81-0x9A (a to z) */
+                /* A full-width English letter is two bytes: a first byte, then 0x60-0x79 for A to Z or 0x81-0x9A for
+                   a to z (the game's codes for them). */
                 for (s = lpSKey->text, i = 0; s[i] != 0;) {
                     fullWidth = 0;
                     at = (u8 *)&s[i];
@@ -1177,7 +1203,8 @@ void hk_kbd_input(char *unused) {
 }
 #endif
 
-/* IsAsciiLetter: is the byte an ASCII letter (A to Z or a to z).
+/* IsAsciiLetter: is the character code c a plain English letter, A to Z or a to z (ASCII: the usual one-byte code for
+   English text). hk_kbd_input_sub asks it for each USB key typed.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1190,6 +1217,8 @@ static inline s32 IsAsciiLetter(s8 c) {
    Types the character of the USB key just pressed: a full-width board puts it among the letters not yet converted
    (and turns romaji into kana), a half-width board puts it straight into the text, if the input mode allows it. The
    full-width space goes into the text, and only while nothing waits for conversion.
+   Runs each time the player types a key on the USB keyboard or presses a key on the on-screen keyboard
+   (sk_cmd_input).
    Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -1319,7 +1348,10 @@ into_text:
 /* hk_kbd_input_sub: hard keyboard, keyboard input, sub.
    Types the character of the USB key just pressed, as File 1's does. File 2's version also treats the half-width
    small katakana board like the half-width katakana one, refuses the percent sign where the input mode says so, and
-   refuses some ASCII symbols outright and others outside names.
+   refuses some plain one-byte signs (ASCII) outright and others outside names. The test `freeKeysFailed & 0xF` is
+   the mark that the free keys could not be set up (nothing in Outbreak sets it).
+   Runs each time the player types a key on the USB keyboard or presses a key on the on-screen keyboard
+   (sk_cmd_input).
    Name: from Monster Hunter 1's symbols.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1433,8 +1465,9 @@ half_width:
         if (c == '$') {
             return;
         }
-        //! @bug c is unsigned and the half-width katakana brackets and middle dot are signed char constants
-        //! (-0x5E, -0x5D, -0x5B), so these three never refuse anything.
+        /* @bug c holds 0 to 255, but the half-width katakana brackets and middle dot are written as negative numbers
+           (-0x5E, -0x5D, -0x5B, the same bytes read as signed), so these three tests never match and never refuse
+           anything. */
         if (c == '\xA2') {
             return;
         }

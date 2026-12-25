@@ -13,7 +13,8 @@
 #include "roomslot.h"
 #include "game_scripts_f1_decls.h"
 
-/* Room script op: room object args[0] (its script number, 0 to 31) gets flag 0x10. Returns 0 (the script goes on).
+/* Room script instruction 0xC5 (197): the room object the script names (its script number, 0 to 31) gets flag 0x10
+   (what that flag does to the object is not known yet). Returns 0 (the script goes on). Runs from a room's script.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */

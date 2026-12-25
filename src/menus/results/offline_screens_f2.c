@@ -47,8 +47,9 @@ char D_007F26B0[] = "data\\rom\\scene\\item_msg\\newfact.dat";
 
 /* Loads the results screen's pictures from result.tex: a pack whose head gives the number of pictures and where each
    one starts. Each is unpacked (it is stored squeezed, lz_decompress_halfwords) 1 MB into the work memory, put in the
-   resource cache (the game's store of loaded pictures) from number 0x2600 on, and its handle kept in the work's picture
-   list. Then the item message files are loaded. Runs when the results screen opens (ResultsScreen_Init).
+   resource cache (the game's store of loaded pictures) from number 0x2600 on, and its number in that store (its
+   handle) kept in the work's picture list. Then the item message files are loaded, and func_006BA8C0 (not named yet)
+   runs. Runs when the results screen opens (ResultsScreen_Init).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -82,7 +83,8 @@ void ResultsScreen_LoadTextures(void) {
 
 /* Opens the results screen: clears its work, loads the chapters' lines and the notes (two message files, the notes
    straight after the lines) and the pictures, keeps the first screen pack, and adds this game's results to the system
-   save (Results_AddToSystemSave). Nothing in the C or the asm calls it by name (it may be reached through a table).
+   save (Results_AddToSystemSave). Nothing in the C or the game's code calls it by name (it may be reached through a
+   table of functions), so it runs when the results screen opens, by its job.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -122,8 +124,9 @@ void ResultsScreen_Draw(void) {
     }
 }
 
-/* Answers 1 when the first word of D_008534C0 is not 0, else 0. What D_008534C0 holds is not proven: it may be the
-   scenario's script buffer, which scenario.c fills, but the partner AI also writes 0 to it. Only single.c asks, in File
+/* Answers 1 when a 4-byte number the game keeps (D_008534C0) is not 0, else 0. What that place holds is not proven: it
+   may be the scenario's script buffer, which scenario.c fills, but the partner AI also writes 0 to it. Only single.c
+   asks, in File
    2 (func_00825E30).
    Name: worked out from what it does.
    Games: File 2 only.

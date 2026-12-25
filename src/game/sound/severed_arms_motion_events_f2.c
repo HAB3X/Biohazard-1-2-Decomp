@@ -18,6 +18,7 @@
    When the game runs it: every frame, from the enemies' motion events, for the severed arms. In: t, the arms; speed,
    the animation's speed. Out: nothing.
 
+   Name: worked out from what it does (first given by a fan's label list).
    How the games differ: File 1 reads the motion from layers[0].
 
    Games: File 2 only.

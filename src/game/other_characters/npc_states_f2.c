@@ -1,7 +1,8 @@
 /* FILE 2 ONLY | game > other characters > npc_states_f2.c */
-/* Story characters run by the computer (NPCs), File 2: the short state functions of the three kinds. Several are the
-   same function three times over, once per kind.
-
+/* Story characters run by the computer (NPCs), File 2: the states of three kinds of NPC. An NPC here has a "state" (the
+   byte at 0xFEB): 0 set up, 1 and 7 kind-specific, 2 alive and following its scene, 3 hurt (it waits for its health to
+   settle), 4 dead, 5 going back to its saved place, 6 walking to the end of its route and into the next room. Its "way"
+   (byte 0xFD3) is how it moves now; see command_steps/command_steps.c.
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -23,14 +24,13 @@ extern NpcRecord gNpcRecords[];
 
 void func_00600A70(Npc *n);
 f32 Char_GetDistance(DrawObjFull *o, f32 *p);
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: no prototype, the caller
-   passes none of its arguments. */
+/* match: (kept this way to rebuild the original exactly) a function the original calls without handing it anything is
+   declared with no list of what it takes. */
 
-/* State 0 of the first kind of NPC: sets it up.
-
-   In: a, the NPC. Out: nothing; its record is marked (flags 9), its action and state bytes are cleared, and its step
-   counter (0x1168) starts at 0, 20 or 40 by its mode (the word at 0x105C: 3, 6 or 9).
-
+/* File 2: state 0 of the first kind of NPC (its update is func_006A07D0), once, when it is placed. It sets marks 1 and
+   8 on its saved record (what they stand for is not known yet), clears its scene steps and actions, sets its way to 0
+   (standing), and moves it on to state 1 (start). Its scene starts at step 0, 20 or 40 by its setting at byte 0x105C
+   (3, 6 or 9; what that setting is is not known yet).
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A08C0(ActorF2 *a) {
@@ -96,15 +96,13 @@ void func_006A0A00(void) {
 }
 #ifdef NON_MATCHING
 
-/* An NPC goes to someone it is looking for, when they are near.
-
-   In: a, the NPC. Out: nothing.
-        step 0: take up the "looking" pose (state value 9). If the one it wants is within 300 units and not dead in
-                the room's record, note their place and start walking to it (state value 0xC)
-        step 1: when that move is over, tell the other players and go back to step 0
-
-   Not matched yet: 4 instructions differ (two values sit in each other's registers).
-
+/* File 2: an armed NPC shoots at an enemy that comes near. Step 0: it takes way 9 (start aiming) and looks for an enemy
+   the way its setting 8 says (Npc_FindWantedTarget). When one is within 300 game units and not marked dead in the
+   room's enemy list, it notes the enemy's place and takes way 0xC (12: fire again and again). Step 1: when that is over
+   (byte 0xFE8 back to 0), it tells the other players and goes back to step 0. func_006A0A90 runs it every frame while
+   the NPC lives.
+   Not finished: a first draft that does not rebuild the original yet (4 instructions differ: two numbers sit in each
+   other's registers), so the game uses the original's code.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A0AB0(Actor *a) {
@@ -174,8 +172,10 @@ void func_00712FC0(Npc *n) {
 void func_00712FE0(void) {
 }
 
-/* Takes an NPC out of the scene: its record says "not placed", it goes back to state 0, and it is not drawn.
-
+/* File 2: takes an NPC out of the scene: its saved record is marked not placed (bit 0 of the record's byte 7 cleared),
+   its way goes back to 0 (standing; ActorF2_EnterState sets the way, not the NPC's state at byte 0xFEB), and it is
+   hidden. Called from File 2 code still in assembly.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Npc_Hide(ActorF2 *a) {

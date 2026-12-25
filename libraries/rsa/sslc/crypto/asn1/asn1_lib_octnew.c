@@ -2,7 +2,12 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > asn1 > asn1_lib_octnew.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (asn1_lib_octnew.c).
    ASN1_STRING_new: a new empty OCTET STRING.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - string record: a record holding a run of bytes, its length and its kind.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/asn1/asn1_lib.c */
@@ -67,7 +72,11 @@
 #include "ssl/crypto/asn1/asn1_2.h"
 #include "ssl/crypto/asn1/asn1_mac_2.h"
 
-/* Makes an empty string record of the byte-string kind.
+/* Makes an empty string record of the byte-string kind (kind 4, any bytes). Out: the record, or nothing when memory
+   runs out.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/asn1_lib_octnew.c ASN1_STRING_new

@@ -41,6 +41,8 @@ void QueuePeekReadDone(Queue *queue);
 
 /* Reads what a developer types on the debug screen. In: `buf`, where to put it; `n`, the most characters. Out: how
    many were read. It returns at the end of a line or after `n` characters.
+   The C library's read (glue.c) calls it for typed debug text.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tty.c sceTtyRead

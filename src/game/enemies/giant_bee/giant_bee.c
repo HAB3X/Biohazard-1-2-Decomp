@@ -16,7 +16,9 @@
        6 StaggerStep, 7 FallFromWallStep, 8 FallFromCeilingStep, 9 DieOnFloorStep, 10 DieInAir.
      Action 4 (GiantBee_Down): 0 FadeAwayStep, 1 GetUpStep, 2 Respawn.
      Action 5 (GiantBee_Hidden): 0 and 1 StayHidden, 2 WaitToAppearStep, 3 AppearOnWallNowStep, 4 AppearOnWallStep.
-   Each step runs once a frame. act[2] is the piece of the step it is in; a step starts at piece 0.
+   Each step runs once a frame (30 a second in play). act[2] is the piece of the step it is in; a step starts at piece
+   0. Its kind (unk_4, from its enemy set): kind 0 roams and chases; kind 1 stays near one point
+   (gGiantBeeHoverPoint).
 
    How the games differ: each game writes the moving and hidden actions in its own file (giant_bee_f1.c,
    giant_bee_f2.c); File 2's hurt step 10 is still in assembly.
@@ -65,11 +67,13 @@ extern void (*jtbl_006FC180[])(Thing *);
 s8 flGetHierarchySI(const f32 *pos, s8 group);
 
 /* Action 1, step 0: the bee idles in place. When a player or partner catches its interest it waits a short random
-   time and then goes for them; when its idle cycles run out it picks another idle step.
+   time (Enemy_RollWaitFrames, by its set's wait row) and then goes for them; when its idle cycles run out (1 or more
+   plays of the idle) it picks another idle step. You see it sit and twitch.
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
    Pieces: 0 start the idle motion; 1 idle and watch; 2 wait, then go for the target.
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void GiantBee_IdleStep(Thing *t) {
@@ -108,11 +112,12 @@ void GiantBee_IdleStep(Thing *t) {
     }
 }
 
-/* Action 1, step 1: the bee walks about on its surface and turns away from edges and walls. When its time runs out it
-   picks another idle step; when someone catches its interest it goes for them.
+/* Action 1, step 1: the bee walks about on its surface and turns away from edges and walls. When its time (5 to 15
+   seconds) runs out it picks another idle step; when someone catches its interest it goes for them.
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void GiantBee_WalkAboutStep(Thing *t) {
@@ -134,18 +139,19 @@ void GiantBee_WalkAboutStep(Thing *t) {
         } else {
             GiantBee_SteerOffSurface(t);
         }
-        profile = t->speedRow; /* read and not used; the original does the same */
+        profile = t->speedRow; /* (read and not used) */
         /* walk at the speed of its row in the speed table */
         Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
         break;
     }
 }
 
-/* Action 1, step 2: the bee takes off from the floor. It plays the take-off motion and, from its frame 48, flies
-   after its target (action 1, step 4).
+/* Action 1, step 2: the bee takes off from the floor. It plays the take-off motion and, from animation frame 48 of it,
+   flies after its target (action 1, step 4).
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void GiantBee_TakeOffStep(Thing *t) {
@@ -172,6 +178,7 @@ void GiantBee_TakeOffStep(Thing *t) {
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void GiantBee_TakeOffFromWallStep(Thing *t) {
@@ -196,12 +203,13 @@ void GiantBee_TakeOffFromWallStep(Thing *t) {
     }
 }
 
-/* Moves a chasing bee up or down 10 or 5 units a frame. A bee that keeps under the ceiling (unkBA7 set) stays 20 to
-   100 units below it. Over a floor it stays at least 150 units above the floor and 200 above its target, and comes
-   down when 250 above the floor. With no floor it stays 200 to 300 units above its target.
-
-   When the game runs it: each frame of the chase (GiantBee_ChaseTarget). In: t, the bee; target, whom it chases
-   (may be none). Out: nothing.
+/* Moves a chasing bee up or down 10 or 5 game units a frame to keep a good height. A bee that keeps under the ceiling
+   (unkBA7 set, a byte not named yet) stays 20 to 100 game units below it. Over a floor it stays at least 150 above the
+   floor and 200 above its target, and comes down when 250 above the floor. With no floor it stays 200 to 300 above its
+   target.
+   When the game runs it: each frame of the chase (GiantBee_ChaseTarget). In: t, the bee; target, whom it chases (may be
+   none). Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -239,6 +247,7 @@ static inline void adjust_pursuit_height(Thing *t, Thing *target) {
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void GiantBee_ChaseTarget(Thing *t) {
@@ -249,7 +258,8 @@ void GiantBee_ChaseTarget(Thing *t) {
     t->posture = 3; /* in the air */
     switch (t->act[2]) {
     case 0:
-        /* spin[1], its flight heading, starts from timer0; start bobbing (row by its kind) and fly from frame 48. */
+        /* Its flight heading starts as GiantBee_SetStepTimers left it; start bobbing (kind 0's or kind 1's bob) and
+           fly. */
         t->act[2]++; /* on to the next piece */
         t->spin[1] = t->timer0;
         GiantBee_Bob(t, 0, (s8)t->unk_4);
@@ -279,10 +289,10 @@ void GiantBee_ChaseTarget(Thing *t) {
     }
 }
 
-/* Lowers the bee 5 units, never below the lowest height it may go to (the floor).
-
-   When the game runs it: each frame of GiantBee_Descend. In: t, the bee; v, the same bee's clinging state. Out:
-   nothing.
+/* Lowers the bee 5 game units, never below the floor under it (lowerHeight).
+   When the game runs it: each frame of GiantBee_Descend. In: t, the bee; v, the same bee seen through its
+   wall-and-height fields. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -298,6 +308,7 @@ static inline void descend_to_floor(Thing *t, BeeTail *v) {
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
    Pieces: 0 start; 1 sink forward; 2 land.
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void GiantBee_Descend(Thing *t) {
@@ -320,12 +331,12 @@ void GiantBee_Descend(Thing *t) {
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         t->rootMove[2] = t->accel[2];
         descend_to_floor(t, v);
-        /* About 45 units (D_00239E64) above the floor: start the landing motion (motion 4). */
+        /* About 45 game units above the floor (D_00239E64): start the landing motion (motion 4). */
         if (t->pos[1] <= D_00239E64 + v->lowerHeight) {
             t->act[2]++; /* on to the next piece */
             GiantBee_PlayMotion(t, 4, 0.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
-        /* A wall within about 107 units ahead (D_00239E60): face it and climb onto it. */
+        /* A wall within about 107 game units ahead (D_00239E60): face it and climb onto it. */
         } else if (GiantBee_FindWallAhead(t, &v->refVec, &v->contact, 0, D_00239E60)) {
             t->rot[1] = Geom_HeadingTo(&v->refVec.x, &origin.x);
             GiantBee_StartAction(t, 1, 6);
@@ -345,10 +356,11 @@ void GiantBee_Descend(Thing *t) {
     }
 }
 
-/* Action 1, step 6: the bee lands on a wall. It plays motion 5 held in the turn of D_006F4C98's first record, then
-   clings to the wall and idles (action 1, step 0).
-
-   When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
+/* Action 1, step 6: the bee lands on a wall. It plays its landing motion (5) held upright (the fixed turn in the first
+   record of D_006F4C98, a table not named yet), then clings to the wall, lines its body up with it and idles (action 1,
+   step 0), and tells the other players' machines (online).
+   When the game runs it: every frame of the step; you see it land on the wall. In: t, the bee. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -387,10 +399,11 @@ void GiantBee_EmergeOntoWallStep(Thing *t) {
     }
 }
 
-/* Action 1, step 8: the bee walks on the spot and turns about 1.4 degrees a frame (0x100), to the left or the right
-   by timer0. When its time runs out it picks another idle step.
-
-   When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
+/* Action 1, step 8: the bee walks on the spot and turns 0x100 a frame (about 1.4 degrees; 0x10000 is a full turn), to
+   the side GiantBee_SetStepTimers picked at random (timer0: 1 one way, 0 the other), for 1 or 2 seconds. When its time
+   runs out it picks another idle step.
+   When the game runs it: every frame of the step; you see it turn round on the spot. In: t, the bee. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -418,10 +431,12 @@ void GiantBee_TurnInPlaceStep(Thing *t) {
     }
 }
 
-/* Action 1, step 9: the bee hangs still in the air and nothing can hit it. Once its wait is over and someone catches
-   its interest, it waits ten frames for each unit of its set's wait setting (params[5]) and picks an idle step.
-
-   When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
+/* Action 1, step 9: the bee hangs still in the air and nothing can hit it, while its enemy set's start delay runs. Once
+   the wait is over and someone holds 250 of its interest, it flaps for 10 frames for each unit of its set's wait
+   setting (params[5], a third of a second each) and picks an idle step.
+   When the game runs it: every frame of the step, after the bee appears (GiantBee_WaitToAppearStep); you see it hover,
+   waiting. In: t, the bee. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -457,10 +472,10 @@ void GiantBee_WaitUnhittableStep(Thing *t) {
     }
 }
 
-/* Action 1, step 10: the bee stands in its idle motion and counts down its wait. Once the wait is over and someone
-   catches its interest, it goes for them.
-
-   When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
+/* Action 1, step 10: the bee stands in its idle motion while its enemy set's start delay runs (set when it appears on a
+   wall). Once the wait is over and someone holds 250 of its interest, it goes for them.
+   When the game runs it: every frame of the step; you see it sit on the wall. In: t, the bee. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -481,13 +496,14 @@ void GiantBee_StandStep(Thing *t) {
     }
 }
 
-/* Action 1, step 13: the bee flies straight up or down, 8 units a frame, to 150 units above the point that bees of
-   kind 1 stay near. Then it plays motion 0x17 once and picks its next idle step. Walls do not stop it and nothing can
-   hit it on the way.
+/* Action 1, step 13: the bee flies straight up or down, 8 game units a frame, to 150 game units above the point that
+   bees of kind 1 stay near. Then it plays its settling motion (0x17) once and picks its next idle step. Walls do not
+   stop it and nothing can hit it on the way.
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
    Pieces: 0 pick up or down; 1 fly to the height; 2 the last motion.
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void GiantBee_FlyToPointHeightStep(Thing *t) {
@@ -534,10 +550,11 @@ void GiantBee_FlyToPointHeightStep(Thing *t) {
     }
 }
 
-/* Action 1, step 14: a bee of kind 1 hovers near its point (gGiantBeeHoverPoint). It turns toward the point, keeps 200
-   to 250 units above it, and picks an attack when its time runs out.
-
-   When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
+/* Action 1, step 14: a bee of kind 1 hovers near its point (gGiantBeeHoverPoint). It turns toward the point, steers
+   along its flight heading (kept in turnStep, from GiantBee_SetStepTimers), keeps 200 to 250 game units above the
+   point, and picks an attack when its wait (1.5 to 4 seconds) runs out.
+   When the game runs it: every frame of the step; you see it circle near one spot. In: t, the bee. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -548,7 +565,7 @@ void GiantBee_HoverNearPointStep(Thing *t) {
     t->posture = 3; /* in the air */
     switch (t->act[2]) {
     case 0:
-        /* turnStep holds its flight heading here, from timer0; start bobbing and fly from frame 48. */
+        /* Its flight heading, as GiantBee_SetStepTimers left it; start bobbing and fly. */
         t->act[2]++; /* on to the next piece */
         t->turnStep = t->timer0;
         GiantBee_Bob(t, 0, t->unk4);
@@ -575,17 +592,22 @@ void GiantBee_HoverNearPointStep(Thing *t) {
     }
 }
 
-/* Action 2, attacking: runs the attack step the bee is in (0 the dart, 1 the sting dive).
-
+/* Action 2, attacking: runs the attack step the bee is in, from gGiantBeeAttackSteps: 0 the dart
+   (GiantBee_DartAttackStep), 1 the sting dive (GiantBee_StingDive).
+   Runs every frame the bee is in action 2; you see it dart or dive at you.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void GiantBee_Attack(Thing *t) {
     gGiantBeeAttackSteps[t->act[1]](t);
 }
 
-/* Action 3, being hurt: sets bit 0x10 of its enemy set's dead byte (what it is for is not known yet) and runs the hurt
-   step it is in.
-
+/* Action 3, being hurt: marks its enemy set as hurt this frame and runs the hurt step it is in, from its table of hurt
+   steps (D_006FC180 in File 1, jtbl_006FC180 in File 2; the list is at the top of this file).
+   The mark is bit 0x10 of the set's dead byte: the game clears it before every enemy's update, and the computer
+   partners' fighting plans read it to see the enemy reeling.
+   Runs every frame the bee is in action 3; you see it flinch, fall or die.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void GiantBee_Hurt(Thing *t) {
@@ -602,6 +624,7 @@ void GiantBee_Hurt(Thing *t) {
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void GiantBee_FallAndLandStep(Thing *t) {
@@ -632,6 +655,7 @@ void GiantBee_FallAndLandStep(Thing *t) {
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void GiantBee_FallAndLandStepCopy(Thing *t) {
@@ -658,11 +682,12 @@ void GiantBee_FallAndLandStepCopy(Thing *t) {
     }
 }
 
-/* Action 3, step 3: the bee flinches in the air (motion 0xE) and flies on after its target (action 1, step 4). It never
-   drops below the floor height while it flinches.
+/* Action 3, step 3: the bee flinches in the air (its flinch motion, 0xE) and flies on after its target (action 1, step
+   4). It never drops below the floor height while it flinches.
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void GiantBee_FlinchInAirStep(Thing *t) {
@@ -692,10 +717,11 @@ void GiantBee_FlinchInAirStep(Thing *t) {
     }
 }
 
-/* Action 3, step 6: the bee staggers (motion 0x15), then flies after its target again (action 1, step 4).
+/* Action 3, step 6: the bee staggers (its stagger motion, 0x15), then flies after its target again (action 1, step 4).
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void GiantBee_StaggerStep(Thing *t) {
@@ -714,9 +740,12 @@ void GiantBee_StaggerStep(Thing *t) {
     }
 }
 
-/* Action 4, down or dead: nothing can hit the bee and players' aim skips it; runs the step it is in.
+/* Action 4, down or dead: nothing can hit the bee and players' aim skips it; runs the step it is in, from jtbl_006FC1B0
+   (0 FadeAwayStep, 1 GetUpStep, 2 Respawn).
+   Runs every frame the bee is in action 4; you see it fade away, get up or come back.
+   Name: worked out from what it does.
 
-   How the games differ: File 2 also sets enemy flag 0x200 (partners ignore it).
+   How the games differ: File 2 also sets enemy flag 0x200, so the computer partners do not aim at it either.
 
    Games: Both games.
    Versions: Japanese. */
@@ -727,11 +756,12 @@ void GiantBee_Down(Thing *t) {
     jtbl_006FC1B0[t->act[1]](t);
 }
 
-/* Action 4, step 0: the dead bee fades away. It holds its death pose (motion 0x14) for 20 frames, darkens by 8 a frame
-   until it is black, then is no longer drawn.
-
-   When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
-   Pieces: 0 start; 1 hold the pose; 2 darken; 3 gone; 5 go straight to gone in the death pose.
+/* Action 4, step 0: the dead bee fades away. It holds its death pose (motion 0x14) for 20 frames (two thirds of a
+   second), darkens by 8 a frame (from full colour, 255, it takes 32 frames) until it is black, then is no longer drawn.
+   When the game runs it: every frame of the step; you see the dead bee fade out. In: t, the bee. Out: nothing.
+   Pieces: 0 start; 1 hold the pose; 2 darken; 3 gone; 5 go straight to gone in the death pose (GiantBee_Init starts a
+   bee that was already dead there).
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -782,12 +812,13 @@ void GiantBee_FadeAwayStep(Thing *t) {
     }
 }
 
-/* Action 4, step 2: a dead bee that comes back. It fades away as in GiantBee_FadeAwayStep, waits hidden until the
-   room's respawn point file (.epp) has a place for it, then comes back at full health at that place, in action 10 at
-   the step the file gives.
-
-   When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
+/* Action 4, step 2: a dead bee that comes back. It fades away as in GiantBee_FadeAwayStep, waits hidden until its enemy
+   set's timer is off (0xFF) and the room's respawn point file (the .epp file: the places enemies come back at) has a
+   place for it, then comes back at full health at that place, in action 10 at the step the file gives.
+   When the game runs it: every frame of the step; you see the bee fade out and later a new one fly in. In: t, the bee.
+   Out: nothing.
    Pieces: 0 start; 1 hold the pose; 2 darken; 3 wait hidden, then come back; 5 jump straight to 3.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -831,14 +862,16 @@ void GiantBee_Respawn(Thing *t) {
     case 3:
         t->moveFlags |= MOVE_NO_WALLS; /* for this frame */
         t->visible = 0; /* not drawn */
-        /* When its set's timer is 0xFF, look up its respawn point (room, room variant, params[9]). */
+        /* When its set's timer is off (0xFF), look up its respawn point: by room, room variant and its set's respawn
+           number (params[9]). */
         if (gEnemySetTimer[t->set] == 0xFF) {
             r = (RelocRecord *)Epp_LookUpRespawnPoint(
                 t->room, gWorldState.roomVariant[t->room], t->params[9]);
             if (r != NULL) {
-                /* Alive again. Scenario 0x29, room 0x3E keeps the bee where it was; elsewhere it moves to the point. */
+                /* Alive again. Scenario 0x29 (Decisions, Decisions), room 0x3E keeps the bee where it was; elsewhere it
+                   moves to the point. */
                 gEnemySets[t->set].dead = 0;
-                gEnemySets[t->set].unk43a = r->unk1;
+                gEnemySets[t->set].unk43a = r->unk1; /* a byte the point gives its set (not known yet) */
                 if (gOptionsScenario[0] != 0x29 || gOptionsRoom[0] != 0x3E) {
                     t->pos[0] = r->pos[0];
                     t->pos[1] = r->pos[1];
@@ -860,10 +893,12 @@ void GiantBee_Respawn(Thing *t) {
     }
 }
 
-/* Action 5, step 2: the bee stays hidden until its enemy set is released. Then it waits the set's start delay in
-   action 1, step 9, and the other players are told where it will be (message 0x1E).
-
-   When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
+/* Action 5, step 2: the bee stays hidden until its enemy set is released (gEnemySets[].released). Then it waits the
+   set's start delay in action 1, step 9: the delay is in seconds, turned into frames (seconds x 60 / gFrameStep: 30
+   frames a second in play). Its goal becomes the middle of the route area (navigation node: one piece of the room's
+   walking map) it is in, and the other players' machines are told (message 0x1E).
+   When the game runs it: every frame of the step; you see nothing until the bee appears. In: t, the bee. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -881,15 +916,15 @@ void GiantBee_WaitToAppearStep(Thing *t) {
         t->visible = 0; /* not drawn */
         t->posture = 3; /* in the air */
         if (gEnemySets[t->set].released != 0) {
-            /* Action 1, step 9, with the set's delay turned from seconds into frames (60 a second). */
+            /* Action 1, step 9, with the set's delay turned from seconds into frames (30 a second in play). */
             t->act[0] = GIANT_BEE_ACT_MOVE;
             t->act[1] = 9;
             t->act[2] = 0;
             t->act[3] = 0;
             secs = gEnemySets[t->set].startDelay;
             t->timer1 = secs * 0x3C / gFrameStep;
-            t->unkC2B = 0; /* its hidden step, as message 0x1E sends it */
-            /* its goal: the middle of the route node it is in */
+            t->unkC2B = 0; /* clears its hidden step (unkC2B), which message 0x1E sends */
+            /* its goal: the middle of the route area it is in */
             Nav_GetNodePos(t->goalPos, (u8)flGetHierarchySI(t->pos, -1));
             Enemy_SendChangedMessage(t, 0x1E);
         }
@@ -897,19 +932,22 @@ void GiantBee_WaitToAppearStep(Thing *t) {
     }
 }
 
-/* Action 10, respawned: runs the step the respawn point gave the bee.
-
+/* Action 10, respawned: runs the step the respawn point gave the bee, from gGiantBeeRespawnedSteps (0
+   GiantBee_ReturnFromAboveStep).
+   Runs every frame the bee is in action 10, right after GiantBee_Respawn brings it back; you see it fly in.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void GiantBee_Respawned(Thing *t) {
     gGiantBeeRespawnedSteps[t->act[1]](t);
 }
 
-/* A respawned bee comes back from above: shown at full colour, 400 units above the point bees of kind 1 stay near,
+/* A respawned bee comes back from above: shown at full colour, 400 game units above the point bees of kind 1 stay near,
    then flies down to it (action 1, step 13). Walls do not stop it and nothing can hit it.
 
    When the game runs it: once, as action 10, step 0. In: t, the bee. Out: nothing.
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void GiantBee_ReturnFromAboveStep(Thing *t) {
@@ -931,10 +969,10 @@ void GiantBee_ReturnFromAboveStep(Thing *t) {
     t->act[3] = 0;
 }
 
-/* Remembers the step the bee was in and picks its next idle step, by its kind (t->unk4): kind 0 uses
-   GiantBee_PickNextMove, kind 1 GiantBee_StartHover.
-
+/* Remembers the step the bee was in and picks its next idle step, by its kind (unk_4): kind 0 uses
+   GiantBee_PickNextMove, kind 1 GiantBee_StartHover (gGiantBeeIdleChoosers).
    When the game runs it: when an idle or wait step ends. In: t, the bee. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -952,6 +990,7 @@ void GiantBee_ChooseIdle(Thing *t) {
 
    When the game runs it: through GiantBee_ChooseIdle. In: t, the bee. Out: nothing.
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void GiantBee_PickNextMove(Thing *t) {
@@ -975,6 +1014,7 @@ void GiantBee_PickNextMove(Thing *t) {
 
    When the game runs it: through GiantBee_ChooseIdle. In: t, the bee. Out: nothing.
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void GiantBee_StartHover(Thing *t) {
@@ -985,11 +1025,11 @@ void GiantBee_StartHover(Thing *t) {
     t->tellOthers = 1; /* online: send where it is and what it does */
 }
 
-/* Starts a motion at once (no blend from the last one) when it is not already playing, then moves the animation on
-   one frame.
-
-   When the game runs it: from the bee's steps. In: t, the bee; motion, which one; start, the frame to start on.
-   Out: nothing.
+/* Starts one of the bee's motions (animations) at once, with no blend (no fading from the old motion into the new),
+   when it is not already playing, then moves the animation on one frame.
+   When the game runs it: from the bee's steps. In: t, the bee; motion, which one; start, the animation frame to start
+   on. Out: nothing.
+   Name: worked out from what it does.
 
    How the games differ: File 2 starts it with Enemy_StartMotionLayers, File 1 with Enemy_StartMotion.
 
@@ -1006,11 +1046,12 @@ void GiantBee_PlayMotionNoBlend(Thing *t, s32 motion, f32 start) {
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
 }
 
-/* Turns a walking bee away from trouble. It looks ahead twice its body length (74 units times its size) and turns,
+/* Turns a walking bee away from trouble. It looks ahead twice its body length (74 game units times its size) and turns,
    by at most its turn speed, when that point is below the floor, above the ceiling, or past a wall.
 
    When the game runs it: each frame the bee walks about (GiantBee_WalkAboutStep). In: t, the bee. Out: nothing.
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void GiantBee_SteerOffSurface(Thing *t) {
@@ -1045,8 +1086,8 @@ void GiantBee_SteerOffSurface(Thing *t) {
     to.z = target.z - v->refVec.z * offset;
     /* Pick the point to turn toward: below the floor, aim down; above the ceiling, aim up; a wall ahead, aim
        away from it; a wall on the inner line, aim along its face. A hit counts when it is a surface the bee can
-       hold on to (kind bit 0x100000, and not kind 2). */
-    if (VER(kOneTenth, D_2492C0) + target.y < v->lowerHeight) {
+       hold on to (a surface kind with bit 0x100000, the climbable ones, and not kind 2). */
+    if (VER(kOneTenth, D_2492C0) + target.y < v->lowerHeight) { /* 0.1 under the floor (D_2492C0 is File 2's 0.1) */
         target = *(Vec3 *)t->pos;
         target.y -= reach;
         turn = 1;
@@ -1071,8 +1112,11 @@ void GiantBee_SteerOffSurface(Thing *t) {
     }
 }
 
-/* Remembers the bee's step and motion and starts action 1, step 7 (moving onto another surface); act[3] keeps the
-   step to go back to.
+/* Remembers the step and motion the bee was in and moves it to action 1, step 7 (moving onto another surface); act[3]
+   keeps the step to go back to afterwards.
+   When the game runs it: through start_surface_turn, when the bee meets a corner or another surface. In: t, the bee.
+   Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -1086,7 +1130,11 @@ static inline void save_surface_turn(Thing *t) {
     t->act[1] = 7;
 }
 
-/* As save_surface_turn, starting step 7 at the given piece.
+/* As save_surface_turn, starting step 7 at the given piece (piece: which corner motion it plays; see
+   GiantBee_ChangeSurfaceStep).
+   When the game runs it: from GiantBee_FollowSurfaceEdge and turn_onto_wall, when the bee meets a corner or another
+   surface. In: t, the bee; step, the piece. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -1095,13 +1143,14 @@ static inline void start_surface_turn(Thing *t, s32 step) {
     t->act[2] = step;
 }
 
-/* Keeps a clinging bee on its surface as it walks. It looks 73 units ahead: past the floor or ceiling it turns onto
-   it; at an edge or a corner it follows the surface round (action 1, step 7). With nothing to hold on to, it goes
+/* Keeps a clinging bee on its surface as it walks. It looks 73 game units ahead: past the floor or ceiling it turns
+   onto it; at an edge or a corner it follows the surface round (action 1, step 7). With nothing to hold on to, it goes
    back to where it was last frame, forgets its targets and idles.
 
    When the game runs it: each frame a bee walks about on a wall (action 1, step 1; from the bee's update). In: t,
    the bee. Out: nothing.
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void GiantBee_FollowSurfaceEdge(Thing *t) {
@@ -1191,7 +1240,7 @@ void GiantBee_FollowSurfaceEdge(Thing *t) {
     return;
 
 align:
-    /* The same surface: take its new normal and line the body up with it. */
+    /* The same surface: take its new normal (the direction the surface faces) and line the body up with it. */
     if (side == 1) {
         Vec3_Sub(&v->contact.x, &hit.x, &step.x);
         v->refVec = normal;
@@ -1212,8 +1261,8 @@ align:
     }
     GiantBee_CommitMovement(t);
     /* Turn its heading by the angle between the old and new surfaces. The turn becomes a matrix (a grid of numbers
-       that holds a rotation); matrix[8] is the sine of that angle (kept just under 1 so the arc sine stays sane), and
-       65536 / two pi turns radians into the game's angle units. */
+       that holds a rotation); matrix[8] is the sine of that angle (kept just under 1 so it can be turned back into
+       an angle), and 65536 / two pi turns the angle into the game's units (0x10000 a full turn). */
     Quat_FromDirections(&v->refVec.x, &normal.x, q);
     flQuatCnv(q, matrix);
     if (matrix[8] == 1.0f) {
@@ -1228,11 +1277,13 @@ align:
 
 /* Puts the bee on the wall it touched and starts action 1, step 7 (piece 2 from the floor, else piece 3). It faces
    away from the wall; on a ceiling, when the wall stands square to the ceiling, it faces the wall and then turns half
-   way round. It stands 74 units off the wall and takes the wall's normal (the direction the wall faces) as its own.
+   way round. It stands 74 game units off the wall and takes the wall's normal (the direction the wall faces) as its
+   own.
 
    When the game runs it: from GiantBee_TurnOntoWall. In: t, the bee; hit, where it touched; normal, the wall's
    facing; origin, a zero point. Out: nothing.
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 static inline void turn_onto_wall(Thing *t, Vec3 *hit, Vec3 *normal, Vec3 *origin) {
@@ -1272,11 +1323,11 @@ static inline void turn_onto_wall(Thing *t, Vec3 *hit, Vec3 *normal, Vec3 *origi
     v->refVec = *normal;
 }
 
-/* Looks 73 units ahead along the bee's movement and, when a surface it can hold on to is there, puts it on that
-   wall (turn_onto_wall).
-
-   When the game runs it: each frame a bee walks about on the floor or the ceiling (action 1, step 1; from
-   the bee's update). In: t, the bee. Out: nothing.
+/* Looks 73 game units ahead along the bee's movement and, when a surface it can hold on to is there (a surface kind in
+   the mask 0x20FFFF with bit 0x100000, the climbable ones), puts it on that wall (turn_onto_wall).
+   When the game runs it: each frame a bee walks about on the floor or the ceiling (action 1, step 1; from the bee's
+   update); you see it walk up the wall. In: t, the bee. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -1302,11 +1353,12 @@ void GiantBee_TurnOntoWall(Thing *t) {
 }
 
 /* Looks for the nearest wall around the bee. It tests four lines out from the bee (the offsets in gGiantBeeWallProbes)
-   and keeps the shortest hit on a surface it can hold on to.
-
-   When the game runs it: when a bee appears on a wall (its hidden steps, a script's command). In: t, the bee;
-   normal and point, where to put the wall's facing and the point hit (either may be NULL).
-   Out: the turn from its heading toward that wall, or 0 when there is none.
+   and keeps the shortest hit on a surface it can hold on to; the search starts from 10000 game units, further than any
+   line.
+   When the game runs it: when a bee appears on a wall (its hidden steps, a script's command). In: t, the bee; normal
+   and point, where to put the wall's facing and the point hit (either may be NULL). Out: the turn from its heading
+   toward that wall, or 0 when there is none.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -1354,8 +1406,11 @@ s32 GiantBee_FindWall(Actor *t, f32 *normal, f32 *point) {
     return turn;
 }
 
-/* Builds the bee's turn matrix m (a grid of numbers that holds a rotation): first its heading, then its line-up with
-   the surface it holds on to. q is room for the second matrix.
+/* Builds the bee's turn matrix m (a grid of numbers that holds a rotation): first its heading, then the tilt that lays
+   it flat on the surface it holds on to (its wall or ceiling). q is room for the second matrix.
+   When the game runs it: from GiantBee_MoveByMotion, every frame the bee clings to a wall or ceiling; you see it walk
+   along the wall the right way up for it. Out: m.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -1368,8 +1423,10 @@ static inline void surface_rotation(Thing *t, f32 *m, f32 *q) {
     flmatMul33_2(m, q);
 }
 
-/* Returns v as it is. It does nothing in the game; it is written this way so the compiler adds the bee's height and
-   depth in the original's order (match: the identity wrapper keeps the operand order of those two adds).
+/* Returns v as it is; it does nothing in the game.
+   When the game runs it: from apply_root_motion. Code note: it keeps the original's order of two adds so it rebuilds
+   exactly.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -1377,8 +1434,12 @@ static inline f32 Identity_F32(f32 v) {
     return v;
 }
 
-/* Moves the bee by its animation's own movement (the root motion), turned by m. Unless MOVE_UNSCALED is set for the
-   frame, the move is scaled by the bee's size; then by its move scale.
+/* Moves the bee by its animation's own movement this frame (the root motion), turned by m. Unless the step switched it
+   off for this frame (MOVE_UNSCALED in its move flags), the move is scaled by the bee's size; then by its move scale
+   (moveScale, a speed factor).
+   When the game runs it: from GiantBee_MoveByMotion, every frame; you see its wing beats and steps carry it along. Out:
+   nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -1401,8 +1462,9 @@ static inline void apply_root_motion(Thing *t, f32 *m, f32 *scale) {
 
    When the game runs it: every frame, after its step (from the bee's update). In: t, the bee. Out: nothing.
    Which turn it uses: on the floor its heading; while it lands on or moves onto a wall (action 1, steps 6 and 7) its
-   current matrix; on a wall or ceiling its heading and its surface; in the air its heading alone.
+   turn as it is (its matrix); on a wall or ceiling its heading and its surface; in the air its heading alone.
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void GiantBee_MoveByMotion(Thing *t) {
@@ -1428,10 +1490,10 @@ void GiantBee_MoveByMotion(Thing *t) {
 }
 
 /* Returns the heading from the bee to a point. On the floor it is the plain heading. On a wall or ceiling the point is
-   first turned into the bee's own frame (as if its surface were the floor), so the heading is along the surface.
-
+   first turned as if the bee's surface were the floor, so the heading runs along the surface.
    When the game runs it: when the bee turns toward something. In: t, the bee; target, the point. Out: the heading
    (0x10000 is a full turn). In the air (posture 3) the answer is not set.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -1453,7 +1515,7 @@ s16 GiantBee_GetYawToPoint(Thing *t, f32 *target) {
         r = Geom_HeadingTo(t->pos, target);
         break;
     case 1:
-        /* on a wall: one turn from the wall's facing to the fixed axis b */
+        /* on a wall: one turn, from the wall's facing to straight up (D_006FC290, a fixed direction) */
         Quat_FromDirections(&v->refVec.x, &b.x, q0);
         flQuatCnv(q0, m);
         PointToPoint(&rel.x, target, t->pos);
@@ -1461,7 +1523,7 @@ s16 GiantBee_GetYawToPoint(Thing *t, f32 *target) {
         r = Geom_HeadingTo(&origin.x, &rel.x);
         break;
     case 2:
-        /* on the ceiling: two turns, through axis a, multiplied together */
+        /* on the ceiling: two turns, through a sideways direction (D_006FC280), put together */
         Quat_FromDirections(&a.x, &v->refVec.x, q2);
         Quat_FromDirections(&v->refVec.x, &b.x, q1);
         flQuatMul(q2, q1, q0);

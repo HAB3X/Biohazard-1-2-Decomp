@@ -8,8 +8,11 @@
    unlock with a key, 5 locked, 9 unlock without a key, 0x18 open together, 0x21 to 0x25 pick the lock, 0x27 the door is
    in use. Doors that are walked through without a move use 0x1A and 0x29.
 
-   Each room keeps six words of door flags, one bit per door (ROOM_WORD): word 0 locked; word 3 in use by someone; word
-   1 set by the machine whose player is using the door; words 2 and 5 are not known yet.
+   Each room keeps six lists of door flags, one on/off mark per door (ROOM_WORD; door_flags.c calls them columns):
+   word 0 locked (a key or a lock-pick clears it); word 2 locked from this side (a door of mode 2 the player locks and
+   unlocks by hand, door actions 0x1D and 0x1E; Door_SetLockedTold), and a player's touch then does nothing; word 3 in
+   use by someone; word 1 set by the machine whose player is using the door; word 5 not known yet (a set mark stops
+   a lock-pick from wearing the lock down, and stops the in-use mark for a door opened together).
 
    Games: Both games.
    Versions: Japanese. */
@@ -30,8 +33,9 @@
 #define CALL_ARG(p) VER((p)->callArg, (p)->callArg2)
 #define WALK_ON VER(168.0f, 140.0f)
 
-/* Returns not 0 when a word of door flags has a door's bit set.
-
+/* Answers not 0 when one of the room's door flag lists (w) has door number bit's mark on. Zone_OnDoorTouched and
+   Zone_StepDoor use it for every door flag test.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 static inline s32 has_bit(u16 w, s32 bit) {
@@ -46,21 +50,27 @@ static inline s32 has_bit(u16 w, s32 bit) {
    In: p, the door and who touched it. Out: nothing; the character gets its door action, the place and heading to stand
    at, and "doorPending" to start the move.
 
+   A door's mode says how it is used: 0 an ordinary door, 1 and 3 walked through, 2 a door the player locks and unlocks
+   by hand. Its kind says how its lock works: 2 a key or a lock-pick, 5 opened by two players together, 6 a lock-pick
+   only. The numbers in brackets are door actions (the list at the top of this file).
    A player:
-        nothing happens if the door is already open (or, for a door in mode 2, already shut), or flagged in word 2
-        a kind 5 door (opened together): our own player starts action 0x18, if nobody is using the door
-        a locked door: with a lock-pick in hand (items 0x19E to 0x1A1) start picking (0x21); with the right key,
-        unlock (3); kind 6, each try takes some of the lock's strength, and at 0 it opens (0x25), else the try
-        fails with a sound (0x23); any other kind: unlock without a key when the door asks for none (9), else
-        "locked" (5) with the door's line of text
+        nothing happens if the door is open (gDoorOpen not 0) or locked from this side (word 2); a door of mode 2
+        is ignored only when gDoorOpen is 1, and skips the word 2 test
+        a kind 5 door: our own player starts opening it together (0x18), if nobody is using the door
+        a locked door (word 0) of mode 0, by its kind: kind 2, with a lock-pick in hand (the four lock-pick items,
+        0x19E to 0x1A1) start picking (0x21), with the right key unlock it (3); kind 6, each try takes some of the
+        lock's strength, and at 0 it opens (0x25), else the try fails with a sound (0x23); any other kind: unlock
+        without a key when the door asks for none (9), else "locked" (5) with the door's line of text. A locked door
+        of any other mode gets action 0: nothing happens
         an unlocked door, by its mode: 0 open it (1), or "in use" (0x27) when someone else is at it; 1 and 3 walk
-        through (0x1A, 0x29); 2 shut or open it (0x1D, 0x1E) and note the lock for the other players
+        through (0x1A, 0x29); 2 lock or unlock it (0x1D, 0x1E) and note the lock for the other players
    A partner (NPC): "locked" or "open" only. An enemy: by whether the door is open and locked, with its own places to
    stand for a few enemy types (zombie and others).
 
    How the games differ: File 2 also notes which door part was touched (doorSide) in several places, and has one more
    enemy type in the list.
 
+   Name: worked out from what it does. Row 2 of the zone kinds' table (D_006D6D00) holds it.
    Games: Both games.
    Versions: Japanese. */
 void Zone_OnDoorTouched(DoorPanel *p) {
@@ -374,12 +384,14 @@ void Zone_OnDoorTouched(DoorPanel *p) {
    In: z, the door and who touched it. Out: nothing; the character gets its door action, the place and heading to stand
    at, and "doorPending" to start the move.
    How it differs from Zone_OnDoorTouched: a change to the lock is noted for the door's other side too (in the next
-   room); our own player who opens it has the next room and its door noted for the room change (atDoor 1); a partner who
-   opens it gets the next room and door as well.
+   room); our own player who opens it has the next room and its door noted for the room change (its "at a door" mark,
+   atDoor, set to 1); a partner who opens it gets the next room and door as well. "doorPending" is the character's
+   "start the door move" mark.
 
-   How the games differ: File 2 has no doors of state 2 here, and a door that has been broken down gets an action of its
-   own (0x33).
+   How the games differ: File 2 has no doors of state 2 (the hand-worked lock) here, and a door that has been broken
+   down gets a door action of its own (0x33).
 
+   Name: worked out from what it does. Row 0 of the zone kinds' table (D_006D6D00) holds it.
    Games: Both games.
    Versions: Japanese. */
 void Zone_StepDoor(DoorZone *z) {

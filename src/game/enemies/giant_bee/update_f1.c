@@ -15,13 +15,14 @@
 
    When the game runs it: every frame, for each giant bee in the room. In: t, the bee. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void GiantBee_Update(Thing *t) {
     BeeTail *bee = (BeeTail *)t;
     f32 y;
 
-    /* Start of the frame: where it was, and the settings each step sets again. MOVE 0x10 is not known yet. */
+    /* Start of the frame: where it was, and the settings each step sets again. Move flag 0x10 is not known yet. */
     bee->lowerHeight = t->floorY;
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
     *(BeeRot4 *)t->prevRot = *(BeeRot4 *)t->rot;
@@ -38,7 +39,7 @@ void GiantBee_Update(Thing *t) {
         Enemy_SendChangedMessage(t, 2);
     }
     /* Remember where it holds on; reset its turn; dead bees are skipped by everyone's aim. */
-    t->unkC29 = t->posture;
+    t->unkC29 = t->posture; /* last frame's posture (unkC29) */
     t->postureQuat = *D_006F4C98[0]->src;
     t->quat = t->postureQuat;
     if (t->hp <= 0) {
@@ -56,7 +57,7 @@ void GiantBee_Update(Thing *t) {
     }
     /* Can be hit; run its knockbacks; off the floor it is never put on the floor. */
     Enemy_AddToHittableList(t);
-    Enemy_RunKnockbacks(t, D_006FC1D8, bee->knocks);
+    Enemy_RunKnockbacks(t, D_006FC1D8, bee->knocks); /* D_006FC1D8: its knockback shapes */
     if (t->posture != 0) {
         t->noFloor = 1; /* it is not put on the floor */
     }
@@ -94,13 +95,14 @@ void GiantBee_Update(Thing *t) {
 }
 
 /* Sets up a giant bee when the room places it (action 0). It gets its hit shape, what it collides with, its ceiling
-   height (400 or 600 units in some scenarios, else from the room), its floor and its health. Then it starts:
+   height (400 or 600 game units in some scenarios, else from the room), its floor and its health. Then it starts:
    a bee of kind 1 comes down from above its point (action 1, step 13); a dead one lies on the floor, faded
    (action 4, step 0, piece 5); a hidden one waits in its hidden step (action 5); one on a wall or ceiling clings to
    the nearest wall and idles; one on the floor idles; one in the air wanders (action 1, step 11).
 
    When the game runs it: once, when the bee is placed. In: t, the bee. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void GiantBee_Init(Thing *t) {
@@ -114,6 +116,7 @@ void GiantBee_Init(Thing *t) {
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
     t->visible = 1; /* drawn */
     t->moveScale = 1.0f;
+    /* Its counters not named yet (unkC80, unkCE8, unkCFC, unk551, unkD5A) start at fixed values. */
     t->unkC80 = 0;
     t->motion = -1;
     t->knockDown = 0;
@@ -128,8 +131,8 @@ void GiantBee_Init(Thing *t) {
     t->collMask2 = 0;
     bee->unkCE8 = 0;
     bee->unkCFC = 0;
-    /* The ceiling: 400 in scenario 0 and in scenario 0x29 room 0x46, 600 in scenario 0x29 room 0x3F, else from the
-       room (D_0047092C). */
+    /* The ceiling: 400 in scenario 0 and in scenario 0x29 (Decisions, Decisions) room 0x46, 600 in its room 0x3F, else
+       the room's own ceiling height (D_0047092C). */
     if (gOptionsScenario[0] == 0) {
         bee->upperHeight = 400.0f;
     } else if (gOptionsScenario[0] == 0x29 && gOptionsScenario[1] == 0x46) {
@@ -176,8 +179,8 @@ void GiantBee_Init(Thing *t) {
             t->pos[1] = -4000.0f;
         }
     } else if ((sub = t->unkC2B) != 0) {
-        /* Hidden: its hidden step's motion (D_0023BFA0), not drawn. match: testing (sub = t->unkC2B) != 0, then
-           indexing with (u8)sub, keeps andi 0xFF in the delay slot. */
+        /* Hidden: its hidden step's motion (D_0023BFA0), not drawn. Code note: the test and the lookup are written
+           this way so it rebuilds exactly. */
         GiantBee_PlayMotion(t, D_0023BFA0[(u8)sub], 0.0f);
         t->act[0] = GIANT_BEE_ACT_HIDDEN;
         t->act[1] = t->unkC2B;

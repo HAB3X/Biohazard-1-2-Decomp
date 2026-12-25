@@ -19,11 +19,12 @@
 
 
 
-/* Moves player a into room `row` of the map. With `on` 0 it only tells the other consoles: when a is this console's
-   player and is in a room (its room number is under 0x80), it sends message 4 (8 bytes: "this player is in this room").
-   With `on` set, on the host only (D_00825CF5), it puts a in the room's first empty place in the room table
-   (D_00825410) and takes a out of every other room, closing the gap. Runs when a room message comes from another
-   console (dispatch_received_gameplay_message) and from repeat_room_announcement. File 1's copy is in aq_msg.c.
+/* Moves player a into room row of the map. The third number (on) picks the job. With 0 it only tells the other
+   consoles: when a is this console's player and is in a room (the player's room number, D_00476FB2, is under 128), it
+   sends message 4 (8 bytes: "this player is in this room"). Else, on the host only (D_00825CF5 is 1 there), it puts a
+   in the room's first empty place in the working room table (D_00825410) and takes a out of every other room, closing
+   the gap. Runs when a room message comes from another console (dispatch_received_gameplay_message) and from
+   repeat_room_announcement. File 1's copy is in aq_msg.c.
    Games: File 2 only.
    Versions: Japanese. */
 void func_007D3170(int a, int row, int on) {
@@ -53,7 +54,7 @@ void func_007D3170(int a, int row, int on) {
             }
         } else if (D_00825CF5[0] != 0) {
             /* The host: already listed in that room, nothing to do. */
-            /* match: i is cleared before id and p are set; any other order moves registers */
+            /* Code note: the order of these first settings is the one that rebuilds the original. */
             for (i = 0, id = a, p = D_00825410[row], q = p; i < 4; i++, q++) {
                 if (*q == id) {
                     return;
@@ -86,8 +87,9 @@ void func_007D3170(int a, int row, int on) {
 }
 
 /* Answers the first player listed in the room table (gRoomPlayers) for the room this console's player is in
-   (gOptionsRoom). 0 when the room has none or the player is in no room; player 0 also answers 0.
-   Called when a room's announcement is repeated (repeat_room_announcement).
+   (gOptionsRoom, the room we are in; the table gives each of the 128 rooms its four players). 0 when the room has none
+   or the player is in no room; player 0 also answers 0. Called when a room's announcement is repeated
+   (repeat_room_announcement).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -105,10 +107,12 @@ s32 get_room_first_player(void) {
     return r;
 }
 
-/* Each frame of an online game, on the host while the game runs (gGame 2, gGame byte 0x28 clear): when the room table
-   lists no player for the room this console's player is in, tells the others which room that is (func_007D3170) once
-   every 60 frames (2 seconds). In any other case the count is reset. The online session's frame code (func_00821D60)
-   runs it.
+/* Each frame of an online game: on the host, while gGame's byte 0x28 (a mark not known yet) is clear and the game runs
+   (gGame's first byte is 2), when get_room_first_player answers 0 (no player is listed first in our player's room, or
+   player 0 is), it tells the others which room our player is in (func_007D3170) once every 60 frames (2 seconds, at 30
+   a second; D_0024B528 counts them down). On the host with that mark clear but the game not in state 2, it does nothing
+   and keeps the count. In any other case the count is reset to 0. The online session's frame step (func_00821D60) runs
+   it, after the room list changes are sent.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -132,13 +136,15 @@ void repeat_room_announcement(void) {
     }
 }
 
-/* Answers 1 when a match player slot in use holds the code (the code's low 12 bits not zero, and the slot's code equals
-   their low byte); the results text then reads that slot's values. Else 0.
+/* Answers 1 when one of the four match player places in use (the players of this online match) holds the code; the
+   results text then reads that place's values. Else 0. A code is a 2-byte number in two parts: its top hex digit (0 to
+   15) is a player number, the other three (0 to 4,095) an item number. When the item part is not 0, the place's code
+   must equal its last two hex digits (0 to 255).
 
-   For a code whose low 12 bits are zero it looks for the player in the top 4 bits but answers 0 whether it finds one or
+   For a code whose item part is 0 it looks for the player named by the top digit but answers 0 whether it finds one or
    not (the original code is built this way). Its sibling MatchPlayer_GetNamesByCode answers 1 for the same test, so the
-   original may have wanted 1 here; that is not proven, so it is not marked as a bug.
-   Called when the result lines are written after an online game.
+   original may have wanted 1 here; that is not proven, so it is not marked as a bug. Called when the result lines are
+   written after an online game.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -164,9 +170,10 @@ s32 MatchPlayer_HasCode(u16 code) {
     return 0;
 }
 
-/* Copies the user id (8 bytes) and handle (16 bytes) of the match player slot in use found by code (by player number id
-   when code is 0) into name and second. Answers 1 when it found one, else 0. The online results screen
-   (ResultScreen_RunOnline) uses it to show each player's names.
+/* Copies the user id (8 bytes) and handle (the name the player goes by online, 16 bytes) of the match player place (one
+   of the four players of this online match) in use found by code (by player number id when code is 0) into name and
+   second. Answers 1 when it found one, else 0. The online results screen (ResultScreen_RunOnline) uses it to show each
+   player's names.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -193,8 +200,9 @@ s32 MatchPlayer_GetNamesByCode(s32 id, s32 code, void *name, void *second) {
     return 0;
 }
 
-/* Writes state into every match player slot in use found by code (by player number id when code is 0). The results code
-   (Results_AddToSystemSave) runs it.
+/* Writes state into every match player place in use found by code (by player number id when code is 0). After an online
+   game the results code (Results_AddToSystemSave) stores there whether each player can still be shown
+   (can_show_player).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -222,9 +230,9 @@ void MatchPlayer_SetStateByCode(s32 state, u16 code, s32 id) {
     }
 }
 
-/* Answers the state of the match player slot in use found by code (by player number id when code is 0), or 0 when there
-   is none. The battle result code (BattleResult_RecordF2) asks it.
-   Called when the result of an online game is reported.
+/* Answers the state of the match player place in use found by code (by player number id when code is 0): whether the
+   player can still be shown, as MatchPlayer_SetStateByCode stored it; 0 when there is none. The battle result code
+   (BattleResult_RecordF2) asks it. Called when the result of an online game is reported.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

@@ -35,11 +35,17 @@
 
    When the game runs it: when a scene with speech is set up.
    In: o, the character; room and cut, which scene; kind, which face set. Out: nothing. Only for characters drawn with
-   the detailed model (form 1). Two files are read:
-        the face's own file (named by character number for a player, by model number for anyone else), into the
-        next 0xC00-byte slot, unless this character and kind are loaded already
-        the lip file for this scenario, room, cut and face, into the next of 32 slots; each slot starts where
-        the one before ends
+   the detailed model (form 1). Msg_LoadResources calls it while it loads a talking scene; you then see the mouth
+   move with the words. Two files are read:
+        the face's own file (data\rom\motion\face\hp%02d.mat by character number for a player, hn%02d.mat by model
+        number for anyone else), into the next free 3,072-byte space (0xC00) of the face area, unless this
+        character and kind are loaded already
+        the lip file for this scenario, room, cut and face (r%03d\lip%02d_%02d_%01d.bin in the same folder), into
+        the next of 32 lip places; each place starts where the one before ends
+   The game's data used here: D_0023BF1C counts the face files loaded and D_0070F770 lists them (whose, which
+   kind); D_0023BF18 counts the lip files and D_0070F670 lists them (room, cut, where it lies); D_0070F570 holds the
+   file name being made; D_0070B910, D_0070B930 and D_0070B970 are the three file name patterns above; D_00306604[0]
+   is where the face area starts; D_0070B950 is the warning "FACE MOT NUM OVER".
    Name: worked out from what it does.
 
    Games: Both games.

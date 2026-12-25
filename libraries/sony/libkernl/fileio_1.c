@@ -96,7 +96,8 @@ void _sceFs_Poff_Intr(void *pkt, void *arg);
 
 /* Starts the file library, which lets the game open, read and write files through the second processor. Runs once, the
    first time any file function is used.
-   Out: 0 when ready. -1 when the file service could not be reached. -0x10001 when its first request failed.
+   Out: 0 when ready. -1 when the file service could not be reached. -65,537 (-0x10001) when its first request
+   failed.
    Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */

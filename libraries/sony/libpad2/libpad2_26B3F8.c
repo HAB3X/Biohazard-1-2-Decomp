@@ -13,6 +13,8 @@ extern int scePad2LinkDriver(int port);
    controller; this is how every button press reaches the game.
    In: `port`, the connection; `dst`, where to put the readings. Out: how many bytes were copied, or -1 when no
    controller is answering.
+   Called by read_pad_socket (its call is in the asm).
+   Name: from Sony's library names (Syphon Filter's decomp).
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B3F8.c scePad2Read

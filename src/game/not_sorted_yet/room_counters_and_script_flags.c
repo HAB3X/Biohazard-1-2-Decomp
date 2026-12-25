@@ -31,8 +31,10 @@ extern s32 D_00472D10[];        /* a value per flag */
 
 void initialize_128_room_shared_counter_rows(void);
 
-/* Fills the 24 counters of each of the 128 rooms with the starting value the difficulty's row of D_006E36D0 gives.
-   Script_LoadRoomScript calls it when a scenario's room scripts are set up.
+/* Sets every room's 24 counters (numbers the room scripts count things in, kept for each of 128 rooms) to the starting
+   value for the game's difficulty (the difficulty's row of D_006E36D0). Script_LoadRoomScript calls it when a
+   scenario's room scripts are set up.
+   File 2 does not use it, so its build leaves it out.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -47,9 +49,10 @@ void initialize_128_room_shared_counter_rows(void) {
     }
 }
 
-/* Sets the room script variable that entry i of the script's variable map names (the map's offset is the script
-   header's word at 0x8004) to v. The light puzzles (Job_RunLightPuzzle, Job_RunLightPuzzleB) use it to light and dim
-   the room's lights.
+/* Sets the look (its "style word") of one room model to v. Entry i of the room script's list of models (the list starts
+   where the script's header word at byte 0x8004 points) says which model. The light puzzles (Job_RunLightPuzzle,
+   Job_RunLightPuzzleB) use it to show a room's lamps lit or dark.
+   File 2 does not use it, so its build leaves it out.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -57,9 +60,9 @@ void set_remapped_model_slot_style_word(u8 i, s32 v) {
     D_004709B0[(*(u8 **)(gOptions.script + 0x8004))[i]] = v;
 }
 
-/* Lets room model n follow the room again: it clears the model's bound bit and the place it was bound to, which
-   bind_model_slot_to_pose set. The tasks that move room models call it when they end (ModelSlot_RaiseAlongCurve,
-   ModelSlot_TurnXByCurve and others).
+/* Lets room model n stand on its own again: clears its mark that says it follows a moving pose (one bit per model in
+   D_00472D00) and the pose it followed, both set by bind_model_slot_to_pose. The tasks that move room models call it
+   when they end (ModelSlot_RaiseAlongCurve, ModelSlot_TurnXByCurve and others), so the model stays where it stopped.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */

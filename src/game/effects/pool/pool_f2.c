@@ -41,7 +41,8 @@ typedef struct {
 
 // src: MH1 0x00194DF0
 /* Queues both lists of effects for drawing, once a frame as File 2 draws its picture (Ingame_RenderFrameF2).
-   Name: worked out from what it does.
+   Name: worked out from what it does. The "src: MH1" tag above only records where the same code sits in Monster
+   Hunter's decomp (a two-call function its C was taken from); the name is ours.
    Games: File 2 only.
    Versions: Japanese. */
 void Effect_QueueBothListsF2(void) {
@@ -49,9 +50,10 @@ void Effect_QueueBothListsF2(void) {
     Effect_QueueList1();
 }
 
-/* Queues for drawing each part of effect rw that changed this frame (rw->unkF4), by its distance from the camera, at
-   its place moved by the record the effect follows. Effect_QueueList0F2 calls it for an effect with flags 0x8000 and
-   0x2000.
+/* Queues for drawing each part of effect rw that its part reader placed this frame (the effect keeps a yes/no for
+   each part), by its distance from the camera, at its place plus the place of the thing the effect follows, when it
+   follows one. Effect_QueueList0F2 calls it for an effect with both switches 0x8000 (drawn in the 3D world) and
+   0x2000 (drawn part by part).
    Name: worked out from what it does.
    How the games differ: File 1 does this job in Eff_QueueParts (pool_f1.c).
    Games: File 2 only.
@@ -82,9 +84,10 @@ void Effect_QueueParts(RenderWork *rw) {
     }
 }
 
-/* Queues the visible effects of list 0 for drawing, once a frame, when their owner (if any) is drawn: with flags
-   0x8000 and 0x2000 their parts, with 0x8000 alone the effect itself by its distance from the camera, and without
-   0x8000 as a picture when its place is on screen.
+/* Queues the visible effects of list 0 for drawing, once a frame, when their owner (if any) is drawn. Two switches of
+   the effect decide how: with switch 0x8000 (drawn in the 3D world) and 0x2000 (part by part) on, each of its parts;
+   with 0x8000 alone, the whole effect, by its distance from the camera; without 0x8000, as a flat picture (a 2D
+   image drawn facing the screen), only when its place is on screen.
    Name: worked out from what it does.
    How the games differ: File 1 does this job in Effect_QueueList0.
    Games: File 2 only.
@@ -127,8 +130,10 @@ void Effect_QueueList0F2(void) {
     }
 }
 
-/* Queues the visible effects of list 1 for drawing, once a frame: by depth when flag 0x10000 is set, else by their
-   distance from the camera at their place (moved by their parent's matrix when they have one).
+/* File 2's own copy (File 1's is in pool_reset_free_and_queue.c). Queues the visible effects of list 1 for drawing,
+   once a frame (Effect_QueueBothListsF2): by their depth value (DrawCb_AddByDepth) when the effect's switch 0x10000
+   is on, else by their distance from the camera at their place (turned and moved with the thing they follow, when
+   they follow one).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -137,6 +142,7 @@ void Effect_QueueList1(void) {
     f32 pos[4];
     Mat44 mat;
 
+    /* Start at list 1's first effect (D_24AF94). */
     rw = D_24AF94;
     if (rw != NULL) {
         f32 *mx = &mat.m[3][0];
@@ -171,8 +177,8 @@ void Effect_QueueList1(void) {
     }
 }
 
-/* Moves part e of effect o by s game units along the line from the camera, and keeps that as where the effect is
-   drawn. The delayed-effect updates call it once a frame.
+/* Moves part e of effect o by s game units toward the camera, and keeps that as where the effect is drawn, so it
+   shows in front of what it sits on. The delayed-effect updates call it once a frame.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

@@ -2,6 +2,12 @@
 /* File 2's own copies of the item-use functions: using a weapon or a healing item, the healing itself, whether an item
    can be used, the online item operations, and recording a use in the player's file.
 
+   Words used below: an item's row flags are yes/no marks in its kind's row of facts (gItemInfo): 1 a weapon, 4
+   healing, 8 used in the room (put down or set off there), 0x40 a kind not named yet, 0x40000 used up when empty.
+   Status bits 1 and 2 are two ailments: 1 poison (the antidote and blue herb cure it), 2 bleeding (the hemostat cures
+   it), as the scenario item tables show (api-run/rewrite/reports/item-ids.md). An "operation" is one of the online
+   item messages Item_RunRemoteOperation lists.
+
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -36,10 +42,12 @@ void Log_EventRecordWithValues();
 
 /* File 2's copy of Item_UseOne: uses one of a carried weapon (an item with flag 1 in its row).
 
-   When the game runs it: each time a character uses a weapon.
+   When the game runs it: each time a character fires or swings a weapon; the player sees the count go down.
    In: slot, the item slot; mode, passed on to the cost check (ItemSlot_TakeUseCostF2). Out: 0 nothing happened (the
-   slot is empty or used up: then flag 0x40 goes on); 1 one was used; 2 the last one was used and the item is gone
-   (only items with flag 0x40000 go); 3 the cost check answered 3.
+   slot is empty or used up: then the slot's "found it empty" flag 0x40 goes on, and on other players' characters
+   the game plays a sound in place of the use, player_28_f2.c); 1 one was used; 2 the last one was used and the item
+   is gone (only items whose row has flag 0x40000 go); 3 the weapon ran out and became its empty or broken form (the
+   cost check answered 3).
    The cost check answers 1 when one should come off the count.
    Name: worked out from what it does (the same name as File 1's copy).
 
@@ -82,14 +90,16 @@ s8 Item_UseOne(s32 slot, s32 mode) {
     return res;
 }
 
-/* File 2's copy of Item_UseOnCharacter: uses an item on a character (a herb or medicine heals, an item with flag
-   8 is used in the room).
+/* File 2's copy of Item_UseOnCharacter: uses an item on a character (a herb or medicine heals; an item whose row has
+   flag 8 is put down or set off in the room, func_00586DD0).
 
    What the player sees: the character uses the item, and its count goes down; the last one used is gone.
-   When the game runs it: when a player or partner uses an item on itself or another character.
+   When the game runs it: when a player or partner uses an item on itself or another character (the item screen, the
+   partners' healing code, and another player's update message).
    In: slot, the item slot; o, the character it is used on (it remembers the item's number). Out: 0 nothing happened;
-   1 one was used; 2 the item is gone; 3 the effect answered 3.
-   When anything happened, the player at this machine starts the scenario's event for the item.
+   1 one was used; 2 the item is gone; 3 the effect answered 3 (passed on as it is).
+   When anything happened and the character it was used on is run by this machine, the scenario's event for the item
+   starts.
    Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 2 only.
@@ -146,21 +156,24 @@ s8 Item_UseOnCharacter(s32 slot, DrawObjFull *o) {
 /* File 2's copy of Item_ApplyHealthEffects: heals and cures a player's character with a herb or medicine.
 
    What the player sees: health goes up and ailments go away. When the item was used on someone else, that character
-   reacts (func_0068FCB0 with 2 after a cure of status bit 1, else 3; what it shows is not known yet).
-   When the game runs it: from Item_UseOnCharacter, for items with flag 4.
+   gets a short reaction (the owner-timer task func_0068FCB0 starts, with 2 after a poison cure, else 3; what it shows
+   is not known yet).
+   When the game runs it: from Item_UseOnCharacter, for items whose row has flag 4 (healing).
    In: it, the item slot; o, the character. Out: 1 when anything happened, 0 when not (no character, not a player's
-   character, or one whose status has any of the bits 0x1E0).
+   character, or one with any of four status marks, 0x20, 0x40, 0x80 and 0x100 together 0x1E0: states in which it
+   cannot take items now).
 
-   Pieces: as in File 1's Item_ApplyHealthEffects (item_swap_and_health_effects.c): heal (300 under status bit 8, else
-   the item's amount in D_007183E8; three quarters of that when the rule switch gRuleBits 8 is on), set one of three
-   marks, cure status bit 1 or 2, then Char_Heal for the mix cured and record the use.
+   Pieces: as in File 1's Item_ApplyHealthEffects (item_swap_and_health_effects.c): heal (300 health points under
+   status bit 8, else the item's amount from File 2's healing table D_007183E8; three quarters of that while game rule
+   bit 8, gRuleBits[0] & 8, is on: a harder setting not named yet), set one of three marks, cure poison (status bit 1)
+   or stop bleeding (status bit 2), then Char_Heal for the mix cured and record the use.
 
    Name: worked out from what it does.
    How the games differ: File 2 has no Daylight case, heals players' characters only, can heal less under a rule, and
    shows the reaction.
 
-   Written this way so it rebuilds the original exactly; the game plays the same. match: gRuleBits must be a named
-   symbol (a plain address literal lets the compiler copy the load's lui into the delay slot of the branch before it).
+   Code note: match: (kept this way to rebuild the original exactly) gRuleBits is reached by its name, not a bare
+   address; with a bare address the compiler moves one step of the read to an earlier place than the original has.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -269,8 +282,11 @@ s32 Item_ApplyHealing(ItemSlot *it, DrawObjFull *o) {
 }
 
 /* File 2's copy of ItemSlot_CanUseByTypeFlag: says whether a character can use a carried item now, by the test for the
-   first of these flags its row has: 4 (healing), 1 (weapon), 8 (used in the room: Item_CanUseInRoom), 0x40.
+   first of these flags in its kind's row of facts: 4 (healing), 1 (weapon), 8 (used in the room:
+   Item_CanUseInRoom), 0x40 (a kind not named yet). Every test but flag 8's always says yes.
 
+   When it runs: every frame a computer-run character holds an item ready to use (update_held_item); a "no" stops the
+   use.
    In: slot, the item slot; who, the character. Out: nonzero when it can be used; 0 when not, or when the slot is empty,
    used up or not carried.
    Name: worked out from what it does.
@@ -306,11 +322,13 @@ s32 Item_CanUse(u8 slot, DrawObjFull *who) {
 /* Online: does on this machine an item operation another player's machine reported (File 2's own copy of
    File 1's Item_RunRemoteOperation in inventory.c, with two more operations).
 
+   When it runs: online, when an item message from another player's machine arrives; this machine then shows the same
+   change, for example the time bomb going off.
    In: slot, the item slot; who, the character (0-3 a player, from 4 a computer-run one); op, the operation; pos, the
    place (for operation 3). Out: nothing.
    The operations: 0 use one, 1 use it once (Item_UseOnce), 2 take it out and close the gap, 3 put a placed item down, 4
-   remove a single-use item (RoomItem_RemoveSingleUse), 5 turn it into its next item, 6 TimeBomb_GoOff (not known
-   yet), 7 an item burns out (TimeBomb_End).
+   remove a single-use item (RoomItem_RemoveSingleUse), 5 turn it into its next item, 6 the placed time bomb goes off
+   (TimeBomb_GoOff), 7 a placed item's time ends and it goes (TimeBomb_End).
    Name: worked out from what it does; File 1's copy in inventory.c has the same name.
 
    Games: File 2 only.
@@ -356,10 +374,12 @@ void Item_RunRemoteOperation(s32 slot, u8 who, u8 op, f32 *pos) {
 /* Records an item use in the player's file (File 2's copy of File 1's Item_LogUseEvent).
 
    When the game runs it: after a healing item worked.
-   In: it, the item slot; mode, what happened (Item_ApplyHealing's bits: 1 healed, 2 a mark set, 4 status bit 1 cured,
-   8 status bit 2 cured); p, the character it was used on. Out: nothing.
-   Only the holder's own machine records. Used on someone else: event 0x1F with that character and model. Otherwise
-   event 4 (status bit 2 cured), 3 (status bit 1 cured), 2 (an anti-virus), or 1 (healing).
+   In: it, the item slot; mode, what happened (Item_ApplyHealing's bits: 1 healed, 2 a mark set, 4 poison cured, 8
+   bleeding stopped); p, the character it was used on. Out: nothing.
+   Only the holder's own machine records. Used on someone else: file event 31 (0x1F, "used an item on another
+   character") with one number naming who: the character in the top 4 bits and its person number (npcModel, which of
+   the game's people it is) in the low 12. Otherwise event 4 (bleeding stopped), 3 (poison cured), 2 (an anti-virus
+   taken), or 1 (healed).
    Name: worked out from what it does.
 
    Games: File 2 only.

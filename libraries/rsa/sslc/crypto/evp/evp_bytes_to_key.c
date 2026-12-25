@@ -2,7 +2,15 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > evp_bytes_to_key.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_bytes_to_key.c).
    EVP_BytesToKey: derives a key and IV from a passphrase and salt by repeated digests.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - fingerprint (digest: MD5, SHA-1): a short sum worked out from data; any change to the data changes the sum.
+   - scrambling method (cipher: DES, triple DES, RC2, RC4): a way of scrambling data with a key so only a key holder can
+     read it.
+   - starting value (IV): extra bytes mixed into the first block, so the same message scrambles differently each time.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/evp/evp_key.c */
@@ -70,8 +78,14 @@
 #ifdef NO_DES
 #endif
 
-/* Stretches a password into a key and a starting value for a scrambling method, by fingerprinting it (with an
-   optional salt) `count` times and as many rounds as needed. Out: the key's length, or 0 on failure.
+/* Stretches a password (`data`, `datal` bytes) into a key and a starting value for a scrambling method (`type`). Each
+   round fingerprints the last round's result, the password and, when given, an 8-byte salt (random bytes stored with
+   the scrambled data, so the same password gives different keys), then fingerprints that `count` - 1 more times to
+   make guessing slower. Rounds repeat until the key and starting value are filled. Out: the key's length in bytes;
+   with no password it only gives that length; 0 on failure.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_bytes_to_key.c EVP_BytesToKey

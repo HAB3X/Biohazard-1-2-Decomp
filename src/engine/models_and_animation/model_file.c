@@ -59,9 +59,10 @@ s32 ModelFile_GetPartList(s16 *out, u8 *modelFile, s32 partIdx) {
     return 0;
 }
 
-/* Finds part partIdx of modelFile. Answers its chunk, or NULL when there is none. The count test lets partIdx equal the
-   count, which is harmless: ModelChunk_Get with MODEL_CHUNK_ANY refuses an index that is not below the count, so the
-   answer is still NULL. The same holds for the material and texture lookups below. The model loading code runs it.
+/* Finds part partIdx of modelFile. Answers its chunk, or nothing (NULL, an empty address) when there is none. The count
+   test lets partIdx equal the count, which is harmless: ModelChunk_Get, asked for a chunk of any type
+   (MODEL_CHUNK_ANY), refuses a place that is not below the count, so the answer is still nothing. The same holds for
+   the material and texture lookups below. The model loading code runs it.
    Name: plAMOGetModelHead, from Monster Hunter 1's decomp; Monster Hunter 2's decomp calls it ModelFile_GetPart.
    Games: Both games.
    Versions: Japanese. */
@@ -88,8 +89,8 @@ ModelChunk *ModelFile_GetPart(u8 *modelFile, u32 partIdx) {
     return chunk;
 }
 
-/* Finds material matIdx of modelFile. Answers its chunk, or NULL when there is none (as ModelFile_GetPart). Runs when a
-   material's data is read (plAMOGetMaterialData).
+/* Finds material matIdx of modelFile. Answers its chunk, or nothing (NULL) when there is none (as ModelFile_GetPart).
+   Runs when a material's data is read (plAMOGetMaterialData).
    Name: plAMOGetMaterialHead, from Monster Hunter 1's decomp; Monster Hunter 2's decomp calls it ModelFile_GetMat.
    Games: Both games.
    Versions: Japanese. */
@@ -116,8 +117,8 @@ ModelChunk *ModelFile_GetMat(u8 *modelFile, u32 matIdx) {
     return chunk;
 }
 
-/* Finds texture texIdx of modelFile. Answers its chunk, or NULL when there is none (as ModelFile_GetPart). Runs when a
-   texture's data is read (plAMOGetTextureData).
+/* Finds texture texIdx of modelFile. Answers its chunk, or nothing (NULL) when there is none (as ModelFile_GetPart).
+   Runs when a texture's data is read (plAMOGetTextureData).
    Name: plAMOGetTextureHead, from Monster Hunter 1's decomp; Monster Hunter 2's decomp calls it ModelFile_GetTex.
    Games: Both games.
    Versions: Japanese. */

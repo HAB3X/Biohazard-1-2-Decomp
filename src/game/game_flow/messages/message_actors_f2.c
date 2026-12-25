@@ -32,14 +32,17 @@ typedef struct SetId {
     s32 id; /* 0x00 */
     u8 rest[0x8C - 4];
 } SetId;
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the jump table is found by
-   the addresses the C does not name, so this one is named. */
+/* The message's character sets as numbers (D_0036010C: gMsgWork.sets).
+   Code note: match: the build finds this function's table of case jumps by the data names its code uses, so this
+   one keeps its address name. */
 extern SetId D_0036010C[];
 
 /* Does one command of a message (cutscene) to one of its characters, at the command's time (Msg_RunSetMoves): 0
    places and turns it (angles in degrees, turned into 0x10000 a full turn); 1 sets its animation and size; 2 what it
-   aims at; 3 starts its voice file (VOsssaabb_c.adx) and binds the face motion that goes with it; 4 whether it casts
-   a shadow; 5 and 6 set two more timed values (not known yet). The character is taken over by the scene (action 6).
+   aims at; 3 starts its voice file (VOsssaabb_c.adx; the code reads the scenario number from gOptions.scenario by its
+   File 2 address, 0x3137BA) and ties the matching face animation to it, so its lips move with the words; 4 whether it
+   casts a shadow; 5 and 6 set two more timed values (not known yet). The character is taken over by the scene
+   (action 6). You see and hear the character act out the cutscene.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -149,9 +152,10 @@ extern s32 D_0036190C; /* how many players the message lists */
 DrawObjFull *Players_FindFreeSlot(void);
 void configure_scene_actor(DrawObjFull *actor, MsgSet *set, s8 flag);
 
-/* Gives set i of a message (cutscene) its character chr: takes a free player slot, marks chr as taken and sets the
-   slot up from the set. Msg_ReserveCharacters and ReserveFirstFreeCharacter use it. Part of the
-   Msg_ReserveCharacters draft.
+/* Gives character set i of a message (cutscene) its character chr. A message's characters come in sets: one record
+   per character the cutscene uses (gMsgWork.sets). It takes a free one of the message's 8 character places, marks chr
+   as taken and sets the place up from the set. Msg_ReserveCharacters and ReserveFirstFreeCharacter use it. Part of
+   the Msg_ReserveCharacters draft.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -163,8 +167,8 @@ static void ReserveListedCharacter(CastEntry *e, s32 i, u8 chr) {
     configure_scene_actor((DrawObjFull *)actor, &gMsgWork.sets[i], e->flag ^ 1);
 }
 
-/* Gives set i of a message the first of the game's players' characters that is not taken yet. Returns 1 when one was
-   given, 0 when all are taken. Part of the Msg_ReserveCharacters draft.
+/* Gives character set i of a message the first of the game's players' characters that is not taken yet. Returns 1
+   when one was given, 0 when all are taken. Part of the Msg_ReserveCharacters draft.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -180,13 +184,14 @@ static s32 ReserveFirstFreeCharacter(CastEntry *e, s32 i) {
     return 0;
 }
 
-/* Chooses the characters of a message (cutscene) as it starts (the function at 0x005BF950, still in assembly, calls
-   it in File 1): each set entry of kind 0 gets the character it names; each of kind 3 gets a player's character, the
-   item holder's first when it is free, else the first one nobody has taken. The player sees the right people in the
-   scene.
-   Not finished: a draft that behaves the same but does not rebuild the original (the original writes the
-   free-character search out four times, 308 instructions against this draft's 185), so the game uses the original's
-   code. It also marks a character taken before setting it up in one branch, where the original does it after.
+/* File 2's copy: chooses the characters of a message (cutscene) as it starts (File 2's func_005BF950, not named yet
+   and still in the original machine code, calls it): each set entry of kind 0 (a fixed character) gets the
+   character it names; each of kind 3 (any player) gets a player's character, the item holder's first when it is
+   free, else the first one nobody has taken. The player sees the right people in the scene.
+   Code note: an unfinished draft that does not yet rebuild the original exactly (the original writes the
+   free-character search out four times over), so the game uses the original's code. The draft also differs in one
+   branch: it marks a character taken before setting it up, where the original does it after; the characters chosen
+   are the same.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -269,9 +274,12 @@ void Msg_ReserveCharacters(void) {
 }
 #endif
 
-/* Online only: makes the name "AA_BB" from the bytes at 0x361810 and 0x361811, finds it in the group the byte at
-   0x36180F names, and keeps that entry's D_00755BA0 value in gGame.unk3D[1] (Msg_TestLocalAck reads its lowest bit).
-   Nothing in the C calls it by name.
+/* Online only: picks up which players have answered ("acknowledged") the message now playing. It makes the
+   message's name of two numbers ("AA_BB" from gMsgWork.a and .b), finds that message among the messages of its kind
+   (gMsgWork.kind), and copies its answer marks from File 2's table of answers (D_00755BA0) into our "answered" byte
+   in the game record (gGame.unk3D[1]); Msg_TestLocalAck reads the first mark, our own. The code reads the three
+   gMsgWork values by their File 2 addresses (0x361810, 0x361811, 0x36180F). Only parts of the game still kept as
+   the original machine code call it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

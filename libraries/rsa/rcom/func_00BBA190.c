@@ -1,7 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > func_00BBA190.c */
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
-   OP_encode: encodes in one call with the caller's context or a temporary one: item codes, the run, then the output.
+/* NETHTTP.BIN: part of RSA's library under SSL-C (RSA's secure-connection library). The library reads and writes keys
+   with a tiny script language of its own (OP): a script is a list of numbered steps with stores for numbers, jumps and
+   sums, and a script-runner record holds one run: its list of packed values, its stores and the steps it may use.
+   Packing writes each value as a kind number, its length, then its bytes.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA190.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
@@ -16,8 +18,13 @@ extern void OP_CTX_set_function(void *, OperationCallback);
 
 extern s32 OP_CTX_code(void *, void *), OP_CTX_run(void *, void *), OP_CTX_encode(void *, void *, s32 *, s32);
 
-/* Writes a packed value by running a writing script: sets a runner up, runs the script (which builds the tree from a
-   list of named values), and writes the tree out. Out: 0, or an error.
+/* Writes a packed value (such as a key) in one call by running a writing script. Uses the caller's script-runner record
+   (emptied first), or a 240-byte one of its own; loads the caller's step settings when given, runs the script (which
+   builds the tree of packed values from a list of named values), then writes the tree out as bytes. Its own record is
+   freed at the end. Out: 0 when it worked, else the error number of the step that failed.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by NETHTTP.BIN, the program the online lobby's web browser fetches pages with, for its secure (https)
+   connections.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBA190.c func_00BBA190

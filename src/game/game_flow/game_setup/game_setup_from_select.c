@@ -43,8 +43,11 @@ void draw_choice_cursor();
 void Job_Hook(s32 a, SideJob *j, void (*fn)(SideJob *j));
 void route_six_byte_type_six_two_argument(u8 i, s8 v);
 
-/* Answers room room's entry of the table of the first loaded set whose type is type (gWorldState.type and .area), or
-   0xFFFF when none matches. EnemySet_FindRouteList calls it to find an enemy set's route list.
+/* Finds which route list an enemy set in room room uses. It looks through the groups of enemy sets loaded for the
+   scenario (two in File 1, three in File 2; their kinds are in gWorldState.type) for the first of kind type, and
+   answers that group's number for the room (from the rows of gWorldState.area, starting at row 2 in File 1 and row 1
+   in File 2); 0xFFFF when no group matches. EnemySet_FindRouteList (rooms_route_lists.c) calls it, so the enemies
+   walk the routes their room gives them. The name is a fan's machine-like label.
    Name: worked out from what it does (first given by a fan's label list).
    How the games differ: File 1 looks at two sets from area row 2; File 2 at three from row 1.
    Games: Both games.
@@ -121,7 +124,8 @@ void Prompt_DrawLines(u8 **lines, u16 color, u8 n, s32 x, s32 y) {
 }
 
 /* Starts a yes/no choice for job j with side side picked (0 yes, 1 no): the first 15 frames (half a second at 30 a
-   second) take no answer, and the choice cursor is drawn through the job's hook.
+   second) take no answer. It sets the colour byte (the third character) of both words to 0x37, and asks the job to
+   draw the choice cursor each frame (Job_Hook).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -133,9 +137,10 @@ void Prompt_StartChoice(SideJob *j, s8 side) {
     Job_Hook(0, j, draw_choice_cursor);
 }
 
-/* Each frame of a yes/no choice: after its first 15 frames, left picks yes and right (or run) picks no, with a
-   sound; confirm takes the answer, so the result becomes yes or no (the step numbers the job gives). Answers the
-   result, which stays as it was until then.
+/* Each frame of a yes/no choice: after its first 15 frames, left (menu bit 4, CTRL_MENU_LEFT) picks yes and right
+   (bit 8) or the back button (bit 0x10) picks no, with a sound; the action button (bit 0x20) takes the answer, so the
+   result becomes yes or no (the step numbers the job gives). Answers the result, which stays as it was until then. It
+   marks hook 0 in use (gJobHooks[0] = 1) and keeps the cursor drawn.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -171,8 +176,9 @@ s8 Prompt_StepChoice(SideJob *j, s8 yes, s8 no) {
     return j->result;
 }
 
-/* Sets the released byte of the first enemy set of group group with number sub to v and tells the other players. A
-   room script op calls it to let enemies go.
+/* Lets waiting enemies come in (v 1) or holds them (v 0): finds the first enemy set of group group with number sub,
+   sets its "may start" mark (released, byte 0x2E of the set's record, hence "record2e" in the fan's name) to v and
+   tells the other players. A room script command calls it; you see the zombies of that set start to move.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -189,7 +195,9 @@ void set_first_matching_record2e_and_emit(u8 group, u8 sub, s8 v) {
     }
 }
 
-/* Draws the yes and no words side by side at (392, 408) and (464, 408) on screen, in color.
+/* Draws the yes and no words side by side at (392, 408) and (464, 408) on screen, in color. The item text tasks call
+   it (update_item_text_task, Item_RunTextTask) while a yes/no question about an item is up. The name is a fan's
+   label.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */

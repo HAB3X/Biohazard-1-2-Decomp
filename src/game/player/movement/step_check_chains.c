@@ -56,7 +56,9 @@
 
 /* The control check of step 9 (backing away). For a player, in order: confirm while busy, the condition change (for
    everyone), obstacles, zones and idle, aiming, the quick turn, turning, and letting go of back
-   (Char_CheckBackAwayRelease). Returns 1 once one starts. Name: worked out from what it does.
+   (Char_CheckBackAwayRelease). Returns 1 once one starts.
+   What the player sees: while you back away, a button can turn it into aiming, a quick turn or a turn; letting go of
+   back makes the character turn or stand. Runs once a frame in step 9. Name: worked out from what it does.
 
    How the games differ: File 2's copy is Char_ChooseActionBackingAway_f2 (step_check_chains_f2.c).
 
@@ -91,8 +93,9 @@ s32 Char_ChooseActionBackingAway(DrawObjFull *o) {
 }
 
 /* The control check of steps 0xA and 0xB (turning while backing away): backing away's checks, with letting go of back
-   before the turn, and backing away on (Char_ResumeBackAway) last. Returns 1 once one starts. Name: worked out from
-   what it does.
+   before the turn, and backing away on (Char_ResumeBackAway) last. Returns 1 once one starts.
+   What the player sees: as for backing away; when you let go of the turn button while still holding back, the
+   character backs straight on. Runs once a frame in steps 0xA and 0xB. Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -127,9 +130,11 @@ s32 Char_ChooseActionTurningBackingAway(DrawObjFull *o) {
     return 0;
 }
 
-/* The control check of step 0xC (what the step is is not known yet; it plays motion 0x2004). For a player, in order:
-   confirm while busy, the condition change (for everyone), an empty check, obstacles, zones and idle, letting go of
-   forward or run (Char_CheckStep0CEnd), and turning. Returns 1 once one starts. Name: worked out from what it does.
+/* The control check of step 0xC (what the character does in that step is not known yet; its animation is 0x2004, the
+   one the backing-away step also plays). For a player, in order: confirm while busy, the condition change (for
+   everyone), an empty check, obstacles, zones and idle, letting go of forward or run (Char_CheckStep0CEnd), and
+   turning. Returns 1 once one starts. The player sees the move end or turn by the buttons. Runs once a frame in step
+   0xC. Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -158,8 +163,9 @@ s32 Char_ChooseActionStep0C(DrawObjFull *o) {
     return 0;
 }
 
-/* The control check of steps 0xD and 0xE (step 0xC's turns): step 0xC's checks, then back to step 0xC while forward is
-   held (Char_ResumeStep0C). Returns 1 once one starts. Name: worked out from what it does.
+/* The control check of steps 0xD and 0xE (step 0xC's turns, one each way): step 0xC's checks, then back to step 0xC
+   while forward is held (Char_ResumeStep0C). Returns 1 once one starts. The player sees the turn end or carry on by
+   the buttons. Runs once a frame in steps 0xD and 0xE. Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -193,7 +199,7 @@ s32 Char_ChooseActionSteps0D0E(DrawObjFull *o) {
 
 /* The control check of step 0x19: its only check is an empty one, so it always answers 0. Name: worked out from what
    it does.
-   When it runs: once a frame while a character is in step 0x19 of action 1 (File 1's table D_006DDB30).
+   When it runs: once a frame while a character is in step 0x19 of action 1 (File 1's table of control checks).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -204,10 +210,13 @@ s32 Char_CheckNothingInStep19(DrawObjFull *o) {
     return 0;
 }
 
-/* The control check of step 0x1A (what the step is is not known yet). At sub-step 0x15 the action button is checked
-   first; at sub-steps 0x15, 0x20 and 0x21, pressing confirm (0x20) starts step 0x1B. Returns 1 when something started.
+/* The control check of step 0x1A, the character bent beside an item while the "pick this up?" question is on screen
+   (Char_AlignAndHoldForPickUpConfirm). At piece 0x15 the action button is checked first; at pieces 0x15, 0x20 and
+   0x21, pressing confirm (0x20) starts step 0x1B (File 1: an animation that moves the character sideways). Returns 1
+   when something started. Runs once a frame in step 0x1A.
    Name: worked out from what it does.
-   Code note: case 0x15 runs on into the confirm test, and case 0x21 into default, as in the original.
+   Code note: piece 0x15 goes straight on to the confirm test in the same frame, and piece 0x21 to the "any other"
+   case, as in the original.
 
    Games: Both games.
    Versions: Japanese. */
@@ -228,10 +237,12 @@ s32 Char_CheckStep1AConfirm(DrawObjFull *o) {
     }
 }
 
-/* The control check of step 0x1D (what the step is is not known yet): at sub-step 0x14, pressing confirm (0x20) starts
-   step 0x1E. Returns 1 when it did. Name: worked out from what it does.
+/* The control check of step 0x1D, pushing at a door (Player_DoorPush: walk to the door's spot and play the first two
+   animations of the push): at piece 0x14, pressing confirm (0x20) starts step 0x1E, the push's last animation.
+   Returns 1 when it did. The player sees the character finish the push when confirm is pressed. Name: worked out from
+   what it does.
    When it runs: once a frame while a character is in step 0x1D of action 1 (both games' tables).
-   Code note: the one-case switch gives the original's branch over the return.
+   Code note: a switch with one case, kept because it rebuilds the original exactly.
 
    Games: Both games.
    Versions: Japanese. */
@@ -247,8 +258,9 @@ s32 Char_CheckStep1DConfirm(DrawObjFull *o) {
     return 0;
 }
 
-/* The control check of step 0x39: for a player, runs Char_CheckZonesAndIdle. Returns 1 when that started an action.
-   Name: worked out from what it does.
+/* The control check of step 0x39 (holding the middle animation of a door push, at the door's spot): for a player,
+   runs Char_CheckZonesAndIdle, so a zone or a door can take over. Runs once a frame in that step. Returns 1 when that
+   started an action. Name: worked out from what it does.
 
    How the games differ: File 2's copy is Char_CheckZonesInStep39_f2 (step_check_chains_f2.c).
 
@@ -264,9 +276,10 @@ s32 Char_CheckZonesInStep39(DrawObjFull *o) {
 }
 
 /* Turns the character while it uses an item at a spot: holding right (8) turns it by 0x800 a frame one way, left (4)
-   the other (0x800 is a 32nd of a turn; 0x10000 is a full turn). Once it is within 0x800 of the stick's heading
-   (stickHeading) it snaps to it. Runs each frame of step 0x24 (wait_for_item_action_confirmation) and in
-   Item_UseAtSpotWithServer. Always answers 0. Name: worked out from what it does.
+   the other (0x800 is a 32nd of a turn; 0x10000 is a full turn). Once it is within 0x800 of the direction the stick
+   points (kept in the character as stickHeading) it snaps to it. You see the character turn on the spot. Runs each
+   frame of step 0x24 (wait_for_item_action_confirmation) and in Item_UseAtSpotWithServer. Always answers 0.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */
@@ -283,10 +296,12 @@ s32 turn_actor_yaw_to_stick_heading(DrawObjFull *o) {
     return 0;
 }
 
-/* The control check of step 0x2C (what the step is is not known yet): at sub-step 2 equal to 1, once the animation has
-   covered the move left (moveSum against rootMove) and any direction or button (mask 0xF3F) is held, the step ends:
-   the character goes back to standing (step 0), which runs at once. Motion flag 0x20 is marked as passed. Returns 1
-   when it did. Name: worked out from what it does.
+/* The control check of step 0x2C (walking on through a doorway; no C for the step yet): once its second progress
+   number (act[3]) is 1, the animation has covered the distance left (moveSum against rootMove), and the player holds
+   any direction, run, confirm, an aim button or the use-item button (the buttons of mask 0xF3F), the step ends: the
+   character goes back to standing (step 0), which runs at once. Mark 0x20 of motionPassed (the notes of which marked
+   frames the animation has passed) is set, as if that frame were reached. The player sees the walk broken off as soon
+   as they press something. Returns 1 when it did. Name: worked out from what it does.
 
    How the games differ: File 2's copy is Char_CheckStep2CInterrupt_f2.
 
@@ -310,8 +325,9 @@ s32 Char_CheckStep2CInterrupt(DrawObjFull *o) {
    obstacles, the action button, zones and idle, two empty checks, aiming, the quick turn, an empty check, run, walk,
    back away and turning. Returns 1 once one starts. Name: worked out from what it does.
 
+   What the player sees: as the character comes to a stop, a button starts the next move.
    How the games differ: File 2 uses it for step 0x15 (the quick turn): it checks only once the quick turn's animation
-   (motion 0x200B) has reached frame 6, and it has no two empty checks.
+   (motion 0x200B) has reached frame 6 (moved 6 or more frames into it), and it has no two empty checks.
 
    Games: Both games.
    Versions: Japanese. */
@@ -386,9 +402,10 @@ s32 Char_ChooseActionSteps0F1034(DrawObjFull *o) {
     return 0;
 }
 
-/* The control check of steps 0x3E to 0x40 (what these steps are is not known yet): pressing run (0x10) ends the step
-   (sub-step 2 set to 0xFF) and tells the other players' machines. Returns 1 when it did. Name: worked out from what it
-   does.
+/* The control check of steps 0x3E to 0x40 (0x3E and 0x3F reloading the weapon in hand, 0x40 combining two items):
+   pressing run (0x10) ends the step (its piece is marked 0xFF, finished) and tells the other players' machines. The
+   player sees the character stop reloading or combining. Runs once a frame in those steps. Returns 1 when it did.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -404,6 +421,8 @@ s32 Char_CheckStepEndButton(DrawObjFull *o) {
 /* The control check of steps 0x4B and 0x4C (turning on the spot in set 1). For a player, in order: an empty check,
    obstacles, the action button, zones and idle; an aim button pressed (0x440) starts step 0x59; then run, walk, back
    away, a turn button pressed, and with both turn buttons let go it stands (step 0x4A). Returns 1 once one starts.
+   What the player sees: in water (set 1, as a good guess; see the file top), while you turn on the spot a button
+   starts the next move; letting go of the turn buttons makes the character stand. Runs once a frame in these steps.
    Name: worked out from what it does.
 
    How the games differ: File 2 skips the aim button while status bits 0x28 are set.
@@ -449,7 +468,9 @@ s32 Char_ChooseActionReadyTurningOnSpot(DrawObjFull *o) {
 /* The control check of step 0x4D (walking in set 1). For a player, in order: an empty check, obstacles, the action
    button, zones and idle; an aim button pressed (0x440) starts step 0x59; then run, back away and turning. With
    forward let go, a held turn button turns on the spot while steering with the stick, else it stands (step 0x4A).
-   Returns 1 once one starts. Name: worked out from what it does.
+   Returns 1 once one starts.
+   What the player sees: while you wade forward, a button turns it into a run, a step back, a turn or the aim; letting
+   go of forward makes the character stand. Runs once a frame in step 0x4D. Name: worked out from what it does.
 
    How the games differ: File 2 skips the aim button while status bits 0x28 are set.
 
@@ -492,7 +513,8 @@ s32 Char_ChooseActionReadyWalking(DrawObjFull *o) {
 }
 
 /* The control check of steps 0x4E and 0x4F (turning while walking in set 1): step 0x4D's checks, with letting go of
-   forward before the turn, then walking on (step 0x4D at sub-step 1) while forward is held. Returns 1 once one starts.
+   forward before the turn, then walking on (step 0x4D, past its opening piece) while forward is held. Returns 1 once
+   one starts. The player sees the turn end in a stop or in walking straight on. Runs once a frame in these steps.
    Name: worked out from what it does.
 
    How the games differ: File 2 skips the aim button while status bits 0x28 are set.
@@ -542,6 +564,8 @@ s32 Char_ChooseActionReadyTurningWalking(DrawObjFull *o) {
 /* The control check of step 0x50 (running in set 1). For a player, in order: an empty check, obstacles, the action
    button, zones and idle; an aim button pressed (0x440) starts step 0x59; then back away and turning. With forward let
    go it turns (stick steering) or stands (step 0x4A); with run let go it walks (step 0x4D). Returns 1 once one starts.
+   What the player sees: while you run in water, a button turns it into a step back, a turn or the aim; letting go of
+   run makes the character walk, letting go of forward makes it stop. Runs once a frame in step 0x50.
    Name: worked out from what it does.
 
    How the games differ: File 2 skips the aim button while status bits 0x28 are set.
@@ -588,8 +612,9 @@ s32 Char_ChooseActionReadyRunning(DrawObjFull *o) {
 }
 
 /* The control check of steps 0x51 and 0x52 (turning while running in set 1): step 0x50's checks with the turn after
-   them, then running on (step 0x50 at sub-step 1) while forward is held. Returns 1 once one starts. Name: worked out
-   from what it does.
+   them, then running on (step 0x50, past its opening piece) while forward is held. Returns 1 once one starts. The
+   player sees the turn end in running straight on. Runs once a frame in these steps. Name: worked out from what it
+   does.
 
    How the games differ: File 2 skips the aim button while status bits 0x28 are set.
 
@@ -640,7 +665,9 @@ s32 Char_ChooseActionReadyTurningRunning(DrawObjFull *o) {
 
 /* The control check of step 0x53 (backing away in set 1). For a player: obstacles, zones and idle; an aim button
    pressed (0x440) starts step 0x59; run pressed with back held (the quick turn) starts step 0x5A; then turning; with
-   back let go it stands (step 0x4A). Returns 1 once one starts. Name: worked out from what it does.
+   back let go it stands (step 0x4A). Returns 1 once one starts.
+   What the player sees: while you back away in water, aim, a quick turn or a turn can take over; letting go of back
+   makes the character stand. Runs once a frame in step 0x53. Name: worked out from what it does.
 
    How the games differ: File 2's copy is Char_ChooseActionReadyBackingAway_f2.
 
@@ -676,8 +703,9 @@ s32 Char_ChooseActionReadyBackingAway(DrawObjFull *o) {
 
 /* The control check of steps 0x54 and 0x55 (turning while backing away in set 1). For a player: obstacles, zones and
    idle; an aim button pressed (0x440) starts step 0x59; with back let go it stands (step 0x4A); then turning; with
-   back held it backs away again (step 0x53 at sub-step 1). Returns 1 once one starts. Name: worked out from what it
-   does.
+   back held it backs away again (step 0x53, past its opening piece). Returns 1 once one starts. The player sees the
+   turn end in aiming, standing, another turn or more backing away. Runs once a frame in these steps. Name: worked out
+   from what it does.
 
    How the games differ: File 2's copy is Char_ChooseActionReadyTurnBackAway_f2.
 
@@ -708,9 +736,10 @@ s32 Char_ChooseActionReadyTurnBackAway(DrawObjFull *o) {
     return 0;
 }
 
-/* The control check of step 0x3A (what the step is is not known yet): at sub-step 2 equal to 2 it acts as if confirm
-   were pressed, so a player at an obstacle starts its move at once (Char_CheckObstacle). Returns 1 when that started
-   an action. Name: worked out from what it does.
+/* The control check of step 0x3A (what the character does in that step is not known yet; the step has no C yet): once
+   its second progress number (act[3]) is 2 it acts as if confirm were pressed, so a player at an obstacle starts its
+   move at once (Char_CheckObstacle): the player sees the climb follow without a button press. Returns 1 when that
+   started an action. Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -728,7 +757,8 @@ s32 Char_CheckObstacleInStep3A(DrawObjFull *o) {
    forgotten and who is kept as the one it was with (by network number). Online, a player first sends the refusal to
    who (request kind 2, update kind 8). Name: worked out from what it does.
    When it runs: when a character turns down or drops a request to walk as a pair (Char_HandleJointRequest).
-   Code note: the one-case switch stands for the original's `type == 0` test.
+   Code note: a switch with one case stands for the original's "is it a player" test; kept because it rebuilds the
+   original exactly.
 
    Games: Both games.
    Versions: Japanese. */
@@ -749,8 +779,9 @@ void Char_ClearJointRequest(DrawObjFull *o, DrawObjFull *who) {
 }
 
 /* Touches the zones under the character and takes a zone action if there is one (Char_DoZoneAction), telling the other
-   players' machines (update kind 3). Runs from the lift floor's step (Char_StepLiftZones). Returns 1 when an action
-   started. Name: worked out from what it does.
+   players' machines (update kind 3, "a zone action was taken"). Runs from the lift floor's step (Char_StepLiftZones).
+   The player sees the zone's action happen (a door opens, for example). Returns 1 when an action started. Name: worked
+   out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -763,8 +794,8 @@ s32 Char_TouchZonesAndAct(DrawObjFull *o) {
     return 0;
 }
 
-/* With back held, goes back to backing away (step 9, sub-step 1). Returns 1 when it did. Name: worked out from what it
-   does.
+/* With back held, goes back to backing away (the backing-away step, 9, started past its opening piece so it carries
+   on). You see the character back straight on after a turn. Returns 1 when it did. Name: worked out from what it does.
    When it runs: from the check of the turning and backing-away steps (Char_ChooseActionTurningBackingAway).
 
    Games: Both games.
@@ -777,7 +808,8 @@ s32 Char_ResumeBackAway(DrawObjFull *o) {
     return 0;
 }
 
-/* With forward held, goes back to step 0xC at sub-step 1. Returns 1 when it did. Name: worked out from what it does.
+/* With forward held, goes back to step 0xC, started past its opening piece so it carries on after its turn. Returns 1
+   when it did. Name: worked out from what it does.
    When it runs: from the check of steps 0xD and 0xE (Char_ChooseActionSteps0D0E).
 
    Games: File 1 only.
@@ -799,12 +831,12 @@ s32 Char_ResumeStep0C(DrawObjFull *o) {
      every frame  zones and idle first; turn with the buttons (turn_actor_yaw_to_stick_heading); once the item in hand
                   is the one being used, put it away
      0            ask the server (message 2 about the item)
-     0xA          wait for run (0x10) to be pressed; then send message 1, start a 1200-frame wait (20 seconds) and go
-                  on to 0x14
+     0xA          wait for run (0x10) to be pressed; then send message 1, start a 40-second wait (1200 frames,
+                  counted down once a frame at 30 a second) and go on to 0x14
      0x14         online only: the server's answer to this request. 1 (yes): the item is taken out of the room and step
                   0x25 starts. 2 (no), or no answer within the wait: back to 0xA
-   Name: worked out from what it does.
-   Code note: sub-step 0xA runs on into 0x14.
+   Name: worked out from what it does (first given by a fan's label list).
+   Code note: piece 0xA goes straight on to 0x14 in the same frame.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -815,8 +847,8 @@ s32 wait_for_item_action_confirmation(DrawObjFull *o) {
         return 1;
     }
     turn_actor_yaw_to_stick_heading(o);
-    /* the item in hand is the one being used: put it away (match: the item is copied inside the test; reading the
-       member twice compiles to other bytes) */
+    /* the item in hand is the one being used: put it away (match: kept this way to rebuild the original exactly; the
+       item is copied once inside the test) */
     if ((held = o->handItem) && held == o->useItem) {
         o->itemEvents |= 0x40;
         ItemSlot_PutAway(o->handItem);
@@ -867,8 +899,9 @@ s32 wait_for_item_action_confirmation(DrawObjFull *o) {
 
 /* NOT USED BY FILE 2: its own is in game/player/movement/action_checks_f2.c. */
 /* While the player steers with the stick (status bit 0x2000), a held turn button (right 8, left 4) starts the turn on
-   the spot of step set `dir` at sub-step 1, so the turn carries on. Returns 1 when it did. Name: worked out from what
-   it does.
+   the spot again from the step list `dir` (the ground it is on), past its opening piece, so the turn carries on without
+   a break. You see the character keep turning. Returns 1 when it did. Name: worked out from what it does (first given
+   by a fan's label list).
 
    How the games differ: File 2's copy is in action_checks_f2.c (its bit is 0x800000).
 
@@ -892,9 +925,9 @@ s32 resume_turn_step_from_held_button(DrawObjFull *o, u8 dir) {
     return 0;
 }
 
-/* Ends step 0xC. With forward let go, a character in danger, or on a floor of kind 1, stands (sub-step 1 set to 0xFF);
-   otherwise it starts the stop (step 0x32). With forward held but run let go it also starts step 0x32. Returns 1 when
-   it did. Name: worked out from what it does.
+/* Ends step 0xC. With forward let go, a character in danger, or on a slope (a floor of kind 1), stands (its piece is
+   marked 0xFF, finished); otherwise it starts the stop (step 0x32). With forward held but run let go it also starts
+   step 0x32. The player sees the character stop. Returns 1 when it did. Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

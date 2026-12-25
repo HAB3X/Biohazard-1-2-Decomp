@@ -1,7 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 ONLY | game > effects > effect_spark_start_f1.c */
-/* Effects (File 1): the start of a drifting spark. The file has its own compiler setting because the game's usual
-   one drops the `& 0` the original has.
+/* Effects (File 1): the start of a drifting spark. Code note: the file is built with its own compiler setting (the
+   cc: line above); the game's usual setting would leave out a step the original keeps (a random number masked to 0).
    Games: File 1 only.
    Versions: Japanese. */
 
@@ -40,7 +40,8 @@ typedef struct {
 
 /* Starts a drifting spark: it shows at its start point with two random spins, rises at 5 game units a frame, drifts
    sideways at random (up to 3.5 game units a frame either way) and lives 5 frames (a sixth of a second) before it
-   fades. It is step 0 of the spark effect (jtbl_006D5BE8, Effect_RunSparkStep).
+   fades. It is step 0 of the spark effect's list of steps, which Effect_RunSparkStep runs every frame; sparks are
+   made at a spot on a room item (Eff_SpawnAtItemSlotOffset).
    @bug: the random drift along z is overwritten at once.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -60,6 +61,8 @@ void Effect_InitSpark(SparkFx *p) {
     p->velZ = (f32)(random_number(1) & 0xF) / 10.0f;
     p->velZ = 0.0f;
     p->unkCC = 0.0f;
+    /* The pull: -0.98 game units a frame added to its rising speed each frame (the word D_00239D20), so it slows and
+       falls back. It lives 5 frames, then fades by 0.05 a frame (the word D_00239D24). */
     p->unkD0 = D_00239D20;
     p->unkD4 = 0.0f;
     p->unkC = 5;

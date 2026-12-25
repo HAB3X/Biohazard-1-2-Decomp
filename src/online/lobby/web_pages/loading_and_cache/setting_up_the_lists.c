@@ -12,12 +12,15 @@
 #include "setting_up_the_lists_decls.h"
 
 
-/* BrowserCache_Init: empties the lobby web page viewer's memory of pages when the viewer opens.
+/* BrowserCache_Init: empties the lobby web page viewer's memory of pages when the viewer opens (Browser_Start calls
+   it as the browser starts).
 
    The viewer keeps four lists: pages loaded (3), pictures loaded (32), the history of pages visited (32) and
    requests waiting (20). Each list has a fixed number of blank entries ("nodes"). This wipes them and chains each
    list's entries one to the next, so they can be handed out. Each of the three page entries also gets its own block
-   of memory for a page. Last, it forgets the current page, the base address for links, and any form answers.
+   of memory for a page. It also sets where loaded pictures go (BcImageBuf, the browser's connection memory) and puts
+   the history's "current page" marker on the history list's first entry. Last, it forgets the current page, the base
+   address for links, and any form answers.
    Name: worked out from what it does.
 
    Games: File 1 JP/US + File 2 only.
@@ -25,11 +28,15 @@
 void BrowserCache_Init(void) {
     s32 i;
 
+    /* Four places in memory that keep where each list's entries start (no name of the game's is known for them):
+       D_0023C074 the page entries, D_0023C070 the picture entries, D_0023C06C the history entries, D_0023C068 the
+       request entries. */
     D_0023C074 = (BrowserPageNode *)gBrowserWork->pageNodes;
     D_0023C070 = (BrowserImgNode *)gBrowserWork->imgNodes;
     D_0023C06C = (BrowserNode *)gBrowserWork->histNodes;
     D_0023C068 = (u8 *)gBrowserWork->reqNodes;
     BcImageBuf = gBrowserWork->connBuf;
+    /* Pages: wipe the 3 entries, chain them 1 -> 2 -> 3 and give each its page memory. */
     memset(D_0023C074, 0, sizeof(gBrowserWork->pageNodes));
     *(BrowserPageNode **)gBrowserWork->pageList = D_0023C074;
     for (i = 0; i < 2; i++) {
@@ -38,22 +45,26 @@ void BrowserCache_Init(void) {
     for (i = 0; i < 3; i++) {
         D_0023C074[i].buf = gBrowserWork->pageBuf[i];
     }
+    /* Pictures: wipe the 32 entries and chain them. */
     memset(D_0023C070, 0, sizeof(gBrowserWork->imgNodes));
     *(BrowserImgNode **)gBrowserWork->imgList = D_0023C070;
     for (i = 0; i < 31; i++) {
         D_0023C070[i].node.next = &D_0023C070[i + 1].node;
     }
+    /* History: wipe the 32 entries, start the "current page" marker on the first, and chain them. */
     memset(D_0023C06C, 0, sizeof(gBrowserWork->histNodes));
     *(BrowserNode **)gBrowserWork->histList = D_0023C06C;
     BcRoute_cur = D_0023C06C;
     for (i = 0; i < 31; i++) {
         D_0023C06C[i].next = &D_0023C06C[i + 1];
     }
+    /* Requests: wipe the 20 entries and chain them. */
     memset(gBrowserWork->reqNodes, 0, sizeof(gBrowserWork->reqNodes));
     *(u8 **)gBrowserWork->reqList = (u8 *)gBrowserWork->reqNodes;
     for (i = 0; i < 19; i++) {
         gBrowserWork->reqNodes[i].next = &gBrowserWork->reqNodes[i + 1];
     }
+    /* Forget the current page, the base address for links and the form answers. */
     memset(BcCurrentPage, 0, sizeof(BcCurrentPage));
     Url_ClearBase();
     clear_form_query();

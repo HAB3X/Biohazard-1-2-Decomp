@@ -40,9 +40,11 @@ extern char D_0071A490[]; /* "libhttp c_wait0" */
 extern char D_0071A4A0[]; /* "libhttp c_wait1" */
 
 /* Asks a proxy (a go-between computer some networks require) to open a secure channel to the real server, by sending
-   it a CONNECT request and reading its answer. In: `conn`, the connection. Out: 0 when the proxy said "200" (OK), -1
+   it a CONNECT request and reading its answer. open_connection calls it for an "https" address when the player's
+   network settings name a proxy. In: `conn`, the connection. Out: 0 when the proxy said "200" (OK), -1
    otherwise, with the connection closed.
    @bug: also returns 0 when reading the headers after the status line fails.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int connect_proxy(struct sceHTTPClient *conn) {
@@ -130,6 +132,8 @@ extern char D_0071A478[]; /* "HTTPS" */
 /* Opens the network connection for a web request: finds the server's number from its name, connects to it, and for an
    "https" address sets up the secure layer. The player sees this as the pause before a lobby page starts to load.
    In: `conn`, the connection. Out: 0 when connected, -1 on failure; the connection's error number says why.
+   It runs on its own helper job (open_thread), started by http_open.
+   Name: Sony's, from Monster Hunter's symbol list; open-bn's source calls the same steps http_do_open.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpio.c http_do_open, moved onto the net glue (the game's code)
@@ -191,7 +195,8 @@ int open_connection(struct sceHTTPClient *conn) {
         HTTP_SET_ERROR(conn, SCE_HTTP_ERR_ABORTED);
         return -1;
     }
-    /* Step 4. Make a socket and connect, trying up to five times when the server refuses. */
+    /* Step 4. Make a socket (the network's end of one connection) and connect, trying up to five times when the server
+       refuses. */
     sin.sin_port = sceNetGlueHtons(uri->port);
     for (i = 0; i < 5; i++) {
         s = sceNetGlueSocket(AF_INET, SOCK_STREAM, 0);
@@ -223,8 +228,8 @@ int open_connection(struct sceHTTPClient *conn) {
             }
             return 0;
         }
-        /* Not connected: close the socket and note the network's error. Only "connection refused" is worth another
-           try. */
+        /* Not connected: close the socket and note the network's error. Only "connection refused" (the network's
+           error number 111) is worth another try. */
         conn->sock_state = 5;
         sceNetGlueShutdown(s, 2);
         sceNetGlueThreadTerminate(0);
@@ -254,15 +259,17 @@ out:
     return -1;
 }
 
-/* Opens a web connection with a time limit. The connecting itself runs on a helper job, so this job can give up when
-   the limit passes or the game cancels.
+/* Opens a web connection with a time limit. sceHTTPOpen calls it, or runs it as a job of its own. The connecting
+   itself runs on a helper job, so this job can give up when the limit passes or the game cancels.
    In: `conn`, the connection. Out: 0 when connected, -1 on failure, time-out or cancel.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int http_open(struct sceHTTPClient *conn) {
     struct ThreadParam thread;
     struct SemaParam sema;
-    struct SemaParam *param = &sema; /* match: filled through a pointer, held in a saved register */
+    struct SemaParam *param = &sema; /* match: (for programmers) filled through a pointer, as only that rebuilds the
+                                        game's code */
     int result = -1;
     int alarm;
     void *gp;

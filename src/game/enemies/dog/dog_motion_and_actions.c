@@ -26,9 +26,10 @@ void Dog_StartStepTimers(Thing *t);
 void Dog_ChangeMotion(Thing *t, s32 motion, f32 start);
 
 /* NOT USED BY FILE 2: its own is in game/enemies/dog/dog_change_motion_f2.c. */
-/* Starts one of the dog's animations ("motions"), from the given frame. Most changes cut straight to the new one. It
-   blends over 10 frames while moving (action 1), except from the turn animations 0xE, 0xF and 0x1F, and from 0x1F into
-   0x24 while hurt. An animation that is already playing is not restarted: it moves on a frame.
+/* Starts one of the dog's animations ("motions", known by number), from the given frame. Most changes cut straight to
+   the new one. It blends over 10 frames in two cases: while moving (action 1), unless it comes from the two
+   turn-to-target animations (0xE, 0xF) or the thrown-back one (0x1F); and while hurt, from thrown back (0x1F) into
+   the tumble (0x24). An animation that is already playing is not restarted: it moves on one frame.
    Called whenever a step starts an animation. Frames are animation frames.
    Name: worked out from what it does.
 
@@ -102,13 +103,14 @@ void Dog_StraightenUpperBody(Thing *t) {
 #ifdef VERSION_F2
 /* Turns the dog's neck and head a step toward the angles asked for.
 
-   The angles are kept within about 34 degrees (0x17FF) each way. The current angles move toward them, spread over the
-   frames left in trackTimer. The up-and-down angle is then dropped, so only the sideways turn is used. The neck (bone
-   16) turns by half the angle and the head (bone 17) by all of it, on top of the pose the animation gives them. In: t,
-   the dog; angles, the up-and-down and sideways angles wanted. Out: nothing (angles is changed).
+   The angles are kept within about 34 degrees (0x17FF, 6143 65536ths of a turn) each way. The current angles move
+   toward them, spread over the frames left on its head-turn timer. The up-and-down angle is then dropped, so only the
+   sideways turn is used. The neck (bone 16 of its skeleton) turns by half the angle and the head (bone 17) by all of
+   it, on top of the pose the animation gives them. In: t, the dog; angles, the up-and-down and sideways angles
+   wanted. Out: nothing (angles is changed).
 
-   Written this way so it rebuilds the original exactly; the game plays the same. match: 2 pi as a literal here, not
-   kTwoPi, for the original's float registers.
+   Code note: 2 pi (the number that turns a part of a turn into the angle unit the maths uses) is written out here,
+   not taken from kTwoPi, as the original did, so the rebuilt game matches byte for byte. The game plays the same.
    Runs every frame from Dog_UpdateHeadTrack; you see the dog's head turn. Angles: 0x10000 is a full turn.
    Name: worked out from what it does.
 
@@ -154,7 +156,7 @@ void Dog_StepHeadTrack(Thing *t, s16 *angles) {
 #endif
 
 /* Starts an about-turn toward the target: the turn animation for that side (0xF for a target at a negative angle, else
-   0xE), from frame 12. The angle to turn is kept in turnStep.
+   0xE), from frame 12. It keeps the angle to turn, for the turn step to use.
    Called when the rushing dog finds you behind it; you see it spin round.
    Name: worked out from what it does.
 
@@ -171,9 +173,10 @@ void Dog_StartTurnToTarget(Thing *t) {
     }
 }
 
-/* Starts a turn on the move toward the side the target is on: animation 0xA and a turn of -0x139 a frame (about 1.7
-   degrees) for a target at a negative angle, else animation 9 and +0x139.
-   Called when the rushing dog finds you to its side; you see it turn. 0x139 a frame is about 1.7 degrees.
+/* Starts a turn on the move toward the side the target is on: animation 0xA and a turn of 313 (0x139) 65536ths of a
+   turn the one way for a target at a negative angle, else animation 9 and the same turn the other way. The turn is
+   multiplied by the frame step, so it is about 3.4 degrees a frame at the normal 30 frames a second.
+   Called when the rushing dog finds you to its side; you see it turn.
    Name: worked out from what it does.
 
    How the games differ: File 2's animations are 9 and 8.
@@ -193,7 +196,7 @@ void Dog_StartTurnToTargetSide(Thing *t) {
 
 /* NOT USED BY FILE 2: its own is in game/enemies/dog/dog_update_f2.c. */
 /* Starts the first animation of a dog that has just been set up: a dog that starts down (action 4) lies still (frame
-   102 of animation 0x2B); any other starts the animation in act[3].
+   102 of animation 0x2B, lying); any other starts the animation number its set-up gave it (kept with its step).
    Called once, at set-up.
    Name: worked out from what it does.
 

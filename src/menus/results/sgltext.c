@@ -421,7 +421,11 @@ void draw_animated_cursor(void);
 char *SpecialItem_CopyName(u16 id);
 char *get_results_chapter_line(s32 chapter, s32 line);
 
-/* Loads the screen's six pictures from result.tex.
+/* Gets the results text screen ready: loads its six pictures from result.tex, clears five bytes of the game's shared
+   state (their use is not known yet) and loads the item message files. Runs once, as the screen opens.
+   Steps: the pictures go into the picture store under numbers 0x2600 to 0x2605 (this screen's group). The packed file
+   is read into the options screen's spare memory and unpacked 0x100000 bytes (1 MB) further on; D_0083B010 lists
+   where each of the six pictures starts inside it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -449,7 +453,10 @@ void load_result_texture_six_views(void) {
     }
 }
 
-/* Sets the text screen up: clears its work, loads its pictures and the three message files.
+/* Sets the results text screen up as it opens: clears its working memory (gSglText, the screen's own notes), loads
+   its pictures and three message files (evelist.dat the chapters' event lines, spitem.dat the special items,
+   newfact.dat the notes, each loaded straight after the one before), loads the menu sounds and adds this play to the
+   system save. No call to it by name is found in either program.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -459,6 +466,8 @@ void init_single_text_screen(void) {
     gSglText = gScreenWorkMem[0];
     memset(gSglText, 0, sizeof(SglText));
     load_result_texture_six_views();
+    /* The three files go one after another into the options screen's spare memory (D_003065FC). unk90 holds
+       spitem.dat; nothing in this file reads it. */
     gSglText->text = (void *)D_003065FC[0];
     n = gfx_decode_image_dispatch(D_0083B630, gSglText->text, 1, 0);
     gSglText->unk90 = (u8 *)gSglText->text + n;
@@ -469,14 +478,16 @@ void init_single_text_screen(void) {
     Results_AddToSystemSave(1);
 }
 
-/* Draws the list page: the backdrop and its pictures, the share of the chapter's events found, five lines of the list
-   from the top one shown (with arrows when there are more above or below), and the names of the files picked up.
+/* Draws the list page of File 1's results, every frame it is on screen: the backdrop and its pictures, the share of
+   the chapter's events found, five lines of the list from the top one shown (with arrows when there are more above or
+   below), and the names of the files picked up. Sizes are in dots (screen pixels); text sizes are the width of one
+   letter's square.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void draw_single_item_list_page(void) {
     s32 i;
-    s32 place;           /* in D_0083AEC0 */
+    s32 place;           /* which text place (D_0083AEC0, the page's list of text positions) */
     s32 x;
     s32 y;
     s32 end;
@@ -487,7 +498,8 @@ void draw_single_item_list_page(void) {
     s32 chapter;
 
     /* match: this declaration order. */
-    /* The backdrop, frame and pictures (the chapter's own title picture among them). */
+    /* The backdrop, frame and pictures (the chapter's own title picture among them). The backdrop is drawn once
+       faintly (colour 0x30000060, mostly see-through), then again with colour 0; 0x16 is 22 sprites, 0x2C 44. */
     flSetRenderState(RS_ZWRITE, 0);
     draw_single_sprites(D_0083ABB8, 1, 0x30000060, 0);
     draw_menu_backdrop_and_border();
@@ -501,13 +513,13 @@ void draw_single_item_list_page(void) {
     draw_animated_cursor();
     set_active_font_draw_order(-2);
     set_active_font_packed_rgba(0x80808080);
-    set_font_square_size(0x14);
+    set_font_square_size(0x14);         /* 20-dot letters */
     set_active_font_palette_index(0);
     /* The share found, as a percentage. */
     sprintf(buf, D_0083B760, Score_GetEventsFoundPercent());
     set_active_font_cursor_xy(D_0083AEC0[0].x, D_0083AEC0[0].y);
     draw_text_at_cursor(buf);
-    set_font_square_size(0x12);
+    set_font_square_size(0x12);         /* 18-dot letters for the list */
     i = gSglText->top;
     chapter = gSglText->chapter;
     /* Five lines of the list, from the top one shown. */
@@ -529,7 +541,7 @@ void draw_single_item_list_page(void) {
     if (gSglText->top + 5 < gSglText->nitems) {
         draw_single_sprites(D_0083AEAC, 1, 0xFFFFFFFF, 0);
     }
-    set_font_square_size(0x10);
+    set_font_square_size(0x10);         /* 16-dot letters */
     /* The files picked up. */
     for (factPlace = 6, k = 0; k < gWorldState.fileCount; factPlace++, k++) {
         set_active_font_cursor_xy(D_0083AEC0[factPlace].x, D_0083AEC0[factPlace].y);
@@ -538,12 +550,14 @@ void draw_single_item_list_page(void) {
     flSetRenderState(RS_ZWRITE, 1);
 }
 
-/* Answers line `line` of chapter `chapter`'s list, decoded into the work's line buffer.
+/* Gives line `line` of chapter `chapter`'s event list as readable text. The lines are stored scrambled in evelist.dat
+   (every letter's bits flipped); this flips them back into the screen's one-line store and returns it. Each line takes
+   0x40 bytes (64) and each chapter 0x1000 (64 lines). Both games' list pages call it for each line they show.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 char *get_results_chapter_line(s32 chapter, s32 line) {
-    /* match: the offsets taken first and added to the pointer in turn give the original's registers. */
+    /* Code note: working out both distances first, then adding them one at a time, rebuilds the original. */
     s32 off = line * 0x40;
     s32 base = chapter * 0x1000;
     char *src = (char *)gSglText->text;
@@ -554,6 +568,7 @@ char *get_results_chapter_line(s32 chapter, s32 line) {
     src += off;
     n = strlen(src);
 
+    /* Flip every bit of each letter back, then end the text. */
     for (i = 0; i < n; i++) {
         *dst++ = *src++ ^ 0xFF;
     }
@@ -561,7 +576,8 @@ char *get_results_chapter_line(s32 chapter, s32 line) {
     return gSglText->line;
 }
 
-/* Answers the x that centres n letters (10 dots wide each) on the 640-dot-wide screen.
+/* Gives the left edge (in dots) that centres n letters, 10 dots wide each, on the 640-dot-wide screen; 0x280 is 640.
+   draw_results_note uses it for each line of a note.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -569,7 +585,9 @@ static inline s32 Centred(s32 n) {
     return (0x280 - n * 10) / 2;
 }
 
-/* Draws the note shown, each line centred.
+/* Draws the note now on screen (gSglText->note: one of the notes, newfact.dat's entries, found in this play), each
+   line centred. Runs every frame while the results show the notes found, after the stats and list pages; the player
+   presses a button to go to the next one. Both games' results screens call it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -590,7 +608,7 @@ void draw_results_note(void) {
     set_active_font_packed_rgba(0x80808080);
     set_font_square_size(0x14);
     set_active_font_palette_index(0);
-    y = 0x90;
+    y = 0x90;   /* the first line 144 dots from the top; each next line 0x18 (24) dots lower */
     for (s = get_results_note_text(gSglText->note), n = 0; *s != 0; s++) {
         if (*s == '\n') {
             line[n] = 0;
@@ -605,7 +623,9 @@ void draw_results_note(void) {
     }
 }
 
-/* Answers note k (below NOTES), decoded into the work's buffer.
+/* Gives note k as readable text, or nothing (NULL) when k is not a note number (0 to NOTES - 1: 15 notes in File 1,
+   17 in File 2). Notes are 0x100 bytes (256) each in newfact.dat, stored scrambled; this flips each letter back into
+   the screen's note store. draw_results_note calls it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -625,6 +645,7 @@ char *get_results_note_text(s32 k) {
     dst = gSglText->buf;
     src += off;
     n = strlen(src);
+    /* Flip every bit of each letter back, then end the text. */
     for (i = 0; i < n; i++) {
         *dst++ = *src++ ^ 0xFF;
     }
@@ -632,9 +653,10 @@ char *get_results_note_text(s32 k) {
     return gSglText->buf;
 }
 
-/* Draws n sprites. A sprite of kind 0 shows part of one of the screen's pictures (D_0083A2A0 says which part), tinted
-   color, mirrored when flip is set; any other kind is a plain rectangle of color. opaque picks the other way of
-   blending with what is behind. As GAME.BIN's ScreenSprites_Draw.
+/* Draws n sprites (flat 2D pictures on the screen). A sprite of kind 0 shows part of one of the screen's pictures
+   (the table of picture parts, D_0083A2A0, says which part), tinted color, mirrored when flip is set; any other kind
+   is a plain rectangle of color. opaque picks the other way of blending a picture with what is behind. GAME.BIN (the
+   main game program) has the same code as ScreenSprites_Draw. Every results page calls it, each frame, in both games.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -651,12 +673,12 @@ void draw_single_sprites(SglSprite *s, s32 n, u32 color, s32 opaque) {
         if (s->kind == 0) {
             d = &D_0083A2A0[s->id];
             tex = gSglText->tex[d->tex];
-            qp = &q;   /* match: the local's address is taken here, as the matching code has it; not retried without */
+            qp = &q;   /* Code note: kept as the original has it */
             if (tex != 0) {
+                /* Blending: the usual see-through way, or the other way when opaque is set. */
                 if (opaque == 0) {
                     set_blend_mode(4, 5);
                 } else {
-                    /* A plain rectangle. */
                     set_blend_mode(4, 1);
                 }
                 flSetRenderState(RS_TEX_FILTER, 0x10000);
@@ -682,6 +704,7 @@ void draw_single_sprites(SglSprite *s, s32 n, u32 color, s32 opaque) {
                 Sprite2D_DrawTexRectScreen(qp);
             }
         } else {
+            /* A plain rectangle of colour. */
             set_blend_mode(4, 5);
             b.x0 = s->x;
             b.y0 = s->y;
@@ -693,7 +716,8 @@ void draw_single_sprites(SglSprite *s, s32 n, u32 color, s32 opaque) {
     }
 }
 
-/* Draws n sprites as draw_single_sprites does, all with the one picture part d.
+/* Draws n sprites as draw_single_sprites does, all with the one picture part d. Only draw_animated_cursor uses it,
+   for the moving cursor.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -707,7 +731,7 @@ void draw_single_sprites_one_picture(SglSprite *s, SglPicture *d, s32 n, u32 col
     for (i = 0; i < n; i++, s++) {
         if (s->kind == 0) {
             tex = gSglText->tex[d->tex];
-            qp = &q;   /* match: the local's address is taken here, as the matching code has it; not retried without */
+            qp = &q;   /* Code note: kept as the original has it */
             if (tex != 0) {
                 if (opaque == 0) {
                     set_blend_mode(4, 5);
@@ -748,7 +772,10 @@ void draw_single_sprites_one_picture(SglSprite *s, SglPicture *d, s32 n, u32 col
     }
 }
 
-/* Answers the place of id in gNpcIdRecords, or 999 when it is not there (as GAME.BIN's NpcRecord_FindIndex).
+/* Finds a character's place in the game's list of character records (gNpcIdRecords, which ends with id 999), or
+   gives 999 when id is not in it. Despite its name it looks up a character, not a picture: the stats page of both
+   games' results uses the place to show a character's name instead of the scenario's. GAME.BIN (the main game
+   program) has the same code as NpcRecord_FindIndex.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -766,7 +793,9 @@ u16 find_single_picture_index(u16 id) {
     return r;
 }
 
-/* Draws the moving cursor: the next 32-dot frame of picture 5 each time.
+/* Draws the moving cursor and two more sprites beside it, every frame the stats or list page shows. The cursor is a
+   32-by-32-dot window onto picture 5, tinted 0xFF804000; each call slides the window 1 dot right, wrapping back after
+   32 dots, so the picture scrolls slowly (about one second for the whole loop at 30 frames a second).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

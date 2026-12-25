@@ -16,6 +16,8 @@
    "00042"). In: out, where to write; value, the number; width, how many digits. No end mark is written. Out: always
    0.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
+   mmbbc_encode uses it when the game builds a lobby message (the answer to the lobby server's challenge, and a
+   connection pair message).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x0030AB90
@@ -33,7 +35,8 @@ static int write_col_numeric(char *out, int value, int width) {
 #pragma pop
 
 /* read_col_numeric: reads a number written as digits in text. In: str, the text; n, how many characters to look at.
-   Characters that are not digits are skipped. Out: the number.
+   Characters that are not digits are skipped: only '0' to '9' (letter codes 0x30 to 0x39) count. Out: the number.
+   mmbbc_encode uses it when the game builds a lobby message.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -63,9 +66,9 @@ int n;
    The front part is two numbers of 5 digits each, written as text. Each is a 4-digit number read from the input,
    plus an amount the caller gives (add, the same for both). In: out, where to write (10 characters and an end mark);
    in, the text holding the two 4-digit numbers; add, the amount. Out: 0; -1 when either text is missing. What the
-   two numbers stand for in the lobby's messages is not known yet ("mmbbc" is Capcom's name, not explained).
+   two numbers stand for in the lobby's messages is not known yet ("mmbbc" is Capcom's name, not explained). The game
+   calls it when it answers the lobby server's challenge as it logs in, and when it sends a connection pair message.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-
    Games: Both games.
    Versions: Japanese. */
 int mmbbc_encode(out, in, add)

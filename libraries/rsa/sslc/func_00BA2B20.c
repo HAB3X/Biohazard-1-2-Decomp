@@ -1,7 +1,15 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA2B20.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BIO_free; code derived from SSLeay / OpenSSL.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - data channel (BIO): the library's way of reading and writing: a file, a memory area or a network connection all
+     look the same through it. Channels can be chained, each passing data on to the next.
+   - watcher function (callback): a function handed in by the caller for the library to call at certain steps.
+   - lock: a mark that stops two jobs changing the same record at once.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* PAL BIO_free, adapted from SSLeay 0.9.1b, crypto/bio/bio_lib.c.
@@ -81,8 +89,13 @@ extern void CRYPTO_free_ex_data(STACK *methods, char *object, CRYPTO_EX_DATA *ex
 
 extern char D_0071B3D0[];
 
-/* Lets go of a data channel: counts one user out and, when nobody is left, tells any watcher function, frees its
-   extra data and calls the kind's own "free". Out: 1; 0 for no channel.
+/* Lets go of a data channel: takes one user away (holding the channels' lock) and stops while any is left. Then it
+   tells the watcher function, when there is one; the watcher can stop the freeing, and its answer is given back.
+   Then it frees the channel's extra data and lets the kind's own release step free its parts, then the channel. Out:
+   1; 0 for no channel; the watcher's answer when it stopped the freeing.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA2B20.c func_00BA2B20

@@ -19,9 +19,10 @@
 
 extern char gSymbolStartText[];     /* the text a symbol board copies into the typed kana when conversion starts */
 
-/* Clears the keyboard's conversion state (candIdx to the end of clauseAfter) and its candidate lines, then starts the
-   conversion dictionary (comkan_init). Runs when the keyboard opens and after each chat line is sent; the parameter is
-   not used.
+/* Clears everything the keyboard keeps about a conversion in progress (the candidate chosen, the candidates, the
+   clause and the text before and after it: 0x514 bytes) and the candidate window's lines, then starts the
+   conversion dictionary afresh (comkan_init). The player sees no half-finished conversion. Runs when the keyboard
+   opens (SoftKeyboard_set) and after each chat line is sent (SoftKeyboard_move); the parameter is not used.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -34,7 +35,8 @@ void sk_conv_init(char *unused) {
 /* cmd_henkan: cmd_ stands for Japanese typing command, henkan for kanji conversion.
    Starts converting the typed kana, when the player presses the convert key. On a symbol board it copies the board's
    text into the kana and counts the symbols. Otherwise (and only when something is typed or a conversion runs) it fixes
-   each lone "n" into the kana n, makes the kana full width and asks the engine for the first clause's candidates. Last
+   each lone "n" into the kana n, makes the kana full width and asks the engine (the ASK conversion dictionary,
+   include/ask_engine.h) for the first clause's candidates. Last
    it puts the engine's cursor back on the clause's candidate (kata_kouho_set) and marks the keyboard as converting and
    off the letter grid. handle_convert_key calls it.
    Name: from Monster Hunter 1's symbols.
@@ -78,8 +80,8 @@ void cmd_henkan(void) {
 /* cmd_muhenkan: cmd_ stands for Japanese typing command, muhenkan for no conversion.
    Steps the conversion back to plain hiragana, when the player presses the no-conversion key: when the clause has more
    than one candidate it asks the engine for the clause in hiragana, puts the cursor back, recounts the candidates and
-   loads their first page; else, when the engine's value is 1, it moves on to the next candidate and does the same
-   recount and reload. Does nothing on a symbol board.
+   loads their first page; else, when the clause's candidate value from the engine (candValue) is 1, it moves on to
+   the next candidate and does the same recount and reload. Does nothing on a symbol board.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -142,7 +144,7 @@ void kbd_yn_kigou_kakutei(void) {
    Puts the engine's cursor back on the candidate the clause had. It runs after every change to the clause (conversion
    start, back to hiragana, clause move): it asks the engine for the clause in katakana (apiask_37_FirstHenkanToKata),
    then steps through the candidates until the clause's old text comes up again, the list ends, or it comes round to the
-   start (at most CAND_STEP_LIMIT steps). It overwrites the clause and candValue. Does nothing on a symbol board.
+   start (at most CAND_STEP_LIMIT, 256, steps). It overwrites the clause and candValue. Does nothing on a symbol board.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -181,9 +183,8 @@ void kata_kouho_set(void) {
    (SYMBOLS_NAME_FIRST_INPUT or SYMBOLS_OTHER_INPUT, by the input mode). Otherwise it steps the engine through the
    candidates until the typed text comes up again (counted), the list ends, or the second candidate comes up again (the
    list came round: the count is then 1 and the engine's value 0). It leaves the engine's cursor moved and overwrites
-   candValue (kata_kouho_set and the callers put the cursor back). cmd_henkan, cmd_muhenkan and handle_convert_key ask
-   it.
-   Called when the player converts kana to kanji or moves between clauses.
+   candValue (kata_kouho_set and the callers put the cursor back). It runs when the player converts kana to kanji,
+   goes back to hiragana or moves between clauses (cmd_henkan, cmd_muhenkan, handle_convert_key, the clause moves).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

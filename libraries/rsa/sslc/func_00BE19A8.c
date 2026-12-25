@@ -23,6 +23,8 @@ typedef struct X509_revoked_st {
 } X509_REVOKED;
 
 /* Makes an empty entry for a list of withdrawn certificates. Out: the record, or nothing with an error noted.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by d2i_X509_REVOKED.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE19A8.c func_00BE19A8

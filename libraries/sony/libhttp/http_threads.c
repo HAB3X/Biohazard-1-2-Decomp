@@ -38,6 +38,8 @@ void run_http_send_worker(struct sceHTTPClient *conn);
 /* Receives bytes on a web connection, through the secure layer when the connection has one. In: `conn`; `buf`, `len`,
    where to put them and how many; `once`, set to make a single receive and return whatever came. Out: the bytes
    received; a negative number on failure (the connection's error numbers are then set).
+   The connection's receive helper job (run_http_receive_worker) calls it each time it is woken.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int recv_stream(struct sceHTTPClient *conn, char *buf, int len, int once) {
@@ -54,7 +56,7 @@ int recv_stream(struct sceHTTPClient *conn, char *buf, int len, int once) {
         }
         if (n < 0) {
             if (conn->client_error == 0) {
-                HTTP_SET_ERROR(conn, -1003);
+                HTTP_SET_ERROR(conn, -1003); /* SCE_HTTP_ERR_IO: a send or receive failed */
             }
             conn->socket_error = *__sceNetGlueErrnoLoc();
         }
@@ -76,6 +78,8 @@ int recv_stream(struct sceHTTPClient *conn, char *buf, int len, int once) {
 /* Sends bytes on a web connection, through the secure layer when the connection has one. In: `conn`; `buf`, `len`, the
    bytes; `once`, set to make a single send and return however many went. Out: the bytes sent; 0 or a negative number
    on failure.
+   The connection's send helper job (run_http_send_worker) calls it each time it is woken.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int send_stream(struct sceHTTPClient *conn, const char *buf, int len, int once) {
@@ -91,7 +95,7 @@ int send_stream(struct sceHTTPClient *conn, const char *buf, int len, int once) 
         }
         if (n < 0) {
             if (conn->client_error == 0) {
-                HTTP_SET_ERROR(conn, -1003);
+                HTTP_SET_ERROR(conn, -1003); /* SCE_HTTP_ERR_IO: a send or receive failed */
             }
             conn->socket_error = *__sceNetGlueErrnoLoc();
         }
@@ -107,9 +111,14 @@ int send_stream(struct sceHTTPClient *conn, const char *buf, int len, int once) 
     return len - left;
 }
 
-/* The whole life of a web connection's "receive" helper job. Each time it is woken it receives the data asked for,
-   stores the result, and wakes the asker. Running the receive here lets the asking job give up when a time limit
-   passes. It never returns. In: `conn`, the connection.
+/* The whole life of a web connection's "receive" helper job. sceHTTPLibLaunchThreads starts it when the connection is
+   made, and sceHTTPLibRecv wakes it for each receive. Each time it is woken it receives the data asked for, stores the
+   result, and wakes the asker. Running the receive here lets the asking job give up when a time limit passes. It never
+   returns. In: `conn`, the connection.
+   The marks in the connection's sock_flags, one on-off value (bit) each: 1 make a single receive or send; 2 the
+   helper has finished; 4 the time limit passed; 8 the game broke the transfer off; 0x10 the connection could not be
+   opened; 0x40 the helper could not use the network.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void run_http_receive_worker(struct sceHTTPClient *conn) {
@@ -140,8 +149,11 @@ void run_http_receive_worker(struct sceHTTPClient *conn) {
     }
 }
 
-/* The whole life of a web connection's "send" helper job. Each time it is woken it sends the data asked for, stores
-   the result, and wakes the asker. It never returns. In: `conn`, the connection.
+/* The whole life of a web connection's "send" helper job. sceHTTPLibLaunchThreads starts it when the connection is
+   made, and sceHTTPLibSend wakes it for each send. Each time it is woken it sends the data asked for, stores the
+   result, and wakes the asker. It never returns. In: `conn`, the connection. The sock_flags marks it sets (2 finished,
+   0x40 no network) are listed above run_http_receive_worker.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void run_http_send_worker(struct sceHTTPClient *conn) {
@@ -172,8 +184,11 @@ void run_http_send_worker(struct sceHTTPClient *conn) {
     }
 }
 
-/* Runs when the time limit on a receive passes. Adds the time waited to the connection's timer, marks the receive as
-   timed out (bit 4 of its socket flags), and wakes the asker. Out: 0, so the alarm does not ring again.
+/* Runs when the time limit on a receive passes: sceHTTPLibRecv sets the alarm that calls it. Adds the seconds waited
+   to the connection's timer, marks the receive as timed out (the value 4 in its sock_flags; the marks are listed above
+   run_http_receive_worker), and wakes the asker. Out: 0, so the alarm does not ring again.
+   Name: worked out from what it does (first given by a fan's label list). Sony's own name is likely ralarm_handler, as
+   its send twin is salarm_handler.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int http_receive_timeout_callback(int id, unsigned long long scheduled, unsigned long long actual, struct sceHTTPClient *conn) {
@@ -192,8 +207,10 @@ int http_receive_timeout_callback(int id, unsigned long long scheduled, unsigned
     return 0;
 }
 
-/* Runs when the time limit on a send passes. Adds the time waited to the connection's timer, marks the send as timed
-   out, and wakes the asker. Out: 0, so the alarm does not ring again.
+/* Runs when the time limit on a send passes: sceHTTPLibSend sets the alarm that calls it. Adds the seconds waited to
+   the connection's timer, marks the send as timed out (the value 4 in its sock_flags, the same mark as a receive's),
+   and wakes the asker. Out: 0, so the alarm does not ring again.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int salarm_handler(int id, unsigned long long scheduled, unsigned long long actual, struct sceHTTPClient *conn) {
@@ -212,9 +229,12 @@ int salarm_handler(int id, unsigned long long scheduled, unsigned long long actu
     return 0;
 }
 
-/* Makes a web connection's two helper jobs (one that receives, one that sends) and the four locks they work with. In:
+/* Makes a web connection's two helper jobs (one that receives, one that sends) and the four locks they work with. A
+   lock (semaphore) is a marker a job can wait on until another job signals it. sceHTTPCreate calls it for each new
+   connection, and sceHTTPLibRestartThreads when the jobs' settings change. In:
    `conn`; `size`, the memory for each job; `priority`. Out: 0, or -1 when anything could not be made (what was made is
    removed again).
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPLibLaunchThreads(struct sceHTTPClient *conn, int size, int priority) {
@@ -273,25 +293,26 @@ int sceHTTPLibLaunchThreads(struct sceHTTPClient *conn, int size, int priority) 
 /* A failure removes everything and sets the connection's error. */
 fail:
     sceHTTPLibCleanUpThreads(conn);
-    HTTP_SET_ERROR(conn, -1001);
+    HTTP_SET_ERROR(conn, -1001); /* SCE_HTTP_ERR_THREAD: a job or lock could not be made */
     return -1;
 }
 
-/* Opens a web connection to the server in the connection's address. The lobby's web pages call it before each request.
+/* Opens a web connection to the server in the connection's address. The lobby's web browser calls it before each
+   request, in its "open the connection" state (http_test_04, cp_http.c).
    It either waits until the connection is open, or does the opening on a job of its own and returns at once.
    In: `conn`. Out: 0 when open (or started), -1 on failure.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPOpen(struct sceHTTPClient *conn) {
     struct ThreadParam thread;
-    /* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's
-       exact machine code. holds the -1 the thread ids are compared with and reset to; written as literals, the
-       compiler takes StartThread's result for it after the failure test and keeps one register more */
+    /* The value -1 ("no job"), kept in one place. match: (for programmers) written as a plain -1, the code comes out
+       one register longer. */
     int none;
 
     /* Step 1. Refuse while a request is running. */
     if (conn->request_busy != 0) {
-        HTTP_SET_ERROR(conn, -1013);
+        HTTP_SET_ERROR(conn, -1013); /* SCE_HTTP_ERR_BUSY: a request is already under way */
         return -1;
     }
     /* Step 2 (wait form). Open here and return the result. */
@@ -306,9 +327,8 @@ int sceHTTPOpen(struct sceHTTPClient *conn) {
         xfree(conn->open_stack);
         conn->open_thread = none;
     }
-    /* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's
-       exact machine code. here and below the error is stored without HTTP_SET_ERROR, whose loop note keeps the
-       store out of the following delay slot */
+    /* match: (for programmers) here and below the error is stored directly, not through HTTP_SET_ERROR, as only that
+       rebuilds the game's code. */
     conn->open_stack = xmalloc(conn->open_stack_size);
     if (conn->open_stack == 0) {
         conn->client_error = -1002; /* SCE_HTTP_ERR_NOMEM: out of memory */

@@ -12,10 +12,12 @@ extern void func_001AD7F0__as_bzero(char *, int);
 extern char *strchr(const char *, int);
 extern char D_005FE168[];
 
-/* Copies a name for the network settings screens. A name that starts with a set 7-letter prefix and has five dots in
-   it is cut down to the part between its second and third dots; any other name is copied whole.
+/* Copies a login name for the network settings screens, which show it (Yn_UseridFontSub, yn_dialog_font_setting). A
+   name that starts with "aolnet/" (7 letters, the text at D_005FE168) and has five dots in it is cut down to the part
+   between its second and third dots; any other name is copied whole.
    In: `src`, the name; `dst`, `size`, where to put it and how much room there is. Out: 0, or -101 when either is
    missing.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libkernel/sceNetcnfifConvAuthname.c sceNetcnfifConvAuthname

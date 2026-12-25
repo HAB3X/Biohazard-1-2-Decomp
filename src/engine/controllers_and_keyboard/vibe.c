@@ -60,8 +60,9 @@ void refresh_vibration_connection(s32 port) {
     v->enabled = 1;
 }
 
-/* Sends the two motor settings to the controller, when it is connected and has motors: motor[0] the small motor (bit 0:
-   on or off), motor[1] the large motor's strength (0 to 255).
+/* Sends the two motor settings to the controller, when it is connected and has motors: motor[0] the small motor (its
+   first on-off digit: 1 on, 0 off), motor[1] the large motor's strength (0 to 255). Runs when each step of a shaking
+   pattern starts (advance_vibration_pattern) and when a pattern stops (stop_vibration_pattern).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -132,6 +133,7 @@ void run_vibration_task(Task *t) {
     switch (t->step) {
     case 0:
         clear_vibration_state();
+        /* Two words of the vibration code that no C code reads (use not known yet); cleared once here. */
         D_0023BB5C = 0;
         D_0023BB58 = 0;
         t->step++;

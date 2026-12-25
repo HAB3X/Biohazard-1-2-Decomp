@@ -13,8 +13,9 @@ extern unsigned int _kTLBRefillHandler[2];
 
 extern int func_0011D040;
 
-/* Sets the routine that runs when the program touches an address the memory map does not cover. In: `arg0`, the
-   routine. Out: `arg0`.
+/* Sets the routine that runs when the program touches an address the memory map (the processor's table of which
+   addresses lead to real memory) does not cover. In: `arg0`, the routine. Out: `arg0`. No code in either game calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_1158F8.c SetTLBHandler

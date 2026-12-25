@@ -31,6 +31,8 @@
 /* NOT USED BY FILE 2: its own is in game/player/motion_events/motion_set2_events_f2.c. */
 /* File 1's motion events of motion set 2: footsteps, sounds, attack events and effects of the layer-1 animations, then
    of the layer-0 animations. File 2 builds its own copy (motion_set2_events_f2.c) and skips this one.
+   What the animations show, judged by their events (the game's data has no names for them): 0x65 to 0x68 are walking
+   and running (footsteps with a puff effect at the foot), 0x12D a blow (two attack events), the rest short steps.
    When the game runs it: once a frame for a character on motion set 2 (MotionEvents_Dispatch, motion_events.c).
    In: the character; speed, animation frames this frame. Out: nothing.
    Name: worked out from what it does.

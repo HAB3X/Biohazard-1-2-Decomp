@@ -1,7 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BB46C8.c */
-/* netdnas: sets a digest context's method, resizing and clearing its state.
-   The words these comments use are explained in libraries/README.md.
+/* netdnas: gives a fingerprint working record a new method. The words these comments use are explained in
+   libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -68,10 +68,14 @@
 
 #include "http/hmac_state.h"
 
-/* likely: EVP_MD_CTX_set_digest (high; same instructions as nethttp's EVP_MD_CTX_set_digest; name held: already a
-   symbol of the game) */
-/* Gives a fingerprint working record its method: wipes the old state, takes memory of the size the new method needs,
-   and starts it. Out: 1, or 0 on failure.
+/* Gives a fingerprint working record a new method. When the record had a method, its working memory is cleared to
+   zeros, and freed when the new method needs a different size. When the record then has no memory, it gets memory of
+   the new method's size. Last, the working memory is cleared to zeros again. It does not start the sum: func_006E2330
+   does that. Out: 1, or 0 when memory runs out. Probably SSL-C's EVP_MD_CTX_set_digest (SSL-C is RSA's
+   secure-connection library): its instructions are the same as the routine of that name in NETHTTP.BIN, the game's
+   secure web program. It keeps its address name because the game's symbol list already gives that name to the
+   NETHTTP.BIN copy.
+   Runs during the DNAS check (Sony's online disc check, run before the game goes online).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB46C8.c func_00BB46C8

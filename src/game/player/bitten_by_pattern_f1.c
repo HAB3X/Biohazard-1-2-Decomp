@@ -18,8 +18,8 @@
    again, each time with one of two animations as gBitePattern says, until it is let go. The enemy is moved along
    with the character's animation.
    Runs every frame while the character is in action 5, step 16 (entry 16 of File 1's paired-motion table
-   D_006DD850); you see the enemy biting it. Which enemy starts this step is not shown here. In: o, the character.
-   Out: nothing.
+   D_006DD850, the table File 1 runs for a character held by an enemy); you see the enemy biting it. It starts when
+   an enemy grabs with grab kind 20; which enemy that is, is not traced yet. In: o, the character. Out: nothing.
    Name: worked out from what it does.
 
    Pieces (act[2]; act[3] is 1 when caught from behind):
@@ -80,8 +80,9 @@ void Char_BittenByPattern(DrawObjFull *o) {
         Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
     }
     switch (o->act[2]) {
-    /* Piece 0: pair with the enemy, note which side it came from, face it, and give it one second (timer0: 60
-       frames at 30 a second) to be ready. */
+    /* Piece 0: pair with the enemy, note which side it came from, face it, and give it one second (timer0: 30
+       frames at 30 a second, 60 at the 60-a-second rate) to be ready. The holder is kept in unkB24; unkB9D[2] is a
+       byte of the grab's own (not named yet) that starts at 0. */
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0xB0; /* what others see it doing: 0xB0, "held by an enemy" */
@@ -166,9 +167,9 @@ void Char_BittenByPattern(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     /* Piece 4: the first bite's hit. Piece 6: when a bite animation ends, the next bite (piece 5) and its hit. Under
-       2 health points, or GRAB_KILL (99) from the enemy: let go (piece 10). In sessions of sub-mode 1 or 2
-       (gOptions.unk3B) that change is sent to the other machines at once, a computer character's with status bit
-       0x10000000 set while it is sent (what that bit is for is not known yet). */
+       2 health points, or GRAB_KILL (99) from the enemy: let go (piece 10). While a game runs (gOptions.unk3B is 1
+       or 2) that change is sent to the other machines at once, a computer character's with status bit 0x10000000
+       set while it is sent (what that bit is for is not known yet). */
     case 4:
         o->act[2] = 6;
         Char_TakeHitByKind(o, o->act[3] ? (u8)0x26 : (u8)0x24);

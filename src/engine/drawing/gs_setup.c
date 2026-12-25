@@ -32,17 +32,18 @@ s32 sceDmaSync(DmaChan *chan, s32 mode, s32 timeout);
 #define GS_SET_DISPLAY(dx, dy, magh, dw, dh) \
     ((u64)(dx) | ((u64)(dy) << 12) | ((u64)(magh) << 23) | ((u64)(dw) << 32) | ((u64)(dh) << 44))
 
-/* Sets the TV picture up: resets the GS (the PS2's drawing chip) for a TV mode (NTSC, PAL, or PAL at NTSC's height), a
-   frame mode (whole frames or interlaced fields: every other line each time) and pixel depths in bytes (fbDepth for the
-   two frame buffers, zDepth for the Z buffer, which keeps how far away each pixel is); takes GS memory for the buffers,
-   builds the two draw environments (the GS settings for drawing into each buffer) and the packet that clears the
-   screen, and sets the VBlank callback (run each time the TV starts a new picture). narrow 1: 512 pixels wide instead
-   of 640. Start-up runs it once (sys.c: 4-byte pixels, NTSC, 512 wide). Name: from Monster Hunter 2's decomp.
+/* Gs_SetupDisplay: Gs_ stands for graphics chip.
+   Sets the TV picture up. It resets the graphics chip (the GS, the PS2's drawing chip) for a TV mode (NTSC, PAL, or PAL
+   at NTSC's height) and a frame mode (whole frames, or interlaced fields: every other line each time). fbDepth and
+   zDepth are how many bytes each screen dot takes in the two frame buffers (the two pictures the game draws into in
+   turn) and in the depth buffer (which keeps how far away each dot is). It takes the chip's memory for the buffers and
+   builds the two draw settings blocks (the chip's settings for drawing into each buffer) and the block of commands (a
+   packet) that clears the screen. Last it sets the task the console runs each time the TV starts a new picture (60
+   times a second: flPS2VSyncCallback). narrow 1: 512 dots wide instead of 640. Start-up runs it once (sys.c: 4-byte
+   dots, NTSC, 512 wide). Name: from Monster Hunter 2's decomp.
 
-   match: built at level 4. The clear packet's stores follow the game's order: the store order decides where the
-   compiler schedules the two stores of 71 (GS_REG_TEST_1, also the VBlank callback's argument) and the two stores of 1.
-   flPs2State's fields must be struct members (they are reloaded after the stores through the environment pointer), and
-   `case TV_MODE_NTSC: default:` keeps the default body from reusing the compare constants.
+   match: built at the compiler's level 4. The clear packet's settings are written in the game's order, which the
+   compiler follows, so the code builds the same bytes.
 
    Games: Both games.
    Versions: Japanese. */
@@ -62,7 +63,9 @@ void Gs_SetupDisplay(s32 fbDepth, s32 zDepth, s32 frameMode, s32 tvMode, s32 nar
     flPs2State.zDepth = zDepth;
     flPs2State.dispAdjX = 0;
     flPs2State.dispAdjY = 0;
-    /* Width: 640 pixels (each stretched 3 times), or 512 (4 times). */
+    /* Width: 640 dots, or 512. The TV line is 2560 of the chip's display steps wide, and magH is the stretch less one
+       (the chip's way of storing it): 3 stretches each of 640 dots 4 times (640 x 4 = 2560), 4 stretches each of 512
+       dots 5 times (512 x 5 = 2560). */
     if (narrow != 1) {
         flPs2State.magH = 3;
         frameWidth = 640;
@@ -219,6 +222,11 @@ void Gs_SetupDisplay(s32 fbDepth, s32 zDepth, s32 frameMode, s32 tvMode, s32 nar
     secondEnv = gDrawEnv[1];
     flPS2DmaAddEndTag((u128 *)firstEnv, 9, 0, 0);
     flPS2DmaAddEndTag((u128 *)secondEnv, 9, 0, 0);
+    /* Each block: the copier's "end" heading (9 units), then the chip's own heading (0x1000000000008008: eight settings
+       follow, as address and data, and this is the last). The settings, two per context (the chip's two sets of drawing
+       settings): FRAME where to draw (the buffer's place, its width in 64-dot steps, its dot format), ZBUF the depth
+       buffer, XYOFFSET where the screen sits in the chip's drawing space (in 16ths of a dot), DTHE dithering on for
+       2-byte dots, COLCLAMP keep colours to 0 to 255. */
     gDrawEnv[0][2] = 0x1000000000008008;
     gDrawEnv[0][3] = GIF_REG_AD;
     secondEnv[2] = 0x1000000000008008;
@@ -259,7 +267,11 @@ void Gs_SetupDisplay(s32 fbDepth, s32 zDepth, s32 frameMode, s32 tvMode, s32 nar
     secondEnv[18] = 1;
     firstEnv[19] = GS_REG_COLCLAMP;
     secondEnv[19] = GS_REG_COLCLAMP;
-    /* The packet that starts each frame's drawing and clears the screen. */
+    /* The packet that starts each frame's drawing and clears the screen: the data gate's FLUSHA (wait for the chip) and
+       DIRECT (pass 19 units on), the chip's heading (0x1000000000008012: 18 settings follow, as address and data), then
+       the settings. TEST 0x30003: every dot passes the alpha and depth tests, so the clear covers all. PRIM a sprite
+       (one rectangle), RGBAQ its colour, two XYZ2 its corners; DIMX 0x6071243571603524 the 4 by 4 dither pattern (small
+       steps added to colours to hide banding); PRMODECONT 1, SCISSOR, ZBUF, FBA and PABE as the clear needs them. */
     flPS2DmaAddEndTag((u128 *)&flPs2DrawStart, 19, 1, 0);
     flPs2DrawStart.fba.data = 0;
     flPs2DrawStart.vifFlush = VIF_FLUSHA;
@@ -301,16 +313,20 @@ void Gs_SetupDisplay(s32 fbDepth, s32 zDepth, s32 frameMode, s32 tvMode, s32 nar
     flPs2DrawStart.fba1.data = 0;
     flPs2DrawStart.fba2.data = 0;
     flPs2DrawStart.pabe.data = 0;
-    /* Then run flPS2VSyncCallback at each VBlank. */
+    /* Then run flPS2VSyncCallback at each VBlank (each time the TV starts a new picture, 60 a second); 71 is handed to
+       it, unused. */
     sceGsSyncVCallback(flPS2VSyncCallback, 71);
 }
 
 #pragma optimization_level reset
 
-/* Gs_ShowFrame: Gs_ stands for graphics chip.
-   Shows frame buffer buf (0 or 1) on the TV: sends its draw environment (with the field's half-line offset when the
-   picture is interlaced) and waits for the copy, then sets the display registers (PMODE, SMODE2, DISPFB, DISPLAY) for
-   it. boot is 0 from the VBlank handler (so iFlushCache, the interrupt-safe call), 1 at start-up. Runs once a frame.
+/* Gs_ShowFrame: Gs_ stands for graphics chip. Shows frame buffer buf (0 or 1: one of the two pictures the game draws
+   into in turn) on the TV: sends its draw settings block (with the field's half-line offset when the picture is
+   interlaced) and waits for the copy, then sets the chip's display settings for it (Sony's names: PMODE which read
+   circuits show and how they mix, SMODE2 whole frames or fields, DISPFB which buffer to read, DISPLAY where and how big
+   on the TV). The chip has two read circuits that each read a buffer onto the TV. boot is 0 when the TV's new-picture
+   task calls it (so iFlushCache, the form of the call that task may use), 1 at start-up. Runs once a frame, when the
+   finished frame is swapped in.
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese. */
@@ -342,8 +358,9 @@ void Gs_ShowFrame(s32 buf, s32 boot) {
     }
     displayX = flPs2State.dispX + flPs2State.dispAdjX * flPs2State.magH;
     displayY = flPs2State.dispY + flPs2State.dispAdjY;
-    /* The display: fields use the second read circuit only; whole frames use both, one a line lower, unless only one is
-       set (oneCircuit). */
+    /* The display: fields use the second read circuit only (PMODE 0x66: circuit 2 on); whole frames use both, one a
+       line lower and mixed about half and half (PMODE 0x7F27: both on, mixed at 0x7F of 255), which softens flicker,
+       unless only one is set (oneCircuit). The TV line is 2560 display steps wide (0x9FF is 2559). */
     if (flPs2State.frameMode == FRAME_MODE_FIELD) {
         HW_WR64(GS_SMODE2, 3);
         HW_WR64(GS_PMODE, 0x66);

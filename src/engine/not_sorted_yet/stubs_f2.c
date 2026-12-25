@@ -24,7 +24,8 @@ void set_frame_wait(s32 x) {
     D_00281E08[0] = x;
 }
 
-/* Stores a value in a graphics state word.
+/* Sets gClays, the address of the table of model parts ready to draw (a "clay" is Capcom's word for a model part made
+   ready for the graphics chip; mesh_packets.c keeps up to 640 of them).
    Runs when the game's memory is set up and when a new game starts.
    Games: File 2 only.
    Versions: Japanese. */
@@ -83,7 +84,9 @@ void func_001AC0E0(void) {
 void func_001AC0F0(void) {
 }
 
-/* Sends the queued sound commands to the driver (calls SdrSendReq).
+/* Sends the queued sound commands to the sound driver (the program on the sound chip's own processor that plays the
+   sounds; it only calls SdrSendReq). Runs at each picture swap (flmwFlip) and from the sound code's v-blank job
+   (service_adx_vblank, once every TV picture).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -91,14 +94,15 @@ s32 Sound_SendRequests(s32 arg0) {
     return SdrSendReq(arg0);
 }
 
-/* Calls SoundBank_ServiceQueueF2 and returns its result.
+/* Runs one step of the sound bank load queue (SoundBank_ServiceQueueF2: it loads the next sound bank waiting to be
+   loaded) and returns its result. Runs once a frame, after the frame's work (service_after_frame).
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_001AC9C0(void) {
     return SoundBank_ServiceQueueF2();
 }
 
-/* Clears byte 0xD of the options.
+/* Clears the option byte gOptions.unkD (13 bytes in; what the setting is is not known yet).
    Runs when the hard disk install screen opens or closes (HddInstall_RunScreen).
    Games: File 2 only.
    Versions: Japanese. */
@@ -113,7 +117,8 @@ void func_001AEDF0(void) {
 void func_001AF180(void) {
 }
 
-/* Returns byte 0xB of the options.
+/* Returns the option byte gOptions.unkB (11 bytes in). The total score multiplies in an extra factor (D_002492C0) when
+   it is not 0; what the setting is is not known yet.
    Called when the score is added up at the end of a game (Score_CalcTotalF2).
    Games: File 2 only.
    Versions: Japanese. */
@@ -157,7 +162,11 @@ s32 func_001B3820(void) {
 void func_001B7A80(void) {
 }
 
-/* Calls File 2's stop_stream_channel with the same arguments.
+/* Starts music or speech: passes its three values (n, the stream; fid, the file in the archive; ptid, the archive
+   part) to f2_func_001AD420, File 2's start_ADXT_archive_member, which starts stream n playing that file. (File 1's
+   name at that place is stop_stream_channel; in File 2 the function there starts a stream: own2_f2.c and own3_f2.c
+   use it to play streams.) The music code (request_stream_or_prior_transition in options.c) calls it under the name
+   start_ADXT_archive_member.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_001B98E0(s32 arg0, s32 arg1, s32 arg2) {
@@ -171,7 +180,7 @@ s32 func_001B98E0(s32 arg0, s32 arg1, s32 arg2) {
 void func_001BA950(void) {
 }
 
-/* Returns a boot state byte.
+/* Returns the byte D_00307FD0, which the start-up code keeps (which of its states it holds is not known yet).
    Nothing in the C or the asm calls it by name.
    Games: File 2 only.
    Versions: Japanese. */
@@ -179,7 +188,8 @@ u8 func_001BBD90(void) {
     return D_00307FD0[0];
 }
 
-/* Calls reset_data_check_state.
+/* Gets ready to check the update patch again (it only calls reset_data_check_state). Runs during start-up
+   (Boot_SequenceStep).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -187,7 +197,7 @@ void DataCheck_Reset(void) {
     reset_data_check_state();
 }
 
-/* Runs one step of the boot sequence.
+/* Runs one step of the start-up sequence (it only calls Boot_SequenceStep). No code we have calls it by name yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -439,22 +449,21 @@ s32 func_001C50A0(void *w) {
     return 0;
 }
 
-/* Empty function.
-   An entry of a table of functions (_jump_tbl).
+/* Empty function: the step of state 7 in the online session's table of state steps (_jump_tbl, which mcsls_move
+   runs each frame). In state 7 nothing happens.
    Games: File 2 only.
    Versions: Japanese. */
 void func_001CCB60(void) {
 }
 
-/* Empty function.
-   An entry of a table of functions (_jump_tbl).
+/* Empty function: the step of state 8 in the online session's table of state steps (_jump_tbl, which mcsls_move
+   runs each frame). In state 8 nothing happens.
    Games: File 2 only.
    Versions: Japanese. */
 void func_001CCB70(void) {
 }
 
-/* CngExitSession: in-game network library, exit session.
-   Empty function.
+/* Does nothing (CngExitSession: Cng is the in-game network library; "exit session"; File 2's copy is empty).
    Runs when an online game session ends or starts afresh (CngNetAQSessionExit, CngNetAQSessionInit_online).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 2 only.
@@ -462,8 +471,7 @@ void func_001CCB70(void) {
 void CngExitSession(void) {
 }
 
-/* Empty function.
-   Nothing in the C or the asm calls it by name.
+/* Empty function. helpers_own1_f2.c's func_00344AE0 calls it under its short name func_1D30E0, every frame of play.
    Games: File 2 only.
    Versions: Japanese. */
 void func_001D30E0(void) {

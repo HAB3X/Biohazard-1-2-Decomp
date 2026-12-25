@@ -70,6 +70,8 @@
 
 /* Installs the library's clock functions (the console's clock), so certificate dates and session ages can be
    checked. Out: 1.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSL_library_init.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_time.c SSL_enable_time

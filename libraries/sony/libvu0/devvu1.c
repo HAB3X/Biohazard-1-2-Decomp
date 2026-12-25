@@ -23,11 +23,14 @@ typedef union {
 #define CTC2(value, reg) __asm__ volatile ("ctc2 %0, " reg : : "r" (value))
 
 /* Reads 16 bytes from the memory of the first vector unit (VU0, one of the console's two maths co-processors). Only
-   VU0's own instructions reach that memory, so the read goes through two of its slots (registers: vi1, a small
-   whole-number slot, and vf1, a 16-byte one), which are saved first and put back after. The game's symbol list calls
-   it func_001023C0 (the #define above). In: `addr`, which 16-byte slot. Out: the 16 bytes.
-   The steps in order: save vi1 and vf1; put the place in vi1; vlqi loads that slot of VU0's memory into vf1; copy
-   vf1 out; put vi1 and vf1 back.
+   VU0's own instructions reach that memory, so the read borrows two of VU0's slots (one small whole-number slot and
+   one 16-byte number slot), which are saved first and put back after. In: `addr`, which 16-byte slot. Out: the 16
+   bytes.
+   Steps: save the two borrowed slots; put the place in one; have VU0 load the 16 bytes from that place into the
+   other; copy them out; put the two slots back.
+   Name: from Sony's library names (Crash Bandicoot: The Wrath of Cortex's decomp); the game's symbol list calls it
+   func_001023C0 (the #define above).
+   Called by read_VU_resume_address (which resume_VU1_on_status_1_to_3 uses) and sceDevVu1GetCnd.
    Games: Both games.
    Versions: Japanese. */
 // src: CRASHWOC src/sdk/sce/devvu1.c sceVu0MemReadQ

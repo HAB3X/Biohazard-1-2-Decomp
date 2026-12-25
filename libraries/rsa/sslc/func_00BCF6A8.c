@@ -1,9 +1,17 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BCF6A8.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its SSL part (the talk with the server
+   that sets up the link). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
+   Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    ssl_set_cert: stores a certificate in the slot for its key type, dropping a private key that does not match it.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCF6A8.c.
-   The words these comments use are explained in libraries/README.md.
+   Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
+   RSA, DSA, DH: key-pair methods; RSA and DSA sign and lock data with a public and a secret key, DH lets two sides
+   agree a shared key over an open line; reference count: how many parts of the program still use a record; it is freed
+   when that reaches 0; error report a/b/c: a note kept in a list for a developer (no player sees it); a is the library
+   part, b the function, c the fault, and a fault of 2048 or more is one passed up from another part (2048 plus that
+   part's number). Other words: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
@@ -58,6 +66,8 @@ extern void SSLCERT_reference_inc(X509 *);
 
 /* Files a certificate in a side's record under the kind of its key; a private key already there that does not fit it
    is dropped. Out: 1, or 0 with an error noted.
+   Name: from Monster Hunter 1's symbols (the same library).
+   Used while the game's HTTPS link is set up and used. Called by SSL_use_certificate and SSL_CTX_use_certificate.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCF6A8.c func_00BCF6A8
@@ -66,16 +76,22 @@ int ssl_set_cert(CERT *c, X509 *x) {
     int i;
     int ok = 0;
     int bad = 0;
+    /* Read the certificate's public key and work out which of the 5 key places it belongs in (by key kind). */
     pkey = SSLCERT_get_pubkey(x);
     if (pkey == ((void *)0)) {
+        /* Error report 20/191/268 (SSL): the certificate code failed. */
         ERR_put_error(20, 191, 268, (void *)0, 0);
         return 0;
     }
     i = ssl_cert_type(x, pkey);
     if (i < 0) {
+        /* Error report 20/191/247 (SSL): the certificate kind is not known. */
         ERR_put_error(20, 191, 247, (void *)0, 0);
         return 0;
     }
+    /* A private key is already in that place: give the certificate's key the shared numbers of the private one, and
+       check the two belong together. A private key that the RSA code marks as checked elsewhere (flag 0x01) is taken as
+       fitting. */
     if (c->pkeys[i].privatekey != ((void *)0)) {
         SSL_EVP_PKEY_copy_parameters(pkey, c->pkeys[i].privatekey);
         ERR_clear_error();
@@ -83,6 +99,7 @@ int ssl_set_cert(CERT *c, X509 *x) {
             ok = 1;
         } else {
             if (!SSLCERT_check_private_key(x, c->pkeys[i].privatekey)) {
+                /* Places 3 and 4 (the two DH kinds) can swap: when the key does not fit here, try the other place. */
                 if ((i == 3) || (i == 4)) {
                     i = (i == 3) ? (4) : (3);
                     if (c->pkeys[i].privatekey == ((void *)0)) {
@@ -104,10 +121,13 @@ int ssl_set_cert(CERT *c, X509 *x) {
     } else {
         ok = 1;
     }
+    /* A private key that does not fit is dropped. */
     if (bad) {
         SSLCERT_PKEY_free(c->pkeys[i].privatekey);
         c->pkeys[i].privatekey = (void *)0;
     }
+    /* Put the certificate in the place (counting one more user of it), make that place the current one, and mark the
+       record as needing a fresh check. */
     if (c->pkeys[i].x509 != ((void *)0)) {
         SSLCERT_free(c->pkeys[i].x509);
     }

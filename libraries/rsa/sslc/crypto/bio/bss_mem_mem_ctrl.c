@@ -2,7 +2,16 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bio > bss_mem_mem_ctrl.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_mem.c).
    mem_ctrl: the memory BIO's control call, with SSL-C's command to set the value an empty read returns.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - bit: one binary digit, 0 or 1; 8 bits make a byte.
+   - data channel (BIO): the library's way of reading and writing: a file, a memory area or a network connection all
+     look the same through it. Channels can be chained, each passing data on to the next.
+   - control function, command: the one function of a channel or look-up that takes every other request, picked by a
+     command number.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/bio/bss_mem.c */
@@ -82,8 +91,13 @@ int mem_free();
 
 int mem_free();
 
-/* The memory channel's control function: empty it, ask whether it is empty, say how much it holds, set what an empty
-   read answers, hand its memory in or out, and set whether closing frees the memory. Out: the command's answer.
+/* The memory channel's control function: it takes every request to a memory channel, picked by its command number:
+   empty it (BIO_CTRL_RESET), ask whether it is empty (BIO_CTRL_EOF), set what an empty read answers (SSL-C's new
+   command 130), say how much it holds and where (BIO_CTRL_INFO, BIO_CTRL_PENDING), use a given memory area instead
+   (BIO_C_SET_BUF_MEM) or give its own (BIO_C_GET_BUF_MEM_PTR), and say or set whether freeing the channel frees the
+   memory (BIO_CTRL_GET_CLOSE, BIO_CTRL_SET_CLOSE). Out: the command's answer; 0 for a command it does not know.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_mem.c mem_ctrl
@@ -121,7 +135,7 @@ char *ptr;
         break;
     case BIO_C_SET_BUF_MEM:
         mem_free(b);
-        /* SSL-C: the BIO_CLOSE bit of num, as 0 or 1 */
+        /* SSL-C's change: keeps only the "free it on close" mark (BIO_CLOSE) of `num`, as 0 or 1. */
         b->shutdown = (num & BIO_CLOSE) ? 1 : 0;
         b->ptr = ptr;
         break;

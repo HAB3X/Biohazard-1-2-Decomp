@@ -49,8 +49,10 @@ extern char D_0071A2C8[]; /* the request thread's name */
         SET_GP(gp); \
     }
 
-/* Makes a new web connection record with the default settings and its two helper jobs. The lobby's web pages call it
-   before each request. Out: the record, or 0 when memory ran out or the jobs could not be made.
+/* Makes a new web connection record with the default settings and its two helper jobs. The lobby's web browser calls
+   it before each page it fetches (http_test_02, cp_http.c). Out: the record, or 0 when memory ran out or the jobs
+   could not be made.
+   Name: from Monster Hunter's decomp.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 struct sceHTTPClient *sceHTTPCreate(void) {
@@ -60,8 +62,10 @@ struct sceHTTPClient *sceHTTPCreate(void) {
     if (conn == 0) {
         return 0;
     }
-    /* Step 2. The defaults: no size limit on the reply, blocks of 1,024 bytes, the standard headers switched on, no
-       time limits, no connection yet, the GET method. */
+    /* Step 2. The defaults: no size limit on the reply; blocks of 1,024 bytes; std_headers 15, which switches on the
+       four optional headers (labelled lines sent with a request: Accept, Accept-Charset, User-Agent, Accept-Encoding;
+       see prepare_headers); protocol version HTTP/1.0 (http11 0); no time limits; no connection yet; method 1, GET (ask
+       for a page). */
     conn->max_body = 0xFFFFFFFF;
     conn->block_size = 1024;
     conn->std_headers = 15;
@@ -85,17 +89,19 @@ struct sceHTTPClient *sceHTTPCreate(void) {
         xfree(conn);
         return 0;
     }
-    /* Step 4. Received pages are written with the file library's write unless the game says otherwise. The caller's
-       data base register is saved for that call. Then the default SSL settings. */
+    /* Step 4. Received pages are written with the file library's write unless the game says otherwise. The value the
+       caller's code needs to find its own data ($gp) is saved for that call. Then the default secure (SSL) settings. */
     conn->write_fn = (http_write_fn)sceWrite; /* sceWrite takes three arguments and leaves write_arg */
     GET_GP(conn->write_gp);
     sceHTTPSSetDefaultOption(conn);
     return conn;
 }
 
-/* Sends the body of a web request a block at a time, reporting progress to the game after each full block of an
-   upload. In: `conn`, the connection; `buf`, `len`, the body. Out: the bytes sent; 0 or a negative number when a send
-   failed; -1 when the time limit passed.
+/* Sends the body of a web request a block at a time. For a PUT request (one that uploads a file to the server) with a
+   progress function, it reports progress to the game after each full block. send_body calls it for each request that
+   has a body. In: `conn`, the connection; `buf`, `len`, the body. Out: the bytes sent; 0 or a negative number when a
+   send failed; -1 when the time limit passed.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int hashed_send(struct sceHTTPClient *conn, const char *buf, int len) {
@@ -145,6 +151,8 @@ int hashed_send(struct sceHTTPClient *conn, const char *buf, int len) {
 /* Carries out one web request from start to finish: builds it, sends it with any body, and reads the server's reply.
    If the reply asks for it (a redirect or a login), it goes round again.
    In: `conn`, the connection. Out: 0 when a reply was read, -1 on failure.
+   sceHTTPRequest runs it, on a job of its own or straight away.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int transaction(struct sceHTTPClient *conn) {
@@ -156,7 +164,7 @@ int transaction(struct sceHTTPClient *conn) {
     /* Step 1. Clear the old reply. A request running on its own job must be known to the network layer first. */
     cleanup_response(conn, 0);
     if (conn->request_async != 0 && sceNetGlueThreadInit(0) != 0) {
-        HTTP_SET_ERROR(conn, -1016);
+        HTTP_SET_ERROR(conn, -1016); /* the job could not be made known to the network layer (no name in the library) */
         return -1;
     }
     /* Step 2. Add the headers every request needs. */
@@ -213,11 +221,12 @@ done:
     return result;
 }
 
-/* Starts a web request. The lobby's web pages (login, news, rankings) call it once the connection is open and the
-   request is set up. It either runs the request on a job of its own and returns at once, or runs it here and returns
-   when the reply is in.
+/* Starts a web request. The lobby's web browser calls it once the connection is open and the request is set up, in
+   its "send the request" state (http_test_05, cp_http.c). It either runs the request on a job of its own and returns
+   at once, or runs it here and returns when the reply is in.
    In: `conn`, the connection. Out: 0 when started (or done), -1 on failure; sceHTTPGetClientError says why.
    @bug: when it is given no connection (conn is 0), it still writes the error into that missing record.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPRequest(struct sceHTTPClient *conn) {
@@ -230,11 +239,12 @@ int sceHTTPRequest(struct sceHTTPClient *conn) {
         HTTP_SET_ERROR(conn, SCE_HTTP_ERR_INVALID);
         return -1;
     }
+    /* The connection's "could not be opened" mark (0x10; the marks are listed above run_http_receive_worker). */
     if (conn->sock_flags & 0x10) {
         HTTP_SET_ERROR(conn, SCE_HTTP_ERR_CONNECT);
         return -1;
     }
-    /* match: stored without HTTP_SET_ERROR, whose loop note keeps the -1 above from being used below */
+    /* match: (for programmers) stored directly, not through HTTP_SET_ERROR, as only that rebuilds the game's code. */
     /* Step 2. Clear the old errors. */
     conn->client_error = 0;
     sceHTTPSClearErrnum(conn);
@@ -252,9 +262,8 @@ int sceHTTPRequest(struct sceHTTPClient *conn) {
     /* Step 4 (own-job form). Get memory for the job, describe it and make it, then start it with the connection. Any
        failure frees what was made. */
     if (conn->request_async != 0) {
-        /* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the
-           game's exact machine code. result holds the -1 the thread id is compared with and reset to; written as
-           literals, the compiler takes StartThread's result for it after the failure test */
+        /* `result` holds -1 ("no job") for the tests below. match: (for programmers) written as a plain -1, the
+           code comes out different. */
         result = -1;
         conn->request_stack = xmalloc(conn->thread_stack);
         if (conn->request_stack == 0) {
@@ -276,7 +285,8 @@ int sceHTTPRequest(struct sceHTTPClient *conn) {
             conn->request_busy = 1;
             return 0;
         }
-        /* match: stored without HTTP_SET_ERROR, so that the store fills the next call's delay slot */
+        /* match: (for programmers) stored directly, not through HTTP_SET_ERROR, as only that rebuilds the game's
+           code. */
         conn->client_error = SCE_HTTP_ERR_THREAD;
         TerminateThread(conn->request_id);
         DeleteThread(conn->request_id);
@@ -297,10 +307,12 @@ int sceHTTPRequest(struct sceHTTPClient *conn) {
     return result;
 }
 
-/* Receives one line of the server's reply, a byte at a time, up to the line end. The memory for the line doubles
-   whenever it fills. In: `conn`, the connection; `len`, where to put the line's length. Out: the line without its
+/* Receives one line of the server's reply, a byte at a time, up to the line end. connect_proxy uses it to read a
+   proxy's answer. The memory for the line doubles whenever it fills. In: `conn`, the connection; `len`, where to put
+   the line's length. Out: the line without its
    line-end characters (the caller frees it), or 0 on failure.
    @bug: when the memory for the line is made bigger (moved), p still marks a place in the old, freed memory.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 char *readline(struct sceHTTPClient *conn, int *len) {

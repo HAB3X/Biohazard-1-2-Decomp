@@ -14,20 +14,25 @@
 
 #define PHYS(p) ((u32)(p) & 0x0FFFFFFF)
 
-/* match: int here (fltex.c returns s16): the original stores the result without sign-extending it */
+/* match: declared here as giving an int, as the original's code uses it (fltex.c's own copy gives a short). */
 s32 Tex_LevelVram(FlTexture *t, u32 mip);
 s32 Gs_BuildTexRegisters(u32 h, u64 *texa, u64 *tex1, u64 *tex0, u64 *clamp, u64 *mip1, u64 *mip2, u32 flags);
 
-/* Queues a change to how textures are smoothed in context ctx (0 context 1, else 2): blended between pixels (bilinear),
-   or blocky (point sampling) when the flags hold RF_TEX_NEAREST. Despite its name it sets the smoothing, not a texture.
-   Runs when the drawing settings are set up and whenever the game's render state changes. Always answers 1.
+/* Queues a change to how textures (pictures laid over models) are smoothed, in one of the graphics chip's two sets of
+   drawing settings (contexts; ctx 0 picks the first, any other the second): smooth, blended between neighbouring dots
+   (bilinear), or blocky, each dot taken as it is (point sampling), when the flags hold RF_TEX_NEAREST. Despite its name
+   it sets the smoothing, not a texture. Runs when the drawing settings are set up and whenever the game's render state
+   changes. Always answers 1.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 Gs_QueueTexFilter(s32 flags, s32 ctx) {
     u64 *p = (u64 *)flPS2GetSystemTmpBuff(0x30, 0x10);
 
-    /* The packet's header: one register write follows (a register number and its value, "A+D" form). */
+    /* The packet's headings, for one setting: the copier's (0xF000 << 16 is its kind and signal mark, 2 units long);
+       the data gate's 0x13000000 (FLUSHA: wait for the chip) and 0x50000002 (DIRECT: pass 2 units on); the chip's own
+       (1 setting, 0x8000 the last, 1 << 60 one setting each time round); then 0xE: given as address and data (Sony's
+       "A+D" form: a value followed by the setting's number). */
     p[0] = (u32)(0xF000 << 16) | 2;
     ((u32 *)p)[2] = 0x13000000;
     ((u32 *)p)[3] = 0x50000002;
@@ -48,9 +53,9 @@ s32 Gs_QueueTexFilter(s32 flags, s32 ctx) {
     return 1;
 }
 
-/* Makes texture h the one the next things are drawn with: fills the texture packet with its settings (under the current
-   drawing flags, flSystemRenderOperation) and queues it. Answers 0 when the texture is not in the graphics chip's
-   memory, else 1. Runs when the game's render state changes.
+/* Makes texture h the one the next things are drawn with: fills the texture's block of commands with its settings
+   (under the current drawing flags, flSystemRenderOperation) and queues it. Answers 0 when the texture is not in the
+   graphics chip's memory, else 1. Runs when the game's render state changes.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -69,8 +74,8 @@ s32 Gs_SendTexRegisters(u32 h) {
    the edge), MIPTBP1 and MIPTBP2 (where its smaller copies are). Answers 0 when the texture (or its colour table) is
    not in the chip's memory, else 1. Runs before each model part or picture is drawn.
 
-   h holds the texture's number in its low 16 bits and, for a texture whose colours come from a colour table (a
-   palette), the table's number in the top 16 bits. flags: RF_TEX_NEAREST (0x10000) blocky sampling, RF_TEX_CLAMP
+   h holds two numbers: the texture's number (h & 0xFFFF, 1 to 65535) and, for a texture whose colours come from a
+   colour table (a palette), the table's number (h >> 16). flags: RF_TEX_NEAREST (0x10000) blocky sampling, RF_TEX_CLAMP
    (0x20000) stop at the texture's edge, RF_MIPMAP_NEAREST (0x400000) or RF_MIPMAP_LINEAR (0x800000) mipmaps (smaller
    copies of the texture for things far away: the nearest copy, or a blend of the two nearest).
    Name: worked out from what it does.
@@ -109,7 +114,9 @@ s32 Gs_BuildTexRegisters(u32 h, u64 *texa, u64 *tex1, u64 *tex0, u64 *clamp, u64
         }
     }
 
-    /* TEX1: no mipmaps (or only one copy): 0 blocky, 0x60 smooth. */
+    /* TEX1: no mipmaps (or only one copy): 0 blocky, 0x60 smooth (the chip's "blend when enlarging" 0x20 and "when
+       shrinking" 0x40). With mipmaps the setting also packs the number of copies less one (from binary digit 2), how to
+       pick a copy (0x80, 0x120, 0xC0 or 0x160), and the distance settings L (from digit 19) and K (from digit 32). */
     if (!(flags & 0xC00000) || t->tex_num == 1) {
         if ((flags & 0x10000) == 0x10000) {
             *tex1 = 0;
@@ -142,7 +149,10 @@ s32 Gs_BuildTexRegisters(u32 h, u64 *texa, u64 *tex1, u64 *tex0, u64 *clamp, u64
         bw = 1;
     }
     /* A texture with a colour table: TEXA (how see-through, by the table's bit depth) and TEX0 with the table's place
-       and kind. */
+       and kind. Bit depth 3 (dots stored with no see-through level of their own) gets TEXA's 0x80 in both slots: every
+       dot solid. TEX0 packs, by binary digit: the place in the chip's memory (from 0), the width in 64-dot steps (14),
+       the dot format (20), the width and height as powers of two (26, 30), "use the dots' own see-through level" (34),
+       the colour table's place (37) and format (51), and "load the colour table" (0x40000000 << 32). */
     if (t->desc & 4) {
         c = &gPalRecs[((h & 0xFFFF0000) >> 16) - 1];
         if (c->bitdepth == 3) {
@@ -163,7 +173,8 @@ s32 Gs_BuildTexRegisters(u32 h, u64 *texa, u64 *tex1, u64 *tex0, u64 *clamp, u64
             (u64)t->tbp | (u64)bw << 14 | (u64)t->uformat << 20 | (u64)t->tw << 26 | (u64)t->th << 30 | (u64)4 << 32;
     }
 
-    /* CLAMP: 0 repeats the texture; RF_TEX_CLAMP stops at its width and height. */
+    /* CLAMP: 0 repeats the texture; RF_TEX_CLAMP stops at its width and height (0xA: stop in both directions; the width
+       from binary digit 14, the height from digit 34). */
     switch (flags & 0x60000) {
     case 0:
         *clamp = 0;
@@ -174,7 +185,8 @@ s32 Gs_BuildTexRegisters(u32 h, u64 *texa, u64 *tex1, u64 *tex0, u64 *clamp, u64
         break;
     }
 
-    /* MIPTBP1 and MIPTBP2: the places and widths of up to six smaller copies, each half as wide as the one before. */
+    /* MIPTBP1 and MIPTBP2: the places and widths of up to six smaller copies, each half as wide as the one before;
+       three copies to a setting, each a place (14 binary digits) then a width in 64-dot steps (6 digits). */
     *mip1 = 0;
     *mip2 = 0;
     if (t->tex_num > 1) {

@@ -2,6 +2,12 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > ex_data.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (ex_data.c).
    CRYPTO_EX_DATA_FUNCS_free: frees one registered set of extra-data functions.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - #line lines: they set the source line number the error notes carry; the game's code holds those numbers, so they
+     must stay.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/ex_data.c */
@@ -68,7 +74,11 @@
 #include "ssl/crypto/lhash/lhash_2.h"
 #include "ssl/crypto/cryptlib.h"
 
-/* Frees a record of the functions that look after an extra-data slot.
+/* Frees the record of the functions that look after an extra-data slot (extra-data slots let a program hang its own
+   values on the library's records; see CRYPTO_get_ex_new_index).
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/ex_data.c CRYPTO_EX_DATA_FUNCS_free

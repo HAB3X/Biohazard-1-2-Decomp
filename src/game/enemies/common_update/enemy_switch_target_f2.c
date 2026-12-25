@@ -71,7 +71,7 @@ s32 Enemy_SwitchTargetToAttacker(Thing *t, s32 chance) {
     if (Char_IsOutOfGame(c, 0) != 0) {
         return 0;
     }
-    /* not be playing animation 0x41 (what it shows is not known yet), */
+    /* not be Jim playing dead (Char2_IsInMotion41), */
     if (Char2_IsInMotion41(c) != 0) {
         return 0;
     }
@@ -79,7 +79,7 @@ s32 Enemy_SwitchTargetToAttacker(Thing *t, s32 chance) {
     if (c->status & 8) {
         return 0;
     }
-    /* and be visible: the top byte of fadeColor is how solid it is drawn, and 0 is fully see-through. */
+    /* and be visible: its colour holds how solid it is drawn, and 0 there is fully see-through. */
     if (!(c->fadeColor & 0xFF000000)) {
         return 0;
     }
@@ -91,8 +91,8 @@ s32 Enemy_SwitchTargetToAttacker(Thing *t, s32 chance) {
     set = t->set;
     gEnemySets[set].dead |= 0x20;
     Enemy_ForgetTargets(t); /* forget everyone else it was interested in */
-    /* Note who the target is: its number, and whether it is a player (0) or a computer-run person (1). The target
-       pointer is set again from the game's own tables of players and of computer-run people. */
+    /* Note who the target is: its number, and whether it is a player (0) or a computer-run person (1). The target is
+       then set again from the game's own lists of players and of computer-run people. */
     t->targetIndex = c->kind;
     if (c->type == ACTOR_TYPE_PLAYER) {
         t->target = &gPlayers[c->index];
@@ -103,8 +103,8 @@ s32 Enemy_SwitchTargetToAttacker(Thing *t, s32 chance) {
     }
     /* Interest in this target as high as it goes (0x1FFF), so nothing else outbids it. */
     t->interest[(u8)t->targetIsNpc][t->targetIndex] = 0x1FFF;
-    /* Keep the target for a while. D_00737A90 has a number of seconds for each enemy type. A second is 60 ticks, and
-       gFrameStep is how many ticks one frame takes, so 60 / gFrameStep is the frames in a second. */
+    /* Keep the target for a while: a table gives a number of seconds for each enemy type. A second is 60 ticks, and
+       gFrameStep is how many ticks one frame takes (2 in play), so 60 / gFrameStep is the 30 frames in a second. */
     t->targetHoldFrames = (s16)D_00737A90[t->kind] * (s16)(60 / gFrameStep);
     /* A second timer of 5 seconds (300 ticks); what it holds back is not known yet. */
     ((TargetHoldView *)t)->holdTimer = 300 / gFrameStep;

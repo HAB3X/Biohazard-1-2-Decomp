@@ -8,6 +8,14 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
+/* Words used below. The processor keeps a "cache", a small fast copy of recently used memory; an address's "uncached"
+   form (the same address with 0x20000000 added) skips it, so data goes straight to memory where the copy channels can
+   see it. "Interruptions" are hardware signals that break into the program's work (for example when a copy ends);
+   the code switches them off for a moment when several hardware words must change together. Hardware words at fixed
+   addresses: 0x1000F520/0x1000F590 are the read and write copies of the switch that pauses every copy channel at once;
+   0x1000B000, 0x1000B400 and 0x1000D400 are the control words of channels 3 (out of the movie chip), 4 (into it) and
+   9 (into the scratch memory), each with its count of 16-byte units still to copy 0x20 bytes on; 0x10002010 is the
+   movie chip's own control word. The decoder's progress number (seq_state) is 0 until a picture has been decoded. */
 #include "sdk/libmpeg.h"
 #include "sdk/libkernl/eekernel_gp.h"
 #include "sdk/libkernl.h"
@@ -42,15 +50,15 @@ void _initSpr(_sceMpegDecoder *dec);
 void _clearEach(_sceMpegDecoder *dec);
 
 /* Gets the movie decoding library ready. The game calls it once before any movie plays. Out: 1.
+   Name: from Sony's library names (Digimon World 4's decomp).
+   CRI's movie player (SFMPVP_Init) calls it when the game sets up movie playing.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegInit
 int sceMpegInit(void)  {
     /* Step 1. Stop the two copy channels that carry data out of and into the movie chip (IPU, the PlayStation 2's
-       picture decoding chip). Interruptions are turned off first. 0x1000F520 and 0x1000F590 are the console's read
-       and write copies of the switch that pauses every channel at once (bit 0x10000): it is set, the channels are
-       stopped, and it is cleared again. 0x1000B000 is the control word of channel 3 (out of the chip) and 0x1000B400
-       that of channel 4 (into the chip); clearing their bit 0x100 stops each one. */
+       picture decoding chip). With interruptions off, every channel is paused, channels 3 and 4 are told to stop,
+       and the pause is lifted again (the hardware words are listed at the top of the file). */
     int intr = DIntr();
 
     *(volatile unsigned int *)0x1000F590 = *(volatile unsigned int *)0x1000F520 | D_ENABLE_SUSPEND;
@@ -73,6 +81,8 @@ extern char D_0021FC90[];
 /* Sets up a movie decoder in memory the game provides. The game calls it once before playing a movie.
    In: `mp`, the game's record of the movie; `work_area`, `work_area_size`, the memory. Out: 1 when ready, 0 when the
    memory is too small.
+   Name: from Sony's library names (Digimon World 4's decomp).
+   CRI's movie player (SFMPVP_Create) calls it when the game opens a movie.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegCreate
@@ -131,9 +141,9 @@ int sceMpegCreate(sceMpeg *mp, unsigned char *work_area, int work_area_size)  {
     dec->callbacks[sceMpegCbTimeStamp].func = 0;
     dec->callbacks[sceMpegCbStr].func = 0;
 
-    /* Step 6. Take 2,048 bytes for a spare area, starting on a multiple of 8 (nothing reads it). Set the picture
-       counts to their defaults; -1 in ni, np and nb decodes every picture of each kind (see sceMpegSetDecodeMode).
-       Pictures come out in screen colours unless the game asks otherwise. */
+    /* Step 6. Take 2,048 bytes for a spare area, starting on a multiple of 8 bytes (no code in this library reads it
+       back). Set the picture counts to their defaults: -1 for each kind (I, P and B) decodes every picture of that
+       kind (see sceMpegSetDecodeMode). Pictures come out in screen colours unless the game asks otherwise. */
     dec->spare_buffer = _sceMpegAlalcAlloc(dec, &dec->alalc, 2048, 8);
     dec->spare = 0;
     dec->frame_buffers[0] = 0;
@@ -168,9 +178,9 @@ int sceMpegCreate(sceMpeg *mp, unsigned char *work_area, int work_area_size)  {
     /* Step 9. Everything handed out from here on belongs to one movie and is taken back when it ends. */
     _sceMpegAlalcSetDynamic(&dec->alalc);
 
-    /* Step 10. No group of pictures seen yet, so the picture order count starts at 0. The work area of the routines
-       that build pictures from earlier ones is the scratch memory from 0x3600 bytes in (after the two slots of
-       _initSpr). */
+    /* Step 10. No group of pictures seen yet, so the picture order count starts at 0. The work area of the code that
+       builds pictures from earlier ones is the scratch memory from 0x3600 bytes (13,824) in, after the two slots of
+       _initSpr. */
     dec->temporal_max = -1;
     dec->gop_started = 0;
     dec->temporal_base = 0;
@@ -186,8 +196,9 @@ int sceMpegDelete(sceMpeg *mp)  {
     return 1;
 }
 
-/* Feeds a stretch of movie data, as read from the disc, to the decoder. The game calls it each time the decoder says
-   it is short of data. In: `mp`, the movie; `bs`, `size`, the data. Out: 1.
+/* Feeds a stretch of movie data, as read from the disc, to the decoder. Nothing in the game calls it (no C or asm
+   caller). In: `mp`, the movie; `bs`, `size`, the data in bytes. Out: 1.
+   Name: from Sony's library names (Digimon World 4's decomp).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegAddBs
@@ -201,14 +212,15 @@ int sceMpegAddBs(sceMpeg *mp, unsigned char *bs, int size)  {
 /* Decodes the next movie picture into the game's memory in screen colours (32 bits for each dot). The game calls it
    once for each picture it shows. In: `mp`, the movie; `image`, where the picture goes; `image_size`, how many blocks
    fit there. Out: 1 when a picture is ready or the movie has ended, -1 on an error.
+   Name: from Sony's library names (Digimon World 4's decomp).
+   CRI's movie player (SFMPVP_DecodeFrmSj) calls it for each picture while a movie plays.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegGetPicture
 int sceMpegGetPicture(sceMpeg *mp, unsigned int image, int image_size)  {
     _sceMpegDecoder *dec = mp->sys;
 
-    /* Turn the address into its uncached form (top bits 0x2): the picture then goes straight into memory, not into
-       the processor's cache. */
+    /* Use the address's "uncached" form (see the top of the file), so the picture goes straight into memory. */
     image = (image & 0x0FFFFFFF) | 0x20000000;
     dec->rgb32 = 1;
     dec->image_buff = image;
@@ -221,14 +233,16 @@ int sceMpegGetPicture(sceMpeg *mp, unsigned int image, int image_size)  {
 /* Decodes the next movie picture into the game's memory as it is stored: brightness and colour, 8 bits each, not yet
    turned into screen colours. In: `mp`, the movie; `image`, where it goes; `image_size`, how many blocks fit. Out: as
    sceMpegGetPicture.
+   Name: from Sony's library names (Digimon World 4's decomp).
+   CRI's movie player (SFMPVP_DecodeFrmSj) calls it for each picture while a movie plays, when it wants the picture
+   unconverted.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegGetPictureRAW8
 int sceMpegGetPictureRAW8(sceMpeg *mp, unsigned int image, int image_size)  {
     _sceMpegDecoder *dec = mp->sys;
 
-    /* Turn the address into its uncached form (top bits 0x2): the picture then goes straight into memory, not into
-       the processor's cache. */
+    /* Use the address's "uncached" form (see the top of the file), so the picture goes straight into memory. */
     image = (image & 0x0FFFFFFF) | 0x20000000;
     dec->image_size = image_size;
     dec->image_buff = image;
@@ -240,17 +254,18 @@ int sceMpegGetPictureRAW8(sceMpeg *mp, unsigned int image, int image_size)  {
 
 /* As sceMpegGetPictureRAW8, with the room given as a width and height in blocks. In: `mp`; `image`; `mb_width`,
    `mb_height`. Out: as sceMpegGetPicture.
+   Name: from Sony's library names (Digimon World 4's decomp).
+   Nothing in the game calls it (no C or asm caller).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegGetPictureRAW8xy
 int sceMpegGetPictureRAW8xy(sceMpeg *mp, unsigned int image, int mb_width, int mb_height)  {
     _sceMpegDecoder *dec = mp->sys;
 
-    /* Turn the address into its uncached form (top bits 0x2): the picture then goes straight into memory, not into
-       the processor's cache. */
+    /* Use the address's "uncached" form (see the top of the file), so the picture goes straight into memory. */
     image = (image & 0x0FFFFFFF) | 0x20000000;
     dec->image_buff = image;
-    /* A block is 16 dots wide and 16 high, so << 4 (times 16) turns blocks into dots. */
+    /* A block is 16 dots wide and 16 high, so the sizes in blocks are multiplied by 16 to give dots. */
     dec->image_height = mb_height << 4;
     dec->image_size = mb_width * mb_height;
     dec->image_width = mb_width << 4;
@@ -310,14 +325,16 @@ int sceMpegIsRefBuffEmpty(sceMpeg *mp)  {
 }
 
 /* Puts the decoder back to the start, ready for a new movie or a jump to another place in this one. Out: 1.
+   Name: from Sony's library names (Digimon World 4's decomp).
+   Runs when a movie decoder is set up (sceMpegCreate) and when CRI's movie player closes a movie (SFMPVP_Destroy).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegReset
 int sceMpegReset(sceMpeg *mp)  {
     _sceMpegDecoder *dec = mp->sys;
 
-    /* Clear the stop mark, the end mark and the counts. seq_state goes back to 0, "no picture decoded yet", so the
-       next picture starts the frame count again. Forget the last time stamp. */
+    /* Clear the stop mark, the end mark and the counts. The progress number goes back to 0, "no picture decoded yet",
+       so the next picture starts the frame count again. Forget the last time stamp. */
     dec->abort = 0;
     dec->is_end = 0;
     dec->ref_count = 0;
@@ -365,6 +382,8 @@ int sceMpegClearRefBuff(sceMpeg *mp)  {
 /* Sets which of the game's functions the decoder calls for one kind of movie event: out of data, a picture is ready,
    an error and so on. In:
    `mp`; `type`, the event; `callback`, the function; `anyData`, a value handed to it. Out: the function set before.
+   Name: from Sony's library names (Digimon World 4's decomp).
+   CRI's movie player (SFMPVP_Create) calls it when the game opens a movie.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegAddCallback
@@ -372,8 +391,8 @@ sceMpegCallback sceMpegAddCallback(sceMpeg *mp, sceMpegCbType type, sceMpegCallb
     _sceMpegDecoder *dec = mp->sys;
     sceMpegCallback old = dec->callbacks[type].func;
 
-    /* The caller's data base register ($gp, the value code uses to find its own data; see libraries/README.md) is
-       saved with it, so the function can find its data when it is called. */
+    /* The caller's own data address is saved with it (each part of the program finds its data from one stored
+       address; see libraries/README.md), so the function can find its data when it is called later. */
     dec->callbacks[type].func = callback;
     dec->callbacks[type].data = anyData;
     dec->callbacks[type].gp = GetGp();
@@ -487,6 +506,8 @@ int _sceMpegSetPtm(sceMpeg *mp, long ptm)  {
 
 /* Sets up the decoder's simple memory hand-out (Sony's "alalc") over a block of memory: nothing handed out yet. In:
    `alalc`, the hand-out's record; `start`, `size`, the block.
+   Name: from Sony's library names (Digimon World 4's decomp).
+   Runs once when a movie decoder is set up (sceMpegCreate).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _sceMpegAlalcInit
@@ -517,8 +538,11 @@ void _sceMpegAlalcFree(_sceMpegAlalc *alalc)  {
 /* The error text _sceMpegAlalcAlloc reports when the memory runs out. */
 extern char D_0021FCB8[];
 
-/* Hands out the next `size` bytes of the decoder's memory, starting on a multiple of `align`. Out: the memory, or 0
-   with an error report when not enough is left.
+/* Hands out the next `size` bytes of the decoder's memory, starting on a multiple of `align` bytes. Out: the memory,
+   or 0 with an error report when not enough is left.
+   Name: from Sony's library names (Digimon World 4's decomp).
+   Runs when a movie decoder is set up (sceMpegCreate) and when a movie's first header says its picture size
+   (_initSeq).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _sceMpegAlalcAlloc
@@ -537,6 +561,8 @@ char *_sceMpegAlalcAlloc(_sceMpegDecoder *dec, _sceMpegAlalc *alalc, int size, u
 
 /* Says how many bytes of the decoder's memory are still not handed out. Despite Sony's name it resets nothing: it
    only reports.
+   Name: from Sony's library names (Digimon World 4's decomp).
+   Nothing in the game calls it (no C or asm caller).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _sceMpegAlalcReset
@@ -551,6 +577,8 @@ int _getpic(sceMpeg *mp);
    In: `mp`, the movie; `count`, how many of this kind have been decoded in this run; `limit`, how many to decode (-1
    for all). Out: 0 when the game stopped the movie. Otherwise, when decoding: non-zero when the picture was decoded.
    When passing over: _updateRefImage's answer, which can be non-zero though nothing was decoded.
+   Name: from Sony's library names (Digimon World 4's decomp).
+   Runs for each picture while the game plays a movie (_decodeOrSkip calls it).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _decodeOrSkipFrame
@@ -559,8 +587,8 @@ int _decodeOrSkipFrame(sceMpeg *mp, int count, int limit)  {
     int skipped = 0;
     int result;
 
-    /* Decode. seq_state 0 is "no picture decoded yet": on the movie's first picture, start the frame count. Then move
-       the kept pictures on one place (the newest becomes the one later pictures build on) and decode. */
+    /* Decode. Progress number 0 is "no picture decoded yet": on the movie's first picture, start the frame count.
+       Then move the kept pictures on one place (the newest becomes the one later pictures build on) and decode. */
     if (limit == -1 || count < limit) {
         if (dec->seq_state == 0) {
             mp->frameCount = 0;
@@ -597,6 +625,8 @@ int _decodeOrSkipFrame(sceMpeg *mp, int count, int limit)  {
    It picks the routine for a movie stored as whole frames or one stored as interlaced halves (each frame sent as two
    half-pictures, one of the odd lines and one of the even lines). In: `mp`, the movie; `count`, `limit`, how many of
    this kind have been and may be decoded. Out: the answer of the routine it picked.
+   Name: from Sony's library names (Digimon World 4's decomp).
+   Runs for each picture while the game plays a movie (_getpic calls it).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _decodeOrSkip
@@ -612,6 +642,8 @@ int _decodeOrSkip(sceMpeg *mp, int count, int limit)  {
    too.
    In: `mp`, the movie; `count`, how many of this kind have been decoded in this run; `limit`, how many to decode (-1
    for all). Out: 1 when the frame was decoded, 0 when not, -1 when the second half is the wrong one.
+   Name: from Sony's library names (Digimon World 4's decomp).
+   Runs for each picture while the game plays a movie (_decodeOrSkip calls it).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _decodeOrSkipField
@@ -622,8 +654,8 @@ int _decodeOrSkipField(sceMpeg *mp, int count, int limit)  {
     int updated;
     int second;
 
-    /* Step 1. Decide whether to decode or pass over. seq_state 0 is "no picture decoded yet": on the movie's first
-       picture, start the frame count. */
+    /* Step 1. Decide whether to decode or pass over. Progress number 0 is "no picture decoded yet": on the movie's
+       first picture, start the frame count. */
     dec->second_field = 0;
     if (limit == -1 || count < limit) {
         decode = 1;
@@ -682,6 +714,8 @@ int _decodeOrSkipField(sceMpeg *mp, int count, int limit)  {
 
 /* At the end of the movie, hands out the last picture, which was being held back. In: `mp`, the movie. Out: 1 when a
    picture was handed out, 0 when there was none.
+   Name: from Sony's library names (Digimon World 4's decomp).
+   Runs when a movie the game plays reaches its end (_getpic and _decodeOrSkipField call it).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _sceMpegFlush
@@ -689,7 +723,7 @@ int _sceMpegFlush(sceMpeg *mp)  {
     _sceMpegDecoder *dec = mp->sys;
     int flushed = 0;
 
-    /* Only when a picture is held and at least one was decoded (seq_state not 0). */
+    /* Only when a picture is held and at least one was decoded (progress number not 0). */
     if (dec->ref_count != 0 && dec->seq_state != 0) {
         _flushLastPicture(dec);
         flushed = 1;
@@ -702,6 +736,8 @@ int _sceMpegFlush(sceMpeg *mp)  {
 /* Sets the decoder and the movie chip to the older MPEG-1 format: the starting assumption until an MPEG-2 header is
    seen. MPEG-1 and MPEG-2 are two versions of the standard movie format; MPEG-2 adds interlaced halves and more
    settings.
+   Name: from Sony's library names (Digimon World 4's decomp).
+   Runs each time the movie decoder is reset (sceMpegReset).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _setMpeg1
@@ -715,6 +751,8 @@ extern char D_0021FD98[];
 
 /* At the end of the movie, hands out the last picture. The decoder always holds one picture back, because a later
    picture might still be shown before it; at the end nothing more will come. In: `dec`, the decoder.
+   Name: from Sony's library names (Digimon World 4's decomp).
+   Runs when a movie the game plays reaches its end (_sceMpegFlush calls it); you see the movie's last picture.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _flushLastPicture
@@ -724,8 +762,8 @@ void _flushLastPicture(_sceMpegDecoder *dec)  {
     /* A frame with only one of its two halves cannot be shown: report it. */
     if (dec->second_field) {
         _sceMpegError(dec, D_0021FD98 /* "the second field is missing" */);
-    /* A whole frame, or a pair of halves: hand it out. frame_no is the number the next frame would get, so the held
-       frame is frame_no - 1. */
+    /* A whole frame, or a pair of halves: hand it out. The decoder's frame number is the one the next frame would
+       get, so the held frame is that number minus 1. */
     } else if (dec->picture_structure == MPEG_FRAME_PICTURE) {
         _outputFrame(dec, dec->slots[0].prev_image, frame_no - 1);
     } else {
@@ -736,6 +774,8 @@ void _flushLastPicture(_sceMpegDecoder *dec)  {
 
 /* Lays out the two work slots in the processor's fast scratch memory. Blocks are decoded two at a time, each in its
    own slot: one arriving while the other is built. In: `dec`, the decoder.
+   Name: from Sony's library names (Digimon World 4's decomp).
+   Runs once when a movie decoder is set up (sceMpegCreate).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _initSpr
@@ -744,9 +784,9 @@ void _initSpr(_sceMpegDecoder *dec)  {
 
     /* Set the movie chip to the MPEG-1 format, as _setMpeg1 does. */
     _ipuSetMpeg1(1);
-    /* The scratch memory starts at 0x70000000. Each slot has two areas: `src`, where pieces of earlier pictures are
-       fetched in, and `dst`, where the chip's decoded block lands. Slot 0 uses 0 and 0x1800, slot 1 0x1B00 and
-       0x3300 (bytes from the start). */
+    /* The scratch memory starts at address 0x70000000. Each slot has two areas: one where pieces of earlier pictures
+       are fetched in, and one where the chip's decoded block lands. Slot 0 uses the areas at 0 and 6,144 bytes
+       (0x1800) from the start; slot 1 those at 6,912 (0x1B00) and 13,056 (0x3300). */
     dec->spr[0].src = spr;
     dec->spr[0].dst = spr + 0x1800;
     dec->spr[1].src = spr + 0x1B00;
@@ -756,19 +796,21 @@ void _initSpr(_sceMpegDecoder *dec)  {
 
 /* Stops everything flowing to and from the movie chip and resets the chip. Part of resetting the decoder. In: `dec`,
    the decoder.
+   Name: from Sony's library names (Digimon World 4's decomp).
+   Runs each time the movie decoder is reset (sceMpegReset).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _clearEach
 void _clearEach(_sceMpegDecoder *dec)  {
     int intr;
 
-    /* Step 1. Any stored look-ahead is now stale. dc_reset (set when the next block must start its colour sums from
-       nothing) is cleared. */
+    /* Step 1. Any stored look-ahead bits are now out of date. The "start the average levels afresh" mark (set when
+       the next block must store its average brightness and colour in full; see mpc.c) is cleared. */
     dec->ipu_cmd_pending = 1;
     dec->dc_reset = 0;
     /* Step 2. Stop the three copy channels: 3 (out of the chip), 4 (into the chip) and 9 (into the scratch memory),
-       with interruptions off and every channel paused (0x1000F520/0x1000F590, as in sceMpegInit). Writing 0 to a
-       channel's control word (0x1000B000, 0x1000B400, 0x1000D400) stops it. */
+       with interruptions off and every channel paused, as in sceMpegInit. Writing 0 to a channel's control word stops
+       it. */
     intr = DIntr();
     *(volatile unsigned int *)0x1000F590 = *(volatile unsigned int *)0x1000F520 | D_ENABLE_SUSPEND;
     *(volatile unsigned int *)0x1000B000 = 0;             /* channel 3: out of the chip */
@@ -782,7 +824,7 @@ void _clearEach(_sceMpegDecoder *dec)  {
     *(volatile unsigned int *)0x1000B020 = 0;             /* channel 3's count */
     *(volatile unsigned int *)0x1000B420 = 0;             /* channel 4's count */
     *(volatile unsigned int *)0x1000D420 = 0;             /* channel 9's count */
-    /* Step 4. Reset the chip (bit 0x40000000 of its control word, 0x10002010) and wait for it. */
+    /* Step 4. Reset the chip (the "reset" switch in its control word) and wait for it. */
     *(volatile unsigned int *)0x10002010 = IPU_CTRL_RST;  /* the chip's control word */
     sceIpuSync(0, 0);
 }

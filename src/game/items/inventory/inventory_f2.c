@@ -2,6 +2,13 @@
 /* File 2's own item functions: moving counts, using an item once, taking one away, the item screen's turn angles, and
    the placed items (the time bomb and two others): putting them down, the bomb going off, its end.
 
+   Words used below: items numbered from 10000 up (0x2971, 0x2B01, 0x2B02, 0x2CF4, 0x2CF7) are scenarios' own items;
+   the game's item list gives them no name. Item 0xA1 is the time bomb once put down (the item list has no label for
+   it either). Row flags are yes/no marks in an item kind's row of facts: 0x40000 used up when empty, 0x80000 turns
+   into its next item when used. An "operation" is one of the online item messages Item_RunRemoteOperation lists.
+   Counts written "A or B at half rate" follow the brief's frame rule: normal play runs at 30 frames a second
+   (gOptions.halfRate on) and uses the smaller number; the larger is the same time at 60 a second.
+
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -50,9 +57,11 @@ void spawn_scaled_effect_by_table(f32 scale, f32 *pos, s32 kind);
 void TimeBomb_GoOff(u8 slot);
 void TimeBomb_End(DrawObjFull *o, u16 slot);
 
-/* Moves up to amount from src's count to dst, as much as dst has room for (File 2's copy of File 1's
-   ItemSlot_MoveCount in inventory.c).
+/* Moves up to amount from the giving item's count (src) to the receiving item (dst), as much as dst has room for
+   (File 2's copy of File 1's ItemSlot_MoveCount in inventory.c).
 
+   When it runs: when a character loads one carried item from another, such as rounds into a gun
+   (ItemSlot_MovePairQuantity); the player sees one count go up and the other down.
    Out: 0 when nothing moved; 1 when some did; 3 when src was emptied and used up.
    Name: worked out from what it does.
 
@@ -90,14 +99,15 @@ s32 ItemSlot_TransferCount(ItemSlot *dst, ItemSlot *src, s16 amount) {
     return r;
 }
 
-/* Uses an item once by its kind (File 2's copy of File 1's ItemSlot_UseOnceByKind): an item that changes
-   (flag 0x80000) turns into its next item; an item that gets used up (flag 0x40000) loses one, and the last one goes.
+/* Uses an item once by its kind (File 2's copy of File 1's ItemSlot_UseOnceByKind): an item that changes (row flag
+   0x80000) turns into its next item; an item that gets used up (row flag 0x40000) loses one, and the last one goes.
 
-   When the game runs it: when another player's machine reports operation 1 (Item_RunRemoteOperation), and when a
-   character uses such an item.
+   When the game runs it: when a room's script uses an item the character carries (send_item_operation_if_held), and
+   online when another player's machine reports operation 1, "use it once" (Item_RunRemoteOperation).
    In: o, the character; slot, the item slot. Out: 1 when something happened, 0 when not.
-   Item 0x2971 (not named yet) changes only in room 0x1F. The player at this machine also starts the scenario's event
-   for the item.
+   Item 0x2971 (a scenario's own item) changes only in room 31 (0x1F) of its scenario. When the character is run by
+   this machine, the scenario's event for the item also starts.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -138,9 +148,14 @@ s32 Item_UseOnce(DrawObjFull *o, u16 slot) {
 /* Takes a carried item away for good, and the character's other items close up (File 2's copy of File 1's
    ItemSlot_UseUpAndCloseGap).
 
+   When it runs: when a room's script or a job takes an item from a character (Char_ConsumeItemById), and online when
+   another machine reports operation 2, "take it out and close the gap" (Item_RunRemoteOperation); the player sees
+   the item leave the list.
    In: o, the character; slot, the item slot. Out: nothing.
-   When it is the item a room script counts (gWorldState.countedItem), this player's count of it goes up by one. The
-   player at this machine also starts the scenario's event for the item.
+   When it is the item the scenario keeps count of (the world state's "counted item", which a room script can ask
+   about), this player's tally of it goes up by one. When the character is run by this machine, the scenario's event
+   for the item also starts.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -163,8 +178,9 @@ void ItemSlot_UseUpAndCloseGapF2(DrawObjFull *o, u16 slot) {
     }
 }
 
-/* Gives the item screen's first turn angle for an item's model (File 2's copy of File 1's ItemType_GetMenuTurnX in
-   inventory.c); 0 for an item number out of range.
+/* Gives how far the item screen tips an item's model forward or back, in the game's angle units (0x1000 a full turn;
+   File 2's copy of File 1's ItemType_GetMenuTurnX in inventory.c); 0 for an item number out of range.
+   When it runs: when File 2's item screen sets up the model it shows (func_006C6850, not turned into C yet).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -187,8 +203,9 @@ u16 func_00589890(u16 id) {
     return r;
 }
 
-/* Gives the item screen's second turn angle for an item's model (File 2's copy of File 1's ItemType_GetMenuTurnZ in
-   inventory.c); 0 for an item number out of range.
+/* Gives how far the item screen tilts an item's model sideways, in the game's angle units (0x1000 a full turn; File
+   2's copy of File 1's ItemType_GetMenuTurnZ in inventory.c); 0 for an item number out of range.
+   When it runs: when File 2's item screen sets up the model it shows (func_006C6850, not turned into C yet).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -211,12 +228,15 @@ u16 func_00589920(u16 id) {
     return r;
 }
 
-/* Finds where a character puts an item down: a point in front of it (D_007186A0, turned the way it faces), on the
-   floor there.
+/* Finds where a character puts an item down: a fixed point in front of it (three numbers kept in the program's data,
+   D_007186A0, turned the way it faces), on the floor there.
 
-   In: unused, not read; o, the character; out, where the point goes. Out: nothing.
-   When no floor is found with the first test, a wider one is tried; with none at all, the character's own height is
-   used.
+   When it runs: when a character puts an item down or sets it off in the room (func_00586DD0, the "used in the room"
+   effect that Item_UseOnCharacter runs; not turned into C yet).
+   In: the first number is passed but never read; o, the character; out, where the point goes. Out: nothing.
+   The floor test first asks for floor kind 1; when it finds none, it asks again with 0xFF (any floor kind); with none
+   at all, the character's own height is used.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -239,19 +259,22 @@ void Item_GetDropPoint(s32 unused, DrawObjFull *o, f32 *out) {
     *(Vec3 *)out = v;
 }
 
-/* Puts a placed item down in the room: the time bomb (0xA0) and two other items (0x2CF4, 0x2B02; not named yet)
-   become their placed forms (0xA1, 0x2CF7, 0x2B01). File 1's convert_item_3201_to_3200 does the same for one item.
+/* Puts a placed item down in the room: the time bomb (0xA0) and two scenario items (0x2CF4 and 0x2B02) become their
+   placed forms (0xA1, 0x2CF7 and 0x2B01). File 1's convert_item_3201_to_3200 does the same for one item.
 
    What the player sees: the item now lies on the floor at the point. A time bomb goes off after its count runs out:
-   180 frames (about three seconds; 90 when the game runs at half rate) plus 5, plus a number by the character's kind
-   and health state (D_006E76F0).
+   3 seconds (90 frames at 30 a second in normal play; 180 at 60) plus 5 frames, plus a number picked by the
+   character's body type and health state (the first of that entry's numbers in the table D_006E76F0).
    When the game runs it: when a character places one of these items, and when another player's machine reports it
    (operation 3).
    In: o, the character; slot, the item slot; at, the point. Out: nothing.
 
-   Pieces: change the item and set its count (a timer for the bomb and item 0x2CF7) and who placed it; then it is
-   nobody's, flag 0x200000 on and 0x800 off (lying in the room), in the character's room, 2 units above the point; when
-   that room is on screen, its model is made and set on the floor.
+   Pieces: change the item and set its count (a timer for the bomb, with a second timer of 10 seconds beside it; for
+   item 0x2CF7, one minute, 1800 frames at 30 a second or 3600 at 60, plus the same table number) and who placed it;
+   then it is nobody's, marked hidden from pick-up (slot flag 0x200000 on) and not glinting (0x800 off), in the
+   character's room, 2 game units above the point; when that room is on screen, its model is made and set on the
+   floor.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -302,9 +325,14 @@ void Item_PutDownPlaced(DrawObjFull *o, u16 slot, f32 *at) {
     }
 }
 
-/* A placed time bomb (item 0xA1) goes off: sound 0x41, a flash (effect 3, twice as large) and a white light, at a
-   point near it (D_007186B0). Flag 0x10000000 marks it gone off, so it happens once.
+/* A placed time bomb (item 0xA1) goes off: its bang (sound 0x41 of the shared sound set), a flash (effect 3 of the
+   effect table, twice as large) and a white light, at a point just off it (a fixed offset kept in the program's
+   data, D_007186B0). It then sets the slot's "gone off" flag 0x10000000; TimeBomb_End reads that flag so the end does
+   not set the bomb off a second time (this function itself does not check it, so TimeBomb_SetOffNow could set it off
+   again).
 
+   When the game runs it: when a player sets the bomb off before its time (TimeBomb_SetOffNow), when its time ends
+   (TimeBomb_End), and online when another machine reports operation 6.
    In: slot, the item slot. Out: nothing.
    Name: worked out from what it does (the sound, the flash and the light at a placed time bomb).
 
@@ -331,6 +359,8 @@ void TimeBomb_GoOff(u8 slot) {
 /* A placed time bomb's time is up: tells the other players' machines (operation 7, naming the player who placed it)
    and ends it here (TimeBomb_End).
 
+   When the game runs it: from File 2's routine for placed items (func_00566E60, not turned into C yet), which counts
+   the bomb's time down and calls this at the end.
    In: slot, the item slot. Out: nothing.
    Name: worked out from what it does (a placed time bomb's time running out).
 
@@ -355,12 +385,12 @@ void TimeBomb_TimeUp(u8 slot) {
     }
 }
 
-/* Ends a placed time bomb (item 0xA1): two effects (8 and 9) start at it, it goes off when it has not yet
-   (TimeBomb_GoOff), and the item is taken out of the game.
+/* Ends a placed time bomb (item 0xA1): two effects start at it (effects 8 and 9 of the effect table; which pictures
+   they are is not named yet), it goes off when it has not yet (TimeBomb_GoOff), and the item is taken out of the game.
 
    When the game runs it: when the bomb's time is up (TimeBomb_TimeUp), and when another player's machine reports it
    (operation 7).
-   In: o, the player who placed it (or NULL); slot, the item slot. Out: nothing.
+   In: o, the player who placed it (or none, NULL); slot, the item slot. Out: nothing.
    Name: worked out from what it does (a placed time bomb ending).
 
    Games: File 2 only.

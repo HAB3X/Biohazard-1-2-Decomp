@@ -39,9 +39,11 @@ s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags);
 s32 Grid_FirstTriangleHit(
     const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 unused4, s32 unused5, f32 *kind);
 
-/* Runs one frame of an effect fixed to a joint of its character (the model works and joint effects call it): it
-   takes the joint's matrix (kind 3: only its place), reads every part's pose and ages the effect. Returns 1 when its
-   time runs out (it starts again with 59 and 30 left), 0 otherwise, and -1 while it is hidden.
+/* Runs one frame of an effect fixed to a joint of its character (a moving point of the character's skeleton; the
+   code that drives a character's extra model pieces and the joint effects call it). It copies the joint's turn and
+   place (kind 3: only its place), reads every part's pose and ages the effect. Returns 1 when its time runs out, 0
+   otherwise, and -1 while it is hidden. On running out it does not end: its time left is set to 59 sixtieths of a
+   second and its time so far to 30, so it loops; the caller decides what to do on a 1.
    Timers count in 60ths of a second, 2 a frame.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -78,16 +80,19 @@ s32 Effect_UpdateOnJoint(Obj250L *e) {
     return 0;
 }
 
-/* Runs one frame of a falling effect by its action, through jtbl_007179C8: 0 func_0055FC60 (set up), 1
-   Effect_WaitThenFall, 2 Effect_UpdateFalling. Nothing in the C calls it by name.
+/* Runs one frame of a falling effect, by the step it is on, from its list of three steps: 0 func_0055FC60 (set up),
+   1 Effect_WaitThenFall, 2 Effect_UpdateFalling. What falls in the game is not known yet. No code calls it by name:
+   the code that starts the effect stores it as the effect's every-frame update.
    Games: File 2 only.
    Versions: Japanese. */
 void func_0055FC40(Obj250L *e) {
     jtbl_007179C8[e->act[0]](e);
 }
 
-/* Sets a falling effect up (its action 0): hidden, on to action 1; with a count in byte 5 it is shrunk by a fifth
-   for each and gets bit 0x100 of unk23E.
+/* Sets a falling effect up (step 0): hidden, on to step 1. The effect's starter may give a count (0 is none); each
+   count makes it a fifth fainter: its own level drops from 1 by 0.2 a count (the word D_002491B0 holds 0.2), and its
+   switch 0x100 is set, which makes its parts read their fade channel times that level (Effect_SamplePartChannel11).
+   It runs once, on the effect's first frame.
    Games: File 2 only.
    Versions: Japanese. */
 void func_0055FC60(Obj250L *e) {
@@ -114,7 +119,8 @@ void Effect_WaitThenFall(Obj250L *e) {
     }
 }
 
-/* Gives effect e back to the pool. Nothing in the C calls it by name (it sits in an effect's action table).
+/* Gives effect e back to the effect pool (the fixed set of effect slots the game reuses), at an effect's last step.
+   No code calls it by name: effects reach it through their lists of steps.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -148,8 +154,9 @@ typedef struct {
     f32 unkF0;          /* 0xF0 */
 } SparkFxF2;
 
-/* Runs one frame of a drifting spark by its action, through jtbl_00717CE8: 0 func_00563740 (start), 1
-   Effect_UpdateDriftingFragment, 2 Effect_Release. Eff_SpawnAtItemSlotOffset sets it as the update.
+/* Runs one frame of a drifting spark, by the step it is on, from its list of three steps: 0 func_00563740 (start),
+   1 Effect_UpdateDriftingFragment, 2 Effect_Release. Eff_SpawnAtItemSlotOffset, which makes sparks at a spot on a
+   room item, sets it as the spark's every-frame update, so it runs every frame.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00563720(Obj250L *e) {
@@ -157,8 +164,10 @@ void func_00563720(Obj250L *e) {
 }
 
 /* Starts a drifting spark (File 1's Effect_InitSpark): shown at its start with two random spins, for 5 frames before
-   it fades. With an owner its drift (backwards and up, a little at random) is turned by the owner's matrix; without
-   one it drifts sideways at random and up, 5 game units a frame.
+   it fades. With an owner its drift (backwards and to the side 4.5 to 6 game units a frame, a little at random, and
+   up 5) is turned the way the owner faces; without one it drifts sideways at random (up to 3.5 game units a frame
+   either way) and up, 5 game units a frame. A pull of -0.98 game units a frame is added to its rising speed each frame
+   (the word D_00239D20), and after its 5 frames it fades by 0.05 a frame (the word D_002491C0).
    Games: File 2 only.
    Versions: Japanese. */
 void func_00563740(SparkFxF2 *p) {
@@ -193,8 +202,9 @@ void func_00563740(SparkFxF2 *p) {
     p->unkF0 = D_002491C0;
 }
 
-/* Moves a drifting spark or fragment one frame: it turns, moves and speeds up; after its life it fades out, and it
-   ends (action 2, hidden) when it has faded or hits the room's walls or floor.
+/* Moves a drifting spark or fragment one frame: it turns, moves and speeds up; after its life it fades out (its
+   see-through level drops by its fade step each frame), and it ends (step 2, hidden) when it has faded or hits the
+   room's walls or floor. It is step 1 of the spark's list of steps (func_00563720 runs it every frame).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -227,8 +237,10 @@ void Effect_UpdateDriftingFragment(ActorM *a) {
     }
 }
 
-/* Gives a new effect its model and resets its three sizes, its colour, two more values and the diagonal of its
-   matrix to 1. Effect_AllocForId calls it as an effect is made.
+/* Gives a new effect its model and resets to 1: its three sizes; its colour (the four numbers at 0x208: red, green,
+   blue and see-through level); two more values (the seventh and eighth numbers there, at 0x220 and 0x224, whose use
+   is not known yet); and its own turn (its matrix, the grid of numbers that holds its turn, set to "not turned").
+   Effect_AllocForId calls it as an effect is made.
    Name: worked out from what it does.
    How the games differ: File 1's Effect_ResetScaleAndColour does not touch the matrix.
    Games: File 2 only.
@@ -250,12 +262,12 @@ void Effect_ResetModelAndScale(Obj250L *e, s16 model) {
     e->mtxCopy.m[0][0] = 1.0f;
 }
 
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: optimization level 4, for
-   the registers. */
+/* Code note: built with the compiler's optimisation turned down a notch, as the original was, so it rebuilds the
+   original exactly. match: optimization level 4. */
 #pragma push
 #pragma optimization_level 4
-/* Fades an effect's parts by adding delta to each of their channels, kept between 0 and 1 (0 gone, 1 full). The
-   fade-out updates call it once a frame.
+/* Fades an effect's parts by adding delta to each of their colour values (a list for each part), kept between 0 and
+   1 (0 gone, 1 full). The fade-out updates call it once a frame.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

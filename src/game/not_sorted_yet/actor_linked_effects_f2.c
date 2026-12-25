@@ -1,6 +1,9 @@
 /* FILE 2 ONLY | game > not sorted yet > actor_linked_effects_f2.c */
 /* File 2's effects started on or tied to an actor: a scaled effect, one on the floor below a point, one below an
    actor, and two tied to two actors.
+   Effect numbers are rows of the game's effect table, each a picture or particle set; most have no name yet, and
+   which picture each is has not been checked in the game. Callers named func_ plus an address are File 2 routines
+   not yet turned into C.
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -39,12 +42,13 @@
 
 Obj250L *Effect_Spawn();
 extern f32 D_00239CCC;
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original calls the
-   starter with a full integer for `life`; a halfword prototype adds a sign extension. */
+/* Code note: kept this way to rebuild the original exactly: the original passes `life` as a full-size whole number;
+   declaring it as a small one would add a conversion step the original does not have. */
 Obj250L *Effect_SpawnWithDelay(s32 id, Mat44 *m, f32 *ofs, s32 life);
 
-/* Starts an effect (Effect_SpawnWithDelay, life frames late) and, unless scale is 1, gives it that size. The code at
-   0x00548B10 and 0x0056B5B0 calls it.
+/* Starts an effect (Effect_SpawnWithDelay, life frames late, frames at 30 a second) and, unless scale is 1 (full
+   size), gives it that size. Two File 2 routines not yet turned into C call it (func_00548B10 and func_0056B5B0), so
+   what the player sees is not worked out yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -59,8 +63,9 @@ void Effect_SpawnScaled(s32 id, void *m, f32 *ofs, s32 life, f32 scale) {
     }
 }
 
-/* Starts effect 7 3 game units above the floor below a point; it stays 90 frames (3 seconds at 30 a second), then
-   fades. The code at 0x0069F6D0 calls it.
+/* Starts effect 7 just above the floor (3 game units) below a point; it stays 90 frames (3 seconds at 30 a second),
+   then fades. Only one File 2 routine calls it, one not yet turned into C (at 0x0069F6D0 in File 2's game program),
+   so what the player sees is not worked out yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -79,8 +84,9 @@ void Effect_SpawnAtFloorBelow(f32 *pos) {
     }
 }
 
-/* Starts effect 0x5F 424 game units below an actor and clears flag 0x10000 of its first part. func_00553FE0 (a shot
-   that drops) calls it on its first frame.
+/* Starts effect 0x5F 424 game units below an actor and clears flag 0x10000 of the effect's first part (a drawing
+   setting of that part; what it does is not named yet). func_00553FE0 (a shot that drops) calls it on its first
+   frame. Why the effect starts so far below is not known; the code shows only the number.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -100,8 +106,9 @@ void Effect_StartBelowActor(DrawObjFull *o) {
     }
 }
 
-/* Starts effect 0x24 or 0x25, picked at random, at the other actor's point (bytes 0x200), and ties it to both actors
-   so it follows their pose. Task_MoveItemAlongKeyCurves calls it.
+/* Starts effect 0x24 or 0x25 (two of the three sparkle pictures Effect_SpawnGlint also uses), picked at random, at
+   the other actor's position, and ties it to both actors so it follows their pose. Task_MoveItemAlongKeyCurves calls
+   it, so the player sees a sparkle on an item moving along its path.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -118,8 +125,8 @@ void Effect_LinkRandomPairToActor(void *self, DrawObjFull *other) {
     }
 }
 
-/* Starts effect 0x8B at one actor's position, turned to the other actor's heading, and ties it to both. The code at
-   0x00553F40 calls it.
+/* Starts effect 0x8B at one actor's position, turned to the other actor's heading, and ties it to both. A File 2
+   routine not yet turned into C calls it (func_00553F40), so what the player sees is not worked out yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

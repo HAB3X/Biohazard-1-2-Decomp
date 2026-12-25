@@ -180,8 +180,9 @@ void Page_CreateFrame(void) {
 }
 
 /* BsQuitMain: Bs stands for lobby web browser.
-   The browser's end mode, each frame: runs the current step of closing the browser, then sets the drawing state (render
-   state 0x14 to 0xFF000000).
+   The browser's end mode, each frame (30 a second) while the browser closes: runs the current step of closing it, then
+   keeps the background black (render state 0x14, the background colour, set to 0xFF000000: black). The browser's mode
+   table runs it (mode 2).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

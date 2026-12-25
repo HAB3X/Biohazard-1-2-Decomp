@@ -14,6 +14,7 @@
    state from its first step: the step, the step's timer (stepTimer) and the queue timer (t_que) go back to 0, and so do
    three values whose use is not known yet (x08, x09, x0C) (mcsls: keeping online players in step). In: st, the state.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
+   The session's steps call it each time the session moves to another state.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x002324A0
@@ -31,6 +32,7 @@ void mcsls_set_status(int st) {
    online players in step). Only the first error is kept: once in the error state, later ones are ignored. In: err, the
    error; errA and errB, two more details.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
+   The session's send, receive and poll code calls it when something fails.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x002324E0

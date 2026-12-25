@@ -20,7 +20,8 @@ s32 Char_ItemActionBlocked(DrawObjFull *o, u8 what);
 s32 Char_CanLoadWeapon(DrawObjFull *o, s32 slot);
 void Char_SendUpdate(DrawObjFull *o, u8 kind);
 
-/* Starts step sub of action 1 for character o and tells the other players' machines.
+/* Starts step number sub of action 1 (the normal actions: walking, using items and the like) for character o and
+   tells the other players' machines.
    Used by Char_DrawItemForUse.
    Name: worked out from what it does.
 
@@ -35,20 +36,22 @@ static inline void StartAction(DrawObjFull *o, s8 sub) {
     Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
 }
 
-/* The item screen's "load" action: character o takes the weapon in hand (step 0x2F, the take-in-hand motion 0x17) when
-   it is not there yet, then loads it (step 0x3E, Char_StepReload in File 2's step table; motion 0x1C).
+/* The item screen's "load" action: character o takes the weapon in hand (the "take in hand" step, 0x2F, which plays
+   the take-in-hand motion, motion 23 or 0x17) when it is not there yet, then loads it (the "load" step, 0x3E,
+   Char_StepReload in File 2's step table, which plays the loading motion, motion 28 or 0x1C).
    When the game runs it: once a frame while this item screen action runs.
    In: o, the character; item, the weapon's slot. Out: 1 when it is over (the weapon cannot be loaded now, or o became
    busy), 0 while it runs.
 
-   Steps (D_00389745[0]):
+   Steps (its step counter is kept in D_00389745[0]):
      0     the weapon can't be loaded: over; not in hand: take it (step 1); in hand: start loading (step 2)
      1     wait for the take-in-hand motion to end, then start loading
      2     wait for the loading motion to end
      0xFF  over (also set at once when o becomes busy)
 
-   How the games differ: File 2 starts both motions at once in step 0 (act[3] names the loading step 0x3E to follow);
-   File 1 starts loading only in step 1.
+   How the games differ: File 2 sets both steps up at once in step 0: it starts the take-in-hand step and writes the
+   load step (0x3E) into the last number of the character's action state (act[3]) as the step to follow; File 1
+   starts loading only in step 1.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -78,10 +81,10 @@ s32 Char_DrawItemForUse(DrawObjFull *o, u8 *item) {
 #else
             StartAction(o, 0x2F);
 #endif
-            o->motionKind = 0x17; /* what others see it doing: number 0x17 (not named yet) */
+            o->motionKind = 0x17; /* what others see it doing: the take-in-hand motion (motion 23, 0x17) */
         } else {
             D_00389745[0] = 2;
-            o->motionKind = 0x1C; /* what others see it doing: number 0x1C (not named yet) */
+            o->motionKind = 0x1C; /* what others see it doing: the loading motion (motion 28, 0x1C) */
             StartAction(o, 0x3E);
         }
         break;

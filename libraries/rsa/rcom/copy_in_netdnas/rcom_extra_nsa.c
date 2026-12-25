@@ -1,8 +1,10 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > rcom_extra_nsa.c */
-/* netdnas: big number helpers of the RSA RCOM library's modular exponentiation: the exponent's window table, the trial
-   quotient of a division and the shift right (the bodies are the library's own).
-   The words these comments use are explained in libraries/README.md.
+/* netdnas: helpers of the big-number power sum in RSA's scrambling library (the code is the library's own, as open-bn
+   has it). A big number is one too long for the processor, kept as a row of 8-byte pieces (64 bits each; a bit is one
+   on-off digit), lowest piece first. The power sum raises a number to a power (the exponent) and keeps only the
+   remainder after dividing by the modulus, the sum RSA scrambling is built on. The words these comments use are
+   explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #define CMP_BitLengthOfCMPInt func_0071CD90
@@ -38,8 +40,13 @@
 
 
 // src: OPENBN ref/rcom-1.1.0 CMP_ComputeWindowTable
-/* Cuts a power into windows from the top: for each, how many bits it used and its value. Out: 0 with a freshly taken
-   table; 0x104 when a table was already given; 0x100 when memory runs out.
+/* Cuts a power (the exponent) into windows: groups of up to a few bits each, read from the top bit down, so the power
+   sum can handle several bits in one step. The window size in bits depends on how long the power is. For each window
+   the table gets two 4-byte entries: how many bits it used and the value of those bits; the largest value is given too.
+   Out: 0 with the table in newly taken memory; 260 (0x104) when the caller already gave a table; 256 (0x100) when
+   memory runs out.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 CMP_ComputeWindowTable
@@ -94,8 +101,12 @@ int CMP_ComputeWindowTable(CMPInt *e, int *wbits, unsigned int **table,
 }
 
 // src: OPENBN ref/rcom-1.1.0 CMP_EstimateMSWQuotient
-/* Makes one guess at the next piece of a long division's quotient, from the top pieces of the remainder and the
-   divisor, and gives the guess times the divisor for the caller to check and subtract. Out: 0, or an error.
+/* One step of long division of big numbers: guesses the next piece of the quotient (how many times the divisor goes
+   into the remainder) from the top pieces of each, and gives the guess times the divisor, for the caller to check and
+   take away. When the divisor has as many pieces as the remainder or more, the guess is 0. Out: 0, or an error number
+   (when memory runs out).
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 CMP_EstimateMSWQuotient
@@ -118,6 +129,7 @@ int CMP_EstimateMSWQuotient(CMPInt *rem, CMPInt *modulus, CMPInt *q, CMPInt *pro
     CMP_Constructor(&topMod);
 
     do {
+        /* A divisor at least as long as the remainder: the guess and its product are both 0. */
         mlen = modulus->length;
         rlen = rem->length;
         if (mlen >= rlen) {
@@ -136,6 +148,7 @@ int CMP_EstimateMSWQuotient(CMPInt *rem, CMPInt *modulus, CMPInt *q, CMPInt *pro
             rc = 0;
             break;
         }
+        /* Keep only the top three pieces of the remainder and the top two of the divisor. */
         if ((rc = CMP_Move(rem, &topRem)) != 0)
             break;
         if ((rc = CMP_Move(modulus, &topMod)) != 0)
@@ -148,6 +161,8 @@ int CMP_EstimateMSWQuotient(CMPInt *rem, CMPInt *modulus, CMPInt *q, CMPInt *pro
         if (m < 0)
             m = 0;
         CMP_ShiftRightByCMPWords(m, &topMod);
+        /* Divide the remainder's top two pieces by the divisor's top piece: that is the guess. Then work out the guess
+           times the whole divisor. */
         dv = topMod.value[topMod.length - 1];
         hi = topRem.value[topRem.length - 1];
         lo = topRem.value[topRem.length - 2];
@@ -163,13 +178,13 @@ int CMP_EstimateMSWQuotient(CMPInt *rem, CMPInt *modulus, CMPInt *q, CMPInt *pro
 }
 
 #ifdef VERSION_F1
-// src: OPENBN ref/rcom-1.1.0 CMP_ShiftRightByBits
-/* Shifts right by n bits in place: whole words through CMP_ShiftRightByCMPWords, then the remaining
- * 0-63 bits.
+/* Divides a big number by a power of two, where it lies: moves it down by the given number of bits. Whole pieces of 64
+   bits are dropped first (by CMP_ShiftRightByCMPWords, which moves the number down by whole pieces); then each piece
+   takes the bits left over, 0 to 63, from the piece above it. When the top piece becomes 0 the number is one piece
+   shorter. Out: 0. File 1 only: File 2's DNAS program does not have it.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: File 1 only.
-   Versions: Japanese. */
-/* Moves a big number down by a number of bits, in place. Out: 0, or an error.
-   Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 CMP_ShiftRightByBits
 int CMP_ShiftRightByBits(int bits, CMPInt *x)
@@ -192,6 +207,7 @@ int CMP_ShiftRightByBits(int bits, CMPInt *x)
             return 0;
     }
 
+    /* Move each piece down by the bits left over, taking the low bits of the piece above. */
     remBits = bits;
     invShift = 64 - remBits;
     top = x->length - 1;

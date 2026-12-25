@@ -19,20 +19,23 @@
 /* Feeds a stretch of movie data, as read from the disc, to the movie chip (IPU). Copy channel 4 (the console's copy
    hardware lane into the chip) can take at most 0xFFF40 bytes (about 1 MB) at a time, so the data is cut into pieces
    that size, a short list of the pieces is written, and one copy that works through the whole list is started. In:
-   `dec`, the decoder; `data`, `size`, the data.
+   `dec`, the decoder; `data`, `size`, the data (in bytes).
+   Name: from Sony's library names (Digimon World 4's decomp).
+   Only sceMpegAddBs calls it, and nothing in the game calls sceMpegAddBs, so this does not run in the game.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/sendipu.c _sendDataToIPU
 void _sendDataToIPU(_sceMpegDecoder *dec, unsigned char *data, int size)  {
-    /* The list must start on a 16-byte boundary for the copy hardware: add 15, then drop the low four bits. */
+    /* The list must start at an address that is a multiple of 16 bytes for the copy hardware: round up to the next
+       one. */
     unsigned long long *tag = (unsigned long long *)(((unsigned int)dec->ipu_tags + 15) >> 4 << 4);
     unsigned long long *first = tag;
     int intr;
 
-    /* Step 1. Write one list entry (16 bytes, of which the first 8 are used) for each piece. The entry packs three
-       values into one 64-bit number: the piece's address in the top half (<< 32), the entry's kind at bit 28 (3,
-       "copy from this address and go on to the next entry"; 0, "copy and stop", for the last), and the length in
-       16-byte units at the bottom. sync makes sure the entry is written before the next. */
+    /* Step 1. Write one list entry (16 bytes, of which the first 8 are used) for each piece. Each entry holds three
+       values side by side in one 8-byte number: the piece's address, the entry's kind (3, "copy from this address and
+       go on to the next entry"; 0, "copy and stop", for the last), and the length in 16-byte units. The "sync"
+       instruction makes the processor finish writing the entry before it goes on. */
     while (size > 0) {
         int chunk = size < MAX_TRANSFER_BYTES ? size : MAX_TRANSFER_BYTES;
         unsigned long long addr = (unsigned int)data & 0x0FFFFFFF;
@@ -47,9 +50,9 @@ void _sendDataToIPU(_sceMpegDecoder *dec, unsigned char *data, int size)  {
         data += chunk;
         tag += 2;
     }
-    /* Step 2. Write the processor's cache back to memory (FlushCache), so the copy hardware sees the list and the data.
-       Then, with interruptions off, point channel 4 at the list (its list address, 0x1000B430), clear its count, and
-       start it in list mode (0x105). */
+    /* Step 2. Write the processor's cache (its small fast copy of recent memory) back to memory, so the copy hardware
+       sees the list and the data. Then, with interruptions off (the hardware signals that break into the program's
+       work), point channel 4 at the list, clear its count, and start it working through the list. */
     FlushCache(0);
     intr = DIntr();
     D4_TADR = (unsigned int)first & 0x0FFFFFFF;

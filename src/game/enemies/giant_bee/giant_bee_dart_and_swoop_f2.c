@@ -24,15 +24,17 @@ void GiantBee_FlyOn(Thing *t);
 s32 Enemy_HasTouchedCharacter(Thing *t);
 s32 GiantBee_FindWallAhead(Thing *t, Vec3 *normalOut, Vec3 *pointOut, s16 yawOffset, f32 len);
 
-/* Action 2, step 0: the bee's dart. It rises 2 units a frame for 15 frames while it turns to face its target (at
-   most about 11 degrees a frame), takes aim (motion 0xB), then darts down and forward (25 units each a frame) with
-   a buzz (sound 0x6D) for up to 10 frames. Its body can touch during the dart. When it touches someone it stings
-   (sound 8); time up or a wall within 50 units also ends the dart. It never goes below the floor. Then it turns half
-   way round and flies on (GiantBee_FlyOn). With no target it does nothing.
+/* Action 2, step 0: the bee's dart. It rises 2 game units a frame for 15 frames (half a second) while it turns to face
+   its target (at most about 11 degrees a frame), takes aim (its aim motion, 0xB), then darts down and forward (25 game
+   units each a frame) with a buzz (sound 0x6D of its bank) for up to 10 frames (a third of a second). Its body can
+   touch during the dart. When it touches someone it stings (its sting sound, 8); time up or a wall within 50 game units
+   also ends the dart. It never goes below the floor. Then it turns half way round and flies on (GiantBee_FlyOn). With
+   no target it does nothing.
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
    Pieces: 0 start; 1 rise and aim; 2 take aim; 3 dart; 4 pull out.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void GiantBee_DartAttackStep(Thing *t) {
@@ -110,12 +112,13 @@ void GiantBee_DartAttackStep(Thing *t) {
     }
 }
 
-/* Moves the bee one frame along its flight heading (turnStep) in a swoop. Its move (swoop) swings up and down,
-   turning round every 12 frames, and its forward speed grows by accel[2] up to 40 units a frame. Over a floor it
+/* Moves the bee one frame along its flight heading in a swoop. Its move swings up and down,
+   turning round every 12 frames, and its forward speed grows each frame up to 40 game units a frame. Over a floor it
    never goes below the floor height.
 
    When the game runs it: each frame of the swoop (GiantBee_SwoopAndBob). In: t, the bee. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void GiantBee_MoveInSwoop(Thing *t) {

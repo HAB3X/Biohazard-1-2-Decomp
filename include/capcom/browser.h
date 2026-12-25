@@ -691,9 +691,9 @@ extern BrowserSub *gBrowserSub;
 extern MmbbData *gMmbbData;
 extern u8 gBrowserTopMode;
 /* gBrowserTopMode: which pages the browser runs (gBrowserTopModes). */
-#define BROWSER_TOP_PORTAL 0    /* the KDDI portal's pages (Browser_RunPortal) */
-#define BROWSER_TOP_LOBBY 1     /* the pages of the lobby's leaving (Browser_RunLobby) */
-#define BROWSER_TOP_ERROR 2     /* Browser_RunError: prints an error forever; seen: nothing in the C sets it */
+#define BROWSER_TOP_PORTAL 0    /* the ordinary browser: the KDDI portal and other pages (BsNormalMode) */
+#define BROWSER_TOP_LOBBY 1     /* the page poster: posts the account details to a page (BsPoster_RunStage) */
+#define BROWSER_TOP_ERROR 2     /* the page reader (Browser_RunPageReader); nothing in the C sets it */
 
 /* The browser's mode (BrowserState.mode), the index into the running top
  * mode's table: gBrowserModes for the portal, its own for the

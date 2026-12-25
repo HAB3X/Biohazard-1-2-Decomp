@@ -37,12 +37,12 @@ s32 measure_text_width(char *text);
 
    What the player sees: after switching the console on, a few full-screen notices appear one after the other. This
    draws the one that is up now: its picture and, for the violence warning, its lines of text centred on the screen.
-   When the game runs it: once a frame (one picture the game draws, 60 a second) from the first start-up step until
+   When the game runs it: once a frame (one picture the game draws, 30 a second) from the first start-up step until
    the title screen takes over. Boot_SequenceStep, below, chooses the notice by writing its number to
    gBootNoticeScreen:
      0  nothing
-     1  the first notice picture, about 2 seconds
-     2  the second notice picture, about 2 seconds
+     1  the first notice picture, about 4 seconds (128 frames)
+     2  the second notice picture, about 4 seconds
      3  the violence warning: a picture with the warning's text on top
      4  the plain panel behind the memory card check
    In: nothing. Out: nothing.
@@ -70,7 +70,8 @@ void Boot_DrawNotice(void) {
         draw_transition_panel_10();
         return;
     }
-    /* Notices 1 to 3: find the picture that was loaded for this notice. Draw nothing if it is not loaded yet. */
+    /* Notices 1 to 3: find the picture that was loaded for this notice; the notice's number is also its picture's
+       number in the loaded-picture list (rescache_lookup_current). Draw nothing if it is not loaded yet. */
     second = screen >= 2;
     tex = rescache_lookup_current(screen);
     if (tex == 0) {
@@ -84,7 +85,8 @@ void Boot_DrawNotice(void) {
     flSetRenderState(RS_ALPHA_REF, 0);
     flSetRenderState(RS_TEX_FILTER, 0);
     flSetRenderState(RS_ZWRITE, 0);
-    /* Make sure the picture is in video memory, choose it, and draw it with the usual see-through blend. */
+    /* Make sure the picture is in video memory, choose it, and draw it with the usual see-through blend (choices 4
+       and 5 of set_blend_mode's two tables). */
     flReloadTexture(1, &tex);
     flSetRenderState(RS_TEXTURE, tex);
     set_blend_mode(4, 5);
@@ -105,8 +107,8 @@ void Boot_DrawNotice(void) {
         y = (448 - n * 32) / 2;
         y += 16;
         line = get_violence_warning_text();
-        /* Each line starts 48 dots below the one before.
-           match: the line step goes through a float, converted at run time as in the original. */
+        /* Each line starts 48 dots below the one before. Code note: the step goes through a decimal number, turned
+           into a whole one as the program runs, as in the original. */
         height = 48.0f;
         step = height;
         for (; *line != NULL; line++, y += step) {
@@ -120,9 +122,10 @@ void Boot_DrawNotice(void) {
     }
 }
 
-/* File 2's start-up sequence, one step a frame (60 a second): the pad check, the hard disk check, the memory card
-   check, the violence warning, the two notice pictures (128 frames each, about 2 seconds, with a fade out 20 frames
-   before the end), then the front end. Boot_RunStep runs it every frame from power-on until the title starts.
+/* File 2's start-up sequence, one step a frame (30 a second): the pad check, the hard disk check, the memory card
+   check, the violence warning, the two notice pictures (128 frames each, about 4 seconds, with a fade out 20 frames,
+   about two thirds of a second, before the end), then the front end. Boot_RunStep runs it every frame from power-on
+   until the title starts.
    Step map (t->sub): 0 the pad check; 11 waiting for a DualShock 2; 1 the hard disk check; 2 a 20-frame pause; 3 the
    memory card check; 4 a 20-frame pause; 5 the warning; 6 the data check; 7 to 9 the notices; 10 hand over to the
    front end.
@@ -179,6 +182,7 @@ void Boot_SequenceStep(Task *t) {
         }
         break;
     case 4:
+        /* Step 4: wait the 20 frames of the fade, then go on to the warning. */
         if (t->count != 0) {
             t->count--;
         } else {
@@ -186,7 +190,8 @@ void Boot_SequenceStep(Task *t) {
         }
         break;
     case 5:
-        /* Step 5: reset the data check and show the violence warning. */
+        /* Step 5: reset the data check, mark the update buffers as not built yet (D_0024ADC0 = 0) and show the
+           violence warning. */
         DataCheck_Reset();
         D_0024ADC0 = 0;
         t->sub++;
@@ -194,7 +199,8 @@ void Boot_SequenceStep(Task *t) {
         AreaFade_Start(8);
         break;
     case 6:
-        /* Step 6: the data check (func_001DBDC0); the warning stays up 128 frames after it. */
+        /* Step 6: the data check (func_001DBDC0, which answers 0 when it is done); the warning stays up 128 frames
+           (about 4 seconds) after it. */
         if (func_001DBDC0(t) == 0) {
             t->sub++;
         }
@@ -239,7 +245,8 @@ void Boot_SequenceStep(Task *t) {
         }
         break;
     case 10:
-        /* Step 10: once the update buffers are built (D_0024ADC0), stop the notice drawing and start the front end. */
+        /* Step 10: once the update buffers are built (D_0024ADC0 not 0), stop the notice drawing and start the front
+           end. */
         if (D_0024ADC0 == 0) {
             build_update_patch_buffers_once();
             return;
@@ -252,8 +259,8 @@ void Boot_SequenceStep(Task *t) {
         remove_resident_callback_slot(0);
         break;
     case 11:
-        /* Step 11: wait until the first port holds a DualShock 2 and its confirm button (0x20) is pressed, then go on
-           as step 0 would. */
+        /* Step 11: wait until the first port holds a DualShock 2 and its confirm button (CTRL_CONFIRM, 0x20) is
+           pressed, then go on as step 0 would. */
         if (t->count == 0) {
             if (pad0_is_dualshock2() != 0) {
                 t->count = 1;

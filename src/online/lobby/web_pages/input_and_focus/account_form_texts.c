@@ -14,7 +14,17 @@ u32 strlen(const char *);
    kind picks the field (1, 2, 4 to 18; 3, 19 and others store nothing) and index the row, 0 to 9 (a bigger index is
    taken as 9), for the kinds that have rows. A text longer than a short field is cut to the field's length (2, 4, 10,
    14, 16, 32 or 97 letters by kind); a long field's text is not cut (its test for over 256 letters can never pass; see
-   the @bug). Runs while an account page's values are read (Html_Csv, parse_list_entry_fields).
+   the @bug). Runs while an account page's values are read (Html_Csv); the player sees nothing at once, but the lobby
+   later uses these texts (the log-in, the server list, the menu).
+
+   The kinds are the <CSV> block's field numbers (the same numbers capcom/browser.h gives MmbbData's fields), and the
+   fields here (unk0 to unk2918) are kept in that order:
+     1 the user id (14 letters)            2 the connection id (10)        4 where a session reply posts its ids
+     5 where the browser goes next         6 the result, "OK" or an error code (16)
+     7 a lobby server's "host:port" (97)   8 a lobby server's "id,name,value"   9, 10 two more texts per server
+     11 the error's message                12 a server's users (32)        13 a server's capacity (32)
+     14 to 18 the menu page's texts (14: 14 letters, 16: 2, 17: 4)    19 the menu rows' third text: not kept
+   Kinds 7 to 10, 12, 13 and 16 to 18 have a row each per server or menu line.
    Name: worked out from what it does.
 
    @bug: the length is kept in one byte, so a text of 256 letters or more counts as what is left after taking out 256s:

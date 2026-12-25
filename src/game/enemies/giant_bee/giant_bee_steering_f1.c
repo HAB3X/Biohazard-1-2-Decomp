@@ -28,7 +28,10 @@ s16 S16_ClampAbs(s16 v, s16 limit);
 s32 Grid_ShortenSegment(
     const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
 
-/* Returns v as it is. It does nothing in the game (match: it sets the order in which the caller loads its numbers).
+/* Returns v as it is; it does nothing in the game.
+   When the game runs it: from GiantBee_CommitMovement. Code note: it keeps the original's order of steps so it rebuilds
+   exactly.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -38,10 +41,11 @@ static inline f32 Identity_F32(f32 v) {
 
 /* Settles the bee's move for this frame. It builds its turn matrix (a grid of numbers that holds its rotation and
    place) from its heading and, off the floor, the surface it clings to. Then it moves the bee by this frame's pushes
-   (pushLocal in its own directions, pushWorld in the room's), clears them, and puts its new place in the matrix.
+   (one along its own directions, one in the room's), clears them, and puts its new place in the matrix.
 
    When the game runs it: after the bee moves or changes surface. In: t, the bee. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void GiantBee_CommitMovement(Thing *t) {
@@ -51,7 +55,8 @@ void GiantBee_CommitMovement(Thing *t) {
     BeeTail *bee = (BeeTail *)t;
 
     flmatInit(m);
-    /* In the air its turns are built one way; elsewhere from its angles, then lined up with its surface. */
+    /* In the air its turn is built from its angles by Actor_BuildRotationFromTurns; elsewhere by Mtx_SetAngles, then
+       lined up with its surface. */
     if (t->posture == 3) {
         Actor_BuildRotationFromTurns(t->rot[0], t->rot[1], t->rot[2], m);
     } else {
@@ -77,11 +82,13 @@ void GiantBee_CommitMovement(Thing *t) {
     m[14] = t->pos[2];
 }
 
-/* Looks for a wall the bee could hold on to, along a line len units ahead (turned yawOffset from its heading, and
-   tilted with its pitch).
-
-   When the game runs it: from its flying and swooping steps. In: t, the bee; normalOut and pointOut, where to put the
-   wall's facing and the point hit; yawOffset; len. Out: 1 when there is such a wall (the two are filled in), else 0.
+/* Looks for a wall the bee could hold on to, along a line ahead of it: len game units long, turned yawOffset from its
+   heading (0x10000 is a full turn) and tilted with its pitch. A wall counts when its surface kind has bit 0x100000 (the
+   climbable ones) and is not kind 2.
+   When the game runs it: from its flying and swooping steps, to see whether it can land on a wall; you see it fly onto
+   the wall. In: t, the bee; normalOut and pointOut, where to put the wall's facing and the point hit; yawOffset; len.
+   Out: 1 when there is such a wall (the two are filled in), else 0.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -113,12 +120,13 @@ s32 GiantBee_FindWallAhead(Thing *t, Vec3 *normalOut, Vec3 *pointOut, s16 yawOff
     return 0;
 }
 
-/* Flies the bee forward 20 units (gGiantBeeForwardStep) along its flight heading (turnStep) and turns that heading
-   toward a point, by at most about 5.4 degrees (0x3D7) a frame. It does not turn when the point is near (within ten
-   times its set's params[0], at least 50 units) or within about 5 degrees of straight ahead.
-
-   When the game runs it: each frame of a chase or a hover. In: t, the bee; ang, the turn from its flight heading to
-   the point; target, the point. Out: nothing.
+/* Flies the bee forward 20 game units a frame (gGiantBeeForwardStep) along its flight heading and turns that heading
+   toward a point, by at most 0x3D7 a frame (about 5.4 degrees; 0x10000 is a full turn). It does not turn when the point
+   is near (within ten times its set's first setting, params[0], and at least 50 game units) or within about 5 degrees
+   of straight ahead.
+   When the game runs it: each frame of a chase or a hover; you see it curve toward you. In: t, the bee; ang, the turn
+   from its flight heading to the point; target, the point. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -143,13 +151,14 @@ void GiantBee_SteerTowardPoint(Thing *t, s16 ang, Vec3 *target) {
     t->pos[2] += off.z;
 }
 
-/* Bobs the bee up and down in the air. Mode 0 starts a bob from row idx of the bob tables (kind 0: turns every 12
-   frames, 1.2 units a frame each frame; kind 1: every 8 frames, 2.4), starting half way. Any other mode moves it
-   one frame on: its up-and-down speed grows by bobAccel, and bobAccel turns round when the timer runs out. Over a
-   floor it never sinks below the floor height.
-
-   When the game runs it: each frame of a chase, hover or swoop. In: t, the bee; mode; idx, the row (its kind).
-   Out: nothing.
+/* Bobs the bee up and down in the air. Mode 0 starts a bob from its kind's row of the bob tables, starting half way:
+   kind 0 swings every 12 frames and its up-and-down speed changes by 1.2 game units a frame each frame; kind 1 swings
+   every 8 frames, changing by 2.4. Any other mode moves the bob on one frame: its up-and-down speed changes by that
+   amount, and the change turns round when the swing's time runs out. Over a floor it never sinks below the floor
+   height.
+   When the game runs it: each frame of a chase, hover or swoop; you see it bob as it flies. In: t, the bee; mode; idx,
+   the row (its kind). Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -163,8 +172,8 @@ void GiantBee_Bob(Thing *t, s8 mode, s8 idx) {
         bee->bobTimer = gGiantBeeBobFrames[idx] / 2;
         return;
     }
-    /* One frame on: speed up or slow down, and move. match: Identity_F32 makes the load of bobAccel come first; a
-       plain sum loads bobSpeed first. */
+    /* One frame on: speed up or slow down, and move. Code note: Identity_F32 keeps the original's order of steps
+       so it rebuilds exactly. */
     vel = bee->bobSpeed + Identity_F32(bee->bobAccel);
     bee->bobSpeed = vel;
     t->pos[1] += vel;

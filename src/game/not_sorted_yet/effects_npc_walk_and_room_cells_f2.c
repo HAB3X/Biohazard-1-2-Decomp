@@ -3,6 +3,11 @@
 /* GAME.BIN (File 2): code with no folder of its own yet: effect updates and starters, the door zone's touch, keeping
    tall poses on the floor, an attack's hit-point sweep against characters and the room, and the room cells filled by
    difficulty.
+   Words: effect numbers are rows of the game's effect table, each a picture or particle set; most have no name yet,
+   and which picture each is has not been checked in the game. A "shot step" is one of the update functions a shot
+   (any thing the game moves on its own each frame) can have; Shot_Update runs it every frame. Callers named func_
+   plus an address are File 2 routines not yet turned into C. "@bug" marks a mistake in the original game, kept so
+   the game plays the same.
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -92,9 +97,9 @@ void func_00548520(void *owner, void *fx, s32 a, s32 b, s32 c);
 void Actor_AddRotatedVelocity(Obj250L *t);
 void Shot_HideAndFree(void *w);
 
-/* Gives back v unchanged. It is there only for the build: see the note below.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: Identity_U32 is an identity
-   inline; it makes the model pointer load after the node shift.
+/* Gives back v unchanged. It exists only so the compiler reads the model's place after it works out the bone's
+   place in the list, the original's order, to rebuild the original exactly (Effect_SpawnSurfaceEffectAtBone uses it).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static inline u32 Identity_U32(u32 v) {
@@ -188,23 +193,28 @@ s32 query_grid_a_radius_contact_with_fixed_two_by_two_neighborhood_candidate(f32
 extern u8 gDoorOpen[];
 extern s16 D_004776E0[][32];
 
-/* Gives back v unchanged, so the compiler keeps the order of loads the original has.
+/* Gives back v unchanged. It exists only so the compiler reads numbers in the original's order, to rebuild the
+   original exactly (Contact_SweepTrackedPoint uses it).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static inline s32 Identity_S32(s32 v) {
     return v;
 }
 
-/* Gives back v unchanged, so the compiler keeps the order of loads the original has.
+/* Gives back v unchanged, for the same reason as Identity_S32 above.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static inline f32 Identity_F32(f32 v) {
     return v;
 }
 
-/* Part of an effect that falls (func_00547AA0 calls it each frame): on its first frame it plays its start sound once
-   (timer3, a bank-12 sound); until it lands it looks 30 game units below pos, and on the first floor it finds it
-   marks itself landed and starts splash effect 0x6A 3 game units above that floor.
+/* Part of an effect that falls (a File 2 routine not yet turned into C, func_00547AA0, calls it each frame): on its
+   first frame it plays its start sound once (the sound number the effect keeps in its third timer, a sound of sound
+   bank 12 for its owner); until it lands it looks
+   30 game units below pos, and on the first floor it finds it marks itself landed and starts splash effect 0x6A 3
+   game units above that floor. Which falling thing uses it is not worked out yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -238,7 +248,8 @@ void Effect_StartSplashOnFloorHit(Obj250L *e, f32 *pos) {
 
 /* Moves a spinning particle one frame: it turns, its offset from its base point turns with the spin angle, moves by
    its speed and speeds up. When its time (frames, 30 a second) runs out it fades a little each frame and ends once
-   it has faded away. It is step 1 of its effect's step table (jtbl_006D53C8).
+   it has faded away. It is the second entry (step 1) of its effect's list of steps (jtbl_006D53C8); which particle
+   the player sees has not been checked in the game.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
@@ -276,9 +287,10 @@ void Effect_UpdateSpinParticle(SpinFx *e) {
 }
 
 /* The every-frame update of an effect whose parts lean toward the camera: on its first frame it shows at its offset;
-   each frame it places its parts from their tracks and moves each placed part 15 game units toward the camera; it
-   ends when its time (60ths of a second, 2 off each frame) runs out. Effect starters such as
-   Effect_StartAtTargetBone set it.
+   each frame it places its parts (the pieces it is drawn from) from their recorded movements and moves each placed
+   part 15 game units toward the camera, so it draws in front of what it sits on; it ends when its time (60ths of a
+   second, 2 off each frame) runs out. Effect starters such as Effect_StartAtTargetBone set it; which effect the player
+   sees has not been checked in the game.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
@@ -322,8 +334,10 @@ void update_camera_adjusted_effect(Obj250L *e) {
     }
 }
 
-/* An enemy step (row 3 of D_007173F0) run every frame: nothing can hit the enemy, and its timer counts down (frames,
-   30 a second); once it has passed 0 it sets event flag 0x2C as ours, unless that flag is already set.
+/* An enemy step (the fourth entry of a File 2 enemy's step table, D_007173F0; which enemy is not worked out yet) run
+   every frame: nothing can hit the enemy, and its timer counts down (frames, 30 a second); once it has passed 0 it
+   sets story flag 44 (0x2C) and tells the other machines our player set it, unless that flag is already set. What the
+   flag moves on in the story is not worked out yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -339,8 +353,9 @@ void Enemy_RaiseEventFlagWhenTimeUp(Thing *t) {
     }
 }
 
-/* Gives every enemy of type 0xB or 0xE in the room's pool (50 places) a delay of one second (60 divided by the frame
-   step). func_005511F0 calls it.
+/* Gives every enemy of type 11 or 14 (0xB or 0xE; neither is named in the type list yet) in the room's pool (50
+   places) a delay of one second (60 divided by gFrameStep: 30 frames in normal play). What the delay holds back is
+   not worked out yet. A File 2 routine not yet turned into C (func_005511F0) calls it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -355,10 +370,12 @@ void Enemy_ResetKindBAndEDelays(void) {
     }
 }
 
-/* An effect thrown in an arc at the target D_00476E08 (Shot_Update runs it each frame): on its first frame it faces
-   the target, starts upward at 15 game units a frame, plays sound 0x1B and starts two trails (func_00548520). It
-   then flies and falls; when it reaches the floor it plays a bank-12 sound, makes four shots there (kind 3) and
-   ends.
+/* A thing thrown in an arc at a target point (a shot step: Shot_Update runs it each frame; the point is kept in the
+   game's memory at D_00476E08, and who sets it is not traced yet): on its first frame it faces the target, starts
+   upward at 15 game units a frame, plays sound 27 (0x1B) of its sound set and starts two trails behind it
+   (func_00548520, not turned into C yet). It then flies and falls; when it reaches the floor it plays sound 7 of
+   sound bank 12 for its owner, makes four shots of kind 3 there (Shot_Create; what they are in the game is not worked
+   out yet) and ends. File 1's copy is in pose_launch_arc_f1.c.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
@@ -412,7 +429,8 @@ void Pose_LaunchArc(PoseFx *e) {
 }
 
 /* A shot step (Shot_Update runs it each frame) that waits: after its wait (frames, 30 a second) it ends as soon as
-   flag index of gWorldState.flags is set.
+   its world flag (flag number index of the world state's flags) is set. Until then it is drawn. Which thing
+   uses it is not worked out yet.
    Games: File 2 only.
    Versions: Japanese. */
 void func_005542A0(FlagFx *e) {
@@ -434,9 +452,10 @@ void func_005542A0(FlagFx *e) {
     }
 }
 
-/* Whether enemy type id may appear in this scenario: its bit in D_00718200. In the three showdown scenarios (from
-   SCENARIO_SHOWDOWN_1 up to 0x17) only types 0x29 and 0x2B may. Answers 1 or 0. Placing a room's enemies asks it
-   (Placement_CreateRoomEnemies).
+/* Whether enemy type id may appear in this scenario: one yes/no mark per enemy type in a table kept in the program's
+   data (D_00718200). In the three showdown scenarios (SCENARIO_SHOWDOWN_1 to scenario 23, 0x17) only types 41 and 43
+   may (0x29 the Tyrant and 0x2B Thanatos, in the type list). Answers 1 or 0. Placing a room's enemies asks it
+   (Placement_CreateRoomEnemies), so the player meets only the allowed ones.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -450,11 +469,12 @@ s8 Enemy_IsTypeAllowed(s32 id) {
     return ((1 << (id & 0x1F)) & D_00718200[id >> 5]) != 0;
 }
 
-/* Runs when a character touches a door's zone (kind 4 of the zone table D_006D6D40). Our player gets the door's
-   prompt (its action, standing 140 game units off) and, when this machine controls them, the next room and the
-   door's switch are set and the door is marked as seen; an enemy gets door action 7, 168 game units off; an NPC
-   nothing. Each faces away from the door. A door with a call flag reports it once to the session
-   (set_missing_session_flag).
+/* Runs when a character touches a door's zone (entry 4 of the touch table D_006D6D40). Our player gets the door's
+   prompt (its door action, standing 140 game units off) and, when this machine controls them, the next room and the
+   door's switch are set and the door is marked as seen; an enemy gets door action 7, 168 game units
+   off; a computer-run person nothing. Each faces away from the door. A door marked to report itself
+   (its "call" mark at 1) tells the online session once, with two numbers the door holds (set_missing_session_flag);
+   the mark then goes to -1 so it never reports again.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
@@ -498,10 +518,11 @@ void DoorZone_TouchPrompt(DoorTouch *z) {
     }
 }
 
-/* Keeps tall poses on the floor: when a character's head bone is higher above their feet than a limit (D_00239E8C),
-   it lowers the model's root bone by the excess, scaled by the character's size. It does nothing during a message
-   (cutscene) for a character flagged unkB40. The skeleton posers call it every frame (Character_PoseSkeleton,
-   Enemies_PoseSkeletons).
+/* Keeps tall poses on the floor: when a character's head bone is higher above their feet than a limit (a fixed number
+   kept in the program's data, D_00239E8C), it lowers the model's root bone (its main part) by the excess, scaled by
+   the character's size and divided by a second fixed number (D_00239E90); the change is never less than the size
+   factor itself. It does nothing during a message (cutscene) for a character whose byte unkB40 is 1 (what that mark
+   is is not named yet). The skeleton posers call it every frame (Character_PoseSkeleton, Enemies_PoseSkeletons).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
@@ -539,7 +560,8 @@ void Model_AdjustRootY(DrawObjFull *o) {
     FIELD(b->unk4, f32, 0x74) = v;
 }
 
-/* Clears 12 bytes of its own that nothing reads, so it changes nothing in the game. func_00651A50 calls it.
+/* Clears 12 bytes of its own that nothing reads, so it changes nothing in the game. A File 2 routine not yet turned
+   into C (func_00651A50) calls it; the original program has it, so it stays to rebuild the original exactly.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -557,8 +579,10 @@ void Room_ClearUnusedScratch(void) {
     }
 }
 
-/* Fills the 128 by 32 cells of the room work area (D_00470090.cell) with the value the difficulty table D_007253B0
-   gives for the current difficulty. The code at 0x0066B720 calls it.
+/* Fills a 128-by-32 table of the room work area (D_00470090.cell: 4,096 small numbers, one per "cell"; what the
+   cells stand for in the game is not worked out yet) with the number a table in the program's data (D_007253B0, one
+   entry per difficulty) gives for the current difficulty. A File 2 routine not yet turned into C (func_0066B720)
+   calls it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -573,10 +597,22 @@ void Room_FillCellsByDifficulty(void) {
     }
 }
 
-/* Sweeps a point on an actor's skeleton from where the contact record last saw it to where it is now, against the
-   other actors and then the room. A hit is stored in the record; a hit on a type 9 actor tells it the position and
-   normal. Returns 1 or 2 for hits on actors that the caller reacts to, otherwise 0. An attack in progress runs it
-   every frame for each of its hit points (Attacks_UpdateInProgress).
+/* Moves one hit point of an attack (a ball on the actor's body, or on one of its bones) from where it was last frame
+   to where it is now, and tests that path: first against the characters (func_0054A860, File 2's copy of
+   Hit_SweepBall), then, when the attack hits the room, against the room grid (the room's solid parts kept in a grid
+   of squares) twice (doors and walls, then other room parts), and, when the attack asks for it, against the room's
+   surfaces (its floor and walls as flat three-cornered pieces). The first hit is kept in the record (its hit mark: 1
+   for the grid, 2 for a surface), the caller's "hit" mark is set, and a hit effect starts unless the attack's record
+   turns it off.
+   Answers 1 for a door that is not open, 2 for another room part (the caller's out number gets the part's number),
+   else 0: both come from room hits; a hit on a character gives 0. When the moving thing is itself a thrown or flying
+   thing (actor type 9), a grid hit writes the hit place and the surface's direction into it, and a surface hit on a
+   water floor (kind 0x81) marks it as in water. An enemy in action 3 (the hurt action) tests nothing.
+   Attacks_UpdateInProgress calls it every frame for each hit point of an attack in progress; the player sees a blow
+   stop at a wall or a door, or land on someone.
+   How the games differ: File 1's copy is in contact_sweep_tracked_point.c; File 2's also tests the doors alone for
+   some attacks, can mark the moving thing when a door part of the room's table is hit, and tests the surfaces only
+   for attacks that ask for it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -690,10 +726,13 @@ s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
     return ret;
 }
 
-/* Starts surface effect kind on the floor under bone node of a character's model: mode 0 only on a floor of
-   collision kind 0x81, mode 1 on any floor. mat, when given, turns the bone's offset first; scale, when given,
-   becomes the effect's size (flag 4). An enemy's animation event calls it (Enemy_SpawnFloorEffectAtFrame).
-   @bug: the spawn gives NULL when the effect pool is full, and the size write does not test for it.
+/* Starts surface effect kind on the floor under bone number node of a character's model: mode 0 only on a water
+   floor (floor kind 0x81), mode 1 on any floor. mat (a turn, as a matrix), when given, turns the bone's offset first;
+   scale, when given, becomes the effect's size (the effect's drawing flag 4 makes the size count). An enemy's
+   animation event calls it (Enemy_SpawnFloorEffectAtFrame), so the player sees a mark on the floor under the enemy's
+   part.
+   @bug: when the effect store is full the effect starter answers nothing (NULL), and the size is written without a
+   test for that.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

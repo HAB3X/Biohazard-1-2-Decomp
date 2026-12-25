@@ -13,11 +13,11 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Coll_IsOverGrid1` | Whether point p lies over the floor grid (grid 1), seen from above: 1 yes, 0 no (outside the room's floor plan) |
-| `Coll_GetGrid0Triangles` | The list of wall triangles in the wall grid's square under point p (the list ends with -1) |
-| `Coll_GetGrid1Triangles` | The list of floor triangles in the floor grid's square under point p (the list ends with -1) |
+| `Coll_GetGrid0Triangles` | The list of wall triangles in the wall grid's square under point p (the list ends with -1, a mark that is not a triangle) |
+| `Coll_GetGrid1Triangles` | The list of floor triangles in the floor grid's square under point p (the list ends with -1, a mark that is not a triangle) |
 | `Coll_IsPointInTriangle` | Whether point p, lying on the flat of triangle t, is inside the triangle: 1 yes, 0 no |
-| `Coll_InfoAsWantBits` | Turns a triangle's info word into the form the wall tests take: its flags (high half) with its kind (0 to 15) as one bit, so it can be compared with a "want" ... |
-| `Coll_FindFloor` | Finds the floor under point p: the game runs it whenever a character, item or effect needs to stand on the floor |
+| `Coll_InfoAsWantBits` | Turns a triangle's info word (its packed description: the kind in the lowest bits, the flags in the high half, the top 16 of its 32 bits) into the form the ... |
+| `Coll_FindFloor` | Finds the floor under point p: the game runs it whenever a character, item or effect needs to stand on the floor (through Char_FindFloor, Coll_GetFloorHeight, ... |
 | `Char_FindFloor` | Finds the floor under point p for character o and stores it in the character: its height, facing, kind, sub-kind and number |
 | `Coll_GetFloorHeight` | The height of the floor under point p; kind gets the floor's kind |
 | `Coll_GetFloorSubKind` | The height of the floor under point p, like Coll_GetFloorHeight, but sub gets the floor's sub-kind instead |
@@ -25,7 +25,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Coll_DoorLockAhead` | Looks ahead of an enemy for a locked door: zombies and leech men use it to decide whether a door in front of them can be opened |
 | `NormalClipFace` | Whether point p, on the flat of the triangle with corners v (nine numbers) facing n, is inside it: 1 yes, 0 no |
 | `Coll_SphereVsTriangle` | Whether moving ball s touches wall t from the wall's front: 1 yes (the touch is noted), 0 no |
-| `Coll_GrowPushBox` | Takes push v into the push box acc, which keeps the biggest push each way along each axis: acc[0] to [2] the biggest forwards (x, y, z), acc[3] to [5] the ... |
+| `Coll_GrowPushBox` | Takes push v into the push box acc, which keeps the biggest push each way along each axis (the room's three directions: x across, y up, z front to back): ... |
 | `Coll_ResolveHits` | Turns all of a move's wall touches into one push that moves ball s back out of the walls, and adds it to push |
 | `Coll_PutOnFloor` | Puts a model on the floor under point p, tilted to the floor's slope |
 

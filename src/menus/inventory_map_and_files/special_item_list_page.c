@@ -113,8 +113,7 @@ void update_special_item_list_page(void) {
                that holding up or down keeps the highlight moving. */
             repeat = menu->repeat;
             /* The row and the scroll are written through second names of their own (rowUp, scrollUp...).
-               match: without them, and the list's own type, the compiler keeps the values in other working places
-               of the processor than the game does. */
+               match: without them, and the list's own type, the code comes out different from the game's. */
             if (repeat & CTRL_MENU_UP) {
                 /* Up: move the highlight up a row; on the top row, scroll the list up by one instead. Each plays
                    the cursor sound. On the top row with the list already at its top, nothing happens. */

@@ -30,8 +30,8 @@ typedef struct NpcCycle NpcCycle;
 
 void Npc67_Init(Npc *n);
 void Npc65_Init(Npc *n);
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original passes the flag
-   word it just read as a second argument, which the callee ignores. */
+/* match: (kept this way to rebuild the original exactly) the original hands Npc67_AdvancePhase the flags it has just
+   read as a second number, which Npc67_AdvancePhase does not use. */
 void Npc67_AdvancePhase(ActorF2 *a, s32 flags);
 void Npc67_FinishRoomScript(ActorF2 *a);
 void Npc67_WalkToSpot(ActorF2 *a);
@@ -64,11 +64,12 @@ void Npc65_ConversationTurn(Npc *n);
 void Npc65_Dead(Npc *n);
 void Npc65_RunScenarioScript(Npc *t);
 
-/* Runs every frame for a computer-run character of NPC model 0x67 (the NPC pool gives it this update by model when
-   the scenario places it): runs the step for its state, then the common updates. Its states: 0 start-up
-   (Npc67_Init), 1 start, 2 its scripted steps while it lives, 3 hurt (wait for its health to settle), 4 dead
-   (nothing), 5 back to its saved pose, 6 walk its route to the next room, 7 a conversation turn. After the state it
-   plays any queued message and sends its actions to the other players online. File 1's copy in
+/* File 2: runs every frame for a computer-run character of NPC model 0x67 (103; which person it is is not known yet;
+   the NPC code gives it this update by its model when the scenario places it): runs the step for its state, then the
+   updates every such character gets. Its states: 0 set up (Npc67_Init), 1 start, 2 its scene while it lives, 3 hurt
+   (wait for its health to settle), 4 dead (nothing), 5 back to its saved pose, 6 walk its route to the next room, 7 a
+   turn in a conversation. After the state it moves its body (Player_StepReduced), plays any message waiting for it,
+   sends its actions to the other players online, and runs an empty step the original keeps. File 1's copy in
    npc_models_0x65_0x67_f1.c is the same code for its own layout.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -155,7 +156,8 @@ void Npc67_RestoreSavedPose(Npc *n) {
     Npc_StepRestoreSavedPose(n);
 }
 
-/* State 6 of Npc67_Update: walks the character's route into the next room (func_00600A70).
+/* File 2: state 6 of Npc67_Update: walks the character along its route into the next room (func_00600A70, still in
+   assembly: File 2's walk, as File 1's Npc_WalkRouteToNextRoom). Runs every frame while the character is in that state.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -178,8 +180,9 @@ void Npc67_ConversationTurn(Npc *n) {
 void Npc67_Dead(Npc *n) {
 }
 
-/* Every frame while an NPC model 0x67 character lives: in room 0x16 it runs the step of its scene for its phase (0
-   wait for event flag 0x79, 1 walk to a spot, 2 finish, 3 stand); in any other room it just stands.
+/* File 2: every frame while an NPC model 0x67 character lives: in room 0x16 (room 22) it runs the step of its scene for
+   its phase (0 wait for event flag 0x79, which the room's script sets; 1 walk to a set place; 2 finish and set event
+   flag 0x7A; 3 stand); in any other room it just stands (way 0).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -204,8 +207,9 @@ void Npc67_RunRoomScript(ActorF2 *a) {
     }
 }
 
-/* Phase 0 of the room 0x16 scene: the character stands, then waits each frame until event flag 0x79 is set and moves
-   the scene on.
+/* File 2: phase 0 of NPC model 0x67's room 0x16 scene: the character stands (way 0), then waits each frame until event
+   flag 0x79 is set (the room's script sets it; what story moment that is is not known yet) and moves the scene on to
+   phase 1.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -225,12 +229,10 @@ void Npc67_WaitForEventFlag(ActorF2 *a) {
     }
 }
 
-/* Runs every frame for a computer-run character of NPC model 0x65 (the NPC pool gives it this update by model when
-   the scenario places it): runs the step for its state, then the common updates. Its states: 0 start-up
-   (Npc65_Init), 1 start, 2 its scripted steps while it lives, 3 hurt (wait for its health to settle), 4 dead
-   (nothing), 5 back to its saved pose, 6 walk its route to the next room, 7 a conversation turn. After the state it
-   plays any queued message and sends its actions to the other players online. File 1's copy in
-   npc_models_0x65_0x67_f1.c is the same code for its own layout.
+/* File 2: runs every frame for a computer-run character of NPC model 0x65 (101; which person it is is not known yet;
+   the NPC code gives it this update by its model): the same states and updates as Npc67_Update, with its own scene in
+   state 2 (Npc65_RunScenarioScript). After the state it moves its body (Player_StepReduced), plays any message waiting
+   for it, sends its actions to the other players online, and runs an empty step the original keeps.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -317,7 +319,8 @@ void Npc65_RestoreSavedPose(Npc *n) {
     Npc_StepRestoreSavedPose(n);
 }
 
-/* State 6 of Npc65_Update: walks the character's route into the next room (func_00600A70).
+/* File 2: state 6 of Npc65_Update: walks the character along its route into the next room (func_00600A70, still in
+   assembly: File 2's walk, as File 1's Npc_WalkRouteToNextRoom). Runs every frame while the character is in that state.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -340,10 +343,13 @@ void Npc65_ConversationTurn(Npc *n) {
 void Npc65_Dead(Npc *n) {
 }
 
-/* Every frame while an NPC model 0x65 character lives: runs its scene (func_006CA7A0, still in assembly) only in
-   Flashback (scenario 26).
+/* File 2: every frame while an NPC model 0x65 character lives: runs its scene only in Flashback (scenario 26). The
+   scene is func_006CA7A0, still in assembly; it walks the character to places (it calls Npc_WalkTo and
+   Char_GetDistance), and what it shows the player is not known yet.
    Name: worked out from what it does.
-   How the games differ: File 1's runs Npc65_RepeatRequest in The Hive (scenario 28) instead.
+
+   How the games differ: File 1's runs its scene in The Hive (scenario 28) instead.
+
    Games: File 2 only.
    Versions: Japanese. */
 void Npc65_RunScenarioScript(Npc *t) {

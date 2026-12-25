@@ -38,8 +38,9 @@ void initialize_custom_actor(DrawObjFull *obj);
 s32 Player_SetHealthClass(DrawObjFull *obj);
 
 /* Resets one player character for a new game: its chance of a critical hit from its character's table
-   (D_00712280), its virus gauge to 0, two values at 0xD28 and 0xD2C to -1, and, offline, its computer partner's
-   thinking (Partner_ResetBrain). Players_ResetAllProgress (player_15.c) calls it for every player slot.
+   (D_00712280), its virus gauge and two of its three virus holds (things that stop the gauge for a while) to 0, its
+   two frame counters at 0xD28 and 0xD2C to -1 (stopped; what they time is not known yet), and, offline, its computer
+   partner's thinking (Partner_ResetBrain). Players_ResetAllProgress (player_15.c) calls it for every player slot.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -60,13 +61,16 @@ void Player_ResetProgress(DrawObjFull *obj) {
 
 /* Sets up a player character as character `kind` when its model is loaded (model_loading.c): what the player sees is
    the character standing in the room with its own model, health and animations. When the characters are set up
-   already (gGame.unk2B) and no cut-scene message plays, it only puts the character back at its saved start spot
-   (unless gOptions.unk18 is set).
+   already (the game-wide byte gGame.unk2B is set) and no cut-scene message plays, it only puts the character back at
+   its saved start spot (unless the options' byte unk18 is set; what those two bytes stand for is not known yet).
    Step map: 1 the slot, the update and draw jobs and the model; 2 which model parts show (an NPC model hides some);
    3 health, size and weight from the character's tables (or an NPC model's own set-up); 4 health, condition and held
-   item carried over when D_002F88D0[0] is set; 5 the condition, animations and pushes; 6 the leg placing and weight.
-   Name: worked out from what it does.
-   Code note (match): the part loop counts unsigned, and groups of three and four numbers are copied as blocks.
+   item carried over from the saved player records (D_002FC4D0) when the carry-over byte D_002F88D0[0] is set (where it
+   comes from is not shown here); 5 the condition, animations and pushes; 6 the leg placing
+   and weight.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
+   Code note: match: (kept this way to rebuild the original exactly) the part loop counts with an unsigned number, and
+   groups of three and four numbers are copied whole.
 
    How the games differ: File 2 scales the health by the difficulty in one mode (get_session_mode_byte() 1), has no
    unkB9A, and sets two bone numbers (0xB and the look bone 0x15) and its push slide.
@@ -155,6 +159,8 @@ void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind) {
         obj->pushWorld[1] = 0;
         obj->pushWorld[0] = 0;
         obj->moveScale = 1.0f;
+        /* its drawing set-up by character: its shadow (D_006E7C30), its look (D_006E7C50), its lighting (D_0023AE88)
+           and its animation table (D_006E7C70) */
         obj->unk1A8 = (s32)D_006E7C30[obj->character];
         p = *D_006E7C50[obj->character];
         *(Vec4f *)obj->unk1AC = *(Vec4f *)p;
@@ -196,10 +202,11 @@ void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind) {
     obj->fadeColor = -1;
 }
 
-/* Works out a person's condition, the word the status screen shows: status bit 8 (dying) gives 3; status bit 2
-   (poisoned) gives DANGER; else the health in percent against the two thresholds of D_006E6EE0 gives FINE, CAUTION,
-   or DANGER below both. Monsters (types above NPC) are left alone. Runs whenever health changes (hurt.c, a healing
-   item, set-up).
+/* Works out a person's condition, the word the status screen shows: status bit 8 (dying) gives 3, the dying condition
+   (it has no name in the code yet); status bit 2 (poisoned) gives DANGER; else the health in percent gives FINE at 50%
+   or more, CAUTION at 25% or more, and DANGER below (the two thresholds are D_006E6EE0's first two numbers, 50 and 25
+   in File 1). Monsters (types above NPC) are left alone. Runs whenever health changes (hurt.c, a healing item,
+   set-up).
    Always returns 0.
    Name: worked out from what it does.
 

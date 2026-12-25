@@ -9,6 +9,8 @@
 #include "http/ssleay_091b_types.h"
 
 /* Sets a certificate extra's "must be understood" mark. Out: 1; 0 for no extra.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link; called by X509_EXTENSION_create_by_OBJ.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDEC70.c func_00BDEC70

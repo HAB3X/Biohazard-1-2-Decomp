@@ -15,6 +15,7 @@ extern int incnt_mmode;
 
 /* Tells the drive which kind of disc to expect. The game calls it once at start-up. In: `media`, 1 for a CD, 2 for a
    DVD. Out: 1 when the drive took it, 0 when not.
+   Name: Sony's, from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/sceCdMmode.c sceCdMmode

@@ -42,6 +42,9 @@ extern void X509_EXTENSION_free(X509_EXTENSION *a);
 extern void X509_NAME_free(X509_NAME *a);
 
 /* Frees the main body of a certificate with all its parts.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by X509_free and
+   d2i_X509_CINF.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE0BD0.c func_00BE0BD0

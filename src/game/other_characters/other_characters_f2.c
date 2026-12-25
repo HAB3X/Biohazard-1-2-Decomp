@@ -1,8 +1,9 @@
 /* FILE 2 ONLY | game > other characters > other_characters_f2.c */
-/* Story characters run by the computer (NPCs), File 2: the per-frame update of the first kind, the state functions the
-   kinds share, and the second kind's own steps (it waits for a player, walks a route, and leaves). Two small job
-   functions are here too.
-
+/* Story characters run by the computer (NPCs), File 2: the every-frame update of the first kind, the state steps the
+   kinds share, and the second kind's own scene (it waits for a player, walks a route, and leaves). Two small job steps
+   are here too. Which NPC models are of each kind is decided by File 2's NPC code (func_00662DC0, still in assembly).
+   Places are given as (across, height, along) in game units. Words used here (state, way, request, held) are explained
+   in command_steps/command_steps.c.
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -68,11 +69,9 @@ s32 func_0058EBD0(void);
 extern void (*D_00750FA0[])(Job *j, DrawObjFull *p);
 extern u8 D_0048C019[];
 
-/* Runs the function for a job's kind. (A "job" is a small task the game keeps running for a character, such as using an
-   object.) Offline, the jobs of partners use their own table of functions.
-
-   It is Flashback's event function (row 26 of D_006D66F0, by scenario), which room script op 0xD0 starts as a job;
-   run_active_jobs then runs it every frame.
+/* Flashback (scenario 26; its place in the per-scenario list D_006D66F0): runs the step for a room job's kind, from
+   Flashback's own list of jobs (D_00717830; offline, the computer partners' jobs use D_00717870). A room script starts
+   the job with its command 0xD0; run_active_jobs then runs it every frame (30 a second) until the job ends.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -84,14 +83,11 @@ void Job_RunHandler(Job *j) {
     }
 }
 
-/* Waits for a character to finish with something, then sends it to step 0x6E of the normal action.
-
-   In: a, the character. Out: 1 when the step was changed; 0 while still waiting.
-        a partner run by the computer (unkBB4 set): waits out its timer
-        a player: waits for the button with bit 0x20; any button press also plays the character's sound and sets
-        the byte at 0xD14 to 5 (1 with no press)
-
-   It is row 109 of the step-check table gActionOneStepChecks, run every frame while a character is in that step.
+/* File 2: the check of action 1's step 0x6D (row 109 of gActionOneStepChecks), every frame while a character is in that
+   step: it waits, then sends the character on to step 0x6E of action 1 (the walk through a door, with the door's model
+   moving along). Out: 1 when it moved the character on, 0 while still waiting. A computer-run character (byte 0xBB4
+   set) waits out its timer. A player waits for the confirm control (CTRL_CONFIRM, 0x20); while any control is pressed
+   the character makes its sound and byte 0xD14 is set to 5 (1 when nothing is pressed; its use is not known yet).
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00601D80(ActorD *a) {
@@ -126,10 +122,10 @@ s32 func_00601D80(ActorD *a) {
     return 0;
 }
 
-/* Runs the first kind of NPC for one frame: the function for its state, then the parts every NPC shares (its reduced
-   character step, any queued scene message, the regular messages to the other players).
-
-   The code at 0x00662DC0 runs it every frame for each NPC of that kind.
+/* File 2: runs the first kind of NPC for one frame: the step for its state, then the updates every such character gets
+   (it moves its body with Player_StepReduced, plays any message waiting for it, sends its actions to the other players
+   online, and runs an empty step the original keeps). File 2's NPC code (func_00662DC0, still in assembly) runs it
+   every frame for each NPC of that kind.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A07D0(Npc *n) {
@@ -185,10 +181,8 @@ void func_006A09F0(Npc *n) {
     Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
-/* The first kind of NPC's own step while alive: sets status flag 0x10000000 and runs func_006A0AB0 (going to the one it
-   is looking for).
-
-   The code at 0x006A0A10 calls it every frame.
+/* File 2: the first kind of NPC's own step while it lives: sets its status bit 0x10000000 (its use is not known yet)
+   and runs func_006A0AB0 (it aims and fires at an enemy that comes near). func_006A0A10 calls it every frame.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A0A90(Person *o) {
@@ -196,10 +190,10 @@ void func_006A0A90(Person *o) {
     func_006A0AB0(&o->actor);
 }
 
-/* State 0 of the second kind of NPC: sets it up. Its record is marked, its action and state bytes are cleared, and its
-   route starts from the first point.
-
-   The second kind's update (the code at 0x00712D10) runs it every frame in that state.
+/* File 2: state 0 of the second kind of NPC, once, when it is placed: sets mark 1 on its saved record (record byte
+   flags2; what it stands for is not known yet), clears its scene steps and actions, sets its way to 0 (standing),
+   starts its route from the first point, and moves it on to state 1 (start). func_00712D10, the second kind's update,
+   runs it.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00712E00(ActorF2 *a) {
@@ -222,14 +216,11 @@ void func_00712E00(ActorF2 *a) {
     a->unk1168 = 0;
 }
 
-/* State 1 of the second kind of NPC: it is shown and goes to state 2 (alive).
-
-   Online, only the machine that owns the NPC does this (and tells the others), and only when byte 3 of the NPC's record
-   is clear. Every frame it also takes its turn in the conversation.
-
-   The same code as reset_command_steps_to_two_and_send in scripted_jobs.c.
-
-   The second kind's update (the code at 0x00712D10) runs it every frame in that state.
+/* File 2: state 1 of the second kind of NPC: it is shown and goes to state 2 (alive). In the online modes where the
+   record's byte 3 counts (is_session_submode_1_or_2) and that byte is clear, only the machine that owns the NPC does
+   this, and it tells the others; otherwise (byte 3 set, or another mode) every machine does it at once, with no owner
+   check. Every frame it also takes its turn in the conversation. The same code as reset_command_steps_to_two_and_send
+   in scripted_jobs.c. func_00712D10, the second kind's update, runs it every frame in that state.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00712EB0(Npc *n) {
@@ -264,9 +255,8 @@ void func_00712EB0(Npc *n) {
     Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
-/* State 5 of the second kind of NPC: it goes back to its saved place; nothing can hit it meanwhile.
-
-   The second kind's update (the code at 0x00712D10) runs it every frame in that state.
+/* File 2: state 5 of the second kind of NPC: it goes back to its saved place, and nothing can hit it meanwhile.
+   func_00712D10 runs it every frame in that state.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00712FA0(Thing *t) {
@@ -274,19 +264,16 @@ void func_00712FA0(Thing *t) {
     Npc_StepRestoreSavedPose(t);
 }
 
-/* State 7 of the second kind of NPC: it only takes its turn in the conversation.
-
-   The second kind's update (the code at 0x00712D10) runs it every frame in that state.
+/* File 2: state 7 of the second kind of NPC: it only takes its turn in the conversation. func_00712D10 runs it every
+   frame in that state.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00712FD0(Npc *n) {
     Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
-/* Moves the second kind of NPC on to its next step: adds one to its step counter (0x1168) and clears three of its step
-   bytes.
-
-   Each of the second kind's steps below calls it when its step is done.
+/* File 2: moves the second kind of NPC's scene on to its next step: adds one to its scene step (byte 0x1168) and clears
+   the three bytes of the step's own progress. Each of the second kind's steps below calls it when its step is done.
    Games: File 2 only.
    Versions: Japanese. */
 static void func_007131A0(ActorF2 *a) {
@@ -296,11 +283,9 @@ static void func_007131A0(ActorF2 *a) {
     a->unkFEF = 0;
 }
 
-/* The second kind of NPC stands and waits for the player it is looking for (within 800 units). When that player is one
-   played by a person (unkBB4 is 0), it goes on to its next step.
-
-   Distances are in game units. The second kind's step code (the code at 0x00713080) runs it every frame in that
-   step.
+/* File 2: a step of the second kind of NPC's scene (func_00713080, still in assembly, runs its steps every frame): it
+   stands (way 0) and looks for the player it wants within 800 game units (Npc_FindWantedTarget, its setting 4). When
+   the one it finds is played by a person (not a computer-run character: byte 0xBB4 is 0), it goes on to its next step.
    Games: File 2 only.
    Versions: Japanese. */
 void func_007131C0(ActorF2 *a) {
@@ -313,11 +298,9 @@ void func_007131C0(ActorF2 *a) {
     }
 }
 
-/* The second kind of NPC walks to a fixed first point (D_00750E90). Within 20 units of it the NPC is hidden, stands,
+/* File 2: a step of the second kind of NPC's scene (run every frame by func_00713080, still in assembly): it runs (way
+   2) to a set first point (2447, 0, 500; D_00750E90), walls not stopping it. Within 20 game units it is hidden, stands,
    and goes on to its next step.
-
-   Distances are in game units. The second kind's step code (the code at 0x00713080) runs it every frame in that
-   step.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00713260(ActorF2 *a) {
@@ -337,12 +320,11 @@ void func_00713260(ActorF2 *a) {
     }
 }
 
-/* The second kind of NPC picks the next point of its route.
-
-   Only the machine that owns the NPC decides. When the player it is looking for is there, it takes the next point from
-   the list D_00750EA8: with a point, step 1 (walk there); at the end of the list, step 2. The other players are told.
-
-   The second kind's step code (the code at 0x00713080) runs it every frame in that step.
+/* File 2: a step of the second kind of NPC's scene (run every frame by func_00713080, still in assembly): it picks the
+   next point of its route. Only the machine that owns the NPC decides. It stands and looks for the player it wants
+   within 800 game units; when that player (played by a person) is there, it takes the next point of its route from the
+   list D_00750EA8 (route points 1, 2, 4, 5, 6, 7, 8 and 0xA, then 0 for the end): with a point, step 1 (go there); at
+   the end of the list, step 2. The other players are told.
    Games: File 2 only.
    Versions: Japanese. */
 void func_007133F0(ActorF2 *a) {
@@ -367,11 +349,9 @@ void func_007133F0(ActorF2 *a) {
     }
 }
 
-/* The second kind of NPC walks to the present point of its route. Within 40 units it moves on to the next point, goes
-   back to step 0, and tells the other players.
-
-   Distances are in game units. The second kind's step code (the code at 0x00713080) runs it every frame in that
-   step.
+/* File 2: a step of the second kind of NPC's scene (run every frame by func_00713080, still in assembly): it runs (way
+   2) to the present point of its route (its place from Nav_GetNodePos). Within 40 game units it moves on to the next
+   point, goes back to step 0 (wait for the player), and tells the other players.
    Games: File 2 only.
    Versions: Japanese. */
 void func_007134E0(ActorF2 *a) {
@@ -386,11 +366,9 @@ void func_007134E0(ActorF2 *a) {
     }
 }
 
-/* The second kind of NPC walks to its last, fixed point (D_00750EB8). Within 40 units it goes on to its next step and
-   tells the other players.
-
-   Distances are in game units. The second kind's step code (the code at 0x00713080) runs it every frame in that
-   step.
+/* File 2: a step of the second kind of NPC's scene (run every frame by func_00713080, still in assembly): it runs (way
+   2) to its last, set place (8160, 9.2, 9180; D_00750EB8). Within 40 game units it goes on to its next step and tells
+   the other players.
    Games: File 2 only.
    Versions: Japanese. */
 void func_007135B0(ActorF2 *a) {
@@ -413,10 +391,9 @@ void Npc_EnterIdle(ActorF2 *n) {
     ActorF2_EnterState(n, 0);
 }
 
-/* State 1 of the third kind of NPC: it is shown, goes to state 2 (alive), and takes its turn in the conversation.
-
-   The third kind's update (the code at 0x00713AC0) runs it every frame in that state. It is also rows 79 and 87 of
-   the table D_00744ED8.
+/* File 2: state 1 of the third kind of NPC: it is shown, goes to state 2 (alive), and takes its turn in the
+   conversation. func_00713AC0, the third kind's update, runs it every frame in that state; it is also rows 79 and 87 of
+   the list D_00744ED8 (what that list is is not known yet).
    Games: File 2 only.
    Versions: Japanese. */
 void func_00713C90(Npc *n) {
@@ -425,9 +402,9 @@ void func_00713C90(Npc *n) {
     Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
-/* State 6 of the third kind of NPC: it walks to the end of its route and into the next room (func_00600A70).
-
-   The third kind's update (the code at 0x00713AC0) runs it every frame in that state.
+/* File 2: state 6 of the third kind of NPC: walks the character along its route into the next room (func_00600A70,
+   still in assembly: File 2's walk, as File 1's Npc_WalkRouteToNextRoom). func_00713AC0 runs it every frame in that
+   state.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00713CC0(void) {
@@ -443,13 +420,11 @@ void func_00713CE0(Npc *n) {
     Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
-/* Runs one frame of a job that has steps: the function for its step, from the table D_00750FA0.
-
-   In: j, the job. Out: nothing. When func_0058EBD0 says so, the job jumps to step 2 first. For a player who is not a
-   computer-run partner, D_0048C019 is set to 3.
-
-   It is row 1 of the job table jtbl_00750F80 (ScenarioTask_RunTypeHandlerB runs that table by type), run every frame
-   while the job lives.
+/* File 2: a job step for the Elimination scenarios (row 1 of the list jtbl_00750F80, which ScenarioTask_RunTypeHandlerB
+   runs for Elimination 1 to 3): runs the step of the job for its step number, from the list D_00750FA0. When our player
+   is busy (func_0058EBD0, File 2's test of the controls being locked, as File 1's Player_IsBusy) the job jumps to step
+   2 first. For a player who is not a computer-run character it sets the game's byte unkB9 to 3 (D_0048C019; the
+   question jobs set the same each frame, and 1 there stops the map opening). Runs every frame while the job lives.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00714160(Job *j) {

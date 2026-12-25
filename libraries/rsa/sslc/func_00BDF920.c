@@ -80,10 +80,13 @@ typedef struct X509_name_st {
 
 extern char *sk_delete(STACK *stack, int index);
 
-/* Takes the part at a given place out of a certificate name and renumbers the groups after it. Out: the part, or 0
-   for a bad place.
-   @bug: the renumbering loop lowers the set number of the entry before the removed one on every pass, not the
-   numbers of the entries after it.
+/* Takes the part at a given place out of a certificate name and renumbers the groups after it (a name is a list of
+   parts, each tagged with the number of the group it belongs to). Out: the part, or 0 for a bad place.
+   @bug: the renumbering lowers the group number of the part just before the removed one, again on every pass, and
+   leaves the parts after it unchanged.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDF920.c func_00BDF920

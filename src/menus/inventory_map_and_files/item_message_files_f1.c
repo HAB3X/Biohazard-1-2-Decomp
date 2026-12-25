@@ -89,7 +89,8 @@ s32 test_room_seen(s32 unused, s32 room) {
    room archive when the game reads archives) and spitem.dat (D_0023BFD0). which 1 first opens the map (the map screen's
    own load); 0, 2 and 3 load them with the menu's icon pictures; -1 loads again whichever was loaded last. The names
    with "e" are the ones for the other language setting. The scenario's set-up, the results screens and a player action
-   step call it. Nothing loads while an event scene plays (D_0048BF88). Name: worked out from what it does.
+   step call it. Nothing loads while an event scene plays (the game's event-scene mark). Name: worked out from what it
+   does.
    Games: File 1 only.
    Versions: Japanese. */
 void load_item_message_files(s32 which) {
@@ -234,9 +235,9 @@ void load_item_message_files(s32 which) {
     }
 }
 
-/* Answers the name of special item n from spitem.dat: the file keeps it with every byte inverted (each bit flipped), so
-   it is decoded into D_00720770. NULL when the file is not loaded. Entries are 0x108 bytes; the name starts at byte 4.
-   Called when the special item list or the results show an item's name.
+/* Answers the name of special item n from spitem.dat: the file keeps it with every byte flipped (each of its on/off
+   places turned over), so it is decoded into D_00720770. NULL when the file is not loaded. Entries are 0x108 bytes; the
+   name starts at byte 4. Called when the special item list or the results show an item's name.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -248,9 +249,8 @@ u8 *SpecialItem_CopyName(s32 n) {
     return D_00720770;
 }
 
-/* As SpecialItem_CopyName, for the entry's second text (at byte 0x18), decoded into D_00720680. Name: worked out from
-   what it does.
-   Called every frame of the special item list.
+/* As SpecialItem_CopyName, for the entry's second text (its description, 24 bytes into the entry), decoded into a text
+   line. Name: worked out from what it does. Called every frame of the special item list.
    Games: File 1 only.
    Versions: Japanese. */
 u8 *copy_special_item_description(s32 n) {
@@ -288,8 +288,8 @@ void remember_far_player_position(s32 p) {
     }
 }
 
-/* Clears an object's 0x174 bytes and marks it in use (byte 4 at 1).
-   Called by func_006AE420.
+/* Clears an object's notes (372 bytes) and marks it in use. Which objects is not known yet; the menu's opener
+   (func_006AE420, not named yet) calls it.
    Games: File 1 only.
    Versions: Japanese. */
 void func_006AE3D0(u8 *o) {
@@ -305,9 +305,10 @@ s32 MenuPage_GetIndex(void) {
     return gOpenMenuPage[0] - 1;
 }
 
-/* Answers which list of actions an item cell has (byte 0x10 of its item's info: the row of D_006D8AB0 the action box
-   shows), 0 for an empty cell, and keeps it in gCellListKind. base NULL reads the chosen character's carried cell idx;
-   else the bag's cell idx. ItemMenu_Run calls it. Name: worked out from what it
+/* Answers which list of actions an item cell has (its item's action list, from the item's settings: which row of the
+   action box's table shows), 0 for an empty cell, and keeps it for the action box. With no base it reads cell idx of
+   what the chosen character carries; else cell idx of the bag. Runs when the player confirms on an item
+   (ItemMenu_Run); you then see that item's actions (use, combine and the like). Name: worked out from what it
    does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -331,7 +332,7 @@ s32 ItemMenu_GetCellListKind(s32 idx, u8 *base) {
 }
 
 /* Whether the item page draws an item's count (draw_item_counts asks it). Unless rule bit 1 is set: the cell's flag 1
-   shows it for guns and sprays (ids under 0x64, ITEM_SURVIVAL_KNIFE) and Kevin's .45 and Mark's handgun (0x190 and
+   shows it for guns and sprays (ids below 0x64, the survival knife's id) and Kevin's .45 and Mark's handgun (0x190 and
    0x191); flags 0xC02 always show it; and so do the four bottles (0x9C to 0x9F), the firebomb (0x72) and the wrench
    (0x198). Always: the vinyl tape and junk parts (0x199 and 0x19A), the recovery medicine, hemostat, antidote, large
    recovery medicine and the two antivirus (0x136, 0x137, 0x13A to 0x13D). Name: worked out from what it does.
@@ -381,7 +382,8 @@ void empty_context_callback(void) {
 
 /* Puts a position record (a place on the map to mark) into the table of 64: a kind 5 record goes in as kind 4; a record
    with the same id is replaced when it is kind 4 (else the new one is dropped); when the table is full, the oldest
-   record is dropped to make room. Bit 0x80 of the kind marks a slot in use. Name: worked out from what it does.
+   record is dropped to make room. The kind's top mark (0x80) marks a record in use. Which map marks kinds 4 and 5 are
+   is not known yet. Name: worked out from what it does.
    Called when an item's place is noted for the map.
    Games: File 1 only.
    Versions: Japanese. */

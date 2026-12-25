@@ -20,7 +20,7 @@
 typedef struct {
     u8 pad0[0x8 - 0x0];
     u8 unk8;                    /* 0x8 */
-    u8 unk9;                    /* 0x9 */
+    u8 unk9;                    /* 0x9: the character's step (act[1]) */
     u8 unkA;                    /* 0xA */
     u8 padB[0x1E4 - 0xB];
     ThingLayer layers[4];       /* 0x1E4 */
@@ -42,9 +42,12 @@ void request_sound_on_frame_crossing(s32 frame, MotionActor *t, s32 unused, s32 
 
 /* File 1's motion events of motion set 6: footsteps, sounds, effects and attack events of the layer-1 animations (0x65
    to 0x68, 0x12C to 0x12F, 0x172, 0x174 and others), then footsteps of the layer-0 animations.
+   What the animations show, judged by their events (the game's data has no names for them): 0x65 to 0x68 are
+   walking and running (footsteps, each with a puff effect at the foot), 0x12D to 0x12F are blows (a swing sound and
+   two attack events each), the rest are short steps.
    When the game runs it: once a frame for a character on motion set 6 (MotionEvents_Dispatch, motion_events.c).
    In: the character; speed, animation frames this frame. Out: nothing.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -145,9 +148,12 @@ void MotionEvents_Set6(MotionActor *t, f32 speed) {
 
 /* File 1's motion events of motion set 8: footsteps, sounds and effects of the layer-1 animations (0x65 to 0x68, 0x12C
    to 0x12E and others).
+   What the animations show, judged by their events (the game's data has no names for them): 0x65 to 0x68 are
+   walking and running (footsteps with a puff effect at the foot); 0x12C to 0x12E are runs of quick footsteps (six in
+   0x12D), with no attack events.
    When the game runs it: once a frame for a character on motion set 8 (MotionEvents_Dispatch, motion_events.c).
    In: the character; speed, animation frames this frame. Out: nothing.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -222,11 +228,13 @@ void MotionEvents_Set8(MotionActor *t, f32 speed) {
 }
 
 /* File 1's motion events of motion set 5: footsteps, sounds, effects and attack events of the layer-1 animations (0x65
-   to 0x68, 0x12D and others). In animation 0x12D the attack's sound is 121 when the character's step (act[1]) is 15,
-   else 125.
+   to 0x68, 0x12D and others). In animation 0x12D the first attack event's sound is 121 when the character's step
+   (act[1], byte 9 of the character) is 15, else 125.
+   What the animations show, judged by their events: 0x65 to 0x68 are walking and running; 0x12D is a blow struck
+   while stepping (three footsteps, a swing sound and two attack events).
    When the game runs it: once a frame for a character on motion set 5 (MotionEvents_Dispatch, motion_events.c).
    In: the character; speed, animation frames this frame. Out: nothing.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -273,7 +281,7 @@ void MotionEvents_Set5(MotionActor *t, f32 speed) {
     case 0x125:
     case 0x126:
         break;
-    /* 3 footsteps, 1 sound, 3 attack events, some only when a test passes. */
+    /* 3 footsteps, 1 sound, 2 attack events (the first one's sound picked by the step). */
     case 0x12D:
         MotEvent_Footstep(0x18, t, 0, speed);
         MotEvent_Footstep(0x2A, t, 0, speed);

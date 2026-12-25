@@ -70,6 +70,8 @@
 
 /* SSL 2: makes the connection's key material by MD5 over the master key, a counter digit, the client's challenge and
    the server's connection number, 16 bytes a round.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_enc_init.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib_keymat.c ssl2_generate_key_material

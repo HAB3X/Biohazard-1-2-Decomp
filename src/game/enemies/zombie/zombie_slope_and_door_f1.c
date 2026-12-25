@@ -3,12 +3,15 @@
    Zombie_GoSlopeMinusLoop), the start of going around an obstacle, the lying down action (Zombie_LieDowned) and the
    starts of coming in by a door.
 
-   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   When the game runs them: each piece runs every frame the zombie is in it. Times: a count set as N / gFrameStep is
+   N 60ths of a second (gFrameStep is 2 in normal play, which runs 30 frames a second); a plain count lowered by 1 a
+   frame counts 30 a second. Distances are game units.
 
-   The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
-   the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
-   pieces are numbered from 0.
+   The "Runs every frame it is in" lines give each function's place in the enemy's tables: act[0] is the action,
+   act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"; docs/enemies/zombie.md
+   lists them in words). Steps and pieces are numbered from 0. Door states (Switch_GetStatus) are listed in
+   zombie_enemy45_f2.c's top comment: 1 and 6 the way is open, 4 an ordinary shut door, 5 a door it waits at, 2 and 3
+   shut by the room's flags.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -69,8 +72,6 @@ typedef struct {
     V3 dest;
 } SlopeRouteView;
 
-/* Starts walking to the destination: the route point is the destination itself when the straight line is clear, else
-   the next navigation point. */
 void Zombie_GoAroundObstacleStart(Thing *t);
 
 extern Row60S D_0071A04E[];
@@ -99,7 +100,10 @@ void Zone_Trigger(f32 r, f32 *pos, Thing *t, s32 kind);
 s32 read_zone_link_endpoint(u8 id, u8 *kind, u8 *room, u8 *bit);
 s32 Char_FindPosePlace(s32 id, Thing *t, Vec3 *pos, s32 *yaw, s32 z);
 
-/* Action 1, step 15: steps its motion and turns toward its destination until it faces it.
+/* A File 1 zombie going uphill to the point its chase round an obstacle picked: it walks on, and at any frame it may
+   grab or attack its target instead (Zombie_ChooseActionByTargetHeight). Otherwise it turns toward its goal and ends
+   the step when it is within 50 units of the goal or no longer on an uphill slope. You see it climb toward you.
+   Runs every frame it is in action 1, step 15 (Zombie_GoSlopePlus), piece 1.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -109,6 +113,8 @@ void Zombie_GoSlopePlusLoop(Thing *t) {
     f32 dz;
 
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    /* unless it grabs or attacks its target now: turn toward its goal (at most turnStep a frame), and stop within 50
+       units of the goal or once it is off the uphill slope (its slope note, 1 uphill) */
     if (Zombie_CanChaseTarget(t) == 0 || Zombie_ChooseActionByTargetHeight(t) == 0) {
         Enemy_TurnTowardPoint(t, v->goal, v->turnStep);
         dx = v->goal[0] - v->x;
@@ -119,7 +125,10 @@ void Zombie_GoSlopePlusLoop(Thing *t) {
     }
 }
 
-/* Action 1, step 16: steps its motion and turns toward its destination the other way until it faces it.
+/* The same as Zombie_GoSlopePlusLoop going downhill: it walks on, may grab or attack its target at any frame, turns
+   the same way toward its goal, and ends the step within 50 units of the goal or once it is no longer on a downhill
+   slope.
+   Runs every frame it is in action 1, step 16 (Zombie_GoSlopeMinus), piece 1.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -129,6 +138,8 @@ void Zombie_GoSlopeMinusLoop(Thing *t) {
     f32 dz;
 
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    /* unless it grabs or attacks its target now: turn toward its goal (at most turnStep a frame), and stop within 50
+       units of the goal or once it is off the downhill slope (its slope note, -1 downhill) */
     if (Zombie_CanChaseTarget(t) == 0 || Zombie_ChooseActionByTargetHeight(t) == 0) {
         Enemy_TurnTowardPoint(t, v->goal, v->turnStep);
         dx = v->goal[0] - v->x;
@@ -139,8 +150,10 @@ void Zombie_GoSlopeMinusLoop(Thing *t) {
     }
 }
 
-/* Action 1, step 17, piece 0: checks whether the straight way to its destination is blocked; if it is, it
-   picks the next point on the way round, then starts walking.
+/* Starts a File 1 zombie walking (motion 8) round an obstacle to its destination. It heads straight for the
+   destination when nothing blocks the line, or when what is in the way is a door in lock state 1 (one it can open);
+   when a wall blocks it, it heads for the next route point on the way round. Then the next piece.
+   Runs once, as piece 0 of action 1, step 17 (Zombie_GoAroundObstacle).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -156,7 +169,8 @@ void Zombie_GoAroundObstacleStart(Thing *t) {
     f32 dz;
     s16 ang;
 
-    v->step++;
+    v->step++; /* on to the next piece */
+    /* the line from its feet to the destination, both raised 20 units */
     from = v->pos;
     to = v->dest;
     from.v[1] += 20.0f;
@@ -167,6 +181,9 @@ void Zombie_GoAroundObstacleStart(Thing *t) {
     off.v[0] = 0.0f;
     off.v[1] = 20.0f;
     ang = Geom_HeadingTo(from.v, to.v);
+    /* straight for the destination when the thing in the way is a door in lock state 1 (Coll_DoorLockAhead answers
+       a door's lock state) or when nothing blocks the line (0x20FFFF: the kinds of wall it tests); else the next
+       route point on the way round */
     if (Coll_DoorLockAhead(t, off.v, ang, hit.v, normal.v) == 1 ||
         Coll_IsBlockedOnGrid0(from.v, to.v, 0x20FFFF, 0, &blocked) != 1) {
         v->route = v->dest;
@@ -174,30 +191,37 @@ void Zombie_GoAroundObstacleStart(Thing *t) {
         v->prevNode = v->node;
         v->node = Nav_NextPoint(v->route.v, v->dest.v, v->pos.v);
     }
-    Zombie_SetMotionBlend(t, 8, 0);
+    Zombie_SetMotionBlend(t, 8, 0); /* its walk */
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
-    v->flag = 1;
+    v->flag = 1; /* unkC37: it is walking */
 }
 
-/* Action 4, lying down: starts the motion, counts its timers down (starting action 4 again once the room's owner
-   allows it) and, at step 3, refills its health and goes back to its saved state.
+/* Action 4, step 0: a File 1 zombie lies on the floor after it was put down. Pieces:
+     0  it lies down (motion 0x32) and forgets its targets; a dead one goes to piece 3
+     1  it lies still until its get-up wait (timer1, set by Zombie_SetWait from its difficulty) is over, then gets up
+        (action 4, step 1, Zombie_GetUpPoseA) on the machine that runs it; when timer0 is over first, piece 2
+     2  it twitches (plays the lying motion once), then lies still again for 1 to 3 seconds (piece 1)
+     3  dead, it lies still until its enemy set's timer slot is free (gEnemySetTimer 0xFF); then, on the machine that
+        runs it, it comes back to life at full health, gets up (action 4, step 1) and the others are told
+     5, 6  lie dead (to piece 3) or alive with a new get-up wait (to piece 1); other code sets these two pieces
+   Players' aim and partners skip it; a dead one cannot be hit. You see it lie twitching, then rise.
    Runs every frame it is in action 4 (Zombie_Downed), step 0.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_LieDowned(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    t->moveFlags = 4;
+    t->moveFlags = 4; /* nothing can hit it as it moves */
     if (t->hp <= 0) {
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
-    gEnemySets[t->set].dead &= 0xF7;
+    gEnemySets[t->set].dead &= 0xF7; /* its set's tint mark (bit 8) off: a later hit tints its model again */
     switch (t->act[2]) {
-    case 0:
+    case 0: /* piece 0: lie down (motion 0x32), forgetting its targets; a dead one goes to piece 3 */
         t->act[2]++; /* on to the next piece */
         t->posture = 2;
         Enemy_ForgetTargets(t);
-        if (t->act[3] != 0) {
+        if (t->act[3] != 0) { /* it went down while getting up: blend into lying */
             Zombie_SetMotionBlend(t, 0x32, 0);
         } else {
             Zombie_SetMotion(t, 0x32, 0);
@@ -207,7 +231,7 @@ void Zombie_LieDowned(Thing *t) {
             t->act[2] = 3;
         }
         break;
-    case 1:
+    case 1: /* piece 1: lie still; get up when the get-up wait (timer1) is over, else twitch when timer0 is */
         if (t->timer1 >= 0) {
             t->timer1--;
         }
@@ -221,7 +245,7 @@ void Zombie_LieDowned(Thing *t) {
         }
         Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         return;
-    case 2:
+    case 2: /* piece 2: twitch (play the lying motion once), then back to piece 1 for 1 to 3 seconds */
         if (t->timer1 >= 0) {
             t->timer1--;
         }
@@ -237,28 +261,28 @@ void Zombie_LieDowned(Thing *t) {
             t->timer0 = (random_number(1) % 120 + 0x3C) / gFrameStep;
         }
         break;
-    case 3:
+    case 3: /* piece 3: dead, held still; when its set's timer slot is free (0xFF), it comes back to life */
         if (Enemy_IsRunByThisMachine(t)) {
             if (gEnemySetTimer[t->set] == 0xFF) {
                 gEnemySets[t->set].dead = 0;
-                t->hp = D_0071A04E[t->set].v;
+                t->hp = D_0071A04E[t->set].v; /* full health: its set's maxHp (byte 0x1E) */
                 t->prevAct[0] = t->act[0];
                 t->prevAct[1] = t->act[1];
                 t->act[0] = ZOMBIE_ACT_DOWNED;
-                t->act[1] = 1;
+                t->act[1] = 1; /* get up (Zombie_GetUpPoseA) */
                 t->act[2] = 0;
                 Zombie_SetWait(t);
-                Enemy_SetEventCode(t, 3);
+                Enemy_SetEventCode(t, 3); /* tell the others: it gets up */
             }
         }
         Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
-    case 5:
+    case 5: /* piece 5 (set by other code): lie dead (piece 3) */
         t->act[2] = 3;
         Zombie_SetMotionBlend(t, 0x32, 0);
         t->posture = 2;
         break;
-    case 6:
+    case 6: /* piece 6 (set by other code): lie alive (piece 1), with a get-up wait by difficulty */
         t->act[2] = 1;
         t->timer1 = Enemy_RollWaitByDifficulty(t, t->unkC2A);
         t->timer0 = (random_number(1) % 120 + 0x3C) / gFrameStep;
@@ -268,8 +292,12 @@ void Zombie_LieDowned(Thing *t) {
     }
 }
 
-/* Action 7: places the zombie at its saved place (plus a random sideways offset), then picks its step from the door
-   request waiting for it.
+/* A File 1 zombie comes in by a door. It is drawn, put at the spot its set's door gives (Char_StartDoorOrPose), up to
+   30 units to the left or right at random, and keeps that spot. Then the door request it got there picks its piece:
+   kind 7, it walks in (motion 8) as the door swings open (piece 1); kinds 0x1A and 0x29, by the door's state: open,
+   it walks in; a door it waits at, it stands (piece 2); an ordinary door, the door opens while it waits a second
+   (piece 3); shut, it waits in the doorway (piece 4); kinds 1 to 6, 0x27 and 0x28, it waits in the doorway. With no
+   request it stays at piece 0. You see a zombie come through a door.
    Runs every frame it is in action 7 (Zombie_UseDoor), step 4 (Zombie_ComeInDoor), piece 0.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -280,42 +308,43 @@ void Zombie_ComeInDoorStart(Thing *t) {
     s32 id;
 
     t->visible = 1; /* drawn */
-    t->shadow = 0;
-    if (gEnemySets[t->set].dead & 8) {
+    t->shadow = 0; /* no shadow yet */
+    if (gEnemySets[t->set].dead & 8) { /* its set's tint mark: tint its model as when it was hit */
         create_three_model_works(t, 3);
     }
-    v->active = 0;
+    v->active = 0; /* no door request yet */
     v->kind = 0;
-    id = D_0071A054[t->set * 0x60];
-    Char_StartDoorOrPose(1, id, t);
+    id = D_0071A054[t->set * 0x60]; /* its set's door (place, byte 0x24) */
+    Char_StartDoorOrPose(1, id, t); /* puts it at the door's spot (saved, savedYaw) and may set a door request */
     t->rot[1] = v->savedYaw;
     *(Vec3 *)t->pos = v->saved;
+    /* up to 30 units to the left or right of the spot, at random */
     off.x = (f32)(random_number(1) % 60 - 0x1E);
     off.z = 0.0f;
     off.y = 0.0f;
     flvecRotY(&off.x, kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f);
     t->pos[0] += off.x;
     t->pos[2] += off.z;
-    FIELD(t, Vec3, 0xD48) = *(Vec3 *)t->pos;
-    if (v->active != 0) {
+    FIELD(t, Vec3, 0xD48) = *(Vec3 *)t->pos; /* its door spot (0xD48) */
+    if (v->active != 0) { /* a door request: its kind (the door zone's kind) picks the piece */
         switch (v->kind) {
         default:
             return;
         case 0:
             break;
-        case 7:
+        case 7: /* kind 7: the door swings open as it walks in (piece 1) */
             t->act[2] = 1;
             t->shadow = 1;
             FIELD(t, u8, 0xD7A) = 1;
-            t->timer1 = D_006E56E0[D_0071A06E[t->set].v];
+            t->timer1 = D_006E56E0[D_0071A06E[t->set].v]; /* one of eight walk-in times (30 a second) */
             Zombie_SetMotionBlend(t, 8, 0);
             Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
             Switch_SetUpFromZone(t, id);
             break;
-        case 0x1A:
+        case 0x1A: /* kinds 0x1A and 0x29: by the door's state */
         case 0x29:
             switch (Switch_GetStatus(id)) {
-            case 1:
+            case 1: /* open: walk in as for kind 7 */
             case 6:
                 t->act[2] = 1;
                 t->shadow = 1;
@@ -325,12 +354,12 @@ void Zombie_ComeInDoorStart(Thing *t) {
                 Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
                 Switch_SetUpFromZone(t, id);
                 break;
-            case 5:
+            case 5: /* a door it waits at: stand (piece 2) */
                 t->act[2] = 2;
                 Zombie_SetMotionBlend(t, 0, 0);
                 Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
                 break;
-            case 4:
+            case 4: /* an ordinary door: it opens (the door model moves) while the zombie waits a second (piece 3) */
                 t->act[2] = 3;
                 FIELD(t, u8, 0xD7A) = 1;
                 t->timer1 = 0x1E;
@@ -338,13 +367,13 @@ void Zombie_ComeInDoorStart(Thing *t) {
                 Zombie_SetMotionBlend(t, 0, 0);
                 Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
                 break;
-            default:
+            default: /* shut: wait in the doorway (piece 4, motion 0x57) */
                 t->act[2] = 4;
                 Zombie_SetMotionBlend(t, 0x57, 0);
                 break;
             }
             break;
-        case 1:
+        case 1: /* the other kinds it knows: wait in the doorway (piece 4, motion 0x57) */
         case 3:
         case 2:
         case 4:
@@ -359,8 +388,11 @@ void Zombie_ComeInDoorStart(Thing *t) {
     }
 }
 
-/* Action 7: like Zombie_ComeInDoorStart for a linked door: first resolves where the door leads and, for the first
-   kind of link, tests a zone 60 game units ahead of the door pose.
+/* As Zombie_ComeInDoorStart, for a door linked to another room: it first reads where the door's link leads
+   (read_zone_link_endpoint). For a link of bank 1 or more it is put at the door's spot as usual. For bank 0 it finds
+   its spot by the door's pose place (Char_FindPosePlace; nothing more happens this frame when there is none) and
+   trips any door zone within 50 units of the point 60 units in front of it, which sets its door request. Then the
+   same choice of piece by the request's kind and the door's state.
    Runs every frame it is in action 7 (Zombie_UseDoor), step 6 (Zombie_ComeInLinkedDoor), piece 0.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -389,6 +421,8 @@ void Zombie_ComeInLinkedDoorStart(Thing *t) {
             }
             t->rot[1] = v->savedYaw;
             *(Vec3 *)t->pos = v->saved;
+            /* trip any door zone (kind 4) within 50 units of the point 60 units in front of it, which sets its door
+               request */
             pt.x = 0.0f;
             pt.y = 0.0f;
             pt.z = 60.0f;

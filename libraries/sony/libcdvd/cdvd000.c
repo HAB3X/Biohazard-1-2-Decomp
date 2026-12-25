@@ -121,7 +121,8 @@ void _sceCd_cbLoop(void *arg) {
             D_0023C494 = 0;     /* no power-button call pending either */
             ExitDeleteThread();
         }
-        /* Step 3. For developers: print which function is about to be called (D_00219100 is that message). */
+        /* Step 3. For developers: print which function is about to be called (D_00219100 holds that message's
+           text). */
         if (SCE_CD_debug > 0) {
             scePrintf(D_00219100, sceCdCbfunc, sceCdCbfunc_number);
         }
@@ -129,7 +130,7 @@ void _sceCd_cbLoop(void *arg) {
            setting is swapped for the game's own and back: the one the game's code uses to find its data (D_0023C484
            holds the game's value). */
         if (sceCdCbfunc != 0 && sceCdCbfunc_number != 0) {
-            /* match: (for programmers) written as asm because C has no way to set $gp */
+            /* match: written in machine code because C cannot set that setting (the $gp register) */
             __asm__ volatile("move %0, $28\n\tlw $28, %1" : "=&r"(gp) : "m"(D_0023C484));
             sceCdCbfunc(sceCdCbfunc_number);
             __asm__("move $28, %0" : : "r"(gp));
@@ -197,9 +198,9 @@ void cmd_sem_init(void)  {
     }
 }
 
-/* Shuts the disc library down when the program ends.
+/* Shuts the disc library down: ends the helper job and deletes its four locks. sceCdInit calls it (seen in the
+   disassembly; no C caller yet), so the library starts from a clean state when the game sets the drive up.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
-   No caller found in the C code.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c cdvd_exit
@@ -328,7 +329,8 @@ extern char D_002191E8[];
    has.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
    In: `mode`, 0 to wait, anything else to check. Out: when waiting, 0. When checking, non-zero while the command is
-   still running.
+   still running. _sceCd_scmd_prechk calls it before each short command (a quick request to the drive, such as
+   reading its clock), and so do sceCdDiskReady_old and sceCdInit.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdSyncS

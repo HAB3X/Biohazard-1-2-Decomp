@@ -29,10 +29,11 @@ void request_class0_actor_sound(DrawObjFull *o, s32 a);
 extern void (*jtbl_007502E0[])(Thing *t);
 void Actor_QueueReaction(Thing *t, s32 code);
 
-/* A character step for a character whose health has run out: on its first frame it sets health to 0, shows the dying
-   state (0xA0) to the other players, tells them a player has left its room, and on the machine that runs the
-   character marks our character out (gGame.ownCharOut) and plays its death sound. It then holds. The code at
-   0x0059D250 runs it every frame. It is the same code as Char_StartCollapseB.
+/* A character step for a character whose health has run out: on its first frame it sets health to 0, sets two status
+   marks (0x40 and 0x100, together 0x140; not named yet), shows the "dying" motion kind (0xA0) to the other players,
+   tells them a player has left its room, and on the machine that runs the character marks our character out
+   (gGame.ownCharOut) and plays its death sound. It then holds. File 2's dead action (action 4, func_0059D250, not
+   turned into C yet) runs it every frame. It is the same code as Char_StartCollapseB.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -70,11 +71,10 @@ void Char_StartCollapseA(DrawObjFull *o) {
     }
 }
 
-/* A character step for a character whose health has run out: on its first frame it sets health to 0, shows the dying
-   state (0xA0) to the other players, tells them a player has left its room, and on the machine that runs the
-   character marks our character out (gGame.ownCharOut) and plays its death sound. It then holds. The code at
-   0x0059D250 runs it every frame. It is the same code as Char_StartCollapseA.
-   Name: worked out from what it does.
+/* A character step for a character whose health has run out: the same steps as Char_StartCollapseA (health to 0,
+   status marks 0x140, the "dying" motion kind 0xA0 shown to the others, the player's leaving told, our character
+   marked out and its death sound). File 2's dead action (action 4, func_0059D250) runs it every frame. It is the same
+   code as Char_StartCollapseA. Name: worked out from what it does. Games: File 2 only. Versions: Japanese.
    Games: File 2 only.
    Versions: Japanese. */
 void Char_StartCollapseB(DrawObjFull *o) {
@@ -111,11 +111,12 @@ void Char_StartCollapseB(DrawObjFull *o) {
     }
 }
 
-/* A room task of End of the Road (row 3 of its scenario task table D_0074ECF0): in room 6 it starts the room's sound
-   tasks (func_005AAE20 with D_0074ED10), then ends.
+/* A room task of End of the Road (the fourth entry of its scenario task table, D_0074ECF0): in room 6 it starts the
+   room's sound tasks (func_005AAE20, not turned into C yet, given the room's list of sounds, D_0074ED10), then ends;
+   the player hears the room's own sounds start. Which sounds they are has not been checked in the game.
    Name: worked out from what it does.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch gives the
-   original's branch over the call (an if compiles to other branches).
+   Code note: kept this way to rebuild the original exactly: a choice with one case lays out the jumps the way the
+   original does; a plain "if" does not.
    Games: File 2 only.
    Versions: Japanese. */
 void Task_StartRoomSoundA(void *task) {
@@ -127,10 +128,10 @@ void Task_StartRoomSoundA(void *task) {
     Task_Free(task);
 }
 
-/* A room task of Desperate Times (row 3 of its scenario task table D_0074FDC0): in room 0xE it starts the room's
-   sound tasks (func_005AAE20 with D_0074FF10), then ends.
+/* A room task of Desperate Times (the fourth entry of its scenario task table, D_0074FDC0): in room 14 (0xE) it
+   starts the room's sound tasks (func_005AAE20, given the room's list of sounds, D_0074FF10), then ends.
    Name: worked out from what it does.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the same one-case switch.
+   Code note: the same one-case choice as Task_StartRoomSoundA, kept to rebuild the original exactly.
    Games: File 2 only.
    Versions: Japanese. */
 void Task_StartRoomSoundB(void *task) {
@@ -142,9 +143,10 @@ void Task_StartRoomSoundB(void *task) {
     Task_Free(task);
 }
 
-/* The every-frame update of two kinds of enemy (rows 12 and 27 of the enemy update table D_006D7110): nothing can
-   hit it, it is not put on the floor, players and partners do not aim at it (enemy flags 0x309), and it runs the
-   function of its action (jtbl_007502E0).
+/* The every-frame update of two enemy types (entries 12 and 27 of the enemy update table D_006D7110, one entry per
+   enemy type: type 27 is the Leech Man in the type list, and type 12 is not named yet): nothing can hit it, it is not
+   put on the floor, players and partners do not aim at it (enemy flags 0x309, four yes/no marks set together), and it
+   runs the function of its action from its own action table (jtbl_007502E0).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -156,8 +158,9 @@ void Enemy_RunFrameUnhittable(Thing *t) {
     jtbl_007502E0[t->act[0]](t);
 }
 
-/* A job step (kind 0 of the job table D_00750FA0): it sets the job back to kind 3 at its first step and puts the
-   other character in reaction 5 (waiting for the interaction).
+/* A job step (the first entry, kind 0, of the job table D_00750FA0): it turns the job into kind 3 at its first step
+   and puts the other character in reaction 5 (holding still, waiting for the interaction), so the player sees that
+   character stop and wait.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

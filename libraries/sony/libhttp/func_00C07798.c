@@ -11,7 +11,9 @@
 #define func_00C0B7D0 xfree
 #include "http/client_state.h"
 
-/* Frees a split-up web address and each of its parts. In: `address`. Out: 0.
+/* Frees a split-up web address and each of its parts. The lobby's web browser calls it when it is done with a page's
+   address (http_test_09, http_test_11), and the library when it replaces one. In: `address`. Out: 0.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00C07798.c func_00C07798

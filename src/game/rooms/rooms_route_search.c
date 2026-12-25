@@ -27,22 +27,24 @@ s8 search_room_route(s8 from, s8 to, s8 *tbl, s32 depth, s32 *steps);
 /* Finds which room to go to next on the way from one room to another, and by which door: used to send an enemy or
    a person on towards a room that is not next door.
 
-   When the game runs it: whenever someone needs the next room on a route.
+   When the game runs it: whenever an enemy or a helper character needs the next room on a route (an enemy waiting
+   at a door, an enemy following its route, the map marks of enemies and helpers). You see it when a zombie comes
+   through the right door after you.
    In: from, the room it is in; to, the room it is going to; next, where the door's number is written. Out: the next
    room (to itself when it is next door), or -1 when it is already there or no way is found.
+   Name: worked out from what it does (first given by a fan's label list).
 
-   How the route table reads (D_006D8EB0, one per scenario): a list, ended by NULL, with one entry per room. Each entry
-   is the room's number and then three bytes for each neighbouring room (its number, a door number, the door to take
-   from here), ended by -1. A neighbour named directly answers at once; otherwise search_room_route searches the table.
+   How the route table reads (one table per scenario, in the game's data): a list, ended by an empty entry (NULL),
+   with one entry per room. Each entry is the room's number and then three bytes for each neighbouring room (its
+   number, a door number, the door to take from here), ended by -1. A neighbour named directly answers at once;
+   otherwise search_room_route searches the table.
 
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the loop is written with gotos
-   because that form compiles to the original.
+   Code note: match: (kept this way to rebuild the original exactly) the loop is written with jumps (goto) because
+   only that form builds the original's code.
 
    Games: Both games.
    Versions: Japanese. */
 s8 Room_NextRoomOnRoute(s8 from, s8 to, s8 *next) {
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the loop is written with
-       gotos because that form compiles to the original. */
     s32 steps;
     s8 *tbl = D_006D8EB0[gOptionsScenario[0]];
     s8 *p;
@@ -74,14 +76,15 @@ s8 Room_NextRoomOnRoute(s8 from, s8 to, s8 *next) {
 
 /* NOT USED BY FILE 2: its own is in game/rooms/enemy_set_routes_f2.c. */
 /* Searches the scenario's route table for a way from one room to another, trying each neighbour in turn and
-   going deeper from it (up to 128 rooms deep). A room already on the way is not entered again (D_0070E650 holds the
-   rooms on the way so far).
+   going deeper from it (up to 128 rooms deep). A room already on the way is not entered again (a list of up to 128
+   rooms, kept by the game, holds the rooms on the way so far).
 
-   When the game runs it: from Room_NextRoomOnRoute, when the goal is not next door; it calls itself for each step
-   deeper.
-   In: from, the room to search from; to, the goal; tbl, the scenario's route table; depth, how deep this call is;
-   steps, where the answer's door is written (plus one; 0 while nothing is found). Out: the first room to go to on the
-   way found, or -1.
+   When the game runs it: from Room_NextRoomOnRoute, when the goal is not next door. To look further, it starts a new
+   search of its own from each neighbour (it calls itself), one room deeper each time, until a way is found.
+   In: from, the room to search from; to, the goal; tbl, the scenario's route table; depth, how many rooms deep this
+   search is; steps, where the door to take is written. It is stored as the door's number plus one, so that 0 can
+   stand for "nothing found yet". Out: the first room to go to on the way found, or -1.
+   Name: worked out from what it does.
 
    How the games differ: File 2 has its own copy (enemy_set_routes_f2.c).
 
@@ -121,6 +124,9 @@ s8 search_room_route(s8 from, s8 to, s8 *tbl, s32 depth, s32 *steps) {
    In: v, the room's number; strings, the table (a list of entries, ended by NULL; each starts with its room's number).
    Out: the entry's neighbour list (the bytes after the room's number), or NULL when the room has none.
 
+   Used by the route searches in this file and File 2's copy of search_room_route. Name: worked out from what it does
+   (first given by a fan's label list).
+
    Games: Both games.
    Versions: Japanese. */
 static s8 *Route_FindNodeList(s8 v, s8 *strings) {
@@ -137,11 +143,14 @@ static s8 *Route_FindNodeList(s8 v, s8 *strings) {
 
 /* Tells whether a room's route entry has a neighbour with a given door number (the second of its three bytes).
 
-   When the game runs it: from scripted_jobs.c, to check a scripted person's door target.
+   When the game runs it: when a helper character follows you through a door (Npc_FollowThroughDoor), to check
+   whether that door leads on from its room.
    In: from, the room; id, the door number. Out: 1 if one does, 0 if not.
+   Name: worked out from what it does (first given by a fan's label list).
 
-   Written this way so it rebuilds the original exactly; the game plays the same. match: Route_FindNodeList is static
-   so that its registers are known here (the original keeps id in a2 across the call).
+   Code note: match: (kept this way to rebuild the original exactly) Route_FindNodeList is private to this file
+   (static), so the compiler knows which working places it leaves alone and keeps id in one of them across the call,
+   as the original does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -159,10 +168,13 @@ s32 Room_NodeNamesNeighbour(s8 from, s8 id) {
 }
 
 /* Coll_CellQuarter: Coll_ stands for collision.
-   Tells which quarter of its square of the room's floor grid a place is in.
+   Tells which quarter of its square of the room's floor grid a place is in. Coll_ in the name stands for collision.
 
    The room's floor is cut into a grid of squares ("cells"), for finding the walls and floors near a place quickly.
    In: p, the place. Out: 0 to 3: 1 is added in the square's far half left-right, 2 in its far half front-back.
+
+   The collision tests for round shapes ask it (Coll_SweepSphereContacts and the test of the four squares nearest a
+   place), so they check the right neighbouring squares. Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -175,7 +187,8 @@ s32 Coll_CellQuarter(const f32 *p) {
     u32 w;
     u32 d;
 
-    s32 grid = 0; /* always the first grid; a variable in the original: the loads keep its order */
+    s32 grid = 0; /* always the first grid. match: kept as a named number, as the original reads it, so the reads
+                     come in the original's order */
 
     /* Which square it is in, and how far into the grid; then is it past the middle of that square? */
     r = 0;
@@ -195,9 +208,12 @@ s32 Coll_CellQuarter(const f32 *p) {
 }
 
 /* Coll_IsOverGrid0: Coll_ stands for collision.
-   Tells whether a place lies over the room's first floor grid.
+   Tells whether a place lies over the room's first floor grid. Coll_ in the name stands for collision.
 
    In: p, the place. Out: 1 if it does, 0 if it is outside the grid.
+
+   The collision tests for round shapes ask it (Coll_SweepSphereContacts and the test of the four squares nearest a
+   place) before they read the grid. Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

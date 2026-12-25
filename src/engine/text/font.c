@@ -122,10 +122,13 @@ void set_active_font_packed_rgba(u32 color) {
     gTextDrawList->color = color;
 }
 
-/* GS packet: an image upload of w x h pixels from src to (dx, dy) in the buffer at dbp. Both games. match: every
-   pixel format gets its own test, format 0 too (it repeats the default of 8). The same Capcom packet builder in
-   Street Fighter III 3rd Strike (make_img_pkt, read for its shape only) tests all five; without the format 0 test
-   the compiler moves the default into the first branch's delay slot.
+/* Writes, at p, an order for the graphics chip (GS) to copy a w x h picture from main memory (src) into its own video
+   memory at (dx, dy) in the area at dbp. The font, map and COLLECTION picture code use it to send pictures and colour
+   tables. Answers the place after the order. The picture's format (psm) sets how many half-bytes each pixel takes (8
+   for full colour, down to 1 for 16 colours), and so the copy's size.
+   Code note: every pixel format gets its own test, format 0 too (it repeats the default of 8), as in the same Capcom
+   routine in Street Fighter III 3rd Strike (make_img_pkt, read for its shape only); without it the compiler moves the
+   default to a different place.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -368,11 +371,12 @@ s32 set_up_picture_font_list(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp) {
     return (s32)dl->font;
 }
 
-/* Sets the main draw list up for font mode over the font file at font, with its packet buffers in the memory after
-   the glyph buffers instead of the fixed ones. Both games. match: written in the shape of the same Capcom routine in
-   Street Fighter III 3rd Strike (KnjInit in Source/PS2/mc/knjsub.c, read for its shape only): both loops share the
-   counter i, the palette bytes are read with *src++, and each packet buffer's address is stored and the memory
-   pointer moved on before its packets are built.
+/* Gets the main text list ready to draw letters from font file `font` (font number mode, up to maxGlyphs letters,
+   its pictures in video memory at tbp). Unlike set_up_main_list_for_font, it keeps the list's orders to the graphics
+   chip in the memory just after the letter pictures, not in the fixed areas. load_eighth_font_into_own_block and the
+   start-up's load_font_file run it when they load a font.
+   Code note: written in the shape of the same Capcom routine in Street Fighter III 3rd Strike (KnjInit, read for its
+   shape only): both loops share one counter, and each area's place is stored before its orders are built.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -469,8 +473,10 @@ void load_eighth_font_into_own_block(void) {
 /* match: opt_propagation off masks the mode once, into its own register */
 #pragma push
 #pragma opt_propagation off
-/* Loads font file `mode` (with the top bit set, the file is already in memory and is not read again), sets the main
-   draw list up over it and starts the text. The screens call it when they open, to pick their font.
+/* Loads font file `mode`, sets the main draw list up over it and starts the text. The screens call it when they open,
+   to pick their font. The file is not read again when it is already the font in use. With the top bit of mode set
+   (0x80000000) the caller asks to reuse the font in use only: when it is not the one in use, the function stops at
+   once and sets nothing up, leaving the text off (fontReady 0).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -781,8 +787,10 @@ void draw_queued_messages(void) {
 }
 
 /* Once a frame: counts down each line's timer, fades lines in and out, and removes finished ones. It does nothing
-   while the map is open, and clears the queue when the font is not loaded. For a line of priority 0 while an overlay
-   is loaded in the game it also asks the game to hide its own text.
+   while the map is open, and clears the queue when the font is not loaded. For a line of priority 0, during play while
+   program part 2 is loaded (is_overlay_loaded(2, 0)), it also closes the status menu (close_status_menu). Fade-in adds
+   5 brightness a frame below 100 and 3 above, up to 128 (full); fade-out starts when a line has under 31 frames (about
+   1 second at 30 a second) left and takes 4 a frame.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -822,6 +830,7 @@ void advance_queued_text_lifetimes(void) {
         case 0:
             break;
         case 1:
+            /* Fading in: quickly while dim, then slower, until full brightness (0x80). */
             if (l->color < 100) {
                 l->color += 5;
             } else {
@@ -833,6 +842,7 @@ void advance_queued_text_lifetimes(void) {
             }
             break;
         case 2:
+            /* Shown: in its last 31 frames, fade out by 4 a frame. */
             if (l->timer < 0x1F && l->color != 0) {
                 a = l->color - 4;
                 if (a < 0) {
@@ -1519,15 +1529,17 @@ s32 func_001B5ED0(void) {
 void func_001B5EE0(void) {
 }
 
-/* Does nothing.
-   Name: worked out from what it does.
+/* Does nothing. The lobby's web pages call it (Browser_InitTextColors) with their text colours, which this font code
+   ignores.
+   Name: worked out from where it is called (the web pages pass it text colours), not from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Font_SetSlotColours(void) {
 }
 
-/* Does nothing.
-   Name: worked out from what it does.
+/* Does nothing. The lobby's web pages call it with 1 before they draw half-width letters (Page_DrawTextLine), and this
+   font code ignores it.
+   Name: worked out from where it is called (just before half-width letters), not from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Font_SetHalfType(void) {
@@ -1540,8 +1552,8 @@ void Font_SetHalfType(void) {
 void Font_DoNothing(void) {
 }
 
-/* Does nothing.
-   Name: worked out from what it does.
+/* Does nothing. The lobby's web pages call it after they draw a line of text (Page_DrawTextLine).
+   Name: worked out from where it is called (at the end of each line of text), not from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Font_EndText(void) {

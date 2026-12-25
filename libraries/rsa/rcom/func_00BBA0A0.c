@@ -1,8 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > func_00BBA0A0.c */
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
-   OP_decode: decodes a buffer in one call with the caller's context or a temporary one: item codes, then the input,
-   then the run.
+/* NETHTTP.BIN: part of RSA's library under SSL-C (RSA's secure-connection library). The library reads and writes keys
+   with a tiny script language of its own (OP): a script is a list of numbered steps with stores for numbers, jumps and
+   sums, and a script-runner record holds one run: its list of packed values, its stores and the steps it may use.
+   Packing writes each value as a kind number, its length, then its bytes.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA0A0.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
@@ -19,9 +20,13 @@ extern void OP_CTX_set_function(void *, OperationCallback);
 
 extern s32 OP_CTX_code(void *, void *), OP_CTX_run(void *, void *), OP_CTX_decode(void *, void *, s32, s32);
 
-/* Reads a packed value (such as a key) by running a reading script over it: sets a runner up (the caller's, or one
-   on the stack), unpacks the bytes, runs the script, and cleans up. The script pulls the wanted numbers out into a
-   list of named values. Out: 0, or an error.
+/* Reads a packed value (such as a key) in one call by running a reading script over it. Uses the caller's script-runner
+   record (emptied first), or a 240-byte one of its own for this call; loads the caller's step settings when given,
+   reads the packed bytes in, then runs the script, which pulls the wanted numbers out into a list of named values. Its
+   own record is freed at the end. Out: 0 when it worked, else the error number of the step that failed.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by NETHTTP.BIN, the program the online lobby's web browser fetches pages with, for its secure (https)
+   connections.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBA0A0.c func_00BBA0A0

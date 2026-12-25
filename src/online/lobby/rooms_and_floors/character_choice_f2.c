@@ -80,14 +80,14 @@ void CharChoice_MoveCursorF2(NetFrontWork *w) {
     s32 cur;
     s32 step;
 
-    /* Left (SK_PAD_LEFT, 0x40004) goes back a place; anything else, right included, goes on. */
+    /* Left (the left button or the stick to the left) goes back a place; anything else, right included, goes on. */
     if (input_pressed(0x40004) != 0) {
         step = -1;
     } else {
         input_pressed(0x80008);
         step = 1;
     }
-    cur = wrap_index_mod((u8 *)w, w->unk4);
+    cur = wrap_index_mod((u8 *)w, w->unk4);   /* the cursor's place in the list */
     /* Keep moving the same way while the place the cursor is on is taken. */
     for (;;) {
         if (!CharChoice_IsTaken(w, cur)) {
@@ -100,7 +100,8 @@ void CharChoice_MoveCursorF2(NetFrontWork *w) {
 }
 
 /* Answers 1 when every character in the list is already played by one of the room's four members, else 0. The room then
-   has no character left for the player to choose.
+   has no character left for the player to choose. The character choice asks it as it opens (CharChoice_Run, step 0);
+   when all are taken the game skips the choice and opens the chosen room's page at once.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -140,9 +141,8 @@ s32 CharChoice_AllTaken(NetFrontWork *w) {
             }
             found = 1;
         }
-        /* match: the jump to the shared `return 0` after the loop puts that block behind `return 1`, as the
-           original has it; `return 0;` here, or break and `return found`, lays it out inline. */
-        /* One free character is enough: answer 0. */
+        /* One free character is enough: answer 0.
+           Code note: the jump to a shared "answer 0" rebuilds the original's order of instructions. */
         if (found == 0) {
             goto no;
         }
@@ -159,9 +159,10 @@ typedef struct { u8 unk0[8]; u8 unk8[8]; u32 unk10[4]; } F2Unlocks; /* gSystemSa
 extern IdEntry gNpcIdRecords[];
 extern F2Unlocks gSystemSave;
 
-/* Fills the room's character list: each main character the plaza (the lobby area) allows, each followed by its versions
-   (1 to 4) the save has unlocked, then each unlocked extra character the plaza allows. Runs when the character list
-   opens.
+/* Fills the room's character list: each main character the plaza (the lobby area) allows, each followed by its other
+   versions 1 to 4 that the save has unlocked (the game start screen shows them as the letters B to E after the name),
+   then each unlocked extra character the plaza allows. Runs when the character list opens: when the player makes a
+   room (select_room_as_host), opens the lobby list (LobbyListScreen_Open) or a chosen room (ChosenRoom_Open).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -176,7 +177,8 @@ void CharChoice_Build(u8 *w) {
     u8 versions;
 
     v = (NetListView *)w;
-    /* Empty the list (0x400 bytes) and look up which main characters this plaza allows (one bit each). */
+    /* Empty the list (1,024 bytes) and look up which of the eight main characters this plaza allows: the answer is a
+       number with one on/off switch (bit) for each character. */
     memset(v->e, 0, 0x400);
     n = 0;
     mask = PlazaTable_GetCharacterMask((ClassInfo_by39[0] - 1) & 0xFFFF);
@@ -186,7 +188,7 @@ void CharChoice_Build(u8 *w) {
             e->kind = 0;
             e->sub = 0;
             e->id = i;
-            /* The versions of this character the save has unlocked: one bit each, versions 1 to 4. */
+            /* The versions of this character the save has unlocked: one on/off switch each, versions 1 to 4. */
             versions = gSystemSave.unk8[i];
             for (j = 0; j < 4; j++) {
                 if (versions & (1 << j)) {
@@ -198,7 +200,8 @@ void CharChoice_Build(u8 *w) {
             }
         }
     }
-    /* Then the extra characters: 128 of them, one bit each, unlocked in the save and allowed by this plaza. */
+    /* Then the extra characters: 128 of them, one on/off switch each, unlocked in the save and allowed by this
+       plaza. */
     bits = PlazaTable_GetNpcMask((ClassInfo_by39[0] - 1) & 0xFFFF);
     for (i = 0; i < 128; i++) {
         if (gSystemSave.unk10[i >> 5] & (1 << (i % 32))) {

@@ -20,7 +20,8 @@ extern int Libc_Strcpy__as_strcpy(char *, char *);
    started; 0x81018002 no such connection; 0x81010010 another card job is still running; 0x8101005B a name of 128
    characters or more. Name: Sony's, from Viewtiful Joe's symbol list. The game's memory card code
    (src/engine/memory_cards/card_jobs.c) calls it to make a new file. 0x8417 is the mode (what may be done with the
-   entry) the library gives every new file; a folder's is 0x8427, one bit different (0x10 file, 0x20 folder).
+   entry) the library gives every new file. A folder's is 0x8427: the two differ in two on/off marks, the "file" mark
+   on and the "folder" mark off here, the other way round for a folder.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/sceMc2CreateFileAsync.c sceMc2CreateFileAsync

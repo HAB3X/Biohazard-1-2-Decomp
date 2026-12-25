@@ -29,8 +29,9 @@
 extern DrawObjFull *D_00360100[];
 extern DrawObjFull *gNpcList;
 
-/* Poses the skeleton of each of the 8 pool players in use (sets its bones for drawing), once a frame while a message
-   (cutscene) plays in a room (GamePhase_PlayMessage).
+/* Poses the skeleton (the set of joints, or bones, that moves a model) of each of the message's 8 characters in use,
+   so they are drawn in this frame's pose: once a frame while a message (cutscene) plays in a room
+   (GamePhase_PlayMessage). The name is older: it poses the characters, nothing more.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

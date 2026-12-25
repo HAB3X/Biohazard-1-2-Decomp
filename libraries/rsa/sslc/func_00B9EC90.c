@@ -3,7 +3,12 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: ASN1_UTCTIME_check.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission):
       src/overlays/https/func_00B9EC90.c.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - @bug: a mistake in the original code, kept because the game has it.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef struct asn1_string_st {
@@ -14,15 +19,18 @@ typedef struct asn1_string_st {
 
 /* Checks that a text holds a well-formed short date and time (two-digit year, month 1 to 12, day 1 to 31 and so on,
    then "Z" or a time-zone offset). Out: 1 when it does, 0 when not.
-   @bug: the tests after each step use > where >= is needed, so a string that ends early is read one byte past its
-   end (as SSLeay 0.9.1b does).
+   @bug: after each character the check for the end of the text tests "past the end" where it should test "at the
+   end", so a text that ends early is read one byte past its end (SSLeay 0.9.1b does the same).
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9EC90.c func_00B9EC90
 int ASN1_UTCTIME_check(ASN1_STRING *d) {
-    /* min is initialized to {0, 1, 1, 0, 0, 0, 0, 0}. */
+    /* The lowest value allowed for each field (year, month, day, hour, minute, second, zone hours, zone minutes):
+       {0, 1, 1, 0, 0, 0, 0, 0}. */
     extern int D_00715330[8];
-    /* max is initialized to {99, 12, 31, 23, 59, 59, 12, 59}. */
+    /* The highest value allowed for each field: {99, 12, 31, 23, 59, 59, 12, 59}. */
     extern int D_00715350[8];
     char *a;
     int n;

@@ -2,7 +2,19 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > sha > sha1dgst.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (sha1dgst.c).
    SHA-1 set-up: choosing the block function, starting a context and hashing one block.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - fingerprint (digest: MD5, SHA-1): a short sum worked out from data; any change to the data changes the sum.
+   - block: the fixed-size piece of data a method works on at a time (8 bytes for DES and RC2, 64 for MD5 and SHA-1).
+   - working record (CTX): the record that holds one job in progress, such as a fingerprint sum or a scrambling, between
+     calls.
+   - match: note, Code: note: notes for programmers on why a line is spelled as it is: only that spelling rebuilds the
+     game's exact code.
+   - starting value (IV): extra bytes mixed into the first block, so the same message scrambles differently each time.
+   - bit: one binary digit, 0 or 1; 8 bits make a byte.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* crypto/sha/sha1dgst.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -110,6 +122,13 @@ void sha1_block();
 #define M_nl2c      nl2c
 #endif
 
+/* Sets the block step a SHA-1 sum uses (the function that stirs each 64-byte block in), so a faster one can be put in
+   place of the standard sha1_block. Out: 0.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/sha/sha1dgst.c SHA1_Setup
 int SHA1_Setup(c, block)
 SHA_CTX *c;
@@ -119,7 +138,11 @@ void (*block)();
     return (0);
 }
 
-/* Starts a SHA-1 fingerprint sum: the five fixed starting numbers, nothing counted.
+/* Starts a SHA-1 fingerprint sum: sets the five running numbers to the fixed starting values the SHA-1 rules give,
+   the count of bits fed in and the held part-block to empty, and the block step to the standard one (sha1_block).
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/sha/sha1dgst.c SHA1_Init
@@ -136,8 +159,13 @@ void SHA1_Init(c) SHA_CTX *c;
     c->block = sha1_block;
 }
 
-/* Feeds more data into a SHA-1 sum: fills the part-filled block first, works through whole 64-byte blocks, and keeps
-   the rest.
+/* Feeds `len` more bytes into a SHA-1 sum. It adds the length to the count of bits fed in (two 32-bit halves, as in
+   MD5_Update). Then it fills up the held part-block and works it through, works through each whole 64-byte block,
+   and keeps what is left for next time. SHA-1 reads each 4-byte word highest byte first.
+   Code: two locals nothing uses (`unused0`, `unused1`) are needed to rebuild the game's exact code, as in
+   MD5_Transform; the original's two are not known.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/sha/sha1dgst.c SHA1_Update (its plain C path only)
@@ -149,13 +177,7 @@ unsigned long len;
     register ULONG *p;
     int ew, ec, sw, sc;
     ULONG l;
-    /* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's
-       exact machine code. two locals that nothing uses (lead ruling 2026-12-23, proven padding temporaries;
-       MD5_Transform in this library needs the same two). The compiler's loop-pass dump (-dL) shows why: in the
-       block loop below, which step of `data` the first byte's address is joined to depends on the numbers of the
-       temporaries the pass makes there. The reference text numbers them from 271 and joins the 15th step (20 words
-       differ); the game's code joins the 12th, which needs them numbered from 273. What the original's two were is
-       not known. */
+    /* match: see the Code note above. */
     int unused0;
     int unused1;
 
@@ -164,7 +186,7 @@ unsigned long len;
     }
 
     l = (c->Nl + (len << 3)) & 0xffffffffL;
-    if (l < c->Nl) { /* overflow */
+    if (l < c->Nl) { /* the lower half ran past its top: carry 1 into the upper half */
         c->Nh++;
     }
     c->Nh += (len >> 29);
@@ -187,10 +209,10 @@ unsigned long len;
 
             c->block(c, p, 64);
             c->num = 0;
-            /* drop through and do the rest */
+            /* go on below to work through the rest */
         } else {
             c->num += (int)len;
-            if ((sc + len) < 4) { /* ugly, add char's to a word */
+            if ((sc + len) < 4) { /* the new bytes all fit in the word already started: add them to it */
                 l = p[sw];
                 M_p_c2nl_p(data, l, sc, len);
                 p[sw] = l;
@@ -243,7 +265,11 @@ unsigned long len;
     p[sw] = l;
 }
 
-/* Stirs one 64-byte block, given as bytes, into a SHA-1 sum.
+/* Stirs one 64-byte block, given as bytes, into a SHA-1 sum: reads it as 16 words, highest byte first (on the PS2,
+   which keeps words lowest byte first, that turns each word's bytes around), then calls the block step.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/sha/sha1dgst.c SHA1_Transform
@@ -290,7 +316,14 @@ unsigned char *b;
 void sha1_block();
 #endif
 
-/* The heart of SHA-1: stirs whole 64-byte blocks into the five running numbers, 80 steps a block.
+/* The heart of SHA-1: stirs whole 64-byte blocks into the five running numbers, 80 steps a block, in four groups of
+   20 that each mix in their own way. Steps 0-15 use the block's 16 words; each later step works out a new word from
+   four earlier ones and keeps it in the 16-word area X. `xa`, `xb` and `xc` say where three of those earlier words are
+   read from: the block (W) at first, then X once the words they reach have moved there (steps 19, 24, 30 and 32).
+   Our C writes SSLeay's long run of steps as loops, as the game's code has them.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/sha/sha1dgst.c sha1_block, rolled into loops (the game's code; SSLeay's macros)

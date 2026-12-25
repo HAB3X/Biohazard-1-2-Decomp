@@ -35,9 +35,9 @@ s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *
    killed an enemy this machine runs (the kill is counted for the player); 2 when it is still alive and its knock-down
    count has reached lim; else 0.
 
-   An enemy that cannot die (health 0x7FFF) loses nothing. When another machine runs the enemy, a hit that would kill
-   it leaves it at 1 health: the machine that runs it decides. Only the machine that runs it adds to its knock-down
-   count.
+   An enemy that cannot die (health 32767, the highest) loses nothing. An enemy whose health is already below 0 counts
+   as killed again (answer 1). When another machine runs the enemy, a hit that would kill it leaves it at 1 health:
+   the machine that runs it decides. Only the machine that runs it adds to its knock-down count.
 
    You see the enemy flinch, fall or die by what it answers.
    Name: worked out from what it does.
@@ -76,8 +76,8 @@ s32 Enemy_ApplyHitDamage(Thing *t, void *p, s16 lim) {
     return r;
 }
 
-/* Makes a player or NPC the enemy's target from one number: with bit 7 (0x80) set it is NPC number (the rest, 0 to 9),
-   else player number (0 to 3).
+/* Makes a player or NPC the enemy's target from one number: a number of 128 or more is an NPC (the number less 128,
+   0 to 9), a smaller one a player (0 to 3).
 
    Runs when a message or script names an enemy's target.
    Name: worked out from what it does.
@@ -98,9 +98,9 @@ void Enemy_SetTargetById(Thing *t, u8 who) {
 /* NOT USED BY FILE 2: its own is in game/enemies/common_update/enemy_route_goal_f2.c. */
 /* Keeps an enemy walking along a route of the given group (any group when it is set to follow any).
 
-   When restarting it starts from the route point at its feet and picks the next one toward its goal. Otherwise, once
-   it is within 50 units of the point it walks to, it picks the next one. Each new point is sent to the other players
-   (message 0x38), except for an enemy a script moves.
+   With restart 0 it plans afresh: it starts from the route point at its feet, picks the next one toward its goal and
+   sends it to the other players (message 56), even for an enemy a script moves. Otherwise, once it is within 50 game
+   units of the point it walks to, it picks the next one and sends it too, except for an enemy a script moves.
 
    Runs every frame an enemy walks a route; you see it walk from point to point. Distances are game units.
    Name: worked out from what it does.
@@ -146,18 +146,19 @@ void Enemy_UpdateRouteGoal(Thing *t, s32 restart, s8 group) {
    In: t, the enemy; restart, 0 to plan afresh. Out: nothing (its goal point and route point change).
 
    Steps:
-   - restart: plan a route at once, look again in 4 frames; File 1 sends the new point (message 0x38) unless a script
+   - restart: plan a route at once, look again in 4 frames; File 1 sends the new point (message 56) unless a script
      moves the enemy;
    - every fourth frame: look along the line to the target, at 20 units up. It also sets off zones of kind 1 within
      50 units of the point 55 units in front of it. When a wall blocks the line (or a zone says so), plan a route if it
-     was walking straight; when nothing blocks it, walk straight at the target;
+     was walking straight; when nothing blocks it, walk straight at the target. Walls of one kind (kind 2 in the
+     collision data) never block the line;
    - on a route: once within 50 units of the point it walks to, plan on.
 
    You see the enemy come straight at you, or go round a wall. Distances are game units.
    Name: worked out from what it does.
 
-   How the games differ: File 1 sends each new route point to the other players; File 2 does not. In File 2 a wall with
-   flag 0x800 does not block type 45.
+   How the games differ: File 1 sends each new route point to the other players; File 2 does not. In File 2 walls with
+   one more mark (0x800 in the collision data) do not block type 45, a File 2 zombie kind.
 
    Games: Both games.
    Versions: Japanese. */
@@ -287,8 +288,8 @@ s32 Char_FindPosePlace(u8 id, DrawObjFull *o, Vec3 *out, s32 *frame, s32 flag);
    In: o, the enemy. Out: 1 and the door, the animation frame and the place to go through it from, when the route leads
    out of this room; else 0 (no route, the route not at this room, or the route staying here).
 
-   Written this way so it rebuilds the original exactly; the game plays the same. match: built as -O4,s; the lower
-   level adds one instruction before the pose lookup.
+   Code note (match:): the #pragma lines around it build it with the settings the original used (optimising level 4, for
+   small size); any other setting adds one machine instruction. The game plays the same.
 
    Called when an enemy walking a route of rooms reaches its way out; you see it head for the door.
    Name: worked out from what it does.
@@ -333,7 +334,8 @@ s32 Enemy_FindNextRouteDoorPose(DrawObjFull *o, s8 *edge, s16 *frame, Vec3 *pos)
 /* Sets the timer of the enemy's set to one of eight values, picked at random from the row for the difficulty and the
    enemy type (gSetTimerByDifficulty).
 
-   Runs when an enemy set starts waiting; the timer decides when its enemies come back.
+   Runs when an enemy set starts waiting; the timer decides when its enemies come back. The timer counts down by one
+   every 5 seconds of play.
    Name: worked out from what it does.
 
    Games: Both games.

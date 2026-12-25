@@ -46,7 +46,8 @@ const char D_0071AA20[] = "PEM_read_bio_X509() failed. err = 0x%x\n";
 
 const char D_0071AA48[] = "file path too long.\n";
 
-/* Starts the secure side of the web library using certificate files. In: `mode`, the protocol version (see
+/* Starts the secure side of the web library using certificate files. No code in the game calls it; it comes with the
+   library. In: `mode`, the protocol version (see
    https_init_common); `certfiles`, a list of files holding the trusted authorities' certificates, ended by 0;
    `cafile`, `capath`, the files holding the game's own certificate and private key (either may be 0). Out: 0, or a
    negative number on failure (everything loaded is then freed). The names cafile and capath are open-bn's; here they

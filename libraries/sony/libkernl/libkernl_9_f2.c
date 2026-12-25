@@ -16,11 +16,18 @@ void TerminateLibrary(s32 status);
 
 extern void libc_2DBAC0(s32 status);
 
-/* Ends the program and returns to the console's own start screen. In: `status`, a number saying how it ended.
+/* File 2's copy of set_htci_and_dvci_debug_level: sets how much the developer's-computer files and the disc files
+   print for developers (htCiSetOutputDebugLevel, then dvCiSetOutputDebugLevel, both given `status`, the level). The
+   file set-up code (file_systems.c) calls it with 2 once the disc's file reader is running. A player never sees it.
+   Code note: the C keeps Digital Devil Saga's Exit, whose code has the same shape (two calls with the same value);
+   the define lines at the top link it as set_htci_and_dvci_debug_level. It does not end the program.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DDS src/dds1/sdk/libkernl.c Exit
 void Exit(s32 status)  {
+    /* The developer's-computer files' level (htCiSetOutputDebugLevel), then the disc files'
+       (dvCiSetOutputDebugLevel). */
     TerminateLibrary(status);
     libc_2DBAC0(status);
 }

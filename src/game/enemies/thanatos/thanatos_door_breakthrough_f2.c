@@ -2,7 +2,9 @@
 /* Thanatos, File 2: coming into a room through a door.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
+   gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
+   units.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -13,17 +15,20 @@
 /* Thanatos comes into the room.
 
    What the player sees: Thanatos stands at the door it came through, waits a moment, then bursts in (animation 0x12).
-   When the game runs it: once a frame while Thanatos is in this step.
-   In: t, Thanatos. The room's record says which door (under 16) or which other way in. Out: nothing; at the end it
-   chooses what to do next and forgets its targets.
+    Runs every frame while Thanatos is in action 9, step 0 (File 2's table jtbl_0074C8B8).
+   In: t, Thanatos. Its enemy set's entry in D_0071A054 says which door (under 16) or which other way in. Out: nothing;
+   at the end it chooses what to do next and forgets its targets.
 
    The pieces, by the number in act[2]:
-        0  show it. A door: stand at the door; the wait is 90 frames if the door is shut or locked, 1 frame if it is
-           open. Another way in: Thanatos_PlaceAtRoomEntry puts it there and picks step 1 or 2 of this action
+        0  show it. A door: stand at the door's spot. Then the wait hangs on the door's state (Switch_GetStatus; what
+           each state stands for in the game is not proven yet): states 2 to 4, 1.5 seconds (90 sixtieths); states 5
+           and 6, one frame, and the door is set moving (Switch_SetUpFromZone); state 1, one frame. Another way in:
+           Thanatos_PlaceAtRoomEntry puts it there and picks step 1 or 2 of this action
         1  wait, without moving; then start the bursting-in animation
         2  play it to its end
 
-   Player flag 0x50 is set here, except in scenarios 21 to 23.
+   Player flag 0x50 (what it marks is not known yet; Thanatos's chase and attack actions set it too) is set here,
+   except in scenarios 21 to 23 (Showdown 1 to 3).
    Name: worked out from what it does.
 
    Games: File 2 only.

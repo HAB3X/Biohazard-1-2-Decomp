@@ -55,11 +55,11 @@ void move_pos_by_angle(f32 *pos, s32 angle, f32 dist) {
     pos[2] += v.z;
 }
 
-/* Keeps the data blocks' address (gOptions.charData) in D_0023BCD0 and answers it.
+/* Notes where the characters' data blocks start (gOptions.charData) in D_0023BCD0, the place this file reads it from,
+   and answers it. Called by Character_LoadDataBlock the first time it runs.
    Name: worked out from what it does.
-
-   match: static, so Character_LoadDataBlock can rely on it leaving register a1 alone.
-
+   Code note: it is private to this file (static), as the original's code shows; else the caller rebuilds
+   differently.
    Games: Both games.
    Versions: Japanese. */
 static u8 *get_char_data_base(void) {
@@ -69,9 +69,11 @@ static u8 *get_char_data_base(void) {
 
 /* Loads character o's data block from its file into its place in the row and points o's model at it. A player's block
    goes in its own place (o->kind) from the file for its character, the NPCs share block 4, and an enemy uses the block
-   its type and variant give (when that type has one; else nothing is loaded). Any other kind of thing only reads file
-   D_00358310[table][index] into the work memory. Answers the bytes read (0 when nothing was). Runs when a room's
-   characters are set up from loose files rather than archives (game_setup.c, the enemy placement code).
+   its type and variant give (when that type has one; else nothing is loaded). Any other kind of thing only reads a
+   file into the work memory: the file numbered in the table of character data files (D_00358310) at row table, place
+   index. Before a load it clears the model's two links to its data block (unk1460, unk1464; see
+   attach_char_data_block). Answers the bytes read (0 when nothing was). Runs when a room's characters are set up from
+   loose files rather than archives (game_setup.c, the enemy placement code).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -81,7 +83,8 @@ s32 Character_LoadDataBlock(DrawObjFull *o, s8 table, s32 index) {
     if (D_0023BCD0 == NULL && get_char_data_base() == NULL) {
         return 0;
     }
-    /* match: the model is cast at every use; a local pointer to it changes the code. */
+    /* Code note: the model is read as a Slot1468 afresh at every use; kept in one named place, the rebuilt code
+       differs. */
     switch (o->type) {
     case ACTOR_TYPE_PLAYER: {
         /* A player: the block for this player, from its character's file. */
@@ -116,7 +119,7 @@ s32 Character_LoadDataBlock(DrawObjFull *o, s8 table, s32 index) {
 
         ((Slot1468 *)o->model)->unk1460 = NULL;
         ((Slot1468 *)o->model)->unk1464 = NULL;
-        /* match: the offset added before the table's base (the plain index form adds them the other way round). */
+        /* Code note: the place in the table is added before the table's start, as the original does. */
         def = (ThingDef *)(OBJ_VARIANT(o) * (s32)sizeof(ThingDef) + (s32)gThingKinds[o->kind].defs);
         if (def->hasData == 0) {
             return 0;
@@ -143,7 +146,9 @@ s32 Character_LoadDataBlock(DrawObjFull *o, s8 table, s32 index) {
 void Char_DataLoadHook(void) {
 }
 
-/* Points o's model at data block i: it keeps two addresses, the block's start and 0x74 (116) bytes into it.
+/* Points o's model at data block i: it keeps two links to it, the block's start (unk1460) and the part 0x74 (116)
+   bytes into it (unk1464); what that second part holds is not known yet. Called by Character_LoadDataBlock once a
+   block has loaded, while a room's characters are set up.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

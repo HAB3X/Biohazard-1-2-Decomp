@@ -3,7 +3,7 @@
    end of a turn, recoil, getting up, being knocked down) and the choice of the hurt and down steps.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers count frames, 30 a second in play. Distances are game units.
 
    Games: Both games.
    Versions: Japanese. */
@@ -33,8 +33,11 @@ void Enemy_UpdateChaseGoal(Thing *t, s32 a);
 void AlphaHunter_TurnTowardPoint(Thing *t, void *pos, s32 limit);
 u8 Enemy_TurnBy(Actor *t, s16 diff, s16 step);
 
-/* Step 10 of action 1: starts motion 0x18, then runs the actor's idle animation, its delayed reaction to a target
-   and its effect timer.
+/* Action 1, step 10: the hunter waits and watches. It starts motion 0x18 (its second idle motion) with a random wait
+   (Enemy_RandomWaitFrames), then idles and watches for a target (AlphaHunter_IdleWatchForTarget: a target within 250
+   game units makes it give chase after a short reaction wait), and drips blood now and then (Enemy_DripBlood).
+   What the player sees: the hunter standing about, then turning on a player who comes near.
+   Runs every frame it is in that step.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -53,7 +56,10 @@ void AlphaHunter_WaitAndWatch(Thing *t) {
     }
 }
 
-/* Starts motion 2 while keeping the actor's chase goal on its target, and keeps it up each frame.
+/* Action 1, step 5: the hunter runs after its target. It starts motion 2 and each frame keeps its chase goal on the
+   target, turns toward that goal (up to 0x200, about 3 degrees, a frame) and drips blood now and then. Nothing here
+   ends the step; another step's choice takes it on.
+   Runs every frame it is in that step.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -74,7 +80,9 @@ void AlphaHunter_RunAfterTarget(Thing *t) {
     }
 }
 
-/* Step 9 of action 1: plays motion 6, then chooses its next action when the motion ends.
+/* Action 1, step 9: plays motion 6 (one of its flinch motions), dripping blood now and then, and chooses its next
+   action when the motion ends.
+   Runs every frame it is in that step.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -96,14 +104,16 @@ void AlphaHunter_PlayMotion6ThenChoose(Thing *t) {
 
 /* Action 2, step 2: the attack the alpha hunter picks at 200 game units when it or its target is low on health. It
    swings (animation 0x14), turning to follow its target (up to 0x200, about 3 degrees, a frame) for the first 128
-   frames of the animation, and chooses its next action when the swing ends. It takes part in hits and collision only
-   during the swing.
+   frames of the animation (about 4.3 seconds at 30 frames a second), and chooses its next action when the swing ends.
+   It takes part in hits and collision only during the swing: its "left out of hits and collision" switch (value 1 of
+   its contactFlags byte; the code writes that byte under an older name, parts[33]) is off at the start and on again at
+   the end.
 
-   Runs every frame of that attack; you see the hunter swing while it keeps turning to you. Name: worked out from what
-   it does (it turns to follow the target).
+   Runs every frame of that attack; you see the hunter swing while it keeps turning to you.
 
    How the games differ: File 2 has its own, AlphaHunter_TrackingAttackF2.
 
+   Name: worked out from what it does (it turns to follow the target).
    Games: File 1 only.
    Versions: Japanese. */
 void AlphaHunter_TrackingAttack(Thing *t) {
@@ -126,8 +136,10 @@ void AlphaHunter_TrackingAttack(Thing *t) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/alpha_hunter/alpha_hunter_steps_f2.c. */
-/* Action 3 (hurt), the step after the stagger: plays the recoil motion 0xA or 0xB that AlphaHunter_StaggerFromHit
-   picked, then goes to action 4 if dead and back to chasing its target if not.
+/* Action 3 (hurt), step 8: the hunter recoils, then dies or goes back to the chase. The recoil motion depends on what
+   AlphaHunter_StaggerFromHit noted in timer2: motion 0xA when it was 1 (a wall ahead), else 0xB. When the motion
+   ends: with no health left it lies dead (action 4, step 0, whatever its pose), else it chases its target again.
+   Runs every frame it is in that step.
    Name: worked out from what it does.
 
    How the games differ: File 2 has its own, in alpha_hunter_steps_f2.c.
@@ -154,8 +166,11 @@ void AlphaHunter_RecoilThenRecoverOrDie(Thing *t) {
     }
 }
 
-/* Plays motions 0xF and 0x10 (the second replaces the first at once) with the counters cleared, then returns the
-   actor to action 1, step 0.
+/* Action 4, step 1: the hunter gets up from pose 2. It notes pose 2, switches its enemy set's wait timer off (0xFF),
+   clears its knock-down count, and starts motion 0xF and at once the getting-up motion 0x10 over it. When that ends
+   it notes it stands (posture 0) and goes back to idling (action 1, step 0). Every frame players' aim skips it
+   (enemyFlags 1) and nothing can hit it (move switch 4).
+   What the player sees: the hunter climbing back to its feet.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -180,7 +195,11 @@ void AlphaHunter_GetUpPosture2(Thing *t) {
     }
 }
 
-/* The same with motions 0xE and 0x11, with posture 1 instead of 2.
+/* Action 4, step 3: the hunter gets up from pose 1. It notes pose 1, switches its enemy set's wait timer off (0xFF),
+   clears its knock-down count, and starts motion 0xE and at once the getting-up motion 0x11 over it. When that ends
+   it notes it stands (posture 0) and goes back to idling (action 1, step 0). Every frame players' aim skips it
+   (enemyFlags 1) and nothing can hit it (move switch 4).
+   What the player sees: the hunter climbing back to its feet.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -205,7 +224,10 @@ void AlphaHunter_GetUpPosture1(Thing *t) {
     }
 }
 
-/* Starts motion 0x1D, then goes to action 4: step 4 when a flag byte of its enemy set is 1, else step 2.
+/* Action 3, step 5: the hunter is knocked down (motion 0x1D); players' aim skips it. When the motion ends: if its
+   enemy set's respawn value is 1 ("fade out and come back later at one of the room's respawn points") it fades out to
+   come back elsewhere (action 4, step 4); otherwise it lies down in pose 1 (action 4, step 2).
+   Runs every frame it is in that step.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -228,8 +250,10 @@ void AlphaHunter_KnockedDown(Thing *t) {
     }
 }
 
-/* Puts the actor in action 3: step 3 when it is in the air, else the kind of hit. A hit of kind 2 also sets
-   its posture by the side it came from, and returns 1.
+/* Puts the hunter in the hurt action (action 3) for an ordinary hit; AlphaHunter_TakeHit calls it when a hit lands.
+   In the air (noFloor: not on the floor): step 3, hop away. Else by the hit's strength: 0 step 0, flinch; 1 step 1,
+   stagger; 2 step 2, fall then get up, with posture 2, or 1 when the hit landed in the one special place the game
+   marks (hitWhere). Returns 1 for that last case (strength 2), else 0.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -264,7 +288,10 @@ s32 AlphaHunter_StartHurt(Thing *t) {
     return r;
 }
 
-/* Puts the actor in action 4 and picks its substate from its health and its saved state.
+/* Puts the hunter in the down action (action 4); AlphaHunter_TakeHit calls it. The step it starts at:
+     - in pose 1: alive, get up (step 3); dead, fade out and come back elsewhere (step 4) when its enemy set's respawn
+       value is 1, else lie dead (step 2)
+     - otherwise: alive, get up (step 1); dead, step 4 likewise, else lie dead (step 0)
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -295,7 +322,10 @@ void AlphaHunter_StartDown(Thing *t) {
     }
 }
 
-/* Sets a wait and starts one of two idle motions at random.
+/* Action 1, step 0: the hunter idles. It sets a random wait (Enemy_RandomWaitFrames) and starts one of its two idle
+   motions at random (0 or 0x18); then each frame it idles and watches for a target (AlphaHunter_IdleWatchForTarget:
+   a target within 250 game units makes it give chase after a short reaction wait) and drips blood now and then.
+   Runs every frame it is in that step.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

@@ -24,6 +24,8 @@ int _alarm_bind(int id, int scheduled, int actual, void *arg);
 /* Runs when the second processor asks to connect to a service the main processor offers. Replies with the service's
    details, or with "no such service".
    In: `bind`, the message; `state`, the link's record.
+   sceSifInitRpc registers it; the link calls it when that message arrives.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c _request_bind

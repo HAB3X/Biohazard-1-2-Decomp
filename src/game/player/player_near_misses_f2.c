@@ -21,8 +21,9 @@
 #include "enums/actor_type.h"
 
 
-/* Online: sends the other machines a 5-byte notice with command 6: the notice number id, then 8, this machine's player
-   number, 0 and the player number again. Its callers are not in C yet.
+/* Online: sends the other players' machines a short notice (message kind 6, five numbers): the notice's own number
+   `id`, then 8, this machine's player number, 0 and the player number again. What the notice tells them in the game is
+   not known yet: its one caller, func_005D3D80, is not turned into C yet.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -40,10 +41,13 @@ void Session_SendPlayerNotice(u8 id) {
 }
 
 s32 Char_IsOutOfGame(ActorF2 *a, s32 x);
-/* Whether a monster should let go of the target kept in D_24B2C4: answers 1 for a player or partner (NPC) who is out of
-   the game, has status flag 0x400 or 8 on (the two "dying" flags) or is in motion kind 0xA; for any other target, 1
-   when the monster's byte unkC4A is 0. Else 0. How it differs from the others: Caterpillar_ShouldDropTarget is the same
-   test on the caterpillar's target, and func_00705AA0 on D_24B2EC's.
+/* Whether a monster should let go of its target (the one its step keeps in the shared slot D_24B2C4 while it runs):
+   answers 1 for a player or a computer character (NPC) who is out of the game, has status bit 0x400 or 8 on (the two
+   "dying" bits in File 2) or is busy at a door (motion kind 0xA); for any other target (another monster or a thing),
+   1 when the monster's byte unkC4A is 0 (Enemy_StepAction clears it each frame; what sets it is not known yet). Else
+   0. Runs in one File 2 monster step not turned into C yet (func_006FF7F0). How it differs from the others:
+   Caterpillar_ShouldDropTarget is the same test on the caterpillar's target, and func_00705AA0 on the other shared
+   slot D_24B2EC's.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -72,10 +76,11 @@ s32 func_006FFC20(ActorF2 *a) {
     return 0;
 }
 
-/* The other side of func_006FFC20: whether a monster may keep the target in D_24B2C4. For a player or partner it
-   answers 1 while none of the reasons to let go holds, else 0; for any other target it answers the monster's byte
-   unkC4A. How it differs from the others: Caterpillar_CanKeepTarget is the same test on the caterpillar's target, and
-   func_00705B40 on D_24B2EC's.
+/* The other side of func_006FFC20: whether a monster may keep its target (the one kept in the shared slot D_24B2C4).
+   For a player or a computer character it answers 1 while none of the reasons to let go holds (out of the game,
+   dying, busy at a door), else 0; for any other target it answers the monster's byte unkC4A. Runs in the same monster
+   step and from a table, neither turned into C yet. How it differs from the others: Caterpillar_CanKeepTarget is the
+   same test on the caterpillar's target, and func_00705B40 on the other slot D_24B2EC's.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -94,8 +99,10 @@ u8 func_006FFCC0(ActorF2 *a) {
     return 0;
 }
 
-/* The same test as func_006FFCC0 on the target in D_24B2EC: 1 while a player or partner target is still fit to chase,
-   or the monster's byte unkC4A for any other target.
+/* The same test as func_006FFCC0 on the target kept in the other shared slot, D_24B2EC: 1 while a player or computer
+   character target is still fit to chase (not out of the game, not dying, not busy at a door), or the monster's byte
+   unkC4A for any other target. Runs in a File 2 monster step not turned into C yet (func_007056D0); which monster is
+   not known yet.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -123,10 +130,13 @@ u8 func_00705B40(ActorF2 *a) {
 
 extern void (*D_00750190[])(ActorF2 *);
 
-/* A monster's moving action (entry 7 of the table D_00750110), once a frame. When it picks a target (Enemy_PickTarget,
-   with an interest of 250), it attacks (Thanatos_PickAttackSecondCopy) when func_00704D90 (given 0x8000 and 150.0)
-   answers yes, else picks one of its random actions (func_007086A0). With no target it runs its current step from
-   D_00750190 and counts its 30-frame timer (Npc_TickLoopTimer, 1 second at 30 a second).
+/* A monster's moving action (entry 7 of the action list D_00750110; the monster is Thanatos, by the name of the attack
+   it starts, Thanatos_PickAttackSecondCopy), once a frame. When a player is near enough to go after
+   (Enemy_PickTarget, within 250 game units), it attacks when func_00704D90 (not turned into C yet; given half a turn,
+   0x8000, and 150 game units) answers yes;
+   else it picks one of its other moves (func_007086A0). With no target it runs its current step from its step list
+   (D_00750190, which also holds its door steps in player_9_f2.c) and counts its 30-frame timer (Npc_TickLoopTimer, 1
+   second at 30 a second).
    Code note: the test "act[1] is not 3 or act[1] is not 6" is always true, so the step number never stops the target
    search. The original has the same test.
    Name: worked out from what it does.
@@ -154,9 +164,10 @@ typedef struct {
     u8 bit; /* 0x04 */
 } BitArgs;
 
-/* A room script op: sets bit args->bit in the byte of the game state (gGame, from byte 0xCE) for area args->area
-   (counted from 1; 0 is taken as 1). Not matched yet: 15 words differ, all in which registers hold what (the
-   original works out the byte's address earlier). Its callers are not in C yet.
+/* A room script op (one instruction of a room's script): sets one yes-or-no mark (number `bit`) of one area of the
+   room state (the bytes of gGame from 0xCE, one per area; area counted from 1, and 0 is taken as 1). What the marks
+   stand for in the game is not known yet, and nothing in our C or the disassembly names it. Not matched yet: 15 of its
+   machine instructions differ, all in the order the original works the numbers out; it does the same thing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -179,13 +190,14 @@ void Actor_SetTrackRestartMarks(ActorF2 *a);
 f32 Angle_Sin16(s16 angle);
 f32 Angle_Cos16(s16 angle);
 
-/* The crow's lunge (entry 3 of its step table D_0074ECB0), once a frame. Piece 0 starts motion 0x12 and sets the
-   speed to 3 game units a frame (1.5 times gFrameStep, which is 2 at the game's 30 frames a second). Piece 1 moves
-   the crow along its lunge heading (unkD24); from halfway through the animation the speed turns negative, so it
-   draws back. When the animation ends it starts motion 7 (blending over 20 animation frames) and action 1, step 8.
+/* The crow's lunge (entry 3 of its step list D_0074ECB0), once a frame. Piece 0 starts its lunge animation (0x12 of
+   its set) and sets the speed to 3 game units a frame (1.5 times gFrameStep, which is 2 at the game's 30 frames a
+   second). Piece 1 moves the crow along the way it lunges (the heading it keeps at 0xD24); from halfway through the
+   animation the speed turns negative, so it draws back. When the animation ends it blends into animation 7 over 20
+   animation frames and goes to action 1, step 8.
    Name: worked out from what it does.
-   Code note: the second read of the heading goes through the raw address 0xD24, so the original does not keep its
-   address in a register; written this way so it rebuilds the original exactly.
+   Code note: match: (kept this way to rebuild the original exactly) the second read of the heading is written by its
+   place in the crow, not by name.
 
    Games: File 2 only.
    Versions: Japanese. */

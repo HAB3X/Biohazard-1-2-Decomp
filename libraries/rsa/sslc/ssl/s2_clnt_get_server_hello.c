@@ -85,6 +85,8 @@ int get_server_hello();
 /* SSL 2: reads the server's greeting. For a new session it takes the server's certificate and cipher list and picks
    the first cipher both sides have; for a session being picked up it checks the server agreed. Out: 1 when done; 0
    or less while more data is needed or on an error.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_connect.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_clnt.c get_server_hello
@@ -121,10 +123,10 @@ SSL *s;
             if (p[-1] != SSL2_MT_ERROR) {
                 ssl2_return_error(s, SSL2_PE_UNDEFINED_ERROR);
 #line 289 /* the line number is part of the binary */
-                SSLerr(SSL_F_GET_SERVER_HELLO, 212);
+                SSLerr(SSL_F_GET_SERVER_HELLO, 212); /* error note: get_server_hello, "read wrong packet type" */
             } else
 #line 293 /* the line number is part of the binary */
-                SSLerr(SSL_F_GET_SERVER_HELLO, 200);
+                SSLerr(SSL_F_GET_SERVER_HELLO, 200); /* error note: get_server_hello, "peer error" */
             return (-1);
         }
         s->hit = (*(p++)) ? 1 : 0;
@@ -139,7 +141,7 @@ SSL *s;
         s->s2->tmp.csl = len;
         n2sp(p, len);
         if (len > SSL2_MAX_CONNECTION_ID_LENGTH) {
-            SSLerr(SSL_F_GET_SERVER_HELLO, 1110);
+            SSLerr(SSL_F_GET_SERVER_HELLO, 1110); /* error note: get_server_hello, reason 1110 (not in ssl.h) */
             return (-1);
         }
         s->s2->tmp.conn_id_length = len;
@@ -168,7 +170,7 @@ SSL *s;
                 acb(s, SSL_CB_READ_ALERT, 0, acbarg);
             }
 #line 325 /* the line number is part of the binary */
-            SSLerr(SSL_F_GET_SERVER_HELLO, 216);
+            SSLerr(SSL_F_GET_SERVER_HELLO, 216); /* error note: get_server_hello, "reuse cert length not zero" */
             return (-1);
         }
         if (s->s2->tmp.cert_type != 0) {
@@ -176,7 +178,7 @@ SSL *s;
                 if (acb != NULL) {
                     acb(s, SSL_CB_READ_ALERT, 0, acbarg);
                 }
-                SSLerr(SSL_F_GET_SERVER_HELLO, 217);
+                SSLerr(SSL_F_GET_SERVER_HELLO, 217); /* error note: get_server_hello, "reuse cert type not zero" */
                 return (-1);
             }
         }
@@ -184,7 +186,7 @@ SSL *s;
             if (acb != NULL) {
                 acb(s, SSL_CB_READ_ALERT, 0, acbarg);
             }
-            SSLerr(SSL_F_GET_SERVER_HELLO, 218);
+            SSLerr(SSL_F_GET_SERVER_HELLO, 218); /* error note: get_server_hello, "reuse cipher list not zero" */
             return (-1);
         }
     } else {
@@ -208,7 +210,7 @@ SSL *s;
         if (s->s2->tmp.csl == 0) {
             ssl2_return_error(s, SSL2_PE_NO_CIPHER);
 #line 381 /* the line number is part of the binary */
-            SSLerr(SSL_F_GET_SERVER_HELLO, 184);
+            SSLerr(SSL_F_GET_SERVER_HELLO, 184); /* error note: get_server_hello, "no cipher list" */
             return (-1);
         }
 
@@ -218,7 +220,7 @@ SSL *s;
         if (sk == NULL) {
             ssl2_return_error(s, SSL2_PE_UNDEFINED_ERROR);
 #line 396 /* the line number is part of the binary */
-            SSLerr(SSL_F_GET_SERVER_HELLO, ERR_R_MALLOC_FAILURE);
+            SSLerr(SSL_F_GET_SERVER_HELLO, ERR_R_MALLOC_FAILURE); /* error note: get_server_hello, "out of memory" */
             return (-1);
         }
 
@@ -236,7 +238,7 @@ SSL *s;
         if (i >= sk_num(cl)) {
             ssl2_return_error(s, SSL2_PE_NO_CIPHER);
 #line 419 /* the line number is part of the binary */
-            SSLerr(SSL_F_GET_SERVER_HELLO, 185);
+            SSLerr(SSL_F_GET_SERVER_HELLO, 185); /* error note: get_server_hello, "no cipher match" */
             return (-1);
         }
         s->session->cipher = (SSL_CIPHER *)sk_value(cl, i);

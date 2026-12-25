@@ -22,6 +22,7 @@ void setD4_CHCR(u_int val);
 
 /* Starts the console's movie chip (the IPU, which unpacks movie pictures). The movie player calls it before a movie
    plays.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/ipu_init.c sceIpuInit

@@ -36,7 +36,7 @@ void disp_keybase2(s16 y, s32 color, f32 x) {
         return;
     }
     kbd = lpSKey;
-    /* match: the column base in its own local keeps the original's register use */
+    /* Code note: the column's start is kept in its own named value, as the original does. */
     colBase = col * 4;
     idx = *(s8 *)((u8 *)kbd->layout->grid + (colBase + row));
     key = kbd->layout->cursors + idx;
@@ -237,8 +237,8 @@ void DispSoftkeyboard(s32 scale) {
             draw_formatted_default_font_text(text);
         }
     }
-    /* match: `y + 0` (an offset of 0, as the next line has -1) makes y an int that is converted to the s16 argument
-       again, as the original does */
+    /* Code note: `y + 0` adds nothing; it is written so the rebuilt code turns y into the right kind of number the
+       way the original does (the next line has y - 1). */
     /* Last, the text being typed and the kanji choices. */
     kbd_disp_input(2.0f + (14.0f + x) / lpSKey->keyScale, y + 0);
     kbd_Disp_KouhoGun(2.0f + (14.0f + x) / lpSKey->keyScale, y - 1);

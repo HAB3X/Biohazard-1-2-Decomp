@@ -14,6 +14,9 @@
 
    The names are those projects'; a #define gives the one the game's symbol lists use.
 
+   A web-page frame (HTML's frames) is a page shown inside part of another page. Many of these functions add nothing
+   while the page reader reads such a page (gHtml->inFrame set), so only the outer page gets the object.
+
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #define Draw_Cmd AppendWork
@@ -50,7 +53,8 @@ s32 strcmp(const void *a, const void *b);
 void Page_SetMargins(u8 mode, s32 marginMode);
 void stockTitle(u8 *text);
 
-/* Starts a new, empty page.
+/* Starts a new, empty page: the page reader calls it when it starts reading a page that is not inside a web-page
+   frame, and the old page's objects go.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -74,7 +78,8 @@ void stockMetaRefresh(s32 secs, char *url) {
     }
 }
 
-/* Sets the page's background colour; a page shown plain always gets black.
+/* Sets the page's background colour (HTML's <BODY BGCOLOR>). A plain page (one of the game's data pages, shown black
+   with no scroll bar or status bar; set_csv_block_kind marks it) always gets black.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -143,12 +148,13 @@ void stockBaseURL(char *url) {
         the list (tex); the end closes the list's start object (in place of a new object), gives it the chosen
         option's place and words (the first option's when none is chosen), and closes its options.
      4. Copy the words into the text store. A text or password box takes what it shows (its second word) from the
-        kept log-in (field 1: the log-in id, also copied to the MMBB data's user id; 2: the password) or from the
-        sign-up details (field 4: the box the object's two-digit name gives), in a maxlen + 1 letter space.
+        kept log-in (field 1: the log-in id; 2: the password) or from the sign-up details (field 4: the box the
+        object's two-digit name gives), in a space of maxlen + 1 letters (maxlen: the box's letter limit). Field 1
+        also copies the page's own value, cut to 14 letters, into the account's user id, whatever the box shows.
      5. Fill in the object: kind, place, size, colour (texts and links get a palette slot by colour), letter size.
      6. Decide again which objects the pointer can reach (PageObj_Activate), and drop the focus when its object lies
         below the view.
-   Name: worked out from what it does.
+   Name: from Monster Hunter 2's decomp; the symbol lists use AppendWork, from Monster Hunter 1's symbols.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -169,7 +175,8 @@ void Draw_Cmd(u8 kind, u8 sub, u16 x, u16 y, u16 x2, u16 y2, u32 color, u8 size,
     grp = 0;
     cnt = 1;
     ok = 1;
-    /* 1. Only the portal's pages take objects. */
+    /* 1. Only the portal's pages take objects. The other top modes add nothing: 1 the lobby's own pages, 2 the error
+       page, 3 and 4 modes nothing in the code sets. */
     switch (gBrowserTopMode) {
     case BROWSER_TOP_PORTAL:
         break;
@@ -357,7 +364,8 @@ void Draw_Cmd(u8 kind, u8 sub, u16 x, u16 y, u16 x2, u16 y2, u32 color, u8 size,
                 DRAW_VALUE(s2)
                 break;
             case 1:
-                /* 1: the kept log-in id (else the page's value), also kept as the MMBB data's user id. */
+                /* 1: shows the kept log-in id (else the page's value). Then the page's own value (s2), cut to 14
+                   letters, becomes the account's user id, whatever the box shows. */
                 if (strlen((char *)gBrowserState->loginId) != 0) {
                     if (maxlen + (gBrowserWork->cmdPtr - gBrowserWork->cmdBuf) >= BROWSER_CMD_BUF_SIZE) {
                         return;
@@ -427,6 +435,7 @@ void Draw_Cmd(u8 kind, u8 sub, u16 x, u16 y, u16 x2, u16 y2, u32 color, u8 size,
                 case 3:
                     DRAW_FIELD(box03)
                 case 8:
+                    /* Box 08 shows box 00's text: the record keeps one field for both. */
                     DRAW_FIELD(box00)
                 case 5:
                     DRAW_FIELD(box05)
@@ -490,7 +499,8 @@ void Draw_Cmd(u8 kind, u8 sub, u16 x, u16 y, u16 x2, u16 y2, u32 color, u8 size,
     PAGE_OBJ(i)->w = x2 - x;
     PAGE_OBJ(i)->h = y2 - y;
     PAGE_OBJ(i)->color = color;
-    /* Texts and links get a palette slot (a set of colours) for their colour. */
+    /* Texts and links get a palette slot (a set of colours) for their colour. The page's colour sets 0 to 15 sit in
+       the font's slots 13 to 28, so the slot is the set's number + 13; other objects take slot 13 (white). */
     switch (kind) {
     case PAGE_OBJ_TEXT:
     case PAGE_OBJ_LINK:
@@ -516,7 +526,8 @@ void Draw_Cmd(u8 kind, u8 sub, u16 x, u16 y, u16 x2, u16 y2, u32 color, u8 size,
         gBrowserState->itemsReady = 1;
         return;
     }
-    /* The object in focus lies below the view: drop the focus, back to the page's top. */
+    /* The object in focus lies below the view (412 pixels down, less the page's bottom margin): drop the focus,
+       back to the page's top. */
     if (gBrowserWork->focus > 0 &&
         PAGE_OBJ(gBrowserWork->focus)->y > (f32)(412 - gBrowserState->marginBottom)) {
         gBrowserWork->focus = 0;
@@ -524,7 +535,8 @@ void Draw_Cmd(u8 kind, u8 sub, u16 x, u16 y, u16 x2, u16 y2, u32 color, u8 size,
     }
 }
 
-/* Adds the page's title at the bottom left of the screen, cut to PAGE_TITLE_MAX letters (the end becomes " ...").
+/* Adds the page's title at the bottom left of the screen (16, 428 pixels), cut to 60 letters (a longer title ends in
+   " ..."). Runs when the page reader reaches </TITLE> (Disp_Title), and when a new page starts (Page_New).
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -541,7 +553,8 @@ void Draw_Title(u8 *text) {
     Draw_Cmd(PAGE_OBJ_TITLE, 1, 16, 428, 0, 0, BROWSER_BLACK, 20, 0, 0, text, kEmptyString, kEmptyString);
 }
 
-/* Adds a run of text in the given colour and size. A lone space (one byte or two) adds nothing.
+/* Adds a run of text in the given colour and size. A lone space adds nothing: D_005F3490 holds " " and D_005F3498 a
+   Japanese two-byte space.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -604,7 +617,8 @@ void Draw_InputImage(u16 x, u16 y, u16 right, u16 bottom, u8 *name, u8 *src, u8 
     }
 }
 
-/* Adds a page button, with its label.
+/* Adds a page button, with its label: the button the page reader puts at the bottom left of some portal pages (page
+   kinds 1, 2 and 4), 20 pixels tall.
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -615,8 +629,9 @@ void Draw_PageButton(u16 x, u16 y, u16 right, u16 bottom, u8 *label) {
     Draw_Cmd(PAGE_OBJ_BUTTON, 1, x, y, right, bottom, BROWSER_BLACK, 16, 0, 0, label, kEmptyString, kEmptyString);
 }
 
-/* Adds a text box: its name, what it shows and its longest length (maxlen, at most 255). key is its access key number,
-   which also marks the log-in boxes (1 to 3: at most 16 letters). A value longer than maxlen is not shown.
+/* Adds a text box: its name, what it shows and its letter limit (maxlen, at most 255 letters). key is the box's
+   number on the page (HTML's access key), which also marks the log-in boxes: numbers 1 to 3 take at most 16 letters.
+   A value longer than the limit is not shown.
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -754,8 +769,8 @@ void Draw_Image(u16 x, u16 y, u16 right, u16 bottom, u8 *src, u8 *alt) {
     }
 }
 
-/* Adds a picture with links on it, or one linked area of it (picture address, link, caption; key is the access key
-   number, with the bit 0x80 for an area).
+/* Adds a picture with links on it, or one linked area of it (picture address, link, caption). key is the area's
+   number on the page (HTML's access key); an area has 128 (0x80) added to it.
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -838,7 +853,8 @@ void Draw_UnderlinedText(u16 x, u16 y, s32 color, u8 size, u16 right, u16 bottom
     Draw_Cmd(PAGE_OBJ_UNDERLINED, 1, x, y, right, bottom, color, size, bold, 0, href, text, kEmptyString);
 }
 
-/* Starts a form: the address it sends to (action) and whether it sends by POST.
+/* Starts a form: the address it sends to (action) and whether it sends by POST (post 1: the answers go in the body
+   of the request, not in the address).
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -859,7 +875,9 @@ void Draw_Hidden(u8 *name, u8 *value) {
 }
 
 /* Sets the kind of the page's data block (HTML's <CSV>: the data a portal page hands the game) and keeps the kind
-   before it. Kinds 1, 2, 4 and 5 show the page plain.
+   before it. Kinds 1 (the session), 2 (the account), 4 (the server list) and 5 (a result) are the game's data pages:
+   they are shown plain, black with no scroll bar or status bar. The others (0 none, 3, 6 the menu, 7 the portal's
+   result) are shown as normal pages.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -883,8 +901,9 @@ void set_csv_block_kind(u8 kind) {
     gBrowserState->pageMode = kind;
 }
 
-/* Sets the page's look: its style marks (PAGE_STYLE_*), its message and its mode, then its margins. Links and forms
-   wait 30 frames before they work.
+/* Sets the page's look: its style marks (PAGE_STYLE_*), its message and its mode, then its margins. A page marked
+   forceStyle8 always gets the back button style (PAGE_STYLE_BACK). Links and forms wait 30 frames (1 second) before
+   they work.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -906,7 +925,7 @@ void Page_SetStyle(u16 flags, char *msg, u8 mode, s32 marginMode) {
 /* Disp_Start_PullDown: Disp stands for draw.
    Starts a drop-down list (HTML's <SELECT>), with no option measured yet. The page reader reads each page twice: once
    to measure it, once to add its objects (the drawing pass). The list is added only on the drawing pass, and not inside
-   a frame.
+   a web-page frame.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -918,7 +937,8 @@ void Disp_Start_PullDown(void) {
     }
 }
 
-/* Answers whether letter c is white space (bit 1 of its entry in the letter kind table).
+/* Answers whether letter c is white space. gAttrCharClass gives each letter a number made of yes/no marks; the mark
+   worth 2 is "white space".
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -927,13 +947,10 @@ static inline s32 IsSpace(u8 c) {
 }
 
 /* Adds one option of a drop-down list: skips the white space at the start of its text, notes the longest text of the
-   list and, on the drawing pass outside a frame, adds the option with its value and whether it is chosen, then clears
-   that mark.
+   list, cuts the spaces and tabs at the end and, on the drawing pass outside a web-page frame, adds the option with
+   its value and whether it is chosen, then clears that mark.
    Name: worked out from what it does.
-
-   @bug the second loop finds the last letter that is not a space or tab, but nothing is cut there: spaces at the end
-   stay in the option's text.
-
+   Code note: the two odd-looking tests below are written that way so the code matches the original byte for byte.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void add_dropdown_option_text(u8 *text) {
@@ -941,15 +958,13 @@ void add_dropdown_option_text(u8 *text) {
     u16 len;
     u8 c;
 
-    /* match: the end test is built as a value and flipped before the branch; `*text != 0` branches on the byte */
     /* Skip the white space at the start. */
     while (!(((c = *text) != 0) ^ 1) && IsSpace(c)) {
         text++;
     }
     len = strlen((char *)text);
-    /* Find the last letter that is not a space or tab (the end is not cut; see above). */
+    /* Cut the spaces and tabs at the end: each one becomes the text's end mark. */
     if (len != 0) {
-        /* match: the mask makes the second 16-bit truncation the original has */
         end = text + ((len & 0xFFFF) - 1);
         while (*end == 0x20 || *end == 9) {
             *end = 0;
@@ -961,7 +976,7 @@ void add_dropdown_option_text(u8 *text) {
     if (gHtml->selectWidth < len) {
         gHtml->selectWidth = len;
     }
-    /* Drawing pass, outside a frame: add the option. */
+    /* Drawing pass, outside a web-page frame: add the option. */
     if (gHtml->measure == HTML_PASS_DRAW && gHtml->inFrame == 0) {
         stockMiddlePulldown(text, gHtml->option.value, gHtml->option.selected);
         gHtml->option.selected = 0;
@@ -969,7 +984,7 @@ void add_dropdown_option_text(u8 *text) {
 }
 
 /* The end of the page's title (HTML's </TITLE>): the text read so far becomes the title, added on the drawing pass
-   outside a frame.
+   outside a web-page frame.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1011,7 +1026,7 @@ u8 *pullTableImage(void) {
 
 /* Disp_TABLE_Line: Disp stands for draw.
    Adds the box of a table or cell as the page reader closes it, taking its background picture off the stack. Only on
-   the drawing pass and outside a frame.
+   the drawing pass and outside a web-page frame.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

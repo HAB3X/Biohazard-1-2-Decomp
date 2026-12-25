@@ -2,6 +2,11 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > err > err_get.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (err_get.c).
    ERR_clear_error: empties the calling thread's error ring.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - error noted: the library writes a fault number to its error list; no player ever sees it.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/err/err.c */
@@ -72,7 +77,11 @@
 #ifndef NO_ERR
 #endif
 
-/* Empties the running job's list of errors.
+/* Empties the error list of the job that is running now (the library keeps one list of up to 16 errors for each job,
+   or thread, found by its job number).
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/err/err_get.c ERR_clear_error
@@ -84,7 +93,7 @@ void ERR_clear_error() {
     es = ERR_get_state();
 
 #if 0
-    /* hmm... is this needed */
+    /* SSLeay's old full wipe of every entry, switched off: setting both ends of the list to 0 below empties it. */
     for (i=0; i<ERR_NUM_ERRORS; i++)
         {
         es->err_buffer[i]=0;

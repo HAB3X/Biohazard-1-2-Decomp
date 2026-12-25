@@ -37,8 +37,10 @@ void Mailbox_Open(NetF2Work *w) {
 
 #pragma push
 #pragma opt_propagation off /* match: keeps the step pointer in a register */
-/* Runs one frame of the received mail screen: the step it is on (D_005FE658's first byte). Answers what the step
-   answers: -1 while the screen stays open; 1 or -2 make the caller close it (Mailbox_Close).
+/* Runs one frame of the received mail screen, every frame while it is up (called by the room list, the joined room
+   and the front end's second screen): the step it is on, the first byte of the mail screen's dialog record
+   (D_005FE658, 0x18 bytes cleared by Mailbox_Open). Answers what the step answers: -1 while the screen stays open;
+   1 or -2 make the caller close it (Mailbox_Close).
 
    Step map: 0 build the list; 1 the list; 2 build the picked mail's menu; 3 that menu; 4 write a mail; 5 search for a
    user; 6 answer a mail; 7 block the sender; 8 add the sender to the friend list.
@@ -117,8 +119,9 @@ s32 Mailbox_StepBuildList(NetF2Work *work, NetF2Dialog *d) {
     return -1;
 }
 
-/* Step 2: after its wait (d->timer, in frames) runs out, builds the picked mail's menu (three choices, the first
-   chosen) and moves to step 3. Answers -1 (the screen stays open).
+/* Step 2, every frame after the player picks a mail: after its wait (d->timer, in frames) runs out, builds the picked
+   mail's menu of three choices and moves to step 3. It clears the dialog's unk14 and sets the menu's cursor (d->top)
+   to 1, so the second choice starts chosen. Answers -1 (the screen stays open).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -138,8 +141,8 @@ s32 Mailbox_StepBuildMessageMenu(NetF2Work *w, NetF2Dialog *d) {
 
 /* Keeps the list's cursor on a real row as it moves from row cur to row idx (rows 0 to 7 are mails, 8 write mail, 9
    user search). Moving up past the mails' end puts it on the last mail (on row 8 when there are none); moving down past
-   the last mail puts it on row 8. Answers the row to use. The list step (Mailbox_StepList) asks it on each move.
-   Called every frame the player moves the list's cursor.
+   the last mail puts it on row 8. Answers the row to use. The list step (Mailbox_StepList) asks it each time the
+   player moves the cursor.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -166,7 +169,8 @@ s32 Mailbox_ClampCursor(u8 idx, u8 cur) {
     return idx;
 }
 
-/* Step 4: runs the write mail screen; when it ends, goes back to step 2, the picked mail's menu. Answers -1.
+/* Step 4: runs the write mail screen, every frame after the player chooses to write a mail; when it ends, goes back
+   to step 2, the picked mail's menu. Answers -1.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -178,7 +182,8 @@ s32 Mailbox_StepWriteMail(u8 *w, NetF2Dialog *d) {
     return -1;
 }
 
-/* Step 5: runs the user search screen; when it ends, goes back to step 0, the mail list. Answers -1.
+/* Step 5: runs the user search screen, every frame after the player chooses to search for a user from the mail
+   list; when it ends, goes back to step 0, the mail list. Answers -1.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

@@ -74,6 +74,9 @@ extern unsigned char *D_00718C20[3];
 
 /* SSL 3: works the 48-byte master secret out from the shared secret and both sides' random bytes, in three rounds of
    SHA-1 inside MD5. Out: the secret's length, or 0 on failure.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
+   table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_generate_master_secret

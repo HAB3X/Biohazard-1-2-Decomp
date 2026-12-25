@@ -74,7 +74,8 @@ void free_page_objects_on_quit(void) {
 
 /* End step 3 (File 1): lets go of the page's pictures and every work object, and gives the result "done"
    (BROWSER_DONE). When the reason for leaving (gBrowserState->page, set by To_QuitMain_Init) is 0 or 5, the end steps
-   start again from step 0; for 0 unk6901C is also set to 3.
+   start again from step 0; for 0 a mark of the browser's work (unk6901C) also becomes 3, which says the browser was
+   left on its first step. Runs once, as File 1's end step 3.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -99,9 +100,11 @@ void release_page_for_quit(void) {
 }
 
 /* Cancels every request the browser has running and goes to step `step`, which waits until they have stopped. For the
-   30 frames (1 second) after a page set its style (styleWait), only steps 0xB to 0xF may do it. Runs when the
-   connection is checked (Browser_CheckConnection) and when the player stops a page loading (Browser_WaitForPage).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   30 frames (1 second) after a page set its style (styleWait), only steps 0xB to 0xF may do it. b and c are not
+   used. Runs whenever the browser has to stop what it is fetching: when the connection is checked
+   (Browser_CheckConnection), when the player stops a page loading (Browser_WaitForPage, run_shown_page), when the
+   browser starts to leave (Browser_StartLeaving), from its timers (Browser_Timers) and from the dialog steps.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005FD2C0
@@ -124,7 +127,9 @@ void To_ReqCancelWait(int step, int b, int c) {
 }
 
 /* Leaves the browser with result (BROWSER_*) for the game: the browser's mode becomes "done" (BMODE_DONE) at its first
-   step. Runs from File 2's leaving steps (Browser_Leave, Browser_LeaveRetry).
+   step. Runs from File 2's leaving steps (Browser_Leave, Browser_LeaveRetry) and, in both games, from the page
+   poster's and page reader's steps (BsPosterQuit, PageReader_WaitAnswer, PageReader_FailAfterAnswer,
+   PageReader_Quit).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

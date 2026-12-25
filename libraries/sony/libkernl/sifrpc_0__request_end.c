@@ -18,6 +18,8 @@ void _sceRpcFreePacket(sceSifRpcPktHeader *packet);
 /* Runs when the second processor's answer to one of the game's requests arrives. This is the moment a disc read, a
    sound command or a controller read is known to be finished.
    In: `rend`, the answer message; `state`, the link's record.
+   sceSifInitRpc registers it; the link calls it when that message arrives.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c _request_end
@@ -26,8 +28,8 @@ void _request_end(sceSifRpcRendPkt *rend, sceSifRpcState *state)  {
     void *gp;
 
     /* Step 1. What was answered? A request to a service: call the "finished" function the asker gave, if any, with its
-       data base register in place. A connect: store the service's details for the asker. A data fetch: nothing more to
-       do. */
+       data place (the value its part of the program needs to find its own data) in place. A connect: store the
+       service's details for the asker. A data fetch: nothing more to do. */
     switch (rend->cid) {
     case SIF_CMD_RPC_CALL:
         client = (sceSifClientData *)rend->client;
@@ -42,7 +44,7 @@ void _request_end(sceSifRpcRendPkt *rend, sceSifRpcState *state)  {
         client->serve = rend->req.bind.serve;
         client->buff = rend->req.bind.buff;
         break;
-    case 0x8000000b: /* matching construct: case sweep — an empty third case orders the switch compares */
+    case 0x8000000b: /* a data fetch: nothing to do (code note: this empty case keeps the original's order of tests) */
         break;
     }
     /* Step 2. If the asker is asleep waiting for this answer, wake it. */

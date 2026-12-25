@@ -77,6 +77,9 @@
 
 /* SSL 3: builds the certificate message: this side's certificate, then each certificate above it found in the store,
    then any extra ones set, each with a 3-byte length before it. Out: the message's length, or 0 on failure.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by
+   ssl3_send_client_certificate.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 #line 80 /* the line number is part of the binary */
@@ -99,7 +102,7 @@ X509 *x;
     /* TLSv1 sends a chain with nothing in it, instead of an alert */
     buf = s->init_buf;
     if (!BUF_MEM_grow(buf, (int)(2048))) {
-        SSLerr(148, ERR_R_BUF_LIB);
+        SSLerr(148, ERR_R_BUF_LIB); /* error note: ssl3_output_cert_chain, "the memory-block part failed" */
         return (0);
     }
     if (x != NULL) {
@@ -115,7 +118,7 @@ X509 *x;
         {
             n = SSLCERT_to_binary(x, NULL);
             if (!BUF_MEM_grow(buf, (int)(n + l + 3))) {
-                SSLerr(148, ERR_R_BUF_LIB);
+                SSLerr(148, ERR_R_BUF_LIB); /* error note: ssl3_output_cert_chain, "the memory-block part failed" */
                 return (0);
             }
             p = (char *)&(buf->data[l]);
@@ -154,7 +157,7 @@ X509 *x;
             x = (X509 *)s->extra_certs->data[i];
             n = SSLCERT_to_binary(x, NULL);
             if (!BUF_MEM_grow(buf, (int)(n + l + 3))) {
-                SSLerr(148, ERR_R_BUF_LIB);
+                SSLerr(148, ERR_R_BUF_LIB); /* error note: ssl3_output_cert_chain, "the memory-block part failed" */
                 return (0);
             }
             p = (char *)&(buf->data[l]);
@@ -171,7 +174,7 @@ X509 *x;
             x = (X509 *)s->ctx->extra_certs->data[i];
             n = SSLCERT_to_binary(x, NULL);
             if (!BUF_MEM_grow(buf, (int)(n + l + 3))) {
-                SSLerr(148, ERR_R_BUF_LIB);
+                SSLerr(148, ERR_R_BUF_LIB); /* error note: ssl3_output_cert_chain, "the memory-block part failed" */
                 return (0);
             }
             p = (char *)&(buf->data[l]);

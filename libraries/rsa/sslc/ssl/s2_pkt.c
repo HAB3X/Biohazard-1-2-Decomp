@@ -84,6 +84,9 @@ int write_pending();
 #endif
 
 /* SSL 2: looks at waiting data without taking it. Out: the bytes copied.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
+   table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_pkt.c ssl2_peek
@@ -105,6 +108,9 @@ int len;
 /* SSL 2: reads application data. It finishes the opening exchange when that is still under way, hands out bytes left
    from the last record, or reads the next record: its 2 or 3 byte head, then the body, unscrambles it and checks its
    fingerprint. Out: the bytes read; 0 or less when nothing came or on an error.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by client_certificate,
+   get_server_finished, get_server_hello and others; the library reaches it through a table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_pkt.c ssl2_read
@@ -131,7 +137,7 @@ int len;
         if (!s->in_handshake) {
             if (s->handshake_func == NULL) {
 #line 74 /* the line number is part of the binary */
-                SSLerr(125, 1101);
+                SSLerr(125, 1101); /* error note: ssl2_read, "ssl mode not set" */
                 return (-1);
             }
             n = s->handshake_func(s);
@@ -139,7 +145,7 @@ int len;
                 return (n);
             }
             if (n == 0) {
-                SSLerr(125, 229);
+                SSLerr(125, 229); /* error note: ssl2_read, "ssl handshake failure" */
                 return (-1);
             }
         }
@@ -181,7 +187,7 @@ int len;
 
             p = s->packet;
             if (!((p[0] & 0x80) && ((p[2] == SSL2_MT_CLIENT_HELLO) || (p[2] == SSL2_MT_SERVER_HELLO)))) {
-                SSLerr(125, 175);
+                SSLerr(125, 175); /* error note: ssl2_read, "non sslv2 initial packet" */
                 return (-1);
             }
         } else {
@@ -257,7 +263,7 @@ int len;
             s->s2->ract_data_length -= s->s2->padding;
             if ((memcmp(mac, s->s2->mac_data, (unsigned int)mac_size) != 0) ||
                 (s->s2->rlength % EVP_CIPHER_CTX_block_size(s->enc_read_ctx) != 0)) {
-                SSLerr(125, 113);
+                SSLerr(125, 113); /* error note: ssl2_read, "bad mac decode" */
                 return (-1);
             }
         }
@@ -286,13 +292,15 @@ int len;
         }
         return (n);
     } else {
-        SSLerr(125, 126);
+        SSLerr(125, 126); /* error note: ssl2_read, "bad state" */
         return (-1);
     }
 }
 
 /* SSL 2: makes sure at least `n` bytes of the record being read are in the read area, reading more from the channel
    as needed. Out: `n`; the channel's answer when they are not all in yet.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_read.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 #line 234 /* the line number is part of the binary */
@@ -361,7 +369,7 @@ unsigned int extend;
             s->rwstate = SSL_READING;
             i = BIO_read(s->rbio, (char *)&(s->s2->rbuf[off + newb]), max - newb);
         } else {
-            SSLerr(SSL_F_READ_N, 211);
+            SSLerr(SSL_F_READ_N, 211); /* error note: read_n, "read bio not set" */
             i = -1;
         }
 #ifdef PKT_DEBUG
@@ -395,6 +403,8 @@ unsigned int extend;
 
 /* SSL 2: goes on sending a record that could not all go last time. The caller must pass the same data again. Out:
    the count first promised when all of it went; the channel's answer when not.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by do_ssl_write.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 #line 410 /* the line number is part of the binary */
@@ -414,7 +424,7 @@ unsigned int len;
     /* check that they have given us the same buffer to
      * write */
     if ((s->s2->wpend_tot > (int)len) || (s->s2->wpend_buf != buf)) {
-        SSLerr(SSL_F_WRITE_PENDING, SSL_R_BAD_WRITE_RETRY);
+        SSLerr(SSL_F_WRITE_PENDING, SSL_R_BAD_WRITE_RETRY); /* error note: write_pending, "bad write retry" */
         return (-1);
     }
 
@@ -424,7 +434,7 @@ unsigned int len;
             s->rwstate = SSL_WRITING;
             i = BIO_write(s->wbio, (char *)&(s->s2->write_ptr[s->s2->wpend_off]), (unsigned int)s->s2->wpend_len);
         } else {
-            SSLerr(SSL_F_WRITE_PENDING, SSL_R_WRITE_BIO_NOT_SET);
+            SSLerr(SSL_F_WRITE_PENDING, SSL_R_WRITE_BIO_NOT_SET); /* error note: write_pending, "write bio not set" */
             i = -1;
         }
 #ifdef PKT_DEBUG
@@ -447,6 +457,8 @@ unsigned int len;
 /* SSL 2: sends one record: cuts the data to what one record may hold, picks the 2 or 3 byte head, adds filling for
    block ciphers, works out the fingerprint, scrambles and writes. Out: the bytes of the caller's data taken, or the
    channel's answer.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_write.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_pkt.c do_ssl_write
@@ -583,6 +595,9 @@ unsigned int len;
 }
 
 /* SSL 2: notes an error to tell the other side about and tries to send it at once.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by client_certificate,
+   client_hello, client_master_key and others.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 #line 589 /* the line number is part of the binary */
@@ -602,6 +617,8 @@ int err;
 }
 
 /* SSL 2: sends the 3-byte error message that is waiting; whatever cannot go yet stays for the next try.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_write.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_pkt.c ssl2_write_error

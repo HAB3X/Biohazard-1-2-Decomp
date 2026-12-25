@@ -11,12 +11,14 @@
 /* test_requested_held_menu_input_mask: says whether a menu button is being held, on the controller or on a USB
    keyboard.
 
-   In: mask, the button or buttons asked about (each button is one bit, a power of two, of the number; they add up,
-   so 0x30 is confirm 0x20 plus cancel 0x10). Out: 1 when one of them is held on the
-   controller, or when the keyboard key that stands for the button is down; else 0. The keys: Return for confirm
-   (0x20), Escape for cancel (0x10), the arrow keys for the directions (left 0x4, right 0x8, up 0x1, down 0x2, and
-   the same from the stick), and Page Down (0x800), Page Up (0x400), End (0x80), Home (0x40), F1 (0x8000) and F2
-   (0x100).
+   In: mask, the button or buttons asked about. Each button has its own number (confirm 0x20, cancel 0x10, and the ones
+   below); several are asked about at once by adding their numbers, so 0x30 is confirm plus cancel. Out: 1 when one of
+   them is held on the controller, or when the keyboard key that stands for the button is down; else 0. The keys: Return
+   for confirm (0x20), Escape for cancel (0x10), the arrow keys for the directions (left 0x4, right 0x8, up 0x1, down
+   0x2, and the same from the stick), and Page Down (0x800), Page Up (0x400), End (0x80), Home (0x40), F1 (0x8000) and
+   F2 (0x100).
+   Runs every frame a lobby menu or list waits for a held button (the main menu's cursor, the lists' scrolling and
+   cursor repeat).
    Name: worked out from what it does (first given by a fan's label list).
 
    @bug: only the first button of the mask, in the order of the tests below, is tried against the keyboard. A mask of

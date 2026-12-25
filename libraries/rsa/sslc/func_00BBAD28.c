@@ -1,9 +1,19 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BBAD28.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its crypto part (scrambling, fingerprints,
+   certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
+   Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    PEM_ASN1_read_bio: reads PEM blocks until one with the wanted label (or an accepted older label), decrypts it if
    needed and decodes it. Derived from SSLeay / OpenSSL (notice below).
-   The words these comments use are explained in libraries/README.md.
+   Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
+   PEM: a certificate or key written as plain text, between '-----BEGIN' and '-----END' lines; BIO: SSL-C's stand-in for
+   a file or a network line, so code reads and writes without caring which; callback: a function handed over to be run
+   later, when something happens; cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three); RSA, DSA,
+   DH: key-pair methods; RSA and DSA sign and lock data with a public and a secret key, DH lets two sides agree a shared
+   key over an open line; error report a/b/c: a note kept in a list for a developer (no player sees it); a is the
+   library part, b the function, c the fault, and a fault of 2048 or more is one passed up from another part (2048 plus
+   that part's number). Other words: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* PAL PEM_ASN1_read_bio, adapted from SSLeay 0.9.1b, crypto/pem/pem_lib.c.
@@ -104,6 +114,9 @@ extern char D_0071D368[];
 /* Reads text-armoured blocks from a data channel until one with the wanted label comes, unscrambles it when its
    headings say it is scrambled (asking for the password), and unpacks it with the given function. Out: the record,
    or 0 with an error noted.
+   Name: from Monster Hunter 1's symbols (the same library).
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called by PEM_read_bio_X509,
+   PEM_read_bio_X509_CRL and 3 more.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBAD28.c func_00BBAD28
@@ -114,6 +127,9 @@ char *PEM_ASN1_read_bio(PemDecoder decode, char *label, BIO *input, char **out, 
     long length;
     char *result = 0;
 
+    /* Read PEM blocks until one has the wanted label. A general label also takes the exact kinds under it: "PRIVATE
+       KEY" takes an RSA or DSA private key, "CERTIFICATE" an "X509 CERTIFICATE", "CERTIFICATE REQUEST" a "NEW
+       CERTIFICATE REQUEST". Other blocks are freed and passed over; the end of the data gives 0. */
     for (;;) {
         if (!PEM_read_bio(input, &name, &header, &data, &length)) {
             return 0;
@@ -131,6 +147,8 @@ char *PEM_ASN1_read_bio(PemDecoder decode, char *label, BIO *input, char **out, 
         R_free(data);
     }
 
+    /* Read the block's headings for a scrambling method and starting value, and unscramble the block with the password
+       when they ask for it. */
     cipher = EVP_CIPHER_CTX_new();
     if (!cipher) {
         goto done;
@@ -141,6 +159,8 @@ char *PEM_ASN1_read_bio(PemDecoder decode, char *label, BIO *input, char **out, 
     if (!PEM_do_header(cipher, data, &length, password)) {
         goto done;
     }
+    /* Unpack the bytes: a private key is unpacked by its kind (6 RSA, 116 DSA), anything else plainly. A failed unpack
+       is reported (fault 0x80d, 2061: the packed-data code failed). */
     cursor = data;
     if (!strcmp(label, D_0071D308 /* "PRIVATE KEY" */)) {
         if (!strcmp(name, D_0071D2F8 /* "RSA PRIVATE KEY" */)) {
@@ -152,9 +172,11 @@ char *PEM_ASN1_read_bio(PemDecoder decode, char *label, BIO *input, char **out, 
         result = decode(out, &cursor, length);
     }
     if (!result) {
+        /* Error report 9/103/2061 (PEM text): the packed data (ASN.1) code it called failed. */
         ERR_put_error(9, 103, 0x80d, 0, 0);
     }
 
+/* Free the label, the headings, the bytes and the scrambling record. */
 done:
     R_free(name);
     R_free(header);

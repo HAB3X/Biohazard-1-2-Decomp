@@ -210,7 +210,11 @@ s32 disabled_feature_query_zero(s32 id);
 void Title_LeaveSelectScreen(void *w);
 void draw_collection_layout_spritesF2(MenuText2 *t, MenuFont *font, s32 n, u32 color);
 
-/* Loads font 6, removes two draw callbacks, resets the fades and goes back to the main menu.
+/* Closes the COLLECTION and brings the main menu back: the player sees the COLLECTION's choice screen go and the main
+   menu appear. CollectionChoice_RunTask calls it when the player backs out. Steps: load the main menu's letters (font
+   6), load the start-up sounds (func_001DAC60, File 2's load_start_sound_bank), stop drawing the scrolling background
+   and the choice screen each frame (draw callbacks: jobs the drawing code runs every frame), clear the screen fades,
+   then return to the main menu.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -223,7 +227,8 @@ void Collection_ReturnToMainMenu(void *w) {
     return_to_main_menu(w);
 }
 
-/* Sends the shop to its state 4, at its first step.
+/* Opens the COLLECTION's movie player (the shop's state 4) at its first step, when the player confirms the movie list
+   while browsing (Shop_BrowseStep).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -233,7 +238,8 @@ void Shop_GoToState4(ShopWork *w) {
     w->subStep = 0;
 }
 
-/* Sends the shop to its state 5, at its first step.
+/* Opens the COLLECTION's sound player (the shop's state 5) at its first step, when the player confirms the music list
+   while browsing (Shop_BrowseStep).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -243,7 +249,8 @@ void Shop_GoToState5(ShopWork *w) {
     w->subStep = 0;
 }
 
-/* Sends the shop to its state 2, at step 2.
+/* Takes the shop back to browsing its lists (state 2), at that state's step 2, once a window has closed: after the
+   movie player, the sound player or the "leave?" question (their steps call it).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -253,7 +260,9 @@ void Shop_BackToState2(ShopWork *w) {
     w->subStep = 0;
 }
 
-/* Sets bit n of a row of the second flag table when on is 1, else clears it.
+/* Turns mark n of list `row` on (on 1) or off in the COLLECTION's second table of marks (gCollectionFlags: one on/off
+   mark per entry, a row per list). The shop's point count calls it with on 1 when the player buys an entry, so the
+   entry is marked as bought.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -265,7 +274,9 @@ void Collection_SetFlag(s32 row, s32 n, s32 on) {
     Collection_ClearFlag(row, n);
 }
 
-/* Draws five pictures and the shop's title text, centred at the top.
+/* Draws the shop's title, every frame the shop or a 3D preview is open: five pictures from the layout table
+   D_005658CE, then the title text (D_00568480's first line) in 24-dot letters (0x18), centred left to right, 42 dots
+   (0x2A) from the top.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -279,8 +290,10 @@ void Shop_DrawTitle(void) {
     func_001B5090(D_00568480[0]);
 }
 
-/* Unlocks collection entry n (0 to 10): entries 0 to 4 pass a number to the function of their group (func_0054D8C0 or
-   func_0054D8F0), entries 5 to 10 set unlock flags 6 to 11.
+/* Unlocks bought extra n (0 to 10) when the player leaves the shop (Shop_ApplyAndLeave). Extras 0 and 1 set bits 2
+   and 3 of the second unlock byte (func_0054D8C0); 2, 3 and 4 set the values 4, 1 and 8 in the first unlock byte
+   (func_0054D8F0); 5 to 10 set unlock marks 6 to 11 (Unlock_SetFlag). What each one unlocks in the game is not
+   traced here.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -322,7 +335,8 @@ void Collection_UnlockEntry(u32 n) {
     }
 }
 
-/* Sends the title screen to sub-state 2 and clears its steps and timers.
+/* Sends File 2's title screen on to its attract movies (part 2 of the intro) at the first step, clearing the part's
+   steps and counters. run_opening_movie_and_title calls it when nobody presses START on the title screen.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -335,7 +349,8 @@ void Title_RestartAtSub2(TitleHead *w) {
     w->unk60 = 0;
 }
 
-/* Draws two sprites of the picture loaded under key 0xB.
+/* Draws two sprites (flat pictures) of the picture stored under number 0xB, smoothly sampled. run_attract_movies calls
+   it every frame of File 2's attract movies; which picture 0xB is has not been checked.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -358,7 +373,8 @@ void Title_DrawPictureB(void) {
     }
 }
 
-/* Runs func_0034E0C0 unless feature 0xE is on.
+/* Starts File 2's opening movie (func_0034E0C0) unless movies are switched off (switch 0xE): File 2's twin of
+   start_opening_movie_if_enabled. run_opening_movie_and_title calls it as the intro's opening part starts.
    Games: File 2 only.
    Versions: Japanese. */
 void func_0054FAA0(void) {
@@ -367,7 +383,8 @@ void func_0054FAA0(void) {
     }
 }
 
-/* Returns bit n of the second unlock byte.
+/* Says whether unlock n is open in the second unlock byte (D_00311D55: eight on/off marks of what the player has
+   opened up): not 0 when it is. The main menu's list calls it to decide which entries to show.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -375,7 +392,8 @@ s32 Title_GetSecondUnlockBit(s32 n) {
     return D_00311D55[0] & (1 << n);
 }
 
-/* Returns bit 0 of the first unlock byte.
+/* Says whether the first mark (value 1) of the first unlock byte (D_00311D53) is on. The select screen's lists call
+   it to decide what to offer; which unlock it is has not been traced.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -383,7 +401,8 @@ s32 Unlocks_TestBit0(void) {
     return D_00311D53[0] & 1;
 }
 
-/* Returns bit 2 of the first unlock byte.
+/* Says whether the third mark (value 4) of the first unlock byte (D_00311D53) is on. The select screen's lists call
+   it to decide what to offer; which unlock it is has not been traced.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -391,7 +410,10 @@ s32 Unlocks_TestBit2(void) {
     return D_00311D53[0] & 4;
 }
 
-/* Removes four draw callbacks, runs three system frames, resets the fades and leaves the select screen.
+/* Leaves File 2's select screen (scenario, character and difficulty choices): it stops the four jobs that draw its
+   steps each frame (the scenario step, func_00554870 the character and partner steps, func_00557110 the difficulty
+   step, func_00557DC0 the two-row lists), lets 3 frames pass, clears the screen fades and leaves.
+   run_select_state_machineF2 calls it when the player backs out or a game starts.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -405,7 +427,8 @@ void SelectScreen_Leave(void *w) {
     Title_LeaveSelectScreen(w);
 }
 
-/* Hides the screen's element 0x59.
+/* Hides element 89 (0x59) of the select screen, one of the pictures of its scenario step. run_scenario_stepF2 calls
+   it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -413,7 +436,8 @@ void Select_HideElem89(SelectWork *w) {
     w->elems[89].visible = 0;
 }
 
-/* Shows the screen's element 0x59.
+/* Shows element 89 (0x59) of the select screen, one of the pictures of its scenario step. run_scenario_stepF2 calls
+   it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -421,7 +445,8 @@ void Select_ShowElem89(SelectWork *w) {
     w->elems[89].visible = 1;
 }
 
-/* Hides the choice screen's elements 0x39 to 0x5D and 0x6A (the choice screen's are elements 128 and up).
+/* Hides a group of the select screen's pictures: elements 185 to 221 and 234 (numbers 57 to 93 and 106 of its second
+   group, which starts at element 128). The character, partner and step-15 choices call it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -435,7 +460,8 @@ void Choice_HideGroup(SelectWork *w) {
     w->elems[128 + 106].visible = 0;
 }
 
-/* Hides the choice screen's element 0x54.
+/* Hides element 212 of the select screen (number 84 of its second group, which starts at element 128). The character,
+   partner and step-15 choices call it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -443,7 +469,9 @@ void Choice_HideElem84(SelectWork *w) {
     w->elems[128 + 84].visible = 0;
 }
 
-/* Clears palette entry 0 and the 0xAD00-byte work area at D_0031381C, and keeps the area's address.
+/* Gets the memory card load screen ready, as func_00550C90 opens it from the single player menu: sets the background
+   colour to 0, clears the 0xAD00 bytes (44,288) of working memory that D_0031381C points to, and keeps that place as
+   the screen's working memory (D_0024B080).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -456,7 +484,9 @@ void Title_ClearScreenWork(void) {
     D_0024B080 = (s32)work;
 }
 
-/* Stops stream channel 0 in the way the music's state asks for, then runs Movie_Destroy.
+/* Stops the music and the movie before the COLLECTION plays a movie (Shop_PlayMovie). The music plays from the disc
+   on stream channel 0; how it is stopped depends on gSceneMusicState: 0 nothing is stopped, 2 stop it the usual way,
+   any other value clears the state and stops the channel at once. Then the movie player is closed.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -472,7 +502,9 @@ void Lists_StopMusicAndMovie(void) {
     Movie_Destroy();
 }
 
-/* Drops the title menu's work, stops the three stream channels and loads font 6.
+/* Leaves the options or hard disk install screen: forgets the title menu's working memory (D_0024B08C), stops the
+   three channels of sound played from the disc and loads the main menu's letters (font 6). Their screens call it as
+   they close.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -482,7 +514,8 @@ void Lists_StopAudioAndFont(void) {
     load_font_and_start_text_list(6);
 }
 
-/* Draws n boxes (the items' places) shaded with four corner colours.
+/* Draws n boxes (the items' places) shaded from four corner colours, every frame the COLLECTION's movie list or
+   sound player shows. The second input is not used.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -512,13 +545,15 @@ void draw_shaded_boxes(MenuText2 *t, s32 unused, s32 n, u32 c0, u32 c1, u32 c2, 
 }
 
 /* Draws n menu items: a picture item (kind 0) shows part of one of the menu's pictures, tinted color and mirrored when
-   flip is set; any other kind is a plain rectangle of color. Item 0x3B is left out. File 2's take on File 1's title
-   menu drawing (collection_f1.c MenuText_DrawList): fonts D_0056A160, textures from the demo work's list at 0x20.
+   flip is set; any other kind is a plain rectangle of color. Item 59 (0x3B) is always left out. It runs every frame on
+   File 2's options, records, hard disk install and data screens. File 2's take on File 1's MenuText_DrawList
+   (collection_f1.c): the picture parts come from the table D_0056A160, the textures from the title menu's list
+   (D_0024B08C).
    Name: worked out from what it does.
-
-   @bug: the test that should turn smoothing off for pictures drawn at another width (ids below 3 and above 5, and below
-   0x17 and above 0x1D) can never be true, so smoothing (bilinear filtering, state 0x63) is always on.
-
+   @bug: the test that should turn smoothing on for pictures drawn at another width (ids below 3 and above 5, and below
+   0x17 and above 0x1D) can never be true: no number is both below 3 and above 5. So every picture is drawn with point
+   sampling (render state RS_TEX_FILTER 0x10000: each picture dot copied as it is, no smoothing), and the smoothing
+   branch (0, bilinear: neighbouring dots blended) is never used.
    Games: File 2 only.
    Versions: Japanese. */
 void MenuText_DrawList(MenuText *t, s32 n, u32 color) {
@@ -549,10 +584,10 @@ void MenuText_DrawList(MenuText *t, s32 n, u32 color) {
                 continue;
             }
             set_blend_mode(4, 5);
+            /* Smoothing on (never reached, see @bug), else point sampling. */
             if (t->w != f->w && t->id < 3 && t->id > 5 && t->id < 0x17 && t->id > 0x1D) {
                 flSetRenderState(RS_TEX_FILTER, 0);
             } else {
-                /* A plain rectangle. */
                 flSetRenderState(RS_TEX_FILTER, 0x10000);
             }
             flSetRenderState(RS_ZWRITE, 0);
@@ -576,6 +611,7 @@ void MenuText_DrawList(MenuText *t, s32 n, u32 color) {
             }
             Sprite2D_DrawTexRectScreen(sp);
         } else {
+            /* A plain rectangle of colour. */
             b.r[0] = t->x;
             *y0 = t->y;
             *x1 = b.r[0] + t->w;
@@ -586,8 +622,11 @@ void MenuText_DrawList(MenuText *t, s32 n, u32 color) {
     }
 }
 
-/* File 2's draw_collection_layout_sprites: n items of 0xE bytes, pictures from font, plain boxes (kind 1) or boxes
-   drawn by draw_filled_rectangle (kind 2), then bilinear filtering back on.
+/* File 2's draw_collection_layout_sprites: draws n layout items (14 bytes each, 0xE): kind 0 a part of a picture from
+   font (the table of picture parts; the picture numbers are counted from the screen's group, 0x2600), smoothly
+   sampled; kind 1 a plain box; kind 2 a box drawn by draw_filled_rectangle at depth -16 (a negative depth counts from
+   the near end). At the end it sets point sampling (RS_TEX_FILTER 0x10000: no smoothing) for what is drawn next. The
+   COLLECTION's and shop's screens call it every frame for their frames, lists, tabs and windows.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
@@ -663,7 +702,8 @@ void draw_collection_layout_spritesF2(MenuText2 *t, MenuFont *font, s32 n, u32 c
     flSetRenderState(RS_TEX_FILTER, 0x10000);
 }
 
-/* draw_collection_layout_spritesF2 with the font's texture ids as given (not from 0x2600).
+/* The same as draw_collection_layout_spritesF2, except that the picture numbers in font are used as they are (not
+   counted from the screen's group, 0x2600). The COLLECTION's choice screen calls it every frame.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

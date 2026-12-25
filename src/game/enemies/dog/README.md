@@ -19,7 +19,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Dog_BiteHeldTarget` | Action 2, step 2: the dog bites the character it has grabbed |
 | `Dog_StepBallisticRecoil` | Action 3, step 4: a hit knocks the dog through the air |
 | `Dog_LieDownAndTwitch` | Action 4, step 1: the dog lies on the ground (animation 0x2B, from frame 102), twitching now and then (animation 0x27) |
-| `Dog_ChooseTargetAction` | Chooses how the dog goes at its target, by setting act[0] and act[1] (the caller starts it) |
+| `Dog_ChooseTargetAction` | Chooses how the dog goes at its target, by setting its action and step (the caller starts it) |
 | `Dog_TakeHit` | Answers a hit on the dog: finds the attacker, plays the hit effect and sound 6, takes the damage and picks the dog's reaction |
 | `Dog_DropInStep` | Action 5, step 3: the dog drops in from above |
 
@@ -28,9 +28,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Dog_RunMoveAction` | Action 1, moving: runs the step the dog is in |
-| `Dog_MoveStep2` | Action 1, step 2: the dog plays animation 0x12 once, then goes on to the step kept in act[3] |
+| `Dog_MoveStep2` | Action 1, step 2: the dog plays animation 0x12 once then goes on to the step it keeps to go to next |
 | `Dog_ReactToTargetStep` | Action 1, step 3 (step 2 in File 2's table): the dog has just found a target |
-| `Dog_MoveStep6` | Action 1, step 6: the dog plays animation 0xD once, at the speed its enemy set gives, then goes on to the step kept in act[3] |
+| `Dog_MoveStep6` | Action 1, step 6: the dog plays animation 0xD once, at the animation speed its row of the enemy speed table gives, then goes on to the step it keeps to go to ... |
 | `Dog_MoveStep8` | Action 1, step 8: with a target, the dog plays animation 0xB once, then chooses what to do next |
 | `Dog_WatchTargetStep` | Action 1, step 10: the dog stands and watches its target, its head turned to it (animation 2) |
 | `Dog_WatchTargetLoopStep` | Action 1, step 11: the same as step 10 with animation 3 |
@@ -38,18 +38,18 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Dog_EmptyMoveStep14` | Action 1, step 14: does nothing |
 | `Dog_LungeAndGrabStep` | Action 2, step 1: the dog lunges at its target to grab it |
 | `Dog_ThrowBackStep` | Action 3, step 1: a hit throws the dog back |
-| `Dog_RecoilStep` | Action 3, step 2: the dog recoils from a hit (animation 0x20 once), then Dog_ChooseAfterHit decides: back to the fight, or down |
-| `Dog_FallDownStep` | Action 3, step 3: the dog falls over (animation 0x21 once) |
+| `Dog_RecoilStep` | Action 3, step 2: the dog recoils from a hit (animation 0x20, its recoil, once), then Dog_ChooseAfterHit decides: back to the fight, or down |
+| `Dog_FallDownStep` | Action 3, step 3: the dog falls over (animation 0x21, its fall, once) |
 | `Dog_GetUpStep` | Action 4, step 2: the dog gets back up (animation 0x28) |
-| `Dog_DownStep3` | Action 4, step 3: the dog goes down (animation 0x29 once) |
-| `Dog_DownStep4` | Action 4, step 4: the same as step 3 with animation 0x2A. Runs every frame of the step; you see the dog drop to the ground |
+| `Dog_DownStep3` | Action 4, step 3: the dog goes down (animation 0x29, dropping to the ground, once) |
+| `Dog_DownStep4` | Action 4, step 4: the same as step 3 with animation 0x2A, another drop to the ground |
 | `Dog_FadeAwayStep` | Action 4, step 5: a dead dog fades out over one second |
 | `Dog_PickIdleStep` | Starts action 1 with a calm step: idling (step 0) 7 times in 10, else roaming (step 1) |
 | `Dog_StartReactToTarget` | Starts action 1, step 3: the dog reacts to the target it has just found |
 | `Dog_ChooseAfterHit` | Decides what follows a hit |
-| `Dog_PickStepVariant` | Picks the variant (act[3]) of a step that has one: idling (action 1, step 0) picks one of two idle animations at random; circling (step 9) and step 13 pick the ... |
+| `Dog_PickStepVariant` | Picks the variant (which version of the step; kept with the step) of a step that has one: idling (action 1, step 0) picks one of two idle animations at random; ... |
 | `Dog_StartStepTimers` | Sets the timers a new step starts with, then picks the step's variant |
-| `Dog_StartJumpTimer` | Starts a jump or a fall: keeps the dog's upward speed and the pull down (one unit a frame, times the frame step) and sets timer1 to the frames it takes to come ... |
+| `Dog_StartJumpTimer` | Starts a jump or a fall: keeps the dog's upward speed and the pull down (one game unit a frame, times the frame step: 2 a frame in play) and sets its timer to ... |
 
 ### [dog_f1.c](dog_f1.c)
 
@@ -59,17 +59,17 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Identity_F32` | Gives back the number it is given |
 | `Dog_Setup` | Action 0: sets up a dog that has just been placed in the room, then starts it |
-| `Dog_ChaseStep` | Action 1, step 4: the dog chases its target (animation 6), turning to it by up to 0x5B a frame (about half a degree), its head looking at it |
+| `Dog_ChaseStep` | Action 1, step 4: the dog chases its target (animation 6), turning to it by up to 91 (0x5B) 65536ths of a turn a frame (about half a degree), its head looking ... |
 | `Dog_TumbleOffLedgeStep` | Action 3, step 5: a dog knocked over on a slope tumbles down it |
 | `Dog_AmbushRestStep` | Action 5, step 4: the dog lies in wait until its set is let loose |
 | `Dog_HiddenReturnStep` | Action 5, step 5: a dog that died waits, unseen, to come back |
-| `Dog_MoveByMotionStep` | Moves the dog by what its animation moves it this frame (root motion), turned the way the dog faces and scaled by its size |
+| `Dog_MoveByMotionStep` | Moves the dog by the distance its animation moves it this frame, turned the way the dog faces and stretched by its size |
 | `Dog_IsPathBlocked` | Answers 1 when a wall is within the given distance in the direction the dog moves, else 0 (also for no distance or no movement) |
 | `Dog_CountWallTurnFrames` | Looks 120 game units ahead for a wall |
 | `Dog_StartWallTurn` | Looks 150 game units ahead for a wall |
 | `Dog_RoamStep` | Action 1, step 1: the dog roams about |
 | `Dog_StepHeadTrack` | Turns the dog's neck and head a step toward the angles asked for |
-| `Dog_PitchToSlope` | Tilts the dog nose up or down (rot[0]) to match the slope of the floor 60 game units ahead, while it moves |
+| `Dog_PitchToSlope` | Tilts the dog nose up or down to match the slope of the floor 60 game units ahead, while it moves |
 
 ### [dog_f2.c](dog_f2.c)
 
@@ -78,16 +78,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Dog_RunHurtActionF2` | Action 3, hurt: runs the hurt step the dog is in (gDogHurtStepsF2) |
-| `Dog_FlinchF2` | Action 3, step 0: the dog flinches from a hit, with one of three animations (0x17 plus the variant) |
+| `Dog_FlinchF2` | Action 3, step 0: the dog flinches from a hit, with one of three animations (0x17, 0x18 or 0x19, picked at random by Dog_PickStepVariantF2) |
 | `Dog_TurnBackToAttackerStepF2` | Action 3, step 1: a hit throws the dog back |
 | `Dog_RunDownActionF2` | Action 4, down: runs the down step the dog is in (gDogDownStepsF2) |
-| `Dog_PlayHurtMotionF2` | Action 4, step 0: the dog falls down (animation 0x1F once), then lies there or, dead, fades away (Dog_StartDown) |
-| `Dog_PlayFallMotion` | Action 4, step 3: the dog falls down (animation 0x22 once), then lies there or, dead, fades away (Dog_StartDown) |
+| `Dog_PlayHurtMotionF2` | Action 4, step 0: the dog falls down after a hit (animation 0x1F, its fall, once; the name's "hurt motion" is this fall), then lies there or, dead, fades away ... |
+| `Dog_PlayFallMotion` | Action 4, step 3: the dog falls down (animation 0x22, its other fall, once), then lies there or, dead, fades away (Dog_StartDown) |
 | `Dog_RunHiddenActionF2` | Action 5, hidden: runs the hidden step the dog is in (gDogHiddenStepsF2) |
 | `Dog_WaitForSignalStepF2` | Action 5, step 0: the dog waits, unseen, for its enemy set to be let loose |
 | `Dog_HiddenReturnStepF2` | Action 5, step 4: a dog that died waits, unseen, to come back |
 | `Dog_PickIdleStepF2` | Starts action 1 with a calm step |
-| `Dog_PickStepVariantF2` | Picks the variant (act[3]) of a step that has one: idling (action 1, step 0) picks one of two idle animations at random; a flinch (action 3, step 0) picks one ... |
+| `Dog_PickStepVariantF2` | Picks the variant (which version of the step; kept with the step) of a step that has one: idling (action 1, step 0) picks one of two idle animations at random; ... |
 | `Dog_IsPathBlockedF2` | Answers 1 when a wall is within the given distance in the direction the dog moves, else 0 (also for no distance or no movement) |
 
 ### [dog_action_dispatchers.c](dog_action_dispatchers.c)
@@ -98,13 +98,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Dog_RunDownAction` | Action 4, down: runs the down step the dog is in (gDogDownSteps) |
 | `Dog_RunHiddenAction` | Action 5, hidden: runs the hidden step the dog is in (gDogHiddenSteps) |
 | `Dog_WaitForSignalStep` | Action 5, step 0: the dog waits, unseen, for its enemy set to be let loose |
-| `Dog_Flinch` | Action 3, step 0: the dog flinches from a hit, with one of three flinch animations (0x1C plus the variant Dog_PickStepVariant chose) |
-| `Dog_PlayFallMotion` | Action 4, step 0: the dog falls down (animation 0x26 once), then lies there or, dead, fades away (Dog_StartDown) |
+| `Dog_Flinch` | Action 3, step 0: the dog flinches from a hit, with one of three flinch animations (0x1C, 0x1D or 0x1E, picked at random by Dog_PickStepVariant) |
+| `Dog_PlayFallMotion` | Action 4, step 0: the dog falls down (animation 0x26, its fall, once), then lies there or, dead, fades away (Dog_StartDown) |
 | `Dog_Attack` | Action 2, attacking: runs the attack step the dog is in (gDogAttackSteps) |
 | `Dog_IdleStep` | Action 1, step 0: the dog idles |
-| `Dog_ApproachTargetStep` | Action 1, step 7: the dog moves toward its target with animation 7, turning to it by up to 0x5B a frame (about half a degree) |
-| `Dog_TurnToTargetStep` | Action 1, step 12: the dog turns on the spot to face its target (animation 0x13) |
-| `Dog_WakeUpStep` | Action 5, step 1: the dog runs in |
+| `Dog_ApproachTargetStep` | Action 1, step 7: the dog moves toward its target with animation 7, turning to it by up to 91 (0x5B) 65536ths of a turn a frame (about half a degree) |
+| `Dog_TurnToTargetStep` | Action 1, step 12: the dog turns on the spot to face its target (animation 0x13, its turn) |
+| `Dog_WakeUpStep` | Action 5, step 1: the dog runs in (the name's "wake up" is the dog coming out of hiding) |
 | `Dog_CircleTargetStep` | Action 1, step 9: the dog circles its target with animation 6 |
 
 ### [dog_change_motion_f2.c](dog_change_motion_f2.c)
@@ -113,7 +113,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Dog_ChangeMotion` | Starts one of the dog's animations ("motions"), from the given frame |
+| `Dog_ChangeMotion` | Starts one of the dog's animations ("motions", known by number), from the given frame |
 
 ### [dog_fade_away_f2.c](dog_fade_away_f2.c)
 
@@ -129,7 +129,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Dog_GetUpStepF2` | Action 4, step 2: the dog gets back up (animation 0x21) |
+| `Dog_GetUpStepF2` | Action 4, step 2: the dog gets back up (animation 0x21, getting up) |
 
 ### [dog_hurt_steps_f2.c](dog_hurt_steps_f2.c)
 
@@ -137,7 +137,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Dog_LieDownStepF2` | Action 4, step 4: the dog goes down (animation 0x23, always from its start), then lies there or, dead, fades away (Dog_StartDown) |
+| `Dog_LieDownStepF2` | Action 4, step 4: the dog goes down (animation 0x23, dropping to the ground, always from its start), then lies there or, dead, fades away (Dog_StartDown) |
 | `Dog_ChooseAfterHitF2` | Decides what follows a hit |
 
 ### [dog_idle_steps_f2.c](dog_idle_steps_f2.c)
@@ -146,7 +146,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Dog_IdleWaitStepF2` | Action 1, step 6: the dog stands and watches its target, its head turned to it, in one of two animations (2 or 3 by the variant; always 2 for kind 0x41) |
+| `Dog_IdleWaitStepF2` | Action 1, step 6: the dog stands and watches its target, its head turned to it, in one of two animations (2 or 3, by the variant, the version of the step ... |
 | `Dog_SearchIdleStepF2` | Action 1, step 0: the dog idles while looking for a target |
 
 ### [dog_leap_attack_step_f1.c](dog_leap_attack_step_f1.c)
@@ -161,14 +161,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Dog_ChangeMotion` | Starts one of the dog's animations ("motions"), from the given frame |
+| `Dog_ChangeMotion` | Starts one of the dog's animations ("motions", known by number), from the given frame |
 | `Dog_StartDown` | Sends the dog down (action 4) |
 | `Dog_StartAction` | Starts an action at a step, from its first piece, and keeps the action and step it leaves (prevAct) |
 | `Dog_StraightenUpperBody` | Puts the dog's head and neck straight at once: clears the head-track angles, their steps per frame and whether it was looking at something |
 | `Dog_StepHeadTrack` | Turns the dog's neck and head a step toward the angles asked for |
 | `Dog_StartTurnToTarget` | Starts an about-turn toward the target: the turn animation for that side (0xF for a target at a negative angle, else 0xE), from frame 12 |
-| `Dog_StartTurnToTargetSide` | Starts a turn on the move toward the side the target is on: animation 0xA and a turn of -0x139 a frame (about 1.7 degrees) for a target at a negative angle, ... |
-| `Dog_StartSetupMotion` | Starts the first animation of a dog that has just been set up: a dog that starts down (action 4) lies still (frame 102 of animation 0x2B); any other starts the ... |
+| `Dog_StartTurnToTargetSide` | Starts a turn on the move toward the side the target is on: animation 0xA and a turn of 313 (0x139) 65536ths of a turn the one way for a target at a negative ... |
+| `Dog_StartSetupMotion` | Starts the first animation of a dog that has just been set up: a dog that starts down (action 4) lies still (frame 102 of animation 0x2B, lying); any other ... |
 
 ### [dog_recoil_and_twitch_f2.c](dog_recoil_and_twitch_f2.c)
 
@@ -203,12 +203,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Dog_Update` | Runs the dog for one frame |
-| `func_0058B640` | Dog_Update's copy for another enemy, not identified yet: its hit answer, timers and action table are its own (func_0058D7B0, func_0058D640, D_007186C0) |
+| `func_0058B640` | Dog_Update's copy for another enemy: the same order of work, but with that enemy's own hit answer, step timers and table of actions (all still machine code) |
 | `Dog_RunMoveActionF2` | Action 1, moving: runs the step the dog is in (gDogMoveSteps) |
-| `Dog_RecoilStepF2` | Action 3, step 2: the dog recoils from a hit (animation 0x1B once), then Dog_ChooseAfterHitF2 decides what follows |
-| `Dog_FallDownStepF2` | Action 3, step 3: the dog falls over (animation 0x1C once), then goes down (Dog_StartDown) |
+| `Dog_RecoilStepF2` | Action 3, step 2: the dog recoils from a hit (animation 0x1B, its recoil, once), then Dog_ChooseAfterHitF2 decides what follows |
+| `Dog_FallDownStepF2` | Action 3, step 3: the dog falls over (animation 0x1C, its fall, once), then goes down (Dog_StartDown) |
 | `Dog_ChooseByDistance` | Chooses what the dog does on finding a target: within 200 game units it chooses as usual (Dog_ChooseNextAction); further off it reacts to the target first ... |
-| `Dog_StartSetupMotion` | Starts the first animation of a dog that has just been set up: a dog that starts down (action 4) lies still (frame 102 of animation 0x24); any other starts the ... |
+| `Dog_StartSetupMotion` | Starts the first animation of a dog that has just been set up: a dog that starts down (action 4) lies still (frame 102 of animation 0x24, lying); any other ... |
 
 ### [dog_update_head_track.c](dog_update_head_track.c)
 

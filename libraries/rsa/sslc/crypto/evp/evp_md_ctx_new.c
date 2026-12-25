@@ -2,6 +2,16 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > evp_md_ctx_new.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_md.c).
    EVP_MD_CTX_new: allocates and initialises a digest context.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - fingerprint (digest: MD5, SHA-1): a short sum worked out from data; any change to the data changes the sum.
+   - working record (CTX): the record that holds one job in progress, such as a fingerprint sum or a scrambling, between
+     calls.
+   - error noted: the library writes a fault number to its error list; no player ever sees it.
+   - #line lines: they set the source line number the error notes carry; the game's code holds those numbers, so they
+     must stay.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/evp/digest.c */
@@ -66,7 +76,11 @@
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/crypto/evp/evp.h"
 
-/* Makes an empty fingerprint working record. Out: the record, or nothing with an error noted.
+/* Makes an empty fingerprint working record (the record that holds one fingerprint sum in progress), with no method
+   yet. Out: the record, or nothing with an error noted.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_md.c EVP_MD_CTX_new

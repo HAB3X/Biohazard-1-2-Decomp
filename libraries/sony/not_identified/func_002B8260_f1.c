@@ -14,24 +14,15 @@ extern int delegate_libmc2_single_cluster_read_through_bulk_cache(int, void *, i
 extern int _sceMcFatGetNextClust(int, int, int *);
 
 #ifdef NON_MATCHING /* _SearchEntry: 47 words off (159 of 160): without the do while (0) round the whole body the
-   compiler moves the return blocks out of the loop; nothing shows the original had one (the trick came with the Syphon
-   Filter donor). Draft note (perm-check, 2026-12-24, from a permuter farm lead): the end of the chain returned at once
-   (`if (cl == -1) return 0x81010002;`, no nf label) 119 -> 47; the original still keeps that return last, after
-   0x81019002's. Worse: the name-too-long break as a return (161), a break with 0x81010002 after the loop (161), a
-   goto to a bad label (144); while (1) for for (;;) the same 47.
-   gap-check (2026-12-24), KNOWN GAP: the game's layout needs the first return after the cluster loop (0x81019002)
-   to stand inside a loop statement, with the 0x81010002 return after it: then the compiler leaves the return
-   blocks in the loop, as the game has them. Any loop does it (do while (0), for (;;), while (1)); nothing shows
-   what Sony wrote there, and a loop that only wraps a return is a trick unless a real macro is shown. Ten more
-   plain forms tried here (a result variable, the chain's end as a break / a do-while test / the loop's own test,
-   both returns inside the loop after a continue, one tail on a condition): 14 to 58 words by aligned count; levels
-   and pass switches: no gain. docs/KNOWN_GAPS.md. 
-In plain words: the draft below does not yet rebuild the game's exact bytes, so the game's own compiled copy is
-   used meanwhile. The rest of this note is for programmers. */
+   compiler moves the return blocks out of the loop; nothing shows the original had one, so that form is a trick.
+   In plain words: the draft below does not yet rebuild the game's exact bytes, so the game's own compiled copy is
+   used meanwhile. Code note (a known gap, docs/KNOWN_GAPS.md): the game's layout needs the 0x81019002 return after
+   the cluster loop to stand inside a loop statement, with the 0x81010002 return after it; any loop does it, but
+   nothing shows what Sony wrote there. Every plain form tried leaves 14 or more words different. */
 /* Looks for a name in one folder of a memory card, reading the folder a block (1,024 bytes, two entries) at a time.
    The card library uses it to find a save or folder by name. The folder's first block must start with its "." (this
-   folder) and ".." (the folder above) entries; otherwise the folder counts as damaged. An entry whose mode has bit
-   0x8000 set is in use.
+   folder) and ".." (the folder above) entries; otherwise the folder counts as damaged. An entry counts as in use when
+   its mode carries the "in use" mark (the value 0x8000).
    In: `idx`, the card; `out`, where to put the entry found; `pos`, where to put its place in the folder; `name`; `cl`,
    the folder's first block; `n`, how many entries the folder has.
    Out: 0 when found. 0x81010002 when it is not there. 0x81019002 when the folder is damaged. 0x8101006F on a card

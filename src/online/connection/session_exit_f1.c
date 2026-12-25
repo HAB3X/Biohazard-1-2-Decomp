@@ -33,15 +33,17 @@ void CngExitSession_online(void) {
 
 /* CngNetMcsP2PPoll: keeps an online game's link between the players' consoles going, once a frame.
 
-   In: p, the link's notes. Each frame it works out how much time has passed, asks how the network is, and acts by
-   the link's state:
+   In: p, the link's notes. Each frame it works out how many seconds have passed since the session started and since
+   the last frame (CngNetTimeGet), asks how the network is, and acts by the link's state:
      1  waiting for the network: move to state 2 once it is ready
-     2  joining: when all players are connected, note how many there are, which one this console is, the order of
-        play, and whether this console is the host (player 0); start the session and move to state 3. When joining
-        fails (answer 4), move to state 5
-     3  running: do one frame of the session; if it reports an error, move to state 5
+     2  joining: when InetConnectStart answers 3 (all players connected), note how many there are, which one this
+        console is, the order of play, and whether this console is the host (player 0); start the session and move to
+        state 3. An answer of 4 (joining failed) moves to state 5. But InetConnectStart always answers 1 in this game
+        (connection_setup.c), so a link in state 2 never moves on here: the session is not started through this step
+     3  running: do one frame of the session (mcsls_move); if it reports an error, move to state 5
      4, 5  finished: nothing more to do
    If the network itself reports an error (status 4), the link goes to state 5.
+   Runs every frame of online play, from the packet queue's poll (CngNetAQPoll).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: File 1 only.

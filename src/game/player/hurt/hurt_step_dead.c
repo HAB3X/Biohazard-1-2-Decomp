@@ -39,7 +39,8 @@ void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 /* Dead action, step 4: the character is dead and its animation simply plays on.
 
    What the player sees: the character stays in whatever animation it was in as it dies; it no longer moves from the
-   spot. The local player's character plays its sound 0, and the game notes that this player is out.
+   spot. The local player's character plays the first sound of its own sound set, and the game notes that this player
+   is out.
    When the game runs it: once a frame while the character is in action 4, step 4.
    In: o, the character. Out: nothing; the character itself is changed.
 
@@ -49,8 +50,8 @@ void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
    Games: Both games.
    Versions: Japanese. */
 void Char_StepDead(DrawObjFull *o) {
-    /* Every frame: all five movement flags (walls do not stop it, it keeps its floor, nothing can hit it, it moves
-       as far as its animation does, flag 0x10) (among them: walls do not stop it, nothing can hit it). */
+    /* Every frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, and flag 0x10 (not known yet); and it can never be hit again. */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER;
     if (Char_TakeMotionChange(o)) {
@@ -73,15 +74,16 @@ void Char_StepDead(DrawObjFull *o) {
         if (o->type == ACTOR_TYPE_PLAYER) {
             announce_own_player_left_room(o->kind);
         }
-        /* The character played on this machine: note that our character is out, and play its sound 0. */
+        /* The character played on this machine: note that our character is out, and play the first sound of its own
+           sound set. */
         if (is_locally_controlled_actor(o) == 1) {
             gGame.ownCharOut = 1;
             request_class0_actor_sound(o, 0);
         }
         Actor_ClearTrackRestartMarks(&o->actor); /* the animation's loops will not restart */
     case 1:
-        /* No "break" above: straight on into piece 1, which runs every frame from now on: play the animation, and throw
-           away the movement it asks for. */
+        /* Piece 0 runs straight on into piece 1 in the same frame. Piece 1 runs every frame from now on: play the
+           animation, and throw away the movement it asks for. */
         Actor_AdvanceMotionTracks(o, 1.0f);
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
@@ -90,10 +92,11 @@ void Char_StepDead(DrawObjFull *o) {
     }
 }
 
-/* A step in which the character cries out, plays one set animation and goes on to step 0x81 of the normal action. What
-   the animation shows is not known yet; its name is an older guess.
+/* A step of the hurt action in which the character cries out, plays one fixed animation and goes on to step 0x81 of
+   the normal action. Which animation that is (what the player sees it do) is not known yet; its name is an older
+   guess.
 
-   When the game runs it: once a frame while the character is in this step.
+   When the game runs it: once a frame while the character is in step 0x14 of the hurt action (action 3).
    In: o, the character. Out: nothing; the character itself is changed.
 
    The pieces, by the number in o->act[2]: 0 the cry, 1 get ready, 2 start the animation (0, 1 and 2 run straight on
@@ -106,9 +109,9 @@ void Char_StepDead(DrawObjFull *o) {
    Games: Both games.
    Versions: Japanese. */
 void Char_StepCryAndPlayMotion(DrawObjFull *o) {
-    /* Every frame: all five movement flags (walls do not stop it, it keeps its floor, nothing can hit it, it moves
-       as far as its animation does, flag 0x10), one status flag (0x800000 in File 1, 0x2000 in File 2; not known
-       yet), flag 0x40 of its own flags (not known yet), and it cannot be hit. */
+    /* Every frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, and flag 0x10; and it can never be hit. It also sets one status flag (File 1 keeps it in bit 0x800000,
+       File 2 in bit 0x2000) and one of its own flags (0x40). What these three flags do is not known yet. */
     o->moveFlags |= 0x1F;
     o->status |= VER(0x800000, 0x2000);
     o->flags |= 0x40;
@@ -131,7 +134,8 @@ void Char_StepCryAndPlayMotion(DrawObjFull *o) {
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
     case 2:
-        /* No "break": straight on into piece 2. Start the animation listed at D_006D5818, blended in over 10 frames. */
+        /* No "break": straight on into piece 2. Start the animation named in a small table of animation numbers,
+           blended in over 10 frames (a third of a second). */
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D5818);
@@ -161,7 +165,7 @@ void Char_StepCryAndPlayMotion(DrawObjFull *o) {
 
    What the player sees: the character spins away from whoever hit it and staggers, with a sound and a hit effect. Then
    it goes on to step 0x4A of the normal action. If the one who hit it is no longer there, it just stands.
-   When the game runs it: once a frame while the character is in this step of the hurt action.
+   When the game runs it: once a frame while the character is in step 0x43 of the hurt action (action 3).
    In: o, the character. Out: nothing; the character itself is changed.
 
    The pieces, by the number in o->act[2]:
@@ -182,7 +186,7 @@ void Actor_StepHitTurnAway(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        /* Piece 0. */
+        /* Piece 0: show others it is being knocked about, and find whoever hit it. */
         o->act[2]++;
         o->motionKind = 0x90; /* what others see it doing: 0x90, "being shoved or knocked over" */
         o->startingMotion = 1;
@@ -201,8 +205,8 @@ void Actor_StepHitTurnAway(DrawObjFull *o) {
             Actor_SetTrackRestartMarks(o);
         } else {
             /* Face directly away from them (the direction to them plus half a turn), and start the flinch for this
-               character's animation set, from the table D_006D6E30. A sound, one of two at random, and a hit effect on
-               a random part of the body. */
+               character's animation set (a table of flinch animations, one for each set). A sound, one of two at
+               random, and a hit effect on a random part of the body. */
             o->rot[1] = (s16)Geom_HeadingTo(o->pos, p->pos) + 0x8000;
             Char_StartMotionRef(o, 0.0f, 20.0f, D_006D6E30 + (u8)o->motionGroup * 8);
             request_random_actor_sound_variant(o);
@@ -232,8 +236,7 @@ void Actor_StepHitTurnAway(DrawObjFull *o) {
 
    What the player sees: the character turns to face whoever hit it (or turns its back, if they are behind it), reels,
    drops what it holds and is dead.
-   When the game runs it: once a frame while the character is in this step of the hurt action.
-   When it runs: once a frame while the character is in hurt step 0x45 (Char_RunActionThree).
+   When it runs: once a frame while the character is in step 0x45 of the hurt action (action 3).
    In: o, the character. Out: nothing; at the end it is in the dead action.
 
    The pieces, by the number in o->act[2]:
@@ -241,9 +244,8 @@ void Actor_StepHitTurnAway(DrawObjFull *o) {
         1  play it
         2  die: no health, drop everything, dead action
    Name: worked out from what it does.
-   Code note (match): in the "in front" branch the table index is worked out before the heading is stored, and in the
-   "behind" branch after it. The original has them in this order; swapped, the compiler builds different code. The half
-   turn stays a plain "+ 0x8000".
+   Code note: both branches pick the animation first and then turn the character; the half turn stays a plain
+   "+ 0x8000" (half of 0x10000, one full turn), as the original has it.
 
    How the games differ: File 2 sets all five movement flags (walls do not stop it, it keeps its floor, nothing can hit
    it, it moves as far as its animation does, flag 0x10) (File 1 only flag 8), uses other bits for the "down" status
@@ -263,7 +265,7 @@ void Actor_StepHitThenDie(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        /* Piece 0. */
+        /* Piece 0: show others it is being knocked about, and find whoever hit it. */
         o->act[2]++;
         o->motionKind = 0x90; /* what others see it doing: 0x90, "being shoved or knocked over" */
         o->startingMotion = 1;
@@ -282,8 +284,8 @@ void Actor_StepHitThenDie(DrawObjFull *o) {
             Actor_SetTrackRestartMarks(o);
         } else {
             /* In front (within a quarter turn, 16384 of 65536): face them, first animation of the pair. Behind: turn
-               its back to them, second animation. The table D_006D6E40 has one pair for each of the two animation sets.
-               */
+               its back to them, second animation. A table of reeling animations holds one pair for each of the two
+               animation sets. */
             yaw = Geom_HeadingTo(o->pos, p->pos);
             if (flAbs((s16)(yaw - o->rot[1])) < 16384.0f) {
                 idx = (u8)o->motionGroup * 2;
@@ -331,10 +333,12 @@ void Actor_StepHitThenDie(DrawObjFull *o) {
 
    What the player sees: the character turns to face that person (or turns its back, if they are behind), reels, and is
    back on its feet.
+   When it runs: once a frame while the character is in step 0x44 of the hurt action (action 3).
    In: o, the character. Out: nothing; at the end it stands, in the normal action.
 
-   How it differs from Actor_StepHitThenDie above: it looks up hitterOwnerType and hitterOwnerIndex, uses the table
-   D_006D6E00 (three animations for each animation set; the second and third are used), and the character does not die.
+   How it differs from Actor_StepHitThenDie above: it looks up the second person (hitterOwnerType and
+   hitterOwnerIndex), uses another table of animations (three for each animation set; the second and third are used),
+   and the character does not die.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -403,8 +407,8 @@ void Actor_StepHitByOwner(DrawObjFull *o) {
     }
 }
 
-/* Hurt step: the same as Actor_StepHitThenDie above, with the animations of another table (D_006D6EB0). File 1's only,
-   so it sets movement flag 8 and dies in step 4 of the dead action.
+/* Hurt step: the same as Actor_StepHitThenDie above, with the animations of another table. File 1's only, so it sets
+   only the movement flag "its animation moves it its own distance" (8) and dies in step 4 of the dead action.
 
    When it runs: once a frame while the character is in hurt step 0x48 (Char_RunActionThree).
    In: o, the character. Out: nothing; at the end it is in the dead action.

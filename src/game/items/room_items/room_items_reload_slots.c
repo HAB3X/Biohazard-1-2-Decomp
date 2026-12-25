@@ -22,8 +22,9 @@
 
 /* Sets up every item of the scenario as it loads (Scenario_LoadAllResources): clears the item slots, places the items
    (Item_LoadPlacesOffline or Item_LoadPlacesOnline), reads the scenario's item file, then gives the computer-played
-   characters their items. Offline, when gGame.unkC6 bit 0 is set, every item that can be held (flag 1) with flag
-   0x6000 and no count left gets a count of 1 (not the ampoule shooter).
+   characters their items. Offline, when gGame.unkC6 bit 0 is set (File 1's start settings set it when the title
+   menu's second entry was taken; BootInfo in boot_info.h), every weapon (row flag 1) whose row also has flag 0x2000
+   or 0x4000 (two kinds not named yet) and that holds nothing gets a count of 1 (but not the ampoule shooter).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -51,8 +52,10 @@ void Scenario_ReloadItemSlots(void) {
     Item_GiveNpcItems();
 }
 
-/* When an item object is marked to go (flag 0x40000000), takes it out of its slot, and frees the slot when the item is
-   used up and may be freed (flag 0x40000). Runs from ItemActor_Update, once a frame per item object.
+/* When an item object is marked to go (object flag 0x40000000; what sets it is not in C yet), takes it out of its
+   slot, and frees the slot when the item has nothing left and its row has flag 0x40000 ("used up
+   when empty"). Runs from ItemActor_Update, once a frame per item object that has flag 0x100000 ("removed when
+   marked").
    Name: worked out from what it does.
 
    Games: Both games.
@@ -71,9 +74,11 @@ void release_marked_instance(ItemObj *o) {
     }
 }
 
-/* An item that appears after a wait: counts its wait (frames, at offset 0x10) down once a frame; at 0, if it lies in
-   this room and nobody holds it, it appears (an object, and when flag 0x200000 is set also its pick-up area). An item
-   in another room only loses flag 0x200000. Set by Item_StartDelayedUpdate.
+/* An item that appears after a wait: counts its wait (frames at 30 a second, in the object's frame counter) down
+   once a frame; at 0, if it lies in this room and nobody holds it, it appears (ItemSlot_MakeActor makes its object).
+   When the slot still has flag 0x200000 ("no pick-up area yet"), the flag is cleared and the pick-up area made here,
+   since ItemSlot_MakeActor makes one only when that flag is off. An item in another room only loses flag 0x200000.
+   Set by Item_StartDelayedUpdate.
    Name: worked out from what it does.
 
    Games: Both games.

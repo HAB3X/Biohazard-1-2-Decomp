@@ -69,6 +69,9 @@
 #endif
 /* SSL 3: scrambles a record about to be sent (adding the filling a block cipher needs) or unscrambles one just
    received (checking and removing the filling). Out: 1, or 0 for bad filling (an alert is sent).
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
+   table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 #line 145 /* the line number is part of the binary */
@@ -123,6 +126,7 @@ int send;
         if ((bs != 1) && !send) {
             i = rec->data[l - 1] + 1;
             if (i > bs) {
+                /* error note: ssl3_enc, "block cipher pad is wrong" */
                 SSLerr(SSL_F_SSL3_ENC, SSL_R_BLOCK_CIPHER_PAD_IS_WRONG);
                 ssl3_send_alert(s, SSL3_AL_FATAL, SSL_AD_DECRYPT_ERROR);
                 return (0);

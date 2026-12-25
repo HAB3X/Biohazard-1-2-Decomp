@@ -33,10 +33,10 @@ void BrowserWork_InitFreeList(void) {
     }
 }
 
-/* Takes the first slot off the free chain and answers it; 0 when none is left.
+/* Takes the first slot off the free chain and answers it; 0 when none is left. PageObj_Alloc calls it each time the
+   browser makes a screen part or a page object.
    Name: worked out from what it does.
-
-   match: static, so that PageObj_Alloc keeps its arguments in a1 and a2 across the call.
+   Code note: it is kept private to this file (static) so PageObj_Alloc rebuilds the original.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -50,7 +50,8 @@ static NetBsWork *BrowserWork_TakeFree(void) {
     return w;
 }
 
-/* Clears slot w and puts it back at the front of the free chain.
+/* Clears slot w and puts it back at the front of the free chain. PageObj_Free calls it when a screen part or page
+   object is given back (a part closing, or the page being cleared).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

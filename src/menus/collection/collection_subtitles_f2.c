@@ -190,9 +190,11 @@ void MovieSubtitles_Start(s32 scenario, s32 nameFirst, s32 nameSecond, s32 nameL
 #pragma pop
 #endif
 
-/* Appends the source list's records (24 bytes each) to the joined list, moving their text offsets (65535 for none) by
-   the joined list's base; a last record of the joined list that only ends it (time 0xFFFF) is dropped first. Always
-   answers 0. MovieSubtitles_Start runs it for each subtitle file of a movie. Name: worked out from what it does.
+/* Appends the source list's subtitle records (24 bytes each) to the joined list and moves each record's time (at byte
+   2) on by the joined list's base (the sum of the earlier files' bases), so the new file's subtitles come after them.
+   A time of 0xFFFF ends a list and is not moved; a last record of the joined list that only ends it is dropped first.
+   Always answers 0. MovieSubtitles_Start runs it for each subtitle file of a movie, before the movie plays.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 SubtitlePack_Append(PackTable *src, PackTable *dst) {

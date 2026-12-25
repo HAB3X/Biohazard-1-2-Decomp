@@ -13,9 +13,12 @@ typedef unsigned int u_int;
 
 /* Switches the second vector unit's "D" debugging stop on or off. A program for the vector unit (VU1, the maths
    co-processor that prepares 3D shapes for drawing) can carry "D" and "T" marks on its instructions; with the
-   matching stop on, VU1 halts there so a debugger can look. The switch is bit 10 (0x400) of the control slot vi28
-   (VU_FBRST, the switch word of both vector units): CFC2 reads a control slot, CTC2 writes one.
+   matching stop on, VU1 halts there so a debugger can look. The switch is one on/off position in the switch word
+   both vector units share (Sony calls that word VU_FBRST): the code reads the word, changes that one switch and
+   writes the word back.
    In: `bit`, 1 for on, anything else for off.
+   Name: from Sony's library names (Pro Evolution Soccer 6's decomp; Shadow of Rome's symbol list has the same name).
+   No C or asm code in the game calls it. The tree holds a second File 2 copy, sceDevVu1PutDBit_2_f2.c.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/sdk/libvu0/sceDevVu1PutDBit.c sceDevVu1PutDBit

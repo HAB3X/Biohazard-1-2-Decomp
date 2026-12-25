@@ -18,8 +18,9 @@
    while the list is up. In: w, the list (one of the lobby's "widgets": the parts a lobby screen is built from); its
    notes say how many friends there are, which row is at the top and which is picked. The numbers in the calls are
    places on screen in dots (across, then down) and colour numbers. The count on each row is a number kept after the
-   friend's name (its use is not known yet); the word comes from the friend's timer record (unk9: what the server
-   last said; below 0 is "not asked yet", drawn in colour 2; 2 is drawn in colour 7).
+   friend's name (its use is not known yet); the word comes from the friend's timer record (its state byte, unk9:
+   what the server last said; below 0 is "not asked yet", drawn in the lobby text's colour 2; state 2 is drawn in
+   colour 7, the others in the usual colour 0). The lobby's widget tables (lobby_table_data_f2.c) name it.
    Name: worked out from what it does.
 
    Games: File 2 only.

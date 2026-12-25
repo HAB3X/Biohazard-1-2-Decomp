@@ -13,11 +13,12 @@
 
 /* The mailbox, as one screen of the File 1 lobby: the list of messages other players sent you, and what you can do with
    one. Runs every frame while the front end's second screen is 3 (FrontEnd_RunSecondScreen and the room screens call
-   it). Step 0 clears the mailbox's own work (0x20 bytes at unk8D0) and starts it; step 1 runs it each frame until it
-   answers -2 (the player left). The front end then goes back to its first screen; from screen 4 (the room's screen) it
-   goes on at the room's sub-step 6.
+   it). Step 0 clears the mailbox's own 0x20-byte block of the front end's work and starts it; step 1 runs it each
+   frame until it answers -2 (the player left). The front end then goes back to its first screen; from screen 4 (the
+   room's screen) it goes on at the room's sub-step 6.
 
-   match: this unit's switch indexes with addi, which mwcc 3.0.3-020716 emits and the default 3.0b52 does not.
+   Code note: this file is built with a later version of the compiler (named on the file's first line), as the
+   original was.
 
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -62,8 +63,9 @@ void func_005A9930(NetFrontWork *w) {
 }
 
 /* The mailbox's steps, one each frame. You see the list of messages; pick one to open it, then reply, block its sender
-   or add the sender to your friends. In: w, the front end's work; sub, the mailbox's own work (MailSubStep). Out: -2
-   when the player leaves the mailbox, else -1 (still open).
+   or add the sender to your friends. In: w, the front end's work; sub, the mailbox's own 0x20 bytes of notes (its
+   step, its two levels of sub-steps, cursors and a timer). Out: -2 when the player leaves the mailbox, else -1 (still
+   open). Runs every frame while the mailbox is open (func_005A9930).
      Step map (m->step):
      0  start: build the list screen
      1  the message list: pick one or leave
@@ -73,12 +75,13 @@ void func_005A9930(NetFrontWork *w) {
      5  reply: type a message on the soft keyboard (an on-screen keyboard) and send it
      6  block: add the sender to the block list (messages from them are no longer kept)
      7  add the sender to the friend list and save it to the memory card
-   Waits are counted in frames. The pad bits: 0x20 confirm, 0x10 cancel (ctrl_bits.h). Sounds (bank 12): 0 the cursor
-   moved, 1 confirm, 2 cancel. Message numbers are the lobby's fixed message boxes
-   (create_predefined_modal_text_callback).
+   Waits are counted in frames (30 a second). Buttons: 0x20 is the confirm button, 0x10 the cancel button
+   (ctrl_bits.h). Sounds, from the lobby's menu sounds: 0 the cursor moved, 1 confirm, 2 cancel. Message numbers are
+   the lobby's ready-made message boxes (create_predefined_modal_text_callback): 0x5C shows while a reply is sent,
+   0x73 once it is sent, 0x5E "added" and 0x63 "the list is full"; 0x4C is the number every such box closes by.
 
-   match: MatchEntry_Cancel and MatchEntry_Enter are called with the front work and this screen's work, as member_list.c
-   calls them
+   Code note: MatchEntry_Cancel and MatchEntry_Enter are given the front end's work and this screen's notes, as
+   member_list.c gives them.
 
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -251,8 +254,8 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
             }
             break;
         case 4:
-            /* Sub-steps 4 to 8: wait, then show the server's answer to a send (w->requestResult: 1 the server's own
-               message, 2 message 0x73), then go back to the list. No step here leads to them. */
+            /* Sub-steps 4 to 8: wait, then show the server's answer to a send (w->requestResult: 1 failed, the server's
+               own message; 2 sent, message 0x73), then go back to the list. No step here leads to them. */
             m->timer--;
             if (m->timer < 0) {
                 m->sub1++;
@@ -375,7 +378,7 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
                 }
                 break;
             case 6:
-                /* Wait for the answer: 1 the server's own message, 2 message 0x73. */
+                /* Wait for the answer: 1 failed (show the server's own message), 2 sent (message 0x73). */
                 switch ((s8)MemberRequest_GetResult(0)) {
                 case 0:
                     break;

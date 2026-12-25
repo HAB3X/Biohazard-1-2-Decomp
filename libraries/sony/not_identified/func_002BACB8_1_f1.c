@@ -13,6 +13,9 @@ extern int _sceMcCoreWritePage(int a, int b, int c, int d);
 /* Writes a run of blocks (clusters) to a memory card. A block is several of the card's pages; this turns the block
    numbers into page numbers and hands the write to _sceMcCoreWritePage. In: `a`, the card; `b`, the data to write;
    `c`, the first block; `d`, how many blocks. Out: the write's result.
+   Called by _sceMcFatFlushFatCache, _sceMcFatReadFatData and flush_libmc2_cluster_cache, when the card library
+   writes a save to a memory card.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/scale_libmc2_cluster_read_to_pages.c scale_libmc2_cluster_read_to_pages (the same bytes as this function, under the donor's name)

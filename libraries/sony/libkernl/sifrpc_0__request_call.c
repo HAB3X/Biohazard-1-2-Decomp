@@ -18,6 +18,8 @@ void _request_call(sceSifRpcCallPkt *call);
 /* Runs when the second processor sends a request to a service on the main processor. Puts the request in the service's
    waiting line and wakes the job that serves it. sceSifExecRequest carries it out later.
    In: `call`, the message.
+   sceSifInitRpc registers it; the link calls it when that message arrives.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c _request_call

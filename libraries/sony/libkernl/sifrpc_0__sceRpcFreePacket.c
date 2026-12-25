@@ -12,6 +12,9 @@
 #include "sdk/libkernl.h"
 
 /* Marks a request message as free for reuse once its answer has arrived. In: `packet`, the message.
+   _request_end calls it when an answer arrives; sceSifBindRpc and sceSifGetOtherData call it when a request could not
+   be sent.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c _sceRpcFreePacket

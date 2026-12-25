@@ -20,7 +20,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Moth_Update` | Runs one moth for one frame |
 | `Moth_Init` | Action 0: places the moth when the room loads |
-| `Moth_Move` | Action 1, moving about: updates how interested the moth is in each player (how near they are and whether it can see them), then runs the step it is in |
+| `Moth_Move` | Action 1, moving about: updates how interested the moth is in each player (its sight range and view, the near range in unkBD0 where it senses players outside ... |
 | `Moth_Idle` | Action 1, step 0: the moth rests on its wall |
 | `Moth_LeaveWall` | Action 1, step 1: the moth drops off the wall |
 | `Moth_FlyAndPerch` | Action 1, step 2: the moth flies about |
@@ -28,7 +28,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Moth_GlideToSentPose` | Action 1, step 4: the moth glides to the place another player's machine sent for it |
 | `Moth_Attack` | Action 2, attacking: runs the step |
 | `Moth_DiveAttack` | Action 2, step 0: the moth dives at its target |
-| `Moth_Hurt` | Action 3, hurt: marks the moth's record and runs the step for the kind of hit |
+| `Moth_Hurt` | Action 3, hurt: marks the moth's enemy set as hurt this frame and runs the step for the kind of hit, from jtbl_006D8C20 (its list of hurt steps; the list is at ... |
 | `Moth_HurtOnWall` | Action 3, step 0: a light hit while on the wall |
 | `Moth_KnockedOffWall` | Action 3, step 1: a harder hit while on the wall |
 | `Moth_KnockedOffWallFast` | Action 3, step 2: the hardest hit while on the wall |

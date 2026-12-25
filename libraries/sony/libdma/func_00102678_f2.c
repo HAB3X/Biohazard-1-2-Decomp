@@ -13,8 +13,10 @@ int Vu0_GetStat(void);
 void Vu0_Start(unsigned short addr);
 unsigned short Vu0_GetPc(void);
 
-/* Lets the first vector unit (VU0, the maths co-processor) carry on after it stopped at a break. A debugging aid. Out:
-   1 when it was stopped and has been started again, 0 when it was not stopped.
+/* Lets VU0 carry on after it stopped at a "D" (debug) or "T" (trace) stop mark in its program, or a forced stop. VU0 is
+   the first of the console's two small maths processors (vector units). A debugging aid from Sony's library: no code in
+   the game calls it. Out: 1 when it was stopped and has been started again, 0 when it was not stopped. File 2's tree
+   has this code twice: func_00102678_3_f2.c holds a second copy of it, built with other compiler settings.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/sdk/libdma/func_00102678.c func_00102678

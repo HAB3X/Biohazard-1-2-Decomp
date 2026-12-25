@@ -16,6 +16,8 @@ extern int func_00186E48(int);
 /* Writes one block (cluster) of a file to a memory card, by way of a small store in memory. Writing to a card is slow
    and is done a whole erase-block at a time, so up to eight neighbouring blocks are gathered and written together.
    In: `i`, the card; `src`, the 1,024 bytes; `blk`, which block. Out: 1, or 0 when writing out the store failed.
+   The card code's buffered block writer calls it while a save is written.
+   Name: Sony's, from Viewtiful Joe's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BADC0.c _sceMcpWriteUserClustOnCache

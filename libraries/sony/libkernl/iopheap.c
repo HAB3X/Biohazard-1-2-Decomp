@@ -57,6 +57,7 @@ void *sceSifAllocIopHeap(unsigned int size)  {
 /* Asks the second processor for a block of its memory at a chosen kind of place. In: `type`, lowest free place,
    highest, or a given address; `size`; `addr`, the address for the third kind. Out: the block's address, or 0.
    Name: Sony's, from Monster Hunter's symbol list.
+   No code in either game calls it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifAllocSysMemory
@@ -78,6 +79,7 @@ void *sceSifAllocSysMemory(int type, unsigned int size, void *addr)  {
 /* Gives a block of the second processor's memory back. In: `addr`, the block. Out: that side's answer; 0 when the
    memory service is not connected; -1 when the request could not be sent.
    Name: Sony's, from Monster Hunter's symbol list.
+   Only sceSifFreeIopHeap calls it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifFreeSysMemory
@@ -94,6 +96,8 @@ int sceSifFreeSysMemory(void *addr)  {
 
 /* Gives a block of the second processor's memory back. The same as sceSifFreeSysMemory.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
+   The sound and film libraries (PS2RNA_Finish, SJX_Finish) call it when they shut down, and the start-up code
+   (reset_iop_and_init_usb) calls it after loading the USB drivers.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifFreeIopHeap
@@ -106,6 +110,7 @@ int sceSifFreeIopHeap(void *addr)  {
    could not be sent; also 0 when the memory service is not connected yet, so 0 alone does not prove the file was
    read.
    Name: Sony's, from Monster Hunter's symbol list.
+   No code in either game calls it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifLoadIopHeap
@@ -135,8 +140,9 @@ int sceSifLoadIopHeap(const char *path, void *addr)  {
 }
 
 /* Asks how much memory the second processor has in all. Out: the size in bytes; 0 when the memory service is not
-   connected; 0xFFFFFFFF when the request could not be sent.
+   connected; the largest number (0xFFFFFFFF), as an error, when the request could not be sent.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
+   No code in either game calls it.
    Games: Both games; File 2 also has its own copy in iopheap_2_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifQueryMemSize
@@ -166,9 +172,10 @@ unsigned int sceSifQueryMaxFreeMemSize(void)  {
     return rdata[0];
 }
 
-/* Asks how much of the second processor's memory is free in all. Out: the size in bytes; 0 when not connected;
-   0xFFFFFFFF when the request could not be sent.
+/* Asks how much of the second processor's memory is free in all. Out: the size in bytes; 0 when not connected; the
+   largest number (0xFFFFFFFF), as an error, when the request could not be sent.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
+   No code in either game calls it.
    Games: Both games; File 2 also has its own copy in iopheap_2_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifQueryTotalFreeMemSize
@@ -183,8 +190,9 @@ unsigned int sceSifQueryTotalFreeMemSize(void)  {
 }
 
 /* Asks where the block of the second processor's memory that holds a given address starts. In: `addr`. Out: the start
-   address; 0 when not connected; 0xFFFFFFFF when the request could not be sent.
+   address; 0 when not connected; the largest number (0xFFFFFFFF), as an error, when the request could not be sent.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
+   No code in either game calls it.
    Games: Both games; File 2 also has its own copy in iopheap_2_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifQueryBlockTopAddress

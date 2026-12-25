@@ -51,7 +51,8 @@ void rescache_alloc_load_variantA();
 s32 LobbyDialog_GetGrow(void);
 s32 func_005BE130(void);
 
-/* Answers 1: the task of the network front end's modes that do nothing.
+/* Answers 1 at once: the task of the network front end's modes that do nothing (9 to 0x19 and the other unused
+   numbers), so such a mode ends the moment it starts.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 s32 func_00596D80(void) {
@@ -62,7 +63,11 @@ s32 func_00596D80(void) {
    mode from its result (1 is "yes" or "done", other values "back" or "failed"). Returns 1 when the player reached the
    lobby and left it for a game, -1 when they left the network screens, 0 otherwise. The way through: title notice (1),
    settings file (2), network menu (4), "join?" (5), settings session (6), connecting (7), network start (0x1F), DNAS
-   check (0x21), portal page (0x23), lobby (0x25), done (0x27).
+   check (0x21), portal page (0x23), lobby (0x25), done (0x27). run_net_screens runs it every frame from the moment the
+   player picks network play on the title menu until they leave the network screens or a game starts.
+   Leaving (modes 1 and 2 when the player backs out) also fades the sound out over 8 frames.
+   Several modes also set the network screens' ready mark (gNetReadyFlag) for the next mode, and a few marks the next
+   mode reads: which line the network menu's cursor starts on, and two marks of the network screens not named yet.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -94,8 +99,8 @@ s32 ms_network_sub(void) {
             }
             break;
         case 2:
-            /* The settings file: on to the network menu (the cursor on its second line when D_0035EEEE is set), or
-               leave. */
+            /* The settings file: on to the network menu (the cursor on its second line when the menu's second line can
+               be chosen), or leave. */
             if (r == 1) {
                 net_common_w.mode = 4;
                 D_0023C0B0 = 1;
@@ -113,7 +118,8 @@ s32 ms_network_sub(void) {
             }
             break;
         case 3:
-            /* Choosing a connection: 1 the network menu, 2 mode 9, 3 the start-up flags, else leave (-1). */
+            /* Choosing a connection: 1 the network menu, 2 mode 9 (a mode that does nothing, so the next frame
+               leaves), 3 the start-up flags, else leave (-1). */
             switch (r) {
             case 1:
                 net_common_w.mode = 4;
@@ -166,7 +172,8 @@ s32 ms_network_sub(void) {
             }
             break;
         case 5:
-            /* "Join?": yes stops the small movie and starts the settings session; no goes back to the menu. */
+            /* "Join?": yes stops the small movie, stops the screens' own drawing and moving (3) and starts the settings
+               session; no goes back to the menu, its cursor on line 2 once the start-up flags have been set. */
             switch (r) {
             case 1:
                 stop_frontend_movie();
@@ -242,7 +249,7 @@ s32 ms_network_sub(void) {
             }
             break;
         case 0x1A:
-            /* The start-up flags: 1 goes to "join?", else mode 0x10. */
+            /* The start-up flags: 1 goes to "join?", else mode 0x10 (a mode that does nothing). */
             if (r == 1) {
                 gNetCommonStep[0] = 0;
                 net_common_w.mode = 5;
@@ -340,7 +347,8 @@ s32 ms_network_sub(void) {
             break;
         }
     }
-    /* Move and draw the screens' sprites unless the mode has stopped them (bits 1 and 2 of D_0068C5FE). */
+    /* Move and draw the screens' pictures (each one a "sprite", a flat picture drawn on screen) unless the mode has
+       stopped them: a mark of the screens holds two on/off switches, 1 to stop the moving and 2 to stop the drawing. */
     if ((D_0068C5FE[0] & 1) == 0) {
         Net_work_move(0);
     }
@@ -351,7 +359,8 @@ s32 ms_network_sub(void) {
 }
 
 /* Brings the network up: shows the "connecting" window with its progress bar, then tries until the connection is up or
-   has failed. Returns 1 when up, -1 after the failure message, 0 while it works.
+   has failed. Mode 7 of the network front end (after the settings session); the player sees the progress bar fill.
+   Returns 1 when up, -1 after the failure message, 0 while it works.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -370,7 +379,9 @@ s32 connect_to_network(void) {
         gNetCommonStep[0]++;
         break;
     case 1:
-        /* Step 1: try each frame (holding button 0x8000 counts D_0031F866 up); 2 is up, 4 failed. */
+        /* Step 1: try each frame; 2 is up, 4 failed. Holding the menu's close button (bit 0x8000) adds 2 a frame
+           to a count the connection code keeps (it is cleared when the button is let go; what it changes is not
+           known yet). The progress bar shows how far the connection code has got. */
         if (*(u32 *)gMenuPadHeld & 0x8000) {
             D_0031F866[0] += 2;
         } else {
@@ -409,9 +420,11 @@ s32 connect_to_network(void) {
     return result;
 }
 
-/* Sets the network screens' start-up flags from the saved byte at 0xC7E of the settings file (CNFile) and returns it. 2
-   is a second state, not yet known, that clears two of the flags and sets a third. Returning 1 sends the front end on
-   to "join?".
+/* Sets three marks of the network screens from a saved byte of the settings file (3,198 bytes in, the "network brought
+   up once" byte) and returns that byte. Mode 0x1A of the network front end, picked from the network menu or the
+   connection choice; the player sees nothing of it. The byte is 2 in a second state, not yet known, that clears two
+   of the marks and sets a third; otherwise the two are set. It also sets the mark that starts the settings screens in
+   their second mode. Returning 1 sends the front end on to "join?".
    Name: worked out from what it does.
 
    How the games differ: File 2 has its own copy in cnf_work_f2.c, on its own byte.
@@ -433,9 +446,9 @@ s32 set_network_start_flags(void) {
     return p->unkC7E;
 }
 
-/* Opens the portal's top page in the built-in web browser and runs the browser until the player leaves it. Returns 1
-   when they left from a page (the account is kept), 2 when they left from the top page, -1 when it failed, 0 while it
-   runs.
+/* Opens the portal's top page in the built-in web browser and runs the browser until the player leaves it. Mode 0x23
+   of the network front end, after the DNAS check; the player sees the portal's web page. Returns 1 when they left
+   from a page (the account is kept), 2 when they left from the top page, -1 when it failed, 0 while it runs.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -444,7 +457,7 @@ s32 open_portal_page(void) {
 
     switch (gNetCommonStep[0]) {
     case 0:
-        /* Step 0: wait 10 frames, */
+        /* Step 0: wait 10 frames (a third of a second), */
         gNetCommonStep[0]++;
         gNetCommonTimer[0] = 0xA;
     case 1:
@@ -491,8 +504,9 @@ s32 open_portal_page(void) {
     return result;
 }
 
-/* Goes on to the lobby: waits the frames its caller set (gNetCommonSub), releases the network screens' pictures and
-   starts the lobby, then runs the lobby a frame each call and returns what that returns.
+/* Goes on to the lobby: waits the frames its caller set (the front end's sub-step counter), releases the network
+   screens' pictures and starts the lobby, then runs the lobby a frame each call and returns what that returns. Mode
+   0x25 of the network front end, after the portal page; the player sees the lobby open.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -501,10 +515,12 @@ s32 go_to_lobby(void) {
 
     switch (gNetCommonStep[0]) {
     case 0:
+        /* Step 0: an empty function the game still calls here (by its name it once started an archive). */
         gNetCommonStep[0]++;
         empty_adjacent_archive_startup_hook();
         break;
     case 1:
+        /* Step 1: after the wait, release the pictures and start the lobby's screens. */
         if (--gNetCommonSub[0] == 0) {
             clr_set_work();
             gNetCommonStep[0]++;
@@ -512,21 +528,24 @@ s32 go_to_lobby(void) {
         }
         break;
     case 2:
+        /* Step 2: one frame of the lobby. */
         r = Lobby_RunFrame();
         break;
     }
     return r;
 }
 
-/* Answers 1 (the task of mode 0x27: done).
+/* Answers 1 at once: the task of mode 0x27, "done" (ms_network_sub then tells its caller a game starts).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 s32 func_00598800(void) {
     return 1;
 }
 
-/* Leaves the network screens and disconnects: fades out (20 frames), stops the small movie (10 frames more), then
-   disconnects. Returns 1 once the disconnection has finished, else 0.
+/* Leaves the network screens and disconnects: fades out (20 frames, two thirds of a second), stops the small movie
+   (10 frames, a third of a second, more), then disconnects. Modes 0x28 to 0x2A of the network front end, after the
+   DNAS check, the portal page or the lobby fail or end; the player sees the screen go dark. Returns 1 once the
+   disconnection has finished, else 0.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -535,11 +554,13 @@ s32 disconnect_from_network(void) {
 
     switch (gNetCommonStep[0]) {
     case 0:
+        /* Step 0: start fade 7 (to dark) and wait 20 frames. */
         AreaFade_Start(7);
         gNetCountdown[0] = 0x14;
         gNetCommonStep[0]++;
         break;
     case 1:
+        /* Step 1: stop the movie; wait 10 frames. */
         if (--gNetCountdown[0] == 0) {
             stop_frontend_movie();
             gNetCountdown[0] = 0xA;
@@ -547,6 +568,7 @@ s32 disconnect_from_network(void) {
         }
         break;
     case 2:
+        /* Step 2: end the fades, reset the screens and start disconnecting. */
         if (--gNetCountdown[0] == 0) {
             Fade_ResetAll();
             Net_work_init_all();
@@ -567,8 +589,10 @@ s32 disconnect_from_network(void) {
     return result;
 }
 
-/* Leaves the network screens without disconnecting: fades out (20 frames), stops the small movie and ends the fade 10
-   frames later. Returns 1 once done, else 0.
+/* Leaves the network screens without disconnecting: fades out (20 frames, two thirds of a second), stops the small
+   movie and ends the fade 10 frames (a third of a second) later. Mode 0x2B of the network front end, when the player
+   backs out before connecting; the player sees the screen go dark on the way back to the title menu. Returns 1 once
+   done, else 0.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -598,7 +622,8 @@ s32 leave_net_menus(void) {
     return result;
 }
 
-/* Sets the memory card code up.
+/* Gets the memory card jobs ready (McActInit). The network settings file's load and save screens (NetFile_Load,
+   SaveNetFile and others) call it before their first card job.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -606,7 +631,9 @@ void init_card_work(void) {
     McActInit(1);
 }
 
-/* Starts saving data to the memory card in slot 1 as a new save.
+/* Despite its name, starts checking that the save is on the memory card in slot 1 (card job 3; with its last value 0
+   it reads nothing into data). NetFile_Load and the save screens call it first, before they load or write; the
+   player sees the "checking" message.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -614,7 +641,8 @@ void start_card_save(int data) {
     McActSave0Set(0, data, 0);
 }
 
-/* Runs the memory card job for a frame and returns its result (-1 while it runs).
+/* Runs the memory card job for a frame and returns its result (-1 while it runs). The network settings file's load
+   and save screens call it every frame while a card job goes on.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -623,7 +651,8 @@ s32 run_card_job(void) {
     return McActResult();
 }
 
-/* Starts loading the save from the memory card in slot 1 into data.
+/* Starts loading the save from the memory card in slot 1 into data. NetFile_Load calls it once the check found the
+   save; the player sees the "loading" message.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -631,7 +660,9 @@ void start_card_load(s32 data) {
     McActLoadSet(0, data);
 }
 
-/* Copies the network settings file to dst, puts its option bytes right (check_sum_set_cn_file) and starts saving it.
+/* Copies the network settings file (7,148 bytes) to dst, puts its option bytes right (check_sum_set_cn_file) and
+   starts saving it to the card in slot 1. The save screens call it when the player saves the network settings; the
+   player sees the "saving" message.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -641,7 +672,8 @@ void save_net_settings(void *dst) {
     McActSaveSet(0, dst);
 }
 
-/* Starts checking the memory card.
+/* Starts checking the memory card (is there one, is it formatted). The load and save screens call it first; the
+   player sees the "checking" message.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -649,7 +681,8 @@ void start_card_check(void) {
     McActCheckSet();
 }
 
-/* Runs the memory card job for a frame and returns the check's result for slot 1.
+/* Runs the memory card job for a frame and returns the check's result for slot 1. The load and save screens call it
+   every frame while the card check goes on.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -658,7 +691,8 @@ s32 step_card_check(void) {
     return McActConChk(0);
 }
 
-/* Starts formatting the memory card in slot 1.
+/* Starts formatting the memory card in slot 1 (preparing it for saves). The save screens call it after the player
+   says yes to formatting an unformatted card.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -666,7 +700,8 @@ void start_card_format(void) {
     McActFormatSet(0);
 }
 
-/* Works out how much room on the memory card the save needs.
+/* Works out how much room on the memory card the save needs. NetFile_SaveToCard calls it before it checks there is
+   room.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -674,7 +709,8 @@ void measure_save_size(void) {
     compute_card_clusters_needed();
 }
 
-/* Opens the lobby's archive, lobby.afs (one file on the disc holding many).
+/* Opens the lobby's archive, lobby.afs (one file on the disc holding many). The network front end's set-up (File 1)
+   and the online start (File 2) call it, and so does the way back to the lobby after a game.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -682,7 +718,8 @@ void open_lobby_afs(void) {
     load_nested_archive_partition(D_005F80E0, D_0035C580, 2, 1);
 }
 
-/* The network front end's task: its set-up on the first frame, then one frame of the screens each frame.
+/* The network front end's task: its set-up on the first frame, then one frame of the screens each frame. The game
+   starts it when the player picks network play on the title menu (it is reached through a task table).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -697,8 +734,11 @@ void run_front_end_task(Task *t) {
     }
 }
 
-/* Sets the network front end up: fonts, pictures, the network module (once), the lobby archive, the USB keyboard, the
-   dictionary for typing, the browser's work area, and empty account list and settings file.
+/* Sets the network front end up: an options mark (set_session_byte_3243CD; what reads it is not known yet), what to
+   do when the task ends (clear the lobby's every-frame jobs), fonts, pictures, the network module (once), the lobby
+   archive, the USB keyboard, the dictionary for typing, an empty account list and settings file, the browser's work
+   area (3,068 KB into the work memory), and last a mark of the online side (what reads it is not known yet).
+   run_front_end_task runs it on the task's first frame.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -723,8 +763,9 @@ void init_front_end_task(Task *t) {
     D_00306659[0] = 1;
 }
 
-/* Runs a frame of the network front end: reads the USB keyboard and runs the screens. After 108,000 frames (half an
-   hour) the small movie behind them is stopped and started again 10 frames later.
+/* Runs a frame of the network front end: reads the USB keyboard and runs the screens. After 108,000 frames (one hour
+   at 30 frames a second) the small movie behind them is stopped and started again 10 frames later. run_front_end_task
+   runs it every frame after the set-up.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -743,7 +784,8 @@ void run_front_end_frame(void *a) {
     run_net_screens(a);
 }
 
-/* The task for coming back to the network front end after a game: its set-up, then the lobby's frames.
+/* The task for coming back to the network front end after a game: its set-up, then the lobby's frames. The game
+   starts it, through a task table, when an online game ends; the player sees the lobby again.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -785,7 +827,8 @@ void init_net_frontend_reentry(Task *t) {
         t->sub++;
         break;
     case 2:
-        /* Step 2: once the connection is closed, go to the lobby with the answer. */
+        /* Step 2: once the game's connection is closed, move the task on to the lobby's frames, and leave two values
+           for the connecting code: 100 in its held-button count, and the closing's answer. */
         if ((r = close_lobby_socket()) != 0) {
             t->step++;
             t->sub = 0;
@@ -798,7 +841,10 @@ void init_net_frontend_reentry(Task *t) {
 }
 
 /* Loads the eight pictures of the network screens from one packed file: six into first and two into second, reusing any
-   already loaded.
+   already loaded. start_net_screens calls it as the network screens open; the player sees their windows and
+   buttons. The pictures get the keys 0x4000 to 0x4007 in the picture store (the keys release_assets_by_key_range
+   frees later). While loading, the options' scenario number is set to 0xFFFF ("no scenario"), so the load does not
+   look in a scenario's folder; it is put back only when the load fails (on success it stays "no scenario").
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -846,8 +892,9 @@ void load_net_pictures(s32 *first, s32 *second) {
     load_single_resource();
 }
 
-/* clr_set_work: clr stands for clear.
-   Releases the network screens' pictures.
+/* clr_set_work: clr stands for clear. Releases the network screens' pictures (keys 0x4000 on: 8 in File 1, 9 in
+   File 2) and the one at key 0x4100, then packs the free memory together. go_to_lobby and start_game_from_lobby
+   call it as the network screens give way to the lobby or a game.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -859,16 +906,23 @@ void clr_set_work(void) {
 
 #ifdef VERSION_F2
 /* Starts the game from the lobby: copies the room's scenario and settings into gBootInfo, the record the game is
-   started from, releases the lobby's pictures and switches to the game.
+   started from, releases the lobby's pictures and switches to the game. The game start screen calls it when every
+   player is ready; the player sees the game begin to load.
+   What goes into the record: the scenario file chosen and the scenario it holds, the player's character, model and
+   costume (the selected room's fields 0, 1 and 2) and a lobby setting (func_005BE100) in the difficulty's place.
+   Then two marks for the game are set (not named yet).
    Name: worked out from what it does.
 
-   How the games differ: File 2's record is longer, and it applies the option flags itself.
+   How the games differ: File 2's record is longer (54 bytes against 48), and File 2 also copies the option screen's
+   choices (apply_option_flags) and uses up one try (use_one_try); File 1 instead sets or clears the record's flag 2
+   from a lobby setting (func_005BE130).
 
    Games: File 2 only.
    Versions: Japanese. */
 void start_game_from_lobby(void) {
     Fade_ResetAll();
     memset(&gBootInfo, 0, 0x36);
+    /* The record's scenario file and scenario, then the player's character, model and costume, and the setting. */
     D_002F88B6[0] = LobbyDialog_GetGrow();
     D_002F88B3[0] = func_34E4F0(LobbyDialog_GetGrow());
     D_002F88B8[0] = get_selected_room_field(0);
@@ -879,16 +933,23 @@ void start_game_from_lobby(void) {
     use_one_try();
     clr_set_work();
     clear_frame_callbacks();
+    /* Two marks for the game (not named yet), then start it. */
     D_003065C2[0] = 1;
     D_0023BB98 = 0;
     go_to_game();
 }
 #else
 /* Starts the game from the lobby: copies the room's scenario and settings into gBootInfo, the record the game is
-   started from, releases the lobby's pictures and switches to the game.
+   started from, releases the lobby's pictures and switches to the game. The game start screen calls it when every
+   player is ready; the player sees the game begin to load.
+   What goes into the record: the scenario file chosen and the scenario it holds, the player's character, model and
+   costume (the selected room's fields 0, 1 and 2) and a lobby setting (func_005BE100) in the difficulty's place.
+   Then two marks for the game are set (not named yet).
    Name: worked out from what it does.
 
-   How the games differ: File 2's record is longer, and it applies the option flags itself.
+   How the games differ: File 2's record is longer (54 bytes against 48), and File 2 also copies the option screen's
+   choices (apply_option_flags) and uses up one try (use_one_try); File 1 instead sets or clears the record's flag 2
+   from a lobby setting (func_005BE130).
 
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -898,6 +959,7 @@ void start_game_from_lobby(void) {
     Fade_ResetAll();
     p = &gBootInfo;
     memset(p, 0, 0x30);
+    /* The record's scenario file and scenario, then the player's character, model and costume, and the setting. */
     D_002F88B6[0] = LobbyDialog_GetGrow();
     D_002F88B3[0] = func_0034B0C0(LobbyDialog_GetGrow());
     D_002F88B8[0] = get_selected_room_field(0);
@@ -911,6 +973,7 @@ void start_game_from_lobby(void) {
     }
     clr_set_work();
     clear_frame_callbacks();
+    /* Two marks for the game (not named yet), then start it. */
     D_003065C2[0] = 1;
     D_0023BB98 = 0;
     go_to_game();

@@ -140,6 +140,12 @@ extern void asn1_add_error(unsigned char *start, int offset);
 
 /* Reads the packed main body of a certificate, making the record if none is given, and moves the read position past
    it. Out: the record, or nothing with an error noted.
+   It reads (d2i; see libraries/README.md) packed bytes, as they travel inside a certificate, from the read position
+   `*input`; fills the caller's record (`*out`) or makes a new one; and moves `*input` past what it read. `length`
+   is the bytes there are (0: no limit). The c.line numbers are the original source lines of each check, kept for
+   the error note.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by d2i_X509.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE0570.c func_00BE0570
@@ -148,9 +154,11 @@ X509_CINF *d2i_X509_CINF(X509_CINF **out, unsigned char **input, long length) {
     ASN1_CTX c;
     X509_CINF *ret = 0;
 
+    /* Note where reading starts, for the error note. */
     c.pp = input;
     c.q = *input;
     c.error = 4;
+    /* Use the caller's record, or make a new one. */
     if (!out || !*out) {
         ret = X509_CINF_new();
         if (!ret) {
@@ -162,10 +170,13 @@ X509_CINF *d2i_X509_CINF(X509_CINF **out, unsigned char **input, long length) {
     }
     c.p = *input;
     c.max = length == 0 ? 0 : c.p + length;
+    /* Read the head of the group (a sequence of parts) and note where it ends. */
     if (!asn1_GetSequence(&c, &length)) {
         c.line = 62;
         goto error;
     }
+    /* The version number is optional, in a part marked 0xA0 (context tag 0); with none, the version is 0 (the first
+       version). */
     if (*c.p == 0xa0) {
         if (c.slen && *c.p == 0xa0) {
             int info, tag, tagClass;
@@ -191,12 +202,14 @@ X509_CINF *d2i_X509_CINF(X509_CINF **out, unsigned char **input, long length) {
         ret->version = 0;
     }
 
+    /* Read each part in turn (READ_FIELD reads one, or fails). */
     READ_FIELD(serialNumber, d2i_ASN1_INTEGER, 78);
     READ_FIELD(signature, d2i_X509_ALGOR, 79);
     READ_FIELD(issuer, d2i_X509_NAME, 80);
     READ_FIELD(validity, d2i_X509_VAL, 81);
     READ_FIELD(subject, d2i_X509_NAME, 82);
     READ_FIELD(key, d2i_X509_PUBKEY, 83);
+    /* From version 2 (number 1) on: the optional issuer and owner identity numbers, marked tags 1 and 2. */
     if (version >= 1) {
         if (ret->issuerUID) {
             ASN1_STRING_free(ret->issuerUID);
@@ -209,6 +222,7 @@ X509_CINF *d2i_X509_CINF(X509_CINF **out, unsigned char **input, long length) {
         READ_OPTIONAL_UID(issuerUID, 1, 97);
         READ_OPTIONAL_UID(subjectUID, 2, 99);
     }
+    /* From version 3 (number 2) on: the optional list of extras (extensions), marked 0xA3 (tag 3). */
     if (version >= 2) {
         if (ret->extensions) {
             while (ret->extensions->num) {
@@ -234,6 +248,7 @@ X509_CINF *d2i_X509_CINF(X509_CINF **out, unsigned char **input, long length) {
         }
     }
 
+    /* Check the group ended where its head said, then hand back the record and the new read position. */
     if (!asn1_Finish(&c)) {
         c.line = 110;
         goto error;
@@ -245,6 +260,7 @@ X509_CINF *d2i_X509_CINF(X509_CINF **out, unsigned char **input, long length) {
     return ret;
 
 error:
+    /* On a fault: note the error and where it was found, and free a record made here. */
     ERR_put_error(13, 162, c.error, 0, 0);
     asn1_add_error(*input, (int)(c.q - *input));
     if (ret && (!out || *out != ret)) {

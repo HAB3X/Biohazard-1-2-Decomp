@@ -1,8 +1,18 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BD5398.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its crypto part (scrambling, fingerprints,
+   certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
+   Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    dsa_verify_cb: SSLeay's DSA_verify, installed as the library's DSA verification callback.
-   The words these comments use are explained in libraries/README.md.
+   Words: DER: the plain binary layout of a certificate or key; d2i_ functions read it, i2d_ functions write it;
+   callback: a function handed over to be run later, when something happens; digest: a fingerprint, a short number
+   worked out from data (MD2, MD5 and SHA-1 are three ways); cipher: one way of scrambling data with a key (DES, RC2 and
+   RC4 are three); RSA, DSA, DH: key-pair methods; RSA and DSA sign and lock data with a public and a secret key, DH
+   lets two sides agree a shared key over an open line; stack (sk_): SSL-C's growable list of pointers; error report
+   a/b/c: a note kept in a list for a developer (no player sees it); a is the library part, b the function, c the fault,
+   and a fault of 2048 or more is one passed up from another part (2048 plus that part's number). Other words:
+   libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* PAL DSA_verify, adapted from SSLeay 0.9.1b, crypto/dsa/dsa_vrf.c. See THIRD_PARTY.md. */
@@ -108,8 +118,11 @@ extern ASN1_STRING *d2i_ASN1_INTEGER(ASN1_STRING **out, unsigned char **in, long
 extern void ASN1_STRING_free(ASN1_STRING *value);
 
 /* Checks a DSA signature against a fingerprint: unpacks the signature's two numbers and runs the DSA sums with the
-   public key. Out: 1 when it fits, 0 when not, -1 on an error.
+   public key. Out: 1 when it fits, 0 when not or on an error.
    @bug: c.error is never set, so the ASN.1 error path reports a reason from uninitialised stack.
+   Name: from Monster Hunter 1's symbols (the same library).
+   Used when the game's HTTPS link reads or checks a certificate or a key. Nothing calls it by name; it sits in a table
+   of functions (in ssl_lib_dsa.c) and runs from there.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD5398.c func_00BD5398
@@ -125,6 +138,7 @@ int dsa_verify_cb(int type, const unsigned char *digest, unsigned int digestLeng
     int result = 0;
 
     (void)type;
+    /* Get a work record for the big-number sums and four empty big numbers. */
     ctx = BN_CTX_new();
     if (!ctx) {
         goto asnError;
@@ -134,6 +148,8 @@ int dsa_verify_cb(int type, const unsigned char *digest, unsigned int digestLeng
     BN_init(&r);
     BN_init(&v);
 
+    /* Unpack the signature: a packed sequence of two whole numbers, r and s (s is read into u1). The c.line values mark
+       the step that failed; this build reports 0 for the line, so they are never seen. */
     c.p = (unsigned char *)signature;
     c.max = length ? c.p + length : 0;
     if (!asn1_GetSequence(&c, &length)) {
@@ -161,6 +177,8 @@ int dsa_verify_cb(int type, const unsigned char *digest, unsigned int digestLeng
     if (!asn1_Finish(&c)) {
         goto asnError;
     }
+    /* When the key allows it (flag 1), keep a speed-up record for sums with p (its Montgomery form) on the key for
+       later checks. */
     if (!key->method_mont_p && (key->flags & 1)) {
         key->method_mont_p = (char *)BN_MONT_CTX_new();
         if (key->method_mont_p && !BN_MONT_CTX_set_word((BN_MONT_CTX *)key->method_mont_p, key->p, ctx)) {
@@ -168,6 +186,8 @@ int dsa_verify_cb(int type, const unsigned char *digest, unsigned int digestLeng
         }
     }
     mont = (BN_MONT_CTX *)key->method_mont_p;
+    /* The DSA check: w = 1/s, u1 = fingerprint x w, u2 = r x w (all taken modulo q); v = (g to the power u1) x (public
+       number to the power u2), modulo p, then modulo q. The signature fits when v equals r. */
     if (!BN_mod_inverse(&u2, &u1, key->q, ctx)) {
         goto bnError;
     }
@@ -189,10 +209,14 @@ int dsa_verify_cb(int type, const unsigned char *digest, unsigned int digestLeng
     result = BN_ucmp(&u1, &r) == 0;
     goto done;
 
+/* A fault reading the signature: report it (with the bug in the opening). Then free everything and give the result, 0
+   on any fault. */
 asnError:
     ERR_put_error(10, 108, c.error, 0, 0);
     goto done;
+/* A fault in the big-number sums: fault 0x803 (2051: the big-number code failed). */
 bnError:
+    /* Error report 10/108/2051 (DSA keys, filed under dsa_verify): the big numbers code it called failed. */
     ERR_put_error(10, 108, 0x803, 0, 0);
 done:
     if (integer) {

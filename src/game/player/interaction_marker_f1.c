@@ -17,8 +17,8 @@ Vec3 gPoseShotPosition = { 11250.0f, 200.0f, 10000.0f };
 
 /* The first time it runs, puts the character at one of two fixed spots (gInteractionPositions), facing a set way
    (gInteractionHeadings), and queues its reaction (gInteractionReactions: an animation the character plays). The
-   job's first argument picks the spot: 10 the first, anything else the second.
-   Runs as step 2 of the interaction job (File 1's job step table D_006D5DB0), every frame of that step; you see the
+   first number the job was given when it was set up picks the spot: 10 the first, anything else the second.
+   Runs as step 2 of the interaction job (File 1's list of job steps), every frame of that step; you see the
    character take its place for the interaction. Which room part uses it is not shown here. In: j, the job; o, the
    character. Out: nothing.
    Name: worked out from what it does.

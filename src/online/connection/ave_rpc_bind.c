@@ -17,10 +17,11 @@
 
    It makes the take-a-number lock for the shared block of memory if it does not exist yet, switches the "do not wait
    for answers" mode off, and then tries to make the link again and again until the network program is there, with a
-   short pause between tries. Out: always 0.
+   short pause between tries. Out: always 0. CpInetInitialize calls it once, when the game starts its network code.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
-   match: the volatile count of 65536 between tries is the original's busy wait; without volatile it is removed.
+   Code note: the pause is a count down from 65,536 that does nothing else; "volatile" stops the compiler from
+   removing it.
 
    Games: Both games.
    Versions: Japanese. */
@@ -52,7 +53,8 @@ s16 Ave_SifBindRpc(void) {
 /* Ave_SifCallRpc: asks the network program to do one thing and waits for its answer (Ave: AVE TCP network module; Sif:
    processor link (SIF); Rpc: remote call (RPC)).
 
-   The request and the answer both travel in the shared block (SifRpcWork). In: cmd, what to do; ssize and rsize, how
+   Every Ave_ request in the game goes through it. The request and the answer both travel in the block of memory the
+   two processors share (SifRpcWork). In: cmd, what to do; ssize and rsize, how
    many bytes of the block to send and to get back (each made a multiple of 16 by adding 1 to 16 bytes: a size that
    is already a multiple of 16 gets 16 more). Out: the network program's
    answer; AVE_ERR_RPC when the call itself failed. If the "do not wait" mode is on, the request is handed to
@@ -78,7 +80,7 @@ s16 Ave_SifCallRpc(int cmd, int ssize, int rsize) {
 
 /* Ave_SifCallRpcNb: asks the network program to do one thing without waiting for the answer; the game looks for it
    later. In: as Ave_SifCallRpc. Out: 0 when the request was sent; AVE_ERR_RPC when the last request has not finished
-   yet or the call failed.
+   yet or the call failed. Ave_SifCallRpc hands requests to it while the game has the "do not wait" mode on.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */

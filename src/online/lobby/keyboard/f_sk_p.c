@@ -9,10 +9,10 @@
 #include "keyboard_functions.h"
 #include "f_sk_p_decls.h"
 
-/* match: these tables are declared as Capcom's code reads them, as words: a layout (KbdLayout) is five words, of which
-   1 is its cursors, 2 its grid and 3 its extra; a free-key or phrase set is three words: the cursors, the grid, and
-   the key (a KbdKey) that opens its palette on every other board. Declared with structs, the loads come in another
-   order. */
+/* Code note: these tables are read as plain 4-byte numbers, as the original reads them: a layout (KbdLayout) is five
+   of them, of which number 1 is its cursors, 2 its grid and 3 its extra list; a free-key or phrase set is three: the
+   cursors, the grid, and the key (a KbdKey) that opens its palette on every other board. Read as structs, the rebuilt
+   code comes out in another order. */
 extern u8 board_tbl[][sizeof(KbdLayout)];
 #define LAYOUT_CURSORS 1
 #define LAYOUT_GRID 2
@@ -548,8 +548,9 @@ u8 moji_tbl_abn_sh[864] = {
 };
 #endif
 
-/* Gives the free-key and fixed-phrase boards of a group (board_tbl[n + 4] and [n + 5]) the cursor positions, grid and
-   texts of the kind of entry the keyboard is open for.
+/* Gives the free-key and fixed-phrase boards of a group (the fifth and sixth boards from n in the board list,
+   board_tbl) the cursor positions, grid and texts of the kind of entry the keyboard is open for. Runs when the
+   keyboard opens (SoftKeyboard_set).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -559,19 +560,19 @@ void setup_rw_sub(int n) {
     a[LAYOUT_CURSORS] = free_rw_tbl[lpSKey->kindConf->freeSet][SET_CURSORS];
     a[LAYOUT_GRID] = free_rw_tbl[lpSKey->kindConf->freeSet][SET_GRID];
     a[LAYOUT_EXTRA] = (s32)lpSKey->kindConf->freeTexts;
-    /* match: board_tbl[n + 5] is spelled out for each store instead of kept in a pointer */
+    /* Code note: board_tbl[n + 5] is written out for each store, as the original does. */
     ((s32 *)board_tbl[n + 5])[LAYOUT_CURSORS] = reibun_rw_tbl[lpSKey->kindConf->phraseSet][SET_CURSORS];
     ((s32 *)board_tbl[n + 5])[LAYOUT_GRID] = reibun_rw_tbl[lpSKey->kindConf->phraseSet][SET_GRID];
     ((s32 *)board_tbl[n + 5])[LAYOUT_EXTRA] = (s32)lpSKey->kindConf->phraseTexts;
 }
 
 /* Gives the palette keys of every board (key 4 opens the free keys, key 5 the fixed phrases) the label and action of
-   the kind of entry's sets.
+   the kind of entry's sets. Runs when the keyboard opens (SoftKeyboard_set).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void setup_rw_moji(void) {
-    /* match: a char pointer to the keyboard keeps the original's registers */
+    /* Code note: the keyboard is reached as plain bytes (char *), as the original does. */
     char *k = (char *)lpSKey;
     KeyHalves *f = (KeyHalves *)((u8 *)&free_rw_tbl[0][SET_KEY]
                                  + ((SoftKeyboard *)k)->kindConf->freeSet * sizeof(free_rw_tbl[0]));

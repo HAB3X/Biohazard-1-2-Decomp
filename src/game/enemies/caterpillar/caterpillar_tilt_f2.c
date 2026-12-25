@@ -48,18 +48,22 @@
 /* Tilts the caterpillar to the floor under it: what the player sees is its long body lying along a slope, and its
    front bending while it rears up (animations 0x12D, 0x12E and 0x131).
 
-   When the game runs it: each frame while it moves (its callers are still in asm). In: t, the caterpillar; back, not
+   When the game runs it: each frame while it moves; no C code calls it (its callers are game code not turned into C
+   yet). In: t, the caterpillar; back, not
    0 when it moves backward; most, the most it may tilt; ahead and behind, how far ahead and behind to look at the
    floor. Out: nothing; its floor height is left as it was.
 
-   Steps: find the floor here; in two of its motions (D_0073C59C, D_0073C5A2) it lies flat. Else find the floor ahead
+   Steps: find the floor here; in two of its motions (two entries of its motion table, D_0073C59C and D_0073C5A2) it
+   lies flat. Else find the floor ahead
    and behind and decide the slope (1 up, -1 down, 0 flat; turned round when moving backward). Work out the pitch to
    the floor ahead and turn toward it, a little faster each frame up to "most". Then bend the front by the animation
    playing.
 
-   @bug: on a slope down the front bend should go to -0x400 over 30 frames, but it is compared with and divided from
-   0xFC00 (an unsigned -0x400), so it is set to -0x400 at once.
+   @bug: on a slope down the front bend should go to -0x400 (about -5.6 degrees) over 30 frames, but it is compared
+   with and divided from 0xFC00, the same number written with no minus sign (so read as a large positive one); it is
+   set to -0x400 at once.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Caterpillar_TiltToFloor(Thing *t, s32 back, s16 most, f32 ahead, f32 behind) {
@@ -92,7 +96,8 @@ void Caterpillar_TiltToFloor(Thing *t, s32 back, s16 most, f32 ahead, f32 behind
         s->slope = 0;
         return;
     }
-    /* How far ahead to look (every one of D_0073C938..940 is 100). */
+    /* How far ahead to look, from a small table in the game's data (D_0073C938 to D_0073C940; every entry is 100 game
+       units). */
     switch (s->slope) {
     case -1:
         if (kindHere == 1) {
@@ -162,7 +167,8 @@ void Caterpillar_TiltToFloor(Thing *t, s32 back, s16 most, f32 ahead, f32 behind
         s->pitch = 0;
     }
     /* Bend the front by the animation: 0x131 bends it from frame 130, 0x12D holds it bent, 0x12E brings it back from
-       frame 46; any other keeps it straight. Up a slope: 0x1000 and 0x2000; down: -0x400 and 0x3000. */
+       frame 46; any other keeps it straight. Up a slope the two bends go to 0x1000 and 0x2000 (about 22 and 45
+       degrees; 0x10000 is a full turn); down, to -0x400 and 0x3000 (about -5.6 and 67 degrees). */
     s->unkD56 = 0;
     switch (t->motionTracks[0].motion) {
     case 0x131:

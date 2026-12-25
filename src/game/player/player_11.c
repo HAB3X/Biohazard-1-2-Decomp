@@ -56,13 +56,16 @@ void Rel_SortByDistance(f32 *dist, s32 n, u8 *ids);
 
 /* Raises or lowers the virus gauge of this machine's player by amount (virus points). A hit calls it with the virus the
    hit gives (player.c). Mode 0 adds: not while one of the three medicines still holds the virus back (virusHold1 to 3),
-   nor with flag 0x1000 or status bit 0x400000 (not known yet). It records the 50%, 70% and 90% events on the way
-   (Virus_SendThresholdMessages) and calls actor_gauge_threshold at the set point D_00239DC8 (its answer is not used).
+   nor when the character is infected for good (flag 0x1000), nor with status bit 0x400000 (what that bit is for is
+   not known yet). It records the 50%, 70% and 90% events on the way (Virus_SendThresholdMessages) and, once the gauge
+   is at the "full" percentage kept in the game's data (the number player.c's gauge-full test also uses), calls
+   actor_gauge_threshold (its answer is not used).
+   What the player sees: the virus gauge on the status screen rises or falls.
    The gauge stops at the character's full value (gVirusMax); the first time it gets there on the machine that plays it,
    it sets flag 0x10000000 and records event 0x24. Mode 1 takes amount off, down to 0.
    In: o; amount; mode. Out: 1 when mode 0 filled the gauge, else 0. Another machine's player and NPCs are left alone
    (0).
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -83,7 +86,8 @@ s32 adjust_virus_gauge_with_gates(DrawObjFull *o, u16 amount,
     }
     switch (mode) {
     case 0:
-        /* Adding: not while a medicine holds the virus back, nor with flag 0x1000 or status bit 0x400000. */
+        /* Adding: not while a medicine holds the virus back, nor once infected for good (flag 0x1000), nor with
+           status bit 0x400000. */
         if (o->virusHold1 != 0 || o->virusHold2 != 0 || o->virusHold3 != 0) {
             return 0;
         }
@@ -132,9 +136,9 @@ s32 adjust_virus_gauge_with_gates(DrawObjFull *o, u16 amount,
    item away first if it holds it, and the server gets the notice (kind 2, clear_answer_and_send_item_message). A
    partner uses it when it hands an item to player 0 (helping_the_player.c).
    Out: 1 when the slot is empty or the character cannot use an item now (Char_ItemActionBlocked), else 0.
-   Name: worked out from what it does.
-   Code note: a draft (NON_MATCHING), 4 words off: the masked slot and the loaded field swap the two registers (v0 and
-   v1) in the compare; with ItemSlot_PutAway(s32 i) it is 2 words off, but that clashes with this file's u8 prototype.
+   Name: worked out from what it does (first given by a fan's label list).
+   Code note: a draft (NON_MATCHING): 4 machine words still differ from the original, only in which of the processor's
+   working slots (registers) hold two numbers being compared; the game runs the original machine code meanwhile.
 
    Games: Both games.
    Versions: Japanese. */
@@ -166,7 +170,7 @@ s32 admit_item_action_24_and_put_away_hand(DrawObjFull *o, s32 slot) {
 
 /* A character stands and idles: the standing animation (0x2050) plays out, then the idle one (0x2051) loops. Action 1
    uses it for step 0 (normal standing) and steps 0x3D, 0x41, 0x84 to 0x87 and 0xB3; action 2 (the weapon and item
-   steps) for steps 0x12 and 0x13 (File 1's tables D_006DED10 and D_006DF100).
+   steps) for steps 0x12 and 0x13 (File 1's lists of action 1's and action 2's steps).
    When it runs: once a frame while the character stands.
    Pieces (act[2]): 0 stops it and starts the standing animation at once; 1 (where the other steps leave it after
    starting that animation themselves) runs straight on into 0xA, which plays it to its end, then starts the idle
@@ -234,15 +238,17 @@ void Char_StepStand(DrawObjFull *o) {
 
 }
 
-/* Action 1, steps 9, 0xA and 0xB: the character walks forward (step 9) or walks and turns at its turn speed (0xA one
-   way, 0xB the other), with the walking animation (0x2004, motion kind 2) at the character's own walking speed
-   (walkScale). On a slope ahead (a floor of kind 1) the slope's walk takes over (Char_StartWalkMotion,
-   Char_StepWalkTrack).
-   When it runs: once a frame while the character walks.
+/* Action 1, steps 9, 0xA and 0xB: the character backs away (step 9) or backs away and turns at its turn speed (0xA
+   one way, 0xB the other), with the backing-away animation (0x2004, motion kind 2) at the character's own walking
+   speed (walkScale). Char_StartWalkMotion is asked for way 1, backing away; on a slope behind it (a floor of kind 1)
+   the slope's animation takes over (Char_StepWalkTrack).
+   What the player sees: holding back, the character steps backwards, turning if left or right is held too.
+   When it runs: once a frame while the character backs away.
    Pieces: 0 starts the walking animation, unless it already plays; 1 marks the start and runs straight on into 2, which
    moves the walk and its animation on. An animation change ordered from outside, or piece 0xFF, goes back to standing
    (step 0).
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list: "states 09 0a 0b" are its three step
+   numbers).
    How the games differ: File 1 also keeps animation 0x2009 when it already plays; File 2 sets the walking speed every
    frame.
 
@@ -273,7 +279,7 @@ void actor_action_one_states_09_0a_0b(DrawObjFull *o) {
         o->flags |= 0x100;
         break;
     }
-    /* Turn by the step: 9 straight on, 0xA and 0xB opposite ways. */
+    /* Turn by the step: 9 straight back, 0xA and 0xB opposite ways. */
     switch (o->act[1]) {
     case 9:
         break;
@@ -284,7 +290,7 @@ void actor_action_one_states_09_0a_0b(DrawObjFull *o) {
         o->rot[1] -= Char_GetTurnSpeed(o);
         break;
     }
-    /* A slope ahead (floor kind 1) gets the slope's walk. */
+    /* Look for a slope (floor kind 1); then pick the animation for backing away (way 1). */
     floorAhead = Char_IsFloorKind1Ahead(o, probe);
     Char_StartWalkMotion(o, 1);
     switch (o->act[2]) {
@@ -332,7 +338,7 @@ void actor_action_one_states_09_0a_0b(DrawObjFull *o) {
 #endif
         /* fall through */
     case 2:
-        /* Walk on, the animation at the walking speed. */
+        /* Back away on, the animation at the walking speed. */
 #ifdef VERSION_F2
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->motionSpeed *= o->walkScale;
@@ -356,14 +362,17 @@ void actor_action_one_states_09_0a_0b(DrawObjFull *o) {
     }
 }
 
-/* Action 1, steps 0x33 and 0x5D (D_006DED10): the character lines up at a lift's spot, plays one animation and then
-   waits in step 0x34 (File 2's step 0x34 is Player_LiftWait). Nothing can hit it and walls do not stop it.
+/* Action 1, steps 0x33 and 0x5D (File 1's list of action 1's steps): the character lines up at a lift floor's spot,
+   plays one animation and then waits on the lift floor in step 0x34 (char_step_lift_zones.c; File 2's step 0x34 is
+   Player_LiftWait). Nothing can hit it and walls do not stop it. It walks to the spot with the door-spot helper
+   (Char_StepToDoorSpot), which is where the "Door" in its name comes from.
+   What the player sees: the character steps onto the lift and gets into place.
    When it runs: once a frame while the character is in one of these steps.
    Pieces (act[2]): 0 notes the spot and heading; step 0x33 goes on at once, step 0x5D first walks to the spot
    (Char_StepToDoorSpot), then goes on. 1 starts the animation: in step 0x33 animation 0x205B, while the character eases
    onto the spot and its heading over 10 frames (a third of a second at 30 a second); in step 0x5D it turns half round
    (0x8000; 0x10000 is a full turn) and plays animation 0x205C. 2 plays it to its end; 3 starts step 0x34.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
    Code note: the case for step 0x64 is never reached: File 1's table puts Char_GoToDoorAndTurnAround at step 0x64.
    How the games differ: File 2's copy is Char_StepDoorAlignF2.
 
@@ -472,17 +481,19 @@ void Char_StepDoorAlign(DrawObjFull *o) {
     }
 }
 
-/* Action 2 (the weapon and item steps), steps 0xF and 0x10 (D_006DF100): the character plays one animation (D_006DC4A8,
-   motion kind 0x80) and goes back to standing. When something touches it while that plays, it plays animation 0x3089
-   instead and then stands.
+/* Action 2 (the weapon and item steps), steps 0xF and 0x10 (File 1's list of action 2's steps): the character plays
+   one animation (named in a small table of animation numbers; motion kind 0x80) and goes back to standing. When
+   something touches it while that plays, it plays animation 0x3089 instead and then stands.
+   What the player sees: one weapon or item move (which one is not known yet), cut short by anything that bumps it.
    When it runs: once a frame while the character is in one of these steps.
-   Pieces: 0 sets it up (the bytes at 0xD10 and 0xD32 to 1, not known yet; aiming level) and runs straight on into 1,
+   Pieces: 0 sets it up (two of the character's values set to 1, what they hold is not known yet; aim level) and
+   runs straight on into 1,
    which starts the animation; 2 plays it (to its end: standing; touched: clears the touch, turns its contact flag 1 on
    and goes to 3); 3 starts animation 0x3089; 4 plays it, then standing. An animation change ordered from outside goes
    straight back to standing.
-   Name: worked out from what it does.
-   Code note: the touch byte (0x116) is read through FIELD and cleared through a raw address (the compiler uses one
-   address register otherwise); written this way so it rebuilds the original exactly.
+   Name: worked out from what it does (first given by a fan's label list).
+   Code note: the "touched" note is read by its name and cleared through its place in memory; written this way so it
+   rebuilds the original exactly; the game plays the same.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -564,10 +575,11 @@ void Player_Action2Steps0FAnd10(DrawObjFull *o) {
 }
 
 /* Clears every claim slot (a lock that lets one player at a time use something): nobody holds one (0xFF), no time left,
-   no counts, no stamps (-1); then clears the script timers. The game calls it when a game starts (game_start.c). Each
-   clear is 16 bytes; world_state.h gives the time, stamp and count 2 bytes per claim, so only claims 0 to 7 of those
-   are cleared (not checked in the game).
-   Name: worked out from what it does.
+   no counts, and every byte of a fourth list (D_0048AE50, the claims' stamps by world_state.h) set to -1; then clears
+   the script timers. The game calls it when a game starts (game_start.c). Each list cleared is 16 bytes long, enough
+   for 16 claims of one byte each; world_state.h gives the time, stamp and count two bytes for each claim, so if that
+   is right only claims 0 to 7 of those lists are cleared (not checked in the game).
+   Name: worked out from what it does (first given by a fan's label list).
    How the games differ: File 2's copy does not clear the script timers (player_32_f2.c).
 
    Games: File 1 only.
@@ -580,7 +592,8 @@ void initialize_claim_owner_arrays(void) {
     ScriptTimers_Clear();
 }
 
-/* Clears the room script's four timers (gScriptTimers).
+/* Clears the room script's four timers (gScriptTimers). Runs when a game starts, from initialize_claim_owner_arrays
+   above. The player sees nothing.
    Name: worked out from what it does.
 
    Games: File 1 only.

@@ -23,15 +23,18 @@ void tagoutprintf2(u8 *text) {
     u8 i;
     s32 last = gHtml->textLen - 1;
 
+    /* Step over the store a letter at a time: & 1 is the "first byte of a Japanese letter" mark (HTML_CHAR_SJIS_LEAD),
+       and such a letter takes two bytes. */
     for (i = 0; i < last; i++) {
         if (gAttrCharClass[text[i]] & 1) {
             i++;
         }
     }
     if (i == last) {
-        /* match: added as integers; as pointer arithmetic the operands of the add swap */
+        /* The store's end. Code note: written as a sum of numbers, as the original worked it out. */
         u8 *end = (u8 *)(gHtml->textLen + (s32)text);
 
+        /* The last byte starts a Japanese letter (& 1, as above): hold it back. */
         if (gAttrCharClass[end[-1]] & 1) {
             lead = end[-1];
             end[-1] = 0;

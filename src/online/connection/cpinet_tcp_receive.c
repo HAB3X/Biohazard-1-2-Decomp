@@ -13,6 +13,7 @@
    In: sock, the connection's number; buf, where to put the bytes; len, how many there is room for. Out: how many
    bytes came; below 0 is a failure.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
+   The game calls it while it reads the lobby server's messages and the online session's data.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00235850

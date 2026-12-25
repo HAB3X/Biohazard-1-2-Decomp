@@ -17,9 +17,9 @@ s32 Enemy_BothOnUnmarkedFloor(Thing *t);
 
 /* The Leech Man's grab, shared by its two grab steps.
 
-   What the player sees: the Leech Man closes on its victim over five frames, takes hold, and works on them through four
-   rounds of two alternating motions; then it lets go. It lets go early if the victim breaks free or stops being held,
-   or if one of the two is no longer on ordinary floor.
+   What the player sees: the Leech Man closes on its victim over five frames (a sixth of a second), takes hold, and
+   works on them through four rounds of two alternating motions; then it lets go. It lets go early if the victim breaks
+   free or stops being held, or if one of the two is no longer on ordinary floor.
    When the game runs it: once a frame, from Leechman_GrabMotion15 or Leechman_GrabMotion19 below. Nothing happens
    without a target.
    In: t, the Leech Man; offset, where it stands compared with the victim; motion, the first of the grab's four motions
@@ -34,6 +34,7 @@ s32 Enemy_BothOnUnmarkedFloor(Thing *t);
         4  start "let go"
         5  play it, then choose the next action
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 static inline void Leechman_Grab(Thing *t, const Vec3 *offset, s32 motion) {
@@ -126,21 +127,27 @@ static inline void Leechman_Grab(Thing *t, const Vec3 *offset, s32 motion) {
 }
 
 /* Action 2, step 2: the first of the Leech Man's two grabs, with motions 15 to 18, standing 90 units behind the victim
-   (D_006D6FE8). Leechman_GrabAttackStep picks it when hitWhere is 0. See Leechman_Grab above.
+   (D_006D6FE8). Leechman_GrabAttackStep picks it when hitWhere is 0 (the victim's side it came at; which side is not
+   known yet). See Leechman_Grab above.
 
    In: t, the Leech Man. Out: nothing.
 
+   When the game runs it: once a frame while the Leech Man is in action 2, step 2.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_GrabMotion15(Thing *t) {
     Leechman_Grab(t, &D_006D6FE8, 15);
 }
 
-/* Action 2, step 3: the second grab, with motions 19 to 22, from the same place (D_006D6FF8). Leechman_GrabAttackStep
-   picks it when hitWhere is not 0. See Leechman_Grab above.
+/* Action 2, step 3: the second grab, with motions 19 to 22, from the same place: 90 game units behind the victim
+   (D_006D6FF8 holds the same offset as D_006D6FE8). Leechman_GrabAttackStep picks it when hitWhere is not 0. See
+   Leechman_Grab above.
 
    In: t, the Leech Man. Out: nothing.
 
+   When the game runs it: once a frame while the Leech Man is in action 2, step 3.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_GrabMotion19(Thing *t) {
@@ -156,6 +163,7 @@ void Leechman_GrabMotion19(Thing *t) {
    value is front, back, left or right is not known yet.
    Out: nothing; when the motion ends it is down (action 4), at step 0, 4, 2 or 6.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_ReactToHit(Thing *t) {

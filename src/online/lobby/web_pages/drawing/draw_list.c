@@ -14,7 +14,9 @@
 extern void (*gDrawCallbacks[])(void);
 
 /* TransReset: empties the list of things the lobby's web page viewer draws each frame (room for 128 drawing
-   functions).
+   functions: each draws one layer of the screen, such as the page, the bars or the pointer). It runs at the start of
+   each frame in the browser's normal mode (BsNormalMode) and when the browser starts (Browser_Start); the frame's
+   steps then fill the list again.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
@@ -28,8 +30,9 @@ void TransReset(void) {
     }
 }
 
-/* TransSet: adds a drawing function to that list, unless it is already on it or the list is full (128). In: fn, the
-   function.
+/* TransSet: adds a drawing function to that list, unless it is already on it or the list is full (128). The frame's
+   steps call it once a frame for each layer to draw (MoveAndTransSet, the leave step BsQuit01_Push1, File 2's
+   Browser_SetupDialog); run_browser_draw_callbacks later runs the list in order.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */

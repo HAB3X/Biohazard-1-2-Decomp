@@ -139,11 +139,12 @@ void Page_ExtendU16(u16 x, u16 y);
 
 void start_parse_pass(s8 measure);
 
-/* match: these functions are built at -O4; the game's -O3 gives other code. */
+/* Code note (match:): the original used other compiler settings for these functions (the pragma lines). */
 #pragma push
 #pragma optimization_level 4
 /* Reads the next text in double quotes ("...") from the page into dst (at most max letters, line breaks dropped) and
    moves the reading place past the closing quote. Returns 0 when read, 1 when a tag comes first, -1 at the page's end.
+   Runs when the browser reads a <GAME-STYLE> list (Html_GameStyle) or a <CSV> block of values (Html_Csv).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -200,7 +201,8 @@ s32 Html_ReadQuotedText(char *dst, s32 max) {
 }
 
 /* Looks up the word at text (in capitals, up to '>' or 30 letters) in the keyword table tbl (size bytes long). Returns
-   the word's number, or 0 when it is not in the table.
+   the word's number, or 0 when it is not in the table. Runs on the drawing pass for each page comment, to read its page
+   keyword (Html_Comment calls it).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -240,9 +242,11 @@ u8 lookup_keyword(u8 *text, HtmlKeyword *tbl, u32 size) {
 }
 
 /* Reads a <GAME-STYLE> list: entries like "MOUSE=ON" that say what the page lets the player do (use the pointer,
-   scroll, go back or forward, cancel, reload), each a bit of gHtml->pageStyle. Also the page's exit number (EXIT=ON:n),
-   the back link (BACK=ON:address, or BACK=ON;address;address... picked by the exit number), and the scroll and front
-   label numbers.
+   scroll, go back or forward, cancel, reload). Each entry is one on/off switch among the page's style switches
+   (gHtml->pageStyle, one number holding them all). Also the page's exit number (EXIT=ON:n), the back link
+   (BACK=ON:address, or BACK=ON;address;address... picked by the exit number; BACK=OFF:address keeps the address too),
+   and the scroll and front label numbers. Runs on the layout pass when a page comment holds a <GAME-STYLE> list
+   (Html_Comment calls it); the player sees which buttons the page allows.
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -322,6 +326,7 @@ void Html_GameStyle(void) {
                     }
                 }
             } else if (eq[4] == ':') {
+                /* BACK=OFF:address: the address is kept too. */
                 memcpy(gHtml->backUrl, eq + 5, 255);
             }
             break;
@@ -366,9 +371,12 @@ void Html_GameStyle(void) {
     }
 }
 
-/* At a '<' or '&' (or inside a tag), looks the text up in the current tag set, in capitals. When it is a tag there, it
-   moves *cur past the tag's name, sets the reader's next mode (or marks a comment) and runs the tag's handler. Returns
-   0 when a tag was handled (or an unknown tag skipped), 1 when the text is not a tag, -1 on an error.
+/* At a '<' or '&' (or inside a tag), looks the text up in the list of tags the reader knows at this point (the
+   current mode's tag set: one list for the page's head, one for its body, one for each tag's settings), in capitals.
+   When it is a tag there, it moves the reading place (cur) past the tag's name, sets the reader's next mode (or marks
+   a comment) and runs the tag's own function (its handler). Returns 0 when a tag was handled (or an unknown tag
+   skipped), 1 when the text is not a tag, -1 on an error. Runs for each place in the page as it is read, on every pass
+   (Html_ParseSome calls it).
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -405,7 +413,8 @@ s32 Html_ParseTag(u8 **cur, HtmlTagSet *set, u8 *text) {
                 if (tag->handler(cur, text) < 0) {
                     return -1;
                 }
-                if (gHtml->mode == 2 || gHtml->mode == 18) {  /* the body, and mode 18 */
+                /* Mode 2 is the body; mode 18 is inside <PRE>, whose one tag is </PRE>. */
+                if (gHtml->mode == 2 || gHtml->mode == 18) {
                     gHtml->parseState = 0;
                 } else {
                     gHtml->parseState = 2;
@@ -455,7 +464,12 @@ s32 Html_ParseTag(u8 **cur, HtmlTagSet *set, u8 *text) {
 /* Reads a comment in the page. <!--MMBB-FLAG-PASS-n-->: with n 2 or 3 the page skips to <!--/MMBB-FLAG-PASS-->. On the
    layout pass it runs a <GAME-STYLE> list found in the comment. On the drawing pass it reads the page keyword at the
    comment's start: the page's kind (pageKind), an access key (accessKey), the kind of <CSV> table (csvKind; a CSV table
-   is lines of values split by commas), and with a CSV kind it reads the <CSV> block that follows.
+   is lines of values split by commas), and with a CSV kind it reads the <CSV> block that follows. The keywords are the
+   numbers in gPageCommentKeywords at the top of this file: 2 TOP-SELFPAGE and 5 INP-LOGIN are page kinds; 8 INPUT-PWS,
+   10 INPUT-ID, 11 INPUT-PWD, 40 INPUT-SFIELD and 44 to 47 CHG-IMG-BUTTON-1 to 4 mark the next form box or picture
+   (Html_MapKeyCode); 20 to 32 (the CRS-COURSE and CRS-MMBBCHARGE pages) do nothing. On the "sign-up done" page, the
+   login id keyword also marks the next box, and its id is kept for the login form. Runs for each comment the page
+   reader meets, on every pass (Html_ParseSome calls it).
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -533,7 +547,8 @@ void Html_Comment(void) {
             gHtml->accessKey = keyword;
             break;
         case PAGE_KW_LOGIN_ID:
-            /* The new login id, on the "sign-up done" page: keep it for the login form. */
+            /* The new login id, on the "sign-up done" page: mark the next box with it and keep it for the login
+               form. */
             if (gHtml->pageKind == PAGE_KW_COMP_SIGNUP) {
                 gHtml->accessKey = keyword;
                 strncpy(id, (char *)gHtml->cur + gPageCommentKeywords[8].size + 2, 10);
@@ -606,7 +621,7 @@ void Html_Comment(void) {
 #pragma pop
 
 /* Sets the reader and the layout up for one pass over the page (HTML_PASS_*): everything back to the start, with black
-   text and blue links on white.
+   text and blue links on white. Runs at the start of each of the three passes (Html_Parse calls it).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -631,7 +646,7 @@ void start_parse_pass(s8 pass) {
     gHtml->cellCount = 0;
     gHtml->tableDepth = 0;
     gHtml->curCell = 0;
-    gHtml->unkD896 = 0;
+    gHtml->unkD896 = 0;     /* a place in the reader's state that nothing else uses (its use is not known yet) */
     gHtml->flags = 0;
     gHtml->pre = 0;
     gHtml->paragraph = 0;
@@ -659,12 +674,12 @@ void start_parse_pass(s8 pass) {
     memset(gHtml->mapName, 0, sizeof(gHtml->mapName));
 }
 
-/* match: this function comes out at optimisation level 4 only (tried: without it the code differs). */
+/* Code note (match:): the original used other compiler settings for this function (the pragma lines). */
 #pragma push
 #pragma optimization_level 4
 /* Reads the page from where it is until the page's end (returns 0) or until maxTags tags have been handled (returns 1,
    so a big page is read over several frames); -1 on an error. Text between tags collects in text[], which is laid out
-   when it nears its 128 bytes.
+   when it nears its 128 bytes. Runs once a frame while a page is read, on each pass (Html_Parse calls it).
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -742,8 +757,10 @@ s32 Html_ParseSome(u16 maxTags) {
     return 0;
 }
 
-/* Lays out and draws a page in steps (gHtmlParseStep), at most maxTags tags a call. Returns 0 while measuring, 1 while
-   drawing, 2 when done (or with no page). At the end it draws the page's button and tells the browser the page's kind.
+/* Lays out and draws a page in steps (gHtmlParseStep), at most maxTags tags a call. Returns 0 while measuring or laying
+   out, 1 while drawing, 2 when done (or with no page). Runs once a frame while a page is shown, through
+   run_html_parser_slice; the player sees the page appear. Sizes are in dots. At the end it draws the page's button and
+   tells the browser the page's kind.
    Steps: 0 start, 1 the measuring pass, 2 the layout pass, 3 the page's frame, 4 the drawing pass. Steps 0, 1 and 3 run
    on into the next step in the same call.
    Name: worked out from what it does.
@@ -771,7 +788,7 @@ s32 Html_Parse(u8 *page, u16 maxTags, u8 inFrame) {
         gHtmlParseStep = 1;
         /* falls through: the measuring pass starts in the same call */
     case 1:
-        /* Step 1: measure; then start the layout pass at least the screen's width and 380 high. */
+        /* Step 1: measure; then start the layout pass at least the view's width (584 dots) and 380 dots high. */
         if (Html_ParseSome(maxTags) > 0) {
             return 0;
         }
@@ -779,7 +796,7 @@ s32 Html_Parse(u8 *page, u16 maxTags, u8 inFrame) {
             gHtml->pageWidth = PAGE_VIEW_W;
         }
         memset(gHtml->lines, 0, sizeof(gHtml->lines));
-        gHtml->bottom = 380;      /* 380: the page's least height */
+        gHtml->bottom = 380;      /* 380 dots: the page's least height, the view's height */
         gHtml->width = gHtml->pageWidth;
         gHtmlParseStep = 2;
         gHtml->cur = page;
@@ -810,6 +827,7 @@ s32 Html_Parse(u8 *page, u16 maxTags, u8 inFrame) {
             return 1;
         }
         if (gHtml->measure == HTML_PASS_DRAW && gHtml->pageButton != 0 && gHtml->inFrame == 0) {
+            /* The page's button: 8 dots a letter plus 8, 20 dots tall; the page grows 40 dots to hold it. */
             labelWidth = strlen(label.s) * 8 + 8;
             stockSpButton(16, gHtml->bottom, labelWidth + 16, gHtml->bottom + 20, (u8 *)label.s);
             extra = 40;

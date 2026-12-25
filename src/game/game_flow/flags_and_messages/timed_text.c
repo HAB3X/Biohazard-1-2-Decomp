@@ -48,9 +48,11 @@ typedef struct {
 extern TimedTextTask *D_00476DC0[];     /* the task of the line that is up */
 void Task_ShowTimedSpeechText(void);
 
-/* Shows line text of text kind mode at the bottom of the screen, after delay frames and for life frames: the
-   lock-pick messages, item messages and the like. A line already up is taken down first; when its priority number is
-   lower than prio, it stays and the new request is dropped.
+/* Shows line text at the bottom of the screen, after delay frames and for life frames (at 30 a second): the
+   lock-pick messages, item messages and the like. Mode 0 shows an entry of a text bank (all its lines), mode 2 the
+   one interaction prompt line (draw_text_bank_entries). A line already up (gGame.unk3A is 1 while one is) is taken
+   down first; when its priority number is lower than prio, it stays and the new request is dropped. The line is shown
+   by a small job (a task: code the game runs each frame).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

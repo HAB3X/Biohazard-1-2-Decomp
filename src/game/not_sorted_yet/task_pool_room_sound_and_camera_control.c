@@ -283,8 +283,8 @@ s32 SoundSource_BoxContainsPoint(f32 *p, SoundSrc *z);
 void Enemy_HideAndSetResetCode(Thing *t);
 void Job_UnregisterDrawFunctions(void);
 
-/* Empties the pool of 32 tasks (small programs that run every frame, such as room-part moves and timed text) and
-   lists each as free. Called when the game starts, when a room is left and between messages
+/* Empties the list of 32 tasks (small programs that run every frame, such as a moving part of a room or a timed text)
+   and marks every place in it free to use. Called when the game starts, when a room is left and between messages
    (Game_ClearAllSubsystems, Room_ClearForLeaving, Msg_ReleaseForNext).
    Name: worked out from what it does.
    Games: Both games.
@@ -301,9 +301,9 @@ void Task_ResetPool(void) {
     }
 }
 
-/* Takes a free task, clears it and links it into the list of running tasks: at the front when last is 0, else at the
-   back. Answers NULL when all 32 are in use. create_callback_task and the room script op that makes linked tasks
-   call it.
+/* Takes a free task from the 32, clears it and adds it to the tasks that run each frame: first in the running order
+   when last is 0, else last. Out: the task, or nothing (NULL) when all 32 are in use. create_callback_task and the room
+   script command that makes linked tasks call it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -336,8 +336,8 @@ Task *Task_Alloc(s32 last) {
     return t;
 }
 
-/* Ends task p: marks it unused, puts it back on the free list and unlinks it from the running list. Answers 1, or 0
-   when no task is in use. Each task calls it on itself when it finishes.
+/* Ends a task: marks it unused, puts it back among the free ones and takes it out of the running order, so it stops
+   running. Out: 1, or 0 when no task was in use. Each task calls it on itself when it finishes.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -375,8 +375,9 @@ s32 Task_Free(void *p) {
     return 1;
 }
 
-/* Starts a task (kind 5) that runs function fn every frame for owner (an enemy, a room job, a room script op);
-   answers the task, or NULL when none is free. Used all over the game for room-part moves, effects and timers.
+/* Starts a task (kind 5) that runs the step fn every frame for owner (an enemy, a room job or a room script command
+   that wants something moved or timed). Out: the task, or nothing (NULL) when all 32 are in use. Used all over the game
+   for moving room parts, effects and timers.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -394,8 +395,9 @@ void *create_callback_task(void *owner, void *fn) {
     return t;
 }
 
-/* Clears the job system's large records (D_003939E0, 1,984 bytes). Called when the game starts, when a room is left
-   and between messages (Game_ClearAllSubsystems, Room_ClearForLeaving, Msg_ReleaseForNext).
+/* Clears a block of 1,984 bytes the room jobs use (D_003939E0; what it holds is not known yet), so nothing from the
+   last room is left in it. Called when the game starts, when a room is left and between messages
+   (Game_ClearAllSubsystems, Room_ClearForLeaving, Msg_ReleaseForNext).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -403,8 +405,9 @@ void Job_ClearLargeRecords(void) {
     memset(D_003939E0, 0, sizeof(D_003939E0));
 }
 
-/* Clears the room's sound data: its sound areas, its ambient sounds and its echo (reverb). Called when the game
-   starts, when a room is left and by RoomSound_Load.
+/* Clears the room's sound data (its sound areas, its sounds from set places, and its echo) and sets the echo's depth to
+   its starting mark (0x80000000, which RoomSound_Load then adds the room's own depth to). Called when the game starts,
+   when a room is left and by RoomSound_Load.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -415,9 +418,10 @@ void RoomSound_ClearData(void) {
     D_0023BE48 = 0;
 }
 
-/* Reads the room's sound data f: its sound areas (up to 32, each a box with a sound number and a rank), its ambient
-   sounds (up to 4, each at a place) and its default sound and echo (reverb depth, delay and feedback). Nothing in
-   our C calls it (the room loader in assembly does).
+/* Reads the room's sound data f when a room is loaded: its sound areas (up to 32, each a box in the room with a sound
+   number and a rank, the higher rank winning where two meet), its sounds from set places (up to 4, each at a place),
+   the room's own sound number for anywhere outside the areas, and its echo (depth, delay and how much of it comes
+   back). The room loading code calls it (still in assembly; nothing in our C does).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -431,13 +435,16 @@ void RoomSound_Load(s32 *f) {
     u8 *d;
     RoomReverbDef *r;
 
+    /* Start from empty. */
     RoomSound_ClearData();
+    /* The file starts with the number of sound areas and of placed sounds, then where each one's record is. */
     n1 = f[0];
     n2 = f[1];
     off = f + 2;
     if (n1 != 0 || n2 != 0) {
         D_0023BE4C = n1;
         D_0023BE48 = n2;
+        /* Copy each sound area: its rank, its sound number and its box. */
         for (e = D_003941A0.src, i = 0; i < D_0023BE4C; i++, off++, e++) {
             d = (u8 *)f + *off;
             e->unk0 = ((SoundSrcDef *)d)->unk0;
@@ -445,6 +452,7 @@ void RoomSound_Load(s32 *f) {
             e->unk2 = ((SoundSrcDef *)d)->unk64;
             memcpy(e->data, ((SoundSrcDef *)d)->data, sizeof(e->data));
         }
+        /* Copy each placed sound: whether it is on, its sound and settings, and its place. */
         for (i = 0, a = D_003941A0.amb; i < D_0023BE48; i++, a++) {
             d = (u8 *)f + *off++;
             a->used = ((RoomAmbientDef *)d)->used;
@@ -453,6 +461,7 @@ void RoomSound_Load(s32 *f) {
             a->unk4 = ((RoomAmbientDef *)d)->unk18;
             *(Vec3 *)a->pos = *(Vec3 *)((RoomAmbientDef *)d)->pos;
         }
+        /* After those come the room's own sound number and its echo settings. */
         r = (RoomReverbDef *)((u8 *)off + n1 * sizeof(SoundSrc) + n2 * sizeof(RoomAmbient));
         D_003941A0.unkD70 = r->unk0;
         D_003941A0.unkD72 = r->unk4;
@@ -462,8 +471,8 @@ void RoomSound_Load(s32 *f) {
     }
 }
 
-/* Answers 1 when point p is on the front side of the flat plane through q that faces direction n.
-   SoundSource_BoxContainsPoint tests each face of a sound area with it.
+/* Answers 1 when point p is on the front side of a flat surface (a "plane"): the one through point q that faces the way
+   n points; else 0. SoundSource_BoxContainsPoint tests each side of a sound area's box with it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -474,10 +483,11 @@ s32 Plane_IsPointInFront(f32 *p, f32 *q, f32 *n) {
     return flvecInnerProduct(w, n) > 0.0f;
 }
 
-/* Answers 1 when point p, raised 10 game units, is inside sound area z's box (eight corners), testing it against
-   each of the box's six faces in turn; 0 at the first face it is in front of. RoomSound_FindAtPoint calls it for
-   each sound area. Not finished: a first draft that does not rebuild the original yet (registers differ), so the
-   game uses the original's code.
+/* Answers 1 when the point p, raised 10 game units, is inside a sound area's box (z: eight corners, six sides), else
+   0. It tests the point against each side in turn and answers 0 at the first side it is outside of; it also answers
+   0 when no point or no area is given. RoomSound_FindAtPoint calls it for each sound area.
+   Not finished: a first draft that does not rebuild the original yet (the processor's registers are used in another
+   order: the original reaches the box's corners from the area's own place), so the game uses the original's code.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -518,9 +528,10 @@ s32 SoundSource_BoxContainsPoint(f32 *p, SoundSrc *z) {
 }
 #endif
 
-/* Answers the sound number for point p: that of the highest-ranked sound area whose box holds it, else the room's
-   default (also when p is NULL). The movement steps (Char_StepMove, Char_SettleAfterMove) and the room effects ask
-   it as characters and effects move.
+/* Answers the sound number of the room at a place: that of the highest-ranked sound area whose box holds the place,
+   else the room's own number (also when no place is given). What each number sounds like is in the room's sound files,
+   not here. Character and effect code asks it as things move (Char_SettleAfterMove, Effect_UpdateOnCharacterJoint,
+   Effect_SpawnInZone, Net_ReportHit).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -545,8 +556,9 @@ u16 RoomSound_FindAtPoint(f32 *p) {
     return D_003941A0.src[sel].unk2;
 }
 
-/* Finds the zone (a trigger area in the room) of kind 1 with number id, or NULL when there is none. The jobs that
-   walk a player out of the room or back from a zone use it (Job_WalkPlayerOutOfRoom, Job_ReturnPlayerFromZone).
+/* Finds the room's doorway zone (a zone of kind 1: an area of the room that leads somewhere else) with number id. Out:
+   the zone, or nothing (NULL) when there is none. The jobs that walk a player out of a room or back from a zone use it
+   (Job_WalkPlayerOutOfRoom, Job_ReturnPlayerFromZone).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -570,8 +582,9 @@ ActorC4View *Zone_FindKind1ById(u8 id) {
     return NULL;
 }
 
-/* Empties the pool of 64 shots and lists each as free. Called when the game starts, when a room is left and between
-   messages (Game_ClearAllSubsystems, Room_ClearForLeaving, Msg_ReleaseForNext).
+/* Empties the list of 64 shots (bullets, thrown things and other moving hits) and marks every place in it free to use.
+   Called when the game starts, when a room is left and between messages (Game_ClearAllSubsystems, Room_ClearForLeaving,
+   Msg_ReleaseForNext).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -587,9 +600,11 @@ void Shot_ResetPool(void) {
     }
 }
 
-/* Hides an enemy (not drawn) and gives it the reset code (unkC2B) for its type: 0x11 for a zombie (1); 1 for an
-   Alpha Hunter (0x16), a Leechman (0x1B) and type 0x2D; 6 for type 0x20; 2 for types 0x21 and 0x29; 4 for Thanatos
-   (0x2B). The room's enemy placement and the enemy set changes call it.
+/* Hides an enemy (not drawn) when it is placed, and sets its byte 0xC2B by its type (what the numbers do is not known
+   yet; GiantBee_Init calls the same byte the enemy's sub-kind): 0x11 for a zombie (type 1); 1 for an alpha hunter
+   (0x16), a leechman (0x1B) and type 0x2D; 6 for type 0x20; 2 for types 0x21 and 0x29; 4 for Thanatos (0x2B). Types
+   0x20, 0x21, 0x29 and 0x2D are not named for File 1 yet. The room's enemy placement and the enemy set changes call it
+   (Placement_CreateRoomEnemies, EnemySet_ApplyToEnemy).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -626,13 +641,18 @@ void Enemy_HideAndSetResetCode(Thing *t) {
     }
 }
 
-/* Ends every job (a room's small programs, 10 for each of 3 players) when a room is left or the game starts: while
-   the game is in state 4 it runs each live job's next step once and frees the finished ones (and unhooks the two job
-   hooks whose job has ended); otherwise it runs the second and third players' jobs once, takes the jobs' drawing
-   functions off and clears all jobs.
+/* Gives every room job its leaving step when a room is left or the game starts (Room_ClearForLeaving,
+   Game_ClearAllSubsystems). There are 10 jobs for each of 3 players. Each job names the step it runs when it is cut off
+   (its byte 3; 0: none), such as giving a claim back or a camera. During a message scene (game phase 4) it lets go of
+   the two job hooks whose job has ended (the screen drawing a job asked for), frees the jobs with no leaving step, and
+   runs every other job once at its leaving step (it swaps that step with the job's current one first). Otherwise it
+   runs the second and third players' jobs once at their leaving step, takes the jobs' drawing off the screen and clears
+   every job.
    Name: worked out from what it does.
-   How the games differ: File 2, offline, sets gGame.playerNo to each player's number while its jobs run, then puts
-   it back.
+
+   How the games differ: File 2, offline, sets gGame.playerNo to each player's number while their jobs run, then puts it
+   back.
+
    Games: Both games.
    Versions: Japanese. */
 void Job_RunAndCleanAll(void) {
@@ -699,8 +719,9 @@ void Job_RunAndCleanAll(void) {
 #endif
 }
 
-/* Takes the job system's two drawing functions off the screen (the choice cursor and the timer digits) and clears
-   the job hooks. Called when play ends (GamePhase_LeavePlay) and by Job_RunAndCleanAll.
+/* Takes the room jobs' two pieces of screen drawing off the screen (the choice cursor and the timer digits) and clears
+   the job hooks (the record of which job asked for each). Called when play ends (GamePhase_LeavePlay) and by
+   Job_RunAndCleanAll.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -711,8 +732,8 @@ void Job_UnregisterDrawFunctions(void) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_f2.c. */
-/* Clears the forced room camera's time and the camera override kind (D_003AEF75) when a room's work is cleared
-   (Room_ClearWork).
+/* Ends any forced room camera when a room's work is cleared (Room_ClearWork): clears its time and the camera's override
+   kind (D_003AEF75: which special way the camera is being run; 0 is the normal choice of room cameras).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -721,8 +742,9 @@ void Camera_ClearForcedCamera(void) {
     D_003AEF75[0] = 0;
 }
 
-/* Switches the camera override kind: 1 goes to 0, any other kind goes to 3. The struggle steps call it when you
-   struggle free of a grab.
+/* Switches the camera's override kind (which special way the camera is run; 0 is the normal choice of room cameras):
+   kind 1 goes back to 0 (normal), any other kind goes to 3. What kinds 1 and 3 show on screen is not known yet. The
+   struggle steps call it when a character struggles free of a grab (Player_StepStruggle, Struggle_RunStepF2).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -734,9 +756,9 @@ void Camera_ToggleOverride(void) {
     }
 }
 
-/* Cuts to room camera n and holds it for v frames (30 a second; 0xFFFF holds it until it is let go): marks the
-   camera in use and sets the camera override kind to 4. The code locks and the item jobs use it to show what you are
-   working on.
+/* Shows the room from camera n and holds it there for v frames (30 a second; 0xFFFF holds it until it is let go): it
+   marks the camera in use and sets the camera's override kind to 4 (a forced room camera). The code locks and the room
+   jobs use it to show what the player is working on.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -747,8 +769,9 @@ void Camera_ForceRoomCamera(u8 n, u16 v) {
     gRoomCameraUse[n].used = 1;
 }
 
-/* Lets go of the forced room camera: clears its override, its in-use mark and its time, then lets the game pick the
-   room camera again (RoomCam_ChooseAndUpdate). The code locks and item jobs call it when they end.
+/* Lets go of the forced room camera: sets the override kind back to 0 (normal), clears the camera's in-use mark and its
+   time, and lets the game pick the room camera again (RoomCam_ChooseAndUpdate). It does nothing when no camera is held
+   (0xFF). The code locks and room jobs call it when they end.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -764,8 +787,9 @@ void RoomCamera_ReleaseForced(void) {
     }
 }
 
-/* Sets the camera override kind to s and starts the camera's step again. The door zones (Zone_OnDoorTouched,
-   Zone_StepDoor) and the door walk call it.
+/* Sets the camera's override kind (which special way the camera is run; 0 normal, 4 a forced room camera) to s, and
+   starts the camera's own step again from 0 (D_003AEF52). The door zones (Zone_OnDoorTouched, Zone_StepDoor) and the
+   door walk call it when a character goes through a door.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -775,8 +799,9 @@ void RoomCamera_SetOverride(s8 s) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_f2.c. */
-/* Empties the pool of 128 zones (the trigger areas in a room) and lists each as free. Called when the game starts,
-   when a room is left and between messages (Game_ClearAllSubsystems, Room_ClearForLeaving, Msg_ReleaseForNext).
+/* Empties the list of 128 zones (the areas of a room where something happens when a character steps in) and marks every
+   place in it free to use. Called when the game starts, when a room is left and between messages
+   (Game_ClearAllSubsystems, Room_ClearForLeaving, Msg_ReleaseForNext).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -793,8 +818,11 @@ void Zone_ResetPool(void) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/room_clear_work_f2.c. */
-/* Resets the room's work for a new room (or a message scene): the model slots' poses from their saved copies, their
-   styles and their 16 records, the effect tint and flags, the timed-text mark (gGame.unk3A), and the forced camera.
+/* File 1's reset of the room work area (D_00470090) when the player goes into a room or a message scene starts, so
+   nothing from the last room stays: the bindings of room models to moving poses and their looks (-1: none), the model
+   records (copied back from the room's saved starting set), the 16 interaction records, the effect tints and flags, the
+   timed-text mark (gGame.unk3A) and any forced camera. It also sets three bytes at the start of the area to 1, 1 and 4
+   (their use is not known yet).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -834,9 +862,9 @@ void Room_ClearWork(void) {
     Camera_ClearForcedCamera();
 }
 
-/* Empties the pool of 64 sound slots (one for each sound playing from a thing) and lists each as free. Called when
-   the game starts, when a room is left and between messages (Game_ClearAllSubsystems, Room_ClearForLeaving,
-   Msg_ReleaseForNext).
+/* Empties the list of 64 sound places (one for each sound playing from a thing in the room) and marks every place free
+   to use. Called when the game starts, when a room is left and between messages (Game_ClearAllSubsystems,
+   Room_ClearForLeaving, Msg_ReleaseForNext).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -853,9 +881,10 @@ void SoundSlot_ResetPool(void) {
     D_0023BE08 = 0;
 }
 
-/* Starts sound id from sound table 0, 1 or 2 for owner (a character, enemy, shot or effect) in a free sound slot, so
-   the sound follows it; does nothing when no slot is free. Enemies and weapons call it all over the game (their
-   attack and hurt sounds, shots).
+/* Plays sound number id from one of the game's three sound lists (table 0, 1 or 2: gSoundDefsMain, gSoundDefsSecond,
+   gSoundDefsThird; which sounds each holds is not sorted out yet) from a character, enemy, shot or effect (owner), in a
+   free sound place, so the sound moves with it. It does nothing when no place is free. Enemies and weapons call it all
+   over the game (their attack and hurt sounds, shots).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */

@@ -38,16 +38,18 @@ typedef struct {
    Copy channel 3 carries the converted blocks out. This starts the next piece, or marks a fault.
    It is an interruption handler: the console stops the game's normal work to run it when the copy ends.
    In: `channel`, the copy channel (not used); `state`, the progress record. Out: 0.
+   _doCSC2 sets it as copy channel 3's handler while it converts a large film picture.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/csc.c _ch3dmaCSC
 int _ch3dmaCSC(int channel, CscDmaState *state)  {
-    /* Step 1. Clear channel 3's "copy finished" mark (bit 3, 8, of the copy status word, 0x1000E010; writing a 1
-       clears it) and count the piece. */
+    /* Step 1. Clear channel 3's "copy finished" mark in the copy hardware's status setting (writing 8 there clears
+       it) and count the piece. */
     D_STAT = 8;
     state->count++;
-    /* Step 2. If the copy did not really finish (units are left, or the channel's "running" bit 0x100 is on), mark a
-       fault and stop. */
+    /* Step 2. If the copy did not really finish (16-byte units are left, or the channel's "running" switch, 0x100, is
+       on), mark a fault and stop. */
     if (D3_QWC != 0 || (D3_CHCR & 0x100)) {
         state->done = 1;
         __asm__("sync");
@@ -71,8 +73,8 @@ int _ch3dmaCSC(int channel, CscDmaState *state)  {
         D3_CHCR = 0x100;
         IPU_CMD = state->remain | 0x70000000;
     }
-    /* An interruption handler ends this way: sync waits for every memory write to finish, and ei allows
-       interruptions again. */
+    /* An interruption handler ends with two of the processor's own instructions: wait until every memory write has
+       landed, then allow interruptions again. */
     __asm__("sync");
     __asm__ volatile("ei");
     return 0;
@@ -81,19 +83,22 @@ int _ch3dmaCSC(int channel, CscDmaState *state)  {
 /* Runs each time a piece of a decoded picture has been fed into the movie chip (see _cscStoreImage). Feeds the next
    piece until none is left. In: `chunk`, where the rest is and how much. Out: 1 when there was nothing left, 0
    otherwise. It is an interruption handler, like _ch3dmaCSC, for copy channel 4 (into the chip).
+   _cscStoreImage sets it as copy channel 4's handler while it feeds a film picture in.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/csc.c _ch4dma
 int _ch4dma(int channel, DmaChunk *chunk)  {
-    /* Clear channel 4's "copy finished" mark (bit 4, 0x10). Nothing left: end the handler (sync, ei) and say so. */
+    /* Clear channel 4's "copy finished" mark (writing 0x10 to the status setting clears it). Nothing left: end the
+       handler (wait for writes, allow interruptions) and say so. */
     D_STAT = 0x10;
     if (chunk->qwc == 0) {
         __asm__("sync");
         __asm__ volatile("ei");
         return 1;
     }
-    /* More than one copy's worth left: feed a full piece, 0xFFFF units (the most one copy takes; 0xFFFF0 bytes),
-       start the channel (0x101) and move on. */
+    /* More than one copy's worth left: feed a full piece, 65,535 units of 16 bytes (the most one copy takes, just
+       under 1 MB), start the channel (0x101: start, in the "from memory" direction) and move on. */
     if (chunk->qwc > 0xFFFF) {
         D4_MADR = chunk->addr;
         D4_QWC = 0xFFFF;
@@ -107,7 +112,7 @@ int _ch4dma(int channel, DmaChunk *chunk)  {
         D4_CHCR = 0x101;
         chunk->qwc = 0;
     }
-    /* End the handler: wait for writes (sync) and allow interruptions again (ei). */
+    /* End the handler: wait until every write has landed, then allow interruptions again. */
     __asm__("sync");
     __asm__ volatile("ei");
     return 0;

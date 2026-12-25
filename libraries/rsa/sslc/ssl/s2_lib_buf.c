@@ -68,6 +68,9 @@
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
 /* SSL 2: gets a connection its read area and write area when it has none. Out: 1, or 0 with an error noted.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl23_get_server_hello,
+   ssl2_connect and ssl2_read.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib_buf.c ssl2_setup_buffers
@@ -99,11 +102,14 @@ SSL *s;
     return (1);
 err:
 #line 385 /* the line number is part of the binary */
-    SSLerr(219, 33);
+    SSLerr(219, 33); /* error note: ssl2_setup_buffers, "out of memory" */
     return (0);
 }
 
 /* SSL 2: makes the read area at least `len` bytes, moving what it holds. Out: 1, or 0 with an error noted.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl23_get_server_hello,
+   ssl2_read and ssl2_setup_buffers.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib_buf.c ssl2_alloc_read_buf
@@ -140,6 +146,6 @@ int len;
     }
     return (1);
 err:
-    SSLerr(218, 33);
+    SSLerr(218, 33); /* error note: ssl2_alloc_read_buf, "out of memory" */
     return (0);
 }

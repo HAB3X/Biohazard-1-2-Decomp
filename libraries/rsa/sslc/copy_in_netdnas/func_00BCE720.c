@@ -4,7 +4,20 @@
    cipher lists, default certificate, client CA names and extra certificates. The source path is ./ssl/ssl_lib.c. SSL-C
    2.1.0, the overlay's SSL library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCE720.c.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - symbol, likely: line: a symbol is a name the game's name lists give a function; a "likely:" line is our best guess
+     of the library's name for a function still named by its address.
+   - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
+     vouches for it.
+   - scrambling method (cipher: DES, triple DES, RC2, RC4): a way of scrambling data with a key so only a key holder can
+     read it.
+   - working record (CTX): the record that holds one job in progress, such as a fingerprint sum or a scrambling, between
+     calls.
+   - session: one secure connection's agreed keys, kept so a later connection can reuse them.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
@@ -32,9 +45,12 @@ extern void func_006DCCD0(void *store);                                       /*
 extern void func_00708FB8(SSL_CTX *ctx, int time);                            /* likely SSL_CTX_flush_sessions */
 extern char D_00777F50[];                                                     /* "./ssl/../ssl/ssl_lib.c" */
 
-/* Lets go of a secure-connection settings record (the shared settings connections are made from): counts one user
-   out and, when nobody is left, frees its saved sessions, certificate store, lists and keys.
-   likely: SSL_CTX_free (high; SSLeay's ssl_lib.c function: counted release, flush sessions, then each owned member)
+/* Lets go of a secure-connection settings record (the shared settings each connection is made from). The record counts
+   its users: this takes one away and stops while any is left. Then it frees the record's extra data, empties and frees
+   its saved sessions, and frees its store of trusted certificates, its two lists of allowed scrambling choices, its
+   default certificate record, its list of accepted certificate signers, its extra certificates and the record itself.
+   Likely library name: SSL_CTX_free (SSLeay's ssl_lib.c function frees the same parts in this order).
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCE720.c func_00BCE720

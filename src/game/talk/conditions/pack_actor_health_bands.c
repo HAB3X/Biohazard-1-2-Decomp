@@ -38,10 +38,10 @@ static inline s32 AddHealthBand(s32 code, s32 pct) {
     return code + 9;
 }
 
-/* Makes the second health code for talk condition 0x28: 0x100 plus 0, 1 or 2 for the character's counter at 0xD14
-   (below 400, below 600, above; what it counts is not known yet), plus 3, 6 or 9 for its health (from 2%, 20% and
-   50% of full health; nothing below 2%), plus 0x10 when it is bleeding (status bit 1) or else 0x20 when poisoned
-   (bit 2).
+/* Makes the second health code for talk condition 0x28: 0x100 plus 0, 1 or 2 for the number the character keeps at
+   0xD14 (below 400, below 600, above; no code we have sets it yet, so what it is in the game is not known), plus 3, 6
+   or 9 for its health (from 2%, 20% and 50% of full health; nothing below 2%), plus 0x10 when it is bleeding (the value
+   1 in its status) or else 0x20 when poisoned (the value 2).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -66,9 +66,9 @@ s32 pack_actor_health_d14_and_hundred(DrawObjFull *o) {
     return code;
 }
 
-/* Makes the third health code for talk condition 0x29: 0x200 plus 0, 1 or 2 for the counter at 0xD14 (below 200,
+/* Makes the third health code for talk condition 0x29: 0x200 plus 0, 1 or 2 for the number at 0xD14 (below 200,
    below 800, above), plus 3, 6 or 9 for its health (from 2%, 20% and 50% of full health; nothing below 2%), plus
-   0x10 when it is bleeding (status bit 1) or else 0x20 when poisoned (bit 2).
+   0x10 when it is bleeding (the value 1 in its status) or else 0x20 when poisoned (the value 2).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -93,9 +93,9 @@ s32 pack_actor_health_d14_hundred(DrawObjFull *o) {
     return code;
 }
 
-/* Makes the fourth health code for talk condition 0x2A: 0x300 plus 0, 1 or 2 for the counter at 0xD14 (below 400,
+/* Makes the fourth health code for talk condition 0x2A: 0x300 plus 0, 1 or 2 for the number at 0xD14 (below 400,
    below 800, above), plus 3, 6 or 9 for its health (from 2%, 20% and 50% of full health; nothing below 2%), plus
-   0x10 when it is bleeding (status bit 1) or else 0x20 when poisoned (bit 2).
+   0x10 when it is bleeding (the value 1 in its status) or else 0x20 when poisoned (the value 2).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -128,8 +128,8 @@ extern DrawObjFull *gNpcList;
    (c->not 1) or still in it (c->not 0); 0 when there is no such character.
    Name: worked out from what it does.
    Written this way so it rebuilds the original exactly; the game plays the same. match: the second test reads c->not
-   through an identity inline (Identity_S32): that gives the original's xor against zero and its two exits with
-   filled delay slots.
+   through an identity inline (Identity_S32): that gives the original's way of testing it against 0 and its two
+   exits.
    Games: Both games.
    Versions: Japanese. */
 s32 TalkCond_NpcOutOfGame(TalkCond *c) {

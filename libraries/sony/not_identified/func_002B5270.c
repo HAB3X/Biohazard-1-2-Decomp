@@ -19,7 +19,8 @@ extern void Libc_Strcpy__as_strcpy(char *, char *);
    (0 for none). Out: 0 when started; 0x81018001 the card library is not started; 0x81018002 no such connection;
    0x81010010 another card job is still running; 0x8101005B a name of 128 characters or more. Name: Sony's, from
    Viewtiful Joe's symbol list. The game's memory card code (src/engine/memory_cards/card_jobs.c) calls it to check for
-   a file on the card. `tmp` (512 bytes) is never used: only the stack room it takes is the library's.
+   a file on the card. `tmp` (512 bytes) is never used: it only takes up
+   working memory (the "stack", where a function keeps its own notes) as Sony's code did.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/sceMc2SearchFileAsync.c sceMc2SearchFileAsync

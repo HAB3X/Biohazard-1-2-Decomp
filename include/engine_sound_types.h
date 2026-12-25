@@ -21,18 +21,20 @@ typedef struct {
     u8 pad[10];
 } SdrQueueHalf;
 
+/* One sound's settings in a bank's table (gBankSoundTable), copied from the bank's .snd file. The field names are
+   their places (b0 is byte 0); what each holds is from play_bank_sound. */
 typedef struct {
-    u8 b0;
+    u8 b0;      /* what the entry does: 0 play the sound, 1 stop it, anything else nothing */
     u8 pad1;
-    s16 h2;
-    u8 b4;
-    u8 b5;
-    u8 b6;
-    u8 b7;
-    u8 b8;
-    u8 b9;
+    s16 h2;     /* pitch, added to the middle pitch 0x2000 */
+    u8 b4;      /* volume, 0 to 127 (0x7F) */
+    u8 b5;      /* pan (how far left or right), 0xFF: the caller's */
+    u8 b6;      /* random volume spread: up to this much louder or quieter */
+    u8 b7;      /* random pitch spread, in steps of 32 pitch units */
+    u8 b8;      /* the sound's number inside the driver's bank, 0 to 127 */
+    u8 b9;      /* 1: add 128 to that number */
     u8 bA;
-    u8 bB;
+    u8 bB;      /* the next sound to play with it (a chain), 0xFF: none */
 } SeInfo;               /* 0x0C */
 
 typedef struct {

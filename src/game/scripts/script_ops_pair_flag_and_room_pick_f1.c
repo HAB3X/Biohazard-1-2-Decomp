@@ -21,8 +21,10 @@
 
 DrawObjFull *Char_Get(s32 kind, s32 id);
 
-/* Room script op: sets event flag args[2] when some player's last hitter is an enemy of kind args[0] whose byte 4 is
-   args[1]. Returns 0 (the script goes on).
+/* Room script instruction 0xEB (235): sets an event flag (the script's third number) when some player was last hit
+   by a character of the kind the script names (its first number) whose record holds the script's second number in
+   its fifth byte (what that byte holds is not known yet). The "last hitter" is the character that hit that player
+   last. Returns 0 (the script goes on). Runs from a room's script; the flag then lets the story react to who hurt you.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -43,14 +45,19 @@ s32 script_op_set_flag_on_actor_pair_match(s32 *args) {
     return 0;
 }
 
-/* REG-ONLY, 124 words off, confidence high: asm read in full; next: use pointer walks over the player pool and the set
-   records. */
+/* Draft state: the steps are right, only the compiler's choice of working places differs; 124 four-byte words of the
+   built code differ from the original. Next step to rebuild it: walk the player list and the set list with moving
+   pointers. */
 #ifdef NON_MATCHING
-/* Room script op, in The Hive only (scenario 0x1C): moves the leech-man enemy set the op names into the room of a
-   living player (in an area its set marks), unless two such sets already stand there; then marks the out-of-game
-   player whose character matches the set (flag 0x1000). Returns 0 (the script goes on).
-   Draft: does the same as the original, but does not rebuild it byte for byte (match: 199 against 185 instructions;
-   the original keeps the player and record pointers in saved registers and reads the player count as a signed byte).
+/* Room script instruction 0x169 (361), in The Hive only (scenario 28): moves the leech-man enemy set the script names
+   into the room of a living player, when the world state lists that room in the area its current map mode marks
+   (world state type 0x1B; what that mode is is not known yet). It does nothing when two other switched-on leech-man
+   sets already stand there. Then it marks the out-of-game player whose character number is the set's number minus
+   16 (status mark 0x1000; what that mark does is not known yet). Returns 0 (the script goes on).
+   Runs from The Hive's room scripts: you may meet a leech man in the room you are in.
+   Draft: does the same as the original, but does not rebuild it byte for byte: it builds 199 instructions where the
+   original has 185, because the original keeps the player and set places in its own working slots and reads the
+   player count as a number that can be below 0.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */

@@ -20,12 +20,16 @@
 
 extern Obj250L *gRoomModelList;
 
-/* Follows a room model (the one whose id is D_23AAE8[e->unk4]) and, while it is below height -199, plays sound 0x2E
-   or 0x2F (even odds) at it every 30 frames. With no such model in the room the task ends.
+/* A room task (a small job the game runs every frame) of the scenario "Outbreak" (its table D_006DA3A0): follows one
+   of the room's moving models and, while that model is lower than -199 game units, plays sound 0x2E or 0x2F (even
+   odds; which sounds these are has not been checked) at it every 30 frames (one second: the count drops by 1 a
+   frame, 30 a second). You hear it from where the model is. The model is the one with id D_23AAE8[e->unk4] (0x16,
+   0x17 or 0x1D: the task's own byte picks one of the list). With no such model in the room the task ends.
 
    When the game runs it: once a frame while the task lives. In: e, the task. Out: nothing.
    Pieces (act[0]): 0 find the model, running on into 1; 1 follow and play; 2 end.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void emit_random_sound_below_height(Obj250L *e) {
@@ -77,12 +81,15 @@ void emit_random_sound_below_height(Obj250L *e) {
 f32 D_007081F8[3] = { -300.0f, -290.0f, -300.0f };
 u16 *D_00708208[3] = { D_0023B340, D_0023B348, D_0023B350 };
 
-/* Follows one room model (number idx of its group's list) and plays sound 0x2E or 0x2F (even odds) at it each time it
-   drops past its group's height (D_007081F8: -300, -290 or -300). With no such model in the room the task ends.
+/* A room task of the scenario "Decisions, Decisions" (its table D_00707F30): follows one of the room's moving models
+   (number idx of its group's list of model ids) and plays sound 0x2E or 0x2F (even odds; which sounds these are has
+   not been checked) at it each time it drops past its group's height (the table D_007081F8: -300, -290 or -300 game
+   units). You hear it as the model goes down past that point. With no such model in the room the task ends.
 
    When the game runs it: once a frame while the task lives. In: fxIn, the task. Out: nothing.
    Pieces (step): 0 find the model, running on into 1; 1 follow and play; 2 end.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Eff_PlaySoundCrossHeight(Obj250L *fxIn) {

@@ -21,10 +21,12 @@ void Enemy30_GetUpOrDie(DrawObjFull *o);
 void switch_motion_with_action_blend(DrawObjFull *o, s32 motion);
 
 /* Action 4, step 0: the enemy lies on the floor (animation 0xE), then gets up or dies, by its health. Coming from being
-   thrown off its target (action 3, steps 1 and 2), it is first moved 70 or 10 units back, so it lies where that
-   animation left it.
+    thrown off its target (action 3, steps 1 and 2), it is first moved 70 or 10 game units back
+   (gEnemy30LieOffsetFar and gEnemy30LieOffsetNear), so it lies where that animation left it.
 
-   When the game runs it: once a frame in that step. In: o, the enemy. Out: nothing.
+   Runs every frame it is in action 4, step 0 (both games' step tables); you see it lie stunned on the floor. In: o, the
+   enemy. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

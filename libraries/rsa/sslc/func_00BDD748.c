@@ -1,7 +1,13 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BDD748.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509_OBJECT_retrieve_by_subject; code derived from SSLeay / OpenSSL.
-   The words these comments use are explained in libraries/README.md.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its crypto part (scrambling, fingerprints,
+   certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
+   File 2's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
+   X509_OBJECT_retrieve_by_subject; code derived from SSLeay / OpenSSL.
+   Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
+   cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three); LHASH: SSL-C's hash table, which grows
+   and shrinks as entries come and go. Other words: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/x509/x509_lu.c (X509_OBJECT_retrive_by_subject).
@@ -68,6 +74,8 @@ extern char *lh_retrieve(LHASH *table, char *key);
 
 /* Finds an entry in a store's table by its kind and its owner's name. Out: the entry, or nothing.
    @bug: only a certificate lookup fills in the key; for any other type lh_retrieve compares an unset one.
+   Name: from Monster Hunter 1's symbols (the same library).
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called by X509_STORE_get_by_subject.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD748.c func_00BDD748

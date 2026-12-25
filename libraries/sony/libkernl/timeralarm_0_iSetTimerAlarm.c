@@ -30,6 +30,9 @@ int AlarmHandler(int counter, int schedule, int actual, Alarm *alarm);
 /* Sets an alarm. This is SetTimerAlarm in the form for signal handlers, where interruptions are already off.
    In: `clocks`, how long, in ticks; `callback`, the function to call; `arg`, a value handed to it. Out: the alarm's
    ticket, or an error number.
+   The request link calls it from inside its message handlers (_request_bind, _request_rdata) to try a reply again when
+   the link is full.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/timeralarm.c iSetTimerAlarm

@@ -39,8 +39,9 @@
         break; \
     }
 
-/* Reads one setting of a web connection. In: `conn`; `option`, which setting; then where to put its value or values.
-   Out: 0, or -1 for a setting it does not know.
+/* Reads one setting of a web connection. No code in the game calls it; it comes with the library. In: `conn`;
+   `option`, which setting; then where to put its value or values. Out: 0, or -1 for a setting it does not know.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPGetOption(struct sceHTTPClient *conn, int option, ...) {
@@ -48,10 +49,12 @@ int sceHTTPGetOption(struct sceHTTPClient *conn, int option, ...) {
     int ret;
 
     va_start(ap, option);
-    /* One case for each setting: the browser name sent, the protocol version, the method, the address, the proxy, the
-       extra headers, the body to send, the three time limits, whether requests and opens wait, the game's functions
-       for "finished", "data arrived", "opened" and "progress", the helper jobs' size and priority, the SSL switches,
-       the keep-alive values, the block size, and where received data is written. */
+    /* One case for each setting: the browser name sent; the protocol version (HTTP/1.0 or 1.1, the two editions of the
+       web's rules); the method (GET to ask for a page, POST to send a form); the address; the proxy; the extra headers
+       (labelled lines sent with a request); the body to send; the three time limits; whether requests and opens wait;
+       the game's functions for "finished", "data arrived", "opened" and "progress"; the helper jobs' size and
+       priority; the SSL switches; the keep-alive values (how long the server keeps the line open for the next
+       request); the block size; and where received data is written. */
     switch (option) {
     case SCE_HTTP_OPT_USER_AGENT:
         GET1(char *, conn->user_agent)

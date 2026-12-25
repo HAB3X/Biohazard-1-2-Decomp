@@ -1,8 +1,11 @@
 /* FILE 2 ONLY | game > enemies > zombie > zombie_obstacle_f2.c */
-/* Zombie (type 1).
+/* Zombie (type 1), File 2: going round an obstacle, staying beside a player after a grab, the turn-and-attack and
+   turn-and-swipe pieces, its get-ups, coming back at a room's respawn point, and waiting in a doorway.
 
-   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   When the game runs them: each piece runs every frame the zombie is in it; the "Runs" line of each says where.
+   Times: a plain count lowered by 1 a frame counts 30 a second. Distances are game units; angles 0x10000 a full turn.
+   The contact flag (bit 0 of contactFlags, parts[33]) off lets its blows touch a player; on, they touch no one.
+   Door states (Switch_GetStatus) are listed in zombie_enemy45_f2.c's top comment.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -51,9 +54,9 @@ void Zombie_GoAroundObstacleStart(Thing *t);
 
 
 
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original leaves a second
-   pointer in a1 when it calls flvecRotY, so this file declares it with one more argument and keeps its own
-   declarations of the maths functions instead of including vu0.h. */
+/* Code note: flvecRotY is declared here with one more value than it takes (the original passes a second copy of the
+   vector's address), so this file keeps its own declarations of the maths functions instead of vu0.h's, and the
+   original rebuilds exactly. */
 void flvecRotY(f32 angle, f32 *dst, f32 *src);
 
 
@@ -93,9 +96,11 @@ void Char_StartDoorOrPose(u8 a, s32 b, Thing *t);
 void Enemy_SendChangedMessage(Thing *t, s32 a);
 s32 Switch_GetStatus(s32 id);
 
-/* File 2 only. */
-/* Action 1, step 17, piece 0: checks whether the straight way to its destination is blocked; if it is, it
-   picks the next point on the way round, then starts walking.
+/* Starts a File 2 zombie walking (motion 3) round an obstacle to its destination. It heads straight for the
+   destination when nothing blocks the line, or when what is in the way is a door in lock state 1 (Coll_DoorLockAhead
+   answers a door's lock state; state 1 is one it can open); when a wall blocks it, it heads for the next route point
+   on the way round. Then the next piece.
+   Runs once, as piece 0 of action 1, step 17 (row 0 of D_00249D80, zombie_step_pairs_f2.c).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -111,7 +116,8 @@ void Zombie_GoAroundObstacleStart(Thing *t) {
     f32 dz;
     s16 ang;
 
-    v->step++;
+    v->step++; /* on to the next piece */
+    /* the line from its feet to the destination, both raised 20 units */
     from = v->pos;
     to = v->dest;
     from.v[1] += 20.0f;
@@ -122,6 +128,7 @@ void Zombie_GoAroundObstacleStart(Thing *t) {
     off.v[0] = 0.0f;
     off.v[1] = 20.0f;
     ang = Geom_HeadingTo(from.v, to.v);
+    /* a door in lock state 1, or a clear line (0x20FFFF: the kinds of wall it tests): straight for it */
     if (Coll_DoorLockAhead(t, off.v, ang, hit.v, normal.v) == 1 ||
         Coll_IsBlockedOnGrid0(from.v, to.v, 0x20FFFF, 0, &blocked) != 1) {
         v->route = v->dest;
@@ -129,12 +136,15 @@ void Zombie_GoAroundObstacleStart(Thing *t) {
         v->prevNode = v->node;
         v->node = Nav_NextPoint(v->route.v, v->dest.v, v->pos.v);
     }
-    Zombie_SetMotionBlend(t, 3, 0);
+    Zombie_SetMotionBlend(t, 3, 0); /* its walk */
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
-    v->flag = 1;
+    v->flag = 1; /* unkC37: it is walking */
 }
 
-/* Snaps the actor to a spot beside its target while its animation plays, then starts motion 0x2E.
+/* The end of a File 2 zombie's first kind of grab, after it let go: it is kept 14 units in front of the player
+   (D_00726A90, turned the way it faces) while its let-go motion plays, then starts motion 0x2E and goes to piece 6
+   (Zombie_ShakenOffStep). You see it stagger back from you.
+   Runs every frame it is in action 2, step 0 (its first hold), piece 7.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -151,7 +161,9 @@ void Zombie_StayBesideTarget(Thing *t) {
     }
 }
 
-/* Snaps the actor to a spot beside its target while its animation plays, then starts motion 0x2E.
+/* The same as Zombie_StayBesideTarget for the second kind of grab: its own offset table (D_00726AE0, also 14 units
+   in front of the player), then motion 0x2E and piece 6 (Zombie_SecondGrabRelease).
+   Runs every frame it is in action 2, step 1 (Zombie_SecondGrab), piece 7.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -168,7 +180,9 @@ void Zombie_StayBesideTargetB(Thing *t) {
     }
 }
 
-/* Steps the animation and, from frame 12 on, moves to the next phase and starts motion 0x1C.
+/* In a File 2 zombie's half-turn grab, after it swings round: at frame 12 of its motion (0.4 seconds in) it starts
+   its reach (motion 0x1C) and goes on to the next piece (Zombie_TurnGrabReach). You see it lunge for you.
+   Runs every frame it is in action 2, step 6 (Zombie_HalfTurnGrab), piece 2.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -180,7 +194,9 @@ void Zombie_TurnGrabSettle(Thing *t) {
     }
 }
 
-/* Steps the animation and, from frame 12 on, moves to the next phase and starts motion 0x1A.
+/* In a File 2 zombie's turn-and-attack, after it swings round: at frame 12 of its motion (0.4 seconds in) it starts
+   its attack (motion 0x1A) and goes on to the next piece (Zombie_TurnAttackFace). You see it strike.
+   Runs every frame it is in action 2, step 9 (Zombie_TurnAttack), piece 2.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -192,7 +208,9 @@ void Zombie_TurnAttackSettle(Thing *t) {
     }
 }
 
-/* Steps the animation and turns the actor toward its saved facing, moving on when the turn is done.
+/* In a File 2 zombie's turn-and-attack, as it strikes: it turns toward the target's heading kept in timer2 by
+   Zombie_TurnAttackStart, at most 0x800 (1/32 of a turn) a frame; facing it, it goes on to the next piece.
+   Runs every frame it is in action 2, step 9 (Zombie_TurnAttack), piece 3.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -203,49 +221,57 @@ void Zombie_TurnAttackFace(Thing *t) {
     }
 }
 
-/* When the animation reaches its end, sets the actor's stop bit and picks its next action for the session mode.
+/* The end of a File 2 zombie's turn-and-attack: when its motion ends its contact goes off and it goes back to moving
+   about (Enemy_StartAction1ByOnline, still in assembly, picks the step).
+   Runs every frame it is in action 2, step 9 (Zombie_TurnAttack), piece 4.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_TurnAttackEnd(Thing *t) {
     if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-        t->parts[33] |= 1;
+        t->parts[33] |= 1; /* contact off */
         Enemy_StartAction1ByOnline(t);
     }
 }
 
-/* Steps the animation at 1.5 speed and turns the actor toward its saved facing, moving on when the turn is done.
+/* In a File 2 zombie's turn-and-swipe, as it swipes: its motion plays at 1.5 times normal speed and it turns toward
+   the target's heading kept in timer2, at most 0x800 (1/32 of a turn) a frame; facing it, the next piece.
+   Runs every frame it is in action 2, step 12 (f2_func_0067C1A0), piece 3.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_TurnToSavedFacingFast(Thing *t) {
-    Actor_AdvanceMotionTracks(t, 1.5f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks(t, 1.5f); /* 1.5 times normal speed */
     if (Enemy_TurnYawLimited(&t->actor, (s16)(t->timer2 - t->rot[1]), 0x800) != 0) {
         t->act[2]++; /* on to the next piece */
     }
 }
 
-/* When the animation (run at 1.5 speed) reaches its end, sets the actor's stop bit and picks its next action for
-   the session mode.
+/* The end of a File 2 zombie's turn-and-swipe: its motion plays at 1.5 times normal speed; when it ends its contact
+   goes off and it goes back to moving about (Enemy_StartAction1ByOnline, still in assembly, picks the step).
+   Runs every frame it is in action 2, step 12 (f2_func_0067C1A0), piece 4.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_FinishMotionFast(Thing *t) {
     if (Actor_AdvanceMotionTracks(t, 1.5f) > 0) {
-        t->parts[33] |= 1;
+        t->parts[33] |= 1; /* contact off */
         Enemy_StartAction1ByOnline(t);
     }
 }
 
-/* File 2's Zombie_GetUpNoBlend: gets up in motion 0x14 without blending (its set's timer entry cleared to 0xFF) and
-   goes back to idling (action 1, step 0); on a slope the pushes on it fade from frame 90.
+/* File 2's Zombie_GetUpNoBlend: a zombie gets up in its get-up motion 0x14, cutting straight to it (no blend from the
+   motion before), and goes back to idling (action 1, step 0) when it ends. Its set's timer slot is freed (0xFF) and
+   its knockDown byte cleared; on a slope its tilt (its two pushes, the turn of its front and back halves) eases
+   back from frame 90 (3 seconds in). Nothing can hit it as it rises. You see it get up off the floor.
+   Runs every frame it is in action 4 (down), step 3.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_GetUpNoBlendF2(Thing *t) {
-    t->moveFlags = 4;
+    t->moveFlags = 4; /* nothing can hit it */
     switch (t->act[2]) {
-    case 0:
+    case 0: /* piece 0: start the get-up, free its set's timer slot */
         t->act[2]++; /* on to the next piece */
         t->posture = 1;
         Zombie_SetMotion(t, 0x14, 0);
@@ -253,7 +279,7 @@ void Zombie_GetUpNoBlendF2(Thing *t) {
         gEnemySetTimer[t->set] = 0xFF;
         t->knockDown = 0;
         break;
-    case 1:
+    case 1: /* piece 1: rise; on a slope ease the tilt from frame 90 */
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->posture = 0;
             Enemy_EnterAction(t, 1, 0);
@@ -264,8 +290,13 @@ void Zombie_GetUpNoBlendF2(Thing *t) {
     }
 }
 
-/* Flags the actor as relocating and hides it; when its roster row has no owner (0xFF) it looks up the room
-   relocation record, restores position, heading and health from it and enters action 0xA with the record's state.
+/* A dead File 2 zombie that will come back waits, hidden (and walls do not stop it this frame), until its enemy
+   set's timer slot is free (gEnemySetTimer 0xFF, the same test File 1's Zombie_Reappear calls "its slot is free").
+   Then it looks up the room's respawn point for it (Epp_LookUpRespawnPoint, by room, the room's variant and its
+   set's params[9]); when there is one it is alive again (its set's dead byte cleared), takes the point's door to come
+   in by (set byte 0x43), place, heading and full health, its relocation tries go back to 0, and it comes back into
+   the room (action 10) at the step the point gives. You later see it walk back in.
+   Runs every frame it is in action 4, step 10 or 11 (Zombie_RunWaitStepA / B), piece 3.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -292,15 +323,18 @@ void Zombie_RespawnAtRoomPoint(Thing *t) {
     }
 }
 
-/* File 2's Zombie_GetUpBlend: gets up in motion 0x14 with blending (its set's timer entry cleared to 0xFF) and goes
-   back to idling (action 1, step 0); on a slope the pushes on it fade from frame 90.
+/* File 2's Zombie_GetUpBlend: the same as Zombie_GetUpNoBlendF2, but the get-up motion 0x14 blends in from the motion
+   before: the zombie rises, its set's timer slot is freed (0xFF), its knockDown byte cleared, its tilt on a slope
+   eases back from frame 90 (3 seconds in), and it idles (action 1, step 0) when the motion ends. Nothing can hit it
+   as it rises. You see it get up off the floor.
+   Runs every frame it is in action 4 (down), step 12.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_GetUpBlendF2(Thing *t) {
-    t->moveFlags = 4;
+    t->moveFlags = 4; /* nothing can hit it */
     switch (t->act[2]) {
-    case 0:
+    case 0: /* piece 0: start the get-up, free its set's timer slot */
         t->act[2]++; /* on to the next piece */
         t->posture = 1;
         Zombie_SetMotionBlend(t, 0x14, 0);
@@ -308,7 +342,7 @@ void Zombie_GetUpBlendF2(Thing *t) {
         gEnemySetTimer[t->set] = 0xFF;
         t->knockDown = 0;
         break;
-    case 1:
+    case 1: /* piece 1: rise; on a slope ease the tilt from frame 90 */
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->posture = 0;
             Enemy_EnterAction(t, 1, 0);
@@ -319,7 +353,12 @@ void Zombie_GetUpBlendF2(Thing *t) {
     }
 }
 
-/* Holds the interaction pose, republishes the record every 60 frames and moves on when the interaction ends.
+/* A File 2 zombie waits in a doorway it is coming in by: it is held at its door spot (the door's place and heading),
+   its door request is cleared each frame, and every 60 frames (2 seconds) the other players are told where it is
+   (event 0x22). When the door's way opens (door state 1 or 6) or it is a door it waits at (5), or a door request of
+   kind 7 comes, its contact goes off and it starts motion 0x34 and goes on to the next piece. You see it stand in
+   the doorway, then come in.
+   Runs every frame it is in action 7, step 4 (Zombie_ComeInByDoor), piece 9.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -328,35 +367,35 @@ void Zombie_WaitInDoorway(Thing *t) {
     s32 status;
     s16 left;
 
-    actor->unkC82 = 1;
+    actor->unkC82 = 1; /* the byte at 0xC82 (not known yet) */
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
-    actor->unkAB8 = 0;
+    actor->unkAB8 = 0; /* no door request (0xAB8 whether there is one, 0xAB9 its kind) */
     actor->unkAB9 = 0;
-    Char_StartDoorOrPose(1, *(u8 *)&D_0071A054[actor->slot], t);
+    Char_StartDoorOrPose(1, *(u8 *)&D_0071A054[actor->slot], t); /* its set's door: may set a door request */
     t->rot[1] = actor->heading;
-    *(Vec3 *)t->pos = *(Vec3 *)actor->anchor;
-    if (actor->publishTimer >= 0x3D) {
+    *(Vec3 *)t->pos = *(Vec3 *)actor->anchor; /* its door spot (0xD60) */
+    if (actor->publishTimer >= 0x3D) { /* the count (timer at 0x10) is kept at 60 frames or less */
         actor->publishTimer = 0x3C;
     }
     left = actor->publishTimer - 1;
     actor->publishTimer = left;
-    if (left <= 0) {
+    if (left <= 0) { /* every 60 frames, 2 seconds: (online) tell the others with event 0x22 */
         actor->publishTimer = 0x3C;
         Enemy_SendChangedMessage(t, 0x22);
     }
     status = Switch_GetStatus(
         *(u8 *)&D_0071A054[actor->slot]);
-    if (status == 1 || status == 6 || status == 5) {
+    if (status == 1 || status == 6 || status == 5) { /* open, or a door it waits at: go on */
         t->act[2]++; /* on to the next piece */
-        actor->unk115 |= 1;
+        actor->unk115 |= 1; /* contact off */
         Zombie_SetMotionBlend(t, 0x34, 0);
         return;
     }
-    if (actor->unkAB8 != 0) {
+    if (actor->unkAB8 != 0) { /* a door request came: kind 7 lets it go on */
         switch (actor->unkAB9) {
         case 7:
             t->act[2]++; /* on to the next piece */
-            actor->unk115 |= 1;
+            actor->unk115 |= 1; /* contact off */
             Zombie_SetMotionBlend(t, 0x34, 0);
             break;
         }

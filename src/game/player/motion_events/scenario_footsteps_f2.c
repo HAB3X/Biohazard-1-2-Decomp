@@ -16,10 +16,12 @@
 #include "gamedecl.h"
 void Actor_SoundAtFrame(s32 frame, DrawObjFull *o, s32 a, s32 b, f32 speed);
 
-/* The scenario motion events of scenario 28 (The Hive) in File 2: footsteps during animations 0x64A and 0x64B.
+/* The scenario motion events of scenario 28 (The Hive) in File 2: footsteps during animations 0x64A and 0x64B, two
+   walking animations only that scenario uses (which scenes play them has not been checked). You hear the steps as the
+   feet land.
    When the game runs it: once a frame for a character on motion set 10 in that scenario (MotionEvents_00570310).
    In: o, the character; speed. Out: nothing.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 2 only.
    Versions: Japanese. */

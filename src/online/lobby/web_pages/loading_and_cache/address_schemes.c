@@ -24,9 +24,11 @@ void _my_tolower(char *p) {
     }
 }
 
-/* Url_FindScheme: finds which kind of address a web address is, from how it starts ("http:", "file:" and so on, in
-   capitals or not). In: url, the address. Out: its place in the list of known starts (gUrlSchemeList), counted from 0;
-   -1 when it starts with none of them.
+/* Url_FindScheme: tells whether a web address starts with a kind the browser refuses, in capitals or not. The list
+   (gUrlSchemeList) holds only "javascript:" (a link that runs a script, which this browser cannot do). In: url, the
+   address. Out: its place in the list, counted from 0; -1 when it starts with none of them (the address can be used).
+   BsUrlParse calls it on every address the browser is to follow, and refuses any it finds. (The list of the kinds the
+   browser does use, "http:" and the rest, is another one: UrlSchemeList, read by BsUrlSchemeGet.)
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

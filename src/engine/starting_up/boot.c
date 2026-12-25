@@ -305,7 +305,8 @@ void init_boot_graphics_and_image(void) {
         sceGsSyncPath(0, 0);
     }
 
-    /* Start the screen (interlaced, NTSC) and wait 20 frames for it to settle. */
+    /* Start the screen (interlaced, NTSC) and wait 20 TV pictures (v-blanks, 60 a second: about a third of a second)
+       for it to settle. */
     sceGsResetGraph(0, 1, 2, 0);
     for (i = 0; i < 20; i++) {
         sceGsSyncV(0);

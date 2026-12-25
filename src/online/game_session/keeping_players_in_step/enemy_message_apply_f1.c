@@ -22,14 +22,19 @@
    enemy's place, health and target goes to the enemy's set (its record that lasts while it is off screen), and, when
    the enemy is out in this room, to the enemy itself. An enemy that is far from the place given slides there when it
    can, instead of jumping. Messages this console sent itself are left out. In: from, the sending console; msg, the
-   message: its kind (byte 0), length, sender (byte 2), the enemy's set (byte 3), then what the kind carries.
+   message: its kind (byte 0), length, sender (byte 2), the enemy's set (byte 3), then what the kind carries. Runs for
+   every enemy message that comes in on channel 8 during an online game (dispatch_received_gameplay_message), and for
+   the offline game's own messages (SINGLE.BIN's dispatch_single_gameplay_message).
 
    Each kind is one thing an enemy did; the kinds follow what the sending enemy's own code reports, and most are not
-   named yet. The numbers in "action N" are the enemy's action (act[0]), from its kind's own table of actions. Kinds: 0,
-   1, 6, 7, 0x28, 0x29 where it is, which way it faces, its posture and target, and whom it is watching (6 and 7: for an
-   enemy on walls, also which way its floor faces); 2, 0x2A, 0x2D, 0x11, 0x1D a hit, with who hit it and how; 8, 0x3F,
-   0x45 health; 0xA, 0x1F, 0x20, 0x21 place, health and action; 0x23, 0x33, 0x3A a move to another room; 0x50 to 0x54
-   bring it back, move it, hurt it or kill it, when its set may take them; 0x55 it comes back at a return place.
+   named yet. The numbers in "action N" are the enemy's action (act[0]), from its kind's own table of actions. Each
+   kind's case below says what it carries; the kind numbers are written in hex (base 16: 0x28 is 40). The main groups
+   (other kinds, such as 9, 0xE, 0x12 to 0x14, 0x18, 0x1C, 0x22, 0x2B, 0x2E, 0x32, 0x36 to 0x3E, 0x40 to 0x4F and 0x57
+   to 0x59, are described at their case): 0, 1, 6, 7, 0x28, 0x29 where it is, which way it faces, its posture and
+   target, and whom it is watching (6 and 7: for an enemy on walls, also which way its floor faces); 2, 0x2A, 0x2D,
+   0x11, 0x1D a hit, with who hit it and how; 8, 0x3F, 0x45 health; 0xA, 0x1F, 0x20, 0x21 place, health and action;
+   0x23, 0x33, 0x3A a move to another room; 0x50 to 0x54 bring it back, move it, hurt it or kill it, when its set may
+   take them; 0x55 it comes back at a return place.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -662,7 +667,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         set->pos[2] = pos[2];
         set->room = m->b[0];
         set->place = m->b[1];
-        /* match: the s16 at 0x3E of the set, which has no member of its own yet */
+        /* the set's 2-byte value at 0x3E (no name yet); Code note: written through its place, as the original does */
         *(s16 *)&set->unk3B[3] = m->h[1];
         set->routeNode = m->b[0xB];
         set->unk39 = 0;
@@ -1036,7 +1041,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         set->pos[2] = pos[2];
         set->room = m->b[0];
         set->place = m->b[1];
-        /* match: the s16 at 0x3E of the set, which has no member of its own yet */
+        /* the set's 2-byte value at 0x3E (no name yet); Code note: written through its place, as the original does */
         *(s16 *)&set->unk3B[3] = m->h[1];
         set->unk39 = 0;
         if ((e = Enemy_FindActiveOfSet(set)) != NULL) {
@@ -1237,7 +1242,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         if ((e = Enemy_FindActiveOfSet(set)) != NULL) {
             e->noHitTimer = 0xFF;
             e->contactFlags |= 1;
-            /* match: a byte store into the s16; a plain store writes the halfword */
+            /* Code note: only the low byte of the 2-byte value is written, as in the original */
             *(u8 *)&e->unkCE8 = m->b[0];
             e->act[0] = 4;
             e->act[1] = 0;

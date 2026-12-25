@@ -13,7 +13,6 @@
 #include "capcom/structs_3.h"
 #include "vu0.h"
 
-// src: SF3 src/anniversary/sf33rd/AcrSDK/ps2/flps2math.c flPS2MakeClipViewport
 /* flPS2MakeClipViewport: Capcom's PS2 hardware code, make clip viewport.
    Works out the numbers that turn a 3D point into a place on the screen.
 
@@ -26,6 +25,7 @@
 
    Games: Both games.
    Versions: Japanese. */
+// src: SF3 src/anniversary/sf33rd/AcrSDK/ps2/flps2math.c flPS2MakeClipViewport
 void flPS2MakeClipViewport(s32  , s32  , s32 dwWidth, s32 dwHeight, f32 dvMinz, f32 dvMaxz) {
     f32 width = dwWidth / 2;
     f32 height = dwHeight / 2;
@@ -35,8 +35,8 @@ void flPS2MakeClipViewport(s32  , s32  , s32 dwWidth, s32 dwHeight, f32 dvMinz, 
     flmatInit(&flPS2VIEWPORT);
     flPS2VIEWPORT.f[0] = width;
     flPS2VIEWPORT.f[5] = -height;
-    /* Depth (f[10]): the depth range scaled to half the largest value the depth record holds (ZBuffMax: the
-       graphics chip's note of how near each dot is); f[15] stays 1. */
+    /* Depth (f[10]): the depth range scaled by minus half the largest value the depth record holds (ZBuffMax: the
+       graphics chip's note of how near each dot is), made negative; f[15] stays 1. */
     flPS2VIEWPORT.f[0xA] = dvMaxz - dvMinz;
     flPS2VIEWPORT.f[0xF] = 1.0f;
     flPS2VIEWPORT.f[0xA] *= 0.5f * -flPs2State.ZBuffMax;

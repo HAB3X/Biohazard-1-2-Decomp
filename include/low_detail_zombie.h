@@ -100,7 +100,7 @@ void publish_base_lighting_block(void);
 s8 *Crowd_TakeRecord(s8 id);
 void Crowd_PickRandomPointAhead(s32 heading, f32 *out, f32 radius);
 void LowZombie_UpdateCrowd(Enemy *t);
-void tick_six_node_curve_phases_and_random_heading_wander(Enemy *t);
+void LowZombie_SwayAndWander(Enemy *t);
 #endif
 
 #endif

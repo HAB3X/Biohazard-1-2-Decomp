@@ -17,11 +17,13 @@
 /* Fetches, for one block, the areas of the earlier and later pictures it is built from into the processor's fast
    scratch memory. It writes a short list saying which areas to fetch and starts one fast memory copy that follows the
    list. In: `dec`, the decoder.
+   _motionCompensation calls it for each block built from other pictures while a film plays.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/csc.c dmaRefImage
 void dmaRefImage(_sceMpegDecoder *dec)  {
-    extern unsigned long long _sprtagdata[64] __asm__("D_00246F00");  /* the game's static */
+    extern unsigned long long _sprtagdata[64] __asm__("D_00246F00");  /* the list of areas, kept in the game's data */
     unsigned long long *tag = (unsigned long long *)(((unsigned int)_sprtagdata & 0x0FFFFFFF) | 0x20000000);
     int count = dec->spr[dec->mb_buffer].pred_count;
     int intr = 0;

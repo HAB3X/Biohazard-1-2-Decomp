@@ -26,6 +26,8 @@ extern u64 __umoddi3(u64, u64);
    start on a multiple of 16 or 64 bytes.
    In: `reent_ptr`, the library's state; `alignment`, the boundary; `bytes`, the size. Out: the block, or 0 when there
    is no memory.
+   memalign (calloc.c) calls it when the game asks for memory on a boundary.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libkernel/_memalign_r.c _memalign_r
@@ -43,6 +45,7 @@ void *_memalign_r(s32 reent_ptr, u32 alignment, u32 bytes) {
     if (alignment <= 16) {
         return _malloc_r(reent_ptr, bytes);
     }
+    /* Never true after step 1 (16 and less have already gone); kept because Sony's code has it. */
     if (alignment < 16) {
         alignment = 16;
     }
@@ -52,7 +55,7 @@ void *_memalign_r(s32 reent_ptr, u32 alignment, u32 bytes) {
     if (m == 0) {
         return 0;
     }
-    /* Step 3. Take the heap's lock. */
+    /* Step 3. Take the lock on the memory pool (the heap), so no other job changes it meanwhile. */
     __malloc_lock(reent_ptr);
     p = (mchunkptr)(m - 8);
     /* Step 4. If the block does not start on the boundary, find the first boundary inside it, far enough in to leave a

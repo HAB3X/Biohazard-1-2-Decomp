@@ -69,14 +69,15 @@ void Sprite2D_DrawRectScreen(SpriteBox *b);
 
 /* Draws n sprites of the results screen in colour color, once a frame while it shows (the cursor and picture-cursor
    draws in screen_pictures.c call it): a sprite of kind 0 is a rectangle cut from one of the results pictures
-   (mirrored when flip is set), any other kind a plain box. opaque 1 draws the pictures without see-through.
-   Name: worked out from what it does.
+   (mirrored when flip is set), any other kind a plain box. opaque 1 draws the pictures without see-through. Every
+   picture sprite takes its picture and its rectangle from the same entry d (only the sprites move on, not d).
+   Name: worked out from what it does. The "RoomChange" in it is older than what we know now: it draws the results
+   screen's sprites (the results code sits in the room-change folder).
    Games: Both games.
    Versions: Japanese. */
 void RoomChange_DrawSprites(Sprite2 *s, SpritePicW *d, s32 n, u32 color, s32 opaque) {
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: kept in the
-       optimize_for_size off block and written with gotos, as ScreenSprites_Draw. The same loop as a while or for is
-       as long but 113 of its 134 words differ (other registers). */
+    /* Code note: match: built with the "optimize for size" setting off, and the loop written with jumps (goto), as
+       in ScreenSprites_Draw and the original; a plain loop builds to different code. */
     u32 tex;
     SpriteBox b;
     SpriteQuad q;

@@ -55,8 +55,8 @@ void Msg_RunFrame(void) {
     }
 }
 
-/* Returns its number unchanged. The caption code passes the caption time through it so the compiler loads that
-   number first, as the original does.
+/* Returns its number unchanged. The caption code passes the caption time through it.
+   Code note: match: this makes the caption time get read first, as in the original.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -93,8 +93,8 @@ void Msg_StartDueCues(void) {
         now >>= 1;
     }
     if (t == now) {
-        /* The captions: each is a count of lines and their texts. D_0023A950 gives the first line's place on screen
-           (a number kept in a pointer table) for that count; each further line is 22 pixels lower. */
+        /* The captions: each is a count of lines and their texts. A small table (D_0023A950) gives the first line's
+           height on screen for that many lines; each further line is 22 pixels lower. */
         base = (u8 *)((s32)gOptions.unk6C + 0x10000);
         tab = (s32 *)(base + 4);
         memset(&gMsgCueFx, 0, sizeof(gMsgCueFx));
@@ -127,8 +127,10 @@ void Msg_StartDueCues(void) {
 }
 
 /* Does each action of the scenario-start message whose time has come, once (Msg_RunFrame, once a frame). Kind 0 only
-   marks it done. Kind 1 sets which of the room's 128 parts show (one bit each, into D_00470090.partFlags) and the
-   room cameras' words unk1C and unk20. Kind 2 starts a backdrop colour change; it is not marked done.
+   marks it done. Kind 1 sets which of the room's 128 parts show (one on/off byte per part in the room's scene data,
+   D_00470090 from byte 0x8A0) and two settings of the current room camera (its words unk1C and unk20, not known yet).
+   Kind 2 starts a backdrop colour change; it is not marked done. You see parts of the room appear or vanish as the
+   message plays.
    The message clock counts in 60ths of a second; at half rate (normal play, 30 frames a second) both times are
    halved before they are compared.
    Name: worked out from what it does.
@@ -176,9 +178,9 @@ void Msg_RunDueActions(void) {
     }
 }
 
-/* The same as Msg_RunDueActions for a message (cutscene) played in a room: timed by the message gMsgWorkPtr points
-   to. It sits in the message's per-frame step table (File 1's D_006D8A70, File 2's D_0071AC20), which Msg_Play runs
-   once a frame.
+/* The same as Msg_RunDueActions for a message (cutscene) played in a room: timed by the clock of the message being
+   played (gMsgWorkPtr), though the count of actions still comes from the scenario-start message's work (gMsgWork). It
+   is one of the jobs Msg_Play runs in turn once a frame while a cutscene plays (a list of sixteen in each game).
    The message clock counts in 60ths of a second; at half rate (normal play, 30 frames a second) both times are
    halved before they are compared.
    Name: worked out from what it does.
@@ -226,9 +228,9 @@ void MsgPlay_RunDueActions(void) {
     }
 }
 
-/* The same as Msg_StartDueCues for a message (cutscene) played in a room: timed by the message gMsgWorkPtr points
-   to, with the caption text read from the room's speech data. It sits in the message's per-frame step table (File
-   1's D_006D8A70, File 2's D_0071AC20), which Msg_Play runs once a frame.
+/* The same as Msg_StartDueCues for a message (cutscene) played in a room: timed by the clock of the message being
+   played (gMsgWorkPtr), with the caption text read from the room's speech data. It is one of the jobs Msg_Play runs
+   in turn once a frame while a cutscene plays.
    The message clock counts in 60ths of a second; at half rate (normal play, 30 frames a second) both times are
    halved before they are compared.
    Name: worked out from what it does.
@@ -255,8 +257,8 @@ void MsgPlay_StartDueCues(void) {
         now >>= 1;
     }
     if (t == now) {
-        /* The captions: each is a count of lines and their texts. D_0023A948 gives the first line's place on screen
-           (a number kept in a pointer table) for that count; each further line is 22 pixels lower. */
+        /* The captions: each is a count of lines and their texts. A small table (D_0023A948) gives the first line's
+           height on screen for that many lines; each further line is 22 pixels lower. */
         base = gOptions.speech;
         tab = (s32 *)(base + 4);
         memset(&gMsgCueFx, 0, sizeof(gMsgCueFx));
@@ -319,8 +321,9 @@ void Msg_StartDueVibrations(void) {
     }
 }
 
-/* The same as Msg_StartDueVibrations for a message (cutscene) played in a room: timed by the message gMsgWorkPtr
-   points to. It sits in the message's per-frame step table, which Msg_Play runs once a frame.
+/* The same as Msg_StartDueVibrations for a message (cutscene) played in a room: timed by the clock of the message
+   being played (gMsgWorkPtr). It is one of the jobs Msg_Play runs in turn once a frame while a cutscene plays; you
+   feel the controller shake at the moments the cutscene sets.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

@@ -37,8 +37,9 @@ void PADPortOpen(s32 port, s32 slot, PS2Slot* adrs);
 void PADDeviceDestroy();
 
 
-/* flPADShockSet: Capcom's low-level library, controller shock set.
-   Makes the controller shake, or stops it.
+/* flPADShockSet: Capcom's low-level library, controller shock set. Makes the controller shake, or stops it. In this
+   game only the controller reader calls it: read_pad_socket stops the shaking (time 0) when a shake's frame count runs
+   out. The game's own shakes go through vibe.c instead.
 
    In: pad_id, which controller; level, how hard, 0 to 7; time, for how many frames (0 stops it). Out: 1 when the
    command was sent; 0 for a controller that cannot shake. A controller has a big motor (strength 0 to 255) and a
@@ -47,9 +48,10 @@ void PADDeviceDestroy();
    the byte boundary as Sony's shaking code wants it.
    Name: from Street Fighter III 3rd Strike's decomp.
 
-   @bug: the test of the controller's shake type writes 3 into it where it meant to compare it with 3 (one = where
-   == was meant). So every call sets the type to 3 and the other way (type 2, one byte) never runs. A controller of
-   type 2 would be sent the wrong bytes; with the standard DualShock 2 (type 3) the player sees no fault.
+   @bug (a fault in the original game's code): the test of the controller's shake type writes 3 into it where it meant
+   to compare it with 3 (one = where == was meant). So every call sets the type to 3 and the other way (type 2, one
+   byte) never runs. A controller of type 2 would be sent the wrong bytes; with the standard DualShock 2 (type 3) the
+   player sees no fault.
 
    Games: Both games.
    Versions: Japanese. */
@@ -91,8 +93,9 @@ s32 flPADShockSet(s32 pad_id, u32 level, u32 time) {
         if ((ps2slot[pad_id].vprofile = 3) != 0) {
             profile = 3;
             vib_data_size = 2;
-            /* First byte: the small motor in its lowest bit, then the big motor's lower 7 bits; second byte: the big
-               motor's top bit. */
+            /* A byte holds eight on-off digits (bits). First byte: the small motor's on-off in its first digit, then
+               the big motor's strength without its top digit (its value below 128) in the other seven; second byte: the
+               big motor's top digit (1 when the strength is 128 or more). */
             vib_data[0] = ((big & 0x7F) << 1) | (small & 1);
             vib_data[1] = (big & 0x80) >> 7;
         } else {

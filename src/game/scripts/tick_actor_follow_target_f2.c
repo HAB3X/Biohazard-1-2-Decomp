@@ -15,9 +15,11 @@ extern void *volatile gThanatosTarget;
 extern void (*D_24A288[1])(ActorF2 *a);
 void Thanatos_ChooseNext(void);
 
-/* Keeps Thanatos on its target each frame: with no target it picks the next; otherwise it copies the target's
-   position (while byte 0xD84 is clear), runs the step of its current action, and outside the Showdown scenarios
-   sets player flag 0x50.
+/* Action 6 (chasing) of Thanatos in File 2 (entry 6 of its action table D_0074C830): runs every frame while it
+   chases a player, and you see it follow them. With no target it picks its next action (Thanatos_ChooseNext).
+   Otherwise it makes the target's position the place it heads for (kept at 0xC60), except while its number at 0xD84
+   is not 0 (what that number is is not known yet); runs the step of the chase it is on; and, outside the Showdown
+   scenarios, sets player flag 0x50 of the first player (what that flag marks is not known yet).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

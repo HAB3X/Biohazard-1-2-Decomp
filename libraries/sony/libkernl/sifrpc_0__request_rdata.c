@@ -23,6 +23,8 @@ int _alarm_rdata(int id, int scheduled, int actual, void *arg);
 
 /* Runs when the second processor asks for a block of the main processor's memory. Sends the block back with the reply.
    In: `request`, the message; `state`, the link's record.
+   sceSifInitRpc registers it; the link calls it when that message arrives.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c _request_rdata

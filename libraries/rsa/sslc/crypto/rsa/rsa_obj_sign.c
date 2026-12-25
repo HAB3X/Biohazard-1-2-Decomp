@@ -2,7 +2,18 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > rsa > rsa_obj_sign.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rsa_obj_sign.c).
    RSA_sign: wraps a digest in a DigestInfo for its type and signs it.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - public key, private key: the two halves of a key pair: anyone can scramble or check with the public one; only the
+     private one's holder can unscramble or sign.
+   - fingerprint (digest: MD5, SHA-1): a short sum worked out from data; any change to the data changes the sum.
+   - RSA, DSA: the two kinds of key pair the library signs and scrambles with.
+   - packed item (ASN.1, DER): the standard layout certificates and keys are stored in: each item is a kind number, a
+     length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
+   - signature: a fingerprint scrambled with a private key; anyone with the public key can check it.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
@@ -22,8 +33,14 @@ extern char D_0071D7F0[];
 
 extern char D_0071D800[];
 
-/* Signs a fingerprint with an RSA private key: wraps the fingerprint with the name of its method in the standard
-   way, then signs that. Out: 1, or 0 or less on failure.
+/* Signs a fingerprint (`m`, `m_len` bytes) with an RSA private key. It first wraps the fingerprint with the packed
+   identifier of its method, as the RSA signing rules ask, then signs that into `sigret`. `type` names the method by
+   the library's number: 4 MD5, 3 MD2, 64 SHA-1, 41 the older SHA, 117 RIPEMD-160 (the bytes beside each are that
+   method's identifier). Out: on success, the number the key work area gives for question 259, which is also passed
+   to it as the room for the signature; -1 on failure or for any other method.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj_sign.c RSA_sign

@@ -27,13 +27,16 @@
    When the game runs it: once a frame while the dog is in this step.
    In: t, the dog. timer1 is how long it stays down; below 0 it is dead. Out: nothing.
 
-   The pieces, by the number in act[2]:
-        0     turn the body to suit the animation it fell with, start the lying animation (0x24), forget its targets
+   The pieces, in the order the step runs them:
+        0     turn the body to suit the animation it fell with, start the lying animation (0x24) from its frame 102,
+              forget its targets; the first twitch comes in half a second to a second
         1     stunned: count down; at 0 get up (action 4, step 2); now and then a twitch (piece 3)
-        2     dead: now and then a twitch (piece 4). It gets up again only when the room's timer for it has ended,
-              on the machine that owns the room, and not when its record is of kind 2
+        2     dead: now and then a twitch (piece 4). It gets up again only when its set's wait timer has stopped, on
+              the machine that owns the room, and never when its set is one that does not come back (its "respawn"
+              value is 2)
         3, 4  the twitch (animation 0x20); then back to piece 1 or 2, with 1 to 3 seconds to the next twitch
         5     back to lying, as piece 2
+   While it lies still (pieces 1 and 2) its animation is held on its frame (speed 0).
    Name: worked out from what it does.
 
    How the games differ: File 1's copy is Dog_LieDownAndTwitch.
@@ -71,7 +74,7 @@ void Dog_LieDownAndTwitchF2(ActorD *actor) {
             t->act[2] = 3;
             Dog_ChangeMotion(t, 0x20, 0.0f);
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: the animation is held still on its frame */
         break;
     case 2:
         if (--t->timer3 < 0) {
@@ -84,7 +87,7 @@ void Dog_LieDownAndTwitchF2(ActorD *actor) {
                 Dog_StartAction(t, 4, 2);
             }
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: the animation is held still on its frame */
         break;
     case 3:
     case 4:

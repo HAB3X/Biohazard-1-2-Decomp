@@ -59,12 +59,13 @@ void hk_get_key_state(u8 *state) {
 }
 
 /* The on-screen keyboard's step for the USB keyboard: when a key other than last step's is down, runs what that key
-   does (hk_kbd_input). It also sets repeat to 0x9E then, and clears it once its top bit is seen; nothing found so far
-   reads it otherwise. Runs every frame while the text entry is up.
+   does (hk_kbd_input). It also sets its repeat value to 0x9E (158) then, and clears it once that value's top mark
+   (0x80) is seen; nothing found so far reads it otherwise. Runs every frame while the keyboard is open
+   (SoftKeyboard_move).
 
-   match: the original clears the repeat timer after the function's end and jumps back; a plain if puts it in line.
-   unused is SoftKeyboard_move's text buffer, passed on to hk_kbd_input and read by neither: without the parameter the
-   compiler keeps lpSKey in a0 instead of a1 (14 instructions differ).
+   Code note: the repeat value is cleared through a jump back from the end, as the original does. unused is
+   SoftKeyboard_move's text, passed on to hk_kbd_input and used by neither; without it the rebuilt code does not
+   match.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -89,6 +90,7 @@ clear:
 }
 
 /* Answers nonzero while an Alt key is down; Alt with the katakana/hiragana key switches kana and romaji.
+   Asked when the katakana/hiragana key is pressed (hk_key_kata_hira).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -98,6 +100,7 @@ s32 hk_alt_key_ck(void) {
 
 /* hk_shift_key_ck: hk_ stands for hard keyboard, ck for check.
    Answers nonzero while a Shift key is down; Shift with the space bar goes back a kanji choice.
+   Asked by the USB keys that act differently with Shift (letters, arrows, Space, convert, the mode keys).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -106,6 +109,7 @@ s32 hk_shift_key_ck(void) {
 }
 
 /* Answers nonzero while a Ctrl key is down; Ctrl with Backspace or Delete removes a whole part of the text.
+   Asked by the arrow, Backspace and Delete keys, which act differently with Ctrl.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -113,7 +117,8 @@ s32 hk_ctrl_key_ck(void) {
     return lpSKey->usbMods & USB_MOD_CTRL;
 }
 
-/* Answers 1 when the keys type kana, 0 when they type romaji (Latin letters turned into kana).
+/* Answers 1 when the keys type kana, 0 when they type romaji (Latin letters turned into kana). Asked for each USB key
+   typed and for the voicing-mark keys (hk_kbd_input_sub, hk_key_dakuten, hk_key_handakuten).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -332,11 +337,11 @@ void hk_key_f4(void) {
     request_bank12_sound_by_event(se);
 }
 
-//! @bug File 1's Home moves the text's cursor, not the letters' cursor, and only while letters are typed.
-//! File 2's Home (softkbd_key_home) moves the letters' cursor then, and the text's cursor otherwise.
 /* hk_key_home: hk_ stands for hard keyboard.
    The Home key, while letters are typed: puts the cursor at the start, with the confirm sound (sound 5 when there is
    nothing to do). Runs when the player presses Home. File 2 has its own (softkbd_key_home).
+   @bug File 1's Home moves the text's cursor, not the letters' cursor, and only while letters are typed.
+   File 2's Home (softkbd_key_home) moves the letters' cursor then, and the text's cursor otherwise.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */

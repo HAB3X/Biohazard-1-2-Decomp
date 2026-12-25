@@ -2,7 +2,21 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BB3A18.c */
 /* netdnas: joins the given strings into one buffer and attaches it to the newest error. Adapted from SSLeay 0.9.0b,
    crypto/err/err.c (ERR_add_error_data). licence: ssleay (see THIRD_PARTY.md)
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - secure web program (nethttp): the program on the disc (PROG/NETHTTP.BIN) that fetches the online login pages over a
+     secure connection.
+   - symbol, likely: line: a symbol is a name the game's name lists give a function; a "likely:" line is our best guess
+     of the library's name for a function still named by its address.
+   - block: the fixed-size piece of data a method works on at a time (8 bytes for DES and RC2, 64 for MD5 and SHA-1).
+   - holding area (buffer): memory that gathers data before it is passed on; a holding channel is a channel that keeps
+     one.
+   - error noted: the library writes a fault number to its error list; no player ever sees it.
+   - match: note, Code: note: notes for programmers on why a line is spelled as it is: only that spelling rebuilds the
+     game's exact code.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -61,7 +75,8 @@
  * [including the GNU Public Licence.]
  */
 
-/* the shared donor headers' names for what this file uses; a comment gives the likely name */
+/* Address names (func_...) of the functions this file calls, as the shared headers spell them; each line ties one
+   to this copy's address, and its comment gives the library's likely name. */
 #define func_00BB39C0 func_006E3E88 /* ERR_set_error_data */
 #define func_00BC0A88 func_006F0A40 /* R_free */
 
@@ -72,16 +87,20 @@ extern void *func_006F0A18(void *block, unsigned int size, unsigned int previous
 extern unsigned int strlen(const char *text);
 extern char *strcat(char *destination, const char *source);
 
-/* match: this compiler's variable arguments written out, as the file has no stdarg.h */
+/* match: the way this compiler hands over a varying number of values is written out by hand, because the file has
+   no stdarg.h (the standard header for it). */
 typedef char *va_list;
 #define va_start(list, last) \
     ((list) = (char *)__builtin_next_arg(last) - (__builtin_args_info(2) >= 8 ? 0 : (8 - __builtin_args_info(2)) * 8))
 #define va_arg_pointer(list) (*(char **)(((list) += 8) - 8))
 #define va_end(list) ((void)0)
 
-/* likely: ERR_add_error_data (high; same instructions as nethttp's ERR_add_error_data; name held: already a symbol
-   of the game) */
-/* Joins several texts into one and attaches it to the newest error in the list.
+/* Likely library name: ERR_add_error_data. The secure web program has the same code under that name; this copy keeps
+   its address as its name, because that name is already taken. */
+/* Joins several texts into one and attaches it to the newest error in the library's error list, as extra detail for
+   debug tools. Empty slots in the texts given are skipped. The joined text starts with room for 64 characters and grows
+   by 20 more than needed; when memory runs out it gives up quietly.
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB3A18.c func_00BB3A18

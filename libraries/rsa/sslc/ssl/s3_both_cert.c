@@ -73,6 +73,9 @@
 
 /* Says which of a side's certificate slots a certificate or key belongs in: RSA, DSA signing, or one of the fixed
    Diffie-Hellman kinds. Out: the slot's number, or -1 for an unknown kind.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by
+   ssl3_get_server_certificate, ssl_set_cert and ssl_set_pkey.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_both_cert.c ssl_cert_type

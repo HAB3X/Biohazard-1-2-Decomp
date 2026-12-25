@@ -13,9 +13,10 @@
 
 extern s8 gCharacterCount;
 
-/* Room script op: player args[0] takes in hand the item with id args[1] (at byte 4) when they carry it. Ids 400 to
-   420 are looked up in the player's 32-place extra item list, the others in the four item places.
-   Returns 0 (the script goes on).
+/* Room script instruction 0x3B (59): the player the script names (0 to 3) takes in hand the item the script names,
+   when they carry it. Item ids 400 to 420 (from item 400, the Kevin .45, on) are looked up in the player's list of 32
+   more items, the others in the four item places. Returns 0 (the script goes on).
+   Runs from a room's script: you see the player holding the item.
    Name: worked out from what it does (first given by a fan's label list).
    How the games differ: File 2's extra ids end at 417.
    Games: Both games.
@@ -56,8 +57,10 @@ s32 Scr_SelectItemById(s8 *args) {
     return 0;
 }
 
-/* Room script op: every player of character args[0] takes in hand the item with id args[1] (at byte 4) when they carry
-   it, looked up as Scr_SelectItemById does. Returns 0 (the script goes on).
+/* Room script instruction 0x3C (60): every player playing the character the script names (0 to 7) takes in hand the
+   item the script names when they carry it, looked up as Scr_SelectItemById does. Returns 0 (the script goes on).
+   Runs from a room's script: you see the character holding the item. The name says "by type", but it picks players
+   by character.
    Name: worked out from what it does (first given by a fan's label list).
    How the games differ: File 2's extra ids end at 417; File 1 stops at the first player with an extra item, File 2
    goes on to the next player.

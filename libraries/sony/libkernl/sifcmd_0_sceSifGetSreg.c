@@ -14,6 +14,8 @@
 extern unsigned int soft_reg[32];
 
 /* Reads one of the 32 small status numbers the two processors share. In: `reg`, which one. Out: its value.
+   sceSifInitRpc calls it at start-up.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c sceSifGetSreg

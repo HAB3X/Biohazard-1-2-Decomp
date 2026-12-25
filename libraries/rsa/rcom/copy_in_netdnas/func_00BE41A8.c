@@ -1,12 +1,15 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BE41A8.c */
-/* netdnas: finishes the public-key cipher chosen at Init and translates its status.
-   The words these comments use are explained in libraries/README.md.
+/* netdnas: finishes an RSA scrambling job. The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/netdnas_bsafe.h"
 
-/* Finishes scrambling with the chosen implementation. Out: 0, or an error.
+/* Finishes scrambling with RSA, through the way of doing the sums chosen when the job started: writes out the last
+   bytes. The public-key scrambler (RSA) has more than one way of doing the sums, and the record chose one when the job
+   started; its error number is turned into the library's own numbering. Out: 0 when it worked, else an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check (Sony's online disc check, run before the game goes online).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE41A8.c func_00BE41A8

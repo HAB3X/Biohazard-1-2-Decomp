@@ -14,8 +14,10 @@ void lock_terminate(void);
 extern int date_timer; /* the alarm sceHTTPLibGetTime sets, -1 without one */
 extern int memlock;    /* the semaphore of libhttp's allocator, -1 without one */
 
-/* Frees the server's reply held in a web connection: its headers and its body. In: `conn`. Out: the result of the
+/* Frees the server's reply held in a web connection: its headers and its body. The lobby's web browser calls it when
+   it has used a reply (http_test_08), and sceHTTPDestroy when a connection ends. In: `conn`. Out: the result of the
    clean-up.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPCleanUpResponse(struct sceHTTPClient *conn) {
@@ -42,7 +44,9 @@ int sceHTTPGetResolveError(struct sceHTTPClient *conn) {
     return conn->resolve_error;
 }
 
-/* Cancels the half-second alarm that sceHTTPLibGetTime uses, if it is set.
+/* Cancels the half-second alarm that sceHTTPLibGetTime uses, if it is set. sceHTTPTerminate calls it when the web
+   library shuts down.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void sceHTTPLibReleaseDateTimer(void) {
@@ -51,7 +55,9 @@ void sceHTTPLibReleaseDateTimer(void) {
     }
 }
 
-/* Shuts down the web library's own memory pool by deleting its lock. Out: 0.
+/* Shuts down the web library's own memory pool (the block of memory it hands out piece by piece) by deleting its
+   lock. sceHTTPLibTerminateMemory calls it when the web library shuts down. Out: 0.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int lmalloc_terminate(void) {
@@ -59,7 +65,9 @@ int lmalloc_terminate(void) {
     return 0;
 }
 
-/* Deletes the lock that keeps the web library's memory pool to one user at a time, if it was made.
+/* Deletes the lock that keeps the web library's memory pool to one user at a time, if it was made. lmalloc_terminate
+   calls it when the web library shuts down.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void lock_terminate(void) {

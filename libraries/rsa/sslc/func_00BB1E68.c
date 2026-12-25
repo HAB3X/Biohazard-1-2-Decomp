@@ -1,9 +1,16 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB1E68.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
-   EVP_DigestInit: selects the digest (null keeps the current one), sizes and clears its state, runs RCOM's optional
-   parameter step, then the digest's init. Derived from SSLeay / OpenSSL (notice below).
-   The words these comments use are explained in libraries/README.md.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its crypto part (scrambling, fingerprints,
+   certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
+   File 2's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
+   EVP_DigestInit: selects the digest (null keeps the current one), gets memory for its state when there is none or too
+   little (new memory is cleared, old memory is kept as it is), runs RCOM's optional parameter step, then the digest's
+   init. Derived from SSLeay / OpenSSL (notice below).
+   Words: digest: a fingerprint, a short number worked out from data (MD2, MD5 and SHA-1 are three ways); cipher: one
+   way of scrambling data with a key (DES, RC2 and RC4 are three); error report a/b/c: a note kept in a list for a
+   developer (no player sees it); a is the library part, b the function, c the fault, and a fault of 2048 or more is one
+   passed up from another part (2048 plus that part's number). Other words: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -78,31 +85,40 @@ typedef struct {
 
 /* Starts a fingerprint sum with a given method (or the record's own when none is given), getting memory for it when
    needed. Out: 1, or 0 with an error noted.
+   Name: from Monster Hunter 1's symbols (the same library).
+   Used to scramble or fingerprint the data of the game's HTTPS link. Called by crypto_sslc_digest_init,
+   ssl3_init_finished_mac and 2 more.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB1E68.c func_00BB1E68
 s32 EVP_DigestInit(RcomEvpDigest *ctx, const EVP_MD *method) {
     const RcomDigestMethod *extended;
+    /* Use the given method and keep it, or fall back to the one the record has. */
     if (!method) {
         method = ctx->method;
     } else {
         ctx->method = method;
     }
     if (!method) {
+        /* Error report 6/113/117 (EVP): no fingerprint method was given. */
         ERR_put_error(6, 113, 117, 0, 0);
         return 0;
     }
+    /* The method's working state needs ctx_size bytes: when the record has no state, or too small a one, get new memory
+       and clear it. An old state that is big enough is kept as it is, not cleared. */
     if (!ctx->state || (s32)ctx->stateSize < method->ctx_size) {
         if (ctx->state) {
             R_free(ctx->state);
         }
         ctx->state = R_malloc(method->ctx_size);
         if (!ctx->state) {
+            /* Error report 6/113/33 (EVP): out of memory. */
             ERR_put_error(6, 113, 33, 0, 0);
             return 0;
         }
         memset(ctx->state, 0, method->ctx_size);
     }
+    /* Note the size, run the method's own setting-up step when it has one, and start the sum. */
     ctx->stateSize = method->ctx_size;
     extended = (const RcomDigestMethod *)method;
     if (extended->prepare) {

@@ -23,8 +23,7 @@ char *strchr(const char *s, int c);
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B66A0.c _strtok
 char *_strtok(char *str, char *delim) {
-    /* match: the gotos put the scan test at the loop's bottom; while and for (;;) loops change order and registers.
-       In plain words: the jumps (goto) keep the steps in the game's order. */
+    /* Code note: the jumps (goto) keep the steps in the game's order; only this form rebuilds the original. */
     char *tok;
     char *e;
     /* Step 1. A new text: copy it in and start at its beginning. Otherwise carry on where the last call stopped. */

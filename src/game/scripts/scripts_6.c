@@ -54,10 +54,10 @@ void Enemy_StartMotionForSet(Thing *t, s32 motion, u8 set, f32 start, f32 blend)
 void Enemy_RecoverFromHit(Thing *t);
 s32 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 
-/* A room script if: tests flag args[1] of flag bank args[0] (0 to 2, gWorldState.flagBanks). With args[2] set the
-   block runs when the flag is set; with it 0, when the flag is clear. Otherwise it skips to the block's end and
-   answers 2 (an if failed and jumped); a bank of 3 or more answers 0 (go on). It sits at row 0x1AC of the per-player
-   table (gScriptOpHandlersPerPlayer, single play).
+/* A room script if (op 0x1AC, 428, found only in the per-player table used in single play): tests flag args[1] of
+   flag group args[0] (0 to 2: the world state's first three groups of story flags; what each group is for is not
+   known yet). With args[2] set the block runs when the flag is set; with it 0, when the flag is clear. Otherwise it
+   skips to the block's end and answers 2 (an if failed and jumped); a group of 3 or more answers 0 (go on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -88,11 +88,12 @@ s32 script_op_condition_flag_bank(u32 *args) {
 }
 
 /* Puts the room script's Thanatos on the next place of its route: step 0 is its target's place; steps 1 to 16 take
-   the waypoints listed in D_00709290 in turn, then it starts over at 1. A route entry that is not a waypoint uses
-   the target's place. The scripted leap steps call it as Thanatos lands (Thanatos_ScriptedLeapAlongRoute,
-   Scr_MotionStepSpawningFloorEffects).
-   @bug: || takes unused waypoints, and for -1 reads the flag before the first waypoint; && would skip both.
-   Name: worked out from what it does.
+   the route nodes of a fixed list of 16 in turn, then it starts over at 1. A list entry of -1 (no node) uses the
+   target's place. The scripted leap steps call it as Thanatos lands (Thanatos_ScriptedLeapAlongRoute,
+   Scr_MotionStepSpawningFloorEffects): you see him land at the next spot.
+   @bug: the test takes a node when its number is not -1 OR the node is in use; it should need both. So a node the
+   room does not have is still taken, and for -1 the game reads the "in use" mark from just before the first node.
+   Name: worked out from what it does. The name says "Enemy", but only Thanatos uses it.
    Games: Both games.
    Versions: Japanese. */
 void Enemy_StepToWaypoint(Thing *t) {
@@ -106,7 +107,7 @@ void Enemy_StepToWaypoint(Thing *t) {
         return;
     }
     wp = D_00709290[(s8)((s8)((s8)v->step - 1) & 0xF)];
-    /* @bug: || takes unused waypoints, and for -1 reads the flag before the first waypoint; && would skip both. */
+    /* The faulty test (see @bug above). */
     if (wp != -1 || gRoomNavNodes[wp].used != 0) {
         *(Vec3 *)v->dest = *(Vec3 *)D_00394F24[wp].pos;
         t->pos[0] = v->dest[0];
@@ -122,9 +123,11 @@ void Enemy_StepToWaypoint(Thing *t) {
     }
 }
 
-/* Action 3 of Thanatos's scripted actions (the room script's Thanatos, Thanatos_UpdateScripted): marks the enemy's
-   set (bit 0x10 of gEnemySets[].dead), notes its word at 0x11C in D_0023C024, and runs its sub-step from
-   jtbl_00709270. Runs every frame while Thanatos is in action 3.
+/* Action 3 (reacting to a hit) of the room script's Thanatos (Thanatos_UpdateScripted runs its actions): it puts
+   mark 0x10 on Thanatos's enemy set (what that mark does is not known yet), copies one of Thanatos's values into a
+   shared place the steps read (what the value is is not known yet), and runs this frame's sub-step from the list of
+   hit-reaction steps (Enemy_StepHitReaction and the others). Runs every frame while Thanatos is in action 3: you
+   see him react to the hit.
    Games: Both games.
    Versions: Japanese. */
 void func_006D3320(Thing *t) {
@@ -133,10 +136,14 @@ void func_006D3320(Thing *t) {
     jtbl_00709270[t->act[1]](t);
 }
 
-/* Each sub-step of jtbl_00709270 (Thanatos's scripted actions (the room script's Thanatos,
-   Thanatos_UpdateScripted)): reacts to a hit with the motion for where the hit came from (D_0023B3C0, or D_0023B3C8
-   turning it half round when its motion D_00709540 is past frame 40), plays it, then recovers
-   (Enemy_RecoverFromHit). Runs every frame while it reacts.
+/* The hit-reaction sub-step of the room script's Thanatos (one of the steps func_006D3320 runs): reacts to a hit with
+   a motion picked by where the hit came from (from a fixed list of 8), plays it, then recovers
+   (Enemy_RecoverFromHit). When the motion playing is one particular motion (the first of a small fixed list) and is
+   at frame 40 or later, it instead turns him half round (0x8000; 0x10000 is a full turn) and starts a reaction from a
+   second list of 8. Blending: 10 motion frames for the half turn, 20 for a normal reaction. Runs every frame while
+   he reacts: you see him flinch, or turn round and flinch.
+   @bug: on the half-round branch the step is not moved on to 1, so the next frame starts the reaction again (from 0
+   it runs Enemy_RunHitReaction a second time), and the normal reaction motion replaces the turn-round one at once.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -170,8 +177,9 @@ void Enemy_StepHitReaction(Thing *t) {
     }
 }
 
-/* Starts motion row motion of D_00709500 on every animation layer of the enemy that has no bank of its own playing,
-   from frame start, blended in over blend frames. Enemy_StartMotionForSet calls it.
+/* Starts a motion (by its row in a fixed table of motion numbers) on every animation layer (one part of the body's
+   animation) of the enemy whose motion bank number is 0, from frame start, blended in from the old motion over blend
+   frames. Layers with a bank number of their own keep what they play. Enemy_StartMotionForSet calls it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

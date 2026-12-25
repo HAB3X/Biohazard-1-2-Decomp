@@ -23,21 +23,19 @@ extern int strcmp(const char *, const char *);
 
 
 /* Loads the complete connection that uses a named provider or network device. A complete connection ("combination")
-   pairs one provider with one device; this finds the pair that contains the named one and loads it. The game uses it
-   to go online with the player's saved connection without showing the settings screens.
+   pairs one provider with one device; this finds the pair that contains the named one and loads it. No C or asm code
+   in the game calls it.
    In: `path`, the settings file; `flags`, the kind of the name (1 or 2) plus options; `name`, the entry's name; `dst`,
    where the loaded settings go.
-   Out: 0 when loaded. -10 bad kind. -1 the driver reported a failure. -2 no memory. -8 not found. -12 more than one
-   connection uses it.
+   Out: 0 when loaded. -10 bad kind. -1 the driver reported a failure, or there are no entries of that kind or no
+   connections at all. -2 no memory. -8 not found. -12 more than one connection uses it.
    Step map: (1) check the kind; (2) get the list of that kind and find the name; (3) get the list of connections; (4)
    load each and see whether it uses the name; (5) load the one match.
-   Each wait below asks the driver over and over until its answer is in (sce_sync mode 1, check without waiting); the
-   option bit 0x10000 makes each wait block instead (mode 0) until the answer comes.
-   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. The name test in step 4 is written twice, once for each kind, with the same match check in each
-   (as Syphon Filter's European build of the same library has it), and `cnt` is the size each list is made and
-   fetched with. Written as one test, or with n1 and n2 used directly, the compiler swaps where it keeps `found` and
-   `match`, and the bytes differ.
+   Each wait below asks the driver over and over until its answer is in; the option value 0x10000 in `flags` makes
+   each wait sleep instead until the answer comes.
+   Code note: the name test in step 4 is written twice, once for each kind (as Syphon Filter's European build of the
+   same library has it); only this form rebuilds the original.
+   Name: from Syphon Filter's decomp.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_0027C7B8.c sceNetcnfifLoadEntryAuto
@@ -56,9 +54,10 @@ int sceNetcnfifLoadEntryAuto(const char *path, unsigned int flags, const char *n
     int i;
     int cnt;
 
-    /* Step 1. Split the flags into the kind (low half) and the options (high half). Only kinds 1 (provider) and 2
-       (device) are accepted. By default (block = 1) each wait below checks over and over; option 0x10000 sets block
-       to 0, so each wait sleeps until the driver answers. */
+    /* Step 1. Split the flags into the kind and the options. Only kinds 1 (provider) and 2 (device) are accepted.
+       The number handed to each wait is 1 by default ("check, do not wait"), so each wait asks over and over; option
+       0x10000 sets it to 0 ("wait"), so each wait sleeps until the driver answers. (The code's name for that number,
+       `block`, is the wrong way round.) */
     mode = flags & 0xFFFF;
     opts = flags & 0xFFFF0000;
     found = 0;
@@ -73,8 +72,8 @@ int sceNetcnfifLoadEntryAuto(const char *path, unsigned int flags, const char *n
     }
     if (opts & 0x10000)
         block = 0;
-    /* Step 2. Ask how many entries of that kind there are, get memory for the list, fetch the list, and look for the
-       name in it. Not there: -8. */
+    /* Step 2. Ask how many entries of that kind there are (none: -1), get memory for the list, fetch the list, and
+       look for the name in it. Not there: -8. */
     sceNetcnfifGetCount(path, mode);
     while (sceNetcnfifSync(block))
         ;
@@ -83,8 +82,9 @@ int sceNetcnfifLoadEntryAuto(const char *path, unsigned int flags, const char *n
     if (n1 <= 0)
         { Libc_Free(list1); Libc_Free(list2); return -1; }
     cnt = n1;
-    /* Each list starts on a 64-byte (0x40) boundary, the size of one line of the processor's cache. Writing the cache
-       back (FlushCache) before each request keeps old cached bytes from overwriting what the driver sends. */
+    /* Each list starts at an address that is a multiple of 64 bytes, the size of one piece of the processor's cache
+       (its small fast copy of memory). Writing the cache back to memory before each request keeps old copied bytes
+       from overwriting what the driver sends. */
     list1 = Libc_Memalign(0x40, cnt * sizeof(McEnt));
     if (list1 == 0)
         { Libc_Free(list1); Libc_Free(list2); return -2; }
@@ -104,7 +104,7 @@ int sceNetcnfifLoadEntryAuto(const char *path, unsigned int flags, const char *n
     }
     if (found == 0)
         { Libc_Free(list1); Libc_Free(list2); return -8; }
-    /* Step 3. The same for the list of connections. */
+    /* Step 3. The same for the list of connections (none: -1). */
     sceNetcnfifGetCount(path, 0);
     while (sceNetcnfifSync(block))
         ;
@@ -124,9 +124,9 @@ int sceNetcnfifLoadEntryAuto(const char *path, unsigned int flags, const char *n
     if (res.result < 0)
         { Libc_Free(list1); Libc_Free(list2); return -1; }
     /* Step 4. Load each connection in turn and compare the provider (kind 1) or the device (kind 2) it uses with the
-       one found. A second match is an error, since the choice would not be clear. `found + 8` is the found entry's
-       file name (the list entry's name shown to the player is at 0x108); a loaded connection holds its provider's
-       file name at the start of `dst` and its device's 0x100 (256) bytes in. */
+       one found. A second match is an error, since the choice would not be clear. The found entry's file name
+       starts 8 bytes into it (the name shown to the player starts 264 bytes in); a loaded connection holds its
+       provider's file name at the start and its device's file name 256 bytes in. */
     e = list2;
     for (i = 0; i < n2; i++, e++) {
         FlushCache(0);

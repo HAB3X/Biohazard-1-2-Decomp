@@ -69,6 +69,7 @@ void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
    When the game runs it: once a frame while the character is in this step; only the first call does anything.
    In: o, the character.
    Out: nothing; the character itself is changed.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -103,6 +104,7 @@ void Actor_StartDead(DrawObjFull *o) {
    When the game runs it: once, when step 0xA of the hurt action puts the character back to normal.
    In: o, the character.
    Out: nothing; the character itself is changed.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -138,6 +140,7 @@ void Char_HealAndStand(DrawObjFull *o) {
 
    How the games differ: File 2 keeps the "getting up" status flag in a different bit, and can start the animation
    without a blend.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -246,6 +249,7 @@ void Char_StepGetUp(DrawObjFull *o) {
 
    How the games differ: File 2 clears the animation's restart marks where File 1 sets them, and knocks the character
    down with its own function.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -282,7 +286,7 @@ void Char_StepFallAndKnockDown(DrawObjFull *o) {
         /* No "break" above: the game goes straight on into piece 1 in the same frame. Piece 1: start the fall. */
         o->act[2]++; /* piece 2 next frame */
         or_primary_motion_track_flags_82(o); /* two settings on its main animation (not known yet) */
-        /* start the falling animation, blended in over 10 frames */
+        /* start the falling animation (the motion reference D_0023A888), blended in over 10 frames */
         Char_StartMotionRef(o, 0.0f, 10.0f, D_0023A888);
         /* File 1 marks every animation layer to start over; File 2 takes those marks off */
         VER(Actor_SetTrackRestartMarks(o), Actor_ClearTrackRestartMarks(&o->actor));
@@ -353,6 +357,7 @@ void Char_StepFallAndKnockDown(DrawObjFull *o) {
      0xF0-F3  on the way to the spot (Char_StepToDoorSpot sets these numbers itself)
      1        stand on the spot and start the animation
      2        play it; at frame 0 the door starts to move, at frame 10 it breaks and the hit lands
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -448,8 +453,8 @@ void Char_StepDoorHit(DrawObjFull *o) {
 
             /* The direction of the hit: straight out behind the character. "One step forward" (0, 0, 1) is turned
                by the character's heading plus half a turn. The game's angles run 0 to 65535 for a full turn (0x8000
-               is half a turn); the turning code wants the angle in the maths unit (a full turn is 2 x 3.14159), so
-               the angle is divided by 65536 and multiplied by D_00239D30, which holds that 6.28. */
+               is half a turn); the turning code wants a full turn written as 2 x 3.14159 (the number called two pi), so
+               the angle is divided by 65536 and multiplied by two pi, kept at D_00239D30. */
             o->hitDir[0] = 0.0f;
             o->hitDir[1] = 0.0f;
             o->hitDir[2] = 1.0f;
@@ -497,6 +502,7 @@ void Char_StepDoorHit(DrawObjFull *o) {
         2     start the drop animation
         3     play it; at the animation's marked frame the character starts to sink
         0xFF  finished: one second of safety, then step 0x4A of the normal action
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -607,6 +613,7 @@ void Char_StepSideDrop(DrawObjFull *o) {
    How the games differ: File 2 also sets movement flag 0x10 and knocks the character down with its own function
    (Char_KnockDownF2; the 1 is passed on to it). File 2 has four more copies of this step: Char_StepShovedRandomSide
    below and three in shove_copies_f2.c.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -644,11 +651,11 @@ void Char_StepShoved(DrawObjFull *o) {
             Actor_SetTrackRestartMarks(o);
             return;
         }
-        /* Pick the side. Start from the hit record: side 1, unless its "from behind" mark (0x80 of facingFlags) is
-           on. Then work out the direction to whoever shoved it. If they are in front (within a quarter turn, 16384
-           of 65536), the character turns to face them and the side is swapped; if they are behind, it turns its back
-           to them. The shove table (D_006D6E90) has two animations (one per side) for each of the two animation
-           sets. */
+        /* Pick the side. Start from the hit record: side 1, unless the hit record's "from behind" mark (the 0x80 in its
+           facing marks, facingFlags) is on. Then work out the direction to whoever shoved it. If they are in front
+           (within a quarter turn, 16384 of 65536), the character turns to face them and the side is swapped; if they
+           are behind, it turns its back to them. The shove table (D_006D6E90) has two animations (one per side) for
+           each of the two animation sets. */
         side = !(V(o)->facingFlags & 0x80);
         yaw = Geom_HeadingTo(o->pos, ((DrawObjFull *)t)->pos);
         if (flAbs((f32)(s16)(yaw - o->rot[1])) < 16384.0f) {
@@ -674,8 +681,8 @@ void Char_StepShoved(DrawObjFull *o) {
     case 2:
         /* Piece 2: the stagger ended a quarter turn round. Turn the character's heading by a quarter turn (0x4000) and
            turn the body's base bone (the one all the others hang from) back by the same, so the picture does not
-           jump. D_00239DD8 and D_00239CDC hold minus and plus a quarter turn in the maths unit. Then it is knocked
-           down. */
+           jump. D_00239DD8 and D_00239CDC hold minus and plus a quarter turn, written as parts of two pi. Then it is
+           knocked down. */
         if (o->act[3] == 0) {
             o->rot[1] += 0x4000;
             flmatRotY33((f32 *)((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->local, D_00239DD8);
@@ -700,6 +707,7 @@ void Char_StepShoved(DrawObjFull *o) {
    When the game runs it: once a frame while the character is in this step of the hurt action.
    In: o, the character.
    Out: nothing; the character itself is changed.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -792,6 +800,7 @@ void Char_StepShovedRandomSide(DrawObjFull *o) {
         2  one second of safety, turn the body a quarter turn, knock it down
 
    How the games differ: File 2 also sets movement flag 0x10 and knocks the character down with its own function.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -830,7 +839,7 @@ void Char_StepKnockedDownByHitter(DrawObjFull *o) {
             /* The direction to the hitter. In front (within a quarter turn): face them, first animation of the pair.
                Behind: turn its back to them, second animation. The knock-down table (D_006D6ED0) has one pair for each
                of the two animation sets. */
-            d = Geom_HeadingTo(o->pos, (f32 *)(p + 0x38)); /* the hitter's position, 0x38 bytes into its record */
+            d = Geom_HeadingTo(o->pos, (f32 *)(p + 0x38)); /* the hitter's position (byte 0x38 of its record) */
             if (flAbs((f32)(s16)(d - o->rot[1])) < 16384.0f) {
                 idx = CHAR_KIND(o) * 2;
                 o->rot[1] = d;
@@ -854,8 +863,8 @@ void Char_StepKnockedDownByHitter(DrawObjFull *o) {
         break;
     case 2:
         /* Piece 2: one second in which it cannot be hit. Turn the heading a quarter turn and the body's base bone back
-           by the same, so the picture does not jump (as in Char_StepShoved, the other way round). The bone's turn is
-           read 0x40 bytes into the model's bone list. Then it is knocked down: File 1 with Char_KnockDown, File 2
+           by the same, so the picture does not jump (as in Char_StepShoved, the other way round). The base bone's turn
+           is kept at byte 0x40 of the model's bone list. Then it is knocked down: File 1 with Char_KnockDown, File 2
            with its own function. */
         o->noHitTimer = gOptionsHalfRate[0] ? 30 : 60;
         if (o->act[3] == 0) {
@@ -887,6 +896,7 @@ void Char_StepKnockedDownByHitter(DrawObjFull *o) {
         4  keep the lying animation going, for good
 
    How the games differ: the two games keep the "down" marks in different places of status.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -921,8 +931,8 @@ void Char_StepDeathFall(DrawObjFull *o) {
         case 1:
             /* No "break" above: the game goes straight on into piece 1. Piece 1: pick the falling animation. Already
                lying in one of the two lying poses: animation 0x1026, and act[3] remembers the pose. Otherwise by
-               health state: fine or caution 0x1024, danger 0x1025, condition 3 (set while status mark 8 is on; no
-               name yet) 0x1026. */
+               health state: fine or caution 0x1024, danger 0x1025, condition 3, dying (set while status mark 8, dying,
+               is on) 0x1026. */
             o->act[2]++;
             or_primary_motion_track_flags_82(o); /* two settings on its main animation (not known yet) */
             switch (o->motion) {
@@ -998,6 +1008,7 @@ void Char_StepDeathFall(DrawObjFull *o) {
 
    How it works: the first call fills in a made-up hit record (nobody hit it, strongest hit, direction straight out
    behind it) and from then on Char_StepStruck plays the same animations as for a real hit.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

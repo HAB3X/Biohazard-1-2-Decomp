@@ -11,6 +11,9 @@ extern int sceDbcGetConnection(int h);
 
 /* Says whether a memory card is still plugged in. In: `i`, the card connection. Out: 1 when something is plugged in, 0
    when not.
+   Called by _sceMcFatGetInfo, _sceMcFatUnFormat, func_00183D48, _sceMcFatGetDir and _sceMcFatRename before each
+   memory card job.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/test_libmc2_dbc_connection_ready.c test_libmc2_dbc_connection_ready

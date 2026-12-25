@@ -121,7 +121,8 @@ extern void *data_001DBF88;
 
 extern int ee_retbuf_sel;
 
-/* Sends a special command to an open file or device, for things plain reading and writing cannot do.
+/* Sends a special command to an open file or device, for things plain reading and writing cannot do. CRI's file
+   reader uses it (SRD_SceIoctl).
    In: `fd`, the open file's number; `request`, the command; `arg`, its data. Out: the device's answer. -9 for a file
    that is not open, -11 when the request could not be sent.
    Name: Sony's, from Monster Hunter's symbol list.

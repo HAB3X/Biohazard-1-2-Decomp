@@ -18,9 +18,10 @@
 
 /* Finds the enemy of an enemy set (one enemy's entry in the scenario's list of enemies) that a message is about. When
    the enemy is in the room this console's player is in and has started acting (action not 0), it marks the enemy as
-   touched by a message (unkC98) and answers it. When the enemy is in another room, it only takes the set's position.
-   Answers NULL in any other case (gOptions.unk10[2] is 1, the set has no object, no enemy in the 50-place enemy pool
-   has the set). The enemy message code runs it for each message about an enemy.
+   touched by a message (its byte unkC98; what reads that mark is not known yet) and answers it. When the enemy is in
+   another room, it only takes the set's position. Answers NULL in any other case: the game setting gOptions.unk10[2] is
+   1 (a setting not named yet), the set has no object, or no enemy in the 50-place enemy pool has the set. The enemy
+   message code runs it for each message about an enemy.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -62,29 +63,33 @@ Thing *Enemy_FindActiveOfSet(EnemySet *set) {
     return found;
 }
 
-/* Does nothing. The scenario's loading (Scenario_LoadAllResources) calls it.
+/* Does nothing. The scenario's loading (Scenario_LoadAllResources) still calls it: a step the developers emptied for
+   the finished game and left in place.
    Games: File 1 only.
    Versions: Japanese. */
 void func_0060DE80(void) {
 }
 
-/* Does nothing. File 1's enemy update (Enemy_UpdateAll) calls it each frame.
+/* Does nothing. File 1's enemy update (Enemy_UpdateAll) still calls it each frame: a step the developers emptied for
+   the finished game and left in place.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Enemy_UnusedFrameHookOne(void) {
 }
 
-/* Does nothing. File 1's enemy update (Enemy_UpdateAll) calls it each frame.
+/* Does nothing: the second emptied step File 1's enemy update (Enemy_UpdateAll) still calls each frame.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Enemy_UnusedFrameHookTwo(void) {
 }
 
-/* Writes the low n bits (1 to 32) of number v into a message, starting at bit `bit` (0 to 7) of byte p. Puts the bit it
-   ends at in *end and answers the byte it ends in. Any other n or bit writes nothing. The enemy message code uses it to
-   pack values into as few bits as they need.
+/* Packs a number into a message using only as many bits as it needs (a bit is one binary digit, 0 or 1; a byte holds
+   eight). It writes the lowest n bits (1 to 32) of number v, starting at bit `bit` (0 to 7) of byte p, so a number from
+   0 to 3 takes 2 bits instead of a whole byte. Puts the bit it ends at in *end and answers the byte it ends in. Any
+   other n or bit writes nothing. The enemy messages use it to keep positions and interest values short, each time an
+   enemy message is written in an online game.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -121,8 +126,9 @@ u8 *append_low_order_integer_bits(s32 v, u8 *p, s8 bit, s8 n, s8 *end) {
     return p;
 }
 
-/* Reads n bits (1 to 32) from a message into *out, starting at bit `bit` (0 to 7) of byte p: the other half of
-   append_low_order_integer_bits. Puts the bit it ends at in *end and answers the byte it ends in.
+/* Unpacks a number from a message: reads n bits (binary digits; 1 to 32) into *out, starting at bit `bit` (0 to 7) of
+   byte p, the other half of append_low_order_integer_bits. Puts the bit it ends at in *end and answers the byte it ends
+   in. Runs each time an enemy message with packed values comes in.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -179,9 +185,10 @@ s32 Enemy_IsRunByThisMachine(Thing *t) {
     return 1;
 }
 
-/* Writes a position's three coordinates into a message as 18-bit whole numbers (game units, from -131,072 to 131,071;
-   the parts after the point are dropped), starting at bit `bit` of p. Puts the bit it ends at in *end and answers the
-   byte it ends in.
+/* Writes a position's three numbers (x, y and z: across, up and along) into a message, each squeezed into 18 bits,
+   which hold whole numbers from -131,072 to 131,071 (game units; the parts after the point are dropped), starting at
+   bit `bit` of p. Runs each time an enemy message carrying a position is written. Puts the bit it ends at in *end and
+   answers the byte it ends in.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -196,7 +203,7 @@ u8 *encode_float_xyz(f32 *v, u8 *p, s8 bit, s8 *end) {
 }
 
 /* Reads three 18-bit signed whole numbers from a message into out: the other half of encode_float_xyz. Puts the bit it
-   ends at in *end and answers the byte it ends in.
+   ends at in *end and answers the byte it ends in. Runs each time an enemy message carrying a position comes in.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -207,7 +214,8 @@ u8 *decode_int_xyz(s32 *out, u8 *p, s8 bit, s8 *end) {
 
     for (i = 0; i < 3; i++) {
         p = read_low_order_integer_bits(&v, p, b, 18, &b);
-        /* The top bit set: a number below 0, so fill the rest of its bits with 1s. */
+        /* The 18th bit set: the number was below 0. Make it a negative whole number again (the way the console
+           writes numbers below 0 needs every bit above the 18th set as well). */
         if (v & 0x20000) {
             v = (v & 0x3FFFF) | 0xFFFC0000;
         }
@@ -217,8 +225,9 @@ u8 *decode_int_xyz(s32 *out, u8 *p, s8 bit, s8 *end) {
     return p;
 }
 
-/* Answers 1 when flag 0x8 of the enemy's flags is clear, else 0; what the flag is for is not known yet. The talk
-   conditions (TalkCond_ActorWithin) ask it.
+/* Answers 1 when mark 8 of the enemy's marks (its byte enemyFlags, at 0xC94: hence "c94" and "bit8" in the name) is
+   clear, else 0; what the mark is for is not known yet. The talk conditions (TalkCond_ActorWithin and
+   TalkCond_ActorWithin800) ask it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */

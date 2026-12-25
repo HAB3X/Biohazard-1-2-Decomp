@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > func_00BC0538.c */
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C: R_lockids_free.
+/* NETHTTP.BIN: part of RSA's library under SSL-C (RSA's secure-connection library). A lock lets only one job at a time
+   use something shared.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
@@ -16,7 +17,11 @@ extern void sk_free(STACK *stack);
 
 extern char D_0071D598[];
 
-/* Frees the list of extra lock names, with the library's own lock held.
+/* Frees the list of extra lock names and every name on it, with the library's own lock held so no other job uses the
+   list meanwhile. Runs when the library shuts down.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by NETHTTP.BIN, the program the online lobby's web browser fetches pages with, for its secure (https)
+   connections.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC0538.c func_00BC0538

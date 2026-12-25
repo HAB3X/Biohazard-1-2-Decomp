@@ -33,8 +33,11 @@ extern Thing *gGMutantAttacker; /* who hit it */
 
 u8 Nav_NeighbourToward(f32 *out, f32 *pos, s8 from, s32 limit, s8 group, s16 ang);
 
-/* Hands back the number it is given. Written this way so it rebuilds the original exactly; the game plays the same.
-   match: with this helper the divisor is read first, as in the original.
+/* Hands back the number it is given. It changes nothing in the game.
+
+   Why it is here: GMutant_GlideToSentPose divides the turn by the glide's length through it, so the rebuilt game reads
+   the two numbers in the same order as the original and matches it byte for byte. The game plays the same.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -45,7 +48,8 @@ static inline s16 Identity_S16(s16 v) {
 /* Action 3, step 0: the G mutant flinches from a hit with one of eight animations, taken in turn from the list for the
    side it was hit on, then chooses its next action.
 
-   When the game runs it: once a frame in that step. In: t, the G mutant. Out: nothing.
+   When the game runs it: once a frame in that step; you see it flinch. In: t, the G mutant. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -80,10 +84,11 @@ void GMutant_Flinch(Thing *t) {
     }
 }
 
-/* Action 3, step 1: a harder hit. The G mutant plays animation 0xF or 0x10, by the side it was hit on, then chooses its
-   next action.
+/* Action 3, step 1: a harder hit. The G mutant plays one of its two harder-hit animations (0xF or 0x10), by the side
+   it was hit on, then chooses its next action. You see it reel.
 
    When the game runs it: once a frame in that step. In: t, the G mutant. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -114,13 +119,14 @@ void GMutant_HurtHard(Thing *t) {
     }
 }
 
-/* Starts action 5, following its target, at the next move of its follow pattern (D_006E0730). At the end of a pattern
-   (0xFF) one of four is picked at random. It also gets a random wait of 3 to 10 seconds and the next route point the
-   way it faces.
+/* Starts action 5, following its target, at the next move of its follow pattern (four patterns of moves in a table).
+   At the end of a pattern (the move number 0xFF, 255) one of the four is picked at random. It also gets a random wait
+   of 3 to 10 seconds (picked from a table of waits) and the next route point the way it faces.
 
    @bug (in the original game): the test is the wrong way round, so the pattern goes back to its first move every time.
 
    When the game runs it: when it sees a target, and when a follow move ends. In: t, the G mutant. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -145,10 +151,12 @@ void GMutant_StartFollowPattern(Thing *t) {
     t->nextNode = Nav_NeighbourToward(t->goalPos, t->pos, (s8)t->node, 0, (s8)t->unkB9D, t->rot[1]);
 }
 
-/* Action 6: the G mutant glides for 20 frames to the place and heading another player's machine sent (animation 3 when
-   it is far, else animation 2), then goes back to the step and timers it had.
+/* Action 6: the G mutant glides for 20 frames (two thirds of a second) to the place and heading another player's
+   machine sent (animation 3 when it is far, else animation 2), then goes back to the step and timers it had.
 
-   When the game runs it: once a frame while act[0] is 6. In: t, the G mutant. Out: nothing.
+   When the game runs it: online, once a frame while it glides (action 6); you see it slide into place. In: t, the G
+   mutant. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

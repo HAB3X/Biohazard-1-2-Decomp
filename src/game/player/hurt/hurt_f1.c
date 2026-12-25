@@ -31,8 +31,7 @@ typedef struct {
 
 /* A character falls off an edge. It looks where it will land and takes one of three ways:
    - in water: it checks the spot just ahead (D_006D6F00, turned to its heading) for water floor (kind 0x81), drops
-     until it reaches the water's surface, splashes, and goes on in action 1, step 0x4A (the first step of step set
-     1, the one for kind-3 floors);
+     until it reaches the water's surface, splashes, and goes on wading (action 1, step 0x4A, the water walk);
    - a floor less than 200 game units below: it falls, lands (animation 0x1042) and is knocked down;
    - no floor within 200 below: it falls, its model drops out of sight for 2 seconds, and it dies (action 4, step 5).
    Runs every frame while the character is in action 3, step 0x15 (Char_RunActionThree); you see it fall. In: o, the
@@ -42,9 +41,9 @@ typedef struct {
    Pieces (act[2]): 0 choose; 0xA to 0xF into water; 0x14 to 0x17 onto a floor; 0x1E and 0x1F the deadly fall.
    Speeds are in game units a frame, written for the game's 30 frames a second and halved at 60 (the `/ 2`,
    File 2's COLLECTION only).
-   Draft (DELAY-SLOT, about 40 words off): the original fills every other delay slot of the case chain with the next
-   case value and loads the vector copies and float constants in a different order; next: find what makes the chain
-   fill (default placement and case order tried).
+   Code note: a draft, not yet rebuilt byte for byte (about 40 machine words come out in another order). The game
+   uses the original machine code meanwhile. For programmers: the original fills the case chain's delay slots with
+   the next case value; what makes the compiler do that is not found yet.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -58,14 +57,15 @@ void Actor_StepFall(DrawObjFull *o) {
     /* For this frame: it keeps its floor, nothing can hit it, its animation moves it its own distance, bit 0x10 (not
        known yet). */
     o->moveFlags |= 0x1E;
-    o->unk31[1] = 0xFF;
+    o->unk31[1] = 0xFF; /* the no-hit timer: it can never be hit while it falls */
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
-    /* Piece 0: clear this frame's move (unk4E4 is rootMove), choose the way down, cry out, and start the falling
-       animation (D_006DC208; D_006DC210 onto a floor; the deadly fall also plays sound 5). */
+    /* Piece 0: clear its animation's own move for this frame, choose the way down, cry out, and start the falling
+       animation (one table of animation numbers for water and the deadly fall, another for a floor below; the
+       deadly fall also plays the sixth sound of its own sound set). */
     case 0:
         o->motionKind = 0x31; /* what others see it doing: number 0x31 (not named yet) */
         o->startingMotion = 1; /* 1 while a special animation is being started */

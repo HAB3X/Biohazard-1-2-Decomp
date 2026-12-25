@@ -12,7 +12,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `sk_conv_init` | Clears the keyboard's conversion state (candIdx to the end of clauseAfter) and its candidate lines, then starts the conversion dictionary (comkan_init) |
+| `sk_conv_init` | Clears everything the keyboard keeps about a conversion in progress (the candidate chosen, the candidates, the clause and the text before and after it: 0x514 ... |
 | `cmd_henkan` | Starts converting the typed kana, when the player presses the convert key |
 | `cmd_muhenkan` | Steps the conversion back to plain hiragana, when the player presses the no-conversion key: when the clause has more than one candidate it asks the engine for ... |
 | `handle_convert_key` | What the convert key does |
@@ -24,15 +24,15 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `kouhogun_table_set` | Copies candidate i's text to line i of the window unless it is empty; a text longer than CAND_SHOWN_BYTES is cut there and ends in three dots (the text ends at ... |
-| `yn_kouho_work_set` | Makes candidate line `line` the symbol number first + line, for choosing a symbol (the entry's value byte is the symbol number, its text the symbol from the ... |
+| `kouhogun_table_set` | Copies candidate i's text to line i of the candidate window unless it is empty; a text longer than CAND_SHOWN_BYTES is cut there and ends in three dots (the ... |
+| `yn_kouho_work_set` | Makes candidate line `line` the symbol number first + line, for choosing a symbol (the entry's first byte, which holds the engine's value for a kanji, holds ... |
 | `yn_kigou_inbuf_set` | On a symbol board: copies the symbol that is highlighted (candIdx) into the current clause and into the typed kana |
 | `load_page_of_choices` | Loads the page of candidates that starts at candidate `start` into kouho_work and the window's lines: forwards through the engine's candidates (backwards 0) or ... |
 | `load_first_page_of_choices` | Loads the first page of candidates of a new conversion (the first is the clause as it stands, the next ones come from the engine) into kouho_work and the ... |
 | `cmd_prev_kouho` | Steps to the previous candidate (from the first it goes round to the last), turning the page of CANDS_PER_PAGE candidates when it leaves it, and copies the ... |
 | `cmd_next_kouho` | Steps to the next candidate (from the last it goes round to the first), turning the page of CANDS_PER_PAGE candidates when it leaves it, and copies the chosen ... |
-| `cmd_prev_bun` | Goes back to the previous clause: settles the current one (apiask_25_FirstKakutei writes the settled text to D_006B7E70), then calls the engine's ... |
-| `cmd_next_bun` | Goes on to the next clause: settles the current one (apiask_25_FirstKakutei writes the settled text to D_006B7E70), calls the engine's choose-previous-clause ... |
+| `cmd_prev_bun` | Goes back to the previous clause: settles the current one (apiask_25_FirstKakutei writes the settled text into the keyboard's settled-text buffer, D_006B7E70), ... |
+| `cmd_next_bun` | Goes on to the next clause: settles the current one (apiask_25_FirstKakutei writes the settled text into the keyboard's settled-text buffer, D_006B7E70), calls ... |
 | `sk_zenkaku_ck` | Tells whether the keyboard's current board types full-width characters: the byte for the board in a table (nonzero is yes; it is the table's byte, not 0 or 1) |
 
 ### [symbol_cand_tables_f1.c](symbol_cand_tables_f1.c)

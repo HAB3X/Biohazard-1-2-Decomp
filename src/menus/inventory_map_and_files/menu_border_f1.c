@@ -35,6 +35,7 @@ void create_text_message_unless_suppressed(s32 a, s32 b, s32 c, s32 d, s32 e, u8
    0x1C0 is 448, 0x1B0 is 432, 0x270 is 624, 0x10 is 16). The depth record (the graphics chip's note of how near each
    dot is, which decides what hides what) is not written while the bars are drawn, so they hide nothing drawn later.
    Name: worked out from what it does.
+   Runs each frame a menu page is drawn (the item, file and options pages).
    Games: File 1 only.
    Versions: Japanese. */
 void draw_menu_border(void) {
@@ -75,13 +76,13 @@ void draw_menu_border(void) {
     flSetRenderState(RS_ZWRITE, 1);
 }
 
-/* show_item_use_message: after an item has been given to or used on someone, shows a line with that character's
-   name followed by one of two of the menu's help texts, centred near the bottom of the screen. The texts' words are
-   not read yet.
+/* After an item has been given to or used on someone, shows a line with that character's name followed by one of two
+   of the menu's help texts, centred near the bottom of the screen, for 3 seconds. The texts' words are not read yet.
+   Runs when the player confirms on an item's give or use screen (run_item_confirm_screen_a and _b).
 
    In: o, the character; mode, 0 for help text number 19 (0x13), anything else for number 22 (0x16). The name: the
-   character's own (by its character number, byte 0xB98) when it wears its own look (the look number at 0xBB4 is
-   0), else the name that goes with the other look (the look number minus 1). The line is centred, 10 dots a letter,
+   character's own (by its character number) when it wears its own look (its look number is 0), else the name that
+   goes with the other look (the look number minus 1). The line is centred, 10 dots a letter,
    at 380 dots down.
    Name: worked out from what it does.
 
@@ -111,8 +112,9 @@ void show_item_use_message(u8 *o, u8 mode) {
     } else {
         sprintf(D_00720890, D_0070DC78, name, get_inventory_action_help_text_unchecked(0x16));
     }
-    /* Centre it on the 640-dot screen and show it at 380 down (0x17C); 0x5A (90) and 0x14 (20) are passed on as its
-       colour and size, by the names of create_text_message_unless_suppressed's inputs. */
+    /* Centre it on the 640-dot screen and show it at 380 down (0x17C), in 20-dot letters (0x14), for 90 frames (0x5A,
+       3 seconds at 30 a second): create_text_message_unless_suppressed takes how long to show it, then the letter
+       size. */
     len = strlen(D_00720890);
     x = (0x280 - len * 10) / 2;
     create_text_message_unless_suppressed(7, x, 0x17C, 0x5A, 0x14, D_00720890);

@@ -18,7 +18,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy30_ApproachStep` | Action 1, step 5: the enemy walks (animation 3) towards its target, turning as it goes, until its wait runs out or it is within 150 game units |
 | `Enemy30_TurnToTargetStep` | Action 1, step 7: the enemy turns (animation 3) until it faces its target, within 0x800 (about 11 degrees) either side, or its wait runs out |
 | `Enemy30_Attack` | Action 2, attacking: shows the enemy at full height as a step starts and runs the current attack step |
-| `Enemy30_RunHurtAction` | Action 3, hurt: marks its enemy set as hurt (bit 0x10 of `dead`), shows the enemy at full height as a step starts, and runs the current hurt step |
+| `Enemy30_RunHurtAction` | Action 3, hurt: marks its enemy set as hurt (turns on the 0x10 mark of the set's `dead` number; which code reads that mark has not been checked), shows the ... |
 | `Enemy30_PlayHurtMotion` | Action 3, step 0: the enemy flinches |
 | `Enemy30_Recoil` | Action 3, step 1: the enemy is thrown back (animation 0xC), facing the one who hit it (partner) |
 | `Enemy30_Die` | Action 4, down and dying: shows the enemy at full height as a step starts and runs the current step |
@@ -33,14 +33,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `FlagTest` | Answers whether event flag n is on |
+| `FlagTest` | Answers whether flag n of a block of flags is on: the flags are kept 32 to a word, so flag n is in word n / 32, at mark n % 32 (n >> 5 and n & 0x1F in the code) |
 | `Enemy30_UpdateF2` | Runs one frame of enemy type 30 in File 2: what the game does for it before and after its action |
-| `Enemy30_GlideToSentPoseF2` | Action 1, step 8 (online): the enemy slides over 20 frames to the place and heading another player's machine sent, walking (animation 3) or, more than 200 ... |
+| `Enemy30_GlideToSentPoseF2` | Action 1, step 8 (online): the enemy slides over 20 frames (two thirds of a second) to the place and heading another player's machine sent, walking (animation ... |
 | `Enemy30_ComeBackF2` | Action 5: the enemy waits hidden, without health, to come back, then goes for someone or stands |
-| `Enemy30_PickRandomStep` | Picks the enemy's next step of action 1 (moving about) and starts it, keeping the old action and step: after step 2, step 1 or 3 at random; after any other, ... |
-| `Enemy30_PickActionDetail` | Sets the detail byte of the enemy's new step (act[3]): 0 or 1 at random in action 1, step 6; for the leap (action 2, step 0), how far the target is (0 to 2: ... |
+| `Enemy30_PickRandomStep` | Picks the enemy's next step of action 1 (moving about) and starts it, keeping the old action and step (in unkBFC and unkBFD, prevAct): after step 2, step 1 or ... |
+| `Enemy30_PickActionDetail` | Sets the spare number of the enemy's new step (act[3]): 0 or 1 at random in action 1, step 6; for the leap (action 2, step 0), how far the target is (unkBEC, ... |
 | `Enemy30_SwingTurn` | Turns the enemy towards a direction, swinging from side to side as it goes; a count flips the swing's side each time it runs out |
-| `Enemy30_HideInFlaggedRooms` | Hides the enemy in rooms whose event flag says so: the same check as Licker_HideInFlaggedRooms, in a second copy the original program keeps for type 30 |
+| `Enemy30_HideInFlaggedRooms` | Hides the enemy in rooms whose event flag says so, only in the three Showdown scenarios (21 to 23): there, when the event flag numbered as the room (in ... |
 
 ### [enemy30_chase_and_roam.c](enemy30_chase_and_roam.c)
 
@@ -55,7 +55,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `IdS32` | Hands back the number it is given |
-| `Enemy30_GlideToSentPose` | Action 1, step 8 (online): the enemy slides over 20 frames to the place and heading another player's machine sent (see saved_pose_checks.c), walking (animation ... |
+| `Enemy30_GlideToSentPose` | Action 1, step 8 (online): the enemy slides over 20 frames (two thirds of a second) to the place and heading another player's machine sent (see ... |
 | `Enemy30_ShrinkAway` | Action 4, step 3: the dead enemy shrinks into the floor over one second (its height scale runs down to 0), then goes into hiding (action 5) |
 | `Enemy30_ShrinkAwayKeepHealth` | Action 4, step 7: as Enemy30_ShrinkAway, but its health is left as it is |
 | `Enemy30_ComeBack` | Action 5: the enemy waits hidden, without health, to come back |
@@ -74,16 +74,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `set_category_scale` | Gives the enemy the size its type's table sets (Enemy_GetScale), the same across, up and along |
 | `Enemy30_Init` | Action 0: sets enemy type 30 up on its first frame |
-| `set_flight_rate` | Sets up a jump's timing: init_vertical_flight_frames works out how many frames the jump takes from its height above the landing point (never less than ... |
-| `start_flight` | Starts a jump: turns "step" (a move forward, measured from the enemy) the way the enemy faces and keeps its two floor parts as the jump's speed |
-| `reset_flight_record` | The enemy comes (back) into play: drawn, at full health, at its type's size, no longer counted dead in its room record, marked as having come in, and the other ... |
-| `move_in_flight` | Moves the enemy one frame along its jump: gravity (unkD0) pulls its up-down speed down first |
+| `set_flight_rate` | Sets up a jump's timing: init_vertical_flight_frames works out how many frames the jump takes from its height above a point 25 game units over its floor ... |
+| `start_flight` | Starts a jump: turns "step" (a move forward, measured from the enemy) the way the enemy faces and keeps its sideways and forward parts as the jump's speed a ... |
+| `reset_flight_record` | The enemy comes (back) into play: drawn, at full health, at its type's size, no longer counted dead in its room record, marked as having come in (in its own ... |
+| `move_in_flight` | Moves the enemy one frame along its jump: gravity (unkD0, which is accel[1]: game units a frame, taken off each frame) pulls its up-down speed down first |
 | `Enemy30_JumpIn` | Action 1, step 0: the enemy jumps into the room |
 | `Enemy30_JumpAndLatch` | Action 2, step 2: the enemy jumps at its target with sound 0x15 and latches on if it touches a character on the way and a free place on that character's body ... |
 | `update_attachment` | One frame of holding on to a character (piece 1 of Enemy30_HoldOn) |
 | `Enemy30_HoldOn` | Action 2, step 1: the enemy holds on to a character and bites, then jumps off |
 | `Enemy30_PickFreeSlot` | Looks for a free place on the target's body to cling to: the free place nearest the enemy |
-| `set_attachment_pitch` | Tilts the enemy (rot[0]) to lie along a line on the target's body, so that it clings flat to an arm or the back |
+| `set_attachment_pitch` | Tilts the enemy (rot[0]) to lie along a line on the target's body, so that it clings flat to an arm or the back: the line is first seen from the target's front ... |
 | `Enemy30_PlaceSlotsOnBones` | Keeps a clinging enemy on its place on the target's body: places 0 to 5 follow one bone (a bone is one moving part of the model), places 6 to 9 sit midway ... |
 | `Enemy30_OnHit` | What happens when enemy type 30 is hit: it takes the damage and reacts |
 | `Enemy30_LeapAtTarget` | Action 2, step 0: the enemy crouches and leaps at its target; it latches on in the air when it touches a character with a free place on its body, else it lands ... |
@@ -107,8 +107,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy30_FallWithEffectsStep` | Action 4, step 2 (File 2): the dead enemy falls one way (animation 0x10) with its death effects, then lies dead (step 3) |
-| `Enemy30_FallOtherWayStep` | Action 4, step 6 (File 2): as Enemy30_FallWithEffectsStep, but it falls the other way (animation 0x13) and then fades (step 7) |
+| `Enemy30_FallWithEffectsStep` | Action 4, step 2 (File 2): the dead enemy falls one way (animation 0x10) with its death effects, then lies dead (step 3, Enemy30_ShrinkAway, which shrinks it ... |
+| `Enemy30_FallOtherWayStep` | Action 4, step 6 (File 2): as Enemy30_FallWithEffectsStep, but it falls the other way (animation 0x13) and then fades (step 7, Enemy30_ShrinkAwayKeepHealth, ... |
 
 ### [type_30_held_motions_f1.c](type_30_held_motions_f1.c)
 
@@ -116,8 +116,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy30_FallWithEffectsStep` | Action 4, step 2: the dead enemy falls one way (animation 0x10) with its death effects, then lies dead (step 3) |
-| `Enemy30_FallOtherWayStep` | Action 4, step 6: as Enemy30_FallWithEffectsStep, but it falls the other way (animation 0x13) and then fades (step 7) |
+| `Enemy30_FallWithEffectsStep` | Action 4, step 2: the dead enemy falls one way (animation 0x10) with its death effects, then lies dead (step 3, Enemy30_ShrinkAway, which shrinks it down into ... |
+| `Enemy30_FallOtherWayStep` | Action 4, step 6: as Enemy30_FallWithEffectsStep, but it falls the other way (animation 0x13) and then shrinks down into the floor (step 7, ... |
 
 ### [type_30_motion_and_target.c](type_30_motion_and_target.c)
 
@@ -128,8 +128,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `set_action_and_step_keeping_previous` | Start action `act` at step `step`: remember the old pair (prevAct), set the new step's wait and tell the other players' machines |
 | `init_vertical_flight_frames` | Start a jump or a fall |
 | `Enemy30_GetUpOrDie` | After a fall, choose how it gets up or dies, by its health |
-| `select_action_4_by_hp_or_knockdown` | After a flinch: when it has no health left or is worn down (knockDown 1000 or more), it falls down (action 4, step 4) if alive, or dies (step 7) |
-| `derive_ballistic_duration_and_step` | Start a jump that goes up and comes down to the same height |
+| `select_action_4_by_hp_or_knockdown` | After a flinch: when it has no health left or is worn down (its knock-down count, which builds up with each hit, has reached 1000), it falls down (action 4, ... |
+| `derive_ballistic_duration_and_step` | Start a leap that rises and comes back down to the height it left from |
 
 ### [type_30_switch_motion_f2.c](type_30_switch_motion_f2.c)
 

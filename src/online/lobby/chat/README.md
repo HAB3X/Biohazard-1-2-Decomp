@@ -31,14 +31,14 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | Function | What it does |
 |---|---|
 | `Chat_ReadScrollKeys` | Reads the scroll-down keys of the chat and message lists: down on the pad or the down arrow key (USB key 0x51) gives 1 line, Page Down (USB key 0x4E) gives 5 |
-| `IsLead0` | Answers 1 when byte c starts a two-byte Japanese letter (Shift-JIS: 0x80 to 0x9F or 0xE0 to 0xFF) |
+| `IsLead0` | Answers 1 when the character code c (one byte, a number from 0 to 255) is the first half of a two-byte Japanese letter |
 | `ChatLog_AddMessage` | Adds a chat message to the window, unless PlayerList_MarkSeen says to leave this sender out: a line of at most 66 letters counting the sender's name, the rest ... |
 | `clear_chat_log` | Empties the chat log (all 3,912 bytes) |
-| `ChatLog_SetLineColour` | Sets the text colour for one line of the chat log: kind 0 the sender's mark, kind 1 the name (the player's own stands out in colour 0x15), kind 2 the message ... |
+| `ChatLog_SetLineColour` | Sets the text colour for one line of the chat log before a part of it is drawn |
 | `Chat_CanSend` | Answers whether the text can be sent: 0 when it holds only full-width spaces (or nothing), else 1, after masking its banned words (mask_dictionary_terms) |
-| `update_chat_row_markers` | Widget callback that shows the row's button picture beside it (lower for the second kind) while the pad hint is on; hidden when the row is empty |
+| `update_chat_row_markers` | The task (the code a widget runs every frame) of a chat row's marker widget: while the chat window is up, it shows a button picture just after the sender's ... |
 | `Text_CensorEntry` | Clears a text (size bytes) that starts with a full-width space; masks the banned words of any other |
-| `mask_dictionary_terms` | Looks through the text for each word of the banned-word list (D_00218300) and replaces a match with full-width asterisks when it stands alone: at the start of ... |
+| `mask_dictionary_terms` | Looks through the text for each word of the game's banned-word list (D_00218300, a list of words ending with an empty one) and replaces a match with full-width ... |
 
 ### [chat_window_f1.c](chat_window_f1.c)
 
@@ -46,7 +46,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `IsLead0` | IsLead0: says whether a byte is the first half of a two-byte Japanese letter (Shift JIS: 0x80 to 0x9F, or 0xE0 and above) |
+| `IsLead0` | IsLead0: says whether a character code (one byte, a number from 0 to 255) is the first half of a two-byte Japanese letter |
 | `ChatLog_AddMessage` | ChatLog_AddMessage: adds a line of chat to the lobby's chat window |
 | `alloc_chat_row_marker_cbs` | alloc_chat_row_marker_cbs: makes the small marks drawn beside the rows of the chat window: 10 of them for kind 0, 5 for any other kind |
 
@@ -76,10 +76,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `clr_move_work` | Clears the game's set work (clr_set_work), its per-frame drawing jobs and its shell work (clr_shell_work), then goes to the front end (go_to_front_end) |
-| `Text_DecodeInverted` | Copies text src, stored with every bit flipped, into dst as readable text, ending it with a 0 byte |
-| `Map_FindLabel` | Finds the map file's label with number id among its 127 labels and answers it as readable text (in D_0068C850) |
-| `Prim_ScrollSprite` | Draws a strip 512 texture pixels wide of the current picture into the rectangle at s's x, y, w and h, starting u texture pixels in, so moving u each frame ... |
+| `clr_move_work` | Clears up as the player leaves the online part: frees the network screens' pictures (clr_set_work), drops the jobs run every frame (clear_frame_callbacks), ... |
+| `Text_DecodeInverted` | Copies text src, stored scrambled, into dst as readable text, ending it with a 0 byte |
+| `Map_FindLabel` | Finds the map file's label with number id among its 127 labels and answers it as readable text, in a buffer of the game's kept for this (D_0068C850) |
+| `Prim_ScrollSprite` | Draws the network screens' scrolling background strip, every frame (CnfWork_DrawBackground) |
 
 ### [rule_choice_requests.c](rule_choice_requests.c)
 

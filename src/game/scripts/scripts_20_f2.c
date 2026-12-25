@@ -1,6 +1,6 @@
 /* FILE 2 ONLY | game > scripts > scripts_20_f2.c */
-/* GAME.BIN (File 2): two room script ops for the players' points, and the task that slides a door along its own
-   forward axis.
+/* GAME.BIN (File 2): two room script ops for the players' points (a score: the results screen shows them, each point
+   worth 10), and the task that slides a door along its own forward line.
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -28,8 +28,9 @@ typedef struct CurveKey {
 
 extern u8 D_00470090[];
 
-/* Room script op 0x115: sets the four players' points (gWorldState.points) to 0. Answers 0 (go on).
-   Name: worked out from what it does.
+/* Room script op 0x115: sets the four players' points to 0. Points are a score kept for each player (the results
+   screen shows them; each is worth 10 in the score), not places. Answers 0 (go on). Runs from a room's script, for
+   example as a points game starts. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Script_ClearPlayerTally(void) {
@@ -41,9 +42,9 @@ s32 Script_ClearPlayerTally(void) {
     return 0;
 }
 
-/* Room script op 0x116: adds up the four players' points (gWorldState.points) into script counter args[0]. Answers 0
-   (go on).
-   Name: worked out from what it does.
+/* Room script op 0x116: adds up the four players' points (their scores, see op 0x115) into script counter args[0]
+   (a number the room's script keeps). The script can then test the total, for example to see whether the players
+   scored enough. Answers 0 (go on). Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Script_SumPlayerTally(u32 *args) {
@@ -89,13 +90,15 @@ extern CurveKey *D_249F50[];
 extern CurveCue **D_249F60[];
 void Model_ClearSlotFlag(u8 slot);
 
-/* A task that slides a door's model along its own z (forward) axis on a scripted curve: each frame (twice when byte
-   0x3137AC is set) it moves the model to the curve's value for the frame, plays the curve's sound cues as their
-   frames pass, and at the last key hands the matrix back to the model slot and ends. Opening a sliding door starts
-   it (start_door_slide_along_z_task, Player_StartZModelTask).
-   Not finished: a draft that behaves the same but does not rebuild the original yet (200 words against 210: the
-   original copies the matrix 8 bytes at a time through two pointers it moves on), so the game uses the original's
-   code.
+/* A task that slides a door's model along its own front-back line on a scripted curve: each frame (twice in normal
+   play, when the half-rate setting gOptions.halfRate is set, since the curves count 60 frames a second) it moves the
+   model to the curve's value for the frame and plays the curve's sound cues as their frames pass. At the last key it
+   ends; for the first track (track 0) only, it also saves the model's final place (its 4x4 grid of numbers that
+   places a model) as the model's resting place. Opening a sliding door starts it (start_door_slide_along_z_task,
+   Player_StartZModelTask): you see the door slide open.
+   Not finished: a draft that behaves the same but does not rebuild the original yet (its code is 200 four-byte words
+   long, the original's 210: the original copies the 16 numbers two at a time, moving through both lists as it goes),
+   so the game uses the original's code.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

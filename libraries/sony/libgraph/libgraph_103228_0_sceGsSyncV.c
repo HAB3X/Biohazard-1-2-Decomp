@@ -33,13 +33,16 @@ extern long VSync2(void);
 /* Waits until the TV has finished the current picture. That is the safe moment to swap screens, and it holds the game
    to the TV's speed: 60 pictures a second for NTSC. The game calls it once a frame.
    In: `mode` is not used. Out: on an interlaced screen, which half-picture is showing (0 or 1); otherwise 1.
+   Name: Sony's, from Syphon Filter's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_103228.c sceGsSyncV
 int sceGsSyncV(int mode)  {
     GsInfo3710 *g = sceGsGetGParam();
     long v;
-    /* No "picture finished" function is set: wait by watching the chip, then read which half-picture is showing. */
+    /* The library's record (sceGsGetGParam): x8 holds the "picture finished" function sceGsSyncVCallback set (0 for
+       none), x0 is 1 on an interlaced screen. No function set: wait by watching the chip, then read which half-picture
+       is showing. */
     if (g->x8 == 0) {
         VSync();
         if (g->x0 != 1) return 1;

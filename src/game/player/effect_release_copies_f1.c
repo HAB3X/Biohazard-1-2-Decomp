@@ -33,14 +33,15 @@ typedef struct {
 /* Picks the variant of animation `id` from a motion set's table: the first of its `count` variants that is not 0
    (or the last one read). For characters of type 0 and 1 (players and computer characters) with more than one
    variant and base 0, it looks from the animation's own start (t->start); otherwise the entry is worked out from the
-   number: (id / 100) * 200 + (id % 100) * count.
+   number: (id / 100) * 200 + (id % 100) * count, less the table's base for players and computer characters.
    Runs when a character looks up an animation (Char_LookUpMotionVariant, Char_LookUpMotionVariantEntry). In: actor
-   (its type is byte 2); t; id. Out: the variant's entry.
+   (the actor; its type, player or computer character or other, is its third byte); t, the motion set's table; id,
+   the animation's number. Out: the variant's entry.
    Name: worked out from what it does.
-   Code note: a draft (NON_MATCHING), 3 words off: one multiply runs on the other pipeline and one add has its
-   operands swapped.
+   Code note: a draft (NON_MATCHING): it does the same work, but 3 of the original's machine words come out in
+   another order, so it does not rebuild the original yet.
 
-   How the games differ: File 2 uses func_0055F9D0.
+   How the games differ: File 2 uses its own copy, func_0055F9D0 (assembly, not yet in C).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -88,14 +89,16 @@ extern u8 D_23A7FB[4];
 void advance_uv_grid(void *owner, void *grid);
 void Effect_InitFollowerRender(Obj250L *p, void *scratch);
 
-/* A following effect of numbers 1 to 4: it waits its number times 200 frames, then its strength (ramp) rises from 0
-   to 1 over 60 frames, while its picture steps through a sheet of 2 by 4 pictures, one every 2 frames.
-   Runs once a frame for such an effect (Effect_StepFollowing picks it by the effect's number, unk4); what it looks like
-   in the game is not shown here. In: p, the effect; g, its picture sheet. Out: nothing.
+/* A following effect of numbers 1 to 4 (four of the seven effects of room 0x14 in the scenario "Outbreak"): it
+   waits its number times 200 frames (about 6.7 seconds each at 30 a second), then its strength (ramp) rises from 0
+   to 1 over 60 frames (2 seconds), while its picture steps through a sheet of 2 by 4 pictures, one every 2 frames.
+   Runs once a frame for such an effect (Effect_StepFollowing picks it by the effect's number, unk4); which scenery
+   it shows in that room is not traced yet. In: p, the effect; g, its picture sheet. Out: nothing.
    Name: worked out from what it does.
 
-   Stages (act[0]): 0 sets up its drawing, the delay and the sheet (its start delay from D_23A7FB by number), runs on
-   into 1; 1 the fade-in and the sheet (its age, timer0, stops at 1201 frames); 2 hides it; 3 frees it.
+   Stages (act[0]): 0 sets up its drawing, the delay and the sheet (the sheet's own start delay from the delay table
+   D_23A7FB, by number), runs on into 1; 1 the fade-in and the sheet (its age, timer0, stops at 1201 frames, about 40
+   seconds); 2 hides it; 3 frees it.
 
    How the games differ: File 2's copy is in delayed_render_ramp_and_uv_sequence_f2.c.
 

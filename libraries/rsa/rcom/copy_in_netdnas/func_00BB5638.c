@@ -1,7 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BB5638.c */
-/* netdnas: allocates an HMAC context with its three digest contexts.
-   The words these comments use are explained in libraries/README.md.
+/* netdnas: makes a keyed-fingerprint record. The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -69,9 +68,12 @@
 
 #include "http/hmac_state.h"
 
-/* likely: HMAC_new (high; same instructions as nethttp's HMAC_new; name held: already a symbol of the game) */
-/* Makes a keyed-fingerprint record (HMAC: a fingerprint that only someone holding the key can make or check). Out:
-   the record, cleared, or 0 when memory runs out.
+/* Makes a keyed-fingerprint record (HMAC: a fingerprint sum that only someone holding the key can make or check) with
+   its three working records: one to boil down long keys, an inner sum and an outer sum. Out: the record, cleared, or 0
+   when memory runs out (anything already made is freed). Probably SSL-C's HMAC_new (SSL-C is RSA's secure-connection
+   library): its instructions are the same as the routine of that name in NETHTTP.BIN, the game's secure web program. It
+   keeps its address name because the game's symbol list already gives that name to the NETHTTP.BIN copy.
+   Runs during the DNAS check (Sony's online disc check, run before the game goes online).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB5638.c func_00BB5638

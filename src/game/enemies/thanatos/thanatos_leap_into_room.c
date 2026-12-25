@@ -2,7 +2,9 @@
 /* Thanatos: its entrance, leaping into the room.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
+   gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
+   units.
 
    Games: Both games.
    Versions: Japanese. */
@@ -20,23 +22,26 @@
 
 /* Thanatos leaps into the room.
 
-   What the player sees: after a wait Thanatos appears, crouches, leaps forward and up, lands with a burst on the floor
+    What the player sees: after a wait Thanatos appears, crouches, leaps forward and up, lands with a burst on the floor
    and, after a moment, comes for the players.
-   When the game runs it: once a frame while Thanatos is in this step.
-   In: t, Thanatos. Out: nothing.
+   Runs every frame while Thanatos is in action 0, step 1: entry 1 of the table D_0023B298 (Thanatos_SetUp) points at
+   it. In: t, Thanatos. Out: nothing.
 
    The pieces, by the number in act[2]:
-        0     wait (no wait when bit 31 of D_0048ADA0 is set); then show it with animation 0x11, mark it "released"
-              in the room's record, set event flag 0x9F, aim it at the point (4800, 0, 8700), tell the others
-        1     50 frames of game time more; then start the side count below
-        2     set the leap's speeds, from D_00707B70 to D_00707B7C (the fixed numbers written first are overwritten
-              at once, as in the original)
+        0     wait (timer0); no wait when event flag 0x9F is already set (the code reads it as the top bit of word 4 of
+              the event flags, D_0048ADA0), so after its first entrance it comes at once. Then show it with animation
+              0x11, clear the hidden step it remembers (unkC2B), mark its enemy set "released", set event flag 0x9F,
+              aim it at the point (4800, 0, 8700) in game units, and tell the others (event 0x1E)
+        1     50 sixtieths of a second more (25 frames, under a second); then start the side count below
+        2     set the leap's speeds, from D_00707B70 to D_00707B7C: 22 game units a frame forward, 32 up, gravity 2 a
+              frame, and a forward pull of 0.25 (the fixed numbers written first are overwritten at once, as in the
+              original)
         3     rise, until the upward speed runs out
         4     fall to the floor; then the landing animation (0xF)
-        5, 6  effect 0x81 at its feet; play the landing to its end
-        7     20 frames more; then forget its targets and choose what to do
-   Beside them, act[3] counts: 6 frames after the leap starts it sets event flag 0x42, and 30 frames later player flag
-   0x50.
+        5, 6  the landing's effect (number 0x81) at its feet; play the landing to its end
+        7     20 sixtieths more (a third of a second); then forget its targets and choose what to do
+   Beside them, act[3] counts: 6 sixtieths after the leap starts (3 frames) it sets event flag 0x42, and 30 sixtieths
+   (half a second) later player flag 0x50 (what that flag marks is not known yet).
    Name: worked out from what it does.
 
    How the games differ: File 2 leaves player flag 0x50 alone in the three "showdown" scenarios.

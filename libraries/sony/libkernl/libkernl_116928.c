@@ -84,8 +84,10 @@ extern void Copy_void_5(unsigned int, void *, int);
 
 extern void FlushCache(int);
 
-/* On consoles whose built-in program has not been repaired yet (a mark in a hardware setting says so), installs
-   repaired versions of the built-in alarm routines. Runs once at start-up; the player sees nothing.
+/* On consoles whose built-in program has not been repaired yet, installs repaired versions of the built-in alarm
+   routines. The test: a switch in the settings of the console's counter chip number 3 (address 0x10001810) is off.
+   _InitSys calls it once at start-up; the player sees nothing.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_116928.c InitAlarm
@@ -100,7 +102,8 @@ void InitAlarm(void)  {
         Copy_void_5(0x82000, ((char*)dat_004877E0), 0x28);
         FlushCache(0);
         FlushCache(2);
-        /* Step 3. Point the six built-in alarm requests at the repaired code. */
+        /* Step 3. Point request entry 1 of the table at the repaired code, then put each of entries 2 to 7 (six more
+           alarm requests) back in through the repaired code, at the address the built-in program has for it. */
         setup_void_5(((Pair6928*)dat_00487808)[1].a, ((Pair6928*)dat_00487808)[1].b);
         p = &((Pair6928*)dat_00487808)[2];
         for (i = 2; i < 8; i++, p++) {

@@ -16,7 +16,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `mc_check_card` | Is there a card in the port? Returns -1 while checking, else the card state: 0 none, 1 there, 2 just put in, 3 not formatted (then it counts the card as empty, ... |
 | `mc_check_file` | Looks for the save's file: 0 found, 1 not there, 3 no save directory, 2 error |
 | `mc_read_file` | Reads the save's file into mc->buf: 0 done, 1 error |
-| `mc_mkdir` | Makes the save directory (an existing one is fine), then sets its attributes when the save's layout asks for it (McJob.setAttributes) |
+| `mc_mkdir` | Makes the save directory (an existing one is fine), then sets its access rights when the save's layout asks for it (McJob.setAttributes) |
 | `mc_create_file` | Creates the file mc->path: 0 done, 1 failed, -1 while busy |
 | `mc_write_file` | Writes mc->size bytes from mc->buf into the file mc->path |
 | `mc_delete_file` | Deletes the file mc->path |
@@ -24,9 +24,9 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `mc_unformat` | Unformats the card (wipes it back to blank) |
 | `mc_delete_dir` | Deletes the save's folder: first its files one at a time (when deleteFiles is set), then the folder itself |
 | `mc_get_dir` | Lists the folder mc->path into mc->buf (up to 256 entries; the count goes in mc->count) |
-| `McActInit` | File 2 also keeps the layout's fifth file's name (the directory it works in) |
+| `McActInit` | Prepares the memory card work for the given save layout (which save's folder and files to use), with no job running |
 | `McActMain` | Runs one step of the current memory card job |
-| `McActStopSet` | Ends the current memory card job (the result is not used) |
+| `McActStopSet` | Ends the current memory card job (the result is not used) and clears the "writing" mark |
 | `mc_act_stop` | Job 0: no job |
 | `mc_act_return` | Ends the memory card job once its result is set (a result of -1: still running) |
 | `McActCheckSet` | Starts job 1 (check the card in port 0) |
@@ -45,13 +45,13 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `mc_act_remove` | Job 8: deletes the save's folder |
 | `McActListSet` | Starts job 9: list the directory dir of the card in port into buf |
 | `mc_act_list` | Job 9: lists a folder once the card is there |
-| `McActResult` | Returns the result code of the current memory card job |
+| `McActResult` | Returns the result code of the current memory card job (-1 while it runs) |
 | `McActConChk` | The state of the card in a port: 0 none, 1 ok, 2 just put in, 3 unformatted |
 | `McActNewClr` | Forgets which ports had a card put in |
 | `McActNewChk` | Answers non-zero when a card was put into port since McActNewClr, else 0 |
 | `compute_card_clusters_needed` | Works out how much card room the save needs and keeps it in the layout |
 | `fill_card_icon_sys` | Fills in the save's icon file (icon.sys: what the PS2's own card screen shows for the save): its title, the icon models' file names, and the icon's background ... |
-| `close_card_sockets` | Deletes each port's sceMc2 socket and ends the library |
+| `close_card_sockets` | Closes the game's link to each memory card port (a "socket" in Sony's card library, sceMc2) and shuts the library down |
 
 ### [card_sockets_f1.c](card_sockets_f1.c)
 
@@ -93,28 +93,28 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `Card_SetUpScreenF2` | Clears the card work area in the load buffer, lays out its sub-buffers and places the screen's text |
+| `Card_SetUpScreenF2` | Opens a memory card screen (File 2's form of Card_SetUpScreen): clears the card screens' work (in the options' work memory: 0x1C0000 bytes in during a game, ... |
 | `Card_SetUpScreen` | Opens a memory card screen (File 1): clears the card screens' work (in a part of the work memory that depends on whether a game is running), splits it into its ... |
-| `SaveScreen_Overwrite` | File 2's save that writes over what is on the card |
-| `SaveScreen_LoadTakeOver` | File 2's load that takes over the card's extra sections: it reads the save from the card and, after asking, takes its extra sections into the game |
-| `SaveScreen_RunF2` | File 2's save screen runner, once a frame: first picks the screen for the work's mode (0 to 5) and kind and shows the card message and the yes/no choice, then ... |
+| `SaveScreen_Overwrite` | File 2's screen 7: saves a scenario's play over what is on the card |
+| `SaveScreen_LoadTakeOver` | File 2's screen 6: continues a scenario saved on the card |
+| `SaveScreen_RunF2` | File 2's save screen runner, once a frame while a card screen is up: on the first frame it picks the screen for the work's mode and kind (see ... |
 | `SaveScreen_Run` | File 1's memory card screens, once a frame |
-| `SaveScreen_CheckMemoryCard` | The memory card check when the game starts (screen 1): it looks at the card in slot 1 and, when a save is there, loads it ("loaded" shows for 60 frames) |
+| `SaveScreen_CheckMemoryCard` | The memory card check when the game starts (screen 1): it looks at the card in slot 1 and, when a save is there, loads it ("loaded" shows for 60 frames, 2 ... |
 | `SaveScreen_Loading` | Screen 3 (both games), loading: checks the card, asks before loading, loads the save and takes it into the game (restore_loaded_save) |
-| `SaveScreen_LoadAndRewrite` | File 1's screen 7, from the select screen's suspended game question: checks the card and loads the save |
+| `SaveScreen_LoadAndRewrite` | File 1's screen 7: runs when you answer the select screen's suspended game question |
 | `SaveScreen_LoadFromSelect` | File 1's screen 6: the select screen's load |
-| `decide_button_pressed` | 1 when the decide button (0x20) is pressed: the menu buttons in mode 3, otherwise the work's own |
+| `decide_button_pressed` | Answers 1 when the decide button (0x20, O) is pressed this frame, else 0 |
 | `SaveScreen_SavingF2` | File 2's screen 2, saving (case 2 of SaveScreen_RunF2; File 1's is SaveScreen_Saving) |
-| `SaveScreen_LoadFlags` | File 2: loads the flag block from the card and takes its flag sets into the game |
-| `SaveScreen_Rewrite` | File 2: loads the save block from the card, asks, and writes it back |
-| `draw_card_screen_message` | File 2's form of draw_card_message, for the card screen on show: it also takes the %t mark, and draws every line of the text that follows |
-| `draw_save_summary_panel` | Draws the panel about the save being asked about: who, what it holds, three comment lines and the play time |
-| `SaveScreen_AskQuitUnsaved` | File 1's screen 8: asks whether to leave without saving |
+| `SaveScreen_LoadFlags` | File 2's screen 11: carries File 1's COLLECTION data into File 2 |
+| `SaveScreen_Rewrite` | File 2's screen 10: carries File 2's COLLECTION data into File 1's save |
+| `draw_card_screen_message` | Draws the card screen's current message, line by line (File 2's form of draw_card_message) |
+| `draw_save_summary_panel` | Draws the summary of the scenario save the card holds, below the question about it |
+| `SaveScreen_AskQuitUnsaved` | File 1's screen 8: asks whether to leave without saving ("end the game without saving?" during a game) |
 | `SaveScreen_AskQuitUnloaded` | File 1's screen 9: asks whether to leave without loading |
-| `draw_card_message` | Draws the current message |
+| `draw_card_message` | Draws the card screen's current message, line by line |
 | `draw_yes_no_choice` | Draws the yes/no choice, the chosen one in red |
-| `load_network_card_icon_asset` | Reads the save pack (gSaveIconPackName) into buf, waiting for it, and takes the save's files from it; returns the card clusters the save needs (the network ... |
-| `read_card_icon_asset` | Loads file name into buf through ADXF, waiting for it, then takes the save's files from it |
+| `load_network_card_icon_asset` | Reads the save pack (gSaveIconPackName: the save's icon and file parts) from the disc into buf, waiting until it is all read, and takes the save's files from ... |
+| `read_card_icon_asset` | Loads the file named name (a save pack, MCICON.BIN or its File 2 forms) from the disc into buf, waiting until it is all read (status 3, "read finished"), then ... |
 
 ### [save_screens_saving.c](save_screens_saving.c)
 

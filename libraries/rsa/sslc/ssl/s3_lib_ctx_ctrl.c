@@ -92,6 +92,9 @@ int ssl3_set_tmp_rsa();
 /* SSL 3: the settings record's control function: ask whether a temporary RSA key is needed, set the temporary RSA or
    Diffie-Hellman key or the function that makes one, and add an extra certificate to send. Out: 1, or 0 with an
    error noted.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
+   table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 #line 729 /* the line number is part of the binary */
@@ -131,7 +134,7 @@ char *parg;
         int bits;
 
         if (parg == NULL) {
-            SSLerr(217, ERR_R_PASSED_NULL_PARAMETER);
+            SSLerr(217, ERR_R_PASSED_NULL_PARAMETER); /* error note: ssl3_ctx_ctrl, "a needed value was missing" */
             return (0);
         }
         rsa = (RSA *)parg;
@@ -155,7 +158,7 @@ char *parg;
     case SSL_CTRL_RCOM_SET_TMP_RSA_C: {
         RSA *rsa;
         if (parg == NULL) {
-            SSLerr(217, ERR_R_PASSED_NULL_PARAMETER);
+            SSLerr(217, ERR_R_PASSED_NULL_PARAMETER); /* error note: ssl3_ctx_ctrl, "a needed value was missing" */
             return (0);
         }
         rsa = (RSA *)parg;
@@ -172,7 +175,7 @@ char *parg;
         int bits;
 
         if (parg == NULL) {
-            SSLerr(217, ERR_R_PASSED_NULL_PARAMETER);
+            SSLerr(217, ERR_R_PASSED_NULL_PARAMETER); /* error note: ssl3_ctx_ctrl, "a needed value was missing" */
             return (0);
         }
         dh = (DH *)parg;

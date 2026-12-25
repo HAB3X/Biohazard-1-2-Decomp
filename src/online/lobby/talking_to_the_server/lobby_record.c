@@ -62,13 +62,13 @@ typedef struct {
     NetLobbyRecordRow rows[LOBBY_ROW_PARTS][48];
 } NetLobbyRecord;
 
-/* Copies the player's record from the server's reply into table, when the reply arrives (PersonalRecord_OnAnswer): the
-   number of rows, each row's kind, state and seven numbers, then the three players listed under each row (their state,
-   team, 8-letter id and 16-letter handle, now and before). Always returns 0.
+/* Copies the player's personal record from the server's answer into table (the records screen's own table), when the
+   answer arrives (PersonalRecord_OnAnswer). It copies the number of rows, then for each row and each part of it the
+   kind byte, the byte after it, the server's state byte and seven numbers (what each counts is not known yet), then the
+   three players listed under each row (their state, team, 8-letter id and 16-letter handle, now and before). Always
+   gives back 0.
    Name: worked out from what it does.
-
    How the games differ: File 1's rows have two parts (the players sit under the second); File 2's have one.
-
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 LobbyRecord_CopyPersonal(NetLobbyTable *table) {

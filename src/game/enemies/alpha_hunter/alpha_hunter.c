@@ -66,7 +66,9 @@ s16 Enemy_RollWaitFrames(u8 row);
 /* Part of idling: the alpha hunter plays its idle motion and watches for a target. act[3] is where it is.
 
      0  idle; at the end of each loop of the motion count down timer1 and, when it runs out, idle again or roam
-        (AlphaHunter_StartIdleOrRoam). A target within 250 game units: go to 1 with a random reaction wait
+        (AlphaHunter_StartIdleOrRoam). On every other frame (the motion's loop not ending) it looks for a target
+        within 250 game units: found, go to 1 with a random reaction wait, in frames, from the hunter's row of the
+        game's wait table (Enemy_RollWaitFrames)
      1  wait out the reaction time; if the target is still within 250 game units it gives chase, else back to 0
 
    Called by AlphaHunter_Idle, AlphaHunter_IdleF2 and AlphaHunter_WaitAndWatch.
@@ -114,18 +116,17 @@ void AlphaHunter_IdleWatchForTarget(Thing *t) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/alpha_hunter/alpha_hunter_steps_f2.c. */
-/* Action 1, step 8: the alpha hunter backs away from its target, five units a frame, turning to keep facing it, and
+/* Action 1, step 8: the alpha hunter backs away from its target, 5 game units a frame, turning to keep facing it, and
    drips blood as it goes.
 
    Pieces:
-     0  pick a long random wait (timer1) and start motion 1
+     0  pick a long random wait (timer1; nothing in this step reads it) and start motion 1
      1  step back and turn toward the target (at most 0x600, about 8 degrees, a frame)
    Name: worked out from what it does.
 
    How the games differ: File 2 has its own copy in alpha_hunter_steps_f2.c.
 
-   Where it sits: action 1 (AlphaHunter_RunMoveAction), step 8 in File 1, and action 1 (AlphaHunter_RunMoveActionF2),
-   step 8; run by AlphaHunter_RunMoveAction, step 8 in File 2.
+   Where it sits: action 1 (AlphaHunter_RunMoveAction), step 8, in File 1; it runs every frame of that step.
    Games: File 1 only.
    Versions: Japanese. */
 void AlphaHunter_BackAwayStep(Thing *t) {
@@ -134,8 +135,8 @@ void AlphaHunter_BackAwayStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the original passes a
-           stray 0x16 in a0. */
+        /* Code note: the original passes a left-over value (22, 0x16) to a function that takes nothing; it is kept so
+           the code rebuilds exactly. */
         t->timer1 = Enemy_GetRandomLongWait(0x16);
         AlphaHunter_ChangeMotion(t, 1);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
@@ -146,16 +147,17 @@ void AlphaHunter_BackAwayStep(Thing *t) {
         t->pos[2] -= 5.0f * Angle_Cos16(t->rot[1]);
         AlphaHunter_TurnTowardPoint(t, tgt->pos, 0x600);
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        /* A drop of blood when the hunter's drip countdown (a byte 0xC38 into its record) runs out. */
         Enemy_DripBlood(t, (u8 *)t + 0xC38);
         break;
     }
 }
 
-/* Action 1, step 12: the alpha hunter stands still for 30 frames, turns round (motion 0x1C), and starts over, so it
-   keeps looking about.
+/* Action 1, step 12: the alpha hunter stands still for 30 frames (1 second), turns round (motion 0x1C, its half-turn
+   motion), and starts over, so it keeps looking about.
 
    Pieces:
-     0  stand (motion 0) for 30 frames
+     0  stand (motion 0, standing) for 30 frames
      1  when that time is up, start the turn
      2  when the turn ends, face the other way (half a turn) and go back to piece 1
 
@@ -190,11 +192,11 @@ void AlphaHunter_TurnInPlaceStep(Thing *t) {
     }
 }
 
-/* Action 2, attacking: runs the attack step the alpha hunter is in (gAlphaHunterAttackSteps).
-   AlphaHunter_TryStartAttack picks the step: within 100 game units, 0 at a target on a quarter of its health or less,
-   else 5; at 150 game units, 3 at a target with nothing in its hands, else 0, 1 or 5 at random
-   (gAlphaHunterMidRangePicks); at 200 game units, 2 when it or the target is low on health; 4, the pounce, from the
-   approach.
+/* Action 2, attacking: runs the attack step the alpha hunter is in (gAlphaHunterAttackSteps), so the player sees it
+   swing, slash or pounce. AlphaHunter_TryStartAttack picks the step: within 100 game units, 0 at a target on a
+   quarter of its health or less, else 5; at 150 game units, 3 at a target with nothing in its hands, else 0, 1 or 5
+   at random (gAlphaHunterMidRangePicks); at 200 game units, 2 when it or the target is low on health; 4, the
+   pounce, at a target almost straight ahead late in the approach or just after a flinch.
 
    Runs every frame it is in action 2 in File 1.
    File 1: Steps (gAlphaHunterAttackSteps): 0 AlphaHunter_AttackWeakTarget, 1 AlphaHunter_MidRangeAttack, 2
@@ -211,18 +213,18 @@ void AlphaHunter_RunAttackAction(Thing *t) {
    quarter of its health or less; also 1 time in 4 at 150 game units at a target holding something.
 
    Pieces:
-     0  note the heading to the target. A target more than about 112 degrees to the side gets a half-turn first
-        (animation 0x1C, piece 1); else straight to piece 2. It takes part in hits and collision (contactFlags bit 1
-        off)
+     0  note the heading to the target (kept in timer2 for now). A target more than about 112 degrees to the side
+        gets a half-turn first (animation 0x1C, the half-turn, piece 1); else straight to piece 2 (animation 0,
+        standing). Its "left out of hits and collision" switch goes off, so it takes part in them again (value 1 of
+        its contactFlags byte; the code writes that byte under an older name, parts[33])
      1  when the half-turn ends, face the other way
-     2  turn toward the target, up to 0x800 (about 11 degrees) a frame; when it faces it, swing (animation 0x12)
-     3  when the swing ends, leave hits and collision out again (contactFlags bit 1 on) and stand and aim (action 1,
-        step 2)
+     2  turn toward the target, up to 0x800 (about 11 degrees) a frame; when it faces it, swing (animation 0x12, the
+        swing)
+     3  when the swing ends, switch "left out of hits and collision" back on and stand and aim (action 1, step 2)
 
    Where it sits: action 2 (AlphaHunter_RunAttackAction), step 0 in File 1.
-   Runs every frame of that attack; you see the hunter turn to you and swing. Name: worked out from what it does (the
-   pick for a weak target close by).
-
+   Runs every frame of that attack; you see the hunter turn to you and swing.
+   Name: worked out from what it does (the pick for a weak target close by).
    Games: File 1 only.
    Versions: Japanese. */
 void AlphaHunter_AttackWeakTarget(Thing *t) {
@@ -260,11 +262,12 @@ void AlphaHunter_AttackWeakTarget(Thing *t) {
     }
 }
 
-/* Action 3, hurt: marks its enemy set as hit (bit 0x10 of the set's dead byte) and runs its current step
-   (gAlphaHunterHurtSteps).
+/* Action 3, hurt: marks its enemy set as hurt (the set's "dead" byte gets its 0x10 part, which the game sets while
+   the set's timer runs) and runs its current step (gAlphaHunterHurtSteps).
 
    Runs every frame it is in action 3 in File 1.
-   Steps: None, listed at AlphaHunter_RunAttackAction above.
+   Steps: 0 flinch, 1 stagger, 2 recover, 3 hop away, 4 fall, 5 knocked down, 6 fall after a strong hit, 7 hop away
+   then knocked down, 8 recoil then recover or die, 9 go back to the chase.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -277,8 +280,8 @@ void AlphaHunter_RunHurtAction(Thing *t) {
    idling or roaming.
 
    Pieces:
-     0  start the flinch: motion 9 when the hit landed in the special place hitWhere names, else one of motions 6 to 8
-        at random
+     0  start the flinch: motion 9 when the hit landed in the one special place the game marks (hitWhere not 0; which
+        body part that is is not known yet), else one of the flinch motions 6 to 8 at random
      1  when the motion ends, choose what to do next
 
    Runs every frame it is in action 3 (AlphaHunter_RunHurtAction), step 0 in File 1.
@@ -304,14 +307,16 @@ void AlphaHunter_Flinch(Thing *t) {
     }
 }
 
-/* Action 3, step 4: the alpha hunter falls from a hit (motion 0xC, or 0xD by where the hit landed), then is down.
-   Nobody aims at it and nothing hits it meanwhile.
+/* Action 3, step 4: the alpha hunter falls from a hit (motion 0xC, or 0xD when the hit landed in the special place),
+   then is down. Nobody aims at it (enemyFlags 1: players' aim skips it), and nothing hits it meanwhile: every frame
+   its move switches are set to 4, "cannot be hit".
 
    When the motion ends: with no health left it lies dead (action 4 step 2 (AlphaHunter_LieDownPosture1) in pose 1, else
    step 0); alive, it gets up (step 3 in pose 1, else step 1).
    Name: worked out from what it does.
 
-   How the games differ: File 2 also has partners ignore it (enemyFlags 0x200) and starts the motion with its own copy,
+   How the games differ: File 2 also has its partners (the other enemies that hunt with it) ignore it (enemyFlags
+   0x200) and starts the motion with its own copy,
    AlphaHunter_ChangeMotionF2.
 
    Runs every frame it is in action 3 (AlphaHunter_RunHurtAction), step 4 in File 1, and action 3
@@ -350,11 +355,12 @@ void AlphaHunter_FallAfterHit(Thing *t) {
     }
 }
 
-/* Action 3, step 6: the alpha hunter falls from a strong hit (motion 0x1E, or 0x1D by where the hit landed); players
-   do not aim at it.
+/* Action 3, step 6: the alpha hunter falls from a strong hit (motion 0x1E, or 0x1D when the hit landed in the special
+   place); players do not aim at it.
 
-   When the motion ends: one that will come back elsewhere (its set's respawn byte is 1) fades out (action 4 step 4,
-   AlphaHunter_FadeOutAndRelocate); otherwise it lies (step 2 in pose 1, else step 0).
+   When the motion ends: one that will come back elsewhere fades out (action 4 step 4, AlphaHunter_FadeOutAndRelocate).
+   Its enemy set's respawn value says that: 1 is "fade out and come back later at one of the room's respawn points".
+   Otherwise it lies (step 2 in pose 1, else step 0).
 
    Runs every frame it is in action 3 (AlphaHunter_RunHurtAction), step 6 in File 1.
    Name: worked out from what it does.
@@ -385,10 +391,11 @@ void AlphaHunter_FallAfterStrongHit(Thing *t) {
     }
 }
 
-/* Action 4, down: runs its current step (gAlphaHunterDownSteps).
+/* Action 4, down: runs its current step (gAlphaHunterDownSteps); the player sees it lie on the floor, get up, or fade
+   away to come back elsewhere.
 
    Runs every frame it is in action 4 in File 1.
-   Steps: None, listed at AlphaHunter_RunAttackAction above.
+   Steps: 0 lie (pose 2), 1 get up (pose 2), 2 lie (pose 1), 3 get up (pose 1), 4 fade out and come back elsewhere.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -401,8 +408,9 @@ void AlphaHunter_RunDownAction(Thing *t) {
 
    Pieces:
      0  lie down in pose 2
-     1  wait until its enemy set's timer reads 0xFF; then the set is no longer dead, its health is back to full (the
-        set's maxHp, kept in the set too) and it gets up (step 1)
+     1  wait until its enemy set's wait timer stops (it reads 0xFF, "off"); then the set is no longer dead, its health
+        is back to full and it gets up (step 1). The full health is the set's maximum health, kept with the set's own
+        health in the set's 0x60-byte record (D_0071A04E and D_0071A04C); both are set to it
 
    Runs every frame it is in action 4 (AlphaHunter_RunDownAction), step 0 in File 1.
    Name: worked out from what it does.
@@ -437,7 +445,8 @@ void AlphaHunter_LieDownPosture2(Thing *t) {
 
    Pieces:
      0  lie down in pose 1
-     1  wait until its enemy set's timer reads 0xFF; then full health back and get up (step 3)
+     1  wait until its enemy set's wait timer stops (it reads 0xFF, "off"); then full health back (the set's maximum
+        health, D_0071A04E, also copied into the set's own health, D_0071A04C) and get up (step 3)
 
    Runs every frame it is in action 4 (AlphaHunter_RunDownAction), step 2 in File 1.
    Name: worked out from what it does.
@@ -468,10 +477,10 @@ void AlphaHunter_LieDownPosture1(Thing *t) {
     }
 }
 
-/* Action 5, hidden: runs its current step (gAlphaHunterHiddenSteps).
+/* Action 5, hidden: runs its current step (gAlphaHunterHiddenSteps); the hunter is out of sight until it appears.
 
    Runs every frame it is in action 5 in File 1.
-   Steps: None, listed at AlphaHunter_RunAttackAction above.
+   Steps: 0 and 1 hide, 2 appear after a wait, 3 wait for a story flag, 4 rise and drop in.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -487,17 +496,19 @@ void AlphaHunter_RunHiddenAction(Thing *t) {
    Versions: Japanese. */
 void AlphaHunter_Hide(Thing *t) {
     t->visible = 0; /* not drawn */
+    /* Its move switches for this frame: no wall collision (1), keep the floor (2), cannot be hit (4), its motion's
+       move unscaled (8) and 0x10 (not known yet). */
     t->moveFlags = 0x1F;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->noFloor = 1; /* it is not put on the floor */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    t->enemyFlags |= 8;
+    t->enemyFlags |= 8; /* enemyFlags 8: not known yet */
 }
 
-/* Action 7, coming into the room: runs its current step (gAlphaHunterEntranceSteps).
+/* Action 7, coming into the room: runs its current step (gAlphaHunterEntranceSteps); the player sees it come in.
 
    Runs every frame it is in action 7 in File 1.
-   Steps: None, listed at AlphaHunter_RunAttackAction above.
+   Steps: 0 by a door, 1 at a stored place, 2 another entrance, 3 by a linked door.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -505,7 +516,9 @@ void AlphaHunter_RunEntranceAction(Thing *t) {
     gAlphaHunterEntranceSteps[t->act[1]](t);
 }
 
-/* Action 10, reset: runs its current step.
+/* Action 10, reset: runs its current step from its list of reset steps. Step 0, AlphaHunter_ResetStep, hides the
+   hunter, puts two of its enemy set's values back to their start, and in the same frame sends it to come in again by
+   a linked door (action 7, step 3).
 
    Runs every frame it is in action 10 in File 1.
    Name: worked out from what it does.

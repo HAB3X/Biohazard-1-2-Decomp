@@ -80,9 +80,11 @@ void WaitDma(sceDmaChan *d);
 
 extern char D_00219378[];
 
-/* Waits until a channel's copy has moved past a given address. Once the count of looks runs out, it prints a message
-   for developers and pauses the channel on every later look; it still waits. In: `d`, the channel; `addr`, the
+/* Waits until a channel's copy has moved past a given address. sceDmaWatch calls it. Once the count of looks runs
+   out, it prints a message for developers and pauses the channel on every later look, so the message comes again and
+   again; it still waits. In: `d`, the channel; `addr`, the
    address; `n`, how many looks before the message (0 is about 16 million).
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libdma.c WatchDma
@@ -97,8 +99,11 @@ void WatchDma(sceDmaChan *d, void *addr, int n)  {
 	}
 }
 
-/* Turns a memory address into the form the fast memory copiers want. Addresses in the processor's fast scratch memory
-   get a mark so the hardware knows to look there. In: `addr`. Out: the address for the hardware.
+/* Turns a memory address into the form the fast memory copiers want. Every copy-starting function here calls it
+   first. The processor has a small fast memory of its own (its scratch memory, 16 KB), at addresses starting 0x7.
+   Those get their top bit set instead, the mark that tells the hardware to look there. In: `addr`. Out: the address
+   for the hardware.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libdma.c CheckAddress
@@ -114,8 +119,12 @@ void *CheckAddress(void *addr)  {
 }
 
 /* Applies a set of general settings to the fast memory copiers: which channels feed which, and how copies share time
-   with the processor. In: `env`, the settings. Out: 0 when applied; -1 to -4 naming the first setting that was out of
-   range.
+   with the processor. DMA is the console's fast memory copier: hardware that moves blocks of data to or from a chip
+   while the processor gets on with other work. It has ten channels, one copying line for each chip it serves.
+   sceDmaReset calls it at start-up with a blank set. In: `env`, the settings. Out: 0 when applied; -1 to -4 naming the
+   first setting that was out of range.
+   Name: Sony's, from Monster Hunter's symbol list.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libdma.c sceDmaPutEnv
@@ -136,7 +145,9 @@ int sceDmaPutEnv(sceDmaEnv *env)  {
 		return -3;
 	if (env->rcycle >= 7)
 		return -4;
-	/* Step 3. Turn each choice into its hardware code and fit it into the control value. */
+	/* Step 3. Each choice is a small number. Three small tables in the library (ststbl, stdtbl, mfdtbl) turn it into
+	   the number the hardware wants; each result goes into its place in the copiers' control value, the one number
+	   that holds their main switches. */
 	ctrl = (ctrl & ~0x30) | (data_001D0870[env->sts] << 4);
 	ctrl = (ctrl & ~0xc0) | (stdtbl[env->std] << 6);
 	ctrl = (ctrl & ~0x0c) | (mfdtbl[env->mfd] << 2);
@@ -161,11 +172,14 @@ int sceDmaPutEnv(sceDmaEnv *env)  {
 }
 
 /* Starts a fast memory copy from a chip into memory in "chain" form, after waiting for the channel's last copy to end.
-   In: `d`, the channel.
+   In chain form the data itself carries labels (tags) saying how much to copy and where the next piece is. No code in
+   the game calls it; it comes with the library. In: `d`, the channel.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libdma.c sceDmaRecv
 void sceDmaRecv(sceDmaChan *d)  {
+	/* Wait for the channel, clear its size (the labels give the sizes), set chain form, "into memory", and start. */
 	WaitDma(d);
 	d->qwc = 0;
 	d->chcr.MOD = 1;
@@ -173,12 +187,16 @@ void sceDmaRecv(sceDmaChan *d)  {
 	d->chcr.STR = 1;
 }
 
-/* Starts a fast memory copy from a chip into memory in "interleave" form (stripes with gaps between). In: `d`, the
-   channel; `addr`, where to put the data; `size`, in 16-byte units.
+/* Starts a fast memory copy from a chip into memory in "interleave" form (stripes with gaps between). No code in the
+   game calls it; it comes with the library. In: `d`, the channel; `addr`, where to put the data; `size`, in 16-byte
+   pieces.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libdma.c sceDmaRecvI
 void sceDmaRecvI(sceDmaChan *d, void *addr, int size)  {
+	/* Put the address in the hardware's form and wait for the channel. Set the address (left alone when the channel's
+	   address reads 0xFFFFFFFF, every bit on) and the size, then interleave form, "into memory", and start. */
 	addr = CheckAddress(addr);
 	WaitDma(d);
 	if ((u_int)d->madr != 0xffffffff)
@@ -189,9 +207,11 @@ void sceDmaRecvI(sceDmaChan *d, void *addr, int size)  {
 	d->chcr.STR = 1;
 }
 
-/* Waits until a channel's copy has moved past an address, or checks whether it has. In: `d`, the channel; `addr`;
+/* Waits until a channel's copy has moved past an address, or checks whether it has. No code in the game calls it; it
+   comes with the library. In: `d`, the channel; `addr`;
    `mode`, 0 to wait, 1 to check; `timeout`, how many looks before WatchDma's message and pause. Out: when
    checking, 1 while the copy is still before the address; when waiting, 0.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libdma.c sceDmaWatch
@@ -204,11 +224,13 @@ int sceDmaWatch(sceDmaChan *d, void *addr, int mode, int timeout)  {
 
 /* Pauses the copy running on one channel. The hardware needs all copying held for a moment while one channel is
    stopped. In: `d`, the channel. Out: the channel's control value from before the pause, for sceDmaRestart.
+   WaitDma and WatchDma call it when a copy has run far too long.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libdma.c sceDmaPause
 u_int sceDmaPause(sceDmaChan *d)  {
-	/* Step 1. Interruptions off. */
+	/* Step 1. Hold back hardware signals (interruptions off), so none breaks in while the channel is stopped. */
 	int eie = DIntr();
 	u_int enabler = *D_ENABLER;
 	u_int chcr;

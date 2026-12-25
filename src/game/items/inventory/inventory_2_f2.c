@@ -2,6 +2,12 @@
 /* File 2's own item checks and small item actions: whether an item can be used or placed, changing an item, placing
    it above its holder, a script taking an item, and setting off a placed time bomb.
 
+   Words used below: items numbered from 10000 up are scenarios' own items (the item list gives them no name). Item
+   0x2B02 is put down as 0x2B01, which enemies go for and eat; item 0x2CF4 is put down as 0x2CF7, which Desperate
+   Times counts down (room_items_6_f2.c); item 0xA1 is the time bomb once put down. Row flags are yes/no marks in an
+   item kind's row of facts: 1 a weapon, 4 healing, 8 used in the room, 0x10 sets a story flag when taken, 0x40 a kind
+   not named yet. An "operation" is one of the online item messages Item_RunRemoteOperation lists.
+
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -31,7 +37,7 @@ void Item_SendOperation(u16 a, u8 b, u8 c);
 void ItemSlot_UseUpAndCloseGapF2(DrawObjFull *o, u16 slot);
 void TimeBomb_GoOff(u8 slot);
 
-/* Says a healing item can be used: always 1 (Item_CanUse's test for flag 4).
+/* Says a healing item can be used: always 1 (Item_CanUse asks it for items whose row has flag 4).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -39,7 +45,7 @@ s32 func_005870D0(void) {
     return 1;
 }
 
-/* Says a weapon can be used: always 1 (Item_CanUse's test for flag 1).
+/* Says a weapon can be used: always 1 (Item_CanUse asks it for items whose row has flag 1).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -47,13 +53,14 @@ s32 func_005870E0(void) {
     return 1;
 }
 
-/* Says whether a character can place one of the placed items (Item_CanUse's test for flag 8).
+/* Says whether a character can put down one of the placed items (Item_CanUse's test for row flag 8).
 
-   What the player sees: an item that cannot be placed now is refused.
+   What the player sees: an item that cannot be put down now is refused.
+   When it runs: every frame a computer-run character holds such an item ready (Item_CanUse, from update_held_item).
    In: item, the item slot; who, the character. Out: 1 yes, 0 no.
    The time bomb (0xA0) not while ten placed bombs (0xA1) lie in the room; item 0x2B02 not while ten 0x2B01 do; item
-   0x2CF4 not while one 0x2CF7 does; and none of the three while the character's status has bit 0x1000000. Any other
-   item always can.
+   0x2CF4 not while one 0x2CF7 does; and none of the three while the character has status mark 0x1000000 (a state not
+   named yet). Any other item always can.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -81,7 +88,7 @@ s8 Item_CanUseInRoom(ItemSlot *item, DrawObjFull *who) {
     return !(who->status & 0x1000000);
 }
 
-/* Says an item with flag 0x40 can be used: always 1 (Item_CanUse's last test).
+/* Says an item whose row has flag 0x40 (a kind not named yet) can be used: always 1 (Item_CanUse asks it last).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -92,7 +99,8 @@ s32 func_005871D0(void) {
 /* Turns a carried item into another item (ItemSlot_ChangeItem); item 0x72 (the firebomb) gets a count of 5.
 
    When it runs: when File 2's player combines two items (Item_Combine).
-   In: it, the item slot; unused, not read; id, the new item (below 0: no change). Out: 1 when it changed, 0 when not.
+   In: it, the item slot; the second value is passed but never read; id, the new item (below 0: no change). Out: 1
+   when it changed, 0 when not.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -111,9 +119,11 @@ s32 ItemSlot_ConvertTo(ItemSlot *it, s32 unused, s32 id) {
     return r;
 }
 
-/* Puts a carried item where its holder stands, 90 units up, marks it with 9 (byte 0x2C) and makes its pick-up area
-   (File 2's copy of File 1's ItemSlot_PlaceAboveHolder in inventory.c).
+/* Puts a carried item where its holder stands, 90 game units up (about chest height), sets its look number (byte
+   0x2C, the number item looks are picked by) to 9, and makes its pick-up area (File 2's copy of File 1's
+   ItemSlot_PlaceAboveHolder in inventory.c).
 
+   When it runs: from a character's item-use task (tick_item_action_nine_task), at its start.
    In: slot, the item slot. Out: nothing.
    The holder is a player (owner 1-4) or a computer-run character (from 5).
    Name: worked out from what it does.
@@ -140,8 +150,11 @@ void RoomItem_PlaceOnOwner(u8 slot) {
 }
 
 /* Takes the first copy of an item out of a character's items, when a script takes it (File 2's copy of File 1's
-   Char_ConsumeItemById). The other players' machines are told (operation 2) and the gap is closed up.
+   Char_ConsumeItemById). The other players' machines are told (operation 2, "take it out and close the gap") and the
+   gap is closed up.
 
+   When it runs: when a room script or a job takes an item from a player (Script_RemoveItemFromPlayer,
+   ItemJob_TakeItemAndSetFlag, Job_OfferItem135Use); the player sees the item leave the list.
    In: o, the character; item, the item number. Out: nothing.
    Name: worked out from what it does.
 
@@ -159,10 +172,11 @@ void Char_ConsumeItemById(DrawObjFull *o, u16 item) {
     }
 }
 
-/* Gives byte 0xA of the item's row (for an item with flag 0x10; item 0x2D1E always gives 0x12); -1 for an empty
-   slot or an item without the flag (File 2's copy of File 1's get_resource_template_signed_byte). What the byte stands
-   for is not known yet.
-   When it runs: when another machine's update of a character arrives (Char_ReceiveUpdate).
+/* Gives the story flag an item sets when taken: an item whose row has flag 0x10 keeps the flag's number in its row
+   (the byte item.h calls unkA); item 0x2D1E always gives flag 18 (0x12). -1 for an empty slot, a slot with no kind
+   (0xFF) or an item without flag 0x10 (File 2's copy of File 1's get_resource_template_signed_byte).
+   When it runs: when this machine's own character takes such an item (Item_TakeConfirmed, and Char_ReceiveUpdate
+   when another machine reports the pick-up); the caller then sets that story flag (FlagBank_Set).
    Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 2 only.
@@ -187,9 +201,11 @@ s8 get_resource_template_signed_byte(u8 i) {
     return r;
 }
 
-/* Sets off a placed time bomb (item 0xA1) now: tells the other players' machines (operation 6) and makes it go off
-   (TimeBomb_GoOff).
+/* Sets off a placed time bomb (item 0xA1) now: tells the other players' machines (operation 6, "the time bomb goes
+   off") and makes it go off (TimeBomb_GoOff); the player sees the bang and the flash.
 
+   When it runs: from File 2's routine for placed items (func_00566E60, not turned into C yet), before the bomb's time
+   is up.
    In: slot, the item slot. Out: nothing. Any other item is left alone.
    Name: worked out from what it does (sets a placed time bomb off at once).
 

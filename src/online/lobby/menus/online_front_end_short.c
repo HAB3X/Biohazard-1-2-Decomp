@@ -139,8 +139,9 @@ s32 Lobby_RunFrame(void) {
     return 0;
 }
 
-/* Frees the 3D models, the overlay jobs and the per-frame jobs, resets the connection's tries and goes to screen 5 (the
-   lobby connection) from its first step. Runs on screen 4 of File 1's lobby.
+/* Frees the 3D models, the small jobs on screen (cursors, windows) and the list of jobs the game runs every frame,
+   resets the connection's tries and goes to screen 5 (the lobby connection) from its first step. Runs on screen 4 of
+   File 1's lobby.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -183,11 +184,12 @@ void progress_gauge_advance(void) {
 }
 
 void *memset(void *, int, int);
-int memcpy();           /* declared this way: the original loads the source before the length */
+int memcpy();           /* Code note: declared with no argument list, as the original's calls need */
 
-/* Takes the server's answer to the download list: keeps each row (what can be downloaded), then copies the first file's
-   data (up to 0x2100 bytes) into the screen memory and goes to the next step. On a failed answer (-1) it goes on
-   without the list. Nothing happens on the lost-connection screen (6). Runs from File 1's login steps.
+/* Takes the server's answer to the download list: keeps each row (what can be downloaded), then clears 0x2100 bytes of
+   the screen memory and copies the first file's data there (as many bytes as that file's own length, with no limit
+   checked), and goes to the next step. The lobby's downloaded records are read from this copy later. On a failed answer
+   (-1) it goes on without the list. Nothing happens on the lost-connection screen (6). Runs from File 1's login steps.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */

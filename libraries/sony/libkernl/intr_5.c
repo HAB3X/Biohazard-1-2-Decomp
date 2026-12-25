@@ -14,9 +14,9 @@
 /* Asks the console's built-in program to put a routine in its table of numbered requests (system call 116, Sony's
    SetSyscall). In: `num`, the request's number; `addr`, the routine. InitTLBFunctions calls it at start-up (this is
    the copy of the address-table part; the other parts have their own copies, setup_void_2 and on).
-   It is written in assembly (the processor's own instructions), because a system call is one instruction: put the
-   call's number, 116, in register 3, then "syscall". `num` and `addr` are not named in it: they are already in the
-   processor's first two argument registers, where the built-in program reads them.
+   It is written in the processor's own instructions, because asking the built-in program is one instruction: put the
+   request's number in a fixed place, then ask. 116 is Sony's number for this request. `num` and `addr` are not named
+   in it: they are already where the built-in program reads its inputs.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */

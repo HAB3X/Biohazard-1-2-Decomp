@@ -18,9 +18,10 @@ void Effect_ReleaseParts();
 s32 Effect_SamplePartPose();
 
 /* The every-frame update of an effect with one part turned at random: on its first frame it picks one of 16 angles
-   (a sixteenth of a full turn, 0x10000, each) for part 0, or part 1 for effect 0x32. Each frame it places its parts
-   from their tracks and gives that part the angle; it ends when its time (60ths of a second, 2 off each frame) runs
-   out. Set as an effect's update by its spawner (no direct caller in C).
+   (a sixteenth of a full turn, 0x10000, each) for part 0, or for part 1 when it is effect number 50 (0x32; what that
+   effect looks like is not known yet). Each frame it places its parts from their tracks and gives that part the
+   angle; it ends when its time (60ths of a second, 2 off each frame) runs out. No code calls it by name: the code
+   that starts an effect stores it as that effect's every-frame update.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -58,9 +59,10 @@ void Effect_UpdateWithRandomPartAngle(RenderWork *rw) {
 }
 
 /* The every-frame update of an effect that waits before it shows: hidden for its delay (frames, 30 a second), then
-   each frame it places its parts from their tracks and moves each placed part toward the camera by its distance
-   (unkF0); it ends when its time (60ths of a second, 2 off each frame) runs out. Glints and falling ceiling dust use
-   it (Effect_SpawnGlint, Effect_SpawnCeilingDebris).
+   each frame it places its parts from their tracks and moves each placed part toward the camera by a distance the
+   effect keeps (in game units; it draws the part in front of what is behind it). It ends when its time (60ths of a
+   second, 2 off each frame) runs out. Glints and falling ceiling dust use it (Effect_SpawnGlint,
+   Effect_SpawnCeilingDebris).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -97,9 +99,11 @@ void Effect_UpdateDelayed(RenderWork *rw) {
 }
 
 /* The every-frame update of a sound effect that sticks to a character (an animation event starts it,
-   MotEvent_Effect): on its first frame it picks its sound settings by whether the character is a player, or ends at
-   once when it has no character. Each frame it moves to the character's follow point (0x1F0) and runs
-   Effect_UpdateWithSound.
+   MotEvent_Effect): on its first frame it picks its sound by whether the character is a player, or ends at once when
+   it has no character. A player gets sound 4 played at the character (variant 1); any other character gets sound 7
+   from sound bank 13 (variant 3; a bank is one of the game's numbered sets of sounds). The sound waits 24 frames (0.8
+   of a second at 30 a second). Each frame it moves to the character's follow point (a place the character's record
+   keeps for effects to stick to) and runs Effect_UpdateWithSound.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -116,6 +120,8 @@ void Effect_FollowParentAndPlaySound(RenderWork *rw) {
                 rw->unk4 = 3;
                 rw->unk23C = 7;
             }
+            /* The sound waits 24 frames. The first frame also counts as time run: 2 sixtieths off the time left,
+               2 onto the time so far, on top of Effect_UpdateWithSound's own step. */
             rw->unk12 = 0x18;
             rw->unkE -= 2;
             rw->unk10 += 2;

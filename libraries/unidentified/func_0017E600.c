@@ -26,6 +26,7 @@ void release_all_motion_resources(void);
    release_all_motion_cache_tokens, then func_00548CD0). func_00548CD0 is LobbyAvatars_ReleaseMotions in the netwk
    overlay (a part of the program loaded only for online play); this file is in the main program, which reaches it
    by its address, so the name stays the address name.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/game/filesystem/unit_0017E110/func_0017E600.c func_0017E600

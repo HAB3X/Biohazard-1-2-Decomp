@@ -14,20 +14,16 @@
 
 
 /* Single_ForwardControlMsg: passes on another player's data when this console is the host.
-
    In an online game one console (the host) relays what each player does to the others. This takes a message that
-   arrived for a player, repacks it as a "kind 1" record (the message's first word, then up to 32 bytes of its
-   data; the message's second byte says how many), and hands it to the host's syncing code for that player. The
-   code sits in SINGLE.BIN, the program for the offline game, which also carries this part of the online code. In: m,
-   the message; flag, 0 to hand it on, anything else to repack only. The game calls it for control channels 1 to 4 and 7
-   (single.c).
-
-   Games: Both games.
-   Versions: Japanese. */
-/* The message's data and player are read first, and the record is filled through rec, a second name for buf.
-   match: the original reads those two first and reaches the record through a pointer; written straight through
-   buf, the same code compiles to other instructions.
-   Name: worked out from what it does.
+   arrived for a player, repacks it as a "kind 1" record (the message's first 4 bytes, then up to 32 bytes of its
+   data; the message's second byte says how many), and hands it to the host's syncing code for that player. The code
+   sits in SINGLE.BIN, the program for the offline game, which also carries this part of the online code. In: m, the
+   message; flag, 0 to hand it on, anything else to repack only. dispatch_single_control_channel (single.c) calls it
+   for each control message on channels 1 to 4 and 7, every frame of an offline game: the offline game passes its
+   messages the same way.
+   Name: from Monster Hunter's decomp (mh1-xbox, src/main/aq/aq09.c).
+   Code note: the message's data and player are read first and the record is filled through rec, a second name for
+   buf, as the original does it.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022D740

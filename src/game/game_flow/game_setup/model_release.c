@@ -41,8 +41,8 @@ void release_model_alt_status_gate(void *model);
 extern u8 D_0039A3D0[];
 extern u8 D_0070E4D0[];
 
-/* Frees the room's model and the object model, then assets 0x1800 to 0x1FFF, as the players leave a room
-   (Room_ClearForLeaving).
+/* Frees the room's model and the model of its objects (D_004700F0 and D_0038E774), then the room's loaded pieces (those
+   filed under the numbers 0x1800 to 0x1FFF), as the players leave a room (Room_ClearForLeaving).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -53,7 +53,8 @@ void Room_ReleaseModels(void) {
 }
 
 /* Frees the models of the 10 NPCs (and the models of what the held ones carry), assets 0x1600 to 0x17FF and the
-   model caches, then packs memory. keepOne 0 clears caches of mode 4, else of mode 1 only (func_005BB110). Runs as
+   model caches, then packs memory. keepOne 0 clears the wider set of cached models (func_005BB110 mode 4: groups 1 and
+   4), else group 1 only (mode 1). Runs as
    the players leave a room (Room_ClearForLeaving) and before the next message's (cutscene's) data loads
    (Msg_ReleaseForNext).
    Name: worked out from what it does.
@@ -89,9 +90,10 @@ void Npcs_ReleaseModels(s32 keepOne) {
     flCompact();
 }
 
-/* Frees the cached models and textures of one group, then packs memory: mode 1 frees group flags 1, mode 4 flags 5,
-   mode 2 flags 7 (modes 4 and 2 also free the enemy motions); other modes do nothing. a is passed on to the two
-   cache clears. Runs as a room is left or a scene's caches are cleared.
+/* Frees cached models and pictures (textures) by group, then packs memory: mode 1 frees group 1 (flags 1), mode 4
+   groups 1 and 4 (flags 5), mode 2 groups 1, 2 and 4 (flags 7); modes 4 and 2 also free the enemy motions; other modes
+   do nothing. Which models each group holds is not known yet. a is passed on to the two cache clears. Runs as a room is
+   left or a scene's caches are cleared.
    Games: Both games.
    Versions: Japanese. */
 void func_005BB110(s32 mode, s32 a) {
@@ -118,9 +120,10 @@ void func_005BB110(s32 mode, s32 a) {
     flCompact();
 }
 
-/* Only when D_0023BB98 is 1: frees the room's model, the object model and the model at D_0039A3D0, assets 0x1800 to
-   0x1FFF, packs memory and marks the three ids D_0070E4D0 to D_0070E4D2 empty (0xFF). Msg_LoadResources calls it
-   before a message's (cutscene's) resources load.
+/* Only when the debug setting D_0023BB98 ("debug checks") is 1: frees the room's model, the model of its objects and
+   one more model (D_0039A3D0), the room's loaded pieces (0x1800 to 0x1FFF), packs memory and marks the loaded room's
+   three numbers empty (0xFF, D_0070E4D0 to D_0070E4D2), so the next load reads the room again. Msg_LoadResources calls
+   it before a message's (cutscene's) resources load.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

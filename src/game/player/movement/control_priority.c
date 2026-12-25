@@ -36,10 +36,13 @@
 #ifndef VERSION_F2
 /* The control check of step 0x5A, the quick turn on a kind-3 floor (Char_PrioritizeControls starts it). Once the
    turn's animation (motion 0x101C) has reached frame 6, a button can cut it short. For a player, in order: an empty
-   check, obstacles, the action button, zones and idle; an aim button pressed (0x440) starts step 0x59; then run, back
-   away and turn (all in step set 1). With forward not held, a held turn button turns on the spot, else it goes back to
-   standing (step 0x4A). Returns 1 once one starts. Name: worked out from what it does (0x101C is the motion it waits
-   for).
+   check, obstacles, the action button, zones and idle; an aim button pressed (either aim button, 0x40 or 0x400)
+   starts step 0x59 (aiming); then run, back away and turn (all from the step list for kind-3 floors). With forward not
+   held: while the player steers with the stick (status bit 0x2000), a held turn button turns on the spot; otherwise
+   it goes back to standing (step 0x4A). Returns 1 once one starts.
+   What the player sees: the quick turn can be broken off into a run, a step back, a turn or the aim.
+   Name: worked out from what it does (0x101C is the motion it waits for; "release": the turn lets go of the controls
+   from frame 6).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -96,10 +99,13 @@ s32 Char_StepClip101CRelease(DrawObjFull *actor) {
 }
 
 /* The control check of step 0x4A, standing on a kind-3 floor: what a button starts there. For a player, and not while
-   our own player has the map open (D_0048BF7E holds its number plus 1), in order: two empty checks, obstacles, the
-   action button, zones and idle; an aim button pressed (0x440) starts step 0x59; run pressed with back held (the quick
-   turn) starts step 0x5A; then run, walk, back away and turn (all in step set 1). Returns 1 once one starts. Name:
-   worked out from what it does.
+   our own player has the map open (a value in game memory holds that player's number plus 1), in order: two empty
+   checks, obstacles, the action button, zones and idle; an aim button pressed (either aim button, 0x40 or 0x400)
+   starts step 0x59 (aiming); run pressed with back held (the quick turn) starts step 0x5A; then run, walk, back away
+   and turn (all from the step list for kind-3 floors). Returns 1 once one starts.
+   What the player sees: from standing in such a place, the buttons start the matching move; the checks run in that
+   order, so the first that matches wins.
+   Name: worked out from what it does (it tries the controls in order of priority).
 
    Games: File 1 only.
    Versions: Japanese. */

@@ -12,7 +12,10 @@
 typedef unsigned int u_int;
 
 /* Adds an entry to the processor's memory map (the table of which addresses lead to real memory). One built-in request
-   (number 85), written in assembly.
+   (Sony's number 85), written in the processor's own instructions: put the number in a fixed place, then ask. In: the
+   entry's four parts. Out: the built-in program's answer.
+   No code in either game calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tlbfunc.c PutTLBEntry

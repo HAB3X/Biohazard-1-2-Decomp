@@ -11,10 +11,11 @@ extern int _InitTLB(void);
 extern long long InitTLB32MB(void);
 
 /* Sets up the processor's memory map (its "TLB", the table that tells the processor where each part of the program's
-   memory really is) at start-up. An ordinary console has 32 MB of memory (0x02000000 bytes) and gets the map made
+   memory really is). An ordinary console has 32 MB of memory (0x02000000 bytes) and gets the map made
    for it; any other size, such as a developer's console with more, gets the general one. Out: the chosen set-up's
    result.
-   Called by TerminateLibrary.
+   Runs when the game program ends or hands over to another program: TerminateLibrary calls it, and Sony's Exit,
+   ExecPS2, LoadExecPS2 and ExecOSD call TerminateLibrary.
    Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */

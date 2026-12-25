@@ -9,7 +9,9 @@
 #include "capcom/html.h"
 #include "netwk_browser.h"
 
-/* BsBgImgTrans: draws the back layer of the lobby's web page viewer: the page's background picture.
+/* BsBgImgTrans: draws the back layer of the lobby's web page viewer: the page's background picture. Runs once a
+   frame while a page is up: MoveAndTransSet (queueing_the_passes.c) puts it first on the frame's draw list, and the
+   leave step (BsQuit01_Push1) does too.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -55,7 +57,9 @@ void DlgBackImg_Create(s32 mode) {
     }
 }
 
-/* BsPageObjTrans: draws the second layer: the things on the page (text, pictures, links).
+/* BsPageObjTrans: draws the second layer: the things on the page (text, pictures, links). Runs once a frame while a
+   page is up: MoveAndTransSet (queueing_the_passes.c) puts it on the frame's draw list, and the leave step
+   (BsQuit01_Push1) does too.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

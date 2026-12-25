@@ -2,7 +2,14 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA2C00.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BIO_read.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA2C00.c.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - data channel (BIO): the library's way of reading and writing: a file, a memory area or a network connection all
+     look the same through it. Channels can be chained, each passing data on to the next.
+   - watcher function (callback): a function handed in by the caller for the library to call at certain steps.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/types_5.h"
@@ -31,8 +38,12 @@ extern void ERR_put_error(unsigned long lib, unsigned long operation, unsigned l
 
 #define BIO_READ_ERROR(reason) ERR_put_error(32, 105, reason, 0, 0)
 
-/* Reads from a data channel, through the kind's own function, telling any watcher function before and after. Out:
-   the bytes read; 0 or -1 when nothing came; -2 when the channel cannot read or is not set up.
+/* Reads up to `size` bytes from a data channel, through its kind's own read function. A watcher function, when there
+   is one, is told before (and can stop the read) and after (and can change the answer). Out: the bytes read; 0 or
+   -1 when nothing came; -2 when the channel cannot read or is not set up.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA2C00.c func_00BA2C00

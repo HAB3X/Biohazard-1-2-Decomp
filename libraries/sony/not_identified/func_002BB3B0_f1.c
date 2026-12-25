@@ -36,7 +36,7 @@ int func_00186F70(int idx, G *g, int *out) {
         if (cnt >= 32) return 1;
         found = 0;
         base = k * g->b;
-        /* Two pages are 2 x a bytes, a / 2 four-byte words. */
+        /* Two pages at a time: twice the page size in bytes, which is half the page size in four-byte numbers. */
         for (j = 0; j < g->b; j += 2) {
             unsigned int m;
             if (!_sceMcCoreReadPage2(idx, buf, base + j, 2, 0)) return 0;

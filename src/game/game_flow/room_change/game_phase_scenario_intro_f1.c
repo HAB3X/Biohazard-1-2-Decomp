@@ -30,16 +30,18 @@ s32 Movie_GetState(void);
 void ScenarioIntro_StartMusic(s16 a);
 void Room_SendMemberNotice(s32 a);
 
-/* Phase 14, how a scenario begins in File 1: the player sees Outbreak's opening movie (offline only; button 0x8000
-   skips it), then the scenario's opening scenes with their music, then the first room fades in (phase 1). Runs once
-   a frame from GameTask_RunPhase.
+/* Phase 14, how a scenario begins in File 1: the player sees Outbreak's opening movie (offline only; game bit 0x8000
+   skips it, whichever button the button map gives it), then the scenario's opening scenes with their music, then the
+   first room fades in (phase 1). Runs once a frame from GameTask_RunPhase.
    Step map (the step lives in gGame.step; times are frames at 30 a second):
    0 set the scenario up and load its data;
    1 online, or any scenario but Outbreak, skips to 6; else start the movie's sound;
    2-3 start the opening movie when the sound stream is ready;
    4 when it ends wait 40 frames (1.3 seconds), or 90 (3 seconds) after a skip;
    5 count that wait down;
-   6 run the room's start script; play its queued opening scenes with music (7), or show them all at once and go to 9;
+   6 run the room's start script (the room's own little program that sets it up); play its queued opening scenes
+     with music, streamed from the disc (7), or, with none queued, go to 9. A feature check (0x62) would show them
+     all at once without music, but it is off in the released game (disabled_feature_query_zero always answers 0);
    7 start the first scene and its movies when the music stream is ready;
    8 play the scene until its movie ends or it is skipped (online: when every player has pressed skip);
    9 fade out for 5 or 10 frames, put the players in their rooms and go to phase 1.

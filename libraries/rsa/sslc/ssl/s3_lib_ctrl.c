@@ -67,9 +67,14 @@
 #ifndef NOPROTO
 #else
 #endif
-/* SSL 3: the connection's control function: ask about or clear the fresh-key-agreement counters, ask whether a
-   temporary RSA key is needed, and set the connection's temporary RSA or Diffie-Hellman key. Out: the command's
-   answer.
+/* SSL 3: the connection's control function. `cmd` picks the command: ask whether a certificate was requested
+   (always 0 here); read, or read and clear, the count of fresh key agreements (renegotiations) on this connection;
+   read the total count; read the connection's flags; add an extra certificate to send with ours; or clear those extra
+   certificates. Out: the command's answer (1 when an extra certificate was added or the list cleared), 0 for any other
+   command.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
+   table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 #line 467 /* the line number is part of the binary */

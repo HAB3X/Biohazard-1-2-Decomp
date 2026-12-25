@@ -11,10 +11,14 @@ extern int _ErrMessage(const char *msg);
 
 /* Reports a movie decoding error. If the game registered a function for errors, the message goes there; otherwise it
    is printed for developers. In: `o`, the decoder; `msg`, the message. Out: the result of whichever was used.
+   The decoder calls it whenever a film's data is damaged (_pictureData, _slice0, _doCSC2 and _sceMpegError1).
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libmpeg/_sceMpegError.c _sceMpegError
 int _sceMpegError(char *o, const char *msg) {
+    /* The decoder's movie record sits 0x870 (2,160) bytes into the decoder, and the word 12 bytes in must be set too.
+       With both, and the decoder itself, the message goes to the game's error function. */
     void *t = *(void **)(o + 0x870);
     if (t != 0 && o != 0 && *(int *)(o + 0xC) != 0) {
         int cb[2];

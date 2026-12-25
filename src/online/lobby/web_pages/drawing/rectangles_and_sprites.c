@@ -22,9 +22,9 @@ typedef struct BSQUAD {
 } BSQUAD;
 
 typedef struct BSSPRITE {
-    s16 x;              /* 0x00 */
+    s16 x;              /* 0x00: the top left corner on the screen, in pixels */
     s16 y;
-    s16 x2;
+    s16 x2;             /* in fact the width and height, in pixels: Prim_Sprite reads these two as a size */
     s16 y2;
     s32 color;          /* 0x08 */
     s16 u0;             /* 0x0C: the corners in the texture */
@@ -35,14 +35,15 @@ typedef struct BSSPRITE {
 } BSSPRITE;
 
 /* Prim_DrawRect: fills a rectangle on the lobby's web page with one colour (a table cell's background, a rule). In:
-   x0, y0 and x1, y1, two opposite corners in screen dots; color, the colour.
+   x0, y0 and x1, y1, two opposite corners in screen pixels; color, the colour. The page's box and line drawers in
+   shapes.c (Draw_RectClipped, Page_DrawFrame and others) call it every frame they draw.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x005E5E20 (Monster Hunter's BsDrawRectangle; Outbreak has the code but not that function)
 void Prim_DrawRect(f32 x0, f32 y0, f32 x1, f32 y1, u32 color) {
     BSQUAD q;
-    /* Lights off, then fill the box. */
+    /* Lighting off, so the box shows its colour as given (lighting would shade it), then fill the box. */
     BsSetRenderState(RS_LIGHTING, 0);
     q.x = (s16)x0;
     q.y = (s16)y0;
@@ -53,11 +54,19 @@ void Prim_DrawRect(f32 x0, f32 y0, f32 x1, f32 y1, u32 color) {
 }
 
 /* Prim_DrawSprite: draws a picture, or a part of one, on the lobby's web page. In: color, a tint; tex, the picture;
-   x0, y0 to x1, y1, where on the screen; u0, v0 to u1, v1, which part of the picture. It sets the usual see-through
-   blend, sharp (unsmoothed) scaling and no depth writing, makes sure the picture is in video memory, and draws.
+   x0, y0, where its top left corner goes on the screen, and x1, y1, its width and height, all in pixels (callers pass
+   a place and a size, as DlgBox_Draw's 336, 362, 224, 32); u0, v0 to u1, v1, which part of the picture, in the
+   picture's own pixels. Before drawing it makes see-through parts mix with what is behind, keeps the pixels sharp
+   when the picture is stretched, stops the picture hiding things drawn after it, and makes sure the picture is loaded
+   into the graphics chip's memory. The page's pictures, the marks and the dialog boxes are all drawn through it,
+   every frame they show.
    Name: from Monster Hunter 2's decomp.
+
+   How the games differ: File 1 stops one pixel short of u1 and v1; File 2 passes them as given (its Prim_Sprite cuts
+   u1 itself).
+
    Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. File 1 stops one dot short of u1 and v1; File 2 uses them as given. */
+   Versions: Japanese. */
 void Prim_DrawSprite(s32 color, s32 tex, s32 x0, s32 y0, s32 x1, s32 y1, s32 u0, s32 v0, s16 u1, s16 v1) {
     BSSPRITE s;
 

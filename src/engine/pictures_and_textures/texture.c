@@ -44,14 +44,15 @@ extern char gPaletteNotOneRowMsg[];
 extern char gPaletteBitDepthMsg[];
 
 /* flCreateTextureHandle: fl stands for Capcom's low-level library.
-   Makes a texture handle from img (one mip level) with mode (the record's mode: 1 and 4 keep it out of GS memory for
-   now). Without pixels, GS memory is set aside and an empty pixel block made; otherwise the pixels are put in the GS's
-   order and sent (Tex_Upload). Answers the handle (record number + 1), 0 when no record is free. Runs when the game
-   loads a picture (a movie's frames, a PNG or BMP picture).
+   Makes a texture handle from img (one mip level) with mode, which says when its pixels go to GS memory: modes 1 and
+   4 (TEX_MODE_DEFERRED and TEX_MODE_ON_DEMAND) wait until the picture is first drawn; the others go now. Without
+   pixels, GS memory is set aside and an empty block of main memory made for them; otherwise the pixels are put in the
+   GS's order and sent (Tex_Upload). Answers the handle (record number + 1), 0 when no record is free. Runs when a
+   movie starts, for the picture its frames are drawn into (Movie_CreateTexture).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    @bug: Tex_FindFree gives 257 (0x101) when all 256 records are in use, not 0, so the test below never catches it
-   and the record at index 256, past the end of gTexRecs, is overwritten. packet_tim2.c does not test at all.
+   and record 257, one past the end of the 256 texture records, is overwritten. packet_tim2.c does not test at all.
 
    Games: Both games.
    Versions: Japanese. */
@@ -66,9 +67,11 @@ u32 flCreateTextureHandle(Image *img, s32 mode) {
     if (handle == 0) {
         return 0;
     }
+    /* Fill the record from the picture: its size, pixel format and mode. */
     texRec = &gTexRecs[(handle & 0xFFFF) - 1];
     Tex_SetupRec(img, 1, handle, mode);
-    /* No pixels yet: set GS memory aside and make an empty block for them. */
+    /* No pixels yet: set GS memory aside and make an empty block of main memory for them; count one more texture in
+       use (gTexCount). */
     if (img->pixels == NULL) {
         Tex_Reserve(&handle, 1);
         texRec->mem = flPS2GetSystemMemoryHandle(texRec->size, 2);
@@ -81,8 +84,9 @@ u32 flCreateTextureHandle(Image *img, s32 mode) {
     return handle;
 }
 
-/* Sends the texture of handle to GS memory, unless mode is TEX_MODE_DEFERRED or TEX_MODE_ON_DEMAND (the texture goes up
-   later). With no GS memory free it becomes TEX_MODE_ON_DEMAND. Answers 1. Runs when a picture is loaded
+/* Sends the texture of handle to GS memory, unless mode is 1 or 4 (TEX_MODE_DEFERRED or TEX_MODE_ON_DEMAND: the
+   texture goes up when it is first drawn). Modes 2, 3 and 5 go now. With no GS memory free it becomes mode 4 and waits
+   too. Then it counts one more texture in use (gTexCount). Answers 1. Runs when a picture is loaded
    (flCreateTextureHandle, packet_tim2.c).
    Name: from Monster Hunter 2's decomp; the symbol lists call it flPS2CreateTextureHandle, from Monster Hunter 1's
    decomp (mh1-xbox).
@@ -109,7 +113,7 @@ retry:
             texRec->mode = TEX_MODE_ON_DEMAND;
             goto retry;
         }
-        /* Queue the pixels, then the closing packet that tells the GS the copy has ended. */
+        /* Queue the pixels, then a closing block of commands (a "packet") that tells the GS the copy has ended. */
         Tex_SendLevels(texRec);
         endPkt = Packet_Alloc(Dma_EndPacketSize(texRec->size), 16);
         Dma_BuildEndPacket(endPkt, 1);
@@ -122,9 +126,10 @@ retry:
 
 /* Tex_SendLevels: Tex_ stands for textures.
    Queues the copy of every mip level of rec from its pixels in main memory (mem) to its place in GS memory
-   (Tex_LevelVram), one DMA chain per level (DMA: the hardware that copies memory without the main chip). A swizzled
-   record (its pixels already in the GS's order) sends each level as 32-bit pixels of xferW by xferH. Runs when a
-   texture or palette is sent (Tex_Upload, Pal_Upload).
+   (Tex_LevelVram), one list of copy jobs per level for the DMA (the hardware that copies memory while the main chip
+   does other work). A record whose pixels are already in the GS's own order ("swizzled") is sent as plain 32-bit
+   pixels, its copy width and height (xferW by xferH). What the player sees: a picture appears on a model or menu once
+   its copy is done. Runs when a texture or palette is sent (Tex_Upload, Pal_Upload).
    Name: from Monster Hunter 2's decomp; the symbol lists call it flPS2VramTrans, from Monster Hunter 1's decomp
    (mh1-xbox).
    Games: Both games.
@@ -146,7 +151,8 @@ void Tex_SendLevels(TexRec *rec) {
     levelWidth = rec->width;
     levelHeight = rec->height;
     for (i = 0; i < rec->levels; i++) {
-        /* This level's size in bytes, from its pixel format: 4 or 8 bits, 16, 24 or 32 bits a pixel. */
+        /* This level's size in bytes, from its pixel format: 4 or 8 bits, 16, 24 or 32 bits a pixel. A 24-bit pixel
+           takes 4 bytes, as the GS keeps it in a 32-bit word. */
         switch (rec->psm) {
         case GS_PSMT4:
             size = (levelWidth * levelHeight) >> 1;
@@ -173,6 +179,8 @@ void Tex_SendLevels(TexRec *rec) {
         } else {
             last = Dma_BuildLoadImage(pkt, 1, src, size, vram, rec->xferW / 64, 0, 0, 0, rec->xferW, rec->xferH);
         }
+        /* Queue the level's copy. Its address goes with 0x10000000 in its top bits (the closing packet's has none);
+           what that mark is for is not known yet. */
         DmaQueue_AddChain(0, ((u32)pkt & 0x0FFFFFFF) | 0x10000000, (u32 *)last, &gDmaQueue);
         /* The next level is half as wide and half as tall. */
         levelWidth >>= 1;
@@ -183,7 +191,9 @@ void Tex_SendLevels(TexRec *rec) {
 
 /* Tex_LevelVram: Tex_ stands for textures, Vram for graphics memory.
    Answers where mip level level of rec starts in GS memory (in 256-byte blocks): its start plus the sizes of the levels
-   before it. -1 when level is past the last level or the pixel format is not known. Tex_SendLevels uses it.
+   before it. -1 when level is past the last level, or, for level 1 and up, when the pixel format is not known (level 0
+   answers the start whatever the format). Runs when a texture's levels are sent (Tex_SendLevels) and when the GS is
+   told where a texture to draw is (Gs_BuildTexRegisters).
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese. */
@@ -229,10 +239,10 @@ s32 Tex_LevelVram(TexRec *rec, u32 level) {
     return vram;
 }
 
-/* Fills the palette record of handle from img: its format (16, 24 or 32 bits a colour), mode, size as a picture (16 by
-   16 for 256 colours, 8 by 2 for 16), one level, its GS memory blocks and bytes. Answers 1, or 0 with a debug message
-   when img is more than one row or of another depth. Runs when a picture with a palette is loaded (packet_tim2.c,
-   png_and_bmp.c).
+/* Fills the palette (colour list) record of handle from img: its format (16, 24 or 32 bits a colour), mode, size as a
+   picture (16 by 16 for 256 colours, 8 by 2 for any other count), one level, its GS memory blocks and bytes. Answers
+   1, or 0 with a debug message when img is more than one row or of another depth. Runs when a picture with a palette
+   is loaded (packet_tim2.c, png_and_bmp.c).
    Name: from Monster Hunter 2's decomp; the symbol lists call it flPS2GetPaletteInfoFromContext, from Monster Hunter
    1's decomp (mh1-xbox).
    Games: Both games.
@@ -272,6 +282,8 @@ s32 Pal_SetupRec(Image *img, u32 handle, s32 mode) {
         palRec->width = 8;
         palRec->height = 2;
     }
+    /* The rest of the record: its mode, in use, the width and height as powers of 2 (tw, th), not swizzled, no main
+       memory block, not locked, one level, its GS memory blocks and alignment, and its size in bytes. */
     palRec->flags = img->flags;
     palRec->mode = mode;
     palRec->used = 1;
@@ -288,8 +300,10 @@ s32 Pal_SetupRec(Image *img, u32 handle, s32 mode) {
     return 1;
 }
 
-/* Sends the palette of handle to GS memory unless mode is 1 or 4 (it becomes 4 when no GS memory is free), as
-   Tex_Upload does for textures. Answers 1. Runs when a picture with a palette is loaded (packet_tim2.c, png_and_bmp.c).
+/* Sends the palette (colour list) of handle to GS memory unless mode is 1 or 4 (TEX_MODE_DEFERRED or
+   TEX_MODE_ON_DEMAND: it goes up when first drawn; it becomes 4 when no GS memory is free), as Tex_Upload does for
+   textures; modes 2, 3 and 5 go now. Then it counts one more palette in use (gPalCount). Answers 1. Runs when a
+   picture with a palette is loaded (packet_tim2.c, png_and_bmp.c).
    Name: from Monster Hunter 2's decomp; the symbol lists call it flPS2CreatePaletteHandle, from Monster Hunter 1's
    decomp (mh1-xbox).
    Games: Both games.
@@ -315,7 +329,7 @@ retry:
             palRec->mode = TEX_MODE_ON_DEMAND;
             goto retry;
         }
-        /* Queue the colours, then the closing packet. */
+        /* Queue the colours, then the closing block of commands that tells the GS the copy has ended. */
         Tex_SendLevels(palRec);
         endPkt = Packet_Alloc(Dma_EndPacketSize(palRec->size), 16);
         Dma_BuildEndPacket(endPkt, 1);

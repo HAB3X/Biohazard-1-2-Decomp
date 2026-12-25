@@ -23,7 +23,7 @@ typedef struct {
     u16 colLo;
 } SpriteDef;                        /* 0x14 */
 
-/* Answers its argument unchanged (it makes the compiler treat the value as worked out).
+/* Answers its argument unchanged. Code note: Sprites_DrawShifted needs it to rebuild the original's instructions.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -31,7 +31,9 @@ static inline s32 Value(s32 v) {
     return v;
 }
 
-/* Draws count of the dialog's pictures, each moved down by dy and one pixel narrower on the right of its texture.
+/* Draws count of the dialog's pictures, each moved down by dy dots, and each showing one dot less of the right edge
+   of its image. The network screens' drawing (disp_spr_sub) calls it every frame for the window parts the player
+   sees on the network settings screens.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -50,7 +52,7 @@ void Sprites_DrawShifted(SpriteDef *def, s32 count, long dy) {
         d.u1 = def->u1;
         d.u1 -= 1;
         d.v1 = def->v1;
-        /* match: the helper keeps the two halves in the original's registers */
+        /* The colour, kept in the table as two halves, put back together. */
         d.color = (def->colHi << 16) | Value(def->colLo);
         def++;
         Sprite2D_DrawTexRectScreen(&d);
@@ -59,8 +61,34 @@ void Sprites_DrawShifted(SpriteDef *def, s32 count, long dy) {
 
 /* Makes the network settings file on the memory card in slot 1, one step a frame: starts the save, checks the card,
    and by the card job's answer writes the settings, or asks first (yes/no) whether to overwrite, to format the card or
-   to try again; each refusal or failure shows its message and starts over or gives up. Returns 1 when saved, -1 when
-   the player gave up, 0 while working.
+   to try again; each refusal or failure shows its message and starts over or gives up. File 1's network settings
+   file screen (NetFile_RunScreen) runs it every frame when there is no file yet; the player sees the card messages
+   and yes/no questions. Returns 1 when saved, -1 when the player gave up, 0 while working.
+   Times are frames at 30 a second: 20 frames (two thirds of a second) is the usual pause before a step acts.
+   Messages are numbered (Ncm_mssage_disp_req); their words sit in the game's message table and are not read yet,
+   so each is named here by when it shows. Most questions are yes/no (net_yesno_operation_move answers 1 or -1).
+   Step map (net_common_w.sub):
+     0       start: get the card work ready, load the save's card picture, start the check for a save (job 3)
+     1       (nothing sets it) on to step 2
+     2       message 8 ("checking"); after 20 frames, the check's answer: a save there (good or bad) -> 3; none -> 4
+             (write at once); no card -> 10; not formatted -> 40; no room -> 20; broken card -> 60
+     3       a save is there: message 104 (good save) or 101 (bad save), "write over it?": 1 writes (step 4), -1 -> 50
+     4       message 9 ("writing"); the write's answer: done -> 5; not formatted -> 40; no card or broken -> 30
+     5, 6    messages 10 and 7 ("saved"), 2 seconds each (confirm skips them in their last third of a second)
+     7       saved: answer 1
+     9       (nothing sets it) message 104 or 101 for a moment, then start over
+     10-12   no card, message 102: 1 gives up (11, answer -1); -1 shows it for 20 frames more and starts over (12)
+     20-22   no room, message 103: the same pair of answers
+     30-32   the write failed, message 141 (card gone) or 105 (broken): the same pair
+     40      not formatted, message 106, "format it?": 1 starts formatting (41); -1 -> 49
+     41      message 107 ("formatting"); done -> write (step 4); broken -> 45
+     42      (nothing sets it) message 136 until confirm, then start over
+     45-47   the format failed: after 2 seconds, message 140, "try again?": 1 gives up (47); -1 starts over
+     49      after saying no to formatting: message 106 for 20 frames more, then 51
+     50      after saying no to writing over: 20 frames, then 51
+     51-53   message 120: 1 gives up after 20 frames (52, 53, answer -1); -1 starts over
+     60-62   broken card, message 117: 1 gives up (61); -1 shows it 20 frames more and starts over (62)
+     70-73   (nothing here sets them) another card error, message 142 or 135, with the same pair of answers
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -70,7 +98,8 @@ s32 NetFile_Create(void) {
 
     switch (net_common_w.sub) {
     case 0:
-        /* Step 0: start: load the save icon and start the save. */
+        /* Step 0: start: load the save's card picture and start the check for a save. unk3 is the screens' own
+           step counter, cleared; unkA a count of held frames, cleared. */
         net_common_w.sub = 2;
         net_common_w.unk3 = 0;
         Net_McWorkInit();
@@ -81,6 +110,7 @@ s32 NetFile_Create(void) {
         start_card_save(NET_FILE_BUFFER);
         break;
     case 1:
+        /* Step 1 (nothing sets it): on to step 2. */
         net_common_w.sub++;
         break;
     case 2:
@@ -235,6 +265,7 @@ s32 NetFile_Create(void) {
         r = 1;
         break;
     case 9:
+        /* Step 9 (nothing sets it): the save message for a moment, then start over. */
         if (net_common_w.wait == 0) {
             Ncm_mssage_disp_req(0x68);
         } else {
@@ -272,9 +303,11 @@ s32 NetFile_Create(void) {
         }
         break;
     case 11:
+        /* Step 11: gave up. */
         r = -1;
         break;
     case 12:
+        /* Step 12: the message for 20 frames more, then start over. */
         Ncm_mssage_disp_req(0x66);
         if (--net_common_w.timer <= 0) {
             net_common_w.sub = 0;
@@ -318,9 +351,11 @@ s32 NetFile_Create(void) {
         }
         break;
     case 21:
+        /* Step 21: gave up. */
         r = -1;
         break;
     case 22:
+        /* Step 22: the message for 20 frames more, then start over. */
         Ncm_mssage_disp_req(0x67);
         if (--net_common_w.timer <= 0) {
             net_common_w.sub = 0;
@@ -357,9 +392,11 @@ s32 NetFile_Create(void) {
         }
         break;
     case 31:
+        /* Step 31: gave up. */
         r = -1;
         break;
     case 32:
+        /* Step 32: the message for 20 frames more, then start over. */
         if (net_common_w.wait == 0) {
             Ncm_mssage_disp_req(0x8D);
         } else {
@@ -409,6 +446,7 @@ s32 NetFile_Create(void) {
         }
         break;
     case 41:
+        /* Step 41: formatting; when done, write the settings (step 4), keeping the card's slot. */
         Ncm_mssage_disp_req(0x6B);
         if (net_common_w.timer != 0) {
             net_common_w.timer--;
@@ -428,12 +466,14 @@ s32 NetFile_Create(void) {
         }
         break;
     case 42:
+        /* Step 42 (nothing sets it): a message until confirm, then start over. */
         Ncm_mssage_disp_req(0x88);
         if ((net_common_w.timer == 0 || --net_common_w.timer <= 0) && is_confirm_pressed() != 0) {
             net_common_w.sub = 0;
         }
         break;
     case 45:
+        /* Steps 45 and 46: the format failed: after 60 frames (2 seconds), "try again?". */
         if (net_common_w.timer == 0 || --net_common_w.timer <= 0) {
             net_common_w.sub++;
             net_common_w.timer = 0x14;
@@ -465,10 +505,11 @@ s32 NetFile_Create(void) {
         }
         break;
     case 47:
+        /* Step 47: gave up. */
         r = -1;
         break;
     case 49:
-        /* Steps 49-53: the save was not written over. */
+        /* Step 49: the player said no to formatting (step 40): the message stays 20 frames more, then step 51. */
         Ncm_mssage_disp_req(0x6A);
         if (--net_common_w.timer <= 0) {
             net_common_w.sub = 51;
@@ -478,6 +519,7 @@ s32 NetFile_Create(void) {
         }
         break;
     case 50:
+        /* Step 50: the player said no to writing over the save (step 3): after 20 frames, step 51. */
         if (--net_common_w.timer <= 0) {
             net_common_w.sub++;
             net_common_w.timer = 0x14;
@@ -486,6 +528,7 @@ s32 NetFile_Create(void) {
         }
         break;
     case 51:
+        /* Step 51: message 120 with a yes/no: 1 gives up after 20 frames, -1 starts over. */
         Ncm_mssage_disp_req(0x78);
         Ncm_menu_disp_req(4);
         if (net_common_w.timer == 0 || --net_common_w.timer <= 0) {
@@ -515,6 +558,7 @@ s32 NetFile_Create(void) {
             break;
         }
         net_common_w.sub++;
+        /* fallthrough: on into step 53 */
     case 53:
         r = -1;
         break;
@@ -545,16 +589,19 @@ s32 NetFile_Create(void) {
         }
         break;
     case 61:
+        /* Step 61: gave up. */
         r = -1;
         break;
     case 62:
+        /* Step 62: the message for 20 frames more, then start over. */
         Ncm_mssage_disp_req(0x75);
         if (--net_common_w.timer <= 0) {
             net_common_w.sub = 0;
         }
         break;
     case 70:
-        /* Steps 70-73: another card error. */
+        /* Steps 70-73 (nothing here sets them): another card error: 20 frames, then message 142 or 135 with a
+           yes/no. */
         if (--net_common_w.timer <= 0) {
             net_common_w.sub++;
             net_common_w.timer = 0x14;
@@ -592,9 +639,11 @@ s32 NetFile_Create(void) {
         }
         break;
     case 72:
+        /* Step 72: gave up. */
         r = -1;
         break;
     case 73:
+        /* Step 73: the message for 20 frames more, then start over. */
         if (net_common_w.wait == 0) {
             Ncm_mssage_disp_req(0x8E);
         } else {
@@ -608,28 +657,40 @@ s32 NetFile_Create(void) {
     return r;
 }
 
-/* Always 1; NetFile_SaveToCard passes it 0.
+/* Always answers 1, a stand-in the game keeps: NetFile_SaveToCard calls it (passing 0) when the card check found the
+   card ready, just before the save starts, and does not use the answer.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 s32 func_00591C00(s32 unused) {
     return 1;
 }
 
-/* Empty.
+/* Does nothing: an empty function NetFile_SaveToCard still calls right after func_00591C00, just before the save
+   starts.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void func_00591C10(void) {
 }
 
-/* Empty.
+/* Does nothing: an empty function NetFile_SaveToCard still calls each time the player says yes to trying the save
+   again after a card error, just before the save starts again.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void func_00591C20(void) {
 }
 
-/* Loads the network settings file from the memory card in slot 1, a step a frame. When its flags are good the game
-   takes it as its network settings (CNFile). A card error shows its message first. Answers 1 when done, -1 after an
-   error, 0 while working.
+/* Loads the network settings file from the memory card in slot 1, a step a frame. When its option bytes are good
+   (check_option_flags) the game takes it as its network settings. A card error shows its message first. File 1's
+   network settings file screen (NetFile_RunScreen) runs it every frame when the player loads their settings; the
+   player sees the card messages. Answers 1 when done, -1 after an error, 0 while working.
+   Times are frames at 30 a second (60 frames are 2 seconds; confirm cuts a message short in its last 10 frames).
+   Messages are numbered; their words are in the game's message table and are not read yet.
+   Step map (net_common_w.sub): 0 start the check that the save is there (message 8, "checking"); 2 the check's
+   answer; 3 and 4 load the file (message 97) and take its answer; 5 and 6 "loaded" (message 98, then 7), then done
+   (7, answer 1); 10 the check's error message by its kind; 20 to 22 message 99, then give up (answer -1).
+   @bug: for a bad save or a broken card, step 10 shows no message of its own, and on to step 20 it keeps an error
+   number it never set this frame (whatever was in memory). Step 20 shows the same message whatever it is, so the
+   player sees no difference.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -640,7 +701,8 @@ s32 NetFile_Load(void) {
 
     switch (net_common_w.sub) {
     case 0:
-        /* Step 0: start: read the card. */
+        /* Step 0: start: check that the save is on the card (start_card_save, despite its name, starts that
+           check). Keep the card's slot; clear the screens' own step counter. */
         net_common_w.timer = 0x14;
         net_common_w.sub++;
         net_common_w.unk3 = 0;
@@ -655,10 +717,11 @@ s32 NetFile_Load(void) {
         start_card_save(NET_FILE_BUFFER);
         break;
     case 1:
+        /* Step 1 (nothing sets it): on to step 2. */
         net_common_w.sub = 2;
         break;
     case 2:
-        /* Step 2: the card's answer. */
+        /* Step 2: after 20 frames, the check's answer: there -> load it (3); any card error -> its message (10). */
         Ncm_mssage_disp_req(8);
         if (net_common_w.timer != 0) {
             net_common_w.timer--;
@@ -685,7 +748,8 @@ s32 NetFile_Load(void) {
         }
         break;
     case 3:
-        /* Steps 3 and 4: load the file; its answer. */
+        /* Steps 3 and 4: after 2 seconds start loading the file; then its answer. A file whose option bytes are
+           wrong counts as a broken card (-256). */
         Ncm_mssage_disp_req(0x61);
         if (--net_common_w.timer <= 0) {
             net_common_w.sub++;
@@ -743,10 +807,12 @@ s32 NetFile_Load(void) {
         }
         break;
     case 7:
+        /* Step 7: loaded. */
         r = 1;
         break;
     case 10:
-        /* Step 10: the error's message, by what went wrong. */
+        /* Step 10: the error's message, by what went wrong: no card 131, not formatted 145, no save (with or without
+           room for one) 132. */
         switch (net_common_w.wait) {
         case MC_NO_CARD:
             Ncm_mssage_disp_req(0x83);
@@ -790,6 +856,7 @@ s32 NetFile_Load(void) {
             break;
         }
         net_common_w.sub++;
+        /* fallthrough: on into step 22 */
     case 22:
         r = -1;
         break;
@@ -797,7 +864,8 @@ s32 NetFile_Load(void) {
     return r;
 }
 
-/* Always answers 1.
+/* Always answers 1, a stand-in the game keeps. The network save screens (SaveNetFile, NetFile_SaveToCard, the
+   lobby's saves) and the update steps (ms_net_patch_set) call it on their way.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 func_00593730(s32 unused) {
@@ -806,7 +874,26 @@ s32 func_00593730(s32 unused) {
 
 /* Saves the network settings to the memory card in slot 1, as Monster Hunter's SaveNetFile does: makes the save, writes
    the settings and shows "done". On a card error it shows its message until the card is back (then tries again) or the
-   player gives up. Answers 1 when saved, -1 when given up, 0 while working.
+   player gives up. The network menu's "erase the login" (NetMenu_EraseLogin) and the network start steps
+   (run_network_start_steps) run it every frame while they save; the player sees the card messages. Answers 1 when
+   saved, -1 when given up, 0 while working.
+   Times are frames at 30 a second. Messages are numbered; their words are in the game's message table, not read yet.
+   Step map (net_common_w.sub):
+     0, 1    get the card work ready; load the save's card picture; start the check that the save is there
+     2       message 8 ("checking"); after 20 frames the check's answer: a save there (good or bad) -> write (3);
+             no card -> 20; broken card -> 40; any other error -> 30. Each error message waits up to 900 frames
+             (30 seconds) and starts a fresh card check
+     3       message 9 ("writing"); done -> 4; no card -> 20; broken -> 40
+     4, 5    message 10 ("done") for 2 seconds (confirm cuts it short in its last 10 frames), then saved (answer 1)
+     20      no card: messages 13 and 14. Confirm gives up (21) once 59 frames (about 2 seconds) have passed (the
+             count is below 841); a card put back in tries again (25)
+     21      gave up: answer -1
+     25      start the check again and go back to step 2
+     30      another error (no save, no room and so on): messages 15 and 16; confirm gives up, the card's state
+             changing tries again
+     35      (nothing here sets it) messages 15 and 16; the card check's answer 1 tries again
+     40      broken card: messages 11 and 12; the same as step 30
+     41      (nothing here sets it) answer -1
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -815,7 +902,7 @@ s32 SaveNetFile(void) {
 
     switch (net_common_w.sub) {
     case 0:
-        /* Steps 0 and 1: start: load the save icon and start the save. */
+        /* Steps 0 and 1: start: load the save's card picture and start the check for a save. */
         net_common_w.unk3 = 0;
         net_common_w.sub++;
         Net_McWorkInit();
@@ -833,7 +920,7 @@ s32 SaveNetFile(void) {
         }
         break;
     case 2:
-        /* Step 2: the card's answer: write, or wait for the card (up to 900 frames). */
+        /* Step 2: the check's answer: write, or an error message that waits up to 900 frames (30 seconds). */
         Ncm_mssage_disp_req(8);
         if (net_common_w.timer != 0) {
             net_common_w.timer--;
@@ -908,7 +995,7 @@ s32 SaveNetFile(void) {
         r = 1;
         break;
     case 20:
-        /* Steps 20-41: the error messages; the card coming back tries again, giving up answers -1. */
+        /* Step 20: no card. Confirm gives up once about 2 seconds have passed; a card coming back tries again. */
         net_common_w.cursor = -0xFF;
         Ncm_mssage_disp_req(0xD);
         Ncm_mssage_disp_req(0xE);
@@ -929,15 +1016,19 @@ s32 SaveNetFile(void) {
         }
         break;
     case 21:
+        /* Step 21: gave up. */
         r = -1;
         break;
     case 25:
+        /* Step 25: start the check again, back at step 2. */
         net_common_w.unk3 = 0;
         net_common_w.sub = 2;
         net_common_w.timer = 0x14;
         start_card_save(NET_FILE_BUFFER);
         break;
     case 30:
+        /* Step 30: another card error (no save, no room ...); confirm gives up after about 2 seconds; the card's
+           state changing tries again. */
         net_common_w.cursor = -0xFD;
         Ncm_mssage_disp_req(0xF);
         Ncm_mssage_disp_req(0x10);
@@ -958,6 +1049,7 @@ s32 SaveNetFile(void) {
         }
         break;
     case 35:
+        /* Step 35 (nothing here sets it): as step 30, but confirm works in the last 10 frames of the wait. */
         Ncm_mssage_disp_req(0xF);
         Ncm_mssage_disp_req(0x10);
         if (net_common_w.timer > 0) {
@@ -980,6 +1072,7 @@ s32 SaveNetFile(void) {
         }
         break;
     case 40:
+        /* Step 40: a broken card; as step 30. */
         Ncm_mssage_disp_req(0xB);
         Ncm_mssage_disp_req(0xC);
         if (net_common_w.timer > 0) {
@@ -998,6 +1091,7 @@ s32 SaveNetFile(void) {
         }
         break;
     case 41:
+        /* Step 41 (nothing here sets it): answer -1. */
         r = -1;
         break;
     }
@@ -1007,7 +1101,26 @@ s32 SaveNetFile(void) {
 /* Saves the network settings to a memory card the player picks, a step a frame. It asks which slot (up and down move,
    confirm takes it), checks the card, writes the file and shows that it is done. Each card error opens its own yes/no
    question: no card, not formatted (format it?), no room, an old file to write over, a failed write (try again?). "No"
-   goes back to the slot question or gives up. Answers 1 when saved, -1 when given up, 0 while working.
+   goes back to the slot question or gives up. The choose-connection screen (NetMenu_ChooseConnection) runs it every
+   frame when the player saves new settings; the player sees the slot question and the card messages. Answers 1 when
+   saved, -1 when given up, 0 while working.
+   Times are frames at 30 a second. Messages are numbered; their words are in the game's message table, not read yet.
+   Step map (net_common_w.sub):
+     0, 1     get the card work ready and clear the file's 92,160-byte buffer
+     2        the slot question (message 109): up and down pick slot 1 or 2, confirm takes it and starts the check,
+              cancel goes to the "stop saving?" question (100)
+     3        message 8 ("checking"): ready -> write (4); each card error -> its question group below
+     4        message 90 ("writing"); done -> 5; no card -> 110; not formatted -> 120; broken -> 160
+     5        message 91 ("saved") for 2 seconds (confirm cuts it short in the last third of a second)
+     6        saved: answer 1
+   The error questions, each group ten steps apart from 100 (0x64) on. In each, the first step waits 20 frames and
+   puts the yes/no up, the next asks, and the last (where there is one) answers -1:
+     100-103  "stop saving?" (message 110): yes gives up; no goes back to the slot question (103 waits 20 frames)
+     110-112  no card (111)                    120-124  not formatted (106, "format it?"; 107 while formatting;
+     130-131  no save yet, room for one (113)            112 when the format failed)
+     140-142  no room (114)                    150-152  broken card (118)
+     160-162  the write failed (115)           170-172  the card changed while asking (138)
+     One answer goes on (write, or format), the other back to the slot question or to "stop saving?".
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -1017,7 +1130,7 @@ s32 NetFile_SaveToCard(void) {
     result = 0;
     switch (net_common_w.sub) {
     case 0:
-        /* Steps 0 and 1: start the card work. */
+        /* Steps 0 and 1: start the card work and clear the file's buffer (92,160 bytes). */
         net_common_w.unk3 = 0;
         net_common_w.sub++;
         Net_McWorkInit();
@@ -1138,10 +1251,11 @@ s32 NetFile_SaveToCard(void) {
         }
         break;
     case 6:
-        /* Steps 6 on: the error questions, ten steps apart (0x64 on), each asking yes or no. */
+        /* Step 6: saved: answer 1. (The error questions follow, from step 0x64, 100, on.) */
         result = 1;
         break;
     case 0x64:
+        /* Steps 100 to 103: "stop saving?". */
         if (--net_common_w.timer <= 0) {
             net_common_w.yesNo = 0;
             net_common_w.sub++;
@@ -1194,6 +1308,7 @@ s32 NetFile_SaveToCard(void) {
         }
         break;
     case 0x6E:
+        /* Steps 110 to 112: no card. */
         if (--net_common_w.timer <= 0) {
             net_common_w.yesNo = 0;
             net_common_w.sub++;
@@ -1237,6 +1352,7 @@ s32 NetFile_SaveToCard(void) {
         result = -1;
         break;
     case 0x78:
+        /* Steps 120 to 124: the card is not formatted. */
         if (--net_common_w.timer <= 0) {
             net_common_w.yesNo = 0;
             net_common_w.sub++;
@@ -1336,6 +1452,7 @@ s32 NetFile_SaveToCard(void) {
         result = -1;
         break;
     case 0x82:
+        /* Steps 130 and 131: no save on the card yet (there is room for one). */
         if (--net_common_w.timer <= 0) {
             net_common_w.yesNo = 0;
             net_common_w.sub++;
@@ -1387,6 +1504,7 @@ s32 NetFile_SaveToCard(void) {
         }
         break;
     case 0x8C:
+        /* Steps 140 to 142: no room on the card. */
         if (--net_common_w.timer <= 0) {
             net_common_w.yesNo = 0;
             net_common_w.sub++;
@@ -1432,6 +1550,7 @@ s32 NetFile_SaveToCard(void) {
         result = -1;
         break;
     case 0x96:
+        /* Steps 150 to 152: a broken card. */
         if (--net_common_w.timer <= 0) {
             net_common_w.yesNo = 0;
             net_common_w.sub++;
@@ -1477,6 +1596,7 @@ s32 NetFile_SaveToCard(void) {
         result = -1;
         break;
     case 0xA0:
+        /* Steps 160 to 162: the write failed. */
         if (--net_common_w.timer <= 0) {
             net_common_w.yesNo = 0;
             net_common_w.sub++;
@@ -1522,6 +1642,7 @@ s32 NetFile_SaveToCard(void) {
         result = -1;
         break;
     case 0xAA:
+        /* Steps 170 to 172: the card changed while a question was up. */
         if (--net_common_w.timer <= 0) {
             net_common_w.sub++;
             net_common_w.timer = 0x14;
@@ -1565,7 +1686,8 @@ s32 NetFile_SaveToCard(void) {
 }
 
 /* Runs the main program's memory card check and save screens for the network settings: 0 while they run, 1 when they
-   ended well, -1 when the card reported an error.
+   ended well, -1 when the card reported an error. The update steps (ms_net_patch_set) run it every frame while they
+   save; the player sees the main game's own memory card screens.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -1594,7 +1716,10 @@ s32 run_card_screen(void) {
     return r;
 }
 
-/* Opens a message box on the save screen with message, and notes step as the step to go on to once it is shut.
+/* Opens a message box on the save screen with message, and notes step as the step to go on to once it is shut. The
+   lobby's saves (SaveNetFile_ForLobby, SaveNetFileBr) call it for each box the player sees. It sends the save's
+   steps to their box helper (step 100), which shows the box for 8 frames before going on, and starts a countdown of
+   930 frames (31 seconds at 30 a second) that the steps use as the time before they give up.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1607,7 +1732,8 @@ void dialog_open_set(s8 step, s8 message) {
     net_common_w.wait = 0x3A2;
 }
 
-/* Shuts the save screen's message box, then goes on to step.
+/* Shuts the save screen's message box, then goes on to step: it sends the save's steps to their box-closing helper
+   (step 110), which waits 3 frames. The lobby's saves (SaveNetFile_ForLobby, SaveNetFileBr) call it as a box ends.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1618,8 +1744,10 @@ void dialog_close_set(s8 step) {
     net_common_w.dialogStep = 0x6E;
 }
 
-/* Turns a save screen message number into the web browser's error number for it; 0 for the messages that have none (the
-   name is Capcom's, from Monster Hunter's symbols).
+/* Turns a save screen message number into the web browser's error number for it, so the browser's save
+   (SaveNetFileBr) shows its own box for the same news; 0 for the messages that have none. The messages (as
+   SaveNetFile_ForLobby uses them): 29 "checking the card" -> 20; 49 "saving" -> 40; 50 "saved" -> 41; 44 "insert a
+   card" -> -10; 35 "the card is broken" -> -21; 114 "no room or not formatted" -> -23.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

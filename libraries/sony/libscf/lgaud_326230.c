@@ -23,8 +23,9 @@ int sceScfGetTimeZone(void) {
     if (IsT10K()) {
         r = gConfig;
     } else {
-        /* The zone is the settings word's top 11 bits (>> 21). A settings version (bits 13-15) of 0 has no zone:
-           give 540 (0x21C). */
+        /* The zone is kept in the settings word as a number of minutes. A console whose settings version (a small
+           number in the same word that says which settings the console keeps) is 0 has no zone: give 540 minutes
+           (Japan). */
         GetOsdConfigParam(&c);
         r = c >> 21;
         if (!(((unsigned int)c >> 13) & 7)) r = 0x21C;
@@ -50,8 +51,8 @@ int sceScfGetDateNotation(void) {
     if (IsT10K()) {
         r = gConfigDateNotation;
     } else {
-        /* Settings version 0 (bits 13-15 of the settings word) has no date order. Newer consoles keep it in the top
-           two bits of the clock byte. */
+        /* A console whose settings version (a small number in the settings word that says which settings it keeps)
+           is 0 has no date order. Newer consoles keep it as a two-bit number (0 to 3) in the clock settings byte. */
         GetOsdConfigParam(&s.c);
         if (((s.c >> 13) & 7) == 0) r = 0;
         else {
@@ -77,7 +78,8 @@ int sceScfGetSummerTime(void) {
     if (IsT10K()) {
         r = gConfigSummerTime;
     } else {
-        /* Version 0 has no summer time switch; newer consoles keep it in bit 4 of the clock byte. */
+        /* A console whose settings version (see sceScfGetDateNotation) is 0 has no summer time switch; newer consoles
+           keep it as one on/off switch in the clock settings byte. */
         GetOsdConfigParam(&s.c);
         if (((s.c >> 13) & 7) == 0) r = 0;
         else {
@@ -103,7 +105,8 @@ int sceScfGetTimeNotation(void) {
     if (IsT10K()) {
         r = gConfigTimeNotation;
     } else {
-        /* Version 0 has no clock choice; newer consoles keep it in bit 5 of the clock byte. */
+        /* A console whose settings version (see sceScfGetDateNotation) is 0 has no clock choice; newer consoles keep
+           it as one on/off switch in the clock settings byte. */
         GetOsdConfigParam(&s.c);
         if (((s.c >> 13) & 7) == 0) r = 0;
         else {

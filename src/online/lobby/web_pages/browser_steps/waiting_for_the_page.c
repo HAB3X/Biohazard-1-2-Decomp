@@ -95,7 +95,7 @@ void Browser_WaitForPage(void) {
         break;
     case 2:
         break;
-    default:    /* match: a return, not a break: the original's compare chain keeps its delay slots empty */
+    default:    /* Code note: a return, not a break, so the original's chain of tests builds the same. */
         return;
     }
 }

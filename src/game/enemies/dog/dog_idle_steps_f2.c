@@ -17,9 +17,10 @@
 #include "game_enemies_dog_decls.h"
 void Dog_ChangeMotion(Thing *t, s32 motion, f32 start);
 
-/* Action 1, step 6: the dog stands and watches its target, its head turned to it, in one of two animations (2 or 3 by
-   the variant; always 2 for kind 0x41). Each time the animation comes round it counts down timer1; when the count runs
-   out, or the target is more than a quarter turn to the side, it chooses what to do next.
+/* Action 1, step 6: the dog stands and watches its target, its head turned to it, in one of two animations (2 or 3, by
+   the variant, the version of the step picked when it starts; always 2 for enemy type 65, which shares the dog's
+   code). Each time the animation comes round it counts down its timer; when the count runs out, or the target is more
+   than a quarter turn to the side, it chooses what to do next.
    Runs every frame of the step; you see the dog stand and stare at you.
    Name: worked out from what it does.
 
@@ -62,9 +63,10 @@ void Dog_IdleWaitStepF2(Thing *t) {
 /* Action 1, step 0: the dog idles while looking for a target.
 
    Pieces:
-     0  start the idle animation (animation number = the variant, 0 or 1)
-     1  each time it comes round, count timer1 down; at 0 pick a calm step again (Dog_PickIdleStepF2). Meanwhile a
-        target found within range 250 makes it choose by distance (Dog_ChooseByDistance)
+     0  start the idle animation: animation 0 or 1, as the variant (the version of the step picked at random) says
+     1  each time it comes round, count its timer down; at 0 pick a calm step again (Dog_PickIdleStepF2). Meanwhile,
+        once its interest in someone reaches 250 (of 8191; Enemy_PickTarget's interest limit, not a distance), it
+        chooses by distance (Dog_ChooseByDistance)
      10 (a dog that was roaming) play animation 0xE first
      11 when that ends, back to piece 0
    Each frame its head looks straight ahead.

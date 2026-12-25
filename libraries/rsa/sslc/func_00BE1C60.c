@@ -21,6 +21,9 @@ M2C_UNK X509_CRL_INFO_free(s32);
 extern char D_0071FA98[];
 
 /* Lets go of a list of withdrawn certificates: counts one user out and frees it when nobody is left.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by X509_load_crl_file and
+   d2i_X509_CRL.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE1C60.c func_00BE1C60

@@ -12,8 +12,9 @@ void func_0034A870(void);
 void func_0034E2F0(void);
 void func_0034E300(void);
 
-/* Effect_ReleaseMovieF2: frees the memory of a movie that was shown as a special effect. It only passes the job to
-   release_effect_movie and gives back its answer.
+/* Effect_ReleaseMovieF2: frees the memory of an effect movie (a short looping movie shown as a moving picture on a
+   surface of the scene). It only passes the job to release_effect_movie and gives back its answer. File 2's copy of
+   Effect_ReleaseMovie (ingame.c); no code we have calls it by name yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

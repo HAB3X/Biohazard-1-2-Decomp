@@ -2,16 +2,17 @@
 /* NETWK.BIN: the permission of a room's rule.
  *
  * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/net_level1_settings.c.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "capcom/lbnet_proto.h"
 
 int RoomRule_AskEditable(u16 room, int rule); /* the definition takes int */
 
-/* RoomRule_RequestEditable: asks the lobby server whether one of a room's rules may be changed. The answer comes
-   later, so the request takes one of the "waiting for the server" slots. In: room, the room's number; rule, which
-   rule; done, the function to call when the server answers. Out: the slot's number, or -1 when every slot is taken
-   and nothing was sent.
+/* Asks the lobby server whether one of a room's rules may be changed (command 0x6605). In: room, the room's number;
+   rule, which rule; done, the function to call when the server answers. Gives back the number of the waiting request,
+   or -1 when all 128 are in use and nothing was sent. Runs while a room's rules are read for the room settings screen
+   (__cnet_bgProg_ReadRoomRule).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007067F0

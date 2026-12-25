@@ -45,10 +45,12 @@
 #include "scene.h"
 #include "clearbytes.h"
 
-/* Answers how strongly light l shines at point p: 0 past its range (l[12], in game units), else a cosine fall-off with
-   the distance (D_00239CDC times the share of the range) times the light's brightest colour part; -1 when either is
-   missing. The same code as the game's evaluate_cosine_radial_light_weight, under other symbols. LobbyLights_PickTwo
-   asks it for each light.
+/* Answers how strongly light l shines at point p. Past the light's reach (the 13th number of the light, in game units)
+   it is 0. Nearer, the light is full at its centre and fades smoothly to nothing at the edge of its reach (the cosine
+   of a quarter turn times the share of the reach), times the light's brightest colour part (red, green or blue).
+   Answers -1 when the light or the point is missing. It is the same code as the game's
+   evaluate_cosine_radial_light_weight, at another address. LobbyLights_PickTwo asks it for each light, every frame
+   for each lobby figure drawn.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 f32 func_00549C10(f32 *l, f32 *p) {
@@ -77,8 +79,9 @@ f32 func_00549C10(f32 *l, f32 *p) {
     return r;
 }
 
-/* Lights an avatar standing at p: the two strongest of the lobby's eight lights there become the renderer's second and
-   third lights, each colour scaled to its strength there; a light that is missing is sent as zeros. Runs every frame
+/* Lights a lobby figure standing at p: of the lobby's eight lights, the two that shine strongest on that spot light
+   the figure (they become the drawing code's lights 2 and 3), each colour scaled to its strength there; when fewer
+   than two lights reach it, the missing one is sent as all zeros (no light). Runs every frame
    for each avatar drawn in the 3D lobby.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -96,7 +99,7 @@ void LobbyLights_PickTwo(u8 *p, u32 pool) {
     s8 idx[2];
 
     ClearBytes(best, 8);
-    /* match: copying the pair as a struct stores it through a pointer, as the original does */
+    /* Code note: both picks start at "none" by copying a two-byte pair in one go, as the original does. */
     *(LightPickNone *)idx = D_0023B588;
     if (p == NULL) {
         return;
@@ -147,9 +150,10 @@ void LobbyLights_PickTwo(u8 *p, u32 pool) {
     flSetRenderState(RS_LIGHT(2), (u32)&lights[1]);
 }
 
-/* Where an avatar that wants to step from prev to want ends up on the lobby's grid g (cells 50 units square): want
-   itself when the step is clear, else the step is walked cell edge by cell edge (four at most) and slides along the
-   wall it meets. Runs every frame while an avatar walks in the 3D lobby.
+/* Where a lobby figure that wants to step from prev to want ends up on the lobby's grid g (cells 50 game units square,
+   each open or blocked). When the step is clear it lands on want. When it meets a blocked cell, the figure does not
+   walk through: the step is followed one cell edge at a time (four at most), and at the blocked edge the figure slides
+   along it instead, as a person brushing along a wall. Runs every frame while a figure walks in the 3D lobby.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */

@@ -82,6 +82,9 @@ extern SSL_CIPHER *D_00720800[];
 
 /* SSL 2: finds a cipher choice from its 3-byte code, by searching the sorted list. Out: the choice, or nothing when
    it is unknown or not usable.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by
+   ssl23_get_cipher_by_char; the library reaches it through a table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib.c ssl2_get_cipher_by_char

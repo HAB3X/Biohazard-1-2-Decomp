@@ -25,10 +25,12 @@
 extern DrawObjFull *D_00360100[];
 extern DrawObjFull *gNpcList;
 
-extern u8 D_0036010C[];         /* the staged entities (0x8C bytes each) */
+extern u8 D_0036010C[];         /* the message's character sets (gMsgWork.sets, 0x8C bytes each) */
 
-/* Links the face and restarts the frame step of each of the 8 pool players and each NPC in use, so the characters of
-   a message (cutscene) played in a room follow it. GamePhase_PlayMessage calls it; the argument is not read.
+/* Each frame of a message (cutscene) played in a room, gets the characters ready to follow it: for each of the 8
+   characters of the message's own list (D_00360100) and each partner (NPC) in use, it ties the face's animation to
+   the body (Char_LinkFace) and restarts the character's per-frame update (reset_player_frame_and_step).
+   GamePhase_PlayMessage calls it; the argument is not read. You see the characters act out the cutscene.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -53,9 +55,10 @@ void MsgPlay_UpdateActors(u8 unused) {
     }
 }
 
-/* Gives bone node of a message's entity, for an effect that sits on it (Msg_RunEffects): with flag set, from the
-   model of thing idx (0x11A0 bytes each, gMsgWork.things); otherwise from the model of entry idx of D_0036010C (0x8C
-   bytes each).
+/* Gives bone node (one joint of a model's skeleton) of a character or object in a message, for an effect that sits on
+   it (Msg_RunEffects), so you see the effect move with that body part. With flag set it reads the model of object idx
+   of the message's 16 objects (gMsgWork.things; the code reads that place by its address name D_00360104); otherwise
+   the model of character set idx (gMsgWork.sets, D_0036010C).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

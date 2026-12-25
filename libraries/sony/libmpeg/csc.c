@@ -43,10 +43,14 @@ typedef struct {
 
 /* Starts a fast memory copy of the movie chip's output into the processor's fast scratch memory. In: `addr`, where in
    that memory; `size`, how many bytes.
+   _skipMB0 calls it while a film picture is decoded.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/csc.c receiveDataFromIPU
 void receiveDataFromIPU(unsigned int addr, int size)  {
+    /* With interruptions off, set up copy channel 3 (out of the movie chip): where to (marked as the fast scratch
+       memory with 0x80000000), how much in 16-byte units, then 0x100 to start it. */
     int intr = DIntr();
     *(volatile unsigned int *)0x1000B010 = (addr & 0x0FFFFFFF) | 0x80000000;
     *(volatile int *)0x1000B020 = size >> 4;
@@ -59,6 +63,8 @@ void receiveDataFromIPU(unsigned int addr, int size)  {
 /* Turns a decoded movie picture into colours the screen can show, in one go. (A movie stores brightness and colour
    separately; the screen wants red, green and blue.) Used for pictures of fewer than 1,024 blocks. In: `dec`, the
    decoder; `addr`, where the finished picture goes; `count`, how many blocks.
+   _cscStoreImage calls it for small film pictures.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/csc.c _doCSC
@@ -95,6 +101,8 @@ extern char D_0021FC70[];
    converts at most 1,023 blocks at a time, so the picture goes through in pieces; a small handler (_ch3dmaCSC) starts
    each next piece while this waits.
    In: `dec`, the decoder; `addr`, where the finished picture goes; `count`, how many blocks.
+   _cscStoreImage calls it for large film pictures.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/csc.c _doCSC2
@@ -103,7 +111,8 @@ void _doCSC2(_sceMpegDecoder *dec, unsigned int addr, int count)  {
     CscDmaState state;
     int handler;
     int intr;
-    unsigned int qwc = 1023 * 64; /* matching construct: decomp-permuter — the first chunk's size set up before the wait */
+    /* The first piece's size: 1,023 blocks of 64 units of 16 bytes (code note: set here, as in the original). */
+    unsigned int qwc = 1023 * 64;
 
     /* Step 1. Work out how many pieces there are and set up the progress record. */
     state.total = count / 1023 + 1;
@@ -143,6 +152,8 @@ int _ch4dma(int channel, DmaChunk *chunk);
 /* Puts a decoded movie picture into the game's picture memory in screen colours. It feeds the picture's brightness and
    colour data to the movie chip and collects the converted result.
    In: `dec`, the decoder; `picture`, the decoded picture.
+   _outputFrame and _outputFieldPair call it for every film picture that is shown.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/csc.c _cscStoreImage

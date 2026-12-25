@@ -6,9 +6,15 @@
 
 #include "gamma_hunter_motion_sounds.h"
 
-/* Plays the sounds of the motion the Gamma Hunter is in as their frames pass. Its steps, falls and cries have another
-   sound in water; three motions pick at random whether, or when, it calls. In File 2 three of the falls also start an
-   effect.
+/* Plays the sounds of the motion the gamma hunter is in as their frames pass: each line below plays one sound when the
+   animation reaches the given animation frame. Its footsteps (gGammaHunterStepSounds, B and C), falls
+   (gGammaHunterFallSounds) and cry (gGammaHunterCrySounds) have one sound on land and another in water. The other sound
+   numbers (8, 10, 17, 25, 29, 30 and so on) are fixed sounds of its bank; which is which is not known yet. Three
+   motions pick at random whether, or when, it calls. In File 2 three of the falls also start an effect on a bone
+   (Actor_StartBoneEffectOnFrame).
+   The case numbers are animations in the hunter's motion file, not the motion numbers its steps use.
+   Called every frame for the motion it plays (by Enemy_RunMotionEvents); you hear its steps, splashes and cries in time
+   with its movements.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

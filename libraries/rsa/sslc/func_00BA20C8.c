@@ -3,7 +3,16 @@
 /* NETHTTP.BIN: library code: buffer_write.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission):
       src/overlays/https/func_00BA20C8.c.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - data channel (BIO): the library's way of reading and writing: a file, a memory area or a network connection all
+     look the same through it. Channels can be chained, each passing data on to the next.
+   - holding area (buffer): memory that gathers data before it is passed on; a holding channel is a channel that keeps
+     one.
+   - @bug: a mistake in the original code, kept because the game has it.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 extern void BIO_clear_retry_flags(struct bio_st *);
@@ -32,10 +41,14 @@ extern int BIO_write(BIO *b, char *data, int len);
 
 extern void BIO_copy_next_retry(BIO *b);
 
-/* Writes through a holding channel: small writes gather in the holding area; when it fills it is sent on, and big
-   writes go straight to the channel behind. Out: the bytes taken.
-   @bug: new bytes are copied to obuf[obuf_len] although the pending ones start at obuf_off, so with an offset they
-   overwrite bytes not yet written (as SSLeay 0.9.1b does).
+/* Writes `inl` bytes through a holding channel (see buffer_free): small writes gather in the write holding area; when
+   it fills, it is sent on to the channel behind, and big writes go straight there. Out: the bytes taken.
+   @bug: the holding area keeps where its unsent bytes start (`obuf_off`) and how far they go (`obuf_len`), but new
+   bytes are copied in at `obuf_len` counted from the area's start, so once part has been sent they land on top of
+   bytes not yet sent (SSLeay 0.9.1b does the same).
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA20C8.c func_00BA20C8

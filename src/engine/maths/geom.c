@@ -40,15 +40,18 @@ s16 Geom_HeadingTo(const f32 *a, const f32 *b) {
     if (d[0] == 0.0f) {
         d[0] = kTinyX;
     }
-    /* match: reading d[2] through a u8 keeps d in memory, as the original does (reloaded after the stores) */
+    /* Code note: reading the third number through the small counter k keeps the differences in memory, as the
+       original does; with d[2] written out the rebuilt code differs. */
     return flConvertRtoS(flArcTan2(d[0], d[k]));
 }
 
 f32 flSin(f32 x);   /* sin */
-extern f32 D_00239CEC;      /* pi / 4: one unit is an eighth of a turn */
+extern f32 D_00239CEC;      /* pi / 4 (an eighth of a turn, in the maths library's angle units), kept in the
+                               program's fixed data */
 
 #ifndef VERSION_F2
-/* Answers the sine of an angle given in eighths of a turn (a times pi / 4 radians; pi radians is half a turn).
+/* Answers the sine of an angle given in eighths of a turn: a is multiplied by an eighth of a turn (the number kept in
+   D_00239CEC) and handed to flSin. (The maths library measures angles in radians: half a turn is pi, about 3.14.)
    The game uses it to make a room light flicker (Task_FlickerThenFadeLight).
    Name: worked out from what it does.
    Games: File 1 only.
@@ -59,7 +62,7 @@ f32 Angle_SinEighthTurns(u8 a) {
 #endif
 
 
-/* Three 16-bit angles (w is left as it is). */
+/* Four game angles side by side: pitch, heading, roll and one spare (w). */
 typedef struct {
     s16 x;
     s16 y;
@@ -67,14 +70,15 @@ typedef struct {
     s16 w;
 } Ang;
 
-/* Gives the pitch (ang[0]) and heading (ang[1]) from one point to another, with ang[2] 0; ang[3] is left alone.
-   Name: worked out from what it does.
-
-   match: the differences are stored through a Vec3's members and read back through its float view; with one view for
-   both, the compiler keeps the addresses of y and z from the top.
-
+/* Gives the angles from one point to another into the four angles at ang: the first is the pitch (up or down), the
+   second the heading (across the floor), the third 0.
+   @bug: the spare angle (a.w) is never set, so the last copy writes a leftover number into the caller's fourth angle.
+   The original does the same (it stores all four).
    The game uses it to aim heads and bodies at a target: a character's head turning to look, a crow diving, a dog
    tracking you.
+   Name: worked out from what it does.
+   Code note: the differences are written by name (d.x) and read back as a list of numbers; using one form for both
+   rebuilds different code.
    Games: Both games.
    Versions: Japanese. */
 void Geom_PitchAndHeadingTo(s16 *ang, const f32 *from, const f32 *to) {
@@ -112,7 +116,9 @@ void get_angles_between_characters(DrawObjFull *o, DrawObjFull *p, s16 *ang) {
 
 #ifndef VERSION_F2
 /* Gives the pitch and heading from a bone of one character to a bone of another (their own places while they have no
-   bones).
+   bones). A model keeps its list of bones 0x820 bytes into its data; no list there: the model has no bones.
+   The game uses it when a character aims a gun or leans to aim at a target (Char_StepAimAtTarget, Char_LeanToAim,
+   Player_UpdateGunElevation): you see the gun rise or drop to point at the enemy.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -267,8 +273,9 @@ s16 RoomModel_FindRoot(s16 id) {
 #include "engine_drawing_decls.h"
 #include "geom_decls.h"
 
-/* Asks for effect film id (0x80 instead in scenario 0, room 1) and lets go of the one playing; the new one starts on
-   the next frame.
+/* Asks for effect film number id (a short film drawn on a room's surface) and lets go of the one playing. In
+   scenario 0, room 1 it asks for film 0x80 (128) whatever id is. It wipes the film work area (gMovieWork) clean and
+   marks the film "asked for"; EffectMovie_StartRequested starts it on the next frame.
    Runs when a room starts its moving textures (Room_StartTextureEffects).
    Name: worked out from what it does.
    Games: Both games.
@@ -283,7 +290,8 @@ void EffectMovie_Request(s32 id) {
     D_00320A42[0] = 1;
 }
 
-/* Starts the film asked for, once.
+/* Starts the film EffectMovie_Request asked for, once. D_00320A42 holds the film's state: 1 asked for, 2 started.
+   Runs every frame of play (Game_UpdateFrame); it acts only on the frame after a request.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -296,7 +304,10 @@ void EffectMovie_StartRequested(void) {
 
 void draw_message_screen(void);
 
-/* The work each frame while a message is up (MessageScreen_Start sets it to run).
+/* Draws one frame of the message screen: gets the frame's drawing started, runs the frame's drawing jobs, then
+   draws the black bars at the top and bottom of the screen and the fade.
+   Runs every frame while a message screen is up (MessageScreen_Start sets it to run); you see the bars and the
+   screen fading in or out.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -306,7 +317,10 @@ void draw_message_screen(void) {
     Backdrop_DrawBarsAndFade();
 }
 
-/* Starts the message screen: clears the effects and sets draw_message_screen to run each frame.
+/* Starts the message screen: clears the per-frame drawing jobs, sets draw_message_screen to run each frame, and
+   starts the queue of messages to show.
+   Runs when the game shows a message phase (GamePhase_PlayMessage) and before an online wait
+   (GamePhase_BeforeOnlineWait).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -316,8 +330,8 @@ void MessageScreen_Start(void) {
     start_message_queue();
 }
 
-/* The same as MessageScreen_Start, when a message comes up (it compiles to the same code).
-   Runs when a message comes up on screen.
+/* Does the same three steps as MessageScreen_Start; the game keeps a second copy with the same code.
+   Runs when the next message of a scene comes up on screen (Msg_ShowNext, Msg_BeginNext).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -397,7 +411,7 @@ void find_nearest_point_on_line(const f32 *a, const f32 *b, const f32 *p, f32 *o
 void PointToPoint(f32 *out, const f32 *a, const f32 *b);
 
 /* Answers 1 when the stretch of line from a to b passes within r (game units) of p, 0 when not. Its one caller
-   (Coll_NearestTriangleHitWithRadius) also passes a fifth pointer, which it does not use.
+   (Coll_NearestTriangleHitWithRadius) also passes a fifth value (the place of a point), which it does not use.
    The game uses it in the collision tests and to find which side of a zone's box the player faces.
    Name: worked out from what it does.
    Games: Both games.
@@ -467,7 +481,7 @@ void pull_point_into_positive_xz(const f32 *a, f32 *b) {
 }
 
 /* Makes a matrix that turns a model to face from `to` towards `from`: its y axis is `up`, its z axis points from to
-   towards from, and its x axis is square to both.
+   towards from, and its x axis is at right angles to both.
    The game uses it while it finds the floor under a character (Coll_FindFloor).
    Name: worked out from what it does.
    Games: Both games.
@@ -494,7 +508,7 @@ void Mtx_MakeFacing(const f32 *up, const f32 *from, const f32 *to, f32 *m) {
     m[8] = z[0];
     m[9] = z[1];
     m[10] = z[2];
-    /* The x axis: square to z and up. */
+    /* The x axis: at right angles to z and up. */
     flvecOuterProduct(x, z, up);
     m[0] = x[0];
     m[1] = x[1];
@@ -549,8 +563,8 @@ void bezier_point_xyz(f32 t, const f32 *a, const f32 *b, const f32 *c, f32 *out)
     out[2] = p[2] + d[2] * t;
 }
 
-/* The same as bezier_point_xyz, across the floor only (x, z).
-   Called by Math_EaseBetween and Mtx_MakeFacing.
+/* The same as bezier_point_xyz, with two numbers a point (x, z across the floor) in place of three.
+   Called only by Math_EaseBetween.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -571,11 +585,10 @@ void bezier_point_xz(f32 t, const f32 *a, const f32 *b, const f32 *c, f32 *out) 
 }
 
 /* Gives out = a - b (all three parts).
-   Name: worked out from what it does.
-
-   match: VU0 (coprocessor 2) vector instructions, which the compiler does not emit from C, so inline asm.
-
    The game uses it all over the collision code and turning steps.
+   Name: worked out from what it does.
+   match: the sum runs on the PlayStation 2's maths unit (VU0, which works on four numbers at once). C has no
+   words for that unit, so the steps are written as machine steps (asm).
    Games: Both games.
    Versions: Japanese. */
 void PointToPoint(f32 *out, const f32 *a, const f32 *b) {
@@ -597,11 +610,9 @@ void PointToPoint(f32 *out, const f32 *a, const f32 *b) {
 
 void sub_xz(f32 *out, const f32 *a, const f32 *b);
 /* Gives out = a - b (x and z only).
-   Name: worked out from what it does.
-
-   match: VU0 (coprocessor 2) vector instructions, which the compiler does not emit from C, so inline asm.
-
    The game uses it in the floor and zone tests.
+   Name: worked out from what it does.
+   match: written as machine steps for the PlayStation 2's maths unit, as PointToPoint is.
    Games: Both games.
    Versions: Japanese. */
 void sub_xz(f32 *out, const f32 *a, const f32 *b) {
@@ -623,11 +634,9 @@ void sub_xz(f32 *out, const f32 *a, const f32 *b) {
 }
 
 /* Gives out = a + b.
-   Name: worked out from what it does.
-
-   match: VU0 (coprocessor 2) vector instructions, which the compiler does not emit from C, so inline asm.
-
    The game uses it all over, wherever a position moves.
+   Name: worked out from what it does.
+   match: written as machine steps for the PlayStation 2's maths unit, as PointToPoint is.
    Games: Both games.
    Versions: Japanese. */
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b) {
@@ -648,11 +657,9 @@ void Vec3_Add(f32 *out, const f32 *a, const f32 *b) {
 }
 
 /* Gives out = a - b.
-   Name: worked out from what it does.
-
-   match: VU0 (coprocessor 2) vector instructions, which the compiler does not emit from C, so inline asm.
-
    The game uses it all over, to measure from one point to another.
+   Name: worked out from what it does.
+   match: written as machine steps for the PlayStation 2's maths unit, as PointToPoint is.
    Games: Both games.
    Versions: Japanese. */
 void Vec3_Sub(f32 *out, const f32 *a, const f32 *b) {
@@ -673,11 +680,9 @@ void Vec3_Sub(f32 *out, const f32 *a, const f32 *b) {
 }
 
 /* Gives out = v times s.
-   Name: worked out from what it does.
-
-   match: VU0 (coprocessor 2) vector instructions, which the compiler does not emit from C, so inline asm.
-
    The game uses it all over, for example to start a slide.
+   Name: worked out from what it does.
+   match: written as machine steps for the PlayStation 2's maths unit, as PointToPoint is.
    Games: Both games.
    Versions: Japanese. */
 void Vec3_Scale(f32 *out, const f32 *v, f32 s) {
@@ -709,7 +714,7 @@ f32 get_triangle_area_x2(const f32 *a, const f32 *b, const f32 *c) {
 /* Answers whether p is in the triangle a, b, c: 1 when it is and the triangle's points go clockwise, 2 when it is and
    they go the other way, 0 when not (or the triangle is flat).
    The game uses it to keep moths out of walls and to find the floor.
-   Name: worked out from what it does.
+   Name: from Monster Hunter 1's symbols (the same code sits in that game at 0x00120A00).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00120A00
@@ -784,7 +789,8 @@ s32 Polygon_ContainsPoint(const f32 (*poly)[2], const f32 *p, s32 n) {
 
 /* Point-in-polygon tests on x-z integer points (a zone's corners). */
 
-/* Answers which side of the line a to b the point c is on: above 0 when it is to the left (its cross product).
+/* Answers which side of the line a to b the point c is on: above 0 when it is to the left, below 0 to the right, 0 on
+   the line. (It multiplies the two sides' across-and-along distances; the sign gives the side.)
    Called by the zone tests.
    Name: worked out from what it does.
    Games: Both games.
@@ -875,12 +881,10 @@ s32 Polygon_ContainsPointInt(s32 (*pts)[2], const s32 *p, s32 n) {
 }
 
 s32 Polygon_IsPointInsideOrNear(s32 (*pts)[2], const s32 *p, f32 r, s32 n);
-/* Answers p[i] - v.
-   Name: worked out from what it does.
-
-   match: p[i] - v as a helper: it fixes the order the original loads the two operands in.
-
+/* Answers the number at place i of the list p, less v.
    Called by Polygon_IsPointInsideOrNear.
+   Name: worked out from what it does.
+   Code note: written as a small helper so the two numbers are read in the original's order.
    Games: Both games.
    Versions: Japanese. */
 static inline f32 coord_minus(f32 *p, s32 i, f32 v) {
@@ -936,7 +940,9 @@ s32 Polygon_IsPointInsideOrNear(s32 (*pts)[2], const s32 *p, f32 r, s32 n) {
     return 0;
 }
 
-/* Answers how far to turn each frame to go from heading from to heading to in n frames, the short way round.
+/* Answers how far to turn each frame to go from heading from to heading to in n frames (30 a second), the short way
+   round (0x10000 is a full turn).
+   Runs when a character starts a timed turn to a new heading (Char_GetTurnStepTo); you see the character turn evenly.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1013,8 +1019,9 @@ u16 get_matrix_yaw(const f32 *m) {
     return flConvertRtoS(flArcTan2(sqrt_abs(one - c * c), c));
 }
 
-/* Passes on to Movie_UseTexture, which draws with the film's picture (render state 4 from D_00320A34).
-   Called when a picture is drawn with a film on it.
+/* Passes on to Movie_UseTexture, which makes the film's current picture (kept in D_00320A34) the picture the next
+   shapes are drawn with.
+   Called when a picture is drawn with a film on it (draw_picture_with_texture, Points_RotateAboutCenter).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1025,8 +1032,7 @@ void Geom_UseMovieTexture(void) {
 s32 Camera_IsPointOnScreen(const f32 *pos);
 #pragma push
 #pragma opt_propagation off
-/* match: without constant propagation at level 4 each failed test fills its branch with a move of 0; plain
-   -O3 leaves those delay slots empty. */
+/* match: these settings make the rebuilt code the same as the original; with the usual ones it differs. */
 #pragma optimization_level 4
 /* Answers 1 when the point pos shows on the screen (640 by 448 dots, and not behind the camera or too far), 0 when not.
    The game uses it to skip effects that are off the screen.

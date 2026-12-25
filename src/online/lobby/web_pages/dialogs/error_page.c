@@ -27,9 +27,10 @@ char gErrorPageEndBack[105] =
 
 char gErrorPageCodeLabel[24] = "<br><br>\203G\203\211\201[\216\257\225\312\224\324\215\206:";
 
-/* BsHtmlMemcpy2: adds one piece of text to a web page being written in memory (Bs: lobby web browser). In: cursor, the
-   place reached in the page, moved on to the piece's last byte (the end mark of a text, which the next piece then
-   overwrites); src and n, the piece and its length with the end mark. Out: where the piece was put.
+/* BsHtmlMemcpy2: adds one piece of text to a web page being written in memory (Bs: lobby web browser). Only
+   BsMakeErrorHtml uses it, to build the error page piece by piece. In: the place reached in the page so far, which
+   moves on to the piece's last byte (the end mark of a text, which the next piece then writes over); the piece; and
+   its length with the end mark. Out: where the piece was put.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -47,7 +48,8 @@ void *BsHtmlMemcpy2(char **cursor, const void *src, s32 n) {
    The lobby's screens are small web pages, so an error is shown by writing a page for it: a ready-made top (title
    and heading, in Japanese), the message, the label "error code:", the code, and a ready-made end, which has a
    "Back" link to the menu when asked for. In: buf, where to write the page; msg, the message; code, the error code's
-   text; back, not 0 to add the Back link.
+   text; back, not 0 to add the Back link. Runs when the lobby must show an error: Portal_ShowErrorPage (signin_error.c)
+   writes the page this way, and the player sees it as the error screen.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.

@@ -52,7 +52,8 @@ scePowerOffFunc scePowerOffHandler(scePowerOffFunc func, void *data)  {
     old = _sif_FsPoff_Data.func;
     poff->data = data;
     _sif_FsPoff_Data.func = func;
-    /* match: the compiler cannot store the global pointer register (no C form keeps the store before the branch) */
+    /* Save the caller's gp value. match: (for programmers) written by hand, as only that keeps the store where the
+       game has it. */
     __asm__("sw $28,%0" : : "m"(sceCbPoff_Gp));
     /* Step 3. Allow interruptions again and let go of the lock. */
     if (enabled) {

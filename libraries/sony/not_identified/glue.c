@@ -14,6 +14,7 @@ extern void *EndOfHeap(void);
    "heap", by a number of bytes. They call it when the pool runs out, for example when the game asks for memory with
    malloc. In: `incr`, how many bytes. Out: where the new part starts, or -1 when it would run past the memory
    set aside for the pool.
+   Called by malloc_extend_top (when malloc runs out) and _sbrk_r.
    Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
@@ -24,9 +25,9 @@ void *sbrk(int incr)  {
 	char *prev, *end;
 	int eie, sr;
 
-	/* Step 1. Interruptions off, if they were on, so two callers cannot move the end of the pool at once. "mfc0 $12"
-	   reads the processor's status word; its bit 0x10000 says interruptions are allowed. "di" switches them off and
-	   "sync.p" waits for that to take effect; the word is read again until the bit really is off. */
+	/* Step 1. Interruptions (hardware signals that break into the program's work) off, if they were on, so two
+	   callers cannot move the end of the pool at once. The processor's status word says whether they are allowed;
+	   they are switched off, and the word is read again until it really says off. */
 	asm volatile ("mfc0 %0, $12" : "=r" (eie));
 	eie &= 0x10000;
 	if (eie) {

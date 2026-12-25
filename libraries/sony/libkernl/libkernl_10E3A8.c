@@ -32,6 +32,8 @@ extern Ring_0010E4E8 D_0023CF80;
 
 /* Sets up the empty ring-shaped waiting line that holds debug text typed by a developer. In: `size`, how many
    characters it holds. Out: the line's record.
+   sceTtyInit calls it once, when the debug text channel is first used.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_10E3A8.c QueueInit

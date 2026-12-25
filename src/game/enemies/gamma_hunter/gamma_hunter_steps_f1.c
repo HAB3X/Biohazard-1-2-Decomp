@@ -2,7 +2,8 @@
 /* Gamma hunter (type 23): movement, grab attacks and death.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers count game frames, 30 a second in play. A count written N / gFrameStep is in 60ths of a second
+   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -26,7 +27,10 @@
 #include "gamma_hunter_f1.h"
 
 
-/* Action 1, moving about: updates how interested the gamma hunter is in each player, then runs the step it is in.
+/* Action 1, moving about: updates how interested the gamma hunter is in each player (sight range, view, a near range in
+   unkBD0 where it senses players outside its view, and 0x11, passed on, not known yet), then runs the step it is in
+   from D_006D6250 (File 1's list of its moving steps; the list is at the top of gamma_hunter.c).
+   Runs every frame it is in action 1; you see it wander, turn and chase.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -35,7 +39,9 @@ void GammaHunter_Move(Thing *t) {
     D_006D6250[t->act[1]](t);
 }
 
-/* Action 4, step 5: dies: sets its health to 0, plays the fall, then lies still (action 4, step 3).
+/* Action 4, step 5: the gamma hunter dies: its health goes to 0 and it plays its death fall (motion 0x30), then lies
+   dead (action 4, step 3). Nothing can hit it and nobody aims at it.
+   Runs every frame it is in action 4, step 5, after the killing blow on land; you see it collapse.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -58,8 +64,9 @@ void GammaHunter_DieStep(Thing *t) {
     GammaHunter_AlignToFloor(t, 0);
 }
 
-/* Action 4, step 8: dies as in step 5 but with the other fall motion (the one used in water), then lies still
-   (action 4, step 6).
+/* Action 4, step 8: the gamma hunter dies in the water: as step 5 but with the water death motion (0x33), then lies
+   dead (action 4, step 6).
+   Runs every frame it is in action 4, step 8, after the killing blow in water; you see it sink.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

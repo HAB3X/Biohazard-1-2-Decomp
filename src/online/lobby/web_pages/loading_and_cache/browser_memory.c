@@ -14,8 +14,8 @@
 #include "browser_memory_decls.h"
 #include "capcom/browser.h"
 
-/* match: opt_propagation off makes the work pointer be read back from gBrowserWork for memset and the offsets, as the
-   original does; with it on, the argument is passed straight through. */
+/* match: one compiler setting is turned off for this function (opt_propagation) so it reads the work area's
+   place back from gBrowserWork each time, as the original does. */
 #pragma push
 #pragma opt_propagation off
 /* Makes work the browser's work area: clears it and points the browser's other parts (its state, its address work, the
@@ -29,7 +29,7 @@ void Browser_SetWorkArea(NetBrowserWork *work) {
     memset(gBrowserWork, 0, sizeof(NetBrowserWork));
     gBrowserAccount = gAccountTexts;
     gBrowserState = (BrowserState *)(gBrowserWork->urlWork + 4);
-    gBrowserSub = (BrowserSub *)&gBrowserWork->urlWork[0x5CC];
+    gBrowserSub = (BrowserSub *)&gBrowserWork->urlWork[0x5CC];    /* 1,484 bytes into the address work */
     gPersonalDataEdit = (RegRecord *)gBrowserWork->personalEdit;
 }
 
@@ -84,7 +84,8 @@ void Browser_InitHeap(void) {
 /* Answers the first of the 512 cells not in use, for a new block; 0 when all are in use.
    Name: worked out from what it does.
 
-   match: static in the same file, so BsMemAlloc keeps its values in temporary registers across the call.
+   Code note: it is private to this file (static), so BsMemAlloc rebuilds the original. BsMemAlloc calls it each time
+   the browser needs memory for a new block.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

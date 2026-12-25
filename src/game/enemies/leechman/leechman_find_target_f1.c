@@ -42,10 +42,11 @@ s8 Leechman_IsRoomClosed(u8 variant, u16 room);
 /* Action 1, step 15: the Leech Man glides to the place another player's machine sent for it.
 
    What the player sees: online, a Leech Man that has drifted from where the other machine has it walks (or, from more
-   than 200 units, runs) across in 20 frames and carries on.
+   than 200 units, runs) across in 20 frames (two thirds of a second) and carries on.
    When the game runs it: once a frame while the Leech Man is in action 1, step 15.
    In: t, the Leech Man, holding what was sent. Out: nothing; after 20 frames it is exactly as the other machine has it.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_GlideStep(Thing *t) {
@@ -96,6 +97,7 @@ void Leechman_GlideStep(Thing *t) {
    When the game runs it: once a frame while the Leech Man is in action 5, step 4.
    In: t, the Leech Man. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_HideForAWhileStep(Thing *t) {
@@ -153,6 +155,7 @@ u8 Leechman_FindTargetOrItem(Thing *t) {
    In: t, the Leech Man. Out: 1 when it chose one, 0 when not. In steps 8 and up (already going for an item, leaving
    the room, and the door steps) it never looks.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 u8 Leechman_ChooseItemOrPlayer(Thing *t) {
@@ -201,9 +204,10 @@ u8 Leechman_ChooseItemOrPlayer(Thing *t) {
    no Leech Man points, or in a room closed to it.
 
    The tests are laid out as in the original; the game plays the same either way. The first test (slot == 0xFF) can
-   never be true, and p can never be NULL; both stay so the code rebuilds the same. match: the range is tested as two
-   separate ends, and the three failures share one "return 0".
+   never be true, and p can never be NULL; both stay so the code rebuilds the same (so do the two ends of the range,
+   tested apart, and the one "return 0" the three failures share).
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s8 Leechman_GetRememberedPlayer(Thing *t) {
@@ -227,10 +231,12 @@ s8 Leechman_GetRememberedPlayer(Thing *t) {
 /* Removes one item of the kind the Leech Man goes for (item type 0x3200; which item that is in the game is not known
    yet) from a room.
 
-   When the game runs it: from func_0069C4C0 (not decompiled yet; dispatch_relocation_query in player_25_f1.c runs it).
+   When the game runs it: from func_0069C4C0, a helper not yet turned into C that dispatch_relocation_query
+   (player_25_f1.c) runs when a room's items are moved about; you see the item gone from that room.
    In: room, the room. Out: 1 when there was such an item that nobody carries (it is removed and the other players'
    machines are told), 0 when there was none.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s32 Room_RemoveLeechmanItem(void *room) {

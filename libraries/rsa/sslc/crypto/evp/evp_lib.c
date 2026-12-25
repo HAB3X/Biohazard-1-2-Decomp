@@ -2,7 +2,17 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > evp_lib.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_lib.c).
    Accessors that are macros in SSLeay: a digest's type, a digest context's size and a cipher context's block size.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - fingerprint (digest: MD5, SHA-1): a short sum worked out from data; any change to the data changes the sum.
+   - scrambling method (cipher: DES, triple DES, RC2, RC4): a way of scrambling data with a key so only a key holder can
+     read it.
+   - block: the fixed-size piece of data a method works on at a time (8 bytes for DES and RC2, 64 for MD5 and SHA-1).
+   - working record (CTX): the record that holds one job in progress, such as a fingerprint sum or a scrambling, between
+     calls.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/evp/evp_lib.c */
@@ -68,7 +78,10 @@
 #include "ssl/crypto/evp/evp_2.h"
 #include "ssl/crypto/objects/objects_2.h"
 
-/* Gives a fingerprint method's number.
+/* Gives a fingerprint method's number (the library's number for each method, such as MD5 or SHA-1).
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_lib.c EVP_MD_type
@@ -78,7 +91,10 @@ EVP_MD *md;
     return (md->type);
 }
 
-/* Gives the fingerprint length of the method a working record uses.
+/* Gives the fingerprint length in bytes (16 for MD5, 20 for SHA-1) of the method a fingerprint working record uses.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_lib.c EVP_MD_CTX_size
@@ -88,7 +104,11 @@ EVP_MD_CTX *ctx;
     return (ctx->digest->md_size);
 }
 
-/* Gives the block size of the method a scrambling record uses.
+/* Gives the block size in bytes (the piece it scrambles at a time: 8 for DES, 1 for RC4) of the method a scrambling
+   working record uses.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_lib.c EVP_CIPHER_CTX_block_size

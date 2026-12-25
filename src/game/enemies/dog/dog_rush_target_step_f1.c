@@ -26,13 +26,13 @@
    When the game runs it: once a frame while the dog is in action 1, step 5.
    In: enemy, the dog. Out: nothing. Without a target, nothing happens.
 
-   The pieces, by the number in act[2]:
-        0  start the running animation (8); a dog coming out of animations 0xE or 0xF turns half round first; one
-           second before it may choose again
+   The pieces, in the order the step runs them:
+        0  start the running animation (8); a dog coming out of its turn-to-target animations (0xE or 0xF) turns half
+           round first; one second before it may choose again
         1  run. In order: time up, choose the next action; target in sight, within an eighth of a turn and 500 game
-   units,
-           choose the next action; target behind and over 300 away, turn (pieces 3 or 4); a wall, turn along it
-           (piece 5) or give up when its interest is low; otherwise steer at the target
+           units, choose the next action; target behind and over 300 game units away, turn (pieces 3 or 4); a wall,
+           turn along it (piece 5) or give up when its interest in the target is under 250 (of 8191); otherwise steer
+           at the target
         3  turn to the side until the target is within a sixteenth of a turn; then run again
         4  the about-turn animation; then face the other way and run again
         5  turn along a wall until its timer runs out; then run again
@@ -62,7 +62,7 @@ void Dog_RushTargetStep(Thing *enemy) {
         t->e.timer0 = 60 / gFrameStep;
         break;
     case 1:
-        /* move the animation on by one frame */
+        /* play the run at the speed its row of the enemy speed table gives */
         Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->e.speedRow].unk4);
         if (--t->e.timer0 > 0) {
             break;

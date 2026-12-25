@@ -111,11 +111,14 @@ AuxActor *Npc_Alloc(s32 back);
 void reset_player_frame_and_step(void *o);
 
 /* Makes an extra person of model kind `kind`: takes a free NPC record (from the back of the pool), gives it the
-   kind's health, size and motions from gNpcModelTable, loads its model, and puts it at 0, 0, 0 with no turn. Its type
-   is 3, or 5 when the kind's byte 2 is set (neither type is named yet). Mode 1 also gives it one of the four
-   attachment slots and shows its model part 1; other modes hide that part.
-   When the game runs it: no caller was found in our C or assembly; it may be reached through a table not decoded yet.
-   In: kind, the row of gNpcModelTable; mode, as above. Out: the new record, or NULL when none is free.
+   kind's health, size and motions from gNpcModelTable, loads its model, and puts it at 0, 0, 0 with no turn, in the
+   room being played (gOptionsScenario[1]: the room number kept just after the scenario number in the game's options).
+   Its type is 3, or 5 when the kind's byte 2 is set (neither type is named yet). Mode 1 also gives it one of the four
+   attachment slots (a second model that goes with it) and shows its model part 1; other modes hide that part.
+   When the game runs it: one caller, func_005BF950 (in both games, not turned into C yet), so what the player sees is
+   not shown here.
+   In: kind, the row of gNpcModelTable; mode, as above. Out: the new record, or nothing (NULL, an empty pointer) when
+   none is free.
    Name: worked out from what it does (the "Npc" word: it uses the NPC pool).
 
    How the games differ: File 1 also copies the kind's byte 3 (unkB9A).
@@ -158,8 +161,10 @@ AuxActor *Npc_NewWithOptionalAttachment(s16 kind, u8 mode) {
     if (o->mode != 1) {
         o->partShown[1] = 0;
     }
-    /* Place, turn and size; then its shadow, the first entry of D_006E7C50, its motion banks and its room
-       (gOptionsScenario[1]). */
+    /* Place, turn and size; then its drawing set-up: its shadow (D_006E7C30), its look (the first entry of
+       D_006E7C50), its lighting (D_0023AE88), the animation table of its kind (D_006E2480), its two motion banks (the
+       stores of its animations: D_0048D990, and D_004B7BA0 or D_004B9AF0 by the kind's byte 2), the motion sets of
+       its type, and its room. */
     o->pos[2] = 0;
     o->pos[1] = 0;
     o->pos[0] = 0;

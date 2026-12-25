@@ -22,11 +22,12 @@
 
 void Layout_SpreadColumns(HtmlCell *table, HtmlCol *minCols, HtmlCol *maxCols, s32 n);
 
-/* match: built at optimization level 4; without the pragma this function compiles differently. */
+/* Code note (match:): the original used other compiler settings for this one function (the pragma lines). */
 #pragma push
 #pragma optimization_level 4
 /* Answers the cell of the row above, in the same column, when it spans down into this row (ROWSPAN 2 or more), else
-   NULL. The page reader uses it while it lays out a table's rows. Name: from Monster Hunter 2's decomp.
+   0 (none). The page reader uses it on every pass when a table row ends (Layout_BeforeClose and
+   open_cells_spanned_from_above call it). Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0074D9C0
@@ -53,8 +54,10 @@ HtmlCell *Layout_CellAbove(HtmlCell *cell) {
 }
 
 /* Merges one row's column edges (row) into the table's (acc), both n long, so every edge ends up where the widest row
-   needs it. A fixed edge (from a WIDTH) wins: when the two disagree, the columns after the moved edge move with it.
-   Layout_MeasureColumns calls it for each row, once for the narrowest widths and once for the widest. Name: from
+   needs it. A fixed edge (marked HTML_SIZE_WIDTH: from a WIDTH the page gave) wins: when the two disagree, the columns
+   after the moved edge move with it. A row's edge inside a COLSPAN cell (marked HTML_SIZE_SPANNED) is never moved right
+   to meet the table's: the spanning cell's last edge carries the width. Layout_MeasureColumns calls it for each row,
+   once for the narrowest widths and once for the widest, when a table ends (</TABLE>). Name: from
    Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -149,7 +152,9 @@ void Layout_MergeColumns(HtmlCol *acc, HtmlCol *row, s32 n) {
 /* Works out a table's column widths, from its first row (row) on the pass given by measure: measures every row's cells,
    merges them into the narrowest and widest edge lists, shares the table's room between the columns, then gives each
    cell its place and width. Answers the columns' total width in dots, or 0 when this is not the right pass, row is not
-   the first row, or the table has more than HTML_COLS columns. Runs as the page reader lays out a page with a table.
+   the first row, the table has more than HTML_COLS (32) columns, or a spanning cell reaches past the row's last cell.
+   Runs when the page reader reads a table's </TABLE> (Html_TagEndTable calls it); the player sees the table's
+   columns line up.
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -230,7 +235,9 @@ u16 Layout_MeasureColumns(HtmlCell *row, s32 measure) {
                     rowMax[i].x = xmax;
                     rowMax[i].flags = cell->sizeFlags;
                 } else {
-                    /* A one-column cell: its narrowest and widest edges (a fixed width uses its narrowest for both). */
+                    /* A one-column cell: its narrowest and widest edges (a fixed width uses its narrowest for both).
+                       The narrowest edge is marked fixed (HTML_SIZE_WIDTH): a cell can never be narrower than its
+                       longest word, so the merge only pushes that edge right, never back. */
                     wmin = cell->minW + (row->spacing + row->padding * 2);
                     wmax = cell->maxW + (row->spacing + row->padding * 2);
                     if (wmin > wmax || (cell->sizeFlags & HTML_SIZE_WIDTH)) {
@@ -296,8 +303,9 @@ u16 Layout_MeasureColumns(HtmlCell *row, s32 measure) {
 /* Places a form field (a text box, button, tick box or picture button) w wide in the current table cell. While the page
    is measured it adds the field's box to the cell's widest and narrowest widths; on the later passes it lays the field
    out (Layout_Input). Text and password boxes are w letters of 8 dots plus 8 (at least 8 letters); submit and reset
-   buttons the same (at least 2); radio buttons and tick boxes 20 dots; a picture button w dots. Name: from Monster
-   Hunter 2's decomp.
+   buttons the same (at least 2); radio buttons and tick boxes 20 dots; a picture button w dots. Runs on every pass when
+   the page reader reaches a form field inside a table (Layout_InputEnd calls it); the player sees the field in its
+   cell. Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Layout_CellInput(u16 w) {
@@ -310,12 +318,10 @@ void Layout_CellInput(u16 w) {
     cell = &gHtml->cells[gHtml->curCell];
     if (gHtml->measure != HTML_PASS_MEASURE) {
         x = cell->indent + gHtml->cellPen.runX;
-        /* FAKEMATCH: base is already 0, so this test and its store change
-         * nothing, and the compiler drops them. The branch they leave makes
-         * it keep base in a register instead of folding the 0, and read
-         * gHtml again for runY and &cellPen.x, as the game's code does. The
-         * other cell functions set base from the cell's valignY here; this
-         * one's real value isn't known. */
+        /* Code note (FAKEMATCH, a stand-in that is not the original's code): base is already 0, so this test changes
+         * nothing in the game. It is kept only so the program comes out the same as the original. The other cell
+         * functions take base from the cell's up-and-down alignment (valignY) here; what the original had is not
+         * known. */
         if (gHtml->measure == HTML_PASS_DRAW) {
             base = 0;
         }
@@ -431,8 +437,8 @@ void Layout_SpreadColumns(HtmlCell *table, HtmlCol *minCols, HtmlCol *maxCols, s
         widest = maxW[i];
         if (minW[i] <= widest) {
             share = room - (total - widest) * room / total;
-            /* match: the new width is written out each time; kept in a local, the two stores to minW[i] take the
-               same address register (here and in the loop below) */
+            /* Code note: the new width is written to minW[i] each time, as in the original, so the program comes out
+               the same (here and in the loop below). */
             if (widest <= share + minW[i]) {
                 used += (u16)(share + minW[i] - widest);
                 minW[i] = widest;

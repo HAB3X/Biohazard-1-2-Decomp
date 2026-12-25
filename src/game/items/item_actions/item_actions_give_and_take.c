@@ -12,7 +12,8 @@
 #include "game_items_item_actions_decls.h"
 #include "enums/actor_type.h"
 
-/* the player states in which the holder is not asked to give the item up */
+/* The status marks of a downed player (and similar states): a holder in one of them is not asked to give the item
+   up; the item comes off the list of items it left behind instead. */
 #ifdef VERSION_F2
 #define HELD_APART 0x3F0
 #define report_item_transfer Item_ReportTransferF2     /* File 2's twin, unnamed there */
@@ -31,10 +32,12 @@ void report_item_transfer(DrawObjFull *o, s32 owner, s32 item);
 /* Player o picks up the item in slot item. owner is the player (number + 1, 0: nobody) who had it.
 
    What the player sees: the item goes into the player's slots and the "got" message shows. If another player had it,
-   it leaves them: from the list of items a downed player leaves behind (statuses HELD_APART), or out of their slots.
+   it leaves them: from the list of items a downed player leaves behind (when the holder is down: the status marks
+   named HELD_APART above), or out of their slots.
    In: mode 0: run on o's own machine only; mode 1: on the other machines only (copying what o's machine did). Out: 1
    when taken, 0 when the item could not be picked up, -1 when o is not a player or this machine skips it. Except in
-   mode 1, o notes the pick-up (event 1) for the others.
+   mode 1, o sets the note 1 ("picked up an item") in its item news (o->itemEvents), which its next update message
+   carries to the others.
 
    How the games differ: the status bits for a downed holder differ (HELD_APART: 0x5E4 in File 1, 0x3F0 in File 2), and
    File 2 reports the move through its own copy of report_item_transfer.
@@ -70,7 +73,7 @@ s32 Item_PickUpFromRoom(DrawObjFull *o, u8 mode, s32 owner, s32 item) {
             } else {
                 DrawObjFull *p;
 
-                o->motionKind = 0x3E; /* what others see it doing: number 0x3E (not named yet) */
+                o->motionKind = 0x3E; /* what others see it doing: motion 62 (0x3E), not named yet */
                 p = &gPlayers[(u8)owner - 1];
                 Char_LetGoOfItem(p, item);
                 Char_TidyItems(p);

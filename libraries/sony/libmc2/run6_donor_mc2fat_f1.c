@@ -152,8 +152,10 @@ int _GetFreeEntrySize(int port, unsigned int cluster, int count, int *err);
 int _CreateEntry(int port, McEntry *entry, int cluster, int skip, int *err);
 int _SetEntryByPos(int port, McEntry *entry, int cluster, int index);
 
-/* Turns a value from the console's clock, where each decimal digit takes four bits (0x59 is 59), into an ordinary
-   number.
+/* Turns a value from the console's clock into an ordinary number. In that form the tens digit and the units digit
+   each take one half of a byte, so the byte programmers write 0x59 is 59. The card code calls it when it stamps a
+   save with the date (creating, writing and formatting).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 static __inline__ int bcd_to_int(unsigned int v) {
@@ -165,6 +167,8 @@ int _sceMcFatReadFatData(int port, int cluster, int *err);
 
 /* Finds a free block on a card, for a file that is growing. In: `port`, the card; `err`, where to put an error code.
    Out: the block's number; error 0x8101001C when the card is full.
+   Creating a file, writing a file, adding a folder entry and formatting call it.
+   Name: Sony's, from Viewtiful Joe's symbol list.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _sceMcFatGetFreeClust
@@ -173,8 +177,8 @@ int _sceMcFatGetFreeClust(int port, int *err) {
     int i;
 
     *err = 0;
-    /* Search the "which block follows which" table from where the last search stopped. An entry without its top bit
-       set is free. */
+    /* Search the "which block follows which" table from where the last search stopped. An entry without the "in use"
+       mark (0x80000000 added to it) is free. */
     for (;;) {
         for (i = D_00268048[port].unk890; i < sb->max_allocatable; i++) {
             int entry = _sceMcFatReadFatData(port, i, err);
@@ -200,6 +204,8 @@ int _sceMcFatGetFreeClust(int port, int *err) {
 
 /* Counts how many blocks (clusters, 1,024 bytes each) are free on a memory card. The save screens show this as the
    room left. In: `port`, the card; `err`, where to put an error code. Out: the count.
+   Looking at a card, creating a file and writing a file call it.
+   Name: Sony's, from Viewtiful Joe's symbol list.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _sceMcFatGetFreeClustSize
@@ -225,6 +231,8 @@ int _sceMcFatGetFreeClustSize(int port, int *err) {
 /* Turns a file name into a full path on the card, starting from the current folder and working out "." (here) and ".."
    (up one). In: `port`, the card; `path`, the name as given; `out`, where the full path goes. Out: 1, or 0 when the
    name is 128 characters or more or climbs above the top folder.
+   Most file jobs call it first (listing, renaming, and the others).
+   Name: Sony's, from Viewtiful Joe's symbol list.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _make_path
@@ -277,6 +285,8 @@ int _make_path(int port, char *path, char *out) {
    Step map: (1) forget the old card and read its measurements; (2) find its bad blocks; (3) write a new header; (4)
    lay out the "which block follows which" table; (5) mark every usable block free; (6) make the top folder; (7) write
    everything out.
+   The card worker (basic_thread) runs it for the "format" job, when the player formats a card from the save screens.
+   Name: Sony's, from Viewtiful Joe's symbol list.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _sceMcFatFormat
@@ -482,7 +492,7 @@ int _sceMcFatFormat(int port) {
         goto fail;
     }
     if (!_sceMcpWriteSysInfo(port)) {
-    fail: /* match: one shared error return, placed where the last check falls into it */
+    fail: /* every failed check above ends here (code note: placed as in the original) */
         return 0x8101006F;
     }
     D_00268048[port].unk88C = 1;
@@ -491,12 +501,14 @@ int _sceMcFatFormat(int port) {
 }
 
 /* Creates a file or a folder on a memory card. This is the worker behind making a new save.
-   In: `port`, the card; `path`; `mode`, the entry's mode bits (0 for an ordinary file).
+   In: `port`, the card; `path`; `mode`, the entry's mode, its on-off settings (0 for an ordinary file).
    Out: 0 when created. 0x81019004 when a folder is asked for inside another folder (the card allows one level).
    0x81010017 when the folder already holds 20 entries. 0x8101001C when the card is full. 0x8101006F on a card error.
    0x81010011 when the name already exists.
    Step map: (1) checks; (2) is there room; (3) for a folder, take a block; (4) build the entry with today's date and
    put it in its folder; (5) for a folder, write its "." and ".." entries; (6) write everything out.
+   The card worker (basic_thread) runs it for the "create a file" and "make a folder" jobs.
+   Name: Sony's, from Syphon Filter's decomp.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _sceMcFatCreateFile
@@ -642,6 +654,8 @@ int _sceMcFatCreateFile(int port, char *path, int mode) {
    damaged. 0x8101006F on a card error.
    Step map: (1) checks; (2) is there room for the new blocks; (3) an empty file gets its first block; (4) write block
    by block, adding blocks at the chain's end; (5) write everything out, then set the size and date.
+   The card worker (basic_thread) runs it for the "write a file" job.
+   Name: Sony's, from Syphon Filter's decomp.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _sceMcFatWriteFile
@@ -770,7 +784,7 @@ int _sceMcFatWriteFile(int port, char *path, char *data, int off, int len) {
             n = 0x400 - off;
             if (n < len) {
                 {
-                    char *dst = (char *)off; /* match: the offset is the first operand of the address add */
+                    char *dst = (char *)off; /* code note: written in the original's order of adding */
 
                     dst += (unsigned int)cache;
                     memcpy(dst, p, n);
@@ -851,7 +865,7 @@ finished:
 fail:
     return 0x8101006F;
 /* The entry is written: write it out to the card and report the bytes written. */
-last: /* match: the success tail sits after the shared error return */
+last: /* success ends here (code note: placed after the error return, as in the original) */
     io = _sceMcpFlushCache(port);
     return io ? total : 0x8101006F;
 }

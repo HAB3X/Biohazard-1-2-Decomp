@@ -10,6 +10,8 @@ int func_006B3338(int a0, int a1);
 
 /* Passes its one value straight on to func_006B3250 and returns that function's answer. What it stands for is not
    known.
+   Part of the disc check (DNAS, Sony's online check that the disc is genuine) in File 2. No call to it was found in
+   the C or the disassembly yet, so what it does in the game is not known.
    Games: File 2 only.
    Versions: Japanese. */
 int func_006B4CB8(int a0) {
@@ -18,6 +20,8 @@ int func_006B4CB8(int a0) {
 
 /* Passes its two values straight on to func_006B3338 and returns that function's answer. What it stands for is not
    known.
+   Part of the disc check (DNAS, Sony's online check that the disc is genuine) in File 2. No call to it was found in
+   the C or the disassembly yet, so what it does in the game is not known.
    Games: File 2 only.
    Versions: Japanese. */
 int func_006B4CD8(int a0, int a1) {

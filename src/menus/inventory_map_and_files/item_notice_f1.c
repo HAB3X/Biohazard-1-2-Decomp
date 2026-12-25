@@ -61,7 +61,7 @@ void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 color, s32 s
 void deactivate_queued_messages_by_text(char *text);
 
 /* Answers the name of item number itemId, decoded into a shared buffer (D_00723FA2; empty when there is none): items
-   from 10000 up from the scenario's room messages, the others from itmsg.dat by the item number's range (nine ranges,
+   from 10000 up from the scenario's message blocks, the others from itmsg.dat by the item number's range (nine ranges,
    D_006FE4E0). Its one caller prints it as the item's name in a notice. Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -133,7 +133,7 @@ char *get_item_name_text(s32 itemId) {
 }
 
 /* Fills an item text record from an item entry: whose it is, its id, its place, its name and its description. Items
-   from 10000 (0x2710) up take their text from the scenario's room messages; an item without text gets a stand-in name
+   from 10000 (0x2710) up take their text from the scenario's message blocks; an item without text gets a stand-in name
    (D_0023B1A8). The item screen runs it for each item it shows. Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -145,8 +145,8 @@ void fill_item_cell_text(NoticeMsg *msg, NoticeInfo *out) {
     s32 key;
     u32 first;
     u32 last;
-    char descBuf[64];
-    char nameBuf[64];
+    char nameText[64];   /* the item's name, before unscrambling */
+    char descText[64];   /* its description, before unscrambling */
 
     out->owner = msg->owner;
     out->itemId = msg->itemId;
@@ -181,8 +181,8 @@ void fill_item_cell_text(NoticeMsg *msg, NoticeInfo *out) {
             return;
         }
         row = scene + (i << 6);
-        strcpy(descBuf, (char *)row + 0x84);
-        strcpy(nameBuf, (char *)row + 0x884);
+        strcpy(nameText, (char *)row + 0x84);
+        strcpy(descText, (char *)row + 0x884);
         out->entry = entry;
     } else {
         /* Else its range and row in itmsg.dat (name at 0x204, text at 0x2204 past the row's start). */
@@ -221,13 +221,13 @@ void fill_item_cell_text(NoticeMsg *msg, NoticeInfo *out) {
             out->entry = NULL;
             return;
         }
-        strcpy(descBuf, (char *)D_0023BFC0 + (first << 6) + 0x204);
-        strcpy(nameBuf, (char *)D_0023BFC0 + (first << 6) + 0x2204);
+        strcpy(nameText, (char *)D_0023BFC0 + (first << 6) + 0x204);
+        strcpy(descText, (char *)D_0023BFC0 + (first << 6) + 0x2204);
         out->entry = entry;
     }
     /* Decode both texts into the record. */
-    String_CopyInverted(descBuf, out->name);
-    String_CopyInverted(nameBuf, out->text);
+    String_CopyInverted(nameText, out->name);
+    String_CopyInverted(descText, out->text);
 }
 
 /* Shows the two-line notice of a character asking for an item, centred near the bottom of the screen (y 380 and 402,
@@ -235,6 +235,7 @@ void fill_item_cell_text(NoticeMsg *msg, NoticeInfo *out) {
    (help texts 25 and 23), and the character's voice; else "<name>'s instruction" and "please use <item>" (texts 26 and
    24). With the other language setting it is one line (D_0070DC50). Only in session mode 1, and not while func_006AC490
    answers non-zero. Name: worked out from what it does.
+   Runs when an item message arrives for this player (Item_ShowNoticeFromMessage).
    Games: File 1 only.
    Versions: Japanese. */
 void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {

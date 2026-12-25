@@ -33,9 +33,12 @@ typedef struct {
 
 
 
-/* Action 1, moving about: updates how interested the spider is in each player, looks for a target in steps 3 to 6,
-   and runs the step it is in.
-   Runs every frame while the spider moves about.
+/* Action 1, moving about: updates how interested the spider is in each player (sight range, view, the near range in
+   unkBD0 where it senses players outside its view, and 3, passed on, not known yet), keeps its choice of target up to
+   date in steps 3 to 6 (standing, chasing, turning to the target, dropping: the steps where it already has someone in
+   mind), and runs the step it is in from D_0073E050 (File 2's list of its moving steps; the list is at the top of
+   giant_spider.c).
+   Runs every frame while the spider moves about; you see it idle, crawl, chase and turn.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -47,8 +50,9 @@ void GiantSpider_Move(Thing *t) {
     D_0073E050[t->act[1]](t);
 }
 
-/* Action 1, step 3: stands still (motion 0) until its wait is over, then picks its next action.
-   Action 1, step 3. Runs every frame of the step; you see the spider stand still.
+/* Action 1, step 3: the spider stands still (motion 0) until its wait (1 to 2 seconds, from GiantSpider_SetStepTimers)
+   is over, then picks its next action.
+   Runs every frame of the step; you see the spider stand still.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -68,8 +72,10 @@ void GiantSpider_StandStep(Thing *t) {
     }
 }
 
-/* Action 1, step 5: turns on the spot toward its target until it nearly faces it or its wait ends.
-   Action 1, step 5. Runs every frame of the step; you see the spider turn to face you.
+/* Action 1, step 5: the spider turns on the spot toward its target, with the turning motion for that side (7 or 8), at
+   most 0xCC a 60th of a second (about 1.1 degrees), until it nearly faces it (within 0x800 either side, about 11
+   degrees) or its wait ends; then it chooses its next action.
+   Runs every frame of the step; you see the spider turn to face you.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -97,9 +103,11 @@ void GiantSpider_TurnToTargetStep(Thing *t) {
     }
 }
 
-/* Action 3, being hurt: sets bit 0x10 of its enemy set's dead byte (not known what it is for) and runs the hurt step
-   it is in; without health it cannot be hit (noHitTimer 0xFF).
-   Runs every frame while the spider is hurt.
+/* Action 3, being hurt: marks its enemy set as hurt this frame and runs the hurt step it is in, from jtbl_0073E090 (0
+   Flinch, 1 JumpOffSurfaceStep, 2 Drop). With no health left nothing can hit it.
+   The mark is bit 0x10 of the set's dead byte: the game clears it before every enemy's update, and the computer
+   partners' fighting plans read it to see the enemy reeling.
+   Runs every frame while the spider is hurt; you see it flinch or fall off its wall.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -111,9 +119,10 @@ void GiantSpider_Hurt(Thing *t) {
     jtbl_0073E090[t->act[1]](t);
 }
 
-/* Action 4, being down: lets go of what it held on to and runs the step it is in; without health it cannot be hit
-   (noHitTimer 0xFF).
-   Runs every frame while the spider is down or dead.
+/* Action 4, being down: lets go of what it held on to (posture 0, on the floor) and runs the step it is in, from
+   jtbl_0073E0A0 (0 fall over, 1 get up, 2 die, 3 stagger, 4 get up from its back, 5 die on its back). With no health
+   left nothing can hit it.
+   Runs every frame while the spider is down or dead; you see it lie, get up or die.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -127,7 +136,7 @@ void GiantSpider_Down(Thing *t) {
     jtbl_0073E0A0[t->act[1]](t);
 }
 
-/* Action 4, step 0: goes down with motion 0xF, then lies there (step 1) or is dead (step 2).
+/* Action 4, step 0: goes down with its fall-over motion (0xF), then lies there (step 1) or is dead (step 2).
    Action 4, step 0. Runs every frame of the step; you see the spider fall over.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -152,8 +161,10 @@ void GiantSpider_FallDownStep(Thing *t) {
     }
 }
 
-/* Action 4, step 1: gets up with motion 0x11, then picks its next action.
-   Action 4, step 1. Runs every frame of the step; you see the spider get back up.
+/* Action 4, step 1: the spider gets up (motion 0x11), then picks its next action. Its knock-down count is reset and its
+   set is no longer marked down or dead. Unlike File 1 it does not refill its health or turn its set's timer off, so a
+   spider with no health falls over again (action 4, step 0).
+   Runs every frame of the step; you see the spider get back up.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -177,8 +188,9 @@ void GiantSpider_GetUpStep(Thing *t) {
     }
 }
 
-/* Action 4, step 4: gets up with motion 0x10, then picks its next action.
-   Action 4, step 4. Runs every frame of the step; you see the spider, on its back, turn over and get up.
+/* Action 4, step 4: the spider, on its back, turns over and gets up (motion 0x10), then picks its next action. Its
+   knock-down count is reset and its set is no longer marked down or dead; unlike File 1 it does not refill its health.
+   Runs every frame of the step; you see the spider turn over and get up.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -202,8 +214,9 @@ void GiantSpider_GetUpOtherSideStep(Thing *t) {
     }
 }
 
-/* Starts action 1 at a random step (0 to 2; only 0 or 1 after step 2).
-   Called when the spider calms down.
+/* Starts action 1 at a random step: 0 idle, 1 walk about or 2 turn on the spot (only 0 or 1 straight after turning),
+   with its timers, and sends its state online.
+   Called when the spider calms down: an idle, turn or walk runs out, or it has too little interest in its target.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -224,8 +237,10 @@ void GiantSpider_StartRandomIdle(Thing *t) {
     t->tellOthers = 7;
 }
 
-/* In action 1, step 2, picks at random which way it turns (0 or 1).
-   Called when the spider starts to turn on the spot.
+/* In action 1, step 2, picks at random which way it turns (act[3]: 0 one way, 1 the other; which is left is not known
+   yet).
+   Called by GiantSpider_SetStepTimers when the spider starts to turn on the spot.
+   Code note: the original's layout of the test is kept so it rebuilds exactly.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -241,9 +256,11 @@ void GiantSpider_RollTurnSide(Thing *t) {
     }
 }
 
-/* The giant spider turns its matrix to the surface it clings to and moves by this frame's movement, its own and from
-   outside, except for one variant of the spider in File 2.
-   Runs every frame from the spider's update.
+/* Settles the spider's move for this frame: builds its drawing matrix (a grid of numbers that turns and places it) from
+   its heading and, off the floor, the tilt to its surface; adds its two moves for this frame (one along its own
+   directions, one in the room's), clears them, and puts its new place in the matrix. A spider whose kind (unk_4, from
+   its enemy set) is not 0 skips all of this.
+   Runs every frame from the spider's update, and when it settles on a new surface.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -277,9 +294,10 @@ void GiantSpider_ApplyMovement(Thing *t) {
     m[14] = t->pos[2];
 }
 
-/* Keeps the spider on its wall: looks 100 game units into the wall and moves it onto the point hit (only while it is on
-   a wall).
-   Called when the spider lands on a wall.
+/* Keeps the spider on its wall: looks 100 game units into the wall (against the wall's facing) and, when a climbable
+   surface is there (surface kind bits 1 and 0x100000), moves it onto the point hit, one unit off. Only while it is on a
+   wall.
+   Called when the spider settles on a wall.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -302,9 +320,10 @@ void GiantSpider_SnapToWall(Thing *t) {
     }
 }
 
-/* Starts a motion, blending into it over 5 frames in action 1 (except from some motions). Leaving a motion that
-   ends facing the other way turns the spider round. A motion that is already playing plays on.
-   Called whenever a step starts an animation.
+/* Starts one of the spider's motions (animations). In action 1 the old motion fades into the new over 5 x gFrameStep
+   animation frames (5 frames in play), except after some motions (its corner and let-go motions). Leaving a motion that
+   ends with the spider facing the other way turns it half round. A motion that is already playing plays on.
+   Called whenever a step starts an animation; you see one movement flow into the next.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -332,8 +351,10 @@ void GiantSpider_PlayMotion(Thing *t, s32 motion, f32 start) {
     }
 }
 
-/* Starts a jump or fall: keeps its speed and gravity and sets its timer to the number of frames it takes to come
-   down the given height.
+/* Starts a jump or fall: keeps its start speed v (game units a frame, minus is down) and its pull down, gravity:
+   gFrameStep, so 2 game units a frame faster each frame in play (unkD0). Its timer becomes the number of frames it
+   takes to come down the height h: (v + the square root of (v squared + 2 x gravity x h)) / gravity, the usual sum for
+   a fall, at least 1.
    Called when the spider starts to fall.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -350,9 +371,10 @@ void GiantSpider_SetFallTimer(Thing *t, f32 h, f32 v) {
     }
 }
 
-/* Builds its tilt from the surface it holds on to and moves it for this frame. While it changes surface (action 1, step
-   7) its matrix takes its new place first.
-   Runs every frame from the spider's update.
+/* Lines the spider's body up with the surface it holds on to (its tilt) and moves it by this frame's moves
+   (GiantSpider_ApplyMovement). While it climbs round onto another surface (action 1, step 7) its drawing matrix first
+   gets its new position.
+   Called through Enemy_ApplyTiltAndMoveByType when a message from another player's machine moves the spider (online).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -360,6 +382,7 @@ void GiantSpider_ApplyTiltAndMove(Thing *t) {
     GiantGiantSpider *spider = (GiantGiantSpider *)t;
 
     if (t->act[0] == GIANT_SPIDER_ACT_MOVE && t->act[1] == 7) {
+        /* The matrix's place (its last column) is the spider's position. */
         t->mtx[12] = t->pos[0];
         t->mtx[13] = t->pos[1];
         t->mtx[14] = t->pos[2];
@@ -368,8 +391,9 @@ void GiantSpider_ApplyTiltAndMove(Thing *t) {
     GiantSpider_ApplyMovement(t);
 }
 
-/* Starts motion 0x14, 0x15 or 0 by its action.
-   Called when the spider comes to rest.
+/* Starts the motion a spider should show when it is set up as you enter the room: lying dead (0x15) in action 4, step
+   2; lying on its back (0x14) in the rest of action 4; otherwise its idle (0).
+   Called by the spider's set-up (func_006ACEC0, still in assembly); you see it already standing or lying.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

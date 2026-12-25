@@ -14,6 +14,9 @@
 /* Offers a service on the main processor that drivers on the second processor can call.
    In: `serve`, the service's record; `command`, its number; `func`, `buff`, the function that does the work and its
    work area; `cfunc`, `cbuff`, the same for cancelling; `queue`, the waiting line it uses.
+   The film library's server (dtx_svr_proc) and the network settings' callback job (sce_callback_function) offer their
+   services with it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifRegisterRpc

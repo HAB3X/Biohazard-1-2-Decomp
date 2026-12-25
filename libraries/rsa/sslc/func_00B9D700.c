@@ -1,7 +1,18 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00B9D700.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: ASN1_d2i_bio; code derived from SSLeay / OpenSSL.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - packed item (ASN.1, DER): the standard layout certificates and keys are stored in: each item is a kind number, a
+     length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
+   - data channel (BIO): the library's way of reading and writing: a file, a memory area or a network connection all
+     look the same through it. Channels can be chained, each passing data on to the next.
+   - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
+     vouches for it.
+   - error noted: the library writes a fault number to its error list; no player ever sees it.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* PAL ASN1_d2i_bio, adapted from SSLeay 0.9.1b, crypto/asn1/a_d2i_fp.c.
@@ -89,8 +100,14 @@ extern unsigned long ERR_peek_error(void);
 
 extern unsigned long ERR_get_error(void);
 
-/* Reads a whole packed record from a data channel: gathers bytes into memory until the item's stated length is in,
-   then hands them to the given unpacking function. Out: the unpacked record, or 0 on failure.
+/* Reads a whole packed record (such as a certificate) from a data channel: gathers bytes into memory until the whole
+   item is in, then hands them to the given unpacking function (`decode`). Steps: read 8 bytes, enough for an item's
+   head (its kind and length); then read the rest of the item's stated length. An open-ended item (no stated length,
+   finished by an end mark) counts one level deeper, and each end mark one level back, until the outer item is
+   complete. Out: the unpacked record, or 0 on failure (an error noted).
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9D700.c func_00B9D700

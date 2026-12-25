@@ -832,10 +832,9 @@ typedef struct {
 } MenuFade;
 
 /* One frame of a COLLECTION pop-up window's cover, with a sound. With `closing` set (sound 6): the cover goes from
-   clear to solid, 0x20 (of 0xFF) a frame, then holds for 3 and 4 frames. Otherwise (sound 5): it holds 4 and 3 frames,
-   then goes from solid to clear. f->mode tells the window's drawing which stage it is in. Out: 1 on the frame it
-   finishes, else 0.
-   Runs every frame while a window opens or closes.
+   clear to solid, 0x20 a frame (solid is 0xFF), then holds for 3 and 4 frames. Otherwise (sound 5): it holds 4 and 3
+   frames, then goes from solid to clear. f->mode tells the window's drawing which stage it is in. Out: 1 on the frame
+   it finishes, else 0. Runs every frame while a window opens or closes.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -859,7 +858,7 @@ u8 animate_collection_modal_open_or_close(MenuFade *f, s32 closing) {
                 f->alpha = 0xFF;
                 f->mode = 0;
             } else {
-                /* Solid to clear: start, wait 4 frames, wait 3 frames, fall 0x20 a frame, done. */
+                /* Raise the cover by 0x20 a frame (solid is 0xFF, so about 8 frames). */
                 f->alpha += 0x20;
             }
             break;
@@ -877,6 +876,7 @@ u8 animate_collection_modal_open_or_close(MenuFade *f, s32 closing) {
             break;
         }
     } else {
+        /* Solid to clear: start, wait 4 frames, wait 3 frames, fall 0x20 a frame, done. */
         switch (f->state) {
         case 0:
             f->state++;
@@ -913,9 +913,7 @@ u8 animate_collection_modal_open_or_close(MenuFade *f, s32 closing) {
     return done;
 }
 
-/* Draws n menu items like draw_collection_layout_sprites, with the title's fonts (gOptionsFonts, textures from the demo
-   work's list
-   at 0x18; entry 2 is left out while its 0x15C is set). */
+/* The options and records screens' own texture pieces, which MenuText_DrawList draws from. */
 MenuFont gOptionsFonts[58] = {
     { 0, 0, 0, 512, 384 },
     { 0, 336, 384, 176, 128 },
@@ -3844,11 +3842,9 @@ void build_single_play_record_page(MenuList *l, s32 kind) {
     l->lines = (s16)n;
 }
 
-/* A list's scroll bar: n = shown - total lines (at least 1) pieces of text 103, 8 apart, from y plus pos's
-   share of the free height. */
-
-/* Draws a scroll bar's handle as a stack of 8-dot pieces at (x, y): `shown` lines fit, `total` more are hidden, and
-   `pos` is how far it is scrolled; the handle moves down the bar's `height` with it.
+/* Draws a scroll bar's handle as a stack of 8-dot pieces (layout picture 103) at x. The handle has shown - total
+   pieces (at least 1) and starts pos x (height - the handle's height) / total dots below y, so it moves down the bar
+   as the list scrolls.
    Called every frame by the grid and the movie, sound and costume windows.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.

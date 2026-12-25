@@ -1,5 +1,5 @@
 /* BOTH GAMES | game > enemies > thanatos > thanatos_turn_head.c */
-/* The Thanatos (enemy type 0x1F): turning its head toward its target (Thanatos_TurnHeadToTarget).
+/* Thanatos Tyrant (enemy type 43, 0x2B): turning its head toward its target (Thanatos_TurnHeadToTarget).
 
    Games: Both games.
    Versions: Japanese. */
@@ -33,12 +33,17 @@ typedef struct {
 
 void Model_SetBoneAngles(Actor *t, s32 bone, s16 *ang);
 
-/* Turns the Thanatos's head (bone 0x12) toward its target's head, 0x200 a frame on each axis. It looks ahead when it
-   has
-   no target, wants it less than 250, is in action 0 or 3, or plays one of the motions of the list mode picks
-   (D_00707B48 with D_00707E90, else D_00707B58 with D_00709500). The heading is limited to 0x2800 each side (straight
-   ahead past 0x4000) and the pitch to 0x1800 up and 0x1400 down. The two bones swap heights before the angles are
-   taken.
+/* Turns Thanatos's head towards its target's head, so you see it watch the player. Its head is bone 18 (0x12) of
+   its skeleton (a bone is one moving part of the model); the angles are taken from its bone 22 to the target's bone 11.
+   The head turns by at most 0x200 a frame (about 3 degrees; 0x10000 is a full turn) on each axis.
+   It looks straight ahead when it has no target, its interest in the target is under 250 (0xFA), it is setting up or
+   hurt (action 0 or 3), or it plays one of the motions of the list `mode` picks (mode 0: D_00707B48, read through the
+   motion table D_00707E90; else D_00707B58 through D_00709500).
+   Sideways it turns at most 0x2800 (about 56 degrees) each way, and looks ahead when the target is more than 0x4000
+   (a quarter turn) off; up at most 0x1800 (about 34 degrees) and down 0x1400 (about 28 degrees).
+   Before the angles are taken, the heights of the two bones' places are swapped, so the up-and-down angle comes out
+   the other way round; why is not known yet.
+   Runs every frame, from Thanatos_Update.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

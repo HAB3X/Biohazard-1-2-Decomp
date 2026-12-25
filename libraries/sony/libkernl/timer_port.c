@@ -17,6 +17,8 @@ u_long sceTimerFreq2BusClock(float freq) __asm__("TimerFreq2BusClock");
 
 /* Turns "so many times a second" into "so many ticks apart". Code that wants an alarm to repeat at a given rate uses
    it to get the gap between rings. In: `freq`, times a second. Out: ticks between one and the next.
+   No code in either game calls it.
+   Name: Sony's TimerFreq2BusClock, from Monster Hunter's symbol list; the C name is Digimon World 4's.
    Games: Both games.
    Versions: Japanese. */
 u_long sceTimerFreq2BusClock(float freq)  {

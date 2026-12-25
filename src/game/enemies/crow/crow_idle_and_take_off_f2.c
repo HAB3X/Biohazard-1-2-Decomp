@@ -6,7 +6,8 @@
    Crow_ApplyVelocityAndPush moves the crow each frame.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers: play runs at 30 frames a second. A count written N / gFrameStep (the frame step, 2 in play) lasts N 60ths
+   of a second, so 60 / gFrameStep is one second. Distances are game units.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -45,8 +46,10 @@ typedef struct {
     f32 push[3];        /* 0xE4 */
 } StepView;
 
-/* Action 1, step 0: stands in motion 0 until its timer runs out and then moves on to another step. When it notices
-   someone it waits out a reaction time and goes for them if they are still there; a set timer sends it off at once.
+/* Action 1, step 0: stands in motion 0 until its timer runs out and then moves on to another step. When its interest
+   in someone reaches 250 (of 8191) it waits out a reaction time and goes for them if they are still there. A crow
+   that has been stirred (its stir timer is not 0; what sets it is not known yet) takes off at once.
+   Runs once a frame while File 2's standing crow is in this step; you see it stand and fidget, then take off.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -98,6 +101,8 @@ void Crow_MoveStep0F2(Thing *t) {
 }
 
 /* Action 1, step 1: as step 0, but plays motion 1 once instead of waiting for a timer.
+   Runs once a frame while File 2's standing crow is in this step; you see it fidget with motion 1, or take off when
+   someone stays near.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -144,6 +149,8 @@ void Crow_MoveStep1F2(Thing *t) {
 }
 
 /* Action 1, step 2: as step 1, with motion 2.
+   Runs once a frame while File 2's standing crow is in this step; you see it fidget with motion 2, or take off when
+   someone stays near.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -190,6 +197,8 @@ void Crow_MoveStep2F2(Thing *t) {
 }
 
 /* Action 1, step 6: as step 0, with motion 6.
+   Runs once a frame while File 2's standing crow is in this step; you see it fidget with motion 6 for a random time,
+   or take off when someone stays near.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -240,13 +249,15 @@ void Crow_MoveStep6F2(Thing *t) {
     }
 }
 
-/* Action 1, step 7: the crow takes off. It plays motion 7 up to frame 20 and goes on to step 8.
+/* Action 1, step 7: the crow takes off. It plays motion 7 (flying) up to frame 20, its animation not moving it yet,
+   and then goes on to step 8 (flying after its target).
+   Runs once a frame while File 2's crow takes off; you see it spread its wings and lift off.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Crow_TakeOffStepF2(Thing *t) {
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: stored through an
-       integer address, so the later byte stores do not share its register. */
+    /* Its animation does not move it while it takes off. (Code note: written so the rebuilt game matches the
+       original byte for byte; the game plays the same.) */
     t->skipRootMotion = 1;
     switch (t->act[2]) {
     case 0:
@@ -264,8 +275,9 @@ void Crow_TakeOffStepF2(Thing *t) {
     }
 }
 
-/* Action 1, step 10: climbs away until it is high above its floor value, easing its tilt back, then goes to action
-   5, step 3 (hidden).
+/* Action 1, step 10: the crow climbs away, 2.5 game units a frame, nose up, its sideways lean easing back to level,
+   until it is 1500 game units above the height it noted when it set off; then it goes to action 5, step 3 (hidden).
+   Runs once a frame while File 2's crow flies off for good; you see it fly up out of sight.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -290,10 +302,9 @@ void Crow_ClimbAwayStepF2(Thing *t) {
             return;
         }
         Crow_MoveByMotionStepF2(t);
-        /* @bug: the sum of the limit 0x6A4 and the height offset is tested for non-zero, so it is always true and the
-           else branch never runs; a comparison of the crow's height with that sum was probably intended.
-           Written this way so it rebuilds the original exactly; the game plays the same. match: the implicit test
-           gives the compare operand order of the original. */
+        /* @bug (in the original game): the test below should compare the crow's height with a limit 1700 (0x6A4)
+           game units up. As written it only asks "is the limit itself not zero", which is always true. So the crow
+           climbs nose-up all the way and the levelling-out part below it never runs. */
         if ((f32)0x6A4 + t->pushB.unk6) {
             t->pos[1] += t->unkD0;
             n = t->rot[0] - 0x400;
@@ -327,8 +338,9 @@ void Crow_ClimbAwayStepF2(Thing *t) {
     }
 }
 
-/* Moves the crow by its velocity turned to its heading plus its push, clears both and copies its new position into
-   its matrix.
+/* Moves the crow by its speed (turned the way it faces) and by any push it got this frame, sets both back to 0, and
+   copies its new place into its drawing position (the table of numbers the game draws it with).
+   No C code calls it; the game reaches it from code still in machine code (File 2's flying steps).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

@@ -32,8 +32,11 @@ extern RoomExtra gRoomGrid;
 void Grid_AddCollision(RoomExtraSlot *s);
 
 /* Loads the room's object grid from room data d when the room is entered: its corner, size, the squares the room
-   itself blocks, and its eight marked squares. Only when room objects are on (D_24B1AC) and one of the 16 is in this
-   room; then it marks the grid active and builds the grid of taken squares.
+   itself blocks, and its eight marked squares (each: on, its column and row from the data's bits 16 to 22 and 24 to
+   30, and unk3, the object standing there, -1 none yet). Only when the scenario has room objects (D_24B1AC, the count
+   of records in use, not 0) and one of the 16 is in this room; then it marks the grid active and builds the grid of
+   taken squares.
+   When the game runs it: as a room is entered and its data is read (the original's room loading code calls it).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -48,8 +51,8 @@ void Grid_LoadGrid(RoomExtraDef *d) {
         for (s = gRoomObjects, i = 0; i < 16; i++, s++) {
             if (s->used != 0 && s->room == room) {
                 *(Vec3 *)gRoomGrid.pos = *(Vec3 *)d->pos;
-                gRoomGrid.unkC = d->unkC;
-                gRoomGrid.unkE = d->unk10;
+                gRoomGrid.unkC = d->unkC; /* the grid's width, in squares */
+                gRoomGrid.unkE = d->unk10; /* and its depth */
                 memcpy(gRoomGrid.a, d->a, sizeof(d->a));
                 memcpy(gRoomGrid.b, d->b, sizeof(d->b));
                 for (j = 0; j < 8; j++) {

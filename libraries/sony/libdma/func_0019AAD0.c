@@ -21,6 +21,8 @@ extern unsigned int CheckAddress(void *);
 
 /* Starts a fast memory copy of one plain block, after waiting for the channel's last copy to end. The body is Sony's
    sceDmaRecvN. In: `d`, the channel; `addr`, the block; `qwc`, its size in 16-byte units.
+   CRI's movie player (MWSPR_SaveSprMem) and the screen-picture saver (IntGsStoreImageHandler) use it.
+   Name: Sony's, from Pro Evolution Soccer 6's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/sceDmaRecvN.c sceDmaRecvN

@@ -27,16 +27,18 @@
 
 f32 interpolate_key_pairs_and_mark_end(KeyPair *k, s32 t, s32 n, s32 *end);
 void Item_StepWeaponParts(ItemObj *o);
-/* Not finished: this C plays the same but does not rebuild the original byte for byte yet. match: the original reads
-   v[1..3] through address registers and does not fold w - 1 into the address. */
+/* Not finished: this C plays the same but does not rebuild the original byte for byte yet, so the build uses the
+   original's machine code. The original reads three of the six curve values through a saved place in memory, and
+   works out the holder's place in the player list in a different order. */
 #ifdef NON_MATCHING
 /* Moves the moving parts of a carried weapon for one frame.
    When the game runs it: once a frame, as the update of items whose kind has moving parts (File 1's item update
    table); it runs the normal item update first (ItemActor_Update).
-   In: o, the item object. Out: nothing. While a player holds the item with status flag 0x200, or nobody owns it, every
-   part sits in its rest place. While its animation runs (anim 1), each of up to six parts is placed from its six
-   curves (three for position, three for turn); the animation frame goes up by 2 a call, and the animation ends when
-   all six parts have run out of curve.
+   In: o, the item object. Out: nothing. Nothing more happens unless the item is shown in a hand (model flag 0x20000).
+   While the player holding it has status mark 0x200 (a state not named yet), or nobody owns it, every part sits in
+   its rest place. While its animation runs (anim 1), each of up to six parts is placed from its six curves (three for
+   position, three for turn); the animation frame goes up by 2 a call (in normal play, 30 calls a second, it counts
+   60ths of a second), and the animation ends when all six parts have run out of curve.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -142,10 +144,12 @@ void Item_StepWeaponParts(ItemObj *o) {
 }
 #endif
 
-/* Loads the motion file of weapon w (data/rom/motion/weapon/wpNN.wmd) for player kind, into that player's 0x800-byte
-   area (D_00713FC0). A player with nothing in its hand gets an empty area.
+/* Loads the motion file of weapon w (data/rom/motion/weapon/wpNN.wmd, the file name the program builds from its own
+   text) for player kind, into that player's own 2,048-byte store for it (D_00713FC0 holds one per player). A player
+   with nothing in its hand gets an empty store.
    Runs when a player's weapon changes (load_actor_weapon_sound_bank_sync and queue_actor_weapon_sound_bank in
-   scenario.c).
+   scenario.c). Those two callers were named for the weapon's sound bank; what this function loads is the weapon's
+   motions.
 
    Games: Both games.
    Versions: Japanese. */

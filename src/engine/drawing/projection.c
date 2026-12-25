@@ -16,9 +16,11 @@
 #include "engine_drawing_types.h"
 #include "projection_decls.h"
 
-/* Builds a perspective matrix: fov is the field of view in radians, aspect the screen's width over its height, and a
-   and b the near and far distances (in game units) the picture keeps. The game calls it when the camera's view is set
-   up. Name: from Monster Hunter 1's decomp (mh1-xbox).
+/* Builds a perspective matrix (the table of numbers that makes far things look smaller, as a camera lens does): fov is
+   the field of view, how wide the camera sees, in radians (a full turn is about 6.28); aspect the screen's width over
+   its height; a the far distance and b the near distance (in game units) the picture keeps. The callers pass the far
+   one first (Camera_SendToRenderer: the camera's far, then near; Camera_SetFixedView: 50000, then 1.0). The game calls
+   it when the camera's view is set up. Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00171660
@@ -38,9 +40,10 @@ void flmatMakeProjection(void *lpmat, f32 a, f32 b, f32 fov, f32 aspect) {
     m->m[3][3] = 0;
 }
 
-/* flPS2MakeClipProjection: flPS2 stands for Capcom's PS2 hardware code.
-   Makes the clip copy of a projection (flPS2CLIPPROJ), scaled to the screen's area, which the drawing uses to cut away
-   what lies off screen. Name: from Monster Hunter 1's decomp (mh1-xbox).
+/* flPS2MakeClipProjection: flPS2 stands for Capcom's PS2 hardware code. Makes the clip copy of a projection
+   (flPS2CLIPPROJ): the same lens matrix scaled to the screen's area, which the drawing uses to cut away what lies off
+   screen. Runs whenever the lens or the screen area is set (flmatrMakeProjection, flmatrMakeViewport). Name: from
+   Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00171730
@@ -50,9 +53,12 @@ void flPS2MakeClipProjection(void *m) {
     flPS2CLIPPROJ.m[1][1] = 2.0f * flPS2CLIPPROJ.m[1][1] / (flViewportLY / (0.5f * flViewportDH));
 }
 
-/* Builds the projection for matrix slot slot (with its clip copy), then the two combined matrices the renderer uses
-   (view times projection, and projection times viewport). The game calls it when the camera's view is set up. Name:
-   from Auto Modellista's names (another Capcom game with the same library; map/names-automodellista.csv).
+/* Builds the projection (the lens matrix) in one of the matrix slots kept in the scratchpad (the console's small fast
+   memory: 32 slots start at 0x70003700, and slot 0x20 at 0x70003F00 holds the projection, 0x21 at 0x70003F40 the
+   camera's view, 0x22 at 0x70003F80 the viewport), with its clip copy. Then it makes the two combined matrices the
+   renderer uses (projection times viewport, twice: flPS2VIEWPROJ and gProjViewportMatrix). The game calls it when the
+   camera's view is set up. Name: from Auto Modellista's names (another Capcom game with the same library;
+   map/names-automodellista.csv).
    Games: Both games.
    Versions: Japanese. */
 void flmatrMakeProjection(s32 slot, f32 a, f32 b, f32 fov, f32 aspect) {
@@ -64,12 +70,14 @@ void flmatrMakeProjection(s32 slot, f32 a, f32 b, f32 fov, f32 aspect) {
     flmatMul(&gProjViewportMatrix, PS2_SPR(0x70003F00), &flACRVIEWPORT);
 }
 
-/* Builds the viewport matrix m that puts the picture in the screen area x, y, w, h (pixels) with depths zn to zf, and
-   sets the viewport globals, the clip viewport and flACRVIEWPORT to it. When the screen draws one field (every other
-   line) at a time, y and h are halved for the chip. Name: from Street Fighter III's decomp, the same library (both
-   games build this one; the Street Fighter donor's copy that File 2 once held was never linked, so it is gone).
+/* Builds the viewport matrix m: the table of numbers that turns the lens's -1 to 1 range into places on the screen. It
+   puts the picture in the screen area x, y, w, h (in screen dots) with depths zn to zf, and keeps the same area in the
+   viewport's shared notes (flViewportCX and the rest), the clip viewport and flACRVIEWPORT. When the screen draws one
+   field (every other line) at a time, y and h are halved for the chip. Name: from Street Fighter III's decomp, the same
+   library (both games build this one; the Street Fighter donor's copy that File 2 once held was never linked, so it is
+   gone).
 
-   match: the matrix is used through the parameter itself; a typed local copy of it changes the register order.
+   match: m is used as it comes in, as the original does, so the code builds the same bytes.
 
    Games: Both games.
    Versions: Japanese. */
@@ -94,7 +102,7 @@ void flmatMakeViewport(void *m, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
     flACRVIEWPORT.m[3][0] = (f32)x + fw;
     flACRVIEWPORT.m[3][1] = (f32)y + fh;
     /* For the chip: halve the height for one field, scale depth to its range (zMax) and move to the middle of its
-       4096-wide area. */
+       drawing space, which is 4096 dots each way: its centre is at 2048, so the screen's centre goes there. */
     if (flPs2State.field == 0) {
         y /= 2;
         h /= 2;
@@ -114,7 +122,8 @@ void flmatMakeViewport(void *m, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
     ((Mat44 *)m)->m[3][0] += 2048 - (flWidth >> 1);
     ((Mat44 *)m)->m[3][1] += 2048 - (flHeight >> 1);
     ((Mat44 *)m)->m[3][2] = 0.5f * flPs2State.zMax;
-    /* Keep the area and its distance from the chip's centre (2048) for the clip. */
+    /* Keep the area and, for the clip, how far its centre may reach in each direction inside the chip's 4096-dot
+       drawing space (LX across, LY down: 2048 less the centre's distance from 2048). */
     flViewportCX = ((Mat44 *)m)->m[3][0];
     flViewportCY = ((Mat44 *)m)->m[3][1];
     flViewportDX = fx;
@@ -134,10 +143,11 @@ void flmatMakeViewport(void *m, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
     flPS2MakeClipViewport(0, 0, flViewportLX, flViewportLY, zn, zf);
 }
 
-/* Builds the viewport for matrix slot slot, the combined matrices, and the GS scissor (the box outside which nothing is
-   drawn) for the area, halved in height when the screen draws one field at a time. Name: from Auto Modellista's names
-   (another Capcom game with the same library; map/names-automodellista.csv).
-   Called when the drawing state is set for a frame (Render_ApplyState).
+/* Builds the viewport in one of the scratchpad's matrix slots (32 slots from 0x70003700; slot 0x20 at 0x70003F00 is the
+   projection, 0x22 at 0x70003F80 the viewport), the combined matrices, and the graphics chip's clip box (scissor: the
+   box outside which nothing is drawn) for the area, halved in height when the screen draws one field at a time. Name:
+   from Auto Modellista's names (another Capcom game with the same library; map/names-automodellista.csv). Called when
+   the drawing state is set for a frame (Render_ApplyState).
    Games: Both games.
    Versions: Japanese. */
 void flmatrMakeViewport(s32 slot, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
@@ -243,11 +253,12 @@ void flmatCopy33(void *lpdst, const void *lpsrc) {
 
 /* clang-format off */
 /* Builds a matrix whose axes are at right angles and of length 1 (an orthonormal basis), from two directions: row 0 (x)
-   is a, made length 1; row 2 (z) is at right angles to both a and b, and row 1 (y) completes it. Written in VU0 (the
-   vector unit's) instructions. Name: worked out from what it does.
+   is a, made length 1; row 2 (z) is at right angles to both a and b, and row 1 (y) completes it. Written in the
+   instructions of VU0 (the vector unit: the console's maths helper that works on four numbers at once). Name: worked
+   out from what it does.
 
-   match: VU0 vector instructions and four distinct float-register stores for the homogeneous column (in C the compiler
-   merges the three 0.0f stores into one register or integer zero stores).
+   match: written as machine instructions; C cannot write VU0's instructions, nor the four separate stores of the
+   last column as the original makes them.
 
    The game uses it in the leg and arm bending (the two-bone solver) and pose blending.
    Games: Both games.
@@ -263,8 +274,12 @@ void Mat_MakeBasisXAxisXY(void *lpmat, const void *a, const void *b) {
     *(BasisAxis *)py = *(const BasisAxis *)b;
     asm {
         .set noreorder
+        /* Load the two directions into the vector unit (VU0, the console's maths helper that works on four numbers at
+           once). */
         lqc2 vf4, 0x0(px)
         lqc2 vf5, 0x0(py)
+        /* Make each direction one unit long: times one over the square root of its length squared (vrsqrt asks for it;
+           vwaitq waits for the answer). */
         vmul.xyz vf10, vf4, vf4
         vaddy.x vf10, vf10, vf10y
         vaddz.x vf10, vf10, vf10z
@@ -277,6 +292,8 @@ void Mat_MakeBasisXAxisXY(void *lpmat, const void *a, const void *b) {
         vrsqrt Q, vf0w, vf10x
         vwaitq
         vmulq.xyz vf5, vf5, Q
+        /* The cross product: a third direction at right angles to both, made one unit long. A second cross product then
+           rebuilds the other direction at right angles to these two. */
         vopmula.xyz ACC, vf4, vf5
         vopmsub.xyz vf6, vf5, vf4
         vmul.xyz vf8, vf6, vf6
@@ -287,9 +304,12 @@ void Mat_MakeBasisXAxisXY(void *lpmat, const void *a, const void *b) {
         vmulq.xyz vf6, vf6, Q
         vopmula.xyz ACC, vf6, vf4
         vopmsub.xyz vf5, vf4, vf6
+        /* Store the three rows. */
         sqc2 vf4, 0x0(m)
         sqc2 vf5, 0x10(m)
         sqc2 vf6, 0x20(m)
+        /* The fourth number of each row: 0, 0, 0, and 1 in the last row (0x3F80 is the top half of 1.0), so the matrix
+           moves nothing. */
         mtc1 zero, f3
         lui v1, 0x3F80
         mtc1 zero, f2
@@ -303,10 +323,11 @@ void Mat_MakeBasisXAxisXY(void *lpmat, const void *a, const void *b) {
     }
 }
 
-/* As Mat_MakeBasisXAxisXY, but row 0 is a and row 1 is at right angles to b and a; row 2 completes it. Name: worked out
-   from what it does.
+/* As Mat_MakeBasisXAxisXY, but row 0 (the matrix's first line of four numbers, its x direction) is a and row 1 (y) is
+   at right angles to b and a; row 2 (z) completes it. Name: worked out from what it does.
 
-   match: VU0 vector instructions and four distinct float-register stores for the homogeneous column.
+   match: written as machine instructions; C cannot write VU0's instructions, nor the four separate stores of the
+   last column as the original makes them.
 
    Called by the two-bone leg and arm solver.
    Games: Both games.
@@ -322,8 +343,12 @@ void Mat_BuildBasisXZ(void *lpmat, const void *a, const void *b) {
     *(BasisAxis *)py = *(const BasisAxis *)b;
     asm {
         .set noreorder
+        /* Load the two directions into the vector unit (VU0, the console's maths helper that works on four numbers at
+           once). */
         lqc2 vf4, 0x0(px)
         lqc2 vf5, 0x0(py)
+        /* Make each direction one unit long: times one over the square root of its length squared (vrsqrt asks for it;
+           vwaitq waits for the answer). */
         vmul.xyz vf10, vf4, vf4
         vaddy.x vf10, vf10, vf10y
         vaddz.x vf10, vf10, vf10z
@@ -336,6 +361,8 @@ void Mat_BuildBasisXZ(void *lpmat, const void *a, const void *b) {
         vrsqrt Q, vf0w, vf10x
         vwaitq
         vmulq.xyz vf5, vf5, Q
+        /* The cross product: a third direction at right angles to both, made one unit long. A second cross product then
+           rebuilds the other direction at right angles to these two. */
         vopmula.xyz ACC, vf5, vf4
         vopmsub.xyz vf5, vf4, vf5
         vmul.xyz vf8, vf5, vf5
@@ -346,9 +373,12 @@ void Mat_BuildBasisXZ(void *lpmat, const void *a, const void *b) {
         vmulq.xyz vf5, vf5, Q
         vopmula.xyz ACC, vf4, vf5
         vopmsub.xyz vf6, vf5, vf4
+        /* Store the three rows. */
         sqc2 vf4, 0x0(m)
         sqc2 vf5, 0x10(m)
         sqc2 vf6, 0x20(m)
+        /* The fourth number of each row: 0, 0, 0, and 1 in the last row (0x3F80 is the top half of 1.0), so the matrix
+           moves nothing. */
         mtc1 zero, f3
         lui v1, 0x3F80
         mtc1 zero, f2
@@ -365,7 +395,8 @@ void Mat_BuildBasisXZ(void *lpmat, const void *a, const void *b) {
 /* As Mat_MakeBasisXAxisXY, but row 1 (y) is a and row 0 is at right angles to a and b; row 2 completes it. Name: worked
    out from what it does.
 
-   match: VU0 vector instructions and four distinct float-register stores for the homogeneous column.
+   match: written as machine instructions; C cannot write VU0's instructions, nor the four separate stores of the
+   last column as the original makes them.
 
    The game uses it to tilt a character to the slope of the floor (Char_TiltToGround).
    Games: Both games.
@@ -381,8 +412,12 @@ void Mat_MakeBasisYAxisYZ(void *lpmat, const void *a, const void *b) {
     *(BasisAxis *)py = *(const BasisAxis *)b;
     asm {
         .set noreorder
+        /* Load the two directions into the vector unit (VU0, the console's maths helper that works on four numbers at
+           once). */
         lqc2 vf4, 0x0(py)
         lqc2 vf5, 0x0(px)
+        /* Make each direction one unit long: times one over the square root of its length squared (vrsqrt asks for it;
+           vwaitq waits for the answer). */
         vmul.xyz vf10, vf4, vf4
         vaddy.x vf10, vf10, vf10y
         vaddz.x vf10, vf10, vf10z
@@ -395,6 +430,8 @@ void Mat_MakeBasisYAxisYZ(void *lpmat, const void *a, const void *b) {
         vrsqrt Q, vf0w, vf10x
         vwaitq
         vmulq.xyz vf5, vf5, Q
+        /* The cross product: a third direction at right angles to both, made one unit long. A second cross product then
+           rebuilds the other direction at right angles to these two. */
         vopmula.xyz ACC, vf5, vf4
         vopmsub.xyz vf4, vf4, vf5
         vmul.xyz vf8, vf4, vf4
@@ -405,9 +442,12 @@ void Mat_MakeBasisYAxisYZ(void *lpmat, const void *a, const void *b) {
         vmulq.xyz vf4, vf4, Q
         vopmula.xyz ACC, vf4, vf5
         vopmsub.xyz vf6, vf5, vf4
+        /* Store the three rows. */
         sqc2 vf4, 0x0(m)
         sqc2 vf5, 0x10(m)
         sqc2 vf6, 0x20(m)
+        /* The fourth number of each row: 0, 0, 0, and 1 in the last row (0x3F80 is the top half of 1.0), so the matrix
+           moves nothing. */
         mtc1 zero, f3
         lui v1, 0x3F80
         mtc1 zero, f2
@@ -424,7 +464,8 @@ void Mat_MakeBasisYAxisYZ(void *lpmat, const void *a, const void *b) {
 /* As Mat_MakeBasisXAxisXY, but row 2 (z) is dir and row 0 is at right angles to up and dir; row 1 completes it (a
    matrix that looks along dir with up kept up). Name: worked out from what it does.
 
-   match: VU0 vector instructions and four distinct float-register stores for the homogeneous column.
+   match: written as machine instructions; C cannot write VU0's instructions, nor the four separate stores of the
+   last column as the original makes them.
 
    The game uses it to build the camera's view and to turn effects to face the camera.
    Games: Both games.
@@ -440,8 +481,12 @@ void Mat_MakeBasisZAxisZY(void *lpmat, const void *dir, const void *up) {
     *(BasisAxis *)py = *(const BasisAxis *)up;
     asm {
         .set noreorder
+        /* Load the two directions into the vector unit (VU0, the console's maths helper that works on four numbers at
+           once). */
         lqc2 vf4, 0x0(py)
         lqc2 vf6, 0x0(px)
+        /* Make each direction one unit long: times one over the square root of its length squared (vrsqrt asks for it;
+           vwaitq waits for the answer). */
         vmul.xyz vf10, vf4, vf4
         vaddy.x vf10, vf10, vf10y
         vaddz.x vf10, vf10, vf10z
@@ -454,6 +499,8 @@ void Mat_MakeBasisZAxisZY(void *lpmat, const void *dir, const void *up) {
         vrsqrt Q, vf0w, vf10x
         vwaitq
         vmulq.xyz vf6, vf6, Q
+        /* The cross product: a third direction at right angles to both, made one unit long. A second cross product then
+           rebuilds the other direction at right angles to these two. */
         vopmula.xyz ACC, vf4, vf6
         vopmsub.xyz vf4, vf6, vf4
         vmul.xyz vf8, vf4, vf4
@@ -464,9 +511,12 @@ void Mat_MakeBasisZAxisZY(void *lpmat, const void *dir, const void *up) {
         vmulq.xyz vf4, vf4, Q
         vopmula.xyz ACC, vf6, vf4
         vopmsub.xyz vf5, vf4, vf6
+        /* Store the three rows. */
         sqc2 vf4, 0x0(m)
         sqc2 vf5, 0x10(m)
         sqc2 vf6, 0x20(m)
+        /* The fourth number of each row: 0, 0, 0, and 1 in the last row (0x3F80 is the top half of 1.0), so the matrix
+           moves nothing. */
         mtc1 zero, f3
         lui v1, 0x3F80
         mtc1 zero, f2
@@ -484,13 +534,16 @@ void Mat_MakeBasisZAxisZY(void *lpmat, const void *dir, const void *up) {
 /* clang-format off */
 /* Multiplies every number of the 4 by 4 matrix m by s, with the VU0 vector unit. Name: worked out from what it does.
 
-   match: the VU0 macro instructions have no C form in this compiler, so the body is inline assembly.
+   match: written as machine instructions: the C compiler cannot write VU0's instructions (VU0, the vector unit: the
+   console's maths helper that works on four numbers at once).
 
    The game uses it when it shows an item's model in the item screen (setup_item_preview_model).
    Games: Both games.
    Versions: Japanese. */
 asm void Mat_ScaleAll(void *m, f32 s) {
     .set noreorder
+    /* Hand s to the vector unit (VU0, the console's maths helper that works on four numbers at once) and load the
+       rows. */
     mfc1 a2, f12
     lqc2 vf4, 0x0(a0)
     lqc2 vf5, 0x10(a0)
@@ -499,10 +552,12 @@ asm void Mat_ScaleAll(void *m, f32 s) {
     lqc2 vf7, 0x30(a0)
     vnop
     vnop
+    /* Each row times s. */
     vmulx.xyzw vf4, vf4, vf20x
     vmulx.xyzw vf5, vf5, vf20x
     vmulx.xyzw vf6, vf6, vf20x
     vmulx.xyzw vf7, vf7, vf20x
+    /* Store the rows back in m. */
     sqc2 vf4, 0x0(a0)
     sqc2 vf5, 0x10(a0)
     sqc2 vf6, 0x20(a0)
@@ -516,21 +571,26 @@ asm void Mat_ScaleAll(void *m, f32 s) {
    Multiplies the 3 by 3 part of m by s, with the VU0 vector unit. Name: from Auto Modellista's names (another Capcom
    game with the same library; map/names-automodellista.csv).
 
-   match: the VU0 macro instructions have no C form in this compiler, so the body is inline assembly.
+   match: written as machine instructions: the C compiler cannot write VU0's instructions (VU0, the vector unit: the
+   console's maths helper that works on four numbers at once).
 
    The game uses it to size models and effects.
    Games: Both games.
    Versions: Japanese. */
 asm void flmatScale33(void *m, f32 s) {
     .set noreorder
+    /* Hand s to the vector unit (VU0, the console's maths helper that works on four numbers at once) and load the
+       rows. */
     mfc1 a2, f12
     lqc2 vf4, 0x0(a0)
     lqc2 vf5, 0x10(a0)
     lqc2 vf6, 0x20(a0)
     qmtc2.ni a2, vf20
+    /* Each row times s. */
     vmulx.xyz vf4, vf4, vf20x
     vmulx.xyz vf5, vf5, vf20x
     vmulx.xyz vf6, vf6, vf20x
+    /* Store the rows back in m. */
     sqc2 vf4, 0x0(a0)
     sqc2 vf5, 0x10(a0)
     jr ra
@@ -550,10 +610,11 @@ void flmatScaleFactor33(void *m, f32 x, f32 y, f32 z) {
     flmatMul33_2(m, &s);
 }
 
-/* Works out where the point v appears on screen: through the world-to-view matrix (slot 0x3700), the view-to-screen one
-   (0x3F40) and the projection-viewport matrix. Name: from Auto Modellista's names (another Capcom game with the same
-   library; map/names-automodellista.csv).
-   The game uses it to tell whether a point is on screen and where a sound should come from (left or right).
+/* Works out where the point v appears on screen: through the thing's own place (matrix slot 0 in the scratchpad, at
+   0x70003700: the matrix that puts the thing's points in the world), then the camera's world-to-view matrix (slot 0x21,
+   0x70003F40, where Render_ApplyState puts RS_VIEW_MTX), then the projection-viewport matrix. Name: from Auto
+   Modellista's names (another Capcom game with the same library; map/names-automodellista.csv). The game uses it to
+   tell whether a point is on screen and where a sound should come from (left or right).
    Games: Both games.
    Versions: Japanese. */
 void flvecrRotTransPers(void *out, const void *v) {

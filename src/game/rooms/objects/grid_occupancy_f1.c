@@ -5,8 +5,11 @@
    - Grid_EnableById puts an object back in the room (a script can take one away and bring it back).
    - Grid_RebuildOccupancy marks which grid squares players, NPCs and enemies stand on, so an object is
      not pushed onto someone.
-   - The four push counters: a player pushing from one side (Grid_CountPush, Grid_DecayPush), and a second player
-     claiming a side to help (Grid_ClaimSecondaryDirection, Grid_ClearSecondaryClaim).
+   - The four push counters: a player pushing from one side (Grid_CountPush, Grid_DecayPush: they count push strokes,
+     one for each shove of the push step), and a second player claiming a side to help (Grid_ClaimSecondaryDirection,
+     Grid_ClearSecondaryClaim).
+   An object's flags: 1 placed in the room, 2 moving (a push is under way), 0x10 and 0x20 two marks that stop pushes
+   (what sets them is not worked out yet).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -41,8 +44,10 @@ extern u8 gNpcPool[10][0x1170];
 extern u8 gEnemyPool[50][0xD90];
 
 /* Marks the grid squares under one character's footprint (eight points round it), when it stands on the grid's floor
-   level (less than 50 game units above it). Written as a macro because the original repeats the code for each list
-   of characters. match: it uses the caller's offsets, k, cell, probe, pz and row. */
+   level (less than 50 game units above it). A taken square is marked in D_00710C00: row cell[0], and in that row's
+   three 32-bit words (96 on/off marks) the word cell[1] / 32 and the mark cell[1] % 32 (">> 5" and "& 0x1F").
+   match: (kept this way to rebuild the original exactly) a macro, because the original repeats the code for each list
+   of characters; it uses the caller's offsets, k, cell, probe, pz and row. */
 #define MARK_OCCUPIED_CELLS(actor)                                                                                  \
     do {                                                                                                            \
         Occupant *o = (Occupant *)(actor);                                                                          \
@@ -61,8 +66,10 @@ extern u8 gEnemyPool[50][0xD90];
     } while (0)
 
 /* Puts room object id back in the room: marks it placed (flag 1); when it is in the player's room and has no model
-   yet, makes one; then rebuilds the room's walls so characters bump into it. Called by room scripts.
-   Name: from a community label (not checked against the game).
+   yet, makes one; then rebuilds the room's walls so characters bump into it.
+   What the player sees: a box or cabinet appears again in the room.
+   When the game runs it: when a room script brings an object back (Script_EnableGrid).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void Grid_EnableById(s8 id) {
@@ -80,8 +87,10 @@ void Grid_EnableById(s8 id) {
 }
 
 /* Rebuilds which grid squares are taken: first the room's own (D_00711080), then every square a player, NPC or enemy
-   stands on. Grid_ClassifyPush runs it each time it checks a push, so a box is not pushed onto someone.
-   Name: from a community label (not checked against the game).
+   stands on (MARK_OCCUPIED_CELLS, above). The push check (Grid_IsPushAllowed) runs it each time it tests a push, so a
+   box is not pushed onto someone.
+   What the player sees: a box will not slide into a person standing in its way.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void Grid_RebuildOccupancy(void) {
@@ -94,8 +103,8 @@ void Grid_RebuildOccupancy(void) {
     s32 *row;
 
     memcpy(D_00710C00, D_00711080, 0x480); /* 96 rows x 12 bytes */
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: pointers to probe z and
-       the cell column, set with the first loop's counter */
+    /* match: (kept this way to rebuild the original exactly) pz and row point at probe's z and cell's column, set
+       up beside the first loop's counter */
     /* the 8 players, the 10 NPCs and the 50 enemies */
     for (i = 0, pz = &probe[2], row = &cell[1]; i < 8; i++) {
         MARK_OCCUPIED_CELLS(&gPlayers[i]);
@@ -109,9 +118,12 @@ void Grid_RebuildOccupancy(void) {
 }
 
 /* A second player asks to help push room object id from the side it faces (angle: its facing, 0x10000 a full turn).
-   Only in the session modes that allow it (is_session_submode_1_or_2), and only while the object is free of flags
-   0x10 and 0x20. Out: 1 when this player holds the claim on that side (it took it, or already had it), else 0.
-   Name: from a community label (not checked against the game).
+   Only in an online game (is_session_submode_1_or_2), and only while the object has neither of the marks 0x10 and
+   0x20 that stop pushes. Out: 1 when this player holds the claim on that side (it took it, or already had it), else 0.
+   What the player sees: a second player can join a push from the side they face.
+   When the game runs it: when a request about a shared object arrives online (handle_shared_object_request), and
+   offline from the code at 0x00821D60 (single.c).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 s8 Grid_ClaimSecondaryDirection(u8 id, u16 angle) {
@@ -130,7 +142,8 @@ s8 Grid_ClaimSecondaryDirection(u8 id, u16 angle) {
     if (o->flags & 0x30) {
         return 0;
     }
-    /* the side faced, rounded to a quarter turn, as one bit; only a side the object can be pushed from */
+    /* the side faced, rounded to the nearest quarter turn: one of four marks (1, 2, 4, 8), kept only for a side the
+       object can be pushed from (sides) */
     m = (1 << (((s32)angle + 0x2000) / 0x4000 & 3)) & o->sides;
     if (m != 0) {
         if (o->helperSide == 0) { /* no claim yet: take it */
@@ -144,9 +157,13 @@ s8 Grid_ClaimSecondaryDirection(u8 id, u16 angle) {
     return r;
 }
 
-/* Counts one more frame of a player pushing room object id from the side it faces (angle, 0x10000 a full turn). The
-   first frame fixes the push direction; pushes from another side do not count. Runs every frame a player pushes.
-   Name: from a community label (not checked against the game).
+/* Counts one more push stroke of a player pushing room object id from the side it faces (angle, 0x10000 a full turn).
+   The first stroke fixes the push direction; strokes from another side do not count. The object moves one square
+   once the count reaches its kind's fewestPushers (Grid_UpdateActor).
+   What the player sees: each shove moves the box a little nearer to sliding a square.
+   When the game runs it: once at the start of each push stroke, when the character leading the push starts the
+   stroke (Char_PushTogether, piece 1).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void Grid_CountPush(u8 id, u16 angle) {
@@ -159,15 +176,18 @@ void Grid_CountPush(u8 id, u16 angle) {
     }
     m = (1 << (((s32)angle + 0x2000) / 0x4000 & 3)) & o->sides;
     if (o->move == 0) {
-        o->move = m; /* first frame: this side is the push direction */
+        o->move = m; /* first stroke: this side is the push direction */
     }
     if (o->move == m) {
-        o->push++; /* one more frame of pushing */
+        o->push++; /* one more push stroke */
     }
 }
 
-/* Lets go of the second player's claim on room object slot (see Grid_ClaimSecondaryDirection).
-   Name: from a community label (not checked against the game).
+/* Lets go of the second player's claim on room object slot (see Grid_ClaimSecondaryDirection), so another player may
+   help from another side.
+   When the game runs it: when a request about a shared object arrives online (handle_shared_object_request), and
+   offline from the code at 0x00821D60 (single.c).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void Grid_ClearSecondaryClaim(u8 slot) {
@@ -178,9 +198,11 @@ void Grid_ClearSecondaryClaim(u8 slot) {
     }
 }
 
-/* Takes one frame off room object id's push count; a push step runs it as the player's push ends. When the count
-   reaches 0, or the object has finished moving (flag 2), the push is over: flag 2 and the push direction are cleared.
-   Name: from a community label (not checked against the game).
+/* Takes one push stroke off room object id's push count (see Grid_CountPush). When the count reaches 0, or the object
+   is moving (flag 2, a push under way), the push is over: flag 2 and the push direction are cleared.
+   What the player sees: when the push ends, a box that was not shoved enough stays where it is.
+   When the game runs it: as the character who led the push ends it (Char_EndPush, step 0xB4).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void Grid_DecayPush(u8 id) {

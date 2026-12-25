@@ -30,16 +30,20 @@ void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed);
 void func_00663560(void);
 void start_door_slot_program_from_zone(u8 i);
 
-/* Whether a condition's result is not the one its record expects.
+/* Answers 1 when a condition's result is not the one its record expects (`expect`). Script_CheckCharacterCondition
+   uses it each time a zone tests a character.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static inline s32 Cond_Differs(s32 result, s32 expect) {
     return result != expect;
 }
 
-/* Plays the footstep sounds, sounds and effects that go with the motions of characters whose motion set is 9
-   (motions 0x65 to 0x68, 0x125 and 0x12C), as the listed frames pass; the first number of each call is the motion
-   frame. MotionEvents_Dispatch runs it every frame the character moves.
+/* Plays the footstep sounds, sounds and floor marks that go with the animations of characters whose animation set is
+   9 (animations 0x65 to 0x68, 0x125 and 0x12C; which characters use set 9 is not known yet), as the listed frames
+   pass; the first number of each call is the animation frame. The floor marks are effect 6, the mark
+   create_random_surface_mark lays, with settings 0x81 and 0x82 or 0x41 and 0x42 (by the pairs, probably the two feet;
+   not confirmed). MotionEvents_Dispatch runs it every frame the character moves.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
@@ -88,10 +92,12 @@ void MotionEvents_Set9(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* Tests one condition of a zone's record against a character; answers 1 when it holds. Mode 1 compares the
-   character's player number with the value and mode 2 its character, against what the record expects; mode 3 holds
-   only offline and only for a character this machine does not control (is_locally_controlled_actor); mode 4 only for
-   one it controls; mode 0 always. Zone_StartInteractionForCharacter asks it before a zone starts its action.
+/* Tests one condition of a zone's record against a character; answers 1 when it holds, else 0. Mode 1 asks "is the
+   character's player number not the record's value?" and mode 2 "is its character not the value?"; the condition
+   holds when that answer (1 yes, 0 no) equals the record's `expect`, so one record can ask for a match or a
+   mismatch. Mode 3 holds only offline and only for a character this machine does not control
+   (is_locally_controlled_actor); mode 4 only for one it controls; mode 0 always. Zone_StartInteractionForCharacter
+   asks it before a zone starts its action.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -126,11 +132,17 @@ s32 Script_CheckCharacterCondition(DrawObjFull *o, CheckRec *rec) {
     return 1;
 }
 
-/* Runs the room's 16 door and switch records once a frame (records of 0x60 bytes in the room work area, D_00470090):
-   it applies a style override to the 128 model records when one is set; in scenario 1, room 0x19, it runs
-   func_00663560 when feature 0x64 is on; it starts the program of each record that is waiting and idle, with a wait
-   of 40 frames (1.3 seconds) when its state is 0 or 0x80; then it clears 32 halfwords. Game_UpdateFrame and
-   GamePhase_PlayMessage call it every frame.
+/* Runs the room's 16 door and switch records once a frame (records of 0x60 bytes in the room work area, D_00470090).
+   Game_UpdateFrame and GamePhase_PlayMessage call it every frame.
+   Steps:
+   - when a drawing style for all models is set (the word at 0x894 is not -1), it gives it to all 128 models;
+   - in the scenario "Outbreak", room 0x19, it would run func_00663560, but only while a debug switch is on
+     (disabled_feature_query_zero(0x64), which always answers 0), so this never runs;
+   - for each record that is waiting to start (its byte 0x4F4B set) and idle (byte 0x4F43 clear), it starts the
+     record's program (start_door_slot_program_from_zone) and clears the wait; when the record's state (byte 0x4F55)
+     is 0 or 0x80 it gets a delay of 40 frames (1.3 seconds at 30 a second), else no delay and its state goes back to 0;
+   - it runs func_005A8A90 (what that does is not known yet);
+   - it clears 32 two-byte counts at 0x4F00 of the room work area.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
@@ -164,16 +176,19 @@ void Room_UpdateDoorsAndSwitches(void) {
             }
         }
     }
-    func_005A8A90();
+    func_005A8A90(); /* (what this does is not known yet) */
     for (i = 31; i >= 0; i--) {
         *(s16 *)(D_00470090 + i * 2 + 0x4F00) = 0;
     }
 }
 
-/* A task that follows a character using an item (action 1 step 0x24): on its first frame it puts the item on the
-   character and, for a character this machine does not control, shows text line 0 and plays the character's voice
-   line for the item (0xBD for an NPC model other than 0x5B). It ends, taking the item's model away, when the
-   character leaves that step. actor_action_one_state24_request_wait_and_motion_candidate starts it.
+/* A task that goes with a character's item step (action 1, step 0x24): on its first frame it puts the item on the
+   character and, for a character this machine does not control (offline: a computer partner; online: another player),
+   shows text line 0 and plays the character's voice line for the item (from D_007198F0 by character; NPC models other
+   than 0x5B say line 0xBD; which NPC model 0x5B is is not known yet). It ends, taking the item's model away, when the
+   character leaves that step or gets mark 0x2000000 (its flags). The step's own code
+   (actor_action_one_state24_request_wait_and_motion_candidate) starts it. (The name's "nine" is a fan label's guess;
+   the code shows step 0x24.)
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
@@ -224,17 +239,18 @@ void tick_item_action_nine_task(DrawObjFull *o) {
     }
 }
 
-/* Sets the wait of the tentacle tip's new step, at random by step: in action 1, 5 to 10 seconds for steps 1 and 4,
-   half a second to 1.5 seconds for 2 and 6, 1 to 2 seconds for 3, 2 to 5 seconds for 5 (60ths of a second, which
-   gFrameStep turns into frames), Enemy_RandomWaitFrames for step 0; in action 2, 100 to 199 frames (3.3 to 6.6
-   seconds at 30 a second); in action 5 a wait by difficulty. Then it picks the step's variant. TentacleTip_Init,
-   TentacleTip_Update, TentacleTip_ChooseAction and the other action starters call it.
+/* Sets the wait of the tentacle tip's new step, at random by step, and clears its second count. In action 1: 5 to 10
+   seconds for steps 1 and 4, half a second to 1.5 seconds for 2 and 6, 1 to 2 seconds for 3, 2 to 5 seconds for 5
+   (counted in 60ths of a second, which dividing by gFrameStep turns into frames), Enemy_RandomWaitFrames for step 0;
+   in action 2, 100 to 199 frames (3.3 to 6.6 seconds at 30 a second); in action 5 a wait by difficulty. Then it picks
+   the step's variant (TentacleTip_PickStepVariant: which way it turns, or which player and body point it clings to).
+   TentacleTip_Init, TentacleTip_Update, TentacleTip_ChooseAction and the other action starters call it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void TentacleTip_SetStepTimers(Thing *t) {
     t->timer1 = 0;
-    *(s16 *)t->unkC = 0;
+    *(s16 *)t->unkC = 0; /* its second count */
     switch (t->act[0]) {
     case 1:
         switch (t->act[1]) {
@@ -272,9 +288,16 @@ void TentacleTip_SetStepTimers(Thing *t) {
     TentacleTip_PickStepVariant(t);
 }
 
-/* Answers a hit on the tentacle tip: it shows the hit effect, plays bank-12 sound 6 and takes the damage. When that
-   kills the tip it marks its enemy set as dead, starts the dying step of action 4 that suits what it was doing and
-   how it was hit, and answers 1; otherwise it answers 0. TentacleTip_Update calls it every frame.
+/* Answers a hit on the tentacle tip. TentacleTip_Update calls it every frame. A hit with no damage answers 0 at once,
+   before any effect or sound. Otherwise it shows the hit's effect, plays bank-12 sound 6 and takes the damage. When
+   that does not kill the tip it answers 0. When it kills the tip it marks the tip's enemy set dead, then:
+   - a tip in action 2 (clinging) gets mark 1 of its byte parts[33] (what reads it is not known yet) and the dying step
+     2 of action 4;
+   - a tip already in action 4 (down) gets no new step and answers 0;
+   - (only in File 1's form of this code, which this File 2 file never builds) a tip in action 5, step 4 gets step 4
+     of action 4;
+   - any other tip gets step 0 of action 4 when its byte parts2[0] is 2, else step 1.
+   It answers 1 when it gave a dying step.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -282,7 +305,7 @@ s32 TentacleTip_HandleHit(Thing *t) {
     void *held = Enemy_FindAttacker(t);
 
     t->attacker = held;
-    if (*(s32 *)&t->pad120[0x138 - 0x120] <= 0) {
+    if (*(s32 *)&t->pad120[0x138 - 0x120] <= 0) { /* the hit's damage (at 0x138): none */
         return 0;
     }
     gHitEffects[t->parts2[1]](t, 0x37);
@@ -299,7 +322,7 @@ s32 TentacleTip_HandleHit(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
     if (t->act[0] == 2) {
-        t->parts[33] |= 1;
+        t->parts[33] |= 1; /* (what reads this mark is not known yet) */
         t->act[0] = 4;
         t->act[1] = 2;
     } else if (t->act[0] == 4) {

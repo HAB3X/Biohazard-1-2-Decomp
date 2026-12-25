@@ -2,7 +2,17 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA2D20.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BIO_write.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA2D20.c.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - data channel (BIO): the library's way of reading and writing: a file, a memory area or a network connection all
+     look the same through it. Channels can be chained, each passing data on to the next.
+   - watcher function (callback): a function handed in by the caller for the library to call at certain steps.
+   - control function, command: the one function of a channel or look-up that takes every other request, picked by a
+     command number.
+   - error noted: the library writes a fault number to its error list; no player ever sees it.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
@@ -29,8 +39,13 @@ typedef struct bio_st {
 
 extern long BIO_ctrl(BIO *, int, long, void *);
 
-/* Writes to a data channel, through the kind's own function, telling any watcher function before and after. Out: the
-   bytes written; 0 or -1 when nothing went; -2 when the channel cannot write or is not set up.
+/* Writes `inl` bytes to a data channel, through its kind's own write function. A watcher function, when there is one,
+   is told before (and can stop the write) and after. When the channel's mark 0x10 is set it then sends on what is
+   held (command 11). A channel nobody holds any more is refused with an error. Out: the bytes written; 0 or -1 when
+   nothing went; -2 when the channel cannot write or is not set up.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA2D20.c func_00BA2D20

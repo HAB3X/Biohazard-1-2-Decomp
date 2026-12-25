@@ -68,7 +68,10 @@
 #include "ssl/ssl/ssl_locl_2.h"
 #undef ERR_file_name
 
-/* Compares two cipher choices by their place in the built-in list, for sorting.
+/* Compares two cipher choices by the low part (the last 24 bits) of each one's identity number, for sorting. Out: 0
+   when equal, 1 when the first is larger, -1 when smaller.
+   Name: worked out from what it does. Used by the game's secure (HTTPS) online link and the DNAS check (Sony's
+   online disc check); ssl_create_cipher_list passes it on to be called.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c cmp_by_id
@@ -92,6 +95,9 @@ SSL_CIPHER **a, **b;
 extern char D_0071F540[];
 
 /* Gives a cipher choice's name, such as "RC4-MD5"; "(NONE)" for no choice.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c SSL_CIPHER_get_name
@@ -105,6 +111,9 @@ SSL_CIPHER *c;
 }
 
 /* Says whether a cipher choice may be used.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c SSL_CIPHER_get_valid
@@ -116,6 +125,9 @@ SSL_CIPHER *c;
 
 /* Gives the real strength of a cipher choice's scrambling key in bits, and through `alg_bits` the key's nominal
    length. Out: the bits; 0 for no choice.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c SSL_CIPHER_get_bits

@@ -13,7 +13,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | Function | What it does |
 |---|---|
 | `_my_tolower` | _my_tolower: changes the capital letters A to Z in a text to small letters |
-| `Url_FindScheme` | Url_FindScheme: finds which kind of address a web address is, from how it starts ("http:", "file:" and so on, in capitals or not) |
+| `Url_FindScheme` | Url_FindScheme: tells whether a web address starts with a kind the browser refuses, in capitals or not |
 | `bs_url_cmp_list` | bs_url_cmp_list: finds which text in a list a web address starts with |
 | `BsUrlSchemeGet` | BsUrlSchemeGet: says which kind of address a web address is (Bs: lobby web browser) |
 
@@ -32,7 +32,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `bs_url_slash_slash` | Answers the first "//" from pos up to end, or NULL. Name: from Monster Hunter 1's decomp (mh1-xbox) |
 | `bs_url_dot_slash` | Answers the first "/./" ("this folder") from pos up to end, or NULL. Name: from Monster Hunter 1's decomp (mh1-xbox) |
 | `bs_url_dot_dot_slash` | bs_url_dot_dot_slash: looks for "/../" in a web address |
-| `BsUrlParse` | Tidies a link's address in place before the browser follows it: makes it whole against base (or the page's base address when base is NULL or empty), takes out ... |
+| `BsUrlParse` | Tidies a link's address in place before the browser follows it: makes the page's base address (from &lt;BASE HREF>) whole against base (or against "http:///", ... |
 | `bs_url_extension` | Answers the last '.' of the address's last part (the file name's extension, as in ".png"), looking back from p, or NULL when the last part has none |
 | `bs_url_path` | Answers where the path of address p starts: after "file://" for a file address, else at the first '/' after the "//" (past the server's name); NULL when there ... |
 | `Url_ExtToContentType` | Answers what kind of file url names, by its extension, upper or lower case: URL_TYPE_HTML (".htm", ".html", a page), _PNG, _BMP (pictures), _MMBBIN, or ... |
@@ -82,7 +82,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `bs_route_queue_back` | Returns the node after node when there is one and it is in use (in the history: the next older page), else node itself |
 | `NameList_DropFirst` | Frees the first node of a list: moves it to the end of the chain and clears its name, its status and its tag |
 | `bs_route_queue_free_after` | Frees every node in front of cur (in the history: the pages newer than cur, the forward history), and returns cur |
-| `bs_page_status_flag_set` | Turns mark bit of a node's tag on when on is not 0, else off |
+| `bs_page_status_flag_set` | Turns one yes/no mark (bit: the mark's value, such as BTAG_POSTED or BTAG_SJIS) in a node's tag on when on is not 0, else off |
 | `bs_page_status_flag_get` | Answers whether one of the marks in flag is on in the tag (not 0 when it is, 0 when none is) |
 | `bs_cache_queue_check` | Looks in a cache (pages or pictures) for the node in use with the address name, and moves it to the front, so the front is always the most recently used |
 | `bs_cache_queue_get_last` | Returns the last node in use of a cache (the least recently used), or NULL when the cache holds nothing |
@@ -95,7 +95,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `BrowserHist_CanBack` | Answers 1 when the history has a page older than the one shown (back can be used), 0 when it does not |
 | `bs_route_current_page_status` | Returns the tag of the page shown |
 | `BrowserReq_Reload` | Queues a reload of the page shown, with the next load number and the page's marks |
-| `PageCache_Free` | Frees a node of the page cache and clears its page (0x8000 bytes) |
+| `PageCache_Free` | Frees a node of the page cache and clears its page (32,768 bytes, 32 KB) |
 | `ImgCache_Free` | Frees a node of the picture cache and the picture made from it (its texture: the picture as the graphics chip draws it) |
 | `ImgCache_Clear` | Frees every picture of the cache |
 | `BsRouteReloadCheck` | Answers 0 when the page shown came from a form the player sent (posted), since a form is not sent again; else 1 |
@@ -108,7 +108,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `PageCache_Get` | Finds or makes the page cache node for url |
 | `ImgCache_MakeTexture` | Makes the texture of a picture just loaded (PNG or BMP) |
 | `BrowserReq_Post` | Queues the sending of a form, with the next load number and the posted mark, so the answer page is never fetched again from the history |
-| `BrowserReq_TakeHttpResult` | Takes the answer to a request once the HTTP code has finished with it (used is 2), and turns the HTTP code's error number into the browser's own result (0: ... |
+| `BrowserReq_TakeHttpResult` | Takes the answer to a request once the HTTP code has finished with it (used is 2), and turns the HTTP code's error number (HTTP_ERR_\* in capcom/nethttp.h) into ... |
 | `ImgCache_Get` | Finds or makes the picture cache node for name |
 
 ### [request_queue.c](request_queue.c)
@@ -119,7 +119,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `BsRouteCurrent` | Answers the address of the page the lobby's browser shows now; new requests resolve their addresses against it |
 | `BrowserReq_Page` | Queues the load of the page at \*url: a page request, tagged with the next page number and the current page as its referer (the page it came from) |
 | `start_page_request` | Starts a queued page request: resolves its address against the current page, takes the page's cache node and, unless the page is cached already, an HTTP ... |
-| `bs_request_set_task_image` | Starts a queued picture request, as start_page_request does a page's: a picture with no free cache node stays queued for a later frame |
+| `bs_request_set_task_image` | Starts a queued picture request, as start_page_request does a page's |
 | `BrowserReq_UpdateAll` | Runs the request queue for a frame: steps each running request and takes what came of it, and starts the queued ones while an HTTP request is free |
 | `BsRequestCheck` | Takes the result of the request for \*url once it has ended |
 | `BsRequestCancelAll` | Cancels every request: running ones are told to stop; queued and finished ones fail with result 7 |
@@ -134,14 +134,14 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `BrowserCache_Init` | BrowserCache_Init: empties the lobby web page viewer's memory of pages when the viewer opens |
+| `BrowserCache_Init` | BrowserCache_Init: empties the lobby web page viewer's memory of pages when the viewer opens (Browser_Start calls it as the browser starts) |
 
 ### [text_encodings.c](text_encodings.c)
 
 | Function | What it does |
 |---|---|
 | `percent_encode_text` | Writes every byte of text s into d in percent form (%XX; "A" becomes "%41"), ending it with a 0 byte |
-| `sjis_pair_to_euc_row_cell` | Turns one two-byte Shift-JIS character into its EUC-JP code: it works out the character's row and cell in the Japanese character table and sets the top bit of ... |
+| `sjis_pair_to_euc_row_cell` | Turns one two-byte Shift-JIS character into its EUC-JP code: it works out the character's row and cell in the Japanese character table (94 rows of 94 cells) ... |
 | `euc2sjis_sub` | Turns one two-byte EUC-JP character into its Shift-JIS code (the reverse of sjis_pair_to_euc_row_cell) |
 | `sjis_string_to_euc_in_place` | Rewrites text s from Shift-JIS to EUC-JP where it lies |
 | `euc_string_to_sjis_in_place` | Rewrites text s from EUC-JP to Shift-JIS where it lies |

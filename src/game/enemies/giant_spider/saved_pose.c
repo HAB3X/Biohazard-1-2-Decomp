@@ -8,10 +8,12 @@
 #include "enemy_ai.h"
 #include "vu0.h"
 
-/* Answers whether the spider may slide to the sent pose; on the floor, in action 1, it keeps the distance and turn
-   for the slide.
+/* Answers whether the spider may glide to the pose another player's machine sent (1 yes, 0 no). Only a spider on the
+   floor, not blocked (slideBlock 0, a byte that stops slides), sent in action 1 at steps 0 to 5, may glide, and the
+   glide must be shorter than 500 game units. When it may, it keeps the move and the turn the glide needs (slideStep and
+   slideTurn) for GiantSpider_SlideBackStep.
 
-   How the games differ: File 2 also refuses slides of 10 game units or less.
+   How the games differ: File 2 also refuses glides of 10 game units or less.
 
    Runs online when another machine sends where the spider is.
    Name: worked out from what it does.

@@ -11,9 +11,9 @@
 /* MemcardInit: gets the memory card slots ready when the game starts.
 
    What the player sees: nothing; afterwards the game can check, load and save on the memory card. When the game runs
-   it: once, while starting up. It wipes the memory card code's notes, starts Sony's memory card library (trying
-   until it starts), opens a line to each slot the game uses (only one: the count of slots is set to 1), and reads the
-   console's clock so saves can be dated.
+   it: once, while starting up (init_boot_task). It wipes the memory card code's notes, starts Sony's memory card
+   library (trying until it starts), opens a line to each slot the game uses (only one: the count of slots is set to 1),
+   and reads the console's clock so saves can be dated.
 
    File 2's form is in card_sockets_f2.c.
    Name: from Monster Hunter 1's symbols.
@@ -29,8 +29,9 @@ void MemcardInit(void) {
     MemcardWork.ports = 1;
     while (sceMc2Init(0) < 0) {
     }
-    /* Open a line to each slot used: options 2, port i + 2 and no multitap place (0), in the numbering of Sony's
-       memory card library. */
+    /* Open a line to each slot used. Sony's card library takes three numbers: a setting (2; what it picks is not
+       known yet), the port (i + 2: the library counts the first memory card slot as 2) and the place on a multitap
+       (0, none; a multitap is an adapter that puts several cards in one slot). */
     for (i = 0; i < mc->ports; i++) {
         p.flag = 2;
         p.port = i + 2;

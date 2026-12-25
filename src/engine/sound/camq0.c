@@ -19,7 +19,8 @@ void request_card_confirm_sound(void) {
     play_bank_sound_default(0, 0);
 }
 
-/* Sound_PlayCursor: plays the menu's "cursor moved" sound (sound 2 of sound set 0).
+/* Sound_PlayCursor: plays the menu's "cursor moved" sound (sound 2 of sound set 0). The memory card screens use it
+   when the cursor moves.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

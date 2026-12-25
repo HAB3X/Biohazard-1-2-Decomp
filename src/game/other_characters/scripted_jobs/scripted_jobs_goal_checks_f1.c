@@ -24,8 +24,8 @@ s32 Npc_IsAtScriptGoal(u8 *o) {
     return Char_GetDistance(o, (f32 *)(o + 0x1124)) < 20.0f;
 }
 
-/* Answers 1 when test_near_script_position passes or event flag 0x11 is set. Npc_StepScriptedJob (scripted_jobs.c)
-   calls it.
+/* Answers 1 when test_near_script_position passes or event flag 0x11 is set (bit 0x20000 of the first word of the event
+   flags: the "Flag20000" of the name), else 0. Phase 4 of Npc_StepScriptedJob (scripted_jobs.c) waits on it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */

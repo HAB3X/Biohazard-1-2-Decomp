@@ -10,7 +10,7 @@
 #include "item.h"
 #include "gamedecl.h"
 
-/* Counts how many of one item lie in one room (nobody carries them, flag 1 on).
+/* Counts how many of one item lie placed in one room (nobody carries them, and slot flag 1, "placed, in play", is on).
 
    When the game runs it: when the game checks whether another placed item fits in a room (Item_CanUseInRoom).
    In: room, the room; id, the item number. Out: how many there are.

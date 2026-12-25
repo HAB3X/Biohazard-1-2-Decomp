@@ -7,7 +7,11 @@
 
 extern char r2_40_cbc_cipher[];
 
-/* Gives the method record for RC2 with a 40-bit key and chaining.
+/* Gives the method record for RC2 (a way of scrambling 8-byte blocks with a key of settable length) with a
+   40-bit key (the old export strength) and chaining (each block mixed with the one before; see libraries/README.md).
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/cvfs/obj_001530E0.gcc.c func_001530E0

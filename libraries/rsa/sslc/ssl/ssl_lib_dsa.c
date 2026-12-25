@@ -68,7 +68,11 @@
 #include "ssl/ssl/ssl_locl_2.h"
 #include "rcom/pk_int.h"
 
-/* Switches DSA on: installs the DSA functions in the shared settings and sets the feature mark. Out: 1.
+/* Switches DSA (a way of signing with a key pair; see libraries/README.md) on. It has the library's own DSA make and
+   free functions installed, then puts this layer's size, sign, sign-setup, verify and parameter-copy functions in
+   the shared settings. It sets no feature mark. Out: 1.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSL_library_evp_setup.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_dsa.c SSL_enable_DSA
@@ -83,6 +87,8 @@ int SSL_enable_DSA() {
 }
 
 /* Switches Diffie-Hellman on: installs its standard set of methods. Out: 1.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSL_library_evp_setup.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_dsa.c SSL_enable_DH

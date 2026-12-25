@@ -9,7 +9,9 @@
 typedef struct { int w[5]; } S4020;
 extern S4020 sceDmaCurrentEnv;
 
-/* Gives a copy of the fast memory copiers' general settings now in use. In and out: `d`, where to put them.
+/* Gives a copy of the fast memory copiers' (DMA's) general settings now in use. No code in the game calls it; it
+   comes with the library. In and out: `d`, where to put them.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_104020.c sceDmaGetEnv
@@ -22,14 +24,17 @@ S4020* sceDmaGetEnv(S4020* d) {
 
 
 /* Sets the "stall address": the point in memory a copy must not pass. It is used when one channel reads what another
-   is still writing. In: `a0`, the new address. Out: the old one.
+   is still writing. No code in the game calls it; it comes with the library. In: `a0`, the new address. Out: the old
+   one.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_104020.c sceDmaPutStallAddr
 int sceDmaPutStallAddr(int a0) {
     int tmp0;
 
-    /* 268492896 is 0x1000E060, the DMA controller's stall address: keep the old one, write the new one. */
+    /* 268492896 (0x1000E060) is where the fast memory copier keeps its stall address: keep the old one, write the new
+       one. */
     tmp0 = *(int*)(char*)268492896;
     *(int*)((char*)268492896) = a0;
     return tmp0;

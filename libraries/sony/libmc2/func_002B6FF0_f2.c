@@ -15,6 +15,8 @@ int __attribute__((weak, section(".dtors_drop"))) _sceMcFatReadFatData(int idx, 
 
 /* Counts how many blocks (clusters, 1,024 bytes each) are free on a memory card. The save screens show this as the
    room left. In: `idx`, the card; `err`, where to put an error code. Out: the count.
+   Looking at a card, creating a file and writing a file call it.
+   Name: Sony's, from Viewtiful Joe's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6FF0.c _sceMcFatGetFreeClustSize
@@ -23,8 +25,8 @@ int _sceMcFatGetFreeClustSize(int idx, int *err) {
     int i;
     int cnt = 0;
     *err = 0;
-    /* Go through the "which block follows which" table from the lowest block that might be free. An entry without its
-       top bit set is a free block. */
+    /* Go through the "which block follows which" table from the lowest block that might be free. An entry without the
+       "in use" mark (0x80000000 added to it) is a free block. */
     for (i = D_002772C8[idx].f890; i < sb->f170; i++) {
         int v = _sceMcFatReadFatData(idx, i, err);
         if (*err) return 0;

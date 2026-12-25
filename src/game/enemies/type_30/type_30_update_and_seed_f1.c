@@ -2,7 +2,9 @@
 /* Enemy type 30, File 1: its frame update, and choosing the variant of a new step.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
+   gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
+   units.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -48,7 +50,8 @@ void Enemy30_Update(Thing *t) {
     t->enemyFlags &= ~0x100; /* enemy flag 0x100 off (not known yet) */
     Enemy_UpdateTargetRelation(t, t->target); /* the distance and angle to its target */
     Enemy_DecayKnockDown(t); /* being worn down wears off over time */
-    /* A hit landed: take it. The answer is 1 when its timers must be set again, 2 or more for other changes. */
+    /* A hit landed: take it. Enemy30_OnHit answers 1 when its action changed (then the new step's timers are set) and
+       2 when a knock-back pair started; for either, the others are told (message 2). 0: nothing changed. */
     if (t->hitPending != 0) {
         result = Enemy30_OnHit(t) & 0xFF;
         if (result != 0) {
@@ -58,25 +61,29 @@ void Enemy30_Update(Thing *t) {
             Enemy_SendChangedMessage(t, 2);
         }
     }
-    /* When it has no health left, partners ignore it. */
+    /* When it has no health left, the players' aim and partners skip it. */
     if (t->hp <= 0) {
         t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     } else {
         t->enemyFlags &= ~0x201;
     }
-    t->unkC29 = t->posture; /* remember its posture (not known yet what for) */
+    /* keep a copy (unkC29) of how it is lined up (posture: 0 on the floor; 1, 2, 3 on walls and ceilings); what reads
+       the copy has not been checked */
+    t->unkC29 = t->posture;
     gEnemy30Actions[t->act[0]](t); /* run its current action (the table is in step_tables_f1.c) */
     if (t->skipRootMotion == 0) {
         Char_RotatedDisplacement(t); /* let the animation move it */
     }
-    Enemy_RunKnockbacks(t, D_006DAD40, t->unkCD8); /* pushes from hits and from others */
+    /* pushes from hits and from others: its knock-back table (D_006DAD40) and its two knock-back bytes (unkCD8) */
+    Enemy_RunKnockbacks(t, D_006DAD40, t->unkCD8);
     Enemy_SendChangedMessage(t, t->tellOthers); /* tell the other players' machines what changed (0 sends nothing) */
 }
 
 /* Choose act[3], the variant of the step that is starting:
     action 1, step 6 (the chase): which side it weaves to first, at random;
     action 2, step 0 (the leap): how far the target is: 0 under 100 game units, 1 under 200, 2 farther;
-    action 2, step 1 (the hold): the player it holds and the point on that player, four bits each;
+    action 2, step 1 (the hold): the player it holds and the point on that player, as two numbers from 0 to 15 packed
+    in one (the player's kind plus one times 16, plus the point);
     action 4, steps 3 and 7 (dead): one of eight at random.
 
    When the game runs it: as each step starts, from Enemy30_SetStepTimers. In: t, the enemy. Out: nothing.
@@ -101,6 +108,7 @@ void Enemy30_PickActionDetail(Thing *t) {
                 t->act[3] = 2;
             }
         } else if (t->act[1] == 1) {
+            /* the held player's kind plus one (targetKindPlusOne, the byte at 0xD0C) and the point (slot, 0xD0D) */
             t->act[3] = ((t->pushB.unk2[0] & 0xF) << 4) | (t->pushB.unk2[1] & 0xF);
         }
     } else if (t->act[0] == TYPE_30_ACT_DIE) {

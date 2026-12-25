@@ -33,6 +33,9 @@ int AlarmHandler(int counter, int schedule, int actual, Alarm *alarm);
    it.
    Out: a ticket for the alarm (to cancel it with). An error number when no function was given, all 64 alarms are in
    use, or no stopwatch is free.
+   The web library and the online check (dnasnet_StartTimeout) call it to set a time limit on waiting for a server;
+   DelayThread uses it for its waits.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/timeralarm.c SetTimerAlarm

@@ -52,6 +52,7 @@ extern char D_00219238[], D_00219258[];
 /* Starts the disc library, or shuts it down. The game calls it once at start-up, before any other disc function.
    In: `mode`, 0 to start and wait for the drive, 1 to start without waiting, 5 to shut down. Out: 1 when it worked; 2
    when the drive's software is an old version; 0 when the drive was busy or did not answer.
+   Name: Sony's, from Kingdom Hearts' decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: KH1 src/sdk/gcc991111/text_00260000_s8_w4.c sceCdInit
@@ -100,8 +101,8 @@ s32 sceCdInit(s32 mode)  {
         j = 0x100000;
         while (--j != -1);
     }
-    /* Step 4. Read the versions the drive reported. One special value turns on debug messages; versions below 2 give
-       the answer 2. */
+    /* Step 4. Read the versions the drive reported. A third value of 254 turns on debug messages (shown only on a
+       developer's screen); versions below 2 give the answer 2. */
     r = 1;
     v1 = UNC(res[1]);
     v2 = UNC(res[2]);

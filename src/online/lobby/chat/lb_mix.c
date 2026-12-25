@@ -13,7 +13,8 @@
 
 
 /* Lb_mix_init_member: closes the lobby's chat window and empties its lines (Lb: lobby code from Monster Hunter). The
-   name is Monster Hunter's, where the same code belongs to the item mixing menu.
+   name is Monster Hunter's, where the same code belongs to the item mixing menu. Runs whenever the lobby resets a
+   screen: entering or leaving a room or lobby, the room list (init_dir3_room_frontend) and the hand-over screens.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */

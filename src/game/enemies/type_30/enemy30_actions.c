@@ -7,7 +7,9 @@
    several frames, one piece at a time). The tables of actions and steps are in step_tables_f1.c and step_tables_f2.c.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
+   gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
+   units.
 
    The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
    the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
@@ -64,8 +66,9 @@ void Enemy30_PickActionDetail(Thing *t);
    Games: Both games.
    Versions: Japanese. */
 void Enemy30_RunMoveAction(Thing *t) {
-    /* Keep track of how interested it is in each player: how far it sees, how wide its view is, how near someone must
-       be to be sensed outside the view. */
+    /* Keep track of how interested it is in each player: how far it sees, how wide its view is, and how near someone
+       must be to be sensed outside the view (unkBD0, a second range copied from its enemy set). The last number, 0xB,
+       is passed on to Enemy_UpdatePlayerInterest (what it picks there has not been checked). */
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0xB);
     if (t->act[1] >= 4 && t->act[1] < 8) {
         Enemy_PickTarget(t, 0xFA); /* a player it is 250 or more interested in becomes its target */
@@ -94,7 +97,7 @@ void Enemy30_Idle(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        /* each time the animation loops (the answer 2), one loop fewer */
+        /* each time the animation reports it went round and started over (it answers 2), one time fewer */
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
             s16 n = t->timer1 - 1;
 
@@ -226,7 +229,8 @@ void Enemy30_Attack(Thing *t) {
     gEnemy30AttackSteps[t->act[1]](t);
 }
 
-/* Action 3, hurt: marks its enemy set as hurt (bit 0x10 of `dead`), shows the enemy at full height as a step starts,
+/* Action 3, hurt: marks its enemy set as hurt (turns on the 0x10 mark of the set's `dead` number; which code reads
+   that mark has not been checked), shows the enemy at full height as a step starts,
    and runs the current hurt step.
 
    When the game runs it: once a frame while act[0] is 3. In: t, the enemy. Out: nothing.

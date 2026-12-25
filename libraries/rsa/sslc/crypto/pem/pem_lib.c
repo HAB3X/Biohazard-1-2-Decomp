@@ -3,6 +3,24 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (pem_lib.c).
    PEM decryption: parsing the Proc-Type and DEK-Info header lines into a cipher and IV, and decrypting the data with
    a key derived from the passphrase.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - scrambling method (cipher: DES, triple DES, RC2, RC4): a way of scrambling data with a key so only a key holder can
+     read it.
+   - starting value (IV): extra bytes mixed into the first block, so the same message scrambles differently each time.
+   - working record (CTX): the record that holds one job in progress, such as a fingerprint sum or a scrambling, between
+     calls.
+   - holding area (buffer): memory that gathers data before it is passed on; a holding channel is a channel that keeps
+     one.
+   - error noted: the library writes a fault number to its error list; no player ever sees it.
+   - text-armoured file (PEM), base-64: a key or certificate written as plain letters between BEGIN and END lines;
+     base-64 writes any 3 bytes as 4 letters or digits.
+   - fingerprint (digest: MD5, SHA-1): a short sum worked out from data; any change to the data changes the sum.
+   - watcher function (callback): a function handed in by the caller for the library to call at certain steps.
+   - #line lines: they set the source line number the error notes carry; the game's code holds those numbers, so they
+     must stay.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/pem/pem_lib.c */
@@ -84,14 +102,21 @@ int load_iv();
 
 #endif
 
-/* SSL-C: this unit keeps PEM_do_header, PEM_get_EVP_CIPHER_CTX and load_iv; PEM_read_bio is in
- * pem_lib_readbio.c, and the other functions of pem_lib.c are not in the binary. */
+/* Of SSLeay's pem_lib.c, the game keeps only PEM_do_header, PEM_get_EVP_CIPHER_CTX and load_iv here; PEM_read_bio is
+   in pem_lib_readbio.c, and the file's other functions are not in the game. */
 
-/* SSL-C: cipher is an EVP_CIPHER_CTX already set up with cipher and IV, and EVP_DecryptInit is
- * called again on it with NULL type and iv. The key buffer is 32 bytes. */
-/* PEMerr(PEM_F_PEM_WRITE_BIO,ERR_R_MALLOC_FAILURE);
- * PEMerr(PEM_F_PEM_READ_BIO,ERR_R_MALLOC_FAILURE);
- */
+/* Unscrambles the body of a text-armoured file that was scrambled with a password. `cipher` is a scrambling working
+   record already set up with the method and the starting value from the file's heading lines (see
+   PEM_get_EVP_CIPHER_CTX); when it has no method, the body is not scrambled and nothing is done. It asks for the
+   password (through `callback`, or the library's default asker), stretches it into a key of up to 32 bytes with MD5
+   (EVP_BytesToKey, with the starting value as the salt), unscrambles `data` in place, and wipes the password and key
+   from memory. `plen` goes in as the scrambled length and comes out as the plain length. Out: 1, or 0 with an error
+   noted (no password, or the unscrambling failed, which a wrong password causes).
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/pem/pem_lib.c PEM_do_header
 #line 91
 
@@ -146,17 +171,21 @@ int (*callback)();
     return (1);
 }
 
-/* SSL-C: cipher is an EVP_CIPHER_CTX the caller allocated, set up here with EVP_DecryptInit; the
- * IV is a local buffer of EVP_CIPHER_iv_length(enc) bytes. */
+/* SSL-C's change below: the caller makes the scrambling working record (`cipher`) and this sets it up; the starting
+   value is read into a local area as long as the method's starting value. */
 extern char D_0071D380[];
 
 extern char D_0071D390[];
 
 extern char D_0071D3A0[];
 
-/* Reads the heading lines of a text-armoured file that say its contents are scrambled, and sets an unscrambling
-   record up from them (the method and the starting value). Out: 1 (also when the file is not scrambled), or 0 with
-   an error noted.
+/* Reads the heading lines of a text-armoured file that say its contents are scrambled ("Proc-Type: 4,ENCRYPTED" and
+   then "DEK-Info: " with the method's name and the starting value in hex), and sets a scrambling working record up
+   from them for unscrambling. Out: 1, also when there are no heading lines (not scrambled); 0 when the lines are
+   wrong, mostly with an error noted, though a version other than "4" or a missing comma after it give 0 with no error.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/pem/pem_lib.c PEM_get_EVP_CIPHER_CTX

@@ -1,7 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 1 ONLY | game > not sorted yet > room_puzzle_jobs_f1.c */
-/* File 1's two room puzzle jobs: three pieces that open something once all are in their places, and a dial that must
-   be set to two numbers in turn.
+/* File 1's two puzzle jobs for Decisions, Decisions (scenario 41; jobs 10 and 12 of its list, D_00708230): three pieces
+   that open something once all are in their places, and a dial that must be turned to two numbers in turn. A job is a
+   small program a room's script starts; it runs every frame (30 a second) until it ends. The room models these jobs
+   show and hide are numbered as the room lists them (resolve_resource_byte_id_table32 turns the number into the model).
    Games: File 1 only.
    Versions: Japanese. */
 
@@ -18,15 +20,17 @@
     w->slot = (u8)resolve_resource_byte_id_table32(n);       \
     models->flags[w->slot] &= 0x7F
 
-/* The puzzle of the three pieces: shows each piece in its place once its event flag is set, or sets that flag and
-   shows it when a player has just put it there. With all three in place the room's camera watches while the thing
-   they work turns and is lifted, and event flag 0x81 is set. When event flag 0x82 is set later, it turns again and
-   the other part is lifted. The job starts at the state the flags give. It is row 10 of the job table D_00708230; it
-   runs every frame while the job lives.
-   Step map: 0 set the models up by the flags; 1 watch the three places; 2 a short wait (15 frames, half a second); 3
-   start the turn and the first lift; 4 wait 120 frames (4 seconds), then set event flag 0x81; 5 a piece was just put
-   in: show it for 30 frames (1 second), then back to 1; 6 wait for event flag 0x82; 7 start the turn and the second
-   lift; 8 wait 300 frames (10 seconds); 9 and 10 done.
+/* Decisions, Decisions (job 10 of its list, D_00708230): the puzzle of the three pieces. Each piece the players put in
+   its place shows there, with a sound (0xB0 of sound table 2), and sets its event flag (0xA5, 0xA6, 0xA7; a piece whose
+   flag is already set just shows). With all three in place the room's camera 3 watches while the thing they work turns
+   and its first part is lifted, and event flag 0x81 (first part open) is set. When event flag 0x82 is set later (by the
+   room's script), it turns again and the second part is lifted. On its first frame the job sets the room's models up by
+   the flags: unsolved; solved with the second part still to come (flag 0x81 set and flag 0x2D not, so it starts the
+   turn and the first lift again); or waiting for flag 0x82 (flags 0x81 and 0x2D set). Step map: 0 set the models up by
+   the flags; 1 watch the three places; 2 a short wait (15 frames, half a second); 3 start the turn and the first lift;
+   4 wait 120 frames (4 seconds), then set event flag 0x81; 5 a piece was just put in: show it for 30 frames (1 second),
+   then back to 1; 6 wait for event flag 0x82; 7 start the turn and the second lift; 8 wait 300 frames (10 seconds),
+   then show two more models (9 and 11); 9 and 10 done (the job stays, doing nothing).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -234,19 +238,21 @@ void Job_RunThreePieces(PiecesJob *j) {
     Actor_QueueReaction(OUR_PLAYER, 0);                      \
     Job_Clear(j)
 
-/* The puzzle of the dial: the player turns it to one of twelve places and presses the button, twice; the pair wanted is
-   one of two for the difficulty. When both are right and event flag 0x84 was set, the lock turns, the thing it holds
-   slides open and event flags 0x85, 0x8F, 0x23 and 0x87 are set. It ends as well after 18000 frames, on cancel, and
-   when the player gets busy or another player has opened it.
-   File 1 only. */
 #ifdef NON_MATCHING /* 27 words differ, all in step 5's angle: the game loads 65536.0f before it works out
-   w->at * 30, this loads it after. The game's order came only with the line in a loop that runs once
-   (`i = 0; do { angle = ...; i++; } while (i < 1);`), and nothing shows the original had one: that is a trick, so the
-   function stays a draft. Tried without a match: the plain line (here), no cast, a u32 cast, deg folded
-   into the line, a macro, inline helpers with f32 and u16 parameters, a float local for 65536.0f, the product the
-   other way round, and `for (i = 0; i < 1; i++)` */
-/* It is row 12 of the job table D_00708230; it runs every frame while the job lives. A draft: the normal build uses
-   the original code.
+   the dial's place times 30, this draft loads it after. The original's order came only with the line put in a
+   loop that runs once, and nothing shows the original had one: that would be a trick, so the function stays a
+   draft. No other way of writing the line tried so far gives the original's order */
+/* Decisions, Decisions (job 12 of its list, D_00708230): the puzzle of the dial. Our player stands at the dial
+   (reaction 0x28) with the room seen from camera 3 and turns it to one of twelve places (the two turn buttons, with a
+   click, sound 0xA9), then presses confirm; twice. The pair of numbers wanted is one of two for the game's difficulty
+   (8 pairs in all, set on its first frame). When both are right and event flag 0x84 was set,
+   event flags 0x85 and 0x8F and player flag 0x47 are set, the camera moves to camera 4, the lock turns and the thing it
+   holds slides open, and then event flags 0x23 and 0x87 (opened) are set. The job also ends after 18000 frames (10
+   minutes) at the dial, on cancel, when our player is busy (status bit 0x20000), or when another player has
+   opened it (event flag 0x87). When it ends early with player flag 0x34 set, it clears 0x34 and sets 0x35. It then
+   gives our player and the camera back.
+   Not finished: a first draft that does not rebuild the original yet (27 instructions differ, all in the dial's angle),
+   so the game uses the original's code.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -267,8 +273,8 @@ void Job_RunDialPuzzle(DialJob *j) {
             j->step = 7;
         }
     }
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: event flag 0x87, but
-       read as a word of the scene data, or its word is kept for case 1 */
+    /* The dial is already open (event flag 0x87) and player flag 0x47 is not set: end the job (step 13 or 14).
+       match: (kept this way to rebuild the original exactly) both flags are read as words of the whole flag list. */
     if ((gWorldState.flags[0x64] & 0x80) && !(gWorldState.flags[2] & 0x80)) {
         if (j->step < 4) {
             j->step = 14;

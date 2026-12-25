@@ -179,7 +179,8 @@ void move_page_by_pad(s32 dx, s32 dy, u8 kind) {
     gBrowserSub->moveKind = kind;
 }
 
-/* match: optimization level 4 from here on, as Monster Hunter 2's page_input.c */
+/* match: the compiler's level 4 settings from here on, as Monster Hunter 2's page_input.c, to rebuild the
+   original. */
 #pragma optimization_level 4
 
 /* page object number i (NetBrowserWork.pageObj holds them as words) */
@@ -187,7 +188,7 @@ void move_page_by_pad(s32 dx, s32 dy, u8 kind) {
 /* the open drop-down list's place on the screen */
 #define LIST_X (PAGE_OBJ(gBrowserSub->activeObj)->x - (f32)gBrowserState->x)
 #define LIST_Y (PAGE_OBJ(gBrowserSub->activeObj)->y - (f32)gBrowserState->y)
-/* object i again, through the address of its slot built as index, work, offset (see Page_Click's match: note) */
+/* object i again, through the address of its slot built as index, work, offset (see Page_Click's Code note) */
 #define PAGE_OBJ_BY_SLOT(i) \
     (*(BrowserObj **)(((i) << 2) + (u32)gBrowserWork + offsetof(NetBrowserWork, pageObj)))
 
@@ -205,12 +206,9 @@ void move_page_by_pad(s32 dx, s32 dy, u8 kind) {
         form; a button goes to the portal's top page (0) or leaves the browser (1); a list opens or closes; a radio
         button clears the others of its name; a check box flips
    A plain picture, a followed link and a submit button let the search go on to the objects after it.
-
-   match: the object under test is read again through the address of its slot (width, height, and the radio buttons'
-   name, where the slot's address is built as index, work, offset): the original computes these addresses apart from the
-   plain pageObj[i] reads. This is integer address arithmetic (the slot's address taken as a number), the same kind as
-   Page_DrawFocus's; a plain `*(BrowserObj **)&work->pageObj[i]` is one instruction short. The second switch has its own
-   variable (obj), which gives the original's registers.
+   Code note: the object under test is read a second way, through its place in the list taken as a number (for its
+   width, height and the radio buttons' name), and the second switch has its own value (obj): both as the original
+   does, so the code rebuilds it.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -311,8 +309,8 @@ void Page_Click(void) {
         obj = PAGE_OBJ(i);
         switch (obj->kind) {
         case PAGE_OBJ_TEXT_INPUT:
-            /* A text or password box: open the soft keyboard on its text. Layout 1 for a text box; a login box (field
-               4) takes 2, 3 or 4 from the two digits its name starts with; a password box takes 5. */
+            /* A text or password box: open the soft keyboard on its text. Layout 1 for a text box; a sign-up details
+               box (field 4) takes 2, 3 or 4 from the two digits its name starts with; a password box takes 5. */
         case PAGE_OBJ_PASSWORD:
             layout = 1;
             gBrowserWork->dlgInputState = BDLG_INPUT_OPEN;
@@ -321,9 +319,6 @@ void Page_Click(void) {
             item = *(BrowserObj **)((u32)gBrowserWork->pageObj + i * 4);
             switch (item->kind) {
             case PAGE_OBJ_TEXT_INPUT:
-                /* the keyboard's layouts: 1 for a text field; a
-                 * login field 4's name begins with two digits that choose 2, 3
-                 * or 4; a password field takes 5 */
                 if (item->field != 4) {
                     Browser_OpenKeyboard(item->s2, item->sub, layout);
                 } else {

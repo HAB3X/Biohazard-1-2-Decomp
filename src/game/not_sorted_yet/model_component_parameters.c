@@ -25,8 +25,10 @@ typedef struct {
     CompSet *set;
 } CompOwner;
 
-/* Copies the parameters of the model part with the given id into the matching slot of the instance's part bank.
-   Char_StartWalkMotion calls it when a walk starts.
+/* When a character's walk starts from a move of the same kind (Char_StartWalkMotion), copies the settings of model
+   part `id` (two numbers at 0xD4 and 0xD8 and a list of ten at 0x15C; what they hold is not known yet) from the
+   model's shared part list into the character's own copy of each part with that id, so the walk carries on from
+   where the last move left off. Nothing happens when the character has no copies.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */

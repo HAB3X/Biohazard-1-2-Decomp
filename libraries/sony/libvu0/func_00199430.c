@@ -22,8 +22,9 @@ extern void sceVu0InversMatrix(void *, void *);
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/copy_scratchpad_render_vectors.c copy_scratchpad_render_vectors
 void sceVu0CameraMatrix(int m, int pos, int look, int up) {
-    /* The matrix is built in place across the first three: row 0 (`side`), row 1 (`trueUp`), rows 2 and 3
-       (`forward`, then the position). `cross` is a scratch row. */
+    /* The matrix's four rows are three pieces of working memory that sit one after another, so together they form
+       one grid (the code relies on that order): row 0 is "sideways", row 1 "true up", rows 2 and 3 "forward" and then
+       the camera's position. `cross` is a spare row for working out sideways. */
     u8 side[16];
     u8 trueUp[16];
     u8 forward[32];

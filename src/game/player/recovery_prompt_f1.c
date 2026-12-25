@@ -21,12 +21,17 @@
 
 /* Rolls a new game's random flags, so each play differs: player flags args[1] and args[2] are each set at random
    (one chance in two), then one of flags 0x40 to 0x42 (or none). Each of the 34 room pairs then seeds its flag (0x60
-   plus its number) as its table byte says (see the table above). Bit 0x4000 is set in flag word 2 of bank 3, and
-   offline in two more words (D_0048AD18, D_0048AD58).
+   plus its number) as its table byte says (see the table above). Last it sets mark 0x4000 in the third word of flag
+   bank 3 (one of the game's banks of on/off story flags; another scenario's start job sets mark 0x1000000 there the
+   same way), and offline the same mark in two more flag words (D_0048AD18, D_0048AD58; what reads them is not known
+   yet).
+   What the player sees: nothing at once; the flags decide which of a scenario's random events this play gets (which
+   ones each flag picks is in the room scripts).
    Runs once, as step 0 of a room job (File 1's job table D_006D52D0); which scenario starts it is not shown here.
    In: j, the job. Out: nothing.
    Name: worked out from what it does.
-   Code note (match): the loop is written with goto, the shape that rebuilds the original.
+   Code note: match: (kept this way to rebuild the original exactly) the loop jumps to its test first ("goto"), the
+   shape the original has.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -81,12 +86,15 @@ void CurveTask_StepSlotMatrix(void *t);
 /* The first time room pair (room, other) is used in the current room: raises the pair's event flag (0x60 plus its
    number in D_006D5240), starts its model's curve task (curve 0 or 1, by flag 0x60 plus the number in bank 0) and
    plays sound 0x29 plus that kind. Answers the kind, or 2 when it was used before or the room is not ours. When the
-   pair is not in the table the kind is never set and the original answers whatever was in the register.
+   pair is not in the table the kind is never set and the original answers whatever value was left over there.
    Runs when a Leechman comes out of, goes into or leaves by a place (Leechman_EmergeAtSpawnPoint,
    Leechman_EnterAtPlace, Leechman_LeaveRoomStep); you see that place's model move. In: room, other. Out: as above.
    Name: worked out from what it does.
-   @bug: when no task can be made the sound call still reads the task's place through a NULL pointer.
-   Code note (match): the flag word is read into a local first.
+   The curve task is a small job the game runs each frame (CurveTask_StepSlotMatrix) that moves the place's model
+   along a curve.
+   @bug: when no task can be made the sound call still reads the task's place, from a task that is not there (address
+   0), and plays from a wrong spot.
+   Code note: match: (kept this way to rebuild the original exactly) the flag word is read into a variable first.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -119,6 +127,9 @@ s8 Room_StartPairCurveOnce(s8 room, s8 other) {
         }
         if ((task = create_callback_task(0,
             CurveTask_StepSlotMatrix)) != NULL) {
+            /* set up the task: byte 6, the model's slot (from the room script's model list); byte 4, its step, 0; the
+               pose at byte 0x30 tied to that model; at byte 0x24 the curve to follow (D_0023A7A0, one set of curve
+               channels per kind); at byte 0x10 its frame, 0 */
             task[6] = (*(u8 **)(gOptions.script + 0x8004))[model];
             task[4] = 0;
             bind_model_slot_to_pose(task[6], task + 0x30);
@@ -133,9 +144,10 @@ s8 Room_StartPairCurveOnce(s8 room, s8 other) {
     return kind;
 }
 
-/* The script asks this machine's player a question (args[1]); one answer (step 2) cures the poison (Char_Recover 3)
-   and shows text args[2] for 60 frames (2 seconds at 30 frames a second). A player who is not poisoned is shown text
-   args[3] instead and the job ends. While the question is up the player's reaction 5 plays.
+/* The script asks this machine's player a question (args[1]); one answer (step 2) cures the poison (Char_Recover with
+   3: stop the poison) and shows text args[2] for 60 frames (2 seconds at 30 frames a second). A player who is not
+   poisoned (mark 2 of its status) is shown text args[3] instead and the job ends. While the question is up the
+   player is held by reaction 5 (a script holds its controls); reaction 0 frees it at the end.
    Runs as step 8 of a room job (File 1's job table D_006D52D0), every frame until it ends; you see the question and
    its answer box. In: j, the job. Out: nothing.
    Name: worked out from what it does.
@@ -148,8 +160,9 @@ s8 Room_StartPairCurveOnce(s8 room, s8 other) {
 void Job_AskThenRecoverPlayer(Job *j) {
     Character *o = &gPlayers[gGame.playerNo];
 
+    /* when our player is busy, the job goes to step 3 (end) */
     Job_WaitIfPlayerBusy((u8 *)j, 3, 0);
-    if (!(o->status & 2)) {
+    if (!(o->status & 2)) { /* not poisoned: say so and end */
         TimedText_ShowMode0((u16)j->args[3], 0x3C);
         j->step = 3;
     }
@@ -157,8 +170,8 @@ void Job_AskThenRecoverPlayer(Job *j) {
     case 0:
         Prompt_StartChoice((SideJob *)j, 1);
         Prompt_ShowMessageAndConfirm(j->args[1], 1);
-        Actor_QueueReaction(o, 5);
-        o->reactionPending = 2;
+        Actor_QueueReaction(o, 5); /* reaction 5: the script holds the player */
+        o->reactionPending = 2; /* 2, not the usual 1 (what the 2 changes is not known yet) */
         j->step++;
         break;
     case 1:

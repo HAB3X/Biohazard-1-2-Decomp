@@ -22,8 +22,8 @@
 #include "world_state.h"
 
 /* Makes the first note still to show the one that is drawn.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: macros, not functions: the
-   original has these written out each time, with the caller's own counter. */
+   Code note: match: this and CLOSE_PAGES are shorthands the code copies in where they are used (not functions), as
+   the original has them written out each time. */
 #define FIND_NOTE()                                     \
     for (i = 0; i < 16; i++) {                          \
         if (gResultWork->notes[i] != -1) {              \
@@ -54,14 +54,16 @@
 /* Runs an online game's results screen, a step a call: 0 sets the work up (time, events, players) and starts the
    music and the drawing; 1 runs the pages (players, stats, events) by the pad, marks players for the address book,
    and closes after ten minutes without a button; 2 shows the notes found one after the other; 3 and 4 fade out and
-   release the pictures. Returns 1 when it is over. GamePhase_ShowResultsOnline (phase 13, step 2) calls it once a
-   frame until it returns 1.
+   free the first five of the screen's six pictures. Returns 1 when it is over. GamePhase_ShowResultsOnline (phase
+   13, step 2) calls it once a frame until it returns 1.
    Times are frames at 30 a second: the time played is split into hours (108,000 frames), minutes (1,800) and seconds
-   (30); ten minutes is 18,000 frames. Buttons: 0x20 (the action button) closes or marks a player, 0x200 turns the
-   page, up and down (1 and 2) move the cursor.
+   (30); ten minutes is 18,000 frames. Buttons (the menus' game bits, ctrl_bits.h): the action button (0x20) closes
+   the pages or marks a player, bit 0x200 turns the page, up (CTRL_MENU_UP, 1) and down (CTRL_MENU_DOWN, 2) move the
+   cursor. For the first second (holdFrames 30) the action button cannot close the pages; after that one press
+   closes them.
    Name: worked out from what it does.
-   How the games differ: File 2 also shows the new-fact notes (step 2), and draws through the render callback
-   ResultScreen_Update.
+   How the games differ: File 2 also shows the new-fact notes (step 2), and draws by handing ResultScreen_Update to
+   the drawing code to run each frame (a "render callback").
    Games: File 2 only.
    Versions: Japanese. */
 s32 ResultScreen_RunOnline(void) {
@@ -156,8 +158,9 @@ s32 ResultScreen_RunOnline(void) {
         gResultWork->idleFrames = 0;
         register_unique_render_callback_up(ResultScreen_Update);
         break;
-    /* The pages run: the action button closes the pages (after a 1-second hold) or marks and unmarks the player
-       under the cursor for the address book; ten minutes without a button also closes them. */
+    /* The pages run: the action button closes the pages (but not in the first second after they open, while
+       holdFrames counts down from 30) or marks and unmarks the player under the cursor for the address book; ten
+       minutes without a button also closes them. */
     case 1:
         if (gResultWork->holdFrames > 0) {
             gResultWork->holdFrames--;
@@ -299,11 +302,12 @@ s32 ResultScreen_RunOnline(void) {
     return 0;
 }
 
-/* Draws the first page of an online game's results: our name, the mode and difficulty, the share of events found,
+/* Draws the first page of an online game's results: the name of the character we played, the mode and difficulty,
+   the share of events found,
    the time with its rank, the facts and the points, with a mark on a new record; then how many more players the
    address book holds, and the other players: who they played, their ids and handles, and whether they are marked for
-   the address book or in it already. ResultScreen_Update (step 0) calls it once a frame while the players page
-   shows.
+   the address book or in it already. ResultScreen_Update, run each frame by the drawing code, calls it at its step 0
+   while the players page shows.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

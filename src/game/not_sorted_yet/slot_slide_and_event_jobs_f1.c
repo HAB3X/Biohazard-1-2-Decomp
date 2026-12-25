@@ -1,6 +1,7 @@
 /* FILE 1 ONLY | game > not sorted yet > slot_slide_and_event_jobs_f1.c */
-/* File 1's room jobs and tasks: a room model sliding along keyframes, letting go of the room camera, a shot with an
-   effect and a blue light, and room models turned one way and back.
+/* File 1's Decisions, Decisions room jobs and tasks (scenario 41; its list of jobs is D_00708230): a room model slid
+   along a set path, letting go of the room camera, a shot with an effect and a blue light, and room models turned one
+   way and back. A job is a small program a room's script starts; it runs every frame (30 a second) until it ends.
    Games: File 1 only.
    Versions: Japanese. */
 
@@ -83,9 +84,13 @@ void Shot_CreateFromItem(s32 a, f32 *m, Vec3 *pos, s32 b);
 void *Effect_SpawnStandard(void *m, Vec3 *ofs, s32 mask, s16 id, s32 variant, s32 flags);
 void Light_SpawnBlueAt(Vec3 *pos);
 
-/* Slides a model slot along a keyframed horizontal path in two moves with a delay between them, tells the job that
-   started it when each move is done, and releases the slot at the end. It runs every frame; Job_SlideModelSlotPair
-   starts two of them.
+/* A small task that slides one room model across the room along a set path, in two moves with a wait between, so the
+   player sees it slide one way and then on (which model depends on the room; Job_SlideModelSlotPair starts two of
+   these). The path is a list of points (D_0023B320, one list per move), each a distance in game units at a time in
+   60ths of a second; the task moves on two 60ths each frame at 30 a second (one at 60). Each move starts with a sound
+   from sound table 2 (0x19 for the first, 0x1A for the second); the wait between the moves is the job's (120 frames, 4
+   seconds, in normal play). It tells the job each time a move or the wait ends, and lets the model go at the end. Runs
+   every frame until it ends.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -113,8 +118,8 @@ void Task_SlideModelSlotKeyframes(SlotTask *t) {
     case 1:
     case 3:
         i = 0;
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the original keeps
-           these three addresses in saved registers, so they are pointers of their own. */
+        /* match: (kept this way to rebuild the original exactly) the original keeps these three places in their own
+           registers (the processor's own fast stores), so they are written as names of their own. */
         localZ = &local.z;
         localY = &local.y;
         stepZ = &step.z;
@@ -175,10 +180,9 @@ void Task_SlideModelSlotKeyframes(SlotTask *t) {
     }
 }
 
-/* Lets go of the room camera this job held (if it is still the current one), puts the local player's character back
-   to reaction 0, drops the job's player flag and ends the job.
-   tick_actor_category_eight_four_digit_code_entry_candidate (the four-digit code entry) calls it when the entry
-   ends.
+/* Ends a job tidily: lets go of the room camera the job held (if it is still the one in use), frees our player to move
+   again (reaction 0), clears the job's player flag and ends the job. The four-digit code entry job calls it when the
+   entry is over.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -198,9 +202,9 @@ void Job_ReleaseCameraAndPlayerFlag(u8 *j) {
     Job_Clear(j);
 }
 
-/* Spawns a pose shot, effect 142 and a blue light at one of two preset positions (picked by the job), plays sound
-   198 and ends the job. Effect 142 is 0x8E and sound 198 is bank-2 sound 0xC6. It is row 14 of the job table
-   D_00708230; it runs every frame while the job lives.
+/* Decisions, Decisions (job 14 of its list, D_00708230): at one of two set places (the script picks which), makes a
+   shot (Shot_CreateFromItem, kind 2), effect 142 (0x8E; what it looks like is not known yet) and a blue light, plays
+   sound 198 (0xC6 of sound table 2), and ends the same frame.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -219,13 +223,16 @@ void Job_SpawnShotEffectAndLight(IdxView *j) {
     Job_Clear(j);
 }
 
-/* Turns the room's models and back: it holds the local player (reaction 5), starts a Task_TurnRoomModelWithOwner for
-   each model slot from first to 3, turns them one way for 45 frames while they sink (sound 200), sets bit 0x100000
-   of gScriptGlobalMask, swaps bit 0x40000 for 0x80000 after 90 frames, turns them back for 45 frames while they rise
-   (sound 0xCD), then lets them go, puts the bits back, frees the player and the camera and shows message 0xF1
-   (setting player flag 0x58) when it started from slot 0, or 0xF0. It skips to the end when the player is held
-   (status 0x20000) or lost control. At 30 frames a second 45 frames is 1.5 seconds and 90 frames 3 seconds. It is
-   row 15 of the job table D_00708230; it runs every frame while the job lives.
+/* Decisions, Decisions (job 15 of its list, D_00708230): turns some of the room's models one way while they sink, then
+   back while they rise, with the room seen from camera 4 and our player held still (reaction 5). It starts a turning
+   task (Task_TurnRoomModelWithOwner) for each of the room's models from the job's first number up to 3. Steps: turn one
+   way for 45 frames (1.5 seconds) with sound 200 while they sink 0.13 game units a frame (D_00239DA8; 6 in all); pause
+   90 frames (3 seconds); pause 20 frames (two thirds of a second); turn back for 45 frames with sound 0xCD while they
+   rise; pause 20 frames; then let them go. It also changes three marks the room's script reads (bits of
+   gScriptGlobalMask; what each stands for is not known yet): it sets 0x100000 after the first turn, then clears it and
+   swaps 0x40000 for 0x80000, and at the end swaps them back. At the end it frees our player and the camera and shows
+   message 0xF1 for 60 frames (2 seconds) and sets player flag 0x58 when it started from model 0, else message 0xF0. It
+   skips to the end when our player is busy (status bit 0x20000 or Player_IsBusy).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -237,9 +244,8 @@ void Job_TurnRoomModelsAndBack(TurnModelsJob *j) {
     case 0:
         Camera_ForceRoomCamera(4, 0xFFFF);
         Actor_QueueReaction(&gPlayers[gGamePlayerNo[0]], 5);
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the byte is reached
-           as an offset from the player (reactionPending, 0xAD4); the member form folds the offset into the address
-           and swaps one instruction. */
+        /* match: (kept this way to rebuild the original exactly) our player's reactionPending byte (0xAD4) is written
+           as a distance into the player's record; by its name one instruction moves. */
         ((u8 *)&gPlayers[gGamePlayerNo[0]])[0xAD4] = 2;
         j->step = 1;
         for (i = j->first; i < 4; i++) {

@@ -20,8 +20,9 @@ extern unsigned short cnv_keypad(unsigned char,unsigned char);
 unsigned short sceUsbKbCnvRawCode(int type,int mods,int locks,unsigned short key) {
  int shift;
  const unsigned short *table=0,v;
- /* Step 1. Is either Shift key held (0x22: bit 1 left Shift, bit 5 right Shift)? Pick the layout's table for with
-    or without Shift. An unknown layout prints an error and leaves no table (step 3 would then read from address 0). */
+ /* Step 1. Is either Shift key held? (Each held key has its own mark in `mods`; the two Shift marks are tested
+    together.) Pick the layout's table for with or without Shift. An unknown layout prints an error and leaves no
+    table: step 3 would then read from the very start of memory, not from a real table. */
  shift=(mods&0x22)!=0;
  switch(type){
  case 0:table=Keycode_table_101[shift];break;

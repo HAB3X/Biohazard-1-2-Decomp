@@ -17,7 +17,11 @@
 int classify_VIF0_status(void);
 int classify_VIF1_status(void);
 
-/* Lets VU0's program stop at its "D" marks, or stops it doing so. In: 1 for on, anything else for off.
+/* Lets VU0's program stop at its "D" marks, or stops it doing so. VU0 is the first of the console's two small maths
+   processors (vector units), beside the main processor. A vector unit's program can carry stop marks on its steps: a
+   "D" (debug) mark and a "T" (trace) mark. With this switch on, VU0 stops when it reaches a D mark, so a developer can
+   look at it. In: 1 for on, anything else for off. A debugging aid from Sony's library: no code in the game calls it.
+   Name: worked out from what it does: Sony's sceDevVu1PutDBit sets the same switch for VU1; this one sets VU0's.
    Games: File 2 only.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00271D48
@@ -30,7 +34,11 @@ void sceDevVu0PutDBit(s32 on) {
     CTC2(r, vi28);
 }
 
-/* Lets VU0's program stop at its "T" marks, or stops it doing so. In: 1 for on, anything else for off.
+/* Lets VU0's program stop at its "T" marks, or stops it doing so. VU0 is the first of the console's two small maths
+   processors (vector units), beside the main processor. A vector unit's program can carry stop marks on its steps: a
+   "D" (debug) mark and a "T" (trace) mark. With this switch on, VU0 stops when it reaches a T mark, so a developer can
+   look at it. In: 1 for on, anything else for off. A debugging aid from Sony's library: no code in the game calls it.
+   Name: worked out from what it does: Sony's sceDevVu1PutTBit sets the same switch for VU1; this one sets VU0's.
    Games: File 2 only.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00271D78
@@ -43,8 +51,10 @@ void sceDevVu0PutTBit(s32 on) {
     CTC2(r, vi28);
 }
 
-/* Halts VIF0 (the unit in front of VU0). In: 0 to halt at once, 1 to halt after the piece it is on. Out: 1 when
-   asked to halt, 0 when it was idle or stopped already.
+/* Halts VIF0. VIF0 is the unit in front of VU0 that unpacks the data sent to it. In: 0 to halt at once, 1 to halt when
+   it finishes the block of data it is on. Out: 1 when asked to halt, 0 when it was idle or stopped already. A debugging
+   aid from Sony's library: no code in the game calls it.
+   Name: Sony's, from King's Field IV's decomp (other decomps have the same code under the same name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272680
@@ -57,7 +67,10 @@ int sceDevVif0Pause(int mode) {
     return 1;
 }
 
-/* Lets VIF0 carry on after a halt. Out: 1 when it was stopped and now carries on, 0 otherwise.
+/* Lets VIF0 carry on after sceDevVif0Pause halted it. VIF0 is the unit in front of VU0 that unpacks the data sent to
+   it. Out: 1 when it was halted and now carries on, 0 otherwise. A debugging aid from Sony's library: no code in the
+   game calls it.
+   Name: Sony's, from King's Field IV's decomp (other decomps have the same code under the same name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_002726E8
@@ -67,8 +80,10 @@ int sceDevVif0Continue(void) {
     return 1;
 }
 
-/* Pushes data into VIF0's line of waiting data, 16 bytes at a time. In: the data, and how many 16-byte pieces.
-   Out: how many it pushed: always all of them (see the @bug).
+/* Pushes data into VIF0's line of waiting data, 16 bytes at a time. VIF0 is the unit in front of VU0 that unpacks the
+   data sent to it. In: the data, and how many 16-byte pieces. Out: how many it pushed. A mistake in Sony's code (the
+   @bug note inside) makes that always all of them. A debugging aid from Sony's library: no code in the game calls it.
+   Name: Sony's, from King's Field IV's decomp (other decomps have the same code under the same name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272928
@@ -83,8 +98,10 @@ int sceDevVif0PutFifo(LibdevUint128 *p, int n) {
     return i;
 }
 
-/* Halts VIF1 (the unit in front of VU1). In: 0 to halt at once, 1 to halt after the piece it is on. Out: 1 when
-   asked to halt, 0 when it was idle or stopped already.
+/* Halts VIF1. VIF1 is the unit in front of VU1 that unpacks drawing data on its way there. In: 0 to halt at once, 1 to
+   halt when it finishes the block of data it is on. Out: 1 when asked to halt, 0 when it was idle or stopped already. A
+   debugging aid from Sony's library: no code in the game calls it.
+   Name: Sony's, from King's Field IV's decomp (other decomps have the same code under the same name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_002729B0
@@ -97,7 +114,10 @@ int sceDevVif1Pause(int mode) {
     return 1;
 }
 
-/* Lets VIF1 carry on after a halt. Out: 1 when it was stopped and now carries on, 0 otherwise.
+/* Lets VIF1 carry on after sceDevVif1Pause halted it. VIF1 is the unit in front of VU1 that unpacks drawing data on its
+   way there. Out: 1 when it was halted and now carries on, 0 otherwise. A debugging aid from Sony's library: no code in
+   the game calls it.
+   Name: Sony's, from King's Field IV's decomp (other decomps have the same code under the same name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272A18
@@ -107,8 +127,10 @@ int sceDevVif1Continue(void) {
     return 1;
 }
 
-/* Pushes data into VIF1's line of waiting data, 16 bytes at a time, until the line is full. In: the data, and how
-   many 16-byte pieces. Out: how many it pushed.
+/* Pushes data into VIF1's line of waiting data, 16 bytes at a time, until the line is full. VIF1 is the unit in front
+   of VU1 that unpacks drawing data on its way there. In: the data, and how many 16-byte pieces. Out: how many it
+   pushed. A debugging aid from Sony's library: no code in the game calls it.
+   Name: Sony's, from King's Field IV's decomp (other decomps have the same code under the same name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272CB0

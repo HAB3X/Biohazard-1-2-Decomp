@@ -48,14 +48,14 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `set_active_font_render_flag` | Sets the flag that switches render state 0x6C on when the main list is sent |
 | `set_active_font_palette_index` | Sets the active font's palette (CLUT) index |
 | `set_active_font_packed_rgba` | Sets the active font's colour (packed RGBA) |
-| `append_gs_image_upload_dma_packet` | GS packet: an image upload of w x h pixels from src to (dx, dy) in the buffer at dbp |
+| `append_gs_image_upload_dma_packet` | Writes, at p, an order for the graphics chip (GS) to copy a w x h picture from main memory (src) into its own video memory at (dx, dy) in the area at dbp |
 | `append_font_blend_and_clamp_packet` | GS packet at the start of a list: sets the blend mode (register 0x42) and clamps texture coordinates to the glyph size (register 0x08) |
 | `append_font_gs_state_packet` | The same as append_font_blend_and_clamp_packet's packet, then the Z buffer register with writes masked |
 | `append_font_palette_uploads` | Adds the orders that send the font's palettes (its colours) to the graphics chip |
 | `set_up_picture_font_list` | Sets the second draw list up for font mode over the font file at font, with no glyph buffers of its own, and returns the font file's address |
-| `set_up_main_list_in_own_memory` | Sets the main draw list up for font mode over the font file at font, with its packet buffers in the memory after the glyph buffers instead of the fixed ones |
+| `set_up_main_list_in_own_memory` | Gets the main text list ready to draw letters from font file `font` (font number mode, up to maxGlyphs letters, its pictures in video memory at tbp) |
 | `load_eighth_font_into_own_block` | Loads the eighth font file into its own 2.5 MB block and sets the main draw list up over it |
-| `load_font_and_start_text_list` | Loads font file `mode` (with the top bit set, the file is already in memory and is not read again), sets the main draw list up over it and starts the text |
+| `load_font_and_start_text_list` | Loads font file `mode`, sets the main draw list up over it and starts the text |
 | `register_unique_render_callback_up` | Adds a function to the per-frame draw callbacks (at most 8) unless it is already there |
 | `unregister_render_callback` | Removes a per-frame callback |
 | `admit_text_priority_span` | Tells whether a line of size at y can be added: no when a line of a smaller priority number overlaps it on the screen or all 32 lines are in use |

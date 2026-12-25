@@ -2,8 +2,8 @@
 /* NETWK.BIN: the browser clears its page before a new one is loaded.
 
    Page_New is not in a step table: the steps call it before a new page loads.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "capcom/common_9.h"
 #include "libc/string_3.h"
 #include "capcom/browser.h"
@@ -63,7 +63,7 @@ void Page_New(void) {
 /* BsSetRenderState: sets one of the drawing settings for the web page viewer, but only the two the viewer is allowed to
    change (the lights, RS_LIGHTING, and the background colour) (Bs: lobby web browser). Any other is ignored. In: state,
    which setting; value, its new value. Out: the drawing code's answer, or 1 for an ignored setting.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 int BsSetRenderState(s32 state, u32 value) {

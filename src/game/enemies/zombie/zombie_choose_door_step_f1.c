@@ -2,7 +2,9 @@
 /* The zombie, File 1: arriving at a door and deciding what to do about it.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
+   gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
+   units.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -20,20 +22,20 @@
 
    What the player sees: the zombie walks up to a door or other way through. It goes through, waits, or starts to climb
    through, by what is there.
-   When the game runs it: once a frame while the zombie is at this piece of action 7.
    In: t, the zombie. Out: nothing; act[2] is set to the next piece.
 
-   How it picks: it tests the room's trigger zones 70 game units ahead of it. The zone found says what kind of thing is
-   there
+   How it picks: it tests the room's trigger zones 70 game units ahead of it. The zone found says what kind of thing
+   is there
    (v->kind):
         0            no door action: action 7, step 3
         7            go through: piece 3, with a 2-second timer; nothing can hit it
         0x1A, 0x29   by the door's state: 1 or 6 go through (piece 3); 5 wait (piece 4); 4 run the door's own
-                     program for 30 frames (piece 5); any other, piece 6 with animation 0x57 (the climbing-through one)
+                     program for 30 frames, 1 second (piece 5); any other, piece 6 with animation
+                     0x57 (the climbing-through one)
         1 to 6, 0x27, 0x28   piece 6 with animation 0x57
    With no zone found, it goes through if the door's state is 1 or 6. Then it moves 5 game units a frame toward the
-   point
-   kept for the door, until within 5 game units.
+   point kept for the door, until within 5 game units.
+   Runs every frame it is in piece 2 of Zombie_GoThroughDoor (action 7, step 0).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -48,8 +50,7 @@ void Zombie_ChooseDoorStep(Thing *t) {
     s32 status;
 
     /* Its animation does not move it here, and nothing can hit it. Work out the point 70 game units ahead and test the
-   zones
-       there. */
+       zones there. */
     t->skipRootMotion = 1;
     t->moveFlags = 4;
     pt.x = 0.0f;
@@ -69,7 +70,7 @@ void Zombie_ChooseDoorStep(Thing *t) {
             return;
         case 7:
             t->act[2] = 3;
-            t->unkD7A = 1;
+            t->unkD7A = 1; /* unkD7A set to 1 (what it marks is not known yet) */
             t->timer1 = 0x78 / gFrameStep;
             t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
             Zombie_SetMotionBlend(t, 8, 0);
@@ -82,7 +83,7 @@ void Zombie_ChooseDoorStep(Thing *t) {
             case 1:
             case 6:
                 t->act[2] = 3;
-                t->unkD7A = 1;
+                t->unkD7A = 1; /* unkD7A set to 1 (what it marks is not known yet) */
                 t->timer1 = 0x78 / gFrameStep;
                 t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
                 Zombie_SetMotionBlend(t, 8, 0);
@@ -96,7 +97,7 @@ void Zombie_ChooseDoorStep(Thing *t) {
                 break;
             case 4:
                 t->act[2] = 5;
-                t->unkD7A = 1;
+                t->unkD7A = 1; /* unkD7A set to 1 (what it marks is not known yet) */
                 t->timer1 = 0x1E;
                 t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
                 Actor_StartDoorModelProgram(t, v->arg);
@@ -125,7 +126,7 @@ void Zombie_ChooseDoorStep(Thing *t) {
         status = Switch_GetStatus(v->door);
         if (status == 1 || status == 6) {
             t->act[2] = 3;
-            t->unkD7A = 1;
+            t->unkD7A = 1; /* unkD7A set to 1 (what it marks is not known yet) */
             t->timer1 = 0x78 / gFrameStep;
             t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
             Zombie_SetMotionBlend(t, 8, 0);

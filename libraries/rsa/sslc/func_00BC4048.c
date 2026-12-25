@@ -1,9 +1,12 @@
 // cc: ee-gcc2.9-991111+as210 -O0 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BC4048.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its crypto part (scrambling, fingerprints,
+   certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
+   Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    RC2_decrypt: decrypts one block, undoing RC2_encrypt's rounds in reverse.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC4048.c.
-   The words these comments use are explained in libraries/README.md.
+   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/types_5.h"
@@ -38,6 +41,8 @@
     }
 
 /* Unscrambles one 8-byte block of RC2: the rounds of scrambling run backwards.
+   Name: from Monster Hunter 1's symbols (the same library).
+   Used to scramble or fingerprint the data of the game's HTTPS link. Called only from code not yet turned into C.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC4048.c func_00BC4048
@@ -47,6 +52,7 @@ void RC2_decrypt(u64 *block, const u16 *key) {
     const u16 *schedule;
     u64 blockWord;
 
+    /* Split the 8-byte block into four 16-bit words, a to d. */
     schedule = key;
     blockWord = block[0];
     a = (u16)blockWord;
@@ -54,6 +60,7 @@ void RC2_decrypt(u64 *block, const u16 *key) {
     blockWord = block[1];
     c = (u16)blockWord;
     d = (u16)(blockWord >> 16);
+    /* The 16 rounds of scrambling undone, last first, with the two mashing steps undone between the groups. */
     REVERSE_ROUND(60);
     REVERSE_ROUND(56);
     REVERSE_ROUND(52);
@@ -75,6 +82,7 @@ void RC2_decrypt(u64 *block, const u16 *key) {
     REVERSE_ROUND(4);
     REVERSE_ROUND(0);
 
+    /* Put the four words back into the block. */
     block[0] = (u64)a | ((u64)b << 16);
     block[1] = (u64)c | ((u64)d << 16);
 }

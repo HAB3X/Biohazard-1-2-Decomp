@@ -25,8 +25,12 @@ typedef struct X509_name_entry_st {
     unsigned char reserved_000c[4];
 } X509_NAME_ENTRY;
 
-/* Sets the text of one part of a certificate name; with no text kind given it picks the narrowest that fits. Out: 1,
-   or 0 on failure.
+/* Sets the text of one part of a certificate name (such as the server's name), counting its length when `len` is
+   below 0. `type` -1 keeps the old text kind; -2 picks the narrowest kind that fits the text; any other value is
+   the kind to use. Out: 1, or 0 on failure.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by
+   X509_NAME_ENTRY_create_by_OBJ.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDFDA8.c func_00BDFDA8

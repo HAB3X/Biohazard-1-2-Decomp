@@ -23,6 +23,8 @@ extern int _sceMcCoreBlockErase(int, int);
 
 /* Wipes a memory card completely, formatting and all. In: `idx`, the card. Out: 0 when wiped. 0x81010013 when nothing
    answers. 0x8101006F when the card cannot be read or erased.
+   The card worker runs it for the "wipe the formatting" job; no game screen asks for that job.
+   Name: Sony's, from Viewtiful Joe's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B8070.c _sceMcFatUnFormat
@@ -39,7 +41,8 @@ int _sceMcFatUnFormat(int idx)  {
     D_002772C8[idx].f890 = 0;
     D_002772C8[idx].f88C = 0;
     __builtin_memcpy(D_002772C8[idx].cwd, D_00229F78, 2);
-    /* Step 3. Erase every erase-block of the card in turn. */
+    /* Step 3. Erase every erase-block of the card in turn (the card can only be wiped a group of pages at a time;
+       that group is an erase-block). */
     n = info[2] / info[1];
     for (i = 0; i < n; i++) {
         if (!_sceMcCoreBlockErase(idx, i)) return 0x8101006F;

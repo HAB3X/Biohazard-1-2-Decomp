@@ -1,26 +1,26 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > a_encdec.c */
-/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (a_encdec.c).
+/* NETDNAS.BIN and NETHTTP.BIN: the packing engine of RSA's scrambling library (BSAFE). Packing (BER or DER, the
+   standard way) writes each value as a header (a kind number, then its length in bytes) and then its bytes; unpacking
+   reads them back. A container is a value that holds others (a list, kind 48, or a set, kind 49); an open-ended
+   container gives no length and ends with two 0 bytes instead.
+   A packing template is a list of entries, one per value a message holds, in order. Each entry has marks (the kind
+   number in its low 9 bits, plus: 0x20 container, 0x200 may be left out, 0x400 a list of any length of one entry, 0x800
+   and 0x8000 may arrive from the input in pieces), its own unpack and pack routines, the place of its value in the
+   caller's list of values, and its name for error reports. Entry 259 (0x103) ends a container's entries in a template;
+   258 takes a value of any kind. The routines here walk a template and unpack or pack each value; a routine that
+   handles a container calls itself for each value inside it.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/a_encdec.c
-/*
- * The ASN.1 template engine of BSAFE: _A_EncodeElement and _A_DecodeElement walk the template
- * entries (asn.h) and encode or decode the values of the caller's value array, plus the identifier
- * and length coding (_A_EncodeType, _A_DecodeType) and the ASN_Decode and ASN_EncodeAny entries.
- */
 #include "rcom/bsafe.h"
 #include "rcom/asn.h"
 #include "rcom/umempool.h"
 
 
-/* Closes an indefinite-length constructed value: writes the two end-of-contents octets. */
+/* The two 0 bytes that end an open-ended container. */
 extern unsigned char a_encdec__A_EndOfContents[2];
-
-/* Decodes the element of entry e from buf/len, refilling from st when the buffer runs out, into
- * values[e->valueIndex], recursing into constructed entries. *elemLen gets the length of the
- * encoding, *out the name of the field that failed. */
 
 static int _A_DecodeRecover(unsigned int *elemLen, AsnTemplateEntry *e,
                             AsnElement **items, unsigned char *buf,
@@ -32,9 +32,11 @@ static int _A_CloseConstructed(AsnEncodeCtx *ctx);
 static int _A_FinishEncode(AsnEncodeCtx *ctx);
 
 
-/* Unpacks bytes by a template: a list that says which items to expect, in what order, and where to put each. In: the
-   template; the bytes; where to put the values. `outVal`, when given, receives the number of bytes used. Out: 0, or
-   an error code.
+/* Unpacks bytes by a packing template, putting each value in its place in the caller's list of values. When the caller
+   asks, it also gives the number of bytes used. Out: 0 when it worked, else an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int ASN_Decode(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned int len, void *outVal,
@@ -55,7 +57,11 @@ int ASN_Decode(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned in
     return 0;
 }
 
-/* Unpacks bytes by a template, and on failure also gives the name of the item that failed.
+/* Unpacks bytes by a packing template, like ASN_Decode, and on failure also gives the name of the value that failed,
+   for the error report. Out: 0 when it worked, else an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int ASN_DecodeX(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned int len, void *outVal,
@@ -72,7 +78,12 @@ int ASN_DecodeX(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned i
     return 0;
 }
 
-/* Unpacks one item and checks it is of the expected kind. Out: 0 with its contents in `out`, or an error.
+/* Unpacks one value from the bytes given and checks its kind number is the one the caller expects. Out: 0, with the
+   value's bytes (their place and length) in the caller's space; or the wrong-data error when the kind differs or is not
+   known; or the header reader's error.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int ASN_DecodeAny(unsigned int type, unsigned char *data, unsigned int len, ITEM *out)
@@ -94,9 +105,14 @@ bad:
     return 0;
 }
 
-/* Unpacks the item for one template entry, and the entries inside it when it is a container, calling itself for
-   those. More data is fetched from the input when the bytes in hand run out. Optional items that are absent are
-   skipped. On failure the failing item's name is built up for the caller.
+/* Unpacks the value for one template entry, and when it is a container every value inside it, calling itself for each.
+   Bytes come from the memory given or, when they run out, from the input source. A value the caller marked as not in
+   the message, or an optional value of another kind, is skipped. On failure it builds the failing value's name (outer
+   names first) for the caller. Out: 0 when it worked, else an error number (2053: a required value is missing; 2054: a
+   container's values do not fill its length; 2055: a value of an unexpected kind).
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int _A_DecodeElement(AsnTemplateEntry *e, void *info, unsigned char *buf,
@@ -121,6 +137,8 @@ int _A_DecodeElement(AsnTemplateEntry *e, void *info, unsigned char *buf,
     int prepared;
     int status;
 
+    /* Start: no failing name yet; the marks without "may be left out"; and whether an entry inside may arrive in
+       pieces. */
     fieldName = 0;
     hdrSize = 0;
     idx = (unsigned int)-1;
@@ -128,6 +146,8 @@ int _A_DecodeElement(AsnTemplateEntry *e, void *info, unsigned char *buf,
     flags = e->flags & ~0x200;
     prepared = _A_DecodePrepare(e);
 
+    /* From an input source: fetch bytes when none are in hand or the entry may arrive in pieces; for 0x8000, make
+       sure the whole value is in hand. */
     if (st != 0 && (buf == 0 || (e->flags & 0x8800) != 0)) {
         status = st->vtbl->refill(st, &buf, &len);
         if (status != 0)
@@ -143,12 +163,15 @@ int _A_DecodeElement(AsnTemplateEntry *e, void *info, unsigned char *buf,
         goto skipHeader;
     }
 
+    /* A value the caller marked as not in this message (ASN_NoEncoding) is skipped. */
 skipHeader:
     if (items[e->valueIndex] == (AsnElement *)&ASN_NoEncoding) {
         *elemLen = 0;
         return 0;
     }
 
+    /* Read the value's header. A value cut short that may arrive in pieces goes to _A_DecodeRecover; other errors
+       fail, unless an entry inside may arrive in pieces. A length of 0 is an open-ended container. */
     status = _A_DecodeType(elemLen, &tag, &hdrLen, &ber, buf, len);
     if (status != 0) {
         if (status == BER_ERR_INPUT_LEN && (flags & 0x800) != 0) {
@@ -165,9 +188,12 @@ skipHeader:
         hdrSize = hdrLen + 4;
     off = (unsigned int)(ber.data - buf);
 
+    /* An entry that takes any kind (258) skips the kind check. */
     if ((flags & 0x1ff) == 258)
         goto anyTag;
 
+    /* The wrong kind: an entry wrapped one level (marks 0x4420) may hold the value in its next entry; an optional
+       entry is skipped (length 0); anything else fails with 2055. */
     if (tag != (flags & 0xff)) {
         if ((flags & 0x4420) == 0x4420 && (e[1].flags & 0x20) == 0
             && tag == (flags & 0xdf)) {
@@ -185,6 +211,8 @@ skipHeader:
         return _A_ConstructFieldName(2055, e, fieldName, (unsigned int)-1, out);
     }
 
+    /* A container: find the first entry inside that the caller wants. With none, only its length is needed (from
+       its end mark, when open-ended). */
 constructed:
     if ((tag & 0x20) == 0)
         goto emit;
@@ -205,6 +233,10 @@ constructed:
     }
     goto emit;
 
+    /* Read the values inside, one entry at a time, calling this routine for each. A list of any length (0x400)
+       repeats its one entry and counts places for error names; an entry of another class (0xC0) without 0x1000
+       wraps a single value, so only one is read. The loop ends at the end mark (open-ended), when the container's
+       length is used up, or at the end of its entries in the template (259). */
 haveEntry:
     if (*elemLen == 0)
         ber.len = len - hdrSize;
@@ -256,6 +288,8 @@ haveEntry:
             j = j + count;
         }
     }
+    /* An open-ended container's length is what was read plus its 2-byte end mark; any other must be filled exactly,
+       else 2054. */
     if (*elemLen == 0) {
         if (st != 0) {
             hdrSize = 2;
@@ -266,6 +300,7 @@ haveEntry:
     } else if (total != ber.len) {
         return _A_ConstructFieldName(2054, e, fieldName, idx, out);
     }
+    /* Entries left over after the bytes ran out: a required one is missing (2053, with its name). */
     if (indefinite == 0 && (flags & 0x400) == 0 && e[j].flags != 259) {
         for (;;) {
             if ((e[j].flags & 0x200) == 0
@@ -286,6 +321,7 @@ haveEntry:
 
     goto emit;
 
+    /* Any kind: an open-ended value's length comes from its end mark. */
 anyTag:
     if (*elemLen == 0) {
         status = _A_GetIndefiniteElementLen(elemLen, buf, len);
@@ -295,6 +331,8 @@ anyTag:
         ber.len = *elemLen - hdrSize;
     }
 
+    /* Hand the value to the entry's own unpack routine (with its kind, bytes and length); with none, note where the
+       whole packed value is and its size. The input source moves on past it. */
 emit:
     {
         if (items[e->valueIndex] != 0) {
@@ -324,6 +362,7 @@ emit:
             }
         }
     }
+    /* When asked (0x8000), fetch bytes for the next value. */
     if (e->flags & 0x8000) {
         buf = buf + *elemLen;
         status = st->vtbl->refill(st, &buf, &len);
@@ -334,9 +373,15 @@ emit:
 }
 
 
-/* Reads one packed item's header: its kind and its length. It gives the total size of header and contents (0 for an
-   open-ended container), the kind, how many extra bytes a large kind number took, and where the contents are. Out:
-   0, or an error for data that is cut short or wrong.
+/* Reads one packed value's header: its kind number (the first byte; when its low 5 bits are all 1, the kind number goes
+   on in more bytes, each with its top bit set except the last) and its length. A length byte under 128 is the length
+   itself; 128 (0x80) starts an open-ended container; 129 to 132 (0x81 to 0x84) say the length follows in 1 to 4 bytes,
+   high byte first. Out: 0, with the total size of header and bytes (0 for an open-ended container), the kind, how many
+   extra kind bytes there were, and where the value's bytes start; or the too-short error when the bytes stop early, or
+   the wrong-data error for a length form it does not know.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int _A_DecodeType(unsigned int *recognized, unsigned int *decodedType, unsigned int *extraCount,
@@ -345,6 +390,7 @@ int _A_DecodeType(unsigned int *recognized, unsigned int *decodedType, unsigned 
     if (maxlen == 0)
         return BER_ERR_INPUT_LEN;
 
+    /* The kind: one byte, or more when its low 5 bits are all 1 (each extra byte has its top bit set but the last). */
     *decodedType = data[0];
     *extraCount = 0;
 
@@ -358,8 +404,10 @@ int _A_DecodeType(unsigned int *recognized, unsigned int *decodedType, unsigned 
     if (maxlen < *extraCount + 2)
         return BER_ERR_INPUT_LEN;
 
-    data += *extraCount + 1; /* data now points at the length octet */
+    data += *extraCount + 1; /* now at the length byte */
 
+    /* The length: under 128, the byte itself; 0x80, an open-ended container (only a container may be); 0x81 to 0x84,
+       the length in the next 1 to 4 bytes, high byte first; anything else is wrong data. */
     if ((signed char)data[0] >= 0) {
         unsigned int len = data[0];
         unsigned int hdrLen;
@@ -417,13 +465,19 @@ int _A_DecodeType(unsigned int *recognized, unsigned int *decodedType, unsigned 
         return BER_ERR_INPUT_DATA;
     }
 
+    /* The whole value must be in hand. */
     if (maxlen < *recognized)
         return BER_ERR_INPUT_LEN;
     return 0;
 }
 
-/* Unpacks an item that arrives in several pieces: calls the reader for its kind once for each piece, fetching more
-   input in between, until the pieces add up to the stated length.
+/* Unpacks a value that arrives from the input source in several pieces: hands each piece to the entry's own unpack
+   routine, marked "more follows" (0x800) until the last, fetching more input in between, until the pieces add up to the
+   stated length. Out: 0; 2056 when there is no input source; or the wrong-data error when the entry cannot take pieces,
+   the pieces do not add up, or the unpack routine fails.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 static int _A_DecodeRecover(unsigned int *elemLen, AsnTemplateEntry *e,
@@ -437,6 +491,7 @@ static int _A_DecodeRecover(unsigned int *elemLen, AsnTemplateEntry *e,
     unsigned int rest;
     int status;
 
+    /* Only an entry with an unpack routine that takes pieces (0x800, not a container) can do this. */
     total = 0;
     want = *elemLen;
     *name = 0;
@@ -458,6 +513,7 @@ static int _A_DecodeRecover(unsigned int *elemLen, AsnTemplateEntry *e,
     args.elemLen = *elemLen;
     args.len = *elemLen - (ber->data - buf);
     args.decodeFieldName = 0;
+    /* Hand over the piece in hand, fetch the next, and mark the last piece by clearing "more follows". */
     for (;;) {
         status = e->decodeFn(&args, items[e->valueIndex]);
         if (status != 0) {
@@ -494,8 +550,11 @@ static int _A_DecodeRecover(unsigned int *elemLen, AsnTemplateEntry *e,
     return 0;
 }
 
-/* Looks ahead through a template, from one entry to the end of the container that starts there, to see whether any
-   entry inside can arrive in pieces. Out: 1 when one can, 0 when not.
+/* Looks ahead through a packing template, from one entry to the end of the container that starts there, to see whether
+   any entry inside may arrive from the input in pieces (marks 0x800 or 0x8000). Out: 1 when one may, 0 when not.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 static int _A_DecodePrepare(AsnTemplateEntry *e)
@@ -504,6 +563,8 @@ static int _A_DecodePrepare(AsnTemplateEntry *e)
     unsigned int flags;
     int depth;
 
+    /* Walk the entries, counting containers in and out; stop at the first that may arrive in pieces, or when the
+       container that started here closes. */
     depth = 0;
     for (;;) {
         entryFlags = e->flags;
@@ -523,7 +584,12 @@ static int _A_DecodePrepare(AsnTemplateEntry *e)
     }
 }
 
-/* Sets up a packing job that writes to a given output. Out: 0, or an error when its memory pool cannot be made.
+/* Sets up a packing job (the record of one write of packed values to an output): clears its counts, gives it a memory
+   pool (the list of memory blocks it takes, so all of them can be given back together) and notes the output. Out: 0, or
+   an error number when the pool cannot be made.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int ASN_EncodeCtxConstructor(AsnEncodeCtx *ctx, AsnOutStream *stream)
@@ -538,7 +604,11 @@ int ASN_EncodeCtxConstructor(AsnEncodeCtx *ctx, AsnOutStream *stream)
     return 0;
 }
 
-/* Frees a packing job: wipes and frees its working memory and every piece it took.
+/* Frees a packing job: wipes its working memory to zeros and gives it back, gives back each of its queued values'
+   records and the list of them (without wiping them), and frees its memory pool.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void ASN_EncodeCtxDestructor(AsnEncodeCtx *ctx)
@@ -557,8 +627,11 @@ void ASN_EncodeCtxDestructor(AsnEncodeCtx *ctx)
         U_MemPoolDestroy(&ctx->pool);
 }
 
-/* Packs one value into freshly taken memory, in two passes: the first works out the size, the second writes. Out: 0
-   with the bytes and their length, or an error.
+/* Packs one value into newly taken memory, in two passes: the first only works out the size in bytes, the second writes
+   the header and bytes. Out: 0, with the memory and its length; or an error number (out of memory, say).
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int ASN_EncodeAnyAlloc(unsigned int type, void *data, unsigned int len, unsigned char **out,
@@ -578,7 +651,11 @@ int ASN_EncodeAnyAlloc(unsigned int type, void *data, unsigned int len, unsigned
     return status;
 }
 
-/* Packs one value with a large kind number into freshly taken memory, in two passes: size first, then the bytes.
+/* Packs one value whose kind number needs extra kind bytes (a kind of 31 or more) into newly taken memory, in two
+   passes: size first, then the bytes. Out: 0, with the memory and its length; or an error number (out of memory, say).
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int ASN_EncodeAnyExtendedAlloc(unsigned int type, unsigned char *contBytes, void *data, unsigned int len,
@@ -598,8 +675,13 @@ int ASN_EncodeAnyExtendedAlloc(unsigned int type, unsigned char *contBytes, void
     return status;
 }
 
-/* Packs the value for one template entry, and the entries inside it, calling itself for those; the outermost call
-   then writes everything to the output. On failure the failing item's name is built up for the caller.
+/* Packs the value for one template entry, and when it is a container every value inside it, calling itself for each.
+   Values are queued in the packing job; the outermost call then closes an open-ended container and writes everything to
+   the output. On failure it builds the failing value's name for the caller. Out: 0 when it worked, else an error number
+   (2057: a required value has nothing to pack).
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int _A_EncodeElement(AsnEncodeCtx *ctx, AsnTemplateEntry *e, AsnElement **items,
@@ -617,12 +699,15 @@ int _A_EncodeElement(AsnEncodeCtx *ctx, AsnTemplateEntry *e, AsnElement **items,
     AsnElement *last;
     void *marker;
 
+    /* Note how many values were queued before, to tell the outermost call (none before) from the inner ones. */
     i = (unsigned int)-1;
     fieldName = 0;
     *out = 0;
     savedCount = ctx->count;
 
     for (;;) {
+    /* An entry with its own pack routine runs it. When that queued a container's closing mark, the container is
+       re-opened here with a header, and closed again after. */
     flags = e->flags & ~0x200;
     if (e->encodeFn == 0)
         goto plain;
@@ -645,6 +730,7 @@ int _A_EncodeElement(AsnEncodeCtx *ctx, AsnTemplateEntry *e, AsnElement **items,
         break;
     }
     goto dispatch;
+    /* No pack routine: a value the caller gives already packed is queued as it is. */
 plain:
     item = items[e->valueIndex];
     if (item != 0) {
@@ -654,12 +740,14 @@ plain:
         goto done;
     }
 
+    /* Nothing was queued: a plain value is missing (optional: fine; required: 2057). */
 dispatch:
     if ((flags & 0x20) == 0) {
         if (e->flags & 0x200)
             return 0;
         return _A_ConstructFieldName(2057, e, fieldName, (unsigned int)-1, out);
     }
+    /* A wrapper of another class (0xC0) around one value: header, the inner value, closing mark. */
     if ((flags & 0xc0) != 0 && (flags & 0x1000) == 0) {
         status = _A_EmitHeader(ctx, flags & 0x1ff, e);
         if (status != 0)
@@ -672,11 +760,14 @@ dispatch:
             return _A_ConstructFieldName(status, e, fieldName, (unsigned int)-1, out);
         goto done;
     }
+    /* A container with no entries inside has nothing to pack. */
     if (e[1].flags == 0x103) {
         if (e->flags & 0x200)
             return 0;
         return _A_ConstructFieldName(2057, e, fieldName, (unsigned int)-1, out);
     }
+    /* A list of any length: pack its one entry again and again, asking the pack routine each time for the next
+       value, until it queues the closing mark. A set (kind 49) is marked to be sorted as the strict rules want. */
     if (flags & 0x400) {
         if (e->encodeFn == 0)
             return _A_ConstructFieldName(BER_ERR_DATA, e, fieldName, (unsigned int)-1, out);
@@ -706,6 +797,8 @@ dispatch:
     }
     if (flags - 48 >= 2 && (flags & 0x1000) == 0)
         goto done;
+    /* A list or set (kind 48 or 49, or marked 0x1000): header, then each entry inside in turn, then the closing
+       mark (a set's marked to be sorted). */
     status = _A_EmitHeader(ctx, flags & 0x1ff, e);
     if (status != 0)
         return _A_ConstructFieldName(status, e, fieldName, (unsigned int)-1, out);
@@ -727,6 +820,7 @@ dispatch:
     goto done;
     }
 
+    /* The outermost call writes everything out: an open-ended container's end, then the queued values. */
 done:
     if (savedCount == 0) {
         if (ctx->count != 0) {
@@ -743,8 +837,13 @@ done:
     return 0;
 }
 
-/* Packs one item: its kind, its length and, when given, its contents. With no memory given it only works out the
-   size needed. Out: 0, or an error when the memory is too small.
+/* Packs one value: the kind number (and extra kind bytes, when it needs them), then the length in the shortest form (1
+   byte under 128; else a byte 0x81 to 0x84 and the length in 1 to 4 bytes, high byte first), then, when given, the
+   value's bytes. With no memory given it only works out the size in bytes. Out: 0, with the size; or the no-room error
+   when the memory given is too small.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int _A_EncodeType(unsigned char *buf, unsigned int *outLen, unsigned int size,
@@ -773,7 +872,7 @@ int _A_EncodeType(unsigned char *buf, unsigned int *outLen, unsigned int size,
     else
         lenBytes = 5;
 
-    /* *outLen = extra tag octets + identifier octet + length octets (+ contents below). */
+    /* The size: the kind byte and its extra bytes, the length bytes, and the value's bytes when given. */
     *outLen = i + lenBytes + 1;
     if (data != 0)
         *outLen += len;
@@ -817,9 +916,13 @@ int _A_EncodeType(unsigned char *buf, unsigned int *outLen, unsigned int size,
     return 0;
 }
 
-/* Starts a container in a packing job. When its length cannot be known in advance, its header is written to the
-   output at once with an open-ended length; otherwise a marker is queued and the header is written when everything
-   inside has been measured.
+/* Starts a container in a packing job. When an entry inside it is marked to be written as it comes (0x4000), its length
+   cannot be known ahead, so the header is written to the output at once, open-ended (kind, then 0x80); otherwise a
+   start mark is queued and the header is written once everything inside has been measured. Out: 0, or the write's error
+   number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 static int _A_EmitHeader(AsnEncodeCtx *ctx, int tag, AsnTemplateEntry *e)
@@ -843,7 +946,11 @@ static int _A_EmitHeader(AsnEncodeCtx *ctx, int tag, AsnTemplateEntry *e)
     return ASN_AddElementPointer(ctx, tag, 0, &_A_BeginConstructed, 0);
 }
 
-/* Closes an open-ended container by writing the two zero bytes that end it, once only its closing marker is left.
+/* Ends an open-ended container by writing the two 0 bytes that close it, once only its closing mark is left in the
+   packing job's queue. Out: 0, or the write's error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 static int _A_CloseConstructed(AsnEncodeCtx *ctx)
@@ -858,8 +965,12 @@ static int _A_CloseConstructed(AsnEncodeCtx *ctx)
     return 0;
 }
 
-/* Finishes a packing job: measures the queued items, makes the working memory bigger if needed, writes them all to
-   the output, and clears the job for reuse. Out: 0, or an error.
+/* Finishes a packing job: measures the queued values, makes the working memory bigger when they need more room (wiping
+   the old memory first), writes them all into it and to the output, and empties the job for its next use. Out: 0, or an
+   error number (out of memory, say).
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 static int _A_FinishEncode(AsnEncodeCtx *ctx)

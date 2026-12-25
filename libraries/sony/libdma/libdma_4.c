@@ -9,6 +9,8 @@
 
 /* Puts back a channel's control value, which starts its copy again after sceDmaPause. In: `a0`, the channel; `a1`, the
    control value. Out: 1 when the channel was running just before, 0 when not.
+   No code in the game calls it; it comes with the library.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_4.c sceDmaRestart
@@ -18,6 +20,6 @@ int sceDmaRestart(int a0, int a1) {
     /* Keep the old control value, then write the new one. */
     tmp0 = *(int*)(char*)a0;
     *(int*)((char*)a0) = a1;
-    /* Bit 8 of the old control value is the channel's "running" switch. */
+    /* Bit 8 of the old control value (one on-off value inside the number) is the channel's "running" switch. */
     return (((unsigned int)(tmp0) >> 8) & 1);
 }

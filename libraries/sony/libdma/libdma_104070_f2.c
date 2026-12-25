@@ -14,6 +14,8 @@ extern unsigned int CheckAddress(void *);
 
 /* Starts a fast memory copy to a chip in "interleave" form, where the data is sent in stripes with gaps between. In:
    `d`, the channel; `addr`, the block; `qwc`, its size in 16-byte units.
+   No code in the game calls it; it comes with the library.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_104070.c sceDmaSendI
@@ -26,6 +28,7 @@ void sceDmaSendI(DmaChan *d, void *addr, int qwc)  {
     if (d->madr != 0xFFFFFFFF) d->madr = a;
     c = d->chcr;
     d->qwc = qwc;
-    /* Control word: mode 2 (interleaved: pieces with gaps between them), from memory (bit 0), start (bit 8). */
+    /* Control value: form 2 (interleaved: pieces with gaps between them), "from memory" switch on (bit 0, one on-off
+       value in the number), start switch on (bit 8). */
     d->chcr = (c & ~0xC) | 0x109;
 }

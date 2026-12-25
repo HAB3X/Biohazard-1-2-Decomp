@@ -35,9 +35,11 @@ long maketime(int year, int month, int day, int hour, int min, int sec);
 
 #define BCD(x) (((x) >> 4) * 10 + ((x) & 0xf))
 
-/* Gives the current date and time in seconds, for the dates in web headers and cookies. Reading the console's clock is
+/* Gives the current date and time in seconds, for the dates in web headers and cookies. read_response asks it for
+   each reply. Reading the console's clock is
    slow, so the last reading is kept and the clock is read again at most every half second. Out: the time, or -1 when
    the clock could not be read.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 long sceHTTPLibGetTime(void) {
@@ -70,8 +72,8 @@ long sceHTTPLibGetTime(void) {
             EIntr();
         }
     }
-    /* Step 3. Turn the kept reading (year, month, day, hour, minute, second, each in the clock's coded form) into
-       seconds. */
+    /* Step 3. Turn the kept reading (year, month, day, hour, minute, second) into seconds. The clock gives each as two
+       decimal digits packed into one byte, four bits each (BCD), so 0x25 is 25. */
     return maketime(BCD(D_0071FC80.b[7]) + 2000, BCD(D_0071FC80.b[6]), BCD(D_0071FC80.b[5]), BCD(D_0071FC80.b[3]),
                     BCD(D_0071FC80.b[2]), BCD(D_0071FC80.b[1]));
 }

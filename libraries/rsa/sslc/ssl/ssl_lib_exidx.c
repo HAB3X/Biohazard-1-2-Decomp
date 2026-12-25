@@ -99,6 +99,9 @@ void (*SSL_get_alert_info_cb(s))() SSL *s;
 }
 
 /* Gives a settings record's certificate-checking mode.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_CTX_get_verify_mode
@@ -109,6 +112,9 @@ SSL_CTX *ctx;
 }
 
 /* Gives how long a chain of certificates a settings record accepts.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_CTX_get_verify_depth
@@ -126,6 +132,9 @@ int (*SSL_CTX_get_verify_cb(ctx))() SSL_CTX *ctx;
 }
 
 /* Sets whether a connection reads as much as it can from the line at once, not just the record it needs.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_set_read_ahead
@@ -136,6 +145,9 @@ int yes;
 }
 
 /* Says whether a connection reads ahead.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_get_read_ahead

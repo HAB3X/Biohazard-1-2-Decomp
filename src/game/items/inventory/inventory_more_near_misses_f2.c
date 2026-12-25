@@ -23,10 +23,12 @@ extern u8 gRuleBits[];
 /* Combination kinds 18 and 19, the junk parts (File 2's copy of File 1's Combine_UseJunkParts): used on another
    item, they turn it into a new item; one of the junk parts is spent, and the last one goes.
 
+   When it runs: when the player combines the junk parts with another item on the item screen (Item_Combine).
    In: a, the item used (it must be the junk parts); b, the item that changes; c, what it becomes (below 0: no change).
    Out: 0 nothing happened; 1 it changed; 2 it changed and the junk parts are used up.
-   Item 0x17 starts empty. The time bomb (0xA0) gets its fuse time: 600 frames, or 300 when the game runs at half rate.
-   With the rule switch gRuleBits 1 on, the new item holds at least 1.
+   A new burst grenade launcher (item 0x17) starts empty. A new time bomb (0xA0) gets its fuse time: 10 seconds (300
+   frames at 30 a second in normal play; 600 at 60). With the "never runs out" setting on (gRuleBits bit 1: counts are
+   not spent), the new item holds at least 1.
    Name: worked out from what it does; File 2's copy of Combine_UseJunkParts.
 
    Games: File 2 only.
@@ -64,13 +66,15 @@ s32 Combine_UseJunkPartsF2(ItemSlot *a, ItemSlot *b, s32 c) {
 
 /* Takes the cost of one use off a carried weapon's count (File 2's copy of File 1's ItemSlot_TakeUseCost).
 
-   What the player sees: the weapon's count goes down. For a weapon with flag 0x2000000 the cost is 4, or 2 when the
-   character carries the lucky coin (never below 1 left). A weapon that changes when empty (flag 0x80000) and has fewer
-   than 2 left becomes its next item (func_00589360).
+   What the player sees: the weapon's count goes down. For a weapon whose row has flag 0x2000000 the cost is 4, or 2
+   when the character carries the lucky coin, so it wears out half as fast (never below 1 left). A weapon that changes
+   when empty (row flag 0x80000) and has fewer than 2 left becomes its next item (func_00589360, not turned into C
+   yet; it plays the part File 1's ItemSlot_SwapEmptyWeapon plays).
    When the game runs it: from Item_UseOne, each time a character uses a weapon.
-   In: a, the item slot; who, the character. Out: 3 when the weapon ran out and changed; 1 for items with flag
-   0x1000000 or 0x100000; 2 otherwise. Nothing is spent, and the answer is 2, while bit 1 of the byte at 0x491366 (a
-   rule switch, not named yet) is on.
+   In: a, the item slot; who, the character. Out: 3 when the weapon ran out and changed; 1 (one more comes off the
+   count) for items whose row has flag 0x1000000 or 0x100000; 2 (nothing more comes off) otherwise. Nothing is spent,
+   and the answer is 2, while the "never runs out" setting is on (gRuleBits bit 1, read here by its bare address
+   0x491366, which is gRuleBits in File 2's symbol list).
 
    How the games differ: File 1's cost depends on the character (6 Mark, 2 David, 4 others); File 2's on the lucky
    coin.
@@ -104,8 +108,8 @@ s32 ItemSlot_TakeUseCostF2(ItemSlot *a, DrawObjFull *who) {
     if (flags & 0x1000000) {
         return 1;
     }
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: written as a switch so
-       the two results stay separate branches (a plain if becomes a conditional move) */
+    /* Code note: kept this way to rebuild the original exactly: the last test is written as a choice between cases,
+       because a plain "if" lets the compiler pick the answer without a jump, which the original does not do. */
     switch (flags & 0x100000) {
     case 0:
         return 2;

@@ -1,9 +1,12 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB28A8.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its crypto part (scrambling, fingerprints,
+   certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
+   Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    rc2_cbc_init_key: sets up RC2-CBC: keeps the IV and expands the key with the context's effective bit count, or the
    key length in bits. Derived from SSLeay / OpenSSL (notice below).
-   The words these comments use are explained in libraries/README.md.
+   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from OpenSSL_0_9_2b, crypto/evp/e_cbc_r2.c (rc2_cbc_init_key). See THIRD_PARTY.md. */
@@ -75,6 +78,9 @@ extern void RC2_set_key(u16 *schedule, s32 keyLength, const u8 *key, s32 effecti
 
 /* Sets RC2 up with a key and a starting value; the working record's spare number gives the key's effective strength
    in bits.
+   Name: from Monster Hunter 1's symbols (the same library).
+   Used to scramble or fingerprint the data of the game's HTTPS link. Nothing calls it by name; it sits in a table of
+   functions (in sslc_lib_tables_f1.c) and runs from there.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB28A8.c func_00BB28A8

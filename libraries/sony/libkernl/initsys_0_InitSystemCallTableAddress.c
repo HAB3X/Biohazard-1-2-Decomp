@@ -30,6 +30,7 @@ void setup(int number, void *handler);
 
 /* Finds where the console's built-in program keeps its table of request routines. The address differs between console
    models, so it is found by searching. Runs once at start-up.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/initsys.c InitSystemCallTableAddress

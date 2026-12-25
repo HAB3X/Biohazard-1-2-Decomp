@@ -27,8 +27,8 @@ s32 MsgPlay_GetModelNode(s32 a, s32 n, s32 c);
 void LightKey_Bind(MsgLightMove *m, s8 i);
 void install_camera_chunk_channels(void *p, s32 flag, f32 a, f32 b);
 
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: this one function was
-   compiled at optimization level 4; the others in the file are at level 3. */
+/* Code note: match: this one function is built with a different build setting from the rest of the file
+   (optimization level 4 instead of 3), as in the original. */
 #pragma push
 
 #pragma optimization_level 4
@@ -36,8 +36,7 @@ void install_camera_chunk_channels(void *p, s32 flag, f32 a, f32 b);
 /* Moves a message (cutscene) on to its next section and runs that section's camera moves. When the next section's
    time comes, or both of the current section's move lists have ended, it switches the room light and the section;
    then each of the section's two move lists passes the move whose time has come to RoomCamera_RememberRecord.
-   It sits in the per-frame step table that Msg_Play runs once a frame while a message (cutscene) plays (File 1's
-   D_006D8A70, File 2's D_0071AC20).
+   It is one of the jobs Msg_Play runs in turn once a frame while a message (cutscene) plays.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -56,7 +55,8 @@ void Msg_RunSectionMoves(void) {
             t >>= 1;
             now >>= 1;
         }
-        /* Next section: on its time, or once both move lists have ended (bits 1 and 2). 0xFFFF ends the sections. */
+        /* Next section: on its time, or once both move lists have ended (the "ended" byte gets 1 for the first list
+           and 2 for the second, so 3 is both). 0xFFFF ends the sections. */
         if (gMsgWorkPtr->ended == 3 || t == now) {
             gMsgWorkPtr->ended = 0;
             if (e->time == 0xFFFF) {
@@ -95,12 +95,12 @@ void Msg_RunSectionMoves(void) {
 
 #pragma pop
 
-/* Runs the moves of a message's sets (the characters it places): for each set, each of its 7 move lists hands the
-   move whose time has come to Msg_ApplyActorCommand (set types 0 to 2 only).
-   It sits in the per-frame step table that Msg_Play runs once a frame while a message (cutscene) plays (File 1's
-   D_006D8A70, File 2's D_0071AC20).
-   Not finished: a first draft that does not rebuild the original yet (7 words: the set's row and type addresses are
-   worked out in another order), so the game uses the original's code.
+/* Runs the moves of a message's character sets (the characters it places): for each set, each of its 7 move lists
+   hands the move whose time has come to Msg_ApplyActorCommand. Only sets of type 0 to 2 (the kinds of character set;
+   what each type is, the code does not show) take moves.
+   It is one of the jobs Msg_Play runs in turn once a frame while a message (cutscene) plays.
+   Code note: an unfinished draft that does not yet rebuild the original exactly, so the game uses the original's
+   code.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -150,15 +150,14 @@ void Msg_RunSetMoves(void) {
 #endif
 
 /* Runs the moves of a message's things (models it places, 0x11A0 bytes each): for each thing, each of its 7 move
-   lists does the move whose time has come. Move 0 places and shows the thing (its angles in degrees, turned into
-   0x10000 a full turn); 1 shows or hides it; 2 sets flag 1 and word unk117C; 3 attaches it to another thing or a
-   set.
-   It sits in File 1's per-frame step table D_006D8A70, which Msg_Play runs once a frame while a message (cutscene)
-   plays.
-   Not finished: a first draft that does not rebuild the original yet (the field pointers' stack places and registers
-   differ), so the game uses the original's code.
+   lists does the move whose time has come. Move 0 places the thing (its angles in degrees, turned into 0x10000 a full
+   turn) and shows it (its mark 2); 1 shows or hides it; 2 sets its mark 1 and its word unk117C (neither known yet);
+   3 attaches it to another thing or a character set (Msg_AttachActor). You see props move in a cutscene.
+   It is one of the jobs Msg_Play runs in turn once a frame while a message (cutscene) plays.
+   Code note: an unfinished draft that does not yet rebuild the original exactly, so the game uses the original's
+   code.
    Name: worked out from what it does.
-   How the games differ: File 2's table holds func_005C2DA0 in this slot.
+   How the games differ: File 2 runs its own copy here (func_005C2DA0, not named yet).
    Games: File 1 only.
    Versions: Japanese. */
 #ifdef NON_MATCHING   /* the field pointers' stack slots and registers (247 vs 248) */
@@ -248,10 +247,10 @@ void Msg_RunActorMoves(void) {
 }
 #endif
 
-/* Starts each effect of a message whose time has come, once: an id with bit 0x8000 starts one of the room's effect
-   sets; any other id starts that effect at its place and angle, on a model's bone when the entry names one.
-   It sits in the per-frame step table that Msg_Play runs once a frame while a message (cutscene) plays (File 1's
-   D_006D8A70, File 2's D_0071AC20).
+/* Starts each effect of a message whose time has come, once: an id with its top mark (0x8000) on starts one of the
+   room's effect sets; any other id starts that effect at its place and angle, on a model's bone when the entry's n is
+   anything but 1 (0 too). You see sparks, smoke and the like appear in a cutscene.
+   It is one of the jobs Msg_Play runs in turn once a frame while a message (cutscene) plays.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -276,8 +275,8 @@ void Msg_RunEffects(void) {
             now >>= 1;
         }
         if (t == now) {
-            /* Bit 0x8000: one of the room's effect sets; else one effect, on a model's node (MsgPlay_GetModelNode)
-               when its n is above 1. */
+            /* Top mark 0x8000: one of the room's effect sets; else one effect, on a model's bone
+               (MsgPlay_GetModelNode) unless its n is 1. */
             if (e->id & 0x8000) {
                 Room_StartEffectSet(e->unk6 & 0x7FFF);
             } else {
@@ -296,10 +295,9 @@ void Msg_RunEffects(void) {
     }
 }
 
-/* Runs the light changes of a message: each light's two change lists bind the change whose time has come to that
-   light (LightKey_Bind).
-   It sits in the per-frame step table that Msg_Play runs once a frame while a message (cutscene) plays (File 1's
-   D_006D8A70, File 2's D_0071AC20).
+/* Runs the light changes of a message: each light's two change lists hand the change whose time has come to that
+   light (LightKey_Bind), so you see the room's lights change at the moments the cutscene sets.
+   It is one of the jobs Msg_Play runs in turn once a frame while a message (cutscene) plays.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -338,10 +336,10 @@ void Msg_RunLightChanges(void) {
     }
 }
 
-/* Cuts the camera of a message: for each cut whose time has come, once, it finds the cut's camera data and puts it
-   in place.
-   It sits in the per-frame step table that Msg_Play runs once a frame while a message (cutscene) plays (File 1's
-   D_006D8A70, File 2's D_0071AC20).
+/* Cuts the camera of a message: for each cut whose time has come, once, it finds the cut's camera path in the
+   message data (Msg_FindCameraChunk) and starts the camera on it (install_camera_chunk_channels, with the cut's mark
+   and two numbers), so you see the view jump to a new shot.
+   It is one of the jobs Msg_Play runs in turn once a frame while a message (cutscene) plays.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -375,8 +373,7 @@ void Msg_RunCameraCuts(void) {
 
 /* Switches the room's lighting at the times a message sets: each entry whose time has come, once, sets the room
    light it names.
-   It sits in the per-frame step table that Msg_Play runs once a frame while a message (cutscene) plays (File 1's
-   D_006D8A70, File 2's D_0071AC20).
+   It is one of the jobs Msg_Play runs in turn once a frame while a message (cutscene) plays.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -404,7 +401,7 @@ void Msg_RunRoomLights(void) {
     }
 }
 
-/* Does nothing; it fills slots 10 to 14 of File 1's per-frame message step table D_006D8A70.
+/* Does nothing; it fills empty slots of File 1's list of jobs Msg_Play runs each frame of a cutscene.
    Name: worked out from what it does.
    How the games differ: File 2's table uses func_005C25E0 there.
    Games: File 1 only.

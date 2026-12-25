@@ -67,6 +67,9 @@
 
 /* SSL 2: works out the check fingerprint of one record: the secret key, the record's data and filling, and the
    record's running number. A record whose fingerprint does not fit was tampered with.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by do_ssl_write and
+   ssl2_read.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_mac.c ssl2_mac

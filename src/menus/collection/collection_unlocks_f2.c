@@ -19,8 +19,9 @@
 #include "lobby_rooms_and_floors_f2_decls.h"
 #include "menus_collection_f2_decls.h"
 
-/* Copies row i of the second list (its name and its text, unscrambled) into the screen's two text lines (w + 0xB0 and w
-   + 0x1B0). Does nothing for a row past the list's end. Runs when the shop's sound player draws (Shop_DrawSoundPlayer).
+/* Copies piece of music i of the sound player's list (its title and its text, unscrambled) into the window's title
+   line and text line. Does nothing past the list's end. Runs each frame the sound player's window draws
+   (Shop_DrawSoundPlayer); you see the picked piece's title and text.
    Games: File 2 only.
    Versions: Japanese. */
 void func_0054D140(u8 *w, u32 i) {
@@ -34,12 +35,14 @@ void func_0054D140(u8 *w, u32 i) {
     }
 }
 
-/* Marks entry i's picture as unlocked: sets its bit in the picture table D_00311D38 (byte items[0], bit items[1] - 1).
-   Runs when the player leaves the shop after buying (Shop_ApplyAndLeave).
+/* Unlocks the costume shop entry i gives: the entry names a character and a costume number, and this switches on that
+   costume's mark in the save (save byte 8 + the character, the same marks build_row_entry_lists reads to list a
+   character's costumes). Runs when the player leaves the shop after buying (Shop_ApplyAndLeave); the costume can then
+   be picked on the select screen.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-void Collection_UnlockPicture(u32 i) {
+void Collection_UnlockCostume(u32 i) {
     CollectionEntry *e;
 
     if (i < gCollectionWork->entryCount) {
@@ -49,8 +52,8 @@ void Collection_UnlockPicture(u32 i) {
     }
 }
 
-/* For each item of entry i, finds its file in the unlock file list (D_0035A080, ended by id 999) and sets that file's
-   bit in the system save, so it stays unlocked. Runs when the player leaves the shop after buying (Shop_ApplyAndLeave).
+/* For each thing shop entry i gives, finds it in the list of unlockable files (ended by id 999) and switches on its
+   mark in the save, so it stays unlocked. Runs when the player leaves the shop after buying (Shop_ApplyAndLeave).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -76,7 +79,7 @@ void CollectionEntry_MarkUnlockedFiles(u32 i) {
                     break;
                 }
             }
-            /* Found: set bit k of the save's unlock words (32 bits a word, from word 4). */
+            /* Found: switch on mark k in the save. The marks start at save byte 16, 32 marks to each 4 bytes. */
             if (f->id != 999) {
                 ((u32 *)gSystemSave)[(k >> 5) + 4] |= 1 << (k % 32);
             }
@@ -84,14 +87,18 @@ void CollectionEntry_MarkUnlockedFiles(u32 i) {
     }
 }
 
-/* Sets bit n of the second unlock byte (D_00311D55). Runs when an entry is unlocked (Collection_UnlockEntry).
+/* Switches on mark n of the save's second unlock byte (save byte 0x25; one mark per bit, 8 to the byte). What these
+   marks unlock on screen is not known yet. Runs when the player leaves the shop with bonus entry 0 or 1 bought
+   (Collection_UnlockEntry gives n = 2 or 3).
    Games: File 2 only.
    Versions: Japanese. */
 void func_0054D8C0(s32 n) {
     D_00311D55[0] |= (u8)(1 << n);
 }
 
-/* Sets the given bits of the first unlock byte (D_00311D53). Runs when an entry is unlocked (Collection_UnlockEntry).
+/* Switches on marks of the save's first unlock byte (save byte 0x23; one mark per bit). The select screen reads three
+   of them (build_select_listsF2): mark 0, mark 2 (one more place on the character wheels) and mark 3. Runs when the
+   player leaves the shop with bonus entry 2, 3 or 4 bought (Collection_UnlockEntry gives the marks worth 4, 1 and 8).
    Games: File 2 only.
    Versions: Japanese. */
 void func_0054D8F0(s32 bits) {
@@ -99,9 +106,12 @@ void func_0054D8F0(s32 bits) {
 }
 
 #pragma push
+/* match: built at the compiler's level 4 (the line below); at the file's own level the code comes out in
+   another order. */
 #pragma optimization_level 4    /* match: at the file's level the bit and the addresses are set up in another order */
-/* Sets flag n in both unlock flag tables (D_003130BC and D_00312758; 32 flags to each 4-byte word). Runs when an entry
-   is unlocked (Collection_UnlockEntry).
+/* Switches on unlock mark n in two tables of marks kept in the save (32 marks to each 4 bytes). What the marks unlock
+   on screen is not known yet. Runs when the player leaves the shop with bonus entry 5 to 10 bought
+   (Collection_UnlockEntry gives marks 6 to 11).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -114,8 +124,9 @@ void Unlock_SetFlag(s32 n) {
 }
 #pragma pop
 
-/* Copies row i of the first list (the movies) into the screen's two text lines, as func_0054D140 does for the second
-   list. Runs when the shop draws its movie list (Shop_DrawMovieList).
+/* Copies movie i of the movie list (its title and its text, unscrambled) into the window's title line and text line,
+   as the function above does for the music. Runs each frame the movies window draws (Shop_DrawMovieList); you see
+   the picked movie's title and text.
    Games: File 2 only.
    Versions: Japanese. */
 void func_0054DC70(u8 *w, u32 i) {
@@ -129,8 +140,9 @@ void func_0054DC70(u8 *w, u32 i) {
     }
 }
 
-/* Makes the sound player's list: of the 14 pieces of music (D_00565450), those unlocked (Collection_IsFlagSet(3, ...)),
-   with the one picked before (l->sel) still picked. With four or more it keeps the picked one in the four rows shown.
+/* Makes the sound player's list: of the game's 14 pieces of music, those bought in the shop (marked in the shop's
+   music row), with the one picked before still picked. With four or more it keeps the picked one in the four rows
+   shown.
    Runs on the sound player's steps (Shop_SoundPlayerStep).
    Name: worked out from what it does.
    Games: File 2 only.

@@ -8,6 +8,8 @@
 extern char n_cipher[];
 
 /* Gives the method record for "no scrambling".
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl_cipher_get_evp.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/cvfs/obj_001530E0.gcc.c func_001530E0

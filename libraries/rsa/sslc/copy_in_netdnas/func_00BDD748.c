@@ -2,7 +2,21 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BDD748.c */
 /* netdnas: finds a store object by subject name, through a stack certificate that holds only the name. Adapted from
    SSLeay 0.9.0b, crypto/x509/x509_lu.c (X509_OBJECT_retrive_by_subject). licence: ssleay (see THIRD_PARTY.md)
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - secure web program (nethttp): the program on the disc (PROG/NETHTTP.BIN) that fetches the online login pages over a
+     secure connection.
+   - symbol, likely: line: a symbol is a name the game's name lists give a function; a "likely:" line is our best guess
+     of the library's name for a function still named by its address.
+   - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
+     vouches for it.
+   - look-up table (hash table): a table that finds an entry fast through a number worked out from the entry (its
+     look-up number).
+   - list (stack): a growing list of entries.
+   - @bug: a mistake in the original code, kept because the game has it.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -65,9 +79,11 @@
 
 extern char *func_006E6368(LHASH *table, char *key); /* lh_retrieve */
 
-/* Finds an entry in a certificate store's table by its kind and its owner's name. Out: the entry, or nothing.
-   likely: X509_OBJECT_retrieve_by_subject (high; same instructions as nethttp's X509_OBJECT_retrieve_by_subject;
-   name held: already a symbol of the game)
+/* Finds an entry in a certificate store's look-up table by its kind and its owner's name (the "subject" a
+   certificate is issued to). It builds a stand-in entry with that name to search with. Out: the entry, or nothing.
+   Likely library name: X509_OBJECT_retrieve_by_subject. The secure web program has the same code under that name; this
+   copy keeps its address as its name, because that name is already taken.
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD748.c func_00BDD748
@@ -76,7 +92,8 @@ X509_OBJECT *func_0070CE58(LHASH *table, int type, X509_NAME *name) {
     X509 certificate;
     X509_CINF info;
     key.type = type;
-    /* @bug: only a certificate lookup fills in the key's object; for another type its pointer is left unset. */
+    /* @bug: only a certificate search fills in the stand-in's certificate; for another kind it holds whatever was in
+       memory, and the table's look-up function may read it. */
     if (type == X509_LU_X509) {
         key.data.x509 = &certificate;
         certificate.cert_info = &info;

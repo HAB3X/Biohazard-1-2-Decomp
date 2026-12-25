@@ -68,11 +68,12 @@ void Enemy_UpdateRouteGoal(Thing *t, s32 restart, s8 group);
 /* Action 1, step 3: the Leech Man walks about the room.
 
    What the player sees: the Leech Man wanders from point to point. It stops wandering when its time is up, when it
-   finds someone or an item to go for, or when it walks into one door of The Hive's room 0x20 (see
+   finds someone or an item to go for, or when it walks into one door of The Hive's room 0x20 (32; see
    Leechman_IsFacingDoor).
    When the game runs it: once a frame while the Leech Man is in action 1, step 3.
    In: t, the Leech Man. Out: nothing; the Leech Man itself is changed.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_WalkAlongRouteStep(Thing *t) {
@@ -121,6 +122,7 @@ void Leechman_WalkAlongRouteStep(Thing *t) {
    The order: remember last frame, clear this frame's flags, answer a hit, hide it if it belongs in another room, run
    the action, move, note which players it reacts to, queue it for the frame's later work, and (online) tell the others.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_Update(Thing *t) {
@@ -179,12 +181,13 @@ void Leechman_Update(Thing *t) {
     }
     Leechman_TrackFlaggedPlayers(t); /* note which players have the state it reacts to */
     Enemy_AddToHittableList(t); /* put it on this frame's list of things players' attacks can hit */
-    Enemy_RunKnockbacks(t, D_006D6FC8, leech->hitSlots); /* any knock-back that is under way */
+    /* any knock-back under way (D_006D6FC8: its knockback shapes) */
+    Enemy_RunKnockbacks(t, D_006D6FC8, leech->hitSlots);
     Enemy_SendChangedMessage(t, t->tellOthers); /* (online) send what was noted in tellOthers */
     /* (online) Once in its life, tell the others one note picked by the scenario (Enemy_SendScenarioMessageOnce). */
     Enemy_SendScenarioMessageOnce(t, 3);
     /* The original asks "is this an online game?" here and does nothing with the answer. Nothing happens in the
-       game. match: the empty test stays so that the compiler builds the same code. */
+       game. Code note: the empty test stays so it rebuilds exactly. */
     if (is_session_submode_1_or_2() == 1) {
         return;
     }
@@ -192,12 +195,13 @@ void Leechman_Update(Thing *t) {
 
 /* Is the Leech Man walking into the special door?
 
-   What the player sees: in the scenario "The Hive", room 0x20, a Leech Man that walks up to one particular door goes
-   through it (step 13 handles that).
+   What the player sees: in the scenario "The Hive", room 0x20 (32), a Leech Man that walks up to one particular door
+   goes through it (step 13 handles that).
    When the game runs it: from the Leech Man's walking and chasing steps, each frame.
    In: o, the Leech Man. Out: 1 when the door 50 units ahead of it is that door; otherwise 0. Only the machine that
    runs the room answers 1.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s32 Leechman_IsFacingDoor(DrawObjFull *o) {
@@ -244,6 +248,7 @@ s32 Leechman_IsFacingDoor(DrawObjFull *o) {
       it remembers a player                                          leave
       its minimum stay in this room is over ("wait" below 0)         leave
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s32 Leechman_ShouldLeaveRoom(Thing *t) {
@@ -304,6 +309,7 @@ s32 Leechman_ShouldLeaveRoom(Thing *t) {
    How it differs from Leechman_EnterAtPlace (leechman_steps_f1.c): the point is the one its room script gave it when
    it was placed (params[0]), and there is no first one-second wait.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_EmergeAtSpawnPoint(Thing *t) {
@@ -370,6 +376,7 @@ void Leechman_EmergeAtSpawnPoint(Thing *t) {
    When the game runs it: once, on the Leech Man's first frame.
    In: t, the Leech Man. Out: nothing; it is set up and in action 5 (hidden), 4 (down) or 1 (moving about).
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_Init(Thing *t) {
@@ -409,14 +416,14 @@ void Leechman_Init(Thing *t) {
     t->sightRange = 150.0f;
     t->unkC90 = 0x10000;
     t->sightAngle = 0x10000;
-    t->turnSpeed = 0x2D8;
-    t->turnSpeed2 = 0x71C;
+    t->turnSpeed = 0x2D8; /* its turn speed: about 4 degrees a frame (0x10000 a full turn) */
+    t->turnSpeed2 = 0x71C; /* its fast turn speed: about 10 degrees a frame */
     t->unkC37 = 0; /* its attack note (see Leechman_RunAction1) */
     leech->wait = 3600 / gFrameStep; /* it stays in a room at least a minute */
     leech->rememberedSlot = -1; /* it remembers no player */
     /* How fast it falls, from a table by its set-up entry (def; entries 8 and up do not fall). */
     if (t->def < 8) {
-        t->gravity = D_006E6D10[t->def];
+        t->gravity = D_006E6D10[t->def]; /* its pull down, by its kind (D_006E6D10) */
     } else {
         t->gravity = 0;
     }
@@ -486,6 +493,7 @@ void Leechman_Init(Thing *t) {
    yet), the room is not 0x20, and a computer-run partner is also in the room; or it has found nothing and remembers a
    player; or it has spent over two minutes (7200 ticks) on this target.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_RunAction1(Thing *t) {
@@ -554,6 +562,7 @@ void Leechman_RunAction1(Thing *t) {
    and 6 play motion 10 once first; 10 and 11 play motion 11 once first (other steps come in at 5 or 10). Motions 10
    and 11 are two short idle animations; what they show is not known yet.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_IdleStep(Thing *t) {

@@ -20,9 +20,12 @@ void printfloat(double value);
 
 /* Builds a line of debug text from a pattern and a list of values, and sends it out one character at a time. Sony's
    libraries report problems this way; a player never sees the text. In: `fmt`, the pattern, where "%d" stands for a
-   whole number, "%x" for a number in base 16, "%s" for a text and so on; `ap`, the values.
+   whole number, "%x" for a number in hexadecimal (counting in sixteens, with a to f for ten to fifteen), "%s" for a
+   text and so on; `ap`, the values.
    Step map: for each character of the pattern, either send it as it is, or, after a "%", read the code that follows
    and send the next value in that form. Interruptions are off for the whole line.
+   kprintf and scePrintf call it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/kprintf2.c kvprintf
@@ -78,7 +81,8 @@ void kvprintf(const char *fmt, va_list ap)  {
             case 'h':
                 length = 'h';
                 goto next;
-            /* "o": a number in base 8. The digits are worked out from the last to the first, then sent. */
+            /* "o": a number in octal (counting in eights, with digits 0 to 7). The digits are worked out from the last
+               to the first, then sent. */
             case 'o':
                 if (length == 'l') {
                     u = va_arg(ap, unsigned long long);
@@ -104,7 +108,7 @@ void kvprintf(const char *fmt, va_list ap)  {
                     putchar_hook(*p++);
                 }
                 break;
-            /* "x": a number in base 16, using a to f for ten to fifteen. */
+            /* "x": a number in hexadecimal, using a to f for ten to fifteen. */
             case 'x':
                 if (length == 'l') {
                     u = va_arg(ap, unsigned long long);

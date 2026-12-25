@@ -3,7 +3,9 @@
    floor.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
+   gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
+   units.
 
    Games: Both games.
    Versions: Japanese. */
@@ -38,7 +40,8 @@ void spawn_linked_effects_72_73_74(Thing *o);
 /* Action 1, step 0: the tentacle tip idles (animation 0) for a number of loops, then idles another way at random. If it
    finds a target first, it chooses its action for it.
 
-   When the game runs it: once a frame in that step. In: t, the tentacle tip; timer1 is the loops left. Out: nothing.
+    Runs every frame it is in action 1, step 0; you see it sway in place. In: o, the tentacle tip; timer1 is how many
+   more times the animation may go round. Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -53,7 +56,7 @@ void TentacleTip_IdleLoops(Thing *o) {
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
-        /* each time the animation loops (the answer 2), one loop fewer */
+        /* each time the animation reports it went round and started over (it answers 2), one time fewer */
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 2) {
             t = o->timer1 - 1;
             o->timer1 = t;
@@ -70,7 +73,8 @@ void TentacleTip_IdleLoops(Thing *o) {
 /* Action 1, step 1: the tentacle tip idles another way (animation 1) until its wait runs out, then idles at random. If
    it finds a target first, it chooses its action for it.
 
-   When the game runs it: once a frame in that step. In: t, the tentacle tip; timer1 is the wait. Out: nothing.
+    Runs every frame it is in action 1, step 1; you see it idle. In: o, the tentacle tip; timer1 is the wait, in frames
+   (5 to 10 seconds, set by TentacleTip_SetStepTimers). Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -99,9 +103,9 @@ void TentacleTip_IdleTimed(Thing *o) {
 }
 
 /* Action 4, step 0: the tentacle tip dies from a strong hit. It plays animation 0xA with its death effects and sound
-   0xC, then fades out (step 3).
+    0xC, then fades out (step 3).
 
-   When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+   Runs every frame it is in action 4, step 0; you see it thrash and die. In: o, the tentacle tip. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -126,7 +130,7 @@ void TentacleTip_DieA(Thing *o) {
 
 /* Action 4, step 1: the tentacle tip dies from a weaker hit. As TentacleTip_DieA, with animation 0xB.
 
-   When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+   Runs every frame it is in action 4, step 1; you see it die. In: o, the tentacle tip. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -149,10 +153,11 @@ void TentacleTip_DieB(Thing *o) {
     }
 }
 
-/* Action 5, step 0: the tentacle tip stays hidden until this machine runs the room's enemies and its set is let loose.
-   Then it climbs out (step 1) and tells the other players' machines.
+/* Action 5, step 0: the tentacle tip stays hidden until its set is let loose, on the machine that runs the room's
+   enemies (the first player to enter the room). Then it climbs out (step 1) and tells the other players' machines.
 
-   When the game runs it: once a frame in that step. In: o, the tentacle tip. Out: nothing.
+   Runs every frame it is in action 5, step 0; you see nothing until it climbs out. In: o, the tentacle tip. Out:
+   nothing.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -168,8 +173,8 @@ void TentacleTip_HideUntilOurs(Thing *o) {
     case 1:
         if (gGame.playerNo == get_first_room_owner(o->room)) {
             if (gEnemySets[o->set].released != 0) {
-                /* Note the new hidden step (step 1, written plus one as 2), send the change (message 0x32: its
-                   hidden step) and start step 1. */
+                /* Note the new hidden step for it (unkC2B) and its set (step 1, written plus one as 2), send the
+                   change (message 0x32: its hidden step) and start step 1. */
                 o->unkC2B = 2;
                 gEnemySets[o->set].hiddenStep = 2;
                 Enemy_SendChangedMessage(o, 0x32);
@@ -182,7 +187,8 @@ void TentacleTip_HideUntilOurs(Thing *o) {
 
 /* Action 5, step 2: as TentacleTip_HideUntilOurs, but it then drops from the ceiling (step 3).
 
-   When the game runs it: once a frame in that step. In: o, the tentacle tip. Out: nothing.
+    Runs every frame it is in action 5, step 2; you see nothing until it drops from the ceiling. In: o, the tentacle
+   tip. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -198,8 +204,8 @@ void TentacleTip_HideThenDrop(Thing *o) {
     case 1:
         if (gGame.playerNo == get_first_room_owner(o->room)) {
             if (gEnemySets[o->set].released != 0) {
-                /* Note the new hidden step (step 3, written plus one as 4), send the change (message 0x32: its
-                   hidden step) and start step 3. */
+                /* Note the new hidden step for it (unkC2B) and its set (step 3, written plus one as 4), send the
+                   change (message 0x32: its hidden step) and start step 3. */
                 o->unkC2B = 4;
                 gEnemySets[o->set].hiddenStep = 4;
                 Enemy_SendChangedMessage(o, 0x32);
@@ -213,7 +219,8 @@ void TentacleTip_HideThenDrop(Thing *o) {
 /* While the tentacle tip is moving and not already after an item (steps under 7), it goes for the nearest item on the
    floor if there is one (action 1, step 7).
 
-   When the game runs it: once a frame, from TentacleTip_RunMoveAction. In: o, the tentacle tip. Out: nothing.
+    Runs every frame, from TentacleTip_RunMoveAction; you see it break off to crawl to an item. In: o, the tentacle
+   tip. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 1 only.

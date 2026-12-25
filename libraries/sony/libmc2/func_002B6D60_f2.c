@@ -23,6 +23,9 @@ extern int func_00186DC8(int, void *, int, int);
    and written to the card later.
    In: `idx`, the card; `n`, the entry; `val`, its new value; `err`, where to put an error code. Out: 1 when changed, 0
    on a card error.
+   The card code calls it when it gives a file a new block, frees a file's blocks (deleting) or lays out a new card
+   (formatting).
+   Name: Sony's, from Viewtiful Joe's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6D60.c _sceMcFatWriteFatData

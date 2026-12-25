@@ -45,9 +45,11 @@ void GamePhase_LeavePlay(void) {
     Job_UnregisterDrawFunctions();
 }
 
-/* Says whether the map can be opened now: 1 when it is blocked, 0 when it can open. It is never blocked while the
-   map state byte (gGame byte 0xC7) is set; otherwise it is blocked when our character is out (ownCharOut), unkBD or
-   bit 1 of unkB9 is set, or player 0 is in motion 0x43. The play phase calls it when the map button is pressed.
+/* Says whether the map can be opened now: 1 when it is blocked, 0 when it can open. The game record (gGame) holds the
+   marks it reads. It is never blocked while its map request byte (0xC7) is set (1: open the map; 2: leave the game
+   from it; GamePhase_Playing reads it). Otherwise it is blocked when our character is out (ownCharOut), when unkBD
+   is set (not known yet), when unkB9 has its "map can't be opened" mark (the value 1), or when player 0 is in motion
+   kind 0x43 (not named yet). The play phase calls it when the map button is pressed; when it answers 1, nothing opens.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -69,7 +71,7 @@ s32 Map_IsBlocked(s32 unused) {
 
 /* Runs one frame of the game world while you play (GamePhase_Playing, GamePhase_PlayMessage): the room script, then
    every character, enemy, item, effect, sound and screen part moves on by one frame. While a message (cutscene) is
-   up only the script runs.
+   up only the script and the scoring-event check (func_0034B260) run.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -109,7 +111,8 @@ void Game_UpdateFrame(void) {
     gameplay_ui_update_dispatch();
     service_active_room_sounds();
     Talk_Update();
-    /* Unless D_0023BB94 is set: the blocked-cell grid, attacks, what changes go online, and the game-over countdown. */
+    /* Unless the debug setting D_0023BB94 is set (it sits beside the "debug checks" setting D_0023BB98): the
+       blocked-cell grid, attacks, what changes go online, the game-over countdown and the scoring-event check. */
     if (D_0023BB94 == 0) {
         Grid_BuildBlockedGrid();
         Play_DoNothingEachFrame();
@@ -160,10 +163,12 @@ void PlayTime_Count(void) {
 
 /* Ends the scenario for us when our character is out (gGame.ownCharOut, set when it collapses or is gone): the
    screen and the two sound streams fade out, and 80 frames (about 2.7 seconds at 30 a second) later the
-   scenario-ending flag gGame.unkA6 is set. Online (session sub-mode 1 or 2) it then tells the others (message 4 with
-   our player number); offline it sets our player's bit in unkB6. Game_UpdateFrame runs it once a frame.
-   Steps (gGame byte 0xAA): 0 wait for ownCharOut (byte 0xA7) and run on into 1; 1 start the fade; 2 count byte
-   0xAB down from 80.
+   game record's "scenario is ending" mark (gGame.unkA6) is set. In a running game (session sub-mode 1 or 2) it then
+   tells the others (a session message of kind 4, "my character is out", with our player number); otherwise it sets
+   our player's mark in gGame.unkB6. Game_UpdateFrame runs it once a frame. It does nothing while the debug setting
+   D_0023BB98 ("debug checks") is set.
+   Steps (the step is the game record's byte 0xAA): 0 wait for ownCharOut (the record's byte 0xA7) and run on into 1;
+   1 start the fade; 2 count the record's byte 0xAB down from 80.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

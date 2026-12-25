@@ -2,7 +2,12 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > stack > stack.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (stack.c).
    sk_move, sk_push and sk_unshift: moving an item to an end and inserting at either end.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - list (stack): a growing list of entries.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/stack/stack.c */
@@ -79,7 +84,11 @@
 #endif
 #include <errno.h>
 
-/* Moves one entry of a list to the list's end. Out: 1, or -1 for a bad place.
+/* Moves the entry at place `loc` of a list to the list's end when `to_end` is set, else to its start. Out: the list's
+   new length (from adding it again), or -1 for a place outside the list.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/stack/stack.c sk_move
@@ -106,6 +115,9 @@ int to_end;
 }
 
 /* Adds an entry at the end of a list. Out: the list's new length, or 0.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/stack/stack.c sk_push
@@ -117,6 +129,9 @@ char *data;
 }
 
 /* Adds an entry at the start of a list. Out: the list's new length, or 0.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/stack/stack.c sk_unshift

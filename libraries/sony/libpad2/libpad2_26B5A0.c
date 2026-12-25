@@ -18,7 +18,8 @@ extern void scePad2InitDmaDBuff(int dev);
 extern int sceDbcReceiveData(int a, int b, int *len, unsigned char *out);
 
 /* Says what state a controller connection is in. The game checks it before reading buttons, and uses it to notice a
-   controller being pulled out. In: `dev`, the connection. Out: the state number the controller reports (one byte, 0 to 255); 0 when nothing can be read.
+   controller being pulled out. In: `dev`, the connection. Out: the state number the controller
+   reports (one byte, 0 to 255); 0 when nothing can be read.
    Called by read_pad_socket, scePad2GetButtonProfile.
    Name: from Sony's library names (Syphon Filter's decomp).
    Games: Both games.
@@ -43,11 +44,9 @@ int scePad2GetState(int dev)  {
         }
         data = p->state;
     } else {
-        /* Step 3. Otherwise ask the controller for its state directly. The request word is built in four parts:
-           12 in its low 14 bits, 2 in the next two (0x8000), 1 in the third byte (0x10000) and 1 in the top byte
-           (0x1000000). What each part asks for is not known yet; the bits above those 32 are left as they were. The
-           answer is one byte, the state. If the ask fails, mark the connection as needing set-up again and clear its
-           readings. */
+        /* Step 3. Otherwise ask the controller for its state directly. The request is one number built from four
+           small parts (12, 2, 1 and 1); what each part asks for is not known yet. The answer is one byte, the state.
+           If the ask fails, mark the connection as needing set-up again and clear its readings. */
         c &= ~0x3FFFL;
         c |= 12;
         c &= ~0xC000L;

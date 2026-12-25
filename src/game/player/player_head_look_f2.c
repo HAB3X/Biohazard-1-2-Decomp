@@ -34,12 +34,18 @@
      4  at a script's target for lookFrames frames
      5  by the left stick
      6  at this machine's player character (File 1 looks at the room's middle)
-   The head goes back (mode 0) while status 0x40000000, 0x40 or 8 (dying) is set. A player playing motion 0x6B on its
-   second layer looks straight ahead at once. While an animation turns the head itself (its flags 0x18), a player with
-   no target looks straight ahead, Jim and Alyssa keep looking in motion 0x64 when FINE, and the others go back.
+   Mode 6 looks only when the character's byte unkFAB is set (what sets it is not known yet). After mode 1's glance
+   the next one waits a random 30 to 149 sixtieths of a second (half a second to 2.5 seconds; the count is halved at
+   30 frames a second).
+   The head goes back (mode 0) while status 0x40000000, 0x40 or 8 (dying) is set. No head looks at all while the
+   debug-check word D_0023BB98 is 1, unless a message plays (D_0048BF88). A player playing animation 0x6B on its
+   second animation layer looks straight ahead at once. While an animation turns
+   the head itself (bits 0x18 of its animation flags), a player with no target looks straight ahead; Jim and Alyssa,
+   in fine health, keep looking as usual in animation 0x64 and leave the head as it is in animation 0x6B; the others
+   go back to the animation's own turn.
    Name: worked out from what it does.
-   Code note (match): the head's three turns are one struct; as three variables they take the registers of o and the
-   bones.
+   Code note: match: (kept this way to rebuild the original exactly) the head's three turns are kept together in one
+   small record; as three separate numbers the compiler builds different code.
 
    Games: File 2 only.
    Versions: Japanese. */

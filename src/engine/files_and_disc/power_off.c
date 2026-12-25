@@ -59,11 +59,12 @@ void ps2HddPowerOffSet(void) {
 }
 
 #ifdef VERSION_F2
-extern char D_0023DF98[], D_0023DFA0[], D_0023DFB8[];
+extern char D_0023DF98[], D_0023DFA0[], D_0023DFB8[]; /* the texts "hdd", "hdd:" and "cdrom0:" */
 extern s32 D_0024ADD4;         /* File 2: the power-off request's drive status */
 
 /* File 2's power-off thread. It waits until the power button is pressed, then stops the movie and its sound, closes the
-   HDD's files, switches the expansion bay off and switches the console off. It never returns.
+   HDD's files (unless the HDD reports state 3, no HDD there), switches the expansion bay off and switches the console
+   off. It never returns.
    Name: from Monster Hunter 1's symbols.
    Games: File 2 only.
    Versions: Japanese. */
@@ -75,7 +76,7 @@ void PowerOffThread(void *sema) {
        bay off; otherwise close every file first and let the HDD driver switch the bay off. Each "while" repeats the
        request until it works. */
     if (sceSifSearchModuleByName(D_0023DF98) >= 0) {
-        D_0024ADD4 = sceDevctl(D_0023DFA0, 0x4807, NULL, 0, NULL, 0);
+        D_0024ADD4 = sceDevctl(D_0023DFA0, 0x4807, NULL, 0, NULL, 0); /* D_0024ADD4 keeps the HDD's answer */
         switch (D_0024ADD4) {
         case 3:
             while (sceDevctl(gDev9xDevice, 0x4402, NULL, 0, NULL, 0) < 0) {
@@ -92,7 +93,8 @@ void PowerOffThread(void *sema) {
         while (sceDevctl(gDev9xDevice, 0x4402, NULL, 0, NULL, 0) < 0) {
         }
     }
-    /* Then the drive ("cdrom0:"): 0x4328 (File 1 sends it too), then 0x4323, which switches the console off. */
+    /* Then the drive ("cdrom0:"): 0x4328, Sony's "break" request that stops whatever the drive is reading (File 1 sends
+       it too), then 0x4323, which switches the console off. */
     while (sceDevctl(D_0023DFB8, 0x4328, NULL, 0, NULL, 0) < 0) {
     }
     while (sceDevctl(D_0023DFB8, 0x4323, NULL, 0, NULL, 0) < 0) {
@@ -115,7 +117,8 @@ void PowerOffThread(void *sema) {
     sceDevctl(gPfsDevice, 0x5003, NULL, 0, NULL, 0);
     while (sceDevctl(gDev9xDevice, 0x4402, NULL, 0, NULL, 0) < 0) {
     }
-    /* The drive ("cdrom0:"): request 0x4328, then switch the console off; each is repeated until it works. */
+    /* The drive ("cdrom0:"): request 0x4328, Sony's "break" that stops whatever the drive is reading, then switch the
+       console off; each is repeated until it works. */
     while (sceDevctl(gDiscDevice, 0x4328, NULL, 0, NULL, 0) < 0) {
     }
     while (!sceCdPowerOff(&gPowerOffStatus) || gPowerOffStatus != 0) {

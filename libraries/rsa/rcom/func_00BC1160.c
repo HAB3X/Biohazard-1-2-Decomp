@@ -1,8 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > func_00BC1160.c */
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
-   R_DIAG_get_stack_low_water_mark: the deepest stack use so far and where it happened; 0x275d before the starting
-   address is set.
+/* NETHTTP.BIN: part of RSA's library under SSL-C (RSA's secure-connection library). The stack is the memory a job uses
+   for its working values; it grows downwards as routines call others.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC1160.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
@@ -11,8 +10,12 @@
 
 extern s32 D_007186B4[], D_007186B0[], D_00720730[], D_00720728[], D_0072072C[];
 
-/* Gives the deepest stack use recorded by R_DIAG_check_stack and where it happened. Out: 0, or an error when nothing
-   was recorded.
+/* Gives the deepest the stack has gone (the start place minus the lowest place R_DIAG_check_stack has kept, in bytes)
+   and the source file, line and count kept with it, each into the caller's place when one is given. Out: 0, or 10077
+   (0x275D) when the start place was never set.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by NETHTTP.BIN, the program the online lobby's web browser fetches pages with, for its secure (https)
+   connections.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC1160.c func_00BC1160

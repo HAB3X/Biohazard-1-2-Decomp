@@ -47,9 +47,10 @@ void Browser_ResetToModeOne(void) {
 }
 
 /* Sends the browser to the step that fetches a page (mode 1, step 1), when the player follows a link, sends a form,
-   goes back or reloads. The screen fades out (16 a frame) unless the page is the account start page; on the first page
-   (no page objects yet) there is no fade, and a browser started with initMode set gets a black background.
-   Name: from Monster Hunter 2's decomp.
+   goes back or reloads. The screen fades out (by a step of 16 each frame) unless the page is the account start page;
+   on the first page (no page objects yet) there is no fade, and a browser started in its black-start mode (initMode
+   set by Browser_Start) gets a black background.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void To_BodyMain_RcvSrc(void) {
@@ -76,7 +77,7 @@ void To_BodyMain_RcvSrc(void) {
 
 /* Sends the browser to the step that shows the page and takes the player's input (mode 1, step 5), once the page and
    its images are in (PAGE_LOAD_DONE), with no box over the page (BDLG_KIND_NONE).
-   Name: from Monster Hunter 2's decomp.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void To_BodyMain_ActDsp(void) {
@@ -89,7 +90,7 @@ void To_BodyMain_ActDsp(void) {
 /* Sends the browser to its end steps (mode 2, step 0) when the player leaves it or a page fails. mode says why and is
    kept as the page state (0 for most callers). The background turns black (render state 0x14 is the background colour,
    0xFF000000 black) and the dialogs stop (DLG_STEP_STOPPED).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void To_QuitMain_Init(u8 mode) {
@@ -109,8 +110,9 @@ void empty_network_screen_step(void) {
 
 /* Leaves File 1's network screens for another part of the program (an overlay, a block of code loaded over the
    screens): mode 0 the web browser (overlay 5, NETHTTP), mode 1 the disc check (overlay 4, NETDNAS), mode 2 neither.
-   Called by the browser's start and the network set-up steps. func_0058E1D0 always answers 0, so it acts at once.
-   Returns 1 once done (always, for that reason).
+   The player sees the network screens close before the browser or the disc check appears. Called by the browser's
+   start and the network set-up steps. It first makes a check (func_0058E1D0) that always gives back 0, so it acts at
+   once. Gives back 1 once done (always, for that reason).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */

@@ -17,11 +17,18 @@ void TerminateLibrary(s32 status);
 
 extern void libc_2DBAC0(s32 status);
 
-/* Ends the program and returns to the console's own start screen. In: `status`, a number saying how it ended.
+/* File 2's copy of CRI's film player step sfply_ExecOneSub: the middle of a film player's round. It runs the stage
+   that moves film data along (sfply_TrExecServer) and then the part that looks after jumping about in the film
+   (SFSEE_ExecServer), both with the same input (`status` here is the player's record). sfply_ExecOne calls it each
+   round while a film plays.
+   Code note: the C keeps Digital Devil Saga's Exit, whose code has the same shape (two calls with the same value);
+   the define lines at the top and the __asm__ line link it as sfply_ExecOneSub. It does not end the program.
+   Name: CRI's sfply_ExecOneSub, from Monster Hunter's symbol list; the C name is the shape donor's.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DDS src/dds1/sdk/libkernl.c Exit
 void Exit(s32 status)  {
+    /* The film data stage (sfply_TrExecServer), then the jumping-about part (SFSEE_ExecServer). */
     TerminateLibrary(status);
     libc_2DBAC0(status);
 }

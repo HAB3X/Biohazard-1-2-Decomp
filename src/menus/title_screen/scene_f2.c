@@ -9,7 +9,8 @@
 
 
 /* clamp_color: adds an amount to one part of a colour (red, green, blue or see-through) and keeps the answer between
-   0 and 255, the range a colour part can hold. In: c, the colour part; add, the amount (it may be negative).
+   0 and 255, the range a colour part can hold. In: c, the colour part; add, the amount (it may be negative). In this
+   file only publish_secondary_scene_color uses it, every frame the COLLECTION's 3D viewer draws.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -20,14 +21,14 @@ static inline s16 clamp_color(s16 c, s16 add) {
     return v < 0 ? 0 : v > 0xFF ? 0xFF : v;
 }
 
-/* publish_secondary_scene_color: hands the scene's second set of lighting to the drawing code, for the 3D models
-   shown in the title screen's demo.
-
-   It takes the second light colour, adds the scene's colour shift to each part, packs the four parts into one number
-   and sets it as the drawing colour. Then it gives the drawing code the scene's three lights as they are. The game
-   proper has the same function (Lights_ApplySecondSet, mode 2), which can also move the lights.
+/* publish_secondary_scene_color: hands the scene's second light colour and its three lights to the drawing code, for
+   the models in the COLLECTION's 3D viewer. Its only caller is Viewer_DrawCharacters (objmot_f2.c), every frame a 3D
+   preview is open.
+   It takes the second light colour (gSceneLights.color2), adds the scene's colour shift (offset2) to each part, packs
+   the four parts into one number and sets it as the colour every model is tinted with. Then it gives the drawing code
+   the scene's three lights as they are. The game proper has the same function (Lights_ApplySecondSet, mode 2),
+   which can also move the lights.
    Name: worked out from what it does.
-
    Games: File 2 only.
    Versions: Japanese. */
 void publish_secondary_scene_color(void) {

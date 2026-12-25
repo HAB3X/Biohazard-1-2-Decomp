@@ -21,8 +21,10 @@ void WeaponSound_LoadBank(DrawObjFull *o);
 void load_character_voice_bank(DrawObjFull *o);
 
 /* Loads everything a scenario needs while the loading screen shows: the players' weapon sounds and voices, models and
-   motions, the item and room-object placements, the scenario's enemy, route, script and message files, its door
-   records and the players' voice members (character 6's for NPC model 0x5B). File 1's copy is in game_setup.c.
+   motions, the item and room-object placements, the scenario's enemy, route, script and message files, the cockpit
+   pictures (after freeing the two pieces filed under 0x2600) and its door records. Last it asks for each player's
+   voice: the voice of its character, or character 6's for a player using partner model 0x5B (a model that speaks with
+   that character's voice), and one more request, voice slot 4 for character 8. File 1's copy is in game_setup.c.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

@@ -4,12 +4,18 @@
    reappears (Zombie_Reappear, Zombie_ShrinkAndRelocate), fades out (Zombie_FadeOutBody), or drops in
    (Zombie_DropOnFlag, Zombie_DropToFloor) once its enemy set releases it.
 
-   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Most steps here follow one pattern: the zombie waits (hidden or in view) until its enemy set is released (a room
+   script lets the set in: gEnemySets[set].released), then waits the set's seconds (startDelay), then comes into
+   play. Nothing can hit it while it waits.
 
-   The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
-   the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
-   pieces are numbered from 0.
+   When the game runs them: each piece runs every frame the zombie is in it. Times: a count set as N x 0x3C (60) /
+   gFrameStep is N seconds (gFrameStep is 2 in normal play, which runs 30 frames a second); a plain count lowered by
+   1 a frame counts 30 a second. Distances are game units; angles 0x10000 a full turn. Event flags are switches the
+   game keeps for the story (bank 6 of the world's flags, by number).
+
+   The "Runs every frame it is in" lines give each function's place in the enemy's tables: act[0] is the action,
+   act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"; docs/enemies/zombie.md
+   lists them in words). Steps and pieces are numbered from 0.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -29,7 +35,8 @@
 #include "avatar_scene_f1_decls.h"
 #include "enums/act_zombie.h"
 
-/* Tells whether event flag id is set.
+/* Whether story event flag `id` is on: always looked up in bank 6 of the world's flags, with the number cut to one
+   byte (0 to 255), word id / 32, switch id % 32. The hidden steps below use it to wait for a story moment.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -63,7 +70,8 @@ extern Row60 D_0071A054[];
 extern Row60 D_0071A073[];
 extern Row60S D_0071A06E[];
 
-/* Moves the zombie five units toward a point on the ground plane, unless it is already close enough.
+/* Moves a zombie 5 units a frame straight toward a point, on the flat (its height is left alone), unless it is
+   already within `threshold` units of it.
    Called by Zombie_GoToTargetNodeLoop, Zombie_GoToTargetNodeProbe and Zombie_GoToTargetNodeTurn.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -82,42 +90,49 @@ void Zombie_StepTowardPoint(Thing *t, f32 *goal, f32 threshold) {
     }
 }
 
-/* Chases its goal, turning toward it, then picks the next step of action 1 from whether it has a target and which
-   way the slope runs; when its wait ends it picks what to do next.
+/* A File 1 zombie walks after its target: it walks at its set's walk speed toward its chase goal, turning at a
+   quarter of its usual speed. Once its hold (the wait at 0xC) is over it grabs or attacks when it may and the target
+   is close. With no target left it idles (action 1, step 0); on a slope it takes the slope chase (step 7 up, 8 down);
+   on flat floor it walks on until its walk time (timer1) is up, then ends the action. You see it come after you.
+   Runs every frame it is in action 1, step 31 (gZombieWalkAfterTargetPieces, in File 1's main program), piece 1.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_ChaseGoalThenChooseStep(Thing *t) {
     ChaseView *v = (ChaseView *)t;
 
-    Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow * 3]); /* move the animation on by one frame */
+    /* walk at its set's walk speed, turning toward its goal at a quarter of its usual turn speed */
+    Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow * 3]);
     Enemy_UpdateChaseGoal(t, 1);
     Enemy_TurnTowardPoint(t, v->goal, t->turnSpeed / 4);
-    if (v->wait <= 0) {
+    if (v->wait <= 0) { /* its hold (the wait at 0xC) is over: it may grab or attack its target now */
         if (Zombie_CanChaseTarget(t) != 0 &&
             Zombie_ChooseActionByTargetHeight(t) != 0) {
             return;
         }
-    } else {
+    } else { /* count the hold down */
         if (--v->wait <= 0) {
             v->wait = 0;
         }
     }
-    if (!(t->enemyFlags & 0x800)) {
+    if (!(t->enemyFlags & 0x800)) { /* no target left: idle */
         Enemy_EnterAction(t, 1, 0); /* to Zombie_Idle */
     } else if (t->unkD45 == 1) {
         Enemy_EnterAction(t, 1, 7); /* to Zombie_ChaseSlopePlus */
     } else if (t->unkD45 == -1) {
         Enemy_EnterAction(t, 1, 8); /* to Zombie_ChaseSlopeMinus */
-    } else {
+    } else { /* on flat floor: walk on until its walk time (timer1) is up */
         if (--t->timer1 <= 0) {
             Enemy_EndAction(t);
         }
     }
 }
 
-/* The zombie shrinks out of sight, reappears at one of four places at full health and starts its first action.
-   Runs every frame it is in action 4 (Zombie_Downed), step 7.
+/* A dead File 1 zombie comes back elsewhere: it lies down (motion 0x32, or 0x33 when it fell the other way) and
+   forgets its targets, shrinks in height by 0.02 a frame until it is gone, then, hidden, it gets full health and its
+   size back and is put at one of four places at random (D_006E3F30); 2 frames later it shows itself standing and
+   idles. You see the body sink away and a zombie appear somewhere else.
+   Runs every frame it is in action 4 (Zombie_Downed), step 7 (Zombie_SetWait sends a dead zombie here).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -125,10 +140,10 @@ void Zombie_ShrinkAndRelocate(Thing *t) {
     f32 scale;
     CrowdPlace *place;
 
-    gEnemySets[t->set].dead &= 0xF7;
+    gEnemySets[t->set].dead &= 0xF7; /* its set's tint mark (bit 8) off */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     switch (t->act[2]) {
-    case 0:
+    case 0: /* pieces 0 and 1: lie down (0x32, or 0x33 for the other pose) and forget its targets, then piece 5 */
         t->act[2] = 5;
         Zombie_SetMotionBlend(t, 0x32, 0);
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
@@ -140,23 +155,24 @@ void Zombie_ShrinkAndRelocate(Thing *t) {
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         Enemy_ForgetTargets(t);
         break;
-    case 5:
+    case 5: /* piece 5: shrink in height by 0.02 a frame (D_00239E78); at 0.01 (D_00239CCC) of its size it is gone */
         t->scale[1] -= D_00239E78;
         if (t->scale[1] <= D_00239CCC) {
             t->act[2]++; /* on to the next piece */
             t->visible = 0; /* not drawn */
-            t->hp = t->maxHp;
-            scale = Enemy_GetScale(t);
+            t->hp = t->maxHp; /* full health */
+            scale = Enemy_GetScale(t); /* its kind's size again */
             t->scale[2] = scale;
             t->scale[1] = scale;
             t->scale[0] = scale;
+            /* one of four places at random, from the list in D_006E3F30 */
             place = D_006E3F30[0] + (random_number(1) & 3);
             *(Vec3 *)t->pos = *(Vec3 *)place->pos;
-            t->timer0 = 2;
+            t->timer0 = 2; /* 2 frames hidden before it shows */
         }
         Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
-    case 6:
+    case 6: /* piece 6: after the 2 frames, show it standing and idle */
         if (--t->timer0 < 0) {
             t->visible = 1; /* drawn */
             t->posture = 0;
@@ -166,19 +182,20 @@ void Zombie_ShrinkAndRelocate(Thing *t) {
     }
 }
 
-/* Action 4, step 8 (gZombieDownSteps), reappearing: waits at the stored place of its enemy set; when the room's owner
-   allows it and its slot is free, it refills its health, shows itself and goes back to walking (action 1 step 24,
-   Zombie_StandAtPlacement).
-   Runs every frame it is in action 4 (Zombie_Downed), step 8.
+/* A File 1 kind 6 zombie that went down comes back: hidden and standing at its enemy set's place, it waits until,
+   on the machine that runs it, its set's timer slot is free (gEnemySetTimer 0xFF; the get-up steps free it too);
+   then it is shown at full health and stands at its set's place again (action 1, step 24,
+   Zombie_StandAtPlacement). Nothing can hit it while it waits.
+   Runs every frame it is in action 4 (Zombie_Downed), step 8 (Zombie_EnterDown sends kind 6 here).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_Reappear(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    gEnemySets[t->set].dead &= 0xF7;
+    gEnemySets[t->set].dead &= 0xF7; /* its set's tint mark (bit 8) off */
     switch (t->act[2]) {
-    case 0:
+    case 0: /* piece 0: hidden, standing, at its set's place (D_0071A040 to D_0071A048: the set's x, y and z) */
         t->act[2]++; /* on to the next piece */
         t->posture = 0;
         t->visible = 0; /* not drawn */
@@ -188,7 +205,7 @@ void Zombie_Reappear(Thing *t) {
         t->pos[1] = D_0071A044[t->set].v;
         t->pos[2] = D_0071A048[t->set].v;
         break;
-    case 1:
+    case 1: /* piece 1: on the machine that runs it, when its set's timer slot is free (0xFF): back, at full health */
         Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         if (Enemy_IsRunByThisMachine(t)) {
             if (gEnemySetTimer[t->set] == 0xFF) {
@@ -196,45 +213,47 @@ void Zombie_Reappear(Thing *t) {
                 t->hp = t->maxHp;
                 t->visible = 1; /* drawn */
                 t->knockDown = 0;
-                Enemy_EnterAction(t, 1, 0x18);
+                Enemy_EnterAction(t, 1, 0x18); /* stand at its set's place (step 24, Zombie_StandAtPlacement) */
             }
         }
         break;
-    case 5:
+    case 5: /* piece 5 (set by other code): back to piece 1, hidden */
         t->act[2] = 1;
         t->visible = 0; /* not drawn */
         break;
     }
 }
 
-/* Action 4, step 9 (gZombieDownSteps), fading out: starts its lying motion, counts 20 frames, then lowers its colour by
-   8 a frame until it is gone and hides it.
-   Runs every frame it is in action 4 (Zombie_Downed), step 9.
+/* A File 1 kind 9 zombie that went down fades away: it lies (motion 0x33) for 20 frames (two thirds of a second),
+   forgetting its targets; then its colour drops by 8 a frame (out of 255, about a second) until it is gone, it is
+   hidden, its colour is reset for later (Enemy_ResetColour), and it stays hidden. Nothing can hit it. You see the
+   body fade out.
+   Runs every frame it is in action 4 (Zombie_Downed), step 9 (Zombie_EnterDown sends kind 9 here).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_FadeOutBody(Thing *t) {
     u8 c;
 
-    t->moveFlags = 4;
+    t->moveFlags = 4; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 8;
-    gEnemySets[t->set].dead &= 0xF7;
+    t->enemyFlags |= 8; /* flag 8 (not known yet) */
+    gEnemySets[t->set].dead &= 0xF7; /* its set's tint mark (bit 8) off */
     switch (t->act[2]) {
-    case 0:
+    case 0: /* piece 0: lie (0x33), forgetting its targets, for 20 frames (two thirds of a second) */
         t->act[2]++; /* on to the next piece */
         t->timer1 = 0x14;
         Enemy_ForgetTargets(t);
         Zombie_SetMotionBlend(t, 0x33, 0);
         break;
-    case 1:
+    case 1: /* piece 1: held still until the 20 frames are up */
         if (--t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
         }
         Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
-    case 2:
+    case 2: /* piece 2: its colour drops 8 a frame (out of 255, about a second); at nothing, hidden and colour reset */
         if (t->color[0] < 8) {
             t->color[0] = 0;
             t->act[2]++; /* on to the next piece */
@@ -249,10 +268,10 @@ void Zombie_FadeOutBody(Thing *t) {
         t->color[3] = c;
         Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
-    case 3:
+    case 3: /* piece 3: gone; it stays hidden */
         t->visible = 0; /* not drawn */
         break;
-    case 5:
+    case 5: /* piece 5 (set by other code): straight to gone */
         t->act[2] = 3;
         t->visible = 0; /* not drawn */
         Zombie_SetMotionBlend(t, 0x33, 0);
@@ -260,8 +279,10 @@ void Zombie_FadeOutBody(Thing *t) {
     }
 }
 
-/* Action 5, hidden wait: copies the values of its enemy set, stays hidden until the set is ready, waits the set's
-   seconds, then saves its state and starts action 7, step 6 (the door).
+/* A hidden File 1 zombie that will come in by a door: it takes its enemy set's door to come in by and a walk-in time
+   (from bytes of its set), stays hidden until the set is released, waits the set's seconds (the other players are
+   told), then comes in by the door linked to its room (action 7, step 6, Zombie_ComeInLinkedDoor). You see it come
+   through the door.
    Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 2.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -269,13 +290,14 @@ void Zombie_FadeOutBody(Thing *t) {
 void Zombie_WaitThenEnterByDoor(Thing *t) {
     s16 secs;
 
-    t->moveFlags = 5;
+    t->moveFlags = 5; /* walls do not stop it, nothing can hit it */
     t->noFloor = 1; /* it is not put on the floor */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    t->enemyFlags |= 8;
+    t->enemyFlags |= 8; /* flag 8 (not known yet) */
     switch (t->act[2]) {
-    case 0:
+    case 0: /* piece 0: hidden; its set's door to come in by (byte 0x43 into 0x24, D_0071A073 into D_0071A054) and
+               its walk-in time row (startDelay % 8 into the set's halfword at 0x3E, D_0071A06E) */
         t->act[2]++; /* on to the next piece */
         t->posture = 0;
         t->visible = 0; /* not drawn */
@@ -284,7 +306,7 @@ void Zombie_WaitThenEnterByDoor(Thing *t) {
         Zombie_SetMotionBlend(t, 0, 0);
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
-    case 1:
+    case 1: /* piece 1: hidden until released; then the set's seconds, and the others are told (event 0x1E) */
         t->visible = 0; /* not drawn */
         if (gEnemySets[t->set].released != 0) {
             t->act[2]++; /* on to the next piece */
@@ -293,7 +315,7 @@ void Zombie_WaitThenEnterByDoor(Thing *t) {
             Enemy_ClearAndSendEvent(t, 1);
         }
         break;
-    case 2:
+    case 2: /* piece 2: when the wait is over, come in by the linked door (action 7, step 6) */
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             Enemy_EnterAction(t, 7, 6); /* to Zombie_ComeInLinkedDoor */
@@ -302,20 +324,23 @@ void Zombie_WaitThenEnterByDoor(Thing *t) {
     }
 }
 
-/* The zombie waits hidden at its set's place until the set releases it, then plays the motion of the door it stands
-   at, or starts its first action.
+/* A File 1 zombie waits at a door: it stands at the spot of its set's door (door number in set byte 0x43), facing in,
+   in its door-wait motion 0x57, until its set is released; then it waits the set's seconds (the other players are
+   told), is put at the door's spot again, and plays its come-in motion (0x5B or 0x5C, by the door request it gets
+   there; with none it plays out the motion it has). When that ends it can be hit again and picks its next move.
+   Nothing can hit it until then. You see a zombie at the door, then it comes in.
    Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 3.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_WaitForRelease(Thing *t) {
-    t->moveFlags = 5;
+    t->moveFlags = 5; /* walls do not stop it, nothing can hit it */
     t->noFloor = 1; /* it is not put on the floor */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    t->enemyFlags |= 8;
+    t->enemyFlags |= 8; /* flag 8 (not known yet) */
     switch (t->act[2]) {
-    case 0:
+    case 0: /* piece 0: at its set's door's spot (door number byte 0x43), facing in, in its door-wait motion 0x57 */
         t->act[2]++; /* on to the next piece */
         t->posture = 0;
         Char_StartDoorOrPose(
@@ -325,7 +350,7 @@ void Zombie_WaitForRelease(Thing *t) {
         Zombie_SetMotionBlend(t, 0x57, 0);
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
-    case 1:
+    case 1: /* piece 1: wait there until released; then the set's seconds, and the others are told (event 0x1E) */
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (gEnemySets[t->set].released != 0) {
             t->act[2]++; /* on to the next piece */
@@ -333,7 +358,8 @@ void Zombie_WaitForRelease(Thing *t) {
             Enemy_ClearAndSendEvent(t, 1);
         }
         break;
-    case 2:
+    case 2: /* piece 2: when the wait is over, put it at the door's spot again; the door request it gets there (door
+               actions 1, 3, 5 or 2, 4, 6) picks its come-in motion, 0x5B or 0x5C */
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 > 0) {
             return;
@@ -345,7 +371,7 @@ void Zombie_WaitForRelease(Thing *t) {
             1, gEnemySets[t->set].unk43a, (struct DrawObjFull *)t);
         t->rot[1] = t->standHeading;
         *(Vec3 *)t->pos = *(Vec3 *)t->standPos;
-        if (t->doorPending == 0) {
+        if (t->doorPending == 0) { /* no door request: it plays out the motion it has */
             return;
         }
         switch (t->doorAction) {
@@ -363,7 +389,7 @@ void Zombie_WaitForRelease(Thing *t) {
             return;
         }
         break;
-    case 3:
+    case 3: /* piece 3: when its motion ends it can be hit again (noHitTimer 0) and picks its next move */
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
             t->noHitTimer = 0;
             Enemy_SaveOldActionAndEnd(t);
@@ -373,16 +399,18 @@ void Zombie_WaitForRelease(Thing *t) {
 }
 
 
-/* The zombie holds the first frame of its motion until its enemy set is released, then plays it out and turns round.
+/* A File 1 zombie holds the first frame of its motion 0x3B (speed 0) until its enemy set is released, then the set's
+   seconds more (the other players are told); then it plays the motion out, turns half round, stands (motion 0) and
+   picks its next move (Enemy_SaveOldActionAndEnd). Nothing can hit it while it waits.
    Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 8.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_HoldUntilReleased(Thing *t) {
-    t->moveFlags = 5;
+    t->moveFlags = 5; /* walls do not stop it, nothing can hit it */
     t->noFloor = 1; /* it is not put on the floor */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x209;
+    t->enemyFlags |= 0x209; /* players' aim skips it (1), partners too (0x200); flag 8 is not known yet */
     /* File 1 sets them up again before looking at the step. */
     t->moveFlags = 5;
     t->noFloor = 1; /* it is not put on the floor */
@@ -390,12 +418,12 @@ void Zombie_HoldUntilReleased(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->enemyFlags |= 8;
     switch (t->act[2]) {
-    case 0:
+    case 0: /* piece 0: posture 4 (not known yet), motion 0x3B */
         t->act[2]++; /* on to the next piece */
         t->posture = 4;
         Zombie_SetMotionBlend(t, 0x3B, 0);
         break;
-    case 1:
+    case 1: /* piece 1: held on the motion's first frame until released; then the set's seconds; the others told */
         Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         if (gEnemySets[t->set].released != 0) {
             t->act[2]++; /* on to the next piece */
@@ -403,16 +431,16 @@ void Zombie_HoldUntilReleased(Thing *t) {
             Enemy_ClearAndSendEvent(t, 0);
         }
         break;
-    case 2:
+    case 2: /* piece 2: still held until the wait is over */
         Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         if (--t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
         }
         break;
-    case 3:
+    case 3: /* piece 3: play the motion out, then turn half round, stand and pick its next move */
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
-            t->rot[1] += -0x8000;
+            t->rot[1] += -0x8000; /* half a turn */
             Zombie_SetMotion(t, 0, 0);
             Enemy_SaveOldActionAndEnd(t);
         }
@@ -420,8 +448,10 @@ void Zombie_HoldUntilReleased(Thing *t) {
     }
 }
 
-/* Action 5, hidden wait: waits for its enemy set and the set's seconds, then plays two motions in view of the
-   players and goes to action 4 step 12 (Zombie_GetUpBlend).
+/* A File 1 zombie that falls into the room: it stands (motion 0) until its enemy set is released, waits the set's
+   seconds (the other players are told), then plays its fall in (motion 0x56) and its landing (0x24) and gets up
+   (action 4, step 12, Zombie_GetUpBlend). Enemy flag 8 (not known yet) is cleared once it is released. You see it
+   tumble in and rise.
    Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 10.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -435,12 +465,12 @@ void Zombie_WaitThenFallIn(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->enemyFlags |= 8;
     switch (t->act[2]) {
-    case 0:
+    case 0: /* piece 0: standing (motion 0) */
         t->act[2]++; /* on to the next piece */
         Zombie_SetMotionBlend(t, 0, 0);
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
-    case 1:
+    case 1: /* piece 1: until released; then the set's seconds, and the others are told (event 0x1E) */
         if (gEnemySets[t->set].released != 0) {
             t->act[2]++; /* on to the next piece */
             secs = gEnemySets[t->set].startDelay;
@@ -448,7 +478,7 @@ void Zombie_WaitThenFallIn(Thing *t) {
             Enemy_ClearAndSendEvent(t, 1);
         }
         break;
-    case 2:
+    case 2: /* piece 2: flag 8 off; when the wait is over, motion 0x56 (its fall in) */
         t->enemyFlags &= ~8;
         if (--t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
@@ -456,7 +486,7 @@ void Zombie_WaitThenFallIn(Thing *t) {
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
-    case 3:
+    case 3: /* piece 3: then motion 0x24 (its landing) */
         t->enemyFlags &= ~8;
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
             t->act[2]++; /* on to the next piece */
@@ -464,7 +494,7 @@ void Zombie_WaitThenFallIn(Thing *t) {
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
-    case 4:
+    case 4: /* piece 4: then it gets up (action 4, step 12, Zombie_GetUpBlend) */
         t->enemyFlags &= ~8;
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
             Enemy_EnterAction(t, 4, 0xC);
@@ -473,44 +503,46 @@ void Zombie_WaitThenFallIn(Thing *t) {
     }
 }
 
-/* The zombie plays its two leaving motions, waits for its set to release it, sets the event flag its parameters
-   name and goes on to its next action.
+/* A File 1 zombie shown in view plays motion 0x57, then 0x58 at params[7] / 10 times normal speed, until its enemy
+   set is released; after the set's seconds (the other players are told) it sets its story event flag (params[5]; 0
+   for none) and plays motion 0x68, then gets up and goes on (action 4, step 12, Zombie_GetUpBlend). It does not
+   leave, despite the name. Nothing can hit it until then.
    Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 11.
-   Name: worked out from what it does.
+   Name: worked out from what it does (an older reading; the code shows it sets the flag and gets up).
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_SetFlagAndLeave(Thing *t) {
     s32 id;
     u8 flag;
 
-    t->moveFlags = 5;
+    t->moveFlags = 5; /* walls do not stop it, nothing can hit it */
     t->noFloor = 1; /* it is not put on the floor */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x209;
+    t->enemyFlags |= 0x209; /* players' aim skips it (1), partners too (0x200); flag 8 is not known yet */
     switch (t->act[2]) {
-    case 0:
+    case 0: /* piece 0: shown, motion 0x57 */
         t->act[2]++; /* on to the next piece */
         t->visible = 1; /* drawn */
         Zombie_SetMotionBlend(t, 0x57, 0);
         break;
-    case 1:
+    case 1: /* piece 1: then motion 0x58 */
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             Zombie_SetMotionBlend(t, 0x58, 0);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
-    case 2:
-        Actor_AdvanceMotionTracks(t, (u32)t->params[7] / 10.0f); /* move the animation on by one frame */
+    case 2: /* piece 2: 0x58 at params[7] / 10 times normal speed until released; then the set's seconds */
+        Actor_AdvanceMotionTracks(t, (u32)t->params[7] / 10.0f);
         if (gEnemySets[t->set].released != 0) {
             t->act[2]++; /* on to the next piece */
             t->timer1 = (s16)gEnemySets[t->set].startDelay * 60 / gFrameStep;
             Enemy_ClearAndSendEvent(t, 1);
         }
         break;
-    case 3:
+    case 3: /* piece 3: when the wait is over, set its event flag (params[5]; 0 for none) and start motion 0x68 */
         t->enemyFlags &= ~8;
-        Actor_AdvanceMotionTracks(t, (u32)t->params[7] / 10.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(t, (u32)t->params[7] / 10.0f);
         if (--t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
             id = t->params[5];
@@ -523,7 +555,7 @@ void Zombie_SetFlagAndLeave(Thing *t) {
             Zombie_SetMotionBlend(t, 0x68, 0);
         }
         break;
-    case 4:
+    case 4: /* pieces 4 and 5 (and 6): when 0x68 ends, get up (action 4, step 12) */
         t->act[2]++; /* on to the next piece */
         /* fall through */
     case 5:
@@ -544,8 +576,9 @@ void Zombie_SetFlagAndLeave(Thing *t) {
 }
 
 
-/* Action 5, hidden wait: stays hidden until its enemy set is released, shows itself and waits the set's seconds,
-   then plays motion 8 for params[5] x 10 frames and ends the action (Enemy_EndAction picks what its kind does next).
+/* A hidden File 1 zombie: as soon as its enemy set is released it is shown (the other players are told), it waits
+   the set's seconds, then walks (motion 8) for params[5] x 10 frames (a third of a second each at 30 a second) and
+   ends the action (Enemy_EndAction picks what its kind does next). You see it appear, then set off.
    Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 14.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -559,12 +592,12 @@ void Zombie_AppearAfterDelay(Thing *t) {
     t->noFloor = 1; /* it is not put on the floor */
     t->enemyFlags |= 8;
     switch (t->act[2]) {
-    case 0:
+    case 0: /* piece 0: hidden, in motion 1 */
         t->act[2]++; /* on to the next piece */
         t->visible = 0; /* not drawn */
         Zombie_SetMotionBlend(t, 1, 0);
         break;
-    case 1:
+    case 1: /* piece 1: when released, shown at once; then the set's seconds, and the others are told */
         if (gEnemySets[t->set].released != 0) {
             t->act[2]++; /* on to the next piece */
             t->visible = 1; /* drawn */
@@ -573,7 +606,7 @@ void Zombie_AppearAfterDelay(Thing *t) {
             Enemy_ClearAndSendEvent(t, 1);
         }
         break;
-    case 2:
+    case 2: /* piece 2: when the wait is over, walk (motion 8) for params[5] x 10 frames (a third of a second each) */
         if (--t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
             t->timer1 = t->params[5] * 0xA;
@@ -590,8 +623,9 @@ void Zombie_AppearAfterDelay(Thing *t) {
     }
 }
 
-/* Action 5, hidden wait: stays hidden until its enemy set is ready and the set's seconds pass, then plays its
-   walking motion four cycles and goes to action 4 step 12 (Zombie_GetUpBlend).
+/* A hidden File 1 zombie: after its enemy set is released and the set's seconds pass, it is shown walking (motion
+   0xA) for four plays of the walk, then goes to action 4, step 12 (Zombie_GetUpBlend, which ends by idling). You see
+   it walk into view.
    Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 18.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -604,7 +638,7 @@ void Zombie_HideThenWalkIn(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
-    case 0:
+    case 0: /* piece 0: hidden until released; then the set's seconds, and the others are told */
         t->visible = 0; /* not drawn */
         if (gEnemySets[t->set].released != 0) {
             t->act[2]++; /* on to the next piece */
@@ -613,7 +647,7 @@ void Zombie_HideThenWalkIn(Thing *t) {
             Enemy_ClearAndSendEvent(t, 1);
         }
         break;
-    case 1:
+    case 1: /* piece 1: when the wait is over, shown walking (motion 0xA) four times */
         if (--t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
             t->timer1 = 4;
@@ -632,8 +666,8 @@ void Zombie_HideThenWalkIn(Thing *t) {
     }
 }
 
-/* Action 5, hidden wait: keeps it hidden until its enemy set is ready and the set's seconds pass, then shows it and
-   picks its first step for its kind.
+/* A hidden File 1 zombie: after its enemy set is released and the set's seconds pass, it is shown and picks its
+   first step for its kind (Enemy_SaveOldActionAndEnd). You see it appear where it stands.
    Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 19.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -665,8 +699,8 @@ void Zombie_HideThenShowAndChoose(Thing *t) {
     }
 }
 
-/* Action 5, hidden wait: stays hidden until its enemy set is ready and the set's seconds pass, then plays its get-
-   up motion and the one after it and goes to action 4 step 12 (Zombie_GetUpBlend).
+/* A hidden File 1 zombie: after its enemy set is released and the set's seconds pass, it is shown getting up (motion
+   0x36, then 0x68) and goes to action 4, step 12 (Zombie_GetUpBlend). You see a body on the floor rise.
    Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 20.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -680,7 +714,7 @@ void Zombie_HideThenGetUp(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->enemyFlags |= 8;
     switch (t->act[2]) {
-    case 0:
+    case 0: /* piece 0: hidden until released; then the set's seconds, and the others are told */
         t->visible = 0; /* not drawn */
         if (gEnemySets[t->set].released != 0) {
             t->act[2]++; /* on to the next piece */
@@ -689,7 +723,7 @@ void Zombie_HideThenGetUp(Thing *t) {
             Enemy_ClearAndSendEvent(t, 1);
         }
         break;
-    case 1:
+    case 1: /* piece 1: when the wait is over, shown in its get-up motion 0x36 */
         if (--t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
             t->visible = 1; /* drawn */
@@ -697,7 +731,7 @@ void Zombie_HideThenGetUp(Thing *t) {
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
-    case 2:
+    case 2: /* piece 2: then motion 0x68; piece 3: when that ends, action 4, step 12 */
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
             t->act[2]++; /* on to the next piece */
             Zombie_SetMotionBlend(t, 0x68, 0);
@@ -712,8 +746,9 @@ void Zombie_HideThenGetUp(Thing *t) {
     }
 }
 
-/* The zombie waits hidden for its set's delay, plays four motions in turn, sets the event flag its parameters name
-   and goes on to its next action.
+/* A hidden File 1 zombie: after its enemy set is released and the set's seconds pass, it is shown and plays, in turn,
+   motion 0x36 (getting up), 8 (its walk), 0x57 and 0x58 (held for params[6] seconds); then it sets its story event
+   flag (params[5]), plays 0x68, tells the other players and gets up (action 4, step 12, Zombie_GetUpBlend).
    Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 21.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -728,7 +763,7 @@ void Zombie_RunMotionChain(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->enemyFlags |= 8;
     switch (t->act[2]) {
-    case 0:
+    case 0: /* piece 0: hidden (not walking) until released; then the set's seconds */
         t->visible = 0; /* not drawn */
         t->unkC37 = 0;
         if (gEnemySets[t->set].released != 0) {
@@ -736,7 +771,7 @@ void Zombie_RunMotionChain(Thing *t) {
             t->timer1 = (s16)gEnemySets[t->set].startDelay * 60 / gFrameStep;
         }
         break;
-    case 1:
+    case 1: /* piece 1: when the wait is over, shown in its get-up motion 0x36 */
         if (--t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
             t->visible = 1; /* drawn */
@@ -744,20 +779,20 @@ void Zombie_RunMotionChain(Thing *t) {
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
-    case 2:
+    case 2: /* piece 2: then its walk, motion 8 */
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
             t->act[2]++; /* on to the next piece */
             Zombie_SetMotionBlend(t, 8, 0);
         }
         break;
-    case 3:
+    case 3: /* piece 3: then motion 0x57 */
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             Zombie_SetMotionBlend(t, 0x57, 0);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
-    case 4:
+    case 4: /* piece 4: then motion 0x58, held for params[6] seconds */
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
             t->act[2]++; /* on to the next piece */
             t->timer1 = t->params[6] * 60 / gFrameStep;
@@ -765,7 +800,8 @@ void Zombie_RunMotionChain(Thing *t) {
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
-    case 5:
+    case 5: /* piece 5: when that is over, set its event flag (params[5]) and start motion 0x68. Code note: the flag
+               test is written out here, as in the original, instead of EvFlag_IsSet. */
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
@@ -778,7 +814,7 @@ void Zombie_RunMotionChain(Thing *t) {
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
-    case 6:
+    case 6: /* piece 6: when 0x68 ends, tell the others and get up (action 4, step 12) */
         t->enemyFlags &= ~8;
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
             Enemy_ClearAndSendEvent(t, 0);
@@ -790,8 +826,9 @@ void Zombie_RunMotionChain(Thing *t) {
 }
 
 
-/* Action 5, hidden wait: stays hidden until its enemy set is ready, waits the set's seconds, shows it walking for a
-   number of tenths of a second its parameters name, then saves its state and picks its first step for its kind.
+/* A hidden File 1 zombie: after its enemy set is released and the set's seconds pass, it is shown walking (motion 8)
+   for params[5] x 10 frames (a third of a second each at 30 a second; a plain count lowered by 1 a frame), then picks
+   its first step for its kind (Enemy_SaveOldActionAndEnd). You see it walk into view.
    Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 25.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -805,14 +842,14 @@ void Zombie_HideThenWalkForAWhile(Thing *t) {
     t->noFloor = 1; /* it is not put on the floor */
     t->enemyFlags |= 8;
     switch (t->act[2]) {
-    case 0:
+    case 0: /* piece 0: hidden, standing */
         t->act[2]++; /* on to the next piece */
         t->visible = 0; /* not drawn */
         t->posture = 0;
         Zombie_SetMotionBlend(t, 0, 0);
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
-    case 1:
+    case 1: /* piece 1: until released; then the set's seconds, and the others are told */
         if (gEnemySets[t->set].released != 0) {
             t->act[2]++; /* on to the next piece */
             secs = gEnemySets[t->set].startDelay;
@@ -820,7 +857,7 @@ void Zombie_HideThenWalkForAWhile(Thing *t) {
             Enemy_ClearAndSendEvent(t, 1);
         }
         break;
-    case 2:
+    case 2: /* piece 2: when the wait is over, shown walking for params[5] x 10 frames (a third of a second each) */
         if (--t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
             t->visible = 1; /* drawn */
@@ -838,8 +875,10 @@ void Zombie_HideThenWalkForAWhile(Thing *t) {
     }
 }
 
-/* The zombie waits hidden until its set releases it, then walks to the route point its parameters name with one of
-   four motions and hides again; a flag already set skips the walk.
+/* A hidden File 1 zombie: when its enemy set is released it is shown walking (one of four motions, D_0023AE18, by
+   params[7]) to route node params[6], turning toward it; within 50 units of it it is hidden again for good. When its
+   story event flag (params[5]) is already on, it skips all of it and stays hidden. You see a zombie cross the room
+   and vanish.
    Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 27.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -855,7 +894,8 @@ void Zombie_WalkToRoutePoint(Thing *t) {
     t->noFloor = 1; /* it is not put on the floor */
     t->enemyFlags |= 8;
     switch (t->act[2]) {
-    case 0:
+    case 0: /* piece 0: hidden; its event flag (params[5]) already on skips it all (piece 2); else, when released,
+               shown walking to route node params[6] in one of four motions (D_0023AE18, by params[7]) */
         t->visible = 0; /* not drawn */
         if (t->params[5] != 0 && EvFlag_IsSet(t->params[5])) {
             t->act[2] = 2;
@@ -869,7 +909,7 @@ void Zombie_WalkToRoutePoint(Thing *t) {
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
-    case 1:
+    case 1: /* piece 1: walk, turning toward the point, until within 50 units of it */
         Enemy_TurnTowardPoint(t, (f32 *)t->goalPos, t->turnSpeed);
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         dx = ((f32 *)t->goalPos)[0] - t->pos[0];
@@ -878,29 +918,32 @@ void Zombie_WalkToRoutePoint(Thing *t) {
             t->act[2]++; /* on to the next piece */
         }
         break;
-    case 2:
+    case 2: /* piece 2: hidden again, for good */
         t->visible = 0; /* not drawn */
         break;
     }
 }
 
 
-/* The zombie waits hidden until its set releases it, then appears and waits for an event flag, which starts its
-   fall; a flag already set skips all of it.
+/* A File 1 zombie that drops from above: when its enemy set is released it is shown (motion 0x58) and waits for its
+   story event flag (params[5]); then it starts its fall (motion 0x68 at 2.5 times speed) and from frame 54 falls for
+   params[6] seconds, drifting 20 units forward a frame, its fall speed growing by 1.8 a frame up to 300, and is then
+   hidden for good. When the flag is already on, it skips all of it and stays hidden. You see it drop out of sight.
    Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 28.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_DropOnFlag(Thing *t) {
-    Vec3 step = D_006E5680;
+    Vec3 step = D_006E5680; /* 20 units forward a frame, its drift as it falls */
 
-    t->moveFlags = 5;
+    t->moveFlags = 5; /* walls do not stop it, nothing can hit it */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->noFloor = 1; /* it is not put on the floor */
-    t->enemyFlags |= 8;
+    t->enemyFlags |= 8; /* flag 8 (not known yet) */
     switch (t->act[2]) {
-    case 0:
+    case 0: /* piece 0: hidden; its event flag (params[5]) already on skips it all (piece 4); else, when released,
+               shown in motion 0x58 */
         t->visible = 0; /* not drawn */
         if (EvFlag_IsSet(t->params[5])) {
             t->act[2] = 4;
@@ -913,22 +956,25 @@ void Zombie_DropOnFlag(Thing *t) {
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
-    case 1:
+    case 1: /* piece 1: wait in view for the flag, then motion 0x68, the start of its fall */
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (EvFlag_IsSet(t->params[5])) {
             t->act[2]++; /* on to the next piece */
             Zombie_SetMotionBlend(t, 0x68, 0);
         }
         break;
-    case 2:
-        Actor_AdvanceMotionTracks(t, 2.5f); /* move the animation on by one frame */
+    case 2: /* piece 2: 0x68 at 2.5 times normal speed; at frame 54 it falls for params[6] seconds, starting at 8
+               units a frame down */
+        Actor_AdvanceMotionTracks(t, 2.5f);
         if (!(t->motionTracks[0].frame < 54.0f)) {
             t->act[2]++; /* on to the next piece */
             t->timer1 = t->params[6] * 60 / gFrameStep;
             t->accel[1] = -8.0f;
         }
         break;
-    case 3:
+    case 3: /* piece 3: the fall: down by its fall speed (no lower than -10000), the speed growing by 1.8 a frame
+               (gPushLimitShare, used here as its gravity) up to 300 a frame, and 20 units forward a frame; the
+               motion plays at 1.6 times speed (D_00239E74) up to frame 90; when the time is up it is hidden */
         t->pos[1] += t->accel[1];
         if (t->pos[1] <= (f32)-10000) {
             t->pos[1] = (f32)-10000;
@@ -941,22 +987,25 @@ void Zombie_DropOnFlag(Thing *t) {
         t->pos[0] += step.x;
         t->pos[2] += step.z;
         if (t->motionTracks[0].frame < 90.0f) {
-            Actor_AdvanceMotionTracks(t, D_00239E74); /* move the animation on by one frame */
+            Actor_AdvanceMotionTracks(t, D_00239E74);
         }
         if (--t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
             t->visible = 0; /* not drawn */
         }
         break;
-    case 4:
+    case 4: /* piece 4: gone; hidden for good */
         t->visible = 0; /* not drawn */
         break;
     }
 }
 
 
-/* The zombie waits hidden for an event flag and a delay, then drops to the floor and plays its landing motions; a
-   flag already set skips all of it.
+/* A File 1 zombie that drops to the floor: once its enemy set is released it is shown at once, standing (motion 0),
+   and waits in view for its story event flag (params[5]); then it walks (motion 8) for params[6] seconds, starts its
+   drop (motion 0x24), leaves the edge at frame 40, falls (its speed growing by 4.5 a frame, up to 300) to the floor
+   below, and lies there (motion 0x33). When the flag is already on, it skips all of it and stays hidden. You see it
+   walk off a ledge and land.
    Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 32.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -965,12 +1014,13 @@ void Zombie_DropToFloor(Thing *t) {
     f32 floor;
     u8 kind;
 
-    t->moveFlags = 5;
+    t->moveFlags = 5; /* walls do not stop it, nothing can hit it */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    t->enemyFlags |= 8;
+    t->enemyFlags |= 8; /* flag 8 (not known yet) */
     switch (t->act[2]) {
-    case 0:
+    case 0: /* piece 0: hidden; its event flag (params[5]) already on skips it all (piece 7); else, when released,
+               shown standing (motion 0) at once */
         t->visible = 0; /* not drawn */
         if (EvFlag_IsSet(t->params[5])) {
             t->act[2] = 7;
@@ -983,7 +1033,7 @@ void Zombie_DropToFloor(Thing *t) {
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
-    case 1:
+    case 1: /* piece 1: stand in view until the flag is on; then walk (motion 8) for params[6] seconds */
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (EvFlag_IsSet(t->params[5])) {
             t->act[2]++; /* on to the next piece */
@@ -992,14 +1042,14 @@ void Zombie_DropToFloor(Thing *t) {
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
-    case 2:
+    case 2: /* piece 2: walk until the time is up, then motion 0x24 (its drop) */
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
             Zombie_SetMotionBlend(t, 0x24, 0);
         }
         break;
-    case 3:
+    case 3: /* piece 3: at frame 40 of the drop it leaves the edge, starting at 12 units a frame down */
         t->noFloor = 1; /* it is not put on the floor */
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (!(t->motionTracks[0].frame < 40.0f)) {
@@ -1007,7 +1057,8 @@ void Zombie_DropToFloor(Thing *t) {
             t->accel[1] = -12.0f;
         }
         break;
-    case 4:
+    case 4: /* piece 4: falls (the speed growing by 4.5 a frame, up to 300) until it reaches the floor below; the
+               motion is held at frame 50 */
         t->noFloor = 1; /* it is not put on the floor */
         if (t->motionTracks[0].frame < 50.0f) {
             Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
@@ -1023,7 +1074,7 @@ void Zombie_DropToFloor(Thing *t) {
             t->accel[1] = -300.0f;
         }
         break;
-    case 5:
+    case 5: /* piece 5: landed: back on the floor; when the motion ends, it lies (motion 0x33) */
         t->noFloor = 0;
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
@@ -1031,18 +1082,19 @@ void Zombie_DropToFloor(Thing *t) {
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
-    case 6:
+    case 6: /* piece 6: it lies there, its motion playing on */
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
-    case 7:
+    case 7: /* piece 7: skipped: hidden for good */
         t->visible = 0; /* not drawn */
         break;
     }
 }
 
 
-/* Action 5, hidden wait: stays hidden until its enemy set is ready, waits the set's seconds, then starts its swipe
-   (action 2 step 11, Zombie_Swipe).
+/* A hidden File 1 zombie: after its enemy set is released and the set's seconds pass (the other players are told), it
+   is shown and swipes at once (action 2, step 11, Zombie_Swipe). Until then nothing hits it and walls do not stop it.
+   You see it lunge out of hiding.
    Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 35.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -1050,16 +1102,17 @@ void Zombie_DropToFloor(Thing *t) {
 void Zombie_WaitThenAttackIn(Thing *t) {
     s16 secs;
 
-    t->moveFlags = 0xD;
+    t->moveFlags = 0xD; /* walls do not stop it, nothing hits it, its motion moves it */
     t->noFloor = 1; /* it is not put on the floor */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x209;
+    t->enemyFlags |= 0x209; /* players' aim skips it (1), partners too (0x200); flag 8 is not known yet */
     switch (t->act[2]) {
     default:
         return;
     case 0:
         t->act[2]++; /* on to the next piece */
-    case 1:
+        /* fall through: piece 1 runs at once */
+    case 1: /* hidden until released; then the set's seconds, and the others are told */
         t->visible = 0; /* not drawn */
         if (gEnemySets[t->set].released != 0) {
             t->act[2]++; /* on to the next piece */
@@ -1068,7 +1121,7 @@ void Zombie_WaitThenAttackIn(Thing *t) {
             Enemy_ClearAndSendEvent(t, 1);
         }
         break;
-    case 2:
+    case 2: /* shown, it swipes at once (action 2, step 11) */
         if (--t->timer1 <= 0) {
             t->visible = 1; /* drawn */
             t->act[0] = ZOMBIE_ACT_RUN_GRAB;

@@ -46,8 +46,10 @@ const char D_00223538[] = "[libdbc.a = %d.%d, dbcman.irx = %d.%d]\n";
 
 const char D_00223560[] = "libdbc: SifDmaAddr %08x\n";
 
-/* Starts libdbc, the layer under the controller, rumble and memory card libraries. The game calls it once at start-up.
+/* Starts libdbc, the layer under the controller, rumble and memory card libraries. The game's controller code calls it
+   once at start-up (PADDeviceInit).
    Out: 1 when started (or already started), 0 on failure.
+   Name: Sony's, from Syphon Filter's decomp.
    Games: Both games; File 2 also has its own copy in libdbc_2_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcInit
@@ -59,9 +61,9 @@ int sceDbcInit(void)  {
     /* Step 1. Already started: nothing to do. */
     if (dbc_started == 1) return 1;
     sema_id = 0;
-    /* Step 2. Connect to the driver's three services on the second processor (dbcman.irx; libdbc.c's top comment says
-       more). A refused connection gives up at once; a service not up yet is asked again after a short pause (counting
-       down from 65,536). */
+    /* Step 2. Connect to the driver's three services. The driver is dbcman.irx, a program on the console's second
+       processor (the smaller chip that runs the controller ports). A refused connection gives up at once; a service
+       not up yet is asked again after a short pause (counting down from 65,536). */
     sceSifInitRpc(0);
     for (;;) {
         if (sceSifBindRpc(&cd_base, DBC_SERVER, 0) < 0) {

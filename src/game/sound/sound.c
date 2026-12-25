@@ -60,16 +60,19 @@ typedef struct {
    What the player sees: a piece of the room moves out, pauses, and moves again.
    When the game runs it: once a frame while the task lives. At 30 frames a second it takes two steps of the path a
    frame, so the move takes the same time as at 60.
-   In: t, the task: model, the room part; curve, its first path in D_006DA5C0 (the second is curve + 2); wait, the
-   pause in frames; parent, the task that started it. Out: nothing.
+   In: t, the task: model, the room part; curve, its first path in the table of recorded slide paths (D_006DA5C0;
+   the second path is curve + 2); wait, the pause in frames (it drops by 1 a frame, 30 a second); parent, the task
+   that started it. Out: nothing.
 
    The steps, by the number in t->state:
         0     copy the part's resting place and turn (its "pose") and make the part follow this copy
         1, 3  move along the path one frame (two at 30 frames a second); at its end tell the parent and go on
         2     wait; then tell the parent and start the second path (state 3)
         4     let the part go back to its own pose and end the task
-   The parent counts the three "tells" in its byte 0x89.
+   The parent counts the three "tells" in one of its bytes (0x89 into the parent task), so it knows when the part has
+   finished.
 
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void RoomPart_SlideZWithAcks(SlideTask *t) {
@@ -140,15 +143,18 @@ void RoomPart_SlideZWithAcks(SlideTask *t) {
 
    What the player sees: a piece of the room swings, and after the last swing a sound (0x18) plays.
    When the game runs it: once a frame while the task lives (two path steps a frame at 30 frames a second).
-   In: t, the task: model, the room part; curve, set by the parent to 0, 1 or 2 to start that path of D_006DA6E0 (3:
-   nothing to do). Out: nothing.
+   Task_ShakeRoomPartByCounter starts it and picks its paths.
+   In: t, the task: model, the room part; curve, set by the parent to 0, 1 or 2 to start that path of the table of
+   recorded tilt paths (D_006DA6E0; 3: nothing to do). Out: nothing.
 
    The steps, by the number in t->state:
         0  copy the part's pose, make the part follow the copy, and wait for a path (curve 3)
         1  turn along the path. At its end: path 1 plays sound 0x18 and goes to step 2; any other path starts over at
-           step 0. unkB is cleared at each path's end.
+           step 0. At each path's end it clears its busy mark (unkB), which the parent set when it picked the path:
+           so the parent knows the swing is over and may start another.
         2  keep the turned pose as the part's own and end the task
 
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void RoomPart_TurnXOnSignal(SlideTask *t) {
@@ -216,11 +222,13 @@ void RoomPart_TurnXOnSignal(SlideTask *t) {
 
 
 /* Plays the giant caterpillar's sounds as its animations reach set frames (see "How to read the sound lists" at the
-   top of this file).
+   top of this file). In motion 0x6E it plays sound 0 or 1 by whether the count of frames played so far is odd or
+   even, and the varied sound 0 as well.
 
    When the game runs it: every frame, from Enemy_RunMotionEvents, for each giant caterpillar.
    In: t, the caterpillar; speed, how fast its animation plays. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Caterpillar_PlayMotionEvents(Thing *t, f32 speed) {
@@ -253,7 +261,7 @@ void Caterpillar_PlayMotionEvents(Thing *t, f32 speed) {
 
 #pragma push
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: the original reads
-   gOptions.halfRate again on every pass of the step loop instead of hoisting it. */
+   gOptions.halfRate again on every pass of the step loop instead of reading it once before the loop. */
 #pragma opt_loop_invariants off
 /* A child task that turns one part of the room's model about the up-down line along a recorded path each time its
    parent wakes it, then rests until woken again.
@@ -261,13 +269,15 @@ void Caterpillar_PlayMotionEvents(Thing *t, f32 speed) {
    What the player sees: a piece of the room (a wheel, a door) turns round and stops.
    When the game runs it: once a frame while the task lives (two path steps a frame at 30 frames a second).
    Job_FollowRoomCounterWithTwoTasks starts two of them and wakes them when a room counter changes.
-   In: t, the task: model, the room part; curve, its path in D_0023AAF0; go, 1 while it should turn. Out: nothing.
+   In: t, the task: model, the room part; curve, its path in the table of recorded turn paths (D_0023AAF0); go, 1
+   while it should turn. Out: nothing.
 
    The steps, by the number in t->state:
         0  copy the part's pose and make the part follow the copy
         1  while go is 1, turn along the path; at its end go back to 0 and rest
         2  keep the turned pose as the part's own and end the task
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void ModelSlot_TurnYByCurve(TurnTask *t) {
@@ -324,12 +334,15 @@ void ModelSlot_TurnYByCurve(TurnTask *t) {
     }
 }
 
-/* The same as ModelSlot_TurnYByCurve, but it tilts the part (about the left-right line) along a path of
-   D_0023AAF8, and at the path's end it clears both of its wake-up numbers (go and unk12).
+/* The same as ModelSlot_TurnYByCurve, but it tilts the part (about the left-right line) along a path of the table
+   of recorded tilt paths (D_0023AAF8), and at the path's end it clears both numbers its parent sets to wake it: go,
+   and a second one (unk12; what the parent uses it for is not known yet).
+   What the player sees: a piece of the room tips over and stops.
 
-   When the game runs it: once a frame while the task lives; Task_ShakeRoomPartByCounter starts it.
+   When the game runs it: once a frame while the task lives; Task_TurnRoomPartByCounter starts it.
    In: t, the task. Out: nothing.
 
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void ModelSlot_TurnXByCurve(TurnTask *t) {
@@ -388,12 +401,14 @@ void ModelSlot_TurnXByCurve(TurnTask *t) {
 }
 #pragma pop
 
-/* The same as ModelSlot_TurnYByCurve, with one fixed path: its values are in D_0023AB00 and its frame numbers
-   in D_0023AB04.
+/* The same as ModelSlot_TurnYByCurve, with one fixed path: its turn values are in one table (D_0023AB00) and the
+   frames they fall on in another (D_0023AB04). What the player sees: a piece of the room spins round, with a sound
+   (ScriptJob_SpinModelWithSound starts it).
 
    When the game runs it: once a frame while the task lives; room script job 0x12 of room 1 starts it.
    In: t, the task. Out: nothing.
 
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void ModelSlot_TurnYByFixedCurve(TurnTask *t) {
@@ -460,6 +475,7 @@ void ModelSlot_TurnYByFixedCurve(TurnTask *t) {
    When the game runs it: every frame, from Enemy_RunMotionEvents, for each alpha hunter.
    In: t, the hunter; speed, how fast its animation plays. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void AlphaHunter_PlayMotionEvents(Thing *t, f32 speed) {
@@ -582,12 +598,14 @@ void AlphaHunter_PlayMotionEvents(Thing *t, f32 speed) {
 }
 #ifndef VERSION_F2 /* File 2 has its own copy of this function */
 
-/* Plays enemy type 30's sounds as its animations reach set frames: for each of eleven motions (0x6E to 0x136), the
+/* Plays the sounds of enemy type 30 (not identified yet; see docs/VALUES.md; its code is in
+   src/game/enemies/type_30) as its animations reach set frames: for each of eleven motions (0x6E to 0x136), the
    sound and the frame to play it on (Enemy_PlaySoundAtFrame: frame, enemy, sound, how many to pick from).
 
    When the game runs it: every frame, from Enemy_RunMotionEvents for an enemy of type 30. In: t, the enemy; speed,
    its animation's speed. Out: nothing. File 2's copy is in sound_f2.c.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Enemy30_PlayMotionEvents(Thing *t, f32 speed) {
@@ -639,6 +657,7 @@ void Enemy30_PlayMotionEvents(Thing *t, f32 speed) {
    When the game runs it: every frame, from Enemy_RunMotionEvents, for each crow.
    In: t, the crow; speed, how fast its animation plays. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Crow_PlayMotionEvents(Thing *t, f32 speed) {
@@ -704,18 +723,24 @@ typedef struct {
     s16 a[4];
 } PropRot4Copy;
 
-/* The typewriter: sets it up on its first frame and keeps it in the list of things that can be hit.
+/* The typewriter (the one you save the game at; enemy type 61): sets it up on its first frame and keeps it in the
+   list of things that can be hit.
 
-   What the player sees: the typewriter stands in the room. It makes a box-shaped zone (kind 0x86) 100 units across,
-   centred on it, that carries the typewriter's first parameter.
-   When the game runs it: once a frame, as the typewriter's update (the last row of the update-slot table).
+   What the player sees: the typewriter stands in the room. It makes a box-shaped zone (kind 0x86: the spot where you
+   use it) 100 game units across, centred on it, that carries the typewriter's first parameter.
+   When the game runs it: once a frame, as the typewriter's update (the last entry of the table of each enemy type's
+   update functions).
    In: t, the typewriter. Out: nothing.
 
+   Every frame first: walls do not stop it, it keeps its floor (moveFlags 0x13), nothing can hit it (noHitTimer
+   NO_HIT_FOREVER), and the players' and partners' aim skip it. So no typewriter can ever be hit.
    The steps, by the number in t->act[0]:
-        0  first frame: show it, no shadow drawn under it, turn its picture to its heading; def 1 can be hit and has
-           a shadow shape, any other def cannot be hit; note where it stands; make the zone
+        0  first frame: show it, no shadow drawn under it, turn its picture to its heading; def 1 gets a shadow shape,
+           any other def none (the "cannot be hit" mark step 0 also sets for other defs lasts only this frame, and
+           changes nothing, since nothing can hit it anyway); note where it stands; make the zone
         1  every later frame: nothing more (step 0 does not run on into it)
 
+   Name: worked out from what it does.
    How the games differ: File 2 keeps its corner and shadow tables at other addresses, and stores the parameter and
    the typewriter itself in other places of the zone.
 
@@ -731,10 +756,11 @@ void Typewriter_Update(Thing *t) {
     s32 i;
     Zone *z;
 
-    t->moveFlags = 0x13; /* walls do not stop it, it keeps its floor, and flag 0x10 (not known yet) */
+    t->moveFlags = 0x13; /* every frame: walls do not stop it, it keeps its floor, and the value 0x10 (not known yet) */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->noFloor = 1; /* it is not put on the floor */
-    t->enemyFlags |= 0x309; /* players' and partners' aim skip it (1, 0x200), and marks 8 and 0x100 */
+    t->enemyFlags |= 0x309; /* players' and partners' aim skip it (the values 1, 0x200), and the values 8 and 0x100
+                               (not known yet) */
     switch (t->act[0]) {
     case 0:
         t->act[0]++;
@@ -743,7 +769,8 @@ void Typewriter_Update(Thing *t) {
         /* turn its picture to its heading */
         flmatInit(t->mtx);
         Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
-        /* def 1: it can be hit and has a shadow shape; any other def cannot be hit */
+        /* def 1: a shadow shape; any other def none, and a "cannot be hit" mark for this frame only (moveFlags is set
+           to 0x13 again at the top of the next frame) */
         if (t->def == 1) {
             t->moveFlags &= ~4;
 #ifdef VERSION_F2
@@ -752,13 +779,13 @@ void Typewriter_Update(Thing *t) {
             t->shadowDef = D_006DC710;
 #endif
         } else {
-            t->moveFlags |= 4; /* for this frame: nothing can hit it */
+            t->moveFlags |= 4; /* for this frame only: nothing can hit it */
             t->shadowDef = NULL;
         }
         /* note where it stands, as last frame's place too */
         *(PropVec3Copy *)t->prevPos = *(PropVec3Copy *)t->pos;
         *(PropRot4Copy *)t->prevRot = *(PropRot4Copy *)t->rot;
-        /* The zone: four corners 50 units out from it each way, from 50 below to 50 above it. */
+        /* The zone: four corners 50 game units out from it each way, from 50 below to 50 above it. */
         for (i = 0; i < 4; i++) {
             corners[i][0] = (s32)(t->pos[0] + 50.0f * unit.c[i][0]);
             corners[i][1] = (s32)(t->pos[2] + 50.0f * unit.c[i][1]);
@@ -784,6 +811,7 @@ void Typewriter_Update(Thing *t) {
    When the game runs it: every frame, from Enemy_RunMotionEvents, for each leech man.
    In: t, the leech man; speed, how fast its animation plays. Out: nothing.
 
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_PlayMotionEvents(Thing *t, f32 speed) {
@@ -985,6 +1013,7 @@ void Leechman_PlayMotionEvents(Thing *t, f32 speed) {
    12. Enemy_RunMotionEvents runs it once a frame for each rat.
    In: t, the rat; speed, how fast its animation plays. Out: nothing.
 
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void Rat_PlayMotionEvents(Thing *t, f32 speed) {
@@ -1008,6 +1037,7 @@ void Rat_PlayMotionEvents(Thing *t, f32 speed) {
    When the game runs it: every frame, from Enemy_RunMotionEvents, for each giant bee.
    In: t, the bee; speed, how fast its animation plays. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void GiantBee_PlayMotionEvents(Thing *t, f32 speed) {
@@ -1133,6 +1163,7 @@ void GiantBee_PlayMotionEvents(Thing *t, f32 speed) {
    When the game runs it: every frame, from Enemy_RunMotionEvents, for Neptune.
    In: t, Neptune; speed, how fast its animation plays. Out: nothing.
 
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void Neptune_PlayMotionEvents(Thing *t, f32 speed) {
@@ -1227,6 +1258,7 @@ void Neptune_PlayMotionEvents(Thing *t, f32 speed) {
    When the game runs it: every frame, from Enemy_RunMotionEvents, for each giant spider.
    In: t, the spider; speed, how fast its animation plays. Out: nothing.
 
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void GiantSpider_PlayMotionEvents(Thing *t, f32 speed) {

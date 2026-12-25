@@ -15,9 +15,11 @@ extern int isclr[10];
 void memclr(void *p, int n);
 int sceDmaPutEnv(sceDmaEnv *env);
 
-/* Resets the console's fast memory copiers (DMA: hardware that moves blocks of data to the graphics and sound chips
-   without the processor doing the work). The game calls it once at start-up.
+/* Resets the fast memory copiers. DMA is the console's fast memory copier: hardware that moves blocks of data to or
+   from a chip while the processor gets on with other work. It has ten channels, one copying line for each chip it
+   serves. The game's start-up calls sceDmaReset once (init_iop_and_graphics_hardware, init_boot_graphics_and_image).
    In: `mode`, 1 to switch the copiers on afterwards. Out: 1 when they were switched on before, 0 when not.
+   Name: Sony's, from Pro Evolution Soccer 6's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_0019A628.c func_0019A628
@@ -28,7 +30,7 @@ int sceDmaReset(int mode) {
 
     /* Step 1. Remember whether the copiers were on. */
     old = D_CTRL & 1;
-    /* Step 2. Clear the settings of each of the ten channels that the library's table marks. */
+    /* Step 2. Clear the settings of each channel that the library's list `isclr` marks for clearing. */
     for (i = 0; i < 10; i++) {
         if (isclr[i] != 0) {
             sceDmaChan *ch = dch[i];

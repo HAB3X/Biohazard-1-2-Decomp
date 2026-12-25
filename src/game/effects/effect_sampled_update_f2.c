@@ -18,8 +18,9 @@ typedef struct EffectEffectPartTab {
 
 /* The standard every-frame update of an effect: hidden for its delay (frames, 30 a second), then each frame it
    places its parts from their tracks. When its time (60ths of a second, 2 off each frame) runs out, its end mode
-   decides: 2 holds the last pose, 1 ends the effect, anything else starts it over. Many effects use it
-   (Effect_SpawnInZone and others).
+   decides: 2 holds the last pose, 1 ends the effect, anything else starts it over. The end mode is set when the
+   effect is made: Effect_Spawn gives 1, and some effect starters change it. File 2's standard effects use this copy:
+   the ones Effect_SpawnStandard starts (for items, characters and floors) and Effect_StartPairAtPoint's.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -42,8 +43,8 @@ void Effect_UpdateStandard(RenderWork *e) {
         e->visible = 1; /* drawn */
         e->state = 1;
     }
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a switch; an if comes
-       out 4 instructions shorter. */
+    /* Held on its last pose: nothing more to do. Code note: written as a one-case choice, as the original is; a plain
+       test comes out 4 steps shorter and no longer rebuilds exactly. */
     switch (e->unkA) {
     case 1:
         return;

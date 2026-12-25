@@ -23,19 +23,24 @@ s32 dispatch_reason2_behavior(DrawObjFull *obj, s32 k);
 s32 dispatch_reason3_behavior(DrawObjFull *obj, s32 k);
 s32 wait_within_waypoint_radius(DrawObjFull *obj);
 
-/* Runs row k of the fight's moving rows (jtbl_00839CA0, listed at the file top) for one frame; answers what the
-   row answers (1 when it has finished). Name: worked out from what it does.
+/* Runs one of the fight's moving rows for one frame: row k of the list jtbl_00839CA0 (the rows are listed at the top of
+   this file: 1 raise the weapon, 2 fire, 3 stand, 4 aim, fire and stand, and so on). Answers what the row answers (1
+   when it has finished, 0 while it goes on). Partner_RunMoveReason and the rows that use other rows call it every
+   frame.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 Partner_RunMoveStep(DrawObjFull *obj, s32 k) {
     return jtbl_00839CA0[k](obj, k);
 }
 
-/* One frame of the partner's walk along its way (advance_single_actor_navigation). Answers 3 when there is no way
-   on; 4 when the next place is a doorway into another room and the goal before the fight was 3, 4 or 5 (unless
-   `quick`); 1 when it has arrived and its moving step has ended, after a look at its items (item events 15:
-   Partner_ServiceInventoryEvents, which may set aiFlags bit 8); else 0, still walking. Called every frame by the fight
-   actions that walk (fighting_steps.c). Name: worked out from what it does.
+/* One frame of the partner's walk along its way to a place (advance_single_actor_navigation). Answers 3 when there is
+   no way on; 4 when the next place is a doorway into another room and the partner's goal before the fight was one of
+   three set goals (numbers 3, 4 or 5 of its goal list; what each is is not named yet), unless quick is set (then it
+   does not stop at doorways); 1 when it has arrived and its moving step has ended, after a look at its items (item
+   check 15, Partner_ServiceInventoryEvents, which may set its AI mark 8); else 0, still walking. The fight actions that
+   walk (fighting_steps.c) call it every frame.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 Partner_StepWalk(DrawObjFull *obj, s32 quick) {
@@ -67,25 +72,27 @@ s32 Partner_StepWalk(DrawObjFull *obj, s32 quick) {
     return 0;
 }
 
-/* Turns a game angle (0x10000 is a full turn) into radians, for send_partner_near_enemy. Name: worked out from what it
-   does.
+/* Turns a game angle (0x10000 is a full turn) into radians (the unit the maths code works in, where a full turn is two
+   pi, about 6.28), for send_partner_near_enemy.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 static inline f32 AngleRad(s16 a) {
     return kTwoPi * (s32)(u16)a / 65536.0f;
 }
 
-/* Sets the partner walking to a spot near its watched enemy, for the fight actions that walk (fighting_steps.c).
-   Kinds 0 to 2: a spot the enemy class's near, middle or far danger distance (D_00838D60, in hundreds of game
-   units) from the enemy, on the partner's side; kinds 4 to 6 the same on the far side; kind 3 the player's position
-   (only in the player's room). It takes the nearest clear room place beyond that spot and starts moving step 2
-   (walk). Answers 0 when it set off, 1 when there is no such place, it is the place the partner waits at, or no way
-   leads there.
+/* Sets the partner walking to a spot near the enemy it is watching, for the fight actions that walk (fighting_steps.c).
+   Kinds 0 to 2: a spot the enemy type's near, middle or far danger distance away from the enemy (D_00838D60, in
+   hundreds of game units), on the partner's side; kinds 4 to 6 the same on the far side of the enemy; kind 3 the first
+   player's place (only when the partner is in that player's room). It takes the nearest clear place of the room beyond
+   that spot and starts moving step 2 (walk there). Answers 0 when it set off, 1 when there is no such place, when it is
+   the place the partner already waits at, or when no way leads there.
    Name: worked out from what it does.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the point is zeroed
-   through the array and the enemy's place added through its struct view; with one view for both, the compiler keeps
-   the addresses of at[1] and at[2].
-   How the games differ: File 2's kind 7 walks straight to the player's position.
+
+   How the games differ: File 2 adds kind 7, which walks straight to the first player's place.
+   match: (kept this way to rebuild the original exactly) the spot is set to 0 through its list and the enemy's place
+   added through a second view of it, which gives the original's order of instructions.
+
    Games: Both games.
    Versions: Japanese. */
 s32 send_partner_near_enemy(DrawObjFull *obj, s32 kind) {
@@ -151,7 +158,7 @@ s32 send_partner_near_enemy(DrawObjFull *obj, s32 kind) {
         *(F3 *)at = *(F3 *)gPlayers[0].pos;
         break;
 #ifdef VERSION_F2
-        /* no break: runs on into the next case in the same frame */
+        /* File 2 only: kind 7 walks straight to the first player's place. */
     case 7:
         if (obj->room != gOptionsRoom[0]) {
             return 1;
@@ -163,7 +170,7 @@ s32 send_partner_near_enemy(DrawObjFull *obj, s32 kind) {
         Partner_SetAction(obj, 2);
         return 0;
 #endif
-        /* no break: runs on into the next case in the same frame */
+        /* Any other kind: no place to go. */
     default:
         return 1;
     }
@@ -183,10 +190,12 @@ s32 send_partner_near_enemy(DrawObjFull *obj, s32 kind) {
     return 0;
 }
 
-/* Moving step 3, the fight's moving step: runs one moving row every frame, from the table for the moving reason
-   the task chose (moveReason 1, 4, 5, 6: jtbl_00839CA0; 2: jtbl_00839CC0; 3: jtbl_00839CF0), row moveEntry. When the
-   row finishes it sets aiFlags bit 4, clears the reason and goes back to moving step 0. Runs every frame while the
-   partner's moving step is 3. Name: worked out from what it does.
+/* Moving step 3, the fight's moving step: runs one moving row every frame, from the list for the moving reason the
+   fight chose (reasons 1, 4, 5 and 6, fighting: jtbl_00839CA0; reason 2, walking to a place: jtbl_00839CC0; reason 3,
+   running away: jtbl_00839CF0), the row the fight picked (moveEntry). When the row finishes it sets the partner's AI
+   mark 4 (the fight action reads it), clears the reason and goes back to moving step 0. Runs every frame while the
+   partner's moving step is 3.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Partner_RunMoveReason(DrawObjFull *obj) {
@@ -243,9 +252,10 @@ s32 control_primitive0_stub(void) {
     return 0;
 }
 
-/* Moving row 1, raise the weapon: holds the aim button until the partner stands aiming (motion kind 0x80), then
-   until it is in step 1 of its action, or at once with a weapon without flag 2. Answers 1 when done. Name: worked out
-   from what it does.
+/* Moving row 1, raise the weapon: holds the aim control (CTRL_AIM, 0x400: the "Button400" of the name) until the
+   partner stands aiming (its motion kind 0x80, the aiming stance), then until it reaches step 1 of its action (the aim
+   is up), or at once with a weapon that does not have weapon flag 2. Answers 1 when done.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 Partner_HoldButton400UntilAction(DrawObjFull *obj) {
@@ -280,8 +290,9 @@ s32 Partner_HoldButton400UntilAction(DrawObjFull *obj) {
     return 0;
 }
 
-/* Moving row 3, stand: holds no buttons and waits until the partner is in motion kind 0; then answers 1. Name: worked
-   out from what it does.
+/* Moving row 3, stand: holds no controls and waits until the partner's motion kind is 0 (standing still); then answers
+   1. The name says "action 0"; the code waits on the motion kind.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 Partner_WaitForAction0(DrawObjFull *obj) {
@@ -305,8 +316,9 @@ s32 Partner_WaitForAction0(DrawObjFull *obj) {
     return 0;
 }
 
-/* Moving row 4, aim and fire: row 1 (raise the weapon), row 2 (fire) once for each shot left in countdown, then
-   row 3 (stand). Answers 1 when done. Name: worked out from what it does.
+/* Moving row 4, aim and fire: row 1 (raise the weapon), row 2 (fire) once for each shot still to fire (the countdown
+   the fight set), then row 3 (stand). There is no walking in it, whatever its name says. Answers 1 when done.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 Partner_StepWalkWaitFinish(DrawObjFull *obj) {
@@ -401,8 +413,10 @@ s32 approach_target_until_near(DrawObjFull *obj) {
     return 0;
 }
 
-/* Moving row 6, walk up and fire: row 5 (walk up; its answer 2 ends the whole moving step), then as row 4: raise
-   the weapon, fire for each shot in countdown, stand. Answers 1 when done. Name: worked out from what it does.
+/* Moving row 6, walk up and fire: row 5 (walk up to the enemy until it is in reach; its answer 2, no enemy or too
+   close, ends the whole moving step), then as row 4: raise the weapon, fire once for each shot still to fire, stand.
+   Answers 1 when done. Its name says "wait"; the code fires.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 Partner_StepWalkFirstThenWait(DrawObjFull *obj) {
@@ -459,10 +473,11 @@ s32 Partner_StepWalkFirstThenWait(DrawObjFull *obj) {
     return 0;
 }
 
-/* Moving row 7, aim and wait for reach: row 1 (raise the weapon), then holds the aim button and presses button
-   0x800 (CTRL_USE_ITEM) until the enemy is in reach, or until the wait in unk1046 runs out (3 seconds, set by fight
-   action 22; then it skips the shots); then fires for each shot in countdown and stands (row 3). Answers 1 when
-   done. Name: worked out from what it does.
+/* Moving row 7, aim and wait for reach: row 1 (raise the weapon), then holds the aim control and presses the use-item
+   control (CTRL_USE_ITEM, 0x800) until the enemy is in reach, or until its wait runs out (byte 0x1046: 3 seconds, set
+   by fight action 22, whose part in the fight is not named yet; then it skips the shots); then fires once for each shot
+   still to fire and stands (row 3). Answers 1 when done.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 Partner_StepAimAndUse(DrawObjFull *obj) {
@@ -590,7 +605,9 @@ s32 single_reason_two_behavior_pending_stub(void) {
     return 0;
 }
 
-/* Moving-reason-2 row 1: wait_within_waypoint_radius. Name: worked out from what it does.
+/* Row 1 of the moving-reason-2 list (walking to a place): waits until the partner reaches the next place on its way
+   (wait_within_waypoint_radius). ("Thunk" in the name is a programmers' word for a step that only passes the work on.)
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 reason2_behavior1_arrival_thunk(DrawObjFull *obj) {
@@ -622,23 +639,31 @@ s32 wait_within_waypoint_radius(DrawObjFull *obj) {
     return 0;
 }
 
-/* Runs row k of the moving-reason-2 table (jtbl_00839CC0) for one frame. Name: worked out from what it does.
+/* Runs row k of the moving-reason-2 list (reason 2: walking to a place; jtbl_00839CC0, listed at the top of this file:
+   row 1 waits until the partner reaches the next place, the others do nothing) for one frame. Partner_RunMoveReason
+   calls it every frame.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 dispatch_reason2_behavior(DrawObjFull *obj, s32 k) {
     return jtbl_00839CC0[k](obj, k);
 }
 
-/* Runs row k of the moving-reason-3 table (jtbl_00839CF0) for one frame. Name: worked out from what it does.
+/* Runs row k of the moving-reason-3 list (reason 3: running away; jtbl_00839CF0, listed at the top of this file: row 1
+   runs from the enemy, rows 2 to 4 finish at once, the others do nothing) for one frame. Partner_RunMoveReason calls it
+   every frame.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 dispatch_reason3_behavior(DrawObjFull *obj, s32 k) {
     return jtbl_00839CF0[k](obj, k);
 }
 
-/* Whether a computer-controlled character keeps its gun level when it aims (the aiming code then sets aimPitch to
-   0): 1 for anything that is not a player character, and for a partner with nothing in hand on moving reason 6;
-   else 0. Called offline by the aiming code (weapon_load_and_gun_elevation.c). Name: worked out from what it does.
+/* Answers whether a computer-run character keeps its gun level when it aims (the aiming code then sets its tilt to 0):
+   1 for anything that is not a player character, and for a partner with nothing in hand on moving reason 6 (one of the
+   fight's reasons); else 0. Called offline by the aiming code (Player_UpdateGunElevation,
+   weapon_load_and_gun_elevation.c). Its name does not say so; the code shows the gun-level choice.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 single_actor_special_reason_or_slot_flag(DrawObjFull *obj) {

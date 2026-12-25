@@ -1,9 +1,13 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB37E8.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its crypto part (scrambling, fingerprints,
+   certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
+   Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    ERR_get_state: the calling thread's error ring, created on first use; a shared static ring when memory runs out.
    Derived from SSLeay / OpenSSL (notice below).
-   The words these comments use are explained in libraries/README.md.
+   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three); LHASH: SSL-C's hash table, which
+   grows and shrinks as entries come and go. Other words: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_get_state).
@@ -88,6 +92,9 @@ extern char D_0071C1C8[];
 
 /* Gives the running job's error list, making and filing one on first use. When memory runs out it gives a shared
    spare list.
+   Name: from Monster Hunter 1's symbols (the same library).
+   Used when part of the game's HTTPS link fails, to keep a note for a developer. Called by ERR_clear_error,
+   ERR_put_error and 2 more.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB37E8.c func_00BB37E8
@@ -96,7 +103,11 @@ ERR_STATE *ERR_get_state(void) {
     ERR_STATE *state = 0, key, *previous;
     unsigned long pid = R_thread_id();
     int i;
+    /* Each job (thread) has its own error list, filed in a hash table by the job's number (pid). Lock the table for
+       reading while it is looked at. The file name and line passed to each lock call are for the lock's own checks. */
     R_lock_ctrl(CRYPTO_LOCK | CRYPTO_READ, CRYPTO_LOCK_ERR, D_0071C1C8 /* "./err/../err/err.c" */, 0x2ae);
+    /* First use: no table yet. Swap to a write lock, check again (another job may have made it meanwhile) and make it.
+       With no memory, give the shared spare list (D_00720518). */
     if (!tables->threadHash) {
         R_lock_ctrl(CRYPTO_UNLOCK | CRYPTO_READ, CRYPTO_LOCK_ERR, D_0071C1C8 /* "./err/../err/err.c" */, 0x2b5);
         R_lock_ctrl(CRYPTO_LOCK | CRYPTO_WRITE, CRYPTO_LOCK_ERR, D_0071C1C8 /* "./err/../err/err.c" */, 0x2b6);
@@ -107,6 +118,7 @@ ERR_STATE *ERR_get_state(void) {
                 return &D_00720518;
             }
         } else {
+            /* Look this job's list up in the table. */
             R_lock_ctrl(CRYPTO_UNLOCK | CRYPTO_WRITE, CRYPTO_LOCK_ERR, D_0071C1C8 /* "./err/../err/err.c" */, 0x2c9);
         }
     } else {
@@ -114,6 +126,8 @@ ERR_STATE *ERR_get_state(void) {
         state = (ERR_STATE *)lh_retrieve(tables->threadHash, (char *)&key);
         R_lock_ctrl(CRYPTO_UNLOCK | CRYPTO_READ, CRYPTO_LOCK_ERR, D_0071C1C8 /* "./err/../err/err.c" */, 0x2d4);
     }
+    /* None yet: make one, empty (top and bottom at 0, no extra texts), and file it under a write lock. An older list
+       filed under the same number is freed. With no memory, give the shared spare list. */
     if (!state) {
         state = (ERR_STATE *)R_malloc(sizeof(*state));
         if (!state) {

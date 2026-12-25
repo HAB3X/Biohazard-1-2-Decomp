@@ -5,13 +5,14 @@
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 
-/* the donor's name for it */
+/* Monster Hunter 1's decomp's name for the list of certificate sizes; D_0023B8F8 is its address name in our lists. */
 #define CA_size_list D_0023B8F8
 
 extern int CA_size_list[2];
 
 /* get_CA_size: gives the size of the security certificate built into the game. Secure web pages (https) are checked
-   against it. Out: the size in bytes, the first entry of the list CA_size_list.
+   against it. Out: the size in bytes, the first entry of the list CA_size_list. Runs once, when the browser starts its
+   fetching (HttpTaskInitialize calls it).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -20,9 +21,7 @@ int get_CA_size(void) {
     int i = 0;
 
     /* The size of the first certificate in the list (entry 0).
-       match: the game keeps the index in memory (it stores 0 in its working memory and loads it again): proven from
-       its code.
-       Read here through a cast of the local's own address, the smallest form that does it (lead ruling
-       2026-12-24); the original's spelling (a cast, a union or a volatile) is not known. */
+       Code note: the original program writes the 0 to memory and reads it back before using it. This odd way of
+       writing the 0 makes our program do the same; how the original's code was written is not known. */
     return CA_size_list[*(int *)&i];
 }

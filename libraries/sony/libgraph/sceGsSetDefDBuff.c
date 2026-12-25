@@ -37,6 +37,7 @@ int sceGszbufaddr(short, short, short);
    once when it sets up the screen.
    In: `dp`, the settings to fill; `psm`, the colour format; `w`, `h`, the size; `ztest`, `zpsm`, the depth test and
    depth format; `clear`, whether each frame starts by wiping the picture.
+   Name: Sony's, from Sly 2's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: SLY2 src/lib/sceGsSetDefDBuff.c sceGsSetDefDBuff
@@ -54,7 +55,8 @@ void sceGsSetDefDBuff(sceGsDBuff *dp, short psm, short w, short h, short ztest, 
         sceGsSetDefClear(&dp->clear0, ztest, 2048 - (w >> 1), 2048 - (h >> 1), w, h, 0, 0, 0, 0, 0);
         sceGsSetDefClear(&dp->clear1, ztest, 2048 - (w >> 1), 2048 - (h >> 1), w, h, 0, 0, 0, 0, 0);
     }
-    /* Step 3. The two small headers that say how many settings follow: 8, or 14 with the wipe. */
+    /* Step 3. The two GIF tags: the short labels in front of data for the graphics chip. Each says how many settings
+       follow (8, or 14 with the wipe) and that each one names the setting it writes (kind 0xE). */
     *(u_long128 *)&dp->giftag0 = 0;
     *(u_long128 *)&dp->giftag1 = 0;
     dp->giftag0.NLOOP = clear ? 14 : 8;

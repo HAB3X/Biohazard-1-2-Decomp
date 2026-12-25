@@ -12,6 +12,8 @@ extern const char *b64str;
 /* Turns bytes into base64 text: a way of writing any data with only letters, digits, "+" and "/", four characters for
    every three bytes. Web logins send the user name and password this way. In: `src`, `len`, the bytes; `dst`, where to
    write the text. Out: the text's length.
+   sceHTTPSetBasicAuth calls it for a "basic" login.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scebase64.c sceBASE64Encoder
@@ -20,7 +22,8 @@ int sceBASE64Encoder(unsigned char *src, char *dst, int len) {
     int chunk = 0;
     int one;
 
-    /* Step 1. Each full group of three bytes becomes four characters, six bits to a character. */
+    /* Step 1. Each full group of three bytes (24 on-off values, bits) becomes four characters, six bits to a
+       character: 64 possible characters. */
     while (len >= 3) {
         chunk = (src[0] << 16) | (src[1] << 8) | src[2];
 
@@ -78,6 +81,8 @@ signed char char2index[256] = {
 /* Turns one line of base64 text (at most 76 characters) back into bytes. In: `src`, `len`, the text; `dst`, where to
    put the bytes. Out: how many bytes; -1 when the text holds a character that is not base64, or does not end in a full
    group of four.
+   No code in the game calls it; it comes with the library.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scebase64.c sceBASE64LineDecoder
@@ -93,7 +98,7 @@ int sceBASE64LineDecoder(const char *src, char *dst, int len) {
     }
 
     /* Step 1. Each group of four characters, but the last, becomes three bytes. Each character is looked up for its
-       six bits; a character not in the table is an error. */
+       six bits (one of 64 values); a character not in the table is an error. */
     while (len >= 5) {
         b = char2index[p[0]];
         if (b == -1) {

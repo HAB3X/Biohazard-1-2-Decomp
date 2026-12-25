@@ -23,8 +23,9 @@
 /* A character walks to a spot, settles onto it while one animation plays, and at frame 130 of that animation goes on to
    another step.
 
-   What the player sees: the character steps into place and carries out one long move there (the animation D_006D5950).
-   When the game runs it: once a frame while the character is in this step.
+   What the player sees: the character steps into place and carries out one long move there (the animation the
+   motion reference D_006D5950 names; which move it shows is not named yet).
+   When the game runs it: once a frame while the character is in step 0xBE of the normal action (action 1).
    In: o, the character. standPos and standHeading give the spot (the character goes 10 units to one side of it).
    Out: nothing. A change of animation ordered from outside ends the step at once, standing.
 
@@ -33,9 +34,18 @@
         (others)  walk to the spot
         1         start the animation and work out where it will carry the character
         2, 3, 4   ease onto that place and heading over 20 frames of game time. At frame 130: piece 2 goes to
-                  action 1, step 0xC1; piece 3 to step 0xBF; piece 4 to step 0xC0 (3 and 4 tell the other players)
+                  action 1, step 0xC1; piece 3 to step 0xBF; piece 4 to step 0xC0 (3 and 4 tell the other players).
+                  Steps 0xBF and 0xC1 play one of two follow-on moves of the same set and stand; 0xC0 plays a move
+                  with no shadow and goes on to step 0xC8. Piece 1 always goes on to piece 2: pieces 3 and 4 run
+                  only when other code puts the character there (none of our C does).
 
-   How the games differ: File 2 blends into the animation by character type, and has its own copy of two pi.
+   The motion kind it shows others is 0x30 (a special move, not named yet). Every frame it also sets unk31[1] to
+   0xFF and keeps unk4E4 at 0 (two of the character's working values, not named yet); unkD10[0] is set to 1 as the
+   step starts. On arrival at the spot, timer0 is set to 300 frames (10 seconds), which this step does not read.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 blends into the animation by the character's condition, and reads its own copy of
+   the number two pi (used to turn a heading into an angle).
 
    Games: Both games.
    Versions: Japanese. */

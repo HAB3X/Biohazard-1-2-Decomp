@@ -16,11 +16,14 @@
 extern sceSifCmdState _data_table;
 
 /* Removes the function registered for one kind of message from the second processor. In: `cid`, the kind.
+   The disc library calls it when it shuts down (cdvd_exit).
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c sceSifRemoveCmdHandler
 void sceSifRemoveCmdHandler(unsigned int cid)  {
-    /* Sony's kinds (top bit set) and the game's kinds are kept in separate tables. */
+    /* Sony's kinds (numbered 0x80000000 and up, below zero when read as a signed number) and the game's kinds are kept
+       in separate tables. */
     if ((int)cid < 0) {
         _data_table.sysTable[cid & ~SIF_CMD_SYSTEM].func = 0;
         return;

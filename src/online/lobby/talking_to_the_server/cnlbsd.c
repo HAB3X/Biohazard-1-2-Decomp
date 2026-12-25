@@ -11,8 +11,8 @@
 
 /* _cnet_CallBack_Result_Rule_NumOfRule: _cnet_ stands for lobby client, Num for count.
    The server's answer to one of burst job 5's single requests (the rule count, the name and password permissions):
-   marks the job's answer 1 when it worked (res.val 0), else 2. The job's next step reads it.
-   Runs when the server answers that request.
+   marks the job's answer 1 when it worked (res.val 0), else 2. The job's next step reads it. Runs when the server
+   answers that request.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -26,8 +26,7 @@ void _cnet_CallBack_Result_Rule_NumOfRule(CNET_RES res) {
 }
 
 /* The server's answer to one of burst job 5's rule requests: tells the job's caller (its callback) that one more answer
-   came (val 2, id 0xB), so the room screen can update.
-   Runs when the server answers that request.
+   came (val 2, id 0xB), so the room screen can update. Runs when the server answers that request.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -47,16 +46,17 @@ int RoomRule_RequestChoiceValues(int, int, u8, void (*)());
 int RoomRule_RequestEditable(int, u8, void (*)());
 int RoomRule_RequestChoiceName(int, int, u8, void (*)());
 
-/* Burst job 5, one step each frame: reads all of one room's rules (b->x14 is the room) into CnetSys_w.ruletbl, then
-   tells the caller (b->cb) it is done (val 0) or failed (val -1). cnLBS_Read_RoomRuleAllocation starts it when a room
-   screen asks for a room's rules. Requests go out only while the lobby client has room for them
-   (__cnetSub_Get_RestBgWork); b->a08 and b->a0C count rules and choices as it goes. Each rule's flags (low four bits)
-   and each choice's cflag show which of their answers have come.
-   Step map (b->x21): 0 ask how many rules; 1 wait (no rules: go to 5); 2-3 ask each rule's choice count; 4 wait for
-   them all; 5 tell the caller the table's size, ask the name permission; 6 wait; 7 ask the password permission; 8 wait
-   (no rules: done); 9-10 ask each rule's caption, choice and whether it can be changed; 11 wait for them all; 12-13 ask
-   each choice's name and values, rule by rule; 14 wait, then the next rule (back to 12) or done; 15 done; 16 failed.
-   Steps 2 and 9 run on into steps 3 and 10 (no break).
+/* Burst job 5, one step each frame: reads all of one room's rules (the job keeps which room) into the client's rule
+   table, then tells the caller's answer function it is done (result 0) or failed (result -1).
+   cnLBS_Read_RoomRuleAllocation starts it when a room screen asks for a room's rules. Requests go out only while the
+   lobby client has room for them (__cnetSub_Get_RestBgWork); two counters in the job count the rules and choices as it
+   goes. Each rule and each choice has received marks (one bit for each of its answers) that show which answers have
+   come. Runs every frame while its burst job is on (__cnetSub_Run_BgProcess).
+   Step map (the job's step): 0 ask how many rules; 1 wait (no rules: go to 5); 2-3 ask each rule's choice count; 4 wait
+   for them all; 5 tell the caller the progress bar's total, ask the name permission; 6 wait; 7 ask the password
+   permission; 8 wait (no rules: done); 9-10 ask each rule's caption, choice and whether it can be changed; 11 wait for
+   them all; 12-13 ask each choice's name and values, rule by rule; 14 wait, then the next rule (back to 12) or done; 15
+   done; 16 failed. Steps 2 and 9 run on into steps 3 and 10 (no break).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -127,7 +127,8 @@ void __cnet_bgProg_ReadRoomRule(void) {
             break;
         }
         case 5: {
-            /* Step 5: tell the caller the table's size (2 bytes, 3 a rule, 2 a choice) and ask the name permission. */
+            /* Step 5: tell the caller the progress bar's total, the number of answers still to come (2, plus 3 for each
+               rule and 2 for each choice; a progress note, result 2 with id 0xA), and ask the name permission. */
             int n;
             int sum;
             int i;

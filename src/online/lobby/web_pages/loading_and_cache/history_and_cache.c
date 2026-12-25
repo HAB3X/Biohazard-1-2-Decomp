@@ -33,8 +33,8 @@
 void bs_request_queue_free_node(void *list, void *node);
 void ImgCache_FreeUsed(BrowserNode *list);
 
-/* match: static in this file, as in the game, so that their callers keep values in temporary registers across
- * the calls. */
+/* Code note: these helpers are private to this file (static), as in the game, so their callers rebuild the
+ * original. */
 static BrowserNode *bs_route_queue_forward(BrowserNode *list, BrowserNode *node);
 static BrowserNode *bs_route_queue_back(BrowserNode *list, BrowserNode *node);
 static BrowserNodeFlags *bs_route_current_page_status(void);
@@ -167,8 +167,8 @@ BrowserNode *NameList_DropFirst(BrowserNode *list, BrowserNode *cur) {
     for (;;) {
         nextNode = last->next;
         if (nextNode == NULL) {
-            /* match: what is left of an assert that the list has two names (its message compiled out of the release
-               build); without the test the function is one instruction short */
+            /* An empty test: what is left of a check, in Capcom's code, that the list has two names (the check's
+               message was left out of the released game). Code note: kept so the code rebuilds the original. */
             if (list == NULL || list->next == NULL) {
             }
             break;
@@ -195,8 +195,7 @@ BrowserNode *NameList_DropFirst(BrowserNode *list, BrowserNode *cur) {
 /* Frees every node in front of cur (in the history: the pages newer than cur, the forward history), and returns cur.
    The browser does this when the player opens a new page from an older one.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   match: the goto loop is the form whose code matches the game's.
+   Code note: the loop is written with a jump back to its start (goto), the form that rebuilds the original.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -213,7 +212,8 @@ loop:
 
 void bs_route_commit(BrowserNode *list, BrowserReqNode *reqNode, char *name);
 
-/* Turns mark bit of a node's tag on when on is not 0, else off.
+/* Turns one yes/no mark (bit: the mark's value, such as BTAG_POSTED or BTAG_SJIS) in a node's tag on when on is not
+   0, else off. The tag keeps several such marks in one number.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -450,7 +450,8 @@ s32 BsRouteForwardCheck(void) {
 }
 
 /* Queues the load of the next older page of the history (the browser's back button), or a reload of the page shown when
-   there is none. Returns the address to load.
+   there is none. Returns the address to load. Unlike the forward move, the older page is sent as its own "came from"
+   page (the referer the server is told), not the page shown now.
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -520,7 +521,7 @@ char *BrowserReq_Reload(void) {
     return BcRoute_cur->name;
 }
 
-/* Frees a node of the page cache and clears its page (0x8000 bytes).
+/* Frees a node of the page cache and clears its page (32,768 bytes, 32 KB).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -698,7 +699,7 @@ void BsRequestCancelHtml(void) {
 
 /* Adds name=value to the form's text to send, with an & between entries. The text is turned into EUC (the Japanese text
    form servers use) unless the page came in Shift-JIS, and the value is written the way addresses need it (percent
-   encoding: "%" and a number for each other letter). Returns the text's new length, or -1 when it does not fit (0xFFF
+   encoding: "%" and a number for each other letter). Returns the text's new length, or -1 when it does not fit (4,095
    letters in all, 255 for the name or the value).
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
@@ -748,8 +749,8 @@ s32 BrowserForm_Add(char *name, char *value) {
 }
 
 /* BrowserReq_Image: Req stands for request.
-   Queues the load of a picture of the page shown. The request fails at once when the address does not end in a picture
-   file type the browser knows.
+   Queues the load of a picture of the page shown. The request fails at once when the address does not end in a file
+   type the browser knows (any known type passes, a page's ".htm" too, not only picture types).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -879,7 +880,7 @@ retry:
     }
 }
 
-/* The fields of Outbreak's HTTP request that the browser reads. */
+/* The fields of Outbreak's HTTP request that the browser reads (the unk parts are bytes the browser does not read). */
 typedef struct NetHttpReply {
     u8 unk0[0x10];
     char *buf;                  /* 0x10: the reply */
@@ -918,7 +919,15 @@ void BrowserReq_Post(char **url) {
 }
 
 /* Takes the answer to a request once the HTTP code has finished with it (used is 2), and turns the HTTP code's error
-   number into the browser's own result (0: fine; the others are each kind of failure).
+   number (HTTP_ERR_* in capcom/nethttp.h) into the browser's own result:
+     0  fine (the answer is kept; an error page from the server still loads, with step 9)
+     1  the network is down (15)
+     2  the address, the connection's set-up or its sign-in failed, or the reply could not be read (1 to 3, 7 to 14, 16)
+     4  the connection, the sending or its time limit failed (4 to 6)
+     7  cancelled (17)
+     9  sent on to another address (18; the reply is kept)
+     10, 11  the server, or the network's proxy, asks for a user name (19, 20)
+   The page's steps read the result to choose what the player sees (the page, or an error box).
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

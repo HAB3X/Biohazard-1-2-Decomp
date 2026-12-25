@@ -2,7 +2,17 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BCEC48.c */
 /* netdnas: switches a connection to another protocol method, rebuilding its protocol state when the version differs.
    PAL SSL_set_ssl_method, adapted from OpenSSL 0.9.4, ssl/ssl_lib.c. See THIRD_PARTY.md.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - secure web program (nethttp): the program on the disc (PROG/NETHTTP.BIN) that fetches the online login pages over a
+     secure connection.
+   - symbol, likely: line: a symbol is a name the game's name lists give a function; a "likely:" line is our best guess
+     of the library's name for a function still named by its address.
+   - function table, method: a record listing the functions that do one kind of job, so the library can swap one kind
+     for another.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -63,10 +73,13 @@
 
 #include "http/ssl_lifetime.h"
 
-/* likely: SSL_set_ssl_method (high; same instructions as nethttp's SSL_set_ssl_method; name held: already a symbol
-   of the game) */
-/* Changes the protocol version a secure connection speaks: the same version only swaps the function table; a
-   different one shuts the old version's state down and starts the new. Out: 1, or 0 on failure.
+/* Likely library name: SSL_set_ssl_method. The secure web program has the same code under that name; this copy keeps
+   its address as its name, because that name is already taken. */
+/* Changes which version of the secure-connection rules (SSL 2, SSL 3 or TLS 1) a connection speaks. Each version has
+   its own function table. A table for the same version is simply swapped in; a different version first frees the old
+   version's working parts, then sets up the new one's. Either way the connection is then reset. Out: 1, or 0 when the
+   new version's set-up fails.
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCEC48.c func_00BCEC48

@@ -16,6 +16,7 @@
 // src: ICO sce/libkernl/intr.c iDisableDmac
 int iDisableDmac(int channel) {
     int r = _iDisableDmac(channel);
+    /* Wait until the change is in force. */
     SYNC();
     return r;
 }

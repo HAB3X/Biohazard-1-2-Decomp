@@ -6,14 +6,16 @@
 #include "netwk_ranking.h"
 
 #pragma push
-/* match: built at optimisation level 4, as File 1's twin func_005C04F0. */
+/* match: built at optimisation level 4 (a compiler setting), as the original and File 1's twin were; the default
+   level gives other code. */
 #pragma optimization_level 4
-/* Each frame the ranking list is open: draws one line of it (a widget's task, by its slot). The line shows the record's
+/* Each frame the ranking list is open: draws one line of it (the drawing job of one on-screen line piece, by its
+   place number in the list). The line shows the record's
    profile name, its rank (or OUT OF RANKING), the character played, one of two words by the record's flag, the points
    (view 0) or the time, and under them up to three other players of that game: a word by their state, their character,
    "HN:" with the handle (on-screen name) and "ID:" with the id. View 2 shows the records from the sixth on. A line with
-   no record (or no profile name) is drawn by Widget_DrawTitle instead. The ranking list's widget table (D_005E8A90)
-   runs it.
+   no record (or no profile name) is drawn by Widget_DrawTitle instead. The ranking list's table of pieces lists it,
+   so it runs every frame while the list is up.
 
    Times are in frames, at 30 a second: 108,000 frames are an hour, 1,800 a minute.
 
@@ -100,7 +102,7 @@ void func_005B8390(NetWidget *w) {
         if (nm != NULL) {
             draw_lobby_text(x, y, 0, nm);
         } else {
-            view = v->view;     /* match: read again after the name's look-up */
+            view = v->view;     /* Code note: read again after the name's look-up, as the original does */
             Widget_DrawTitle(&v->row[i], w, i, view);
             break;
         }

@@ -54,16 +54,16 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | Function | What it does |
 |---|---|
 | `tagAct_000` | Does nothing: the handler for tags the browser skips (&lt;!-- comments, &lt;HTML ...>, &lt;MAP ...> and some ends) |
-| `start_html_tag` | &lt;HTML>, or the ">" of &lt;HTML ...>: starts the page at its top left, with no text yet, black text and blue links |
+| `start_html_tag` | &lt;HTML>, or the ">" of &lt;HTML ...>: starts the page at its top left, with no text yet, black text ("#000000", lit_457_006677A0) and blue links ("#0000FF", ... |
 | `tagAct_040` | &lt;/HTML> and &lt;/BODY>: lays out the text still waiting |
 | `discard_text_read` | &lt;HEAD>, &lt;/HEAD>, &lt;TITLE>, &lt;BASE>, &lt;BODY ...>, and the ends of &lt;SCRIPT>, &lt;STYLE>, &lt;DIV ...> and &lt;OPTION ...>: drops the text read so far, so it is not shown |
-| `tagAct_210` | &lt;/TITLE>: shows the text read as the page's title (in the browser's title line) |
-| `read_base_href_attribute` | &lt;BASE HREF=...>: on the drawing pass, outside a frame, keeps the address the page's links start from |
+| `tagAct_210` | &lt;/TITLE>: shows the text read as the page's title (in the browser's title line), through Disp_Title |
+| `read_base_href_attribute` | &lt;BASE HREF=...>: on the drawing pass, outside a web-page frame, keeps the address the page's links start from |
 | `tagAct_125` | &lt;BODY>: drops the text read so far and sets the page's normal font and colours |
 | `tagAct_120` | The ">" of &lt;BODY ...>: sets the page's font and the colours its settings gave |
 | `read_meta_content_attribute` | CONTENT=... in &lt;META ...>, when the tag is a refresh: the seconds to wait before the next page loads |
 | `tagAct_304` | URL=... in &lt;META ...>, when the tag is a refresh: the next page's address |
-| `finish_meta_tag` | The ">" of &lt;META ...>: when the tag is a refresh outside a frame, asks for the next page after its wait |
+| `finish_meta_tag` | The ">" of &lt;META ...>: when the tag is a refresh outside a web-page frame, asks for the next page after its wait |
 | `apply_body_settings` | Sets the page's font (normal size, bold as before) and the colours of its text, background and links, from what &lt;BODY> gave (a colour that cannot be read keeps ... |
 | `tagAct_121` | BGCOLOR=... in &lt;BODY ...>: keeps the page's background colour (as text) for the tag's end |
 | `tagAct_122` | BACKGROUND=... in &lt;BODY ...>: keeps the name of the page's background picture |
@@ -84,7 +84,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | Function | What it does |
 |---|---|
 | `end_form_tag` | &lt;/FORM>: ends the line, as &lt;/DL> does (inside a table only when the innermost part open is a cell) |
-| `finish_form_tag` | The ">" that ends &lt;FORM ...>: on the drawing pass, outside a frame, starts the form with its address and its way of sending (stockActionURL) |
+| `finish_form_tag` | The ">" that ends &lt;FORM ...>: on the drawing pass, outside a web-page frame, starts the form with its address and its way of sending (stockActionURL) |
 | `tagAct_034` | &lt;INPUT ...>: ends the text before it and clears the field's attributes, ready for the ones that follow |
 | `tagAct_144` | &lt;INPUT SIZE=n>: the field's width in letters; 16 when n is 0 |
 | `read_input_maxlength_attribute` | &lt;INPUT MAXLENGTH=n>: the most letters the field takes; 256 when n is missing, 0 or more than 256 |
@@ -146,10 +146,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `finish_rule_tag` | &lt;HR ...>'s ">": draws the rule, centred when a WIDTH was given |
 | `read_rule_size_attribute` | &lt;HR SIZE=...>: 4 dots at the least |
 | `tagAct_182` | &lt;HR WIDTH=...>: 2 dots at the least |
-| `Html_TagPre` | &lt;PRE> Runs when the lobby's web browser reads that tag in a page |
-| `Html_TagEndPre` | &lt;/PRE> Runs when the lobby's web browser reads that tag in a page |
+| `Html_TagPre` | &lt;PRE>: starts pre-formatted text, shown exactly as written in the page (its spaces and line ends kept, not folded into one space) |
+| `Html_TagEndPre` | &lt;/PRE>: ends pre-formatted text |
 | `tagAct_604` | &lt;DIV>: one deeper, with no ALIGN yet; the text so far is laid out |
-| `Html_AttrDivAlign` | The ALIGN setting of &lt;DIV>: keeps the division's alignment (up to HTML_DIV_DEPTH_MAX divisions inside each other), and for CENTER adds one to the centring ... |
+| `Html_AttrDivAlign` | The ALIGN setting of &lt;DIV>: keeps the division's alignment (up to 16 divisions inside each other), and for CENTER adds one to the centring count of the table ... |
 | `Html_TagEndDiv` | &lt;/DIV>: closes the innermost division; when it was centred, takes one off the centring count of the table cell or the page |
 | `lay_out_text_for_tag` | &lt;/DT>, &lt;/DD>, &lt;SCRIPT> and &lt;STYLE>: lays out the text read so far, without ending the line |
 
@@ -186,14 +186,14 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `read_table_bordercolor_attribute` | Reads &lt;TABLE BORDERCOLOR=...> (measuring pass): the colour of the table's frame |
 | `Html_TagEndTable` | Handles &lt;/TABLE>: closes the table |
 | `start_row_with_attributes_tag` | Handles &lt;TR ...>: starts a row |
-| `start_row_tag` | Handles &lt;TR> with no attributes: the same as start_row_with_attributes_tag |
+| `start_row_tag` | Handles &lt;TR> with no attributes: starts a row as start_row_with_attributes_tag does, but sets the row up at once (finish_row_tag) on every pass, with no jump ... |
 | `finish_row_tag` | Handles the ">" that ends a &lt;TR ...> tag: sets the new row up from its table and places it; on the measuring pass it also keeps where its cells start in the ... |
-| `read_row_bgcolor_attribute` | Reads &lt;TR BGCOLOR=...>: the row's background colour |
+| `read_row_bgcolor_attribute` | Reads &lt;TR BGCOLOR=...>: the row's background colour, kept as the colour of the row's cells (the cell settings, tdAttr), which each cell of the row then takes |
 | `Html_TagEndTr` | Handles &lt;/TR>: closes the row |
 | `tagAct_052` | Handles &lt;TH ...>: starts a heading cell, in bold |
-| `start_heading_cell_tag` | Handles &lt;TH> with no attributes: the same as tagAct_052 |
+| `start_heading_cell_tag` | Handles &lt;TH> with no attributes: starts a heading cell (bold text) as tagAct_052 does, then finishes the cell at once (finish_cell_tag), since no settings ... |
 | `tagAct_053` | Handles &lt;TD ...>: starts a cell |
-| `start_cell_tag` | Handles &lt;TD> with no attributes: the same as tagAct_053 |
+| `start_cell_tag` | Handles &lt;TD> with no attributes: starts a cell as tagAct_053 does, then finishes the cell at once (finish_cell_tag), since no settings follow |
 | `finish_cell_tag` | Handles the ">" that ends a &lt;TD ...> or &lt;TH ...> tag: lays the new cell out in its row (with its BACKGROUND picture on the drawing pass), carries on the cells ... |
 | `read_cell_nowrap_attribute` | Reads &lt;TD NOWRAP> or &lt;TH NOWRAP> (measuring pass): the cell's words stay on one line |
 | `Html_TagEndTd` | Handles &lt;/TD> and &lt;/TH>: closes the cell |
@@ -225,7 +225,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `start_bold_tag` | &lt;B> and &lt;STRONG>: text is bold from here, in the open table cell or on the page |
 | `Html_TagEndB` | &lt;/B> and &lt;/STRONG>: text is no longer bold (a table's heading cell, &lt;TH>, stays bold) |
 | `tagAct_042` | &lt;H1> to &lt;H6>: a heading |
-| `tagAct_193` | &lt;FONT> with nothing in it: back to the normal font size, 3 |
+| `tagAct_193` | &lt;FONT> with nothing in it: back to the normal font size, 3 (the text "3", lit_1389_006677C0) |
 | `start_font_with_attributes_tag` | &lt;FONT ...> with settings: lays out the text before it and starts a new font; its settings (colour, size) are read next |
 | `finish_font_tag` | The ">" that ends &lt;FONT ...>: takes the colour and size just read into use |
 | `tagAct_033` | &lt;/FONT>, &lt;/SMALL> and &lt;/BIG>: back to the font used before |

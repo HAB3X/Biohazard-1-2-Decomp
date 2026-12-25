@@ -30,19 +30,22 @@ void switch_motion_with_action_blend(Thing *t, s32 a);
 void Enemy30_SetStepTimers(Thing *t);
 
 
-/* Hands back the number it is given. Written this way so it rebuilds the original exactly; the game plays the same.
-   match: an identity inline, for the operand order of one address sum.
+/* Hands back the number it is given. Enemy30_SwingTurn passes its heading through it as it works out where to turn.
+   Code note: passing the heading through it makes the rebuilt program read the heading after the direction, as the
+   original does; the game plays the same. Only File 1's Enemy30_SwingTurn uses it.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 static inline s32 IdS32(s32 v) {
     return v;
 }
 
-/* Action 1, step 8 (online): the enemy slides over 20 frames to the place and heading another player's machine sent
-   (see saved_pose_checks.c), walking (animation 3) or, more than 200 units away, running (4). Then it takes up the
-   action, step and timers sent with it.
+/* Action 1, step 8 (online): the enemy slides over 20 frames (two thirds of a second) to the place and heading another
+   player's machine sent (see saved_pose_checks.c), walking (animation 3) or, more than 200 game units away, running
+   (4). Then it takes up the action, step and timers sent with it.
 
-   When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
+   Runs every frame it is in that step; you see it glide into place. In: t, the enemy. Out: nothing.
+   Name: worked out from what it does.
         piece 0  split the whole move and turn into 20 equal steps and start the walk
         piece 1  each frame: one step and one turn; after the last, put it exactly in place and take up the saved action
 
@@ -52,12 +55,12 @@ static inline s32 IdS32(s32 v) {
    Versions: Japanese. */
 void Enemy30_GlideToSentPose(Thing *t) {
 
-    t->moveFlags = 5;
+    t->moveFlags = 5; /* for this frame: walls do not stop it (1) and nothing can hit it (4) */
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
-        t->slideTime = 0x14;
+        t->slideTime = 0x14; /* 20 frames */
         t->slideStep[0] /= t->slideTime;
         t->slideStep[1] /= t->slideTime;
         t->slideStep[2] /= t->slideTime;
@@ -94,6 +97,7 @@ void Enemy30_GlideToSentPose(Thing *t) {
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
         piece 0  no health; a one-second count (timer1, with its start kept in timer3)
         piece 1  shrink; when the count ends, action 5
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -123,6 +127,7 @@ void Enemy30_ShrinkAway(Thing *t) {
 /* Action 4, step 7: as Enemy30_ShrinkAway, but its health is left as it is.
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -154,9 +159,14 @@ void Enemy30_ShrinkAwayKeepHealth(Thing *t) {
    When the game runs it: once a frame in action 5 (only while it has a target). In: t, the enemy. Out: nothing.
         step 0  hide it, forget every target, clear "entered" and its hidden step, and tell the other players (message
                 0x32: an enemy's hidden step changed)
-        step 1  wait until something sets "entered" again (Enemy.unkC2B; see Type30Flight in flight.c)
-        step 2  when timer1 runs out: with a target that holds 250 interest or more and lacks status flag 0x2000000 (not
-                known yet), jump at it and latch on (action 2, step 2); else stand (action 1, step 0)
+        step 1  wait until something sets "entered" again (the byte at 0xC2B in File 1, 0xC48 in File 2; see
+                Type30Flight in flight.c)
+        step 2  when timer1 runs out: with a target that holds 250 interest or more and lacks status mark 0x2000000
+                (which state that is has not been checked), jump at it and latch on (action 2, step 2); else stand
+                (action 1, step 0)
+   Every frame (with a target): not put on the floor, not moved by its animation, nothing can hit it, and the 0x301
+   enemy marks are on (players' aim and partners skip it; the 0x100 mark's use is not known yet).
+   Name: worked out from what it does.
 
    How the games differ: File 2 uses Enemy30_ComeBackF2 (enemy30_actions_f2.c) in its place.
 
@@ -205,7 +215,13 @@ void Enemy30_ComeBack(Thing *t) {
 
    When the game runs it: when a step of action 1 ends. In: t, the enemy. Out: nothing.
 
-   How the games differ: File 2's copy is in enemy30_actions_f2.c; File 1's keeps the pick in nextStep first.
+    Runs when a step of action 1 ends (Enemy30_Idle, Enemy30_IdleTwoPart, Enemy30_Roam,
+   choose_approach_or_contact_step).
+   Name: worked out from what it does.
+
+   How the games differ: File 2's copy is in enemy30_actions_f2.c; File 1's keeps the pick in nextStep first. Only
+   File 1 builds this function: the VERSION_F2 lines are File 2's form of the same body, kept beside it, but File 2
+   uses its own copy.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -251,8 +267,10 @@ void Enemy30_PickRandomStep(Thing *t) {
 /* Turns the enemy towards a direction, swinging from side to side as it goes (a weaving walk).
 
    In: o, the enemy; yaw, the direction to turn to, measured from its heading; limit, how fast it may turn (it turns at
-   most limit / 120 a frame). Out: nothing.
-   Every two seconds the swing changes side; the swing so far is added to the direction.
+   most limit / 120, times gFrameStep, less 1, a frame). Out: nothing.
+    Every two seconds (120 sixtieths) the swing changes side; the swing so far is added to the direction.
+   Called by Enemy30_ChaseTurn and Enemy30_Roam; you see it weave as it runs.
+   Name: worked out from what it does.
 
    How the games differ: File 2's copy is in enemy30_actions_f2.c.
 
@@ -260,7 +278,7 @@ void Enemy30_PickRandomStep(Thing *t) {
    Versions: Japanese. */
 void Enemy30_SwingTurn(DrawObjFull *o, s32 yaw, s32 limit) {
     Enemy *e = (Enemy *)o; /* the same enemy: timer2 counts to the next swing, spin[1] is the swing so far, bit 0
-                              of unkC37 which side it swings to */
+                               of unkC37, its lowest on/off mark, which side it swings to */
     s16 step;
     s16 target;
     s32 count;
@@ -272,8 +290,8 @@ void Enemy30_SwingTurn(DrawObjFull *o, s32 yaw, s32 limit) {
         e->unkC37 ^= 1;
         e->timer2 = 120 / gFrameStep;
     }
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the identity inline
-       makes the heading load after the yaw offset. */
+    /* Code note: IdS32 makes the rebuilt program read the heading after the direction, as the original does; the
+       game plays the same. */
     target = (s16)yaw + IdS32(o->rot[1]);
     e->spin[1] += (e->unkC37 & 1) ? step : -step;
     o->rot[1] += S16_ClampAbs(target + e->spin[1] - o->rot[1], step);

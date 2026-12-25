@@ -34,14 +34,18 @@ void Npc_WalkRouteToNextRoom(Npc *n);
    leave.
    When the game runs it: once a frame while the NPC follows this command (the NPC kinds' own step tables).
    In: n, the NPC. Out: nothing. Pieces, by scriptStep[0]:
-     0  find where the route ends (Char_FindPosePlace, for link unk1154); from link 0x10 on, head for the followed
-        player instead
-     1  held in a pair: stop (state 2). Else walk there (way 1), telling the others when the way changes
+     0  find where the route ends (Char_FindPosePlace, for the NPC's link number, unk1154); from link 16 (0x10) on,
+        head for the player it follows instead
+     1  held in a pair: stop (back to state 2, its alive state). Else walk there (way 1, walking), telling the
+        others when the way changes; far from the player it first calls func_00347240 with 160 game units and the
+        place and heading it walks to (assembly, not yet in C)
      2  near the end (30 game units) or out of the player's room: take the link (read_zone_link_endpoint). Another link
         follows: go on to its room and tell the others (room message and action kind 2); none: stop (state 2)
      3  in another room: shown only when that room is ours
-   Walls do not stop it and nothing can hit it on the way. Name: worked out from what it does. Draft: 8 words differ
-   (instructions copied into branch delay slots stay on the fall-through too).
+   Walls do not stop it and nothing can hit it on the way; status bit 0x1000000 is put on every frame (not named
+   yet). Name: worked out from what it does.
+   Code note: a draft: it does the same work, but 8 extra machine words come out (steps the compiler copies to a
+   jump's slot stay on the other path too), so it does not rebuild the original yet.
 
    Games: File 1 only.
    Versions: Japanese. */

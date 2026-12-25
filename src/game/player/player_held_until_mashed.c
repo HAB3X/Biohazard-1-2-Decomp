@@ -195,13 +195,15 @@ s32 Player_WaitForHelpers(DrawObjFull *o) {
     return 1;
 }
 
-/* The control check of action 1, step 0xCD, in both games' tables (D_006DDB30, D_0071ED30). In step 0xCD the character
-   holds a looping animation of motion kind 0x27; steps 0xCE and 0xCF lead into it and steps 0xD2 and 0xD3 lead back to
-   it.
+/* The control check of action 1, step 0xCD, in both games' tables (D_006DDB30, D_0071ED30). Step 0xCD is the sideways
+   stance: the character holds a looping animation (others see motion kind 0x27) and can move sideways from it; steps
+   0xCE and 0xCF lead into it and steps 0xD2 and 0xD3 lead back to it. What the stance looks like in the game is not
+   proven.
    When it runs: once a frame while the character is in step 0xCD.
-   Steps, first that applies: the action button (doors, zones, pick-ups) and a player's zone checks; right on the stick
-   or pad starts step 0xD0, left starts step 0xD1 (the side rolls, Char_StepSideRoll); an aim button starts action 3,
-   step 0x14 at its piece 1 (an animation, then action 1, step 0x81).
+   Steps, first that applies: an empty check that never starts anything (Char_CheckNothingAfterStickFlick; it sits
+   here as in the standing checks); the action button (doors, zones, pick-ups); a player's zone checks; right on the
+   stick or pad starts step 0xD0, left starts step 0xD1 (moving sideways, Char_StepSideRoll); an aim button starts
+   action 3, step 0x14 at its piece 1 (an animation, then action 1, step 0x81).
    In: o, the character. Out: 1 when it started something, else 0 (an aim press also answers 0).
    Name: worked out from what it does.
 
@@ -253,8 +255,11 @@ s32 Player_ReadControlsWhileWaiting(DrawObjFull *o) {
 /* NOT USED BY FILE 2: its own is in game/player/player_36_f2.c. */
 /* Answers whether an enemy must leave this character alone now. The tentacle tip and enemy type 30 use it to let go of
    the character they hold.
-   Out: 1 when the character is not shown, is dying, dead or down (status bits 0x178), or is in action 1 with one of 13
-   motion kinds (among them 0xA, busy at a door; the full list in docs/VALUES.md "Motion kinds"); else 0.
+   Out: 1 when the character is not shown, is dying, dead or down (status bits 0x178: 8 and 0x10 dying, 0x20 dead,
+   0x100 with 0x20 down, 0x40 not known yet), or is in action 1 with one of 13 motion kinds: 0xA busy at a door, 0x1A
+   going through a door or a lift, 0x21 to 0x24 the deep-water moves, 0x27 the sideways stance, 0x30 an interaction at
+   a room spot, and 8, 0xB, 0xD, 0x2B and 0x31 (not named yet; docs/VALUES.md "Motion kinds" lists who sets them);
+   else 0.
    Name: worked out from what it does.
    How the games differ: File 2's own copy is in player_36_f2.c.
 
@@ -299,16 +304,18 @@ s32 Char_CannotBeDisturbed(DrawObjFull *o) {
    In: o, the partner. Out: nothing.
    Name: worked out from what it does.
    How the games differ: File 2 calls Partner_TakeWayToRoom (how 1: go through); File 1 calls func_00829830 at that
-   place (not named yet). The status bit it clears is 0x10000 in File 1, 0x2000000 in File 2.
+   place (not named yet). The status bit it clears is the "walking through a door" bit: 0x10000 in File 1, 0x2000000
+   in File 2.
 
    Games: Both games.
    Versions: Japanese. */
 void Npc_TakePartnerThroughDoor(DrawObjFull *o) {
     if (is_session_offline() != 0 && o->atDoor != 0 && o->type == ACTOR_TYPE_PLAYER && o->kind != 0) {
-        /* Through the door into the next room. */
+        /* Through the door into the next room; any scripted reaction it had (unkBD0) is dropped. */
         o->unkBD0 = 0;
         func_00829830(o, 1);
-        /* Not the room on screen: hide it and stop its colour fade. */
+        /* Not the room on screen: hide it and stop its colour fade (flags 0xC000 and the fade's step, time and
+           colour). */
         if (o->room != gOptions.room) {
             o->visible = 0; /* not drawn */
             o->flags &= ~0xC000;
@@ -316,7 +323,7 @@ void Npc_TakePartnerThroughDoor(DrawObjFull *o) {
             o->fadeTime = 0;
             o->fadeColor = -1;
         }
-        /* Then it stands (action 1, step 0). */
+        /* Then it stands (action 1, step 0), no longer "walking through" a door (the status the door steps set). */
         o->status &= ~VER(0x10000, 0x2000000);
         o->act[0] = 1;
         o->act[1] = 0;
@@ -328,9 +335,10 @@ void Npc_TakePartnerThroughDoor(DrawObjFull *o) {
 
 /* Answers whether a poisoned character's poison works this frame: only then does the poison take 5 health
    (Char_UpdateBleedPoison in player.c) and drip its effect on the floor (Effect_SpawnUnderOwnerPeriodically).
-   Out: 1 when the character is poisoned (status bit 2), flag 0x10000 is off (not known yet) and its motion kind is 1,
-   2, 3, 7, 0x22 to 0x24, 0x2E, 0x2F, or 0x1A outside step 0x34 (motion kind 1 is walking, 3 running: docs/VALUES.md
-   "Motion kinds"); else 0.
+   Out: 1 when the character is poisoned (status bit 2), flag 0x10000 is off (the lift and door steps set it every
+   frame, so not while it rides a lift or goes through a door) and it is moving about: its motion kind is 1 or 3
+   (walking or running, as their setters Char_StepWalk and Char_StepRun show), 2 or 7, the deep-water moves 0x22 to
+   0x24, 0x2E or 0x2F, or 0x1A (going through a door or a lift) outside step 0x34; else 0.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -365,8 +373,10 @@ s32 Char_PoisonGivesOffEffect(DrawObjFull *o) {
 
 /* Runs one following effect (an effect that stays with a character or thing) once a frame, by its number (unk4, set by
    Effect_NewFollowing). Number 0, the one Effect_WalkOnFloorWithFollower makes, plays a picture sheet
-   (Eff_StepParentDelayedUvGrid). Numbers 1 to 7 are the seven effects of the scenario "Outbreak", room 0x14: 1 to 4
-   share one update, and 5, 6 and 7 each have their own. Any other number frees the effect.
+   (Eff_StepParentDelayedUvGrid). Numbers 1 to 7 are the seven effects of the scenario Outbreak, room 0x14 (20): 1 to
+   4 share one update (Effect_RampAndStepSheet), and 5, 6 and 7 each have their own (update_ramp_follow_effect,
+   Eff_StepFollowCurveSix, Eff_StepFollowCurveSeven). What they show in the room is not known yet.
+   Any other number frees the effect.
    Name: worked out from what it does.
 
    Games: Both games.

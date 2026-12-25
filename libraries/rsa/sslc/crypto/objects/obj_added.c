@@ -3,7 +3,17 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (obj_dat.c).
    Support for objects added at run time: the table's hash and compare functions, one cleanup pass and the allocator
    of new numeric identifiers.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - packed item (ASN.1, DER): the standard layout certificates and keys are stored in: each item is a kind number, a
+     length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
+   - fingerprint (digest: MD5, SHA-1): a short sum worked out from data; any change to the data changes the sum.
+   - look-up table (hash table): a table that finds an entry fast through a number worked out from the entry (its
+     look-up number).
+   - bit: one binary digit, 0 or 1; 8 bits make a byte.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/objects/obj_dat.c */
@@ -86,8 +96,13 @@ extern int D_0071849C;
 
 /* the next free object number */
 
-/* Works out the look-up number of an entry in the table of added method names, by whichever of its four keys the
-   entry is filed under.
+/* Works out the look-up number of an entry in the table of added names (names a program adds at run time). Each
+   name is filed four times, once under each key: its packed form, its short name, its long name and its number. The
+   entry's kind says which key this entry uses; the number is worked out from that key, and the kind is put in its top
+   2 bits so the four never mix. Out: the number.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/objects/obj_dat.c add_hash
@@ -117,7 +132,7 @@ ADDED_OBJ *ca;
     case ADDED_NID:
         ret = a->nid;
         break;
-    /* SSL-C: no abort() */
+    /* SSL-C's change: an unknown kind is let through, where SSLeay stopped the program. */
     default:
         break;
     }
@@ -126,8 +141,12 @@ ADDED_OBJ *ca;
     return (ret);
 }
 
-/* Compares two entries of the table of added method names by the key they are filed under: packed form, short name,
-   long name or number.
+/* Compares two entries of the table of added names (see add_hash) by the key they are filed under: packed form
+   (`data`, the identifier's bytes), short name, long name or number. A missing name counts as smaller. Out: 0 when
+   they match, else below or above 0.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/objects/obj_dat.c add_cmp
@@ -169,13 +188,17 @@ ADDED_OBJ *ca, *cb;
     case ADDED_NID:
         return (a->nid - b->nid);
     default:
-        /* RCOM: no abort(), as in add_hash */
+        /* SSL-C's change: an unknown kind is let through, where SSLeay stopped the program (as in add_hash). */
         break;
     }
     return (1);
 }
 
-/* First pass of emptying the table of added names: clears each name's number and marks it as owned.
+/* First pass of emptying the table of added names: for one entry, clears the name's number and sets its three marks
+   that say its record, its texts and its packed bytes were made by the library, so the next pass frees them all.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/objects/obj_dat.c cleanup1
@@ -185,7 +208,11 @@ void cleanup1(a) ADDED_OBJ *a;
     a->obj->flags |= ASN1_OBJECT_FLAG_DYNAMIC | ASN1_OBJECT_FLAG_DYNAMIC_STRINGS | ASN1_OBJECT_FLAG_DYNAMIC_DATA;
 }
 
-/* Hands out the next `num` unused method numbers. Out: the first of them.
+/* Hands out the next `num` unused name numbers (the numbers the library gives identifiers it adds at run time). Out:
+   the first of them.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/objects/obj_dat.c OBJ_new_nid

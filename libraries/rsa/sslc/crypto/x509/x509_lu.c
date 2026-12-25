@@ -3,7 +3,21 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509_lu.c).
    The certificate store's object table (hash and compare by subject), X509_STORE_new, reference counting of stored
    objects and X509_check_private_key.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
+     vouches for it.
+   - public key, private key: the two halves of a key pair: anyone can scramble or check with the public one; only the
+     private one's holder can unscramble or sign.
+   - fingerprint (digest: MD5, SHA-1): a short sum worked out from data; any change to the data changes the sum.
+   - look-up table (hash table): a table that finds an entry fast through a number worked out from the entry (its
+     look-up number).
+   - error noted: the library writes a fault number to its error list; no player ever sees it.
+   - Diffie-Hellman (DH): a way for two sides to agree a shared secret number over an open line.
+   - RSA, DSA: the two kinds of key pair the library signs and scrambles with.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/x509/x509_lu.c */
@@ -64,7 +78,8 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* The code keeps the address names (func_...) of the decomp it came from; each line below turns one into the
+   library's own name. */
 #define x509_store_meth D_00719AB0
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -73,7 +88,11 @@
 
 extern STACK *x509_store_meth;
 
-/* Works out the look-up number of a store entry, from its owner's name.
+/* Works out the look-up number of a store entry (one certificate kept in a store of trusted certificates), from the
+   name of the certificate's owner. Out: the number; 0 for an entry that is not a certificate.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_lu.c x509_object_hash
@@ -82,7 +101,8 @@ X509_OBJECT *a;
 {
     unsigned long h;
 
-    /* SSL-C: no X509_LU_CRL case and no abort(). */
+    /* SSL-C's change: only certificates are handled (no lists of withdrawn certificates), and any other kind gives
+       0 where SSLeay stopped the program. */
 
     switch (a->type) {
     case X509_LU_X509:
@@ -95,7 +115,11 @@ X509_OBJECT *a;
     return (h);
 }
 
-/* Compares two store entries: by kind, then by owner's name.
+/* Compares two store entries (see x509_object_hash): by kind, then by the name of the certificate's owner. Out: 0
+   when they match, else below or above 0.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_lu.c x509_object_cmp
@@ -108,7 +132,7 @@ X509_OBJECT *a, *b;
     if (ret) {
         return (ret);
     }
-    /* SSL-C: as above, only X509_LU_X509, default 0, no abort(). */
+    /* SSL-C's change, as above: only certificates are compared, any other kind counts as equal. */
 
     switch (a->type) {
     case X509_LU_X509:
@@ -121,7 +145,12 @@ X509_OBJECT *a, *b;
     return (ret);
 }
 
-/* Makes an empty store of trusted certificates. Out: the store, or nothing.
+/* Makes an empty store of trusted certificates: a look-up table for its certificates (see x509_object_hash), an
+   empty list of look-up ways (file, folder), no check functions of its own, its extra-data slots, and one user. Out:
+   the store, or nothing when memory runs out.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_lu.c X509_STORE_new
@@ -142,7 +171,11 @@ X509_STORE *X509_STORE_new() {
     return (ret);
 }
 
-/* Counts one more user of what a store entry holds (only certificates are counted).
+/* Counts one more user of what a store entry holds; only a certificate is counted, other kinds are left alone. Its
+   src tag names X509_OBJECT_free_contents because the game's copy sits where SSLeay's file has that function.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_lu.c X509_OBJECT_free_contents
@@ -155,8 +188,13 @@ void X509_OBJECT_up_ref_count(a) X509_OBJECT *a;
     }
 }
 
-/* Checks that a private key belongs to a certificate, by comparing the public parts. Out: 1 when they fit; 0 with an
-   error noted when not.
+/* Checks that a private key belongs to a certificate, by comparing the parts both halves of the key pair share: for
+   RSA the modulus and the public exponent (parts 16 and 17), for DSA the public number. A Diffie-Hellman key or any
+   other kind always fails, as does a kind that differs from the certificate's. Out: 1 when they fit, 0 when not (no
+   error is noted).
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_lu.c X509_check_private_key

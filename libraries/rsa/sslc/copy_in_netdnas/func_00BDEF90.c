@@ -4,7 +4,20 @@
    from the store, reports what is missing through the verify callback, and runs the verification. The source path is
    ./crypto/x509/x509_vfy.c. SSL-C 2.1.0, the overlay's SSL library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDEF90.c.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - symbol, likely: line: a symbol is a name the game's name lists give a function; a "likely:" line is our best guess
+     of the library's name for a function still named by its address.
+   - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
+     vouches for it.
+   - block: the fixed-size piece of data a method works on at a time (8 bytes for DES and RC2, 64 for MD5 and SHA-1).
+   - working record (CTX): the record that holds one job in progress, such as a fingerprint sum or a scrambling, between
+     calls.
+   - watcher function (callback): a function handed in by the caller for the library to call at certain steps.
+   - list (stack): a growing list of entries.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
@@ -60,14 +73,16 @@ extern int D_0070DE40(int ok, X509_STORE_CTX *e);        /* the default verify c
 extern int func_0070E310(X509_STORE_CTX *ctx);           /* internal_verify */
 extern char D_00779838[];                                /* "./crypto/x509/../../crypto/x509/x509_vfy.c" */
 
-/* Errors are X.509 library 0xB, function 0xEC. The verify error codes set here are SSLeay's: 2 and 0x14 (issuer not
-   found), 0x12 (self-signed certificate alone), 0x13 (self-signed certificate in the chain). The error exits jump into
-   the "if (0)" block, as SSLeay writes it. */
-/* Checks a certificate: builds the chain from it up through the certificates that signed it, first from those the
-   other side sent and then from the trusted store, until one that signed itself is reached; then checks every link.
-   This is the step that decides whether the game trusts the server. Out: 1 when the chain holds; 0 or less when not,
-   with the reason kept in the working record.
-   likely: X509_verify_cert (high; SSLeay's x509_vfy.c function, step for step)
+/* Errors noted here are part 11 (certificates), function 236. The check's own reasons, kept in the working record,
+   are SSLeay's numbers: 2 and 20 (0x14: the signer's certificate is not found), 18 (0x12: a certificate that signed
+   itself, alone) and 19 (0x13: one that signed itself inside the chain). The failure steps jump into a block that
+   never runs on its own (written "if (0)"), as SSLeay writes it. */
+/* Checks a server's certificate. It builds the chain from it up through the certificates that signed it (each one
+   vouches for the one below), first from those the server sent and then from the store of trusted certificates, until
+   one that signed itself is reached; then it checks every link. This is the step that decides whether the game trusts
+   the server. Out: 1 when the chain holds; 0 or less when not, with the reason kept in the working record.
+   Likely library name: X509_verify_cert (SSLeay's x509_vfy.c function, step for step).
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDEF90.c func_00BDEF90

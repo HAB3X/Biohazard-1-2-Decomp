@@ -71,6 +71,8 @@
    for no error; 1 for a protocol error; 2 or 3 when it only needs to read or write more; 4 when it waits for a
    certificate look-up; 5 for a system error; 6 when the other side closed the connection; 7 when it waits for the
    network connection to be made.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by sceHTTPSOpen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_hshake.c SSL_get_error

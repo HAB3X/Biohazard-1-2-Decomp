@@ -1,18 +1,33 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BB4BE8_1.c */
 /* netdnas: looks up a cipher by its numeric object identifier, through its short name.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - secure web program (nethttp): the program on the disc (PROG/NETHTTP.BIN) that fetches the online login pages over a
+     secure connection.
+   - symbol, likely: line: a symbol is a name the game's name lists give a function; a "likely:" line is our best guess
+     of the library's name for a function still named by its address.
+   - fingerprint (digest: MD5, SHA-1): a short sum worked out from data; any change to the data changes the sum.
+   - scrambling method (cipher: DES, triple DES, RC2, RC4): a way of scrambling data with a key so only a key holder can
+     read it.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
-/* the shared donor headers' names for what this file uses; a comment gives the likely name */
+/* Address names (func_...) of the functions this file calls, as the shared headers spell them; each line ties one
+   to this copy's address, and its comment gives the library's likely name. */
 #define func_00BB4AD0 func_006E4F98 /* EVP_OBJ_get_cipherbyname */
 #define func_00BB8220 func_006E8210 /* OBJ_nid2sn */
 
 #include "http/algorithm_lookup.h"
 
-/* likely: EVP_OBJ_get_cipherbynid (high; byte-identical siblings in nethttp, told apart by their order and spacing,
-   which are the same here; name held: already a symbol of the game) */
-/* Finds a fingerprint method by its number, through the method's name.
+/* Likely library name: EVP_OBJ_get_cipherbynid. The secure web program has the same code under that name; this copy
+   keeps its address as its name, because that name is already taken. */
+/* Finds a scrambling method (such as DES or RC4) by its number: turns the number into the method's short name
+   (func_006E8210, OBJ_nid2sn), then looks that name up in the table of scrambling methods (func_006E4F98, this copy's
+   EVP_OBJ_get_cipherbyname). Out: the method, or nothing when the number is unknown.
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB4BE8.c func_00BB4BE8

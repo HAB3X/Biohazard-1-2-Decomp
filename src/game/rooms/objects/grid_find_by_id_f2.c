@@ -9,8 +9,10 @@
 
 extern RoomObjRec gRoomObjects[16];
 
-/* Finds the room object with number id among the 16; returns it, or NULL (none) when no object has that number or
-   id is below 0.
+/* Finds the room object with number id among the 16 (its number is byte 2 of its record, unk2); returns it, or none
+   (NULL, a pointer to nothing) when no object has that number or id is below 0.
+   When the game runs it: when a room script brings an object back or takes it away (Grid_EnableById,
+   Grid_Disable).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

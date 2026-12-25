@@ -1,5 +1,5 @@
 /* FILE 1 ONLY | game > player > push and scripted > push_and_scripted_action_2d_f1.c */
-/* File 1's step that plays one fixed animation (D_006DC170) and holds the character in it.
+/* File 1's step 0x74 of action 1: it plays one fixed animation (D_006DC170) and holds the character in it.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -18,10 +18,15 @@
 #include "push_and_scripted_action_2d_f1_decls.h"
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
-/* Plays the animation D_006DC170 and keeps the character in it: nothing can hit it meanwhile. Others see motion kind
-   0x2D. Runs once a frame while the character is in this step (File 1's step table, game_extra_tables_f1.c).
+/* Step 116 (0x74) of action 1 (File 1): the held pose of the special way of moving of steps 0x74 to 0x7E, the one
+   step 0x63 leads into after a climb (what the move looks like is not worked out yet). The character holds the pose
+   (D_006DC170, this step's animation list) and nothing can hit it meanwhile. Others see motion kind 0x2D (not named
+   yet).
+   What the player sees: the character keeps still in that pose until the player moves it on.
+   When the game runs it: once a frame while the character is in step 0x74 (File 1's step table,
+   game_extra_tables_f1.c); steps 0x77 to 0x7C come back here when cut short.
    Pieces (act[2]): 0 start (runs on into 1); 1 start the animation, blended in over 20 frames; 2 play it on.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list; 0x2D is its motion kind).
 
    Games: File 1 only.
    Versions: Japanese. */

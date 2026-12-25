@@ -39,10 +39,11 @@ typedef struct {
 void Vec3_Sub(f32 *out, const f32 *a, const f32 *b);
 
 /* Action 3, step 4: the G mutant is held back by hits. It plays one of eight stagger animations, taken in turn from the
-   list for the side it was hit on, until its wait (timer2) is over; then it recovers (animation 0x15 or 0x16) and
-   chooses its next action.
+   list for the side it was hit on, until its wait (its third timer) is over; then it recovers (animation 0x15 or 0x16,
+   by the side) and chooses its next action. You see it stagger back.
 
    When the game runs it: once a frame in that step. In: t, the G mutant. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -51,13 +52,13 @@ void GMutant_Stagger(Thing *t) {
 
     switch (t->act[2]) {
     case 0xFF:
-        FIELD(t, u8, 0xD27)++; /* the next of the eight (the count at 0xD27 runs 0 to 7) */
+        FIELD(t, u8, 0xD27)++; /* the next of the eight (its stagger count, motionCycle, runs 0 to 7) */
         FIELD(t, u8, 0xD27) &= 7;
         t->tellOthers = 0x11; /* message 0x11 to the other players' machines */
     /* falls through into step 0 */
     case 0:
         /* Piece 0: who hit it, the hit's effect, every layer back to the first animation set, and the stagger animation
-           for the side (the byte at 0xD1A: 1 one side, else the other). */
+           for the side (its hit side, hitSide: 1 one side, else the other). */
         gGMutantAttacker = Enemy_FindAttacker(t);
         t->partner = gGMutantAttacker;
         GMutant_RunHitEffect(t);
@@ -73,7 +74,7 @@ void GMutant_Stagger(Thing *t) {
         GMutant_SetMotion(t, mot, 0, 0.0f, 0.0f);
         break;
     case 1:
-        /* the answer is kept in D_0023BF2C (not known yet what reads it) */
+        /* the animation's answer is kept in a shared value (D_0023BF2C; what reads it is not known yet) */
         D_0023BF2C = Actor_AdvanceMotionTracks(t, 1.0f);
         if (--t->timer2 <= 0) {
             t->act[2]++; /* on to the next piece */
@@ -95,6 +96,7 @@ void GMutant_Stagger(Thing *t) {
 /* Action 4, step 1: the G mutant dies. As GMutant_DeathSequence (actions_f1.c), but with the one death animation 0x13.
 
    When the game runs it: once a frame in that step. In: t, the G mutant. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -123,10 +125,12 @@ void GMutant_Die(Thing *t) {
 }
 
 /* Action 5, following: where it walks to, then the step it is in. When it can see its target, it walks straight at them
-   (goalPos takes the target's place). While the target is hidden from it, it goes from route point to route point
-   towards them: it takes the next point when within 40 units of the last one, or after 600 frames.
+   (its goal takes the target's place). While the target is hidden from it, it goes from route point to route point
+   towards them: it takes the next point when within 40 game units of the last one, or after 600 frames (20 seconds).
 
-   When the game runs it: once a frame while act[0] is 5. In: t, the G mutant. Out: nothing.
+   When the game runs it: once a frame while it follows someone (action 5); you see it come after you. In: t, the G
+   mutant. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -152,17 +156,18 @@ void GMutant_FollowTarget(Thing *t) {
             return;
         }
         sv->seen = 0;
-        FIELD(t, f32, 0xC44) = gGMutantTarget->pos[0]; /* x and z of goalPos (at 0xC44 and 0xC4C) */
+        FIELD(t, f32, 0xC44) = gGMutantTarget->pos[0]; /* its goal takes the target's place (across and along) */
         FIELD(t, f32, 0xC4C) = gGMutantTarget->pos[2];
     }
     D_006E0570[t->act[1]](t);
 }
 
-/* Tells whether the G mutant should glide to the place another machine sent: yes when the place is less than 500 units
-   away (the byte at 0xCCA notes whether it is 200 or less). But the first test, GMutant_GlideTestReturnsZero, always
-   says no, so in File 1 it never glides and the rest never runs.
+/* Tells whether the G mutant should glide to the place another machine sent: yes when the place is less than 500 game
+   units away (it also notes whether the place is far, more than 200 units, which picks the glide's animation). But the
+   first test, GMutant_GlideTestReturnsZero, always says no, so in File 1 it never glides and the rest never runs.
 
    When the game runs it: not known yet (no caller in the C code so far). In: t, the G mutant. Out: 1 glide, 0 not.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

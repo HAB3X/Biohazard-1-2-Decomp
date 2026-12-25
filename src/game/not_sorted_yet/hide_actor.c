@@ -10,8 +10,10 @@
 #include "gamedecl.h"
 #include "thing.h"
 
-/* Hides the actor and its shadow, clears four of its bytes and takes its health. It is a form's start in File 1 (row
-   3 of gEnemy58VariantInits) and rows 0, 1 and 4 of D_0073F170 in File 2.
+/* The set-up of one variant of enemy type 58 (File 1: variant 3, the last row of gEnemy58VariantInits; File 2: rows
+   0, 1 and 4 of D_0073F170): hides the enemy and its shadow, clears its first four settings (params 0 to 3; type 58
+   picks its shadow and hit shape from two of them right after this, so it gets the first of each) and takes all its
+   health, so it starts out already destroyed. The player does not see it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

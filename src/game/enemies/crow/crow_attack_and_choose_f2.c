@@ -3,7 +3,8 @@
    target, its step timers and its model parts.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers: play runs at 30 frames a second. A count written N / gFrameStep (the frame step, 2 in play) lasts N 60ths
+   of a second, so 60 / gFrameStep is one second. Distances are game units.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -80,7 +81,9 @@ extern void (*D_0071A1C8[])(Thing *);
 s32 Enemy_Notices(Thing *t, void *p, s32 range, s32 b, f32 far);
 void Crow_StartStepTimersF2(Thing *t);
 
-/* Action 2 of the crow, attacking: when it has a target it runs the function of its current step.
+/* Action 2 of the crow, attacking: when it has a target it runs the step it is in, from its list of attack steps (step
+   0 a dive and peck, step 1 a dive that clings on, step 2 the pecking while it clings).
+   Runs once a frame while File 2's crow attacks; you see it dive at someone.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -90,8 +93,10 @@ void Crow_AttackF2(Thing *t) {
     }
 }
 
-/* Attack piece 4 of the crow: it moves by its velocity and acceleration and spins; when the time is up it stops,
-   starts motion 0xC and goes to the next piece.
+/* Attack piece 4 of the crow, after a dive: it moves on by its speed, which changes each frame by a set amount, and
+   spins nose over tail; it also checks for water below it (func_005B8020). When its timer runs out it stops spinning,
+   starts to fall gently, plays motion 0xC (its recovery) and goes on to the next piece.
+   Runs once a frame in that piece of attack steps 0 and 1; you see the crow tumble after its dive.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -111,8 +116,9 @@ void Crow_AttackSpinFall(TurnView *t) {
     }
 }
 
-/* Attack piece 5 of the crow: it keeps moving; when its motion ends it turns round, starts motion 7 and goes to
-   action 1, step 8.
+/* Attack piece 5 of the crow: it keeps moving and checks for water below it; when its motion ends it turns half
+   round, starts its flying motion (7) and goes back to flying after its target (action 1, step 8).
+   Runs once a frame in the last piece of attack steps 0 and 1; you see the crow fly off to come round again.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -128,8 +134,11 @@ void Crow_AttackTurnAway(TurnView *t) {
     }
 }
 
-/* Keeps the crow at or above its floor limit, finds the floor 500 game units above its position down to it, and starts
-   func_005B29C0 when it dropped through that floor (kind 0x81) this frame. The same as Actor_CheckSpecialFloor.
+/* Keeps the crow from sinking below its floor, then looks for a water surface (floor kind 0x81, water) below a point
+   500 game units above the crow. When the crow has dropped through that surface this frame, it starts
+   func_005B29C0 (still machine code; with the water test before it, most likely the splash). The same as
+   Actor_CheckSpecialFloor in player_36_f2.c.
+   Runs once a frame while the crow tumbles at the end of a dive (Crow_AttackSpinFall, Crow_AttackTurnAway).
    Games: File 2 only.
    Versions: Japanese. */
 void func_005B8020(ActorF2 *a) {
@@ -151,23 +160,26 @@ void func_005B8020(ActorF2 *a) {
     }
 }
 
-/* When the crow's timer is set and it has fallen to its resting height, it runs its landing and clears the timer.
-   Name: worked out from what it does.
+/* When the crow's first timer is not 0 and it has come down to the water surface that func_005B8020 found, it starts
+   func_005B29C0 (still machine code; most likely the splash) and sets the timer back to 0, so it happens once.
+   No C code calls it; the game reaches it from code still in machine code.
+   Name: worked out from what it does ("land" is a guess from the height test).
    Games: File 2 only.
    Versions: Japanese. */
 void Crow_LandWhenOnFloor(Thing *t) {
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the test reads through
-       an integer address, so the store does not share its base register. */
+    /* Code note: the water height is read through a raw memory place, as the original did, so that the rebuilt game
+       matches byte for byte; the game plays the same. */
     if (t->timer0 != 0 && t->pos[1] <= FIELD(t, f32, 0xD40)) {
         func_005B29C0(t, 0);
         t->timer0 = 0;
     }
 }
 
-/* Chooses what the crow does about its target: it keeps flying (action 1, step 8) when the target is in a state it
-   ignores, is not noticed within 800 game units or interests it little; otherwise it attacks (action 2), with step 0
-   ten
-   times in 16. With its timer set it climbs away.
+/* Chooses what the flying crow does about its target. With its stir timer set it climbs away (action 1, step 10). It
+   keeps flying (action 1, step 8) when its interest in the target is under 250 (of 8191), when the target has any of
+   seven status marks (for a character down or badly off), or when it does not notice the target within 800 game units.
+   Otherwise it attacks (action 2): a dive and peck (step 0) ten times in 16, else a dive that clings on (step 1).
+   Runs when a flying crow's time is up; no C code calls it (File 2's chase step is still machine code).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -202,16 +214,17 @@ void Crow_ChooseActionF2(Thing *t) {
     }
 }
 
-/* Reads the step of a flying crow with a target and drops it. The read only keeps the registers as the original had
-   them.
+/* Does nothing the player can see: it looks at how far through its step a flying crow with a target is, and does
+   nothing with the answer. Left over in the original game.
+   Called by Crow_StartStepTimersF2 each time the crow starts a step.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static void Crow_CheckStepDoesNothingF2(Thing *t) {
     if (t->target != NULL) {
         if (t->act[0] == 1) {
-            /* Written this way so it rebuilds the original exactly; the game plays the same. match: a switch on the
-               step whose one case returns: only the step's load is left */
+            /* Code note: a choice with one case that only returns, as the original was built; the game plays the
+               same. */
             switch (t->act[2]) {
             case 0:
                 return;
@@ -220,7 +233,10 @@ static void Crow_CheckStepDoesNothingF2(Thing *t) {
     }
 }
 
-/* Sets the timers a step starts with: in action 1 a random wait at step 0 and two to ten seconds at step 8.
+/* Sets the timers a step starts with: in action 1 a random wait at step 0 (standing) and two to ten seconds at step 8
+   (flying after its target); every other step starts at 0.
+   Runs each time File 2's crow starts a step (Crow_ChooseActionF2, Crow_StartActionF2 and others); a flying crow
+   chooses again when its time is up.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -251,8 +267,11 @@ void Crow_StartStepTimersF2(Thing *t) {
     Crow_CheckStepDoesNothingF2(t);
 }
 
-/* Shows one of the crow's first two model parts and hides the other, by the motion and, for three motions, by the
-   frame.
+/* Shows one of the crow's two body models and hides the other, by the motion playing and, for three motions, by the
+   frame: motion 0x96 shows the second until frame 10; motions 0x12C and 0x12D show it on their first frame only;
+   motions 0x64 to 0x6A always show it; every other motion shows the first. Which animations those numbers are is not
+   known yet.
+   Runs once a frame for the crow's drawing; no C code calls it (the File 2 update that does is still machine code).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

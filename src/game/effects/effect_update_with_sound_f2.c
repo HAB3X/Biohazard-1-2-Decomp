@@ -19,9 +19,9 @@ s32 Effect_SamplePartPose();
 
 /* File 2's copy of the every-frame update of an effect that makes one sound: hidden for its delay (frames, 30 a
    second), it shows, and after its sound delay plays its sound once (variant 1: at the character it follows, 2: a
-   bank-12 sound at the effect, 3: a bank-13 sound of the character, 0: none). Each frame it places its parts from
-   their tracks; it ends when its time (60ths of a second, 2 off each frame) runs out.
-   Effect_FollowParentAndPlaySound runs it.
+   sound from sound bank 12 at the effect, 3: a sound from bank 13 for the character, 0: none; a bank is one of the
+   game's numbered sets of sounds). Each frame it places its parts from their tracks; it ends when its time (60ths of a
+   second, 2 off each frame) runs out. Effect_FollowParentAndPlaySound runs it every frame.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -66,10 +66,11 @@ void Effect_UpdateWithSound(EffectChild *e) {
     }
     ids = e->unk114;
     for (i = 0; i < e->count; i++) {
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the part table is
-           read relative to the id table */
+        /* Place part i from its track. Code note: the part's track number is reached from the id list's place in
+           memory, as the original does, so it rebuilds exactly. */
         e->unkF4[i] = Effect_SamplePartPose(e, *(s32 *)((u8 *)ids + i * 4 + 0x20), ids[i]);
     }
+    /* Time left goes down, and time run so far goes up, by 2 sixtieths of a second (one frame at 30 a second). */
     e->unkE -= 2;
     e->unk10 += 2;
 }

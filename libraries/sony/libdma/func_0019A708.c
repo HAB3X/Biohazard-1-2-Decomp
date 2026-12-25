@@ -25,8 +25,11 @@ extern DmaEnv sceDmaCurrentEnv;
 
 
 /* Applies a set of general settings to the fast memory copiers: which channels feed which, and how copies share time
-   with the processor. The body is Sony's sceDmaPutEnv. In: `env`, the settings. Out: 0 when applied; -1 to -4 naming
-   the first setting that was out of range.
+   with the processor. DMA is the console's fast memory copier: hardware that moves blocks of data to or from a chip
+   while the processor gets on with other work. It has ten channels, one copying line for each chip it serves.
+   sceDmaReset calls it at start-up with a blank set. In: `env`, the settings. Out: 0 when applied; -1 to -4 naming the
+   first setting that was out of range.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/sceDmaPutEnv.c sceDmaPutEnv
@@ -50,7 +53,9 @@ int sceDmaPutEnv(DmaEnv *env) {
     if (env->rcyc >= 7) {
         return -4;
     }
-    /* Step 3. Turn each choice into its hardware code and fit it into the control value. */
+    /* Step 3. Each choice is a small number. Three small tables in the library (ststbl, stdtbl, mfdtbl) turn it into
+       the number the hardware wants; each result goes into its place in the copiers' control value, the one number
+       that holds their main switches. */
     ctrl = (ctrl & 0xFFFFFFCF) | (ststbl[env->mfd] << 4);
     ctrl = (ctrl & 0xFFFFFF3F) | (stdtbl[env->sts] << 6);
     ctrl = (ctrl & 0xFFFFFFF3) | (mfdtbl[env->std] << 2);

@@ -173,9 +173,17 @@ s32 yn_mc_gmfile_save(void) {
     return -1;
 }
 
-/* Turns a memory card job's result into the settings screens' code: 0 (done) is -1, -1 (still working) is -2, MC_BROKEN
-   (-0x100, could not read) is -3, MC_NO_CARD is -4, MC_UNFORMATTED is -5, MC_NO_ROOM (-0xFC) is -6, MC_NO_SAVE (-0xFD)
-   is -7, anything else -3. The card jobs above run it.
+/* Turns a memory card job's result into the settings screens' code, which picks the message the player sees:
+     job's result                          screens' code
+     0     done                            -1
+     -1    still working                   -2
+     -256  the card could not be read      -3
+     -255  no card in the slot             -4
+     -254  the card is not formatted       -5
+     -253  no save, but room for one       -7
+     -252  no save, and no room for one    -6
+     anything else                         -3
+   The card jobs above run it each frame while a card job is going.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

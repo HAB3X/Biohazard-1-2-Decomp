@@ -1,9 +1,14 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB5B10.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its crypto part (scrambling, fingerprints,
+   certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
+   Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    HMAC: one-shot HMAC of a block, into output or a static buffer.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB5B10.c.
-   The words these comments use are explained in libraries/README.md.
+   Words: HMAC: a fingerprint mixed with a secret key, so only the key holder can make or check it; digest: a
+   fingerprint, a short number worked out from data (MD2, MD5 and SHA-1 are three ways). Other words:
+   libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/types_5.h"
@@ -25,6 +30,9 @@ extern int HMAC_Final(HmacContext *, u8 *output, unsigned int *size);
 extern void HMAC_free(HmacContext *);
 
 /* Works out a keyed fingerprint of a block of data in one call. Out: where the result was put, or 0 on failure.
+   Name: from Monster Hunter 1's symbols (the same library).
+   Used to scramble or fingerprint the data of the game's HTTPS link. Nothing in the game calls it; it came with the
+   library.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB5B10.c func_00BB5B10

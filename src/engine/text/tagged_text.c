@@ -117,7 +117,7 @@ s32 draw_color_tagged_text(s32 x, s32 y, char *s, s32 max) {
             if (max == 0) {
                 draw_text_at_cursor(text);
             } else {
-                /* A tag: switch colour. */
+                /* Letter by letter (one letter is one to three bytes), stopping after max letters. */
                 p = text;
                 q = one;
                 while ((u8)*p != 0) {
@@ -135,6 +135,7 @@ s32 draw_color_tagged_text(s32 x, s32 y, char *s, s32 max) {
                 }
             }
         } else {
+            /* A tag: switch colour. */
             apply_color_tag_palette((u8 *)text);
             s = p;
         }

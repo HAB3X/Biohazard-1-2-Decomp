@@ -1,7 +1,7 @@
 /* FILE 2 ONLY | game > sound > enemy_motion_sounds_f2.c */
 /* File 2's motion sounds of enemy types 13, 35 (probably the ivy) and 48 (probably the flying bug): the sound each
-   motion plays as its animation passes set frames (Enemy_PlaySoundAtFrame: frame, enemy, sound, how many to pick
-   from).
+   motion plays as its animation passes set frames of the animation (Enemy_PlaySoundAtFrame: frame, enemy, sound,
+   how many to pick from; 2 plays that sound or the next one, at random). You hear them from where the enemy is.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -15,12 +15,13 @@
 #include "motionm.h"
 
 
-/* Plays enemy type 35's sounds: motion 0x15E sound 8 on frame 16, 0x15F sound 3 on frame 36, 0x161 sound 5 on frame
-   4 (0x160 has none).
+/* Plays the sounds of enemy type 35 (probably the ivy, the plant enemy; see the file top): motion 0x15E sound 8 on
+   animation frame 16, 0x15F sound 3 or 4 (at random) on frame 36, 0x161 sound 5 on frame 4 (0x160 has none).
 
    When the game runs it: every frame, from the enemies' motion events. In: t, the enemy; speed, the animation's
    speed. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy35_PlayMotionEvents(Thing *t, f32 speed) {
@@ -39,11 +40,15 @@ void Enemy35_PlayMotionEvents(Thing *t, f32 speed) {
     }
 }
 
-/* Plays enemy type 13's sounds for motions 0x65, 0xF0 and 0x132, each on its own frames.
+/* Plays the sounds of enemy type 13 (not identified yet; see docs/VALUES.md), by animation frame:
+   - motion 0x65: sound 0 or 1 (at random) on frame 28;
+   - motion 0xF0: sound 2 on frame 30, sound 4 on frame 96, sound 0 or 1 on frame 150;
+   - motion 0x132: sound 2 on frames 8 and 94, sound 0 or 1 on frame 168.
 
    When the game runs it: every frame, from the enemies' motion events. In: t, the enemy; speed, the animation's
    speed. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy13_PlayMotionEvents(Thing *t, f32 speed) {
@@ -64,11 +69,13 @@ void Enemy13_PlayMotionEvents(Thing *t, f32 speed) {
     }
 }
 
-/* Plays enemy type 48's sounds: motion 0x64 sound 0 on frames 4, 12 and 20; motion 0x6E sound 4 on frame 2.
+/* Plays the sounds of enemy type 48 (probably the flying bug; see the file top): motion 0x64 sound 0 or 1 (at
+   random each time) on animation frames 4, 12 and 20; motion 0x6E sound 4 on frame 2.
 
    When the game runs it: every frame, from the enemies' motion events. In: t, the enemy; speed, the animation's
    speed. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy48_PlayMotionEvents(Thing *t, f32 speed) {

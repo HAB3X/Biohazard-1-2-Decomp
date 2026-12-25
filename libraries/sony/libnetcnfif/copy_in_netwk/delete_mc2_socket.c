@@ -12,7 +12,8 @@ extern int sceMc2DeleteSocket(int);
 extern void initialize_mc2_socket(void);
 
 /* Drops one user of the settings library's memory card connection, and closes it when nobody is left. my_close calls
-   it when the driver is done with a settings file. Out: 0.
+   it when the network settings driver (Sony's helper program that reads and writes the player's connection settings)
+   is done with a settings file. Out: 0.
    Name: from Syphon Filter's decomp.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

@@ -28,6 +28,8 @@ s32 func_006C7B20(s32 arg);
 
 /* Builds a 40-byte part of a disc check message from three smaller steps. In: `a`, `b`, values for the middle step;
    `out`, where to build it. Out: 40.
+   Part of the disc check (DNAS, Sony's online check that the disc is genuine). No direct call was found yet; it is
+   one of the steps that read Sony's server's answer.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 func_006C5388(void *a, void *b, u8 *out) {
@@ -39,6 +41,8 @@ s32 func_006C5388(void *a, void *b, u8 *out) {
 
 /* Runs one of the disc check's sealed routines over the library's working data. In: `arg`, a value for it. Out: 0x90
    (the size of what it produced) on success, or its error.
+   Part of the disc check (DNAS, Sony's online check that the disc is genuine). No direct call was found yet; it is
+   one of the steps that build or read messages for Sony's server.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 func_006C54D8(s32 arg) {
@@ -50,6 +54,8 @@ s32 func_006C54D8(s32 arg) {
 
 /* Writes two parts of a disc check message one after the other. In: `a`, where to write; `b`, a value for the second
    part. Out: the bytes used.
+   Part of the disc check (DNAS, Sony's online check that the disc is genuine). No direct call was found yet; it is
+   one of the steps that build or read messages for Sony's server.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 func_006C5530(u8 *a, void *b) {
@@ -61,6 +67,8 @@ s32 func_006C5530(u8 *a, void *b) {
 
 /* Stores the length of a disc check message's body in its header, in the byte order the server expects. In: `obj`, the
    message; `arg`, the length.
+   Part of the disc check (DNAS, Sony's online check that the disc is genuine). No direct call was found yet; it is
+   one of the steps that build or read messages for Sony's server.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void func_006C55C0(s32 *obj, s32 arg) {

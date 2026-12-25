@@ -21,8 +21,9 @@ const char D_0071AFF8[] = "commonName";
 
 /* Checks that a certificate was issued to the server the game meant to reach: finds the "commonName" part of its
    owner's name and compares it with the expected name. Out: 0 when they are the same, another value when not.
-   @bug: the name is compared with strcmp, ignoring its stored length, so a name with an embedded zero byte matches
-   its prefix.
+   @bug: the compare stops at the first zero byte and ignores the name's stored length, so a certificate name with
+   a zero byte inside ("game.example\0.evil") passes as the shorter name before it.
+   Name: worked out from what it does. Used by the game's secure (HTTPS) online link; called by ssl_verify_cb.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00C0DC58.c func_00C0DC58

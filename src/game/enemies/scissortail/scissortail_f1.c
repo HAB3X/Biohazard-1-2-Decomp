@@ -149,7 +149,7 @@ void Scissortail_Update(Thing *t) {
         t->act[2] != 0) {
         switch (t->posture) {
         case 0:
-            func_00629C30(t);
+            Scissortail_StepOntoWall(t);
             break;
         case 1:
             Scissortail_FollowSurfaceEdge(t);

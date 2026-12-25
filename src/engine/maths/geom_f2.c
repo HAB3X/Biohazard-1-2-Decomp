@@ -37,9 +37,11 @@ typedef struct {
     s16 set;                /* 0x242 */
 } ModelBlocks;
 
-/* Finds the room object id in the room's object models (D_0039B740) and copies its set of blocks (each 0x40 bytes, up
-   to 8) into w, marking each one on. Answers the set's number, or -1 when the room has no such object. Runs when an
-   item is put in the room (ItemActor_Create and others).
+/* Finds the room object id in the table of the room's object models (D_0039B740, filled when the room loads) and
+   copies the object's set of blocks into w, marking each one on. A block is 16 numbers (0x40 bytes) the model keeps for
+   one of its parts, up to 8 parts; what the 16 numbers hold is not known yet. Answers the set's number, or -1 when the
+   room has no such object. Runs when an item is put in the room (ItemActor_Create and others), so the item shows
+   with its own model.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -126,9 +128,10 @@ void get_angles_between_bones(DrawObjFull *o, u16 bone, DrawObjFull *p, u16 pbon
     }
 }
 
-/* Finds where the line from p along d crosses the line from q along e, flat in the x-y plane (z, the "up" of
-   D_00353200, is left out and set to 0 in out). Answers 1 with the point in out, or 0 when a direction is zero or the
-   lines are parallel. No caller is found in the C or the asm.
+/* Finds where the line from p along d crosses the line from q along e. Unlike the rest of the game (where y is up and
+   the floor is x and z), this sum treats the lines as lying flat on the plane of x and y: it turns about the z axis
+   (D_00353200 holds 0, 0, 1) and sets out's z to 0. Answers 1 with the point in out, or 0 when a direction is zero or
+   the lines are parallel. No caller is found in the C or the asm.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -157,7 +160,8 @@ s32 Ground_IntersectLines(f32 *out, const f32 *p, const f32 *d, const f32 *q, co
     if (c == 1.0f || c == -1.0f) {
         return 0;
     }
-    /* n: a direction across the second line; how far along d to reach that line. */
+    /* n: a direction at right angles to the second line, in the same flat plane. Measuring p and q along n tells how
+       far along d the first line must go to reach the second (t). */
     flvecOuterProduct(&n.x, &up.x, &b.x);
     off = flvecInnerProduct(p, &n.x);
     end = flvecInnerProduct(q, &n.x);

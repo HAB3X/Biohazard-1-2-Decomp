@@ -2,7 +2,15 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > asn1 > a_object.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (a_object.c).
    i2t_ASN1_OBJECT: an object identifier's registered name, or its dotted numbers.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - packed item (ASN.1, DER): the standard layout certificates and keys are stored in: each item is a kind number, a
+     length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
+   - fingerprint (digest: MD5, SHA-1): a short sum worked out from data; any change to the data changes the sum.
+   - bit: one binary digit, 0 or 1; 8 bits make a byte.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/asn1/a_object.c */
@@ -72,8 +80,13 @@ const char D_0071B2D8[] = "%d.%ld";
 
 const char D_0071B2E0[] = ".%ld";
 
-/* Writes a method name as text: its known name when the library's table has one, otherwise its dotted numbers. Out:
-   the number of characters, or 0.
+/* Writes a name record (the numbered identifier the rules give every kind of thing, such as a fingerprint method or
+   a name field) as text, into `buf` (room for `buf_len` characters). A name the library's table knows is written as
+   its long name, else its short name. An unknown one is written as its dotted numbers, such as "1.2.840.113549",
+   which the packed form stores 7 bits a byte. Out: the number of characters of the full text (which may be more than
+   fit), or 0.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/a_object.c i2t_ASN1_OBJECT

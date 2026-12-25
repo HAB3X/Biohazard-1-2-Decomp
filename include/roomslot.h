@@ -54,7 +54,7 @@ typedef struct {
     u8 sides;           /* 0x1A / 0x18: which sides it is reached from (by turn) */
     s8 standing;        /* 0x1B / 0x19: File 1: how many players stand on it (Grid_EntryHalfHeight); File 2: one bit
                            for each; while not 0 it cannot be moved */
-    s8 push;            /* 0x1C: how long it has been pushed */
+    s8 push;            /* 0x1C: how many push strokes it has had (Grid_CountPush adds one a stroke) */
     u8 move;            /* 0x1D: the way it is pushed (1 +y, 2 +x, 4 -y, 8 -x) */
     u8 helperSide;      /* 0x1E / 0x1C: the side a second player claims to help push (Grid_ClaimSecondaryDirection) */
     s8 w;               /* 0x1F / 0x1D */

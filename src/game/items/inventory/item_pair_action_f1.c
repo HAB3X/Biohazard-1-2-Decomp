@@ -45,19 +45,21 @@ enum {
 
    What the player sees: on the item screen the player combines, say, a handgun with its rounds; the character then
    plays a short loading animation. This function picks that animation, or says no loading applies.
-   When the game runs it: from combine_items (player_f1.c), after the plain combinations (kinds 7, 8, 0x16 and
-   0x17) have been ruled out.
+   When the game runs it: from combine_items (player_f1.c), after the plain combinations (kinds 7, 8, 22 and 23) have
+   been ruled out.
    In: o, the character; first and second, the two item slot numbers (0xFF: an empty slot). Out: the loading action,
    and the two slot numbers put in order so that the item being filled comes first:
    - 0: no loading applies (combine_items then does nothing);
    - 0xFF: not now: the character is busy, the item to fill is already full, or the other item is empty;
-   - 1 and 3: a weapon takes a loader's rounds (1 for weapons with weapon flag 0x20, 3 for flag 0x40);
-   - 5 to 9: a weapon is filled from loose rounds; the number is the weapon's loading style (weapon flags 0x20, 0x40,
-     0x80, 0x100, 0x200; the last one set wins);
+   - 1 and 3: a weapon takes a loader's rounds (1 for weapons whose row in the weapon table gWeapons has flag 0x20,
+     "loads from loader A"; 3 for flag 0x40, "loads from loader B");
+   - 5 to 9: a weapon is filled from loose rounds; the number is the weapon's loading style, from its weapon-table
+     flags 0x20, 0x40, 0x80, 0x100 and 0x200 (five loading styles; the last flag set wins);
    - 10 and 11: a loader (A or B) is filled from loose rounds.
 
-   Pieces: sort each item into a PAIR_ kind; check the character is free; pick the answer from the two kinds; check
-   the weapon really takes that loader, or pick its loading style.
+   Pieces: sort each item into one of the kinds listed in the list above this function (nothing, weapon, loader A,
+   loader B, filler); check the character is free; pick the answer from the two kinds; check the weapon really takes
+   that loader, or pick its loading style.
    Name: worked out from what it does.
 
    Games: File 1 only.

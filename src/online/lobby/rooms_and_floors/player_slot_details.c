@@ -31,11 +31,10 @@
    the screen runs each frame; w->index is the player's place). The card shows, in big text, the scenario (with its
    letter: none, B, C, D or E) or the character's other name, then the player's name, their id, "RESULT POINT" and their
    points (up to 12 digits). Where each line goes, and whether it is centred, depends on how many players there are (1
-   to 4).
+   to 4). The game start screen's widget table starts one per player.
    Name: worked out from what it does.
 
-   match: the player count is read once into n for the test and the first table read; the second table read takes it
-   from memory again, as the original does.
+   Code note: the player count is read twice, as the original does, to rebuild its instructions.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -87,8 +86,8 @@ void PlayerSlot_DrawDetails(NetWidget *w) {
             break;
         }
         p += w->index;
-        /* The top line (size 0x1C): kind 0 is a scenario's name and its letter; otherwise the character's other name,
-           blank when the character is not listed. */
+        /* The top line, 28 dots high: when the entry names a scenario (its kind is 0), the scenario's name and its
+           letter; otherwise the character's other name, blank when the character is not listed. */
         m = (NetMiniData *)v->match[w->index].info;
         ui_draw_set_size(0x1C);
         ui_draw_set_color(0);
@@ -110,7 +109,8 @@ void PlayerSlot_DrawDetails(NetWidget *w) {
             }
         }
         draw_big_text(buf, p->pos[0], p->pos[1], centred, 0x1C);
-        /* The smaller lines (size 0x10): name, id (widened to double-byte letters), "RESULT POINT", the points. */
+        /* The smaller lines, 16 dots high: name, id (turned into full-width letters, the wide form Japanese text
+           uses), "RESULT POINT", the points. */
         ui_draw_set_size(0x10);
         sprintf(buf, v->match[w->index].name);
         draw_big_text(buf, p->pos[2], p->pos[3], centred, 0x10);

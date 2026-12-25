@@ -1,12 +1,16 @@
 /* FILE 2 ONLY | game > enemies > zombie > zombie_thrown_off_f2.c */
-/* Zombie (type 1).
+/* Zombie (type 1), File 2 only: being pushed off a grab (Zombie_ThrownOff), the timed entrances of zombies that wait
+   hidden or standing for their enemy set, the check ahead at a door (Zombie_ProbeAhead), the walk back into a room
+   and the choice of hit reaction (Zombie_StartHurtStep).
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
 
    The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
    the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
-   pieces are numbered from 0.
+   pieces are numbered from 0. Motion numbers are rows of the zombie's motion list; most have no name yet.
+   unkBBB is File 2's place for the zombie's pose (posture), and unkBC9 for its entrance byte (a wait in seconds or
+   an event flag number, as in zombie_timed_entrances_f1.c).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -44,7 +48,8 @@ void Zombie_SetMotion();
 void Enemy_SaveOldActionAndEnd(ActorF2 *a);
 s32 Zombie_IsDeadToRespawnB(ActorF2 *a);
 
-/* Tells whether event flag id is set in the global event-flag table (a bit array of 32 flags per word).
+/* Tells whether event flag id is on. The event flags are flag bank 6 of gWorldState: one on/off mark per flag, 32 to a
+   word. Zombie_StandThenRaiseFlag asks it before it raises its flag.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -58,10 +63,15 @@ void func_00615DB0(ActorF2 *a, f32 x, f32 *pos, void *table);
 void Zombie_PickStagger();
 void Zone_Trigger(f32 radius, f32 *pos, ActorF2 *o, s32 kind);
 
-/* Action handler for a hit reaction: step 0 starts motion 0x2C (when the timer at 0xE is set) or 0x21; step 1 runs the
-   animation and, when it ends, enters action 4 step 1 (health left), 0xA (Zombie_IsDeadToRespawnB true) or 0; when the
-   motion reaches the frame in 0x10 the actor loses 500 health, down to 1, and the effect starts.
-   Runs every frame it is in action 3 (Zombie_MarkSetAndRunStep), step 5.
+/* The zombie is pushed off the character it held: a grab enters this when the character answers 5 (GRAB_KICKED_OFF,
+   "I pushed you off"). Piece 0 starts one of two thrown-off motions (0x2C when its timer1 is set, else 0x21). Piece 1
+   plays it; when the motion reaches the frame its timer2 names, the zombie loses 500 health (but keeps at least 1)
+   and the contact effect shows (Zombie_ShowBiteEffect). When the motion ends it gets up (action 4 step 1,
+   Zombie_GetUpPoseA) if it has health left; else it fades out to come back elsewhere (action 4 step 10) when its set
+   respawns (Zombie_IsDeadToRespawnB), or goes to action 4 step 0 (not named yet). Meanwhile nothing can hit it and
+   it moves by its motion's own distance (moveFlags 0xC), and it sets enemy flag 0x2000 (not known yet). A zombie with
+   no health left is also skipped by aim.
+   Runs every frame it is in action 3 (Zombie_MarkSetAndRunStep), step 5; you see the zombie stagger back off you.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -109,9 +119,11 @@ void Zombie_ThrownOff(ActorF2 *a) {
     }
 }
 
-/* Action handler: step 0 starts motion 0x18, step 1 waits for the flag of the actor's enemy set and takes its delay
-   from the set, step 2 counts the delay down, and step 3 waits for the animation, turns the actor half a circle, starts
-   motion 0 and saves its prior state.
+/* A waiting zombie that turns round. Piece 0 records its pose as 4 and starts motion 0x18, held on its first frame;
+   piece 1 waits until its enemy set may start, tells the other players and takes the set's delay; piece 2 counts the
+   delay down; piece 3 plays the motion out, turns the zombie half a turn, starts its idle motion and ends
+   the action to pick its next one (Enemy_SaveOldActionAndEnd). Meanwhile walls do not stop it, nothing can hit it
+   (moveFlags 5) and aim skips it (enemy flags 0x209: 1 and 0x200, and 8, not known yet).
    Runs every frame it is in action 5 (Zombie_WaitToAppear), step 8.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -155,10 +167,11 @@ void Zombie_WaitThenTurnAround(ActorF2 *a) {
     }
 }
 
-/* Action handler: step 0 hides the actor and starts motion 0x2F at a random frame below 70; step 1 waits for the flag
-   of the actor's enemy set, then shows the actor, starts the attached effect and takes its delay from the set; step 2
-   counts the delay down and enters action 4 step 4 (Zombie_GetUpPoseB).
-   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 9.
+/* A hidden zombie that appears lying and gets up. Piece 0 records its pose as 6, hides it and starts motion 0x2F at a
+   random frame from 0 to 69; piece 1 waits until its enemy set may start, then shows it, starts the effect that
+   follows it (Actor_StartFollowEffect, effect 3), tells the other players and takes the set's delay; piece 2 counts
+   the delay down and gets up (action 4 step 4, Zombie_GetUpPoseB).
+   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 9; you see a zombie appear on the floor and rise.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -197,9 +210,10 @@ void Zombie_AppearWithEffect(ActorF2 *a) {
     }
 }
 
-/* Action handler: step 0 starts motion 0x42 and puts the actor at z 9410; step 1 waits for the flag of the actor's
-   enemy set and takes its delay from the set; step 2 counts the delay down; step 3 clears flag 8, runs the animation
-   and saves the actor's prior state when it ends.
+/* A zombie that waits at one fixed spot. Piece 0 starts motion 0x42 and puts it at z = 9410 game units (a place fixed
+   in the code, not taken from its enemy set); piece 1 waits until its enemy set may start, tells the other players
+   and takes the set's delay; piece 2 counts the delay down; piece 3 clears enemy flag 8 (not known yet), plays the
+   motion out and ends the action to pick its next one. Pieces 0 to 2 also keep its mark unkC9E at 1 (not known yet).
    Runs every frame it is in action 5 (Zombie_WaitToAppear), step 10.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -243,11 +257,12 @@ void Zombie_WaitAtFixedSpot(ActorF2 *a) {
     }
 }
 
-/* Action handler: step 0 hides the actor and starts motion 1; step 1 waits for the flag of the actor's enemy set, then
-   shows the actor, starts the attached effect and takes its delay in seconds from the set; step 2 counts the delay down
-   and starts motion 3 for a time set by the byte at 0xBC9; step 3 runs the animation and counts down before handing
-   over to the category control handler.
-   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 14.
+/* A hidden zombie that appears and walks in. Piece 0 hides it and starts motion 1; piece 1 waits until its enemy set
+   may start, then shows it, starts the effect that follows it (effect 3), tells the other players and takes the set's
+   delay in seconds; piece 2 counts the delay down and starts motion 3 for a third of a second per unit of its entrance
+   byte (unkBC9 x 10 frames, at 30 a second); piece 3 walks until that time is up and then ends the action
+   (Enemy_EndAction), so the zombie picks its next action by its kind.
+   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 14; you see a zombie appear and step forward.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -292,8 +307,9 @@ void Zombie_WaitThenWalkIn(ActorF2 *a) {
     }
 }
 
-/* Action handler: like Zombie_WaitThenWalkIn with the hiding step starting motion 0 and the effect started at the end
-   of the delay; step 3 saves the actor's prior state when its time is up.
+/* A hidden zombie that appears and walks in, like Zombie_WaitThenWalkIn, with three differences: piece 0 records its
+   pose as 0 and starts its idle motion; it shows itself and starts its effect only when the delay ends; and at the end
+   of its walk (unkBC9 x 10 frames, a third of a second per unit) it ends the action through Enemy_SaveOldActionAndEnd.
    Runs every frame it is in action 5 (Zombie_WaitToAppear), step 25.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -341,10 +357,11 @@ void Zombie_WaitStandingThenWalkIn(ActorF2 *a) {
     }
 }
 
-/* Action handler: step 0 hides the actor and, once the flag of its enemy set is raised, takes the delay from the set
-   and publishes the action record; step 1 counts the delay down, then sets a time from the byte at 0xBC9, shows the
-   actor and starts the attached effect and motion 6; step 2 saves the actor's prior state when its time is up.
-   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 29.
+/* A hidden zombie that appears and walks in slowly. Piece 0 hides it until its enemy set may start, then takes the
+   set's delay and tells the other players; piece 1 counts the delay down, then shows it, starts the effect that
+   follows it (effect 3) and motion 6 for the seconds its entrance byte names (unkBC9); piece 2 walks until that time is
+   up and then ends the action to pick its next one.
+   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 29; you see a zombie appear and shuffle forward.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -383,11 +400,12 @@ void Zombie_WaitThenSlowWalkIn(ActorF2 *a) {
     }
 }
 
-/* Action handler: step 0 hides the actor and, once the flag of its enemy set is raised, takes the delay from the set
-   and publishes the action record; step 1 counts the delay down, then shows the actor and either jumps to step 3 (room
-   1, variant 1 with unk1E 1) or starts motion 3 with a time from the byte at 0xBC9; steps 2 to 5 run the animation and
-   chain motion 3, motion 0x37 and the return to action 4 step 12 (Zombie_GetUpBlendF2).
-   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 33.
+/* File 2's copy of the timed entrance in zombie_timed_entrances_f1.c. Piece 0 hides the zombie until its enemy set may
+   start, then takes the set's delay and tells the other players; piece 1 counts the delay down and shows it. Usually
+   it then walks (motion 3) for the seconds its entrance byte names, and piece 2 ends the action when the time is up.
+   Only in the Outbreak scenario's room 1, variant 1 it skips the walk: pieces 3 to 5 play motions 0x14, 3 and 0x37 in
+   turn, and then it gets up (action 4 step 12, Zombie_GetUpBlendF2).
+   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 33; you see a zombie appear and walk in.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -449,11 +467,12 @@ void Zombie_HideThenWalkAndGetUp(ActorF2 *a) {
     }
 }
 
-/* Action handler: step 0 shows the actor, jumps to step 3 when its event flag is already set, otherwise starts motion
-   0x33 at a random frame; step 1 waits for the flag of its enemy set, then sets the timer from the set; step 2 counts
-   the timer down, raises the event flag and starts motion 0x34; step 3 waits for the animation, then enters action 1
-   step 1.
-   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 36.
+/* File 2's copy of the entrance with an event flag. Piece 0 shows the zombie and starts motion 0x33 at a random frame
+   from 0 to 79; it jumps to piece 3 at once only when it has a flag number (its entrance byte, unkBC9, not 0) and that
+   flag is already raised. Piece 1 waits until its enemy set may start and takes the set's delay; piece 2 counts it
+   down, raises the event flag, tells the other players and starts motion 0x34; piece 3 plays the motion out, then
+   walks its route (action 1 step 1, Zombie_WalkRoute).
+   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 36; you see a standing zombie start to move.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -510,12 +529,16 @@ void Zombie_StandThenRaiseFlag(ActorF2 *a) {
 }
 #ifdef NON_MATCHING
 
-/* Probes the point 25 game units ahead of the actor: by the interaction status read from the room masks it either
-   advances the action to motion 0x34 or checks the probe result, hands over to the category control handler when
-   nothing is hit, and finishes with a second probe from the actor's speed. Draft, 55 words off: the probe vectors sit
-   at other stack slots (REG-ONLY, 4 attempts); next: array locals for the two vectors.
+/* A zombie at a door checks what is in its way. When its door's switch status (Switch_GetStatus) is 1 (locked from
+   this side), 5 or 6 (the door's open byte is 1 or 2), it goes on to the next piece, marks its contact flag 1 and
+   starts motion 0x34. Otherwise it feels 25 game units ahead (a zone check of kind 4 with a 50-unit radius); when that
+   finds a door whose door action is 7 (the enemies' "locked from this side" action in door_zones.c), it does the same,
+   and when it finds nothing it ends the action to pick its next one. Last it runs func_00615DB0 (not named yet) on its
+   unkD60 place moved on by its speed, with the table D_007267C8.
+   Code note: an unfinished draft that does not yet rebuild the original exactly (it keeps its two test points in
+   other places of memory).
    Runs every frame it is in action 7 (Zombie_UseDoor), step 0 (Zombie_GoThroughDoor), piece 11; action 7
-   (Zombie_UseDoor), step 3 (Zombie_GoThroughDoor), piece 11.
+   (Zombie_UseDoor), step 3 (Zombie_GoThroughDoor), piece 11; you see it bump against a door it cannot open.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -560,11 +583,13 @@ void Zombie_ProbeAhead(ActorF2 *a) {
 }
 #endif
 
-/* Action handler: step 0 shows the actor, starts the attached effect and publishes the action record, then either skips
-   ahead to step 2 (in room 1, variant 1 with unk1E 1) or starts motion 3 with a timer of 0xB4 over the frame divisor;
-   step 1 counts the timer down and saves the prior state, step 2 starts motion 0x37 and step 3 enters action 4 step
-   0xC.
-   Runs every frame it is in action 10 (Zombie_ReturnToRoom), step 3.
+/* A zombie walks back into the room. Piece 0 shows it, starts the effect that follows it (effect 3), tells the other
+   players and starts motion 3. It clears its mark unkC55 (not known yet) and sets the four bytes of its target list
+   to 0xFF, none (reset_four_target_bytes_to_ff). Usually it walks for 6 seconds (0xB4 / gFrameStep, in 60ths of a
+   second) and piece 1 then ends the action to pick its next one. Only in the Outbreak scenario's room 1, variant 1 it
+   goes to piece 2 instead: it plays motion 3 out, then motion 0x37 (piece 3), and then gets up (action 4 step 12,
+   Zombie_GetUpBlendF2).
+   Runs every frame it is in action 10 (Zombie_ReturnToRoom), step 3; you see a zombie come back in through a door.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -612,8 +637,13 @@ void Zombie_ReturnWalking(ActorF2 *a) {
     }
 }
 
-/* Sets the actor's action 3: step 7 for kind 6 (rank 2), step 9 for kind 9 (rank 1), otherwise a step by the byte at
-   0x140 (rank 1 or 2); the rank is stored at 0xBBB.
+/* Starts the zombie's hit reaction (action 3) and picks its step and its pose (unkBBB, the posture). A zombie of kind 6
+   gets step 7 (Zombie_StartDownMotion) and pose 2; kind 9 gets step 9 (Zombie_StartDownMotionLate) and pose 1. Any
+   other kind goes by the hit's strength (hitStrength): 0 step 2 (Zombie_FallAction), 1 step 3
+   (Zombie_FallActionFromStart), both pose 1; 2 a stagger that Zombie_PickStagger picks, with pose 2 for a hit on side
+   0 (unkB37, the side it was hit on) and 1 for any other side.
+   Called by Zombie_ReactToHit when a hit lands on a zombie (zombie_hit_and_wait.c calls it Zombie_EnterHitReaction);
+   you see it reel from the hit.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

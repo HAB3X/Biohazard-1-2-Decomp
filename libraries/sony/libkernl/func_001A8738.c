@@ -27,12 +27,14 @@ extern const float PIo2[];
 /* The C maths library's helper for sines and cosines of big angles (newlib's __kernel_rem_pio2f). It finds what is
    left of an angle after taking out whole quarter turns, using a long table of the digits of 2/pi so the answer stays
    exact however big the angle is.
-   In: `x`, the angle split into pieces of 8 bits; `e0`, its scale; `nx`, how many pieces; `prec`, how exact the answer
-   must be; `ipio2`, the digit table. Out: how many whole quarter turns were taken out, counted 0 to 7 (only
-   the count's last three bits are kept); the remainder goes to `y`.
+   In: `x`, the angle split into small pieces (each a whole number from 0 to 255); `e0`, its scale; `nx`, how many
+   pieces; `prec`, how exact the answer must be; `ipio2`, the digit table. Out: how many whole quarter turns were taken
+   out, counted round from 0 to 7 (only which of the eight eighths-of-a-circuit it lands in is kept); the remainder
+   goes to `y`.
    Step map: (1) pick the digits needed; (2) multiply; (3) split off the whole quarter turns; (4) if the remainder is
    too close to zero to trust, take more digits and do it again; (5) turn what is left into the answer.
    Name: Sony's, from Monster Hunter's symbol list.
+   Only the maths library's own angle code (written in assembly) calls it; no C in the games calls it.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libkernel/__kernel_rem_pio2f.c __kernel_rem_pio2f
@@ -52,7 +54,7 @@ int __kernel_rem_pio2f(float *x, float *y, int e0, int nx, int prec, const __int
             for(j=0,fw=0.0;j<=jx;j++) fw += x[j]*f[jx+i-j]; q[i] = fw;
         }
         jz = jk;
-/* Step 3. Break the product into 8-bit pieces, and take out the whole quarter turns; `n` counts them. */
+/* Step 3. Break the product into pieces of 0 to 255 again, and take out the whole quarter turns; `n` counts them. */
 recompute:
         for(i=0,j=jz,z=q[jz];j>0;i++,j--) {
             fw = (float)((__int32_t)(twon8* z));

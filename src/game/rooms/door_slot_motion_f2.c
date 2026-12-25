@@ -22,7 +22,11 @@
 #include "enums/actor_type.h"
 
 /* For a player (type 0), starts the task that slides door model `model` forwards (along its own z); `set` picks the
-   curve.
+   curve. Other kinds of character start nothing here.
+   What the player sees: the sliding door moves with the character.
+   When the game runs it: as a player starts working a sliding door (Char_GoToDoorAndStartModelF2, step 0x71; File 2
+   calls it under the name Player_StartZModelTask there).
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -41,6 +45,13 @@ void start_door_slide_along_z_task(Character *o, u8 model, u8 set) {
 
 /* Puts a door slot's model where the first part of its curve puts it at the slot's time, without moving the slot on:
    the model is turned, slid or lifted by the curve's value, as the slot's mode says.
+   What the player sees: the door (or switch) model jumps to its starting pose.
+   When the game runs it: when a room switch is started from its zone (Switch_StartFromZone).
+   The curve is a row of D_006ED8D0 (keys: a value at a set frame). Modes: 0 turn about the up line, 1 slide sideways,
+   2 lift, 3 slide forward.
+   Name: worked out from what it does.
+   Code note: not yet rebuilt exactly (NON_MATCHING): 120 compiled instructions against the original's 192; the
+   original copies the model's place again in every mode.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -60,7 +71,7 @@ void set_door_slot_pose_from_first_key(DoorSlot *t) {
     value = (key[1].value - key[0].value) * (f32)(t->time - key[0].frame) / (f32)(key[1].frame - key[0].frame) +
             key[0].value;
     switch (t->mode) {
-    case 0:
+    case 0: /* turn about the up line by the curve's angle */
         Mtx_SetAngles(0, flConvertRtoS(value) & 0xFFFF, 0, &rot);
         flmatInit(t->pose);
         flmatMul33(t->pose, &rot, saved);
@@ -69,7 +80,7 @@ void set_door_slot_pose_from_first_key(DoorSlot *t) {
         t->pose[14] = saved->m[3][2];
         t->pose[15] = saved->m[3][3];
         return;
-    case 1:
+    case 1: /* slide sideways (along its own x) by the curve's distance */
         vec[0] = value;
         vec[1] = 0.0f;
         vec[2] = 0.0f;
@@ -77,10 +88,10 @@ void set_door_slot_pose_from_first_key(DoorSlot *t) {
         t->pose[12] = saved->m[3][0] + moved[0];
         t->pose[14] = saved->m[3][2] + moved[2];
         return;
-    case 2:
+    case 2: /* lift by the curve's distance */
         t->pose[13] = saved->m[3][1] + value;
         return;
-    case 3:
+    case 3: /* slide forward (along its own z) by the curve's distance */
         vec[0] = 0.0f;
         vec[1] = 0.0f;
         vec[2] = value;
@@ -95,8 +106,14 @@ void set_door_slot_pose_from_first_key(DoorSlot *t) {
 /* Claims the slot of a door model and starts the program its door zone asks for: takes the model and the program set
    from the zone (kinds 0 and 2), picks the program from the set, binds the model's pose and starts the first move.
    Unlike the File 1 draft it takes no character: the zone alone decides.
-   @bug: for any other kind of zone the original does not stop; it goes on with whatever the model and set registers
-   held (this draft returns instead).
+   @bug: for any other kind of zone the original does not stop; it goes on with whatever model and set were left over
+   from before (this draft returns instead).
+   What the player sees: the door begins its own animation.
+   When the game runs it: when the room's doors and switches are brought up to date (Room_UpdateDoorsAndSwitches), for
+   each door slot that should start moving.
+   Name: worked out from what it does.
+   Code note: not yet rebuilt exactly (NON_MATCHING): the same 109 compiled instructions, but 98 differ: the original
+   keeps the program's list in another of the places the compiler keeps numbers in.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -130,13 +147,15 @@ void start_door_slot_program_from_zone(u8 id) {
     }
     bind_model_slot_to_pose(model, (Mat44 *)slot->pose);
     slot->model = model;
-    slot->unk3 = 1;
+    slot->unk3 = 1; /* the slot's byte 3 (what it marks is not known yet) */
     slot->busy = 1;
-    list = D_006ED840[slot->program];
+    list = D_006ED840[slot->program]; /* the program's list of numbers */
     slot->cursor = 0;
     slot->mode = list[slot->cursor];
     slot->cursor++;
-    slot->unk1 = D_006ED780[list[slot->cursor] * 2];
+    slot->unk1 = D_006ED780[list[slot->cursor] * 2]; /* the slot's byte 1: the model part to move */
+    /* this door's mark in the room's fourth word of the world state (what it records is not known yet) picks the
+       second curve */
     if (gWorldState.rooms[gOptionsScenario[1]][3] & (1 << id)) {
         slot->curve = list[slot->cursor] * 4 + 2;
     } else {
@@ -147,11 +166,16 @@ void start_door_slot_program_from_zone(u8 id) {
 
 /* A task that swings the door's model about the up-down line by the curve the character's motion group picks,
    playing the curve's sounds as the frames pass. The swing ends when the last key passes or, for set 1, when the
-   character's status asks for it (bit 0x04000000); the task then lets go of the slot.
-
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the character's motion group
-   is read as an unsigned byte; the turn is built in a plain f32 array passed as a Mat44 (a 4x4 grid of numbers that
-   places a model); the room's matrices are read through a Room pointer in the last step.
+   character's status asks for it (mark 0x04000000 of its status); the task then lets go of the slot.
+   What the player sees: the door swings open (or shut) with the character.
+   When the game runs it: once a frame while the task lasts; Player_StartYawModelTask starts it as a character works a
+   swinging door.
+   The curve is a row of D_006EED60 (keys: an angle at a set frame); the sounds come from D_006EEE98, by the door's kind
+   (D_00472F10, 0 or 1 for each door model).
+   Name: worked out from what it does.
+   Code note: match: (kept this way to rebuild the original exactly) the character's shared animation set is read as a
+   number from 0 to 255; the turn is built in a plain list of 16 numbers handed over as a model's place and turn
+   (Mat44, a 4 by 4 grid of numbers); the room's places are reached through the room's own type in the last piece.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -180,9 +204,10 @@ void task_swing_door_slot(DoorCurveTask *t) {
         *(Mat44 *)t->pose = tables->homeMtx[t->slot];
         /* fall through */
     case 1:
-        count = gOptionsHalfRate[0] ? 2 : 1;
-        schedules = D_006EEE98[D_00472F10[t->slot]];
+        count = gOptionsHalfRate[0] ? 2 : 1; /* two steps a frame at 30 frames a second, one at 60 */
+        schedules = D_006EEE98[D_00472F10[t->slot]]; /* the door kind's sound lists */
         for (i = 0; i < count; i++) {
+            /* the curve's angle at this frame: the share of the way from this key to the next */
             key = &D_006EED60[(u8)owner->motionGroup + t->set * 2][t->key];
             yaw = (key[1].value - key[0].value) * (f32)(t->time - key[0].frame) / (f32)(key[1].frame - key[0].frame);
             yaw += key[0].value;
@@ -217,15 +242,17 @@ void task_swing_door_slot(DoorCurveTask *t) {
         }
         break;
     case 3:
+        /* D_00472D10: for each model slot, the place and turn it is tied to; once that is no longer this task's, the
+           model has been taken over: end the task */
         if (D_00472D10[t->slot] != t->pose) {
             Task_Free(t);
         }
         break;
     case 2:
-        if (t->set == 0 || t->set == 6) {
+        if (t->set == 0 || t->set == 6) { /* keep the door where it ended */
             room->partMtx[t->slot] = *(Mat44 *)t->pose;
         }
-        if (D_00472D10[t->slot] == t->pose) {
+        if (D_00472D10[t->slot] == t->pose) { /* still tied to this task: untie the model */
             Model_ClearSlotFlag(t->slot);
         }
         Task_Free(t);

@@ -18,16 +18,18 @@
 /* A character is held up by the enemy that caught it.
 
    What the player sees: the enemy catches the character and holds it; the character is pulled to the enemy's grip and
-   is hurt, twice. Then the enemy lets go (when it says so, or when it is hurt itself). The character falls and, if it
-   still has more than 1 health point, gets up; if not it stays down and dies.
-   When the game runs it: once a frame while the character is in action 5, step 4.
+   is hurt once, then again each time the held animation loops, until the enemy lets go (when it says so, or when
+   it is hurt itself). The character falls and, if it still has more than 1 health point, gets up; if not it stays
+   down and dies.
+   When the game runs it: once a frame while the character is in action 5, step 4 (entry 4 of the tables the games
+   run for a character held by an enemy).
    In: o, the character. Out: nothing; the character itself is changed.
 
    The pieces, by the number in o->act[2]:
         0        get ready: find the enemy and tie the two together
         1, 2     start the "held" animation and move towards the enemy's grip (1 runs straight on into 2)
         3        first hurt
-        4        held: second hurt when the animation comes round; wait for the enemy to let go
+        4        held: hurt again each time the animation comes round; wait for the enemy to let go
         5        let go: start the falling animation
         6        fall; with health left, start getting up (7); without, go to 8
         7        get up, then finished (0xFF)
@@ -126,10 +128,8 @@ void Char_HeldAtBone(DrawObjFull *o) {
         dir.x = by->pos[0] - o->pos[0];
         dir.y = by->pos[1] - o->pos[1];
         dir.z = by->pos[2] - o->pos[2];
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: written through the
-           array form; only this keeps the compiler's code as the original */
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: through the array:
-           keeps the vector in place. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. Code note: the height is
+           cleared through the list form, which keeps the three numbers where the original keeps them. */
         ((f32 *)&dir)[1] = 0.0f;
         near = flAbs(flvecCalcLength((f32 *)&dir)) / 150.0f;
         near = near > 1.0f ? 1.0f : near;
@@ -159,8 +159,8 @@ void Char_HeldAtBone(DrawObjFull *o) {
 #endif
         break;
     case 4:
-        /* Piece 4: when the animation comes round (the answer 2: the animation has looped), take the second hurt
-           (hit kind 0x11). */
+        /* Piece 4: each time the animation comes round (the answer 2: the animation has looped), another hurt (hit
+           kind 0x11). */
         if ((u8)advance_four_tracks_then_blend(o, 1.0f, o->motionTracks[0].weight) == 2) {
             Char_TakeHitByKind(o, 0x11);
 #ifdef VERSION_F2
@@ -210,7 +210,8 @@ void Char_HeldAtBone(DrawObjFull *o) {
         Char_StartMotion(o, 0x1043, 0.0f, 10.0f);
         break;
     case 9:
-        /* Piece 9: when it ends, clear one status flag (a different bit in each game; not known yet). A computer-run
+        /* Piece 9: when it ends, take off the "falling dead" mark (status bit 0x40000; File 2 0x100000), which the
+           Leechman's hold puts on as a character falls dead (what else reads it is not traced yet). A computer-run
            person drops what it holds and goes to the dead action (4). A player's character is handed to
            Char_PickEndAction, which decides between dying and being put down. */
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {

@@ -52,7 +52,7 @@ void Crowd_PickRandomPointAhead(s32 heading, f32 *out, f32 radius) {
         first frame: take one record per zombie (the count is by crowd type); give each its place and heading from
         the table D_006E3FF0, a random way of behaving (0 to 4), a random starting frame on each animation curve, a
         wait of 300 to 480 frames, and a point up to 250 units from home to wander to
-        after that: tick_six_node_curve_phases_and_random_heading_wander moves their animation and their wandering on
+        after that: LowZombie_SwayAndWander moves their animation and their wandering on
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -94,7 +94,7 @@ void LowZombie_UpdateCrowd(Enemy *t) {
         t->crowdCount = i;
         break;
     case 1:
-        tick_six_node_curve_phases_and_random_heading_wander(t);
+        LowZombie_SwayAndWander(t);
         break;
     }
 }

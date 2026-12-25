@@ -23,6 +23,9 @@ void _nextStartCode(_sceMpegDecoder *dec);
 
 /* Reads the optional parts that can follow any movie header. Each "extension" names its kind with a number, and the
    matching reader is called; "user data" is skipped. In: `dec`, the decoder.
+   The header readers (_sequenceHeader, _groupOfPicturesHeader, _pictureHeader) call it after each header while a film
+   plays.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/ext.c _extensionAndUserData
@@ -46,8 +49,8 @@ void _extensionAndUserData(_sceMpegDecoder *dec)  {
 
     /* Step 1. Find the next marker. */
     _nextStartCode(dec);
-    /* Step 2. While the marker is an extension's (EXTENSION_START_CODE, 0x000001B5) or user data's
-       (USER_DATA_START_CODE, 0x000001B2): for an extension, read its kind (4 bits) and call its reader from the list
+    /* Step 2. While the marker is an extension's (the four bytes 0, 0, 1, 0xB5) or user data's (0, 0, 1, 0xB2): for
+       an extension, read its kind (a number 0 to 15) and call its reader from the list
        above, where any kind above 10 goes to entry 0, the reader for unknown kinds; user data is passed over. Then
        move to the next marker. */
     while ((code = _ipuShowBits(dec, 32)) == EXTENSION_START_CODE || code == USER_DATA_START_CODE) {

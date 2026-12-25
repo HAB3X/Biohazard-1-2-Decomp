@@ -1,7 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00B9EE98.c */
-/* netdnas: writes a time into an ASN.1 UTCTime string, through the installed time encoder.
-   The words these comments use are explained in libraries/README.md.
+/* netdnas: writes a date and time as packed text. The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -69,10 +68,13 @@
 enum { UTC_TIME_TYPE = 23, UTC_BUFFER_SIZE = 17, UTC_ENCODE_LENGTH = 14 };
 extern u32 strlen(const char *text);
 
-/* likely: ASN1_UTCTIME_set (high; same instructions as nethttp's ASN1_UTCTIME_set; name held: already a symbol of
-   the game) */
-/* Fills a packed text value with a date and time. Out: the value, or 0 when no time is given or it cannot be
-   written.
+/* Fills a packed text value (a value stored as its kind number, length and bytes) with a date and time, written with a
+   two-digit year (kind 23, the short date form). Makes the value when none is given and makes its memory 17 bytes long
+   when it is too short. Out: the value, or 0 when no time is given or it cannot be written (it then records an error
+   report). Probably SSL-C's ASN1_UTCTIME_set (SSL-C is RSA's secure-connection library): its instructions are the same
+   as the routine of that name in NETHTTP.BIN, the game's secure web program. It keeps its address name because the
+   game's symbol list already gives that name to the NETHTTP.BIN copy.
+   Runs during the DNAS check (Sony's online disc check, run before the game goes online).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9EE98.c func_00B9EE98

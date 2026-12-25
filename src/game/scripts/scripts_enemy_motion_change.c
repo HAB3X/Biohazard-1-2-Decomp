@@ -23,10 +23,14 @@ void func_006D3A80(Thing *t);
 u8 Enemy_IsPlayerHidden(Thing *t, s8 p);
 
 /* NOT USED BY FILE 2: its own is not finished yet. */
-/* Gets an enemy back on its feet after a hit: clears its hit state and sets its posture upright (D_006F4D2C). A
-   variant with unk4 set that has lost 1000 more hit points since its last stagger staggers (action 2, sub-step 4),
-   and its next stagger point drops by 1000; any other picks its next action (func_006D3A80). Many scripted enemy
-   steps call it when a reaction ends (Scr_MotionStepSpawningFloorEffects, func_006D11C0 and others).
+/* Gets a scripted Thanatos back on its feet after a hit. You see it stand up and carry on.
+   It clears its hit state, puts back its normal shadow and hit shape (the box hits are tested against), and stands it
+   upright (the first posture of its table). Then one of two things:
+   - a Thanatos with its mark byte set (unk4; what the mark is is not known yet) whose health is at or below its
+     stagger line starts action 2 (attack), step 4, and the line moves to 1000 health points below its health;
+   - any other picks its next action (func_006D3A80, below).
+   The scripted Thanatos steps call it when a hit reaction ends (Scr_MotionStepSpawningFloorEffects, func_006D11C0 and
+   others).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -51,9 +55,11 @@ void Enemy_RecoverFromHit(Thing *t) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/scripts/scripts_12_f2.c. */
-/* Asks whether this machine runs the enemy (Enemy_IsRunByThisMachine). When another player's machine runs it, the
-   enemy waits instead (action 5) for one of four waits from D_0023B3D0 (frames, 30 a second, divided by the frame
-   step) and the answer is 1; else 0. The scripted pick steps ask it first (Scr_PickRangeAction, func_006D3A80).
+/* Online, only one machine decides what an enemy does. This asks whether ours does (Enemy_IsRunByThisMachine). When
+   another player's machine runs the enemy, ours makes it wait (action 5): you see it stand still until that machine's
+   next order arrives. The wait is one of four picked at random from a table (D_0023B3D0: 120, 180, 180 or 300
+   sixtieths of a second, so 2, 3, 3 or 5 seconds; dividing by gFrameStep turns it into frames). Returns 1 when it
+   made the enemy wait, else 0. The scripted pick steps ask it first (Scr_PickRangeAction, func_006D3A80).
    Games: File 1 only.
    Versions: Japanese. */
 s32 func_006D4380(Thing *t) {
@@ -69,8 +75,9 @@ s32 func_006D4380(Thing *t) {
     return 0;
 }
 
-/* Whether player p is hidden from enemy t (Enemy_IsPlayerHidden). Thanatos's scripted chase steps ask it
-   (Thanatos_ScriptedChaseWalkStep, Thanatos_ScriptedChaseRunStep).
+/* Whether player p is out of enemy t's sight (Enemy_IsPlayerHidden answers; it is not about hiding in a locker).
+   Thanatos's scripted chase steps ask it every frame they run, to decide whether to keep chasing that player
+   (Thanatos_ScriptedChaseWalkStep, Thanatos_ScriptedChaseRunStep). Returns 1 when hidden, else 0.
    Games: Both games.
    Versions: Japanese. */
 s8 func_006D4040(Thing *t, s32 p) {
@@ -84,12 +91,23 @@ void Knockback_StartRandomPair(u8 *args, u8 *slots);
 s32 Enemy_ClassifyMotion(Thing *t);
 void Enemy_StartRandomAttack(Thing *t);
 
-/* Takes a hit on Thanatos in its second update (Thanatos_UpdateScripted; Thanatos_TakeHit is the first one's): notes
-   the attacker and from which eighth around it the hit came, shows the hit effect and takes up to 500 damage (a
-   fifth of it, and it turns on the attacker, unless it is in its reaction 4). In reaction 4 it ignores the hit
-   through most of the first motion and staggers late in the second. A kill starts action 4 and sets event flags 0x9C
-   and 0x9B (variant 0xB) or 0x9A; damage result 2 starts action 2/3, any other action 3/1. Returns 1 when it started
-   an action. It runs every frame Thanatos is hit while the room script runs it (Thanatos_UpdateScripted).
+/* Takes a hit on Thanatos while the room script runs it (Thanatos_UpdateScripted; Thanatos_TakeHit is the normal
+   one). It runs on each frame Thanatos is hit; you see the hit effect and Thanatos flinch, turn on you or go down.
+   Steps:
+   1. On the machine that runs it, a hit that starts hurt step 0xB first drops its health to 1, so the hit kills it.
+   2. Notes the attacker, works out which eighth around Thanatos the hit came from (0 to 7), and shows hit effect
+      0x2B.
+   3. Unless it is in hit reaction 4 (what reaction 4 looks like is not known yet), the damage is cut to a fifth and
+      it turns on the attacker.
+   4. Takes the damage (Enemy_ApplyHitDamage; 500 is the knock-down limit: hits add to a count, and reaching 500
+      answers 2).
+   5. Outside reaction 4 only a kill goes on; any other hit returns 0. In reaction 4 it ignores the hit through most of
+      the first motion (returns 0) and staggers late in the second (a random knock-back, returns 1).
+   6. A kill makes it unhittable and starts action 4. Only a Thanatos with its mark byte set (unk4; not known yet)
+      then sets event flags 0x9C and 0x9B (hurt step 0xB) or 0x9C and 0x9A, and returns 1; with the byte 0 it
+      returns 0 even though action 4 started.
+   7. Knock-down limit reached (answer 2): it starts a random attack (action 2) and returns 1.
+   8. Any other hit starts action 3 (hurt), step 1, and returns 1.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

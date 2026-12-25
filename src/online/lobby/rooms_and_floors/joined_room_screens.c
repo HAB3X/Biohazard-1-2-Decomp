@@ -26,8 +26,9 @@ void RoomPrompt_Run(u8 *, s32);
 #ifdef VERSION_F2
 void Lobby_SubstateDispatch(u8 *w);
 void RoomPrompt_Run(u8 *w, s32 other);
-/* Runs, once a frame, the joined room screen that the front end's byte 1 names: 0 the room's own steps, 1 the member
-   page, 6 and 7 the two room pages, 3 the mailbox; File 2 adds 10, the player list. Nothing runs while
+/* Runs, once a frame, the joined room's sub-screen (the front end's second number, unk1): 0 the room's own steps, 1 the
+   member page, 6 and 7 the two room pages, 3 the mailbox; File 2 adds 10, the player list. FrontEnd_RunFrame runs it
+   every frame while front end screen 4, the room the player joined, is up. Nothing runs while
    FrontEnd_HandleRequests is handling a server message.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
@@ -68,8 +69,10 @@ void dispatch_joined_room_modes(u8 *w) {
     }
 }
 #else
-/* Runs, once a frame, the joined room screen that the front end's byte 1 names: 0 the room's own steps, 1 the member
-   page, 2 the user search, 3 the mailbox, 6 and 7 the two room pages. Nothing runs while FrontEnd_HandleRequests is
+/* Runs, once a frame, the joined room's sub-screen (the front end's second number, unk1): 0 the room's own steps, 1 the
+   member page, 2 the user search, 3 the mailbox (File 1's mailbox screen, func_005A9930), 6 and 7 the two room pages.
+   FrontEnd_RunFrame runs it every frame while front end screen 4, the room the player joined, is up. Nothing runs
+   while FrontEnd_HandleRequests is
    handling a server message.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
@@ -110,9 +113,10 @@ void func_005B2660();
 void Room_ShowMessageThenLeave();
 void Screen_AdvanceStep();
 
-/* Runs the joined room's own step (step2, byte 0xF), once a frame: 0 start, 1 fetch the room's details from the server,
-   2 go on, 3 the "ready" question, 4 ask to enter the match, 5 wait for the answer, 6 the member screen, 7 cancel the
-   match entry, 8 show a message and leave.
+/* Runs the joined room's own step (the front end's second step counter, step2), once a frame: 0 start, 1 fetch the
+   room's details from the server, 2 go on, 3 the "ready" question, 4 ask to enter the match, 5 wait for the answer,
+   6 the member screen, 7 cancel the match entry (func_005B2660), 8 show a message and leave. dispatch_joined_room_modes
+   runs it for sub-screen 0.
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -151,8 +155,10 @@ void Lobby_SubstateDispatch(u8 *o) {
 #ifdef VERSION_F2
 extern u8 D_0062EB07[], D_0062EB08[];
 /* Starts the joined room: clears the cursors and the page's pictures and goes to the next step. When the room already
-   holds a match (bytes 0x975 and 0x976 in File 2, 0x94D and 0x94E in File 1), it goes straight to step 4 to enter it.
-   It also sets two countdowns (60 and 20 frames).
+   holds a match (two marks of the work: 2,421 and 2,422 bytes in, in File 2), it goes straight to step 4 to enter it.
+   It also sets two countdowns, 60 and 20 frames (2 seconds and two thirds of a second), for the room's timed jobs,
+   and sets the list's cursor and first shown line (File 2: the cursor starts on line 1 when the room holds a match).
+   Lobby_SubstateDispatch runs it as step 0, once, as the room opens.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -181,8 +187,10 @@ void JoinedRoom_Begin(s8 *w) {
 }
 #else
 /* Starts the joined room: clears the cursors and the page's pictures and goes to the next step. When the room already
-   holds a match (bytes 0x94D and 0x94E), it goes straight to step 4 to enter it. It also sets two countdowns (60 and 20
-   frames).
+   holds a match (two marks of the work, unk94D and unk94E), it goes straight to step 4 to enter it. It also sets two
+   countdowns, 60 and 20 frames (2 seconds and two thirds of a second), for the room's timed jobs.
+   Lobby_SubstateDispatch
+   runs it as step 0, once, as the room opens.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -233,7 +241,8 @@ void refresh_joined_room_directory(u8 *b) {
 
     switch (w->step3) {
     case 0:
-        /* Step 0: clear the lists, number the 30 plazas, and send the seven requests; a "please wait" box shows. */
+        /* Step 0: clear the lists (10,440 and 169,301 bytes), number the 30 plazas, and send the seven requests; a
+           "please wait" box (message 118) shows. */
         w->step3++;
         memset(PlazaInfo, 0, 0x28C8);
         memset(gNetAreaList, 0, 0x29555);
@@ -259,7 +268,7 @@ void refresh_joined_room_directory(u8 *b) {
         w->step3++;
         break;
     case 3:
-        /* Step 3: after 16 frames, ask for the room's rules. */
+        /* Step 3: after 17 frames (16 down to below 0), ask for the room's rules. */
         w->countdown--;
         if (w->countdown < 0) {
             w->step3++;
@@ -292,7 +301,8 @@ void refresh_joined_room_directory(u8 *b) {
         }
         break;
     case 6:
-        /* Step 6: go to the "ready" question (step2 4); keep the plaza's name and rule, and close the wait box. */
+        /* Step 6: go to step2 4 (ask to enter the match, JoinedRoom_AskMatchEntry); keep the plaza's name and rule,
+           and close the wait box. */
         w->step2 = 4;
         w->step3 = 0;
         w->unk94D = 1;
@@ -304,7 +314,8 @@ void refresh_joined_room_directory(u8 *b) {
     }
 }
 
-/* Goes to the next step (step2) and starts it at its first sub-step.
+/* Goes to the next step (step2) and starts it at its first sub-step. Lobby_SubstateDispatch runs it as step 2, so the
+   room goes on to the "ready" question.
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -315,8 +326,10 @@ void Screen_AdvanceStep(u8 *o) {
 
 #ifdef VERSION_F2
 void softkbd_try_open(void);
-/* The room's "ready" question, once a frame. Confirm goes on to enter the match; cancel puts the cursor on the last
-   choice; the directions move the cursor. When the members have changed it asks the server for the time left again. The
+/* The room's "ready" question, once a frame (Lobby_SubstateDispatch's step 3). Confirm goes on to enter the match,
+   with an 8-frame pause (about a quarter of a second); cancel puts the cursor on the second answer (No); the
+   directions move the cursor. While no chat line is typed, a mark of the screen (unk962 in File 1, unk98A in File 2)
+   says the question has the controls. When the members have changed it asks the server for the time left again. The
    chat window is drawn below. File 2 also lets the player open the on-screen keyboard.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
@@ -351,8 +364,10 @@ void service_room_ready_menu(u8 *obj) {
     ChatWindow_DrawRowsF2(2);
 }
 #else
-/* The room's "ready" question, once a frame. Confirm goes on to enter the match; cancel puts the cursor on the last
-   choice; the directions move the cursor. When the members have changed it asks the server for the time left again. The
+/* The room's "ready" question, once a frame (Lobby_SubstateDispatch's step 3). Confirm goes on to enter the match,
+   with an 8-frame pause (about a quarter of a second); cancel puts the cursor on the second answer (No); the
+   directions move the cursor. While no chat line is typed, a mark of the screen (unk962 in File 1, unk98A in File 2)
+   says the question has the controls. When the members have changed it asks the server for the time left again. The
    chat window is drawn below. A key opens a chat line.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
@@ -392,7 +407,9 @@ void service_room_ready_menu(u8 *obj) {
 
 void RoomPropertyOn_OnResult(void);
 
-/* Asks the server to enter the room's match, and goes to the next step, which waits for the answer.
+/* Asks the server to enter the room's match, and goes to the next step, which waits for the answer. It sets the work's
+   request mark (unk443) to 2 and notes the request awaited (22 in File 1, 23 in File 2). Lobby_SubstateDispatch runs
+   it as step 4.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -405,7 +422,8 @@ void JoinedRoom_AskMatchEntry(u8 *o) {
     Lobby_AskMatchEntry(1, RoomPropertyOn_OnResult);
 }
 
-/* Waits for the server's answer to entering the match; then goes on to the member screen with its cursors cleared.
+/* Waits for the server's answer to entering the match; then goes on to the member screen with its four cursors cleared
+   (the record page, the shown line and two more of the screen). Lobby_SubstateDispatch runs it as step 5.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -431,8 +449,10 @@ void func_005AF780(NetFrontWork *);
 void softkbd_try_open(void);
 
 /* The room's member screen, once a frame: the room's summary, or each member's details and play record. The player
-   browses the members; the page buttons (0x80, 0x40) turn the record's four pages. When the match is started it counts
-   down and calls cnLBS_MatchStart. When the members have changed it asks for the time left again.
+   browses the members; the page buttons (the menu's next- and previous-page buttons, 0x80 and 0x40 here) turn the
+   record's four pages. When the match is started it counts down and calls cnLBS_MatchStart, then allows 900 frames
+   (30 seconds) for the start. When the members have changed it asks for the time left again. Lobby_SubstateDispatch
+   runs it as step 6. File 2 builds its pages with func_005AF620 (the summary) and func_005AF780 (the details).
 
    Steps (step3): 0 build the page; 1 wait 10 frames; 2 browse; 3 leave to the next step; 4 start the match; 5 wait.
    Name: worked out from what it does.
@@ -534,9 +554,10 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
 }
 
 /* File 2's room menu (File 1's is RoomListMenu_Run), once a frame: a row of choices, with two more beside the last. In
-   a room with a match (unk94E) there are six, else five. Left and right walk the row; up and down walk the side
-   choices. Confirm takes a choice: join the match (refused when the room is full), turn the view between the summary
-   and the details, open the mailbox or the player list, or go back. Cancel jumps to the back choice.
+   a room with a match (the "four entries" mark) there are six, else five. Left and right (the buttons or the stick)
+   walk the row; up and down walk the side choices. Confirm takes a choice: join the match (refused when the room is
+   full, by a table of the floor's numbers), turn the view between the summary and the details, open the mailbox or
+   the player list, or go back. Cancel jumps to the back choice. The room's page runs it every frame.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -692,8 +713,10 @@ void RoomListMenu_RunF2(NetFrontWork *w) {
 }
 #else
 /* The room's member screen, once a frame: the room's summary, or each member's details and play record. The player
-   browses the members; the page buttons (0x80, 0x40) turn the record's four pages. When the match is started it counts
-   down and calls cnLBS_MatchStart. When the members have changed it asks for the time left again.
+   browses the members; the page buttons (the menu's next- and previous-page buttons, 0x80 and 0x40 here) turn the
+   record's four pages. When the match is started it counts down and calls cnLBS_MatchStart, then allows 900 frames
+   (30 seconds) for the start. When the members have changed it asks for the time left again. Lobby_SubstateDispatch
+   runs it as step 6. File 2 builds its pages with func_005AF620 (the summary) and func_005AF780 (the details).
 
    Steps (step3): 0 build the page; 1 wait 10 frames; 2 browse; 3 leave to the next step; 4 start the match; 5 wait.
    Name: worked out from what it does.
@@ -796,7 +819,8 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
 
 void enter_room_leave_flow(s8 *, s32);
 
-/* Cancels the room's match entry: asks the server, waits for the answer, then after 10 frames leaves the room.
+/* Cancels the room's match entry: asks the server, waits for the answer, then after 11 frames (10 down to below 0,
+   about a third of a second) leaves the room. Lobby_SubstateDispatch runs it as step 7.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void func_005B2660(s8 *w) {
@@ -828,7 +852,8 @@ void func_005B2660(s8 *w) {
     }
 }
 
-/* Shows the server's message for 76 frames, then asks to leave the room and waits for the answer.
+/* Shows the server's message for 77 frames (about 2.5 seconds; the count runs from 76 to below 0), then asks to leave
+   the room and waits for the answer. Lobby_SubstateDispatch runs it as step 8.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -861,8 +886,11 @@ void Room_ShowMessageThenLeave(s8 *w) {
     }
 }
 
-/* Starts leaving the room (step2 8): from its third sub-step (again 0) or from the start (again 1). It clears the
-   background, the busy flag and the on-screen keyboard. File 2 also clears the member list.
+/* Starts leaving the room (step2 8): with again 0 at its sub-step 2, with again 1 from the start (and the work's
+   request
+   mark set to 1). It clears the background, the busy mark and the on-screen keyboard; it notes message box 0x4C (all
+   boxes) for closing, and sets a mark of the room to 2 (what it marks is not named yet). File 2 also clears the
+   member list. func_005B2660 and other leave paths call it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -892,7 +920,9 @@ void enter_room_leave_flow(s8 *w, s32 again) {
     w[BY_GAME(0x459, 0x45D)] = 2;
 }
 
-/* Opens front end screen 14 (12 in File 2) from the start: clears its steps, the member list and the cursors.
+/* Opens front end screen 14 (12 in File 2), the hand-over screen before a match, from the start: clears its steps and
+   the member list, resets the background, and sets four values of the work (unk454 and unk452 to 0, unk450 to 1, and
+   one more mark cleared). Called when every member is ready and the match is about to start.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -912,7 +942,9 @@ void init_handoff_frontend_14(void) {
 
 void Annex_RequestEntry(void (*)());
 
-/* Asks the server for its timing value and clears the four members' records, then waits for the answer.
+/* Asks the server to enter the annex (Annex_RequestEntry; the server's area for a match about to start) and takes the
+   timing value its answer brings; clears the four members' records (8,320 bytes) and waits for the answer. The
+   hand-over screen runs it as its step 0.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -936,8 +968,10 @@ void Room_RequestTiming(s8 *w) {
 
 void RoomDetail_Build();
 
-/* Finds us among the room's four members and fills our own record with our name and our match data. Then it shows the
-   room's page with us chosen, fades the screen in and goes on to the next step.
+/* Finds us among the room's four members and fills our own record with our name and our match data (the 2,048 bytes
+   of the player's own game record that func_00822DC0 copies out). The record is marked as all here (state 4), with
+   its two other marks set (4 and 1). Then it shows the room's page with us chosen, fades the screen in and goes on to
+   the next step. The hand-over screen runs it as its step 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -975,11 +1009,13 @@ void Room_FillOwnRecord(NetFrontWork *w) {
     RoomDetail_Build(w);
 }
 
-/* The chunk of our match data sent to another member: three words (1, whether more chunks follow, the size 0x40),
+/* The chunk of our match data sent to another member: three numbers (1, whether more pieces follow, the size, 64),
    then the bytes. */
 
-/* Sends our match data (0x800 bytes) to the other members, 64 bytes at a time, one sub-step a frame (unk12). Each chunk
-   starts with three numbers: 1, whether more follow (1 or 0), and its size (0x40).
+/* Sends our match data (2,048 bytes: the player's own game record) to the other members, 64 bytes at a time (each
+   piece a "chunk"), one sub-step a frame (unk12). Each chunk starts with three numbers: 1, whether more follow (1 or
+   0), and its size (64). The chunk is built in the work memory (95,808 bytes in, File 1; 8,448, File 2). The
+   hand-over screen runs it every frame while its countdown is not 0 (dispatch_handoff_frontend).
 
    Steps (unk12): 0 wait until a member is ready to take it (state 1); 1-2 pick the first other member who is waiting
    (1) or part way (2); 3 send them the next chunk; 4 and 10 wait for the server; 5 and 11 go back to step 2 (11 marks
@@ -1094,7 +1130,8 @@ void Room_SendMatchData(struct NetFrontWork *w) {
 }
 
 /* The server's answer about the room's time left: on success it reads the time left for the floor; on failure it sets
-   it to 0. Nothing happens once the front end is on screen 6.
+   it to 0. Nothing happens once the player is on the "connection ended" screen (front end screen 6). The room's
+   screens give it as the answer's handler whenever they ask for the time left.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void func_005B3DB0(NetResult res) {
@@ -1112,8 +1149,9 @@ void func_005B3DB0(NetResult res) {
 typedef struct CNET_RES { s8 val; s8 id; u8 _pad02[6]; } CNET_RES;
 void Cnet_GetAnnexPlayerCount(void *);
 
-/* The server's answer about how many players are in the annex: on success it keeps the count; on failure it sets it to
-   0. Nothing happens once the front end is on screen 6.
+/* The server's answer about how many players are in the annex (the server's area for a match about to start): on
+   success it keeps the count; on failure it sets it to 0. Nothing happens once the player is on the "connection
+   ended" screen (front end screen 6). Annex_RequestLists gives it as the answer's handler.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1128,7 +1166,9 @@ void AnnexCount_OnResult(CNET_RES res) {
 }
 
 #ifdef VERSION_F2
-/* The server's answer to the awaited request 0x22: opens the plaza list and clears the member list.
+/* The server's answer to leaving the hand-over screen (request 34): opens the plaza list (on the floor kept at the
+   match's end) and clears the member list. It acts only while that request is awaited and the player is not on the
+   "connection ended" screen (front end screen 6).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
@@ -1140,7 +1180,9 @@ void complete_handoff_exit(CNET_RES res) {
     }
 }
 #else
-/* The server's answer to the awaited request 0x21: closes the screen and the on-screen keyboard.
+/* The server's answer to leaving the hand-over screen (request 33): closes the screen and the on-screen keyboard. It
+   acts only while that request is awaited and the player is not on the "connection ended" screen (front end screen
+   6).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -1154,11 +1196,11 @@ void complete_handoff_exit(CNET_RES res) {
 
 void ScrollBar_Place();
 
-/* The room detail page after choosing a room: its text, our menu and the two side panels. */
-
 #ifdef VERSION_F2
-/* Builds the pictures of the joined room's page: its text, its menu and cursor, its two side panels (a picture and the
-   scroll bar), the room's icon and the chat lines.
+/* Builds the pictures of the joined room's page (the room's detail page after choosing a room): its text, its menu and
+   cursor, its two side panels (a picture and the scroll bar), the room's icon and the chat lines. The hand-over
+   screen (Room_FillOwnRecord) and the room's page call it as the page opens. Pictures are numbered (138 is the
+   page's frame here).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1227,8 +1269,9 @@ void RoomDetail_Build(NetFrontWork *w) {
     enable_special_black_overlay_pass();
 }
 #else
-/* Builds the pictures of the joined room's page: its text, the room's preview picture, its menu and cursor, its two
-   side panels (a picture and the scroll bar) and the chat lines.
+/* Builds the pictures of the joined room's page (the room's detail page after choosing a room): its text, the room's
+   preview picture, its menu and cursor, its two side panels (a picture and the scroll bar) and the chat lines. The
+   hand-over screen (Room_FillOwnRecord) and the room's page call it as the page opens.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -1298,7 +1341,8 @@ void RoomDetail_Build(NetFrontWork *w) {
 #endif
 
 /* Picks a side panel's picture, from four: lit or dark (whether the chat line has the focus), and which of the two
-   panels it is.
+   panels it is (the widget's number, 0 or 1): pictures 53 to 56 in File 1, 55 to 58 in File 2. The room page's panel
+   widgets run it every frame.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1343,16 +1387,26 @@ typedef struct {
 
 #pragma push
 #pragma optimization_level 4 /* match: at level 3 the counters and the list pointer take other saved registers */
-/* Writes one page of the shown member's play record into the record list, as lines of text; headings are in colour
-   0x15. The page (unk97B) is turned by the page buttons. A scenario's line is named only when our own record has played
-   it (else it shows the unknown name). When the shown member is us, our own figures are used.
+/* Writes one page of the shown member's play record into the record list (the lines draw_scrolling_name_list shows),
+   as lines of text; each section has a heading in colour 21, then its figures in the plain colour. The page (the
+   work's unk97B) is turned by the page buttons; the member screen (RoomMembers_RunScreen) calls it when the page or
+   the member changes. A scenario's line is named only when our own record has played it (else it shows the unknown
+   name). When the shown member is us, our own figures are used.
+   The figures' names below are the record's member names; what most of them count is not named yet, and the heading
+   lines' words sit in the game's text tables.
 
-   Pages: 0 play time, a count, nine figures in three rows, a figure with three decimals, and two more lists; 1 counts;
-   2 two counts for each scenario; 3 three lists by scenario, the last with a time.
+   Pages:
+     0  the play time (hours, minutes and seconds, at most 9999:59:59, 1,079,999,970 frames at 30 a second); a count
+        (unk4, at most 9,999,999); nine figures in three rows (unkB8); a figure with three decimals (unk8, in
+        hundredths); one figure (unkC2); five figures, each with its label (unkC); one more figure (unkC3)
+     1  counts, each up to 9999
+     2  a heading, then each scenario's two counts (unk3C and unk1C, up to 9999)
+     3  three lists by scenario (by the low and high halves of unk9C), the last with a time (at most 99:59:59)
    Name: worked out from what it does.
 
-   How the games differ: File 2 starts the scenarios at 1 and checks each scenario's time; File 1 checks the record's
-   whole play time (likely).
+   How the games differ: File 2 starts the scenarios at 1 (File 1 at 0) and ends at its own scenario count; on page 3
+   File 2 caps each scenario's own time (unk5C) and shows the time only for a scenario with a count, where File 1 caps
+   by the record's whole play time.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void PlayRecord_FillPage(NetFrontWork *w) {
@@ -1375,7 +1429,8 @@ void PlayRecord_FillPage(NetFrontWork *w) {
     row = (NetNameRow *)(gScreenWorkMem[0] + BY_GAME(0xDC688, 0xC7148));
     switch ((s8)w->unk97B) {
     case 0:
-        /* Page 0. The play time is shown as hours, minutes and seconds, capped at 9999:59:59. */
+        /* Page 0: each heading (colour 21), then its figures. The play time first, as hours, minutes and seconds,
+           capped at 9999:59:59. */
         sprintf(row->name, BY_GAME(D_005FA5F8, f2_D_005F9080), BY_GAME(D_005DE270, D_005DCE10)[0][0]);
         next = (NetNameRow *)emit_display_list_line((u8 *)row, 0x15, row->name);
         if (st->time >= 0x405F7DE2) {
@@ -1695,7 +1750,8 @@ void PlayRecord_FillPage(NetFrontWork *w) {
 }
 #pragma pop
 
-/* Adds one line (its colour and text) to the record list, counts it and answers where the next line goes.
+/* Adds one line (its colour and text) to the record list, counts it and answers where the next line goes (each line
+   takes 128 bytes). PlayRecord_FillPage builds a page with it.
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1708,7 +1764,8 @@ u8 *emit_display_list_line(u8 *o, s16 kind, char *s) {
     return o + 0x80;
 }
 
-/* Draws up to nine lines of the record list, from the first one shown, each in its colour.
+/* Draws up to nine lines of the record list, from the first one shown (the list's scroll place), each in its colour,
+   18 dots high, 20 dots apart from 146 down. MemberList_DrawTexts calls it every frame on the member's details.
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1730,7 +1787,8 @@ void draw_scrolling_name_list(void) {
     }
 }
 
-/* Opens room page 7 (byte 1) from its start.
+/* Opens room page 7 (the joined room's sub-screen 7) from its start. The pop-up menu and the room pages
+   (RoomPrompt_Run, to switch pages) call it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1742,7 +1800,8 @@ void set_screen_page_7(u8 *o) {
     o[0x11] = 0;
 }
 
-/* Opens room page 6 (byte 1) from its start.
+/* Opens room page 6 (the joined room's sub-screen 6) from its start. The pop-up menu and the room pages
+   (RoomPrompt_Run, to switch pages) call it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1755,8 +1814,10 @@ void set_screen_page_6(u8 *o) {
 }
 
 #ifdef VERSION_F2
-/* Goes back from the member screens to where they were opened: on screen 12 to its step 3, with the cursor back on the
-   member; on screen 4 to the room's member screen (step2 6); else to the first menu (step 4 when byte 0x1043 is set).
+/* Goes back from the room pages to where they were opened: on front end screen 12 (File 2's room screen) to its step
+   3, with the cursor back on the member; on screen 4 (the joined room) to the room's member screen (step2 6); else to
+   the first menu (its step 4 when the lobby list was open, a mark 4,163 bytes into the work). The room pages
+   (RoomPrompt_Run) call it when the player backs out.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
@@ -1788,9 +1849,10 @@ void restore_frontend_after_member_modes(s8 *w) {
     w[1] = 0;
 }
 #else
-/* Goes back from the member screens to where they were opened: on screen 14 to its step 3, with the cursor back on the
-   member; on screen 4 to the room's member screen (step2 6); else to the first menu (step 4 when the lobby list was
-   open).
+/* Goes back from the room pages to where they were opened: on front end screen 14 (File 1's hand-over screen) to its
+   step 3, with the cursor back on the member; on screen 4 (the joined room) to the room's member screen (step2 6);
+   else to the first menu (its step 4 when the lobby list was open). The room pages (RoomPrompt_Run) call it when the
+   player backs out.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -1822,7 +1884,8 @@ void restore_frontend_after_member_modes(s8 *w) {
 }
 #endif
 
-/* Takes a free picture slot (a widget), shows it with picture id and answers it, or NULL when none is free.
+/* Takes a free picture slot (a widget), shows it with picture id and answers it, or nothing (0) when none is free.
+   JoinedRoom_BuildWidgets builds a room page's pictures with it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1846,8 +1909,11 @@ void func_005BB050();
 void func_005BB280();
 void JoinedRoom_DrawText();
 
-/* Builds the pictures of a room page. Page kind 0: a line and a scenario picture for each of the room's players (up to
-   four; the first always shows). Other kinds: two heading lines, a line for each room in the plaza and a last line.
+/* Builds the pictures of a room page. Page kind 0: a line (func_005BB050) and a scenario picture (func_005BB280) for
+   each of the room's players (up to four; the first always shows). Other kinds: two heading lines, a line for each
+   room in the plaza and a last line. Both kinds get the page's frame and two tabs (from a table, two pictures a
+   kind), whose caption lines func_005BAF50 draws, the second tab with a glow. The room pages (RoomPrompt_Run) call it
+   as a page opens. Picture numbers come from the pages' tables.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1940,8 +2006,11 @@ typedef struct {
     s16 level;                      /* 0xCC */
 } NetRoomInfo;
 
-/* Draws one line of a room page's player list: the player's comment and name, then the scenario they picked and its
-   difficulty (or the character, for a random pick). An empty place shows the empty line's text.
+/* Draws one line of a room page's player list: the player's handle (the name they chose) and ID, then the scenario they
+   picked and its difficulty (or the character, for a random pick). An empty place shows the empty line's text. A room
+   page's widget table (JoinedRoom_BuildWidgets) starts one per place; it runs every frame while the page is up.
+   @bug: the line under the cursor is given the highlight colour (15) and other lines the plain one (0), but both are
+   at once replaced by colour 17 before anything is drawn, so the cursor's line is never highlighted.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void func_005BB050(NetWidget *w) {
@@ -1955,12 +2024,12 @@ void func_005BB050(NetWidget *w) {
     case 0:
         w->step++;
     case 1:
-        /* A player is in this place: comment, name, then the pick. */
+        /* A player is in this place (the place's record has an ID): handle, ID, then the pick. */
         if (D_00630E54[w->channel * 0x3A8] != 0) {
+            /* The cursor's line in the highlight colour, the others plain (both replaced at once, see @bug). */
             if (D_0062EB06[0] == w->index) {
                 ui_draw_set_color(0xF);
             } else {
-                /* An empty place. */
                 ui_draw_set_color(0);
             }
             ui_draw_set_color(0x11);
@@ -1982,6 +2051,7 @@ void func_005BB050(NetWidget *w) {
                 }
             }
         } else {
+            /* An empty place: the empty line's text from the page's text table. */
             line = (NetListLine *)D_005DDFD8[0];
             ui_draw_set_size(line[4].size);
             ui_draw_set_color((s8)line[4].unk2);
@@ -1992,7 +2062,9 @@ void func_005BB050(NetWidget *w) {
 }
 
 /* Draws a room page's text: the headings, the plaza's name and rule, each room with its chosen member, and the chosen
-   character's name. Only the first heading line's picture draws it.
+   character's name. The texts are fixed words from the lobby's text tables (the headings and labels), the plaza's
+   name and rule as the room screen kept them, and a last label. Only the first heading line's picture draws it; it
+   runs every frame while the page is up.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2044,7 +2116,9 @@ void JoinedRoom_DrawText(NetWidget *w) {
 }
 
 /* Shows the picture of the scenario this member picked (the "random" picture for a random pick) at the place's spot, or
-   hides it when the place is empty.
+   hides it when the place is empty. Each member's record is 936 bytes of the front end's work; its pick is read from
+   it, and the picture is the scenario's number plus 185 (File 1) or 206 (File 2), or 193 / 214 for "random". A room
+   page's widget table (JoinedRoom_BuildWidgets) starts one per place; it runs every frame.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void func_005BB280(s8 *w) {
@@ -2073,8 +2147,10 @@ void func_005BB280(s8 *w) {
     }
 }
 
-/* Sizes and places a list's scroll bar: it gets shorter as the list grows past five entries, and moves down as the list
-   scrolls.
+/* Sizes and places a list's scroll bar at 576 across and 238 down, 16 dots wide (picture 102 in File 1, 106 in File 2,
+   drawn at its own size, mark 0x200): it gets shorter as the list grows past five entries, and moves down as the
+   list scrolls (by the number of the first line shown). The room's detail page (RoomDetail_Build) starts it; it runs
+   every frame.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2104,8 +2180,11 @@ void ScrollBar_Place(u8 *w) {
     }
 }
 
-/* Takes a received chunk of another member's match data and adds it to that member's record (found by name). The
-   record's state says whether more is to come (2) or it is all here (4).
+/* Takes a received piece ("chunk") of another member's match data and adds it to that member's record (found by name).
+   The pieces arrive as binary chat messages (ChatBinary_OnReceive runs it for each), the way members send each other
+   their match data before a game. The record's state says whether more is to come (2) or it is all here (4, with its
+   "ready" mark set). Each member's record is 2,080 bytes: its state, name, the bytes received so far, the total, then
+   the data; the piece's own header gives whether more follow and its length.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2174,9 +2253,10 @@ void draw_room_time_or_short_time_warning(s8 *w) {
 }
 
 /* Draws the member screen's text, once a frame: the plaza's player count and name (File 1 also how many members are
-   marked), or on screen 14 (File 2: page kind 1) the annex's player count. Then on the summary (channel 0) the chat
-   window; on the details the member's names, the scenario or character they picked, the record page's title and the
-   record list.
+   marked: each member's record, 157 bytes apart in the work, has a mark), or on screen 14 (File 2: page kind 1) the
+   annex's player count. Then on the summary (channel 0) the chat window; on the details the member's names, the
+   scenario or character they picked, the record page's title (from a table by the record page shown) and the record
+   list. The room's pages start it as their text widget; it runs every frame.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2285,7 +2365,9 @@ void MemberList_DrawTexts(NetWidget *o) {
     }
 }
 
-/* Draws the lines of a tab's caption. The lit tab has a shine that slides across it.
+/* Draws the lines of a tab's caption (from the pages' text tables, one list per tab). The lit tab (the widget's
+   number not 0) gets its own image area (mark 0x400), an orange colour (0xFF804000: solid, red full, green half) and
+   a shine that slides across it, a 64-step loop (about 2 seconds). JoinedRoom_BuildWidgets starts it.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void func_005BAF50(s8 *w) {

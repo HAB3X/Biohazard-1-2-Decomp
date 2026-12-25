@@ -39,13 +39,11 @@ extern s32 gSndStageCount;
    A sound file (.snd) has a front part that describes its sounds and a body with the recorded sound itself. The game
    loads several and later merges them into one set (sebank.c). This copies the file's front part and body to the end
    of two holding areas, notes where the front part went, and counts one more file. In: file, the loaded sound file.
-
-   In plain words: the sizes are given to the copy in a 64-bit form, because only that gives the game's own
-   machine code.
-   match: the sizes are passed as unsigned long (64 bits on this compiler), as if the original's memcpy took an
-   unsigned long size (a size_t of that type); with the plain u32 the game's early read of headSize (through a0,
-   before the parameter is copied to s0) comes one instruction late. Found by the permuter.
+   Runs as a room loads, once for each kind of enemy in it (steps 1 to 4 of load_enemy_sounds_step, which calls it by
+   the game's list name flSndJointSet).
    Name: from Monster Hunter 2's decomp.
+   Code note: the sizes are handed to the copy as a 64-bit number (unsigned long on this compiler), as the original's
+   copy took them; the plain 32-bit size builds the code in a different order.
 
    Games: Both games.
    Versions: Japanese. */

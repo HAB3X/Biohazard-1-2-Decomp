@@ -82,6 +82,8 @@ int ssl3_handshake_mac();
 
 /* SSL 3: stretches the master secret into as much key material as the cipher needs, 16 bytes a round, by SHA-1
    inside MD5 over a growing run of letters ("A", "BB", "CCC"...).
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_setup_key_block.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_generate_key_block
@@ -139,6 +141,9 @@ int num;
 
 /* SSL 3: finishes a copy of one running fingerprint of the exchange the SSL 3 way: with the sender's label, the
    master secret and two rounds of filling. Out: the fingerprint's length, or 0 on failure.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_cert_verify_mac
+   and ssl3_final_finish_mac.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_handshake_mac
@@ -179,6 +184,9 @@ unsigned char *p;
 
 /* SSL 3: works out the check fingerprint of one record from the direction's secret key, the record's running number,
    kind, length and data. Out: the fingerprint's length.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
+   table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_mac

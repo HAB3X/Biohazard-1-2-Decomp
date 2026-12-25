@@ -1,9 +1,14 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BBAC38_scan.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its crypto part (scrambling, fingerprints,
+   certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
+   Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    pem_pwd_def_cb: SSLeay's default passphrase prompt, repeated until at least four characters are typed.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBAC38.c.
-   The words these comments use are explained in libraries/README.md.
+   Words: callback: a function handed over to be run later, when something happens; error report a/b/c: a note kept in a
+   list for a developer (no player sees it); a is the library part, b the function, c the fault, and a fault of 2048 or
+   more is one passed up from another part (2048 plus that part's number). Other words: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
@@ -39,6 +44,8 @@ extern char *EVP_get_pw_prompt(void);
 
 /* The stock way of asking for the password of a scrambled key file: asks until at least 4 characters are given. Out:
    the password's length, or -1 with an error noted.
+   Name: from Monster Hunter 1's symbols (the same library).
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called only from code not yet turned into C.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBAC38.c pem_pwd_def_cb
@@ -46,13 +53,18 @@ int pem_pwd_def_cb(char *buf, int num, int w) {
     int i;
     int j;
     char *prompt;
+    /* Use the question the program set, or the stock one (D_0071D2A8, "Enter PEM pass phrase:"). */
     prompt = EVP_get_pw_prompt();
     if (prompt == 0) {
         prompt = D_0071D2A8;
     }
+    /* Ask for the password (w set: type it twice to check). When the asking fails, wipe what was typed and give -1. A
+       password under 4 characters gets a warning on the debug console (D_0071D2C0, "pass phrase is too short, must be
+       at least %d chars"; never seen by a player) and the question again. */
     for (;;) {
         i = EVP_read_pw_string(buf, num, prompt, w);
         if (i != 0) {
+            /* Error report 9/119/109 (PEM text): no password could be got. */
             ERR_put_error(9, 119, 109, 0, 0);
             memset(buf, 0, (unsigned int)num);
             return -1;

@@ -1,8 +1,10 @@
 /* BOTH GAMES | game > enemies > thanatos > tick_actor_6f18a0_primary_three_fixed.c */
-/* GAME.BIN: the start of an enemy set's route through the rooms, and steps of several enemies.
+/* Thanatos Tyrant (enemy type 43): one of its hurt steps.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
+   gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
+   units.
 
    Games: Both games.
    Versions: Japanese. */
@@ -17,8 +19,15 @@
 void Thanatos_SetMotion(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 void Thanatos_ChooseNext(Thing *t);
 
-/* Plays motion 0x10 (turning the actor around when one motion had passed frame 40), then moves it on at the motion's
-   event bit 0x40.
+/* Hurt step 3: Thanatos is knocked back. Thanatos_TakeHit starts this step when its knock-down count reaches 1000.
+   It plays motion 0x10 (the knock-back) and nothing can hit it meanwhile; at the motion's 0x40 event mark (where it
+   may end) it chooses what to do next.
+   Runs every frame it is in hurt step 3 (from Thanatos_Hurt); you see it knocked back.
+   Pieces: 0 and 0xFF start the motion. Hit while it played the motion in D_00707EBE (one of its turning motions; which
+   one has not been checked) past frame 40, it is first turned half round (0x8000 is a half turn) and the turn kept in
+   its bone 1 (the bone at 0x824 of its model) is reset, as in Thanatos_Flinch. Started at 0xFF it tells the other
+   machines (event 0x3E). Piece 1 plays it; with the 0x20 enemy mark on (it has turned on someone who hit it) it also
+   tells them event 0x58 at the end.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

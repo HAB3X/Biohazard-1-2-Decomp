@@ -11,7 +11,8 @@
 #include "sony_libkernl_decls.h"
 #include "network_modules_decls.h"
 
-/* match: the original's retry loops are padded with seven nops, which only an asm block produces */
+/* match: a short pause between tries, seven "do nothing" instructions (nops), as the original has; only a block
+   written in the processor's own instructions (asm) gives these. */
 #define RETRY_DELAY() \
     asm {             \
         nop           \
@@ -23,8 +24,10 @@
         nop           \
     }
 
-/* Stops module id on the IOP, then unloads it, trying each step again until it works. Answers the unload's result. Runs
-   when the game swaps a network device's driver (DeviceLoadDriver).
+/* Stops a module (a small program loaded on the IOP, the PlayStation 2's input/output chip, which runs the network
+   devices), then unloads it, trying each step again until it works. id is the module's number. Answers the unload's
+   result. Runs when the game takes the USB device searcher out before it loads a driver (DeviceLoadDriver,
+   DeviceLoadDriver2) and when it takes a driver out (DeviceRollbackDriver).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -45,13 +48,12 @@ s32 module_unload_00232D00(s32 id) {
 
 #pragma push
 #pragma opt_propagation off
-/* Loads the module in file path, with len bytes of args for it; with result given it also starts it and keeps its start
-   answer there. It tries up to tries times, or until it loads when tries is 0. Answers the module's number, or the last
-   error (below 0). Runs when the game loads a network device's driver (DeviceLoadDriver and the start-up's module
-   loading).
+/* Loads the module (a small program for the IOP, the input/output chip) in file path, with len bytes of start-up
+   settings for it (args); with result given it also starts it and keeps its start answer there. It tries up to tries
+   times, or until it loads when tries is 0. Answers the module's number, or the last error (below 0). Runs when the
+   game loads a network device's driver (DeviceLoadDriver and the start-up's module loading).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   match: with propagation on, the first test of the retry count reads the parameter, not its copy n
+   match: the pragma around it turns one compiler setting off, as the original was built.
 
    Games: Both games.
    Versions: Japanese. */
@@ -97,13 +99,14 @@ s32 module_load_00232F60(const char *path, s32 len, const char *args, s32 *resul
 #pragma push
 #pragma opt_propagation off
 #pragma opt_common_subs off
-/* Loads and starts the module in file path through the high-memory loader (gHighLoaderPath), passing the path and its
-   len bytes of args in one buffer of 251 bytes; answers -1 when they do not fit. It tries up to tries times (0: for
-   ever) until the module's start answer is not an error (-1 to -4), keeps its module number in *id and answers 0. Runs
-   when the game loads a network device's driver (DeviceLoadDriver2).
+/* Loads and starts the module (a small program for the IOP, the input/output chip) in file path through the high-memory
+   loader (gHighLoaderPath: a helper module that, as its name says, loads others high in the IOP's memory), passing the
+   path and its len bytes of start-up settings in one 251-byte block; answers -1 when they do not fit. It tries up to
+   tries times (0: for ever) until the module's start answer is not an error (-1 to -4), keeps its module number in *id
+   and answers 0. Runs when the game loads a network device's driver (DeviceLoadDriver2), the USB device searcher, and
+   the start-up's modules.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   match: without these two off, one register holds both -4s of the error test
+   match: the pragmas around it turn two compiler settings off, as the original was built.
 
    Games: Both games.
    Versions: Japanese. */
@@ -139,7 +142,7 @@ s32 module_loadhigh(const char *path, s32 len, const char *args, u32 *id, s32 tr
             break;
         }
     }
-    /* The module's number is in the answer's bits above the lowest three. */
+    /* Drop the answer's lowest three bits (divide by 8): the rest is the module's number. */
     if (id != NULL) {
         *id = (u32)(mod & ~7) >> 3;
     }

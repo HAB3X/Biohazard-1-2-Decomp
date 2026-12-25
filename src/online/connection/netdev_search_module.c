@@ -12,8 +12,8 @@
 
 
 /* search_sif_call_rpc: sends a command to the small program on the console's second processor that looks for USB
-   network devices (sif: processor link (SIF); rpc: remote call (RPC)). In: cmd, the command's number. Out: the answer;
-   -1 when the call failed.
+   network devices (the name: SIF is the link between the two processors, RPC a remote call). DeviceUpdateStatus uses it
+   to count and list the USB devices. In: cmd, the command's number. Out: the answer; -1 when the call failed.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -32,9 +32,10 @@ int search_sif_call_rpc(int cmd) {
 /* set_device_no: works out what a plugged-in USB network device is.
 
    Every USB device reports who made it and which product it is, as two numbers. The game has two lists of devices it
-   can use: modems and network adaptors. In: out, the notes to fill in; vendor and product, the two numbers; one
-   unused value; status, kept in the notes. Out: 0 when the device is on a list (its kind, driver and names are
-   copied); -1 when it is unknown (the notes are filled with 0xFF).
+   can use: modems and network adaptors. In: out, the notes to fill in; vendor and product, the two numbers; one unused
+   value; status, kept in the notes. DeviceUpdateStatus calls it for each USB place that has a device. Out: 0 when the
+   device is on a list (its kind, driver and names are copied); -1 when it is unknown (the notes are filled with 0xFF
+   bytes, the "empty" mark).
    Name: worked out from what it does.
 
    Games: Both games.

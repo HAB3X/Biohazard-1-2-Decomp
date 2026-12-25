@@ -27,9 +27,9 @@
 #include "game_phases_decls.h"
 
 
-/* Loads the current room again after a message (cutscene) has played in it (GamePhase_PlayMessage): its work,
-   resources, characters and camera, with the loading flag (gOptions.unk10[2]) set while it runs. The player sees the
-   room come back as it was.
+/* Loads the current room again after a message (cutscene) has played in it (GamePhase_PlayMessage): it clears the
+   room's working data, then loads its models and pictures, its characters and its camera, with the "loading" mark of
+   the options record (gOptions.unk10[2]) set while it runs. The player sees the room come back as it was.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -44,7 +44,8 @@ void Room_Reload(void) {
     gOptions.unk10[2] = 0;
 }
 
-/* Phase 5, before an online game starts: clears gGame.unk29, opens the message screen, starts the in-game drawing
+/* Phase 5, before an online game starts: clears the "end the scenario" request (gGame.unk29), opens the message screen,
+   starts the in-game drawing
    and goes straight on to phase 7 (the wait for the other players). Its steps 0 to 2 run on into each other in one
    frame. GameTask_RunPhase runs it.
    Name: worked out from what it does.
@@ -113,16 +114,19 @@ void OnlineStart_SendRandomSeed(void) {
 /* Phase 7, the start of an online game: the player waits while the consoles find each other. Runs once a frame from
    GameTask_RunPhase.
    Step map (the step lives in gGame.step):
-   0 call func_822300 (not known yet);
-   1 wait for func_822330, then clear the roster (every player's three bytes 0xFF) and the timer;
+   0 start finding the other consoles (func_822300, an online-library function not named yet);
+   1 wait until func_822330 (another, not named yet) says it is ready, then clear the list of the players'
+     characters (three bytes for each player, set to 0xFF, none) and the timer;
    2 wait until refresh_joined_player_flags names who has joined;
    3 send our player info;
    4 wait until every player's info has come, sending ours again every 32 frames (about a second);
    5 send the random seed;
-   6 wait until step2 is set (the C here does not set it);
+   6 wait until the game record's second step counter (gGame.step2) is set; this function never sets it, other code
+     does;
    7 keep the players for the game, run 3 frames and go on to phase 14 (the scenario's opening).
-   From step 2 to 6 a timer runs: after 3600 frames (2 minutes at 30 a second), or on a session error (D_0048C029
-   below 0), the game ends the session and goes to phase 12 (the scenario's end).
+   From step 2 to 6 a timer runs: after 3600 frames (2 minutes at 30 a second), or on a session error (the byte
+   D_0048C029 below 0), the game ends the session and goes to phase 12 (the scenario's end). You
+   see the waiting screen until everyone is in, or the game gives up.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -210,8 +214,9 @@ void GamePhase_WaitForOnlinePlayers(void) {
     }
 }
 
-/* Phase 6: waits, once a frame, for D_0048BF89 (a request to leave); then sets D_0048BF8B, ends the session and goes
-   to phase 12 (the scenario's end). GameTask_RunPhase runs it.
+/* Phase 6: waits, once a frame, for the "our character has gone" mark (D_0048BF89, which room script command 0x60
+   sets when the scenario sends our character away); then sets the mark D_0048BF8B (not known yet), ends the session
+   and goes to phase 12 (the scenario's end). GameTask_RunPhase runs it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

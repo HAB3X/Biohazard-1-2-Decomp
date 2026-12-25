@@ -15,7 +15,8 @@ extern int sceNetcnfifInit(void);
 extern int sce_call_rpc(sceSifClientData *, NetcnfifRequest *, int);
 
 /* Asks the network settings driver whether a saved setting is for one of the internet providers that need special
-   handling. In: `fname`, the settings file; `type`, the kind; `entry`, the setting's name. Out: the request's result.
+   handling (what the driver does differently for them is not in this code; the driver answers). In: `fname`, the
+   settings file; `type`, the kind; `entry`, the setting's name. Out: the request's result.
    No C file in the tree calls it.
    Name: from Monster Hunter's symbol table.
    Games: File 2 only.
@@ -23,7 +24,9 @@ extern int sce_call_rpc(sceSifClientData *, NetcnfifRequest *, int);
 // src: SYPHON src/lib/func_0027CEB0.c sceNetcnfifCheckSpecialProvider
 int sceNetcnfifCheckSpecialProvider(const char *fname, int type, const char *entry) {
     NetcnfifRequest *p;
-    /* Wipe the request area and fill it in. The no-unscramble switch (sceNetcnfifSetFNoDecode) goes with it. */
+    /* Wipe the request area and fill it in. The no-unscramble switch goes with it (Sony's driver keeps settings
+       files on the card in a scrambled form; while this switch, set by sceNetcnfifSetFNoDecode, is on, the driver
+       reads them as they are). */
     sceNetcnfifInit();
     p = &buf;
     Libc_Strcpy__as_strcpy(p->fname, fname);

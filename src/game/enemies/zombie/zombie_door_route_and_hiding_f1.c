@@ -2,7 +2,9 @@
 /* The zombie, File 1: coming out of a door, and going away to come back at its standing place.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
+   gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
+   units.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -20,13 +22,14 @@
 
    What the player sees: the zombie appears at the door and walks in. Through a window or other gap it climbs in (three
    animations) first.
-   When the game runs it: once a frame while the zombie is in this step.
-   In: t, the zombie. The room's record says which door. Out: nothing; at the end its action ends.
+   Runs every frame it is in action 5, step 15 (gZombieHiddenSteps).
+   In: t, the zombie. Its enemy set's entry in D_0071A054 says which door. Out: nothing; at the end its action ends.
 
    The pieces, by the number in act[2]:
         0  show it at the door's place and heading, then by the kind of way in:
              7            walk in (piece 2) for the time the table gZombieWaitTimes gives this zombie
-             0x1A, 0x29   run the door's own program for 30 frames (piece 3), then walk 60 frames (piece 4)
+             0x1A, 0x29   run the door's own program for 30 frames, 1 second (piece 3), then walk 60 frames,
+                          2 seconds (piece 4); these counts are not divided by gFrameStep
              1 to 6, 0x27, 0x28   climb in: animations 0x57, 0x58, 0x59 (pieces 5 to 7), then walk (piece 2)
              any other   animation 5, over and over, until its wait runs out (piece 1)
         1 to 7  as listed above
@@ -37,13 +40,13 @@
 void Zombie_ComeOutOfDoor(Thing *t) {
     DoorEntryView *z = (DoorEntryView *)t;
 
-    /* Every frame: nothing stops or hits it, and partners ignore it. */
+    /* Every frame: nothing stops or hits it, and the players' aim and partners skip it. */
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     switch (t->act[2]) {
     case 0:
-        t->moveFlags = 0x1F;
+        t->moveFlags = 0x1F; /* for this frame: all five move marks (walls, floor, hits, unscaled, and 0x10) */
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         t->act[2]++; /* on to the next piece */
         t->visible = 1; /* drawn */

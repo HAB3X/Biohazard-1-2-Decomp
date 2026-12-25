@@ -69,6 +69,8 @@
 
 /* TLS: stretches a secret into any number of bytes with one fingerprint method: a chain of keyed fingerprints over
    the seed, each round giving one fingerprint's worth of output. Out: 1, or 0 on failure.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by tls1_PRF.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_P_hash
@@ -149,6 +151,9 @@ err:
 /* The key-stretching sum of TLS 1.0: splits the secret in two halves, stretches one with MD5 and one with SHA-1 over
    the same label and seed, and mixes the two results. All the keys of a connection come from it. Out: 1, or 0 on
    failure.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by
+   tls1_change_cipher_state, tls1_final_finish_mac, tls1_generate_key_block and tls1_generate_master_secret.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_PRF
@@ -184,6 +189,9 @@ int olen;
 
 /* TLS: finishes a copy of one running fingerprint of the exchange, for the client's proof-of-key message. Out: the
    fingerprint's length, or 0 on failure.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
+   table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_cert_verify_mac

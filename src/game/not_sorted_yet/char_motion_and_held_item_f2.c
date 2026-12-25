@@ -2,6 +2,11 @@
 /* File 2's character helpers: two step checks that never start an action, the end of the pose job in slot 7, an
    instant kill that drops the items, the four-track motion blend, the slope ahead, the forward step's limit, the
    item shown in the hand, the hit softened on Easy or by the charm, and whether an enemy may still pick a character.
+   Words: a character's action is four small numbers (act[0] the action, act[1] its step, docs/VALUES.md, "Player
+   actions"): action 1 is the normal actions (standing, walking, using things), action 3 the hurt action (being hit,
+   knocked down), action 4 the dead action. In File 2, func_0059CC00 runs action 3 and func_0059D250 action 4; neither
+   is turned into C yet. A "motion kind" is the short code others read to see what a character is doing
+   (docs/VALUES.md, "Motion kinds").
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -94,8 +99,10 @@ extern void (*gActionOneStepChecks[])(ActorD *);
 void func_00631CE0(void);
 u8 Char_IsOutOfGame(DrawObjFull *t, s32 a);
 
-/* A step check that never starts a new action: it always answers 0. The game runs it every frame while a character
-   is in action 1, step 0xD9 (row 217 of the step-check table gActionOneStepChecks).
+/* A step check that never starts a new action: it always answers 0, so nothing (a button press, say) can break the
+   character out of this step. The game runs it every frame while a character is in step 0xD9 (217) of action 1, the
+   step that plays one scripted motion and then stands (Char_StepScriptedMotionD9); a step check is the function the
+   game asks each frame "should a new action start?" (the table gActionOneStepChecks, one per step).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -103,8 +110,10 @@ s32 Char_ChooseNoActionInStepD9(void) {
     return 0;
 }
 
-/* A step check that never starts a new action: it always answers 0. The game runs it every frame while a character
-   is in action 1, step 0xDA (row 218 of the step-check table gActionOneStepChecks).
+/* A step check that never starts a new action: it always answers 0, so nothing can break the character out of this
+   step. The game runs it every frame while a character is in step 0xDA (218) of action 1, the step that walks to a
+   spot and then slides into a motion (Char_WalkToSpotThenSlideWithMotion; see Char_ChooseNoActionInStepD9 for what
+   a step check is).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -112,9 +121,11 @@ s32 Char_ChooseNoActionInStepDA(void) {
     return 0;
 }
 
-/* Finishes the character's pose job: when job slot 7 holds an active job of kind 1 for this character, it sets its
-   count to 1 and ends it (Job_FinishPose). Offline every character has its own job list; online the local player's
-   list (row 0) is used. Scenario_RunSpecialStep calls it.
+/* Finishes the character's pose job: each player has a list of jobs (small tasks the game runs each frame, gJobs),
+   and place 7 of it holds a pose job (kind 1) while the character holds a set pose. When that place holds an active
+   pose job for this character, it sets its count to 1 and ends it (Job_FinishPose), so the character leaves the pose.
+   Offline every character has its own job list; online the local player's list (the first) is used.
+   Scenario_RunSpecialStep calls it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -132,9 +143,10 @@ void Char_EndSlot7Job(Thing *o) {
     }
 }
 
-/* Kills a character at once: on its first frame it sets health to 0, drops everything it holds, starts action 4
-   (down) with what others see set to 0xA0 (dying), and, online, sends the change to the other players' machines. The
-   code at 0x0059CC00 runs it each frame.
+/* Kills a character at once: on its first frame it sets health to 0, sets two status marks (0x210000 and 0x40; not
+   named yet), drops everything it holds, starts action 4 (dead) with its motion kind set to 0xA0 ("dying", what
+   others see), and, online, sends the change to the other players' machines. File 2's hurt action (func_0059CC00)
+   runs it each frame while this step lasts.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -161,8 +173,9 @@ void Char_KillAndDropItems(DrawObjFull *o) {
     }
 }
 
-/* Runs the step of a character that is hit (Char_StepStruckF2); the second number is not used. The code at
-   0x0059CC00 calls it.
+/* Runs the step of a character that is hit (Char_StepStruckF2) and nothing else; the second number is passed but
+   never read. File 2's hurt action (func_0059CC00) calls it. Its name says "set model", which it does not do: the
+   name stays until a rename batch (proposed: Char_StepStruckOnly).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -170,8 +183,10 @@ void Char_ForwardSetModel(void *o, u8 model) {
     Char_StepStruckF2(o);
 }
 
-/* Runs func_005A36D0 for a character that is in action 1 step 0xBA or in action 4 step 9; nothing in any other step.
-   Players_PoseSkeletons calls it every frame for each player.
+/* Runs func_005A36D0 (not turned into C yet; what it does is not worked out) for a character in two steps only: step
+   0xBA (186) of action 1, which plays a hold motion and stays in it (Char_PlayHoldMotion1 in File 1), and step 9 of
+   action 4, the dead action. Nothing happens in any other step. Players_PoseSkeletons calls it every frame for each
+   player.
    Games: File 2 only.
    Versions: Japanese. */
 void func_005A39E0(Thing *t) {
@@ -193,9 +208,11 @@ void func_005A39E0(Thing *t) {
     }
 }
 
-/* Softens a hit the character is about to answer: when it carries the charm, or when the difficulty is Easy and game
-   option bit 8 (gGame.unkC6) is off, six heavy reactions (0x45, 0x48, 0x4B, 0x4C, 0x51, 0x54) become the plain one
-   (0). Char_TakePendingHit calls it before the hit reaction starts.
+/* Softens a hit the character is about to answer: when it carries the charm, or when the difficulty is Easy and the
+   online option bit 8 of gGame.unkC6 (one of the online option screen's choices; which is not known yet) is off, six
+   of the hurt action's steps (69, 72, 75, 76, 81 and 84; 0x45, 0x48, 0x4B, 0x4C, 0x51 and 0x54; not named yet) become
+   step 0, the plain one. The hit's number at byte 0x140 is then set to 2 and its flag 8 cleared (what those two do is
+   not known yet). Char_TakePendingHit calls it before the hit reaction starts.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -217,10 +234,11 @@ void Char_CancelHitReactionOnEasy(HitView *o) {
     }
 }
 
-/* Moves a character's four motion tracks on by one frame at the given speed, blends them by weight w (w for the new
-   motion, 1 - w for the old) and, for a player, notes whether the motion has passed its marked frame (bit 0x80) and,
-   for our own player, whether a move button is held (bit 0x40). Answers what the last track step answers (2 at the
-   motion's end). Char_HeldAtBone and the code at 0x0061BC80 call it every frame.
+/* Moves a character's four motion tracks (each is one motion's places and turns for every moving part over time) on
+   by one frame at the given speed, mixes them by weight w (a share from 0 to 1: w for the new motion, 1 - w for the
+   old) and, for a player, notes two things in one number: 0x80 when the motion has passed its marked frame, and,
+   for our own player, 0x40 when a move button is held. Answers what the last track step answers (2 at the motion's
+   end). Char_HeldAtBone and a File 2 routine not yet turned into C (func_0061BC80) call it every frame.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
@@ -249,9 +267,11 @@ s32 advance_four_tracks_then_blend(DrawObjFull *o,
     return r;
 }
 
-/* Tells which way the slope ahead of the character runs against its heading: 0xFF when there is no floor of kind 1
-   ahead; otherwise 2, 0 or 1 as the turn between the slope and the heading is below the first limit, below the
-   second, or above both (D_0023A8E8; 0x10000 is a full turn). Char_StartWalkMotion asks it when a walk starts.
+/* Tells which way the slope ahead of the character runs against its heading: 0xFF when there is no sloping floor
+   (floor kind 1, Char_IsFloorKind1Ahead) ahead; otherwise 2, 0 or 1 as the turn between the slope's downhill line and
+   the heading is below the first limit, below the second, or above both (two angles kept in the program's data,
+   D_0023A8E8; 0x10000 is a full turn). Char_StartWalkMotion asks it when a walk starts and picks its walking motion
+   by the answer.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
@@ -294,9 +314,10 @@ u8 Char_ClassifyFloorSlope(DrawObjFull *o) {
     return r;
 }
 
-/* Limits a walking or running character's forward step (0x4EC, game units a frame) to 10 game units. For Kevin it
-   does this only in motion 0x67, where his root bone carries him: it first adds how far that bone moved since the
-   last frame (0 to 10) and puts the bone back. Char_StepWalk and Char_StepRun call it every frame.
+/* Limits a walking or running character's forward step (its "move" number, in game units a frame) to 10 game units.
+   For Kevin it does this only in his motion number 103 (0x67; which move that is is not named yet), where his root
+   bone (the model's main part) carries him: it first adds how far that bone moved since the last frame, keeps the
+   step between 0 and 10, and puts the bone back. Char_StepWalk and Char_StepRun call it every frame.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -345,10 +366,11 @@ void Char_TakeStepMove(DrawObjFull *o) {
     }
 }
 
-/* A task that shows the item a character is putting in its hand: it finds the item's model (kind 0xC), waits 3
-   frames (0.1 seconds at 30 a second; 6 in 60ths of a second) for an item flagged 0x400, or 13 frames (about 0.43
-   seconds) for one flagged 0x800, then makes the item's model and keeps it on the hand bone (0xF) every frame. Any
-   other item ends the task at once. Task_KeepItemInHand starts it.
+/* A task that shows the item a character is putting in its hand: it finds the item's hand model (the item it
+   combines with by combination kind 12, 0xC), waits 3 frames (0.1 seconds at 30 a second; 6 in 60ths of a second)
+   for an item whose row has flag 0x400 (loader A), or 13 frames (about 0.43 seconds) for one with flag 0x800 (loader
+   B), then makes the item's model and keeps it on the hand bone (bone 15, 0xF) every frame. Any other item ends the
+   task at once. Task_KeepItemInHand starts it; the player sees the loader appear in the hand.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
@@ -391,8 +413,10 @@ void Char_ShowHeldItem(OwnerItemFx *fx) {
     }
 }
 
-/* Runs the step check of the character's action 1 step (gActionOneStepChecks, by step number) every frame, unless
-   status bit 4 (unkBBC) holds it back. It is row 1 of the action check table D_006DEC90.
+/* Runs the step check of the character's action 1 step (gActionOneStepChecks, by step number; see
+   Char_ChooseNoActionInStepD9) every frame, unless bit 4 of its word unkBBC (a hold-back mark, not named yet) holds
+   it back. Before the step check it runs func_00631CE0 (not turned into C yet; what it does is not worked out). It
+   is the second entry (for action 1) of the action check table D_006DEC90.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -403,8 +427,9 @@ void Char_RunActionOneChecks(ActorD *a) {
     }
 }
 
-/* Tells an enemy whether a character can still be picked: 0 when the character has status bit 0x400 or 8, is out of
-   the game, or is in motion 0x41; otherwise 1. The code at 0x006B3030 asks it.
+/* Tells an enemy whether a character can still be picked as its target: 0 when the character has status mark 0x400
+   or 8 (two states not named yet), is out of the game, or has motion kind 65 (0x41, not named yet); otherwise 1. A
+   File 2 routine not yet turned into C (func_006B3030) asks it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

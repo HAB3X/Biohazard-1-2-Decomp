@@ -15,6 +15,8 @@ extern s32 D_006E0A98;
 extern s32 DeleteSema(s32 id);
 
 /* Counts one user fewer of a shared lock in the disc check library, and deletes the lock when the last user is gone.
+   Part of the disc check (DNAS, Sony's online check that the disc is genuine); func_006D6A78 calls it, after a
+   restart of the second processor (the IOP, the chip that runs the drive and network).
    Games: File 2 only.
    Versions: Japanese. */
 void func_006B10B0(void) {
@@ -27,6 +29,8 @@ void func_006B10B0(void) {
 /* Restarts the second processor from a given file of system programs, if func_006D7380 accepts the file. (The disc
    check, "DNAS", is Sony's test that the game disc is genuine before the console may go online.) In: `img`, the file.
    Out: the restart's result, or 0 when it was not done.
+   Part of the disc check (DNAS, Sony's online check that the disc is genuine) in File 2's install program;
+   func_006C97B8 calls it to restart the second processor with new system programs.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_006D6A78(const char *img) {

@@ -22,11 +22,15 @@
 #define RANK_SCALE_SHIFT 88.0f      /* how far the lines move at 100 percent scale */
 #define FRAMES_PER_SECOND 30
 
-/* Widget task: one line of the online ranking list, by slot. Slots 0 to 3 are the rows from the chosen one on, slot 4
-   the row after the rows shown, slot 5 the row above the chosen one. The line follows the list's chosen row and scale
-   (part 0 draws; the other parts only follow). It draws the record's profile name, its rank, the character and, by the
-   screen's view, the points (view 2) or the time. A row with no record goes to func_005C0490. Runs every frame while
-   the ranking list is up; you see the line scroll with the cursor. Name: worked out from what it does.
+/* The drawing job (a task the lobby runs every frame for an on-screen piece) of one line of the online ranking list.
+   Each line piece has a place number: 0 to 3 are the rows from the chosen one on, 4 the row after the rows shown, 5 the
+   row above the chosen one. The line follows the list's chosen row and its zoom; a line is made of several pieces, and
+   only the first draws, the others only follow. It draws the record's profile name, its rank, the character played and,
+   by the screen's view, the points (view 2) or the time. A character id of 8 or more is an extra character, named from
+   the extra characters' list; below 8 it is named from the game's list of eight names (get_scenario_name, whose texts
+   are not settled yet). A row with no record shows "NO RECORD" (func_005C0490).
+   Runs every frame while the ranking list is up; you see the line scroll with the cursor.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void Lobby_RunRankingLine(NetWidget *w) {
@@ -67,7 +71,7 @@ void Lobby_RunRankingLine(NetWidget *w) {
         }
         /* Which record this slot shows; none past the list's ends. */
         if ((u8)w->unk38 == RANK_SLOT_ABOVE) {
-            /* match: tested before it is stored, as the original branches straight out */
+            /* Code note: tested before it is stored, as in the original. */
             if (v->choice - 1 < 0) {
                 return;
             }
@@ -197,12 +201,14 @@ void Lobby_RunRankingLine(NetWidget *w) {
 }
 
 #pragma push
-/* match: built at optimisation level 4, as Lobby_RunRankingLine above is the same at 3 and 4. */
+/* match: built at optimisation level 4 (a compiler setting), as the original was; the default level gives other
+   code. */
 #pragma optimization_level 4
-/* Widget task: one line of the full ranking list, by slot as Lobby_RunRankingLine. It draws the record's profile name,
-   its rank (or OUT OF RANKING), the character, the points (view 3) or the time, and under them up to three other
-   players: a word by their state, their character, "HN:" with the handle and "ID:" with the id. A row with no record
-   goes to func_005C0E70. Runs every frame while the full ranking list is up.
+/* The drawing job of one line of the full ranking list, placed as Lobby_RunRankingLine's lines are. It draws the
+   record's profile name, its rank (or OUT OF RANKING), the character, the points (view 3) or the time, and under them
+   up to three other players: a word by their state, their character, "HN:" with the handle (on-screen name) and "ID:"
+   with the id. A row with no record shows "NO RECORD" (func_005C0E70). Runs every frame while the full ranking list is
+   up.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void func_005C04F0(NetWidget *w) {

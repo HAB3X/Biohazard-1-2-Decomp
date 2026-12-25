@@ -88,6 +88,8 @@ int do_change_cipher_spec();
    as needed (up to `max` when reading ahead is on). Out: `n`; the channel's answer when they are not all in yet.
    @bug: both branches of the final test add n to packet_length, where a read that does not extend should set it;
    harmless while the caller clears it.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_get_record.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_read_n
@@ -99,8 +101,7 @@ int extend;
 {
     int i, off, newb;
 
-    /* if there is stuff still in the buffer from a previous read,
-     * and there is more than we want, take some. */
+    /* Step 1: enough already in the read area from an earlier read: take `n` bytes of it. */
     if (s->s3->rbuf.left >= (int)n) {
         if (extend) {
             s->packet_length += n;
@@ -113,7 +114,7 @@ int extend;
         return (n);
     }
 
-    /* else we need to read more data */
+    /* Step 2: read more. Without reading ahead, ask only for what is needed; never more than the area holds. */
     if (!s->read_ahead) {
         max = n;
     }
@@ -122,7 +123,7 @@ int extend;
         max = s->s3->rbuf.alloc_size;
     }
 
-    /* First check if there is some left or we want to extend */
+    /* Step 3: move what is left (or the record so far, when extending it) to the front of the area. */
     off = 0;
     if ((s->s3->rbuf.left != 0) || ((s->packet_length != 0) && extend)) {
         newb = s->s3->rbuf.left;
@@ -144,10 +145,7 @@ int extend;
         newb = 0;
     }
 
-    /* So we now have 'newb' bytes at the front of
-     * s->s3->rbuf.buf and need to read some more in on the end
-     * We start reading into the buffer at 's->s3->rbuf.offset'
-     */
+    /* Step 4: read from the channel until `n` bytes are in; stop and give the channel's answer if it has no more. */
     s->packet = s->s3->rbuf.buf;
 
     while (newb < n) {
@@ -157,7 +155,7 @@ int extend;
             i = BIO_read(s->rbio, (char *)&(s->s3->rbuf.buf[off + newb]), max - newb);
         } else {
 #line 149 /* the line number is part of the binary */
-            SSLerr(150, 211);
+            SSLerr(150, 211); /* error note: ssl3_read_n, "read bio not set" */
             i = -1;
         }
 
@@ -168,7 +166,7 @@ int extend;
         newb += i;
     }
 
-    /* record used data read */
+    /* Step 5: note how much extra was read beyond `n`, for next time. */
     if (newb > n) {
         s->s3->rbuf.offset = n + off;
         s->s3->rbuf.left = newb - n;
@@ -189,6 +187,8 @@ int extend;
 /* SSL 3: reads one record off the line: the 5-byte head (kind, version, length), then the body; unscrambles it,
    checks its fingerprint and strips it. Out: 1 with the record ready; 0 or less while more data is needed or on an
    error (an alert is sent).
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_read_bytes.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_get_record
@@ -212,6 +212,7 @@ SSL *s;
     rb = &(s->s3->rbuf);
     sess = s->session;
 
+    /* A program option allows records a little larger than the rules say (for old Microsoft servers). */
     if (s->options & SSL_OP_MICROSOFT_BIG_SSLV3_BUFFER) {
         extra = SSL3_RT_MAX_EXTRA;
     } else {
@@ -219,7 +220,7 @@ SSL *s;
     }
 
 again:
-    /* check if we have the header */
+    /* Step 1: read the 5-byte head and check the version and the length (making the read area larger if needed). */
     if ((s->rstate != SSL_ST_READ_BODY) || (s->packet_length < SSL3_RT_HEADER_LENGTH)) {
         n = ssl3_read_n(s, SSL3_RT_HEADER_LENGTH, SSL3_RT_MAX_PACKET_SIZE, 0);
         if (n <= 0) {
@@ -243,7 +244,7 @@ again:
         } else {
             if (version != s->version) {
 #line 243 /* the line number is part of the binary */
-                SSLerr(143, 267);
+                SSLerr(143, 267); /* error note: ssl3_get_record, "wrong version number" */
                 /* Send back error using their
                  * version number :-) */
                 s->version = version;
@@ -253,19 +254,19 @@ again:
         }
 
         if ((version >> 8) != SSL3_VERSION_MAJOR) {
-            SSLerr(143, 267);
+            SSLerr(143, 267); /* error note: ssl3_get_record, "wrong version number" */
             goto err;
         }
 
         if (rr->length > (unsigned int)SSL3_RT_MAX_ENCRYPTED_LENGTH + extra) {
             al = SSL_AD_RECORD_OVERFLOW;
-            SSLerr(143, 198);
+            SSLerr(143, 198); /* error note: ssl3_get_record, "packet length too long" */
             goto f_err;
         }
 
         if (rr->length > (unsigned int)(s->s3->rbuf.alloc_size - SSL3_RT_HEADER_LENGTH)) {
             if (!ssl3_alloc_read_buf(s, rr->length + SSL3_RT_HEADER_LENGTH)) {
-                SSLerr(143, 33);
+                SSLerr(143, 33); /* error note: ssl3_get_record, "out of memory" */
                 al = SSL_AD_INTERNAL_ERROR;
                 goto f_err;
             }
@@ -274,7 +275,7 @@ again:
         s->rstate = SSL_ST_READ_BODY;
     }
 
-    /* get and decode the data */
+    /* Step 2: read the body. */
     if (s->rstate == SSL_ST_READ_BODY) {
         if (rr->length > (s->packet_length - SSL3_RT_HEADER_LENGTH)) {
             i = rr->length;
@@ -310,11 +311,11 @@ again:
     /* check is not needed I belive */
     if (rr->length > (unsigned int)SSL3_RT_MAX_ENCRYPTED_LENGTH + extra) {
         al = SSL_AD_RECORD_OVERFLOW;
-        SSLerr(143, 150);
+        SSLerr(143, 150); /* error note: ssl3_get_record, "encrypted length too long" */
         goto f_err;
     }
 
-    /* decrypt in place in 'rr->input' */
+    /* Step 3: unscramble it in place. */
     rr->data = rr->input;
 
     if (!s->method->ssl3_enc->enc(s, 0)) {
@@ -331,7 +332,7 @@ again:
     }
     printf("\n");
 #endif
-    /* r->length is now the compressed data plus mac */
+    /* Step 4: once keys are in use, check the fingerprint (MAC) at its end and strip it. */
     if ((sess == NULL) || (s->enc_read_ctx == NULL) || (s->read_hash == NULL)) {
         clear = 1;
     }
@@ -341,30 +342,30 @@ again:
 
         if (rr->length > SSL3_RT_MAX_COMPRESSED_LENGTH + extra + mac_size) {
             al = SSL_AD_RECORD_OVERFLOW;
-            SSLerr(143, 205);
+            SSLerr(143, 205); /* error note: ssl3_get_record, "pre mac length too long" */
             goto f_err;
         }
         /* check MAC for rr->input' */
         if (rr->length < mac_size) {
             al = SSL_AD_DECODE_ERROR;
-            SSLerr(143, 160);
+            SSLerr(143, 160); /* error note: ssl3_get_record, "length too short" */
             goto f_err;
         }
         rr->length -= mac_size;
         i = s->method->ssl3_enc->mac(s, md, 0);
         if (memcmp(md, &(rr->data[rr->length]), mac_size) != 0) {
             al = SSL_AD_BAD_RECORD_MAC;
-            SSLerr(143, 113);
+            SSLerr(143, 113); /* error note: ssl3_get_record, "bad mac decode" */
             ret = -1;
             goto f_err;
         }
     }
 
-    /* r->length is now just compressed */
+    /* Step 5: check the plain length; an empty record is skipped and the next one read. */
 
     if (rr->length > (unsigned int)SSL3_RT_MAX_PLAIN_LENGTH + extra) {
         al = SSL_AD_RECORD_OVERFLOW;
-        SSLerr(143, 146);
+        SSLerr(143, 146); /* error note: ssl3_get_record, "data length too long" */
         goto f_err;
     }
 
@@ -394,6 +395,9 @@ err:
 
 /* SSL 3: writes data of a given kind as one record after another. It finishes the opening exchange first when that
    is still under way. Out: the total written, or the failing step's answer.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_do_write and
+   ssl3_write.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_write_bytes
@@ -410,6 +414,7 @@ int len;
     void (*cb)() = NULL;
     void *cbarg = NULL;
 
+    /* Step 1: carry on from a write that stopped part way (`wnum`), and finish the opening exchange first. */
     s->rwstate = SSL_NOTHING;
     tot = s->s3->wnum;
     s->s3->wnum = 0;
@@ -418,7 +423,7 @@ int len;
         if (!s->in_handshake) {
             if (s->handshake_func == NULL) {
 #line 478 /* the line number is part of the binary */
-                SSLerr(159, 1101);
+                SSLerr(159, 1101); /* error note: ssl3_write_bytes, "ssl mode not set" */
                 return (-1);
             }
             i = s->handshake_func(s);
@@ -426,12 +431,14 @@ int len;
                 return (i);
             }
             if (i == 0) {
-                SSLerr(159, 229);
+                SSLerr(159, 229); /* error note: ssl3_write_bytes, "ssl handshake failure" */
                 return (-1);
             }
         }
     }
 
+    /* Step 2: send the rest as records of at most `wbuf_size` bytes each; tell the data watcher (event 8: data
+       written) after each. Opening-exchange bytes also go into the running fingerprint. */
     n = (len - tot);
     for (;;) {
         if (n > s->wbuf_size) {
@@ -471,8 +478,13 @@ int len;
     }
 }
 
-/* SSL 3: sends one record: flushes any alert waiting, cuts the data to one record's size, works out the fingerprint,
-   scrambles, writes the 5-byte head and sends. Out: the bytes of the caller's data taken, or -1.
+/* SSL 3: sends what it is given as one record (ssl3_write_bytes has already cut the data to fit). It finishes a
+   record left half-sent first, sends any waiting alert, then builds the record: the 5-byte head (kind, 2-byte
+   version, 2-byte length), the data, its fingerprint (MAC, which proves it was not changed on the way) once keys are
+   in use, all scrambled, and sends it. Out: the bytes of the caller's data taken, or -1.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_dispatch_alert and
+   ssl3_write_bytes.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_lwrite
@@ -488,6 +500,7 @@ int len;
     SSL3_BUFFER *wb;
     SSL_SESSION *sess;
 
+    /* A record still half-sent goes first; then any alert waiting. */
     if (s->s3->wbuf.left != 0) {
         return (ssl3_write_pending(s, type, buf, len));
     }
@@ -507,6 +520,7 @@ int len;
     wb = &(s->s3->wbuf);
     sess = s->session;
 
+    /* Before keys are agreed the record goes plain, with no fingerprint. */
     if ((sess == NULL) || (s->enc_write_ctx == NULL) || (s->write_hash == NULL)) {
         clear = 1;
     }
@@ -517,6 +531,7 @@ int len;
         mac_size = s->write_hash_size;
     }
 
+    /* The head: kind, then version; the 2-byte length is filled in after scrambling. */
     p = wb->buf;
 
     *(p++) = type & 0xff;
@@ -532,6 +547,7 @@ int len;
     wr->length = (int)len;
     wr->input = (unsigned char *)buf;
 
+    /* Copy the data in, add its fingerprint, scramble it all in place. */
     memcpy(wr->data, wr->input, wr->length);
     wr->input = wr->data;
 
@@ -557,6 +573,7 @@ int len;
     wb->left = wr->length;
     wb->offset = 0;
 
+    /* Note what is being sent, so a retry can be checked, and send. */
     s->s3->wpend_tot = len;
     s->s3->wpend_buf = buf;
     s->s3->wpend_type = type;
@@ -569,6 +586,8 @@ err:
 
 /* SSL 3: goes on sending a record that could not all go last time. The caller must pass the same data again. Out:
    the count first promised when all of it went; the channel's answer when not.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_lwrite.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 #line 689 /* the line number is part of the binary */
@@ -584,19 +603,20 @@ unsigned int len;
 {
     int i;
 
-    /* XXXX */
+    /* The retry must pass the same data (XXXX is the original's note). */
     if ((s->s3->wpend_tot > (int)len) || (s->s3->wpend_buf != buf) || (s->s3->wpend_type != type)) {
-        SSLerr(160, SSL_R_BAD_WRITE_RETRY);
+        SSLerr(160, SSL_R_BAD_WRITE_RETRY); /* error note: ssl3_write_pending, "bad write retry" */
         return (-1);
     }
 
+    /* Send what is left of the record until all of it has gone, or the channel cannot take more now. */
     for (;;) {
         clear_sys_error();
         if (s->wbio != NULL) {
             s->rwstate = SSL_WRITING;
             i = BIO_write(s->wbio, (char *)&(s->s3->wbuf.buf[s->s3->wbuf.offset]), (unsigned int)s->s3->wbuf.left);
         } else {
-            SSLerr(160, SSL_R_BIO_NOT_SET);
+            SSLerr(160, SSL_R_BIO_NOT_SET); /* error note: ssl3_write_pending, "bio not set" */
             i = -1;
         }
         if (i == s->s3->wbuf.left) {
@@ -613,6 +633,8 @@ unsigned int len;
 
 /* SSL 3: acts on the other side's "from here on I use the new keys" message: switches reading to the new keys and
    works out the fingerprint the other side's closing message must carry. Out: 1, or 0 on failure.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_read_bytes.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c do_change_cipher_spec
@@ -625,6 +647,7 @@ SSL *s;
     void (*cb)() = NULL;
     int state, new_state;
 
+    /* Which side's reading switches (server or client), and the step to show the watcher function. */
     if (s->state & SSL_ST_ACCEPT) {
         i = SSL3_CHANGE_CIPHER_SERVER_READ;
         new_state = SSL3_ST_CW_CHANGE_A;
@@ -646,6 +669,7 @@ SSL *s;
         s->state = state;
     }
 
+    /* Work the keys out if not done yet, then switch reading to them. */
     if (s->s3->tmp.key_block == NULL) {
         s->session->cipher = s->s3->tmp.new_cipher;
         if (!s->method->ssl3_enc->setup_key_block(s)) {
@@ -657,9 +681,8 @@ SSL *s;
         return (0);
     }
 
-    /* we have to record the message digest at
-     * this point so we can get it before we read
-     * the finished message */
+    /* Work out now the fingerprint the other side's "finished" message must carry, before it arrives (flag 0x10 is
+       SSL-C's own early-finish mark). */
     if ((s->state & SSL_ST_CONNECT) || (s->s3->flags & 0x10)) {
         sender = s->method->ssl3_enc->server_finished;
         slen = s->method->ssl3_enc->server_finished_len;
@@ -679,6 +702,9 @@ SSL *s;
 /* SSL 3: queues an alert (a warning or a fatal error) for the other side and sends it at once when nothing else is
    half-written. A fatal alert also drops the session from the store. Out: the send's answer; 1 for an alert this
    version does not send.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by
+   ssl3_check_cert_and_algorithm, ssl3_enc, ssl3_get_certificate_request and others.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_send_alert
@@ -689,16 +715,17 @@ int desc;
 {
     int ret;
 
-    /* Map tls/ssl alert value to correct one */
+    /* Turn the alert number into this version's number (some have none: then send nothing). */
     desc = s->method->ssl3_enc->alert_value(desc);
     if (desc < 0) {
         return (1);
     }
-    /* If a fatal one, remove from cache */
+    /* A fatal one (level 2) drops the session from the store. */
     if ((level == 2) && (s->session != NULL)) {
         SSL_CTX_remove_session(s->ctx, s->session);
     }
 
+    /* Queue it; send it now unless a record is still half-sent. */
     s->s3->alert_dispatch = 1;
     s->s3->send_alert[0] = level;
     s->s3->send_alert[1] = desc;
@@ -714,6 +741,9 @@ int desc;
 
 /* SSL 3: sends the queued alert as a record and tells the program's watcher function about it. Out: the write's
    answer.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_lwrite,
+   ssl3_send_alert and ssl3_shutdown.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_dispatch_alert
@@ -725,6 +755,7 @@ SSL *s;
     void *arg = NULL;
     int ret = 0;
 
+    /* Send the 2-byte alert (level, description); keep it queued when it could not go. */
     s->s3->alert_dispatch = 0;
     i = ssl3_lwrite(s, SSL3_RT_ALERT, &(s->s3->send_alert[0]), 2);
     if (i <= 0) {
@@ -749,6 +780,7 @@ SSL *s;
             s->rwstate = SSL_NOTHING;
         }
 
+        /* Tell the watcher functions (level in the high byte, description in the low). */
         if (s->info_callback != NULL) {
             cb = s->info_callback;
         } else if (s->ctx->info_callback != NULL) {

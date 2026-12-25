@@ -70,6 +70,9 @@
 #else
 #endif
 /* Sets how long a session stays usable, in seconds. Out: 1; 0 for no session.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 #line 157 /* the line number is part of the binary */
@@ -87,6 +90,9 @@ long t;
 }
 
 /* Gives how long a session stays usable, in seconds; 0 for no session.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_sess.c SSL_SESSION_get_timeout
@@ -102,7 +108,10 @@ SSL_SESSION *s;
 #undef SSL_CTX_get_timeout
 #undef SSL_CTX_set_timeout
 
-/* Sets how long new sessions of a settings record stay usable. Out: the earlier value; 0 for no record.
+/* Sets how long new sessions of a settings record stay usable, in seconds. Out: the earlier value; 0 for no record.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_sess.c SSL_CTX_set_timeout
@@ -120,7 +129,10 @@ long t;
     return (l);
 }
 
-/* Gives how long new sessions of a settings record stay usable; 0 for no record.
+/* Gives how long new sessions of a settings record stay usable, in seconds; 0 for no record.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_sess.c SSL_CTX_get_timeout

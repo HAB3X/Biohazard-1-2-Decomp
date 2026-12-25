@@ -16,12 +16,18 @@
 #include "script_range_step.h"
 #include "game_scripts_decls.h"
 
-/* Picks enemy e's next action, three numbers from D_007093F0, by its kind, whether its target is near or far (more than
-   120 game units) and a random row (0 to 15), and a random wait from D_0023B3D0 (frames, divided by the frame step).
-   An empty row makes it try again later. Returns 1 when an action was picked, 0 when not.
-   Name: worked out from what it does.
-   How the games differ: the wait before it tries again is 180 frames in File 1 and 60 in File 2 (each divided by the
-   frame step).
+/* Picks enemy e's next action: three action numbers from a fixed table in the game, by the enemy's kind, whether its
+   target is near or far (more than 120 game units away) and a random row (0 to 15); then a random wait, one of four
+   from a second small table. The waits are in 60ths of a second and are divided by gFrameStep (2 in normal play),
+   so they count down at 30 a second.
+   It gives up at once (answers 0) when func_006D4380 answers yes: that is when another player's machine runs this
+   enemy's room, and func_006D4380 sends it to a waiting action itself. An empty row makes it try again later. Of the
+   three numbers it keeps the first two: the third is always set to 0xFF (none), and the second becomes 0 when the
+   first is 2 and the second 3 while the enemy's altGate mark is set. Returns 1 when an action was picked, 0 when not.
+   Runs while Thanatos chases in a scripted scene (Thanatos_ScriptedChaseWalkStep): you see him choose his next
+   attack or move. Name: worked out from what it does.
+   How the games differ: the wait before it tries again is 180 sixtieths (3 seconds) in File 1 and 60 sixtieths
+   (1 second) in File 2.
    Games: Both games.
    Versions: Japanese. */
 s32 Scr_PickRangeAction(Enemy *e) {
@@ -57,10 +63,11 @@ s32 Scr_PickRangeAction(Enemy *e) {
 #define ABSENT_CHARS gScript.unkD8
 #endif
 
-/* Lists the playable characters nobody plays (of the eight), then turns every stand-in model into one of them: NPC
-   models and the model numbers in D_0048A010's 128 rows of four that are 200 and up become absent character n's
-   (200 + n), and enemy sets of type 1 with variant 60 to 69 become variant 70 + n. This is how the characters you did
-   not pick can appear in a scenario. Returns 0 (the script goes on).
+/* Room script instruction 0x84 (132). Lists the playable characters nobody plays (of the eight), then turns every
+   stand-in model into one of them: models 200 and up of the NPC records and of the scenario's model list (128 rows of
+   four) become absent character n's (200 + n), and enemy sets of type 1 with variant 60 to 69 become variant 70 + n.
+   This is how the characters you did not pick can appear in a scenario. Returns 0 (the script goes on).
+   Runs from a scenario's room script, at its start.
    Name: worked out from what it does (first given by a fan's label list).
    How the games differ: File 2 keeps the list 16 bytes further into the script state.
    Games: Both games.
@@ -84,7 +91,7 @@ s32 Scr_RemapAbsentChars(void) {
             out++;
         }
     }
-    /* the stand-ins: NPCs, then D_0048A010's rows, then enemy sets */
+    /* the stand-ins: NPCs, then the scenario's model list, then enemy sets */
     for (i = 0; i < 64; i++) {
         if (gNpcRecords[i].active != 0 && gNpcRecords[i].model >= 200) {
             gNpcRecords[i].model = ABSENT_CHARS[gNpcRecords[i].model - 200] + 200;

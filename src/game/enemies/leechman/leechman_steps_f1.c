@@ -100,6 +100,7 @@ void Leechman_ListenStep(Thing *t) {
    10 and 11 play motion 0xB once first (Leechman_ChooseAction starts at piece 10 after a grab or a reach; what motion
    0xB shows is not known yet).
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_WaitStep(Thing *t) {
@@ -142,6 +143,7 @@ void Leechman_WaitStep(Thing *t) {
    It stops chasing and chooses again when its time runs out or the target is within 100 units; and it goes to step 13
    when it stands facing a door.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_ChaseTarget(Thing *t) {
@@ -222,6 +224,7 @@ void Leechman_TurnInPlaceStep(Thing *t) {
    step when the target it noticed is bleeding (status 2).
    In: t, the Leech Man. Out: nothing; the Leech Man itself is changed.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_LungeStep(Thing *t) {
@@ -248,6 +251,7 @@ void Leechman_LungeStep(Thing *t) {
    It gives up after a minute (and that item is then taken out of the game), goes on to step 9 within 100 units of the
    item, and to step 13 when it stands facing a door.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_ChaseItem(Thing *t) {
@@ -332,6 +336,7 @@ void Leechman_ChaseItem(Thing *t) {
    The pieces, by the number in t->act[2]: 0 start motion 35 and find the item; 1 turn towards it until the motion ends;
    2 face it exactly and start motion 36; 3 hold for 40 seconds (2400 ticks).
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_ReachItem(Thing *t) {
@@ -376,6 +381,7 @@ void Leechman_ReachItem(Thing *t) {
    When the game runs it: once a frame while the Leech Man is in action 1, step 10.
    In: t, the Leech Man. Out: nothing; the item is removed from the game, and the Leech Man picks an idle step.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_TakeItemStep(Thing *t) {
@@ -383,8 +389,8 @@ void Leechman_TakeItemStep(Thing *t) {
     case 0:
         t->act[2]++; /* on to the next piece */
         Leechman_PlayMotion(t, 0x25, 0.0f);
-        /* Find the nearest item again and note it as the one it takes (pickup). match: this line writes "pickup"
-           through its offset (0xC38) and not its name; with the name the compiler builds slightly different code. */
+        /* Find the nearest item again and note it as the one it takes (pickup). Code note: written through its place
+           in the record (0xC38) so it rebuilds exactly. */
         *(u8 *)((s32)t + VER(0xC38, 0xC56)) = ItemActor_FindNearestToPos(t->pos, &((Leechman *)t)->itemPos.x);
         /* remove that item from the game and tell the other players' machines */
         ItemSlot_FreeType3200AndSendOp4(t->pickup);
@@ -408,6 +414,7 @@ void Leechman_TakeItemStep(Thing *t) {
    When the game runs it: once a frame while the Leech Man is in action 1, step 11.
    In: t, the Leech Man. Out: nothing; within 10 units of the point it goes on to step 12 (leaving).
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_WalkToPoint(Thing *t) {
@@ -475,6 +482,7 @@ void Leechman_WalkToPoint(Thing *t) {
    When the game runs it: once a frame while the Leech Man is in action 2.
    In: t, the Leech Man. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_Attack(Thing *t) {
@@ -491,10 +499,11 @@ void Leechman_Attack(Thing *t) {
 /* Action 2, step 0: the Leech Man swipes at its target.
 
    What the player sees: the Leech Man swings an arm at you, the left or the right by where you stand, with a sound. It
-   keeps turning towards you for the first 28 frames of the swing.
+   keeps turning towards you for the first 28 animation frames of the swing.
    When the game runs it: once a frame while the Leech Man is in action 2, step 0. Nothing happens without a target.
    In: t, the Leech Man. Out: nothing; when the swing ends it chooses its next action.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_SwipeTarget(Thing *t) {
@@ -551,10 +560,12 @@ void Leechman_SwipeTarget(Thing *t) {
    When the game runs it: once a frame while the Leech Man is in action 3.
    In: t, the Leech Man. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_Hurt(Thing *t) {
-    gEnemySets[t->set].dead |= 0x10; /* its record notes that it was hurt (bit 0x10 of the "dead" byte) */
+    /* its set is marked hurt this frame (bit 0x10 of the dead byte, cleared every frame) */
+    gEnemySets[t->set].dead |= 0x10;
     t->unkC37 = 1; /* its attack note starts at 1 */
     if (t->act[2] == 0) {
         t->visible = 1; /* drawn */
@@ -569,6 +580,7 @@ void Leechman_Hurt(Thing *t) {
    When the game runs it: once a frame while the Leech Man is in action 3, step 0.
    In: t, the Leech Man. Out: nothing; when the motion ends it is in action 1, step 4 (waiting), at piece 10.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_Flinch(Thing *t) {
@@ -594,6 +606,7 @@ void Leechman_Flinch(Thing *t) {
    When the game runs it: once a frame while the Leech Man is in action 4.
    In: t, the Leech Man. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_Down(Thing *t) {
@@ -613,6 +626,7 @@ void Leechman_Down(Thing *t) {
    The pieces, by the number in t->act[2]: 0 start; 1 hold still for a random half to one second; 2 play the motion
    once, then hold again for 1 to 3 seconds; 5 start the motion afresh.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_LieDownStep(Thing *t) {
@@ -666,6 +680,8 @@ void Leechman_LieDownStep(Thing *t) {
    What the player sees: the Leech Man lies as if dead, twitching now and then, until it gets up.
    In: t, the Leech Man. Out: nothing.
 
+   When the game runs it: once a frame while the Leech Man is in action 4, step 2.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_LieStillStep(Thing *t) {
@@ -715,6 +731,7 @@ void Leechman_LieStillStep(Thing *t) {
    When the game runs it: once a frame while the Leech Man is in action 5.
    In: t, the Leech Man. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_Hidden(Thing *t) {
@@ -731,6 +748,7 @@ void Leechman_Hidden(Thing *t) {
    When the game runs it: once a frame while the Leech Man is in action 5, step 0.
    In: t, the Leech Man. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_StayHidden(Thing *t) {
@@ -763,6 +781,7 @@ void Leechman_StayHidden(Thing *t) {
         3  when the motion ends: no longer hidden; tell the others; pick an idle step
    A room with no such point sets the piece to 0xFF, which no piece handles: the Leech Man stays hidden.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_EnterAtPlace(Thing *t) {
@@ -835,6 +854,7 @@ void Leechman_EnterAtPlace(Thing *t) {
    When the game runs it: when an idle step finds a target.
    In: t, the Leech Man. Out: nothing. Nothing happens without a target, or while it is going for an item (step 8).
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_NoticeTarget(Thing *t) {
@@ -870,12 +890,13 @@ void Leechman_NoticeTarget(Thing *t) {
 
    In: o, the Leech Man. Out: nothing.
 
+   When the game runs it: from Leechman_SetStepTimers, when a step starts.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_RollTurnSide(Actor *o) {
     if (o->act[0] == 1) {
-        /* Only in the idle turn (step 2). The game plays the same either way. match: written as a "switch" with one
-           case; as an "if", the compiler lays the jump out differently from the original. */
+        /* Only in the idle turn (step 2). Code note: written as a "switch" with one case so it rebuilds exactly. */
         switch (o->act[1]) {
         case 2:
             o->act[3] = (u16)random_number(1) & 1;
@@ -893,6 +914,7 @@ void Leechman_RollTurnSide(Actor *o) {
    Down (action 4): the lying motion of that step: 0x1F for step 0, 0x20 for step 2 (lying still), 0x21 for step 4
    and 0x22 for step 6 (the two turned ways), and 0x1F for any other. Any other action: motion 0 (standing).
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_SetStartMotion(Thing *t) {
@@ -926,6 +948,7 @@ void Leechman_SetStartMotion(Thing *t) {
    In: out, where to write the point's place (left-right, up-down, front-back); room, the room; index, which of the
    room's points (counted from 0). Out: 1 and the point; or 0 when the room has no point of that number.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s32 Leechman_GetSpawnPoint(f32 *out, u8 room, s8 index) {
@@ -947,6 +970,7 @@ s32 Leechman_GetSpawnPoint(f32 *out, u8 room, s8 index) {
    player 1 the value 2, player 2 the value 4, player 3 the value 8) and the number of the last player to start
    (rememberedSlot; -1: nobody).
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_TrackFlaggedPlayers(DrawObjFull *o) {
@@ -975,12 +999,14 @@ void Leechman_TrackFlaggedPlayers(DrawObjFull *o) {
 
 /* Runs two repeating countdowns for the Leech Man and gives each as a fraction from 1 down to 0.
 
-   What the player sees: probably parts of the Leech Man bobbing up and down, one over 450 frames and one over 90.
-   Char_SetRenderOffset reads the same two places of an actor as heights by which to lift what is drawn.
+   What the player sees: probably parts of the Leech Man bobbing up and down, one over 450 frames (15 seconds) and one
+   over 90 (3 seconds). Char_SetRenderOffset reads the same two places of an actor as heights by which to lift what is
+   drawn.
    When the game runs it: once a frame, as a task of its own (a small job the game runs each frame) that belongs to
    one Leech Man; Leechman_Init starts it.
    In: o, the task. Out: nothing; the fractions are written into the Leech Man (phaseA and phaseB).
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_UpdatePulses(DrawObjFull *o) {

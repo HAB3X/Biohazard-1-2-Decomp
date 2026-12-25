@@ -13,13 +13,16 @@
 
 /* Takes the next request out of a service's waiting line. The service's job calls it in a loop (see sceSifRpcLoop).
    In: `queue`, the waiting line. Out: the request, or 0 when the line is empty.
+   sceSifRpcLoop calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifGetNextRequest
 sceSifServeData *sceSifGetNextRequest(sceSifQueueData *queue)  {
     sceSifServeData *serve;
 
-    /* Interruptions are off while the line is changed, because requests are added from a signal handler. */
+    /* Interruptions are off while the line is changed, because requests are added from an interruption handler (code
+       that runs the moment hardware breaks in). */
     DIntr();
     serve = queue->start;
     /* Empty: mark the line idle, so the next arrival wakes the job. Otherwise mark it busy and move the front on. */

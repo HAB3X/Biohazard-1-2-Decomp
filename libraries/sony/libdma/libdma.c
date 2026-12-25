@@ -12,7 +12,9 @@
 // src: DW4 src/sony/libdma/libdma.c memclr
 void memclr(char *p, int size) __asm__("bzero");
 
-/* Fills a block of memory with zeros, one byte at a time. In: the block, and how many bytes.
+/* Fills a block of memory with zeros, one byte at a time. sceDmaReset uses it to blank a settings record. In: the
+   block, and how many bytes.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 void memclr(char *p, int size)  {

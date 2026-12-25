@@ -18,7 +18,9 @@ extern int sdata[];
 extern int sceSifCallRpc(void *cd, int fno, int mode, void *send, int ssize, void *recv, int rsize, void *endf, void *endp);
 
 /* Asks how big the block of the second processor's memory at a given address is. In: `addr`. Out: the size in bytes; 0
-   when not connected; 0xFFFFFFFF when the request could not be sent.
+   when not connected; the largest number (0xFFFFFFFF), as an error, when the request could not be sent.
+   No code in File 1 calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_114668.c sceSifQueryBlockSize

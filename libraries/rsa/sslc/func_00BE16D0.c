@@ -51,6 +51,9 @@ typedef struct X509_crl_st {
 
 /* Packs a whole list of withdrawn certificates: main body, signing method and signature. With no output given it
    only works out the length. Out: the length.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE16D0.c func_00BE16D0
@@ -61,14 +64,18 @@ int i2d_X509_CRL(X509_CRL *a, unsigned char **pp) {
     if (a == ((void *)0)) {
         return 0;
     }
+    /* Add up the packed size of each part. */
     ret += i2d_X509_CRL_INFO(a->crl, (void *)0);
     ret += i2d_X509_ALGOR(a->sig_alg, (void *)0);
     ret += i2d_ASN1_BIT_STRING(a->signature, (void *)0);
+    /* The whole group's size: the parts plus the group's own head. */
     r = ASN1_object_size(1, ret, 16);
+    /* With nowhere to write, only the length is wanted. */
     if (pp == ((void *)0)) {
         return r;
     }
     p = *pp;
+    /* Write the group's head, then each part. */
     ASN1_put_object(&p, 1, ret, 16, 0x00);
     i2d_X509_CRL_INFO(a->crl, &p);
     i2d_X509_ALGOR(a->sig_alg, &p);

@@ -19,6 +19,7 @@
 /* Answers how far the right stick moves the map this frame: up to 4 map units, by how far the stick is pushed (0 to
    127).
    Name: worked out from what it does.
+   Runs each frame of the map screen (Map_RunScreen), when the player moves the map with the stick.
    Games: Both games.
    Versions: Japanese. */
 static inline s16 stick_speed(Menu *pad) {
@@ -43,12 +44,13 @@ static inline s16 stick_speed(Menu *pad) {
    File 2 only. */
 #define IS_UNDERBELLY_LEVEL_3() (gOptions.scenario == SCENARIO_UNDERBELLY && gMapDefinition->shownLevel == 3)
 
-/* Runs the map screen, every frame while it is up. The buttons change the floor (pad bits 0x400 and 0x800) or the level
-   (confirm, 0x20) and close it (cancel, 0x10); the left stick changes its size (half, normal, one and a half); the
-   right stick moves it, not further than its rooms reach. Opened by holding the map button (0x200) alone for 10 frames,
-   it shows only while the button is held (the quick map); a shorter press opens the full map screen. It closes when the
-   player's character is no longer in its normal state (act[0] 1).
-   Steps (gMapDefinition->step): 0 the controls, 1 a size change, 2 the next level.
+/* Runs the map screen, every frame while it is up. The page buttons (bits 0x400 and 0x800, CTRL_MENU_NEXT_PAGE and
+   CTRL_MENU_PREV_PAGE) change the floor, confirm (0x20) changes the level and cancel (0x10) closes it; the left stick
+   changes its size (half, normal, one and a half); the right stick moves it, not further than its rooms reach. Opened
+   by holding the map button (0x200) alone for 10 frames (a third of a second), it shows only while the button is held
+   (the quick map); a shorter press opens the full map screen. It closes when the player's character is no longer in its
+   normal state (its action is not 1, the normal one). Steps (gMapDefinition->step): 0 the controls, 1 a size change, 2
+   the next level.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

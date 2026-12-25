@@ -32,8 +32,9 @@ void set_MAX_Y_SIZE(HtmlPen *pen) {
 
 /* get_center_data: works out how far to move a line of a web page to the right so it sits in the middle. In: line,
    the line. Out: half the room left over beside the line, while a <CENTER> tag or a centred <DIV> is open; 0
-   otherwise, or when the line fills the width.
-   Name: from Monster Hunter 1's symbols.
+   otherwise, or when the line fills the width. Runs as the browser places each line, picture, box or link outside a
+   table (Layout_PlaceRun, Layout_Image, Layout_SelectEnd, Layout_Anchor and wrap_before_item call it); the player sees
+   centred text. Name: from Monster Hunter 1's symbols.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00602900

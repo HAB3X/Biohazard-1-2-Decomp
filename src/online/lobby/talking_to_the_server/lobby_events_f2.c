@@ -51,9 +51,10 @@ typedef struct {
 
 void cnLBS_Get_ChatMessage(F2Chat *);
 
-/* A chat line came from the server: adds it to the chat log on screen (ChatLog_AddMessage), unless it does not belong
-   there. In a room (front end screen 4) only a room's line (kind 4) from one of the four players listed is shown; on
-   the other screens a room's line is left out.
+/* Hears event 5: a chat line came from the server. Adds it to the chat log on screen (ChatLog_AddMessage), unless it
+   does not belong there. A line of kind 0 is always shown. On front end screen 4 (a room's screen) only a room's line
+   (kind 4) from one of the four players listed is shown; on the other screens a room's line is left out. Runs when that
+   news arrives, any time after the login (LobbyLogin_RunStep sets it to hear event 5).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -85,9 +86,11 @@ show:
     ChatLog_AddMessage(m.id, m.name, m.text, m.kind, m.unk11D, m.unk11E, m.unk11F);
 }
 
-/* A message (mail) came from another player: unless the sender is on the block list (D_008B5440, up to 30 ids), moves
-   the kept messages down one place (8 at most), puts the new one first, marks it new and plays the arrival sound. The
-   player adds a sender to the block list after a yes/no question (add_name_to_first_free_slot, from name_entry_f2.c).
+/* Hears event 3: a message (mail) came from another player. Unless the sender is on the block list (D_008B5440, up to
+   30 ids), moves the kept messages down one place (8 at most), puts the new one first, sets four marks on it (one a
+   slide-in offset of -32; what the others mark is not known yet) and plays the arrival sound. The player adds a sender
+   to the block list after a yes/no question (add_name_to_first_free_slot, from name_entry_f2.c). Runs when that news
+   arrives, any time after the login (LobbyLogin_RunStep sets it to hear event 3).
    Games: File 2 only.
    Versions: Japanese. */
 void func_0054CAC0(NetResult res) {
@@ -119,9 +122,10 @@ void func_0054CAC0(NetResult res) {
     }
 }
 
-/* A player left the room: on the room screens (front end screens 4 and 0xE), takes them out of the four member places
-   and moves the rest up, clearing the last place. On screen 0xE, when this console made the room, it also tells the
-   server the room's setting again (0x20000 when the game's files come from the hard disk, else 0x10000).
+/* Hears event 0x20: a player left the room. On front end screens 4 and 0xE (the room's screens), takes them out of the
+   four member places and moves the rest up, clearing the last place. On screen 0xE, when this console made the room, it
+   also sends the server the room's setting again (0x20000 when this console loads the game from the hard disk, else
+   0x10000). Runs when that news arrives (LobbyLogin_RunStep sets it to hear event 0x20).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -165,9 +169,10 @@ void RoomMembers_DropLeaver(NetResult res) {
     }
 }
 
-/* A player left the room while the room's member list is up (front end screen 0xC): takes them out of the four member
-   places, and out of the four 2,080-byte member records (at byte 0xC3048 of the screen's work memory), moving the rest
-   up and clearing the last.
+/* Hears event 0x25, the server's news that a player left the annex, while front end screen 0xC (File 2's room screen)
+   is up: takes them out of the four member places, and out of the four 2,080-byte member records of the screen's work
+   memory, moving the rest up and clearing the last. The player sees the member go from the list. Runs when that news
+   arrives (LobbyLogin_RunStep sets it to hear event 0x25).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

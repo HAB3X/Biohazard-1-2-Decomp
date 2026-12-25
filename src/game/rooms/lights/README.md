@@ -14,27 +14,27 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `clamp_color` | Adds a value to a colour component and clamps the result to 0 to 255 |
-| `publish_primary_scene_light_directions` | Mode 0: three lights from angles (the third may follow the camera), ambient and fog |
-| `Lights_ApplyPrimaryColour` | Sends the scene's primary colour, clamped with its offsets, to the render state, and its second colour when enabled |
-| `Lights_ApplySecondSet` | Mode 2: ambient and the second set of lights, the first moved by unk304 |
-| `Lights_SetMode` | Sets the lighting mode (0-2) unless it is already set |
-| `queue_ground_projected_effect` | A blob shadow under o, on the floor below its shadow point when that is close under it |
-| `create_orange_light_task` | Builds a light from the orange preset placed at pos, binds it to the actor's surface group and starts the task that holds it with the actor; an actor that is ... |
-| `choose_actor_auxiliary_geometry` | Draws o's shadow as the scene says for its kind: the model's own (queue_drop_shadow, needing its character data) or a blob (queue_ground_projected_effect) |
-| `publish_selected_auxiliary_light_payload` | Makes room light i (out of range or off: none) the characters' light |
-| `scan_sixty_four_auxiliary_lights` | The brightest room light at p (of the group, or of any with 0) becomes the characters' |
-| `Light_AllocSlot` | A free light of the second set (marked on), or NULL |
-| `Light_FreeSlot` | Frees a light of the second set; 1 when it was on |
-| `allocate_lighting_primary_record` | Adds a light of the second set from def (0x34 bytes: color on), of the group and kind |
-| `score_light_payload` | How bright light l (from its colour) is at p: its brightest channel, falling off with the distance; -1 without either |
-| `evaluate_cosine_radial_light_weight` | How bright light l (from its colour) is at p: falling off to 0 at l[12] by a quarter cosine, times its brightest channel; -1 without either |
-| `add_rgb_vectors` | Adds two colour vectors and limits each component to 0 to 1 |
-| `publish_global_light_parameter_blocks` | Hands the renderer the enabled lights: command 0x5A gets mode 2's first light moved by unk304, 0x5B and 0x5C get mode 0's second and third as they are; then no ... |
-| `publish_base_lighting_block` | Restores the renderer's first light (mode 2's, moved by unk304) |
-| `route_global_light_publication` | Publishes the global light settings, or picks the best of sixty-four auxiliary lights when the caller does not own the lights |
-| `allocate_lighting_auxiliary_record` | A new entry from Light_AllocRecord with src's 0x34 bytes (when given) copied in at 4 and b at 1 |
-| `Weapon_SelectMotionSet` | Selects the held weapon's motion channel table from the player's bank and resets its frame and flags |
+| `clamp_color` | Adds a value to one part of a colour (red, green, blue or alpha, each 0 to 255) and keeps the result within 0 to 255 (a sum below 0 becomes 0, above 255 ... |
+| `publish_primary_scene_light_directions` | Lighting mode 0: points the lights from their angles and hands the fog to the renderer |
+| `Lights_ApplyPrimaryColour` | Lighting mode 1: sends color1 plus its offsets (offset1[], each part kept within 0 to 255) as the renderer's ambient colour (render state 0xE), and the first ... |
+| `Lights_ApplySecondSet` | Lighting mode 2: sends color2 plus its offsets (offset2[]) as the renderer's ambient colour (render state 0xE), and the second set's lights as the renderer's ... |
+| `Lights_SetMode` | Sets the lighting mode (0, 1 or 2, see the top of this file) unless it is already set, so the renderer is told only when the mode changes |
+| `queue_ground_projected_effect` | Draws a blob shadow (a round dark patch) under character o: on the floor below its shadow point, 3 game units above the floor, when that floor is less than 10 ... |
+| `create_orange_light_task` | Lights an orange light at pos for actor t: a light of the second set built from the orange preset (File 1's D_006EC170, File 2's D_0072DA00: its colours and ... |
+| `choose_actor_auxiliary_geometry` | Draws o's shadow the way the scene says for its kind: the model's own shape cast on the floor (queue_drop_shadow; only when the model has its shadow data, ... |
+| `publish_selected_auxiliary_light_payload` | Makes room light i (D_007131A0[i]) the renderer's first light: its colours, place and reach go into light a[0], which is sent as render state 0x5A when a[0] is ... |
+| `scan_sixty_four_auxiliary_lights` | Picks the brightest of the room's 64 lights (D_007131A0) at point p and makes it the renderer's first light (publish_selected_auxiliary_light_payload) |
+| `Light_AllocSlot` | Takes a free light of the second set (D_007123A0, the 64 lights that light characters and items), marks it on and counts it in gLightSlotsUsed |
+| `Light_FreeSlot` | Frees light l of the second set: clears it and counts it off |
+| `allocate_lighting_primary_record` | Makes a light of the second set (Light_AllocSlot): def, when given, fills it from its colour on (0x34 bytes: its colours, place, falloff and reach), and the ... |
+| `score_light_payload` | How bright light l is at point p: the brightest of its red, green and blue, divided by the distance times the light's falloff (l[11], its range); at a distance ... |
+| `evaluate_cosine_radial_light_weight` | How bright light l is at point p: its brightest of red, green and blue, times a share that falls smoothly from 1 at the light to 0 at its reach (l[12]): the ... |
+| `add_rgb_vectors` | Adds two colours, a and b (three numbers each: red, green, blue, 0 to 1), into out, and keeps each part within 0 to 1 |
+| `publish_global_light_parameter_blocks` | Hands the renderer the scene's own lights, those that are on: the first light (render state 0x5A) is b[0] with unk304 added to its two colours (as in ... |
+| `publish_base_lighting_block` | Gives the renderer its first light again (render state 0x5A): b[0] with unk304 added to its two colours (a colour shift, red, green and blue; what sets it is ... |
+| `route_global_light_publication` | Lights group g of the room for drawing: with own 1, by the scene's own lights (publish_global_light_parameter_blocks); otherwise by the brightest of the room's ... |
+| `allocate_lighting_auxiliary_record` | Makes a light of the room's own list (Light_AllocRecord: one of the 64 lights of D_007131A0, which light the scenery): src, when given, fills it from its ... |
+| `Weapon_SelectMotionSet` | Starts one of the held gun's own animations (its moving parts, from the weapon's motion file, loaded into the player's 0x800-byte area D_00713FC0) and sets it ... |
 
 Drafts that do not match the game yet: `Lights_Init`, `select_top_two_eligible_lights`.
 
@@ -44,12 +44,12 @@ Drafts that do not match the game yet: `Lights_Init`, `select_top_two_eligible_l
 
 | Function | What it does |
 |---|---|
-| `construct_positioned_dual_pool_transient` | Builds a light from the preset at D_006EC0F0 placed at pos and creates the callback task holding its primary and auxiliary records for the actor's surface ... |
-| `Light_SpawnWhiteAt` | Same as the blue variant with the preset at D_006EC130 |
-| `construct_actor_surface_tagged_orange` | Builds a light from the preset at D_006EC1B0 placed at pos, binds it to the actor's surface group (byte 0x175) and creates the callback task that holds the ... |
-| `Light_SpawnBlueAt` | Builds a light from the preset at D_006EC1F0 placed at pos, looks up the surface class under pos and creates the callback task holding its primary and ... |
-| `func_006808F0` | Clears one 0x38-byte record and counts it off, when it exists and is in use |
-| `LightKey_Bind` | Binds a light's key record in list 0 (or just remembers it for list 1): the colours as 0 to 1 values, the position, the floor class under it and a kind chosen ... |
+| `construct_positioned_dual_pool_transient` | Lights a short flash at pos for actor t: the preset D_006EC0F0 placed there becomes both a light of the second set (in the actor's group of the room, byte ... |
+| `Light_SpawnWhiteAt` | Lights a short white flash at pos: the preset D_006EC130 placed there becomes both a light of the second set and one of the room's lights, in the group of the ... |
+| `construct_actor_surface_tagged_orange` | Lights an orange light at pos that goes with actor t: the preset D_006EC1B0 placed there becomes a light of the second set, in the group of the floor the actor ... |
+| `Light_SpawnBlueAt` | Lights a short blue flash at pos: the preset D_006EC1F0 placed there becomes both a light of the second set and one of the room's lights, in the group of the ... |
+| `func_006808F0` | Frees light p of the room's own list (one 0x38-byte light of D_007131A0): clears it and counts it off (D_0023BF64), when it is there and in use |
+| `LightKey_Bind` | Takes a cutscene's light key m for light i |
 
 ### [lights_f2.c](lights_f2.c)
 
@@ -57,13 +57,13 @@ Drafts that do not match the game yet: `Lights_Init`, `select_top_two_eligible_l
 
 | Function | What it does |
 |---|---|
-| `RoomLights_Reset` | Resets the queued slot tables and counters: zeroes the work tables, sets the four slot bytes at 0x3134E4 to -1 and their four flag bytes to 0 |
-| `RoomLightSets_Load` | Loads a block of item lists into gRoomLightSets: clears the table, copies each list's id, count and 0x34 byte entries when the block's type is 4, then resets ... |
-| `Light_SpawnFlash` | Starts a light task at the given position: unless feature 0xAE is off, with the preset D_0072D980 and a primary and an auxiliary light for the actor's group |
-| `Light_SpawnFollowFlash` | Starts a light task at the given position: unless feature 0xAE is off, with the preset D_0072DA40 and a primary light for the actor's group, and links it to ... |
-| `Light_SpawnFlashAtPos` | Starts a light at a position, unless feature 0xAE is switched off: a callback task with a primary and an auxiliary light record for the floor group there |
-| `Light_SpawnActionFlash` | Starts a light at a position for an actor in action 2 step 0x12, or for none: a callback task that keeps the actor and has a primary light record for the ... |
-| `func_0068E550` | Clears one 0x38-byte record and counts it off, when it exists and is in use |
+| `RoomLights_Reset` | Puts out every light of the room and empties the lighting tables, ready for a new room's lights (File 2's copy of File 1's RoomLightSet_Reset): no light set ... |
+| `RoomLightSets_Load` | Loads the room's light sets from the room's light set file (File 2's copy of RoomLightSet_Load): a light set is a group of lights the room's script can switch ... |
+| `Light_SpawnFlash` | Lights a short flash at pos for actor a: the preset D_0072D980 placed there becomes both a light of the second set and one of the room's lights, in the group ... |
+| `Light_SpawnFollowFlash` | Lights a flash at pos that goes with actor a: the preset D_0072DA40 placed there becomes a light of the second set, in the group of the floor the actor stands ... |
+| `Light_SpawnFlashAtPos` | Lights a short flash at pos: the preset D_0072DA80 placed there becomes both a light of the second set and one of the room's lights, in the group of the floor ... |
+| `Light_SpawnActionFlash` | Lights a flash at pos for actor a while it uses an item (action 2, step 0x12; which item is not worked out yet), or for no actor: the preset D_0072DAC0 placed ... |
+| `func_0068E550` | Frees light p of the room's own list (one 0x38-byte light of D_007131A0): clears it and counts it off (D_0023BF64), when it is there and in use |
 
 ### [lights_cutscene_and_orange_f1.c](lights_cutscene_and_orange_f1.c)
 
@@ -77,17 +77,17 @@ Drafts that do not match the game yet: `LightKey_Interpolate`.
 
 | Function | What it does |
 |---|---|
-| `LightKey_Bind` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `LightKey_Bind` | Takes a cutscene's light key m for light i (File 2's copy of File 1's LightKey_Bind in lights_f1.c) |
 
 ### [lights_light_sets.c](lights_light_sets.c)
 
 | Function | What it does |
 |---|---|
-| `RoomLightSet_Reset` | Resets the tables that go with them |
-| `RoomLightSet_Load` | Copies the records in f (version 4 only) |
-| `RoomLightSet_Select` | Picks record n (when it's there) |
-| `RoomLightSet_LightOn` | Makes entry i of the picked record a light (the second set, kind 1) |
-| `RoomLightSet_LightOff` | Takes entry i's light away again |
+| `RoomLightSet_Reset` | Puts out every light of the room and empties the lighting tables, ready for a new room's lights: no light set picked or in use (D_003062BE and D_003062BD, -1: ... |
+| `RoomLightSet_Load` | Loads the room's light sets from the room's light set file f, then resets the room's lights (RoomLightSet_Reset) |
+| `RoomLightSet_Select` | Picks the room's light set n (0 to 3) as the one RoomLightSet_LightOn and RoomLightSet_LightOff work on, when the set is there (D_003062BE: the picked set) |
+| `RoomLightSet_LightOn` | Switches on light i of the picked light set: it becomes a light of the second set (the lights that light characters and items; kind 1, a light from a light ... |
+| `RoomLightSet_LightOff` | Switches off light i of the picked light set: its light of the second set is freed (Light_FreeSlot) and its mark in the set's lit is cleared |
 
 ### [lights_light_sets_f2.c](lights_light_sets_f2.c)
 
@@ -95,20 +95,20 @@ Drafts that do not match the game yet: `LightKey_Interpolate`.
 
 | Function | What it does |
 |---|---|
-| `RoomLightSet_LightOn` | Lights light i of the selected room light set again, when it has a range |
-| `RoomLightSet_LightOff` | Puts out light i of the selected room light set |
-| `RoomLightSet_Select` | Selects room light set n when it exists |
+| `RoomLightSet_LightOn` | Switches on light i of the picked light set: it becomes a light of the second set (the lights that light characters and items; kind 1, a light from a light ... |
+| `RoomLightSet_LightOff` | Switches off light i of the picked light set: its light of the second set is freed (Light_FreeSlot) and its mark in the set's lit is cleared |
+| `RoomLightSet_Select` | Picks the room's light set n (0 to 3) as the one RoomLightSet_LightOn and RoomLightSet_LightOff work on, when the set is there (its mark unk0 not 0); D_3134CE ... |
 
 ### [lights_room_light.c](lights_room_light.c)
 
 | Function | What it does |
 |---|---|
-| `RoomLight_SetCurrent` | Makes light set n the room's (unless it already is) |
-| `RoomLight_Load` | Copies the room's light sets from f (version 2), takes the fog colour that follows them, and sets the first |
-| `Light_AllocRecord` | Claims the first free record of the 64 at D_007131A0; returns NULL when all are in use |
-| `instantiate_default_lighting_handles` | Switches on the room's default lights and allocates 32 lighting records and one auxiliary record |
-| `clear_light_pairs` | Clears the 32 start and end light records of the cutscene |
-| `sample_position_sector` | Looks up the floor class at a position and picks the two strongest lights there |
+| `RoomLight_SetCurrent` | Makes lighting setup n (one of the room's 16, D_003ACD80) the room's, unless it already is: its fog's start and end, its fog colour (mode 0's, kept in ... |
+| `RoomLight_Load` | Loads the room's lighting setups from the room's light file f (version 2 only): up to 16 setups of 0x60 bytes each, then, after them, the colour behind ... |
+| `Light_AllocRecord` | Takes a free light of the room's own list (D_007131A0, the 64 lights that light the scenery: 0x38 bytes each), marks it in use (its first byte 1) and counts it ... |
+| `instantiate_default_lighting_handles` | Switches on the room's starting lights: picks light set 0 and switches on all 32 of its lights (the room's lamps), makes lighting setup 0 the room's, then ... |
+| `clear_light_pairs` | Forgets the cutscene's light keys: for each of the 32 cutscene lights, the key it starts from and the key it moves towards (D_0035FE60, two for each light; see ... |
+| `sample_position_sector` | Lights what is drawn at point p by the two strongest lights of the second set there (select_top_two_eligible_lights), in the group of the room of the floor ... |
 
 ### [lights_second_copies_f2.c](lights_second_copies_f2.c)
 
@@ -116,6 +116,6 @@ Drafts that do not match the game yet: `LightKey_Interpolate`.
 
 | Function | What it does |
 |---|---|
-| `Light_SpawnWhiteAt` | Creates the white transient light at pos from the preset at D_0072D9C0, unless feature 0xAE is switched off |
+| `Light_SpawnWhiteAt` | Lights a short white flash at pos (File 2's copy of File 1's Light_SpawnWhiteAt): the preset D_0072D9C0 (a light's colours, falloff and reach kept in the ... |
 
 Made by `tools/signs.py`.

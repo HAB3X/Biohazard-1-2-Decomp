@@ -8,9 +8,11 @@
 
 int _sceMcFatReadFatData(int idx, int n, int *err);
 
-/* Gives the block that follows a given block in a file's chain on the card. In: `idx`, the card; `cl`, the block;
+/* Gives the block that follows a given block in a file's chain on the card. In: `idx`, the card; `n`, the block;
    `err`, where to put an error code. Out: the next block. A block marked "free" should never be in a chain, so that
    gives error 0x81019002.
+   The card code calls it whenever it follows a file's or folder's chain of blocks.
+   Name: Sony's, from Viewtiful Joe's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _sceMcFatGetNextClust

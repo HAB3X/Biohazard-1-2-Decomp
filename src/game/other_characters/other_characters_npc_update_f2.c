@@ -14,15 +14,11 @@ s32 Npc_StepConversationTurn(Npc *n, void *turn);
 void queue_actor_message_with_zero_payload(u8 slot);
 void Npc_SendActionToOthers(Npc *o, u8 kind);
 
-/* State 2 of the second kind of NPC: alive.
-
-   In: n, the NPC. Out: nothing.
-        well: run its own step and its turn in the conversation
-        dying: go to state 3
-        dead: set event flag 0x50, go to state 4 with no health, and queue the message that says so
-   A change of state is sent to the other players.
-
-   The second kind's update (func_00712D10) runs it every frame in that state.
+/* File 2: state 2 of the second kind of NPC (alive), every frame while it is in that state (from func_00712D10, the
+   second kind's update). While it is well it runs its scene (func_00713080, still in assembly: the steps in
+   other_characters_f2.c, which wait for a player and walk a route) and its turn in a conversation. When it is hurt it
+   goes to state 3; when it dies it sets event flag 0x50, goes to state 4 with no health left, and the message that says
+   so is queued. A change of state is sent to the other players.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00712FF0(Npc *n) {

@@ -5,6 +5,11 @@
 
    How the games differ: File 2's "is hit" step is Char_StepStruckF2 in struck_f2.c.
 
+   Words used below: animations 0x1021 and 0x1022 are the stagger on the spot (from behind, from the front) and 0x1045
+   one of the deep-water ones; unk_C32 keeps the hit animation chosen (select_hit_response_motion); unk14C is the hit's
+   own angle, in 256ths of a turn, added to the attacker's heading; "hit flag 1" is a mark some hits carry that lets
+   the next hit land at once and gives the cries 8 and 9 (which attacks carry it is not traced yet).
+
    Games: Both games.
    Versions: Japanese. */
 
@@ -276,8 +281,8 @@ void Char_StepStruck(DrawObjFull *o) {
     }
     if (o->pushLocal[2] < -10.0f) {
         o->pushLocal[2] = -10.0f;
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: an early return
-           keeps the slots after the branches above empty. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. Code note: match: the early
+           return keeps the original's machine steps after the tests above. */
         return;
     }
 }
@@ -286,7 +291,8 @@ void Char_StepStruck(DrawObjFull *o) {
 /* A character is blown off its feet.
 
    What the player sees: the character is thrown through the air away from what hit it, lands, slides and lies on the
-   floor. With a wall right behind it, it only staggers on the spot.
+   floor. With a wall within 60 game units in the way it is thrown, the throw starts with the stagger animation in
+   place of the flying one; piece 1 still sets up the flight on the next frame, so only the first animation changes.
    When the game runs it: once a frame while the character is in this step of the hurt action.
    In: o, the character. Out: nothing.
    How it differs from Char_StepStruck: always a hard hit; the throw is higher and longer (rows 2 and 3 of gFlightDefs)

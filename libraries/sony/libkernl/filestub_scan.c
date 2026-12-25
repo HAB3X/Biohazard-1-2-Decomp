@@ -123,6 +123,8 @@ void _sceFsSigSema(void);
    `whence`, measured from the start (0), the current place (1) or the end (2).
    Out: the new place, counted from the start, or a negative error number. For a no-wait file it returns 0 at once.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
+   The disc-file code calls it to find a file's length and to move to a place in a file before reading (flFileLength,
+   get_file_length), and the hard-disk install uses it to check file sizes.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceLseek
@@ -172,9 +174,8 @@ int sceLseek(int fd, int offset, int whence)  {
         DeleteSema(sema);
         return SCE_EAGAIN;
     }
-    /* Step 5. No-wait file: return at once. (The same test as before.)
-       match: (for programmers) the (short) makes the compiler test the mode again instead of reusing the first
-       answer, as the original does. */
+    /* Step 5. No-wait file: return at once. (The same test as before; code note: the (short) makes the C test the
+       switch a second time, as the original does.) */
     if ((short)mode & SCE_NOWAIT) {
         DeleteSema(sema);
         return 0;
@@ -188,6 +189,8 @@ int sceLseek(int fd, int offset, int whence)  {
 /* Writes bytes from memory to an open file. In: `fd`, the file number; `buf`, the bytes; `size`, how many.
    Out: how many were written, or a negative error number. For a no-wait file it returns 0 at once.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
+   The hard-disk install calls it to copy the disc's files to the hard disk; the developer's debug files are also
+   written with it. Memory card saves do not use it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceWrite
@@ -225,8 +228,8 @@ int sceWrite(int fd, const void *buf, int size)  {
     req->result = &result;
     req->resultSize = 4;
     /* Step 3. For a no-wait file, add the request to the list of open no-wait requests. Then work out how many bytes
-       come before the first 16-byte boundary of the data: the second processor fetches whole aligned blocks itself, so
-       these few go inside the request. */
+       come before the first address that is a multiple of 16 in the data: the second processor fetches whole 16-byte
+       blocks that start on such an address itself, so the few bytes before it go inside the request. */
     if (mode & SCE_NOWAIT) FS_QUEUE_NOWAIT(req)
     if (((unsigned int)buf & 0xf) == 0) {
         headSize = 0;
@@ -260,9 +263,8 @@ int sceWrite(int fd, const void *buf, int size)  {
         DeleteSema(sema);
         return SCE_EAGAIN;
     }
-    /* Step 7. No-wait file: return at once. (The same test as before.)
-       match: (for programmers) the (short) makes the compiler test the mode again instead of reusing the first
-       answer, as the original does. */
+    /* Step 7. No-wait file: return at once. (The same test as before; code note: the (short) makes the C test the
+       switch a second time, as the original does.) */
     if ((short)mode & SCE_NOWAIT) {
         DeleteSema(sema);
         return 0;
@@ -277,6 +279,7 @@ int sceWrite(int fd, const void *buf, int size)  {
    In: `fd`; `offset`; `whence`, from the start, the current place or the end. Out: the new place, or a negative error
    number.
    Name: Sony's, from Monster Hunter's symbol list.
+   The hard-disk sound reader (SRD_SceLseek) calls it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceLseek64
@@ -326,9 +329,8 @@ long long sceLseek64(int fd, long long offset, int whence)  {
         DeleteSema(sema);
         return SCE_EAGAIN;
     }
-    /* Step 5. No-wait file: return at once. (The same test as before.)
-       match: (for programmers) the (short) makes the compiler test the mode again instead of reusing the first
-       answer, as the original does. */
+    /* Step 5. No-wait file: return at once. (The same test as before; code note: the (short) makes the C test the
+       switch a second time, as the original does.) */
     if ((short)mode & SCE_NOWAIT) {
         DeleteSema(sema);
         return 0;

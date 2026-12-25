@@ -27,7 +27,9 @@ typedef s32 (*NetMsgFn)(s8 *handler, s8 *step, s8 *discStep, s16 *timer, u16 *ca
 int strncmp(const char *a, const char *b, u32 n);
 extern NetMsgFn gNetMsgHandlers[4];
 
-/* Empties the cache of the last eight host names InetDnsGetIPAddress looked up. Returns 0.
+/* Empties the game's short memory of server names it has already turned into number addresses (the last eight that
+   InetDnsGetIPAddress looked up), so they are asked for afresh. Runs when the connection sets its name servers
+   (InetDnsSetAll), each time you go online. Returns 0.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -39,8 +41,13 @@ s32 InetDnsCacheInitialize(void) {
     return 0;
 }
 
-/* Resolves name to an address, a step a call: a dotted address or one of the last eight looked up at once, else a
-   DNS query. *state and *timer are the caller's; 1 with *addr set, 0 while waiting, -1 on failure.
+/* Turns a server's name (such as the lobby server's) into its number address, the form the internet sends data to. The
+   lobby calls it each frame while it connects to the lobby server (LobbyServer_Connect). A name already written as
+   numbers ("192.168.0.1"), or one of the last eight looked up, is answered at once; any other name is asked of a name
+   server (DNS, the internet's directory of names), and later calls wait for the answer. *state is the caller's step (0
+   ask, 1 wait for the answer); *timer is only ever set back to 0 here. Returns 1 with *addr set, 0 while waiting, -1
+   when the name cannot be found.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -103,10 +110,11 @@ s32 InetDnsGetIPAddress(s8 *state, s16 *timer, u32 *addr, char *name) {
     return 0;
 }
 
-/* Checks the network adapter each frame of connecting. For an Ethernet adapter that has changed (the line is down and
-   AVE, Sony's Ethernet driver, takes the new one) it keeps the new adapter's id in its status. Returns 0 when all is
-   well (always 0 for other kinds of device), -1 when its record cannot be read, the adapter is not taken (status
-   becomes -1) or the check fails.
+/* Checks the network adapter at the start of each frame of connecting (prot_00 and prot_01). When an Ethernet adapter
+   has been swapped (the line is down and AVE, the network program that drives it, takes the new one), it notes the new
+   adapter's number in the device's record. Returns 0 when all is well (always 0 for a modem), -1 when the new adapter
+   cannot be read or taken (its record then says -1) or the check fails; the player then sees the "no device" error and
+   the connection stops.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -136,12 +144,14 @@ s32 _device_check(void) {
     }
 }
 
-/*
- * Logs (InetDbgPrint, compiled out) and runs the connection handler for *handler
- * (NET_HANDLER_*: prot_00 to prot_02), passing it the connection's step, disconnect step, timer, cancel count, two
- * retry counts and error code. Returns the handler's value (0 busy, NET_STEP_*).
- * Both games.
- */
+/* Does one frame of connecting: runs whichever of the three connection jobs is current (*handler: 0 dial-up, prot_00; 1
+   Ethernet, prot_01; 2 hang up, prot_02) and hands it the connection's notes: its step, the hang-up step, its frame
+   timer, how long cancel has been held, its two counts of tries left and the error. InetConnectAll calls it every frame
+   while the "connecting" window shows. The debug print here is empty in the released game. Returns the job's answer: 0
+   still busy, else how it ended (2 connected, 4 stopped, 5 dial again).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x0030B720
 // src: MH1 0x00238110
 s32 InetConnectAllCore(s8 *handler, s8 *step, s8 *discStep, s16 *timer, u16 *cancelHold, u16 *retries, u16 *retries2,
@@ -160,13 +170,17 @@ s32 InetConnectAllCore(s8 *handler, s8 *step, s8 *discStep, s16 *timer, u16 *can
     *retries = 0;                                                                                                      \
     *retries2 = 0
 
-/* One frame of the dial-up (PPP) connection, by a modem or PPPoE on an Ethernet adapter. Sets the dial settings up,
-   starts the network code and PPP, dials and follows PPP until it is up, moving the progress bar. PPP errors 1, 2, 5
-   and 12 dial again (after the retries, with the other dial type or the next line mode); any other failure, or the
-   player holding cancel past NET_CANCEL_AT, ends with an error. Returns 0 while busy, else NET_STEP_CONNECTED,
-   NET_STEP_STOPPED (no device) or NET_STEP_REDIAL. Steps: 0 start, 10 the dial settings, 1 the network code, 2 PPP, 3
-   dial, 4 and 5 wait for PPP, 6 up, 7 the bar full; 99 and 100 hang up before dialling again.
-   Name: worked out from what it does.
+/* One frame of a dial-up connection, while the "connecting" window and its bar show. Dial-up uses PPP, the way a modem
+   (or PPPoE, the same log-in over a broadband line) logs in to the internet provider with a user name and password. It
+   sets the dial settings, starts the network code and PPP, dials, and follows PPP until it is up, moving the bar. Some
+   PPP errors dial again: 1 (try again: 3 tries), 2 (dial again with the other dial type, a setting of how the number is
+   dialled), 5 (dial again with the next line mode, how the modem talks to the line) and 12 (line busy: 2 tries). Any
+   other failure, or the player holding cancel past a count of 30 (NET_CANCEL_AT), ends with an error. Returns 0 while
+   busy, else 2 connected, 4 stopped (no device) or 5 dial again.
+   Steps: 0 start; 10 the dial settings; 1 the network code; 2 PPP; 3 dial (it goes straight to 5: step 4 is never
+   reached); 5 watch PPP; 6 up; 7 the bar full; 99 and 100 hang up before dialling again. Each step does its work and
+   stops for this frame; the next step runs next frame.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 Net_ConnectPppStep (mh2-decomp net_connection.c, CC0): the same steps
@@ -181,7 +195,9 @@ s32 prot_00(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s1
     InetSys.progress[1] = (InetSys.progress[1] < InetSys.progress[0]) ? InetSys.progress[1] + 1 : InetSys.progress[0];
     switch (*step) {
     case 0:
-        /* Step 0: no device: stop. Else clear the bar (runs on into step 10). */
+        /* Step 0: no device: stop. Else clear the bar and the counts (3 tries for error 1, 2 for "line busy").
+           Next frame: step 10. An Ethernet adapter with a fixed address or one the network gives (DHCP) is not
+           dial-up: it goes to the Ethernet job (prot_01) instead. */
         if (CurDevice == NULL) {
             *err = NET_ERR_NO_DEVICE;
             return NET_STEP_STOPPED;
@@ -266,7 +282,7 @@ s32 prot_00(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s1
         *timer = 0;
         return 0;
     case 3:
-        /* Step 3: find the modem and dial. */
+        /* Step 3: find the modem and dial. Then wait 59 frames (about 2 seconds) and go straight to step 5. */
         InetSys.progress[0] = 6;
         if (CurDevice->type == NET_DEV_MODEM || CurDevice->type == NET_DEV_PPP_OTHER) {
             CurDevice->status = CpInetPppGetUsbDeviceID();
@@ -284,7 +300,7 @@ s32 prot_00(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s1
         *timer = 59;
         return 0;
     case 4:
-        /* Step 4: a short wait before watching PPP. */
+        /* Step 4: never reached (step 3 skips it); it would wait 29 frames (1 second) before step 5. */
         if (*cancelHold > NET_CANCEL_AT) {
             NET_RESET(NET_ERR_CANCELED);
             return 0;
@@ -293,7 +309,10 @@ s32 prot_00(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s1
         *timer = 29;
         return 0;
     case 5:
-        /* Step 5: watch PPP until it is up, moving the bar each second; some errors dial again. */
+        /* Step 5: watch PPP until it is up, asking once a second (every 30 frames) and moving the bar on. PPP's phase
+           sets how far the bar may creep (InetSys.unkE, out of 100): phase 1 up to 12, 2 up to 60, 3 up to 70, and
+           4, up, to 80 (on to step 6).
+           Phases 0 (down) and 5 to 9 are failures: the error says whether to dial again. */
         if (*cancelHold > NET_CANCEL_AT) {
             NET_RESET(NET_ERR_CANCELED);
             return 0;
@@ -338,9 +357,7 @@ s32 prot_00(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s1
         case NET_PPP_PHASE_DOWN:
         case 5:
         case 6:
-            /* Step 6: up: pick the dial type for next time, set the name servers, note this console's address. */
         case 7:
-            /* Step 7: when the bar is full, connected. */
         case 8:
         case 9:
             switch (PppStatusv.error) {
@@ -393,6 +410,8 @@ s32 prot_00(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s1
         *timer = 29;
         return 0;
     case 6:
+        /* Step 6: up: fill the bar, keep the dial type that worked for next time, set the name servers and note this
+           console's address. */
         InetSys.unkE = 100;
         InetSys.progress[0] = 100;
         (*step)++;
@@ -402,6 +421,8 @@ s32 prot_00(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s1
         MyIPAddr = PppStatusv.localAddr;
         return 0;
     case 7:
+        /* Step 7: when the bar has caught up to full, connected. Reset the notes so the next connection starts at
+           step 0 of this job. */
         if (InetSys.progress[1] == 100) {
             *handler = NET_HANDLER_PPP;
             *step = 0;
@@ -413,7 +434,8 @@ s32 prot_00(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s1
         }
         return 0;
     case 99:
-        /* Step 99: hang up (step 100), then dial again. */
+        /* Step 99: hang up (step 100, over as many frames as it needs), then wait 90 frames (3 seconds) in step 1 and
+           dial again. */
         (*step)++;
         *discStep = 0;
         *timer = 0;
@@ -434,13 +456,17 @@ s32 prot_00(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s1
     }
 }
 
-/* One frame of the Ethernet connection, with a fixed address or by DHCP. Starts the network code and the Ethernet link,
-   sets the address (fixed) or waits for DHCP to give one, adds the default route, starts the name lookups and checks
-   the link. No link for 450 frames (15 seconds), or a failed DHCP, tries again up to 3 times. A failure, or the player
-   holding cancel past NET_CANCEL_AT, ends with an error. Returns 0 while busy, NET_STEP_CONNECTED or NET_STEP_REDIAL.
+/* One frame of an Ethernet (network cable) connection, while the "connecting" window and its bar show. The console's
+   address is either fixed (typed in the settings) or given by the network (DHCP: the router hands out an address). It
+   starts the network code and the cable link, sets the address or waits for one, then sets the default route (the
+   router, the way out to the internet) and the name servers (which turn server names into number addresses), and checks
+   the link. No link for 450 frames (15 seconds), or a failed DHCP, tries again up to 3 times. Any other failure, or the
+   player holding cancel past a count of 30 (NET_CANCEL_AT), ends with an error. Returns 0 while busy, 2 connected or 5
+   try again.
    Steps: 0 start, 1 wait, 2 the network code, 3 Ethernet (then 10 for a fixed address, 20 for DHCP); 10 to 13 the fixed
-   address; 20 to 24 DHCP; 30 the link's status, 31 the bar full; 99 and 100 disconnect before trying again.
-   Name: worked out from what it does.
+   address; 20 to 24 DHCP; 30 the link's status, 31 the bar full; 99 and 100 disconnect before trying again. Each step
+   does its work and stops for this frame; the next step runs next frame.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 Net_ConnectLanStep (mh2-decomp net_connection.c, CC0): the same steps
@@ -454,7 +480,7 @@ s32 prot_01(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s1
     InetSys.progress[1] = (InetSys.progress[1] < InetSys.progress[0]) ? InetSys.progress[1] + 1 : InetSys.progress[0];
     switch (*step) {
     case 0:
-        /* Step 0: clear the counts (runs on into step 1). */
+        /* Step 0: clear the counts. Next frame: step 1. */
         (*step)++;
         *discStep = 0;
         *timer = 0;
@@ -463,7 +489,7 @@ s32 prot_01(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s1
         *retries2 = 0;
         return 0;
     case 1:
-        /* Step 1: after the wait, start the bar. */
+        /* Step 1: after the wait (none the first time, 90 frames, 3 seconds, before a new try), start the bar. */
         if (0 < (*timer)--) {
             return 0;
         }
@@ -536,7 +562,7 @@ s32 prot_01(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s1
                 InetSys.progress[0] = 20;
             }
             (*step)++;
-            *timer = 150;
+            *timer = 150; /* step 13 waits 150 frames (5 seconds) */
             *retries = 0;
             return 0;
         }
@@ -550,7 +576,7 @@ s32 prot_01(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s1
         }
         return 0;
     case 13:
-        /* Step 13: a short wait, then on to the link's status. */
+        /* Step 13: a 5-second wait, then set the name servers and the route to the router, and on to step 30. */
         if (*cancelHold > NET_CANCEL_AT) {
             NET_RESET(NET_ERR_CANCELED);
             return 0;
@@ -661,7 +687,7 @@ s32 prot_01(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s1
             MyNetmask = gNetDhcpBuf[1];
             CpInetNdgSetConfig(gNetDhcpBuf);
             (*step)++;
-            *timer = 90;
+            *timer = 90; /* step 24 waits 90 frames (3 seconds) */
             break;
         }
         return 0;
@@ -708,7 +734,8 @@ s32 prot_01(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s1
         *retries2 = 0;
         return 0;
     case 31:
-        /* Step 31: when the bar is full, connected. */
+        /* Step 31: when the bar has caught up to full, connected. The notes go back to handler 0, step 0 (the
+           dial-up job's start, which sends an Ethernet connection on to this job), ready for the next connection. */
         if (InetSys.progress[1] == 100) {
             *handler = NET_HANDLER_PPP;
             *step = 0;

@@ -42,14 +42,17 @@ s32 percent_encode_text(char *d, u8 *s) {
 }
 
 /* Turns one two-byte Shift-JIS character into its EUC-JP code: it works out the character's row and cell in the
-   Japanese character table and sets the top bit of each.
+   Japanese character table (94 rows of 94 cells) and adds 0x80 to each, as EUC-JP writes them (cells 0xA1 to 0xFE).
+   Runs for each Japanese letter of a form the player sends (sjis_string_to_euc_in_place calls it).
    Name: worked out from what it does (first given by a fan's label list).
 
-   How the games differ: File 2 also turns a cell of 0xA0, one past a row's end, into cell 0xFE of the row before; File
-   1 leaves it.
+   @bug (File 1): a Japanese letter whose second byte is 0x9E is sent as a code that is no letter.
 
-   match: static in the same file, so sjis_string_to_euc_in_place keeps its values in temporary registers across the
-   call
+   Code note: kept private to this file, as in the original, so the program comes out the same.
+
+   How the games differ: a second byte of 0x9E comes out as cell 0xA0, one before a row's first cell (0xA1), on the
+   row after the right one. File 2 moves it to cell 0xFE, the last cell, of the row before: the right letter. File 1
+   leaves it.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -57,7 +60,8 @@ static s32 sjis_pair_to_euc_row_cell(u32 sjis) {
     u32 hi = (sjis >> 8) & 0xFF;
     u32 lo = sjis & 0xFF;
 
-    /* The first byte gives two rows; the second byte says which, and the cell. */
+    /* The first byte gives two rows (lead bytes from 0xA0 up skip 0x40 places, where half-width katakana sit); the
+       second byte says which of the two, and the cell. */
     hi -= hi < 0xA0 ? 0x71 : 0xB1;
     hi = hi * 2 + 1;
     if (lo >= 0x9E) {
@@ -71,6 +75,7 @@ static s32 sjis_pair_to_euc_row_cell(u32 sjis) {
 #ifdef VERSION_F2
     lo |= 0x80;
     hi |= 0x80;
+    /* Cell 0xA0 is no cell: it is the last cell (0xFE) of the row before. */
     if (lo == 0xA0) {
         lo = 0xFE;
         hi--;
@@ -81,7 +86,8 @@ static s32 sjis_pair_to_euc_row_cell(u32 sjis) {
 #endif
 }
 
-/* Turns one two-byte EUC-JP character into its Shift-JIS code (the reverse of sjis_pair_to_euc_row_cell).
+/* Turns one two-byte EUC-JP character into its Shift-JIS code (the reverse of sjis_pair_to_euc_row_cell). Runs for
+   each Japanese letter of text that comes in over the web connection (euc_string_to_sjis_in_place calls it).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -91,13 +97,18 @@ static u32 euc2sjis_sub(u32 code) {
     u32 highByte;
     u32 lowByte;
 
+    /* Take 0x80 off each byte: the row and the cell, each 33 to 126. */
     lowByte = code & 0xFFFF7F7F;
     highByte = (lowByte >> 8) & 0xFF;
     lowByte &= 0xFF;
+    /* Shift-JIS packs two rows into one first byte: an odd row's cells start at second byte 64 (33 + 31), an even
+       row's at 158 (33 + 125). Second byte 127 is never used, so cells from there move up one. */
     lowByte += (highByte & 1) ? 31 : 125;
     if (lowByte >= 127) {
         lowByte++;
     }
+    /* Two rows per first byte, starting at 129 (0x81); first bytes 160 to 223 are half-width katakana, so from 160 on
+       they move up 64, to 224 (0xE0). */
     highByte = ((highByte - 33) >> 1) + 129;
     if (highByte > 159) {
         highByte += 64;
@@ -143,7 +154,7 @@ void sjis_string_to_euc_in_place(u8 *s) {
    euc2sjis_sub. Runs on text that comes in over the web connection (cp_http.c), so the game can show it.
    Name: worked out from what it does (first given by a fan's label list).
 
-   match: euc2sjis_sub is static here, so mwcc keeps len, i and j in registers it leaves alone.
+   Code note: euc2sjis_sub is kept private to this file, as in the original, so the program comes out the same.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

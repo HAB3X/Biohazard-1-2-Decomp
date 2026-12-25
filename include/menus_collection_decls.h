@@ -36,7 +36,7 @@ s32 finish_scene_when_movie_ends(void);
 void CollectionChoice_DrawText(void);
 void func_0054D140(u8 *w, u32 i);
 void fill_wheel_pictures(WheelState *s, WheelListWork *w);
-void Collection_UnlockPicture(u32 i);
+void Collection_UnlockCostume(u32 i);
 void func_0054D8C0(s32 n);
 void func_0054D8F0(s32 bits);
 void Unlock_SetFlag(s32 n);

@@ -7,15 +7,16 @@
 
 #include "ui_page_cb.h"
 
-/* draw_menu_page: draws the in-game menu, once a frame while it is open.
+/* Draws the in-game menu, once a frame while it is open (register_menu_draw adds it to the frame's list of drawing
+   jobs; unregister_menu_draw takes it off).
 
    What the player sees: the page of the in-game menu that is open: the items and files (page 1), the map (2), the
    options (4) or page 5, drawn from a table of pictures and boxes by func_006B92B0 (which screen that is in the game
    is not known yet). Every page but page 5 has the menu's backdrop drawn under it first. With no page open, it
-   draws the virus percentage when D_0048BF88 is 0 and gGame[0] is 2 (what these two notes are is not known yet).
-   The pages are drawn from four pictures (numbers 0x2600 to 0x2603 in the picture store). They are looked up every
-   frame and kept in D_00723EB4 to D_00723EC0 (the four entries of gMenu.tex); until all four are loaded, nothing
-   but the backdrop is drawn.
+   draws the virus percentage when the game's event-scene mark is 0 and the game's first state byte is 2 (what these
+   two notes are is not known yet). The pages are drawn from four pictures (numbers 0x2600 to 0x2603 in the picture
+   store). They are looked up every frame and kept in the menu's four picture places (gMenu.tex); until all four are
+   loaded, nothing but the backdrop is drawn.
    Name: worked out from what it does.
 
    Games: File 1 only.

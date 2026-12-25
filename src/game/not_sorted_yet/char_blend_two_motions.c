@@ -30,11 +30,15 @@ void *Char_GetMotionSet(DrawObjFull *o, s8 set);
 void func_005A5000(DrawObjFull *o, void *ref, s32 a, f32 b, f32 c);
 #endif
 
-/* Starts motion ref1 on a character's main tracks, starts motion ref2 (its set and two frames) on the other tracks,
-   and blends the two by weight w. Char_HeldAtBone calls it every frame while a character is held, and so do
-   Char_StepPairedGrab18 (File 1) and the code at 0x0061BC80 (File 2).
+/* Plays two motions on a character at once, mixed. ref1 and ref2 each name a motion (which motion set, and the frames
+   to show); a character's model is moved by "tracks", one moving part's place and turn over time per bone. Motion
+   ref1 goes on the character's main tracks and motion ref2 on its second set of tracks, and the two are mixed by
+   weight w (a share from 0 to 1: w of one and 1 - w of the other). Char_HeldAtBone calls it every frame while a
+   character is held by an enemy, so the player sees a pose between the two; so do Char_StepPairedGrab18 (File 1) and
+   a File 2 routine not yet turned into C (func_0061BC80).
    Name: worked out from what it does.
-   How the games differ: File 2 starts ref1 with its own routine (func_005A5000), passing 0xFF as well.
+   How the games differ: File 2 starts ref1 with its own copy of Char_ApplyMotionRef (func_005A5000, not turned into C
+   yet), which takes one more value (0xFF here).
    Games: Both games.
    Versions: Japanese. */
 void Char_BlendTwoMotions(DrawObjFull *o, void *ref1, void *ref2, f32 w) {
@@ -64,10 +68,12 @@ void Char_BlendTwoMotions(DrawObjFull *o, void *ref1, void *ref2, f32 w) {
 }
 
 #ifdef VERSION_F1
-/* File 1's copy: counts down a timer (a signed byte, one a frame) on an enemy and, when it passes 0, starts a drip
-   of blood (effect 0x69) on one of its bones: bone 0x11 for kind 0, 0x12 for kind 2, 0x18 for kind 0x16, with a life
-   of 16, 18 or 14; then a new wait of 5 to 89 frames (about a sixth of a second to 3 seconds at 30 a second). The
-   alpha hunter's steps call it every frame (AlphaHunter_Idle, AlphaHunter_ChaseTarget and others).
+/* File 1's copy: counts down a timer (one byte that can go below 0, one a frame) on an enemy and, when it passes 0,
+   starts a drip of blood (effect 0x69) on one of its bones, by its enemy type: the licker (type 0) bone 17, the dog
+   (type 2) bone 18, the alpha hunter (type 22, 0x16) bone 24, with a life of 16, 18 or 14 frames (about half a
+   second); then a new wait of 5 to 89 frames (about a sixth of a second to 3 seconds at 30 a second). The alpha
+   hunter's steps call it every frame (AlphaHunter_Idle, AlphaHunter_ChaseTarget and others); the player sees blood
+   drip from it now and then.
    Name: worked out from what it does (first given by a fan's label list).
    How the games differ: File 2's copy is below.
    Games: File 1 only.
@@ -117,8 +123,9 @@ void Enemy_DripBlood(Thing *o, u8 *counter) {
     }
 }
 #else
-/* File 2's copy of Enemy_DripBlood (File 1's is above): the same drip, but each kind's bone, effects, life and wait
-   come from the table D_00719C80, and kind 0x21 drips too. The alpha hunter's steps call it every frame.
+/* File 2's copy of Enemy_DripBlood (File 1's is above): the same drip, but each enemy type's bone, drip points, life
+   and wait come from a table in the program's data (D_00719C80), and the lion (type 33, 0x21) drips too. The alpha
+   hunter's steps call it every frame.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */

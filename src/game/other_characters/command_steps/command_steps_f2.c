@@ -1,6 +1,6 @@
 /* FILE 2 ONLY | game > other characters > command steps > command_steps_f2.c */
-/* The update of a File 2 computer-run character (func_006A54C0), its states and its scene; and File 2's setup of
-   a giant bee.
+/* File 2: the update of a computer-run character (func_006A54C0), its states and its scene; and File 2's set-up of a
+   giant bee. Words used here (state, way, request, held) are explained in command_steps.c.
    Games: File 2 only.
    Versions: Japanese. */
 #include "common.h"
@@ -44,11 +44,12 @@ void admit_actor_6c_command_sequence(Npc *n);
 
 void Npc_HoldCommandPhaseMove(Npc *n);
 
-/* Runs every frame for a computer-run character: File 2's NPC pool (still in assembly) gives it as the update by NPC
-   model, as File 1 does Npc26_Update. Its states: 0 reset, 1 start (func_006A55F0), 2 its scene while it lives
-   (func_006A5660), 3 hurt, 4 dead, 5 back to its saved pose, 6 walk its route to the next room, 7 a conversation
-   turn (func_006A5640). After the state it plays any queued message and sends its actions to the other players
-   online.
+/* File 2: runs every frame for a computer-run character of the same kind as File 1's Npc26_Update (NPC models 0x26,
+   0x79, 0x7C, 0x84 in File 1; File 2's code that hands it out by model is still in assembly, so which models get it in
+   File 2 is not shown here). Its states: 0 reset, 1 start (func_006A55F0), 2 its scene while it lives (func_006A5660),
+   3 hurt, 4 dead, 5 back to its saved pose, 6 walk its route to the next room, 7 a turn in a conversation
+   (func_006A5640). After the state it moves its body (Player_StepReduced), plays any message waiting for it, sends its
+   actions to the other players online, and runs an empty step the original keeps.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A54C0(Npc *n) {
@@ -123,9 +124,10 @@ void func_006A5660(Npc *n) {
     Npc_SendActionToOthers(n, 0);
 }
 
-/* Every frame while the character lives: runs its scene (Npc_HoldCommandPhaseMove) in the scenarios that use it:
-   Outbreak (1), Hellfire (2) and The Hive (28), and in Below Freezing Point (35) only for NPC models 0x84 and 0x26.
-   func_006A5660 calls it.
+/* File 2: every frame while the character lives, runs its scene (Npc_HoldCommandPhaseMove: a scripted motion played
+   over and over) in the scenarios that have it: Outbreak (1), Hellfire (2) and The Hive (28), and in Below Freezing
+   Point (35) only for NPC models 0x84 and 0x26. It reads the scenario's number straight from its memory place 0x3137BA
+   (gOptionsScenario). func_006A5660 calls it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
@@ -148,8 +150,10 @@ void admit_actor_6c_command_sequence(Npc *n) {
     }
 }
 
-/* Starts scripted request 0x64D: the character takes way 8 (its actions start again when it was on another way)
-   unless it is held (status bit 0x8000000), and the request is marked as waiting.
+/* File 2: starts scripted motion 0x64D (what it looks like is not known yet): the character takes way 8 (play a
+   scripted motion; its actions start again when it was on another way) unless it is held (status bit 0x08000000), and
+   the motion is marked as waiting to start and under way. It also clears the two bytes after the motion number (their
+   use is not known yet).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -172,9 +176,9 @@ static inline void request_command_phase_move(Npc *n) {
     }
 }
 
-/* The scene of admit_actor_6c_command_sequence, every frame: plays scripted request 0x64D, starting it again each
-   time it ends. Outside Outbreak, an NPC model 0x79 character moves on once event flag 0x28 is set (bit 8 of the
-   second event-flag word, D_0048FFF4).
+/* File 2: the scene of admit_actor_6c_command_sequence, every frame while the character lives: plays scripted motion
+   0x64D, starting it again each time it ends. Outside Outbreak, an NPC model 0x79 (121) character stops once event flag
+   0x28 is set: it moves on to a step that does nothing, so it stands still after its last motion.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -199,16 +203,21 @@ void Npc_HoldCommandPhaseMove(Npc *n) {
     }
 }
 
-/* Sets up a giant bee when the room places it (the first entry of the giant bee's step table): its hit sphere and
-   collision, its floor height, its first action and timers. A bee marked in its data (unk_4 1) starts in the air
-   (action 0xD, posture 3) 400 game units above gGiantBeeHoverHeight with full health; a dead one lies on the floor
-   (or out of sight 4000 units down); one with a sub-kind (unkC2B) starts hidden in that kind's motion (action 5);
-   one on a wall or ceiling (posture 1 or 2) is turned to it, else it starts on the floor (posture 0) or in the air
-   (posture 3).
+/* File 2: sets up a giant bee when the room places it (the first entry of the giant bee's list of steps). It sets the
+   ball the game tests the bee's hits against, which surfaces stop it (0x20FFFF), two marks so the players' and the
+   partners' aim skip it, further enemy marks 0x44 (not named yet), its floor height, its first action and its timers. A
+   bee marked in its data (byte unk_4 set to 1) starts in the air (action 1 step 0xD, posture 3), 400 game units above
+   gGiantBeeHoverHeight, with full health. A dead one lies on the floor (or out of sight 4000 game units down when there
+   is no floor). One with a sub-kind (byte 0xC2B, set when it is placed) starts hidden in that sub-kind's motion (action
+   5). One placed on a wall or ceiling (posture 1 or 2) is turned to it; else it starts on the floor (posture 0) or in
+   the air (posture 3). The lines marked for File 1 (#ifndef VERSION_F2) are never built here: this file is built for
+   File 2 only. File 1's own copy is in enemies/giant_bee/update_f1.c.
    Name: worked out from what it does.
+
    How the games differ: File 1's copy also sets the highest the bee may fly: 400 game units in scenario 0 and in
-   Decisions, Decisions room 0x46, 600 in its room 0x3F, else the room's own height; File 2 sets none here, and
-   starts a bee whose unk5 is set in posture 3.
+   Decisions, Decisions room 0x46, 600 in its room 0x3F, else the room's own height. File 2 sets none here, and starts a
+   bee whose byte unk5 is set in posture 3 (in the air).
+
    Games: File 2 only.
    Versions: Japanese. */
 void GiantBee_Init(Thing *t) {
@@ -286,8 +295,8 @@ void GiantBee_Init(Thing *t) {
             t->pos[1] = -4000.0f;
         }
     } else if ((sub = t->unkC2B) != 0) {
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: testing (sub =
-           t->unkC2B) != 0 then indexing with (u8)sub keeps andi 0xFF in the delay slot. */
+        /* match: (kept this way to rebuild the original exactly) testing the sub-kind first and then using it as one
+           byte gives the original's order of instructions. */
         GiantBee_PlayMotion(t, D_0023BFA0[(u8)sub], 0.0f);
         t->act[0] = 5;
         t->act[1] = t->unkC2B;

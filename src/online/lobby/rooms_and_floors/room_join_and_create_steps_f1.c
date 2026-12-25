@@ -11,10 +11,11 @@
 #include "netwk_ver.h"
 #include "netwk_lobby_screens.h"
 
-/* FrontEnd_RestartSecondScreen: sends the player back to the start of the lobby's area and room screens (screen 2 of
-   the lobby), as if just arrived. It closes the chat window and empties its lines (Lb_mix_init_member), clears the
-   mark D_0062E231 (not named yet), puts the screen number at 2 with all four of its step
-   counters at 0, resets the background, and forgets the area, the floor, the list of rooms and the room picked.
+/* FrontEnd_RestartSecondScreen: sends the player back to the start of the plaza menu (front end screen 2, the screen
+   inside a plaza), as if just arrived. It closes the chat window and empties its lines (Lb_mix_init_member), puts the
+   screen on its first page with all four step numbers at 0, restarts the background exchange with the server, and
+   forgets the chosen lobby and room, the lobby list and the cursor's choices. Runs when the server answers the
+   front end's start request (FrontEnd_TakeStartAnswer).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */

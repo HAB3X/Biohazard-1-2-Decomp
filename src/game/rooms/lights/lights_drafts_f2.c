@@ -1,6 +1,10 @@
 /* FILE 2 ONLY | game > rooms > lights > lights_drafts_f2.c */
 /* File 2 behaviour drafts: readable C that does what the original does but is not byte-identical. Build with
-   -DNON_MATCHING to compile them; the matching build ignores them. */
+   -DNON_MATCHING to compile them; the matching build ignores them. Today it holds File 2's LightKey_Bind, which does
+   rebuild the original and is built as usual.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "ver.h"
 #include "gamedecl.h"
@@ -45,12 +49,19 @@ typedef struct LightStart {
 extern LightKey *D_0035FE60[][2]; /* per light: the key record of each of its two lists */
 extern u8 *D_007122A0[32]; /* the light works */
 
-/* Binds a cutscene light's key record in list 0 (or just remembers it for list 1): the colours as 0 to 1 values, the
-   position, the floor class under it and a kind chosen by the record's low bit. The value at 0x2C is zeroed when the
-   byte at 1 is 0.
-   File 2 only. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the position's address is
-   kept in a local, as the original computes it once for the copy and the floor query.
+/* Takes a cutscene's light key m for light i (File 2's copy of File 1's LightKey_Bind in lights_f1.c). A key is a
+   light's setting at a time in the scene (its two colours, place, falloff and reach); each light has two lists of keys
+   (D_0035FE60). A key of list 0 is remembered and, when given, put straight into the light: light i of the 32 the
+   room keeps for its scenes (D_007122A0) gets its colours (turned from 0 to 255 into 0 to 1), place, reach (unk20,
+   the key's number at byte 0x20) and falloff (unk2C, at byte 0x2C; File 2 sets the falloff to 0 when the key's byte 1,
+   unk1, is 0), its group of the room (byte 1: the floor's sub-kind under it) and its kind (byte 2: 2 or 3, by mark 1
+   of the key's flags). A key of list 1 is only remembered (the light is moved towards it later).
+   What the player sees: a cutscene's lights change as its script says.
+   When the game runs it: as a message scene (a cutscene) reaches a light change (Msg_RunLightChanges).
+   Name: worked out from what it does (first given by a fan's label list).
+   Code note: match: (kept this way to rebuild the original exactly) the place's address is kept in a variable, as the
+   original works it out once for the copy and the floor test.
+
    Games: File 2 only.
    Versions: Japanese. */
 void LightKey_Bind(LightKey *m, s8 i) {

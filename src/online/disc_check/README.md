@@ -14,7 +14,7 @@ Built into NETDNAS.BIN, the disc check installer (File 2). A file whose name end
 
 | Function | What it does |
 |---|---|
-| `func_007437E0` | One step of the DNAS check: answers 1 when it passed, -1 once it has failed and cleaned up, 0 while it goes on |
+| `func_007437E0` | One step of the DNAS check (Sony's online check that the game disc is a real one, run before the game may go online or install to the hard disk; the player ... |
 
 ### [inetdnas_f2.c](inetdnas_f2.c)
 
@@ -22,9 +22,9 @@ Built into NETDNAS.BIN, the disc check installer (File 2). A file whose name end
 
 | Function | What it does |
 |---|---|
-| `func_006AF080` | Gives the last library answer the steps below kept (D_0024B50C; below 0 is an error) |
-| `func_006AF090` | Unpacks one block of protected data, one step per call: arg2 and arg3 are the library's two buffers (for the update: the patch work and the data received), ... |
-| `func_006AF1D0` | The same steps as func_006AF090 with two other library calls (func_006C97E8, func_006CA128) |
+| `func_006AF080` | Answers the last answer of Sony's DNAS library (the disc-check library, which also unpacks the protected online update) that the steps below kept in ... |
+| `func_006AF090` | Unpacks one block of protected data (data locked by Sony's DNAS library so only a real disc can use it, such as the online update), one step per call: arg2 and ... |
+| `func_006AF1D0` | The same steps as func_006AF090 with two other calls into Sony's DNAS library (func_006C97E8 reads the data, func_006CA128 hands it on; their real names are ... |
 
 ### [inetdnas2_f2.c](inetdnas2_f2.c)
 
@@ -32,10 +32,10 @@ Built into NETDNAS.BIN, the disc check installer (File 2). A file whose name end
 
 | Function | What it does |
 |---|---|
-| `InetDNAS2ConnectGetError` | Answers the last error code of the check, 0 when there was none (0x7F when the disc or the server took too long) |
-| `InetDNAS2ConnectNetStart` | One step of the check before going online (func_006AF0B0 with install 0) |
-| `InetDNAS2ConnectInstall` | One step of the check before an install to the hard disk (func_006AF0B0 with install 1) |
-| `func_006AF0B0` | One step of the DNAS check: answers 1 when it passed, -1 once it has failed and cleaned up, 0 while it goes on |
+| `InetDNAS2ConnectGetError` | Answers the last error code of the DNAS check (Sony's online check that the disc is real), 0 when there was none, 127 (0x7F) when the disc or the server took ... |
+| `InetDNAS2ConnectNetStart` | One step of the DNAS check (Sony's online check that the disc is real) before going online: the DNAS step function (func_006AF0B0) with install 0 |
+| `InetDNAS2ConnectInstall` | One step of the DNAS check (Sony's online check that the disc is real) before an install to the hard disk: the DNAS step function (func_006AF0B0) with install 1 |
+| `func_006AF0B0` | One step of the DNAS check (Sony's online check that the game disc is a real one, run before the game may go online or install to the hard disk; the player ... |
 
 ### [installer_steps_f1.c](installer_steps_f1.c)
 
@@ -43,7 +43,7 @@ Built into NETDNAS.BIN, the disc check installer (File 2). A file whose name end
 
 | Function | What it does |
 |---|---|
-| `func_00743E10` | Handles one block of protected data, one step per call: arg2 and arg3 are the library's two buffers, limit the most bytes allowed |
+| `func_00743E10` | Unpacks one block of protected data (data locked by Sony's DNAS library, the disc-check library, so only a real disc can use it), one step per call; the same ... |
 
 Drafts that do not match the game yet: `func_00743F50`.
 

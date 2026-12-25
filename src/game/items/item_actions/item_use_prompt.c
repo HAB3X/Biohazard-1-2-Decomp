@@ -46,10 +46,12 @@ void Job_Clear(PromptJob *j);
 
    Steps (j->step):
      0  open the Yes/No choice
-     1  wait for the answer, showing the question and holding the character (reaction 5)
+     1  wait for the answer, showing the question and holding the character still (reaction 5, queued each frame)
      2  yes: show the file and set the flag
-     3  no: show line 0x18 for 60 frames (2 seconds at 30 a second)
-     4  free the character and end the job (also when D_0048C01D[0] cuts it short)
+     3  no: show the game's short message 24 (0x18, the "nothing happened" line) for 60 frames (2 seconds at 30 a
+        second)
+     4  free the character and end the job (also at once whenever the byte D_0048C01D[0] is set; what sets it is not
+        worked out yet)
    Name: worked out from what it does.
 
    Games: Both games.

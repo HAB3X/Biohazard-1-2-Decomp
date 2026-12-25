@@ -5,8 +5,9 @@
    act[0] is its action, act[1] the step inside that action, act[2] the piece of that step (each step does its work over
    several frames, one piece at a time). The actions are listed in tentacle_tip.c.
 
-   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece. The
+   game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by gFrameStep (2
+   in play), that number is in sixtieths of a second. Distances are game units.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -54,9 +55,11 @@ SpawnRecord *Epp_LookUpRespawnPoint(u16 a, u16 b, u16 slot);
 void spawn_linked_effects_72_73_74(Thing *t);
 
 /* Action 5, step 4: the tentacle tip sits in plain view (animation 0) until its enemy set is let loose. Then, if this
-   machine runs it and an item lies near, it goes for the item (action 5, step 5) and tells the other players' machines.
+   machine runs it and any item lies on the floor (the nearest, however far), it goes for the item (action 5, step 5)
+   and tells the other players' machines.
 
-   When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+   Runs every frame it is in action 5, step 4; you see it sit still until it springs for an item. In: t, the tentacle
+   tip. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -84,8 +87,8 @@ void TentacleTip_WaitForItem(Thing *t) {
             /* the item's number, 0 for none; its spot goes in goalPos */
             pick = ItemActor_FindNearestToPos(t->pos, t->goalPos);
             if (pick != 0) {
-                /* Note the new hidden step for this enemy and its set (step 5, written plus one as 6), send the change
-                   (message 0x32: its hidden step), start step 5 and keep the item's number in act[3]. */
+                /* Note the new hidden step for this enemy (unkC2B) and its set (step 5, written plus one as 6), send
+                   the change (message 0x32: its hidden step), start step 5 and keep the item's number in act[3]. */
                 t->unkC2B = 6;
                 gEnemySets[t->set].hiddenStep = 6;
                 Enemy_SendChangedMessage(t, 0x32);
@@ -98,11 +101,12 @@ void TentacleTip_WaitForItem(Thing *t) {
     }
 }
 
-/* Action 1, step 8: the tentacle tip aims for the item in act[3], plays its standing animation (sound 9 at frame 14)
-   and watches which item is nearest. When that changes, it waits, then goes for the new item (action 1, step 7), or
-   chooses another action if no item is left.
+/* Action 1, step 8: the tentacle tip has reached the item in act[3] (step 7 ends within 20 game units of it). It
+   stands by it (its standing animation, with sound 9 at frame 14, about half a second in) and watches which item is
+   nearest. When that changes, as when a player picks the item up, it waits, then goes for the new item (action 1,
+   step 7), or chooses another action if no item is left.
 
-   When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+   Runs every frame it is in action 1, step 8; you see it sit by the item. In: t, the tentacle tip. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -117,7 +121,9 @@ void TentacleTip_HeadForItem(Thing *t) {
         Variant_KeepOrPickMotion(t, 0, 0.0f);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->pickup = t->act[3];
-        t->goalPosVec = *(Vec3 *)D_3967D8[t->pickup]; /* where the item lies (D_3967D8 holds each item's position) */
+        /* where the item lies: D_3967D8 is the game's table of items lying in the rooms, each row starting with
+           the item's place */
+        t->goalPosVec = *(Vec3 *)D_3967D8[t->pickup];
         break;
     /* Piece 1: has another item become the nearest? */
     case 1:
@@ -126,7 +132,7 @@ void TentacleTip_HeadForItem(Thing *t) {
             t->act[2]++; /* on to the next piece */
             t->pickup = pick;
         }
-        if (t->layers[0].frame == 14.0f) {
+        if (t->layers[0].frame == 14.0f) { /* frame 14 of the animation */
             request_spatial_actor_sound_bank12(t, 9, 0); /* sound 9 of its sound bank, from where it is */
         }
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
@@ -149,8 +155,11 @@ void TentacleTip_HeadForItem(Thing *t) {
 /* The tentacle tip's whole frame. It runs once a frame for each tentacle tip in the room.
 
    In order: remember where it was, reset this frame's flags, measure the distance and angle to its target, take any
-   hit, check the floor and the scenario, run its current action, let the animation move it, and tell the other players'
-   machines what changed. In: t, the tentacle tip. Out: nothing.
+    hit, check the floor and the scenario, run its current action, let the animation move it, and tell the other
+    players'
+   machines what changed.
+   Runs every frame for each tentacle tip in the room, from the enemy update's table of types (row 55); everything
+   you see it do starts here. In: t, the tentacle tip. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -162,21 +171,23 @@ void TentacleTip_Update(Thing *t) {
     /* Remember last frame's position and angles (all four angle numbers copied at once). */
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
     *(TentacleRot4 *)t->prevRot = *(TentacleRot4 *)t->rot;
-    /* This frame's flags start afresh: 0x14 is "nothing can hit it" (4) and flag 0x10 (not known yet). */
+    /* This frame's move marks start afresh: 0x14 is two on/off marks, "nothing can hit it" (4) and 0x10, whose use is
+       not known yet. */
     t->moveFlags = 0x14;
     t->noFloor = 0;
     t->skipRootMotion = 0;
     t->noHitTimer = 0;
     t->tellOthers = 0; /* nothing to tell the others yet */
-    t->enemyFlags &= ~0x100; /* enemy flag 0x100 off (not known yet) */
+    t->enemyFlags &= ~0x100; /* the 0x100 enemy mark off (TentacleTip_RunHiddenAction turns it on; its use is not
+                                 known yet) */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     target = t->target;
     if (target != NULL) {
         t->targetDist = Enemy_MeasureTargetDistance(t, target);
         t->targetAngle = Enemy_GetTargetAngle(t, target);
     }
-    /* A hit landed: take it. The answer is 1 when it died and its timers must be set again, 2 or more for other
-       changes. */
+    /* A hit landed: take it. TentacleTip_HandleHit answers 1 when the hit killed it: then set the dying step's
+       timers and tell the others (message 2). It answers 0 otherwise. */
     if (t->hitPending != 0) {
         r = TentacleTip_HandleHit(t) & 0xFF;
         if (r != 0) {
@@ -186,18 +197,18 @@ void TentacleTip_Update(Thing *t) {
             Enemy_SendChangedMessage(t, 2);
         }
     }
-    /* Its floor in a pool, and whether scenario 0x1C hides it. */
+    /* Its floor in a pool, and whether The Hive (scenario 28, 0x1C) hides it. */
     TentacleTip_CheckPoolFloor(t);
     TentacleTip_HideInScenario1C(t);
     D_006D80E0[t->act[0]](t); /* run its current action (the table is in step_tables_f1.c) */
     if (t->skipRootMotion == 0) {
         TentacleTip_ApplyRootMotion(t);
     } else {
-        memset(t->pad0C0, 0, 0xC); /* no animation movement this frame */
+        memset(t->pad0C0, 0, 0xC); /* no animation movement this frame: its speed (vel, the 12 bytes at 0xC0) is 0 */
     }
     Enemy_SendChangedMessage(t, t->tellOthers); /* tell the other players' machines what changed (0 sends nothing) */
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the answer goes unused, but
-       the test stays. */
+    /* Code note: the original asks whether the session is in sub-mode 1 or 2 and then does nothing with the answer.
+       The question stays so the rebuilt program matches it; the game plays the same. */
     if (is_session_submode_1_or_2() == 1) {
         return;
     }
@@ -205,10 +216,10 @@ void TentacleTip_Update(Thing *t) {
 
 /* Action 5, step 8: the tentacle tip comes back. It is hidden with full health; after its wait it is put on its respawn
    spot (the room's record for it, or 400 game units above the floor when the room has none) and starts step 9, dropping
-   into
-   the room.
+   into the room.
 
-   When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+   Runs every frame it is in action 5, step 8; you see nothing until it drops back in. In: t, the tentacle tip. Out:
+   nothing.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -234,8 +245,8 @@ void TentacleTip_Respawn(Thing *t) {
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        /* Piece 1: when the wait runs out, look up its spot by the room and its variant, and its own number
-           (params[9]). */
+        /* Piece 1: when the wait runs out, look up its spot by the room and its variant, and its own number (the
+           tenth number of its placement record, params[9]). */
         if (--t->timer1 < 0) {
             record = Epp_LookUpRespawnPoint(gOptionsRoom[0], gOptionsRoom[1], t->params[9]);
             if (record != NULL) {
@@ -246,8 +257,8 @@ void TentacleTip_Respawn(Thing *t) {
             } else {
                 t->pos[1] = 400.0f + t->floorY;
             }
-            /* Note the new hidden step (step 9, written plus one as 0xA), send the change (message 0x32: its hidden
-               step) and start step 9. */
+            /* Note the new hidden step for it (unkC2B) and its set (step 9, written plus one as 10), send the change
+               (message 0x32: its hidden step) and start step 9. */
             t->unkC2B = 0xA;
             gEnemySets[t->set].hiddenStep = 0xA;
             Enemy_SendChangedMessage(t, 0x32);
@@ -258,9 +269,11 @@ void TentacleTip_Respawn(Thing *t) {
 }
 
 /* Action 4, step 3: the tentacle tip fades to black and flattens over one second, then hides and waits to come back
-   (action 5, step 8). When it died during an attack, three effects (0x72 to 0x74) and sound 0xC start first.
+    (action 5, step 8). When it died during an attack, its splash starts first: three effects (0x72 to 0x74 in the
+   effect list) and sound 0xC of its sound bank.
 
-   When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+   Runs every frame it is in action 4, step 3; you see it darken and flatten away. In: t, the tentacle tip. Out:
+   nothing.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -271,7 +284,8 @@ void TentacleTip_FadeOut(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        /* Piece 0: normal colour and size; the fade lasts one second (timer1 counts down, timer3 keeps the start). */
+        /* Piece 0: normal colour and size; the fade lasts one second (60 sixtieths, divided by gFrameStep; timer1
+           counts down, timer3 keeps the start). */
         t->act[2]++; /* on to the next piece */
         t->color[0] = t->color[1] = t->color[2] = 0xFF;
         f = Enemy_GetScale(t);
@@ -286,8 +300,8 @@ void TentacleTip_FadeOut(Thing *t) {
         }
         break;
     case 1:
-        /* Piece 1: when the second is up, hide and wait (step 8, written plus one as 9). Until then, the colour and the
-           height shrink with the time left. */
+        /* Piece 1: when the second is up, hide and wait: note step 8, written plus one as 9, for it (unkC2B) and its
+           set. Until then, the colour and the height shrink with the time left. */
         if (--t->timer1 <= 0) {
             t->unkC2B = 9;
             gEnemySets[t->set].hiddenStep = 9;
@@ -307,7 +321,7 @@ void TentacleTip_FadeOut(Thing *t) {
    step that fits: step 2 if it was attacking, step 4 if it was waiting for an item, else step 0 for the strongest hit
    and step 1 for the others.
 
-   When the game runs it: from TentacleTip_Update, on a frame when a hit landed. In: t, the tentacle tip.
+    Runs from TentacleTip_Update, on a frame when a hit landed; you see it flinch or die. In: t, the tentacle tip.
    Out: 1 when the hit killed it; 0 when it lives on, the hit did no damage, or it was dying already.
    Name: worked out from what it does.
 
@@ -317,16 +331,19 @@ s32 TentacleTip_HandleHit(Thing *t) {
     void *held = Enemy_FindAttacker(t);
 
     t->attacker = held; /* who hit it */
-    /* No damage (the s32 at 0x138 is this frame's damage, as in actor_fields.h): nothing happens. */
+    /* No damage: nothing happens. This frame's damage is the whole number kept at 0x138 (the damage field in
+       actor_fields.h; this file reaches it through the spare bytes pad120). */
     if (*(s32 *)&t->pad120[0x138 - 0x120] <= 0) {
         return 0;
     }
     gHitEffects[t->hitKind](t, 0x37); /* the hit's own effect (0x37 is this enemy type, 55) */
     request_spatial_actor_sound_bank12(t, 6, 0); /* sound 6: being hit */
+    /* a hit that does damage resets a counter in the attacker (unkD2C; what it counts is not known yet) */
     if (*(s32 *)&t->pad120[0x138 - 0x120] > 0) {
         Player_ClearFrameCounterD2C(held);
     }
-    if ((s8)Enemy_ApplyHitDamage(t, held, 1000) == 1) { /* 1000: the most damage one hit can do */
+    /* take the damage; 1000 is the knock-down count that would knock it down. The answer 1: the hit killed it */
+    if ((s8)Enemy_ApplyHitDamage(t, held, 1000) == 1) {
         gEnemySets[t->set].dead = 1;
     } else {
         return 0;
@@ -335,7 +352,8 @@ s32 TentacleTip_HandleHit(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
     if (t->act[0] == TENTACLE_TIP_ACT_RUN_ATTACK_ACTION) {
-        t->parts[33] |= 1; /* a body part's flag (not known yet) */
+        /* its attack is off: mark 1 of parts[33] on (motion_events.c switches attacks the same way) */
+        t->parts[33] |= 1;
         t->act[0] = 4;
         t->act[1] = 2;
     } else if (t->act[0] == 4) {

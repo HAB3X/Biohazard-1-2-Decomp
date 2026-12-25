@@ -24,8 +24,10 @@
    In: o, the character. Out: nothing; at the end it is in action 4 (dead), step 5, and (online) the other players are
    told.
 
-   The pieces, by the number in act[2]: 0 and 1 start the animation (D_006D59B8); 2 plays it to its end; 3 sinks the
-   body for 2 seconds, then marks the character dead.
+   The pieces, by the number in act[2]: 0 and 1 start the animation (the one the motion reference D_006D59B8 names);
+   2 plays it to its end; 3 sinks the body for 2 seconds, then marks the character dead (action 4, step 5, and
+   status bit 0x1000). File 1's extra step table (game_extra_tables_f1.c) holds it; which place or enemy makes a
+   character sink is not traced yet.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -102,7 +104,7 @@ void Char_StepSinkToDeath(DrawObjFull *o) {
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o); /* remember where it stands as this begins */
-        o->status |= 0x1000;
+        o->status |= 0x1000; /* status bit 0x1000, put on as it dies here (not named yet) */
         Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         break;
     }

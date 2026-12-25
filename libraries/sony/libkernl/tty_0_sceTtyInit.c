@@ -69,6 +69,8 @@ void sceTtyHandler(int event, int param, TtyInfo *ti);
 
 /* Opens the debug text channel on the developer's cable. The C library's write and read call it on first use. Out: 1
    when open, 0 when there is no cable to open it on.
+   The C library's read and write (glue.c) call it the first time debug text goes in or out.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tty.c sceTtyInit

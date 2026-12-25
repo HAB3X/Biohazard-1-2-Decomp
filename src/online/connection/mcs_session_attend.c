@@ -18,6 +18,8 @@
 
 /* Moves the session on to waiting for the players to attend (status 1, MCSLS_ST_WAIT_ATTEND).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
+   The session's state table runs it once, the first frame of a new online session (a session is the online game's
+   group of players kept in step).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00230C10
@@ -29,6 +31,8 @@ void mcsls_r0_init(void) {
    30th (step 0 runs on into step 1), until every player still in has sent sync flag 1; then the session goes on to the
    pings (MCSLS_ST_PINGPONG).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
+   The session's state table runs it every frame while the players join. A poll is one look at the replies; every
+   30th poll is once a second at 30 frames a second.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00230C20
@@ -52,6 +56,8 @@ void mcsls_r0_wait_attend(void) {
    keeps each other player's best, worst and average round trip, and for this console the best and worst of those and
    the average of the averages, and moves on to waiting for the start (MCSLS_ST_WAIT_START).
    Name: worked out from what it does.
+   The session's state table runs it every frame while the link is measured (a ping is a short message the other
+   side answers at once; the round trip is how long the answer takes).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00230CD0

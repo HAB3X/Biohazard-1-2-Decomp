@@ -23,7 +23,9 @@ void MsgLine_Draw(s16 x, s16 y, char *msg);
 void MsgPage_DrawCentredShifted(s32 page, s32 dy);
 
 /* Draws message page id moved down by dy dots, for the pages that are drawn centred (the same list as
-   func_005511B0's); others draw nothing here. Name: worked out from what it does.
+   func_005511B0's); others draw nothing here. A page is the text of one of the lobby's message boxes, by the box's
+   number (0x1D, 0x23, 0x2C ...); these are the boxes whose lines are each centred on the screen. Name: worked out from
+   what it does.
    Called every frame by the web browser's message box.
    Games: File 2 only.
    Versions: Japanese. */
@@ -52,13 +54,16 @@ void MsgPage_DrawShifted(s32 id, s32 dy) {
     }
 }
 
-/* Sets the second font's draw order for a message line by its kind (0 -0x22, 1 -0x12, 2 -2, 3 -0x1E) and turns the
-   font's render flag on. Its name says colour; how the draw order shows on screen is not worked out yet. Name: worked
-   out from what it does.
+/* Sets the depth a message line's text is drawn at (set_active_font_draw_order_second_entry: what it shows in front
+   of), by the line's kind (0 -0x22, 1 -0x12, 2 -2, 3 -0x1E), and turns on the font's flag that switches render
+   state 0x6C on (set_active_font_render_flag). Our name says colour; what these depths change on screen is not yet
+   checked.
 
-   match: old-style definition, so callers pass the byte as an int
+   Code note: written in the old C style (the parameter's type on its own line), as the original was, so callers
+   pass the kind as a whole number.
 
    Called every frame for each message line.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: File 2 only.
    Versions: Japanese. */
 void MsgLine_SetColour(kind)
@@ -85,9 +90,11 @@ u8 kind;
     set_active_font_draw_order_second_entry(color);
 }
 
-/* Draws a message line at (x, y) dots. A "%s" in it is replaced by a fixed text ("1" in the game's data) drawn in
-   another colour, made full-width (two-byte letters) in Japanese. Name: worked out from what it does.
+/* Draws a message line at (x, y) dots. A place mark in it (the two letters %s, D_005F1398) is replaced by a fixed
+   text ("1" in the game's data, D_005F1338) drawn in another colour: the colour tag "<C3>" (f2_D_005F13A0) before
+   it and "<C7>" (D_005F13A8) after it; in Japanese the text is made full-width (two-byte letters).
    Called every frame for each message line.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: File 2 only.
    Versions: Japanese. */
 void MsgLine_Draw(s16 x, s16 y, char *msg) {
@@ -122,9 +129,11 @@ void MsgLine_Draw(s16 x, s16 y, char *msg) {
 #pragma push
 #pragma opt_propagation off
 /* Draws the lines of a message page, each centred across the 640-pixel screen (10 pixels a byte), at its own height.
-   Runs every frame while such a box is up (func_005511B0). Name: worked out from what it does.
+   Runs every frame while such a box is up (the message box's widget task, func_005511B0). Name: worked out from what
+   it does.
 
-   match: with copy propagation on, y is read again after measure_text_width
+   Code note, match: the original was built with a compiler tidy-up switched off (opt_propagation, the #pragma
+   lines); with it on, the rebuilt code reads y again and no longer matches.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -157,7 +166,8 @@ void MsgPage_DrawCentred(s32 page) {
 /* As MsgPage_DrawCentred, moved down by dy dots, with MessageLine_SetDrawOrder's settings. Name: worked out from what
    it does.
 
-   match: with copy propagation on, y is read again after measure_text_width
+   Code note, match: the original was built with a compiler tidy-up switched off (opt_propagation, the #pragma
+   lines); with it on, the rebuilt code reads y again and no longer matches.
 
    Called every frame by MsgPage_DrawShifted.
    Games: File 2 only.
@@ -186,8 +196,8 @@ void MsgPage_DrawCentredShifted(s32 page, s32 dy) {
 }
 #pragma pop
 
-/* Sets the second font's draw order by a line's kind: 0 at -0x22, 1 at -0x12, 2 at -2. Name: worked out from what it
-   does.
+/* Sets the depth a message line's text is drawn at (what it shows in front of) by the line's kind: 0 at -0x22, 1 at
+   -0x12, 2 at -2; any other kind passes the kind itself as the depth. Name: worked out from what it does.
    Called every frame for each message line.
    Games: File 2 only.
    Versions: Japanese. */
@@ -211,8 +221,13 @@ void MessageLine_SetDrawOrder(s32 kind) {
      Steps (w->step):
      0  set the blink counter (63) and show it; a box already being closed goes to step 2
      1  draw: the centred boxes through MsgPage_DrawCentred, the others line by line from their page, then what each
-        box adds; when the box is closed, step 2 (the answer then counts as given)
+        box adds; when the box is closed, step 2 (a close request other than -1 also clears the lobby work's byte
+        0x43E, D_0062E66E; what reads it is not yet worked out)
      2  free the widget
+   The box numbers (0x3C, 0x20, 0x16, 0xA5 ...) are the lobby's predefined message boxes, as
+   create_predefined_modal_text_callback takes them; the steps below say what each one adds. D_0062ECA3 and
+   D_0062ECAB hold the ID and handle (display name) of the player a box is about.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void func_005511B0(NetWidget *w) {
@@ -351,7 +366,8 @@ void func_005511B0(NetWidget *w) {
                     D_0062E760[0] = 0x3F;
                 }
                 if (D_0062E760[0] & 0x20) {
-                    /* match: the test is made as a value and flipped; `!(s8)e->unk0` branches on the byte itself */
+                    /* Code note: the loop's test is written as a value flipped with ^ 1, as the original works it
+                       out; `!(s8)e->unk0` gives the same answer but other code. */
                     while (((s8)e->unk0 != 0) ^ 1) {
                         ui_draw_set_color((s8)e->unk2);
                         draw_lobby_text(e->x, e->y, 2, e->text);

@@ -5,9 +5,9 @@
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #ifdef NON_MATCHING /* func_006C7B20: two instructions swap: this compiler schedules the masked term before the first
-   shift. A do while (0) round the first shift gives the game's order, but nothing shows the original had one (the trick
-   came with the Syphon Filter donor).
-   In plain words: this draft comes out with two steps in the other order, so the game's own compiled copy is used. */
+   shift. In plain words: this draft comes out with two steps in the other order, so the game's own compiled copy is
+   used. Code note: a do while (0) round the first shift gives the game's order, but nothing shows the original had
+   one, so that form is a trick. */
 /* Turns a number's four bytes (a 32-bit number) end for end. The online disc check (DNAS) uses it for numbers it
    sends and receives. Networks send numbers highest byte first and this console stores
    them lowest byte first, so numbers are turned on the way in and out. In: `x`. Out: the turned number.

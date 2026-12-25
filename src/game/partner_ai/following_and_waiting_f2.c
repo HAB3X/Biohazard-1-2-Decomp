@@ -15,16 +15,17 @@
 
 /* Fight action 23: the partner leaves the fight, walks to the nearest place it may stand at (find_nearest_kind7_zone)
    and stands there. You see it run to a spot and wait. Runs every frame while fight step 4 of Partner_RunFightThink
-   is on (after func_007E3A20 said yes). Answers 1 when the action is over.
-     part 0: set the aiming time limit (unk1046, counted down by Partner_StepAimAndUse) to 5 seconds; within 80 game
-             units of the place: start the standing action (func_006370E0, motion kind 0x2B) and go to part 2; else
-             walk there (moving step 2) and go to part 1;
+   is on (after func_007E3A20, the 50% roll to leave the fight, said yes). Answers 1 when the action is over.
+     part 0: set the aiming time limit (the wait at unk1046, counted down by Partner_StepAimAndUse) to 5 seconds;
+             within 80 game units of the place: start the standing action (func_006370E0, assembly not yet in C,
+             whose motion shows others motion kind 0x2B) and go to part 2; else walk there (moving step 2) and go to
+             part 1;
      part 1: follow the route; within 80 units start the standing action (part 2); a route that ended short starts
              part 0 again; a failed route ends the goal;
      part 2: wait until the standing motion ends.
-   It also ends when no place is left, and in parts 0 and 1 when Partner_ShouldEndFightStep says so (mask 0xEF01004:
-   the usual stops, the player's trouble and a new ad-lib, fighting_steps.c top; its bits 0x400000 and 0x800000 never
-   stop anything).
+   It also ends when no place is left, and in parts 0 and 1 when Partner_ShouldEndFightStep says so (stop mask
+   0xEF01004: the usual stops, the player's trouble and a new ad-lib, fighting_steps.c top; two of its events, the
+   goal's events 0x20 and 0x40, never stop anything).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -96,17 +97,18 @@ s32 run_partner_go_to_place_step(DrawObjFull *o) {
 }
 
 /* Goal 10's thinking step in File 2 (help the player): the partner goes to the player's side and stays there. You
-   see it run to you, call an ad-lib (situation 0xD) and stay beside you. Runs every frame while goal 10 is on.
-   Why it came (thinkStep[3], set by Partner_ChooseGoal): 0 the player is dying (status bit 8), 1 the player's motion
-   kind is 0x30 with flag 0x1000000, 2 motion kind 0x25, 3 the player is in danger. The goal ends at once when that
-   reason has gone or the player is in another room; for reason 3 a partner whose own motion kind is 0x16 walks to a
-   place in its room instead (goal 2).
+   see it run to you, call an ad-lib (situation 13) and stay beside you. Runs every frame while goal 10 is on.
+   Why it came (thinkStep[3], set by Partner_ChooseGoal): 0 the player is dying (status bit 8), 1 the player is
+   caught and struggling (motion kind 0x30 with flag 0x1000000), 2 the player is in the held pose of action 1 step
+   215 (motion kind 0x25, not named yet), 3 the player is in danger. The goal ends at once when that reason has gone
+   or the player is in another room; for reason 3 a partner that is already holding someone up (its own motion kind
+   0x16) walks to a place in its room instead (goal 2).
      part 0: a 10-second limit; within reach (80 game units, 100 for reason 2) call the ad-lib, start moving step 7
              (maintain_reference_interaction, with the reason in moveSubStep[3]) and go to part 2; else walk to the
              player (part 1);
      part 1: follow the route; on arrival the same as part 0; a route that ended short starts part 0 again;
      part 2: when the player moves out of reach, start part 0 again.
-   It also ends on the 10-second limit, on an event in mask 0xFBE (test_single_actor_goal_interruption_mask: the
+   It also ends on the 10-second limit, on an event in stop mask 0xFBE (test_single_actor_goal_interruption_mask: the
    urgent stops, a change in the player's or its own health or virus, an enemy coming into view, a change of danger
    band) and when the player leaves the room. Every frame it also stops the partner rolling to help again for 60 to
    90 seconds (f2_unk10D4).
@@ -126,8 +128,8 @@ s32 run_partner_beside_lead_step(DrawObjFull *o) {
     /* Has the reason gone? (wait 1: end the goal) */
     wait = 0;
     switch (o->thinkStep[3]) {
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: listed, so the 1 below
-       isn't shared with the compare. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. Code note: the reasons are
+       listed one by one, so the original's separate test of each is kept. */
     case 0:
     default:
         if (!(lead->status & 8)) {

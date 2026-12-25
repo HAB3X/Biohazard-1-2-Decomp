@@ -15,6 +15,7 @@ extern unsigned int CheckAddress(void *);
 /* Starts a fast memory copy to a chip in "chain" form: the data carries tags, each saying how much to send and where
    the next piece is. This is how every frame's drawing commands reach the graphics chip.
    In: `d`, the channel; `tag`, the first tag.
+   Name: Sony's, from Syphon Filter's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_104070.c sceDmaSend
@@ -26,13 +27,14 @@ void sceDmaSend(DmaChan *d, void *tag)  {
     if (d->tadr != 0xFFFFFFFF) d->tadr = a;
     c = d->chcr;
     d->qwc = 0;
-    /* Control word: mode 1 (chain: the data carries tags saying what to copy next), from memory (bit 0), start
-       (bit 8). */
+    /* Control value: form 1 (chain: the data carries tags saying what to copy next), "from memory" switch on (bit 0,
+       one on-off value in the number), start switch on (bit 8). */
     d->chcr = (c & ~0xC) | 0x105;
 }
 
-/* Starts a fast memory copy of one plain block to a chip. In: `d`, the channel; `addr`, the block; `qwc`, its size in
-   16-byte units.
+/* Starts a fast memory copy of one plain block to a chip. CRI's movie player uses it (MWSPR_RestoreSprMem). In: `d`,
+   the channel; `addr`, the block; `qwc`, its size in 16-byte units.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_104070.c sceDmaSendN
@@ -45,12 +47,14 @@ void sceDmaSendN(DmaChan *d, void *addr, int qwc)  {
     if (d->madr != 0xFFFFFFFF) d->madr = a;
     c = d->chcr;
     d->qwc = qwc;
-    /* Control word: mode 0 (one plain block), from memory (bit 0), start (bit 8). */
+    /* Control value: form 0 (one plain block), "from memory" switch on (bit 0), start switch on (bit 8). */
     d->chcr = (c & ~0xC) | 0x101;
 }
 
 /* Starts a fast memory copy to a chip in "interleave" form, where the data is sent in stripes with gaps between. In:
-   `d`, the channel; `addr`, the block; `qwc`, its size in 16-byte units.
+   `d`, the channel; `addr`, the block; `qwc`, its size in 16-byte units. No code in the game calls it; it comes with
+   the library.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games; File 2 also has its own copy in libdma_104070_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_104070.c sceDmaSendI
@@ -63,7 +67,8 @@ void sceDmaSendI(DmaChan *d, void *addr, int qwc)  {
     if (d->madr != 0xFFFFFFFF) d->madr = a;
     c = d->chcr;
     d->qwc = qwc;
-    /* Control word: mode 2 (interleaved: pieces with gaps between them), from memory (bit 0), start (bit 8). */
+    /* Control value: form 2 (interleaved: pieces with gaps between them), "from memory" switch on (bit 0, one on-off
+       value in the number), start switch on (bit 8). */
     d->chcr = (c & ~0xC) | 0x109;
 }
 

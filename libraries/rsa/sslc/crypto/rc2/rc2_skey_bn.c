@@ -2,7 +2,19 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > rc2 > rc2_skey_bn.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rc2_skey_bn.c).
    RC2_set_key: expands a key to 64 words with the effective key bits.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - packed item (ASN.1, DER): the standard layout certificates and keys are stored in: each item is a kind number, a
+     length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
+   - scrambling method (cipher: DES, triple DES, RC2, RC4): a way of scrambling data with a key so only a key holder can
+     read it.
+   - bit: one binary digit, 0 or 1; 8 bits make a byte.
+   - holding area (buffer): memory that gathers data before it is passed on; a holding channel is a channel that keeps
+     one.
+   - @bug: a mistake in the original code, kept because the game has it.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/rc2/rc2_skey.c */
@@ -63,7 +75,8 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* The code keeps the address names (func_...) of the decomp it came from; each line below turns one into the
+   library's own name. */
 #define key_table D_0071D670
 #define rc2_default_key D_00720738
 #include "nethttp/sslc-2.1.0/crypto/rc2/rc2.h"
@@ -90,10 +103,14 @@ const unsigned char key_table[256] = {
 
 extern unsigned char rc2_default_key[1];
 
-/* Prepares an RC2 key: stretches the key bytes through a fixed table to 128 bytes, cuts them to the wanted strength,
-   and packs them into 64 numbers.
-   @bug: bits above 1024 are not capped, which indexes before the buffer, and a length of 0 reads the byte before it.
-   SSLeay caps the bits.
+/* Prepares an RC2 key (`len` bytes, up to 128) for scrambling: stretches the key bytes to 128 by mixing them through
+   a fixed table of 256 shuffled numbers, cuts the result down to the wanted strength (`bits`, 1024 when 0 is given),
+   and packs the 128 bytes into 64 two-byte numbers.
+   @bug: a strength above 1024 bits is not capped, so the code reads and writes before the start of its 128-byte work
+   area; a key length of 0 also reads the byte before it. SSLeay caps the strength.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rc2/rc2_skey_bn.c RC2_set_key

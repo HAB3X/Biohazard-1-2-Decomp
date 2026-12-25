@@ -21,8 +21,9 @@
 
 /* Sets up picture n of the character screen when it opens: the eight marks (0 to 7) hidden at one place, the eight
    character pictures (9 to 16) shown at their slots, the two arrows (23 and 24) given their size (30 by 30 pixels), and
-   the frame pictures shown. Name: worked out from what it does.
+   the frame pictures shown.
    Runs when the character screen opens.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 static void init_sprite_layout(UiElem *e, s32 n) {
@@ -72,6 +73,7 @@ static void CharSelect_SetPortraits(NetSelectWork *w) {
     p = &w->elem[9];
     k = (w->cursor - 2) & 7;
     for (i = 9; i < 17; i++) {
+        /* D_005ECDD0: the table of the carousel's pictures (each one's page and its place in the picture). */
         c = &D_005ECDD0[k + 9];
         if (c->page == 0xFF) {
             break;
@@ -80,7 +82,8 @@ static void CharSelect_SetPortraits(NetSelectWork *w) {
         p->u0 = c->u0;
         p->v0 = c->v0;
         n = i - 9;
-        /* match: the slot number is computed twice, once as the index and once as the value */
+        /* Code note: the slot number is worked out twice, once to pick the place and once as the value stored, as
+           the original does. */
         w->order[n] = i - 9;
         p++;
     }
@@ -106,13 +109,13 @@ typedef struct {
 } NetSlideWork;
 /* One carousel picture, as far as its width. */
 typedef struct { u8 unk0[0x24]; s16 width; } NetSlidePic;
-/* match: built at optimization level 4; without the pragma this function compiles differently. */
+/* Code note, match: the original was built at optimization level 4 for this function (the #pragma lines). */
 #pragma push
 #pragma optimization_level 4
 /* Starts the carousel turning one place, left or right. Runs when the player presses left or right. For each of the
    eight pictures it notes where it is and where it goes (the slot places D_005ED2C0, x in pixels) and its speed; the
-   picture that goes round the end also crosses its own width and the 640-pixel screen. Name: worked out from what it
-   does.
+   picture that goes round the end also crosses its own width and the 640-pixel screen.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void init_char_carousel(NetSlideWork *w) {
@@ -158,6 +161,8 @@ void init_char_carousel(NetSlideWork *w) {
         /* Each frame the swing turns by 0x1000 (a 16th of a full turn, 0x10000). */
         w->unk2334[i] = 0x1000;
     }
+    /* Clear three of the screen's values (the per-picture unk2310 above, unk736, unk77E); what reads them is not yet
+       worked out. */
     w->unk736 = 0;
     w->unk77E = 0;
 }
@@ -183,8 +188,8 @@ typedef struct {
 
 /* Moves the carousel's eight pictures one frame along their turn. Runs every frame while the carousel turns (8 frames a
    place). Each moves by its speed times the sine of its swing (half a turn over the move, so it starts slow, speeds up
-   and slows again); the picture going round the end jumps to the other edge, and each stops on its new place. Name:
-   worked out from what it does.
+   and slows again); the picture going round the end jumps to the other edge, and each stops on its new place.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void advance_char_carousel(NetSwingWork *w) {
@@ -228,8 +233,10 @@ void advance_char_carousel(NetSwingWork *w) {
     }
 }
 
-/* Puts the carousel back as the player last left it: the saved choice (D_002F88B8) in front, the others in order after
-   it, each at its slot's place. Runs once when the screen opens. Name: worked out from what it does.
+/* Puts the carousel back as the player last left it: the saved choice (D_002F88B8, the character last picked, kept
+   between visits) in front, the others in order after
+   it, each at its slot's place. Runs once when the screen opens.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 static void restore_char_carousel(NetSelectWork *w) {
@@ -299,8 +306,8 @@ void TitlePictures_Glow(UiElem *p, s32 n) {
     }
 }
 
-/* Stops the glow of the two arrows and the eight marks and hides them, when the carousel turns or a choice is made.
-   Runs when the carousel turns or the player makes a choice.
+/* Stops the glow of the two arrows and the eight marks and hides them. Runs when the carousel turns or the player
+   makes a choice.
    Name: worked out from what it does (the lobby's copy of Title_HideArrowsAndHighlights).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -330,8 +337,8 @@ void CharSelect_HideGlow(NetSelectWork *s) {
      3  confirm: the character's voice, then after 8 frames the fade out
      4  after 20 frames stop the background movie
      5  after 10 frames keep the choice (unless the player backed out) and end the screen
-   The pad bits: 4 and 8 left and right, 1 and 2 up and down (s->nav, with repeat); 0x10 cancel and 0x20 confirm
-   (s->pressed).
+   The buttons (the controller's button numbers, include/ctrl_bits.h): 4 and 8 left and right, 1 and 2 up and down
+   (s->nav, with repeat); 0x10 cancel and 0x20 confirm (s->pressed).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void CharSelect_RunChoice(NetSelectWork *s) {
@@ -455,7 +462,8 @@ void CharSelect_RunChoice(NetSelectWork *s) {
                     s->timer2 = 8;
                     configure_stream_channel_level_ramp(0, 0, 0x1C);
                 } else if (s->sel == 1) {
-                    /* Nothing pressed: the arrows and marks glow. */
+                    /* Nothing pressed: the two arrows glow and the eight marks are shown. (The marks' glow calls do
+                       nothing: TitlePictures_Glow acts only on pictures 0x17 and 0x18, and the marks are 0 to 7.) */
                     TitlePictures_Glow(&s->elem[23], 0x17);
                     TitlePictures_Glow(&s->elem[24], 0x18);
                     s->elem[23].visible = 1;
@@ -559,7 +567,8 @@ void CharSelect_Draw(NetSelectWork *s) {
     s16 *p;
     s32 size;
 
-    /* The five frame pictures: where they sit depends on whether the costume line shows. */
+    /* The five frame pictures: where they sit depends on whether the costume line shows (two tables of places,
+       D_005ED2E0: without it and with it). */
     e = &s->elem[25];
     pos = s->costumes[s->cursor] < 2 ? D_005ED2E0[0] : D_005ED2E0[1];
     for (i = 0; i < 5; i++, e++, pos++) {
@@ -590,7 +599,8 @@ void CharSelect_Draw(NetSelectWork *s) {
     NetSelect_DrawPictures(s, s->elem, 54);
     set_active_font_draw_order(-2);
     set_active_font_palette_index(0);
-    /* The five lines of text about the character, each with a dark shadow 2 pixels down and right. */
+    /* The five lines of text about the character, each with a dark shadow 2 pixels down and right (each line's x, y
+       and size from the table D_005ECDB0). */
     for (i = 0, p = D_005ECDB0[0]; i < 5; i++) {
         x = p[0];
         y = p[1];
@@ -617,7 +627,7 @@ void CharSelect_Draw(NetSelectWork *s) {
     /* Not while turning: the costume's name, when the character has two or more. */
     if (s->sel != 2) {
         if (s->cursor == 8) {
-        } else if (s->costumes[s->cursor] > 1) { /* match: written > 1; >= 2 keeps the test's result in v1 */
+        } else if (s->costumes[s->cursor] > 1) { /* Code note: written > 1 as the original; >= 2 rebuilds otherwise */
             NetSelect_DrawPictures(s, &s->elem[54], 2);
             set_active_font_cursor_xy(D_0023B8E8[0], D_0023B8E8[1]);
             set_font_square_size(18);

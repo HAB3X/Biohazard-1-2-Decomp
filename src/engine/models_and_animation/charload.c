@@ -5,6 +5,10 @@
    their models go in gCharacterModelSlots[kind] and what they hold in D_003BB520[kind]. An asset key is the number a
    loaded picture or model is filed under, so it can be found and freed later. The game reads either loose files or
    archives (one big file holding many: gOptions.useArchives).
+   The drawing settings (flSetRenderState) each loader sets before it loads are taken into the model as it is built:
+   the material mode (2 for most models), lights on (0x800) or off (0), fog on (0x8000) or off, the scissor (1:
+   clip drawing to the whole screen), the fade colour, sliding textures, which faces are left out (cull: 0 none, 0x20
+   one side) and shine (specular, always off here).
    Games: Both games.
    Versions: Japanese. */
 #include "common.h"
@@ -72,8 +76,10 @@ void initialize_and_relocate_collision_grid(u8 *walls);
 void initialize_and_relocate_floor_grid_b(u8 *ground);
 s32 load_room_collision_files(u8 room, u8 a, u8 b);
 
-/* Sets the drawing settings that models are loaded under.
-   Name: worked out from what it does.
+/* Sets the drawing settings a character's model is loaded under: material mode 2, lights on (0x800), fog on
+   (0x8000), no scissor, the fade colour on, sliding textures on, no faces left out, no shine. Runs just before a
+   character, an NPC or an enemy model loads (load_character_model and the enemy loaders).
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CF360 GUESS (confidence: high)
@@ -88,7 +94,11 @@ void set_model_load_render_state(void) {
     flSetRenderState(RS_SPECULAR, 0);
 }
 
-/* Picks which textures a character uses, by kind and costume.
+/* Loads the textures for character obj's model, filed under the character's asset key (0x1000 + 8 * kind; 0x1100 +
+   8 * kind for the high detail form, form 1). A computer-run character with its own model (npcModel, counted from
+   1) loads that model's textures, marked with the top bit (0x8000); a player loads its costume's textures (the
+   costume number goes in the top half of the file number). Runs when a character's model slot is loaded
+   (CharModel_LoadSlot), as a room or scenario starts.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -111,8 +121,11 @@ void select_actor_texture_list(DrawObjFull *obj, u8 kind, u8 costume) {
     load_texture_list_file((costume << 16) | kind, obj->kind * 8 + 0x1000);
 }
 
-/* Makes room for the model of what a character holds (only for kinds that have one).
-   Name: worked out from what it does.
+/* Makes room for the model of what a character holds, for the character kinds that have one: the kind's entry in
+   D_003559A0 (a table of 0x14-byte entries, one a kind) says so in its fourth number. It marks the held model's slot
+   loaded, sets the drawing settings (as set_model_load_render_state's) and takes the slot's parts buffer
+   (record_pool_reserve: 0x20 records for owner 1). Runs while a character's high detail model loads.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CF570 GUESS (confidence: medium)
@@ -120,7 +133,8 @@ void reserve_held_item_model_slot(DrawObjFull *obj, u8 kind) {
     Slot1468 *m;
 
     D_003BB520[obj->kind][0] = 0;
-    /* match: reading unkC through an s32 view of the entry; the member access compiles differently. */
+    /* Code note: the fourth number (unkC) is read as the entry's fourth whole number; read by name, the rebuilt code
+       differs. */
     if (((s32 *)&D_003559A0[kind])[3] != 0) {
         flSetRenderState(RS_MATERIAL_STATE, 2);
         flSetRenderState(RS_LIGHTING, 0x800);
@@ -137,8 +151,11 @@ void reserve_held_item_model_slot(DrawObjFull *obj, u8 kind) {
     }
 }
 
-/* Loads a character's model, by kind and costume, from loose files; the high detail model also gets room for the held
-   item's model.
+/* Loads a character's model, by kind and costume, into its model slot (gCharacterModelSlots[kind]); the high detail
+   model also gets room for the held item's model. It sets the slot up whatever the archive switch says: its parts
+   buffer (record_pool_reserve: 0x20 records) and its three lists (blockTable, unkA20 and unkC20, each kept inside the
+   slot). It loads the model itself only from loose files: with archives on, nothing is loaded here (the archive
+   loader fills the slot). Runs when a character's model slot loads (CharModel_LoadSlot) and in the model viewer.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -188,7 +205,9 @@ void load_character_model(DrawObjFull *obj, u8 kind, u8 costume) {
 }
 
 /* Loads a model by its file name (build_texture_file_name; id -1: the current texture id base): the .AMO file sets the
-   model up (1), the .AHI file its motion (2). The sum of what was loaded.
+   model up (1), the .AHI file its motion (2). Answers the sum of what was loaded (0 to 3). Every loose-file model
+   loader here calls it: characters, room objects, effects, message scenes. (func_001B1D30, called between two steps,
+   does nothing.)
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -233,7 +252,9 @@ s32 load_model_by_file_name(u32 arg, s32 id, Slot1468 *m, u32 flags) {
     return loaded;
 }
 
-/* Sets a model up from its data (and its motion, when there is one).
+/* Sets a model up from its data already in memory (and its motion, when there is one): its materials and pictures,
+   then its parts. Answers 1, or 3 when it also set up a motion. (func_001B1D30, called between two steps, does
+   nothing.) The archive loaders (nbd_loading.c) and the avatar scene call it once they have read a model's bundle.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -254,7 +275,10 @@ extern u8 gCharacterMotionSets[];     /* the motion sets, 0x1F48 bytes each */
 extern char D_002476E0[];
 void decode_motion_file_20_groups(u16 *file, void *set, s32 size, s32 a);
 
-/* Loads kind's motion set file into its place unless it is already filled.
+/* Loads character kind's motion set file (data\rom\motion\player\pl%02d_pc_000.bin) into its place unless it is
+   already filled (the place's second byte, D_4AD501, is set once it is). The file is read into the work memory
+   (read setting 0x20001, passed on to the file reader as it is), then unpacked into the sets. Runs when a character's
+   motions load, except before a message scene (CharModel_LoadMotionsUnlessMsg).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -279,8 +303,12 @@ void load_character_motion_set_if_empty(u8 kind) {
 }
 #endif
 
-/* Loads the scenario's effects model (ef%02d) and data file (efdata%02d.bin) into the effects slot (key 0x2000).
-   Name: worked out from what it does.
+/* Loads the scenario's effects model (ef%02d) and data file (efdata%02d.bin) into the effects slot (key 0x2000), so
+   sparks, blood and the like can be drawn. Runs once as a scenario starts (Scenario_LoadPlayerAndRoomAssets).
+   Steps: set the drawing settings (material mode 2, lights, fog and fade off, sliding textures on); take the effects
+   slot's parts buffer (0x400 records); load the model from loose files or from the archive; then point the effect
+   data (D_00363950) at the model and read the data file into it, through the work memory 0x2FF000 bytes in.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001D0040 GUESS (confidence: high)
@@ -310,6 +338,8 @@ void load_scenario_effects(void) {
         sprintf(name, D_002382D0, gOptions.scenario);
         load_nbd_bundle_by_name(name, p, 0x2000, 0x10002);
     }
+    /* The effect data: no entries yet, drawn with the effects model; read its file and copy it in, then link its
+       table (unk1C) to the copy's (unk460). */
     p = &D_00363950;
     D_00363950.unk20 = 0;
     D_00363950.unk24 = 0;
@@ -328,7 +358,10 @@ void load_scenario_effects(void) {
 }
 
 void load_slot_small_model(u8 *t, u8 slot, u16 id);
-/* Sets up the render states and loads the small model for a slot into the model at t + 0x70.
+/* Loads model number slot (filed under asset key 0x3000 + 8 * slot) into the model kept inside the block t: the model
+   at t + 0x70 bytes, its parts list at t + 0x890 and its second list at t + 0x910. The drawing settings: material
+   mode 2, lights and fog on, scissor on, no sliding textures, no fade, no faces left out. Runs when a message scene
+   loads its resources (Msg_LoadResources) and with the scenario's effects.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -349,7 +382,8 @@ void load_slot_small_model(u8 *t, u8 slot, u16 id) {
     m->buf = record_pool_reserve(8, 0xB);
     m->blocks = (u32 *)(t + 0x890);
     m->unk818 = t + 0x910;
-    /* match: the first branch takes slot and the second i; this keeps t in the original's saved register. */
+    /* Code note: the loose-file branch passes slot and the archive branch i (the same number), as the original does;
+       written the same way the rebuilt code differs. */
     if (gOptions.useArchives == 0) {
         load_model_by_file_name(slot, -1, m, 3);
     } else {
@@ -357,8 +391,9 @@ void load_slot_small_model(u8 *t, u8 slot, u16 id) {
     }
 }
 
-/* Loads the room's object textures (asset key 0x2A00) when the game reads loose files, not archives.
-   Name: worked out from what it does.
+/* Loads the room's object textures (asset key 0x2A00) when the game reads loose files, not archives. Runs as a
+   scenario starts (Scenario_LoadPlayerAndRoomAssets), before the objects' model loads.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001D1640 GUESS (confidence: medium)
@@ -368,7 +403,10 @@ void load_room_object_textures(u16 room) {
     }
 }
 
-/* The room's object model (objS%02d, textures 0x2A00).
+/* Loads the model of the room's objects (the items and things lying about), file objS%02d, with its textures filed
+   under 0x2A00, into the room's object model (D_0039A3D0), from loose files or the archive. The drawing settings:
+   material mode 2, lights and fog on, fade on, sliding textures on, one side of each face left out (cull 0x20). Runs
+   as a scenario starts (Scenario_LoadPlayerAndRoomAssets).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -396,7 +434,10 @@ void load_room_object_model(u8 room) {
     load_nbd_bundle_by_name(name, m, 0x2A00, 0x10003);
 }
 
-/* Loads the room's texture list from loose files into buffer a or b; load_room_objects loads the rest.
+/* Loads the room's texture list from loose files. room, a and b together make the room's file number. It flips
+   gRoomAssetBank to the other of its two banks (0 and 1), so the new room's textures go under the other bank's asset
+   key (0x1800 or 0x1880) while the old room's stay. With archives on it does nothing; load_room_objects loads the
+   rest. Runs when you go into a new room (Room_LoadResourcesIfChanged).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -412,7 +453,10 @@ void load_room_texture_list(u8 room, u8 a, u8 b) {
 
 #pragma push
 #pragma opt_propagation off
-/* Loads the models and textures of a room's objects, or the saved ones when the session flag is set.
+/* Loads the models of a room's objects. With archives on (gOptions.useArchives) it loads the room's archive bundle
+   instead (load_room_nbd_bundle). Else it loads the room's model (room, a and b make its file number) into the room's
+   model slot (D_004700F0), under the bank's asset key, and marks each of its parts as shown (the bytes 0x8A0 into the
+   room's data, D_00470090, one a part). Runs when you go into a new room (Room_LoadResourcesIfChanged).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -438,16 +482,17 @@ void load_room_objects(u8 room, u8 a, u8 b) {
 #pragma push
 #pragma opt_propagation off
 #pragma opt_loop_invariants off
-/* Reads the room's effects file (e%03d%02d%02d.bin) into a RoomEffects block; prints "ROOM EFFECT OVER!!" when it is
-   too big.
+/* Loads the room's effects (the room's own sparks, drips and lights): its effects model, from loose files, then its
+   effects file (e%03d%02d%02d.bin), whose three tables go into the RoomEffects block (D_0036397C). Runs when you go
+   into a new room (Room_LoadResourcesIfChanged).
+   With the debug checks on (D_0023BB98), a third table of more than 32 (0x20) entries or a file too big stops the
+   game on a warning screen ("ROOM EFFECT OVER!!", "ARE U OK?", "PUSH START") until START is pressed.
    Name: worked out from what it does.
 
-   How the games differ: the limit is 0x8000 bytes in File 1, 0x5000 in File 2.
+   How the games differ: the size limit is 0x8000 bytes (32 KB) in File 1, 0x5000 (20 KB) in File 2.
 
-   match: two optimiser switches for this function (the original needs both): with propagation on, the compiler
-   writes &D_0036397C's members absolutely (the original keeps the block's address in s4); with loop invariants on, it
-   moves the START mask out of the wait loop into a saved register (the original tests it with andi). The model
-   pointer is stored twice, once by its absolute address and once through e, as the original does.
+   match: the two settings above (#pragma) are the original's for this function; with the usual ones the
+   rebuilt code differs. The model's place is stored twice, once by name and once through e, as the original does.
    Games: Both games.
    Versions: Japanese. */
 void load_room_effects(u8 room, u8 a, u8 b) {
@@ -544,7 +589,10 @@ typedef struct {
 extern u8 D_003B9490[][0x824];      /* per character: what they hold (byte 0: loaded) */
 extern HeldEntry D_00355A40[];      /* (SUBMAIN.BIN) */
 
-/* Load the model of what a character holds into that character's slot.
+/* Loads the model of what a character holds (model, a number) into that character's held-model place (held, in
+   D_003B9490: one 0x824-byte place a character, byte 0 set once loaded). The model's entry in D_00355A40 (a table in
+   SUBMAIN.BIN) says whether it has anything to draw; nothing to draw: nothing loads. The drawing settings are
+   set_model_load_render_state's. Runs when an enemy's or NPC's character model loads (load_slot_character_model).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -572,9 +620,11 @@ void load_held_item_model(u8 held, u8 model) {
     }
 }
 
-/* Loads a room's two collision files, the walls and then the floor, from loose files or the archive into the buffer
-   at D_003065FC[0], and sets each up; returns 1 for the walls plus 2 for the floor.
-   Name: worked out from what it does.
+/* Loads a room's two collision files, the walls (w...) and then the floor (g...), from loose files or the archive,
+   into the room's collision buffer (the first of the buffers D_003065FC lists), the floor just after the walls
+   (rounded up to 64 bytes), and sets each up; returns 1 for the walls plus 2 for the floor. Runs when you go into a
+   new room (through room_collision_load_adapter).
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CD160 GUESS (confidence: high)
@@ -591,7 +641,8 @@ s32 load_room_collision_files(u8 room, u8 a, u8 b) {
     r = 0;
     off = 0;
     walls = D_003065FC[0];
-    /* match: each pair of branches ends in one shared block, reached by goto from the other. */
+    /* Code note: each pair of branches ends in one shared piece of code, which the other jumps to (goto), as in the
+       original. */
     if (gOptions.useArchives == 0) {
         sprintf(name, D_002380E0, room, id);
         n = gfx_decode_image_dispatch(name, walls, 1, 0);
@@ -628,16 +679,19 @@ s32 load_room_collision_files(u8 room, u8 a, u8 b) {
     return r;
 }
 
-/* Loads a room's paired data files (collision data).
+/* Loads a room's two collision files (load_room_collision_files) and drops its answer. Runs when you go into a new
+   room (Room_LoadResourcesIfChanged).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void room_collision_load_adapter(u8 room, u8 a, u8 b) {
     load_room_collision_files(room, a, b);
-}/* Loads the model of a held item, its textures already cached for the room's enemies or NPCs;
-   1 when it was built. */
-/* Loads the model of a held item, model, from its file, with the textures already loaded for it (texture sets 1 for
-   keys 0x1200 to 0x13FF, 2 for 0x1400 to 0x17FF). kind -1 uses the current asset key. Returns 1 when it loaded, else 0.
+}
+
+/* Loads the model of a held item, model, from its file (COMMON\<name>_N.NBD; the name is the texture file name
+   without its first 15 letters, the folder part), with the textures already loaded for it (texture sets 1 for keys
+   0x1200 to 0x13FF, 2 for 0x1400 to 0x17FF). kind -1 uses the current asset key. Returns 1 when it loaded, else 0.
+   Called by load_held_item_model, when an enemy's or NPC's model loads.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -684,8 +738,11 @@ s32 load_held_item_model_file(s32 model, s32 kind, Slot1468 *slot, s32 flags) {
     return loaded;
 }
 
-/* Sets up the screen that lists the files: its model and picture in the work area after the frame's
-   buffers.
+/* Loads a model (def%02d) and its data file (defdat%02d.bin) for a message scene, both numbered by
+   gOptionsScenario[0]; the local called language holds that number (nothing here shows it is a language). The model
+   goes in the work memory 0x2FF000 bytes in and its data 0x301000 in, filed under asset key 0x2400. Runs when a
+   message scene loads its resources (Msg_LoadResources). The name says "file list screen"; nothing here shows which
+   screen it is.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -710,6 +767,7 @@ void load_file_list_screen_model(void) {
     language = gOptionsScenario[0];
     sprintf(model, D_00238310, language);
     sprintf(picture, D_00238320, language);
+    /* The model's slot, and the data's block that draws with it (no entries yet; its table at 0x301100 in). */
     slot = (Slot1468 *)(gOptions.workMemory + 0x2FF000);
     slot->buf = record_pool_reserve(0x200, 0xA);
     slot->unk818 = NULL;
@@ -724,6 +782,7 @@ void load_file_list_screen_model(void) {
         load_nbd_bundle_by_name(model, slot, 0x2400, 0x10002);
         sprintf(picture, D_00238340, language);
     }
+    /* Read the data file, then move the table's start 0x400 bytes further on (to 0x301500). */
     gfx_decode_image_dispatch(picture, screen->unk1C, 0x10001, 0);
     screen->unk1C = (u8 *)(gOptions.workMemory + 0x301500);
 }
@@ -737,7 +796,10 @@ extern char D_00247550[];
 extern u8 *gOptionsWorkMemory;          /* the load buffer (Options) */
 void load_model_picture_sets(u8 *data);
 
-/* Loads model n (by number, or by name when the named files are in use) into its slot, then its picture file.
+/* Loads object model n into the room's object model (D_39B740): from loose files by number, or with archives on
+   (gOptions.useArchives) from the archive by its name, objS%02d. Then it reads the model's picture file
+   (data\rom\tex\it\objs%02d.mat) and takes its picture sets in. The drawing settings are load_room_object_model's.
+   Called from File 2's asm only (not turned into C yet).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

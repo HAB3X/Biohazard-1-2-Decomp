@@ -1,6 +1,9 @@
 /* BOTH GAMES | game > not sorted yet > actor_shots.c */
 /* Shots a room job or an actor makes: one from the shot table at a position with its matrix, and one of a given
    kind, item, start and life.
+   A "shot" here is any thrown or flying thing the game moves on its own each frame (a bullet, a thrown object). Its
+   type number is always 9, the mark the game's shot code uses. A "matrix" is the 16 numbers
+   that hold a thing's position and turn together.
    Games: Both games.
    Versions: Japanese. */
 
@@ -34,10 +37,11 @@ void Sound_StartFromBank(DrawObjFull *o, s32 a, s32 b);
 Shot *Shot_Alloc(s32 last);
 void Shot_Update(Shot *s);
 
-/* Makes a shot (type 9, run by Shot_Update every frame) for an owner at a position, with the matrix it moves by and
-   no end to its life: row item of the shot table D_006D56E8 gives its kind, byte 0x30 and the number it passes to
-   Sound_StartFromBank. Room jobs that place a thing call it (Job_SpawnPoseShot, Job_SpawnShotAndEffectsFromTables,
-   Job_SpawnShotEffectAndLight).
+/* Makes a shot (type 9, run by Shot_Update every frame) for an owner at a position, with the position and turn it
+   moves by and no end to its life: entry item of the program's shot table (D_006D56E8) gives its kind, a second
+   number kept at its byte 0x30 (what that does is not known yet) and the sound it starts (Sound_StartFromBank). Room
+   jobs that place a thing call it (Job_SpawnPoseShot, Job_SpawnShotAndEffectsFromTables,
+   Job_SpawnShotEffectAndLight); which thing the player sees depends on the table entry.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -65,8 +69,9 @@ void Shot_CreateFromItem(DrawObjFull *owner, f32 *matrix, f32 *pos, s32 item) {
 }
 
 /* Makes a shot (type 9, run by Shot_Update every frame) of the given kind for an owner, from an optional position
-   and matrix, living life frames (30 a second), and passes item and mode to Sound_StartFromBank. Answers the shot,
-   or NULL when none is free. The code at 0x005539F0 (File 1) and 0x00553460 (File 2) calls it.
+   and position-and-turn, living life frames (30 a second), and passes item and mode to Sound_StartFromBank to start
+   its sound. Answers the shot, or nothing (NULL) when none is free. One routine of each game not yet turned into C
+   calls it (File 1's func_005539F0, File 2's func_00553460), so what the player sees is not worked out yet.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

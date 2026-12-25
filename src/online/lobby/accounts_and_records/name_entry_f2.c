@@ -23,17 +23,18 @@ void Mail_RequestSendF2(char *, char *, void *);
 s32 send_mail_to_targets(NetF2Work *w, NetF2Dialog *d);
 
 /* The mailbox's "refuse mail from this sender?" question. On yes it adds the sender's id to the refused list
-   (D_008B5440, 30 names), whose mail is then dropped, and says so; it says so instead when the name is already there,
-   or that the list is full. Runs every frame while the question is up; answers -1 (the screen goes on).
+   (D_008B5440, room for 30 names), whose mail is then dropped, and says so; it says so instead when the name is already
+   there, or says that the list is full. Each closing message stays about 10.5 seconds (316 frames at 30 a second) and
+   can be closed early after about 4.5. Runs every frame while the question is up; answers -1 (the screen goes on).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Mailbox_StepBlockSender(NetF2Work *w, NetF2Dialog *d) {
-    s8 *u = (s8 *)w + 0x8F8;        /* [0xB]: this question's yes/no cursor, byte 0x903 of the work */
+    s8 *u = (s8 *)w + 0x8F8;        /* u[0xB]: this question's yes/no cursor (0 yes, 1 no) */
 
     switch (d->step) {
     case 0:
-        /* Step 0: already refused: skip to the closing message (316 frames, about 5 seconds). */
+        /* Step 0: already refused: skip to the closing message (316 frames, about 10.5 seconds at 30 a second). */
         d->step++;
         if (find_first_name_row(D_008B5440, 0x1E, w->edit.id) != -1) {
             d->step = 7;
@@ -42,7 +43,7 @@ s32 Mailbox_StepBlockSender(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 1:
-        /* Step 1: open the yes/no box with the cursor on "no", and wait 16 frames. */
+        /* Step 1: open the yes/no box with the cursor on "no", and wait 16 frames (about half a second). */
         d->step++;
         u[0xB] = 1;
         d->timer = 0x10;
@@ -106,7 +107,8 @@ s32 Mailbox_StepBlockSender(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 7:
-        /* Step 7: the message stays 316 frames; after the first 136 a button (pad bits 0x30) closes it early. */
+        /* Step 7: the message stays 316 frames (about 10.5 seconds); after the first 136 frames (about 4.5 seconds) the
+           action button (0x20) or the 0x10 button closes it early. */
         d->timer--;
         if (d->timer < 0 || (d->timer < 0xB4 && input_pressed(0x30) != 0)) {
             d->state = 2;
@@ -119,9 +121,11 @@ s32 Mailbox_StepBlockSender(NetF2Work *w, NetF2Dialog *d) {
     return -1;
 }
 
-/* The write-mail screen's "send this mail?" question (message -0x7A); on yes it shows "sending" (message 0x5C) and
-   sends the mail (send_mail_to_targets). Left (pad bits 0x40004, the USB left arrow 0x50 or Shift+Tab) picks yes, right
-   (pad bits 0x80008, the right arrow 0x4F or Tab) picks no. Runs every frame while the question is up; answers 0.
+/* The write-mail screen's "send this mail?" question (the game's ready-made message -122, -0x7A); on yes it shows
+   "sending" (message 92, 0x5C) and sends the mail (send_mail_to_targets). Left on the pad or the USB keyboard's left
+   arrow or Shift+Tab picks yes; right, the right arrow or Tab picks no (the code tests the pad's left and right bits,
+   0x40004 and 0x80008, and the keyboard's key codes 0x50 and 0x4F). Runs every frame while the question is up; answers
+   0.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -203,7 +207,9 @@ s32 WriteMail_StepConfirmSend(NetF2Work *w, NetF2Dialog *d) {
 }
 
 /* Sends the written mail to each of the three recipients that has an id, one after another, waiting for the server's
-   answer each time; then shows the result text (D_005FD170 then D_005FD190) until a button (pad bits 0x30) closes it.
+   answer each time; then shows the result text (the opening text D_005FD170, then each recipient's line, then the
+   closing text D_005FD190: the words themselves are in the data, not read yet) until the action button (0x20) or the
+   0x10 button closes it. The screen's notes hold the replies (unk13F0, unk1044, unkF6C: not named yet).
    WriteMail_StepConfirmSend runs it every frame of its last step; answers 1 when it has finished, else 0.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -250,7 +256,7 @@ s32 send_mail_to_targets(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 3:
-        /* Part 3: show the result text 76 frames. */
+        /* Part 3: show the result text for 76 frames (about 2.5 seconds at 30 a second). */
         if (--d->timer < 0) {
             d->sub++;
             d->timer = 0x4C;
@@ -281,8 +287,10 @@ s32 send_mail_to_targets(NetF2Work *w, NetF2Dialog *d) {
     return 0;
 }
 
-/* The write-mail screen's "remove this recipient?" question (message -0x78); on yes it empties the chosen recipient.
-   The cursor moves as in WriteMail_StepConfirmSend. Runs every frame while the question is up; answers 0.
+/* The write-mail screen's "remove this recipient?" question (the game's ready-made message -120, -0x78); on yes it
+   empties the chosen recipient. The cursor moves left and right the same way as in the "send this mail?" question: left
+   (pad, left arrow or Shift+Tab) yes, right (pad, right arrow or Tab) no. Runs every frame while the question is up;
+   answers 0.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

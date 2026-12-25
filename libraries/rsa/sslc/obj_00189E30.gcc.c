@@ -9,6 +9,9 @@ void sk_clear();
 void sk_free();
 
 /* Frees every entry of a list with a given function, then the list.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSL_CTX_free, SSL_free,
+   X509_CINF_free and others.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/misc/obj_00189E30.gcc.c func_00189F48

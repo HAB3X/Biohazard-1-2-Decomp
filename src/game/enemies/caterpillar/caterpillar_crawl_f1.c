@@ -30,12 +30,13 @@ void Vec3_Sub(f32 *out, const f32 *a, const f32 *b);
    When the game runs it: each frame of a motion chain (Caterpillar_PlayMotionChain). In: o, the caterpillar. Out:
    1 when the motion is over, else 0.
 
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 s32 Caterpillar_StepMotionAndWait(DrawObjFull *o) {
     s16 n;
 
-    if (o->unk1F2 == 3) {
+    if (o->unk1F2 == 3) { /* the motion it is playing (kept at 0x1F2) is 3 */
         Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         n = o->timer1 - 1;
         o->timer1 = n;
@@ -48,9 +49,12 @@ s32 Caterpillar_StepMotionAndWait(DrawObjFull *o) {
    its action is 1 (moving about) or 5 (crawl at the target) and its place is under 500 away.
 
    In: o, the caterpillar. Out: 1 when it can glide there, else 0. It also keeps the line to the place (toTarget), how
-   far it must turn (turnError), and whether the place is more than 200 away (farBand). SavedTargetThing names
-   Enemy's slide members its own way (savedPos is slideEnd, hasSaved slideAct[0]).
+   far it must turn (turnError), and whether the place is more than 200 game units away (farBand). The distances are
+   game units. The game's enemy message handler (online) asks it when a pose arrives.
+   Code note: this function sees the caterpillar's record through its own view (SavedTargetThing), whose names for
+   the sent pose differ from the enemy record's: its savedPos is the enemy's slideEnd.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s32 Caterpillar_IsNearSavedTarget(DrawObjFull *o) {
@@ -75,15 +79,16 @@ s32 Caterpillar_IsNearSavedTarget(DrawObjFull *o) {
 }
 
 /* The function takes (t, motion, start, blend); this declaration adds an unused number after motion. Written this
-   way so it rebuilds the original exactly; the game plays the same. match: the extra parameter makes each call set
-   a2 = 0, as the original does. */
+   way so it rebuilds the original exactly: each call then passes a 0 in that place, as the original does. */
 void Caterpillar_SetMotion(Thing *t, s32 motion, s32 unused, f32 start, f32 blend);
 
-/* Action 1, step 2: the caterpillar crawls along its route (motion 4) toward its goal for 4 to 10 seconds, and stops
-   when it gets within 30 of its target. Then it picks what to do next.
+/* Action 1, step 2: the caterpillar crawls along its route (motion 4) toward its goal for 4 to 10 seconds (from a
+   small table of times in the game's data, D_0023A8D0), and stops when it gets within 30 game units of its target.
+   Then it picks what to do next.
 
    When the game runs it: every frame of the step. In: t, the caterpillar. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Caterpillar_CrawlAlongRoute(Thing *t) {
@@ -110,6 +115,7 @@ void Caterpillar_CrawlAlongRoute(Thing *t) {
         break;
     case 1:
         /* Crawl. Within 30 of the target, stop now if the motion just ended, else let it play out (piece 2). */
+        /* D_0023BE6C: a word of the game's data used here only to keep the answer "the motion ended" for a moment. */
         D_0023BE6C = Actor_AdvanceMotionTracks(t, 1.0f);
         if (t->targetDist <= 30.0f) {
             if (D_0023BE6C != 0) {

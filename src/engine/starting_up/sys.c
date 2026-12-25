@@ -231,9 +231,9 @@ void flPS2SystemTmpBuffFlush(void) {
 }
 
 /* Restarts the IOP with its modules, sets up the engine's memory, resets the GS's paths and the DMA, notes the ten DMA
-   channels and starts the DMA queue to the vector unit VU1 (4,096 entries). Answers 0 on a failure, else 1. Runs once
-   at start-up (flInitialize).
-   Name: worked out from what it does.
+   channels, resets the vector unit VU0 and starts the DMA queue to the vector unit VU1 (4,096 entries). Answers 0 on a
+   failure, else 1. Runs once at start-up (flInitialize).
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x00195E00 GUESS (confidence: medium)
@@ -256,9 +256,10 @@ s32 init_iop_and_graphics_hardware(void) {
 }
 
 /* flInitialize: fl stands for Capcom's low-level library.
-   Starts the whole system for a screen of width by height (640 by 448): the IOP and hardware, the drawing buffers, the
-   graphics memory, the display, the pads, and the frame timer (timer 1 counting the bus clock). Answers 0 on a failure,
-   else 1. Runs once at start-up; frame.c tries again until it works.
+   Starts the whole system: the IOP and hardware, the drawing buffers, the graphics memory, the display, the pads, and
+   the frame timer (the console's timer 1, counting the processor bus's clock ticks). The caller passes the screen's
+   width and height (640 by 448 dots), but this code never uses them. Answers 0 on a failure, else 1. Runs once at
+   start-up; the start-up loop (frame.c) tries again until it works.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -302,8 +303,9 @@ void flInitPhaseFinished(void) {
     flPs2State.bufState = 2;
 }
 
-/* Sets how many screen refreshes (v-blanks, 60 a second) each frame lasts, from the next frame on: 1 is 60 frames a
-   second, 2 is 30. gameinit.c sets 1.
+/* Sets the frame rate from the next frame on. The TV refreshes the screen 60 times a second (each refresh is a
+   v-blank); the picture changes only after more refreshes than wait, so 0 is 60 frames a second, 1 is 30 and 2 is 20.
+   Start-up (gameinit.c) sets 1, so the game runs at 30 a second.
    Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese. */

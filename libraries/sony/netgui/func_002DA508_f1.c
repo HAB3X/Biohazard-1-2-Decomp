@@ -26,7 +26,9 @@ extern NetcnfifRequest buf;
 // src: PES6 src/sdk/netcnfif/sceNetcnfifAddEntry.c sceNetcnfifAddEntry
 s32 sceNetcnfifAddEntry(char *fname, s32 type, char *name) {
     NetcnfifRequest *entry;
-    /* Wipe the request area and fill it in. The no-unscramble switch goes with it. */
+    /* Wipe the request area and fill it in. The no-unscramble switch goes with it (Sony's driver keeps settings
+       files on the card in a scrambled form; while this switch, set by sceNetcnfifSetFNoDecode, is on, the driver
+       reads them as they are). */
     sceNetcnfifInit();
     entry = &buf;
     strcpy(entry->fname, fname);

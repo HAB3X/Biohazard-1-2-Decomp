@@ -11,7 +11,10 @@
 
 extern int __sce_eh_sema_id;
 
-/* Gives the number of the lock used by the C++ error-handling support.
+/* Gives the number of the lock that guards the C library's handling of program errors (the part that runs when C++
+   code reports a fault). A lock lets only one job use something at a time.
+   No code in either game calls it.
+   Name: Sony's, from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/initsys.c __sce_eh_sema_id_get

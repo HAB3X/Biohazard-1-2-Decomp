@@ -36,8 +36,11 @@
 
 void set_motion_tracks_to_loop(DrawObjFull *o);
 
-/* Makes every motion track of character o start over when it reaches its end (the loop byte at 0xC of each track, in
-   both sets of tracks, 0x1F0 and 0x370).
+/* Makes every motion track of character o start over when it reaches its end. A motion track is one motion (a
+   recorded movement, such as standing or walking) playing on the character. The character holds two sets of tracks
+   (from byte 0x1E4 and from byte 0x364 of its record, 0x20 bytes per track); this sets each track's loop switch (its
+   byte 0xC) to 1 in both. The viewer calls it each time it starts a character's motion, so the motion repeats while
+   the player looks at the model.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -50,9 +53,12 @@ void set_motion_tracks_to_loop(DrawObjFull *o) {
     }
 }
 
-/* Moves a motion track on by speed frames (a copy of GAME's Actor_AdvanceTrackFrame). In: l, the track; speed, frames
-   to move (below 0 plays it backwards). Out: 0 still playing, 1 reached the end, 2 looped back round, 3 the motion has
-   no length. Flag 0x40 marks the end reached, 0x20 a loop, 0x10 a track that is held still.
+/* Moves a motion track (one motion playing on a character) on by speed frames. GAME.BIN, the main game program, has
+   the same code as Actor_AdvanceTrackFrame. In: l, the track; speed, frames to move (below 0 plays it backwards). Out:
+   0 still playing, 1 reached the end, 2 looped back round, 3 the motion has no length. The track's flags byte holds
+   marks: 0x40 "the end was reached this frame", 0x20 "it looped this frame", 0x10 "held still". The track's length is
+   unk4 (in frames), its loop frame unk8 (where a loop starts again) and its loop switch unkC (not 0: it repeats).
+   step_motion_track calls it for each track, every frame the COLLECTION's 3D viewer plays a motion.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -129,10 +135,10 @@ void flCalcTransVelocity(f32 from, f32 to, f32 *out, MotionRoot *root);
 u8 blend_motion_track(DrawObjFull *o, u16 layer);
 void Viewer_TakeRootDelta(DrawObjFull *o, ModelMotion *a);
 
-/* Gives x back unchanged.
+/* Gives x back unchanged. It changes nothing in the game; it exists only so the rebuilt code reads values in the
+   original's order (step_motion_track uses it).
    Name: worked out from what it does.
-
-   match: reading a value through it makes MW load that operand first (the original's order).
+   Code note: reading a value through it makes the compiler load it first, as the original does.
    Games: File 2 only.
    Versions: Japanese. */
 static inline f32 Value(f32 x) {
@@ -141,9 +147,12 @@ static inline f32 Value(f32 x) {
 
 void flBlendMotionEx(void *anim, void *other, u16 layer, f32 w, f32 inv);
 
-/* Mixes a track from the pose saved when its motion started into the new motion's pose, a little more each frame, so
-   the character changes motion smoothly (a copy of GAME's blend_actor_motion_track). On track 0 it also mixes the
-   root's movement. In: o, the character; layer, the track. Out: the blend frames left (0 when not blending).
+/* Mixes a motion track (one motion playing on the character) from the pose saved when its motion started into the new
+   motion's pose, a little more each frame, so the character changes motion smoothly. GAME.BIN has the same code as
+   blend_actor_motion_track. On track 0 it also mixes the root's movement (the root is the body's centre bone, which
+   carries the whole model when it walks). In: o, the character; layer, the track. Out: the blend frames left (0 when
+   not blending). It runs every frame a track plays (step_motion_track) and once as a motion starts
+   (start_track_motion).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -153,7 +162,7 @@ u8 blend_motion_track(DrawObjFull *o, u16 layer) {
     f32 w;
     f32 inv;
 
-    /* Not blending (flag 8 clear) or no frames left: nothing to do. */
+    /* Not blending (the track's "blending" mark, 8, is clear) or no frames left: nothing to do. */
     if (!(((ActorMotionTrack *)&o->motionTracks[0].frame)[layer].flags & 8)) {
         return 0;
     }
@@ -162,7 +171,8 @@ u8 blend_motion_track(DrawObjFull *o, u16 layer) {
     if (((ObjLayers *)o)->l[layer].blendFrames == 0) {
         return 0;
     }
-    /* Move the mix on, eased by a Hermite curve (slow at the start and end); w is the new pose's share. */
+    /* Move the mix on, eased along a smooth curve that changes slowly at the start and end; w is the new pose's share
+       (0 to 1). */
     l->blendPos += l->blendStep;
     w = plFCVFcurveInterpolateHermite(l->blendPos, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f);
     inv = 1.0 - w;
@@ -170,7 +180,8 @@ u8 blend_motion_track(DrawObjFull *o, u16 layer) {
     if (*(void **)m[1] != NULL) {
         flBlendMotionEx(((ModelMotion *)m[0])->anim, *(void **)m[1], layer, w, inv);
     }
-    /* Track 0: mix the root's movement too, from the saved values (flag 0x10) or the current ones. */
+    /* Track 0: mix the root's movement too, from the saved values (when the track's mark 0x10, "blend from the saved
+       movement", is set) or the current ones. */
     if (!(l->flags & 2) && layer == 0) {
         if (l->flags & 0x10) {
             R(o)[0] = R(o)[3] * l->blendPos + R(o)[6] * (1.0f - l->blendPos);
@@ -195,10 +206,11 @@ u8 blend_motion_track(DrawObjFull *o, u16 layer) {
     return l->blendFrames;
 }
 
-/* Plays a track on by speed frames and poses its bones (a copy of GAME's advance_track_and_extract_motion). On track 0
-   it keeps the root's movement for the frame. In File 2's viewer, track 0 running past its end while the viewer's "back
-   to start" switch (unkD5) is on puts the character back at its starting place. In: o, the character; layer, the track;
-   speed, frames. Out: advance_motion_track's answer.
+/* Plays a motion track on by speed frames and poses the character's bones to match. GAME.BIN has the same code as
+   advance_track_and_extract_motion. On track 0 it keeps the root's movement for the frame (how far the body's centre
+   bone moved). In File 2's viewer, track 0 running past its end while the viewer's "back to start" switch
+   (gCollectionWork->unkD5) is on puts the character back at its starting place. In: o, the character; layer, the
+   track; speed, frames. Out: advance_motion_track's answer. step_motion_tracks calls it for each track, every frame.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -217,7 +229,7 @@ s32 step_motion_track(DrawObjFull *o, u16 layer, f32 speed) {
     if (gOptions.halfRate) {
         speed *= 2.0f;
     }
-    /* Past the end with the switch on: back to the start (y -110). */
+    /* Past the end with the switch on: back to the start, 110 game units down (y -110). */
     end = l->start + speed;
     if (end >= l->unk4 && layer == 0 && gCollectionWork->unkD5 != 0 && end > l->unk4) {
         o->pos[2] = 0.0f;
@@ -230,7 +242,8 @@ s32 step_motion_track(DrawObjFull *o, u16 layer, f32 speed) {
     prev = l->start;
     /* Move the track on. */
     r = advance_motion_track(l, speed);
-    /* Track 0 looped: the root's movement is the rest of the old run plus the start of the new one. */
+    /* Track 0 looped: this frame's movement is two pieces added together: from where the track was to the motion's
+       end, then from the loop frame to where it is now. */
     if (r >= 2 && layer == 0) {
         if (l->start != 0.0f) {
             Anim_PoseLayer((*m)->anim, l->start, layer);
@@ -259,9 +272,12 @@ s32 step_motion_track(DrawObjFull *o, u16 layer, f32 speed) {
     return r;
 }
 
-/* Plays all of o's motion tracks on by speed frames, track 0 last (a copy of GAME's Actor_AdvanceMotionTracks, without
-   its first call). A track with bit 1 at its byte 0x1A is held. For a player it also notes whether the motion has
-   passed its mark frame (0x80) and whether a button is held (0x40). Out: track 0's answer, -1 when it is held.
+/* Plays all of o's motion tracks on by speed frames, track 0 last. GAME.BIN has the same code as
+   Actor_AdvanceMotionTracks, without its first call. A track whose hold switch is on (value 1 in its byte 0x1A; byte
+   0x1FE + 0x20 per track in the character's record) is held still. For a player it also notes in motionPassed whether
+   the motion has passed its mark frame (value 0x80) and, for this console's player, whether any button in 0xF3F is
+   held (value 0x40). Out: track 0's answer, -1 when it is held. step_viewer_character calls it every frame the viewer
+   plays the character's motion.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -295,8 +311,10 @@ s8 step_motion_tracks(DrawObjFull *o, f32 speed) {
     return r;
 }
 
-/* Takes how far the root bone moved since last frame into the character's movement (R(o)[0-2]), then clears it (a copy
-   of GAME's consume_model_root_translation_delta).
+/* Takes how far the root bone (the body's centre bone) moved since last frame into the character's movement for the
+   frame (the first three numbers of its movement store, R(o)), keeps the new total, and clears the bone's count.
+   GAME.BIN has the same code as consume_model_root_translation_delta. It runs every frame a track 0 motion plays, and
+   when one starts.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -312,12 +330,11 @@ void Viewer_TakeRootDelta(DrawObjFull *o, ModelMotion *a) {
 
 #pragma push
 #pragma optimization_level 4
-/* Keeps a copy of the track's current bones, the pose blend_motion_track mixes from (a copy of GAME's
-   Char_CopyMotionTrackBones). start_track_motion calls it just before a blended motion starts. In: o, the character;
-   layer, the track (only its bones are copied).
+/* Keeps a copy of the bones that a motion track (one motion playing on the character) moves: the pose
+   blend_motion_track mixes from. GAME.BIN has the same code as Char_CopyMotionTrackBones. start_track_motion calls it
+   just before a blended motion starts. In: o, the character; layer, the track (only its bones are copied).
    Name: worked out from what it does.
-
-   match: needs `optimization_level 4` to reproduce the original's code.
+   match: built with the compiler's level 4 of tidying (optimization_level 4), as the original was.
    Games: File 2 only.
    Versions: Japanese. */
 void save_track_pose_for_blend(DrawObjFull *o, u16 layer) {
@@ -395,9 +412,12 @@ void format_motion_file_name(s32 k);
 void pick_motion_file_kind(void);
 s32 load_motion_file(void);
 
-/* Starts the COLLECTION 3D viewer. When the game runs it: when the viewer opens (all 0) or is reset (all 1). With all 1
-   it only resets the drawing, camera, lights and the characters' turn. Else it also clears the viewer's choices, gives
-   it the model slots (gCharacterModelSlots) and the characters (gPlayers), and loads the first motion file.
+/* Starts the COLLECTION's 3D viewer, the part of the COLLECTION (File 2's gallery of unlocked extras) that shows a
+   character or other model turning on screen. Runs with all 0 when the COLLECTION opens and when a movie played from
+   it ends; with all 1 when the player opens an entry's 3D preview. With all 1 it only resets the drawing, camera,
+   lights and the characters' turn. With 0 it also clears the viewer's choices, gives it the model slots (the
+   characters' model memory) and the eight character records (the memory the in-game players' records use), and loads
+   the first motion file.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -419,7 +439,8 @@ void Viewer_Start(s32 all) {
             }
             place_viewer_characters(all);
         } else {
-            /* Open: clear the choices and set the defaults (model 1, motion file 1, file kind 1). */
+            /* Open: clear the choices. The NPC motion table number (unkE2), unkDA and the sub-motion file number
+               (unkE4) start at 1; format_motion_file_name puts these numbers in file names. */
             gCollectionWork->unkCC = 0;
             gCollectionWork->unkCD = 0;
             gCollectionWork->unkCE = 0;
@@ -441,7 +462,7 @@ void Viewer_Start(s32 all) {
             Collection_ResetView();
             /* Clear the model slots and characters, then place them and load the motions. */
             gCollectionWork->slots = (ModelSlot *)gCharacterModelSlots;
-            memset(gCollectionWork->slots, 0, 0xA340);
+            memset(gCollectionWork->slots, 0, 0xA340);          /* 41,792 bytes */
             zero_motion_stores_reset_id_map();
             reset_packet_groups_in_use();
             reset_memory_handles_in_use();
@@ -450,15 +471,19 @@ void Viewer_Start(s32 all) {
             Camera_SetDefaults();
             Viewer_SetUpLights();
             gCollectionWork->objs = (DrawObjFull *)gPlayers;
-            memset(gCollectionWork->objs, 0, 0x8800);
+            memset(gCollectionWork->objs, 0, 0x8800);           /* 34,816 bytes: eight records */
             place_viewer_characters(all);
             load_motion_file();
         }
     }
 }
 
-/* Sets up the viewer's lights. When the game runs it: when the viewer opens. Three lights with their colours and
-   places, the fog (black, from 100 to 4300) and the ambient light, then light mode 2.
+/* Sets up the 3D viewer's lights: three lights with their colours and places, black fog from 100 to 4300 game units
+   from the eye, and the ambient light (the dim light that reaches every side), then light mode 2. Viewer_Start calls
+   it each time the viewer opens or is reset.
+   Steps: light 0 is a soft white (0.5 of full) shining down (direction -1 on z), with a faint 0.1 glow; lights 1 and 2
+   are placed at 425, 560, 250 and -575, -340, -250 (game units), half and 0.3 bright, fading over distance (0.001 a
+   game unit). The rest are zeros and the fog and ambient settings.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -550,9 +575,11 @@ void Viewer_SetUpLights(void) {
     gSceneLights.flags = 0;
 }
 
-/* Puts the viewer's characters at their places. In: all, 0 for five places with only the first shown; else every
-   character up to the count (unk3E) is shown. The places come from row unk3E - 1 of D_00568730 (x) and D_005687A0 (z);
-   every character stands at full size with no gravity. Characters past the count are hidden.
+/* Puts the viewer's characters at their places, as the viewer starts. In: all, 0 for five places with only the first
+   shown; else every model of the entry (gCollectionWork->unk3E of them) is shown. The places come from one row of
+   two tables: D_00568730 (left-right) and D_005687A0 (front-back), row "count - 1"; a count over 6 uses row 4. From
+   the sixth character on, each stands at the first place. Every character stands at full size with no height offset
+   (gravity 0). Characters past the count are hidden.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -603,8 +630,17 @@ void place_viewer_characters(s32 all) {
     }
 }
 
-/* Writes the motion file's name for file kind k into the viewer's name: the model test tables (0, 1, 11), a player's
-   own or shared motions (2 to 5), sub motions (6 to 8), an NPC's table (10) or an enemy's motions (12).
+/* Writes the motion file's name for file kind k into the viewer's name, as the viewer picks a file to load. The
+   numbers in the names come from the viewer's choices:
+     0, 1   data/edit/test/mpNNN_tbl.bin           a model test table
+     2      data/rom/motion/player/plNN_pc_NNN.bin  one character's own motions
+     3, 4   data/rom/motion/player/pc_NNN.bin       motions every character shares
+     5      data/edit/test/plNN_pc_NNN.bin          a test copy of kind 2
+     6, 7   data/rom/motion/player/sm_NNN.bin       sub motions (a second set)
+     8      data/rom/motion/player/plNN_sm_NNN.bin  one character's sub motions
+     10     data/rom/motion/npc/rnNN_tbl.bin        a non-player character's table
+     11     data/edit/test/eNN/mpNNN_tbl.bin        an enemy's test table
+     12     data/rom/motion/enemy/eNN_NNN.bin       an enemy's motions
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -650,8 +686,11 @@ void format_motion_file_name(s32 k) {
     }
 }
 
-/* Picks the motion file kind (modelFile) from the viewer's choices unkD2 and unkD3, then writes its name. Choice 6 of
-   kinds 1 and 4 is the NPC table (10); kinds other than 0, 1, 3 and 4 load nothing.
+/* Picks which kind of motion file to load (modelFile, the kinds format_motion_file_name lists) from two of the
+   viewer's choices, then writes the file's name. The first choice (gCollectionWork->unkD2, 0 to 4) is a group; the
+   second (unkD3) the file kind within it. Second choices 0 to 5 give kinds 0 to 5. In groups 1 and 4, second choice 6
+   gives the NPC table (10); in groups 0 and 3 it leaves the earlier pick. Groups other than 0, 1, 3 and 4 load
+   nothing (no name is written). load_motion_file calls it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -716,8 +755,9 @@ void pick_motion_file_kind(void) {
     format_motion_file_name(gCollectionWork->modelFile);
 }
 
-/* Loads the picked motion file and gives the first five characters its motions. When the game runs it: when the viewer
-   opens or the file is changed. Out: 1 when it is already in, else the file's size (0 when nothing loaded).
+/* Loads the picked motion file and gives the first five characters its motions (the viewer has five places).
+   Viewer_Start calls it when the viewer opens. Out: 1 when it is already in, else the file's size in bytes (0 when
+   nothing loaded).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -734,13 +774,16 @@ s32 load_motion_file(void) {
     /* Pick the file and load it into the load buffer. */
     pick_motion_file_kind();
     if (gCollectionWork->name[0] != 0) {
+        /* 0x10001: the loader's settings for this file (the same as other motion loads use). */
         size = gfx_decode_image_dispatch(gCollectionWork->name, gCollectionWork->loadBuffer, 0x10001, 0);
         if (size > 0) {
             /* Free the old motions and tidy the memory. */
             release_char_motion_record(gCollectionWork->motionMem);
             flCompact();
-            /* For each of the five characters: the motion set's first layer and layer count, then its motions, read in
-               the file kind's layout. */
+            /* For each of the five characters: the motion set's first layer and layer count (a layer is one motion
+               track: one body part's motion that plays alongside the others), then its motions, read in the file
+               kind's layout. Kinds 1, 4 and 7 have 0x2A words (168 bytes) of header before the motions; kinds 11 and
+               12 hold 0xC8 (200) motions in eight groups. */
             for (i = 0, o = gCollectionWork->objs; i < 5; i++, o++) {
                 head = (s32 *)gCollectionWork->loadBuffer;
                 ((u8 *)o->motions[0])[0] = head[0];
@@ -1004,9 +1047,14 @@ ViewSize D_005674C0[210] = {
 };
 void Viewer_StepMotion(s32 d, DrawObjFull *o);
 
-/* Gives a viewer character the picked model and size, then its first motion. When the game runs it: when a model is
-   picked. The pick (unkA9) is a costume and a model file, 0xFF for the character's own. Out: 0, or -1 when a kind is
-   set (unkD2) that loads no model.
+/* Gives a viewer character the picked model and size, then its first motion. CollectionPreview_Run calls it once for
+   each model of the entry, a model a frame, as a 3D preview opens. The pick is the character (gCollectionWork->unkA8),
+   a costume (unkA9[0]) and a model file (unkA9[1], 0xFF for the character's own). Sizes come from two tables:
+   D_00567EA0 for each character's own model, D_005674C0 for other model files, found by number (the list ends with
+   -1). Out: always 0. The code tests unkD2 (the viewer's motion group) for -1 and a "motion 1 for group 6" start, but
+   both branches above set unkD2 to 0 first, so it never gives -1 and always starts from motion 101.
+   @bug: when a model file is not in D_005674C0, e is set to nothing (NULL) inside the search and the next test reads
+   memory at address 0; every model the COLLECTION offers is in the list, so it does not happen in play.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1064,7 +1112,8 @@ s32 Viewer_SetUpCharacter(DrawObjFull *o) {
     if (gCollectionWork->unkD2 != 0) {
         return -1;
     }
-    /* Load the model, clear the motion tracks and show every part (but part 1). */
+    /* Load the model, clear the motion tracks (0x180 bytes, 384, from byte 0x1E4: twelve tracks of 32 bytes) and show
+       every part but part 1. */
     o->form = 0;
     set_current_asset_registry_key(id);
     Viewer_LoadCharacterNbd(file, o);
@@ -1075,13 +1124,14 @@ s32 Viewer_SetUpCharacter(DrawObjFull *o) {
         *shown++ = 1;
     }
     o->partShown[1] = 0;
-    /* Start at motion 101 (1 for kind 6). */
+    /* Start at motion 101 (the test for group 6 never passes: unkD2 is 0 here); Viewer_StepMotion then steps down to
+       the first motion the model has. */
     gCollectionWork->motion = gCollectionWork->unkD2 == 6 ? 1 : 0x65;
     Viewer_StepMotion(-1, o);
     return 0;
 }
 
-/* Raises a value to low when it is below it.
+/* Raises a value to low when it is below it. Viewer_UpdateCamera uses it to stop the camera at its limits.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1091,7 +1141,7 @@ static inline void ClampLow(f32 *v, f32 low) {
     }
 }
 
-/* Lowers a value to high when it is above it.
+/* Lowers a value to high when it is above it. Viewer_UpdateCamera uses it to stop the camera at its limits.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1101,8 +1151,11 @@ static inline void ClampHigh(f32 *v, f32 high) {
     }
 }
 
-/* Moves the viewer's camera. When the game runs it: once a frame. Stick up and down move it in (to 200) and out (to
-   900); the held direction bits shift it up (to 65), down (to -75), right and left (50).
+/* Moves the 3D viewer's camera as the player holds the stick or the direction buttons. CollectionPreview_Run calls it
+   every frame while a 3D preview is open (the COLLECTION runs at 60 frames a second). The stick's up and down move it
+   in and out by 2 game units a frame, from 200 to 900 game units away. The held direction buttons (up 1, down 2, right
+   8, left 4, as include/ctrl_bits.h numbers them) shift it by 1 game unit a frame: up to 65, down to -75, right and
+   left to 50.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1133,8 +1186,11 @@ void Viewer_UpdateCamera(void) {
     }
 }
 
-/* Puts a viewer character back to its starting state: clears its draw flags, status and timers, runs its first frame,
-   scales its skeleton, takes the root's place and aims the camera.
+/* Puts a viewer character back to a plain state, runs its frame and aims the camera. CollectionPreview_Run calls it
+   every frame for each model shown, and once as each model is set up. It clears the in-game marks a character can
+   carry (what it can bump into, the item it holds, its timers and status marks; the masks 0xFBFF77FF and 0xFA9DFFFF
+   clear a few status and flag bits), runs its frame, sizes its skeleton, takes
+   the root bone's place and aims the camera. D_00491359 is cleared; its use is not known yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1163,7 +1219,9 @@ void Viewer_ResetCharacter(DrawObjFull *o) {
     aim_viewer_camera();
 }
 
-/* A viewer character's frame: keeps where it was, clears the frame's marks, runs its step and its world matrix.
+/* A viewer character's frame: keeps where it was and how it was turned, clears two status marks of the last frame
+   (0x2000, and 0x10100 in its flags), runs its motion step, then works out where it stands and faces
+   (update_viewer_matrix). Viewer_ResetCharacter calls it every frame.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1176,8 +1234,9 @@ void update_viewer_character(DrawObjFull *o) {
     update_viewer_matrix(o);
 }
 
-/* The character's step (act[2]): step 0 starts the standing motion (0x64) looping and goes to step 0x63; step 0x63
-   plays it on each frame, unless the viewer holds it (unkCC) or debug switch 0x37 is on.
+/* The viewer character's motion step, every frame (update_viewer_character calls it). Its step number is act[2]:
+   step 0 starts motion 100 (0x64) looping and goes to step 99 (0x63); step 99 plays it on one frame each time, unless
+   the viewer's pause switch (gCollectionWork->unkCC) is on or the game's debug switch 0x37 is on.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1205,8 +1264,10 @@ void step_viewer_character(DrawObjFull *o) {
 /* The draw buffers: eight passes of 0x2000 bytes a block. */
 typedef u8 PassBlock[8][0x2000];
 
-/* Draws the viewer's characters. When the game runs it: once a frame, as the drawing callback. It starts the pass,
-   sends the camera (35 degrees of view), sets the drawing settings and draws each shown character's parts.
+/* Draws the 3D viewer's characters, every frame a preview is open (CollectionPreview_Draw calls it, and it is taken
+   off the drawing list when the preview closes). It starts a drawing pass (one round of drawing into memory), sends
+   the camera (35 degrees of view), sets the drawing settings and draws every model of the entry, up to the count
+   (gCollectionWork->unk3E); parts the player has hidden are skipped by draw_viewer_model_parts.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1217,7 +1278,8 @@ void Viewer_DrawCharacters(void) {
 
     gCollectionWork->drawPass = 0;
     gCollectionWork->unk20C0 = 0;
-    /* match: the second block after the passes; as one sum MW folds the two offsets together. */
+    /* The drawing memory: the second 8 KB block after the skin areas (see get_viewer_skin_work_area).
+       Code note: written this way so the compiler does not join the two distances, as the original keeps them. */
     gCollectionWork->drawBuffer = (s32)&((PassBlock *)(gOptionsWorkMemory[0] + 0x2BF000))[1];
     begin_render_pass_once();
     publish_secondary_scene_color();
@@ -1236,8 +1298,10 @@ void Viewer_DrawCharacters(void) {
     }
 }
 
-/* Draws o's shown model parts (as SUBMAIN's Model_DrawParts, without its sorted and environment parts). In: shown, a
-   byte per part (0 hidden); a, b and color, not read.
+/* Draws o's shown model parts, for Viewer_DrawCharacters every frame. SUBMAIN.BIN (the in-game program) has the same
+   code as Model_DrawParts, without its parts drawn back to front for see-through and its shiny reflection parts. In:
+   shown, a byte per part (0 hidden); a, b and color, not read. Parts in group -1 or 0 belong to no drawing group and
+   are skipped.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1254,7 +1318,8 @@ void draw_viewer_model_parts(DrawObjFull *o, u8 *shown, s32 a, s32 b, s32 color)
     flmatSetXYZ33((f32 *)&m, 0.0f, 0.0f, 0.0f);
     flSetRenderState(RS_UV_MTX, (u32)&m);
     flSetRenderState(RS_BLEND, 0x32);
-    /* The skin's work area for this pass; the bone matrices go to it. */
+    /* The skin's work area for this pass: the memory where the bones' positions go so the model's skin (its surface)
+       bends with them. */
     h = get_viewer_skin_work_area(0xFF);
     if (model->unk818 != NULL) {
         flSetSkinTransMatrixList(h, *model->blocks);
@@ -1286,8 +1351,9 @@ void draw_viewer_model_parts(DrawObjFull *o, u8 *shown, s32 a, s32 b, s32 color)
 
 void lift_viewer_root(DrawObjFull *o);
 
-/* Gives pass n's 8 KB skin work area in the viewer's memory (0x2BF000 on). 0xFF is the current pass; 8 or more is none
-   (0). A copy of SUBMAIN's Model_GetSkinWorkArea.
+/* Gives the memory where drawing pass n keeps its bone positions for bending the model's skin: 8 KB a pass, eight
+   passes, starting 0x2BF000 bytes into the options screen's spare memory. n 0xFF is the current pass; 8 or more gives
+   none (0). SUBMAIN.BIN has the same code as Model_GetSkinWorkArea. draw_viewer_model_parts calls it every frame.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1299,8 +1365,9 @@ s32 get_viewer_skin_work_area(u8 n) {
     return gOptionsWorkMemory[0] + 0x2BF000 + (n << 13);
 }
 
-/* Poses a shown character's skeleton for drawing: keeps its place (at 0x80), sizes it, lifts the root when needed and
-   poses the bones (as SUBMAIN's Character_PoseSkeleton).
+/* Poses a shown character's skeleton for drawing: keeps a copy of its place (unk80), sizes it, lifts the root when
+   needed and poses the bones. SUBMAIN.BIN has the same code as Character_PoseSkeleton. CollectionPreview_Run calls it
+   every frame for each model shown.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1315,8 +1382,10 @@ void Viewer_PoseSkeleton(DrawObjFull *o) {
     }
 }
 
-/* Builds the character's world matrix (at 0x50) from its turn and place, after the frame's pushes (a copy of GAME's
-   Char_UpdateMatrix, without its pose call).
+/* Works out where the character stands and how it faces, as one table of 16 numbers (a matrix, at byte 0x50 of its
+   record) that the drawing code uses to place the model. First the frame's pushes (small moves asked for this frame)
+   move its place. GAME.BIN has the same code as Char_UpdateMatrix, without its pose call. update_viewer_character
+   calls it every frame.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1347,15 +1416,17 @@ void update_viewer_matrix(DrawObjFull *o) {
     o->pushWorld[2] = 0.0f;
     o->pushWorld[1] = 0.0f;
     o->pushWorld[0] = 0.0f;
-    /* The place goes in the matrix's last row. */
+    /* The place goes in the table's last row, where the drawing code reads it. */
     m[12] = o->pos[0];
     m[13] = o->pos[1];
     m[14] = o->pos[2];
 }
 
-/* Lifts a character's root while its bone 21 sits higher than it should above its place, so tall poses do not sink in
-   the floor. The lift is the height over the limit (D_00249214), scaled by the character's height offset (gravity; for
-   players and NPCs also by its size); at least that offset.
+/* Lifts a character's root (the body's centre bone) while its bone 21 sits higher than a limit above its place, so
+   tall poses do not sink in the floor. Which body part bone 21 is has not been checked. The lift is the height over
+   the limit (the game's number D_00249214, game units), scaled by the character's height offset (its gravity field,
+   set from the size tables; for players and NPCs also by its size against the table D_00568810) and divided by a
+   second number (D_00249218); it is at least that offset. Viewer_PoseSkeleton calls it every frame.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1390,8 +1461,9 @@ void lift_viewer_root(DrawObjFull *o) {
 }
 
 /* Steps the viewer to the next motion that the character has, d away (100 or -100 jump 100 at once, then single steps).
-   When the game runs it: when the player picks another motion, and when a model is set up (d -1). Motions run 0 to
-   1999; reaching both ends clears the character's motion.
+   Its only caller is Viewer_SetUpCharacter (d -1), as a model is set up, so the model starts on the highest motion it
+   has at 100 or below. Motions run 0 to 1999 (0x7CF); reaching both ends clears the character's motion. Only motion
+   groups 0, 1, 3 and 4 (gCollectionWork->unkD2) have motions; the caller always sets group 0.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1430,7 +1502,8 @@ void Viewer_StepMotion(s32 d, DrawObjFull *o) {
             if (ends >= 2) {
                 goto clear;
             }
-            /* the motion has tracks when any of its layers has an anim (bit 15 of an index entry is a flag) */
+            /* The motion is there when any of its layers has recorded movement. The top bit (0x8000) of an index
+               entry is a mark, so it is taken off before use. */
             m = &gCollectionWork->motion;
             all = 0;
             for (i = 0; i < set->per; i++) {
@@ -1444,7 +1517,7 @@ void Viewer_StepMotion(s32 d, DrawObjFull *o) {
         break;
     }
     return;
-/* Clear the character's motion links, movement and tracks. */
+/* Clear the character's motion links, movement and all twelve tracks (0x20 bytes, 32, each). */
 clear:
     clear_motion_links_over_node_tree(((ModelMotion *)((u8 *)o->model + 0x820))->anim);
     o->unk4E4[0] = 0;
@@ -1455,8 +1528,9 @@ clear:
     }
 }
 
-/* Puts the viewer's eye dist away from the first character's place (D_00568730), level with it, and points the camera
-   (gCameraPos, gCameraTarget) from there, shifted by the camera offset.
+/* Puts the viewer's eye dist game units away from the first character's place (the first row of the places table,
+   D_00568730), level with it, and points the camera from there, shifted by the camera offset the player sets.
+   Viewer_ResetCharacter calls it every frame.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1466,11 +1540,11 @@ void aim_viewer_camera(void) {
     f32 *z = &d[2];
     u8 j = 2;
 
-    /* The flat direction from the place to the eye, made one long. */
+    /* The flat direction from the place to the eye, scaled to one game unit long. */
     d[0] = gCollectionWork->eye[0] - D_00568730[0][0];
     *y = gCollectionWork->eye[1] - D_00568730[0][1];
     *z = gCollectionWork->eye[2] - D_00568730[0][2];
-    /* match: indexing d through a u8 keeps the compiler from turning these into reads and writes through y and z */
+    /* Code note: the odd (u8) index keeps the original's order of reads and writes. */
     d[(u8)1] = 0.0f;
     flvecNormalize(d);
     /* dist along it. */
@@ -1479,7 +1553,7 @@ void aim_viewer_camera(void) {
     *z *= gCollectionWork->dist;
     gCollectionWork->eye[0] = D_00568730[0][0] + d[0];
     gCollectionWork->eye[2] = D_00568730[0][2] + d[j];
-    /* The camera looks 100 forward of the eye. */
+    /* The camera looks at a point 100 game units in front of the eye. */
     gCollectionWork->unk20CC[0] = gCollectionWork->eye[0];
     gCollectionWork->unk20CC[2] = gCollectionWork->eye[2] - 100.0f;
     gCollectionWork->unk20CC[1] = gCollectionWork->eye[1];
@@ -1491,8 +1565,9 @@ void aim_viewer_camera(void) {
     gCameraPos[2] = gCollectionWork->eye[2] + gCollectionWork->cameraOffset[2];
 }
 
-/* Sizes the model's skeleton (its first block's matrix) to the character's size, when the model has one (as SUBMAIN's
-   skeleton scaling).
+/* Sizes the whole model to the character's size: it sets the size in the first part of the skeleton, which every other
+   bone hangs from. Does nothing when the model has no skeleton. SUBMAIN.BIN sizes its skeletons the same way.
+   Viewer_ResetCharacter calls it every frame.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1518,13 +1593,13 @@ void save_track_pose_for_blend(DrawObjFull *o, u16 layer);
 s32 start_track_motion(DrawObjFull *o, ObjmotMotionSet *ms, s32 motion, u16 layer, f32 start, f32 blend);
 void flBlendMotionEx(void *anim, void *other, u16 layer, f32 w, f32 inv);
 
-/* Starts a motion on one of o's tracks. In: ms, the motion set; motion, its number; layer, the track; start, the first
-   frame; blend, frames to blend from the last motion (below 0: blend from the saved root movement). Out: 0 started, 1
-   no such motion (the track is then cleared).
+/* Starts a motion on one of o's motion tracks (one motion playing on the character). In: ms, the motion set; motion,
+   its number; layer, the track; start, the first frame; blend, frames to blend from the last motion (below 0: blend
+   from the saved root movement). Out: 0 started, 1 no such motion (the track is then cleared). start_track_motions
+   calls it for each track as a motion starts.
    Name: worked out from what it does.
-
-   match: the layer's address and the index-table read (the 0x7D0 entries behind ids) are written as byte-address sums
-   so the operands join in the original's order; the type test is a switch.
+   Code note: the track's place and the index table's read are written as sums of byte distances, and the type test
+   as a switch, so the rebuilt code matches.
    Games: File 2 only.
    Versions: Japanese. */
 s32 start_track_motion(DrawObjFull *o, ObjmotMotionSet *ms, s32 motion, u16 layer, f32 start, f32 blend) {
@@ -1534,7 +1609,7 @@ s32 start_track_motion(DrawObjFull *o, ObjmotMotionSet *ms, s32 motion, u16 laye
     f32 scale;
     u32 id;
 
-    /* Numbers with bit 0x4000, and 2000 or more, are no motion. */
+    /* Numbers with the 0x4000 mark (16,384 added), and numbers of 2000 or more, are no motion. */
     if (motion & 0x4000) {
         return 1;
     }
@@ -1613,7 +1688,8 @@ s32 start_track_motion(DrawObjFull *o, ObjmotMotionSet *ms, s32 motion, u16 laye
         *(Vec3f *)&R(o)[3] = *(Vec3f *)&R(o)[0];
     }
     blend_motion_track(o, layer);
-    /* The motion's length and loop frame, made even. */
+    /* The motion's length (unk4) and loop switch (unkC) are made even (an odd number loses 1); the loop frame (unk8)
+       is only raised to 0 when it is below 0. */
     l->unk4 = flGetMotionSetTime(id);
     l->unkC = flGetMotionSetLoopInfo(id, &l->unk8);
     if (l->unk8 < 0.0f) {
@@ -1628,8 +1704,10 @@ s32 start_track_motion(DrawObjFull *o, ObjmotMotionSet *ms, s32 motion, u16 laye
     return 0;
 }
 
-/* Starts a motion on all of o's tracks from its first motion set: two tracks for kinds 3 and 4, else one per layer the
-   set has.
+/* Starts motion `motion` on all of o's tracks from its first motion set, and notes the motion's number on each
+   track. Characters of kind 3 or 4 (o->unkFAC) get two tracks; others one per layer the set has (a layer is one body
+   part's motion that plays alongside the others). The viewer calls it as a character's step starts and as a model
+   is set up.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

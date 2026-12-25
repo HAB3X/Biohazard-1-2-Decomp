@@ -27,6 +27,8 @@ typedef struct {
    nothing is loaded. The scenario number is set to 0xFFFF ("none") before the file is read and stays so; only when
    the file is missing is the old number put back. Why the loader needs this is not known yet. Last, it loads one
    more picture, the on-screen keyboard (load_single_resource).
+   Runs when the network settings screens open (start_net_screens) and when the lobby hands over to them for a patch
+   download (LobbyPatch_RunStep), when the network screens take over the screen for it.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -42,12 +44,12 @@ void NetScreens_LoadTextures(s32 *a, s32 *b) {
 
     buf = (u8 *)gOptions.workMemory;
     id = NETWK_TEXTURE_FIRST_ID;
-    /* The pictures are unpacked to a place further on in the work memory.
-       match: the offset is added as a plain number; written as buf + OFFSET the compiler builds it another way */
+    /* The pictures are unpacked to a place further on in the work memory. Code note: the 1 MiB is added as a plain
+       number, as in the original. */
     out = (u8 *)((u32)buf + NETWK_TEXTURE_OFFSET);
     i = gOptions.scenario;            /* the scenario, put back if the file is missing */
     gOptions.scenario = 0xFFFF;
-    /* Read the packed file (its name is the text D_005F6C50). */
+    /* Read the packed file (netwk.tex). */
     strcpy(path, D_005F6C50);
     if (gfx_decode_image_dispatch(path, buf, NETWK_TEXTURE_FLAGS, 0) == 0) {
         gOptions.scenario = i;

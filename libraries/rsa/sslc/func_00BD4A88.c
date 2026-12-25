@@ -1,9 +1,14 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BD4A88.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its SSL part (the talk with the server
+   that sets up the link). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
+   File 2's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    ssl3_do_write: writes the rest of the buffered handshake message; 1 when all of it went, 0 for a partial write.
    Derived from SSLeay / OpenSSL (notice below).
-   The words these comments use are explained in libraries/README.md.
+   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three); SSL, TLS, handshake: the agreed
+   way two computers set up a scrambled link; the opening exchange of keys and certificates is the handshake. SSL 2, SSL
+   3 and TLS 1 are its versions. Other words: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -79,6 +84,9 @@ extern s32 ssl3_write_bytes(HttpsHandshake *state, s32 type, const void *buffer,
 
 /* SSL 3: sends what is left of the message being built. Out: 1 when all of it went, -1 on an error, 0 when more is
    left.
+   Name: from Monster Hunter 1's symbols (the same library).
+   Used while the game's HTTPS link is set up and used. Called by ssl3_send_finished, ssl3_send_change_cipher_spec and 1
+   more.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD4A88.c func_00BD4A88

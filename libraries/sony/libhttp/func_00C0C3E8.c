@@ -15,8 +15,10 @@ extern Allocator lmalloc;
 
 extern u64 lmalloc_terminate(void);
 
-/* Shuts down the web library's own memory pool, if that is the one in use. Out: its result, or 0 when the game
-   supplied the memory functions.
+/* Shuts down the web library's own memory pool (the block it would hand out piece by piece), if that is the one in
+   use. sceHTTPTerminate calls it when the game leaves the online lobby. Out: its result, or 0 when the game supplied
+   the memory functions.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00C0C3E8.c func_00C0C3E8

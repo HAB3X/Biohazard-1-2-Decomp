@@ -23,7 +23,9 @@ extern int sce_call_rpc(sceSifClientData *, NetcnfifRequest *, int);
 // src: SYPHON src/lib/func_0027CB80.c sceNetcnfifAddEntry
 int sceNetcnfifAddEntry(const char *fname, int type, const char *entry) {
     NetcnfifRequest *p;
-    /* Wipe the request area and fill it in. The no-unscramble switch (sceNetcnfifSetFNoDecode) goes with it. */
+    /* Wipe the request area and fill it in. The no-unscramble switch goes with it (Sony's driver keeps settings
+       files on the card in a scrambled form; while this switch, set by sceNetcnfifSetFNoDecode, is on, the driver
+       reads them as they are). */
     sceNetcnfifInit();
     p = &buf;
     Libc_Strcpy__as_strcpy(p->fname, fname);

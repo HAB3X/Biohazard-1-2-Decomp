@@ -19,10 +19,14 @@
    What it leaves in the browser's notes (gBrowserWork), from the first controller:
      padHeld, padPrevHeld  the buttons down now, and those down the frame before
      padPressed, padReleased  the buttons that went down, or came up, this frame
-     stickTilt, stick2Tilt  how far the right and the left stick are pushed: 0 not at all (under 40 of 127),
-                            1 a little (40 to 89), 2 more (90 to 125), 3 all the way (126 or 127)
-     stickDir, stick2Dir    which way each stick points, as one of 16 directions round the circle, numbered the
-                            opposite way round from the stick's own angle and starting a quarter turn from it
+     stickTilt, stickDir    the left stick, which moves the pointer (Page_Navigate)
+     stick2Tilt, stick2Dir  the right stick, which scrolls the page (Page_ScrollInput)
+     A tilt is how far the stick is pushed: 0 not at all (under 40 of 127), 1 a little (40 to 89), 2 more (90 to
+     125), 3 all the way (126 or 127). A direction is one of 16 round the circle, clockwise: 0 up, 4 right, 8 down,
+     12 left (the stick's own angle runs the other way round and starts a quarter turn away, so the code turns it).
+   The left stick is read from the controller record's entry named `right` (Input.right in pad.h): that entry holds
+   the stick the player walks with in the game (the partner AI walks by writing it, partner_ai/walking.c), so despite
+   its name it is the left stick, and `left` is the right one.
    Nothing goes in and nothing comes out.
    Name: worked out from what it does.
    Games: Both games.
@@ -39,7 +43,8 @@ void Browser_ReadPad(void) {
     /* Both sticks start as "pushed all the way"; the tests below bring the number down. */
     gBrowserWork->stickTilt = 3;
     gBrowserWork->stick2Tilt = 3;
-    /* The right stick: how far it is pushed, without its sign, sorted into the four steps. */
+    /* The left stick (the record's `right` entry): how far it is pushed, without its sign, sorted into the four
+       steps. */
     tilt = gPadInputPorts->right.mag;
     if (tilt < 0) {
         tilt = -tilt;
@@ -54,10 +59,11 @@ void Browser_ReadPad(void) {
         }
     }
     /* Its direction. The stick's angle is in radians (a full turn is about 6.28 of them); make it a number from 0
-       to 65535 a turn, rounded, keep its first hex digit (>> 12: 16 directions), and count them back from 4. */
+       to 65,535 for a full turn, rounded, and divide by 4,096 to get one of 16 directions (that is what ">> 12"
+       does), then count back from 4 so the directions run clockwise from straight up. */
     angle = 0.5f + 65536.0f * gPadInputPorts->right.rad / kTwoPi;
     gBrowserWork->stickDir = (u8)(4 - ((u32)(u16)angle >> 12)) & 0xF;
-    /* The left stick, the same way. */
+    /* The right stick (the record's `left` entry), the same way. */
     tilt = gPadInputPorts->left.mag;
     if (tilt < 0) {
         tilt = -tilt;

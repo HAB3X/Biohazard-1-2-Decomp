@@ -31,14 +31,16 @@ s32 recv_buf_one[11] = {
     0, 0xAC80, 0xAC80, 0xAC80, 0xAC80, 0x3980, 0x1CC0, 0x3980, 0x5640, 0xAC80, 0,
 };
 
-/* init_AQWork: empties the lists of commands received from one other player, before an online game starts (AQ: online
-   packet queue).
+/* init_AQWork: empties the lists of commands received from one sender, before an online game starts (AQ: the message
+   queue between consoles). Runs for each of the nine senders as the online session is set up (func_00821B50).
 
-   Each player has two lists of commands that have arrived and wait to be acted on. This sets both lists for player n
-   to empty and tells each how many commands it may hold (aq_max_size) and where its memory is (recv_buf_adrs for the
-   first; the second follows it, recv_buf_one bytes on). In: n, the player, counted from 1; 0 does nothing. The
-   fields named by their place (x00, x11 and so on: x and the byte they sit at) are not understood yet; x11 and x21
-   are set to 230 (0xE6).
+   Each sender (channels 1 to 9: the players and the session's own channels) has two lists of commands that have arrived
+   and wait to be acted on (packet_queue_commands.c's AQUNIT: 8 bytes of notes, then the two lists). The fields are
+   named by their place (x and the byte they sit at); by AQUNIT's layout, for each list this sets: no first or last
+   command and none in it (x08 to x10, x18 to x20), room for at most 230 commands (x11 and x21, 0xE6), each command's
+   size in bytes from aq_max_size (x12, x22: 192 bytes for the players' channels, less for the others), and where its
+   memory is (x14: recv_buf_adrs; x24: the second list's memory, recv_buf_one bytes after the first). x00, x06 and the
+   sender's number (pl) are the 8 bytes of notes. In: n, the sender, counted from 1; 0 does nothing.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.

@@ -39,10 +39,13 @@ void Actor_SoundAtFrame(s32 frame, DrawObjFull *o, s32 a, s32 b, f32 speed);
 void Actor_SoundAtMainFrame(s32 frame, DrawObjFull *o, s32 a, s32 b, f32 speed);
 
 /* File 2's motion events of motion set 3: sounds, footsteps, attack events and effects of the layer-1 animations 0x65
-   to 0x68, 0x12C to 0x135, 0x172 and 0x174, then footsteps of some layer-0 animations.
+   to 0x68, 0x12C, 0x130, 0x133 to 0x135, 0x172 and 0x174, then footsteps of some layer-0 animations.
+   What the animations show, judged by their events (the game's data has no names for them): 0x65 to 0x68 are walking
+   and running (footsteps with a puff effect at the foot), 0x130 and 0x133 to 0x135 are blows (attack events), the rest
+   short steps.
    When the game runs it: once a frame for a character on motion set 3 (MotionEvents_Dispatch, motion_events.c).
    In: the character; speed, animation frames this frame. Out: nothing.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -162,7 +165,7 @@ void MotionEvents_Set3(DrawObjFull *o, f32 speed) {
    (create_class_two_actor_callback).
    When the game runs it: once a frame for a character on motion set 4 (MotionEvents_Dispatch, motion_events.c).
    In: the character; speed, animation frames this frame. Out: nothing.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -206,7 +209,7 @@ void MotionEvents_Set4(DrawObjFull *o, f32 speed) {
         MotEvent_Sound(94, o, 0, 16, speed);
         MotEvent_Sound(182, o, 0, 17, speed);
         break;
-    /* 1 footstep, 2 sounds, some only when a test passes. */
+    /* 1 footstep, 1 sound: one of two sounds at random. */
     case 0x12C:
         if (random_number(1) & 1) {
             MotEvent_Sound(0, o, 0, 18, speed);
@@ -247,11 +250,13 @@ void MotionEvents_Set4(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* File 2's motion events of motion set 5: the layer-1 animations 0x65 to 0x68 and 0x12D. In 0x12D the attack's sound
-   is 121 when the character's step (act[1]) is 15, else 125.
+/* File 2's motion events of motion set 5: the layer-1 animations 0x65 to 0x68 and 0x12D. In 0x12D the first attack
+   event's sound is 121 when the character's step (act[1]) is 15, else 125.
+   What the animations show, judged by their events: 0x65 to 0x68 are walking and running; 0x12D is a blow struck
+   while stepping.
    When the game runs it: once a frame for a character on motion set 5 (MotionEvents_Dispatch, motion_events.c).
    In: the character; speed, animation frames this frame. Out: nothing.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -291,7 +296,7 @@ void MotionEvents_Set5(DrawObjFull *o, f32 speed) {
         Actor_SoundAtFrame(8, o, 0, 0, speed);
         Actor_SoundAtFrame(24, o, 0, 0, speed);
         break;
-    /* 2 footsteps, 1 sound, 3 attack events, some only when a test passes. */
+    /* 2 footsteps, 1 sound, 2 attack events (the first one's sound picked by the step). */
     case 0x12D:
         Actor_SoundAtFrame(22, o, 0, 0, speed);
         Actor_SoundAtFrame(68, o, 0, 0, speed);
@@ -308,9 +313,12 @@ void MotionEvents_Set5(DrawObjFull *o, f32 speed) {
 
 /* File 2's motion events of motion set 6: the layer-1 animations 0x65 to 0x68, 0x12C to 0x133, 0x172 and 0x174, then
    footsteps of some layer-0 animations.
+   What the animations show, judged by their events (the game's data has no names for them): 0x65 to 0x68 are walking
+   and running (footsteps with a puff effect at the foot), 0x12D to 0x133 are blows (a swing sound and attack events),
+   the rest short steps.
    When the game runs it: once a frame for a character on motion set 6 (MotionEvents_Dispatch, motion_events.c).
    In: the character; speed, animation frames this frame. Out: nothing.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -453,9 +461,12 @@ void MotionEvents_Set6(DrawObjFull *o, f32 speed) {
 }
 
 /* File 2's motion events of motion set 8: the layer-1 animations 0x65 to 0x68, 0x12C to 0x131 and others.
+   What the animations show, judged by their events (the game's data has no names for them): 0x65 to 0x68 are walking
+   and running (footsteps with a puff effect at the foot), 0x12C to 0x12E and 0x131 runs of quick footsteps, 0x12F and
+   0x130 blows struck while stepping (attack events).
    When the game runs it: once a frame for a character on motion set 8 (MotionEvents_Dispatch, motion_events.c).
    In: the character; speed, animation frames this frame. Out: nothing.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 2 only.
    Versions: Japanese. */

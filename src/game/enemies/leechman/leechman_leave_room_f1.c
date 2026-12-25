@@ -56,14 +56,15 @@ void Leechman_RollTurnSide(Actor *t);
    In: o, the Leech Man. act[3] says which way: Leechman_RollTurnSide picked it at random when the step started.
    Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_TurnWhileIdleStep(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        /* Piece 0: the turn for each frame is 273 a tick (about 1.5 degrees). Motions 8 and 7 are its two turning
-           animations, one for each way. */
+        /* Piece 0: the turn for each frame is 273 a 60th of a second (273 x gFrameStep: about 3 degrees a frame in
+           play). Motions 8 and 7 are its two turning animations, one for each way. */
         if (o->act[3] != 0) {
             ((Thing *)o)->turnStep = gFrameStep * 273;
             Leechman_PlayMotion(o, 8, 0.0f);
@@ -96,6 +97,7 @@ void Leechman_TurnWhileIdleStep(DrawObjFull *o) {
    0x23 (35). No room of The Hive has that number (the Leech Man code looks at rooms 1 to 34), so it is nowhere until
    it is sent into a room again.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_LeaveRoomStep(DrawObjFull *o) {
@@ -117,7 +119,7 @@ void Leechman_LeaveRoomStep(DrawObjFull *o) {
         break;
     case 1:
         /* Piece 1: when the motion ends: clear the time spent here, write "in room 0x23" into its record, tell the
-           other players' machines that it moved (message 0x33), and hide (action 5, step 0). */
+           other players' machines that it moved to another room (message 0x33), and hide (action 5, step 0). */
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             v->chaseTime = 0;
             EnemySet_RecordRoomChangeAndTell(o, 0x23, 0x33);
@@ -141,6 +143,7 @@ void Leechman_LeaveRoomStep(DrawObjFull *o) {
    The pieces, by the number in o->act[2]: 0 start the reach; 1 turn towards the target until the reach ends or the
    victim is caught.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_GrabAttackStep(DrawObjFull *o) {
@@ -197,6 +200,7 @@ void Leechman_GrabAttackStep(DrawObjFull *o) {
       action 4, steps 0, 2, 4 and 6 (lying)   a wait that depends on the difficulty
       anything else                           none
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_SetStepTimers(Thing *t) {
@@ -242,6 +246,7 @@ void Leechman_SetStepTimers(Thing *t) {
    Out: the point's number, and its place in "out"; or -1 when the room is closed to this Leech Man, has no points, or
    none is within 10000 units.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s8 Leechman_FindNearestRoomPoint(DrawObjFull *o, f32 *out) {
@@ -251,8 +256,8 @@ s8 Leechman_FindNearestRoomPoint(DrawObjFull *o, f32 *out) {
     s32 best = -1; /* its number */
     f32 *points; /* the room's points, three numbers each */
 
-    /* Closed rooms have no point for it. match: its group (Enemy.group) is read here through the second byte of
-       motionSpeed, which is the same place in its record, as the original reads it. */
+    /* Closed rooms have no point for it. Code note: its group (Enemy.group) is read here through the second byte of
+       motionSpeed, the same place in its record, so it rebuilds exactly. */
     if ((s8)Leechman_IsRoomClosed(*((u8 *)&o->motionSpeed + 1), o->room) != 0) {
         return -1;
     }
@@ -301,6 +306,7 @@ extern s8 gCharacterCount; /* how many players are in the game */
         other   any point, at random
    Out: the point's number, or 255 when the room has no points or nothing of the kind asked for is there.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 u8 Leechman_PickSpawnPoint(s32 room, s8 mode) {

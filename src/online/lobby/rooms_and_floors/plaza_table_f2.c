@@ -1,9 +1,11 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > plaza_table_f2.c */
 /* NETWK.BIN, File 2: the plaza settings the server sends: one 0x3C-byte (60-byte) entry for each of the ten plazas (the
-   lobby's areas), then a few bytes for all of them. Getters for one entry's fields, and whether the live table differs
-   from the saved copy. An entry holds: byte 0 its kind, byte 1 its entry limit, byte 2 the tries that limit allows,
-   byte 3 the characters allowed, bytes 4-0x13 the NPCs allowed, two words of scenarios allowed (0x14, 0x18), and its
-   name (0x1C, 32 bytes).
+   lobby server's top level; the screens call them "areas"), then a few bytes for all of them. Functions that answer
+   one entry's settings, and whether the live table differs from the saved copy. An entry holds: byte 0 its kind, byte
+   1 its play limit, byte 2 the tries that limit allows, byte 3 the characters allowed, bytes 4-0x13 the NPCs allowed,
+   two 4-byte numbers of scenarios allowed (bytes 0x14 and 0x18), and its name (byte 0x1C on, 32 bytes).
+   Words used below: a mask is a set of on/off switches packed into a number, one switch (one bit) for each thing; a
+   switch that is on allows that thing. In the scenario mask, bit 0 is scenario 1, bit 1 scenario 2, and so on.
    Games: File 2 only.
    Versions: Japanese. */
 #include "common.h"
@@ -27,7 +29,9 @@ typedef struct {
     char name[0x20];                /* 0x1C */
 } F2Record; /* 0x3C */
 
-/* Answers one of the plaza settings tables: 0 the live one, 2 the saved copy (D_0062E6D8).
+/* Answers where one of the plaza settings tables is: 0 the live one, 2 the saved copy (the game keeps both in a small
+   list). Runs whenever a plaza setting is read (the functions below) and when a match's details are taken
+   (TakeMatchInfo).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -44,8 +48,8 @@ u8 PlazaTable_GetKind(u16 i) {
     return PlazaTable_Get(0)[i * 0x3C];
 }
 
-/* Answers the first word of plaza i's allowed scenarios, one bit each. Runs when the scenario list is filled
-   (ScenarioPick_Fill) and when the player enters a plaza.
+/* Answers the first mask of plaza i's allowed scenarios (a 4-byte number, one switch per scenario). Runs when the
+   scenario list is filled (ScenarioPick_Fill) and when the player enters a plaza (PlazaMenu_StepEnter).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -53,7 +57,8 @@ s32 PlazaTable_GetScenarioMask(u16 i) {
     return *(s32 *)(PlazaTable_Get(0) + i * 0x3C + 0x14);
 }
 
-/* Answers the second word of plaza i's allowed scenarios, one bit each. Runs when the scenario list is filled.
+/* Answers the second mask of plaza i's allowed scenarios (a second 4-byte number, one switch per scenario). Runs when
+   the scenario list is filled (ScenarioPick_Fill).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -61,7 +66,8 @@ s32 PlazaTable_GetScenarioMask2(u16 i) {
     return *(s32 *)(PlazaTable_Get(0) + i * 0x3C + 0x18);
 }
 
-/* Answers plaza i's allowed characters, one bit each. Runs when the character choice is built (CharChoice_Build).
+/* Answers plaza i's allowed characters as a mask (one byte: eight switches, one per character). Runs when the
+   character choice is built (CharChoice_Build).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -69,7 +75,8 @@ u8 PlazaTable_GetCharacterMask(u16 i) {
     return PlazaTable_Get(0)[i * 0x3C + 3];
 }
 
-/* Answers plaza i's allowed NPCs: 16 bytes, one bit each. Runs when the character choice is built.
+/* Answers where plaza i's allowed NPCs (characters the game plays) are: a mask of 16 bytes, room for 128 switches,
+   one per NPC. Runs when the character choice is built (CharChoice_Build).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -77,9 +84,10 @@ u8 *PlazaTable_GetNpcMask(u16 i) {
     return PlazaTable_Get(0) + i * 0x3C + 4;
 }
 
-/* Answers plaza i's entry limit (byte 1; 0 is none). When it is the limit the player last met (D_003131A0), the
-   player's tries left decide entry; else the tries start from byte 2. Runs when the player picks a plaza
-   (PlazaList_CheckEntry) and when the room header draws its label.
+/* Answers plaza i's play limit (byte 1; 0 is none): a number naming a limit on how many games a player may start
+   there. When it is the limit the player last met (the game remembers one limit and its tries left), those tries
+   left decide entry; else the tries start from byte 2. Runs when the player picks a plaza (PlazaList_CheckEntry),
+   when a lobby checks who may enter (Lobby_FindBlocker) and when the room header draws its label.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -87,8 +95,9 @@ s8 PlazaTable_GetEntryBar(u16 i) {
     return *(s8 *)(PlazaTable_Get(0) + i * 0x3C + 1);
 }
 
-/* Answers byte 2 of plaza i's entry: the tries its entry limit allows, kept as the tries left when the limit is new to
-   the player (w->unk8E5). Runs when the player picks a plaza.
+/* Answers byte 2 of plaza i's entry: the tries its play limit allows, which become the player's tries left when the
+   limit is new to the player. Runs when the player picks a plaza (PlazaList_CheckEntry) and when a lobby checks who
+   may enter (Lobby_FindBlocker).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -104,8 +113,9 @@ u8 *PlazaTable_GetName(u16 i) {
     return PlazaTable_Get(0) + i * 0x3C + 0x1C;
 }
 
-/* Answers the fourth byte after the ten entries (0x25B). When it is not 0 the front end's menu has three pages, else
-   two (FrontMenu_MoveCursor); what else it sets is not known yet.
+/* Answers the fourth byte after the ten entries (603 bytes into the table). When it is not 0 the front end's menu has
+   three pages, else two (FrontMenu_MoveCursor); the option screen picks by it which of two forms the plaza's number is
+   written in (Widget_DrawAreaNumber). What else it sets is not known yet. Runs when those two read it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

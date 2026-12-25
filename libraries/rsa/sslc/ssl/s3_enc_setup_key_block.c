@@ -72,6 +72,9 @@ void ssl3_generate_key_block();
 
 /* SSL 3: finds the scrambling and fingerprint methods of the agreed cipher, works out how much key material they
    need, and makes it. Out: 1, or 0 with an error noted.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
+   table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 #line 145 /* the line number is part of the binary */
@@ -92,6 +95,7 @@ SSL *s;
     }
 
     if (!ssl_cipher_get_evp(s->session->cipher, &c, &hash)) {
+        /* error note: ssl3_setup_key_block, "cipher or hash unavailable" */
         SSLerr(158, SSL_R_CIPHER_OR_HASH_UNAVAILABLE);
         return (0);
     }
@@ -118,6 +122,6 @@ SSL *s;
 
     return (1);
 err:
-    SSLerr(158, ERR_R_MALLOC_FAILURE);
+    SSLerr(158, ERR_R_MALLOC_FAILURE); /* error note: ssl3_setup_key_block, "out of memory" */
     return (0);
 }

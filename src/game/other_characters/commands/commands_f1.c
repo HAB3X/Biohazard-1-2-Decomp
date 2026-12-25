@@ -1,6 +1,8 @@
 /* FILE 1 ONLY | game > other characters > commands > commands_f1.c */
-/* The updates of two kinds of computer-run character (NPC models 0xCE and 0xCB) and their states, the room 1 and
-   room 2 scenes, and the Decisions, Decisions scene (scenario 41).
+/* File 1: the updates of two kinds of computer-run character (NPC models 0xCE and 0xCB; which people they are is not
+   known yet) and their states, the room 1 and room 2 scenes, and the Decisions, Decisions scene (scenario 41). The
+   NpcCB and NpcCE names come from these model numbers. Words used here (state, way, request, held) are explained in
+   ../command_steps/command_steps.c.
    Games: File 1 only.
    Versions: Japanese. */
 #include "common.h"
@@ -70,11 +72,13 @@ typedef struct {
 } CommandsScenarioView;
 void Npc_RunScenario29Job(Thing *t);
 
-/* Runs every frame for a computer-run character of NPC model 0xCE (the NPC pool gives it this update by model when
-   the scenario places it): runs the step for its state (state 2: classify_command_admission_or_tick_room), then the
-   common updates. Its states: 0 reset, 1 start, 2 its room's scripted steps while it lives, 3 hurt (wait for its
-   health to settle), 4 dead (nothing), 5 back to its saved pose, 6 walk its route to the next room, 7 a conversation
-   turn. After the state it plays any queued message and sends its actions to the other players online.
+/* Runs every frame for a computer-run character of NPC model 0xCE (206; which person it is is not known yet; the NPC
+   code gives it this update by its model when the scenario places it): runs the step for its state, then the updates
+   every such character gets. Its states: 0 reset, 1 start, 2 its room's scene while it lives
+   (classify_command_admission_or_tick_room), 3 hurt (wait for its health to settle), 4 dead (nothing), 5 back to its
+   saved pose, 6 walk its route to the next room, 7 a turn in a conversation. After the state it moves its body
+   (Player_StepReduced), plays any message waiting for it, sends its actions to the other players online, and runs an
+   empty step the original keeps.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -111,8 +115,9 @@ void NpcCE_Update(Npc *n) {
     actor_command_post_update_original_noop(n);
 }
 
-/* State 0 of NpcCE_Update: clears the character's script steps, action and way (its walk-and-motion program), goes
-   to state 1 and, unless it is held (status bit 0x80000), shows it.
+/* State 0 of NpcCE_Update: clears the character's scene steps, actions and way (back to 0, standing) and moves it on to
+   state 1 (start); unless it is held (status bit 0x80000: a scripted action running) it is also shown. Runs once, on
+   the frame the character is placed. The name was a fan's guess at what the code does.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -190,9 +195,10 @@ void NpcCE_ConversationTurn(Npc *n) {
 void NpcCE_Dead(Npc *n) {
 }
 
-/* Every frame while the character lives (classify_command_admission_or_tick_room calls it): runs the step of its
-   scripted scene for its room and phase. Room 1: 0 wait for a flag, 1 walk to the exit and leave, 2 stand. Room 2: 0
-   walk in to the waiting point, 1 wait for event flag 0x2A (wait_global400_then_advance), 2 walk the room 2 route.
+/* Every frame while an NPC model 0xCE character lives (classify_command_admission_or_tick_room calls it): runs the step
+   of its scene for its room and phase. Room 1: phase 0 waits for event flag 0x20 (idle_until_global_bit_then_advance),
+   1 walks to the exit and leaves for room 2, 2 stands. Room 2: phase 0 walks in to the waiting place, 1 waits for event
+   flag 0x2A (wait_global400_then_advance), 2 walks the room 2 route.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -235,16 +241,18 @@ void dispatch_room_one_two_script(Npc *n) {
     }
 }
 
-/* Phase 1 of the room 2 scene, every frame: once event flag 0x2A is set, moves the scene on and saves the
-   character's place; until then it stands (way 0) and is shown.
+/* Phase 1 of the room 2 scene (NPC model 0xCE), every frame: once event flag 0x2A is set (bit 0x400 of word 0x61 of the
+   flags, the "global400" in the name), the scene moves on to phase 2 and the character's place is saved to its record;
+   until then it stands (way 0) and is shown.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void wait_global400_then_advance(Npc *n) {
     if (gWorldState.flags[0x61] & 0x400) {
         Npc_AdvanceScriptPhase(n);
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: called without its
-           actor, which the call before leaves in a0; passing it adds two instructions */
+        /* match: (kept this way to rebuild the original exactly) called with nothing handed over: the character is
+           still in the processor's first argument place from the call before, and handing it over again adds two
+           instructions. */
         save_actor_6d6de0_transform();
         return;
     }
@@ -262,11 +270,13 @@ void wait_global400_then_advance(Npc *n) {
 }
 
 /* NpcCB_Update: CB stands for callback.
-   Runs every frame for a computer-run character of NPC model 0xCB (the NPC pool gives it this update by model when
-   the scenario places it): runs the step for its state (state 2: classify_command_admission_or_tick), then the
-   common updates. Its states: 0 reset, 1 start, 2 its room's scripted steps while it lives, 3 hurt (wait for its
-   health to settle), 4 dead (nothing), 5 back to its saved pose, 6 walk its route to the next room, 7 a conversation
-   turn. After the state it plays any queued message and sends its actions to the other players online.
+   Runs every frame for a computer-run character of NPC model 0xCB (203; which person it is is not known yet; the NPC
+   code gives it this update by its model when the scenario places it; "CB" in the name is that model number): runs the
+   step for its state, then the updates every such character gets. Its states: 0 reset, 1 start, 2 its scene while it
+   lives (classify_command_admission_or_tick), 3 hurt (wait for its health to settle), 4 dead (nothing), 5 back to its
+   saved pose, 6 walk its route to the next room, 7 a turn in a conversation. After the state it moves its body
+   (Player_StepReduced), plays any message waiting for it, sends its actions to the other players online, and runs an
+   empty step the original keeps.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -303,8 +313,9 @@ void NpcCB_Update(Npc *n) {
     actor_command_post_update_original_noop(n);
 }
 
-/* State 0 of NpcCB_Update: clears the character's script steps, action and way (its walk-and-motion program), goes
-   to state 1 and, unless it is held (status bit 0x80000), shows it.
+/* State 0 of NpcCB_Update (it resets the character): clears its scene steps, actions and way (back to 0, standing) and
+   moves it on to state 1 (start); unless it is held (status bit 0x80000: a scripted action running) it is also shown.
+   Runs once, on the frame the character is placed.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -334,7 +345,8 @@ void initialize_room_route_command_reset(Npc *n) {
 }
 
 /* NpcCB_Start: CB stands for callback.
-   State 1 of NpcCB_Update: goes to state 2, shows the character and steps its conversation turn.
+   State 1 of NpcCB_Update (NPC model 0xCB; "CB" in the name is that model number): moves it on to state 2, shows the
+   character and steps its conversation turn.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -345,7 +357,8 @@ void NpcCB_Start(Npc *n) {
 }
 
 /* NpcCB_RestorePose: CB stands for callback.
-   State 5 of NpcCB_Update: puts the character back in its saved pose (Npc_StepRestoreSavedPose).
+   State 5 of NpcCB_Update (NPC model 0xCB; "CB" in the name is that model number): puts the character back in its saved
+   pose (Npc_StepRestoreSavedPose).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -354,7 +367,8 @@ void NpcCB_RestorePose(Npc *n) {
 }
 
 /* NpcCB_WalkRoute: CB stands for callback.
-   State 6 of NpcCB_Update: walks the character's route to the next room (Npc_WalkRouteToNextRoom).
+   State 6 of NpcCB_Update (NPC model 0xCB; "CB" in the name is that model number): walks the character along its route
+   to the next room (Npc_WalkRouteToNextRoom).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -385,8 +399,8 @@ void NpcCB_ConversationTurn(Npc *n) {
 void NpcCB_Dead(Npc *n) {
 }
 
-/* Every frame while the character lives (classify_command_admission_or_tick calls it): runs its scripted scene, only
-   in Decisions, Decisions (scenario 41, 0x29).
+/* Every frame while an NPC model 0xCB character lives (classify_command_admission_or_tick calls it): runs its scene,
+   only in Decisions, Decisions (scenario 41, which is 0x29 in hex: the "29" in the name).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -398,9 +412,13 @@ void Npc_StepRoomScriptInScenario29(Thing *t) {
     }
 }
 
-/* The Decisions, Decisions scene of a character, every frame. In room 0x50 it runs the step for its phase: 0 wait,
-   then move on; 1 walk to a fixed place; 2 turn, then move to another place. In room 0x4C it plays scripted request
-   0x64D with way 8, starting it again each time it ends.
+/* The Decisions, Decisions scene of an NPC model 0xCB character, every frame ("29" in the name is scenario 41 in hex).
+   In room 0x50 (room 80) it runs the step for its phase: 0 stand, then move on; 1 walk to a set place; 2 turn, then go
+   to room 0x4C. In room 0x4C (room 76) it is written to play scripted motion 0x64D (way 8) and start it again each time
+   it ends, but see the bug below.
+   @bug: in room 0x4C its phase 0 adds one to the wrong counter (byte 0xFD1, not the phase it tests at 0x1150), so it
+   never reaches phase 1 and starts the motion afresh every frame; this record's view also calls the way byte (0xFB7)
+   "held".
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */

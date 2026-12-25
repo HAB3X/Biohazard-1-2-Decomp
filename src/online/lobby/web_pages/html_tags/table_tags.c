@@ -244,7 +244,8 @@ s32 start_row_with_attributes_tag(u8 **cur, u8 *text) {
     return 0;
 }
 
-/* Handles <TR> with no attributes: the same as start_row_with_attributes_tag.
+/* Handles <TR> with no attributes: starts a row as start_row_with_attributes_tag does, but sets the row up at once
+   (finish_row_tag) on every pass, with no jump back to a kept place in the page.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -288,7 +289,8 @@ s32 finish_row_tag(u8 **cur, u8 *text) {
     return 0;
 }
 
-/* Reads <TR BGCOLOR=...>: the row's background colour.
+/* Reads <TR BGCOLOR=...>: the row's background colour, kept as the colour of the row's cells (the cell settings,
+   tdAttr), which each cell of the row then takes.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -372,7 +374,8 @@ s32 tagAct_052(u8 **cur, u8 *text) {
     return 0;
 }
 
-/* Handles <TH> with no attributes: the same as tagAct_052.
+/* Handles <TH> with no attributes: starts a heading cell (bold text) as tagAct_052 does, then finishes the cell at
+   once (finish_cell_tag), since no settings follow.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -409,7 +412,8 @@ s32 tagAct_053(u8 **cur, u8 *text) {
     return -(SetTableData(HTML_CELL_TD) < 0);
 }
 
-/* Handles <TD> with no attributes: the same as tagAct_053.
+/* Handles <TD> with no attributes: starts a cell as tagAct_053 does, then finishes the cell at once
+   (finish_cell_tag), since no settings follow.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -449,6 +453,7 @@ s32 finish_cell_tag(u8 **cur, u8 *text) {
     }
     gHtml->paragraph = 1;
     start_cell_layout(cell, row);
+    /* 0: the drawing pass (HTML_PASS_DRAW), written as a plain number here. */
     if (gHtml->measure == 0) {
         pushTableImage(gHtml->tdAttr.background);
     }
@@ -848,6 +853,7 @@ s32 read_cell_colspan_attribute(u8 **cur, u8 *text) {
     char value[HTML_ATTR_MAX + 8];
 
     get_tag_in_parameter(cur, value, HTML_ATTR_MAX);
+    /* Only on the measuring pass (-10, HTML_PASS_MEASURE, written as a plain number here). */
     if (gHtml->measure != -0xA) {
         return 0;
     }

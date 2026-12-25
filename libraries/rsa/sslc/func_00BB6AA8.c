@@ -1,9 +1,13 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB6AA8.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its crypto part (scrambling, fingerprints,
+   certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
+   Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    md2_block: MD2's transform of one 16-byte block, updating the state and checksum.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB6AA8.c.
-   The words these comments use are explained in libraries/README.md.
+   Words: digest: a fingerprint, a short number worked out from data (MD2, MD5 and SHA-1 are three ways). Other words:
+   libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/ssleay_091b_types.h"
@@ -48,6 +52,8 @@ unsigned int S[256] = {
 };
 
 /* The heart of MD2: stirs one 16-byte block into the running state through a fixed table of 256 numbers.
+   Name: from Monster Hunter 1's symbols (the same library).
+   Used to scramble or fingerprint the data of the game's HTTPS link. Called by MD2_Update and MD2_Final.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB6AA8.c func_00BB6AA8
@@ -60,6 +66,8 @@ void md2_block(MD2_CTX *c, unsigned char *d) {
     unsigned int state[48];
     sp1 = c->state;
     sp2 = c->cksm;
+    /* Build a 48-number working state: the running state, the new block, and the two mixed together. Alongside, add the
+       block into the check block (cksm) through the fixed table S (256 numbers). */
     j = sp2[16 - 1];
     for (i = 0; i < 16; i++) {
         state[i] = sp1[i];
@@ -68,6 +76,8 @@ void md2_block(MD2_CTX *c, unsigned char *d) {
         j = (sp2[i] ^= S[t ^ j]);
     }
 
+    /* 18 rounds: each round runs through all 48 numbers, mixing each with the table entry picked by the one before it;
+       after a round the picking number moves on by the round's number. */
     t = 0;
     for (i = 0; i < 18; i++) {
         for (j = 0; j < 48; j += 8) {
@@ -84,6 +94,7 @@ void md2_block(MD2_CTX *c, unsigned char *d) {
         t = (t + i) & 0xff;
     }
 
+    /* The first 16 numbers are the new running state; wipe the working state so nothing is left behind. */
     memcpy(sp1, state, 16 * (sizeof(unsigned int)));
     memset(state, 0, 48 * (sizeof(unsigned int)));
 }

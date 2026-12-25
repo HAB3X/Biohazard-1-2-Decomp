@@ -43,8 +43,9 @@ extern PadWord D_00306418[];
 extern PadHalf D_00306430[], D_00306432[], D_00306434[], D_00306436[], D_00306438[], D_0030643A[], D_0030643C[],
     D_0030643E[];
 
-/* Turns an angle in radians into the game's angle units (0x10000 a full turn, so 0x4000 is a quarter turn), always 0 or
-   more. The controls use it for the sticks' angles every frame.
+/* Turns an angle in radians (the maths unit for angles: a full turn is about 6.28 radians) into the game's angle units
+   (0x10000 a full turn, so 0x4000 is a quarter turn), always 0 or more. The controls use it for the sticks' angles
+   every frame.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -93,8 +94,9 @@ s16 rescale_axis_past_dead_zone(f32 scale, s16 v, s16 dead) {
     return v;
 }
 
-/* Gives a copy of player's stick which (0 the right, 1 the left) with the player's dead zone taken off its push and its
-   x and y. update_player_ctrls asks it each frame.
+/* Gives a copy of one player's stick (which: 0 the right stick, 1 the left) with the player's dead zone (the small push
+   near the middle that counts as no push) taken off. Three numbers change: how far the stick is pushed (0 to 127) and
+   how far it leans left-right (x) and up-down (y), each -127 to 127. update_player_ctrls asks it every frame of play.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -157,10 +159,13 @@ void apply_stick_dead_zone(s32 player, s32 which, PadStick *out) {
 /* match: the function needs -O4 (as padread.c's pad readers); at -O3 the input's index is not kept across the
    if. */
 #pragma optimization_level 4
-/* Updates every player's controls from the pads, every frame (charload.c, misc2.c). A pad that is not connected is
-   cleared first, but its fields are written again from the empty port right after, so only the button history ends up
-   zero. The two apply_stick_dead_zone calls fill a local array that nothing reads (an oddity of the original, kept for
-   the match).
+/* Updates every player's controls from the controllers. Runs every frame (update_all_controllers), and once when a room
+   loads (load_room_effects), so your character answers your buttons and sticks. Each player has two records: gCtrl,
+   filled from the controller port, and a second one (D_00306410, a list of four, one per controller) filled from the
+   controller's own input record. A controller that is not connected is cleared first, but its record is written again
+   from the empty port right after, so only the button history ends up zero. The two apply_stick_dead_zone calls fill a
+   short list of their own that nothing reads afterwards (an oddity of the original, kept so the code still builds the
+   same bytes).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -175,7 +180,8 @@ void update_player_ctrls(void) {
             CTRL_CLEAR(gCtrl[i]);
             CTRL_CLEAR(D_00306410[i]);
         }
-        /* The player's controls from the port, then the second record (D_00306410) from the pad's own input. */
+        /* The player's controls from the controller port, then the second record from the controller's own input
+           record. */
         CTRL_UPDATE(gCtrl[i], gPadInputPorts[i]);
         apply_stick_dead_zone(i, 0, &sticks[0]);
         apply_stick_dead_zone(i, 1, left);
@@ -184,9 +190,12 @@ void update_player_ctrls(void) {
 }
 #pragma pop
 
-/* The menus' auto-repeat for the directions (pad bits 0xF000F: the d-pad and the stick's directions): a press counts at
-   once, then a held direction counts again after 13 frames and every 3 frames after that. Other buttons count only when
-   pressed (bits 0x8FF0). build_menu_input_snapshot runs it every frame.
+/* The menus' auto-repeat: holding a direction moves the menu cursor again and again. The directions are the d-pad and
+   the stick pushed as a direction (the button-code group 0xF000F). A press counts at once, then a held direction counts
+   again after 13 frames (about half a second at 30 frames a second) and every 3 frames (a tenth of a second) after
+   that. The other buttons (the group 0x8FF0, codes 0x10 to 0x800 and 0x8000: cancel, confirm, the page buttons, close
+   and the rest; include/ctrl_bits.h names them) count only on the frame they are pressed. build_menu_input_snapshot
+   runs it every frame.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -210,11 +219,13 @@ void repeat_menu_directions(Ctrl *c) {
     c->repeat = c->repeat | (c->pressed & 0x8FF0);
 }
 
-/* Copies a character's controls for this frame from its pad into the character's Ctrl, with confirm, cancel and the
-   other mapped buttons (pad bits 0x100, 0x10 and 0x20) swapped for the ones of the player's button layout. Online
-   (session mode 1) only the player's own character is driven, from pad 0. Offline, characters use pad 0 and computer
-   partners are skipped. In any other mode the pad comes from the table gCharacterPads (-1 is none). Runs every frame
-   for each character (player_room_start.c, online_front_end_small.c).
+/* Copies a character's controls for this frame from its controller into the character's own control record, with the
+   three buttons the button-layout option moves (button codes 0x20, confirm; 0x10, cancel in menus and run in play;
+   0x100, a third button not named yet) swapped for the ones of the player's chosen layout. Online (session mode 1:
+   get_session_mode_byte reads the options' online setting) only the player's own character is driven, from controller
+   0. Offline, characters use controller 0 and computer partners are skipped. In any other mode the controller comes
+   from the list gCharacterPads (-1 is none). Runs every frame for each character in a room, online and offline, so the
+   character you play moves with your buttons.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -277,8 +288,10 @@ void copy_mapped_input_to_actor(DrawObjFull *p) {
 }
 
 /* Builds the menus' controls (gMenuPad) from player 1's: three frames of history, pressed and let go, the sticks, the
-   auto-repeat; then folds the stick's direction bits (16 to 19) into the d-pad bits, and writes the menu button word at
-   D_48C020 (SUBMAIN.BIN) with the three mapped buttons swapped by the button layout. Runs every frame (misc2.c).
+   auto-repeat. Then a stick pushed as a direction counts as the same d-pad direction (its four codes, 0x10000 to
+   0x80000, move down onto the d-pad's 0x1 to 0x8), so the menus move with either. Last it writes the menus' button word
+   (D_48C020, which lives in the menu program SUBMAIN.BIN; the menus read it for confirm and cancel) with the three
+   mapped buttons swapped by the button layout. Runs every frame (update_all_controllers), so every menu answers you.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */

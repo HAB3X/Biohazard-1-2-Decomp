@@ -24,14 +24,14 @@
 #ifdef VERSION_F2
 #endif
 
-/* The scattering pose work's fields beyond the object: spin, acceleration and scale. */
+/* The scattered fragment's values beyond the object: spin, acceleration and its see-through level. */
 typedef struct {
     u8 pad0[0x98];
     s16 spin[3];        /* 0x98 */
     u8 pad9E[0xCC - 0x9E];
     f32 accel[3];       /* 0xCC */
     u8 padD8[0x214 - 0xD8];
-    f32 scale;          /* 0x214 */
+    f32 scale;          /* 0x214: the see-through level (1 solid, 0 gone), the last of its four colour values */
 } ScatterStepView;
 extern u8 Effect_DrawQueuedPart[];
 void build_matrix_from_rotation_and_position(DrawObjFull *o);
@@ -39,8 +39,9 @@ s32 Grid_FirstTriangleHit(const f32 *from, const f32 *to, f32 *hit, f32 *normal,
                                                                 s32 a, s32 b, s32 *kind);
 
 /* Moves a scattered fragment (a flying chip or spark) one frame: it spins, moves by its speed and speeds up. When
-   its life (frames, 30 a second) runs out it shrinks a little each frame, and it ends when it has shrunk away or its
-   path hits the room. It is step 1 of its effect's step table (jtbl_006D5BD8, after Effect_InitSpinningParticle).
+   its life (frames, 30 a second) runs out it fades a little each frame (its see-through level drops by its fade
+   step), and it ends when it has faded away or its path hits the room. It is step 1 of its effect's list of steps,
+   after Effect_InitSpinningParticle; step 2 ends it. File 1's spark has the same step (Effect_UpdateDriftingFragment).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -78,8 +79,9 @@ void Effect_UpdateScatteredFragment(DrawObjFull *o) {
 }
 
 #ifdef VERSION_F2
-/* Runs the owner-joint effect's current step from its step table (jtbl_0071A330: Effect_PlaceOnOwnerJoint,
-   Effect_UpdateParts, then the end step). Effect_StartOwnerEffect sets it as the effect's update.
+/* Runs one frame of the effect that sits on a character's joint, by the step it is on, from its list of three steps:
+   0 Effect_PlaceOnOwnerJoint, 1 Effect_UpdateParts, then 2 the end. Effect_StartOwnerEffect sets it as the effect's
+   every-frame update.
    Games: File 2 only.
    Versions: Japanese. */
 void func_005BD7D0(Obj250L *e) {
@@ -87,16 +89,19 @@ void func_005BD7D0(Obj250L *e) {
 }
 #endif
 
-/* The first step of an effect that sits on a joint of the character it follows: it puts the effect on joint unk4 of
-   the character's model, offset by the table's offset turned the way the character faces (for kind 1, 10 game units
-   behind and turned half a turn), at the character's height plus a lift, then runs the parts' update. It is step 0
-   of the owner-joint effect's step table (jtbl_006D81B8, Effect_RunOwnerEffectStep).
+/* The first step of an effect that sits on a joint of the character it follows: it puts the effect on the joint
+   Effect_StartOwnerEffect chose (joint 5 or 8 of the character's skeleton; which body part each is is not known
+   yet), offset 15 game units in front, turned the way the character faces. When the side Effect_StartOwnerEffect
+   chose is 1, the offset is 10 game units behind instead and the effect is turned half a turn. It sits at the
+   character's height plus a lift, then runs the parts' update. It is step 0 of the effect's list of steps
+   (Effect_RunOwnerEffectStep in File 1, func_005BD7D0 in File 2, run every frame).
    Name: worked out from what it does.
    How the games differ: File 1 shows it when the room allows (Effect_ShowIfRoomAllows) and lifts it by the height
    that gives; File 2 shows it at once, 10 game units up.
    Games: Both games.
    Versions: Japanese. */
 void Effect_PlaceOnOwnerJoint(Obj250L *e) {
+    /* The start offset: (0, 0, 15), 15 game units in front, from the game's data. */
 #ifdef VERSION_F2
     Vec3 offset = D_0071A340;
 #else

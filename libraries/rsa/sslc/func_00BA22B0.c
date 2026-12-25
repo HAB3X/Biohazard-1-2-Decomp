@@ -2,7 +2,18 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA22B0.c */
 /* NETHTTP.BIN: library code: buffer_ctrl.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA22B0.c.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - data channel (BIO): the library's way of reading and writing: a file, a memory area or a network connection all
+     look the same through it. Channels can be chained, each passing data on to the next.
+   - holding area (buffer): memory that gathers data before it is passed on; a holding channel is a channel that keeps
+     one.
+   - control function, command: the one function of a channel or look-up that takes every other request, picked by a
+     command number.
+   - @bug: a mistake in the original code, kept because the game has it.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
@@ -40,10 +51,17 @@ extern void BIO_copy_next_retry(BIO *b);
 
 extern void BIO_clear_retry_flags(BIO *);
 
-/* The holding channel's control function: reset, ask how much is waiting to be read or written, count held lines,
-   resize the holding areas, flush what is held, and copy the set-up to another channel. Unknown commands go to the
-   channel behind. Out: the command's answer.
-   @bug: counting the buffered lines scans from ibuf_off up to ibuf_len, not for ibuf_len bytes from ibuf_off.
+/* The holding channel's control function (see buffer_free): it takes every request, picked by its command number:
+   1 empty both holding areas (and pass the reset on); 3 and 13 how much is waiting to be written; 10 how much is
+   waiting to be read; 116 how many whole lines are held for reading; 122 put the given bytes in to be read; 117 set
+   the holding areas' sizes; 101 pass a "connect" request on and copy back its "try again" marks; 11 send on all that
+   is held (flush); 12 give another holding channel the same sizes. Any other command goes to the channel behind. Out:
+   the command's answer.
+   @bug: counting the held lines (command 116) looks from the read start (`ibuf_off`) up to place `ibuf_len`, but
+   `ibuf_len` is a count, not a place, so it can miss lines or look past the held bytes.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA22B0.c func_00BA22B0

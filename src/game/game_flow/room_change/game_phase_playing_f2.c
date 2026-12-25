@@ -32,7 +32,8 @@ s32 pad0_is_dualshock2(void);
 extern u32 gCtrl[];            /* buttons pressed this frame */
 
 /* Opens the map when the controller in port 1 (port 0 to the code) is not a DualShock 2, outside online play
-   (session mode 1). Map_UpdateOpenClose calls it on a frame the map button is not pressed.
+   (session mode 1 is online). Map_UpdateOpenClose calls it on a frame the map button is not pressed, so with another
+   kind of controller the player sees the map open by itself; the code does not show why.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -42,9 +43,11 @@ void Map_OpenIfPadNotDualShock(void) {
     }
 }
 
-/* Opens or closes the map once a frame while you play offline (not session mode 1) and D_0024ADA8 is 0: the map
-   stays open while gGame.unkC7[0] is 1 and is shut while Map_IsBlocked says so; otherwise button 0x4000 opens or
-   shuts it, and a controller that is not a DualShock 2 opens it. Nothing in the C calls it by name.
+/* Opens or closes the map once a frame while you play offline (not session mode 1, online) and the setting D_0024ADA8
+   is 0 (File 2 tests it where File 1 tests its "debug checks" setting): the map stays open while the map request
+   (gGame.unkC7[0]) is 1 and is shut while Map_IsBlocked says so; otherwise the map button (game bit 0x4000) opens or
+   shuts it, and a controller that is not a DualShock 2 opens it. Only parts of the game still kept as the original
+   machine code call it.
    Name: worked out from what it does.
    How the games differ: File 1 does the same inside GamePhase_Playing and has no DualShock 2 test.
    Games: File 2 only.
@@ -71,8 +74,8 @@ void Map_UpdateOpenClose(void) {
     }
 }
 
-/* Says whether the scenario is ending: gGame.unkA6, set when our character is out (ScenarioEnd_Countdown) or the
-   players asked to end it. The play phase checks it each frame.
+/* Says whether the scenario is ending: the game record's "scenario is ending" mark (gGame.unkA6), set when our
+   character is out (ScenarioEnd_Countdown) or the players asked to end it. The play phase checks it each frame.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

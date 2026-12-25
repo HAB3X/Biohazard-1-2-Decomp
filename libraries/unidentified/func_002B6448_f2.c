@@ -14,8 +14,8 @@ extern int strcmp(const char *, const char *);
 extern char D_00229F60[];
 extern char D_00229F68[];
 
-/* Checks that the last part of a memory card path (the file's own name) is usable before the card library makes a file
-   or folder with it. Its own name is still its place in memory (Sony's name is not known). It must be under 32
+/* Checks that the last part of a memory card path (the file's own name) is usable as a new name on the card. No C or asm
+   code in the game calls it. Its own name is still its place in memory (Sony's name is not known). It must be under 32
    characters, and neither "." (this folder) nor ".." (the folder above). In: `path`. Out: 1 when usable, 0 when not.
    Games: File 2 only.
    Versions: Japanese. */

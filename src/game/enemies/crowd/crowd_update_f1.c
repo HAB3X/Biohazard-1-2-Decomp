@@ -23,13 +23,13 @@ extern s8 D_0023AD18;
    When the game runs it: once a frame for each crowd enemy.
    In: t, the crowd enemy. Out: nothing.
 
-   The first call places the crowd: it takes a free figure for each place in its row of the table D_006E3F30, puts the
-   figure there, and starts it at a random point of its sway so the figures do not move in step. Every later call only
-   sways them (Crowd_SwayFigures).
+   The first call places the crowd: it takes a free figure for each place in its row of the crowd table (one row for
+   each kind of crowd), puts the figure there, and starts it at a random point of its sway so the figures do not move
+   in step. Every later call only sways them (Crowd_SwayFigures).
 
-   This function is a draft: it does the right thing, but the compiler does not yet build the original bytes from it
-   (the note at the top of the file says how: the original keeps one counter in two places at once), so the build uses
-   the original's own code for it.
+   Code note: this C is a draft. It does what the game does, but it does not yet rebuild the original byte for byte,
+   so the build still uses the original's machine code for it (the note above says why).
+   Name: worked out from what it does (first given by a fan's label list, under another name).
 
    Games: File 1 only.
    Versions: Japanese. */

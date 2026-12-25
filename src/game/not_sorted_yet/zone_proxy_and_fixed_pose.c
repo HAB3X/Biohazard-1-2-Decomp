@@ -1,6 +1,6 @@
 /* BOTH GAMES | game > not sorted yet > zone_proxy_and_fixed_pose.c */
-/* Two zone lookups: the first live zone of kind 0x83 whose outline a point lies outside, and the fixed place an
-   enemy takes at the last zone of kind 1 with an id.
+/* Two zone lookups: the zone on top of a room object (where a player climbs onto it) that a point is outside of, and
+   the set place an enemy takes at a doorway zone.
    Games: Both games.
    Versions: Japanese. */
 
@@ -37,9 +37,10 @@ typedef struct {
 
 void Zone_RunKindCallback(Zone *z);
 
-/* Finds the first live zone of kind 0x83 and the given sub-kind and, if the point is outside its outline, notes who
-   set it off and runs its function; the search stops there either way. Char_TouchZones calls it every frame for a
-   character.
+/* Looks for the switched-on zone on top of room object number subKind (a zone of kind 0x83, where a player climbs onto
+   the object). When the point given (a character's feet) is outside that zone's outline, it hands the zone the
+   character (who) and runs the zone's step (Zone_RunKindCallback). Either way it looks no further. Char_TouchZones and
+   Net_ReportHit call it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -71,11 +72,13 @@ void dispatch_first_proxy_outside_polygon(const f32 *point, void *who, u8 subKin
     }
 }
 
-/* Looks up the last zone of kind 1 with the given id; answers 1 when there is one, else 0. For an enemy of kind 1,
-   0x16, 0x29 or 0x2B it also gives the zone's place in pos and its facing turned half a circle in angle (0x10000 a
-   full turn). Char_FindPosePlace asks it.
+/* Looks for the last doorway zone (kind 1) with number id; answers 1 when there is one, else 0. For a zombie (enemy
+   kind 1), an alpha hunter (0x16), type 0x29 or Thanatos (0x2B) it also gives the zone's place in pos and its facing
+   turned half a circle in angle (0x10000 is a full turn). Char_FindPosePlace asks it.
    Name: worked out from what it does.
-   How the games differ: File 2 also takes enemy kind 0x2D.
+
+   How the games differ: File 2 also takes enemy kind 0x2D (caprado's File 2 notes call it the axeman).
+
    Games: Both games.
    Versions: Japanese. */
 s32 find_fixed_interaction_pose(s32 id, DrawObjFull *o, f32 *pos, s32 *angle) {

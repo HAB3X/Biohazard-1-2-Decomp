@@ -1,6 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > not sorted yet > room_puzzle_jobs_f2.c */
-/* File 2's room puzzle job: a counter that shows how many are still to be done, in two rounds.
+/* File 2's room puzzle job for Wild Things (job 11 of its list, D_0074DE40): a counter that shows how many more times
+   the players must use the room's item (PlayerSet_SumCounters adds them up), in two rounds. A job is a small program a
+   room's script starts; it runs every frame (30 a second) until it ends. The room models it shows and hides are
+   numbered as the room lists them: 6 to 15 are the ten digits, 0x10 to 0x18 the lamps.
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -126,10 +129,19 @@
         gRoomCameraUse[gRoomCamerasCurrent[0]].used = 0;                                            \
     }
 
-/* Runs a room's counting puzzle: a digit shows how many are left, and when none are, a sound plays, the round's
-   event flag goes up (0x2D, then 0x2E) and its lamps light, with the room camera on them. Scene flags 2 and 3 start
-   a look at the digit; flags 4 and 5 of any player hold the first two lamps' switches. It is row 11 of the job table
-   D_0074DE40; it runs every frame while the job lives.
+/* Wild Things (job 11 of its list, D_0074DE40): the counting puzzle. A digit in the room shows how many more item uses
+   are wanted; when none are left a sound plays (0x22), the round's event flag is set (0x2D for the first round, 0x2E
+   for the second), and its lamps light while a room camera shows them. The number wanted depends on the difficulty: 2
+   (easy and normal) or 3 (hard and very hard) in the first round; 4, 5, 6 or 9 counted from the start in the second,
+   less what the first round took. Two switches in the room light the first round's lamps while a player holds them
+   (player flags 0x24 and 0x25 of any of the first three players, set by the room's script): each sets its event flag
+   (0x2F, 0x30) while held, with sound 0x23, and clears it when let go. Step map: 0 work out how many are wanted, show
+   the digit, hide the lamps. 1 every frame: watch the switches, show the lamps and the digit; player flag 0x22 (a look
+   at the digit, set by the script) goes to 2 with sound 0x21; player flag 0x23 goes to 6 with message 0x18; none left
+   goes to 3 (round one) or 4 (round two). 2 after 60 frames (2 seconds): check again, or go back to 1. 3 and 4 after 20
+   frames (two thirds of a second): light the round's lamps, then 5. 5, 6 and 7 after 40 or 60 frames (1.3 or 2
+   seconds): back to 1, giving our player and the camera back unless player flag 0x6A is set, in which case camera 9
+   takes over. 8 ends the job. While the camera watches, our player stands still (reaction 5).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -170,6 +182,7 @@ void Job_RunCountdownPuzzle(CountJob *j) {
         HIDE_MODEL(0x18);
         break;
     case 1:
+        /* Step 1: watch the digit's two looks, the two switches, the lamps and the count. */
         if (gWorldState.flags[1] & 4) {
             j->step = 2;
             w->wait = 60;
@@ -241,6 +254,7 @@ void Job_RunCountdownPuzzle(CountJob *j) {
         }
         break;
     case 2:
+        /* Step 2: after 2 seconds, a round may be done; else back to step 1. */
         if (--w->wait == 0) {
             COUNT_LEFT();
             left = w->wanted - (s16)done;
@@ -274,6 +288,7 @@ void Job_RunCountdownPuzzle(CountJob *j) {
         }
         break;
     case 3:
+        /* Steps 3 and 4: the round is done; after two thirds of a second light its lamps. */
         SHOW_DIGIT(0);
         if (--w->wait == 0) {
             j->step = 5;
@@ -297,6 +312,7 @@ void Job_RunCountdownPuzzle(CountJob *j) {
         }
         break;
     case 5:
+        /* Steps 5 to 7: after a wait, back to step 1. */
         SHOW_LAMPS();
         if (--w->wait == 0) {
             j->step = 1;

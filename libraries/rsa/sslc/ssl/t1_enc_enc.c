@@ -69,6 +69,9 @@
 /* TLS: scrambles a record about to be sent (adding filling whose every byte gives the filling's length) or
    unscrambles one just received (checking and removing the filling). Out: 1, or 0 for bad filling (an alert is
    sent).
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
+   table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_enc
@@ -146,13 +149,13 @@ int send;
             }
             if (i > (int)rec->length) {
 #line 470 /* the line number is part of the binary */
-                SSLerr(211, 129);
+                SSLerr(211, 129); /* error note: tls1_enc, "block cipher pad is wrong" */
                 ssl3_send_alert(s, SSL3_AL_FATAL, SSL_AD_DECRYPTION_FAILED);
                 return (0);
             }
             for (j = (int)(l - i); j < (int)l; j++) {
                 if (rec->data[j] != ii) {
-                    SSLerr(211, 147);
+                    SSLerr(211, 147); /* error note: tls1_enc, "decryption failed" */
                     ssl3_send_alert(s, SSL3_AL_FATAL, SSL_AD_DECRYPTION_FAILED);
                     return (0);
                 }

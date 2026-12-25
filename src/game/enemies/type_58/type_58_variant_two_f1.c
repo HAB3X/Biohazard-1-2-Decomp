@@ -22,6 +22,7 @@ void Sound_StartFromBank(Thing *t, u8 sound, s32 a);
    When the game runs it: once a frame while a variant 2 object is in action 2.
    In: t, the object. params[1] is the sound's number (0 for none). Out: nothing.
    How it differs from Enemy58_BreakWithLight (variant 1): no room models to swap, and its own offset for the burst.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -41,9 +42,10 @@ void Enemy58_BreakWithLightAndVanish(Thing *t) {
         Vec3_Add(&pos.x, &pos.x, t->pos);
         spawn_scaled_effect_by_table(2.0f, &pos.x, 1);
         Light_SpawnWhiteAt(&pos.x);
-        /* With a sound: start it from sound table 1 and wait the frames that table gives for it (D_006E0751 is byte 1
-           of each 32-byte row of gSoundDefsSecond); half as many at 30 frames a second. Its body counts in hits and
-           collision while it waits. */
+        /* With a sound (params[1], the sound's number): start it, and wait as long as the sound lasts: each
+           sound has a 32-byte record in the list gSoundDefsSecond, and its second byte (read here as D_006E0751)
+           is its length in sixtieths of a second, halved in normal play (30 frames a second). Its body counts in
+           hits and collision while it waits. */
         if (t->params[1] > 0) {
             t->contactFlags &= 0xFE; /* its body counts in hits and collision */
             Sound_StartFromBank(t, t->params[1], 1);

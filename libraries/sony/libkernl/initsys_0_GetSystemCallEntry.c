@@ -15,6 +15,8 @@ int Copy_void_2(void *dst, void *src, int size);
 
 /* Reads, from the console's built-in program, the address of the routine that handles one of its numbered requests.
    The start-up repairs use it. In: `number`, the request. Out: the routine's address.
+   No code in either game calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/initsys.c GetSystemCallEntry

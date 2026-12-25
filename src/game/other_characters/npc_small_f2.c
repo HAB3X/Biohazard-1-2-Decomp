@@ -1,6 +1,7 @@
 /* FILE 2 ONLY | game > other characters > npc_small_f2.c */
-/* Story characters run by the computer (NPCs), File 2: the per-frame update of two kinds of NPC, and small helpers.
-
+/* File 2: the every-frame update of two kinds of computer-run character (NPC), and small helpers. Which NPC models are
+   of each kind is decided by File 2's NPC code (func_00662DC0, still in assembly). Words used here (state, way,
+   request, held) are explained in command_steps/command_steps.c.
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -42,15 +43,10 @@ void func_00713CC0(Npc *n);
 void func_00713CE0(Npc *n);
 void func_00713CF0(Npc *n);
 
-/* State 2 of the first kind of NPC: alive.
-
-   In: n, the NPC. Out: nothing.
-        well: run its own step and its turn in the conversation
-        dying: go to state 3
-        dead: go to state 4, with no health, and queue the message that says so
-   A change of state is sent to the other players.
-
-   The first kind's update (func_006A07D0) runs it every frame in that state.
+/* File 2: state 2 of the first kind of NPC (its update is func_006A07D0), every frame while it lives: runs its own
+   scene (func_006A0A90) and its turn in a conversation. When it is hurt it goes to state 3 (hurt: it waits for its
+   health to settle); when it dies, to state 4 with no health left, and the message that says so is queued. A change of
+   state is sent to the other players.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A0A10(Npc *n) {
@@ -71,10 +67,10 @@ void func_006A0A10(Npc *n) {
     Npc_SendActionToOthers(n, 0);
 }
 
-/* Runs the second kind of NPC for one frame: the function for its state, then the parts every NPC shares (its reduced
-   character step, any queued scene message, the regular messages to the other players).
-
-   The code at 0x00662DC0 runs it every frame for each NPC of that kind.
+/* File 2: runs the second kind of NPC for one frame: the step for its state, then the updates every such character gets
+   (it moves its body with Player_StepReduced, plays any message waiting for it, sends its actions to the other players
+   online, and runs an empty step the original keeps). File 2's NPC code (func_00662DC0, still in assembly) runs it
+   every frame for each NPC of that kind.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00712D10(Npc *n) {
@@ -110,10 +106,9 @@ void func_00712D10(Npc *n) {
     actor_command_post_update_original_noop(n);
 }
 
-/* Runs the third kind of NPC for one frame: the function for its state, then the parts every NPC shares. The same shape
-   as func_00712D10, with the third kind's state functions.
-
-   The code at 0x00662DC0 runs it every frame for each NPC of that kind.
+/* File 2: runs the third kind of NPC for one frame: the step for its state, then the same updates every such character
+   gets as func_00712D10. File 2's NPC code (func_00662DC0, still in assembly) runs it every frame for each NPC of that
+   kind.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00713AC0(Npc *n) {
@@ -149,10 +144,8 @@ void func_00713AC0(Npc *n) {
     actor_command_post_update_original_noop(n);
 }
 
-/* Moves the third kind of NPC on to its next step: adds one to its step counter (0x1168) and clears three of its step
-   bytes.
-
-   func_00713D80 calls it when a step is done.
+/* File 2: moves the third kind of NPC's scene on to its next step: adds one to its scene step (byte 0x1168) and clears
+   the three bytes of the step's own progress. func_00713D80 calls it when the character's motion starts.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00713EA0(ActorF2 *a) {

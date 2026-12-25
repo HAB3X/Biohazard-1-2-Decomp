@@ -1,7 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > func_00BC0EA0.c */
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
-   R_rand_new: a copy of a random generator (null: the default one), with its state cloned through its control call.
+/* NETHTTP.BIN: part of RSA's library under SSL-C (RSA's secure-connection library). A random-byte maker is a record of
+   routines and their state that make random bytes, for keys and secure connections.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
@@ -15,8 +15,12 @@ extern void R_free(void *block);
 
 extern void *memset(void *dest, int value, u32 size);
 
-/* Makes a new source of random bytes of the same kind as a given one (or as the usual one). Out: the source, or 0 on
-   failure.
+/* Makes a new random-byte maker of the same kind as a given one (or as the library's usual one, when none is given):
+   copies its routines, marks the copy as made by the library, and asks the maker's control routine to fill in the
+   copy's state. Out: the new maker, or 0 when memory runs out or the control routine fails.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by NETHTTP.BIN, the program the online lobby's web browser fetches pages with, for its secure (https)
+   connections.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC0EA0.c func_00BC0EA0

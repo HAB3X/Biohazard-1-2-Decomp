@@ -81,6 +81,9 @@ int ca_dn_cmp();
 #line 820 /* the line number is part of the binary */
 
 /* Compares two authority names, for sorting the list a server sends with its certificate request.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); ssl3_get_certificate_request
+   passes it on to be called.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ca_dn_cmp

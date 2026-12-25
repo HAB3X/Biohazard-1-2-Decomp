@@ -235,7 +235,8 @@ u8 gToUpper[256] = {
 };
 
 #pragma push
-/* match: the attribute readers below come out at optimisation level 4 only. */
+/* Code note (match:): the original used other compiler settings for the setting readers below (the pragma
+   lines). */
 #pragma optimization_level 4
 /* Copies an attribute's value (the text after its '=') into buf, at most size bytes, keeping two-byte Japanese letters
    (Shift-JIS) whole. The page reader calls it for each attribute whose text it keeps, such as a link's address. A
@@ -279,7 +280,8 @@ void get_tag_in_parameter(u8 **cur, char *buf, s32 size) {
             }
             break;
         case 2:
-            /* State 2 (quoted): copy up to the closing quote; a Shift-JIS lead byte takes its second byte with it. */
+            /* State 2 (quoted): copy up to the closing quote; the first byte of a two-byte Japanese letter takes its
+               second byte with it. */
             if (gCharClass[(u8)ch] & HTML_CHAR_SJIS_LEAD) {
                 *buf = ch;
                 pos++;

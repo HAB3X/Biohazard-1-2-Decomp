@@ -19,10 +19,11 @@ extern int scale_libmc2_cluster_read_to_pages(int, char *, int, int);
    those waiting to be written, otherwise from the card. A block's place on the card is its number plus the header's
    `base`, where the file area starts. In: `i`, the card slot; `dst`, where to put it; `blk`, the block. Out: 1, or the
    card read's result.
+   Called by delegate_libmc2_single_cluster_read_through_bulk_cache, for each block the card library reads.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/read_libmc2_cluster_from_bulk_cache_or_scaled_backend.c read_libmc2_cluster_from_bulk_cache_or_scaled_backend
-/* (The long name is our guess at what it does: read a cluster, a block, from the waiting copies or else the card.) */
 int read_libmc2_cluster_from_bulk_cache_or_scaled_backend(int i, char *dst, int blk) {
     int sec = blk + D_00211F98[i].base;
     if (sec >= D_00269580[i].a && sec < D_00269580[i].a + D_00269580[i].c) {

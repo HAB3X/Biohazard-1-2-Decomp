@@ -69,10 +69,13 @@ void Job_Hook(s32 a, Job *j, void (*fn)(Job *j));
 void register_unique_render_callback_up(void (*fn)(Job *j));
 void unregister_render_callback(void (*fn)(Job *j));
 
-/* Every frame: clears our player's flag args[1], then sets it again while our player is Mark in motion 0x16 holding
-   the NPC of model 0x1D. In Outbreak and Hellfire (scenarios 1 and 2) room script op 0xD0 (Scr_StartEvent) starts it
-   as job kind 7 (D_006D5CD0); it then runs every frame until it ends.
-   Name: worked out from what it does (first given by a fan's label list).
+/* A scenario job: every frame it clears one of our player's flags (the job's second number), then sets it again while
+   our player is Mark, playing motion 0x16, with the person of model 0x1D linked to him (which motion and which person
+   these are is not known yet). The room's script reads the flag; what it unlocks depends on that script.
+   In Outbreak and Hellfire (scenarios 1 and 2) the room script's "start event" instruction (0xD0, Scr_StartEvent)
+   starts it as job kind 7 of the scenario's job list; it then runs every frame until it ends.
+   Name: worked out from what it does (first given by a fan's label list). The name does not fit: it touches no
+   session.
    Games: File 1 only.
    Versions: Japanese. */
 void refresh_session_flag(Job *j) {
@@ -95,10 +98,13 @@ void refresh_session_flag(Job *j) {
     }
 }
 
-/* Starts ModelSlot_TurnYByFixedCurve on room part args[2], then every 90 frames (3 seconds at 30 a second) nudges it
-   and plays sound 0x73 or 0x74 at random. In Outbreak and Hellfire (scenarios 1 and 2) room script op 0xD0
-   (Scr_StartEvent) starts it as job kind 18 (D_006D5CD0); it then runs every frame until it ends. @bug: its end
-   test, (event word & 2) == 1, is never true, so the job never moves to its end step by itself.
+/* A scenario job that keeps one of the room's models turning: it starts a task that turns the model (the job's third
+   number) round its up-down line along a fixed path, then every 90 frames (3 seconds at 30 a second) gives the task
+   a nudge and plays one of two sounds (0x73 or 0x74) at random. In Outbreak and Hellfire (scenarios 1 and 2) the room
+   script's "start event" instruction (0xD0, Scr_StartEvent) starts it as job kind 18 of the scenario's job list; it
+   then runs every frame until it ends.
+   @bug: its end test asks whether flag bank 6's bit 1 (value 2) "equals 1"; that bit's value is 2 or 0, never 1, so
+   the job never moves to its end step by itself.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -136,9 +142,11 @@ void ScriptJob_SpinModelWithSound(Job *j) {
     }
 }
 
-/* Runs a scenario job's handler by its kind: offline, a partner's job (any player but the first) from the second
-   table (D_006D5D30), every other job from the first (D_006D5CD0). Scr_StartEvent installs it for the jobs of
-   Outbreak and Hellfire (scenarios 1 and 2) in File 1 and of End of the Road (scenario 6) in File 2.
+/* Runs a scenario job for one frame: it picks the job's function by the job's kind from the scenario's list of job
+   functions. In single play, a computer-run partner's job (any player but the first) uses a second list made for
+   partners. The room script's "start event" instruction (Scr_StartEvent) sets it up for the jobs of Outbreak and
+   Hellfire (scenarios 1 and 2) in File 1 and of End of the Road (scenario 6) in File 2; it runs every frame while
+   the job lives.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -150,8 +158,9 @@ void RoomJob_RunByKind(Job *j) {
     D_006D5CD0[j->kind](j);
 }
 
-/* Clears the timer-running bit (TimerRunningBit_Clear) of each kind-11 zone whose unk4C is 1. Script_Update calls it
-   each frame.
+/* For each zone of kind 11 (a box in the room) whose setting asks for it (a setting of 1), switches off its "timer
+   running" flag: one of the row of on/off flags the room script's "is timer N running" test reads. Script_Update
+   calls it each frame. What the player sees depends on the room's script.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -167,8 +176,9 @@ void Zones_ClearKind11Bits(void) {
     }
 }
 
-/* Answers the door zone (kind 0 or 2) with id id, searching from the newest; NULL when none. The door flags, door
-   walks and room scripts call it.
+/* Finds the door zone (a zone of kind 0 or 2) with the given number; NULL when none. It goes through the room's list
+   of zones in order, from the one made last, and answers the first that fits. The door flags, door walks, the room
+   camera and room scripts call it, whenever something needs a door's zone (a door opening, a door light).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -197,8 +207,9 @@ void *Zone_FindDoor(u8 id) {
     return NULL;
 }
 
-/* As Zone_FindDoor, but a kind-2 door zone must also have sub-number sub (its unk50). Door lights and room script
-   ops call it.
+/* As Zone_FindDoor, but a door zone of kind 2 must also have a second number that matches sub (kind 2 zones carry
+   one; what it stands for is not known yet). Door lights and two room script instructions call it, when they need a
+   door's zone (Task_PlaceDoorLight, Script_SetDoorValueBySub).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -227,8 +238,10 @@ Zone *Zone_FindDoorSub(u8 id, u8 sub) {
     return NULL;
 }
 
-/* Answers 1 when our player is busy and cannot take a question: D_0048BF7E is set (gGame.unk1E) or its status has
-   bit 0x80000. The jobs ask it before they show a question.
+/* Answers 1 when our player is busy and cannot take a question, else 0. Busy: a game byte is set that the item
+   notice and item-use screens clear when they close, or our player's status (a set of on/off marks the game keeps
+   for each player) has bit 0x80000 (what that bit marks is not known yet). The question jobs, puzzles and code
+   locks ask it each frame before they show or take a question.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -240,7 +253,8 @@ s32 Player_IsBusy(void) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/enter_steps_and_enemy_frames_f2.c. */
-/* Answers 1 when Player_IsBusy does or our player's status has bit 0x20000. Every yes/no job asks it each frame.
+/* Answers 1 when Player_IsBusy does, or our player's status (its set of on/off marks) has bit 0x20000 (what that bit
+   marks is not known yet); else 0. Every yes/no job and the code locks ask it each frame.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -262,10 +276,13 @@ s32 Player_IsBusyOrFlagged(void) {
 #define IS_BUSY Player_IsBusy
 #endif
 
-/* When our player is busy (as Player_IsBusyOrFlagged tests): sets job j's step to v and, with mode 1, frees our
-   player (reaction 0); answers 1. Otherwise answers 0. The yes/no jobs call it each frame.
+/* When our player is busy (as Player_IsBusyOrFlagged tests): sends job j to step v, the job's way out (for a yes/no
+   job, the step that ends it as a "no"), and with mode 1 also gives our player reaction 0, which hands control back
+   to them; answers 1. Otherwise answers 0. The yes/no jobs and item text jobs call it each frame, so a question
+   closes when something else needs the player.
    Name: worked out from what it does.
-   How the games differ: File 2 tests status bit 0x4000000 and its own busy test (func_0058EBD0).
+   How the games differ: File 2 tests status bit 0x4000000 instead, and its own busy test (func_0058EBD0, File 2's
+   copy of Player_IsBusy).
    Games: Both games.
    Versions: Japanese. */
 s32 Job_WaitIfPlayerBusy(u8 *j, u8 v, s32 mode) {
@@ -281,10 +298,12 @@ s32 Job_WaitIfPlayerBusy(u8 *j, u8 v, s32 mode) {
     return 0;
 }
 
-/* While flag args[2] (player 0's flags) is set and no menu is up, draws the timer on screen through job hook 1; once
-   the flag is cleared the job ends. A zone interaction starts it as zone job 2 (gZoneKind3Jobs); it then runs every
-   frame until it ends.
-   Name: worked out from what it does (first given by a fan's label list).
+/* A zone job that shows a countdown timer on screen: while the scene flag given as the job's third number is set,
+   and no item notice or menu is up, it hands the timer's drawing (the digits) to the second draw hook (a slot
+   that runs a drawing function each frame); once the flag is cleared the job ends. Touching a zone that asks for it
+   starts it (job 2 of the zone jobs, gZoneKind3Jobs); it then runs every frame until it ends.
+   Name: worked out from what it does (first given by a fan's label list). The name does not fit: it draws a timer while
+   a flag is set.
    Games: Both games.
    Versions: Japanese. */
 void admit_flag68_timer_callback(Job *j) {
@@ -308,7 +327,9 @@ void admit_flag68_timer_callback(Job *j) {
     }
 }
 
-/* Draws small picture pic of D_006D6820 at column col (x from D_006D6800, 24 pixels down) in color.
+/* Draws one small picture (a digit or sign of the on-screen timer) at column col, 24 pixels from the top of the
+   screen, in color. Two fixed tables in the game give each picture's place in the texture and each column's x.
+   The on-screen timer's drawing calls it for each digit (render_registered_timer_digits_...): you see the countdown.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -329,7 +350,8 @@ void Hud_DrawSmallPic(s8 col, s8 pic, u32 color) {
     Sprite2D_DrawTexRectScreen(&q);
 }
 
-/* Ends a job: takes its draw hook away if it has one and clears it. Every job calls it when it is done.
+/* Ends a job: takes its draw hook away if it has one (a draw hook is one of two slots that run a drawing function,
+   such as a question box, each frame) and clears the job. Every job calls it when it is done.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -342,7 +364,8 @@ void Job_Clear(Job *j) {
     memset(j, 0, sizeof(Job));
 }
 
-/* Gives job j hook slot a and starts fn as the job's drawing each frame (the question box, the cursor, a timer).
+/* Gives job j draw hook a (0 or 1) and starts the drawing function fn running each frame for it (the question box,
+   the cursor, a timer). The yes/no prompts and the timer job call it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -354,7 +377,8 @@ void Job_Hook(s32 a, Job *j, void (*fn)(Job *j)) {
     register_unique_render_callback_up(fn);
 }
 
-/* Stops hook slot a's drawing and clears the slot.
+/* Stops draw hook a's (0 or 1) drawing and clears the hook. Runs when a job ends (Job_Clear) and when all jobs are
+   cleared (Job_RunAndCleanAll).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -367,10 +391,13 @@ void Job_Unhook(s32 a) {
     memset(h, 0, sizeof(JobHook));
 }
 
-/* Forces room camera args[2] (unless it is 0xFF) and shows message args[3] for up to 60 frames (2 seconds), or until
-   the player presses confirm; then asks yes/no (message args[4]). Yes sets player flag args[1] and clears args[0];
-   no sets args[0]. The camera is let go either way. A zone interaction starts it as zone job 1 (gZoneKind3Jobs); it
-   then runs every frame until it ends. @bug: it calls Prompt_ShowMessage without its colour.
+/* A zone job that asks the player a question: it switches to one of the room's cameras (the job's third number;
+   0xFF: keep the camera), shows a message (the fourth number) for up to 60 frames (2 seconds at 30 a second) or
+   until the player presses confirm, then asks yes/no (message: the fifth number). Yes sets the player flag given as
+   the second number and clears the first; no sets the first. The camera is let go either way. When the player
+   becomes busy (Job_WaitIfPlayerBusy) it ends at once as a "no". Touching a zone that asks for it starts it (job 1
+   of the zone jobs, gZoneKind3Jobs); it then runs every frame until it ends.
+   @bug: it calls Prompt_ShowMessage without its colour.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */

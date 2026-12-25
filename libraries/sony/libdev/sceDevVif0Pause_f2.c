@@ -10,8 +10,10 @@
 #define sceDevVif0GetStat classify_VIF0_status
 #include "sdk/libdev/libdev_internal.h"
 
-/* Halts VIF0, the unit that unpacks data for the first vector unit. A debugging aid. In: `mode`, 0 to halt at once, 1
-   to halt after the current piece. Out: 1 when halted, 0 when it was already idle or stopped.
+/* Halts VIF0. VIF0 is the unit in front of VU0 that unpacks the data sent to it. In: 0 to halt at once, 1 to halt when
+   it finishes the block of data it is on. Out: 1 when asked to halt, 0 when it was idle or stopped already. A debugging
+   aid from Sony's library: no code in the game calls it.
+   Name: Sony's, from King's Field IV's decomp (other decomps have the same code under the same name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: KFIV src/game/libdev/sceDevVif0Pause.c sceDevVif0Pause

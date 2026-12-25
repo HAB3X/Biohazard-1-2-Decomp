@@ -45,8 +45,9 @@ s32 cursor_nav_byte(s8 *, s32, s32);
 s32 run_confirm_choice_box(NameScreen *, NameEditor *, u8, u8);
 
 /* Runs the name editor for one configuration, a frame at a time: builds its page (layout page), shows the keyboard at x
-   76, y 280 for up to 16 letters, and keeps the name typed after censoring it (bad words taken out). Answers 1 two
-   frames after the keyboard closes, else 0. Name: worked out from what it does.
+   76, y 280 for up to 16 letters, and keeps the name typed after censoring it (bad words taken out). Answers 1 on the
+   third frame after the keyboard closes (a wait of 2 counted down below 0), else 0. Name: worked out from what it
+   does.
 
    How the games differ: File 2 keeps the name when the player cancels too; File 1 keeps it only when they finish.
 
@@ -98,7 +99,7 @@ s32 ConfigName_RunEditor(NameEditor *w, s32 page) {
         }
         break;
     case 3:
-        /* State 3: wait 2 frames, then done. */
+        /* State 3: count the wait (2) down below 0, three frames, then done. */
         if (--w->wait < 0) {
             return 1;
         }
@@ -216,7 +217,8 @@ s32 ConfigName_ConfirmOrRename(NameScreen *screen, NameEditor *w) {
 }
 
 /* Names a new configuration from scratch: the player types its name, then chooses to keep it or type it again; leaving
-   it empty asks what to do with the ones already saved. Runs every frame while the naming screen is up. Answers 1 when
+   it empty goes back to the list when some are already saved, or shows a notice when none are. Runs every frame while
+   the naming screen is up. Answers 1 when
    the screen is done, else -1. Name: worked out from what it does.
      0      start
      1      type the name
@@ -325,7 +327,7 @@ s32 ConfigName_NameNew(NameScreen *screen, NameEditor *w) {
             break;
         case 2:
             {
-                /* match: the choice is held in a word and tested again as a signed byte, as the original does */
+                /* Code note: the choice is kept as a whole number, then tested as one byte, as the original does. */
                 s32 choice = screen->choice;
 
                 if (choice == 0) {

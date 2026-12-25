@@ -76,6 +76,8 @@
 
 /* SSL 2: takes in the certificate the server sent: unpacks it, checks it against the trusted store, and keeps it
    (and its public key) for the session. Out: 1 when accepted; 0 or less with an error noted.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by get_server_hello.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_clnt.c ssl2_set_certificate
@@ -109,7 +111,7 @@ unsigned char *data;
         if (cb != NULL) {
             cb(s, 16388, 0, cbarg);
         }
-        SSLerr(126, 2059);
+        SSLerr(126, 2059); /* error note: ssl2_set_certificate, reason 2059 (not in ssl.h) */
         goto err;
     }
 
@@ -117,7 +119,7 @@ unsigned char *data;
         if (cb != NULL) {
             cb(s, 16388, 0, cbarg);
         }
-        SSLerr(126, 33);
+        SSLerr(126, 33); /* error note: ssl2_set_certificate, "out of memory" */
         goto err;
     }
 
@@ -127,7 +129,7 @@ unsigned char *data;
         if (cb != NULL) {
             cb(s, 16388, 0, cbarg);
         }
-        SSLerr(126, 134);
+        SSLerr(126, 134); /* error note: ssl2_set_certificate, "certificate verify failed" */
         goto err;
     }
 
@@ -155,14 +157,14 @@ unsigned char *data;
         if (cb != NULL) {
             cb(s, 16388, 0, cbarg);
         }
-        SSLerr(126, 237);
+        SSLerr(126, 237); /* error note: ssl2_set_certificate, "unable to extract public key" */
         goto err;
     }
     if (pkey->type != EVP_PKEY_RSA) {
         if (cb != NULL) {
             cb(s, 16388, 0, cbarg);
         }
-        SSLerr(126, 210);
+        SSLerr(126, 210); /* error note: ssl2_set_certificate, "public key not rsa" */
         goto err;
     }
 

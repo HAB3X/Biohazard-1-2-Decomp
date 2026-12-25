@@ -1,8 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BB5888.c */
-/* netdnas: sets an HMAC's method and key (a long key is hashed first) and starts the inner and outer digests with
-   the padded key.
-   The words these comments use are explained in libraries/README.md.
+/* netdnas: starts a keyed fingerprint with its key. The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -71,9 +69,14 @@
 
 #include "http/hmac_state.h"
 
-/* likely: HMAC_Init (high; same instructions as nethttp's HMAC_Init; name held: already a symbol of the game) */
-/* Starts a keyed fingerprint with a key and a fingerprint method: the key is padded to 64 bytes and mixed with two
-   fixed patterns to start the inner and outer sums. Out: 1, or 0 on failure.
+/* Starts a keyed fingerprint (HMAC) with a key and a fingerprint method, either of which may be left out to keep the
+   one already set. A key longer than the method's block (64 bytes for SHA-1) is first boiled down by the method itself;
+   a shorter one is padded to 64 bytes with zeros. The key is then mixed by "exclusive or" with two fixed patterns (each
+   byte with 0x36 for the inner sum, with 0x5C for the outer), and each sum is started with its mixed key, as the HMAC
+   standard says. Out: 1, or 0 on failure. Probably SSL-C's HMAC_Init (SSL-C is RSA's secure-connection library): its
+   instructions are the same as the routine of that name in NETHTTP.BIN, the game's secure web program. It keeps its
+   address name because the game's symbol list already gives that name to the NETHTTP.BIN copy.
+   Runs during the DNAS check (Sony's online disc check, run before the game goes online).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB5888.c func_00BB5888

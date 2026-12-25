@@ -103,7 +103,7 @@ f32 plGetFcurveTime(MotionTrack *t) {
 }
 
 /* Answers the time of curve t's last key: n keys on from the start, by the kind's key size (4 to 20 bytes); 0 for a
-   curve with one value.
+   curve with one value. Called by plGetFcurveTime, when the game asks how long a motion's curve runs.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */

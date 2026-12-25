@@ -13,6 +13,7 @@ void *memcpy();
 /* Reads pages from a memory card (File 2's copy of _sceMcCoreReadPage2). In: `i`, the card connection; `dst`, where to
    put the data; `sec`, the first page; `n`, how many; `a5`, an option passed to the driver. Out: `n` when read, 0 on
    failure.
+   The card code calls it for every read from the card (func_00188118, func_00187460).
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00187F80(s32 i, char *dst, s32 sec, s32 n, s32 a5) {

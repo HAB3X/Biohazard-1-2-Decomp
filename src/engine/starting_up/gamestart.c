@@ -79,7 +79,8 @@ void reset_resource_table(void) {
     gTextureLoadBuffer = gOptions.workMemory + 0x10000;
 }
 
-/* Forgets the jobs other code asked to run every frame (up to eight) and clears D_0023BB2C. Runs at start-up and when
+/* Forgets the jobs other code asked to run every frame (up to eight) and their count, and clears D_0023BB2C (a value
+   kept beside them; what it holds is not worked out yet). Runs at start-up and when
    the online screens open or close (the lobby, the collection, the lost-connection screen).
    Name: worked out from what it does.
    Games: Both games.
@@ -148,8 +149,9 @@ void reset_game_start_state(void) {
     gRenderPassOpen = 0;
 }
 
-/* Points D_0023BB50 at the sound's fall-off tables (gSoundFalloffTables: how a sound gets quieter with distance). Runs
-   once at start-up; the value passed is not used.
+/* Points D_0023BB50 (a pointer kept for the sound code; its readers are not worked out yet) at the sound's fall-off
+   tables (gSoundFalloffTables: how a sound gets quieter with distance). Runs once at start-up; the value passed is
+   not used.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -165,13 +167,15 @@ void alloc_font_texture_resource(void) {
     gOptions.fontTbp = Vram_AllocBlock(0x2000);
 }
 
-/* Does nothing. Runs once at start-up; the value passed is not used.
+/* Does nothing (its name is still its address, as it holds nothing to name it by). Runs once at start-up; the value
+   passed is not used.
    Games: Both games.
    Versions: Japanese. */
 void func_001B28B0(s32 unused) {
 }
 
-/* Does nothing. Runs at start-up and after every frame (service_after_frame).
+/* Does nothing (its name is still its address, as it holds nothing to name it by). Runs at start-up and after every
+   frame (service_after_frame).
    Games: Both games.
    Versions: Japanese. */
 void func_001B28A0(void) {
@@ -198,8 +202,9 @@ void clear_fade_work(void) {
 }
 
 /* Starts the game's systems at power-on: the sound and its sound banks, the files and the streamed sound, the starting
-   state (reset_game_start_state), room for the font in the graphics chip's memory, and the fades. Runs once, in the
-   main loop's first frame (run_system_frame_step), before the first picture.
+   state (reset_game_start_state), room for the font in the graphics chip's memory, two empty steps (func_001B28B0,
+   func_001B28A0), and the fades. Runs once, in the main loop's first frame (run_system_frame_step), before the first
+   picture.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -214,8 +219,10 @@ void start_boot_systems(void) {
     clear_fade_work();
 }
 
-/* Reads font file n (its top bit is dropped) into the work memory, 0xA0000 bytes (640 KB) in, makes it the font the
-   text is drawn with and resets the text settings. The web browser runs it when it opens and on its first page.
+/* Reads font file n into the work memory, 0xA0000 bytes (640 KB) in, makes it the font the text is drawn with and
+   resets the text settings. n's highest bit is ignored (only its value without that bit picks the file). The file
+   names are in the list D_00216C20 (the font files in ROMDATA.AFS). The web browser runs it when it opens and on its
+   first page.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

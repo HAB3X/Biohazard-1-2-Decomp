@@ -1,7 +1,22 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA0C08.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: ASN1_verify; code derived from SSLeay / OpenSSL.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - packed item (ASN.1, DER): the standard layout certificates and keys are stored in: each item is a kind number, a
+     length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
+   - public key, private key: the two halves of a key pair: anyone can scramble or check with the public one; only the
+     private one's holder can unscramble or sign.
+   - signature: a fingerprint scrambled with a private key; anyone with the public key can check it.
+   - fingerprint (digest: MD5, SHA-1): a short sum worked out from data; any change to the data changes the sum.
+   - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
+     vouches for it.
+   - function table, method: a record listing the functions that do one kind of job, so the library can swap one kind
+     for another.
+   - error noted: the library writes a fault number to its error list; no player ever sees it.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* PAL ASN1_verify, adapted from SSLeay 0.9.1b, crypto/asn1/a_verify.c.
@@ -63,7 +78,8 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* The code keeps the address names (func_...) of the decomp it came from; each line below turns one into the
+   library's own name. */
 #define func_001C48E8 memset
 #define func_00BB1E68 EVP_DigestInit
 #define func_00BB3380 ERR_put_error
@@ -77,9 +93,13 @@
 
 extern int EVP_VerifyFinal(RcomEvpDigest *ctx, unsigned char *signature, unsigned int size, EVP_PKEY *key);
 
-/* Checks the signature on a packed record: finds the fingerprint method the signature names, packs the record,
-   fingerprints the bytes, and checks the signature against that with the signer's public key. Out: 1 when good, 0 or
-   less when not.
+/* Checks the signature on a record such as a certificate: finds the fingerprint method the signature's method record
+   names, packs the record with `encode`, fingerprints the bytes, wipes them, and checks the signature against the
+   fingerprint with the signer's public key. Out: 1 when good; 0 when the signature does not fit; -1 when the method
+   is unknown or memory runs out (an error noted).
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA0C08.c func_00BA0C08

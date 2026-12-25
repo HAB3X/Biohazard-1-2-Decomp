@@ -33,11 +33,17 @@ s32 Char_IsOutOfGame(DrawObjFull *p, s32 a);
 
 /* File 2's room script op 0x156: an if that asks one question about one player, as File 1's Scr_IfPlayerTest
    (scripts.c). Runs when a room's script reaches the op; the script then reads on from the if or skips to its else or
-   endif. args[0] picks the player (0 by number args[1], 4 is ours; 1 by character args[1]); args[2] is the question,
-   args[3] the value it uses; the if passes when the answer is args[4] (1 yes, 0 no). Out: 0 when it passes; 2 when it
-   fails (it has skipped to the else or endif).
-   How the games differ: File 2 adds question 8 (in the game and D_003065B2 is args[3]; when that fails it asks question
-   4 instead: in the game and in room args[3]); question 6 reads status bit 0x40 offline where File 1 reads 0x20.
+   endif. The op carries five numbers from the script: the first says how to find the player (0: by player number,
+   given by the second, where 4 is the player on this machine; 1: by character, the second naming the character); the
+   third is the question; the fourth the value it compares with; the fifth the answer wanted (1 yes, 0 no). Out: 0 when
+   the if passes; 2 when it fails (it has skipped to the else or endif). When no player matches, the answer counts as
+   the opposite of the one wanted, so the if fails.
+   The questions: 0 player number, 1 character, 2 animation set, 3 out of the game (value 1: or dying), 4 in the game
+   and in room (value), 5 owns world flag number (value), 6 a status bit (0x40 offline, 0x100 online), 7 a computer
+   partner (offline), 8 (below).
+   How the games differ: File 2 adds question 8 (in the game and a room number kept in game memory equals the value;
+   when that fails it asks question 4 instead: in the game and in that room); question 6 reads status bit 0x40 offline
+   where File 1 reads 0x20.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -143,9 +149,11 @@ s32 Scr_IfPlayerTestF2(u32 *args) {
 }
 
 /* Starts a monster's motion with a blend, unless that motion already plays; then it only moves the animation on one
-   frame. Before starting it sets each animation layer's playback from D_00750000 row set. In: motion (by D_0071A0A4),
-   set, start (the first frame), blend (animation frames to blend over). Used by one monster family's steps
-   (player_9_f2.c). The same as GMutant_SetMotion with other tables.
+   frame. Before starting it sets how each animation layer plays, from row `set` of a table of layer settings. In:
+   motion (a number looked up in the monster's list of animation numbers), set, start (the first frame), blend
+   (animation frames to blend over). The player sees the monster change to that animation. Used by one monster
+   family's steps (player_9_f2.c, player_28_f2.c, player_34_f2.c, player_42_f2.c). The same as GMutant_SetMotion with
+   other tables.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -161,9 +169,12 @@ void func_00701F10(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
     }
 }
 
-/* Resets a monster for its next choice: clears its counters (unkD6B, unkD6E) and its knock-down build-up, keeps it out
-   of hits, runs func_007020D0, and gives it its kind's shadow, hit shape and body size (D_00719FB0, f2_D_0071A060,
-   D_007350E4), copied to both hit spheres. Runs when the monster's wait (func_006FE7E0) ends.
+/* Resets a monster for its next choice: clears two of its counters (fields unkD6B and unkD6E, not known yet) and its
+   knock-down build-up, sets its contact flag (bit 1 of contactFlags; File 2's entrance step clears it while the monster
+   appears and sets it again after), runs func_007020D0 (not decompiled yet), and gives it its kind's shadow, hit shape
+   and body size from three tables of the monster kinds, the size copied to both hit spheres. Runs when the monster's
+   wait (func_006FE7E0) ends and from the animation steps of player_9_f2.c and player_28_f2.c. The player sees nothing
+   change.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -180,8 +191,9 @@ void func_00701FE0(ActorF2 *a) {
     *(ThingVec4 *)a->prevSphere = *(ThingVec4 *)a->sphere;
 }
 
-/* The same as func_00701F10 with the layer table D_007501F0, for another monster's steps (player_28_f2.c,
-   player_42_f2.c).
+/* The same as func_00701F10 with another table of layer settings, for a second set of the same monsters' steps (the
+   "B" copies in player_9_f2.c, player_28_f2.c, player_34_f2.c, player_42_f2.c). The player sees the monster change
+   to that animation.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -200,7 +212,8 @@ void func_00708360(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
 /* Whether a monster may head for the next door of its route: only on the machine that owns its room
    (Player_OwnsActorRoom), not while its target choice is 3 or 5, not while its interest in any player is over 250, and
    only when the route has a next door (Enemy_FindNextRouteDoorPose, which also sets the door, heading and spot it goes
-   to). Out: 1 yes, 0 no. Its callers are not in C yet.
+   to). Out: 1 yes, 0 no. When it runs: its callers are not in C yet (they are still the original machine code), so
+   when the game asks it is not known; the player would see the monster set off for a door.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -224,9 +237,10 @@ s32 func_00708890(Thing *t) {
 
 /* Does a monster notice the target behind it? With its back to you it can still notice you within 500 game units. Its
    callers are not in C yet; which monster uses it is not worked out (the file sits in player/ by mistake).
-   In: t, the monster; the target is the one kept in D_24B2EC. Out: 1 when it notices the target; -1 when not or there
-   is no target. Its route goal is set to where the target stands either way. The notice test looks ahead, so the
-   monster is turned half round (0x8000 of a full 0x10000) for the test and turned back after.
+   In: t, the monster; the target is the one Npc_UpdateBrainB (player_36_f2.c) keeps in memory for this frame. Out: 1
+   when it notices the target; -1 when not or there is no target. Its route goal is set to where the target stands
+   either way. The notice test looks ahead, so the monster is turned half round (0x8000 of a full 0x10000) for the
+   test and turned back after.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -239,10 +253,11 @@ s32 func_00708950(Thing *t) {
     if (!(t->targetDist < 500.0f)) {
         return -1;
     }
-    t->rot[1] ^= 0x8000; /* turn half a turn: "^= 0x8000" flips the top bit of the heading, which adds half a turn */
+    t->rot[1] ^= 0x8000; /* turn it half round (the heading changed by 0x8000, half of a full turn) */
     *(Vec3 *)t->goalPos = *(Vec3 *)((Thing *)D_24B2EC)->pos; /* the route goal becomes where the target stands */
-    /* The notice test, with a view 0x1554 wide (30 degrees in all, 15 to each side) and out to 500 game units.
-       Whatever the answer, the monster is turned back. */
+    /* The notice test, with a view 0x1554 wide (30 degrees in all, 15 to each side) and out to 500 game units; its
+       fourth number, 0xE (14), is a limit the test takes whose use is not known yet (File 1's look behind,
+       find_player_behind_actor_f1.c, passes 0x14). Whatever the answer, the monster is turned back. */
     if (Enemy_NoticesIfRunHere(t, D_24B2EC, 0x1554, 0xE, 500.0f) != 0) {
         t->rot[1] ^= 0x8000;
         return 1;

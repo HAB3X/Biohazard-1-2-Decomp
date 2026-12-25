@@ -47,13 +47,16 @@ void VramSlot_Insert(VramSlot *pos, VramSlot *slot) {
 }
 
 /* Finds where texture texRec can go by throwing out the textures already there. Runs when a texture must be loaded into
-   GS memory (flPS2ReloadTexture, flRetrieveTextureInfo). Answers the first slot to throw out from; 1 when texRec fits
-   after the last slot with nothing thrown out; -1 when nothing can be thrown out; 0 when GS memory holds no textures.
+   GS memory (flPS2ReloadTexture, flRetrieveTextureInfo). Answers the first slot to throw out from, or one of three
+   numbers that are not slots: 1 when texRec fits after the last slot with nothing thrown out; -1 when nothing can be
+   thrown out; 0 when GS memory holds no textures.
 
-   A slot can be thrown out only when it holds none of the handleCount textures in handles (the ones needed now) and, on
-   the first pass, only when its texture is drawn on demand (TEX_MODE_DEFERRED or TEX_MODE_ON_DEMAND);
-   the second pass takes any texture. The run of slots must start at an address lined up for texRec
-   and be long enough for it. Each goto leaves the checks, loops included, for the next slot.
+   A slot can be thrown out only when it holds none of the handleCount textures in handles (the ones needed now) and,
+   on the first pass, only when its texture is sent only when drawn (modes 1 and 4, TEX_MODE_DEFERRED and
+   TEX_MODE_ON_DEMAND); the second pass takes any texture. A handle names a texture record in its low half
+   (TEX_HANDLE_TEX) and a palette record in its high half (TEX_HANDLE_PAL). The run of slots must start at an address
+   lined up for texRec and be long enough for it. A slot that fails a check skips straight to the next slot ("goto
+   next").
    Name: from Monster Hunter 2's decomp.
 
    Games: Both games.

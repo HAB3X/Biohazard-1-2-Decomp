@@ -12,19 +12,19 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Html_NewPage` | Starts a new, empty page |
+| `Html_NewPage` | Starts a new, empty page: the page reader calls it when it starts reading a page that is not inside a web-page frame, and the old page's objects go |
 | `stockMetaRefresh` | A page that moves on by itself (HTML's &lt;META> refresh): keeps the address url and opens it after secs seconds (30 frames each; 0 waits one second) |
-| `stockBgColor` | Sets the page's background colour; a page shown plain always gets black |
+| `stockBgColor` | Sets the page's background colour (HTML's &lt;BODY BGCOLOR>) |
 | `stockBaseURL` | Keeps the page's base address (HTML's &lt;BASE HREF>): links that give only part of an address are read from it |
 | `Draw_Cmd` | Adds one object to the page: a text, link, box, button, list, picture, table or form part (kind, one of PageObjKind) |
-| `Draw_Title` | Adds the page's title at the bottom left of the screen, cut to PAGE_TITLE_MAX letters (the end becomes " ...") |
+| `Draw_Title` | Adds the page's title at the bottom left of the screen (16, 428 pixels), cut to 60 letters (a longer title ends in " ...") |
 | `Draw_Text` | Adds a run of text in the given colour and size |
 | `Draw_LinkText` | Adds a link: its text, and href, the address it opens |
 | `Draw_Submit` | Adds a form's send button, with its label |
 | `Draw_Reset` | Adds a form's clear button, with its label |
 | `Draw_InputImage` | Adds a form's picture button (name, picture address, caption) |
-| `Draw_PageButton` | Adds a page button, with its label |
-| `Draw_TextInput` | Adds a text box: its name, what it shows and its longest length (maxlen, at most 255) |
+| `Draw_PageButton` | Adds a page button, with its label: the button the page reader puts at the bottom left of some portal pages (page kinds 1, 2 and 4), 20 pixels tall |
+| `Draw_TextInput` | Adds a text box: its name, what it shows and its letter limit (maxlen, at most 255 letters) |
 | `Draw_PasswordInput` | Adds a password box, as Draw_TextInput does a text box |
 | `Draw_SelectBegin` | Starts a drop-down list (its name) |
 | `Draw_Option` | Adds one option of the open list: its text, its value and whether it is chosen |
@@ -34,20 +34,20 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `Draw_Checkbox` | Adds a tick box, 20 by 20 pixels: ticked or not, name, value, access key |
 | `stockBgImage` | Sets the page's background picture; an empty name gives none |
 | `Draw_Image` | Adds a picture (its address and caption) |
-| `Draw_ImageMap` | Adds a picture with links on it, or one linked area of it (picture address, link, caption; key is the access key number, with the bit 0x80 for an area) |
+| `Draw_ImageMap` | Adds a picture with links on it, or one linked area of it (picture address, link, caption) |
 | `Draw_Anchor` | Adds a named place on the page (kept as "#name") that links can scroll to |
 | `Draw_Cell` | Adds a table cell: its background picture, then its fill inside the border, then the border (colour bcolor) |
 | `Draw_Table` | Adds a table: its background picture, then the table itself |
 | `Draw_StruckText` | Adds crossed-out text (with href when it is a link) |
 | `Draw_UnderlinedText` | Adds underlined text (with href when it is a link) |
-| `Draw_FormBegin` | Starts a form: the address it sends to (action) and whether it sends by POST. Name: from Monster Hunter 2's decomp |
+| `Draw_FormBegin` | Starts a form: the address it sends to (action) and whether it sends by POST (post 1: the answers go in the body of the request, not in the address) |
 | `Draw_Hidden` | Adds a form's hidden value (a name and value the form sends without showing) |
 | `set_csv_block_kind` | Sets the kind of the page's data block (HTML's &lt;CSV>: the data a portal page hands the game) and keeps the kind before it |
 | `Page_SetStyle` | Sets the page's look: its style marks (PAGE_STYLE_\*), its message and its mode, then its margins |
 | `Disp_Start_PullDown` | Starts a drop-down list (HTML's &lt;SELECT>), with no option measured yet |
-| `IsSpace` | Answers whether letter c is white space (bit 1 of its entry in the letter kind table) |
-| `add_dropdown_option_text` | Adds one option of a drop-down list: skips the white space at the start of its text, notes the longest text of the list and, on the drawing pass outside a ... |
-| `Disp_Title` | The end of the page's title (HTML's &lt;/TITLE>): the text read so far becomes the title, added on the drawing pass outside a frame |
+| `IsSpace` | Answers whether letter c is white space |
+| `add_dropdown_option_text` | Adds one option of a drop-down list: skips the white space at the start of its text, notes the longest text of the list, cuts the spaces and tabs at the end ... |
+| `Disp_Title` | The end of the page's title (HTML's &lt;/TITLE>): the text read so far becomes the title, added on the drawing pass outside a web-page frame |
 | `pushTableImage` | Puts a table's or cell's background picture on the stack (the list of the tables and cells open now, newest on top), on the drawing pass |
 | `pullTableImage` | Takes the newest background picture off the stack of open tables and cells |
 | `Disp_TABLE_Line` | Adds the box of a table or cell as the page reader closes it, taking its background picture off the stack |
@@ -57,28 +57,28 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | Function | What it does |
 |---|---|
 | `BsHScrlBarTrans` | Draws layer 2's objects: the scroll bars and the status line |
-| `DlgVScroll_Create` | Makes the bar at the page's right edge (mode 1): 16 by 380, below the top margin |
-| `DlgVScroll_Update` | The right bar's step: its look follows the state dlgVScrollState; 3 and 4, a press, go back to 2 on the fourth frame |
+| `DlgVScroll_Create` | Makes the scroll bar at the page's right edge (mode 1): 16 by 380 pixels, 624 pixels across less the right margin, below the top margin |
+| `DlgVScroll_Update` | The right scroll bar's step, each frame: its look follows the bar's state (dlgVScrollState) |
 | `BsVScrlBarTrans` | Draws layer 2's objects, as BsHScrlBarTrans does |
-| `DlgHScroll_Create` | Makes the bar at the page's bottom edge (mode 1): 584 by 16 |
-| `DlgHScroll_Update` | The bottom bar's step, as DlgVScroll_Update with dlgHScrollState |
+| `DlgHScroll_Create` | Makes the scroll bar at the page's bottom edge (mode 1): 584 by 16 pixels, from the left margin, 412 pixels down less the bottom margin |
+| `DlgHScroll_Update` | The bottom scroll bar's step, each frame: its look follows the bar's state (dlgHScrollState) |
 | `BsTitleBarTrans` | Draws layer 2's objects, as BsHScrlBarTrans does |
-| `DlgStatus_Create` | Makes the line under the bottom bar (mode 1), as wide as the screen less its margins |
-| `DlgStatus_Update` | The line's step: its look follows the state dlgStatusState |
-| `BsToolMenuTrans` | Draws layer 3's objects: the menu |
-| `DlgMenu_Create` | Makes the menu (mode 1): 200 by 150 at 200, 150 |
-| `DlgMenu_Update` | The menu's step: its look follows the state dlgMenuState |
-| `Browser_OpenKeyboard` | Starts typing on msg with room for len characters (at most 255), and keeps a copy of it as the soft keyboard's text: an empty one when msg is too long |
-| `Browser_RunKeyboard` | A frame of the soft keyboard, for whatever form text is being typed: draws and steps it, and on its answer ends it and returns the typed text (1 accepted; -1 ... |
+| `DlgStatus_Create` | Makes the status line under the bottom bar (mode 1): the strip that shows the page's title, its address, or the text of what the pointer is on |
+| `DlgStatus_Update` | The status line's step, each frame: its look follows the line's state (dlgStatusState) |
+| `BsToolMenuTrans` | Draws layer 3's objects: the page's menu |
+| `DlgMenu_Create` | Makes the page's menu (mode 1): 200 by 150 pixels, its top left corner at 200, 150 |
+| `DlgMenu_Update` | The menu's step, each frame: its look follows the menu's state (dlgMenuState) |
+| `Browser_OpenKeyboard` | Opens the soft keyboard on a box's text, with room for the given number of letters (at most 255), in the keyboard layout the box asks for (its third value, ... |
+| `Browser_RunKeyboard` | A frame of the soft keyboard, for whatever form text is being typed: draws it (letters 22 by 22 pixels, the keyboard at 64, 300) and moves it on |
 | `BsSoftKbdTrans` | Draws layer 4's objects: the soft keyboard |
 | `DlgInput_Create` | Makes the soft keyboard's object (mode 1) |
-| `DlgInput_Update` | The soft keyboard's step: its look follows the state dlgInputState |
+| `DlgInput_Update` | The soft keyboard's step, each frame: its look follows the keyboard's state (dlgInputState) |
 | `BsCursorTrans` | Draws layer 8's objects: the pointer |
-| `DlgPointer_Create` | Makes the pointer (mode 1): 20 by 20 at 150, 100 |
-| `DlgPointer_Update` | The pointer's step: its look follows the state dlgPointerState |
+| `DlgPointer_Create` | Makes the pointer (mode 1): 20 by 20 pixels at 150, 100, shown |
+| `DlgPointer_Update` | The pointer's step, each frame: its look follows the pointer's state (dlgPointerState) |
 | `DlgPointer_Draw` | Draws the pointer, or the focus (the frame round the link or box the player will pick) |
-| `BsDialogTrans` | Draws the dialog box's layer of page objects |
-| `DlgBox_Create` | Makes the dialog box (mode 1): 213 by 128 at 213, 128 |
+| `BsDialogTrans` | Draws layer 6's objects: the dialog box |
+| `DlgBox_Create` | Makes the dialog box (mode 1): 213 by 128 pixels, its top left corner at 213, 128 |
 | `DlgInput_Draw` | Draws the soft keyboard's text box and, when the keyboard closes, takes what was typed: into the page's text or password box, or, for a sign-up field, into the ... |
 
 ### [border_and_fade.c](border_and_fade.c)
@@ -102,7 +102,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `TransReset` | TransReset: empties the list of things the lobby's web page viewer draws each frame (room for 128 drawing functions) |
+| `TransReset` | TransReset: empties the list of things the lobby's web page viewer draws each frame (room for 128 drawing functions: each draws one layer of the screen, such ... |
 | `TransSet` | TransSet: adds a drawing function to that list, unless it is already on it or the list is full (128) |
 
 ### [one_line_of_text.c](one_line_of_text.c)
@@ -110,14 +110,14 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | Function | What it does |
 |---|---|
 | `Page_DrawTextLine` | Draws one line of text at (x, y) on the 640 by 448 screen, every frame its box or bar is up (dialog boxes, the status bar) |
-| `Prim_Sprite` | Draws part of the current picture (from texel u0, v0 to u1, v1; a texel is one pixel of the picture) into the screen rectangle at x, y of size w, h, behind ... |
+| `Prim_Sprite` | Draws part of the current picture (from texel u0, v0 to u1, v1; a texel is one pixel of the picture) into the screen rectangle at x, y of size w, h (in pixels ... |
 
 ### [page_background.c](page_background.c)
 
 | Function | What it does |
 |---|---|
 | `DlgBackImg_Update` | Finds the page's background image and takes its picture and size once it has loaded, every frame while a page is up |
-| `DlgBackImg_Draw` | Draws the page's background every frame: the browser's plain picture over the whole screen first (unless the page's style has bit 0x200, ... |
+| `DlgBackImg_Draw` | Draws the page's background every frame: first the browser's own backdrop (page picture 1, 256 by 224 pixels, stretched over the whole 640 by 448 screen), then ... |
 
 ### [page_layers.c](page_layers.c)
 
@@ -153,13 +153,13 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `BsDrawTriangle` | Draws a flat triangle of one colour (no picture) through three points |
-| `run_browser_draw_callbacks` | Draws the browser each frame: sets the drawing settings it uses (see-through blending on, no depth), runs each of its gDrawCallbackCount drawing functions in ... |
+| `BsDrawTriangle` | Draws a flat triangle of one colour (no picture) through three points, in screen pixels |
+| `run_browser_draw_callbacks` | Draws the browser each frame (Browser_RunFrame calls it): sets the drawing settings it uses, runs each drawing function on the frame's draw list in turn (the ... |
 | `Draw_RectClipped` | Draws a filled rectangle of one colour from its top left to its bottom right corner, each corner first kept on the 640 by 448 screen |
 | `Draw_TriClipped` | Draws a filled triangle of one colour through three points, unless it is off the screen: nothing is drawn when the third point is left of or above the screen, ... |
 | `Page_DrawMark` | Draws one small mark from the browser's first picture at (x, y): the pointer (its active look when over something it can act on; both 3 pixels up and left of ... |
 | `Page_DrawWidget` | Draws one piece of the browser's look at (x, y), w wide and h high, cut from the browser's pictures and tinted by color (0: no tint): the status bar, a text ... |
-| `Page_DrawImage` | Draws a loaded page picture whole at (x, y), stretched to w by h |
+| `Page_DrawImage` | Draws a loaded page picture whole at (x, y), stretched to w by h, in screen pixels |
 | `drawDialogMenu` | Draws a dialog box's frame: four 32-pixel corners, with the edges and the middle stretched between them |
 | `Draw_VLineClipped` | Draws a vertical line one pixel wide: keeps the rectangle on the screen (chopLine) and, unless it is off it, draws it one pixel wider and taller |
 | `Draw_HLineClipped` | Draws a horizontal line one pixel high: keeps the rectangle from (x0, y0) to (x1, y1) on the screen (chopLine) and, unless it is off it, draws it one pixel ... |
@@ -169,7 +169,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `drawScreenFilter` | Darkens the whole screen with a half see-through black rectangle, to dim the page behind a dialog (draw_page_frame_and_fade calls it) |
 | `Page_DrawObjBack` | Draws a page object's background, before the objects themselves (DlgPage_Draw calls it for each object, last to first), when it lies on the page view: a ... |
 | `Page_DrawObj` | Draws one page object when it lies on the page view (text may start up to 40 pixels above it), and notes whether it was drawn (visible) |
-| `Page_DrawDropList` | Draws an open drop-down list (the select object at listObjIdx) while the player picks from it |
+| `Page_DrawDropList` | Draws an open drop-down list (the select object at listObjIdx) while the player picks from it, every frame the list is open |
 
 ### [text_colours.c](text_colours.c)
 
@@ -185,7 +185,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `DlgBox_Update` | Picks the dialog box's state and rectangle from the kind of box asked for (NetBrowserWork.dlgBoxKind, BDLG_KIND_\*): the loading mark, in the middle or small at ... |
 | `PulseWindow` | The dialog box's pulse: glow runs up to 255 and back down by GLOW_STEP a frame, glowDir giving the direction, so the box's edge brightens and dims |
 | `PulseWindowClamped` | The loading mark's pulse in File 2: as PulseWindow, but glow never passes 255 or 0 |
-| `DlgBox_Draw` | Draws the dialog box by its state (BDLG_BOX_\*): nothing when hidden; the pulsing loading mark (states 1 and 2, a strip of the page texture, shown in rounds of ... |
+| `DlgBox_Draw` | Draws the dialog box by its state (BDLG_BOX_\*): nothing when hidden; the pulsing loading mark (states 1 and 2, a strip of the page texture, always at the same ... |
 | `DlgVScroll_Draw` | Draws the vertical scroll bar at the view's right edge: its two arrows (each drawn pressed while held), its track and, when the page can scroll, its thumb, ... |
 | `DlgStatus_Draw` | Draws the bar under the page (when the page has a status bar): the page item's title, or the word for "address" and the page's current address, or the item's ... |
 | `DlgHScroll_Draw` | Draws the horizontal scroll bar under the view: its two arrows (each drawn pressed while held), its 584-pixel track and, when the page can scroll sideways, its ... |

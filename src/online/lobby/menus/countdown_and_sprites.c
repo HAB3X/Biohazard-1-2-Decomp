@@ -80,6 +80,7 @@ void Net_DrawCountdown(void) {
 /* Saves the network settings (CNFile, the file of connection settings and friend lists) to the memory card from the
    lobby, one step a frame, with the lobby's own message boxes. Runs every frame while the lobby saves, for example
    after the player adds a friend. Out: 1 once saved, -1 when the player gave up or the time ran out, 0 while it runs.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Name: from Monster Hunter 1's decomp.
      Step map (net_common_w.dialogStep):
      0     copy the settings to a spare buffer and show "checking the card" (message 0x1D)
@@ -494,8 +495,12 @@ s32 SaveNetFileBr(void) {
 
 
 /* Draws one picture as a flat rectangle on the browser's screen: s gives its place, size and the part of the texture
-   (u0, v0 to u1, v1), at depth z (0 is the far plane, negative wraps to the near end), with the given packet header.
-   Nothing is drawn while drawing is off. Name: worked out from what it does.
+   (u0, v0 to u1, v1: the texture is the image drawn onto the rectangle), at depth z (how far into the screen: 0 is
+   the farthest, negative wraps to the near end), with the given packet header (a packet is the short block of numbers
+   the graphics chip reads as one drawing order; its header is the fixed start). Nothing is drawn while drawing is
+   off. Name: worked out from what it does.
+   Called by the two picture drawers below (emit_scaled_sprite_with_depth, Sprite_DrawScaledAlt), every frame a picture
+   is drawn.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 static inline void emit_scaled_sprite(Sprite2D *s, s32 z, u32 *packet) {
@@ -538,8 +543,8 @@ static inline void emit_scaled_sprite(Sprite2D *s, s32 z, u32 *packet) {
     }
 }
 
-/* Draws a browser picture at depth z with the browser's own picture packet (gSpritePacket). Name: worked out from what
-   it does.
+/* Draws a browser picture at depth z with the browser's own picture packet (gSpritePacket: the fixed start of the
+   drawing order sent to the graphics chip). Name: worked out from what it does (first given by a fan's label list).
    Called every frame for each picture of the lobby's windows, the keyboard and the browser.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -554,7 +559,9 @@ typedef struct {
 } NetRectDesc;
 
 /* Draws a rectangle in one colour on the browser's screen, from (x0, y0) to (x1, y1) at depth z (0 is the far plane,
-   negative wraps to the near end); boxes and bars of the lobby's pages use it. Name: worked out from what it does.
+   negative wraps to the near end); boxes and bars of the lobby's pages use it.
+   Called every frame for the keyboard's key boxes, the candidate window and the lobby's dark overlays.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Browser_EmitSolidRect(NetRectDesc *r, s32 z) {
@@ -584,7 +591,8 @@ void Browser_EmitSolidRect(NetRectDesc *r, s32 z) {
         x1 += ox;
         y0 += oy;
         y1 += oy;
-        /* Build the packet (header D_005E6BC0, the colour, the two corners) and queue it. */
+        /* Build the drawing order for the graphics chip (its fixed start, D_005E6BC0, then the colour and the two
+           corners) and queue it. */
         flPS2_Mem_move16_16A((u128 *)D_005E6BC0, (u128 *)PS2_SPR(0x70000000), 3);
         c = convert_color_to_half_intensity(r->color, 1);
         *(u64 *)PS2_SPR(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) |
@@ -621,7 +629,7 @@ s32 Prim_Tri(NetTriDesc *t) {
     if (flPs2State.drawOff != 0) {
         return 1;
     }
-    /* Build the packet (header D_005E6C00) and its colour. */
+    /* Build the drawing order for the graphics chip (its fixed start, D_005E6C00) and its colour. */
     flPS2_Mem_move16_16A((u128 *)D_005E6C00, (u128 *)PS2_SPR(0x70000000), 3);
     c = convert_color_to_half_intensity(t->color, 1);
     *(u64 *)PS2_SPR(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) |
@@ -655,7 +663,8 @@ s32 Prim_Tri(NetTriDesc *t) {
 }
 
 #ifndef VERSION_F2
-/* Draws a browser picture at depth z with the second picture packet (gSpritePacketAlt); only File 1 has this copy.
+/* Draws a browser picture at depth z with the second picture packet (gSpritePacketAlt, the fixed start of the drawing
+   order sent to the graphics chip); only File 1 has this copy.
    Called every frame of the network choice screen (NetSelect_DrawPictures).
    Name: worked out from what it does.
    Games: File 1 only.

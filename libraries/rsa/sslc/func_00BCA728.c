@@ -1,10 +1,20 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BCA728.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its SSL part (the talk with the server
+   that sets up the link). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
+   Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    ssl3_get_finished: receives FINISHED after the cipher change and checks it against the expected digests, with an
    alert on failure.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCA728.c.
-   The words these comments use are explained in libraries/README.md.
+   Words: digest: a fingerprint, a short number worked out from data (MD2, MD5 and SHA-1 are three ways); cipher: one
+   way of scrambling data with a key (DES, RC2 and RC4 are three); RSA, DSA, DH: key-pair methods; RSA and DSA sign and
+   lock data with a public and a secret key, DH lets two sides agree a shared key over an open line; SSL, TLS,
+   handshake: the agreed way two computers set up a scrambled link; the opening exchange of keys and certificates is the
+   handshake. SSL 2, SSL 3 and TLS 1 are its versions; stack (sk_): SSL-C's growable list of pointers; error report
+   a/b/c: a note kept in a list for a developer (no player sees it); a is the library part, b the function, c the fault,
+   and a fault of 2048 or more is one passed up from another part (2048 plus that part's number). Other words:
+   libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
@@ -88,6 +98,8 @@ extern long ssl3_get_message(SSL *s, int st1, int stn, int mt, long max, int *ok
 
 /* SSL 3: reads the other side's closing message and checks its fingerprint of the exchange against our own. Out: 1
    when it fits; 0 or less on a mismatch (an alert is sent) or while more data is needed.
+   Name: from Monster Hunter 1's symbols (the same library).
+   Used while the game's HTTPS link is set up and used. Called only from code not yet turned into C.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCA728.c func_00BCA728
@@ -97,29 +109,38 @@ int ssl3_get_finished(SSL *s, int a, int b) {
     int ok;
     long n;
     unsigned char *p;
+    /* Get the closing message (message kind 20, at most 64 bytes); answer for a wait or a fault when it is not here
+       yet. */
     n = ssl3_get_message(s, a, b, 20, 64, &ok);
     if (!ok) {
         return (int)n;
     }
+    /* It must come after the other side switched to scrambling; otherwise send alert 10 (an unexpected message). */
     if (!s->s3->change_cipher_spec) {
         al = 10;
+        /* Error report 20/140/154 (SSL): the server's closing message came before its switch to scrambling. */
         ERR_put_error(20, 140, 154, (void *)0, 0);
         goto f_err;
     }
+    /* Its length must match the fingerprint length of this version (alert 50 if not), and its bytes must match the
+       fingerprint we worked out of the whole exchange (alert 51 if not). */
     s->s3->change_cipher_spec = 0;
     p = (unsigned char *)s->init_buf->data;
     i = s->method->ssl3_enc->finish_mac_length;
     if (i != n) {
         al = 50;
+        /* Error report 20/140/111 (SSL): the fingerprint has the wrong length. */
         ERR_put_error(20, 140, 111, (void *)0, 0);
         goto f_err;
     }
     if (memcmp_call(p, (char *)(&s->s3->tmp.finish_md[0]), i) != 0) {
         al = 51;
+        /* Error report 20/140/149 (SSL): the server's fingerprint does not match ours. */
         ERR_put_error(20, 140, 149, (void *)0, 0);
         goto f_err;
     }
     return 1;
+/* On a fault, send a fatal alert (level 2) with the reason and give -1. */
 f_err:
     ssl3_send_alert(s, 2, al);
 

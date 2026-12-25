@@ -37,6 +37,7 @@ void _sceRpcFreePacket(sceSifRpcPktHeader *packet);
    `end_function`, `end_param`, a function to call when the answer arrives.
    Out: 0, sent (and, when waiting, answered). -1, no free request message. -2, the link was full. -3, no lock could be
    made.
+   Name: Sony's, from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifCallRpc
@@ -50,8 +51,8 @@ int sceSifCallRpc(sceSifClientData *client, unsigned int fno, unsigned int mode,
     if (packet == 0) {
         return -1;
     }
-    /* Step 2. Note in the connection record which message this is, the "finished" function, and the caller's data base
-       register for calling it. */
+    /* Step 2. Note in the connection record which message this is, the "finished" function, and the caller's data
+       place (the value its part of the program needs to find its own data) for calling it. */
     client->rpcd.paddr = packet;
     client->rpcd.pid = packet->rpch.rpc_id;
     client->func = end_function;

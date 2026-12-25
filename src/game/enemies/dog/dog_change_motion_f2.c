@@ -18,11 +18,12 @@
 #include "giant_spider_decls.h"
 #include "enums/act_dog.h"
 
-/* Starts one of the dog's animations ("motions"), from the given frame. Most changes cut straight to the new one. It
-   blends over 10 frames: while moving (action 1), except from the turn animations 0xC, 0xD and 0x1A; into 0x25; into
-   0x14; and into 0x26 or out of 0x25. For the last three it also puts two marks (2 and 0x80; what they do is not known
-   yet) on the main animation. From 0x10 into 0x11 it cuts. An animation that is already playing is not restarted: it
-   moves on a frame.
+/* Starts one of the dog's animations ("motions", known by number), from the given frame. Most changes cut straight to
+   the new one. It blends over 10 frames: while moving (action 1), except from the two turn-to-target animations (0xC
+   and 0xD) and the thrown-back one (0x1A); into 0x25; into 0x14; and into 0x26 or out of 0x25. For the last three it
+   also puts two marks on the main animation (what they do is not known yet). From 0x10 into 0x11 it cuts. What
+   0x10, 0x11, 0x14, 0x25 and 0x26 show in File 2 is not known yet. An animation that is already playing is not
+   restarted: it moves on one frame.
    Called whenever a step starts an animation. Frames are animation frames.
    Name: worked out from what it does.
 
@@ -42,11 +43,11 @@ void Dog_ChangeMotion(Thing *t, s32 motion, f32 start) {
         } else if (motion == 0x25) {
             blend = 10.0f;
         } else if (motion == 0x14) {
-            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+            /* put two marks on the main animation (what they do is not known yet) */
             or_primary_motion_track_flags_82(t);
             blend = 10.0f;
         } else if (cur == 0x25 || motion == 0x26) {
-            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+            /* put two marks on the main animation (what they do is not known yet) */
             or_primary_motion_track_flags_82(t);
             blend = 10.0f;
         }

@@ -17,8 +17,12 @@
 extern u8 gRoomGrid[0x930];
 extern s8 gRoomObjectsActive;
 
-/* Empties the room object grid and sets its two counters to 0: no grid is active, no object is placed. The game
-   setup runs it before a scenario starts.
+/* Empties the room object grid (gRoomGrid: the room's grid of 50-unit squares the objects stand on, with the squares
+   the room itself blocks) and sets its two counters to 0: no grid is active, no object is placed.
+   What the player sees: nothing; the next room starts with no boxes left over.
+   When the game runs it: when a game starts and every part is cleared (Game_ClearAllSubsystems), and as a room is
+   left (Room_ClearForLeaving).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void clear_room_grid_and_counters(void) {

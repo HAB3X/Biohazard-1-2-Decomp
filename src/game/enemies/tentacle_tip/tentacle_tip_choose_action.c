@@ -1,8 +1,8 @@
 /* BOTH GAMES | game > enemies > tentacle tip > tentacle_tip_choose_action.c */
 /* The tentacle tip (enemy type 55): choosing its next action and step, starting animations, and starting a fall.
 
-   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+    When the game runs them: as the tentacle tip's steps begin or end. The game runs at 30 frames a second. Where the
+   code divides a number by gFrameStep (2 in play), that number is in sixtieths of a second. Distances are game units.
 
    Games: Both games.
    Versions: Japanese. */
@@ -18,7 +18,7 @@
 #include "enums/act_tentacle_tip.h"
 
 /* Data and functions from other files. */
-extern u8 gFrameStep;           /* frames per game frame (1, or 2 at 30 fps) */
+extern u8 gFrameStep;           /* sixtieths of a second in one game frame: 2 in play (30 a second), 1 at 60 */
 
 s32 Npc_MayInteractWith(Thing *t, void *p, u32 range, s32 a, f32 far);
 void Enemy_StartRandomAction1Step(Thing *t);
@@ -27,12 +27,12 @@ s32 Enemy_PickTarget(Thing *t, s32 a);
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/fall_stand_and_motion_steps_f2.c. */
 /* Start an animation for the tentacle tip. A new animation starts at frame `start`; while it moves (action 1) the
-   change blends over 10 frames. When it is already playing that animation, it just moves on a frame.
+   change blends over 10 frames (a third of a second). When it is already playing that animation, it just moves on a
+   frame. "Variant" in the name: it keeps the animation it has when that is the one asked for, else picks the new one.
 
-   When the game runs it: as most steps begin. In: t, the tentacle tip; motion, the animation's number; start, the first
-   frame. Out: nothing.
-
-   Name: from a community label, not checked against the game.
+   Runs as most of its steps begin. In: t, the tentacle tip; motion, the animation's number; start, the first frame.
+   Out: nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    How the games differ: File 2 has its own, in fall_stand_and_motion_steps_f2.c.
 
@@ -55,15 +55,17 @@ void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start) {
 /* Choose what the tentacle tip does about its target, then start that step.
 
     No target: nothing changes.
-    Its interest in the target is under 250: it idles (action 1, steps 0 to 2).
-    It notices the target and their heights differ by less than 200: it attacks (action 2).
-    The target is more than 100 away: it crawls, chosen at random: wait (step 3, 2 times in 16), crawl (step 4, 7 in
-    16) or crawl the faster way (step 5, 7 in 16).
+     Its interest in the target is under 250 (interest builds up to 0x1FFF, 8191, as it sees and hears someone): it
+    idles (action 1, steps 0 to 2).
+    It notices the target and their heights differ by less than 200 game units: it attacks (action 2).
+    The target is more than 100 game units away: chosen at random, it waits (step 3, 2 times in 16), crawls (step 4,
+    7 in 16) or crawls the faster way (step 5, 7 in 16).
     Else it waits (step 3), or turns to the target (step 6) when the target is more than 0x800 (about 11 degrees) off
     to either side.
 
-   When the game runs it: when a wait runs out, from many steps. In: t, the tentacle tip. Out: nothing.
-   Name: from a community label, not checked against the game.
+   Runs when a wait runs out, from many of its steps; you see it pick what to do next. In: t, the tentacle tip. Out:
+   nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */
@@ -82,7 +84,8 @@ void TentacleTip_ChooseAction(Thing *t) {
         Enemy_StartRandomAction1Step(t);
         return;
     }
-    /* does it notice the target? (Enemy_Notices weighs 0x3FFC, 4 and 100; what each is, is not known yet) */
+    /* Does it notice the target? Npc_MayInteractWith asks Enemy_Notices: the target must be within 100 game units and
+       inside a view 0x3FFC wide (about a quarter of the way round; 0x10000 is all round). The 4 is not read. */
     if (Npc_MayInteractWith(t, p, 0x3FFC, 4, 100.0f)) {
         if (flAbs(p->pos[1] - t->pos[1]) < 200.0f) {
             next = 4;
@@ -126,9 +129,8 @@ void TentacleTip_ChooseAction(Thing *t) {
 /* Start action `act` at step `step`: remember the old pair (prevAct), set the new step's wait and tell the other
    players' machines.
 
-   When the game runs it: from the tentacle tip's steps, when one ends. In: t, the tentacle tip; act and step.
-   Out: nothing.
-   Name: from a community label, not checked against the game.
+    Runs from the tentacle tip's steps, when one ends. In: t, the tentacle tip; act and step. Out: nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */
@@ -146,9 +148,9 @@ void TentacleTip_StartActionSavingOld(Thing *t, s32 act, s32 step) {
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_f2.c. */
 /* The enemy idles: it starts action 1 at a random step, 0 to 2, and tells the others.
 
-   When the game runs it: when an enemy has nothing better to do. In: t, the enemy. Out: nothing.
-
-   Name: from a community label, not checked against the game.
+    Runs when the tentacle tip has nothing better to do (TentacleTip_ChooseAction, the end of a drop or climb); you
+   see it idle. In: t, the enemy. Out: nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    How the games differ: File 2 has its own, in not_sorted_yet_f2.c.
 
@@ -166,30 +168,33 @@ void Enemy_StartRandomAction1Step(Thing *t) {
     t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
-/* Start a jump or a fall. v is the upward speed to start with, h the height it ends below where it is now, and gravity
-   takes gFrameStep off the speed each frame. The answer, how many frames it takes, goes in timer1.
+/* Start a jump or a fall. v is the upward speed to start with (game units a frame), h how far below where it is now
+   the fall ends, and gravity takes 2 game units a frame off the speed each frame (gFrameStep, 2 in play). The answer,
+   how many frames it takes, goes in timer1.
 
-   When the game runs it: as a fall or a leap starts. In: t, the tentacle tip; h; v. Out: nothing.
-   Name: from a community label, not checked against the game.
+   Runs as a fall or a leap starts, from the throw, drop and leap steps. In: t, the tentacle tip; h; v. Out: nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */
 void TentacleTip_StartJumpOrFall(Thing *t, f32 h, f32 v) {
     f32 step = gFrameStep;
 
-    FIELD(t, f32, VER(0xD04, 0xD1C)) = v; /* the upward speed (fallVel[1]) */
-    t->unkD0 = step; /* the pull of gravity each frame */
-    /* frames until it is h below: (v + the square root of v squared + 2 g h) / g */
+    FIELD(t, f32, VER(0xD04, 0xD1C)) = v; /* the upward speed: fallVel[1], at 0xD04 in File 1, 0xD1C in File 2 */
+    t->unkD0 = step; /* the pull of gravity each frame (unkD0 is accel[1], which the fall steps read) */
+    /* How many frames until it is h below where it started: it rises while its speed lasts and comes back down,
+       faster each frame. The school formula for that (v plus the square root of v squared plus twice gravity times
+       h, all over gravity) gives the count. */
     t->timer1 = (v + Math_SafeSqrt(v * v + 2.0f * step * h)) / step;
 }
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/enter_steps_and_enemy_frames_f2.c. */
-/* Look for a target: one whose interest is 250 or more, then the nearest player in danger, who comes first.
+/* Look for a target: first one whose interest is 250 (0xFA) or more, then the nearest player in danger. The second
+   look runs last, so when it finds a player, that player is the target, whatever the first look chose.
 
-   When the game runs it: once a frame in the steps where it has a target. In: t, the tentacle tip. Out: 1 when it has a
-   target, 0 when not.
-
-   Name: from a community label, not checked against the game.
+   Runs every frame in the steps where it has a target, from TentacleTip_RunMoveAction. In: t, the tentacle tip. Out:
+   1 when it has a target, 0 when not.
+   Name: worked out from what it does (first given by a fan's label list).
 
    How the games differ: File 2 has its own, in enter_steps_and_enemy_frames_f2.c.
 
@@ -203,13 +208,11 @@ u8 TentacleTip_PickTarget(Thing *t) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/enter_steps_and_enemy_frames_f2.c. */
-/* Start the tentacle tip's resting animation: the dead pose (animation 0xB from frame 50) while it is dying, else the
-   standing one (animation 0) from its start.
+/* Start the tentacle tip's resting animation: the dead pose (animation 0xB from frame 50, a pose part way in) while
+   it is dying, else the standing one (animation 0) from its start.
 
-   When the game runs it: as it is set up (TentacleTip_Init), and from a crow step. In: t, the tentacle tip. Out:
-   nothing.
-
-   Name: from a community label, not checked against the game.
+   Runs as it is set up (TentacleTip_Init). In: t, the tentacle tip. Out: nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    How the games differ: File 2 has its own, in enter_steps_and_enemy_frames_f2.c.
 

@@ -12,9 +12,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `actor_action_three_default_zero_stub` | The empty control check of most hurt steps: does nothing and answers 0 |
-| `Char_RunAction3Step` | The control checks of a hurt character: beside each step of action 3 it runs that step's check |
-| `actor_action_three_step_two_flag` | Lets a character that is getting up act again: in piece 2, once its animation has passed both marks 0x80 and 0x40 (motionPassed), it gets two seconds in which ... |
+| `actor_action_three_default_zero_stub` | The empty control check (the test run each frame beside a step) of most steps of action 3, being hurt: it does nothing and answers 0 ("no new action"), so the ... |
+| `Char_RunAction3Step` | The control checks of a hurt character (action 3: being hit, knocked down, getting up): beside each step of action 3 it runs that step's check |
+| `actor_action_three_step_two_flag` | Lets a character that is getting up act again: in piece 2, once its animation has passed the frame where it may be cut short (motionPassed, the animation's ... |
 
 ### [motion_events_by_kind_f2.c](motion_events_by_kind_f2.c)
 
@@ -22,14 +22,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `func_00567840` | The control checks of a hurt character: beside each step of action 3 it runs that step's check |
+| `func_00567840` | The control checks of a hurt character (action 3: being hit, knocked down, getting up): beside each step of action 3 it runs that step's check |
 
 ### [struggle.c](struggle.c)
 
 | Function | What it does |
 |---|---|
 | `Player_StepStruggle` | File 1's control check for action 5 (being held), from File 1's table of control checks (game_ptr_tables_f1.c): runs once a frame while the character is held |
-| `Char_TransformHeldItem` | On the first frame of its step, turns the item in hand into what it becomes (remap_item_content) |
+| `Char_TransformHeldItem` | The control check of action 3, step 0x46 (thrown forwards): on the first frame of the step, turns the special item in hand into what it becomes ... |
 | `service_struggle_table_006E7840` | Action 5, step 0's control check (Player_StepStruggle): the held step's piece 0 loads the button-mash count (struggle) for the character from D_006E7840, and ... |
 | `service_struggle_table_006E7868` | Action 5, step 6's control check (Player_StepStruggle): the held step's piece 0 loads the button-mash count (struggle) for the character from D_006E7868, and ... |
 | `service_struggle_table_006E7870` | Action 5, step 4's control check (Player_StepStruggle): the held step's piece 0 loads the button-mash count (struggle) for the character from D_006E7870, and ... |
@@ -48,8 +48,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `func_00567830` | File 2's empty control check: does nothing and answers 0 |
-| `func_00568030` | File 2's empty control check of hurt step 0x14 (action 3; func_00567840 runs it every frame of that step): does nothing and answers 0 |
+| `func_00567830` | File 2's empty control check (the test run each frame beside a step): does nothing and answers 0 ("no new action"), so the controls do nothing in those steps |
+| `func_00568030` | File 2's empty control check of hurt step 0x14 (20) of action 3 (being hurt; func_00567840 runs it every frame of that step): does nothing and answers 0 ("no ... |
 | `func_00568080` | Action 5, step 0's control check (Struggle_RunStepF2): runs once a frame while the character is held in step 0 |
 | `func_00568830` | Action 5, step 6's control check (Struggle_RunStepF2): runs once a frame while the character is held in step 6 |
 | `func_005689B0` | Action 5, step 4's control check (Struggle_RunStepF2): runs once a frame while the character is held in step 4 |
@@ -74,7 +74,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `actor_action_three_step20_zero_stub` | The empty control check of action 3 (being hurt), step 0x14: does nothing and answers 0 |
+| `actor_action_three_step20_zero_stub` | The empty control check of action 3 (being hurt), step 0x14 (20): does nothing and answers 0 ("no new action"), so the controls do nothing during that hurt step |
 | `service_struggle_table_006E7858` | Action 5, step 11's control check (the Leechman's hold; Player_StepStruggle in File 1, Struggle_RunStepF2 in File 2): runs once a frame while the Leechman ... |
 | `service_struggle_table_006E7860` | Action 5, step 7's control check (Player_StepStruggle in File 1, Struggle_RunStepF2 in File 2): runs once a frame while the character is held in step 7 |
 | `service_struggle_table_006E7888` | Action 5, step 3's control check (Neptune's hold; Player_StepStruggle): runs once a frame while Neptune holds the character |

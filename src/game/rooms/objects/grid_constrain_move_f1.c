@@ -13,8 +13,9 @@
 #include "engine_maths_decls.h"
 #include "grid_constrain_move_f1.h"
 
-/* PROBE asks what stands at point q on the floor level being walked (hit: 2 or more is in the way). PROBE_AGAIN
-   moves q and asks again, but only while nothing was in the way yet. */
+/* PROBE asks what stands at point q on the floor level being walked (Grid_ProbeGridFor: 0 outside the grid on the
+   floor's level, 1 a free square, 2 a blocked one, 3 outside the grid over a drop; 2 or more is in the way).
+   PROBE_AGAIN moves q and asks again, but only while nothing was in the way yet. */
 #define PROBE() hit = Grid_ProbeGridFor(&cell, q, floor)
 #define PROBE_AGAIN(move) \
     if (hit < 2) {        \
@@ -35,7 +36,7 @@
    5. Up on an object: walk the move from grid line to grid line (squares of 50 game units), at most 4 times. At each
       line, probe the squares just past it; where the way is blocked the player slides along the line instead (so it
       does not walk off the edge or into a taller object).
-   Name: from a community label (not checked against the game).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
@@ -138,8 +139,8 @@ void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
         *(MovePoint *)out = *(MovePoint *)to;
         return;
     }
-    /* 5. Up on an object. A move that leaves the grid goes as asked, unless the end point is on a square of kind 3:
-       then the player stays where it was. */
+    /* 5. Up on an object. A move that leaves the grid goes as asked, unless the end point is outside the grid over a
+       drop (Grid_ProbeGrid's answer 3): then the player stays where it was. */
     right = gRoomGrid.x + 50.0f * gRoomGrid.w;
     back = gRoomGrid.z + 50.0f * gRoomGrid.d;
     if (to[0] + r < gRoomGrid.x || to[0] - r >= right || to[2] + r < gRoomGrid.z || to[2] - r >= back) {
@@ -169,8 +170,8 @@ void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
     e[0] = e[2] = q[0] = q[2] = 0.0f;
     q[1] = e[1] = from[1];
     Grid_FindUnder(&floor, from); /* the level of the object the player stands on */
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: read once here and once
-       from d0, for the sides along z. */
+    /* match: (kept this way to rebuild the original exactly) the number is read once here and once again from d0, for
+       the sides along z, as the original does. */
     dz = d0.v[2];
     /* each pass: from p to the next grid line along x or z, whichever comes first (tx, tz: how far along the move;
        1000 is none) */

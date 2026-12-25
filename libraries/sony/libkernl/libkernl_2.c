@@ -23,6 +23,8 @@ extern void _sceIDC(void *start, void *end);
 /* Throws away the processor's fast copy of a stretch of memory (its cache), so that its next reads fetch real memory:
    needed after other hardware, such as the second processor, has written there directly. In: `start`, `end`, the
    stretch.
+   The film and file libraries call it after a hand-over from other hardware (ADXF_Ocbi, DTX_Create, dvCiReqRd).
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SMT3 src/smt3/sdk/libkernl.c SyncDCache (the same bytes as this function, under the donor's name)

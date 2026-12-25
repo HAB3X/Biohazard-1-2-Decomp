@@ -3,6 +3,17 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509name.c).
    X509_NAME_get_text_by_OBJ: copies a name entry's text, truncated to the buffer, or returns its length when buf is
    null.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
+     vouches for it.
+   - holding area (buffer): memory that gathers data before it is passed on; a holding channel is a channel that keeps
+     one.
+   - @bug: a mistake in the original code, kept because the game has it.
+   - #line lines: they set the source line number the error notes carry; the game's code holds those numbers, so they
+     must stay.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/x509/x509name.c */
@@ -70,9 +81,14 @@
 #include "ssl/crypto/evp/evp_2.h"
 #include "ssl/crypto/x509/x509_2.h"
 
-/* Copies the text of one part of a certificate name (such as the common name) into the caller's memory. Out: its
-   length, or -1 when the name has no such part.
-   @bug: a len of 0 gives a copy length of -1. SSLeay does the same.
+/* Copies the text of one part of a certificate name (a name is a list of parts, such as the country and the "common
+   name", usually the server's address) into `buf`, room for `len` characters, cut to fit. With no `buf` it only gives
+   the full length. Out: the length copied, or -1 when the name has no such part.
+   @bug: with room 0 (`len` is 0) the copy length works out as -1, which the copy takes as a huge length, and the
+   end mark lands just before `buf`. SSLeay does the same.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509name.c X509_NAME_get_text_by_OBJ

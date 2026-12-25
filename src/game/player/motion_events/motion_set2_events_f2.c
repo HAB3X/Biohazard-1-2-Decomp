@@ -21,8 +21,7 @@
 #include "message.h"
 
 /* File 2's motion events of motion set 2: footsteps, sounds, attack events and effects of the layer-1 animations, then
-   the footsteps of the layer-0 animations. The empty cases are kept so the switch builds the original's jump table (a
-   list of where each case starts).
+   the footsteps of the layer-0 animations. The empty cases are kept because the original has them.
    When the game runs it: once a frame for a character on motion set 2 (MotionEvents_Dispatch, motion_events.c).
    In: the character; speed, animation frames this frame. Out: nothing.
    Name: worked out from what it does.

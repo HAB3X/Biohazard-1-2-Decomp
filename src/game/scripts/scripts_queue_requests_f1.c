@@ -18,8 +18,9 @@ typedef struct {
 
 extern PlayerRequest gPlayers[];
 
-/* Room script op: asks your own player to act out request args[0] (with no extra value, 0xFFFF).
-   Returns 0 (the script goes on).
+/* Room script op: makes your own player play reaction args[0] (a short scripted move, such as a gesture; the list is
+   D_006DDA80, and which move each number is has not been checked). It sets the player's pending reaction, with no
+   extra value (0xFFFF). Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -33,8 +34,8 @@ s32 script_op_queue_selected_actor_request(u32 *args) {
     return 0;
 }
 
-/* Room script op: asks your own player to act out request args[0], with the extra value args[1].
-   Returns 0 (the script goes on).
+/* Room script op: as script_op_queue_selected_actor_request above, with an extra value args[1] that the reaction
+   reads (what it changes depends on the reaction). Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */

@@ -170,10 +170,17 @@ typedef struct {
 #define MESH_KEY_PLAIN_MATS (MESH_KEY_PLAIN | MESH_STRIP_MAT)
 
 // src: MH2 0x002F06F0
-/* Picks the VU1 program a model part is drawn with, by its drawing flags (the low 24 bits; parts with flags above that
-   get none) and its mesh's kind: rigid, bending (skinned) or plain-coloured. Notes the program's number and its
-   description in g. The number stays -1 when no program fits, and the part is not drawn. Ported from Monster Hunter 2's
-   decomp (mh2-decomp, CC0), with this game's table.
+/* Picks the VU1 program a model part is drawn with, by its drawing settings (gRenderFlags2 when the part was built) and
+   its mesh's kind: rigid, bending (skinned) or plain-coloured. Only settings whose top two hex digits are 0 get a
+   program. Notes the program's number and its description in g. The number stays -1 when no program fits, and the
+   part is not drawn. Runs when a model part is made ready for drawing (flPS2CreateClay); what you see is the part
+   lit, fogged or faded as the room needs.
+   The settings are on/off switches added together (written in hex). What each switch picks shows in which header
+   writer its programs use (the program table in vu_data lists one writer per program): 0x80 the viewport (the part of
+   the screen drawn to), 0x200 three direction lights, 0x300 one point light, 0x800 one direction and two point lights,
+   0x4000 a sliding texture, 0x8000 fog, 0x20000 a fade colour. 0x2 is on in every lit set and alone picks the plain
+   program; what it is for is not known yet. Each case below says its switches in words.
+   Ported from Monster Hunter 2's decomp (mh2-decomp, CC0), with this game's table.
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese. */
@@ -191,7 +198,7 @@ void Vu1_SelectProgram(ModelEntry *g) {
     case 0:
         /* Each case is one set of drawing flags; inside it, the mesh's kind picks the program. */
         switch (renderKey) {
-        case 0x20080:
+        case 0x20080: /* fade colour, viewport */
             switch (meshKey) {
             case MESH_KEY_RIGID:
             case MESH_KEY_RIGID_MATS:
@@ -200,7 +207,7 @@ void Vu1_SelectProgram(ModelEntry *g) {
                 break;
             }
             break;
-        case 0x8802:
+        case 0x8802: /* one direction and two point lights, fog */
             switch (meshKey) {
             case MESH_KEY_RIGID:
             case MESH_KEY_RIGID_MATS:
@@ -214,7 +221,7 @@ void Vu1_SelectProgram(ModelEntry *g) {
                 break;
             }
             break;
-        case 0x2:
+        case 0x2: /* no lights, fog, fade or slide */
             switch (meshKey) {
             case MESH_KEY_RIGID:
             case MESH_KEY_RIGID_MATS:
@@ -228,7 +235,7 @@ void Vu1_SelectProgram(ModelEntry *g) {
                 break;
             }
             break;
-        case 0x20000:
+        case 0x20000: /* fade colour */
             switch (meshKey) {
             case MESH_KEY_RIGID:
             case MESH_KEY_RIGID_MATS:
@@ -242,7 +249,7 @@ void Vu1_SelectProgram(ModelEntry *g) {
                 break;
             }
             break;
-        case 0x4202:
+        case 0x4202: /* three direction lights, sliding texture */
             switch (meshKey) {
             case MESH_KEY_RIGID:
             case MESH_KEY_RIGID_MATS:
@@ -251,7 +258,7 @@ void Vu1_SelectProgram(ModelEntry *g) {
                 break;
             }
             break;
-        case 0x4002:
+        case 0x4002: /* sliding texture */
             switch (meshKey) {
             case MESH_KEY_RIGID:
             case MESH_KEY_RIGID_MATS:
@@ -260,7 +267,7 @@ void Vu1_SelectProgram(ModelEntry *g) {
                 break;
             }
             break;
-        case 0x4000:
+        case 0x4000: /* sliding texture */
             switch (meshKey) {
             case MESH_KEY_RIGID:
             case MESH_KEY_RIGID_MATS:
@@ -269,7 +276,7 @@ void Vu1_SelectProgram(ModelEntry *g) {
                 break;
             }
             break;
-        case 0x24000:
+        case 0x24000: /* fade colour, sliding texture */
             switch (meshKey) {
             case MESH_KEY_RIGID:
             case MESH_KEY_RIGID_MATS:
@@ -278,7 +285,7 @@ void Vu1_SelectProgram(ModelEntry *g) {
                 break;
             }
             break;
-        case 0xC202:
+        case 0xC202: /* three direction lights, fog, sliding texture */
             switch (meshKey) {
             case MESH_KEY_RIGID:
             case MESH_KEY_RIGID_MATS:
@@ -292,7 +299,7 @@ void Vu1_SelectProgram(ModelEntry *g) {
                 break;
             }
             break;
-        case 0x2C000:
+        case 0x2C000: /* fog, fade colour, sliding texture */
             switch (meshKey) {
             case MESH_KEY_RIGID:
             case MESH_KEY_RIGID_MATS:
@@ -301,7 +308,7 @@ void Vu1_SelectProgram(ModelEntry *g) {
                 break;
             }
             break;
-        case 0x2C080:
+        case 0x2C080: /* fog, fade colour, sliding texture, viewport */
             switch (meshKey) {
             case MESH_KEY_RIGID:
             case MESH_KEY_RIGID_MATS:
@@ -310,7 +317,7 @@ void Vu1_SelectProgram(ModelEntry *g) {
                 break;
             }
             break;
-        case 0x8882:
+        case 0x8882: /* one direction and two point lights, fog, viewport */
             switch (meshKey) {
             case MESH_KEY_RIGID:
             case MESH_KEY_RIGID_MATS:
@@ -324,7 +331,7 @@ void Vu1_SelectProgram(ModelEntry *g) {
                 break;
             }
             break;
-        case 0xC802:
+        case 0xC802: /* one direction and two point lights, fog, sliding texture */
             switch (meshKey) {
             case MESH_KEY_SKINNED_MATS:
             case MESH_KEY_SKINNED:
@@ -333,7 +340,7 @@ void Vu1_SelectProgram(ModelEntry *g) {
                 break;
             }
             break;
-        case 0x2C822:
+        case 0x2C822: /* one direction and two point lights, fog, fade colour, sliding texture; 0x20 changes nothing */
             switch (meshKey) {
             case MESH_KEY_RIGID:
             case MESH_KEY_RIGID_MATS:
@@ -347,7 +354,7 @@ void Vu1_SelectProgram(ModelEntry *g) {
                 break;
             }
             break;
-        case 0x2C802:
+        case 0x2C802: /* one direction and two point lights, fog, fade colour, sliding texture */
             switch (meshKey) {
             case MESH_KEY_RIGID:
             case MESH_KEY_RIGID_MATS:
@@ -361,7 +368,7 @@ void Vu1_SelectProgram(ModelEntry *g) {
                 break;
             }
             break;
-        case 0x28802:
+        case 0x28802: /* one direction and two point lights, fog, fade colour */
             switch (meshKey) {
             case MESH_KEY_RIGID:
             case MESH_KEY_RIGID_MATS:
@@ -375,7 +382,7 @@ void Vu1_SelectProgram(ModelEntry *g) {
                 break;
             }
             break;
-        case 0x2C380:
+        case 0x2C380: /* one point light, fog, fade colour, sliding texture, viewport */
             switch (meshKey) {
             case MESH_KEY_RIGID:
             case MESH_KEY_RIGID_MATS:
@@ -384,7 +391,7 @@ void Vu1_SelectProgram(ModelEntry *g) {
                 break;
             }
             break;
-        case 0x24380:
+        case 0x24380: /* one point light, fade colour, sliding texture, viewport */
             switch (meshKey) {
             case MESH_KEY_RIGID:
             case MESH_KEY_RIGID_MATS:
@@ -393,7 +400,7 @@ void Vu1_SelectProgram(ModelEntry *g) {
                 break;
             }
             break;
-        case 0x24080:
+        case 0x24080: /* fade colour, sliding texture, viewport */
             switch (meshKey) {
             case MESH_KEY_RIGID:
             case MESH_KEY_RIGID_MATS:
@@ -410,12 +417,14 @@ void Vu1_SelectProgram(ModelEntry *g) {
 
 /* clang-format on */
 
-/* Multiplies two 4x4 matrices: out = a times b (fl: Capcom's drawing library).
+/* Multiplies two 4x4 matrices (grids of 16 numbers that place and turn a thing): out = a times b (fl: Capcom's
+   drawing library). Every header writer uses it (through SET_MATRICES) each frame a part is drawn, to join the
+   model's place and camera view with the clipping projection (the box outside which nothing is drawn).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 static void flPS2matMul(f32 *out, const f32 *a, const f32 *b) {
-    /* match: VU0 instructions, which the compiler cannot emit */
+    /* match: written in VU0 instructions (the main processor's maths unit), which the compiler cannot write. */
     /* clang-format off */
     asm {
         .set noreorder
@@ -452,10 +461,13 @@ static void flPS2matMul(f32 *out, const f32 *a, const f32 *b) {
 }
 
 /* clang-format off */
-/* ab = a * b, dst = ab * c (4x4): the model-view matrix and model to clip space in one. Static and
-   defined before its callers, so they keep values in caller-saved registers across the call (as do the
-   other static VU0 helpers below). Was MH2's Vu1_MtxMulChain in vu1_packets.c.
-   Both games. */
+/* Multiplies three 4x4 matrices in one go: ab = a times b, then dst = ab times c. The header writers use it to join
+   the model's place with the camera (ab: where the part is seen from the camera) and then with the screen projection
+   (dst: where it lands on screen). Each header writer calls it each frame a part is drawn.
+   Name: from Monster Hunter 1's symbols (MH2's decomp called it Vu1_MtxMulChain).
+   match: kept as assembly; it sits before its callers so the compiled callers come out the same as the original.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x002F1840
 // src: MH1-SYM 0x0017BEA0
 static asm void flPS2matMul2(f32 *dst, f32 *ab, f32 *a, f32 *b, f32 *c) {
@@ -518,12 +530,13 @@ static asm void flPS2matMul2(f32 *dst, f32 *ab, f32 *a, f32 *b, f32 *c) {
 
 // src: MH1-SYM 0x0017C000
 /* Multiplies two matrices (m = a times b) and gives n, m's turn part with each row made one unit long, for turning the
-   surfaces' facing directions (fl: Capcom's drawing library).
+   surfaces' facing directions (fl: Capcom's drawing library). The bending parts' header writers call it for each
+   bone matrix they write.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 static void flPS2matMulNormalize33(f32 *n, f32 *m, const f32 *a, const f32 *b) {
-    /* match: VU0 instructions, which the compiler cannot emit */
+    /* match: written in VU0 instructions (the main processor's maths unit), which the compiler cannot write. */
     /* clang-format off */
     asm {
         .set noreorder
@@ -583,11 +596,13 @@ static void flPS2matMulNormalize33(f32 *n, f32 *m, const f32 *a, const f32 *b) {
     /* clang-format on */
 }
 
-/* Takes the three light directions dirs[0..2] into model space (each times the transpose
- * of the 3x3 part of model, the model's matrix, which undoes its rotation), normalises them
- * and stores them transposed in dst, so that the VU1 program gets the three N.L with
- * one matrix product.
- * Both games. */
+/* Gets the three direction lights ready for a part: turns each light's direction back by the way the model is turned,
+   so the direction is seen from the model's own point of view, makes each one unit long, and writes the three into
+   dst side by side. VU1 then works out with one multiply how much each light hits each surface. Vu1Pkt_Dir3Scroll and
+   Vu1Pkt_Dir3ScrollFog call it each frame a part with three direction lights is drawn.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x002F1920
 // src: MH1-SYM 0x0017C0E0
 static asm void PS2SHADER_ADD_LIGHTVECD3(f32 *dst, f32 *model, f32 *dirs) {
@@ -651,8 +666,10 @@ static asm void PS2SHADER_ADD_LIGHTVECD3(f32 *dst, f32 *model, f32 *dirs) {
 }
 
 // src: MH1-SYM 0x0017C1C0
-/* Places the point v in m's own frame (through m's inverse), as three rows for VU1, with its scale in *f; for one point
-   light.
+/* Gets one point light (a light that shines out from one spot, like a bulb) ready for a part: works out where the
+   light's spot v is as seen from the model (by undoing the model's place and turn, m), writes it as three rows for
+   VU1, and writes the light's strength into f. The point-light header writers call it each frame such a part is
+   drawn.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
@@ -662,7 +679,7 @@ static void PS2SHADER_ADD_LIGHTVECP1(f32 *out, f32 *f, const f32 *m, const f32 *
 
     flmatInvert(inv, m);
     p = inv;
-    /* match: VU0 instructions, which the compiler cannot emit */
+    /* match: written in VU0 instructions (the main processor's maths unit), which the compiler cannot write. */
     /* clang-format off */
     asm {
         .set noreorder
@@ -692,8 +709,10 @@ static void PS2SHADER_ADD_LIGHTVECP1(f32 *out, f32 *f, const f32 *m, const f32 *
 /* clang-format on */
 
 // src: MH1-SYM 0x0017C360 (the symbol list's place; an older guess put it at 0x0017C3E0)
-/* Places three lights in m's frame, as columns: the first is a direction (one unit long, through the turn part), the
-   other two are points (through m's inverse). f gets the lighting constants.
+/* Gets three lights ready for a part, as seen from the model (m: the model's place and turn), written side by side:
+   the first is a direction light (turned back by the model's turn and made one unit long), the other two are point
+   lights (their spots moved back by the model's place and turn). f gets the numbers VU1 needs to fade the point
+   lights with distance. The lit header writers (Vu1Pkt_Lit...) call it each frame such a part is drawn.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
@@ -703,7 +722,7 @@ static void PS2SHADER_ADD_LIGHTVECD1P2(f32 *out, f32 *f, const f32 *m, const f32
 
     flmatInvert(inv, m);
     p = inv;
-    /* match: VU0 instructions, which the compiler cannot emit */
+    /* match: written in VU0 instructions (the main processor's maths unit), which the compiler cannot write. */
     /* clang-format off */
     asm {
         .set noreorder
@@ -763,12 +782,14 @@ static void PS2SHADER_ADD_LIGHTVECD1P2(f32 *out, f32 *f, const f32 *m, const f32
 }
 
 // src: MH1-SYM 0x0017C5D0
-/* As PS2SHADER_ADD_LIGHTVECD1P2, but the two points go through all of m.
+/* As PS2SHADER_ADD_LIGHTVECD1P2, for bending parts: the two point lights' spots are moved through the whole of m (its
+   place, turn and size) rather than just undoing its place and turn. The lit bending header writers
+   (Vu1Pkt_Lit...Bones) call it each frame such a part is drawn.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 static void PS2SHADER_ADD_LIGHTVECD1P2_2(f32 *out, f32 *f, const f32 *m, const f32 *l) {
-    /* match: VU0 instructions, which the compiler cannot emit */
+    /* match: written in VU0 instructions (the main processor's maths unit), which the compiler cannot write. */
     /* clang-format off */
     asm {
         .set noreorder
@@ -816,8 +837,10 @@ static void PS2SHADER_ADD_LIGHTVECD1P2_2(f32 *out, f32 *f, const f32 *m, const f
 }
 
 // src: MH1-SYM 0x0017C7F0 (the symbol list's place; an older guess put it at 0x0017C8A0)
-/* The three lights' colours folded into one: first the room's base light (ambient), then the base light plus the lights
-   times s, each at most s (alpha 128).
+/* Writes the three lights' colours for VU1: first the room's even light everywhere (ambient), then the ambient light
+   plus each light, times s. s is full brightness on the graphics chip's scale (the header writers pass 128); each
+   colour part is kept at most s, and the see-through part (alpha) is 128, fully solid. The three-direction-light
+   header writers call it each frame such a part is drawn.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
@@ -831,7 +854,7 @@ static void PS2SHADER_ADD_LIGHTCOL3(f32 *out, f32 s) {
     v[3] = flLIGHT[1].ambient;
     v[4] = flLIGHT[2].diffuse;
     v[5] = flLIGHT[2].ambient;
-    /* match: VU0 instructions, which the compiler cannot emit */
+    /* match: written in VU0 instructions (the main processor's maths unit), which the compiler cannot write. */
     /* clang-format off */
     asm {
         .set noreorder
@@ -860,7 +883,10 @@ static void PS2SHADER_ADD_LIGHTCOL3(f32 *out, f32 s) {
 }
 
 // src: MH1-SYM 0x0017C960
-/* The three lights' colours: first the base light (ambient), then the lights times s, each at most s (alpha 128).
+/* Writes the three lights' colours for VU1: first the room's even light everywhere (ambient), then each light times
+   s, not added to the ambient light. s is full brightness on the graphics chip's scale (the header writers pass 128);
+   each colour part is kept at most s, and the see-through part (alpha) is 128, fully solid. The lit header writers
+   (Vu1Pkt_Lit...) call it each frame such a part is drawn.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
@@ -874,7 +900,7 @@ static void PS2SHADER_ADD_LIGHTCOL3_2(f32 *out, f32 s) {
     v[3] = flLIGHT[1].ambient;
     v[4] = flLIGHT[2].diffuse;
     v[5] = flLIGHT[2].ambient;
-    /* match: VU0 instructions, which the compiler cannot emit */
+    /* match: written in VU0 instructions (the main processor's maths unit), which the compiler cannot write. */
     /* clang-format off */
     asm {
         .set noreorder
@@ -910,7 +936,10 @@ static void PS2SHADER_ADD_LIGHTCOL3_2(f32 *out, f32 s) {
     out[15] = 128.0f;
 }
 
-/* The base light's colour into a, and the light's (times s, at most s; alpha 128) into b.
+/* Writes light 0's colours for a part with one point light: its diffuse colour (the colour it shines on what faces
+   it) into a, and its ambient colour (its even light everywhere) times s into b. s is full brightness on the graphics
+   chip's scale (the header writers pass 128); each part of b is kept at most s, and b's see-through part (alpha) is
+   128, fully solid. The point-light header writers call it each frame such a part is drawn.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
@@ -934,15 +963,16 @@ static void PS2SHADER_ADD_LIGHTCOL1(f32 *a, f32 *b, f32 s) {
     }
 }
 
-/* Copies rows 0, 1 and 3 of the texture slide matrix (kept in the scratchpad at 0x3FC0) for VU1 (UV scroll: sliding a
-   texture across its surface).
+/* Copies rows 0, 1 and 3 of the texture slide matrix (UV scroll: sliding a texture across its surface, as for running
+   water) for VU1. The matrix is kept in the scratchpad (the processor's small fast memory), 16,320 bytes (0x3FC0) in.
+   The sliding-texture header writers call it each frame such a part is drawn.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 static void PS2SHADER_ADD_UVSCROLL(f32 *out) {
     f32 *m = (f32 *)UV_SCROLL;
 
-    /* match: VU0 instructions, which the compiler cannot emit */
+    /* match: written in VU0 instructions (the main processor's maths unit), which the compiler cannot write. */
     /* clang-format off */
     asm {
         .set noreorder
@@ -956,10 +986,14 @@ static void PS2SHADER_ADD_UVSCROLL(f32 *out) {
     /* clang-format on */
 }
 
-/* Copies the scratchpad matrices (from 0x70003700) whose bit is set in mask to out. match: hand-written assembly in the
-   original (no compiler form comes close), kept as assembly like flPS2matMul2 above. Static and defined before its
-   caller, so Vu1Pkt_Dir3ScrollFogBones keeps its packet in v0 across the call.
-   Both games. */
+/* Copies the bone matrices a bending part uses from the scratchpad (the processor's small fast memory; they start
+   at 0x70003700) to out. mask holds one on/off switch per bone matrix: matrix n is copied when switch n is on.
+   Vu1Pkt_Dir3ScrollFogBones calls it each frame such a part is drawn.
+   Name: from Monster Hunter 1's symbols.
+   match: kept as assembly (no C form gives the same program); it sits before its caller so the caller comes out
+   the same as the original.
+   Games: Both games.
+   Versions: Japanese. */
 static asm void PS2SHADER_FLMATRIX_COPY(u128 *out, u32 mask) {
     .set noreorder
     lui $v1, 0x7000
@@ -986,8 +1020,10 @@ L_skip:
     nop
 }
 
-/* Vu1Pkt_Plain: writes the header for the simplest program, with no lights: the base colour (scaled) and the matrices
-   (VU1 drawing packet).
+/* Vu1Pkt_Plain: writes the header for the simplest programs, with no lights, fog, fade or slide: the room's base light
+   (ambient, scaled, which every header starts with) and the matrices (VU1 drawing packet).
+   Runs each frame a part drawn with VU1 program 3 and 4 is drawn (Model_Draw calls it through the program
+   table; Vu1_SelectProgram picks the program).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1009,6 +1045,8 @@ u32 Vu1Pkt_Plain(ModelEntry *g, u32 start, u32 buf) {
 
 /* Vu1Pkt_Dir3Scroll: writes the header for three direction lights and a sliding texture: base light, matrices, the
    lights' directions and colour, and the slide (VU1 drawing packet).
+   Runs each frame a part drawn with VU1 program 7 is drawn (Model_Draw calls it through the program
+   table; Vu1_SelectProgram picks the program).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1035,8 +1073,10 @@ u32 Vu1Pkt_Dir3Scroll(ModelEntry *g, u32 start, u32 buf) {
     return (u32)h;
 }
 
-/* Vu1Pkt_Scroll: writes the smallest header, for the shadow programs: the light scale and the matrices (VU1 drawing
-   packet).
+/* Vu1Pkt_Scroll: writes the header for an unlit part with a sliding texture: the matrices and the texture slide (VU1
+   drawing packet).
+   Runs each frame a part drawn with VU1 program 8 and 9 is drawn (Model_Draw calls it through the program
+   table; Vu1_SelectProgram picks the program).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1059,6 +1099,8 @@ u32 Vu1Pkt_Scroll(ModelEntry *g, u32 start, u32 buf) {
 }
 
 /* Vu1Pkt_Dir3ScrollFog: as Vu1Pkt_Dir3Scroll, with fog (VU1 drawing packet).
+   Runs each frame a part drawn with VU1 program 11 is drawn (Model_Draw calls it through the program
+   table; Vu1_SelectProgram picks the program).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1088,6 +1130,8 @@ u32 Vu1Pkt_Dir3ScrollFog(ModelEntry *g, u32 start, u32 buf) {
 }
 
 /* Vu1Pkt_Fade: writes the header for a part with a fade colour: the colour and the matrices (VU1 drawing packet).
+   Runs each frame a part drawn with VU1 program 5 and 6 is drawn (Model_Draw calls it through the program
+   table; Vu1_SelectProgram picks the program).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1110,6 +1154,8 @@ u32 Vu1Pkt_Fade(ModelEntry *g, u32 start, u32 buf) {
 }
 
 /* Vu1Pkt_FadeScroll: writes the fade colour, the matrices and the texture slide (VU1 drawing packet).
+   Runs each frame a part drawn with VU1 program 10 is drawn (Model_Draw calls it through the program
+   table; Vu1_SelectProgram picks the program).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1134,6 +1180,8 @@ u32 Vu1Pkt_FadeScroll(ModelEntry *g, u32 start, u32 buf) {
 }
 
 /* Vu1Pkt_FadeScrollFog: writes the fade colour, the matrices, the texture slide and the fog (VU1 drawing packet).
+   Runs each frame a part drawn with VU1 program 13 is drawn (Model_Draw calls it through the program
+   table; Vu1_SelectProgram picks the program).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1159,8 +1207,11 @@ u32 Vu1Pkt_FadeScrollFog(ModelEntry *g, u32 start, u32 buf) {
     return (u32)h;
 }
 
-/* Vu1Pkt_FadeScrollFogView: writes the fade colour, the matrices, the texture slide, the fog and the viewport (VU1
-   drawing packet).
+/* Vu1Pkt_FadeScrollFogView: writes the fade colour, the matrices, the texture slide, the fog and the viewport (the part
+   of the screen drawn to) (VU1 drawing packet).
+   Runs each frame a part drawn with VU1 program 14
+ is drawn (Model_Draw calls it through the program
+   table; Vu1_SelectProgram picks the program).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1188,7 +1239,10 @@ u32 Vu1Pkt_FadeScrollFogView(ModelEntry *g, u32 start, u32 buf) {
     return (u32)h;
 }
 
-/* Vu1Pkt_FadeView: writes the fade colour, the matrices and the viewport (VU1 drawing packet).
+/* Vu1Pkt_FadeView: writes the fade colour, the matrices and the viewport (the part of the screen drawn to) (VU1
+   drawing packet).
+   Runs each frame a part drawn with VU1 program 0 is drawn (Model_Draw calls it through the program
+   table; Vu1_SelectProgram picks the program).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1214,6 +1268,8 @@ u32 Vu1Pkt_FadeView(ModelEntry *g, u32 start, u32 buf) {
 
 /* Vu1Pkt_LitFog: writes the header for one direction light and two point lights: the fog, the matrices, and the lights'
    places and colours (VU1 drawing packet).
+   Runs each frame a part drawn with VU1 program 1 is drawn (Model_Draw calls it through the program
+   table; Vu1_SelectProgram picks the program).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1240,8 +1296,10 @@ u32 Vu1Pkt_LitFog(ModelEntry *g, u32 start, u32 buf) {
     return (u32)h;
 }
 
-/* Vu1Pkt_LitFogBones: as Vu1Pkt_LitFog for a part that bends: up to 32 bone matrices, each with its facing matrix (VU1
-   drawing packet).
+/* Vu1Pkt_LitFogBones: as Vu1Pkt_LitFog for a part that bends: up to 32 bone matrices, each with its facing matrix (the
+   bone's turn alone, for turning the surfaces' facing directions) (VU1 drawing packet).
+   Runs each frame a part drawn with VU1 program 2 is drawn (Model_Draw calls it through the program
+   table; Vu1_SelectProgram picks the program).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1272,6 +1330,8 @@ u32 Vu1Pkt_LitFogBones(ModelEntry *g, u32 start, u32 buf) {
 }
 
 /* Vu1Pkt_LitFogView: as Vu1Pkt_LitFog, with the viewport matrix (VU1 drawing packet).
+   Runs each frame a part drawn with VU1 program 15 is drawn (Model_Draw calls it through the program
+   table; Vu1_SelectProgram picks the program).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1301,6 +1361,8 @@ u32 Vu1Pkt_LitFogView(ModelEntry *g, u32 start, u32 buf) {
 }
 
 /* Vu1Pkt_LitFogViewBones: as Vu1Pkt_LitFogBones, with the viewport matrix (VU1 drawing packet).
+   Runs each frame a part drawn with VU1 program 16 is drawn (Model_Draw calls it through the program
+   table; Vu1_SelectProgram picks the program).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1333,6 +1395,8 @@ u32 Vu1Pkt_LitFogViewBones(ModelEntry *g, u32 start, u32 buf) {
 }
 
 /* Vu1Pkt_LitFadeFog: as Vu1Pkt_LitFog, with the fade colour (VU1 drawing packet).
+   Runs each frame a part drawn with VU1 program 22 is drawn (Model_Draw calls it through the program
+   table; Vu1_SelectProgram picks the program).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1362,6 +1426,8 @@ u32 Vu1Pkt_LitFadeFog(ModelEntry *g, u32 start, u32 buf) {
 }
 
 /* Vu1Pkt_LitFadeFogBones: as Vu1Pkt_LitFogBones, with the fade colour (VU1 drawing packet).
+   Runs each frame a part drawn with VU1 program 23 is drawn (Model_Draw calls it through the program
+   table; Vu1_SelectProgram picks the program).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1394,6 +1460,8 @@ u32 Vu1Pkt_LitFadeFogBones(ModelEntry *g, u32 start, u32 buf) {
 }
 
 /* Vu1Pkt_LitFadeFogScroll: as Vu1Pkt_LitFadeFog, with the texture slide (VU1 drawing packet).
+   Runs each frame a part drawn with VU1 program 18 and 20 is drawn (Model_Draw calls it through the program
+   table; Vu1_SelectProgram picks the program).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1424,8 +1492,13 @@ u32 Vu1Pkt_LitFadeFogScroll(ModelEntry *g, u32 start, u32 buf) {
     return (u32)h;
 }
 
-/* Vu1Pkt_LitFadeFogScrollBones: the header of the bending lit programs: as Vu1Pkt_PointFadeFogScrollView's, with up to
-   32 bone matrices (each with its facing matrix) and three lights (VU1 drawing packet).
+/* Vu1Pkt_LitFadeFogScrollBones: Vu1Pkt_ stands for VU1 drawing packet.
+   Vu1Pkt_LitFadeFogScrollBones: the header of the bending lit programs with fade, fog and a sliding texture: the fade
+   colour, the fog, the matrices, the texture slide, three lights (one direction light and two point lights) and up
+   to 32 bone matrices, each with its facing matrix (the bone's turn alone, for turning the surfaces' facing
+   directions). No viewport (VU1 drawing packet).
+   Runs each frame a part drawn with VU1 program 19 and 21 is drawn (Model_Draw calls it through the program
+   table; Vu1_SelectProgram picks the program).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1459,8 +1532,13 @@ u32 Vu1Pkt_LitFadeFogScrollBones(ModelEntry *g, u32 start, u32 buf) {
     return (u32)h;
 }
 
-/* Vu1Pkt_PointFadeFogScrollView: the header of the lit programs: the matrices, the light and the fog, then a jump into
-   buf and the program's start (an MSCAL code: "start the VU1 program here") (VU1 drawing packet).
+/* Vu1Pkt_PointFadeFogScrollView: Vu1Pkt_ stands for VU1 drawing packet.
+   Vu1Pkt_PointFadeFogScrollView: the header for a part lit by one point light, with fade, fog, a sliding texture and
+   the viewport (the part of the screen drawn to): the fade colour, the fog, the matrices, the viewport, the texture
+   slide and the light's place and colours. As every header, it ends by going on to buf and starting the VU1 program
+   (VU1 drawing packet).
+   Runs each frame a part drawn with VU1 program 24 is drawn (Model_Draw calls it through the program
+   table; Vu1_SelectProgram picks the program).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1497,6 +1575,8 @@ u32 Vu1Pkt_PointFadeFogScrollView(ModelEntry *g, u32 start, u32 buf) {
 }
 
 /* Vu1Pkt_PointFadeScrollView: as Vu1Pkt_PointFadeFogScrollView, without fog (VU1 drawing packet).
+   Runs each frame a part drawn with VU1 program 25 is drawn (Model_Draw calls it through the program
+   table; Vu1_SelectProgram picks the program).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1532,6 +1612,8 @@ u32 Vu1Pkt_PointFadeScrollView(ModelEntry *g, u32 start, u32 buf) {
 
 /* Vu1Pkt_Dir3ScrollFogBones: the header for a part that bends, lit by three direction lights: the bones' matrices, the
    lights' directions and colour, fog and the texture slide (VU1 drawing packet).
+   Runs each frame a part drawn with VU1 program 12 is drawn (Model_Draw calls it through the program
+   table; Vu1_SelectProgram picks the program).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1561,6 +1643,8 @@ u32 Vu1Pkt_Dir3ScrollFogBones(ModelEntry *g, u32 start, u32 buf) {
 }
 
 /* Vu1Pkt_LitFogScrollBones: as Vu1Pkt_LitFogBones, with the texture slide (VU1 drawing packet).
+   Runs each frame a part drawn with VU1 program 17 is drawn (Model_Draw calls it through the program
+   table; Vu1_SelectProgram picks the program).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1592,7 +1676,10 @@ u32 Vu1Pkt_LitFogScrollBones(ModelEntry *g, u32 start, u32 buf) {
     return (u32)h;
 }
 
-/* Vu1Pkt_FadeScrollView: the header for the unlit programs: the matrices only (VU1 drawing packet).
+/* Vu1Pkt_FadeScrollView: the header for an unlit part with fade, a sliding texture and the viewport: the fade colour,
+   the matrices, the texture slide and the viewport (VU1 drawing packet).
+   Runs each frame a part drawn with VU1 program 26 is drawn (Model_Draw calls it through the program
+   table; Vu1_SelectProgram picks the program).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

@@ -272,9 +272,10 @@ s32 SaveScreen_RunF2(void);
 void Collection_ReturnToMainMenu(s32 w);      /* (title_screen/own1_f2.c; the task's address) */
 void CollectionChoice_Draw(void);
 
-/* The task of the choice screen (COLLECTION or DATA CONVERT): fades in, waits for a choice (left or right picks,
-   confirm takes it, cancel leaves) and fades out, then goes back unless the memory card check passes for the
-   second entry. The background scrolls once set up.
+/* The task of the choice screen (COLLECTION or DATA CONVERT): fades in and waits for a choice. Up and down (the menu
+   bits 0x1 and 0x2) move between the two; confirm opens the memory card screens for the choice and then comes back to
+   the choice; cancel fades out (20 frames) and goes back to the main menu. For DATA CONVERT, a card that checks out
+   also opens the save screen before coming back. The background scrolls once set up.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -309,7 +310,7 @@ void CollectionChoice_RunTask(s8 *w) {
         }
         break;
     case 2: {
-        /* Step 2: left and right pick; confirm takes the choice (and fades out); cancel leaves. */
+        /* Step 2: up and down pick; confirm goes on to the card screens; cancel fades out and leaves. */
         u16 pad = *(u16 *)(w + 0x58);
 
         if ((pad & 1) && gCollectionWork->sel != 0) {
@@ -437,7 +438,6 @@ void Collection_RunTask(s8 *w) {
             CollectionPreview_Run(w);
             break;
         case 4:
-            /* Step 4: leave. */
             CollectionScreen4_Run(w);
             break;
         case 5:
@@ -452,6 +452,7 @@ void Collection_RunTask(s8 *w) {
     case 3:
         break;
     case 4:
+        /* Step 4: leave: back to font 6, close the menu and go back to the main menu. */
         load_font_and_start_text_list(6);
         func_001DAC60();
         unregister_render_callback(draw_scrolling_menu_background);
@@ -660,12 +661,10 @@ static inline void LimitHigh(f32 *v, f32 max) {
     }
 }
 
-/* Stores x in *v, but never more than max.
+/* Stores x in the value v points at, but never more than max. Called every frame while the player zooms or scrolls a
+   picture.
    Name: worked out from what it does.
-
-   match: the helpers take the member's address, which gives the original's stores.
-
-   Called every frame while the player zooms or scrolls a picture.
+   Code note: the helpers take the member's address, which gives the original's stores.
    Games: File 2 only.
    Versions: Japanese. */
 static inline void SetCapped(f32 *v, f32 x, f32 max) {
@@ -709,12 +708,12 @@ static inline void PullBack(f32 *v, f32 by) {
     *v -= by;
 }
 
-/* Zooms the picture (640 x 402) from shown toward zoom about its middle, keeping it over the screen.
+/* Zooms the picture (640 x 402 dots) from shown toward zoom about its middle, keeping it over the screen.
    Runs every frame while the player zooms a picture (the Collection runs at 60 frames a second).
    Name: worked out from what it does.
+   Code note: the zoom-in half ends with `return;` (not an else), which keeps the original's instruction order.
    Games: File 2 only.
    Versions: Japanese. */
-/* match: the zoom-in half ends with `return;` (not an else); that keeps the delay slots as the original has them. */
 void CollectionPicture_ZoomAboutCentre(void) {
     f32 d;
     f32 right;
@@ -1514,7 +1513,9 @@ void Collection_Close(void) {
     Options_SetFrameWait(1);
 }
 
-/* match: v itself. Reading the value through a call changes the order MW loads the arguments in.
+/* Hands back v unchanged. CollectionPicture_AddClutPacket passes the colour table's video memory place through it
+   when it sends the picture's colours.
+   Code note: reading the value through a call gives the order the original loads the arguments in.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1643,8 +1644,10 @@ u32 *CollectionPicture_AddDrawPacket(u32 *p, u32 color) {
     return p + 40;
 }
 
-/* Builds both draw packets for the loaded picture.
-   Runs once a picture has loaded, and again while the player zooms or scrolls it.
+/* Builds the two lists of orders for the graphics chip (draw packets) that show the loaded picture: its colour table,
+   its pixels and the drawing of it, one list for each of the two screens the game draws in turn. It also sets the
+   zoom back to 1 (the whole picture). Nothing is built for a picture with no width or height.
+   Runs once, in the picture viewer's step 4, when a picture has loaded and been unpacked.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1663,6 +1666,8 @@ void CollectionPicture_BuildPackets(void) {
     gCollectionWork->unk98 = 1.0f;
     gCollectionWork->shown = gCollectionWork->unk98;
     for (i = 0; i < 2; i++) {
+        /* Each list starts with three drawing settings: skip fully clear pixels (register 0x47), blend with what is
+           behind (0x42) and do not repeat the picture past its edges (0x08). */
         p = (u32 *)gCollectionWork->queue[i];
         p[0] = 0x10000004;
         p[1] = 0;
@@ -1677,6 +1682,7 @@ void CollectionPicture_BuildPackets(void) {
         gif[7] = 0x42;
         gif[8] = 5;
         gif[9] = 8;
+        /* Then the colour table, the pixels, and the drawing order (tint 0, dark, until the fade-in sets it). */
         CollectionPicture_AddDrawPacket(gCollectionWork->drawStart[i] =
                           CollectionPicture_AddPixelsPacket(CollectionPicture_AddClutPacket(p + 0x14)),
                       0);

@@ -36,9 +36,10 @@ char gRoomHeaderNameFmt[] = "R%03d_H.BIN";
 
 /* Finds a file's number in an archive from its name. In: pt, the archive (a "partition": its list of names and the
    number of its first file); name, the file's name, with or without folders. Out: the file's number, or -1 when the
-   name is not in the list. The list holds names of 16 letters at most. Before it looks, it puts the name in capitals
-   and turns the backslash, '/', '.' and '-' into '_'.
-   Runs every time the game reads a file by its name (read_whole_file, File 2's open_archive_member_by_name).
+   name is not in the list. The list holds names of 16 letters at most. An archive of kind 0 (a plain name table) is
+   searched with the name as it is. For the other kinds it first drops the folders, puts the name in capitals and turns
+   the backslash, '/', '.' and '-' into '_'. Runs every time the game reads a file by its name (read_whole_file, File
+   2's open_archive_member_by_name).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -104,9 +105,10 @@ s32 find_archive_member_index_by_name(RoomPart *pt, const char *name) {
 }
 
 /* Keeps an online game's connection alive while the game waits for a file: during an online game (session mode 1) it
-   lets the network code run once. Other modes do nothing.
-   Runs over and over while read_whole_file and read_partition_file wait for the disc, when the online program is
-   loaded; the other players keep hearing from you while your room loads.
+   lets the network code run once (func_822180, a function of the online program not named yet). Nothing happens before
+   an online session is set up (gOptions.sessionReady 0), and other modes do nothing. Runs over and over while
+   read_whole_file and read_partition_file wait for the disc, when the online program is loaded; the other players keep
+   hearing from you while your room loads.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -188,12 +190,12 @@ void read_partition_file(RoomPart *pt, s32 fid, void *buf) {
 
 #pragma push
 #pragma optimization_level 4 /* match: only level 4 gives this function's code */
-/* Makes the scenario's archive (r%03d/r%03d.afs in the scenario folder, with its R%03d_H.BIN list of names) the one the
-   room files are read from (gRoomArchive); 0xFFFF is the common archive. Nothing happens when that scenario's archive
-   is already in. The callers pass gOptions.scenario. With no buffer for it the game stops here for good (an endless
-   loop).
-   Runs before each room file is read (read_room_file), so a new scenario's archive is opened the first time one of its
-   rooms loads, and when the shop plays a movie (Shop_PlayMovie).
+/* Makes the scenario's archive the one the room files are read from (gRoomArchive). The archive is the file
+   rNNN/rNNN.afs, with its list of names in RNNN_H.BIN, where NNN is the scenario's number in three digits
+   (r001/r001.afs). Scenario 0xFFFF is the common archive. Nothing happens when that scenario's archive is already in.
+   The callers pass gOptions.scenario. With no buffer for it the game stops here for good (an endless loop). Runs before
+   each room file is read (read_room_file), so a new scenario's archive is opened the first time one of its rooms loads,
+   and when the shop plays a movie (Shop_PlayMovie).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -283,9 +285,10 @@ s32 read_default_archive_member(const char *name, void *buf) {
     return read_whole_file(gRoomPartition, name, buf, 0);
 }
 
-/* Reads a file into buf: with flag 0x10000 from the room archive, else from ROMDATA.AFS (0 if the low 16 bits of flags
-   are 0). Out: the length in bytes, or 0. It reads; it decodes no picture, whatever its name says.
-   Called when the lobby's fog and lights, the web browser, a face's motions and characters load.
+/* Reads a file into buf: with the setting 0x10000 in flags from the room archive, else from ROMDATA.AFS. With none of
+   the settings 0x1 to 0x8000 in flags it reads nothing and answers 0. Out: the length in bytes, or 0. It reads; it
+   decodes no picture, whatever its name says. The last value, byNumber, is not used. Called when the lobby's fog and
+   lights, the web browser, a face's motions and characters load.
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */

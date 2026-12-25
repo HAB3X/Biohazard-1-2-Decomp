@@ -18,20 +18,21 @@
 #include "network_screens_decls.h"
 
 
-/* Draws text number kind of the network settings screens, at the place, size and colour its row of gNetNameDisp gives
-   (x -1 centres it). Runs every frame for each text the screen shows (draw_net_screens). The kinds:
+/* Draws text number kind of the network settings screens, at the place, size and colour the kind's row of the
+   screens' text layout table gives (an x of -1 centres it). Runs every frame for each text the screen shows
+   (draw_net_screens). The kinds:
      0  the connection's name          5  the progress, in percent
-     1  the user ID                    6  a message (net_common_w.unk88)
-     2  the password, as stars         7  a name (net_common_w.unk64)
+     1  the user ID                    6  the connection settings' name the player edits (up to 128 letters)
+     2  the password, as stars         7  the name typed on the choose-connection screen (up to 20 letters)
      3  whether a proxy is set         8  an error number
-     4  the proxy's address            9-11  File 1: a 4-letter code (D_00639ADC) as one letter, a dot, three letters
+     4  the proxy's address            9-11  File 1: a 4-letter code the update steps also keep, shown as one
+                                             letter, a dot, three letters
    A proxy is a computer the connection goes through on its way to the server.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    How the games differ: File 2 draws nothing for kinds 9 to 11.
 
-   match: the password's length is narrowed to 16 bits where it is read and kept in an int, so it takes the register
-   before the counter's.
+   Code note: the password's length is cut to a 16-bit number as it is read, as the original does.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -110,7 +111,7 @@ void Net_disp_net_name(u32 kind) {
         break;
 #endif
     }
-    /* Draw it with this kind's row of gNetNameDisp: x, y, size, colour. */
+    /* Draw it with this kind's row of the layout table: x, y, size, colour (a number into the screens' colour list). */
     i = kind * 4;
     set_active_font_render_flag(1);
     set_active_font_draw_order_second_entry(-2);

@@ -98,9 +98,11 @@ void MemberList_FillFromChat(u8 *screen) {
 
 /* The member page's steps: the player marks listed members to add as friends (left and right on a row; a full friend
    list refuses with sound 5), cancel asks whether to add the marked ones, and yes puts them into the friend list (a
-   friend met again has the meeting counted on screen 0xE in File 1, 0xC in File 2) and saves the network file. Runs
-   every frame while the page is up; answers 0 when the page is over, else -1. Step 4 (the "added" message 0x75, 76
-   frames) is not reached from here.
+   friend met again has the meeting counted when the page was opened from the room's member screen: front end screen
+   0xE in File 1, 0xC in File 2) and saves the network file. Runs every frame while the page is up; answers 0 when
+   the page is over, else -1. Step 4 (the "added" message 0x75, 76 frames, about 2.5 seconds) is not reached from
+   here. The buttons: cancel is CTRL_MENU_CANCEL (0x10), confirm CTRL_CONFIRM (0x20); w[0x43C] is the yes/no cursor
+   (0 yes, 1 no) and w[0x43F] is set while the question is up.
    Name: worked out from what it does.
    How the games differ: File 1 leaves and enters the room's match again around the save; File 2 updates the friend
    marks after it.
@@ -116,7 +118,7 @@ s32 MemberPage_AddFriends(u8 *w) {
     switch (p->step) {
     case 0:
         /* Step 0: the list. Up and down move the cursor (seven rows shown); left and right mark or unmark a member;
-           cancel (pad bit 0x10) goes on. */
+           cancel (button 0x10) goes on. */
         switch (p->sub) {
         case 0:
             p->sub++;

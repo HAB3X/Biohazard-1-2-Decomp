@@ -32,14 +32,17 @@ s32 Char_ItemActionBlocked(DrawObjFull *o, u8 what);
 s32 ItemSlot_LacksFlag1(DrawObjFull *o, u8 slot);
 
 /* The item screen's "use" on a character: character o uses the item in slot on character p (itself or a partner),
-   notes the use for the other players' machines (event 0x10) and shows a message for 120 frames (4 seconds at 30
-   a second).
+   sets the note 0x10 ("used an item on someone") in its item news (o->itemEvents, which its next update message
+   carries to the other players' machines), sets off the room zones just in front of it (Char_TouchZones with place
+   1, "in front", and touch kind 2), so a room trigger there can react, and shows a message for 120 frames (4
+   seconds at 30 a second).
 
    In: slot, the item; o, the user; p, the one it is used on. Out: Item_UseOnCharacter's answer: 0 it could not be used
    (the message says why), 1 or 2 it worked (the message names the item, except for action 7 of the item's list).
 
-   How the games differ: in File 2, three items that cannot be used this way (kinds 0x3201, 0x2B02, 0x2CF4) take the
-   "used" note off again, and the reason comes from File 2's own text function.
+   How the games differ: in File 2, three scenario items that are put down rather than used on someone (0x3201,
+   0x2B02 and 0x2CF4; the item list gives numbers from 10000 up no name) take the "used" note off again, and the
+   reason comes from File 2's own text function.
    Runs when the player uses an item on a character from the item screen.
    Name: worked out from what it does.
 
@@ -88,13 +91,15 @@ s8 ItemScreen_UseOnCharacter(s32 slot, DrawObjFull *o, DrawObjFull *p) {
     return r;
 }
 
-/* The item screen's "equip" action: character o takes the chosen item into its hand (action 1, step 0x2F,
-   Char_StepTakeInHand in File 2's step table) and plays the draw sound when the item was not already in hand. Nothing
-   happens when o is busy, when the item cannot be held (it has flag 1), when o's status forbids it, or when o is
-   already taking an item.
+/* The item screen's "equip" action: character o takes the chosen item into its hand (it starts the "take in hand"
+   step, step 0x2F of action 1, the normal actions; Char_StepTakeInHand in File 2's step table) and plays the draw
+   sound when the item was not already in hand. Only an item whose row has flag 1 (a weapon) is taken: for any other
+   item ItemSlot_LacksFlag1 answers 1 and nothing happens. Nothing happens either when o is busy, when o's status
+   forbids it, or when o is already taking an item.
    Out: always 1 (the item screen action is over).
 
-   How the games differ: the status bits that forbid it differ (0x1B8 in File 1, 0x168 in File 2).
+   How the games differ: the status marks that forbid it differ (0x1B8 in File 1, 0x168 in File 2: states in which
+   the character cannot change what it holds; which states they are is not named yet).
    Runs when the player picks "equip" on the item screen (from the action table).
    Name: worked out from what it does.
 

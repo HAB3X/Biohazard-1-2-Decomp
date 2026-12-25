@@ -30,6 +30,7 @@ s32 func_00186A30();
 /* The whole life of the memory card library's worker job (File 2's copy). It sleeps until the game asks for a card
    job, does it, stores the result and goes back to sleep. Doing the slow card work here is what lets the game keep
    drawing during a save or load. It never returns.
+   File 2's sceMc2Init starts it as the worker job.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00181B18(void) {
@@ -38,7 +39,8 @@ void func_00181B18(void) {
         WaitSema(D_0026B1A0[1]);
         /* Step 2. Do the job by its number. 2: look at the card. 3: format. 4: wipe the formatting. 5: read a file. 6:
            write a file. 7 and 11: create a file or a folder. 8: delete. 9: rename. 10: list a folder. 12: change
-           folder. 13: change a file's mode bits. 14, 15: two further jobs that take a name. 16 to 24 do nothing. */
+           folder. 13: change a folder's mode (its on-off settings). 14: read one entry's details. 15: count a
+           folder's free entry places. 16 to 24 do nothing. */
         switch (D_0026AC80.unk4) {
         case 2:
             D_0026AC80.unk8 = func_001831D8(D_0026AC80.unk0, D_0026AC80.unkC);

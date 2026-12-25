@@ -85,7 +85,7 @@ s32 D_0083B030[20] = {
    Games: File 1 only.
    Versions: Japanese. */
 void draw_single_stats_page(void) {
-    /* match: the declaration order sets the stack layout and the registers. */
+    /* match: the locals are declared in this order, as the original's code needs. */
     s32 i;
     SglPos *pos;
     char *text;
@@ -176,7 +176,7 @@ void draw_single_stats_page(void) {
                 if (id != 0x3E7) {
                     text = get_alternate_character_name(id);
                 } else {
-                    /* match: text is set in the call, as the original sets it in the branch's delay slot. */
+                    /* match: text is set inside the call, as the original sets it. */
                     sprintf(text = buf, D_0083B6B8);
                 }
             } else {
@@ -252,7 +252,7 @@ void draw_single_stats_page(void) {
      on: to the notes (2), or with none to the close (3). State 2: one note at a time, confirm for the next. State 3:
      close after 10 frames, answer 1.
 
-   match: only -O4 allocates the CSE'd work pointer's register as the original does.
+   match: built at the compiler's level 4, as the original.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -325,8 +325,8 @@ s32 run_results_screen(void) {
             gSglText->found[i] = -1;
         }
         for (i = 0; i < 15; i++) {
-            /* match: the notes found (D_003896A8), read through gScoreRecords; read by its own name it leaves the
-               loop. */
+            /* match: the notes found are read through gScoreRecords; read by their own name the code comes out
+               different. */
             if (((u16 *)(gScoreRecords + 0x16))[0] & (1 << i)) {
                 gSglText->found[i] = 1;
                 gSglText->nfound++;
@@ -343,7 +343,7 @@ s32 run_results_screen(void) {
         gSglText->wait = 0x1E;
         break;
     case 1:
-        /* State 1: the pages. After the wait, confirm (0x20) goes on: to the first note found, or with none to the
+        /* State 1: the pages. After the wait, confirm goes on: to the first note found, or with none to the
            close (and the music stops). */
         if (gSglText->wait > 0) {
             gSglText->wait--;
@@ -367,8 +367,8 @@ s32 run_results_screen(void) {
                     gSglText->timer = 10;
                 }
             }
-            /* Step 0 the stats page, step 1 the item page; button 0x200 switches them. On the item page, up and down
-               (held, repeating) scroll the list, five rows shown. */
+            /* Step 0 the stats page, step 1 the item page; the button whose bit is 0x200 (not named yet) switches them.
+               On the item page, up and down (held, repeating) scroll the list, five rows shown. */
             switch (gSglText->step) {
             case 0:
                 if (gSglText->pressed == 0x200) {
@@ -412,7 +412,7 @@ s32 run_results_screen(void) {
         }
         break;
     case 2:
-        /* State 2: one note: after the wait its sound (a second one when more follow); confirm (0x20) goes on; after 10
+        /* State 2: one note: after the wait its sound (a second one when more follow); confirm goes on; after 10
            frames the next note, or with none left the close. */
         switch (gSglText->step) {
         case 0:

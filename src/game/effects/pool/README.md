@@ -20,12 +20,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Effect_AllocForId` | Takes a new effect of model id, last in list 0, with its scale and colour reset |
 | `Effect_InitParts` | Starts effect p from its definition as it appears: sets its timers and makes a part for each part the definition lists, while free parts last |
 | `Effect_ReleaseParts` | Gives effect p's parts back to the pool when the effect ends |
-| `Effect_PushPartTowardCamera` | Moves part e of effect o by s game units along the line from the camera, and keeps that as where the effect is drawn, so it shows in front of what it sits on |
-| `Effect_Spawn` | Starts a new effect id (variant variant) with flags and its own update: at ofs, or relative to matrix m when one is given (the effect keeps a copy) |
+| `Effect_PushPartTowardCamera` | Moves part e of effect o by s game units toward the camera, and keeps that as where the effect is drawn, so it shows in front of what it sits on |
+| `Effect_Spawn` | Starts a new effect id (variant variant) with flags and its own update: at ofs, or at ofs measured from a turned and placed starting point m when one is given ... |
 | `Effect_SpawnStandard` | Starts an effect as Effect_Spawn does, with the standard update (Effect_UpdateStandard) |
 | `Effect_UpdateList` | Runs one frame of every effect in list (Effect_UpdateAll runs lists 0 and 1 once a frame) |
 | `Effect_TakePart` | Takes a free effect part from the pool of 256 parts; NULL when none is free |
-| `Effect_SpawnWithOwner` | Starts an effect last in list, drawn as a thing, with update, value b and owner |
+| `Effect_SpawnWithOwner` | Starts an effect last in list, with update, its kind number b and owner |
 
 ### [pool_f1.c](pool_f1.c)
 
@@ -33,10 +33,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Effect_SamplePartPose` | Reads one part's pose for this frame from its effect's track (track id - 1): size, place and angles, turned by the effect's matrix (or the camera's with part ... |
-| `Effect_BuildPartMatrix` | Builds the matrix a part of an effect is drawn with: its size, then its angles (kind 0x12 turns in the order z, y, x), turned by the effect's matrix (or the ... |
-| `Eff_QueueParts` | Queues for drawing each part of effect o that changed this frame (o->unkF4), by its distance from the camera at its place (moved by the effect's matrix when it ... |
-| `Eff_SampleChildTrack` | Reads one part's pose for this frame from its effect's track, with the extras flags ask for: 8 sets every channel to 1, 0x100 reads the size channel ... |
+| `Effect_SamplePartPose` | Reads one part's pose for this frame from its effect's track (track id - 1): size, place and angles, and the part's colour values from their channels |
+| `Effect_BuildPartMatrix` | Works out how a part of an effect is drawn this frame: its size, then its turn, then its place, all kept together in one matrix (a grid of numbers that holds a ... |
+| `Eff_QueueParts` | Queues for drawing (adds to the list the game draws later this frame) each part of effect o that its part reader placed this frame (the effect keeps a yes/no ... |
+| `Eff_SampleChildTrack` | Reads one part's pose for this frame from its effect's track |
 
 ### [pool_f2.c](pool_f2.c)
 
@@ -45,10 +45,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Effect_QueueBothListsF2` | Queues both lists of effects for drawing, once a frame as File 2 draws its picture (Ingame_RenderFrameF2) |
-| `Effect_QueueParts` | Queues for drawing each part of effect rw that changed this frame (rw->unkF4), by its distance from the camera, at its place moved by the record the effect ... |
-| `Effect_QueueList0F2` | Queues the visible effects of list 0 for drawing, once a frame, when their owner (if any) is drawn: with flags 0x8000 and 0x2000 their parts, with 0x8000 alone ... |
-| `Effect_QueueList1` | Queues the visible effects of list 1 for drawing, once a frame: by depth when flag 0x10000 is set, else by their distance from the camera at their place (moved ... |
-| `Effect_PushPartTowardCamera` | Moves part e of effect o by s game units along the line from the camera, and keeps that as where the effect is drawn |
+| `Effect_QueueParts` | Queues for drawing each part of effect rw that its part reader placed this frame (the effect keeps a yes/no for each part), by its distance from the camera, at ... |
+| `Effect_QueueList0F2` | Queues the visible effects of list 0 for drawing, once a frame, when their owner (if any) is drawn |
+| `Effect_QueueList1` | File 2's own copy (File 1's is in pool_reset_free_and_queue.c) |
+| `Effect_PushPartTowardCamera` | Moves part e of effect o by s game units toward the camera, and keeps that as where the effect is drawn, so it shows in front of what it sits on |
 
 ### [pool_create_child_f2.c](pool_create_child_f2.c)
 
@@ -56,9 +56,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Effect_Spawn` | Makes a new effect: takes a slot for effect id from the pool, picks its variant, finds its definition, and sets its update, its draw, its offset ofs, its flags ... |
-| `Effect_SamplePartPose` | Places one part of an effect for this frame: reads the part's size, angles and position from track id of the effect's animation, fades its channels, turns the ... |
-| `Eff_SampleChildTrack` | Places one part of an effect for this frame, like Effect_SamplePartPose, with the effect's flags deciding the extras: 8 full colour, 0x100 channel 11's fade, ... |
+| `Effect_Spawn` | Makes a new effect: takes a slot for effect id from the pool, picks its variant, finds its definition, and sets its update, its draw, its offset ofs and its ... |
+| `Effect_SamplePartPose` | Places one part of an effect for this frame: reads the part's size, angles and position from track id of the effect's animation, and its colour values from ... |
+| `Eff_SampleChildTrack` | Places one part of an effect for this frame, like Effect_SamplePartPose |
 
 ### [pool_free_part_and_update.c](pool_free_part_and_update.c)
 
@@ -73,7 +73,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Effect_BuildPartMatrix` | Works out where one part of an effect is drawn: a matrix from the part's size, angles and position, turned by the matrix the effect follows (or, with flag ... |
+| `Effect_BuildPartMatrix` | Works out how one part of an effect is drawn this frame: its size, then its turn, then its place, all kept together in one matrix (a grid of numbers that holds ... |
 
 ### [pool_reset_free_and_queue.c](pool_reset_free_and_queue.c)
 
@@ -83,7 +83,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Effect_Free` | Takes effect p out of its list and puts it last in the free list, hidden and stopped, so it leaves the screen |
 | `Effect_FreeAllInList` | Frees every effect of list (0 or 1) and empties it |
 | `Effect_QueueList0` | Queues the visible effects of list 0 for drawing, once a frame (Effect_QueueBothLists), sorted by their distance from the camera |
-| `Effect_QueueList1` | Queues the visible effects of list 1 for drawing, once a frame: by their distance from the camera, or by depth with flag 0x10000 |
+| `Effect_QueueList1` | Queues the visible effects of list 1 for drawing, once a frame: sorted by their distance from the camera, or, when the effect's switch 0x10000 is on, by its ... |
 | `Effect_QueueBothLists` | Queues both lists of effects for drawing, once a frame as the game draws its picture (Ingame_RenderFrame) |
 
 Made by `tools/signs.py`.

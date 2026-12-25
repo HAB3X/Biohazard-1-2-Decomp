@@ -20,6 +20,8 @@ extern int _sceMcFatSearchFile(int, char *, unsigned short *, int *, int *);
 /* Changes the folder that later card commands work in. In: `idx`, the card; `path`, the folder; `out`, where to put
    its full path (may be left out). Out: 0 when changed. 0x81010014 when the path is not a folder. Other codes from the
    search.
+   The card worker runs it for the "change folder" job.
+   Name: Sony's, from Syphon Filter's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BA110.c _sceMcFatChDir

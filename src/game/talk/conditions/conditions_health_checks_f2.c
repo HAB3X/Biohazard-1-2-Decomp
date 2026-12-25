@@ -82,9 +82,10 @@ s32 check_target_health_condition(TalkCond *rec, ActorD *a) {
     return 0;
 }
 
-/* File 2's talk condition 0x21 (File 1's condition_compare_active_enabled_linked): counts the shown enemies without
-   enemy flag 1 (0xCB0) and compares the count with c->val, by operator c->not (0 equal, 1 different, 2 less, 3 more,
-   4 at most, 5 at least). @bug: operator 1 tests "more", as 3 does.
+/* File 2's talk condition 0x21 (File 1's condition_compare_active_enabled_linked): counts the shown enemies that the
+   players' aim does not skip (no value 1 in their enemy flags; File 1 skips those tilting to the ground) and compares
+   the count with c->val, by operator c->not (0 equal, 1 different, 2 less, 3 more, 4 at most, 5 at least). @bug:
+   operator 1 tests "more", as 3 does.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

@@ -1,6 +1,7 @@
 /* BOTH GAMES | game > not sorted yet > saved_target_band_and_jobs.c */
-/* The check of how near a saved target is, and three room jobs (sets of effects from a table, a random flag, two
-   room models lifted).
+/* How near a zombie is to the place another machine sent for it (online play), and three of File 1's Decisions,
+   Decisions room jobs (sets of effects from a table, a random player flag, two room models lifted). A job is a small
+   program a room's script starts; it runs every frame (30 a second) until it ends.
    Games: Both games.
    Versions: Japanese. */
 
@@ -17,11 +18,15 @@
 #include "saved_target_band_and_jobs_decls.h"
 
 
-/* For a character with a saved target of kind 0 to 21 (not 9; File 1 also 22): works out the way and the turn to it,
-   and answers 1 when it is nearer than 500 game units, with farBand 0 within 200 and 1 beyond; else 0. It is row 1
-   of the enemy pose-check table gEnemyPoseChecks.
+/* Online: answers whether a zombie can slide to the place and facing another machine sent for it (row 1 of
+   gEnemyPoseChecks, the zombie's row: enemy type 1), so both machines show it in the same spot. The sent pose (its
+   place, facing and a kind number, 0 to 21 but not 9; File 1 also takes 22) is kept on the zombie. It works out the way
+   and the turn to that place. Out: 1 when the place is nearer than 500 game units, with a mark (farBand) of 0 within
+   200 (it walks there) or 1 beyond (it runs); else 0.
    Name: worked out from what it does (first given by a fan's label list).
+
    How the games differ: File 2 does not take kind 22.
+
    Games: Both games.
    Versions: Japanese. */
 s32 update_saved_target_band(SavedTargetThing *o) {
@@ -77,9 +82,10 @@ typedef struct {
 } EffectRow;
 extern EffectRow D_00708450[];
 
-/* Starts up to five sets of effects listed in the job (a 0 entry is none): each one effect 0x5C with three pairs at
-   its row's spot and turn, and its sound (Eff_SpawnTurned5cPairs), then ends. It is row 19 of the job table
-   D_00708230; it runs every frame while the job lives.
+/* Decisions, Decisions (job 19 of its list, D_00708230): starts up to five sets of effects the script lists (args[0] to
+   args[4]; 0 is none). Each is effect 0x5C with three pairs of parts at its row's spot and turn in the table
+   D_00708450, with its sound (Eff_SpawnTurned5cPairs); what it looks like is not known yet. It does this on its first
+   frame and ends.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -100,8 +106,9 @@ void spawn_job_effects(Job *job) {
 }
 
 
-/* Sets one of four player flags (0x26 to 0x29), picked at random, then player flag 0x59, for the job's player, and
-   ends. It is row 9 of the job table D_00708230; it runs every frame while the job lives.
+/* Decisions, Decisions (job 9 of its list, D_00708230): picks one of four player flags (0x26 to 0x29) at random and
+   sets it, sets player flag 0x59, and ends the same frame. The room's script then reads the flags; which of the
+   scenario's random choices they make is in the script, not here. The name was a fan's guess.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -125,10 +132,9 @@ void signal_category_nine_variant(Job *job) {
 }
 
 #ifndef VERSION_F2
-/* Once event flag 0xAD is set (flag bank 6, word 5, bit 0x2000) it starts two tasks that lift room models 11 and 13
-   with a sound (Task_LiftRoomModelWithSound), waits 30 frames (one second), sets event flag 0x83 and ends. It is row
-   11 of the job table D_00708230; it runs every frame while the job lives.
-   @bug: it counts the tasks it starts in w->count, then writes 30 over the count.
+/* Decisions, Decisions (job 11 of its list, D_00708230): once event flag 0xAD is set, lifts room models 11 and 13 with
+   a sound (two Task_LiftRoomModelWithSound tasks), waits 30 frames (one second), sets event flag 0x83 and ends.
+   @bug: it counts the tasks it starts, then puts the 30-frame wait over that count, so the count is never used.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -151,7 +157,7 @@ void Job_StepPairVerticalCurve(void *job) {
                 w->tasks[1] = task;
                 w->count++;
             }
-            /* @bug: increments w->count for each spawned task, then overwrites w->count with 30. */
+            /* @bug: the count of tasks started is lost here: the wait of 30 frames takes its place. */
             w->count = 30;
         }
         break;

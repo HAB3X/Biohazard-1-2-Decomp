@@ -36,11 +36,12 @@ void MotEvent_Effect(s32 frame, MotionActor *t, s32 a, s32 b, s32 c, f32 speed);
 void MotEvent_Footstep(s32 frame, MotionActor *t, s32 se, f32 speed);
 void MotEvent_Sound(s32 frame, MotionActor *t, s32 n, s32 base, f32 speed);
 
-/* File 1's motion events of other-character kind 1: footsteps, sounds, attack events and effects of eighteen
-   animations (4 to 0x20) and their twins 0x32 higher.
-   When the game runs it: once a frame for such a character (Char_RunMotionEvents).
+/* File 1's motion events of kind 1 (a zombie: a character paired with or hit by a zombie plays animations from the
+   zombie's set; see Char_RunMotionEvents): footsteps, sounds, attack events and effects of eighteen animations (4 to
+   0x20) and their twins 0x32 higher.
+   When the game runs it: once a frame for a character playing that kind's animations (Char_RunMotionEvents).
    In: t, the character; speed. Out: nothing. File 2's copy is MotionEvents_005764C0 (motion_events_f2.c).
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */

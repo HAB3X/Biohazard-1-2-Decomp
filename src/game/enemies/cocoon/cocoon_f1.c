@@ -47,11 +47,12 @@ void Cocoon_ShowOpenedParts(DrawObjFull *o);
    When the game runs it: once a frame for each cocoon.
    In: o, the cocoon. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Cocoon_Update(DrawObjFull *o) {
-    /* D_006D57B0 lists its five action functions: set up, its event, (none), fading out, hidden. The original copies
-       the list each frame before using it. */
+    /* The game's data holds the cocoon's list of five action functions (D_006D57B0): set up, its event, (none),
+       fading out, hidden. The original copies the list each frame before using it. */
     StateTable states = D_006D57B0;
 
     states.fn[o->act[0]](o);
@@ -64,6 +65,7 @@ void Cocoon_Update(DrawObjFull *o) {
    When the game runs it: once, on the cocoon's first frame.
    In: t, the cocoon. Out: nothing; it is in action 1 (waiting for its event) or 4 (hidden).
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Cocoon_Init(Thing *t) {
@@ -74,8 +76,8 @@ void Cocoon_Init(Thing *t) {
     /* Players' aim skips it (1) and partners ignore it (0x200); what 0x100 and 0x1000 do is not known yet. */
     t->enemyFlags |= 0x1301;
     t->hitShape = NULL; /* nothing can hit it: it has no hit shape */
-    /* Its timers: timer0 30 and timer3 9000 (what reads them is not known yet); timer1 the frame of its motion at
-       which it starts to fade (D_0023A7E8). */
+    /* Its timers: timer0 30 and timer3 9000 (what reads them is not known yet; if they count frames, 1 second and 5
+       minutes at 30 a second); timer1 the frame of its motion at which it starts to fade, 36 (the word D_0023A7E8). */
     t->timer0 = 30;
     t->timer1 = D_0023A7E8;
     t->timer3 = 9000;
@@ -92,11 +94,13 @@ void Cocoon_Init(Thing *t) {
 }
 
 /* Action 1, the cocoon's event: in step 0 the cocoon waits while the event's scripted scene runs
-   (follow_linked_sequence_actor plays its part of the scene); step 1 opens the cocoon and fades it.
+   (follow_linked_sequence_actor plays its part of the scene; what moves it on to step 1 is not in this file); step 1
+   opens the cocoon and fades it.
 
    When the game runs it: once a frame while the cocoon is in action 1.
    In: o, the cocoon. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Cocoon_RunEventAction(DrawObjFull *o) {
@@ -113,11 +117,13 @@ void Cocoon_RunEventAction(DrawObjFull *o) {
    When the game runs it: once a frame in step 1 of the cocoon's event.
    In: o, the cocoon. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Cocoon_OpenAfterDelay(DrawObjFull *o) {
     Cocoon_PlayAndFade(o);
-    /* Until the swap is done: count the wait down, then show the opened parts, once. */
+    /* Until the swap is done: count the wait down, then show the opened parts, once. The wait (timer2) is not set in
+       this file; unless the event's scene code sets it, it is 0 and the swap comes on the first frame. */
     if (o->act[2] == 0) {
         if (--o->timer2 < 0) {
             Cocoon_ShowOpenedParts(o);
@@ -132,6 +138,7 @@ void Cocoon_OpenAfterDelay(DrawObjFull *o) {
    When the game runs it: once a frame, from Cocoon_OpenAfterDelay.
    In: o, the cocoon. Out: nothing; when the motion ends the cocoon goes to action 3 (fading out).
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Cocoon_PlayAndFade(DrawObjFull *o) {
@@ -142,8 +149,9 @@ void Cocoon_PlayAndFade(DrawObjFull *o) {
     if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
         o->act[0] = 3;
     }
-    /* Past the frame in timer1 (unk1E4 is the frame its animation is at): fade. The step is 255 spread over half the
-       frames between the fade's first and last frames (D_0023A7E8 and D_0023A7EC; the original halves the count). With
+    /* Past the frame in timer1 (the frame its animation is at, kept in the cocoon's record as unk1E4): fade. The step
+       is 255 spread over half the frames between the fade's first and last frames (two words of the game's data:
+       frame 36, D_0023A7E8, and frame 100, D_0023A7EC; the original halves the count), so 255 / 32 = 7 a frame. With
        less than a step left, hide it. Otherwise take the step off, and give the three colours the same value, so it
        darkens as it fades. */
     if (o->unk1E4 > (f32)o->timer1) {
@@ -166,10 +174,11 @@ void Cocoon_PlayAndFade(DrawObjFull *o) {
    What the player sees: the opened cocoon fades the rest of the way and is gone.
    When the game runs it: once a frame in action 3. In: o, the cocoon. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Cocoon_FadeOut(DrawObjFull *o) {
-    s32 step = (D_0023A7EC - D_0023A7E8) / 2; /* half the frames between the fade's first and last frames */
+    s32 step = (D_0023A7EC - D_0023A7E8) / 2; /* half the frames between the fade's first and last (36 and 100): 32 */
     s32 v = 0xFF / step; /* the step: 255 spread over them */
 
     if (o->color[3] < v) {
@@ -185,6 +194,7 @@ void Cocoon_FadeOut(DrawObjFull *o) {
 
    In: o, the cocoon. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Cocoon_Hide(DrawObjFull *o) {
@@ -193,9 +203,12 @@ void Cocoon_Hide(DrawObjFull *o) {
 
 /* Starts a motion (an animation) from its first frame, straight into the new pose with no fade from the old one.
 
-   When the game runs it: from the scripted-scene actors (linked_sequence_actor_f1.c and its neighbours).
+   When the game runs it: from the scripted-scene actors (linked_sequence_actor_f1.c and its neighbours). It sits in
+   the cocoon's file because the original keeps it there, next to the cocoon's code; it serves those actors, not the
+   cocoon.
    In: t, the enemy; motion, the motion's number. Out: nothing.
 
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void Enemy_StartMotionAtOnce(void *t, s32 motion) {
@@ -207,14 +220,15 @@ void Enemy_StartMotionAtOnce(void *t, s32 motion) {
 
    When the game runs it: once, partway through the opening (Cocoon_OpenAfterDelay). In: o, the cocoon. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Cocoon_ShowOpenedParts(DrawObjFull *o) {
     s32 i;
 
     for (i = 0; i < 7; i++) {
-        /* unkF4 holds one byte for each part of the model: 1 shown, 0 hidden. 0x38 is the sum of the values for
-           parts 3, 4 and 5 (8 + 16 + 32), so only those come out as 1. */
+        /* unkF4 holds one byte for each part of the model: 1 shown, 0 hidden. 0x38 is a list of seven on/off marks,
+           one for each part, with only parts 3, 4 and 5 on, so only those come out as 1. */
         o->unkF4[i] = ((1 << i) & 0x38) != 0;
     }
 }

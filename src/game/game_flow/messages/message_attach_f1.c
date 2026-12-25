@@ -16,7 +16,8 @@
                        other way round (the game keeps 65536 in f2 and kTwoPi in f3) and multiply in the
                        other order. Only MW 3.0.3 gives the game's length and hazard nops; 3.0b38 and b52
                        come out 2 words short */
-/* Turns an angle in 16-bit units (65536 a full turn) into radians (two pi a full turn) for Msg_AttachActor.
+/* Turns an angle counted with 65536 to a full turn (the game's own angle unit) into radians, the unit the maths
+   functions take (two pi, about 6.28, to a full turn), for Msg_AttachActor.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -25,11 +26,12 @@ static inline f32 Msg_AngleToRadians(f32 a) {
 }
 
 /* Fixes a message's thing (a prop in a cutscene) to bone n of what it attaches to, a set's or another thing's model,
-   so the prop moves with it. The thing takes the bone's matrix (its turn and place), is moved by the move's offset
-   (scaled by the target's size) and turned by the move's angles (0x10000 a full turn). Model category 10 keeps its
-   bone matrices in another list. Msg_RunActorMoves calls it for a thing move of kind 3.
-   Not finished: a first draft that does not rebuild the original yet (10 of 129 words differ: the three angle
-   conversions use two float registers the other way round), so the game uses the original's code.
+   so the prop moves with it. The thing takes the bone's matrix (a grid of numbers that holds its turn and place), is
+   moved by the move's offset (scaled by the target's size) and turned by the move's angles (0x10000 a full turn).
+   Models of category 10 (a kind of model, not named yet) keep their bone matrices in another list. Msg_RunActorMoves
+   calls it for a thing move of kind 3 (attach); you see a prop held in a character's hand in a cutscene.
+   Code note: an unfinished draft that does not yet rebuild the original exactly, so the game uses the original's
+   code.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

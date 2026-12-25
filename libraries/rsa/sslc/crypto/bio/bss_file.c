@@ -2,7 +2,19 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bio > bss_file.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_file.c).
    SSL-C's BIO_open_file, the file BIO's constructor and the getter listed as BN_get_default_exp_table.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - packed item (ASN.1, DER): the standard layout certificates and keys are stored in: each item is a kind number, a
+     length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
+   - big number (BIGNUM): a number too large for one machine word, kept as a row of pieces of 64 bits each, lowest piece
+     first.
+   - data channel (BIO): the library's way of reading and writing: a file, a memory area or a network connection all
+     look the same through it. Channels can be chained, each passing data on to the next.
+   - control function, command: the one function of a channel or look-up that takes every other request, picked by a
+     command number.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* 03-Dec-1997 rdenny@dc3.com Fix bug preventing use of stdin/stdout with binary data (e.g. asn1parse -inform DER <
    xxx) under Windows */
@@ -67,7 +79,8 @@
 #ifndef HEADER_BSS_FILE_C
 #define HEADER_BSS_FILE_C
 
-/* the donor headers' and sources' names for these */
+/* The code keeps the address names (func_...) of the decomp it came from; each line below turns one into the
+   library's own name. */
 #include <stdio.h>
 #include <errno.h>
 #include "ssl/crypto/cryptlib.h"
@@ -86,7 +99,11 @@ int MS_CALLBACK file_new();
 
 extern BIO_METHOD D_0071B500;
 
-/* Opens a named file on a file channel, in the given mode (read, write and so on). Out: 1, or 0 on failure.
+/* Opens a named file on a file channel, in the given mode ("r" to read, "w" to write and so on), by sending the
+   channel command 136 (open this file) with the name and mode. Out: 1, or -1 on failure.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c BIO_open_file
@@ -109,7 +126,12 @@ char *mode;
     return (ret);
 }
 
-/* Gives a ready-made table of the library. (The name is a guess; the code only gives the table's address.)
+/* Gives where the big-number code's default table is: four words, empty at the start, which BN_default_init hands to
+   the big-number set-up. SSL-C put this function where SSLeay's file has BIO_s_file, so the src tag below names that
+   place, not this function.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c BIO_s_file
@@ -117,7 +139,10 @@ BIO_METHOD *BN_get_default_exp_table() {
     return (&D_0071B500);
 }
 
-/* Sets a new file channel up as not yet open.
+/* Sets a new file channel (a data channel that reads and writes a file) up as not yet open, with no file. Out: 1.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c file_new

@@ -63,10 +63,11 @@ extern LobbyTextEnt *D_005DD7C0[];
 
 unsigned int strlen(const char *);
 
-/* Draws the windows for choosing and confirming the player's ID and handle name: their rows of text ("ID:", "HN:",
-   and 未登録, "not registered", for an empty one), then the status line.
-   The status line's style and text are in the table's next entry. Name: worked out from what it does.
-   Runs every frame while those windows are up.
+/* Draws the windows for choosing and confirming the player's ID and handle name (the name others see) on the login
+   screens: their rows of text ("ID:", "HN:", and 未登録, "not registered", for an empty one), then what the window's kind
+   adds. Runs every frame while one of those windows is up (a widget, one thing on a lobby screen with its own small
+   task, run each frame in steps; the lobby's widget table starts it).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void draw_id_and_handle_windows(LobbyLayoutWork *w) {
@@ -80,7 +81,9 @@ void draw_id_and_handle_windows(LobbyLayoutWork *w) {
 
     switch (w->step) {
     case 0:
-        /* Step 0: set the widget up. */
+        /* Step 0: set the widget up: for widget kind 0x25 a colour word becomes 0xFF000000, and for every window kind
+           but 8 and 5 another setting becomes 1 (what these two settings change on screen is not known yet). There is
+           no break: step 0 runs straight on into step 1 in the same frame. */
         w->step++;
         if (w->unk22 == 0x25) {
             w->unk2C = 0xFF000000;
@@ -89,7 +92,9 @@ void draw_id_and_handle_windows(LobbyLayoutWork *w) {
             w->unk30 = 1;
         }
     case 1:
-        /* Step 1: until the window closes, draw its rows of text, then what its kind adds. */
+        /* Step 1: when the "please wait" box (message box 0x4C) is the one being closed, this window ends too (step 2
+           next frame; a byte of the box notes, D_0062E66E, is cleared). Until then, draw its rows of text from the
+           layout table, then what its kind adds. Positions are in pixels across the 640-wide screen. */
         if (gModalCloseId[0] == 0x4C) {
             w->step++;
             w->unk5 = 0;
@@ -135,6 +140,8 @@ void draw_id_and_handle_windows(LobbyLayoutWork *w) {
                 }
                 break;
             case 1:
+                /* Kinds 1 and 2: the chosen ID (widened to full-width characters) and handle name; kind 2 widens the
+                   name too. Kinds 3 and 7: the chosen handle name alone. */
                 ui_draw_set_size(0x14);
                 ui_draw_set_color(0);
                 Text_WidenToDoubleByte(rec->ids[sel[6]], buf);
@@ -160,6 +167,8 @@ void draw_id_and_handle_windows(LobbyLayoutWork *w) {
                 draw_lobby_text(0xC0, 0x90, 2, rec->names[sel[6]]);
                 break;
             case 8:
+                /* Kind 8: the table's next line of text followed by the room's password (as typed on the
+                   on-screen keyboard), centred together on the screen. */
                 ui_draw_set_color(e[1].color);
                 ui_draw_set_size(e[1].size);
                 sprintf(buf, D_005F2A18, e[1].text, D_005FFF42);
@@ -178,10 +187,12 @@ void draw_id_and_handle_windows(LobbyLayoutWork *w) {
     }
 }
 
-/* A message from another player: unless the sender is in D_008B5440, moves the kept message lines down one (up to 8)
-   and puts the new one first. D_008B5440 holds up to 30 senders whose messages are not kept; the player adds a
-   message's sender to it after a yes/no question (add_name_to_first_free_slot), so it works as a block list.
-   Runs when that message arrives, any time after the login (LobbyLogin_RunStep set it up).
+/* Hears event 3: a message (mail) from another player has arrived. Unless the sender is on the block list (D_008B5440:
+   up to 30 ids; the player adds a sender to it after a yes/no question, add_name_to_first_free_slot), it moves the kept
+   messages down one place (8 at most) and puts the new one first: the sender's 8-byte id, 16-byte name and 128-byte
+   text. It then sets four marks on the new message: one is a slide-in offset of -32 (-0x20), the others are set to 1
+   (what they mark is not known yet). File 2's copy, func_0054CAC0, also plays the arrival sound; File 1 does not. Runs
+   when that news arrives, any time after the login (LobbyLogin_RunStep sets it to hear event 3).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void func_0054DA20(NetResult res) {
@@ -218,9 +229,10 @@ typedef struct {
 } F1RoomAt;
 #define F1_ROOM(i) ((F1RoomAt *)(gNetFront + (i) * 0x3A8))
 
-/* A member leaving the room (screen 0xE): removes it from the room's member list and from the 0x820-byte records at
-   0xD8588 of the data gScreenWorkMem points to, closing the gap.
-   Runs when that message arrives, any time after the login; the player sees the member go from the list.
+/* Hears event 0x25, the server's news that a player left the annex (_sub_InOutRoomMember's kind 5), while front end
+   screen 0xE (File 1's room screen) is up: takes the player out of the screen's four member places (id, name and short
+   profile) and out of its four member records, moving the rest up and clearing the last. The player sees the member go
+   from the list. Runs when that news arrives, any time after the login (LobbyLogin_RunStep sets it to hear event 0x25).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -252,11 +264,13 @@ void RoomMember_Leave(NetResult res) {
             strcpy(to->name, from->name);
             memcpy(to->data, from->data, 0xF0);
         }
+        /* Clear the last place, which the move has emptied. */
         memset(D_0063194C, 0, 8);
         memset(D_00631954, 0, 0x10);
         memset(D_00631968, 0, 0xF0);
         p = (u8 *)(gScreenWorkMem[0] + 0xD8588);
-        /* The same in the member records (0x820 bytes each). */
+        /* The same in the room screen's four member records (0x820 bytes each, 2,080): clear the leaver's, move the
+           rest up, then clear the fourth (0x1860 bytes in: 3 records on). */
         for (i = 0; i < 4; i++, p += 0x820) {
             if (strcmp((char *)p + 4, id) == 0) {
                 memset(p, 0, 0x820);
@@ -275,20 +289,22 @@ void RoomMember_Leave(NetResult res) {
 
 void set_text_cell_20(f32, f32);
 
-/* Gives y moved by d (the callers pass -20: a text line drawn 20 dots above its place in the table). A helper of
-   draw_message_box_text. Name: worked out from what it does.
-   Called every frame by the message box drawing.
+/* Gives back y moved by d (the callers pass -20: a text line drawn 20 pixels above its place in the table). A helper of
+   draw_message_box_text, used every frame a message box is drawn.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 static inline f32 Raised(f32 y, f32 d) {
     return y + d;
 }
 
-/* Draws the text of message box number modal on a lobby web page's dialog: its lines from D_005DD390 (each in its
-   colour, 20 pixels above its place), then what some boxes add after their lines: D_005DF1FC[0] 190 pixels to the right
-   of the next line (or of the next two), or, for box 0x2D, that and the number 123 (0x7B) written by D_005F2B08. Boxes
-   0x18 and 0x51 have no lines of their own. The browser's dialog box runs it every frame it shows a numbered message
-   (dialog_boxes.c). Name: worked out from what it does.
+/* Draws the text of one numbered message box (modal) inside a lobby web page's dialog box: its lines from the message
+   box table (D_005DD390, by the box's number; each in its colour, 20 pixels above its place), then what some boxes add
+   after their lines: a word from the lobby's text table (D_005DF1FC) 190 pixels to the right of the next line (boxes
+   0x1D, 0x23, 0x31, 0x32, 0x58, and 0x66 to 0x70 but not 0x6D), of the next two lines (0x2C, 0x72), or, for box 0x2D,
+   that word and the number 123 (0x7B). Boxes 0x18 and 0x51 have no lines of their own here. Runs every frame the
+   browser's dialog box shows a numbered message (BrowserDlg_DrawMsgBox).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void draw_message_box_text(s64 modal) {
@@ -300,7 +316,7 @@ void draw_message_box_text(s64 modal) {
     if (modal != 0) {
         set_text_cell_20(1.0f, 1.0f);
         idx = modal;
-        id = modal; /* match: the signed copy is taken before the table lookup */
+        id = modal; /* Code note: the original takes the signed copy before the table lookup. */
         l = D_005DD390[idx];
         /* The box's lines: up to and including the one marked last (kind not 0). */
         if (id != 0x18 && id != 0x51) {
@@ -353,11 +369,12 @@ void draw_message_box_text(s64 modal) {
     }
 }
 
-/* A message box's text, as a widget task. Step 0 sets the blink count; step 1 draws the box's lines from its list
-   (D_005DD390, by the box's number) and then what that box adds: the sender's id and handle with a closing word, a
-   blinking line, the chosen profile's name inside a sentence, or a room's name and password. It ends when the box's
-   channel is closed (the answer then counts as given), and step 2 frees the widget.
-   Runs every frame while a message box is up.
+/* Draws a message box's text, as a widget task (one thing on a lobby screen with its own small task, run each frame in
+   steps). Step 0 sets the blink count; step 1 draws the box's lines from the message box table (D_005DD390, by the
+   box's number) and then what that box adds: a player's id and handle with a closing word, a word from the lobby's text
+   table, blinking lines, the chosen profile's name inside a sentence, or the "ID: <id> HN: <handle>" line of a player's
+   id and handle (boxes 0xA5 to 0xAA). It ends when the box's channel is closed, and step 2 frees the widget. Runs every
+   frame while a message box is up (the message box code starts it).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void func_005511B0(NetWidget *w) {
@@ -371,7 +388,8 @@ void func_005511B0(NetWidget *w) {
 
     switch (w->step) {
     case 0:
-        /* Step 0: start (the blink count). */
+        /* Step 0: start the blink count at 0x3F (63 frames, about 2 seconds at 30 a second). When the box is already
+           being closed, go straight to step 2. */
         w->step++;
         w->drawn = 1;
         D_0062EB78[0] = 0x3F;
@@ -391,6 +409,7 @@ void func_005511B0(NetWidget *w) {
             w->step = 2;
             break;
         }
+        /* The box's own lines from the message box table (boxes 0x18 and 0x51 draw theirs below, blinking). */
         e = D_005DD390[w->channel];
         if (w->channel != 0x18 && w->channel != 0x51) {
             while (1) {
@@ -405,6 +424,8 @@ void func_005511B0(NetWidget *w) {
         }
         switch (w->channel) {
         case 0x3C:
+            /* Box 0x3C: a player's id and handle (the record the box was opened with: the id, then the handle 8
+               bytes on), then a closing word. */
             nm = w->unk10;
             ui_draw_set_color(0x12);
             draw_lobby_text(e[1].x, e[1].y, e[1].align, nm);
@@ -417,6 +438,9 @@ void func_005511B0(NetWidget *w) {
             break;
         case 0x20:
         case 0x16:
+            /* Boxes 0x20 and 0x16, and the next three groups (0x15, 0x05, 0x83; 0x5D, 0x60; 0x5E, 0x61), all do the
+               same: the id and handle of the player the lobby keeps for these questions (D_0062F09D, D_0062F0A5),
+               then a closing word. */
             ui_draw_set_color(0x12);
             draw_lobby_text(e[1].x, e[1].y, e[1].align, D_0062F09D);
             n = strlen(D_0062F0A5);
@@ -471,6 +495,7 @@ void func_005511B0(NetWidget *w) {
         case 0x70:
         case 0x6A:
         case 0x6B:
+            /* These boxes: a word from the lobby's text table (D_005DF18C) 204 pixels right of the next line. */
             ui_draw_set_color(e[1].style);
             draw_lobby_text(4.0f + (200.0f + (f32)e[1].x), e[1].y, 2, D_005DF18C[0]);
             break;
@@ -482,6 +507,7 @@ void func_005511B0(NetWidget *w) {
             draw_lobby_text(4.0f + (200.0f + (f32)e[2].x), e[2].y, 2, D_005DF18C[0]);
             break;
         case 0x2D:
+            /* Box 0x2D: the same word, then the number 123 (0x7B) on the line after. */
             ui_draw_set_color(e[1].style);
             draw_lobby_text(200.0f + (f32)e[1].x, e[1].y, 2, D_005DF18C[0]);
             memset(num, 0, 8);
@@ -490,14 +516,17 @@ void func_005511B0(NetWidget *w) {
             draw_lobby_text(200.0f + (f32)e[2].x, e[2].y, 2, num);
             break;
         case 0x9E:
+            /* Box 0x9E skips its first line, then runs on into box 0x51's code. */
             e++;
         case 0x51:
+            /* Box 0x51 (and 0x9E): blinking lines. The blink count runs down from 0x3F once a frame (30 a second);
+               the lines show while its 0x20 bit is set: about one second on, one second off. */
             ui_draw_set_size(e->size);
             if (D_0062EB78[0]-- == 0) {
                 D_0062EB78[0] = 0x3F;
             }
             if (D_0062EB78[0] & 0x20) {
-                /* match: the test is made as a value and flipped; `!e->kind` branches on the byte itself */
+                /* Code note: the original makes the test as a value and flips it; a plain "not" builds other code. */
                 while ((e->kind != 0) ^ 1) {
                     ui_draw_set_color(e->style);
                     draw_lobby_text(e->x, e->y, 2, e->text);
@@ -508,6 +537,8 @@ void func_005511B0(NetWidget *w) {
             }
             break;
         case 0x18:
+            /* Box 0x18: two sets of lines in turn. The count runs down from 0xFF once a frame; while its 0x80 bit is
+               clear the first set shows, else the set after it: each for 128 frames (about 4 seconds). */
             if (D_0062EB78[0]-- == 0) {
                 D_0062EB78[0] = 0xFF;
             }
@@ -536,8 +567,10 @@ void func_005511B0(NetWidget *w) {
         case 0x78:
         case 0x7B:
         case 0x1F:
+            /* These boxes add nothing. */
             break;
         case 0xA0:
+            /* Box 0xA0: the chosen profile's name inside each of the next two lines, centred. */
             nm = (char *)resolve_profile_label_record(D_0062E6CD[0]);
             sprintf(buf, D_005F2B10, nm, e[1].text);
             ui_draw_set_size(e[1].size);
@@ -558,6 +591,9 @@ void func_005511B0(NetWidget *w) {
             draw_lobby_text(x, e[2].y, 2, e[2].text);
             break;
         case 0xA5:
+            /* Box 0xA5: the line "ID: <id>  HN: <handle>" (the labels draw_id_and_handle_windows uses; the handle part
+               only when there is a handle), centred, then the chosen profile's name inside each of the next two
+               lines. */
             ui_draw_set_size(e[1].size);
             if (D_0062F142[0] != 0) {
                 sprintf(buf, D_005F2B18, *D_005DE248[0], D_0062F13A, *D_005DE24C[0], D_0062F142);
@@ -602,6 +638,7 @@ void func_005511B0(NetWidget *w) {
         case 0xA8:
         case 0xA9:
         case 0xAA:
+            /* Boxes 0xA6 to 0xAA: the "ID: <id>  HN: <handle>" line alone. */
             ui_draw_set_size(e[1].size);
             if (D_0062F142[0] != 0) {
                 sprintf(buf, D_005F2B18, *D_005DE248[0], D_0062F13A, *D_005DE24C[0], D_0062F142);

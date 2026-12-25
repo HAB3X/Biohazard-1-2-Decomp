@@ -26,6 +26,8 @@ extern int sceSifSetDma(Dma5618 *,int);
 
 /* Sends the second processor the order to restart itself. In: `args`, the words of the order; `mode`, options. Out: 1
    when the order went, 0 when the link would not take it.
+   sceSifRebootIop calls it, once at start-up.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_115448.c sceSifResetIop
@@ -42,10 +44,12 @@ int sceSifResetIop(char *args,int mode)  {
  for(n=0;args[n];n++)D_00240B40.args[n]=args[n];
  D_00240B40.dest=0;
  D_00240B40.length=n;
+ /* 0x80000003 is Sony's message number for "restart"; 0x68 is the order's size, 104 bytes. */
  D_00240B40.cmd=0x80000003;
  D_00240B40.dsize=0;
  D_00240B40.psize=0x68;
- /* Step 3. Describe the transfer and write the order out of the processor's fast copy. */
+ /* Step 3. Describe the transfer (104 bytes; 0x44 is the transfer's switches) and write the order out of the
+    processor's fast copy. */
  dma.src=&D_00240B40;dma.dest=dest;dma.size=0x68;dma.attr=0x44;
  sceSifWriteBackDCache(&D_00240B40,0x68);
  /* Step 4. Raise the "restart requested" mark and send. If it went, clear the marks that said the other side was

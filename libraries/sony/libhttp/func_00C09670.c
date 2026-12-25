@@ -25,11 +25,15 @@ extern s32 open_connection(void);
 /* The whole life of the helper job that opens a network connection, so the game is not held up while it connects. In:
    `record`, the request. When the connection is open, or has failed, it stores the result and wakes the job that
    asked.
+   http_open starts it as a helper job of its own.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00C09670.c func_00C09670
 void open_thread(NetworkRequest *record) {
     s32 id;
+    /* Open the connection. Then mark the opening finished (state 0), keep its result, and signal both of the
+       record's locks, "ready" and "done", so the job waiting on either wakes. */
     id = open_connection();
     record->state = 0;
     record->requestId = id;

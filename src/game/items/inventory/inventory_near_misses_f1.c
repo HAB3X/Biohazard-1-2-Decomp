@@ -18,6 +18,7 @@
 /* Combination kinds 18 and 19: the junk parts are used on another item, which turns into a new item; one of the junk
    parts is spent, and the last one goes.
 
+   When it runs: when the player combines the junk parts with another item on the item screen (Item_Combine).
    In: it, the item used (it must be the junk parts); target, the item that changes; id, what it becomes (below 0: no
    change). Out: 0 nothing happened; 1 it changed; 2 it changed and the junk parts are used up.
    Name: worked out from what it does (combination kinds 18 and 19 use the junk parts).

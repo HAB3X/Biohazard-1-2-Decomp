@@ -54,6 +54,8 @@ extern char D_0021A830[];
 /* Restarts the second processor with a fresh set of its system programs. The game does this once at start-up, so that
    the drivers on the game's disc replace the console's built-in ones. In: `arg`, the file of system programs to start
    from. Out: 1 when the restart was begun, 0 when the name is too long or the order could not be sent.
+   The start-up code (reset_iop_and_init_usb) calls it, and so does the online check's code (dnas_glue.c).
+   Name: Sony's, from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopreset.c sceSifRebootIop
@@ -64,7 +66,7 @@ int sceSifRebootIop(const char *arg)  {
     char *d;
     /* Step 1. Measure the name. With the fixed words in front it must fit the order's room. */
     for (p = arg; *p; p++);
-    /* "rom0:UDNL ", arg and the terminator must fit the reset argument */
+    /* "rom0:UDNL ", arg and the end mark after the text must fit in the order's room for words */
     if ((unsigned int)(p + 11 - arg) > RESET_ARG_MAX) {
         scePrintf(D_0021A830 /* "too long parameter '%s'\n" */, arg);
         return 0;

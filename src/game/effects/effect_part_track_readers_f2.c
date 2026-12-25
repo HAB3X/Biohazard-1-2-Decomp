@@ -9,12 +9,13 @@
 #ifdef NON_MATCHING   /* 96 words: the original writes out the angle conversion and the division in each case */
 /* One animation channel of a track: where its keys are, how many and which quantity it drives. */
 typedef struct SceneTrack {
-    s32 keys; /* 0x00: offset of its keys from the data base */
+    s32 keys; /* 0x00: where its keys start, counted in bytes from the start of the animation file */
     s16 count; /* 0x04 */
     s16 channel; /* 0x06: 0 to 2 scale, 3 to 5 angles, 6 to 8 position */
 } SceneTrack;
 
-/* A part's tracks: where their channels start (an offset from the data base) and how many there are. */
+/* A part's tracks: where their channels start (counted in bytes from the start of the animation file) and how many
+   there are. */
 typedef struct SceneTrackSet {
     s32 tracks; /* 0x00 */
     u8 pad04[3];
@@ -37,9 +38,12 @@ typedef struct SceneObject {
 } SceneObject;
 
 
-/* Reads where an effect's part is at the effect's frame: for each channel of track index of group, its size or
-   position (the key's value over 16, game units for the position) or its angle (0x10000 a full turn). The part
-   placers (Effect_SamplePartPose, Eff_SampleChildTrack) call it each frame.
+/* Reads where an effect's part is at the effect's frame. A part's animation is stored as tracks: group picks a set of
+   tracks in the effect's animation file and sub one track in it. A track has up to nine channels, each a list of key
+   frames for one number: 0-2 the size along each of the three directions, 3-5 the three angles, 6-8 the place. For
+   each channel it reads the value at this frame. Size and place are the value over 16 (game units for the place). An
+   angle is stored in 16384ths of a turn: times 0.021972656 (360/16384) turns it into degrees, and then into the game's
+   angle units (65536 a full turn). The part placers (Effect_SamplePartPose, Eff_SampleChildTrack) call it each frame.
    Not finished: a draft that behaves the same but does not rebuild the original yet, so the game uses the original's
    code.
    Name: worked out from what it does.

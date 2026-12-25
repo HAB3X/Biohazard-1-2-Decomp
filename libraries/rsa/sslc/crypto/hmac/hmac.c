@@ -2,7 +2,19 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > hmac > hmac.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (hmac.c).
    HMAC over SSL-C's allocated digest contexts: set-up with a new key or digest, update and final.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - fingerprint (digest: MD5, SHA-1): a short sum worked out from data; any change to the data changes the sum.
+   - keyed fingerprint (HMAC): a fingerprint mixed with a secret key, so only key holders can make it.
+   - block: the fixed-size piece of data a method works on at a time (8 bytes for DES and RC2, 64 for MD5 and SHA-1).
+   - working record (CTX): the record that holds one job in progress, such as a fingerprint sum or a scrambling, between
+     calls.
+   - @bug: a mistake in the original code, kept because the game has it.
+   - bit: one binary digit, 0 or 1; 8 bits make a byte.
+   - exclusive-or: joins two numbers bit by bit: each result bit is 1 where the two bits differ.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/hmac/hmac.c */
@@ -68,8 +80,11 @@
 #include "ssl/crypto/hmac/hmac_2.h"
 #include "ssl/crypto/err/err_2.h"
 
-/* Gives the fingerprint method a keyed-fingerprint record uses. (A keyed fingerprint, HMAC, proves both that data is
-   unchanged and that its sender knew a secret key.)
+/* Gives the fingerprint method (such as MD5 or SHA-1) a keyed-fingerprint record uses. (A keyed fingerprint, HMAC,
+   proves both that data is unchanged and that its sender knew a secret key.)
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/hmac/hmac.c HMAC_digest
@@ -79,10 +94,17 @@ HMAC_CTX *ctx;
     return (ctx->md);
 }
 
-/* Starts a keyed fingerprint with a key and a method: a key longer than one block is first fingerprinted itself,
-   then the inner and outer starting states are made from it. Out: 1, or 0 on failure.
-   @bug: a key longer than the digest's block is hashed into ctx->key without clearing the bytes after the digest, so
-   the pads take stale bytes.
+/* Starts a keyed fingerprint with a key (`key`, `len` bytes) and a fingerprint method (`md`); either can be left out
+   to keep the one set before. A key longer than one block of the method (64 bytes for MD5 and SHA-1) is first
+   fingerprinted itself, and the result is used as the key. Then two part-done sums are made: the inner one starts with
+   the key mixed with the byte 0x36, the outer one with the key mixed with 0x5C (the two fixed bytes the HMAC rules
+   give; "mixed" here is an exclusive-or: each bit is 1 where the two differ). The running sum starts as a copy of the
+   inner one. Out: 1, or 0 on failure.
+   @bug: when a long key is fingerprinted, the key area after the 16 or 20 bytes of the result is not cleared, so the
+   two mixed blocks also take whatever an earlier key left there. SSLeay does the same.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/hmac/hmac.c HMAC_Init
@@ -140,7 +162,10 @@ EVP_MD *md;
     return 1;
 }
 
-/* Feeds more data into a keyed fingerprint.
+/* Feeds `len` more bytes of data into a keyed fingerprint's running sum.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/hmac/hmac.c HMAC_Update
@@ -151,7 +176,12 @@ int len;
     EVP_DigestUpdate(ctx->md_ctx, data, len);
 }
 
-/* Finishes a keyed fingerprint: closes the inner sum and runs it through the outer one. Out: 1, or 0 on failure.
+/* Finishes a keyed fingerprint: finishes the running (inner) sum, then feeds that result into a copy of the outer
+   part-done sum (see HMAC_Init) and finishes it. The final result goes in `md`, its length in `len`. Out: 1, or 0
+   on failure.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/hmac/hmac.c HMAC_Final

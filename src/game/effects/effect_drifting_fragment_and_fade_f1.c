@@ -49,7 +49,8 @@ void Effect_UpdateWithSound(EffectChild *e);
 
 /* Moves a drifting spark one frame: it spins, moves by its speed and speeds up. Once its life (frames, 30 a second;
    Effect_InitSpark gives 5) runs out it fades a little each frame, and it ends when it has faded away or its path
-   hits the room. It is step 1 of the spark effect (jtbl_006D5BE8, run by Effect_RunSparkStep every frame).
+   hits the room. It is the spark's flying step (step 1 of the spark effect's list of steps, which Effect_RunSparkStep
+   runs every frame); it moves the spark to step 2, the end, when the spark is gone.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -82,11 +83,12 @@ void Effect_UpdateDriftingFragment(DriftActor *t) {
     }
 }
 
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: optimization level 4, for
-   the registers. */
+/* Code note: built with the compiler's optimisation turned down a notch, as the original was, so it rebuilds the
+   original exactly. match: optimization level 4. */
 #pragma push
 #pragma optimization_level 4
-/* Fades every part of an effect in or out by delta (added to each colour channel, kept between 0 and 1). Effects
+/* Fades every part of an effect in or out by delta. Each part keeps a list of colour values (from 0, none, to 1,
+   full); delta is added to each one, kept between 0 and 1. Effects
    that fade at their end call it every frame (Effect_UpdateThenFadeOut, Effect_UpdateThenFadeOnEventFlag).
    Name: worked out from what it does.
    Games: File 1 only.
@@ -118,9 +120,10 @@ void Effect_AdjustPartFade(RenderWork *e, f32 delta) {
 #pragma pop
 
 /* The every-frame update of an effect that makes one sound: hidden for its delay (frames, 30 a second), it shows,
-   and after its sound delay plays its sound once (variant 1: at the character it follows, 2: a bank-12 sound at the
-   effect, 3: a bank-13 sound of the character, 0: none). Each frame it places its parts from their tracks; it ends
-   when its time (60ths of a second, 2 off each frame) runs out. Effect_FollowParentAndPlaySound runs it.
+   and after its sound delay plays its sound once (variant 1: at the character it follows, 2: a sound from sound bank
+   12 at the effect, 3: a sound from bank 13 for the character, 0: none; a bank is one of the game's numbered sets of
+   sounds). Each frame it places its parts from their tracks; it ends when its time (60ths of a second, 2 off each
+   frame) runs out. Effect_FollowParentAndPlaySound runs it every frame.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -168,10 +171,11 @@ void Effect_UpdateWithSound(EffectChild *e) {
     }
     ids = e->unk114;
     for (i = 0; i < e->count; i++) {
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the part table is
-           read relative to the id table */
+        /* Place part i from its track. Code note: the part's track number is reached from the id list's place in
+           memory, as the original does, so it rebuilds exactly. */
         e->unkF4[i] = Effect_SamplePartPose(e, *(s32 *)((u8 *)ids + i * 4 + 0x20), ids[i]);
     }
+    /* Time left goes down, and time run so far goes up, by 2 sixtieths of a second (one frame at 30 a second). */
     e->unkE -= 2;
     e->unk10 += 2;
 }

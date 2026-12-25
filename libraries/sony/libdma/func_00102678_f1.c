@@ -10,8 +10,11 @@ int classify_VU0_status(void);
 void sceDevVu0Exec(unsigned short addr);
 unsigned short sceDevVu0GetTpc(void);
 
-/* Lets the first vector unit (VU0, the maths co-processor) carry on after it stopped at a break. A debugging aid. Out:
-   1 when it was stopped and has been started again, 0 when it was not stopped.
+/* Lets VU0 carry on after it stopped at a "D" (debug) or "T" (trace) stop mark in its program, or a forced stop. VU0 is
+   the first of the console's two small maths processors (vector units). A debugging aid from Sony's library: no code in
+   the game calls it. Out: 1 when it was stopped and has been started again, 0 when it was not stopped.
+   Name: worked out from what it does (first given by a fan's label list): it starts the unit again when its status is
+   1, 2 or 3.
    Games: File 1 only.
    Versions: Japanese. */
 // src: PES6 src/sdk/libdma/func_00102678.c func_00102678

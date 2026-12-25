@@ -24,9 +24,9 @@ void Dog_StartDown(Thing *t);
 
 void Dog_StartAction(Thing *t, s32 a, s32 b);
 
-/* Action 4, step 4: the dog goes down (animation 0x23, always from its start), then lies there or, dead, fades away
-   (Dog_StartDown). Nothing can hit it or aim at it meanwhile. The name is a guess.
-   Runs every frame of the step; you see the dog drop to the ground.
+/* Action 4, step 4: the dog goes down (animation 0x23, dropping to the ground, always from its start), then lies there
+   or, dead, fades away (Dog_StartDown). Nothing can hit it or aim at it meanwhile.
+   Runs every frame of the step (from File 2's table of down steps); you see the dog drop to the ground.
    Name: worked out from what it does.
 
    Games: File 2 only.

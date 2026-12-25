@@ -2,10 +2,23 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > rsa > rsa_obj.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rsa_obj.c).
    RSA_new, RSA_set_default_meth, RSA_get and RSA_size: SSL-C's RSA object, whose values live in an R_EITEMS list.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - scrambling method (cipher: DES, triple DES, RC2, RC4): a way of scrambling data with a key so only a key holder can
+     read it.
+   - function table, method: a record listing the functions that do one kind of job, so the library can swap one kind
+     for another.
+   - RSA, DSA: the two kinds of key pair the library signs and scrambles with.
+   - @bug: a mistake in the original code, kept because the game has it.
+   - packed item (ASN.1, DER): the standard layout certificates and keys are stored in: each item is a kind number, a
+     length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
-/* the donor headers' and sources' names for these */
+/* The code keeps the address names (func_...) of the decomp it came from; each line below turns one into the
+   library's own name. */
 #define rsa_default_meth_hook D_00718718
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -16,7 +29,11 @@
 
 extern PK_METH *(*rsa_default_meth_hook)(void);
 
-/* Makes an empty RSA key record with the standard set of methods.
+/* Makes an empty RSA key record with the default function table, which it asks the installed supplier for (see
+   RSA_set_default_meth). Out: the record, or 0.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj.c RSA_new
@@ -24,7 +41,10 @@ RSA *RSA_new(void) {
     return RSA_new_meth((*rsa_default_meth_hook)());
 }
 
-/* Sets the function that supplies the standard RSA methods.
+/* Installs the supplier: the function RSA_new calls to get the default RSA function table.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj.c RSA_set_default_meth
@@ -32,10 +52,14 @@ void RSA_set_default_meth(PK_METH *(*fn)(void)) {
     rsa_default_meth_hook = fn;
 }
 
-/* ---- accessor eitems ---- */
-/* Fetches one part of an RSA key (the modulus, an exponent, a prime and so on) from the record's list of named
-   values.
-   @bug: it returns 0, success, also when the value is missing.
+/* Functions that read a key's list of named values (values kept under a kind and a part number). */
+/* Fetches one part of an RSA key from the record's list of named values: the modulus (the large number all of the
+   key's sums are done against), one of its exponents (the powers the sums raise to), one of its primes (the two
+   numbers that multiply to give the modulus), and so on. `data` and `len` get the part, or nothing.
+   @bug: it gives 0, "found", also when the part is missing.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj.c RSA_get
@@ -63,8 +87,12 @@ int RSA_get(RSA *r, int component, unsigned char **data, int *len) {
     }
 }
 
-/* Gives the length in bytes of an RSA key's modulus, which is the size of everything the key signs or scrambles; 0
-   when it has none.
+/* Gives the length in bytes of an RSA key's modulus (the large number all of the key's sums are done against), which
+   is the size of everything the key signs or scrambles. A leading zero byte, which packed numbers carry to show they
+   are not negative, is not counted. Out: the length; 0 when the key has none.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj.c RSA_size

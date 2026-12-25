@@ -14,6 +14,9 @@ extern int X509_NAME_get_text_by_OBJ(X509_NAME *name, ASN1_OBJECT *obj, char *bu
 
 /* Copies the text of one part of a certificate name, picked by number, into the caller's memory. Out: its length, or
    -1.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDF6B8.c func_00BDF6B8

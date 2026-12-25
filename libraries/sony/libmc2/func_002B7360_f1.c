@@ -33,8 +33,11 @@ extern int _sceMcFatGetFreeClustSize(int, int *);
    Out: 0 when the card is in and formatted. 0x81019003 when a card was put in or changed since last time (the caller
    asks again). 0x8101002F when the card is not formatted. 0x81010013 when nothing answers. 0x8101006F when the card
    cannot be read. 0x81010086 when its format is too old.
-   Step map: (1) is something plugged in; (2) has the card changed; (3) if so, read its header and check it; (4)
+   Step map: (1) is something plugged in; (2) has the card changed; (3) if so, read its header (the first page, which
+   names the format and says where everything is) and check it; (4)
    report; (5) tell the caller once about a change.
+   The card worker (basic_thread) runs it for the "look at the card" job.
+   Name: Sony's, from Viewtiful Joe's symbol list.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B7360.c _sceMcFatGetInfo

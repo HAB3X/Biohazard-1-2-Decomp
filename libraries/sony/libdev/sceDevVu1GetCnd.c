@@ -54,9 +54,11 @@ void sceVu0MemReadQ(void *data, u_short addr);
 #define VU1_Q_ADDR        0x436
 #define VU1_P_ADDR        0x437
 
-/* Saves everything the second vector unit (VU1, the co-processor that prepares 3D shapes for drawing) is holding. A
-   debugger uses it to show VU1's state or to put it back later. In: `cnd`, where to save it. Out: 1 when saved, 0 when
-   a vector unit is busy.
+/* Saves everything VU1 is holding. VU1 is the second of the console's two small maths processors (vector units); it
+   works out what is drawn. A developer's tool uses it to show VU1's state or to put it back later. A debugging aid from
+   Sony's library: no code in the game calls it. In: `cnd`, where to save it. Out: 1 when saved, 0 when a vector unit is
+   busy.
+   Name: Sony's, from Pro Evolution Soccer 6's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/sdk/libdev/sceDevVu1GetCnd.c sceDevVu1GetCnd
@@ -68,13 +70,16 @@ int sceDevVu1GetCnd(sceDevVu1Cnd *cnd)  {
     if (sceVuCheckBusy()) {
         return 0;
     }
-    /* Step 2. Its 32 vector registers, each four numbers with a fraction part. */
+    /* Step 2. Its 32 vector slots (registers): the places VU1 keeps the numbers it is working on, each four numbers
+       with a fraction part. */
     for (i = 0; i < 32; i++) {
         sceVu0MemReadQ(&data[0], VU1_VF_ADDR + i);
         cnd->vf[i] = data[0].qword;
     }
-    /* Step 3. Its seven single values: the status flags, the result flags of its last sum (mac), the clipping flags, the
-       random number (r), and the I, Q and P results. */
+    /* Step 3. Its seven single values: the status marks (what its last sums found), the result marks of its last sum
+       ("mac"), the clipping marks (which corners of a shape fell outside the edges of the view), the random number (r),
+       and the results of its three special sums: I (a fixed number given with a step), Q (a division or square root)
+       and P (a longer sum, such as a sine). */
     sceVu0MemReadQ(&data[0], VU1_STATUS_ADDR);
     cnd->status = data[0].word[0];
     sceVu0MemReadQ(&data[1], VU1_MAC_ADDR);
@@ -89,7 +94,7 @@ int sceDevVu1GetCnd(sceDevVu1Cnd *cnd)  {
     cnd->q = data[5].word[0];
     sceVu0MemReadQ(&data[6], VU1_P_ADDR);
     cnd->p = data[6].word[0];
-    /* Step 4. Its 16 whole-number registers. */
+    /* Step 4. Its 16 whole-number slots (no fraction part), used for counts and places in its memory. */
     for (i = 0; i < 16; i++) {
         sceVu0MemReadQ(&data[7], VU1_VI_ADDR + i);
         cnd->vi[i] = data[7].word[0];

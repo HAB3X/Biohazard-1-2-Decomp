@@ -20,8 +20,8 @@
 extern u8 D_004747CB[];         /* per switch (0x60 apart): set while its counter runs in the current room */
 extern s16 gRoomCounters[0x80][0x18];  /* per room and counter: frames left */
 
-/* Answers set & mask (not 0 when one of mask's bits is set). A helper, not a plain "&", so the original's operand
-   order comes out (match).
+/* Answers not 0 when a room's flag list (set) has one of the marks in mask on. RoomCounter_Decrease asks it.
+   Code note: match: a helper rather than the test written out, so the two values are read in the original's order.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -29,18 +29,20 @@ static inline s32 IsFlagged(u16 set, s32 mask) {
     return set & mask;
 }
 
-/* Counts counter slot of room room down by amount frames. Called each frame while a switch is held down and for the
-   doors it opens (player_4.c), and when another player sends counter amounts online. For slots 0 to 15: nothing
-   happens while the room's column 5 bit is set; while the column 2 bit is set the counter is reset to 0; otherwise
-   at 0 it restarts at 500 frames, the current room plays switch animation 0x1D, and the switch's bit is cleared in
-   columns 0 and 3. Slots 16 and up count down to 0 and stop.
+/* Counts counter slot of room room down by amount. Called each frame while a switch is held down and for the doors it
+   opens (player_4.c, which takes its own amount off each frame), and when another player sends counter amounts
+   online. The room flag lists are described in door_flags.c. For slots 0 to 15 (one per door or switch): nothing
+   happens while the room's column 5 mark is set (not known yet); while its column 2 mark is set (locked from this
+   side) the counter is reset to 0; otherwise at 0 it starts again at 500, the current room plays the switch's "on"
+   animation (0x1D), and the door's marks are cleared in columns 0 (locked) and 3 (in use): the door opens. The
+   current room also sets the switch record's byte D_004747CB while the counter runs. Slots 16 and up count down to
+   0 and stop.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void RoomCounter_Decrease(u8 room, u8 slot, s32 amount) {
     s16 *counter;
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the range test and the mask
-       use a copy, the table indexes the parameter. */
+    /* Code note: match: the range test and the mask use a copy of the slot number, as in the original. */
     s32 bit = slot;
     s32 mask;
 
@@ -53,8 +55,7 @@ void RoomCounter_Decrease(u8 room, u8 slot, s32 amount) {
             return;
         }
         if (IsFlagged(gWorldState.rooms[room][2], mask)) {
-            /* Written this way so it rebuilds the original exactly; the game plays the same. match: the mask written
-               out is how the original recomputes it. */
+            /* Code note: match: the original works the mark out again here. */
             gRoomCounters[room][slot & 0xFF] = 0;
             D_004747CB[slot * 0x60] = 0;
             return;

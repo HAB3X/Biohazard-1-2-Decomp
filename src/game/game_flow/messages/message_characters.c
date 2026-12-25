@@ -17,9 +17,10 @@
 
 extern DrawObjFull *D_00360100[];       /* the players' pool */
 
-/* Finds a free character slot for a message's (cutscene's) character: the first of the 8 pool players that is not in
-   use, with its kind set to its slot number. Returns NULL when all 8 are in use. Msg_ReserveCharacters and
-   ReserveListedCharacter (message_actors_f1.c and message_actors_f2.c) use it as a message (cutscene) is set up.
+/* Finds a free place for a message's (cutscene's) character: the first of the message's 8 character places that is
+   not in use, with its kind set to its place number. Returns nothing (NULL) when all 8 are in use.
+   Msg_ReserveCharacters and ReserveListedCharacter (message_actors_f1.c and message_actors_f2.c) use it as a message
+   (cutscene) is set up.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -39,9 +40,9 @@ DrawObjFull *Players_FindFreeSlot(void) {
     return NULL;
 }
 
-/* Adds character id v to the list of characters a message has taken (D_0070E4F0, 32 bytes); it does not check for
-   room. Msg_ReserveCharacters and ReserveListedCharacter (message_actors_f1.c and message_actors_f2.c) use it as a
-   message (cutscene) is set up.
+/* Adds character id v to the list of characters a message has taken (D_0070E4F0, 32 places); it does not check for
+   room, so a 33rd would be written past the list's end. Msg_ReserveCharacters and ReserveListedCharacter
+   (message_actors_f1.c and message_actors_f2.c) use it as a message (cutscene) is set up.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -51,8 +52,8 @@ void Msg_AddReservedCharacter(u8 v) {
 }
 
 /* Says whether character id v is taken: 1 for 0xFF (no character) or an id in either list (the ones the message
-   names, then the ones it added), else 0. Msg_ReserveCharacters and ReserveListedCharacter (message_actors_f1.c and
-   message_actors_f2.c) use it as a message (cutscene) is set up.
+   names, D_0070E510, then the ones it added, D_0070E4F0), else 0. Msg_ReserveCharacters and ReserveListedCharacter
+   (message_actors_f1.c and message_actors_f2.c) use it as a message (cutscene) is set up.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -75,8 +76,8 @@ s32 Msg_IsCharacterReserved(s32 v) {
     return 0;
 }
 
-/* Starts a message's character lists afresh: fills both with 0x88 (empty) and copies the n ids the message names
-   into the first. Msg_ReserveCharacters calls it as a message (cutscene) is set up.
+/* Starts a message's character lists afresh: fills both with 0x88 (the empty mark) and copies the n character ids
+   (n numbers) the message names into the first. Msg_ReserveCharacters calls it as a message (cutscene) is set up.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -89,8 +90,9 @@ void Msg_SetCharacterLists(void *src, s8 n) {
     D_0023BE84 = n;
 }
 
-/* Says whether the lowest bit of gGame.unk3D[1] is set (1 yes, 0 no): the flag Msg_LoadAckFlags keeps for this
-   message. Item_SendAck checks it when an item is handed over online.
+/* Says whether we have answered ("acknowledged") the message now playing (1 yes, 0 no): the first mark of our
+   "answered" byte in the game record (gGame.unk3D[1]), which Msg_LoadAckFlags fills. Item_SendAck checks it when an
+   item is handed over online.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

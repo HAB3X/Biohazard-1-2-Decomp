@@ -12,6 +12,7 @@
    clears any earlier problem, marks the console as connected, and remembers that a connection was made. ("Ndg" is the
    network program's name for the cable, or Ethernet, adaptor.) Out: always 0.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
+   The cable connect steps (prot_01, net_connection.c) call it once the cable link and its address are ready.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x002364B0 (CpInetNdgIfUp: same body and the same place, between CpInetNdgPolling and CpInetNdgIfDown)

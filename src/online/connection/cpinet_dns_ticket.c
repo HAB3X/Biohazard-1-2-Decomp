@@ -15,6 +15,7 @@
    ticket number to ask for the answer with (CpInet: network layer). In: name, the server's name. Out: the ticket; -1
    for any failure (the two failure answers of the network program are both turned into -1).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
+   InetDnsGetIPAddress calls it when the game connects to a server by name (the lobby, DNAS).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00235AD0
@@ -33,6 +34,7 @@ s16 CpInetDnsGetTicket(char *name) {
 /* CpInetDnsReleaseTicket: gives a lookup ticket back when the answer has been read or is no longer wanted (CpInet:
    network layer). In: id, the ticket. Out: the network program's answer; -1 for any failure.
    Name: from Monster Hunter 1's symbols.
+   InetDnsGetIPAddress calls it after it has the address, or gives up.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00235B20

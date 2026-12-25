@@ -5,8 +5,12 @@
 
    Step set 2 is steps 0x74 to 0x7C: the way of moving that step 0x63 leads into after a climb (standing 0x74, turning
    0x75 and 0x76, walking 0x77, turning while walking 0x78 and 0x79, backing away 0x7A, its turns 0x7B and 0x7C; there
-   is no running). What it looks like in the game is not proven. Frames: 60 a second (30 when gOptions.halfRate is
-   set).
+   is no running). What it looks like in the game is not proven. Frames: the game runs 30 a second; a count written
+   gOptions.halfRate ? A : B uses A then (B is the same time in sixtieths of a second).
+   Words used below: "action 1" is a character's normal action and its "step" (act[1]) says which move it is in; a
+   "control check" is the function the game runs once a frame for a step to see whether a button the player presses
+   starts another step; "answers 1" there is "another step started". The reaction table (D_006DDA80) holds the
+   moves other code can queue for a character (a door, a hit, a script).
 
    How the games differ: most of the control checks are File 1's; File 2 has its own copies or none.
 
@@ -49,10 +53,12 @@ typedef struct {
 } Rot4;
 
 /* NOT USED BY FILE 2: its own is not finished yet. */
-/* One frame of a living NPC (one of the room's other people, state 2): while it lives it takes its turn in the room's
-   talk (Npc_StepConversationTurn), its way of moving reset unless it is held in a pair. When it is hurt it goes to
-   state 3, when it is dead to state 4 (no health, and a room message), and the other players' machines are told. Runs
-   from Npc_DispatchCommandStep. Name: worked out from what it does.
+/* One frame of a living NPC (one of the room's other people) in its "alive" state (state 2 of the NPC's states: 2
+   alive, 3 hurt, 4 dead): while it lives it takes its turn in the room's talk (Npc_StepConversationTurn), its way of
+   moving reset unless it is held in a pair (status bit 0x80000, the pair mark). When it is hurt it goes to the hurt
+   state, when it is dead to the dead state (no health, and a room message, 0x10A4), and the other players' machines
+   are told. Runs from Npc_DispatchCommandStep. You see the NPC talk, and fall when it dies.
+   Name: worked out from what it does.
 
    How the games differ: File 2's copy is not rebuilt from C yet.
 
@@ -87,9 +93,10 @@ void Npc_UpdateTalkAndLife(Npc *o) {
 }
 
 /* State 3 of an NPC (hurt): first, online, the player whose machine runs the NPC tells the others; then it waits. When
-   it lives again it goes back to state 2 (shown, its way of moving dropped); when it dies it goes to state 4 and the
-   others are told (kind 6). Runs once a frame in state 3. Name: worked out from what it does.
-   Code note: the step byte is read through a whole-number address so the later reads do not share its register
+   it lives again it goes back to state 2, alive (shown, its way of moving dropped); when it dies it goes to state 4,
+   dead, and the others are told (update kind 6, "dead"). Runs once a frame in state 3. You see a hurt NPC get up or
+   die. Name: worked out from what it does.
+   Code note: the step byte is read through its address as a plain number, which keeps the original's later reads
    (match).
 
    Games: Both games.
@@ -134,8 +141,9 @@ void Npc_WaitForLifeToSettle(Npc *o) {
     }
 }
 
-/* Reactions 0xD and 0xE (table D_006DDA80): start action 1 at step 0x71 (reaction 0xD) or 0x72 (0xE), and tell the
-   other players' machines. The sel it is given is replaced in both cases. Name: worked out from what it does.
+/* Reactions 0xD and 0xE (the reaction table D_006DDA80): start action 1 at step 0x71 (reaction 0xD) or 0x72 (0xE),
+   where the character walks to a door and the door starts to move, and tell the other players' machines. You see the
+   person go to a door and open it. The sel it is given is replaced in both cases. Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -156,8 +164,10 @@ void Npc_StartAction1AtSelectedStep(DrawObjFull *o, u8 sel) {
     Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
-/* Reaction 0x12 (table D_006DDA80; a door queues it, Door_EndInteraction): from steps 0x88 to 0x8B it starts step
-   0x8C, from any other step 0x8D. Name: worked out from what it does.
+/* Reaction 0x12 (the reaction table D_006DDA80; a door queues it, Door_EndInteraction, when the character's work at
+   it ends): from steps 0x88 to 0x8B (working at the door) it starts step 0x8C (the last door animation, then stand),
+   from any other step 0x8D (one animation, then stand). You see the character finish at the door. Name: worked out
+   from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -183,9 +193,11 @@ void set_actor_secondary8c_or8d(DrawObjFull *o) {
     }
 }
 
-/* Reaction 0x25 (table D_006DDA80): the character's health runs out. It marks it dying (status bit 8; condition 3, no
-   health), clears some status bits (0xA8; File 2 0x68), puts it standing in action 1 with the standing animation
-   (0x2050) at once, and tells the other players' machines. (File 1 sets status bits 0x18, File 2 bit 8.)
+/* Reaction 0x25 (the reaction table D_006DDA80): the character's health runs out. It marks it dying (status bit 8;
+   condition 3, "dying", no health), takes off the other hurt marks (status bits 0xA8; File 2 0x68), puts it
+   standing in action 1 with the standing animation (0x2050) at once, and tells the other players' machines. You see
+   the character drop to its dying state. (File 1 sets status bits 0x18, dying and its second dying mark; File 2 bit
+   8.)
    Name: worked out from what it does.
 
    Games: Both games.
@@ -209,9 +221,10 @@ void initialize_actor_zero_health_flags(DrawObjFull *o) {
     Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
 }
 
-/* Reaction 0x26 (table D_006DDA80), also used by scripts: puts the character back where it was saved (0xABC) and on
-   its saved heading, upright, with its tilt flag and one count (0xB90) cleared, so the animation does not move it this
-   frame. Name: worked out from what it does.
+/* Reaction 0x26 (the reaction table D_006DDA80), also used by scripts: puts the character back where it was saved
+   (the position kept at byte 0xABC of the character) and on its saved heading, upright, with its tilt mark and its
+   tilt amount (the number at byte 0xB90) cleared, so the animation does not move it this frame. You see the
+   character jump back to its saved spot. Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -230,8 +243,8 @@ void restore_actor_saved_transform(Actor *t) {
     t->rootMove[2] = 0.0f;
 }
 
-/* Reaction 0x27 (table D_006DDA80; a door queues it): the character stands (action 1, step 0) and the other players'
-   machines are told. Name: worked out from what it does.
+/* Reaction 0x27 (the reaction table D_006DDA80; a door queues it): the character stands (action 1, step 0) and the
+   other players' machines are told. Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -244,9 +257,10 @@ void set_actor_action_one_secondary_0(DrawObjFull *o) {
     Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
 }
 
-/* Reaction 0x29 (table D_006DDA80): the character stands (action 1, step 0) under a script's control: status bit
-   0x200000 and unkBD0 (the script holds its controls) are set, and the other players' machines are told. Name: worked
-   out from what it does.
+/* Reaction 0x29 (the reaction table D_006DDA80): the character stands (action 1, step 0) under a script's control:
+   the "script's command" status mark (bit 0x200000) and unkBD0 (the script holds its controls) are put on, and the
+   other players' machines are told. You see the character stop and stand while a scene plays. Name: worked out
+   from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -261,7 +275,9 @@ void set_actor_action_one_snapshot(DrawObjFull *o) {
     Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
 }
 
-/* The control check of step 0x6B: empty, it always answers 0.
+/* The control check of step 0x6B of the normal action (the character lines up at a door and plays a door animation): it
+   is empty and always answers 0, so nothing the player presses changes the step. File 1's control-check table runs it
+   once a frame in the step.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -269,7 +285,9 @@ s32 func_005F5520(void) {
     return 0;
 }
 
-/* The control check of step 0x6C: empty, it always answers 0.
+/* The control check of step 0x6C of the normal action (a door animation plays with the door moving along, then the
+   character turns half round): it is empty and always answers 0, so nothing the player presses changes the step. File
+   1's control-check table runs it once a frame in the step.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -277,9 +295,10 @@ s32 func_005F5530(void) {
     return 0;
 }
 
-/* The control check of step 0x6D. Each frame it sets startingMotion to 5 and plays a footstep when any button was
-   pressed, else to 1; pressing confirm (0x20) starts step 0x6E. Returns 1 when it did. Name: worked out from what it
-   does.
+/* The control check of step 0x6D (the character holds a door animation, with the door moving along). Each frame it
+   sets startingMotion (the animation's start mode) to 5 and plays a footstep when any button was pressed, else to 1;
+   pressing confirm (CTRL_CONFIRM) starts step 0x6E (the door animation that ends it). Answers 1 when it did, else 0.
+   File 1's control-check table runs it once a frame in the step. Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -301,7 +320,9 @@ s32 Player_SetButtonModeOrStartStep6E(DrawObjFull *o) {
     return 0;
 }
 
-/* The control check of step 0x6E: empty, it always answers 0.
+/* The control check of step 0x6E of the normal action (a door animation plays with the door moving along, the character
+   turns half round and stands): it is empty and always answers 0, so nothing the player presses changes the step. File
+   1's control-check table runs it once a frame in the step.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -309,7 +330,9 @@ s32 func_005F55C0(void) {
     return 0;
 }
 
-/* The control check of step 0x6F: empty, it always answers 0.
+/* The control check of step 0x6F of the normal action (a door animation plays, then the character stands): it is empty
+   and always answers 0, so nothing the player presses changes the step. File 1's control-check table runs it once a
+   frame in the step.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -317,7 +340,9 @@ s32 func_005F55D0(void) {
     return 0;
 }
 
-/* The control check of step 0x70: empty, it always answers 0.
+/* The control check of step 0x70 of the normal action (the character is put at the door's spot and holds an animation
+   there): it is empty and always answers 0, so nothing the player presses changes the step. File 1's control-check
+   table runs it once a frame in the step.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -325,7 +350,9 @@ s32 func_005F55E0(void) {
     return 0;
 }
 
-/* The control check of step 0xE0: empty, it always answers 0.
+/* The control check of step 0xE0 of the normal action (a wait of 30 frames (1 second), then a door animation, a sound,
+   and the character stands): it is empty and always answers 0, so nothing the player presses changes the step. File 1's
+   control-check table runs it once a frame in the step.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -333,7 +360,9 @@ s32 func_005F55F0(void) {
     return 0;
 }
 
-/* The control check of steps 0x71 to 0x73: empty, it always answers 0.
+/* The control check of steps 0x71 to 0x73 of the normal action (the character walks to a door and the door starts to
+   move): it is empty and always answers 0, so nothing the player presses changes the step. File 1's control-check table
+   runs it once a frame there.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -342,9 +371,9 @@ s32 func_005F5600(void) {
 }
 
 /* The control check of step 0x74 (standing in step set 2). For a player, and not while our own player has the map open
-   (D_0048BF7E holds its number plus 1), in order: two empty checks, obstacles, the action button, zones and idle; back
-   held starts step 0xDE; then walk and turn (step set 2). Returns 1 once one starts. Name: worked out from what it
-   does.
+   (D_0048BF7E, the map-open mark, holds its number plus 1), in order: two checks that do nothing (they always answer
+   0), obstacles, the action button, zones and idle; back held starts step 0xDE (an animation and a half turn); then
+   walk and turn (step set 2). Answers 1 once one starts, else 0. Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -388,8 +417,9 @@ s32 Player_CheckIdleActions(DrawObjFull *o) {
 }
 
 /* The control check of steps 0x75 and 0x76 (turning on the spot in step set 2). For a player, in order: an empty
-   check, obstacles, the action button, zones and idle, walk, a turn button pressed; with both turn buttons (4 and 8)
-   let go it stands (step 0x74). Returns 1 once one starts. Name: worked out from what it does.
+   check, obstacles, the action button, zones and idle, walk, a turn button pressed; with both turn buttons (left, 4,
+   and right, 8) let go it stands (step 0x74). Answers 1 once one starts, else 0. Name: worked out from what it does
+   (first given by a fan's label list; "preempt" there: another step can take over before the turn goes on).
 
    Games: Both games.
    Versions: Japanese. */
@@ -425,7 +455,7 @@ s32 preempt_actor_control_chain(DrawObjFull *o) {
 
 /* The control check of step 0x77 (walking in step set 2). For a player, in order: an empty check, obstacles, the
    action button, zones and idle, turning; with forward let go, a held turn button turns on the spot while steering
-   with the stick, else it stands (step 0x74). Returns 1 once one starts. Name: worked out from what it does.
+   with the stick, else it stands (step 0x74). Answers 1 once one starts, else 0. Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -461,9 +491,9 @@ s32 Player_CheckUpReleasedStep74(DrawObjFull *o) {
 
 /* The control check of steps 0x78 and 0x79 (turning while walking in step set 2). For a player, in order: an empty
    check, obstacles, the action button, zones and idle; with forward let go it turns on the spot (stick steering) or
-   stands (step 0x74); then turning; with forward held it walks on (step 0x77 at sub-step 1). Returns 1 once one
-   starts.
-   Name: worked out from what it does.
+   stands (step 0x74); then turning; with forward held it walks on (step 0x77, joining it past its start). Answers 1
+   once one starts, else 0.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */
@@ -506,7 +536,7 @@ s32 preempt_actor_control_chain_or_select(DrawObjFull *o) {
 }
 
 /* The control check of step 0x7A (backing away in step set 2). For a player: obstacles, zones and idle, turning; with
-   back let go it stands (step 0x74). Returns 1 once one starts. Name: worked out from what it does.
+   back let go it stands (step 0x74). Answers 1 once one starts, else 0. Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -532,8 +562,8 @@ s32 Player_CheckDownReleasedStep74(DrawObjFull *o) {
 }
 
 /* The control check of steps 0x7B and 0x7C (turning while backing away in step set 2). For a player: obstacles, zones
-   and idle; with back let go it stands (step 0x74); then turning; with back held it backs away again (step 0x7A at
-   sub-step 1). Returns 1 once one starts. Name: worked out from what it does.
+   and idle; with back let go it stands (step 0x74); then turning; with back held it backs away again (step 0x7A,
+   joining it past its start). Answers 1 once one starts, else 0. Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -566,7 +596,9 @@ s32 Player_CheckDownStep74Or7A(DrawObjFull *o) {
     return 0;
 }
 
-/* The control check of step 0x7D: empty, it always answers 0.
+/* The control check of step 0x7D of the normal action (an animation plays, then the character goes to step 0x74
+   (standing in step set 2)): it is empty and always answers 0, so nothing the player presses changes the step. File 1's
+   control-check table runs it once a frame in the step.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -574,7 +606,9 @@ s32 func_005F5CF0(void) {
     return 0;
 }
 
-/* The control check of step 0x7E: empty, it always answers 0.
+/* The control check of step 0x7E of the normal action (an animation plays, then the character stands): it is empty and
+   always answers 0, so nothing the player presses changes the step. File 1's control-check table runs it once a frame
+   in the step.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -582,7 +616,9 @@ s32 func_005F5D00(void) {
     return 0;
 }
 
-/* The control check of step 0xDE: empty, it always answers 0.
+/* The control check of step 0xDE of the normal action (an animation plays, the character turns half round and goes to
+   step 0x74 (standing in step set 2)): it is empty and always answers 0, so nothing the player presses changes the
+   step. File 1's control-check table runs it once a frame in the step.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -590,9 +626,11 @@ s32 func_005F5D10(void) {
     return 0;
 }
 
-/* The control check of step 0x7F: at sub-step 1 equal to 0 it sets the mash count (struggle) to 10 and timer3 to 30
-   frames (half a second; 15 at 30 a second). Always answers 0. Name: worked out from what it does.
-   Code note: a one-case switch gives the original's branch over the return (match).
+/* The control check of step 0x7F (the character goes to a ledge's spot and steps onto it; then step 0x81, holding on
+   to the ledge). At its first piece it sets the button-press count (struggle) to 10 and timer3 to half a second (15
+   frames; 30 sixtieths), which step 0x81's check then counts down. Always answers 0. Name: worked out from what it
+   does (first given by a fan's label list; "cdd" is that list's word for the press count).
+   Code note: match: a one-case switch builds the original's jump over the answer.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -606,7 +644,9 @@ s32 seed_actor_cdd_and_edge_timer(DrawObjFull *o) {
     return 0;
 }
 
-/* The control check of step 0x80: empty, it always answers 0.
+/* The control check of step 0x80 of the normal action (two animations play with no shadow, then the character stands):
+   it is empty and always answers 0, so nothing the player presses changes the step. File 1's control-check table runs
+   it once a frame in the step.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -614,7 +654,9 @@ s32 func_005F5D60(void) {
     return 0;
 }
 
-/* The control check of step 0x88: empty, it always answers 0.
+/* The control check of step 0x88 of the normal action (the character walks to a door's spot and gets into place there):
+   it is empty and always answers 0, so nothing the player presses changes the step. File 1's control-check table runs
+   it once a frame in the step.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -622,7 +664,9 @@ s32 func_005F5FE0(void) {
     return 0;
 }
 
-/* The control check of step 0x8A: empty, it always answers 0.
+/* The control check of step 0x8A of the normal action (the character leaves the zone it was using, plays an animation
+   and stands): it is empty and always answers 0, so nothing the player presses changes the step. File 1's control-check
+   table runs it once a frame in the step.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -630,7 +674,9 @@ s32 func_005F6040(void) {
     return 0;
 }
 
-/* The control check of step 0x8C: empty, it always answers 0.
+/* The control check of step 0x8C of the normal action (the character plays the last animation of its door work and
+   stands): it is empty and always answers 0, so nothing the player presses changes the step. File 1's control-check
+   table runs it once a frame in the step.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -638,7 +684,9 @@ s32 func_005F60A0(void) {
     return 0;
 }
 
-/* The control check of step 0x8D: empty, it always answers 0.
+/* The control check of step 0x8D of the normal action (the character plays one animation and stands): it is empty and
+   always answers 0, so nothing the player presses changes the step. File 1's control-check table runs it once a frame
+   in the step.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -646,7 +694,9 @@ s32 func_005F60B0(void) {
     return 0;
 }
 
-/* The control check of steps 0x8E and 0x8F: empty, it always answers 0.
+/* The control check of steps 0x8E and 0x8F of the normal action (the character walks to a door's spot and lines up
+   there): it is empty and always answers 0, so nothing the player presses changes the step. File 1's control-check
+   table runs it once a frame there.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -654,7 +704,9 @@ s32 func_005F60C0(void) {
     return 0;
 }
 
-/* The control check of steps 0x92 to 0x95: empty, it always answers 0.
+/* The control check of steps 0x92 to 0x95 of the normal action (the character plays the animation that ends its work at
+   a door or zone, then stands): it is empty and always answers 0, so nothing the player presses changes the step. File
+   1's control-check table runs it once a frame there.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -663,21 +715,22 @@ s32 func_005F61B0(void) {
 }
 
 #ifndef VERSION_F2
-/* The control check of step 0x81 (what the step is is not known yet; its pieces are a mash count and leaning to a
-   side).
-   When the game runs it: once a frame in step 0x81.
+/* The control check of step 0x81: the character holds on at a ledge (steps 0x7F to 0x83: it steps on, holds on, and
+   edges sideways; File 2 calls step 0x82 Char_EdgeSideways). Pressing buttons fast enough (10 counted presses)
+   takes it to step 0xD6 (an animation, then the next step); left or right edges it sideways.
+   When the game runs it: once a frame in step 0x81, from File 1's control-check table.
    In: actor, the character. Out: 1 when another step started, else 0.
    Steps:
-     1. An empty check first.
-     2. With motion variant 0x304 (Char_LookUpMotionVariantEntry): while lockDir is set the direction buttons are
-        ignored. At sub-step 1 equal to 0 the mash count (cdd) starts at 10 and the timer at 30 frames (half a second;
-        15 at 30 a second), unless the motion kind is 0x31. At sub-steps 1 and 2 the count goes back to 10 when the
-        timer runs out; each press that lowers it (Player_ReduceMashCount) starts the timer again; at 0 the character
-        starts step 0xD6.
-     3. Right held (8) starts step 0x82, left held (4) step 0x83.
-   Name: worked out from what it does.
-   CddActorView's pressedBtns (0xF78) is the controls' pressed word (ctrl.pressed) and heldBtns (0xF80) the held
-   word (ctrl.cur).
+     1. A check that does nothing first.
+     2. When the character's motion set has animation 0x304 (Char_LookUpMotionVariantEntry): while lockDir (its
+        "directions locked" mark) is on, the direction buttons are ignored. At its first piece the press count (cdd)
+        starts at 10 and the timer at half a second (15 frames; 30 sixtieths), unless the motion kind is 0x31. In
+        pieces 1 and 2 the count goes back to 10 when the timer runs out; each press that lowers it
+        (Player_ReduceMashCount) starts the timer again; at 0 the character starts step 0xD6.
+     3. Right held (8) starts step 0x82, left held (4) step 0x83 (edging sideways).
+   Name: worked out from what it does (first given by a fan's label list).
+   The code reads the character's buttons through a small view of its own (CddActorView): pressedBtns is the
+   buttons pressed this frame (ctrl.pressed) and heldBtns the buttons held (ctrl.cur).
 
    Games: File 1 only.
    Versions: Japanese. */

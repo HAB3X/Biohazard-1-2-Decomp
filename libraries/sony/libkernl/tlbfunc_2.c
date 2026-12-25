@@ -11,8 +11,12 @@
 
 typedef unsigned int u_int;
 
-/* Looks up which entry of the processor's memory map covers an address. One built-in request (number 88), written in
-   assembly.
+/* Looks up which entry of the processor's memory map (the table of which addresses lead to real memory) covers an
+   address. One built-in request (Sony's number 88), written in the processor's own instructions: put the number in a
+   fixed place, then ask. In: `hi`, the address; the other three, where to put the entry's parts. Out: the built-in
+   program's answer.
+   No code in either game calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tlbfunc.c ProbeTLBEntry

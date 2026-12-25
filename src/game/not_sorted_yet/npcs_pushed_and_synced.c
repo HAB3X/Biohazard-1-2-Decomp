@@ -22,9 +22,11 @@
 void Char_SetUpPush(Person *n);
 
 /* Moves an NPC that another player is pushing, in online play only: each frame it moves by the push step (pushStep,
-   game units a frame) for pushTime frames, walls not stopping it, and on the last frame it lands at the push's end.
-   Answers 2 while the push lasts, 1 on its last frame, and 0 when there is none, or when this machine runs the NPC
-   or move flag 0x4000 is set (which cancels it). Npcs_RunFrame calls it every frame for each NPC.
+   game units a frame, across and along only: the up-down part is set to 0 each frame) for pushTime frames, walls not
+   stopping it, and on the last frame it lands at the push's end. Answers 2 while the push lasts, 1 on its last frame,
+   and 0 when there is none, or when this machine runs the NPC or the NPC's move bit 0x4000 is on (which cancels the
+   push; what sets that bit is not known yet). Npcs_RunFrame calls it every frame for each NPC; the player sees the
+   NPC slide as someone pushes it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -49,7 +51,7 @@ s32 Npc_StepBeingPushed(Npc *n) {
     Char_SetUpPush(&n->person);
     vy = &n->pushStep[1];
     vz = &n->pushStep[2];
-    n->pushStep[1] = 0.0f;
+    n->pushStep[1] = 0.0f; /* no up-down part */
     n->pos[0] += n->pushStep[0];
     n->pos[1] += *vy;
     n->pos[2] += *vz;
@@ -71,9 +73,11 @@ s32 Npc_StepBeingPushed(Npc *n) {
 }
 
 /* Online, tells the other players' machines what an NPC is doing, once a second, each NPC in its own frame of the
-   second (by its number): action request 3 half a second later in the second; request 5 while a status bit is set,
-   else 7 in most steps of action 1 and 0 in most steps of action 2. The NPC updates call it every frame
-   (Npc26_Update, Npc65_Update, Npc67_Update and others).
+   second (by its number; the game time counts 60 a second, halved here to 30). It sends message kind 3 (its state
+   alone) half a second later in the second; at its own frame, kind 5 while its status bit 0x80000 (File 2:
+   0x8000000) is on, else kind 7 in most steps of action 1 (moving about) and kind 0 (its state, health, room and
+   condition) in most steps of action 2. What kinds 5 and 7 carry is not named yet. The NPC updates call it every
+   frame (Npc26_Update, Npc65_Update, Npc67_Update and others).
    Name: worked out from what it does (first given by a fan's label list).
    How the games differ: the status bit is 0x80000 in File 1 and 0x8000000 in File 2; File 2 leaves out steps 12 to
    14 of action 1.
@@ -136,9 +140,11 @@ void send_periodic_actions_to_others(Npc *n) {
     }
 }
 
-/* Tells where direction ang lies from a character's heading (0x10000 a full turn): 3 within w either side, 1 behind
-   on one side (from 0xA000), 2 on the other side (below 0x6000), 0x15 straight behind. The NPC ways that turn the
-   character (Npc_WayTurnToFacing, Npc_WayTurnThenRun) ask it to pick a turn.
+/* Tells where direction `ang` lies from a character's heading (0x10000 a full turn), as the step of action 1 to turn
+   with: 3 within `w` either side (facing it: no turn needed); 1 from 0xA000 up to that facing band, the front-to-side
+   quarter on one side; 2 below 0x6000, the front-to-side quarter on the other side; 0x15 from 0x6000 to 0xA000, the
+   part behind (turn round). The NPC ways that turn the character (Npc_WayTurnToFacing, Npc_WayTurnThenRun) ask it to
+   pick a turn.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */

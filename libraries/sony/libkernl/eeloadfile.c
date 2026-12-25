@@ -104,8 +104,10 @@ int sceSifLoadFileReset(void)  {
 
 int _sceSifLoadModuleBuffer(void *addr, int arglen, const char *args, int *modres);
 
-/* Removes a driver from the second processor. In: `modid`, the driver's number. Out: the driver loader's answer, or an
-   LF_ERR_ number when the loader could not be reached.
+/* Removes a driver from the second processor. In: `modid`, the driver's number. Out: the driver loader's answer, or a
+   loader error (an LF_ERR_ number, listed at the top of this file) when the loader could not be reached.
+   The game calls it to unload a network or settings driver it no longer needs (unload_iop_module,
+   module_unload_00232D00).
    Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games; File 2 also has its own copy in eeloadfile_f2.c.
    Versions: Japanese. */
@@ -154,6 +156,7 @@ int sceSifSearchModuleByName(const char *name)  {
 
 /* Asks which driver on the second processor owns a memory address (a place in its memory,
    counted in bytes). In: `addr`. Out: the driver's number, or a negative number.
+   No code in the game calls it; it comes with the library.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games; File 2 also has its own copy in eeloadfile_f2.c.
    Versions: Japanese. */
@@ -176,6 +179,7 @@ int sceSifSearchModuleByAddress(const void *addr)  {
 
 /* Loads and starts a driver on the second processor from a copy already in that processor's memory. In: `addr`, where
    the copy is; `arglen`, `args`, text handed to the driver. Out: the driver's number, or a negative number on failure.
+   No code in the game calls it; it comes with the library.
    Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
@@ -186,6 +190,7 @@ int sceSifLoadModuleBuffer(void *addr, int arglen, const char *args)  {
 }
 
 /* As sceSifLoadModuleBuffer, and also reports what the driver's start-up returned, in `modres`.
+   The game starts the drivers built into its own program this way (start_embedded_iop_module, sys.c).
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
@@ -227,7 +232,8 @@ typedef struct {
    parts are loaded another way; this is the console's general loader.
    In: `path`, the file; `section`, which part ("all" for everything); `data`, where to report the program's start
    address and data place ($gp); `cmd`, which loader request to use.
-   Out: 0 when loaded, or an LF_ERR_ number.
+   Out: 0 when loaded, or a loader error (an LF_ERR_ number, listed at the top of this file).
+   sceSifLoadElf and sceSifLoadElfPart call it.
    Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games; File 2 also has its own copy in eeloadfile_f2.c.
    Versions: Japanese. */
@@ -260,7 +266,8 @@ int _sceSifLoadElfPart(const char *path, const char *section, LfElfData *data, i
 }
 
 /* Loads one named part of a program file into main memory. In: `path`, the file; `section`, the part; `data`, where to
-   report its start address. Out: 0, or an LF_ERR_ number.
+   report its start address. Out: 0, or a loader error (an LF_ERR_ number, listed at the top of this file).
+   No code in the game calls it; it comes with the library.
    Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games; File 2 also has its own copy in eeloadfile_f2.c.
    Versions: Japanese. */
@@ -272,7 +279,8 @@ int sceSifLoadElfPart(const char *path, const char *section, LfElfData *data)  {
 extern char D_0021A818[];
 
 /* Loads a whole program file into main memory. In: `path`, the file; `data`, where to report its start address. Out:
-   0, or an LF_ERR_ number.
+   0, or a loader error (an LF_ERR_ number, listed at the top of this file).
+   No code in the game calls it; it comes with the library.
    Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games; File 2 also has its own copy in eeloadfile_f2.c.
    Versions: Japanese. */
@@ -282,8 +290,9 @@ int sceSifLoadElf(const char *path, LfElfData *data)  {
 }
 
 /* Reads one number from the second processor's memory, which the main processor cannot reach by itself.
-   In: `addr`, where; `value`, where to put it; `type`, its size: 0 one byte, 1 two bytes, 2 four bytes. Out: 0, or an
-   LF_ERR_ number.
+   In: `addr`, where; `value`, where to put it; `type`, its size: 0 one byte, 1 two bytes, 2 four bytes. Out: 0, or a
+   loader error (an LF_ERR_ number, listed at the top of this file).
+   No code in the game calls it; it comes with the library.
    Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
@@ -316,8 +325,9 @@ int sceSifGetIopAddr(unsigned int addr, void *value, unsigned int type)  {
 }
 
 /* Writes one number into the second processor's memory.
-   In: `addr`, where; `value`, the number; `type`, its size: 0 one byte, 1 two bytes, 2 four bytes. Out: 0, or an
-   LF_ERR_ number.
+   In: `addr`, where; `value`, the number; `type`, its size: 0 one byte, 1 two bytes, 2 four bytes. Out: 0, or a
+   loader error (an LF_ERR_ number, listed at the top of this file).
+   No code in the game calls it; it comes with the library.
    Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */

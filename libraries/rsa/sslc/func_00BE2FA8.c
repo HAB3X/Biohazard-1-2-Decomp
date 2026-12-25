@@ -64,15 +64,25 @@ extern void X509_free(X509 *a);
 
 /* Reads a whole packed certificate, making the record if none is given, and moves the read position past it. Out:
    the certificate, or nothing with an error noted.
+   It reads (d2i; see libraries/README.md) packed bytes, as they travel inside a certificate, from the read position
+   `*pp`; fills the caller's record (`*a`) or makes a new one; and moves `*pp` past what it read. `length` is the
+   bytes there are (0: no limit). The c.line numbers are the original source lines of each check, kept for the error
+   note.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); PEM_read_bio_X509,
+   SSLCERT_normal_setup, d2i_X509_bio and others pass it on to be called; the library reaches it through a table of
+   functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE2FA8.c func_00BE2FA8
 X509 *d2i_X509(X509 **a, unsigned char **pp, long length) {
     ASN1_CTX c;
     X509 *ret = (void *)0;
+    /* Note where reading starts, for the error note. */
     c.pp = pp;
     c.q = *pp;
     c.error = 4;
+    /* Use the caller's record, or make a new one. */
     if ((a == ((void *)0)) || ((*a) == ((void *)0))) {
         if ((ret = (X509 *)X509_new()) == ((void *)0)) {
             c.line = 61;
@@ -85,11 +95,13 @@ X509 *d2i_X509(X509 **a, unsigned char **pp, long length) {
     c.p = *pp;
     c.max = (length == 0) ? (0) : (c.p + length);
 
+    /* Read the head of the group (a sequence of parts) and note where it ends. */
     if (!asn1_GetSequence(&c, &length)) {
         c.line = 64;
         goto err;
     }
 
+    /* Read the `cert_info` part. */
     c.q = c.p;
     if (d2i_X509_CINF(&ret->cert_info, &c.p, c.slen) == ((void *)0)) {
         c.line = 65;
@@ -97,6 +109,7 @@ X509 *d2i_X509(X509 **a, unsigned char **pp, long length) {
     }
     c.slen -= c.p - c.q;
 
+    /* Read the `sig_alg` part. */
     c.q = c.p;
     if (d2i_X509_ALGOR(&ret->sig_alg, &c.p, c.slen) == ((void *)0)) {
         c.line = 66;
@@ -104,6 +117,7 @@ X509 *d2i_X509(X509 **a, unsigned char **pp, long length) {
     }
     c.slen -= c.p - c.q;
 
+    /* Read the `signature` part. */
     c.q = c.p;
     if (d2i_ASN1_BIT_STRING(&ret->signature, &c.p, c.slen) == ((void *)0)) {
         c.line = 67;
@@ -115,6 +129,7 @@ X509 *d2i_X509(X509 **a, unsigned char **pp, long length) {
         R_free((char *)ret->name);
     }
     ret->name = X509_NAME_oneline(ret->cert_info->subject, (void *)0, 0);
+    /* Check the group ended where its head said, then hand back the record and the new read position. */
     if (!asn1_Finish(&c)) {
         c.line = 72;
         goto err;
@@ -126,6 +141,7 @@ X509 *d2i_X509(X509 **a, unsigned char **pp, long length) {
     return ret;
 
 err:
+    /* On a fault: note the error and where it was found, and free a record made here. */
     ERR_put_error(13, 159, c.error, (void *)0, 0);
 
     asn1_add_error(*pp, (int)(c.q - (*pp)));

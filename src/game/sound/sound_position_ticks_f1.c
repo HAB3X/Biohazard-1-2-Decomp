@@ -17,12 +17,15 @@
 #include "actor_step.h"
 #include "game_sound_decls.h"
 
-/* A room's sound task: at the place D_006DA790 it plays sound 0x73 once, if flag 2 of event flag bank 6 is not up yet;
-   when that flag goes up it plays sound 0x74 and ends.
+/* A room sound task of the scenario "Outbreak" (its table D_006DA3A0): at one fixed place (D_006DA790: 8000, 110,
+   13655 game units) it plays sound 0x73 once, if event flag 1 (the value 2 in the first word of the event flags,
+   bank 6) is not set yet; when that flag is set it plays sound 0x74 and ends. Which sounds 0x73 and 0x74 are has not
+   been checked (ScriptJob_SpinModelWithSound also plays them for a spinning room part).
 
    When the game runs it: once a frame while the task lives. In: o, the task. Out: nothing.
    Pieces (act[0]): 0 start, running on into 1; 1 wait for the flag.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void tick_position_sounds(DrawObjFull *o) {

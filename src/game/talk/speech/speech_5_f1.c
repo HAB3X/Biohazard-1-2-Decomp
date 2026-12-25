@@ -69,8 +69,8 @@ extern SceneWork *gScreenWorkMem[];
 /* Adds rise to height; the curve step adds a channel offset to a room part's height through it so the code rebuilds
    the same.
    Name: worked out from what it does.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the sum as a call keeps the
-   matrix height as the first operand.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the sum written as a call keeps
+   the part's height first in the sum, as the original adds them.
    Games: File 1 only.
    Versions: Japanese. */
 static inline f32 Raised(f32 height, f32 rise) {
@@ -100,12 +100,16 @@ typedef struct {
     f32 pose[16];           /* 0x30 */
 } SceneCurveTask;
 
-/* A room-part curve task, every frame while it lives: moves a room part (a model slot's matrix in the room,
-   D_00470090 from 0xB20) along ten channels of keys: three angles, three offsets added to its place, and on the
-   tenth channel a sound to play when its key is reached. It waits delay frames first, then steps one key frame each
+/* A room-part curve task, every frame while it lives: moves a part of the room's model, such as a door or a
+   lift (one of the room's model slots: its position and turn, kept as a 4x4 table of numbers, a matrix, in the
+   room's data D_00470090 from 0xB20 on), along ten channels of keys (a key is a value at a frame; between keys the
+   value moves in a straight line): three angles, three distances added to its place, three channels that nothing
+   reads, and on the tenth channel a sound to play when its key is reached. You see the part swing or slide, with
+   its sound. It waits delay frames first, then steps one key frame each
    game frame (30 a second); when every channel is past its last key it ends, writing the matrix back to the slot
-   when channel 0 asks. Its keys are places in the scene data (gScreenWorkMem's resident block). Room scripts
-   (Scr_NewModelCallbackTask) and Job_PlayModelCurvesOnCountdowns start it.
+   when channel 0 asks. Its keys are places in the scene data (the part of the game's work memory that stays loaded,
+   gScreenWorkMem's resident block). Room scripts (Scr_NewModelCallbackTask) and Job_PlayModelCurvesOnCountdowns start
+   it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -196,17 +200,20 @@ extern u8 D_0023AFA0[4];           /* per mode: write the matrix back to the slo
 
 /* A room-part turn task, every frame while it lives (a room script's op starts it,
    script_op_create_actor_callback_task): turns a room part (model slot) about the up axis (modes 0 and 3) or the
-   sideways axis (the others) by the mode's keyed angle (D_006EF070, radians turned into 0x10000 a turn), playing the
-   sound a key carries in bits 16 to 30 when it is reached. It steps 2 key frames each game frame (keys are in 60ths
-   of a second; 1 in the 60-a-second branch). At the end it writes the matrix back to the slot when the mode asks
-   (D_0023AFA0) and frees itself. Not finished: a first draft that does not rebuild the original yet (11 words
-   differ, registers only), so the game uses the original's code.
+   sideways axis (the others) by the mode's keyed angle (the table of key lists D_006EF070; radians turned into
+   0x10000 a turn), playing the sound a key carries when it is reached (the key's frame number carries the sound number
+   in its upper part: the frame divided by 65536). You see the part swing round, with its sound. It steps 2 key frames
+   each game frame (keys are in 60ths of a second; 1 in the 60-a-second branch). At the end it writes its final turn
+   back to the slot when the mode asks (the table D_0023AFA0, one yes or no per mode) and frees itself.
+   Code note: a draft (written but not yet rebuilding the original exactly): 11 of its compiled steps differ, all
+   in which working slots of the processor hold the numbers (the key place and the loop count have each other's),
+   so the game uses the original's code.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 #define MATS_SLOT(slot) ((f32 *)(mats + ((slot) << 6) + 0xB20))
 void SlotTask_TurnSlotMatrix(SlotTask *t);
-/* 11 words differ, all registers: the key pointer and the loop count have each other's saved register (s0 and s1)
+/* SlotTask_TurnSlotMatrix, the turn task the comment above describes: it turns one part of the room's model.
    Games: File 1 only.
    Versions: Japanese. */
 #ifdef NON_MATCHING

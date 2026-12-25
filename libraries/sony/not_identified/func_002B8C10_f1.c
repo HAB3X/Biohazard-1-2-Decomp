@@ -31,9 +31,12 @@ extern int _SetEntryByPos(int,MCEnt*,int,int);
 
 /* Puts a new entry into a folder on a memory card. It takes the first unused place; when the folder's blocks are all
    full it adds a block to the folder. When the folder grows, it adds one to the entry count kept in the folder's own
-   record.
+   record. A folder other than the card's top folder holds at most 20 places (its "." and ".." entries included):
+   when they are all taken, the new entry is refused with 0x81010017.
    In: `dev`, the card; `entry`, the new entry; `cl`, the folder's first block; `skip`, how many entries the folder
    has; `err`, where to put an error code. Out: the place the entry went to, or -1 with `err` set.
+   Called by _sceMcFatCreateFile, when the game saves a new file or folder on a memory card.
+   Name: from Syphon Filter's decomp.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B8C10.c _CreateEntry

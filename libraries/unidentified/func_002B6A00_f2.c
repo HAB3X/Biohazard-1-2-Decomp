@@ -18,6 +18,8 @@ extern int func_00186DC8(int, void *, int, int); /* reads blocks from the card *
    and this reads that second table, keeping the last piece read in memory. In: `idx`, the card slot; `n`, the entry
    wanted; `err`, where to put an error number.
    Out: the block number, or 0 with `err` set.
+   Called by _sceMcFatWriteFatData, func_00182A70 and func_001878A0, when the card library follows a file from block
+   to block.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_001828C0.c func_001828C0

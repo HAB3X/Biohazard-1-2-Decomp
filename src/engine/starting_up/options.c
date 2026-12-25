@@ -616,7 +616,8 @@ void arm_stream_start_wait(s32 n) {
     gAdxStreams[n].started = 0;
 }
 
-/* Lets stream n play, at its loudest level.
+/* Lets stream n play, at loudest x loudest / 127: it gives set_stream_channel_level the stream's loudest level
+   (0 to 127), and that function reads its number as a share of 127 of that same level, so only volume 7 plays at full.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -757,7 +758,7 @@ s32 is_session_submode_1_or_2(void) {
 
 // src: PAL-SERVER 0x001A8730 GUESS (confidence: medium)
 /* Says whether the game is offline (SINGLE.BIN loaded): 1 offline, 0 online.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */
 s32 is_session_offline(void) {
@@ -980,7 +981,8 @@ void route_session_op_810840_or_812920(void) {
     }
 }
 
-/* Online only: calls NETAQ.BIN's entry func_00820F30.
+/* Runs once a room has finished loading (Room_FinishLoading calls it). Online, it calls the online program's
+   (NETAQ.BIN) room-loaded step, func_00820F30, which is empty, so nothing happens; offline it does nothing either.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1008,7 +1010,10 @@ void route_session_op_two_zero_args(u8 player) {
     }
 }
 
-/* Calls the game mode program's entry (offline func_00820AA0, online func_008229C0). Modes 2 and 3 do nothing.
+/* Ends the session as the scenario ends: the game phases call it just before the scenario's end (time up, a session
+   error, a request to leave, or the scenario finishing). Offline it runs the offline program's SaveNetFile_init (its
+   name in SINGLE.BIN's symbols, func_00820AA0); online it leaves the session through the network library's plain exit
+   and clears the "session ready" marks (func_008229C0). The two other session modes (2 and 3) do nothing.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1170,8 +1175,9 @@ s32 func_001B98E0(s32 n, s32 fid, s32 ptid);
 #define start_ADXT_archive_member func_001B98E0
 #endif
 
-/* Plays music bgm on stream n. When it is already the stream's music and paused, it fades it back in (over 60 frames)
-   instead of starting it again. In: c, the partition. Out: 1 when it faded the music back in, else 0.
+/* Plays music bgm on stream n. When it is already the stream's music and paused, it fades it back in (over 60
+   frames, 2 seconds) instead of starting it again. In: c, the part of the archive the music is in. Out: 1 when it
+   faded the music back in, else 0.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1190,12 +1196,13 @@ s32 request_stream_or_prior_transition(s32 n, s32 bgm, s32 c) {
         if (r == 0 || r == 5) {
             start_ADXT_archive_member(n, bgm, c);
         } else {
-            /* The same music, playing: start it again. */
+            /* Paused but not stopped: unpause it and fade it in over 60 frames (2 seconds). */
             restore_channel_level_and_unpause(n);
             configure_stream_channel_level_ramp(n, 0x7F, 0x3C);
             return 1;
         }
     } else {
+        /* The same music, not paused: start it again. */
         start_ADXT_archive_member(n, bgm, c);
     }
     return 0;
@@ -1206,8 +1213,10 @@ s32 request_stream_or_prior_transition(s32 n, s32 bgm, s32 c) {
 #define start_ADXT_archive_member f2_func_001AD420
 #endif
 
-/* Starts file fid of partition ptid (0 when negative) on stream n, at its loudest level. Nothing while debug switch 0xE
-   (streams off) is on, or for stream 0 while switch 0xA (music off) is; both are always off. Out: 0.
+/* Starts file fid of partition ptid (0 when negative) on stream n, at loudest x loudest / 127: it gives
+   set_stream_channel_level the stream's loudest level (0 to 127), and that function reads its number as a share of 127
+   of that same level, so only volume 7 plays at full. Nothing while debug switch 0xE (streams off) is on, or for stream
+   0 while switch 0xA (music off) is; both are always off. Out: 0.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1233,8 +1242,10 @@ s32 start_ADXT_archive_member(s32 n, s32 fid, s32 ptid) {
     return 0;
 }
 
-/* Starts stream n on the named file from the sound archive (partition 3), at its loudest level. Nothing when the name
-   is not found, while debug switch 0xE is on, or for stream 0 while switch 0xA is. Out: 0.
+/* Starts stream n on the named file from the sound archive (partition 3), at loudest x loudest / 127: it gives
+   set_stream_channel_level the stream's loudest level (0 to 127), and that function reads its number as a share of 127
+   of that same level, so only volume 7 plays at full. Nothing when the name is not found, while debug switch 0xE is on,
+   or for stream 0 while switch 0xA is. Out: 0.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1607,7 +1618,9 @@ void Options_CopyToSave(void) {
     gSavedOptions[5] = gOptions.brightness;
 }
 
-/* Starts stream n's seamless playlist from its first file, at its loudest level (not while debug switch 0xE is on).
+/* Starts stream n's seamless playlist from its first file, at loudest x loudest / 127: it gives
+   set_stream_channel_level the stream's loudest level (0 to 127), and that function reads its number as a share of 127
+   of that same level, so only volume 7 plays at full. Nothing while debug switch 0xE is on.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */

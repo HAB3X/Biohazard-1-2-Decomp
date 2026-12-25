@@ -1,8 +1,11 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BD4F90.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: des_set_key.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its crypto part (scrambling, fingerprints,
+   certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
+   Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD4F90.c.
-   The words these comments use are explained in libraries/README.md.
+   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/common_global.h"
@@ -129,6 +132,8 @@ extern int des_is_weak_key(des_cblock *key);
 
 /* Prepares a DES key: checks it when checking is on (-1 for bad parity, -2 for a weak key), then works out the 16
    round keys. Out: 0.
+   Name: from Monster Hunter 1's symbols (the same library).
+   Used to scramble or fingerprint the data of the game's HTTPS link. Called by EVP_des_ede_cbc and des_key_sched.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD4F90.c func_00BD4F90
@@ -142,6 +147,8 @@ int des_set_key(des_cblock *key, des_key_schedule schedule) {
     register unsigned char *in;
     register unsigned long *k;
     register int i;
+    /* When key checking is switched on: a key with a wrong parity bit (the eighth bit of each byte, a check bit) gives
+       -1; a known weak key gives -2. */
     if (get_common_global()->des_check_key) {
         if (!des_check_parity(key)) {
             return -1;
@@ -150,12 +157,15 @@ int des_set_key(des_cblock *key, des_key_schedule schedule) {
             return -2;
         }
     }
+    /* Read the 8 key bytes into two 32-bit halves, c and d. */
     k = (unsigned long *)schedule;
     in = (unsigned char *)key;
     c = (unsigned long)(*(in++)), c |= ((unsigned long)(*(in++))) << 8L, c |= ((unsigned long)(*(in++))) << 16L,
     c |= ((unsigned long)(*(in++))) << 24L;
     d = (unsigned long)(*(in++)), d |= ((unsigned long)(*(in++))) << 8L, d |= ((unsigned long)(*(in++))) << 16L,
     d |= ((unsigned long)(*(in++))) << 24L;
+    /* The opening choice of bits (PC1): swaps of bit groups pick the 56 key bits (the parity bits dropped) into two
+       28-bit halves. */
     t = ((d >> 4) ^ c) & 0x0f0f0f0fL, c ^= t, d ^= t << 4;
     t = ((c << (16 - (-2))) ^ c) & 0xcccc0000L, c = (c ^ t) ^ (t >> (16 - (-2)));
     t = ((d << (16 - (-2))) ^ d) & 0xcccc0000L, d = (d ^ t) ^ (t >> (16 - (-2)));
@@ -164,6 +174,9 @@ int des_set_key(des_cblock *key, des_key_schedule schedule) {
     t = ((d >> 1) ^ c) & 0x55555555L, c ^= t, d ^= t << 1;
     d = ((((d & 0x000000ffL) << 16L) | (d & 0x0000ff00L)) | ((d & 0x00ff0000L) >> 16L)) | ((c & 0xf0000000L) >> 4L);
     c &= 0x0fffffffL;
+    /* Make the 16 round keys. For each round: turn both halves by 1 or 2 bits (the table D_00719300 says which), then
+       pick 48 of their bits (PC2) through the eight lookup tables D_0071E1A0 and store them as two 32-bit words, turned
+       into the form des_encrypt expects. */
     for (i = 0; i < 16; i++) {
         if (D_00719300[i]) {
             c = (c >> 2L) | (c << 26L);

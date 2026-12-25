@@ -2,6 +2,19 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > asn1 > a_bitstr.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (a_bitstr.c).
    DER encoding and decoding of BIT STRING, with the unused-bit count in the first content byte.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - packed item (ASN.1, DER): the standard layout certificates and keys are stored in: each item is a kind number, a
+     length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
+   - string record: a record holding a run of bytes, its length and its kind.
+   - bit: one binary digit, 0 or 1; 8 bits make a byte.
+   - error noted: the library writes a fault number to its error list; no player ever sees it.
+   - match: note, Code: note: notes for programmers on why a line is spelled as it is: only that spelling rebuilds the
+     game's exact code.
+   - #line lines: they set the source line number the error notes carry; the game's code holds those numbers, so they
+     must stay.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/asn1/a_bitstr.c */
@@ -65,8 +78,13 @@
 #include "ssl/crypto/cryptlib.h"
 #include "nethttp/sslc-2.1.0/crypto/asn1/asn1.h"
 
-/* Packs a string of bits as a packed item, leaving trailing zero bits out as the rules ask. With no output given it
-   only works out the length. Out: the length.
+/* Writes a string of bits as a packed item. The first content byte says how many bits at the end of the last byte
+   are unused (the count the record keeps, 0 to 7, or 0 when it keeps none); those unused bits are then cleared to 0 in
+   the copy written. With no output given it only works out the length. Out: the length in bytes, or 0 when no record
+   is given.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/a_bitstr.c i2d_ASN1_BIT_STRING
@@ -113,6 +131,9 @@ unsigned char **pp;
 
 /* Reads a packed string of bits into a string record, making the record if none is given, and moves the read
    position past it. Out: the record, or nothing with an error noted.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/a_bitstr.c d2i_ASN1_BIT_STRING
