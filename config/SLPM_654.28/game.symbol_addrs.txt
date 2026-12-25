@@ -9761,3 +9761,5 @@ Menu_MoveVirusSparks = 0x006AAB60; // type:func
 // src: TWIN f2 Menu_DrawVirusPicture
 Menu_DrawVirusPicture = 0x006AAE20; // type:func
 gBonePartNumbers = 0x006D7330;
+// src: BEHAVIOUR
+Char_TurnLinkedPush = 0x00601530; // type:func

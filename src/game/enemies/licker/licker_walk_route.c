@@ -35,8 +35,12 @@ void Licker_PickIdleStep(Thing *t);
 s16 Geom_HeadingTo(const f32 *a, const f32 *b);
 void Licker_LeaveRestingPoseStep(Thing *t);
 
-/* Action 1, step 1. Walks along the route points (motion 6), steering clear of edges and walls, until its wait is
-   over or it sees a target. File 2 steers with its own routine, and not in the frame it reacts to a target.
+/* Action 1 (moving about), step 1: one of the licker's idle steps. You see it crawl about the room (its walking
+   motion, 6) along its route: points on the paths enemies walk, from its route group (unkB9D, the routes its set
+   lets it use). It steers clear of edges and walls, until its time (timer1) runs out (then it picks another idle
+   step) or someone holds at least 250 interest (then it reacts to them). File 2 steers with its own routine
+   (Licker_SteerOffSurface), and not in the frame it reacts to a target.
+   Pieces 10 and 11 first stand it up from its resting crouch.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -48,6 +52,7 @@ void Licker_WalkRouteStep(Thing *t) {
         t->act[2]++; /* on to the next piece */
         Licker_SetMotion(t, 6, 0.0f);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
+        /* A fresh walk starts its route again; one carried on from this step keeps it. */
         if (t->prevAct[0] != 1 || t->prevAct[1] != 1) {
             Enemy_UpdateRouteGoal(t, 0, t->unkB9D);
         } else {
@@ -60,7 +65,7 @@ void Licker_WalkRouteStep(Thing *t) {
         if ((s16)frames < 0) {
             Licker_PickIdleStep(t);
         } else {
-            if (Enemy_PickTarget(t, 250) != 0) {
+            if (Enemy_PickTarget(t, 250) != 0) { /* someone holds at least 250 interest */
                 Licker_ReactToTarget(t);
             }
 #ifdef VERSION_F2
@@ -69,11 +74,14 @@ void Licker_WalkRouteStep(Thing *t) {
 #else
             if (Licker_SteerOffSurface(t) == 0) {
 #endif
+                /* Not steered round an edge or wall (the steering answers 0): move the route on and turn toward its
+                   next point, at most turnSpeed a frame. */
                 Enemy_UpdateRouteGoal(t, 1, t->unkB9D);
                 t->rot[1] += S16_ClampAbs(Geom_HeadingTo(t->pos, t->goalPos) - t->rot[1], t->turnSpeed);
             }
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
+        /* Play the animation on at its walking speed (its gEnemySpeeds row); the animation moves it. */
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
         break;
     case 10:
     case 11:

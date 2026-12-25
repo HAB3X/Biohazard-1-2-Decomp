@@ -1,0 +1,4 @@
+- **In the game:** whom an enemy notices, whom it goes for, and how fast it turns to face them.
+- **How:** each enemy keeps "interest" numbers for the characters and goes for the one that wins; it then turns toward them at its turn rate (`targeting.c`, `targeting_interest_and_waits.c`). File 2 can also pick a partner or another enemy as the target.
+- **Data:** how far an enemy sees and the angle it sees in come from its `.emd` record (from caprado's notes, not checked against our code). `timer_choices.c` holds the tables of waits an enemy picks from at random.
+- **Read more:** the enemy record in [FIELDS.md](../../../../docs/FIELDS.md).

@@ -2,7 +2,14 @@
 
 **You are in:** [start](../../README.md) > [src](../..) > [game](..) > **other characters**
 
-**This folder:** Characters the computer plays.
+**This folder:** The characters the computer plays in a scenario, and the commands it gives them.
+
+## How it works
+
+- **In the game:** the survivors and story characters the computer runs in a scenario (NPCs), not the players and not the offline partners.
+- **How:** an NPC is a 0x1170-byte record from the pool `gNpcPool`, placed from the 64 records of `gNpcRecords`. Each has a state (state 0 sets it up); its update runs that state once a frame. Commands tell it what to do (`commands/`), command steps carry them out (`command_steps/`), and scripted jobs come from the room's script (`scripted_jobs/`).
+- **Data:** the people a scenario places come from its `rSSS.npc` file (from caprado's notes, not checked against our code; [FORMATS.md](../../../docs/FORMATS.md)).
+- **Not worked out yet:** which person most NPC model numbers are (for example 0x0C, 0x26, 0x65, 0x67, 0xCB, 0xCE).
 
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
@@ -10,9 +17,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Folder | What it is | Functions in C |
 |---|---|---|
-| [command_steps/](command_steps) | Steps of the commands of computer-run characters | 40 |
-| [commands/](commands) | Command states of computer-run characters | 99 |
-| [scripted_jobs/](scripted_jobs) | Scripted jobs of computer-run characters | 54 |
+| [command_steps/](command_steps) | The steps a computer-run character goes through to carry out each command | 40 |
+| [commands/](commands) | What the computer-run characters are told to do, and the state each command is in | 99 |
+| [scripted_jobs/](scripted_jobs) | Jobs a room's script gives the computer-run characters | 54 |
 
 ## Files here
 

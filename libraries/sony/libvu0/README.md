@@ -4,6 +4,10 @@
 
 **This folder:** Vector maths on the vector unit.
 
+## How it works
+
+- Vector maths on VU0, the console's maths helper: matrices and vectors. src/engine/maths uses the same kind of code.
+
 Built into the main executable. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

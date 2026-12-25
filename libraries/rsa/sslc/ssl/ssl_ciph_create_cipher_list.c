@@ -262,11 +262,11 @@ char *str;
     unsigned long id;
     char *name;
     SSL_CIPHER c_tmp, *cp;
-
+    /* No rule text: no list. */
     if (str == NULL) {
         return (NULL);
     }
-
+    /* A text starting "DEFAULT" is the library's default rule text followed by the rest. */
     if (strncmp(str, "DEFAULT", 7) == 0) {
         i = strlen(str) + 2 + strlen(SSL_DEFAULT_CIPHER_LIST);
         if ((tmp_str = Malloc(i)) == NULL) {
@@ -282,10 +282,10 @@ char *str;
     if (init_ciphers) {
         load_ciphers();
     }
-
+    /* `mask`: the parts no choice may use. Fortezza key exchange always; DSA unless feature 2 is on;
+       Diffie-Hellman (0x216) unless feature 1; no scrambling (0x10000) unless feature 4; no identity check
+       (0x100) unless feature 8 (SSL-C tests these while running, where OpenSSL leaves the parts out). */
     mask = SSL_kFZA;
-    /* SSL-C: the NO_DSA/NO_DH/... ifdefs are runtime guards */
-
     if (!SSL_feature_test(2)) {
         mask |= SSL_aDSS;
     }
@@ -299,6 +299,7 @@ char *str;
         mask |= 0x100L;
     }
 
+    /* Also every scrambling and checksum method this build does not have. */
     mask |= (ssl_cipher_methods[SSL_ENC_DES_IDX] == NULL) ? SSL_DES : 0;
     mask |= (ssl_cipher_methods[SSL_ENC_3DES_IDX] == NULL) ? SSL_3DES : 0;
     mask |= (ssl_cipher_methods[SSL_ENC_RC4_IDX] == NULL) ? SSL_RC4 : 0;
@@ -308,9 +309,9 @@ char *str;
 
     mask |= (ssl_digest_methods[SSL_MD_MD5_IDX] == NULL) ? SSL_MD5 : 0;
     mask |= (ssl_digest_methods[SSL_MD_SHA1_IDX] == NULL) ? SSL_SHA1 : 0;
-
+    /* Make the answer list, the look-up list by name and the look-up list by identity number, and one work
+       record (CIPHER_ORDER) per choice the protocol knows. */
     num = ssl_method->num_ciphers();
-
     if ((ret = (STACK *)sk_new(NULL)) == NULL) {
         goto err;
     }
@@ -320,16 +321,15 @@ char *str;
     if ((ca_list2 = (STACK *)sk_new(cmp_by_id)) == NULL) {
         goto err;
     }
-
     if ((list = (CIPHER_ORDER *)Malloc(sizeof(CIPHER_ORDER) * num + 1)) == NULL) {
         goto err;
     }
 
-    /* Get the initial list of ciphers */
+    /* Fill the work records with every valid choice that uses nothing in `mask` (all inactive to start), and
+       add each to both look-up lists. */
     list_num = 0;
     for (i = 0; i < num; i++) {
         c = ssl_method->get_cipher((unsigned int)i);
-        /* drop those that use any of that is not available */
         if ((c != NULL) && c->valid && !(c->algorithms & mask)) {
             list[list_num].cipher = c;
             list[list_num].next = NULL;
@@ -345,6 +345,7 @@ char *str;
         }
     }
 
+    /* Link the work records into a chain in that order (`head` first, `tail` last). */
     for (i = 1; i < list_num - 1; i++) {
         list[i].prev = &(list[i - 1]);
         list[i].next = &(list[i + 1]);
@@ -362,14 +363,14 @@ char *str;
         tail->next = NULL;
     }
 
-    /* special case */
+    /* Add the group names ("ALL", "RC4", "EXPORT"... in the 37-entry table) to the by-name list, skipping groups
+       made only of parts in `mask`. "ALL" (entry 0) is set to everything not in `mask`. */
     cipher_aliases[0].algorithms = ~mask;
 
-    /* get the aliases */
     k = sizeof(cipher_aliases) / sizeof(SSL_CIPHER);
     for (j = 0; j < k; j++) {
         al = cipher_aliases[j].algorithms;
-        /* Drop those that are not relevent */
+        /* Skip groups made only of masked parts. */
         if ((al & mask) == al) {
             continue;
         }
@@ -378,10 +379,9 @@ char *str;
         }
     }
 
-    /* ca_list now holds a 'stack' of SSL_CIPHERS, some real, some
-     * 'aliases' */
-
-    /* how many parameters are there? */
+    /* Count the rules in the text: one more than its separators (':', ' ', ';' or ',').
+     * Then make one rule record for each,
+     * all zero to start. */
     num = 1;
     for (l = str; *l; l++) {
         if (ITEM_SEP(*l)) {
@@ -394,7 +394,8 @@ char *str;
     }
     memset(ops, 0, sizeof(CIPHER_CHOICE) * num);
 
-    /* we now parse the input string and create our operations */
+    /* Read the text one rule at a time. A first sign picks the rule: '-' remove, '+' move to the end, '!' remove
+       for good, none add. */
     l = str;
     i = 0;
     current_x = 0;
@@ -424,6 +425,8 @@ char *str;
             continue;
         }
 
+        /* Copy the name (letters, digits and '-', at most 38) into `buf`. Names joined with '+' ("RC4+RSA") make
+           one rule that needs all of them. */
         start = l;
         for (;;) {
             ch = *l;
@@ -439,7 +442,7 @@ char *str;
             }
             buf[i] = '\0';
 
-            /* check for multi-part specification */
+
             if (ch == '+') {
                 multi = 1;
                 l++;
@@ -463,6 +466,7 @@ char *str;
                 }
             }
 
+            /* Look the name up (a choice or a group). */
             c_tmp.name = buf;
             j = sk_find(ca_list, (char *)&c_tmp);
             if (j < 0) {
@@ -499,11 +503,13 @@ char *str;
                 cp = (SSL_CIPHER *)sk_value(ca_list, j);
                 ops[current_x].id = 0;
             }
+            /* Fill the rule record: its kind, the name, the parts it covers and which of them count. A single
+               choice (not a group) ends the rule. */
             ops[current_x].type = rule;
             ops[current_x].name = cp->name;
             ops[current_x].algorithms |= cp->algorithms;
-            /* We add the SSL_SSL_MASK so we can match the
-             * SSLv2 and SSLv3 versions of RC4-MD5 */
+            /* The mask also covers the protocol bits, so the SSL 2 and SSL 3 versions of a choice of the same
+             * name (RC4-MD5) both match. */
             ops[current_x].mask |= cp->mask;
             ops[current_x].single = (cp->valid == 1);
             if (!multi || ops[current_x].single) {
@@ -515,7 +521,7 @@ char *str;
             break;
         }
     end_loop:
-        /* Make sure we scan until the next valid start point */
+        /* Skip separators to the next rule. */
         while ((*l != '\0') && ITEM_SEP(*l)) {
             l++;
         }
@@ -524,8 +530,8 @@ char *str;
     num_x = current_x;
     current_x = 0;
 
-    /* We will now process the list of ciphers, once for each category, to
-     * decide what we should do with it. */
+    /* Apply each rule in turn to every work record it covers: add (at the end, if not in yet), move to the
+     * end (if in), remove (stays in the chain, inactive), or remove for good (taken out of the chain). */
     for (j = 0; j < num_x; j++) {
         algorithms = ops[j].algorithms;
         type = ops[j].type;
@@ -545,8 +551,8 @@ char *str;
             curr2 = curr->next;
 
             cp = curr->cipher;
-            /* SSL-C: a single cipher is chosen by name, and one
-             * given by id only by id */
+            /* SSL-C: a rule for one choice matches it by name, or by number when given as one; a group rule
+             * matches when the choice's covered parts are all in the group. */
             if (single && strcmp(name, cp->name)) {
                 continue;
             }
@@ -596,6 +602,7 @@ char *str;
         }
     }
 
+    /* The answer: the active records in chain order. */
     for (curr = head; curr != NULL; curr = curr->next) {
         if (curr->active) {
             sk_push(ret, (char *)curr->cipher);
@@ -605,6 +612,7 @@ char *str;
         }
     }
 
+    /* Hand it out, replacing the old list, with a copy sorted by identity number. */
     if (cipher_list != NULL) {
         if (*cipher_list != NULL) {
             sk_free(*cipher_list);
@@ -629,6 +637,7 @@ char *str;
     ok = ret;
     ret = NULL;
 err:
+    /* Free the working copies (and the answer list on a failure). */
     if (tmp_str) {
         Free(tmp_str);
     }

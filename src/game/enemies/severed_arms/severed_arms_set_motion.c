@@ -21,8 +21,10 @@ void Enemy_StartMotion(Thing *t, s16 motion, f32 start,
 /* Plays one of the arms' animations: starts it if it is not the one playing, otherwise moves it on by one frame.
 
    In: t, the arms; motion, the animation's number (0 to 2 waving, 4 and 7 holding, 5 and 8 letting go, 9 bursting out,
-   0xA flinching). Out: nothing. A new animation blends in over 10 frames of game time, except during set-up (action 0),
-   where it starts at once.
+   10 flinching). Out: nothing. A new animation is mixed in over 10 frames (blending, so the change looks smooth),
+   except during set-up (action 0), where it starts at once.
+   When the game runs it: each frame of the arms' steps that play an animation.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

@@ -96,11 +96,15 @@ void Scissortail_FadeOut(Thing *t) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
 }
 
-/* Hides it with full health, then, once gEnemySetTimer has no entry for its set, puts it at its respawn point (number
-   0xBB5) and starts the step of action 5 that point's kind asks for.
+/* Action 5 (coming back), step 6: a scissortail that died waits to come back. It is hidden with full health, its
+   enemy set's get-up timer is started, and its probe-point marks (unkD2E, unkD2F) are cleared. When that timer has
+   run out (gEnemySetTimer back to 0xFF, "off") it is put at its respawn point from the room's .epp file (the room's
+   list of enemy places), found by the room, the room's variant and its params[9], and starts the step that point's
+   kind asks for: kind 2 leaps in and lands (step 7), kind 4 wakes up (step 8); other kinds or no point leave it
+   waiting (piece 2). Online, message 0x32 tells the others its hidden step.
    Runs every frame it is in action 5 (Scissortail_RunReturnAction), step 6.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -164,8 +168,17 @@ void Scissortail_Respawn(Thing *t) {
     }
 }
 
-/* Picks the next action from what it can do to its target: come closer, wait near it or attack, at random for some of
-   the answers. Returns the answer, 0 with no target.
+/* Picks the next action from what it can do to its target. The shared helper
+   (select_interaction_response_code_from_actor_policy_and_contact_candidate) answers a code, looking within an angle
+   of 0x2AA8 (about 60 degrees; 0x19, 25, is passed on, not known yet):
+   - 1, chase: 10 times in 16 step 6 (chase walking), else step 7 (chase running);
+   - 2: step 9 (turn away);
+   - 3, close: 10 times in 16, when the target can be attacked (not status mark 0x02000000) and its last action was
+     not an attack, an attack or approach (Scissortail_ChooseTargetAction); else hold facing it (step 5) within its
+     chase range, or step 4 beyond;
+   - 4: Scissortail_ChooseTargetAction;
+   - any other: step 4.
+   Returns the code, 0 with no target.
    Called by Scissortail_ReactToTarget.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -216,9 +229,11 @@ s32 Scissortail_ChooseActionFromResponse(Thing *t) {
     return code;
 }
 
-/* On the floor with byte 0xC38 set, one that is ours to run sometimes goes into hiding (action 1, step 13,
-   Scissortail_GoIntoHiding): 4, 8, 20 or 80 times in 100, more often the less health it has left. Otherwise it picks
-   what to do about its target.
+/* On the floor with its byte at 0xC38 set (the enemy's pickup member; for the scissortail what sets it is not known
+   yet), one that this console runs (the room's owner) sometimes goes into hiding (action 1, step 13,
+   Scissortail_GoIntoHiding): 4, 8, 20 or 80 times in 100, more often the less health it has left (the steps are its
+   health share at or above the stored fractions D_00239D80, D_00239D14 and D_00239D7C, or below them all). Otherwise
+   it reacts to its target. It never flinches here.
    Called by Scissortail_ChooseAfterReaction and Scissortail_GetUp.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -249,8 +264,9 @@ void Scissortail_MaybeHide(Thing *t) {
     Scissortail_ReactToTarget(t);
 }
 
-/* Picks act[3], the variant of the current action and step: at random for most, by which side its target is on for
-   action 1 step 9, by the distance to its target for action 2 step 1, and by its motion when hurt.
+/* Picks act[3], the variant of the current action and step: which of the step's animations it plays (a different
+   idle, turn, attack or flinch). At random for most; by which side its target is on for action 1 step 9; by the
+   distance to its target (over 300 game units or not) for action 2 step 1; and by its motion when hurt.
    Called by Scissortail_SetStepTimers.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -268,8 +284,8 @@ void Scissortail_PickVariant(Thing *t) {
             t->act[3] = random_number(1) % 3;
             break;
         case 5:
-            /* Written this way so it rebuilds the original exactly; the game plays the same. match: motions 3 and 4
-               as one range; three plain tests, or 3 to 5, compile another way. */
+            /* Code note: motions 3 and 4 are tested as one range, as the original does (match: motions 3 and 4 as
+               one range; three plain tests, or 3 to 5, compile another way). */
             if ((u32)(t->motion - 3) <= 1 || t->motion == 5) {
                 t->act[3] = random_number(1) % 3;
             }
@@ -301,8 +317,10 @@ void Scissortail_PickVariant(Thing *t) {
     }
 }
 
-/* Looks for a wall a quarter turn to one side of yaw. When there is one it starts step 8 of action 1 (from steps 4 to
-   8) or step 3, turning to the other side, and returns 1.
+/* Looks for a wall a quarter turn (90 degrees) to one side of the direction given (yaw: a heading, 0x10000 a full
+   turn), as far as D_006DE7B0 reaches (times its size). When there is one (anything the usual collision mask 0x20FFFF
+   counts) it turns: step 8 of action 1 (from steps 4 to 8) or step 3, turning to the other side; it returns 1, else 0.
+   You see it turn away from a wall beside it.
    Called by Scissortail_FollowSurfaceEdge.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -320,8 +338,8 @@ s32 Scissortail_CheckSideWall(Thing *t, s16 yaw, s8 side) {
     } else {
         angle = (s16)(yaw - 0x4000);
     }
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the angle is narrowed to
-       16 bits here as well, both signed and unsigned. */
+    /* Code note: the angle is cut to a two-byte number again here, as the original does (match: the angle is narrowed
+       to 16 bits here as well, both signed and unsigned). */
     flvecRotY(&dir.x, kTwoPi * (f32)(s32)(u16)(s16)angle / 65536.0f);
     Vec3_Add(&dir.x, &dir.x, t->pos);
     if (Grid_ShortenSegment(t->pos, &dir.x, hit,
@@ -338,7 +356,9 @@ s32 Scissortail_CheckSideWall(Thing *t, s16 yaw, s8 side) {
     return 0;
 }
 
-/* When it has reached a probe point, starts action 1 at step 18 (within 100 of the point) or 17 and returns 1.
+/* In the Outbreak scenario's room 0x12, when it has a probe point (a set point of the room it walks to: D_006DE6C0;
+   unkD2F set, unkD2E its number), starts action 1 at step 18 (within 100 game units of the point) or step 17 (go
+   there), and returns 1; else 0.
    Called by Scissortail_StartIdle.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -349,8 +369,8 @@ s32 Scissortail_StartProbeStep(Thing *t) {
     f32 dz;
     u8 idx;
 
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: idx * 4 + idx * 2 (a
-       probe point is six floats); idx * 6 and an array of structs multiply another way. */
+    /* Code note: a probe point is six numbers, so point idx starts at idx * 6, written idx * 4 + idx * 2 as the
+       original works it out (match: idx * 6 and an array of structs multiply another way). */
     if (v->unkD2F != 0) {
         idx = v->unkD2E;
         dx = D_006DE6C0[idx * 4 + idx * 2] - t->pos[0];
@@ -365,10 +385,12 @@ s32 Scissortail_StartProbeStep(Thing *t) {
     return 0;
 }
 
-/* Character o uses an item. Counts the use for our own player's results; a use with result 0 only sounds, and result 2
-   uses the held item up, which empties the hand. Returns the result.
+/* Character o uses an item (this file holds it though it is about characters, not the scissortail). Counts the use for
+   our own player's results (D_00389695 marks that an item was used; D_0038965C counts uses of weapons whose mark 0x10
+   is set); a use with result 0 only plays a sound, result 2 uses the held item up, which empties the hand, and
+   results 1 and 3 do nothing more. Returns the result.
    Called by Char_UpdateHeldItem.
-   Name: worked out from what it does.
+   Name: worked out from what it does (an early name, still in lower case).
    Games: File 1 only.
    Versions: Japanese. */
 s32 apply_item_use_result(DrawObjFull *o, s32 item) {
@@ -406,8 +428,10 @@ s32 apply_item_use_result(DrawObjFull *o, s32 item) {
 void Quat_AlignToAxis(void *quat, void *normal, s32 mode);
 void Scissortail_BuildMatrixAndMove(Thing *t);
 
-/* Turns it to the surface it clings to (its normal at 0xD00, the quaternion at 0xD18) and rebuilds its matrix. In
-   action 1 step 15 the matrix's place is set from its position first.
+/* Lines the scissortail up with the wall or floor it clings to, so you see it flat on the surface, and places it for
+   drawing. Its tilt (at 0xD18: four numbers for a turn) is made from the surface's out direction (at 0xD00); then its
+   drawing table (matrix: its turn and place) is built again. While changing surface (action 1, step 15) the table's
+   place is set from its position first.
    Called by Enemy_AlignToFloorByType.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.

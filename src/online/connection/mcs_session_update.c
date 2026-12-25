@@ -1,7 +1,7 @@
 /* BOTH GAMES | online > connection > mcs_session_update.c */
 /* The mcs session (the layer that keeps the players of an online game in step with each other): setting it up
    (mcsls_init) and its update each frame (mcsls_move), which runs the current state's step from _jump_tbl. Also two
-   readers of a byte-swapped ("Bob") message.
+   readers of a byte-swapped ("Bob") message: one whose numbers have their bytes stored in the other order.
 
    The states, in order: 0 mcsls_r0_init, 1 mcsls_r0_wait_attend, 2 mcsls_r0_pingpong, 3 mcsls_r0_wait_start, 4
    mcsls_r0_start_init, 5 mcsls_r0_game_move (the game running), 6 mcsls_r0_user_drop, 7 mcsls_r0_error, 8
@@ -25,8 +25,8 @@ extern void (*_jump_tbl[])(void);
 void tmplCCnNetMsg_CnClear(CCnNetMsg *m, void *buf, int size);
 void mcsls_init(int sock, s8 me, u8 num);
 
-/* Reads a 16-bit value from a byte-swapped message (its bytes in the other order). The session's packet check
-   (CnInetCheckMcsPacket2) uses it.
+/* Reads a two-byte number (0 to 65,535) from a byte-swapped message, putting its two bytes back in the right order.
+   The session's message check (CnInetCheckMcsPacket2) uses it.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -35,7 +35,8 @@ int CCnNetMsgBob_CnReadU16(void *a) {
     return CngNet_MSGBOB_ReadU16(a);
 }
 
-/* Reads one byte from a byte-swapped message. The session's packet check uses it.
+/* Reads one byte from a byte-swapped message (a single byte has no order to undo, so it is a plain read). The
+   session's message check uses it.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -77,8 +78,10 @@ void mcsls_preinit(void) {
 
 /* One frame of the session, run each frame of an online game (CngNetMcsP2PPoll): moves the clock on, takes in what
    came, runs the current state's step, sends, and once a second keeps the byte counts of the last second. It ends the
-   session with an error when nothing is passed on for too long (0x12; File 1: 50 seconds), when the link fails (0x13),
-   or when the link's send room stays low for 900 frames (30 seconds; 0x10). Answers -1 once the session is in its error
+   session with an error code: 0x12 "timed out" when nothing is passed on for too long (File 1: 50 seconds), 0x13
+   "link failed" when the link's state cannot be read, and 0x10 "stalled" when the time-out comes while the link's
+   send room has stayed low for MCSLS_STALL_LIMIT frames (File 1: 900, 30 seconds; File 2: a setting the server's
+   timing message gives, 450 frames, 15 seconds, until then). Answers -1 once the session is in its error
    state, else 0.
 
    How the games differ: File 2's time limit and stall limit are settings (mcsls_timeout_default, gStallLimitFrames);
@@ -141,7 +144,9 @@ int mcsls_move(void) {
             mcsls_set_error(4, mcsls_w.state, mcsls_w.step);
             mcsls_w.code = 0x13;
         } else {
-            /* The send room (of 8,192 bytes): plenty clears the stall count; no growth adds to it. */
+            /* The send room (of 8,192 bytes): plenty clears the stall count; no growth adds to it. D_0024AE18 is how
+               many bytes may wait unsent before the count starts: 8 while the session starts, 100 once the game runs
+               (func_001CCAF0). */
             w = st.sendSpace;
             if (w > 8192 - D_0024AE18) {
                 mcsls_w.stallFrames = 0;
@@ -195,9 +200,10 @@ int mcsls_move(void) {
 }
 
 /* mcsls_init: mcsls_ stands for keeping online players in step.
-   Sets the mcs session up over the network link sock for num players (this console is me): every state cleared, every
-   player marked as still in the game, the byte queues (memory for messages waiting to go or be read) emptied, and the
-   clocks started. Runs as the online game starts (CngSessionStart_online, CngNetMcsP2PPoll).
+   Sets the mcs session (the part that keeps the players' consoles in step) up over the network link sock for num
+   players (this console is me): every state cleared, every player marked as still in the game, the byte queues (memory
+   for messages waiting to go or be read) emptied, and the clocks started. Runs as the online game starts
+   (CngSessionStart_online, CngNetMcsP2PPoll).
    Name: from Monster Hunter G's symbols (mh1-xbox's MHG symbol list).
    Games: Both games.
    Versions: Japanese. */
@@ -216,6 +222,8 @@ void mcsls_init(int sock, s8 me, u8 num) {
     send_health_ans = 0;
     mcsls_w.alive = num;
     gMcsPeakQueueSize = 0;
+    /* The bytes that may wait unsent before the link counts as stalled: 8 (D_00249560's first number) until the
+       game runs. */
     D_0024AE18 = D_00249560;
     mcsls_w.starting = 1;
     mcsls_w.holdStart = 1;
@@ -224,6 +232,7 @@ void mcsls_init(int sock, s8 me, u8 num) {
     gMcsSendPeaks[2] = 0;
     gMcsSendPeaks[3] = 0;
 #else
+    /* D_0023BBEC and D_0023BBE8: two File 1 counts cleared here; nothing else in the code uses them yet. */
     D_0023BBEC = 0;
     mcsls_w.num = num;
     D_0023BBE8 = 0;

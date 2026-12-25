@@ -1,0 +1,3 @@
+- The browser's steps: what it does next, one step a frame, in numbered modes (mode 1 asks for a page, then fetches it).
+- Following a link, sending a form or going back sends the browser to the fetch step again.
+- Empty steps keep running every frame once the browser or a dialog has finished.

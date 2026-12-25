@@ -405,7 +405,7 @@ Obj250L *Effect_SpawnWithDelay(s32 id, Mat44 *m, f32 *ofs, s16 life) {
 }
 
 /* Starts effect 0x6D at a point and, with it, effect 0x75 (an effect of kind 0x35, moved each frame by
-   Effect_UpdateFragmentShower, not turned into C yet), which waits a random 0 to 9 frames (30 a second) first. Two
+   Effect_UpdateFragmentShower), which waits a random 0 to 9 frames (30 a second) first. Two
    File 2 routines not yet turned into C call it (Scissortail_StepCallOut and Scissortail_StepComeOut), so what the
    player sees is not worked out yet.
    Name: worked out from what it does.

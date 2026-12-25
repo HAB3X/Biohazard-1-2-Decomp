@@ -93,8 +93,8 @@ u8 Char_AdvanceWithAimTrack(TrackedCharF2 *o, f32 speed) {
     return ended;
 }
 
-/* Motion kind 0x90: cannot be hit, cries out, stands still and plays its motion to the end; then Char_KnockDownF2
-   goes on.
+/* Motion kind 0x90: cannot be hit, cries out, stands still and plays its motion to the end; then Char_KnockDownF2 goes
+   on.
    File 2 only. */
 void Char_StepMotionKind144(ActorF2 *o) {
     o->moveFlags |= 0x1F;

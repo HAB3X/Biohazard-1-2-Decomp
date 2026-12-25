@@ -1966,8 +1966,9 @@ void func_00701BC0(Thing *t) {
 }
 
 /* Tells whether the way is clear 40 game units ahead of the actor (Enemy_IsWayToPointBlockedA tests it; the door-place
-   step in player_9_f2.c uses the same test to pick between two ways of going on). Nothing in the C calls this copy;
-   its callers are still the original machine code.
+   step in
+   player_9_f2.c uses the same test to pick between two ways of going on). Nothing in the C calls this copy; its callers
+   are still the original machine code.
 
    Games: File 2 only.
    Versions: Japanese. */

@@ -1259,7 +1259,6 @@ void Model_AdjustRootY(DrawObjFull *o) {
     }
     FIELD(b->unk4, f32, 0x74) = v;
 }
-#ifdef NON_MATCHING /* first draft; 73 instructions differ (original: 204) */
 /* Per character: the frame ranges of one motion and where they carry over to in another. */
 typedef struct {
     s16 *ranges; /* (from, to) frame pairs: a range in the old motion, then its new frames */
@@ -1270,22 +1269,32 @@ extern PhaseMap *D_006EFA60[4][4]; /* fine and caution, by walking/running motio
 
 extern PhaseMap *D_00719F00[4][4]; /* danger */
 
-f32 Char_GetMotionEndFrame(DrawObjFull *o, s32 id, u16 which);
 
+/* Multiplies two numbers, for Char_GetStrideFrame. Name: first given by zm's fork.
+   Code note (match): a one-line multiply of its own gives the original's operand order.
+   Games: Both games.
+   Versions: Japanese. */
+static inline f32 Stride_MulF(f32 a, f32 b) {
+    return a * b;
+}
 
 /* The frame a switch to motion (0x2003, 0x2005, 0x2010, 0x2013) starts on, keeping the stride's
    phase from the current one; else Char_MapFrameToMotion's.
+   Includes enemy code matched by zm2283145.
    Both games. */
 f32 Char_GetStrideFrame(DrawObjFull *o, u16 motion) {
     MotLayers *l = (MotLayers *)o;
     f32 f = 0.0f;
     s32 from;
     s32 to;
+    PhaseMap **mp;
     PhaseMap *m;
-    s16 *r;
+    s32 n;
     s32 i;
+    s16 *r;
+    u16 wk;
 
-    if (o->weaponKind != 0 && gWeapons[(u16)o->weaponKind].unk4 != 0) {
+    if ((wk = *(u16 *)&o->weaponKind) != 0 && gWeapons[wk].unk4 != 0) {
         return Char_MapFrameToMotion(o, motion, 0);
     }
     switch (o->motion) {
@@ -1323,37 +1332,42 @@ f32 Char_GetStrideFrame(DrawObjFull *o, u16 motion) {
     switch (o->condition) {
     case CONDITION_FINE:
     case CONDITION_CAUTION:
-        m = D_006EFA60[0][to + from * 4];
+        mp = &D_006EFA60[0][to + from * 4];
         break;
     case CONDITION_DANGER:
-        m = D_00719F00[0][to + from * 4];
+        mp = &D_00719F00[0][to + from * 4];
         break;
     case 3:
     default:
         return Char_MapFrameToMotion(o, motion, 0);
     }
+    m = *mp;
     if (m == NULL) {
         return Char_MapFrameToMotion(o, motion, 0);
     }
     m += o->character;
-    if (m->ranges == NULL) {
+    r = m->ranges;
+    if (r == NULL) {
         return Char_MapFrameToMotion(o, motion, 0);
     }
-    for (i = 0; i < m->n; i += 2) {
-        r = &m->ranges[i * 2];
-        if (!(l->frame0 < r[0]) && l->frame0 < r[1]) {
-            f = r[2] + (l->frame0 - r[0]) / (r[1] - r[0]) * (r[3] - r[2]);
+    n = m->n;
+    for (i = 0; i < n; i += 2) {
+        if (!(l->frame0 < r[i * 2]) && l->frame0 < r[i * 2 + 1]) {
+            s16 a;
+            s16 *p = &r[i * 2];
+            a = p[0];
+            f = p[2] + Stride_MulF((l->frame0 - a) / (p[1] - a), p[3] - p[2]);
         }
     }
     if (f == 0.0f) {
         return Char_MapFrameToMotion(o, motion, 0);
     }
     if (f <= Char_GetMotionEndFrame(o, motion, 0)) {
-        return f;
+    } else {
+        return Char_MapFrameToMotion(o, motion, 0);
     }
-    return Char_MapFrameToMotion(o, motion, 0);
+    return f;
 }
-#endif
 
 /* Each frame, keeps the item in the owner's hand hidden until the time is up or the owner stops taking it (motion
    23), then shows it again and ends the task.

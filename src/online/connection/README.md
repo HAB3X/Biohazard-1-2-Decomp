@@ -4,6 +4,13 @@
 
 **This folder:** Talking to the online servers: the network connection itself.
 
+## How it works
+
+- The network connection itself: opening internet connections, looking up names and sending bytes.
+- The work is done by AVE, a network program on the console's second processor; the game reaches it through remote calls and waits for each to finish.
+- Numbers sent over the network are turned round byte by byte (the network's byte order) and some are written as fixed-length text with zeros in front.
+- docs/NETWORK.md has the servers' names and ports.
+
 Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here
@@ -156,7 +163,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `CpInetDhcpInitialize` | Starts the DHCP part and notes it as started |
 | `CpInetDhcpRequestNb` | Asks the network for an address for this console without waiting for the answer ("Nb", non-blocking: the game goes on and looks for the answer later) |
 | `CpInetDhcpGetGateway` | Reads the gateway address DHCP gave (the machine that links the home network to the internet) into \*out |
-| `CpInetTcpDelayCloseReset` | Sets the count of TCP connections closing after a delay back to 0 |
+| `CpInetTcpDelayCloseReset` | Sets back to 0 the count of connections waiting to close after a short delay (TCP: the set of rules that carries the game's data over a connection) |
 
 ### [cpinet_ndg_up.c](cpinet_ndg_up.c)
 
@@ -169,9 +176,9 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | Function | What it does |
 |---|---|
 | `CpInetTcpAbort` | CpInetTcpAbort: cuts one internet connection off at once, without the polite goodbye a normal close sends (CpInet: network layer) |
-| `CpInetTcpDelete` | CpInetTcpDelete: frees an internet connection's slot after it has been closed (CpInet: network layer) |
-| `http_wait_thread` | http_wait_thread: the web page fetcher's short rest between two looks at the network (64 ticks of the alarm clock), so the rest of the game can run |
-| `CpInetHttpSignalThread` | CpInetHttpSignalThread: despite the name, it only waits: 64 ticks (lines the TV draws), so the web page fetcher's own job gets a turn while this one sleeps ... |
+| `CpInetTcpDelete` | CpInetTcpDelete: hands a closed internet connection's place back to the network program, so a new connection can use it (CpInet: network layer) |
+| `http_wait_thread` | http_wait_thread: the web page fetcher's short rest between two looks at the network, so the rest of the game can run |
+| `CpInetHttpSignalThread` | CpInetHttpSignalThread: despite the name, it only waits: 64 ticks (lines the TV draws, about 4 thousandths of a second), so the web page fetcher's own job gets ... |
 
 ### [cpinet_sleep.c](cpinet_sleep.c)
 
@@ -190,12 +197,12 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CpInetTcpInitialize` | Brings the network up for the adapter in use: its type (NET_DEV_\*: a modem or another dial-up device, or an Ethernet adapter) and its driver pick the pair of ... |
+| `CpInetTcpInitialize` | Brings the network up for the adapter in use (the box that links the console to a phone line or a network cable) |
 | `CpInetPppInitialize` | Starts the dial-up (PPP) module and notes that it is started |
-| `CpInetTcpGetOption` | Reads two options of connection sock (AVE options 0x2008 and 0x2001, 4 bytes each) into buf; answers the first error, else the second read's result |
-| `CpInetTcpSetOption` | Sets the same two options of connection sock from buf; answers the first error, else the second write's result |
-| `CpInetTcpGetStatus` | Asks the IOP for connection sock's state, with the room left to send and the bytes waiting (in st[2] and st[3]) |
-| `CpInetPppGetStatus` | Reads the dial-up link's state into o: its addresses, its phase (0 to 9; any other code becomes 8), its speed and its error (0 to 13; any other code becomes 11) |
+| `CpInetTcpGetOption` | Reads two settings of connection sock (AVE setting numbers 0x2008 and 0x2001, 4 bytes each; what they do is not known yet) into buf; answers the first error, ... |
+| `CpInetTcpSetOption` | Sets the same two settings of connection sock (0x2008 and 0x2001; what they do is not known yet) from buf; answers the first error, else the second write's ... |
+| `CpInetTcpGetStatus` | Asks the IOP (the console's second processor, which runs the network program) for connection sock's state, with the room left to send and the bytes waiting to ... |
+| `CpInetPppGetStatus` | Reads the dial-up link's state into o: its addresses, its phase (0 to 9; any other code becomes 8), its speed and its error (0 to 13; any other code becomes ... |
 
 ### [cpinet_tcp_close.c](cpinet_tcp_close.c)
 
@@ -249,17 +256,17 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `mcsls_r0_start_init` | Marks the session as past its start and moves it to status 5 (the game is running) |
 | `mcsls_r0_game_move` | Sends the queued game messages, at most every fifteenth of a second; when the send window has no room it tries again the next frame |
 | `mcsls_app_push_is_ready` | Says whether the send queue has room for n more bytes of game messages (during a game, also no more than 200 bytes waiting) |
-| `mcsls_app_push` | Adds a game message (n bytes) to the send queue, behind a 2-byte head with our player number (top 4 bits) and its length; a full queue is error 5 (the ... |
+| `mcsls_app_push` | Adds a game message (n bytes, at most 4,095) to the send queue, behind a two-byte head that holds our player number and the message's length (kept as player ... |
 | `mcsls_app_que_send` | Moves waiting game messages into one packet (200 bytes at most) and sends it, when the sending budget, the server connection's buffer and our own receive queue ... |
-| `mcsls_app_que_recv_is_stock` | Says whether any live player has packets waiting in their receive queue |
+| `mcsls_app_que_recv_is_stock` | Says whether any live player has packets waiting in their own line of received messages (1 yes, 0 no) |
 | `mcsls_calc_master_id` | Finds the master player (the one whose console leads the session from then on): the first player still in the game |
 | `mcsls_app_que_recv_rot` | Hands each player's next waiting packet on to the game's receive queue, joining the pieces of a long message, and lets a player who left go once their last ... |
-| `mcsls_app_pull` | Takes the next game message from the game's receive queue: \*data points at it inside the queue and \*tag gets its 4-bit tag (the sender's player number) |
-| `mcsls_app_purge` | Removes the game messages already read from the receive queue and moves what is left to the front |
+| `mcsls_app_pull` | Takes the next game message from the game's receive queue: \*data is set to where the message sits in the queue (it is not copied) and \*tag to the sender's ... |
+| `mcsls_app_purge` | Removes the game messages already read from the game's line of received messages and moves what is left to the front |
 | `mcsls_r0_user_drop` | The handler for a player dropping out: does nothing |
 | `mcsls_r0_error` | The handler for an error: does nothing |
 | `mcsls_r0_close` | The handler for closing the session: does nothing |
-| `mcsls_send` | Sends what is waiting for the server, as many whole packets as mcsls_send_size_get allows; first a keep-alive packet (kind 0xF0) when nothing has gone out for ... |
+| `mcsls_send` | Sends what is waiting for the server, as many whole packets as mcsls_send_size_get allows; first a keep-alive packet (kind 0xF0, a tiny message that only says ... |
 | `mcsls_recv` | Reads what came in from the server and sorts it |
 
 ### [mcs_session_state.c](mcs_session_state.c)
@@ -274,22 +281,22 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `mcsls_check_syncflag` | Answers 1 when every player still in the session has sent sync flag `flag`, else 0 |
+| `mcsls_check_syncflag` | Answers 1 when every player still in the session has reached start-up point `flag`, else 0 |
 | `mcsls_send_command_syncfrag` | Tells the other players this console has reached sync point `flag` (a point every console must reach before the session goes on) and marks the flag as sent for ... |
 | `mcsls_send_command_ping` | Sends a ping (a short message the other side answers at once, so the game can time the round trip) with its number id and the session's clock (mcsls_w.time), ... |
-| `mcsls_send_command_app_data` | Sends n bytes of game data with its tag to the other players, and also puts a copy in our own player's queue of received data, so this console reads its own ... |
+| `mcsls_send_command_app_data` | Sends n bytes of game data to the other players, and also puts a copy in our own player's line of received messages, so this console reads its own data the ... |
 
 ### [mcs_session_update.c](mcs_session_update.c)
 
 | Function | What it does |
 |---|---|
-| `CCnNetMsgBob_CnReadU16` | Reads a 16-bit value from a byte-swapped message (its bytes in the other order) |
-| `CCnNetMsgBob_CnReadU8` | Reads one byte from a byte-swapped message |
+| `CCnNetMsgBob_CnReadU16` | Reads a two-byte number (0 to 65,535) from a byte-swapped message, putting its two bytes back in the right order |
+| `CCnNetMsgBob_CnReadU8` | Reads one byte from a byte-swapped message (a single byte has no order to undo, so it is a plain read) |
 | `mcsls_get_execute_state` | Answers 1 while the session is still starting up, 0 once the game runs |
 | `mcsls_run_game_move` | Lets the session start: clears the hold that mcsls_r0_wait_start waits on |
 | `mcsls_preinit` | Readies the session before it starts; it does nothing |
 | `mcsls_move` | One frame of the session, run each frame of an online game (CngNetMcsP2PPoll): moves the clock on, takes in what came, runs the current state's step, sends, ... |
-| `mcsls_init` | Sets the mcs session up over the network link sock for num players (this console is me): every state cleared, every player marked as still in the game, the ... |
+| `mcsls_init` | Sets the mcs session (the part that keeps the players' consoles in step) up over the network link sock for num players (this console is me): every state ... |
 
 ### [message_buffer_append.c](message_buffer_append.c)
 

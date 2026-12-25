@@ -1,6 +1,6 @@
 # File 2: functions that are left
 
-185 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+182 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -16,7 +16,7 @@ The camera: the room's fixed cameras, rails and paths, which one is in use, and 
 
 ## Game: combat
 
-Hit shapes and damage.
+Fighting: whether an attack touches someone, and how much damage it does.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
@@ -26,13 +26,12 @@ Hit shapes and damage.
 
 ## Game: effects
 
-Smoke, sparks, blood and other effects.
+Smoke, sparks, blood and the other short-lived things drawn on top of a room.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
 | `func_006E75A0` | `game` 006E75A0 | 195 | [effect_release_and_spawn_jobs_f2.c](../../src/game/effects/effect_release_and_spawn_jobs_f2.c) | Calls Job\_Clear |
 | `Effect_UpdateParentBoundFadeAndEmit` | `game` 00628200 | 213 | [effect_random_yaw_and_spinner_f2.c](../../src/game/effects/effect_random_yaw_and_spinner_f2.c) | Its name says: Effect UpdateParentBoundFadeAndEmit |
-| `Effect_SampleTrackPose` | `game` 005641B0 | 223 | [draft](../../src/game/effects/effect_part_track_readers_f2.c#L52) | Reads where an effect's part is at the effect's frame |
 | `func_00661AF0` | `game` 00661AF0 | 228 | [effect_parts_and_fragments_f2.c](../../src/game/effects/effect_parts_and_fragments_f2.c) | Called by Effect\_UpdateTimedParts. Calls Effect\_SampleTrackPose, Key\_Interpolate, Effect\_SampleTextureOffsets |
 | `func_005B9E50` | `game` 005BE4A0 | 254 | [effect_on_floor_81_and_heights.c](../../src/game/effects/effect_on_floor_81_and_heights.c) | Calls Effect\_Free, Coll\_GetFloorHeight, Effect\_Spawn |
 | `Effect_SpawnCharacterSplashes` | `game` 005BDFF0 | 298 | [draft](../../src/game/effects/effects.c#L178) | The splashes a character makes: for each of its bones in the table of splash bones (the effect's kind picks the set), one splash where the bone is in the water's band and one where it crosses the ... |
@@ -45,18 +44,18 @@ One folder or file per enemy, and what they share.
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
 | `Enemy45_IsStrongerHit` | `game` 005E9A70 | 19 | [draft](../../src/game/enemies/zombie/zombie_f2.c#L987) | 1 when a type 45 enemy is in its light-hit reaction (action 3, step 0) and the new hit is harder than light (hitStrength 1 or 2); else 0 |
-| `Enemy_DecayInterest` | `game` 00613B60 | 35 | [draft](../../src/game/enemies/targeting/targeting_f2.c#L270) | Lets an enemy's interest in one player, partner or enemy fade |
+| `Enemy_DecayInterest` | `game` 00613B60 | 35 | [draft](../../src/game/enemies/targeting/targeting_f2.c#L287) | Lets an enemy's interest in one player, partner or enemy fade |
 | `Zombie_ChooseStepByHomeDistance` | `game` 00684E60 | 53 | [zombie_door_f2.c](../../src/game/enemies/zombie/zombie_door_f2.c) | Its name says: Zombie ChooseStepByHomeDistance |
-| `Enemy_RollWaitByDifficulty` | `game` 00611330 | 77 | [draft](../../src/game/enemies/targeting/targeting_interest_and_waits.c#L70) | Returns a random wait after a hit, in frames of game time (at least 1) |
+| `Enemy_RollWaitByDifficulty` | `game` 00611330 | 77 | [draft](../../src/game/enemies/targeting/targeting_interest_and_waits.c#L81) | Returns a random wait, such as how long an enemy lies down after a hit, in frames (at least 1) |
 | `func_006D0CA0` | `game` 006D0CA0 | 93 | [enemy_steps_and_timers_f2.c](../../src/game/enemies/enemy_steps_and_timers_f2.c) | Called by Thanatos\_StepStand. Calls Enemy\_IsRunHere, Enemy\_FindNextRouteDoorPose, Thanatos\_GetRoomFloorBand |
 | `Zombie_ProbeAhead` | `game` 00683140 | 104 | [draft](../../src/game/enemies/zombie/zombie_thrown_off_f2.c#L545) | A zombie at a door checks what is in its way |
 | `func_0054CF20` | `game` 0054CF20 | 109 | [regis_licker_anchor_task.c](../../src/game/enemies/regis_licker/regis_licker_anchor_task.c) | Calls Task\_Free |
 | `Enemy58_BreakWithLightB` | `game` 006B5150 | 120 | [type_58_run_actions_f2.c](../../src/game/enemies/type_58/type_58_run_actions_f2.c) | Its name says: Enemy58 BreakWithLightB |
-| `Enemy_UpdateAll` | `game` 006973F0 | 122 | [draft](../../src/game/enemies/placement/placement.c#L533) | Runs every enemy in the room for one frame |
+| `Enemy_UpdateAll` | `game` 006973F0 | 122 | [draft](../../src/game/enemies/placement/placement.c#L568) | Runs every enemy in the room for one frame |
 | `func_00663560` | `game` 00674640 | 125 | [low_detail_zombie.c](../../src/game/enemies/low_detail_zombie.c) | Called by Room\_UpdateDoorsAndSwitches |
 | `Route_FindNearestPoint` | `game` 005CE490 | 128 | [zombie.c](../../src/game/enemies/zombie/zombie.c) | Its name says: Route FindNearestPoint |
 | `GiantBee_SetStepTimers` | `game` 006AA290 | 174 | [draft](../../src/game/enemies/giant_bee/giant_bee_actions.c#L77) | Sets the timers a step of action 1 starts with: timer1, its wait, and timer0, the flight heading or side to keep |
-| `Zombie_WaitForEventThenLeave` | `game` 006807E0 | 179 | [draft](../../src/game/enemies/zombie/zombie.c#L1211) | Action 5, step 24: the zombie stands in its waiting motion (0x58, from a random frame 0 to 79) at its own speed until the event flag its set-up names (params[5]) is set; then it plays motion 0x25 or ... |
+| `Zombie_WaitForEventThenLeave` | `game` 006807E0 | 179 | [draft](../../src/game/enemies/zombie/zombie.c#L1212) | Action 5, step 24: the zombie stands in its waiting motion (0x58, from a random frame 0 to 79) at its own speed until the event flag its set-up names (params[5]) is set; then it plays motion 0x25 or ... |
 | `func_006F04C0` | `game` 006F04C0 | 199 | [common_update.c](../../src/game/enemies/common_update/common_update.c) | Called by Enemy\_WriteRouteMsg59, Enemy\_WritePlaceActionMsg60, Enemy\_WriteGoalStepMsg |
 | `Enemy_RaiseInterest` | `game` 006137F0 | 211 | [targeting.c](../../src/game/enemies/targeting/targeting.c) | Its name says: Enemy RaiseInterest |
 | `func_00683880` | `game` 00683880 | 219 | [zombie_f2.c](../../src/game/enemies/zombie/zombie_f2.c) | Calls Actor\_StartFollowEffect, create\_three\_model\_works, read\_zone\_link\_endpoint |
@@ -72,7 +71,7 @@ One folder or file per enemy, and what they share.
 | `func_005ED090` | `game` 005ED090 | 306 | [enemy_dying_steps_f2.c](../../src/game/enemies/enemy_dying_steps_f2.c) | Calls Enemy\_BearingFromTarget, AlphaHunter\_ChangeMotionF2, Actor\_AdvanceMotionTracks |
 | `func_005FCD30` | `game` 005FCD30 | 311 | [enemy_steps_and_timers_f2.c](../../src/game/enemies/enemy_steps_and_timers_f2.c) | Called by func\_005F8070. Calls Enemy\_FindAttacker, Player\_ClearFrameCounterD2C, Enemy\_ApplyHitDamage |
 | `func_005B71A0` | `game` 005B71A0 | 364 | [perch_and_landing.c](../../src/game/enemies/crow/perch_and_landing.c) | Calls Crow\_SetMotion, Actor\_SetTrackRestartMarks, flGetHierarchySI |
-| `Placement_LoadEnemyList` | `game` 00695FB0 | 383 | [draft](../../src/game/enemies/placement/placement_enemy_list.c#L140) | Loads the scenario's list of enemies and fills the room's record from it |
+| `Placement_LoadEnemyList` | `game` 00695FB0 | 383 | [draft](../../src/game/enemies/placement/placement_enemy_list.c#L143) | Loads the scenario's list of enemies and fills the room's record from it |
 | `func_005B66F0` | `game` 005B66F0 | 391 | [crow_idle_and_take_off_f2.c](../../src/game/enemies/crow/crow_idle_and_take_off_f2.c) | Calls Actor\_AdvanceMotionTracks, Enemy\_PickTarget, Crow\_SetMotion |
 
 ## Game: game flow
@@ -120,7 +119,6 @@ Code whose place nobody has worked out yet.
 | `func_00548520` | `game` 00547EE0 | 179 | [item_use_and_interaction_jobs.c](../../src/game/not_sorted_yet/item_use_and_interaction_jobs.c) | Called by Pose\_LaunchArc, tick\_upward\_falling\_pose\_work, Shot\_StepDropBelowFloor. Calls Coll\_GetFloorHeight, Effect\_SpawnStandard, Effect\_InitScaledAndTinted |
 | `func_005B0DC0` | `game` 005B0DC0 | 195 | [actor_bursts_and_glints.c](../../src/game/not_sorted_yet/actor_bursts_and_glints.c) | Called by Job\_RunSwitchedLamps, func\_005B2C80. Calls Effect\_AllocForId, Effect\_SelectVariant |
 | `RoomCamera_UpdateOverride` | `game` 00594BD0 | 204 | [draft](../../src/game/not_sorted_yet/effects_pools_and_room_camera.c#L965) | Every frame of play (Game\_UpdateFrame): runs the room camera's special view, if one is asked for, then picks the normal room camera |
-| `Char_GetStrideFrame` | `game` 005A7EC0 | 204 | [draft](../../src/game/not_sorted_yet/collision_and_npc_movement.c#L1279) | The frame a switch to motion (0x2003, 0x2005, 0x2010, 0x2013) starts on, keeping the stride's phase from the current one; else Char\_MapFrameToMotion's |
 | `func_00547AA0` | `game` 00547460 | 208 | [item_use_and_interaction_jobs.c](../../src/game/not_sorted_yet/item_use_and_interaction_jobs.c) | Called by Effect\_StartWithNoMotion. Calls Effect\_SampleTrackPose, Eff\_SamplePieceChannels, Effect\_StartSplashOnFloorHit |
 | `Enemy_RunKnockbacks` | `game` 0057C370 | 212 | [draft](../../src/game/not_sorted_yet/enemy_messages_knockback_and_motions.c#L280) | Each frame, runs an enemy's two knockbacks: a hit makes a body part jolt back, then ease straight again |
 | `Char_FindEnemyInView` | `game` 006328D0 | 216 | [draft](../../src/game/not_sorted_yet/character_common_work.c#L103) | Finds the nth enemy a character can see, nearest first, or nothing (NULL) |
@@ -130,7 +128,7 @@ Code whose place nobody has worked out yet.
 | `solve_two_link_model_constraint` | `game` 005A5A20 | 239 | [draft](../../src/game/not_sorted_yet/model_bones_and_leg_chains.c#L175) | Bends a two-bone chain (a leg: thigh and shin) so its end, the foot, reaches the target point (`tgt`, at 0xAC) |
 | `spawn_table_counted_directional_type19_effect_burst_candidate` | `game` 005B09F0 | 241 | [actor_bursts_and_glints.c](../../src/game/not_sorted_yet/actor_bursts_and_glints.c) | Its name says: spawn table counted directional type19 effect burst |
 | `create_type84_proxy` | `game` 0059C120 | 243 | [draft](../../src/game/not_sorted_yet/trigger_zones.c#L349) | For a door zone (kind 0), makes the zone of kind 0x84 where a character must stand to use the door |
-| `Zone_Trigger` | `game` 005AE270 | 264 | [draft](../../src/game/not_sorted_yet/collision_and_npc_movement.c#L1456) | Sets off the trigger zone that a character or enemy of the given kind steps into at a position (the first by its order number, within 200 units below to its bottom); r is the reach for the round zones |
+| `Zone_Trigger` | `game` 005AE270 | 264 | [draft](../../src/game/not_sorted_yet/collision_and_npc_movement.c#L1470) | Sets off the trigger zone that a character or enemy of the given kind steps into at a position (the first by its order number, within 200 units below to its bottom); r is the reach for the round zones |
 | `query_grid_a_radius_contact_with_fixed_two_by_two_neighborhood_candidate` | `game` 0054C1C0 | 271 | [collision_and_npc_movement.c](../../src/game/not_sorted_yet/collision_and_npc_movement.c) | Its name says: query grid a radius contact with fixed two by two neighborhood |
 | `func_005510C0` | `game` 00550110 | 272 | [trigger_zones.c](../../src/game/not_sorted_yet/trigger_zones.c) | Called by Char\_FindPosePlace |
 | `func_005B22E0` | `game` 005B22E0 | 277 | [motions_shots_and_room_part_tasks.c](../../src/game/not_sorted_yet/motions_shots_and_room_part_tasks.c) | Called by Effect\_SpawnContactByKind, Effect\_HitOnRandomBodyPart. Calls Effect\_Spawn, Light\_SpawnFlashAtPos |
@@ -151,7 +149,7 @@ Code whose place nobody has worked out yet.
 
 ## Game: other characters
 
-Characters the computer plays.
+The characters the computer plays in a scenario, and the commands it gives them.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
@@ -167,7 +165,6 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 |---|---|---|---|---|
 | `func_00661020` | `game` 00661020 | 22 | [draft](../../src/game/player/player_near_misses_f2.c#L175) | A room script op (one instruction of a room's script): sets one yes-or-no mark (number `bit`) of one area of the room state (the bytes of gGame from 0xCE, one per area; area counted from 1, and 0 is ... |
 | `func_0070D990` | `game` 0070D990 | 49 | [draft](../../src/game/player/player_20_f2.c#L153) | Draft (does not rebuild the original yet) |
-| `admit_item_action_24_and_put_away_hand` | `game` 0063D220 | 52 | [draft](../../src/game/player/player_11.c#L148) | Starts the "use item" pose (action 1, step 0x24, motion kind 0x15) with the room item in slot: the character puts the item away first if it holds it, and the server gets the notice (kind 2, ... |
 | `func_007101B0` | `game` 007101B0 | 64 | [player_30_f2.c](../../src/game/player/player_30_f2.c) | Called by func\_0060F7C0. Calls Enemy44\_HurtFirstPart, Enemy44\_StartGlowChange, Enemy44\_StartTrackMotion |
 | `interpolate_position_smooth` | `game` 00639B90 | 87 | [draft](../../src/game/player/player_32_f2.c#L566) | Gives the point a fraction x / y of the way from from to to, eased so the move starts and ends gently |
 | `func_0055F9D0` | `game` 0055F9D0 | 88 | [player_3.c](../../src/game/player/player_3.c) | Called by Char\_LookUpMotionVariant, Char\_LookUpMotionVariantEntry |
@@ -234,7 +231,7 @@ Rooms: collision, objects, lighting, door slot motion, enemy sets walking betwee
 
 ## Game: scripts
 
-The scripts that run a room's events.
+The scripts that run a room's events: what happens, and when, as players move through it.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
@@ -245,7 +242,7 @@ The scripts that run a room's events.
 
 ## Game: sound
 
-Sound effects.
+Which sound effects play during play, and when.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
@@ -254,7 +251,7 @@ Sound effects.
 
 ## Game: talk
 
-Spoken lines and when they are said.
+The lines characters say out loud, and what decides when each one is said.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|

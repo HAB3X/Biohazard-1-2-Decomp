@@ -1,0 +1,1 @@
+- The vector units' debug access: stopping, starting and checking VU0, VU1 and their feeders (VIF), mostly for developers.

@@ -23,21 +23,25 @@ typedef struct {
 
 s32 Scissortail_ProbeNearestWall(Actor *t, f32 *normal, f32 *point);
 void Scissortail_StartMotion(Thing *t, s32 motion);
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: empty parameter list accepts
-   Thing * while agreeing with player_3.c. */
+/* Code note: declared as player_3.c declares it, so both files agree and the rebuilt code is the same (match: empty
+   parameter list accepts Thing * while agreeing with player_3.c). */
 s32 Actor_AdvanceMotionTracks(void *t, f32 speed);
 void Scissortail_ReactToTarget(Thing *t);
 void Scissortail_StartIdle(Thing *t);
 
-/* Moves it onto the surface found next to it, plays motion 8 for two seconds and then goes for a target or idles.
-   Name: from a community label, not checked against the game.
+/* Action 1 (moving about), step 16: right after it appears (Scissortail_AppearWhenTargeted), the scissortail grabs
+   onto the nearest wall beside it (Scissortail_ProbeNearestWall; posture 1, lined up with it), or stays on the floor
+   when there is none. You see it crawl (its walking motion, 8) for two seconds (120 60ths); then it reacts to someone
+   with at least 250 interest, or idles. Walls do not stop it, nothing can hit it, and players' aim and partners skip
+   it meanwhile.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void Scissortail_SnapToSurfaceAndPlayMotion8(Thing *t) {
     ClingView *v = (ClingView *)t;
 
     t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
-    t->enemyFlags |= 0x301;
+    t->enemyFlags |= 0x301; /* players' aim (1) and partners (0x200) skip it; 0x100 not known yet */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
     case 0:
@@ -63,7 +67,8 @@ void Scissortail_SnapToSurfaceAndPlayMotion8(Thing *t) {
                 Scissortail_StartIdle(t);
             }
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]); /* move the animation on by one frame */
+        /* Play the animation on at its walking speed (its gEnemySpeeds row); the animation moves it. */
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
         break;
     case 0xA:
         t->act[2] = 0;

@@ -110,7 +110,9 @@ typedef struct SfdDmaTag {
 } SfdDmaTag;
 
 /* The IPU input ring (Sony's vibuf.c, kept in sfmpvps2.c): the sector buffer and its DMA tags, the sectors
- * queued from headSct on, the bytes put and not yet queued, the saved DMA registers and the time stamps. */
+ * queued from headSct on, the bytes put and not yet queued, the saved DMA registers and the time stamps.
+ * The saved-register names (d4Madr to ipuCtrl) are Sony's register names, worked out from the addresses
+ * viBufStopDMA reads. */
 typedef struct SfdIpuStream {
     void *base;
     SfdDmaTag *uncached;
@@ -119,15 +121,15 @@ typedef struct SfdIpuStream {
     int queuedSct;
     int restBytes;
     int bytes;
-    unsigned int r28;
-    unsigned int r32;
-    unsigned int r36;
-    unsigned int r40;
-    unsigned int r44;
-    unsigned int r48;
-    unsigned int r52;
-    unsigned int r56;
-    unsigned int r60;
+    unsigned int d4Madr;  /* saved fast-copy channel 4's address (D4_MADR) */
+    unsigned int d4Tadr;  /* its next copy order (D4_TADR) */
+    unsigned int d4Qwc;   /* its count, 16-byte units (D4_QWC) */
+    unsigned int d4Chcr;  /* its control value (D4_CHCR) */
+    unsigned int d3Madr;  /* channel 3's address (D3_MADR) */
+    unsigned int d3Qwc;   /* its count (D3_QWC) */
+    unsigned int d3Chcr;  /* its control value (D3_CHCR) */
+    unsigned int ipuBp;   /* the movie chip's bit position (IPU_BP) */
+    unsigned int ipuCtrl; /* the chip's control register (IPU_CTRL) */
     int sema;
     int active;          /* 68: the DMA may be restarted */
     long long totalBytes; /* 72 */
@@ -150,7 +152,7 @@ typedef struct SfdIpuCtl {
     int endRequest; /* 20 */
     int endSent;    /* 24 */
     int stopped;
-    int value;
+    int endMarked;            /* 1: an end mark closed the data (SFMPVP_Flush); name worked out from that */
     int pad36;
     sceMpeg mpeg;        /* 40 */
     SfdIpuStream stream; /* 112 */

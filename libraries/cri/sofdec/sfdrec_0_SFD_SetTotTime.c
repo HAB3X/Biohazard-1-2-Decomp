@@ -8,12 +8,14 @@
 
 int sfsee_UpdateEByteRate(SfdPly *hn);
 
-/* Stores the movie's whole length in the jump record, and works out again the rate used for jumping. Out: 0. An
-   invalid decoder record is an error.
+/* Stores the movie's whole length in the jump record, as `time` counts of which `unit` make a second, and works out
+   again the rate used for jumping. Out: 0. An invalid decoder record is reported as CRI's error 0xFF00015A.
+   Nothing in either game calls it; neither game starts a movie part-way.
+   Name: CRI's, from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c SFD_SetTotTime
-int SFD_SetTotTime(void *sfd, int divisor, int scale) {
+int SFD_SetTotTime(void *sfd, int time, int unit) {
     SfdPly *hn = sfd;
     SfdRec *timing;
     if (SFLIB_CheckHn(hn) != 0) {
@@ -23,8 +25,8 @@ int SFD_SetTotTime(void *sfd, int divisor, int scale) {
     if (timing == 0) {
         return 0;
     }
-    timing->tottime = divisor;
-    timing->tunit = scale;
+    timing->tottime = time;
+    timing->tunit = unit;
     sfsee_UpdateEByteRate(hn);
     return 0;
 }

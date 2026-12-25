@@ -21,6 +21,7 @@
    through that table (4 rows of 8), so the clusters land at different distances each time. z, one of the two floor
    directions of the room, is kept at 3600 or more for the rods and 3550 or more for the splash (why is not known yet;
    probably the room's edge).
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -68,7 +69,7 @@ void RustedRods_StartDropAhead(RodsCluster *o) {
         if (fx[2] < 3550) {
             fx[2] = 3550;
         }
-        spawn_surface_effect89(fx);
+        spawn_surface_effect89(fx); /* effect 0x89 (a splash) on the water below that point */
         /* the warning sound (number 15), heard from where the rods are */
         request_spatial_actor_sound_bank12((Thing *)o, 15, 0);
     }
@@ -78,6 +79,7 @@ void RustedRods_StartDropAhead(RodsCluster *o) {
 
    When the game runs it: once a frame from RustedRods_Update. In: t, the rods. Out: nothing. It sends only in an
    online game (is_session_submode_1_or_2 answers 1 there).
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

@@ -5,9 +5,6 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define MPV_GetPicInf MPV_copy_pic_attributes
-#define sfmpv_SetFrmPicUsr Sofdec_preserve_reference_userdata_and_select_B_picture_userdata_candidate
-#define SFMPVF_AllocFrm Sofdec_reserve_first_idle_unreferenced_picture_descriptor_candidate
-#define sfmpv_SetFrmTime Sofdec_publish_picture_timestamp_and_track_latest_movie_position_candidate
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mpv.h"
 #include "cri/uty.h"
@@ -50,7 +47,10 @@ void SFLIB_UnlockCs(void *guard);
 int sfmpvf_IsChkFirst(SfdSlot *a, SfdSlot *b);
 
 /* Deals with the next piece of the picture input, by the mark it begins with. In: the decoder; `size`, `code`, from
-   sfmpv_GetActiveSize; `done`, set to 1 when the piece was dealt with and another can follow. Out: 0, or an error.
+   sfmpv_GetActiveSize; `done`, set to 1 when the piece was dealt with and another can follow. Out: 0, or an error. (The
+   pre-reader is the part fed with Sony's picture decoder's data, SFMPVP_IsPscEnough.)
+   Runs over and over while a movie plays (sfmpv_DecodeSomePic).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_DecodeOneUnit
@@ -136,7 +136,12 @@ int sfmpv_DecodeOneUnit(SfdPly *player, int size, int code, int *done) {
     return ret;
 }
 
-/* Decodes one picture. In: the decoder; the input pipe. Out: 0 (also when no memory is free yet), or an error.
+/* Decodes one picture. In: the decoder; the input pipe (CRI's data holder, see libraries/README.md). Out: 0 (also when
+   no memory is free yet), or an error. A picture can come in two half-images (picture structure 1 or 2; 3 is a whole
+   picture): after the first half the memory waits for the second.
+   Runs over and over while a movie plays, once for each picture decoded (sfmpv_DecodeOneUnit); the player sees the
+   result as the movie's next picture.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_DecodeFrm
@@ -205,10 +210,15 @@ int sfmpv_DecodeFrm(SfdPly *player, SfdSj *sj) {
     return 0;
 }
 
-/* Gets everything ready for decoding one picture: the memory to decode into (the one waiting for its second
-   half-image, or a free one) and the two earlier pictures it is guessed from. A new stand-alone or forward-guessed
-   picture becomes the newer of those two and the oldest is let go. Out: 0; -1 when no picture memory is free yet
-   (noted, so the round tries again).
+/* Gets everything ready for decoding one picture: the memory to decode into (the one waiting for its second half-image,
+   or a free one) and the two earlier pictures it is built from. A new stand-alone or forward-guessed picture becomes
+   the newer of those two and the oldest is let go. In memory layout 3 each reference picture's brightness and colour
+   parts are worked out as in SFD_CalcYccPlane (sfmpv.c): lines rounded up to 64 bytes (the shift by 6 is times 64), a
+   block row of brightness 1,024 bytes per 64 of line (shift by 10), of colour 512 (shift by 9). In other layouts the
+   two prepared reference places are swapped. Out: 0; -1 when no picture memory is free yet (noted, so the round tries
+   again).
+   Runs as each picture is decoded while a movie plays (sfmpv_DecodeFrm).
+   Name: CRI's, from Digimon World 4's decomp (also a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_SetFrmPara (God Hand's src/cod/00353928.c has the same body and name)
@@ -272,10 +282,13 @@ int sfmpv_SetFrmPara(SfdPly *player, M2vPicAtr *pic, SfdFrmPara *para, SfdSlot *
     return 0;
 }
 
-/* Reads one picture's header, and the extra data stored with it, from the input. In: the decoder; the data in hand;
-   the input pipe; `match`, whether decoding may begin at this header. When it may: the picture's time code is
+/* Reads one picture's header, and the extra data stored with it, from the input. In: the decoder; the data in hand; the
+   input pipe; `match`, whether decoding may begin at this header. A new group of pictures is spotted by a change in the
+   count of group headers read, which the time code steps use. When decoding may begin here: the picture's time code is
    checked and rebuilt if needed, the track's start is recorded, and the first-picture work is done. Out: 0, or an
    error.
+   Runs as each picture's header is reached while a movie plays (sfmpv_DecodeOneUnit).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_DecodePicAtr
@@ -303,6 +316,7 @@ int sfmpv_DecodePicAtr(SfdPly *player, SfdSjChunk *chunk, SfdSj *sj, int match) 
     if (MPV_GetPicInf(handle, pic) != 0) {
         return SFLIB_SetErr(player, 0xFF000F05);
     }
+    /* A new group of pictures: the count of group headers read has changed. */
     if (mpv->last_ngop != pic->gsc_count) {
         mpv->last_ngop = pic->gsc_count;
         mpv->newgop = 1;
@@ -319,8 +333,12 @@ int sfmpv_DecodePicAtr(SfdPly *player, SfdSjChunk *chunk, SfdSj *sj, int match) 
     return sfmpv_FirstPicAtr(player, handle, pic, chunk);
 }
 
-/* Says whether a second decoded picture is waiting behind the next one while the movie plays, and (unless a setting
-   says not to check) whether that second picture's time has come too. The player uses it to drop a late picture.
+/* Says whether a second decoded picture is waiting behind the next one while the movie plays (state 4), and, unless
+   setting 15 (which clock leads, 0 for neither) is 0, whether that second picture's time has come too. The player uses
+   it to drop a late picture. Out: 1 or 0.
+   Runs every frame while a movie shows (SFD_IsNextFrmReady, through mwPlyIsNextFrmReady).
+   Name: CRI's, from Monster Hunter's symbol list (Digimon World 4's decomp, from another build, calls the same bytes
+   sfmpvf_GetNumReadyFrm).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpvf_GetNumReadyFrm (the same bytes as this function, under the donor's name)

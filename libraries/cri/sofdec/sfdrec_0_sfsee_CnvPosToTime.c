@@ -7,18 +7,20 @@
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/uty.h"
 
-void sfsee_SearchPosToTime(int delegate, int value, int *out, int *out_scale);
+void sfsee_SearchPosToTime(int table, int value, int *out, int *out_scale);
 
-/* Works out the time, in thousandths of a second, that belongs to a file position: by the game's table if there is
-   one, otherwise by dividing by the data rate.
+/* Works out the time, in thousandths of a second, that belongs to a place in the file (bytes from its start): by the
+   game's table if there is one, otherwise by dividing by the data rate (bytes a second).
+   Runs from SFD_CnvPosToTime, which nothing in either game calls.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c sfsee_CnvPosToTime
 void sfsee_CnvPosToTime(SfdRec *record, int value, int *out, int *out_scale) {
-    int delegate = record->delegate;
+    int table = record->posTable;
 
-    if (delegate != 0) {
-        sfsee_SearchPosToTime(delegate, value, out, out_scale);
+    if (table != 0) {
+        sfsee_SearchPosToTime(table, value, out, out_scale);
         return;
     }
     if (record->derived <= 0) {

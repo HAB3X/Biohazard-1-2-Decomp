@@ -1,0 +1,2 @@
+- The disc drive: reading the disc, finding a file on the disc's layers, checking that the disc is ready, and reading the console's clock.
+- The game's file reading (src/engine/files_and_disc) uses it.

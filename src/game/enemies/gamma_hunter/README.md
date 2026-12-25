@@ -2,7 +2,14 @@
 
 **You are in:** [start](../../../README.md) > [src](../../..) > [game](../..) > [enemies](..) > **gamma hunter**
 
-**This folder:** Gamma hunter (type 23).
+**This folder:** The gamma hunter (enemy type 23): walking its route and going in and out of the water.
+
+## How it works
+
+- **In the game:** the gamma hunter walks its route, goes in and out of the water, swipes and grabs.
+- **How:** Like every enemy, it keeps its action in `act[0]` and the step of that action in `act[1]`; once a frame (30 frames a second in play) its update runs the step it is in, and the step decides when to move on. Its two grab attacks are action 2, steps 3 and 5 (`grab_attack_steps.c`). File 2 keeps only the water-edge check of the route helpers.
+- **Data:** It comes into the room from a 96-byte record of the scenario's `.emd` file: its type, place, group, health row and how far it sees (from caprado's notes, not checked against our code; [FORMATS.md](../../../../docs/FORMATS.md)). Its hit points come from a table by type and difficulty (`game/weapons/damage_tables_f1.c`, `_f2.c`).
+- **Read more:** [docs/enemies/hunters.md](../../../../docs/enemies/hunters.md), [FOLLOW_ONE_ENEMY.md](../../../../docs/FOLLOW_ONE_ENEMY.md), the enemy types in [VALUES.md](../../../../docs/VALUES.md), the enemy record in [FIELDS.md](../../../../docs/FIELDS.md).
 
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
@@ -13,7 +20,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `GammaHunter_CheckWaterEdge` | While the gamma hunter walks or chases along its route and touches a wall, checks whether the route crosses the water's edge and, if so, starts its leap into ... |
-| `GammaHunter_UpdateWaterFloor` | Probes floor and water surfaces below the hunter and updates its water posture and collision sphere |
+| `GammaHunter_UpdateWaterFloor` | Keeps the gamma hunter's height and its water state up to date: finds the floor under it and the water's surface above it, and when it stands in water it ... |
 | `GammaHunter_AlignToFloor` | Tilts the gamma hunter's body to match the slope of the floor while it is hurt or down (actions 3 and 4) on land, so it lies along a slope instead of floating ... |
 | `GammaHunter_GrabSwallowFront` | Action 2, step 4: the gamma hunter holds the player it grabbed in front of it and swallows them |
 | `GammaHunter_GrabSwallowJump` | Action 2, step 6: the gamma hunter holds the player it caught with its grab from the water (action 2, step 5) and swallows them, as in step 4 but with the ... |

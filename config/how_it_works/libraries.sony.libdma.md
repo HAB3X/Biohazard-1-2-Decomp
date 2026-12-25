@@ -1,0 +1,1 @@
+- Moving data by DMA, the copier that sends blocks of memory to the graphics chip and other parts without the main chip doing the work. src/engine/drawing uses it every frame.

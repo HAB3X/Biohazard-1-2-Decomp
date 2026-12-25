@@ -1067,7 +1067,8 @@ void func_006F4D00(Thing *t) {
 
 /* The crow's take-off (step 0xE of its table D_0074EC50), once a frame, by piece: 0 the start (func_006F4DE0), 1 the
    climb (func_006F4E50), 2 and 3 the next two parts (Enemy_StartDiveAtTarget, Enemy_CheckDiveEnd; not named yet), 4
-   its flight by its speed, tipping forward (Enemy_StepThrown), 5 its flight on until it turns round and goes on its way
+   its flight by its
+   speed, tipping forward (Enemy_StepThrown), 5 its flight on until it turns round and goes on its way
    (Enemy_StepKnockedBack). The player sees the crow lift off and fly.
    In: t, the crow. Out: nothing.
 

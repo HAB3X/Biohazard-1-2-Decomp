@@ -136,7 +136,8 @@ s16 CpInetDhcpGetGateway(s32 *out) {
 }
 
 /* CpInetTcpDelayCloseReset: CpInet stands for network layer.
-   Sets the count of TCP connections closing after a delay back to 0. Runs when TCP starts (CpInetTcpInitialize).
+   Sets back to 0 the count of connections waiting to close after a short delay (TCP: the set of rules that carries
+   the game's data over a connection). Runs when TCP starts (CpInetTcpInitialize).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */

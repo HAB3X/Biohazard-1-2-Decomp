@@ -58,7 +58,7 @@ extern struct SslMethodData D_00718B60;
 void *DSA_new(void) {
     void *(*create)(void) = get_common_global()->dsa_new;
 
-    if (create == 0) {
+    if (create == 0) { /* not installed: note error 10 (the DSA part), step 104, reason 14 */
         ERR_put_error(10, 104, 14, 0, 0);
         return 0;
     }
@@ -85,8 +85,9 @@ int DSA_enable_default_method(void) {
     return 1;
 }
 
-/* Makes a working record for "raise to a power, keep the remainder" sums on big numbers (the sums RSA and
-   Diffie-Hellman are built on), with the given set of methods or the installed default. Out: the record, or 0 on
+/* Makes a working record (a block of memory holding one sum's settings) for "raise to a power, keep the
+   remainder" sums on very big numbers: the sums RSA and Diffie-Hellman keys are built on, used when the game checks
+   the server's identity. It uses the given set of methods or the installed default. Out: the record, or 0 on
    failure.
    Name: from RSA's RCOM 1.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by pk_dh_sslc_init and
@@ -98,21 +99,25 @@ void *BN_ME_CTX_new(struct BnMeMeth *meth, void **out) {
     struct BnMeMeth *(*make_default)(void) = get_common_global()->bn_me_default;
     void *dummy;
 
+    /* No place to put the answer: use a spare one. No methods given: use the default. */
     if (out == 0) {
         out = &dummy;
     }
     if (meth == 0) {
         meth = make_default();
     }
+    /* Let the methods make the record (not 0 is a failure). */
     if (meth->construct(meth, out) != 0) {
         return 0;
     }
     return *out;
 }
 
-/* Sets a power-sum working record up for a modulus (the number each sum's remainder is taken after dividing by).
-   When `mode` is 1, the record has a method and bit 1 of `flags` is clear, it first picks the method again by the
-   modulus's size in bits (the default when none fits); other modes keep the method. Out: the method's answer.
+/* Sets a "power, keep the remainder" working record (see BN_ME_CTX_new) up for its modulus: the number each sum's
+   remainder is taken after dividing by. When `mode` is 1, the record has methods and the 1 mark of `flags` is clear,
+   it first picks the methods again from the list of kind 2 by the modulus's size in bits (the default when none
+   fits); other values keep the methods. `mode`, `flags` and `extra` then go on to the methods. Out: the methods'
+   answer (0 is success).
    Name: from RSA's RCOM 1.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by pk_dh_sslc_init and
    pk_rsa_sslc_init.
@@ -134,8 +139,8 @@ int BN_ME_CTX_set(struct BnMeCtx *ctx, void *mod, int mode, int flags, void *ext
     return ctx->meth->set(ctx, mod, mode, flags, extra);
 }
 
-/* Fills in the "any version" function table (SSLv23_data) on first use: its SSL 3 scrambling-steps entry (unk54)
-   gets the shared settings' one when empty.
+/* Fills in the "any version" function table (SSLv23_data) on first use: its entry for the SSL 3 scrambling steps
+   (still named unk54) gets the shared settings' one when empty.
    Name: worked out from what it does. Used by the game's secure (HTTPS) online link and the DNAS check (Sony's
    online disc check); called by sslv23_base_method.
    Games: Both games.
@@ -148,8 +153,8 @@ void ssl23_data_init(void) {
     }
 }
 
-/* Fills in the SSL 2 function table (D_00718B60) on first use: its SSL 3 scrambling-steps entry (unk54) gets the
-   shared settings' one when empty.
+/* Fills in the SSL 2 function table (still named by its address, D_00718B60) on first use: its entry for the SSL 3
+   scrambling steps (still named unk54) gets the shared settings' one when empty.
    Name: worked out from what it does. Used by the game's secure (HTTPS) online link and the DNAS check (Sony's
    online disc check); called by sslv2_base_method.
    Games: Both games.

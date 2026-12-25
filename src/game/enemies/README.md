@@ -4,48 +4,55 @@
 
 **This folder:** One folder or file per enemy, and what they share.
 
+## How it works
+
+- **In the game:** every monster, plus a few things the game runs as enemies (the save typewriter, crowds of far-off zombies, the Queen Leech's rods).
+- **How:** each enemy type has its own update, picked from the game's tables by type (`placement/`). An enemy keeps its action in `act[0]` and the step of that action in `act[1]`; the update runs the step it is in once a frame (30 frames a second). What all enemies share is in `common/`, `common_update/` and `targeting/`.
+- **Data:** each enemy comes from a 96-byte record of the scenario's `.emd` file; its group lets the room's script start it, and a record the script never names never moves (from caprado's notes, not checked against our code; [FORMATS.md](../../../docs/FORMATS.md)).
+- **Read more:** [one page per enemy](../../../docs/enemies/README.md), [FOLLOW_ONE_ENEMY.md](../../../docs/FOLLOW_ONE_ENEMY.md), the enemy types in [VALUES.md](../../../docs/VALUES.md).
+
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Folders here
 
 | Folder | What it is | Functions in C |
 |---|---|---|
-| [alpha_hunter/](alpha_hunter) | Alpha hunter, MA-124 (type 22) | 129 |
-| [caterpillar/](caterpillar) | Giant caterpillar (type 10) | 93 |
-| [cocoon/](cocoon) | Moth cocoon holding a victim (type 38) | 9 |
+| [alpha_hunter/](alpha_hunter) | The alpha hunter, MA-124 (enemy type 22): turning to aim at a player, its attacks, and the wait before it appears | 129 |
+| [caterpillar/](caterpillar) | The giant caterpillar (enemy type 10): its moves, and the tables it picks its next move from at random | 93 |
+| [cocoon/](cocoon) | The moth cocoon that holds a victim (enemy type 38): it hangs there, an event opens it, and it fades away | 9 |
 | [common/](common) | What enemies share: distances, picking a target, getting up again | 66 |
-| [common_update/](common_update) | Turning, timers and which machine runs an enemy online | 169 |
-| [crow/](crow) | Crow (type 5) | 100 |
-| [crowd/](crowd) | Flat zombies that fill out crowds (type 17) | 3 |
-| [dog/](dog) | Cerberus, the zombie dog (type 2) | 112 |
-| [g_mutant/](g_mutant) | G-Mutant (type 29) | 72 |
-| [gamma_hunter/](gamma_hunter) | Gamma hunter (type 23) | 66 |
-| [giant_bee/](giant_bee) | Giant bee (type 6) | 107 |
-| [giant_moth/](giant_moth) | Giant moth (type 9) | 36 |
-| [giant_spider/](giant_spider) | Giant spider (type 7) | 91 |
-| [leechman/](leechman) | Leechman (type 27) | 65 |
-| [licker/](licker) | Licker (type 0) | 134 |
-| [neptune_shark/](neptune_shark) | Mutant shark Neptune (type 26) | 22 |
+| [common_update/](common_update) | What runs for every enemy: turning, timers, and which player's console runs an enemy online | 169 |
+| [crow/](crow) | The crow (enemy type 5): crows stand about or fly, and take off and attack when someone stays near them | 100 |
+| [crowd/](crowd) | The crowds of far-off zombies: flat pictures of zombies (enemy type 17) that fill out a crowd cheaply | 3 |
+| [dog/](dog) | Cerberus, the zombie dog (enemy type 2): how it runs at a player, leaps, bites and bounces off | 112 |
+| [g_mutant/](g_mutant) | The G mutant (enemy type 29): its moves, and how long it waits before the next one | 72 |
+| [gamma_hunter/](gamma_hunter) | The gamma hunter (enemy type 23): walking its route and going in and out of the water | 66 |
+| [giant_bee/](giant_bee) | The giant bee (enemy type 6): it flies, lands on walls and ceilings, swoops past its target and dives to sting | 107 |
+| [giant_moth/](giant_moth) | The giant moth (enemy type 9): how it flies, clings to walls and where it can be hit | 36 |
+| [giant_spider/](giant_spider) | The giant spider (enemy type 7): it walks on floors, walls and ceilings, attacks, spits, leaps and drops down | 91 |
+| [leechman/](leechman) | The Leech Man (enemy type 27): choosing what to do next, and where it stands against its victim | 65 |
+| [licker/](licker) | The licker (enemy type 0): how it clings to floors, walls and ceilings, moves between them and attacks | 134 |
+| [neptune_shark/](neptune_shark) | The mutant shark Neptune (enemy type 26): its shadow and the shapes a hit is tested against | 22 |
 | [placement/](placement) | Placing the room's enemies, and running them every frame | 23 |
-| [queen_leech/](queen_leech) | Queen leech (type 19) | 42 |
-| [rat/](rat) | Rat (type 4) | 4 |
-| [regis_licker/](regis_licker) | Regis Licker (type 20) | 42 |
-| [rusted_rods/](rusted_rods) | Cluster of rusted steel rods (type 56) | 14 |
-| [scissortail/](scissortail) | Scissortail (type 36) | 91 |
-| [severed_arms/](severed_arms) | Pair of severed arms (type 59) | 40 |
+| [queen_leech/](queen_leech) | The Queen Leech (enemy type 19), a boss: its moves, the tables it picks them from, and the bursts of its death | 42 |
+| [rat/](rat) | The rat (enemy type 4): it appears, then scurries about the room at random, now standing still, now running | 4 |
+| [regis_licker/](regis_licker) | The Regis Licker (enemy type 20): what a hit does to it, and its tongue slash aimed up or down at its target | 42 |
+| [rusted_rods/](rusted_rods) | The rusted steel rods of the Queen Leech fight (enemy type 56): some follow the Queen Leech, others fall and can hit a player | 14 |
+| [scissortail/](scissortail) | The scissortail (enemy type 36): walking its route, turning away, closing in, and dropping from the ceiling | 91 |
+| [severed_arms/](severed_arms) | The pair of severed arms (enemy type 59): how they grab a player, let go, and where a hit on them lands | 40 |
 | [targeting/](targeting) | Angles, distances and choosing who to attack | 52 |
-| [tentacle_tip/](tentacle_tip) | Severed tentacle tip (type 55) | 58 |
-| [thanatos/](thanatos) | Thanatos Tyrant (type 43) | 81 |
-| [type_30/](type_30) | Enemy type 30, not identified | 63 |
-| [type_58/](type_58) | Enemy type 58, not identified | 20 |
-| [type_60/](type_60) | Enemy type 60, not identified | 13 |
-| [zombie/](zombie) | Zombie (type 1) | 662 |
+| [tentacle_tip/](tentacle_tip) | The severed tentacle tip (enemy type 55): it drops in, crawls, clings to a player and falls dead | 58 |
+| [thanatos/](thanatos) | The Thanatos Tyrant (enemy type 43): it chases its target, strikes, and follows players from room to room | 81 |
+| [type_30/](type_30) | Enemy type 30, probably the small creatures the G mutant lets loose: their moves, attacks, being hurt and dying | 63 |
+| [type_58/](type_58) | Enemy type 58; which thing it is, is not known yet. It is an object in the room that the right weapon destroys | 20 |
+| [type_60/](type_60) | Enemy type 60; which creature it is, is not known yet. It stays unseen, then appears with a light, a burst and a sound | 13 |
+| [zombie/](zombie) | The zombie (enemy type 1): how it walks about, goes for a player, grabs and bites, falls when hit and gets up again | 662 |
 
 ## Files here
 
 ### [default_enemy_f1.c](default_enemy_f1.c)
 
-**File 1 only.** Fallback for every type without its own code.
+**File 1 only.** What the game runs for an enemy type that has no code of its own.
 
 | Function | What it does |
 |---|---|
@@ -698,7 +705,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ### [low_detail_zombie.c](low_detail_zombie.c)
 
-Low-detail zombie (type 37).
+Far-off zombies drawn as simple walking models (enemy type 37), so a crowd costs little to draw.
 
 | Function | What it does |
 |---|---|
@@ -707,12 +714,12 @@ Low-detail zombie (type 37).
 
 ### [low_detail_zombie_f1.c](low_detail_zombie_f1.c)
 
-**File 1 only.** Low-detail zombie (type 37).
+**File 1 only.** Far-off zombies drawn as simple walking models (enemy type 37), so a crowd costs little to draw.
 
 | Function | What it does |
 |---|---|
-| `Crowd_TakeRecord` | Takes the next free record of the 32 that the simple zombies share, clears it and writes its type in |
-| `Crowd_PickRandomPointAhead` | Picks a random point ahead: 0.3 to 0.99 of "radius" away, in the direction "heading". In: heading; radius |
+| `Crowd_TakeRecord` | Takes the next free record of the 32 that the simple zombies share, clears it (64 bytes, 0x40) and writes its type in |
+| `Crowd_PickRandomPointAhead` | Picks a random point ahead: 0.3 to 0.99 of "radius" (in game units) away, in the direction "heading". LowZombie_UpdateCrowd calls it to give each far-off ... |
 | `LowZombie_UpdateCrowd` | Runs one crowd of simple zombies for one frame |
 
 ### [low_detail_zombie_sway_f1.c](low_detail_zombie_sway_f1.c)

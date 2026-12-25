@@ -4,6 +4,10 @@
 
 **This folder:** The vector units' debug access.
 
+## How it works
+
+- The vector units' debug access: stopping, starting and checking VU0, VU1 and their feeders (VIF), mostly for developers.
+
 Built into the main executable. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

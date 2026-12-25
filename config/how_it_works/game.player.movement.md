@@ -1,0 +1,3 @@
+- **In the game:** standing, walking, running, turning, backing away and aiming from the controls.
+- **How:** each frame the character's step runs a list of control checks; the first check that matches the buttons held picks the next step (`action_checks.c`: standing and steps 1 to 8; `step_check_chains.c`: the other steps of action 1).
+- **Not worked out yet:** floors of kind 3 (step set 1, steps 0x4A to 0x5A) are probably water; `action_checks.c`'s file top says why.

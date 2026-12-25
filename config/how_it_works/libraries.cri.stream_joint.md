@@ -1,0 +1,2 @@
+- Stream joints (SJ), CRI's pipes: holders for data on its way from one part to another. One part puts data in, the next takes it out.
+- ADX and Sofdec use them between the file reading and the decoders.

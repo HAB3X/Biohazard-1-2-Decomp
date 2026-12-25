@@ -4,6 +4,12 @@
 
 **This folder:** CRI: sound and video playback.
 
+## How it works
+
+- CRI Middleware's libraries for sound and video: ADX for music, voices and sound streams, Sofdec for the movies, and the parts they share.
+- Data goes from the disc (CRI's file reading) through pipes (stream joints) into a decoder, which gives plain sound or pictures.
+- The game's side is in src/engine/movies and src/engine/sound. The words CRI uses (pipe, unpacker, decoder, player) are in the word list in libraries/README.md.
+
 Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Folders here

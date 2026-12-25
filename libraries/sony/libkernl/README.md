@@ -4,6 +4,11 @@
 
 **This folder:** The PlayStation 2 kernel: threads, interrupts, modules, files.
 
+## How it works
+
+- The PlayStation 2 kernel's library: threads, locks (semaphores), interrupts, alarms, loading modules onto the second processor, and file calls.
+- Every other part of the game stands on it.
+
 Built into the main executable, NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Folders here

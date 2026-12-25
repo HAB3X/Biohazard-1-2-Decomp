@@ -4,6 +4,12 @@
 
 **This folder:** Rooms: collision, objects, lighting, door slot motion, enemy sets walking between rooms, room sound tasks.
 
+## How it works
+
+- **In the game:** the rooms themselves: their walls and floors, the objects you push, the lights, doors that move as you pass, the routes enemies walk between rooms, and the room's sounds.
+- **Data:** enemies walk the routes of the scenario's `rSS.rtp` file (points in each room, and routes from room to room; a route whose two rooms are the same is a loop inside the room). They come back at the points of its `rSS.epp` file: through a door, a wall, over an obstacle or out of a vent (from caprado's notes, not checked against our code; [FORMATS.md](../../../docs/FORMATS.md)).
+- **How:** characters find their way across a room by the room's route nodes (`rooms.c`). Files with two digits use the last two digits of the scenario's number, so scenario 006 loads `r06.rtp`.
+
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Folders here
@@ -11,7 +17,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Folder | What it is | Functions in C |
 |---|---|---|
 | [collision/](collision) | Floor heights, walls and triangles of the room | 18 |
-| [lights/](lights) | Room lighting and fog | 53 |
+| [lights/](lights) | The room's lighting and fog | 53 |
 | [objects/](objects) | Objects in the room, the grid they stand on, and pushing them | 115 |
 
 ## Files here
@@ -96,9 +102,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Offset` | Adds by to base: a model's place plus this frame's slide |
 | `Door_EmptySlotStartHook` | Does nothing in File 1 |
 | `task_swing_door_slot` | A task that swings the door's model about the up-down line by the curve the character's motion group picks, playing the curve's sounds as the frames pass |
+| `set_door_slot_pose_from_first_key` | Puts a door slot's model where the first part of its curve puts it at the slot's time, without moving the slot on: the model is turned, slid or lifted by the ... |
 | `task_slide_door_slot_in_two_moves` | A task that slides the door's model sideways (along x) by a curve (the second pair of the move lists), tells the task that started it when each part is done, ... |
 
-Drafts that do not match the game yet: `start_door_slot_program_for_character`, `task_slide_door_slot_along_z`, `set_door_slot_pose_from_first_key`.
+Drafts that do not match the game yet: `start_door_slot_program_for_character`, `task_slide_door_slot_along_z`.
 
 ### [door_slot_motion_f2.c](door_slot_motion_f2.c)
 
@@ -107,9 +114,11 @@ Drafts that do not match the game yet: `start_door_slot_program_for_character`, 
 | Function | What it does |
 |---|---|
 | `start_door_slide_along_z_task` | For a player (type 0), starts the task that slides door model `model` forwards (along its own z); `set` picks the curve |
+| `Offset` | Adds by to base |
+| `set_door_slot_pose_from_first_key` | Puts a door slot's model where the first part of its curve puts it at the slot's time, without moving the slot on: the model is turned, slid or lifted by the ... |
 | `task_swing_door_slot` | A task that swings the door's model about the up-down line by the curve the character's motion group picks, playing the curve's sounds as the frames pass |
 
-Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `start_door_slot_program_from_zone`.
+Drafts that do not match the game yet: `start_door_slot_program_from_zone`.
 
 ### [enemy_action_dispatch_f2.c](enemy_action_dispatch_f2.c)
 

@@ -20,10 +20,12 @@ typedef struct LandingFx {
 
 /* Starts the effect on the floor where falling rods land.
 
-   What the player sees: 10 frames after the rods appear, an effect shows on the floor just ahead of them (floor effect
+   What the player sees: 10 frames (a third of a second at 30 a second) after the rods appear, an effect shows on the
+   floor just ahead of them (floor effect
    6, probably a splash, since the rods fall into the Queen Leech's water).
    When the game runs it: once a frame from RustedRods_FallAndStrike.
    In: t, the rods. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

@@ -4,6 +4,11 @@
 
 **This folder:** Giving, taking and swapping items between characters and the room.
 
+## How it works
+
+- **In the game:** the item screen's actions (use, equip, combine, give, drop) and what happens when items change hands.
+- **How:** `item_actions.c` builds the list of actions an item offers and moves the screen's cursors; picking up the chosen item puts it in a free slot, or combines it with or swaps it for one already carried (`item_actions_take_confirmed.c`). A character can also let go of everything it carries.
+
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

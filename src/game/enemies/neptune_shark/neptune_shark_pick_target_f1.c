@@ -19,6 +19,7 @@ s32 Char_IsMotionKind21To24(DrawObjFull *o);
 
    When the game runs it: each frame of swimming and chasing. In: t, the shark. Out: 1 when there is such a player, 0
    when none.
+   Name: worked out from what it does (the name is old: it tests motion kinds, not an action).
 
    Games: File 1 only.
    Versions: Japanese. */

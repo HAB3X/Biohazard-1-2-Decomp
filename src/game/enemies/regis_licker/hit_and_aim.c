@@ -13,8 +13,8 @@
 RegisVec3 D_006D64F0 = { { 0.0f, -1.0f, 0.0f } };
 RegisVec3 D_006D6500 = { { 0.0f, -50.0f, 50.0f } };
 
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: passes a zero third argument
-   in $a2 to request_spatial_actor_sound_bank12 */
+/* Code note: the cry's call passes a third number, 0, as the original does, so the rebuilt code is the same (match:
+   passes a zero third argument in $a2 to request_spatial_actor_sound_bank12). */
 
 /* Answers a hit on the Regis Licker.
 
@@ -24,6 +24,7 @@ RegisVec3 D_006D6500 = { { 0.0f, -50.0f, 50.0f } };
    In: t, the licker. Out: 0 when the hit only freed a victim (or the licker is already down); 2 when it only shakes; 1
    when it starts a hurt step or starts to die. Each time its health drops past another 500 points, timer0 is set: its
    next move will be the three slashes.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -42,10 +43,12 @@ u8 RegisLicker_TakeHit(Thing *t) {
     gHitEffects[t->hitKind](t, 0x14); /* the effect for this kind of hit */
     request_spatial_actor_sound_bank12(t, 6, 0); /* its cry (sound 6) */
     if (t->damage > 0) {
-        Player_ClearFrameCounterD2C((DrawObjFull *)attacker);
+        Player_ClearFrameCounterD2C((DrawObjFull *)attacker); /* a frame counter of the attacker's back to 0 (what it
+                                                                 counts is not known yet) */
     }
     /* Take the damage off; note a 500-point step; a kill is written into the room's record. */
     oldHp = t->hp;
+    /* The answer: 1 dead; 2 its knock-down count (it builds with each hit) reached 1000, the limit passed here. */
     res = (s8)Enemy_ApplyHitDamage(t, attacker, 1000);
     if (t->hp > 0 && (oldHp / 500) != (t->hp / 500)) {
         t->timer0 = 1;
@@ -67,6 +70,8 @@ u8 RegisLicker_TakeHit(Thing *t) {
                 Net_ReportHit((DrawObjFull *)t);
                 return 0;
             }
+            /* It only shakes: two short pushes that fade out, picked from its four pairs (D_0023A858), in its two
+               knockback slots (unkCD8). */
             Knockback_StartRandomPair(D_0023A858, (Knock *)t->unkCD8);
             return 2;
         }
@@ -104,10 +109,13 @@ u8 RegisLicker_TakeHit(Thing *t) {
 
    What the player sees: the licker lashes at the character with its tongue; the lash points higher or lower to suit
    where the character is, and stretches to reach.
-   In: t, the licker. Out: nothing; the slash's animation is started, and the tongue's stretch is kept at 0xC40. How it
-   aims: the angle up or down from the slash's starting point to one bone of the target picks the animation: 3 for a
-   shallow angle, 4 for a steep one, and for an angle in between a mix of animation 4 and animation 250, in proportion
-   (the step then goes to piece 2, which plays the mix).
+   When the game runs it: as its tongue-slash step starts (RegisLicker_PitchedAttackStep).
+   In: t, the licker. Out: nothing; the slash's animation is started, and the tongue's stretch is kept in unkC40 (1 is
+   its own length). How it aims: the angle up or down from the slash's starting point to one bone of the target picks
+   the animation: 3 for an angle of up to 0x2000 (45 degrees; 0x10000 is a full turn), 4 for one of 0x4000 (90
+   degrees) or more, and for an angle in between a mix of animation 4 and animation 250 (its in-between slash), in
+   proportion (the step then goes to piece 2, which plays the mix).
+   Name: worked out from what it does.
 
    How the games differ: each game has its own function for starting an animation.
 
@@ -133,7 +141,7 @@ void RegisLicker_AimTongueSlash(Thing *t) {
     PointToPoint(dir.v, to.v, from.v);
     dist += 100.0f;
     if (!(dist <= 400.0f)) {
-        t->unkC40 = D_00239E44;
+        t->unkC40 = D_00239E44; /* farther: the longest stretch (the stored constant D_00239E44) */
     } else {
         t->unkC40 = dist / 450.0f;
     }
@@ -145,6 +153,8 @@ void RegisLicker_AimTongueSlash(Thing *t) {
 #else
         Enemy_StartMotion(t, 4, 0.0f, 0.0f);
 #endif
+        /* On each of its animation layers (unk524 of them): keep this frame's body movement (unk4E4, the actor's
+           rootMove), and set the layer to mix in the second animation by w over 2 frames. */
         for (i = 0; i < (u8)t->unk524; i++) {
             RegisTrack *tr = (RegisTrack *)&t->motionTracks[i];
 

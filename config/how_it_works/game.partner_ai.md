@@ -1,0 +1,3 @@
+- **In the game:** offline, the partners the computer plays beside you: choosing what to do, walking, fighting, picking up items, changing weapon and reloading, and talking.
+- **How:** a partner chooses a goal (`choosing_a_goal.c`), then runs a fight plan made of tasks (`fighting_plans.c`, `fighting_steps.c`); it picks up items and reloads on its own (`picking_up_items.c`). This code is built into SINGLE.BIN, the offline program.
+- **Not worked out yet:** File 2's partner has its own modes and goal 16 (`choosing_a_goal_f2.c`); not every goal number is named.

@@ -89,8 +89,14 @@ void GammaHunter_CheckWaterEdge(Thing *t) {
    Games: Both games.
    Versions: Japanese. */
 // src: BEHAVIOUR (water/floor probe)
-/* Probes floor and water surfaces below the hunter and updates its water posture and collision sphere.
-   Name: from a community label, not checked against the game.
+/* Keeps the gamma hunter's height and its water state up to date: finds the floor under it and the water's surface
+   above it, and when it stands in water it floats with its body 135 game units under the surface, casts no shadow and
+   counts as in water.
+   It also sets the size of its body for hits and collision (its collision sphere: the ball the game tests hits against)
+   from D_0023AB70, one size on land and one in water.
+   Runs every frame from the hunter's update, except in its start-up action and while an attack is past its first piece;
+   you see it bob at the surface when it swims.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void GammaHunter_UpdateWaterFloor(Thing *t) {

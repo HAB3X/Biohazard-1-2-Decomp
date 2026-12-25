@@ -4,6 +4,11 @@
 
 **This folder:** The pad, the pointer and the keyboard on a page: scrolling, the item with the focus, going back.
 
+## How it works
+
+- Moving the pointer or the focus (the field or link that is chosen) on a page, the back and forward history, and the values the account pages hand back.
+- Going back with nowhere to go shows the same page again.
+
 Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

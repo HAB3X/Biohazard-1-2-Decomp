@@ -2,7 +2,14 @@
 
 **You are in:** [start](../../../README.md) > [src](../../..) > [game](../..) > [enemies](..) > **licker**
 
-**This folder:** Licker (type 0).
+**This folder:** The licker (enemy type 0): how it clings to floors, walls and ceilings, moves between them and attacks.
+
+## How it works
+
+- **In the game:** the skinless crawler that clings to floors, walls and ceilings, moves from one to another, and lashes out with its tongue.
+- **How:** Like every enemy, it keeps its action in `act[0]` and the step of that action in `act[1]`; once a frame (30 frames a second in play) its update runs the step it is in, and the step decides when to move on. Much of its moving about is changing from one surface to another and lining up with a wall before it climbs.
+- **Data:** It comes into the room from a 96-byte record of the scenario's `.emd` file: its type, place, group, health row and how far it sees (from caprado's notes, not checked against our code; [FORMATS.md](../../../../docs/FORMATS.md)). Its hit points come from a table by type and difficulty (`game/weapons/damage_tables_f1.c`, `_f2.c`).
+- **Read more:** [docs/enemies/licker.md](../../../../docs/enemies/licker.md), [FOLLOW_ONE_ENEMY.md](../../../../docs/FOLLOW_ONE_ENEMY.md), the enemy types in [VALUES.md](../../../../docs/VALUES.md), the enemy record in [FIELDS.md](../../../../docs/FIELDS.md).
 
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
@@ -102,7 +109,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Licker_FallFromSurfaceStep` | Action 3, step 4: the licker falls from the surface it was knocked off |
-| `Licker_KnockedOffSurfaceStep` | Action 3, step 3 |
+| `Licker_KnockedOffSurfaceStep` | Action 3 (hurt), step 3: a hit knocks the licker off the wall or ceiling it holds on to |
 
 ### [licker_follow_surface.c](licker_follow_surface.c)
 
@@ -130,9 +137,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Licker_HiddenSignalStep` | Action 5, step 4 |
-| `Licker_PickIdleStep` | Starts an idle step of action 1: from the plain idle it picks at random one of four idle steps (0 to 3), then sets the step's timers and tells the others |
-| `Licker_ReactToTarget` | The licker picks its next action toward its target, idling when the target interests it too little and turning to face it first when it is well to the side |
+| `Licker_HiddenSignalStep` | Action 5 (hidden), step 4: a licker that waits out of sight for a signal |
+| `Licker_PickIdleStep` | Starts one of the licker's idle steps of action 1 (moving about) |
+| `Licker_ReactToTarget` | The licker picks its next move toward its target |
 
 ### [licker_hit_and_wall_step_f1.c](licker_hit_and_wall_step_f1.c)
 
@@ -147,19 +154,19 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Licker_HoldTargetStep` | Action 2, step 3 |
+| `Licker_HoldTargetStep` | Action 2 (attacking), step 3: the licker holds the character it caught |
 
 ### [licker_jump_down.c](licker_jump_down.c)
 
 | Function | What it does |
 |---|---|
-| `Licker_JumpDownStep` | Action 1, step 14 (File 2: step 11) |
+| `Licker_JumpDownStep` | Action 1 (moving about), step 14 (File 2: step 11): the licker jumps down from the ceiling to the floor |
 
 ### [licker_look_around.c](licker_look_around.c)
 
 | Function | What it does |
 |---|---|
-| `Licker_LookAroundStep` | Action 1, step 2 |
+| `Licker_LookAroundStep` | Action 1 (moving about), step 2: the licker stands still and turns its head to look around |
 
 ### [licker_motion_and_heading_f2.c](licker_motion_and_heading_f2.c)
 
@@ -167,8 +174,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Licker_SetMotionF2` | Starts a motion from a frame, blending -6 into motions 0x15 to 0x17 and 10 frames in action 1 (not from a few motions); a motion that is playing already plays ... |
-| `Licker_GetHeadingToPoint` | Returns the heading from the actor to a point, by what it stands on (byte 0xBBB): the ordinary heading for 0, or for 1 and 2 the heading in a frame turned by ... |
+| `Licker_SetMotionF2` | Starts one of the licker's motions (animations) from a given frame |
+| `Licker_GetHeadingToPoint` | Returns the direction (0x10000 is a full turn) from the licker to a point, as the licker sees it on the surface it clings to |
 
 ### [licker_move_and_heading_f2.c](licker_move_and_heading_f2.c)
 
@@ -177,22 +184,22 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Identity_F32` | Returns v unchanged |
-| `FlagTest` | Is event flag n set? (The word is read into a local first: that is the original's operand order.) Name: worked out from what it does |
-| `Licker_RunMovingAction` | Action 1 (moving): looks for players and enemies (all round when it is on the ceiling), picks a target in steps 4 to 11, shows the licker on a step's first ... |
-| `Licker_ChaseWalkStep` | Action 1, step 5 |
-| `Licker_ChaseRunStep` | Action 1, step 6 |
-| `Licker_RecoilStep` | Action 3, step 1 |
-| `Licker_ApplyMotionMovement` | Moves the licker by its motion's movement this frame, turned and scaled as the licker is, and tilted with the wall or ceiling it holds on to |
-| `Licker_SnapToSurface` | Keeps the licker on its surface: looks 50 game units out from it and 100 into it and moves the licker onto the point hit, when that is a floor, wall or ceiling ... |
-| `Licker_PitchToSlopeF2` | Pitches rot[0] to match the floor slope ahead while walking on the ground |
-| `Licker_HideInFlaggedRooms` | Hides the licker in scenarios 0x15 to 0x17 while the event flag with the number of the room we see is set |
-| `Licker_GetFacingAngle` | Returns which way it faces: its yaw, or on the ceiling a fixed direction turned by its yaw and its tilt |
+| `FlagTest` | Answers whether flag n is set in a bank of flags (yes/no marks the game keeps, 32 to a number) |
+| `Licker_RunMovingAction` | Action 1 (moving about): runs every frame the licker is not attacking, hurt, down or hidden, and runs its step |
+| `Licker_ChaseWalkStep` | Action 1 (moving about), step 5: the licker walks after its target |
+| `Licker_ChaseRunStep` | Action 1 (moving about), step 6: the licker runs after its target |
+| `Licker_RecoilStep` | Action 3 (hurt), step 1: runs every frame of the step after a middling hit |
+| `Licker_ApplyMotionMovement` | Moves the licker by the distance its animation moves it this frame (rootMove: each motion carries its own movement, as a crawl carries the body forward) |
+| `Licker_SnapToSurface` | Keeps the licker stuck to its floor, wall or ceiling |
+| `Licker_PitchToSlopeF2` | Tilts the licker nose up or nose down (its pitch, rot[0]) to match the slope of the floor just ahead, so it crawls flat on stairs and ramps |
+| `Licker_HideInFlaggedRooms` | Hides the licker in the Showdown 1 to 3 scenarios (0x15 to 0x17) while the story's event flag (flag bank 6) whose number is the room's number is set |
+| `Licker_GetFacingAngle` | Returns which way the licker faces, as a turn (0x10000 a full turn) |
 
 ### [licker_pounce.c](licker_pounce.c)
 
 | Function | What it does |
 |---|---|
-| `Licker_PounceStep` | Action 2, step 2 |
+| `Licker_PounceStep` | Action 2 (attacking), step 2: the licker leaps at its target |
 
 ### [licker_primary_motion_ticks_f1.c](licker_primary_motion_ticks_f1.c)
 
@@ -200,12 +207,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Licker_ReviveA` | Starts motion 0x2A and clears the actor's counters, then picks its next action when the animation ends |
-| `Licker_ReviveB` | Starts motion 0x2E and clears the actor's counters, then picks its next action when the animation ends |
-| `Licker_CollapseA` | Starts motion 0x2B, then moves the actor to action 4, substate 8 or 3 by a saved flag when the animation ends |
-| `Licker_CollapseB` | Starts motion 0x2F, then moves the actor to action 4, substate 8 or 7 by a saved flag when the animation ends |
-| `Licker_ChaseWithMotion6` | Starts motion 6 and chases the target while its wait runs, steering away from walls, then chooses its next action |
-| `Licker_ChaseWithMotion7` | Starts motion 7 and chases the target while its wait runs, steering away from walls, then chooses its next action |
+| `Licker_ReviveA` | Action 4 (down), step 1: the licker gets back up after lying on the floor (step 3) |
+| `Licker_ReviveB` | Action 4 (down), step 5: as Licker_ReviveA, for a licker lying on its other side (step 7): its getting-up motion is 0x2E. Name: worked out from what it does |
+| `Licker_CollapseA` | Action 4 (down), step 2: the licker collapses dead (it fell with no health left) |
+| `Licker_CollapseB` | Action 4 (down), step 6: as Licker_CollapseA, for a licker falling on its other side: its dying motion is 0x2F, and a licker that does not come back lies on ... |
+| `Licker_ChaseWithMotion6` | Action 1 (moving about), step 5: the licker walks after its target |
+| `Licker_ChaseWithMotion7` | Action 1 (moving about), step 6: the licker runs after its target |
 
 ### [licker_probe_surfaces_f1.c](licker_probe_surfaces_f1.c)
 
@@ -215,7 +222,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Licker_ReachForTargetStep` | Action 2, step 1 |
+| `Licker_ReachForTargetStep` | Action 2 (attacking), step 1: the licker lashes out at its target from where it is |
 
 ### [licker_revive_and_surfaces_f2.c](licker_revive_and_surfaces_f2.c)
 
@@ -223,10 +230,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Licker_ReviveStep` | Action 4, step 1 |
-| `Licker_ReviveOtherSideStep` | Action 4, step 5 |
-| `Licker_StartActionSavingOld` | Starts an action at a step: remembers the old action, clears act[2] and act[3], sets the step's timers and tells the others |
-| `Licker_ApplyTiltAndMove` | Builds its tilt from the surface it holds on to and moves it for this frame |
+| `Licker_ReviveStep` | Action 4 (down), step 1: the licker gets back up after lying on the floor (step 3) |
+| `Licker_ReviveOtherSideStep` | Action 4 (down), step 5: as Licker_ReviveStep, for a licker lying on its other side (step 7): you see it rise in its other getting-up motion (0x2E) |
+| `Licker_StartActionSavingOld` | Starts the licker on a new action and step (File 2's Licker_ChangeAction) |
+| `Licker_ApplyTiltAndMove` | Lines the licker up with the floor, wall or ceiling it holds on to and moves it for this frame, so you see it cling flat to the surface |
 
 ### [licker_sent_pose_f1.c](licker_sent_pose_f1.c)
 
@@ -234,8 +241,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Licker_GlideToSentPose` | Glides an enemy to the pose another player sent over 20 frames, walking with motion 6 (7 when it is more than 200 away), then takes over the action and timers ... |
-| `Licker_StartEventAction` | In scenario 2, room 0x23, event flag 0x85, 0x86 or 0x87 puts an actor in action 1, substate 0x12 with the flag's number in act[3], unless it is busy (act[1] ... |
+| `Licker_GlideToSentPose` | Action 1 (moving about), step 21: online, the licker glides to the place and heading another player's console sent for it, so it looks the same on every screen |
+| `Licker_StartEventAction` | In Hellfire (scenario 2), room 0x23 only: when the story sets event flag 0x85, 0x86 or 0x87, the licker walks to that flag's goal point (action 1, step 18, ... |
 
 ### [licker_start_and_recoil_f2.c](licker_start_and_recoil_f2.c)
 
@@ -243,12 +250,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Licker_WalkOntoCeilingStep` | Action 1, step 14 |
-| `Licker_RecoilFallStep` | Action 3, step 2 |
-| `Licker_LieDownStep` | Action 4, step 4 |
-| `Licker_AfterHitStep` | Goes on after a hit |
-| `Licker_StartFirstMotion` | Starts the motion of a licker that has just been set up: lying down in action 4 (0x2C in step 3, else 0x30), else motion 0 |
-| `Licker_RestoreStepMotion` | Goes back to the motion of the given step after the licker has changed to another surface (File 2's step numbers: File 1's 11 and 17 are 14 here, and 12 is ... |
+| `Licker_WalkOntoCeilingStep` | Action 1 (moving about), step 14: the licker crawls up onto the ceiling |
+| `Licker_RecoilFallStep` | Action 3 (hurt), step 2: after a hard hit on the floor |
+| `Licker_LieDownStep` | Action 4 (down), step 4: runs every frame while the licker settles on the floor (motion 0x2D) |
+| `Licker_AfterHitStep` | Goes on after a hit, when the flinch or recoil animation ends (Licker_Flinch, Licker_RecoilStep call it) |
+| `Licker_StartFirstMotion` | Starts the first animation of a licker the room has just placed, so you see it in the right pose: one placed down (action 4) lies in motion 0x2C (lying, step ... |
+| `Licker_RestoreStepMotion` | After the licker has crawled onto another surface, starts again the animation of the step it was in (kind, an action 1 step), so you see it carry on as before |
 
 ### [licker_steps_f1.c](licker_steps_f1.c)
 
@@ -256,16 +263,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `IsBitSet` | Whether bit `bit` of a word is set (it only tests the bit) |
-| `Licker_ChangeSurfaceStep` | Action 1, step 15 (File 2: step 12) |
-| `Licker_WalkToGoalStep` | Action 1, step 18 |
-| `Licker_RestWhileFlagStep` | Action 1, step 19 |
+| `IsBitSet` | Answers whether one yes/no mark (bit number `bit`, 0 to 31) of a number holding 32 such marks (word) is set |
+| `Licker_ChangeSurfaceStep` | Action 1 (moving about), step 15 (File 2: step 12): the licker crawls from one surface onto another without stopping, so you see it climb from floor to wall, ... |
+| `Licker_WalkToGoalStep` | Action 1 (moving about), step 18: in one Hellfire room the story's event flags 0x85 to 0x87 each send the licker to a goal point (Licker_StartEventAction) |
+| `Licker_RestWhileFlagStep` | Action 1 (moving about), step 19: the licker rests in its crouch (motion 4, or 5 on the ceiling) at the goal the story sent it to |
 | `Licker_ReturnFromHidingStep` | Action 5, step 1 |
-| `Licker_DropInStep` | Action 5, step 2 |
-| `Licker_BuildMatrixAndMove` | Builds the licker's matrix from its rotation (and the tilt of the wall or ceiling it holds), moves it by its own movement and the outside push stored for this ... |
-| `Licker_RestoreStepMotion` | Goes back to the motion of the given step after the licker has changed to another surface |
-| `Licker_GetHeadingToPoint` | Returns the heading from the licker to a point, as seen on the surface it holds on to |
-| `Licker_ReactToTarget` | The licker picks its next action toward its target unless scenario 2 sends it elsewhere first, idling when the target interests it too little and turning to ... |
+| `Licker_DropInStep` | Action 5 (hidden), step 2: the licker comes back by dropping from the ceiling |
+| `Licker_BuildMatrixAndMove` | Places and turns the licker for drawing each frame, so you see it where it is, turned the right way and flat on its wall or ceiling |
+| `Licker_RestoreStepMotion` | After the licker has crawled onto another surface, starts again the animation of the step it was in (kind, an action 1 step), so you see it carry on as before: ... |
+| `Licker_GetHeadingToPoint` | Returns the direction (0x10000 a full turn) from the licker to a point, as the licker sees it on the surface it holds on to, so it can turn toward where it is ... |
+| `Licker_ReactToTarget` | The licker picks its next move toward its target, unless the Hellfire event (Licker_StartEventAction) sends it to a goal first |
 
 ### [licker_steps_f2.c](licker_steps_f2.c)
 
@@ -273,48 +280,48 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Licker_SideStepTurnStep` | Action 1, step 7 |
-| `Licker_SideStepTurnRepeatStep` | Action 1, step 9 in File 2's table (File 1's copy is its step 12) |
-| `Licker_GlideToSavedPointStep` | Action 1, step 15 |
-| `Licker_RunAttackAction` | Action 2 (attacking): on the first frame shows the licker at full colour, then runs the step in act[1] |
-| `Licker_MeleeAttackStep` | Action 2, step 0 |
-| `Licker_RunHurtAction` | Action 3 (hurt): marks the licker unhittable when it has no health, marks its enemy set as hurt, on the first frame shows it at full colour, then runs the step ... |
-| `Licker_Flinch` | Action 3, step 0 |
-| `Licker_RunDownAction` | Action 4 (down or dead): marks it unhittable when it has no health, on the first frame shows it at full colour and sets it to hold on to the floor, then runs ... |
-| `Licker_FallDownStep` | Action 4, step 0 |
-| `Licker_LieStep` | Action 4, step 3 |
-| `Licker_LieOtherSideStep` | Action 4, step 7 |
-| `Licker_FadeOutStep` | Action 4, step 8 |
-| `Licker_RunHiddenAction` | Action 5 (hidden): makes it unhittable, switches its floor handling off, on the first frame restores full colour, then runs the step in act[1] |
+| `Licker_SideStepTurnStep` | Action 1 (moving about), step 7: the licker side-steps round its target |
+| `Licker_SideStepTurnRepeatStep` | Action 1 (moving about), step 9 in File 2's table (File 1's copy is its step 12): the licker side-steps round its target again |
+| `Licker_GlideToSavedPointStep` | Action 1 (moving about), step 15: online, the licker glides to the place and heading another player's console sent for it (the message stored them in its slide ... |
+| `Licker_RunAttackAction` | Action 2 (attacking): runs every frame the licker attacks, and runs its attack step (act[1]) |
+| `Licker_MeleeAttackStep` | Action 2 (attacking), step 0: the licker slashes at a target in reach |
+| `Licker_RunHurtAction` | Action 3 (hurt): runs every frame the licker reacts to a hit, and runs its hurt step (act[1]) |
+| `Licker_Flinch` | Action 3 (hurt), step 0: after a light hit |
+| `Licker_RunDownAction` | Action 4 (down or dead): runs every frame the licker is down, and runs its down step (act[1]) |
+| `Licker_FallDownStep` | Action 4 (down), step 0: the licker hits the floor |
+| `Licker_LieStep` | Action 4 (down), step 3: the licker lies on the floor, forgetting whom it was after; nothing can hit or aim at it |
+| `Licker_LieOtherSideStep` | Action 4 (down), step 7: as Licker_LieStep, lying on its other side (motion 0x30); it gets up by step 5 |
+| `Licker_FadeOutStep` | Action 4 (down), step 8: a dead licker that comes back later fades away |
+| `Licker_RunHiddenAction` | Action 5 (hidden): runs every frame the licker is out of play (waiting to appear, or dead and waiting to come back), and runs its hidden step (act[1]) |
 | `Licker_HiddenStepEmpty` | Action 5, step 0 (File 2): does nothing |
 | `Licker_HiddenStepEmptyOne` | Action 5, step 1 (File 2): does nothing |
 | `Licker_HiddenStepEmptyTwo` | Action 5, step 2 (File 2): does nothing |
 | `Licker_HiddenStepEmptyThree` | Action 5, step 3 (File 2): does nothing |
-| `Licker_HideStep` | Action 5, step 5 |
-| `Licker_BuildMatrixAndMove` | Builds the licker's matrix from its rotation (and the tilt of the wall or ceiling it holds), moves it by its own movement and the outside push stored for this ... |
+| `Licker_HideStep` | Action 5 (hidden), step 5: the licker is hidden and out of play for good: not drawn and not hit |
+| `Licker_BuildMatrixAndMove` | Places and turns the licker for drawing each frame, so you see it where it is, turned the right way and flat on its wall or ceiling |
 
 ### [licker_turn_and_hidden_steps.c](licker_turn_and_hidden_steps.c)
 
 | Function | What it does |
 |---|---|
-| `Licker_WalkInStep` | Action 5, step 3 |
-| `Licker_SideStepTurnRepeatStep` | Action 1, step 12 |
-| `Licker_TurnAwayStep` | Action 1, step 10 |
-| `tick_spin_in_place` | Action 1, step 3 |
-| `Licker_FadeOutStep` | Action 4, step 8 |
-| `Licker_HiddenSignalStep` | Action 5, step 4 |
+| `Licker_WalkInStep` | Action 5 (hidden), step 3: a licker that died comes back by walking in at the room's respawn point (Licker_ReturnFromHidingStep picks this step) |
+| `Licker_SideStepTurnRepeatStep` | Action 1 (moving about), step 12: the licker side-steps round its target |
+| `Licker_TurnAwayStep` | Action 1 (moving about), step 10: the licker turns its back on its target |
+| `tick_spin_in_place` | Action 1 (moving about), step 3: one of the licker's idle steps |
+| `Licker_FadeOutStep` | Action 4 (down), step 8: a dead licker that comes back later fades away |
+| `Licker_HiddenSignalStep` | Action 5 (hidden), step 4: a licker that waits out of sight for a signal |
 
 ### [licker_walk_route.c](licker_walk_route.c)
 
 | Function | What it does |
 |---|---|
-| `Licker_WalkRouteStep` | Action 1, step 1 |
+| `Licker_WalkRouteStep` | Action 1 (moving about), step 1: one of the licker's idle steps |
 
 ### [probe_surfaces.c](probe_surfaces.c)
 
 | Function | What it does |
 |---|---|
-| `Licker_ProbeSurfaces` | Looks for a wall to hold on to: casts four lines out from the licker, one on each side along x and z, keeps the nearest wall hit, writes its normal and point ... |
+| `Licker_ProbeSurfaces` | Looks for a wall near the licker to climb, when it turns to a surface (Licker_TurnToSurface calls it) |
 
 ### [reactions.c](reactions.c)
 

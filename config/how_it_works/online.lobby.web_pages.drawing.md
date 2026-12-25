@@ -1,0 +1,2 @@
+- Builds and draws a web page: starts an empty page, then keeps what the tags ask for, such as the background colour (BODY BGCOLOR), the base address (BASE HREF) and a page that moves on by itself after some seconds (META refresh).
+- The text, tables and pictures are drawn each frame from what the reader kept.

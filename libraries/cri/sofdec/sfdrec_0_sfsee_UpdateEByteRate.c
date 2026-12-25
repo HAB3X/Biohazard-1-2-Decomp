@@ -7,11 +7,13 @@
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/uty.h"
 
-/* Works out the data rate used for jumping, from the best source there is: the rate the game gave; or the file size
-   divided by the length; or the rate read from the file; or the size and length learnt by playing the movie through.
-   Out: the rate.
-   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. the gotos; with the call written in both places the function comes out longer.
+/* Works out the data rate (bytes a second) used for jumping, from the best source there is: the rate the game gave; or
+   the file size divided by the length; or the rate read from the file; or the size and length learnt by playing the
+   movie to its end. Out: the rate.
+   Code note: the two jumps (goto) to the one store at the end are needed; with the store written in both places the
+   function comes out longer than the game's.
+   Runs whenever a size, length or rate goes into the jump record; nothing in either game gives one.
+   Name: CRI's, from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c sfsee_UpdateEByteRate
@@ -32,11 +34,11 @@ int sfsee_UpdateEByteRate(SfdPly *hn) {
                 goto store;
             }
             if (size <= 0) {
-                size = record->default_value;
+                size = record->learntSize;
             }
             if (time <= 0) {
-                time = record->default_divisor;
-                unit = record->default_scale;
+                time = record->learntTime;
+                unit = record->learntUnit;
             }
             if (size <= 0 || time <= 0) {
                 goto store;

@@ -4,6 +4,13 @@
 
 **This folder:** The players' characters: moving, getting hurt, struggling free, pushing things.
 
+## How it works
+
+- **In the game:** the players' characters: standing, walking, running, aiming, getting hurt, being grabbed and breaking free, pushing things, dying.
+- **How:** each frame a character's work runs: head and eye turning, looking for things in view, movement, the hit shapes, bleeding, poison and breathing (`player.c`). Like an enemy, a character keeps its action and its step; action 1 is normal moving about, action 3 being hurt, action 5 being held by an enemy.
+- **Not worked out yet:** several large files here (`player_26_f2.c`, `player_28_f2.c`, `player_34_f2.c`) still hold steps of monsters and pieces not sorted into their folders.
+- **Read more:** the character record in [FIELDS.md](../../../docs/FIELDS.md), the player actions in [VALUES.md](../../../docs/VALUES.md).
+
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Folders here
@@ -14,7 +21,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [hurt/](hurt) | Falling, getting up, being shoved and dying | 40 |
 | [motion_events/](motion_events) | Sounds, attacks and effects that go with each character motion | 96 |
 | [movement/](movement) | Standing, walking, running, turning and aiming from the controls | 86 |
-| [push_and_scripted/](push_and_scripted) | Pushing objects, holding and releasing others, scripted walking | 121 |
+| [push_and_scripted/](push_and_scripted) | Pushing objects, holding and releasing others, scripted walking | 123 |
 | [struggle/](struggle) | Breaking free of a grab (button mashing) | 43 |
 
 ## Files here
@@ -409,6 +416,12 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 |---|---|
 | `InteractionJob_QueueMarker` | The first time it runs, puts the character at one of two fixed spots (gInteractionPositions), facing a set way (gInteractionHeadings), and queues its reaction ... |
 
+### [item_hand_over_start.c](item_hand_over_start.c)
+
+| Function | What it does |
+|---|---|
+| `admit_item_action_24_and_put_away_hand` | Starts the "use item" pose (action 1, step 0x24, motion kind 0x15) with the room item in slot: the character puts the item away first if it holds it, and the ... |
+
 ### [motion_bind_and_door_walk.c](motion_bind_and_door_walk.c)
 
 | Function | What it does |
@@ -791,8 +804,6 @@ Drafts that do not match the game yet: `Claim_SendChanges`.
 | `initialize_claim_owner_arrays` | Clears every claim slot (a lock that lets one player at a time use something): nobody holds one (0xFF), no time left, no counts, and every byte of a fourth ... |
 | `ScriptTimers_Clear` | Clears the room script's four timers (gScriptTimers) |
 | `Rel_SortByDistance` | Sorts n distances from nearest to farthest, and moves the character numbers in ids along with them |
-
-Drafts that do not match the game yet: `admit_item_action_24_and_put_away_hand`.
 
 ### [player_15.c](player_15.c)
 

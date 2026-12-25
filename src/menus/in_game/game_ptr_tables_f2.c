@@ -37,7 +37,8 @@ void (*D_00717900[8])() = {
 };
 
 u32 D_007179C0[8] = {
-    0x00000010U, 0x03100310U, 0x0055FC60U, (u32)func_0055FCE0, (u32)func_0055FD20, 0x00000000U, 0x00000000U,
+    0x00000010U, 0x03100310U, 0x0055FC60U, (u32)func_0055FCE0, (u32)func_0055FD20, 0x00000000U,
+    0x00000000U,
     0x00000000U,
 };
 
@@ -285,7 +286,8 @@ u32 D_0071ED30[296] = {
     (u32)func_00620110, (u32)func_00620110, (u32)check_player_zones_and_idle, (u32)func_00620110,
             (u32)check_player_zones_and_idle,
     (u32)func_00620110, (u32)func_00620110, (u32)Char_ChooseActionSteps0F1034,
-    (u32)func_00620110, (u32)func_00621630, (u32)func_00620110, (u32)check_player_zones_and_idle, (u32)func_006213F0,
+    (u32)func_00620110, (u32)func_00621630, (u32)func_00620110, (u32)check_player_zones_and_idle,
+    (u32)func_006213F0,
     (u32)Char_CheckObstacleInStep3A, (u32)func_00620110,
     (u32)func_00604CA0, (u32)func_00620110, (u32)Char_CheckStepEndButton,
     (u32)Char_CheckStepEndButton, (u32)Char_CheckStepEndButton, (u32)func_00620110,
@@ -295,7 +297,8 @@ u32 D_0071ED30[296] = {
     (u32)Char_ChooseActionReadyTurningOnSpot, (u32)Char_ChooseActionReadyWalking,
             (u32)Char_ChooseActionReadyTurningWalking, (u32)Char_ChooseActionReadyTurningWalking,
             (u32)Char_ChooseActionReadyRunning,
-    (u32)Char_ChooseActionReadyTurningRunning, (u32)Char_ChooseActionReadyTurningRunning, (u32)func_006222E0,
+    (u32)Char_ChooseActionReadyTurningRunning, (u32)Char_ChooseActionReadyTurningRunning,
+    (u32)func_006222E0,
      (u32)func_00622430, (u32)func_00622430,
     (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00622570,
     (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110,
@@ -1832,10 +1835,7 @@ u32 D_007513E0[12] = {
     0x0055AA04U, 0x00000000U, 0x00000000U, 0x00000000U,
 };
 
-u32 D_00751480[12] = {
-    0x00564244U, 0x00564270U, 0x0056429CU, 0x005642C8U, 0x00564358U, 0x005643E8U, 0x00564478U, 0x005644A4U,
-    0x005644D0U, 0x00000000U, 0x00000000U, 0x00000000U,
-};
+/* The table at 0x00751480 is Effect_SampleTrackPose's jump table, built from C. */
 
 u32 D_007515C0[12] = {
     0x0056B1C8U, 0x0056B2F8U, 0x0056B458U, 0x0056B34CU, 0x0056B360U, 0x0056B3A4U, 0x0056B318U, 0x0056B44CU,

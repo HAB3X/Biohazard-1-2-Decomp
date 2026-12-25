@@ -4,6 +4,10 @@
 
 **This folder:** Moving data by DMA.
 
+## How it works
+
+- Moving data by DMA, the copier that sends blocks of memory to the graphics chip and other parts without the main chip doing the work. src/engine/drawing uses it every frame.
+
 Built into the main executable. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

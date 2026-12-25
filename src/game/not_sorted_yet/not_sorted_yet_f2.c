@@ -385,7 +385,8 @@ void Enemy_RunActionTableAndTell(Thing *t) {
 /* Action 1 of enemy type 51 (row 1 of its action table D_007173F0), every frame. With no health left the enemy cannot
    be hit. Otherwise it can be hit, runs Enemy_FireAtShotSpots (its every-frame work; what that does is not known yet)
    and, when its byte parts[75] is set, Enemy_TakeHitAndMarkDead too. When its health has just run out it goes to
-   action 3 with a wait of 45 sixtieths of a second (0x2D divided by gFrameStep: 22 frames at 30 a second) and tells
+   action 3
+   with a wait of 45 sixtieths of a second (0x2D divided by gFrameStep: 22 frames at 30 a second) and tells
    the other players (event 2).
    Name: worked out from what it does.
    Games: File 2 only.

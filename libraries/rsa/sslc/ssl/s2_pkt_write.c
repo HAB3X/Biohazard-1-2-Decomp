@@ -94,7 +94,7 @@ int len;
     int i;
     void (*cb)() = NULL;
     void *cbarg = NULL;
-
+    /* The opening exchange is not finished: run it first (unless it is what called us). */
     if (SSL_state(s) & SSL_ST_INIT) {
         if (!s->in_handshake) {
             if (s->handshake_func == NULL) {
@@ -113,6 +113,7 @@ int len;
         }
     }
 
+    /* An error message is waiting to go to the other side: send it first; if it still cannot all go, stop. */
     if (s->error) {
         ssl2_write_error(s);
         if (s->error) {
@@ -120,18 +121,21 @@ int len;
         }
     }
 
+    /* Asked to write nothing: done. */
     clear_sys_error();
     s->rwstate = SSL_NOTHING;
     if (len <= 0) {
         return (len);
     }
 
+    /* `tot`: bytes already sent by an earlier call that stopped part way; carry on after them. */
     tot = s->s2->wnum;
     s->s2->wnum = 0;
 
     n = (len - tot);
     for (;;) /* match: a loop, which the compiler aligns */
     {
+        /* Send one record and tell the program's data watcher (8: data sent) when not in the opening exchange. */
         i = do_ssl_write(s, &(buf[tot]), n);
         if (!s->in_handshake) {
             if (s->app_data_cb != NULL) {
@@ -145,6 +149,8 @@ int len;
                 cb(s, 8, cbarg);
             }
         }
+        /* Stopped part way: remember how much went and return the channel's answer. All sent: return the total.
+           Else go on with the rest. */
         if (i <= 0) {
             s->s2->wnum = tot;
             return (i);

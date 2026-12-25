@@ -23,12 +23,13 @@
    What the player sees: the hit's effect and the licker's cry; it lets go of a character it holds; it flinches, is
    knocked off the wall or ceiling, or just shakes from the blow.
    When the game runs it: from the licker's update, on a frame in which it was hit.
+   Name: worked out from what it does.
    In: t, the licker. posture is where it clings: 0 floor, 1 wall, 2 ceiling. Out: 0 when it let go of someone; 2 when
    it only shakes; 1 when it starts a hurt step.
 
-   Which hurt step (action 3): 0 or 1 for a light or middling hit on the floor; "posture + 2" (2 on the floor, 3 off a
-   wall, 4 off the ceiling) for a hard hit, or for any hit that hurts while it is on a wall or ceiling; 5 from steps
-   that are already a fall.
+   Which hurt step (action 3): 0 (flinch) or 1 (recoil) for a light or middling hit on the floor; "posture + 2" (2
+   recoil and fall on the floor, 3 knocked off a wall, 4 falling off the ceiling) for a hard hit, or for any hit that
+   hurts while it is on a wall or ceiling; 5 (recoil and fall) from steps that are already a fall.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -46,10 +47,12 @@ s32 Licker_TakeHit(Thing *t) {
     }
     gHitEffects[t->hitKind](t, 0); /* the effect for this kind of hit */
     request_spatial_actor_sound_bank12(t, 6, 0); /* its cry (sound 6) */
+    /* A hit that hurts sets a frame counter of the attacking player back to 0 (what it counts is not known yet). */
     if (t->damage > 0) {
         Player_ClearFrameCounterD2C((DrawObjFull *)hit);
     }
-    /* Take the damage off; the room's record of this enemy notes 1 (dead) or 2. */
+    /* Take the damage off. The answer: 1 dead; 2 its knock-down count (it builds with each hit) reached 1000, the
+       limit passed here; 0 neither. Its enemy set's record (the room's note of this enemy) keeps 1 or 2. */
     res = Enemy_ApplyHitDamage(t, hit, 1000);
     if (res == 1) {
         gEnemySets[t->set].dead = 1;
@@ -71,6 +74,8 @@ s32 Licker_TakeHit(Thing *t) {
                 Net_ReportHit((DrawObjFull *)t);
                 return 0;
             }
+            /* It only shakes: two short pushes that fade out, picked at random from the licker's four pairs
+               (D_0023AC30), kept in its two knockback slots (unkCD8). */
             Knockback_StartRandomPair(D_0023AC30, (Knock *)t->unkCD8);
             return 2;
         }
@@ -91,8 +96,8 @@ s32 Licker_TakeHit(Thing *t) {
                 break;
             }
         }
-    /* Already hurt: knocked off a wall or ceiling from the flinch steps; step 4 goes on to 5; otherwise it only shakes.
-       */
+    /* Already hurt: knocked off a wall or ceiling from the flinch steps (0 and 1); falling off the ceiling (step 4)
+       goes on to recoil and fall (step 5); otherwise it only shakes. */
     } else if (act0 == LICKER_ACT_RUN_HURT_ACTION) {
         if (t->posture != 0 && (t->act[1] == 0 || t->act[1] == 1) && res != 0) {
             t->act[0] = LICKER_ACT_RUN_HURT_ACTION;
@@ -113,7 +118,8 @@ s32 Licker_TakeHit(Thing *t) {
             Knockback_StartRandomPair(D_0023AC30, (Knock *)t->unkCD8);
             return 2;
         }
-    /* Any other action: step 0xF only shakes; then as for attacking. */
+    /* Any other action (moving about): while changing surface (step 15) it only shakes; while jumping down (step 14)
+       it recoils and falls (hurt step 5); else as for attacking. */
     } else if (t->act[1] == 0xF) {
         Knockback_StartRandomPair(D_0023AC30, (Knock *)t->unkCD8);
         return 2;
@@ -147,8 +153,9 @@ s32 Licker_TakeHit(Thing *t) {
    What the player sees: a licker crawling on the floor, a wall or the ceiling meets another wall and crawls onto it
    without stopping.
    When the game runs it: each frame the licker moves.
+   Name: worked out from what it does.
    In: t, the licker. Out: nothing; when there is a wall it can climb within reach, the licker is put against it, turned
-   to it, and sent to step 0xF (changing surface); the step it came from is kept in act[3].
+   to it, and sent to step 15 (changing surface); the step it came from is kept in act[3].
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -163,8 +170,8 @@ void Licker_StepOntoWallAhead(LickerLeapView *t) {
     f32 len;
     f32 d;
 
-    /* Look ahead along the way it is moving: 60 units when it moves sideways (animations 0xA and 0xB), 100 otherwise.
-       */
+    /* Look ahead along the way it is moving: 60 game units when it crawls sideways (motions 10 and 11),
+       100 otherwise. */
     len = flvecCalcLength(t->e.vel);
     if (len <= 0.0f) {
         return;
@@ -178,7 +185,8 @@ void Licker_StepOntoWallAhead(LickerLeapView *t) {
     if (Grid_ShortenSegment(t->e.pos, &end.x, &hit.x, &nrm.x, -1, 0, &kind) == 0) {
         return;
     }
-    /* Only a wall (kind bit 1) that can be climbed (bit 0x100000) counts. */
+    /* The surface it met answers a set of yes/no marks in one number (kind). Only one marked as solid (mark 1) and
+       as climbable (mark 0x100000) counts. */
     if (!(kind & 1)) {
         return;
     }
@@ -238,10 +246,11 @@ void Licker_StepOntoWallAhead(LickerLeapView *t) {
     t->e.pos[1] = hit.y + nrm.y * d;
     t->e.pos[2] = hit.z + nrm.z * d;
     Licker_BuildMatrixAndMove((Thing *)t);
+    /* Coming from the ceiling the other way round: a half turn (0x8000; 0x10000 is a full turn). */
     if (flip != 0) {
         t->e.rot[1] += -0x8000;
     }
-    t->e.tellOthers = 7; /* (online) message 7 */
+    t->e.tellOthers = 7; /* online: message 7 sends its actions, timers, place and the wall it is on */
     t->wallHit = hit;
     *(Vec3 *)t->normal = nrm;
 }

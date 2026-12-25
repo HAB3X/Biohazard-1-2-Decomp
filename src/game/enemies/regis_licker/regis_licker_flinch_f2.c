@@ -21,6 +21,9 @@ void RegisLicker_SetStepTimers(Thing *t);
 
 /* Hurt, step 1: the Regis Licker recoils (animation 0xE); when the animation ends it goes on by its health
    (RegisLicker_AfterHitStep).
+   When the game runs it: every frame of hurt step 1. ("Second" in its name: the second of its three flinch steps,
+   counting step 0.)
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -39,6 +42,8 @@ void RegisLicker_FlinchSecondStep(DrawObjFull *o) {
 }
 
 /* Hurt, step 2: the Regis Licker recoils harder (animation 0xF); when the animation ends it goes on by its health.
+   When the game runs it: every frame of hurt step 2.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -58,6 +63,8 @@ void RegisLicker_FlinchThirdStep(DrawObjFull *o) {
 
 /* Sends the Regis Licker on after a hit: to the three slashes (action 2, step 3) when its timer0 is running, else to
    idling (action 1, step 0) with the step's wait set. (Online) the other players are told.
+   When the game runs it: from its next-action choice (RegisLicker_ChooseNextAction).
+   Name: worked out from what it does.
 
    How the games differ: File 1's is RegisLicker_ResumeAfterHit.
 

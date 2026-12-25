@@ -1,15 +1,19 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > func_00BF3020_1_f2.c */
-/* insdnas: checks the algorithm object and the random generator, then passes the data to the decrypting update. File
-   2's insdnas copy of netdnas's code.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+/* INSDNAS.BIN, File 2's DNAS installer: the game's own copy of RSA's B_DecryptUpdate (bsafe_encdec.c has the
+   library's). The DNAS check (Sony's disc and network check, run before File 2 goes online) uses the library to
+   scramble, unscramble and check its data; the player sees only the check's progress. The matching C came from Pro
+   Evolution Soccer 6's decomp (the // src: tag). Words such as algorithm record are explained in
+   libraries/README.md.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 
-/* likely: B_DecryptUpdate (high; the same C as netdnas's B_DecryptUpdate builds these bytes; that copy has the
-   name) */
-/* Unscrambles more data: checks the records, then passes the data on. Out: 0, or an error.
+/* Unscrambles more data: checks the algorithm record and the optional random-number maker (none is allowed; one that
+   is given must be a real record), then passes the data on to the record's unscrambler. Out: 0, or an error. Runs
+   during the DNAS check, whenever it unscrambles data (the DES one-call unscramblers reach it through
+   func_006D47C0). Probably RSA's B_DecryptUpdate: netdnas's copy has that name, and the same C builds these bytes.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BF3020.c func_00BF3020

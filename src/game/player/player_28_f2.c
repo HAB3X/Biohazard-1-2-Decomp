@@ -1801,7 +1801,8 @@ void func_00704610(Thing *t) {
 
 /* Step 5 of the second monster's table D_00750170: it plays animation 0x1B (blended over 10 animation frames) to its
    end, then Enemy_ResetShapesAndDecide picks its next move. Started at piece 0xFF it first marks message 0x3C for the
-   other machines and runs on into piece 0.
+   other machines
+   and runs on into piece 0.
    In: t, the monster. Out: nothing.
 
    Games: File 2 only.

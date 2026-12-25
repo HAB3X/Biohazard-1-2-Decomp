@@ -20,8 +20,9 @@
 
 
 
-/* Brings the network up for the adapter in use: its type (NET_DEV_*: a modem or another dial-up device, or an Ethernet
-   adapter) and its driver pick the pair of numbers passed to Ave_TcpInitialize. Answers the AVE result; a type other
+/* Brings the network up for the adapter in use (the box that links the console to a phone line or a network cable).
+   Its kind (a modem or another dial-up device, or a cable adapter) and its driver (the program that runs that model)
+   pick the pair of numbers passed to Ave_TcpInitialize. Answers the AVE result; a type other
    than these three would answer an unset value (the original's own gap; not checked whether any caller can pass one).
    Runs when the game connects to the network.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
@@ -31,8 +32,8 @@
 int CpInetTcpInitialize(int devType, int driver) {
     int r;
 
-    /* Dial-up: the pair (0, 1) for the CXT modem, else (0, 4). Ethernet: (1, 5) for the AN986 and LAN egg adapters,
-       else (0, 2). */
+    /* Dial-up: the pair (0, 1) for one modem model (CXT), else (0, 4). Cable: (1, 5) for two adapter models (AN986,
+       LAN egg), else (0, 2). */
     switch (devType) {
     case NET_DEV_PPP_OTHER:
     case NET_DEV_MODEM:
@@ -79,8 +80,9 @@ s16 CpInetPppInitialize(void) {
 }
 
 /* CpInetTcpGetOption: CpInet stands for network layer.
-   Reads two options of connection sock (AVE options 0x2008 and 0x2001, 4 bytes each) into buf; answers the first error,
-   else the second read's result. connection_setup.c uses it when it sets a connection up.
+   Reads two settings of connection sock (AVE setting numbers 0x2008 and 0x2001, 4 bytes each; what they do is not
+   known yet) into buf; answers the first error, else the second read's result. connection_setup.c uses it when it
+   sets up the connection to the lobby server.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -89,7 +91,7 @@ int CpInetTcpGetOption(int sock, s32 *buf) {
     int r;
 
     r = common_error((s16)Ave_GetOpt(sock, 0x2008, 4, buf));
-    /* An error stops it. match: the empty branch gives the original's early out; "if (r < 0)" compiles differently. */
+    /* An error stops it. Code note: written with an empty branch, the way the original's machine code reads. */
     if (r >= 0) {
     } else {
         return r;
@@ -98,8 +100,9 @@ int CpInetTcpGetOption(int sock, s32 *buf) {
 }
 
 /* CpInetTcpSetOption: CpInet stands for network layer.
-   Sets the same two options of connection sock from buf; answers the first error, else the second write's result. The
-   network code uses it when it sets a connection up.
+   Sets the same two settings of connection sock (0x2008 and 0x2001; what they do is not known yet) from buf; answers
+   the first error, else the second write's result. The lobby connection sets the first to 1 and the second to 0
+   (LobbyToMcsInitSocket).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -116,7 +119,8 @@ int CpInetTcpSetOption(int sock, s32 *buf) {
 }
 
 /* CpInetTcpGetStatus: CpInet stands for network layer.
-   Asks the IOP for connection sock's state, with the room left to send and the bytes waiting (in st[2] and st[3]). Each
+   Asks the IOP (the console's second processor, which runs the network program) for connection sock's state, with the
+   room left to send and the bytes waiting to be read (the third and fourth numbers of st). Each
    state code stays the same, except -1, which becomes 11, and any code not listed (7, and above 10), which becomes 7.
    Answers the call's result, below 0 on an error. CpInetTcpSelect2 asks it every frame of an online game.
    Name: from Monster Hunter 1's symbols.
@@ -174,7 +178,8 @@ int CpInetTcpGetStatus(int sock, s16 *st) {
 
 /* CpInetPppGetStatus: CpInet stands for network layer, Ppp for dial-up connection (PPP).
    Reads the dial-up link's state into o: its addresses, its phase (0 to 9; any other code becomes 8), its speed and its
-   error (0 to 13; any other code becomes 11). Answers the call's result, below 0 on an error. Runs while the game dials
+   error (0 to 13; any other code becomes 11), plus two values whose use is not known yet (unk0, unk10). The phase is
+   how far the link has got: 0 down, 4 up. Answers the call's result, below 0 on an error. Runs while the game dials
    in and while it is connected by modem.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.

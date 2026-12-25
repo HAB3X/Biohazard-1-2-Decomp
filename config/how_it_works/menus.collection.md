@@ -1,0 +1,3 @@
+- The Collection menu: the lists of things unlocked, the records pages, the player's points, and the option screens that sit beside them (screen adjust, hard disk settings).
+- Each step runs once a frame; many steps wait a set count of frames before going on (10 frames, a third of a second).
+- The records pages have five tabs and a scroll bar; SCREEN ADJUST moves the whole picture 1 dot sideways or 2 lines up or down at a time.

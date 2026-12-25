@@ -285,9 +285,9 @@ static void func_007131A0(ActorF2 *a) {
 }
 
 /* File 2: a step of the second kind of NPC's scene (Npc_RunPhaseHandler, still in assembly, runs its steps every
-   frame): it stands (way 0) and looks for the player it wants within 800 game units (Npc_FindWantedTarget, its setting
-   4). When the one it finds is played by a person (not a computer-run character: byte 0xBB4 is 0), it goes on to its
-   next step.
+   frame): it
+   stands (way 0) and looks for the player it wants within 800 game units (Npc_FindWantedTarget, its setting 4). When
+   the one it finds is played by a person (not a computer-run character: byte 0xBB4 is 0), it goes on to its next step.
    Games: File 2 only.
    Versions: Japanese. */
 void func_007131C0(ActorF2 *a) {
@@ -324,10 +324,11 @@ void func_00713260(ActorF2 *a) {
 }
 
 /* File 2: a step of the second kind of NPC's scene (run every frame by Npc_RunPhaseHandler, still in assembly): it
-   picks the next point of its route. Only the machine that owns the NPC decides. It stands and looks for the player it
-   wants within 800 game units; when that player (played by a person) is there, it takes the next point of its route
-   from the list D_00750EA8 (route points 1, 2, 4, 5, 6, 7, 8 and 0xA, then 0 for the end): with a point, step 1 (go
-   there); at the end of the list, step 2. The other players are told.
+   picks the
+   next point of its route. Only the machine that owns the NPC decides. It stands and looks for the player it wants
+   within 800 game units; when that player (played by a person) is there, it takes the next point of its route from the
+   list D_00750EA8 (route points 1, 2, 4, 5, 6, 7, 8 and 0xA, then 0 for the end): with a point, step 1 (go there); at
+   the end of the list, step 2. The other players are told.
    Games: File 2 only.
    Versions: Japanese. */
 void func_007133F0(ActorF2 *a) {

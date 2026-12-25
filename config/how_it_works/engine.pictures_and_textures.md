@@ -1,0 +1,5 @@
+- Loads pictures (TIM2, Sony's picture format, and BMP) into graphics memory as textures, the pictures laid over 3D models and screens.
+- Before upload a picture is swizzled: its pixels are put into the order the graphics chip reads fastest.
+- A texture's width is set up as a power of two, from 2 up to 1024.
+- The picture's see-through values are scaled to the chip's range (0 to 128, 128 solid) and sent with DMA tags, headings that tell the copier how much to send next.
+- The texture packs (.tex files) are in docs/FORMATS.md, Texture packs.

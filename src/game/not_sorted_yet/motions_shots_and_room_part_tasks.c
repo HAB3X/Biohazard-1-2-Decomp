@@ -1599,9 +1599,10 @@ f32 Char_MapFrameToMotion(DrawObjFull *o, s32 id, u16 which) {
 /* Starts motion id on a character from animation frame `a`, blending into it over `b` frames. Almost every character
    step calls it (over 200 places). First, when the character's status has bit 0x80 (File 2: 0x20), a replacement
    animation may take over and nothing else happens (Char_StartOverrideMotion; File 2 Char_StartMotionGroup20). Some
-   ids first start another motion: motions 0x2050/0x2051 (standing) with a heavy weapon (below danger) go on into
-   0x2002, blended over 10 frames; in caution they first run 0x200C/0x200D as if fine; Alyssa's 0x2003 with a heavy
-   weapon starts at frame 62.
+   ids first
+   start another motion: motions 0x2050/0x2051 (standing) with a heavy weapon (below danger) go on into 0x2002,
+   blended over 10 frames; in caution they first run 0x200C/0x200D as if fine; Alyssa's 0x2003 with a heavy weapon
+   starts at frame 62.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

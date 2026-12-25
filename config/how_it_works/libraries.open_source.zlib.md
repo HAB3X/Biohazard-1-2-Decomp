@@ -1,0 +1,1 @@
+- zlib unpacks compressed data. The lobby's web browser uses it to unpack PNG pictures (src/online/lobby/web_pages/pictures). Built into NETWK.

@@ -2,7 +2,14 @@
 
 **You are in:** [start](../../../README.md) > [src](../../..) > [game](../..) > [enemies](..) > **regis licker**
 
-**This folder:** Regis Licker (type 20).
+**This folder:** The Regis Licker (enemy type 20): what a hit does to it, and its tongue slash aimed up or down at its target.
+
+## How it works
+
+- **In the game:** a boss licker that hangs in one place, lashes with its tongue in a three-slash attack, and can catch a character and pull them in.
+- **How:** Like every enemy, it keeps its action in `act[0]` and the step of that action in `act[1]`; once a frame (30 frames a second in play) its update runs the step it is in, and the step decides when to move on. Its tongue slash is aimed up or down at the target (`hit_and_aim.c`); it goes down one of two ways when it dies.
+- **Data:** It comes into the room from a 96-byte record of the scenario's `.emd` file: its type, place, group, health row and how far it sees (from caprado's notes, not checked against our code; [FORMATS.md](../../../../docs/FORMATS.md)). Its hit points come from a table by type and difficulty (`game/weapons/damage_tables_f1.c`, `_f2.c`).
+- **Read more:** [FOLLOW_ONE_ENEMY.md](../../../../docs/FOLLOW_ONE_ENEMY.md), the enemy types in [VALUES.md](../../../../docs/VALUES.md), the enemy record in [FIELDS.md](../../../../docs/FIELDS.md).
 
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
@@ -25,7 +32,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `RegisLicker_RunAttackAction` | Action 2: attacking |
 | `RegisLicker_PitchedAttackStep` | Attack, step 0: the tongue slash, aimed up or down at the target |
 | `RegisLicker_RunHurtAction` | Action 3: hurt |
-| `RegisLicker_Flinch` | Hurt, step 0: the Regis Licker flinches, with one of three animations (0xB to 0xD, picked when the step started); when the animation ends it goes on by its ... |
+| `RegisLicker_Flinch` | Hurt, step 0: the Regis Licker flinches, with one of three animations (11 to 13, 0xB to 0xD, picked when the step started); when the animation ends it goes on ... |
 | `RegisLicker_RunDownAction` | Action 4: down |
 
 ### [regis_licker_actions.c](regis_licker_actions.c)
@@ -127,14 +134,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `RegisLicker_TurnToFaceTargetStep` | Idle, step 1: the Regis Licker turns to face its target |
-| `RegisLicker_TickBlendedMotion` | Plays one frame of an animation that runs on two layers at once and mixes them |
-| `RegisLicker_TryCloseSnare` | Lets the Regis Licker shoot its tongue at a target that is close below it |
+| `RegisLicker_TickBlendedMotion` | Plays one frame of an animation that runs on two layers at once and mixes them, so you see a slash between two of its stored slashes |
+| `RegisLicker_TryCloseSnare` | Lets the Regis Licker shoot its tongue at a target that is close below it: you see it snatch at a character who comes within 100 game units under it, whatever ... |
 
 ### [regis_licker_update.c](regis_licker_update.c)
 
 | Function | What it does |
 |---|---|
-| `MaskedBits` | Returns the bits of "set" that are also in "mask". Written this way so it rebuilds the original exactly; the game plays the same |
+| `MaskedBits` | Returns the yes/no marks of "set" that are also in "mask": RegisLicker_CollapseStep uses it to test a story event flag |
 | `RegisLicker_CollapseStep` | Down, step 0: the Regis Licker collapses |
 | `RegisLicker_Update` | Runs the Regis Licker for one frame |
 | `RegisLicker_FallToFloorStep` | Down, step 0 (the other way of dying): the Regis Licker falls from where it hangs |

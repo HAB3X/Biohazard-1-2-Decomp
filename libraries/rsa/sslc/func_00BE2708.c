@@ -76,8 +76,10 @@ typedef struct X509_pubkey_st {
     struct evp_pkey_st *pkey;
 } X509_PUBKEY;
 
-/* Gives the key record for a certificate's public-key part, unpacking the key bits (and a DSA key's shared numbers)
-   on first use and keeping the result. Out: the key, or nothing with an error noted.
+/* Gives the key record for a certificate's public-key part, unpacking the key bits (and a DSA key's shared numbers:
+   the three public numbers a group of DSA keys share) on first use and keeping the result. 116 in the code is DSA
+   (NID_dsa); 16 is the "list of values" kind (V_ASN1_SEQUENCE) the shared numbers are packed in.
+   Out: the key, or nothing with an error noted.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by X509_get_pubkey and
    sslcert_do_d2i_PublicKey.
@@ -93,12 +95,14 @@ EVP_PKEY *X509_PUBKEY_get(X509_PUBKEY *key) {
     if (key == ((void *)0)) {
         goto err;
     }
+    /* Already unpacked: give the kept key. */
     if (key->pkey != ((void *)0)) {
         return key->pkey;
     }
     if (key->public_key == ((void *)0)) {
         goto err;
     }
+    /* Unpack the key bits by the named method (on failure note part 11, X.509; step 209, reason 152). */
     type = OBJ_obj2nid(key->algor->algorithm);
     p = key->public_key->data;
     j = key->public_key->length;
@@ -106,6 +110,7 @@ EVP_PKEY *X509_PUBKEY_get(X509_PUBKEY *key) {
         ERR_put_error(11, 209, 152, (void *)0, 0);
         goto err;
     }
+    /* A DSA key: unpack its shared numbers when they were sent, and mark them to be written again. */
     ret->save_parameters = 0;
     a = key->algor;
     if (ret->type == 116) {
@@ -119,6 +124,7 @@ EVP_PKEY *X509_PUBKEY_get(X509_PUBKEY *key) {
         }
         ret->save_parameters = 1;
     }
+    /* Keep the key for next time. */
     key->pkey = ret;
     return ret;
 err:

@@ -127,6 +127,7 @@ SSL *s;
     void (*cb)() = NULL;
     int new_state, state;
 
+    /* Stir the random source, clear old errors and find the watcher function (`cb`) told about each step. */
     R_rand_add_entropy(R_rand_get_default(), 2);
     ERR_clear_error();
     clear_sys_error();
@@ -137,13 +138,15 @@ SSL *s;
         cb = s->ctx->info_callback;
     }
 
-    /* init things to blank */
+    /* Mark the link as busy with its opening exchange. */
     s->in_handshake++;
 
+    /* Run steps until one finishes the link, waits for data (goto end) or fails. */
     for (;;) {
         state = s->state;
 
         switch (s->state) {
+        /* Start: set the version to SSL 2 and make the 2,048-byte message area and the read and write areas. */
         case SSL_ST_BEFORE:
         case SSL_ST_CONNECT:
         case SSL_ST_BEFORE | SSL_ST_CONNECT:
@@ -178,6 +181,7 @@ SSL *s;
             }
             BREAK;
 
+        /* Send our greeting (client_hello), then wait for the server's. */
         case SSL2_ST_SEND_CLIENT_HELLO_A:
         case SSL2_ST_SEND_CLIENT_HELLO_B:
             s->shutdown = 0;
@@ -189,6 +193,8 @@ SSL *s;
             s->state = SSL2_ST_GET_SERVER_HELLO_A;
             BREAK;
 
+        /* Read the server's greeting. A new session goes on to send the master key; a picked-up (resumed) session
+           already has its keys and skips straight to switching them on. */
         case SSL2_ST_GET_SERVER_HELLO_A:
         case SSL2_ST_GET_SERVER_HELLO_B:
             ret = get_server_hello(s);
@@ -205,6 +211,7 @@ SSL *s;
                 break;
             }
 
+        /* Send the master key (the secret both sides make their scrambling keys from). */
         case SSL2_ST_SEND_CLIENT_MASTER_KEY_A:
         case SSL2_ST_SEND_CLIENT_MASTER_KEY_B:
             ret = client_master_key(s);
@@ -216,8 +223,8 @@ SSL *s;
             break;
 
         case SSL2_ST_CLIENT_START_ENCRYPTION:
-            /* Ok, we now have all the stuff needed to
-             * start encrypting, so lets fire it up :-) */
+            /* Both sides now hold the keys: switch scrambling on for everything sent and received from here.
+               (Original note: "Ok, we now have all the stuff needed to start encrypting".) */
             if (!ssl2_enc_init(s, 1)) {
                 ret = -1;
                 goto end;
@@ -226,6 +233,7 @@ SSL *s;
             s->state = SSL2_ST_SEND_CLIENT_FINISHED_A;
             break;
 
+        /* Send our "finished" message, then wait for the server's proof. */
         case SSL2_ST_SEND_CLIENT_FINISHED_A:
         case SSL2_ST_SEND_CLIENT_FINISHED_B:
             ret = client_finished(s);
@@ -236,6 +244,7 @@ SSL *s;
             s->state = SSL2_ST_GET_SERVER_VERIFY_A;
             break;
 
+        /* Read the server's proof that it got our challenge (get_server_verify). */
         case SSL2_ST_GET_SERVER_VERIFY_A:
         case SSL2_ST_GET_SERVER_VERIFY_B:
             ret = get_server_verify(s);
@@ -246,6 +255,8 @@ SSL *s;
             s->state = SSL2_ST_GET_SERVER_FINISHED_A;
             break;
 
+        /* Read the server's "finished" message. get_server_finished sets the next step itself: done, or send a
+           certificate when the server asks for one. */
         case SSL2_ST_GET_SERVER_FINISHED_A:
         case SSL2_ST_GET_SERVER_FINISHED_B:
             ret = get_server_finished(s);
@@ -254,6 +265,7 @@ SSL *s;
             }
             break;
 
+        /* The server asked for our certificate: answer it, then read its "finished" message again. */
         case SSL2_ST_SEND_CLIENT_CERTIFICATE_A:
         case SSL2_ST_SEND_CLIENT_CERTIFICATE_B:
         case SSL2_ST_SEND_CLIENT_CERTIFICATE_C:
@@ -267,6 +279,7 @@ SSL *s;
             s->state = SSL2_ST_GET_SERVER_FINISHED_A;
             break;
 
+        /* Done: free the message area, keep the session for next time, count the success, return 1. */
         case SSL_ST_OK:
             if (s->init_buf != NULL) {
                 BUF_MEM_free(s->init_buf);
@@ -275,10 +288,8 @@ SSL *s;
             s->init_num = 0;
         /*  ERR_clear_error();*/
 
-            /* If we want to cache session-ids in the client
-             * and we sucessfully add the session-id to the
-             * cache, and there is a callback, then pass it out.
-             * 26/11/96 - eay - only add if not a re-used session.
+            /* Keep this session in the client's store of sessions so the next connection can pick it up
+             * (ssl_update_cache only adds it when it is not a re-used session).
              */
 
             ssl_update_cache(s, SSL_SESS_CACHE_CLIENT);
@@ -295,6 +306,7 @@ SSL *s;
             }
 
             goto end;
+        /* Any other step number is an error ("unknown state"). */
         default:
 #line 233 /* the line number is part of the binary */
             SSLerr(123, 255); /* error note: ssl2_connect, "unknown state" */
@@ -302,6 +314,7 @@ SSL *s;
             /* break; */
         }
 
+        /* Tell the watcher function about each change of step. */
         if ((cb != NULL) && (s->state != state)) {
             new_state = s->state;
             s->state = state;
@@ -310,6 +323,7 @@ SSL *s;
         }
     }
 end:
+    /* Leaving (done, waiting for data, or failed): clear the busy mark and tell the watcher the result. */
     s->in_handshake--;
     if (cb != NULL) {
         cb(s, SSL_CB_CONNECT_EXIT, ret);
@@ -339,7 +353,9 @@ SSL *s;
     void *acbarg = NULL;
 
     buf = (unsigned char *)s->init_buf->data;
+    /* First time in: build the greeting. Later calls only finish sending it. */
     if (s->state == SSL2_ST_SEND_CLIENT_HELLO_A) {
+        /* Start a new session unless there is one of this version that can be picked up again. */
         if ((s->session == NULL) || (s->session->ssl_version != s->version) || (s->session->not_resumable)) {
             if (!ssl_get_new_session(s, 0)) {
                 ssl2_return_error(s, SSL2_PE_UNDEFINED_ERROR);
@@ -348,12 +364,16 @@ SSL *s;
         }
         /* else use the pre-loaded session */
 
+        /* The message: a 9-byte head (type, version, three lengths), then the cipher choices, the session
+           identity and the challenge. `p` fills the head, `d` the rest. */
         p = buf;                  /* header */
         d = p + 9;                  /* data section */
         *(p++) = SSL2_MT_CLIENT_HELLO;        /* type */
         s2n(SSL2_CLIENT_VERSION, p);     /* version */
         n = j = 0;
 
+        /* Add the list of ciphers (scrambling methods) we offer. With none to offer, tell the alert watcher and
+           stop. */
         n = ssl_cipher_list_to_bytes(s, SSL_get_ciphers(s), d);
         d += n;
 
@@ -376,6 +396,7 @@ SSL *s;
 
         s2n(n, p);           /* cipher spec num bytes */
 
+        /* Add the old session's identity so the server can pick it up, or a length of 0 for a new one. */
         if ((s->session->session_id_length > 0) && (s->session->session_id_length <= SSL2_MAX_SSL_SESSION_ID_LENGTH)) {
             i = s->session->session_id_length;
             s2n(i, p);       /* session id length */
@@ -385,6 +406,8 @@ SSL *s;
             s2n(0, p);
         }
 
+        /* Add 16 fresh random bytes (the challenge). The server must send them back scrambled to prove it holds
+           the keys (get_server_verify checks it). */
         s->s2->challenge_length = SSL2_CHALLENGE_LENGTH;
         s2n(SSL2_CHALLENGE_LENGTH, p);       /* challenge length */
         /*challenge id data*/
@@ -392,11 +415,12 @@ SSL *s;
         memcpy(d, s->s2->challenge, SSL2_CHALLENGE_LENGTH);
         d += SSL2_CHALLENGE_LENGTH;
 
+        /* Mark the whole message as waiting to be sent. */
         s->state = SSL2_ST_SEND_CLIENT_HELLO_B;
         s->init_num = d - buf;
         s->init_off = 0;
     }
-    /* SSL2_ST_SEND_CLIENT_HELLO_B */
+    /* Send what is left of the message; a part send returns 0 or less and the step runs again later. */
     return (ssl2_do_write(s));
 }
 
@@ -421,13 +445,17 @@ SSL *s;
     void *rng = R_rand_get_default();
 
     buf = (unsigned char *)s->init_buf->data;
+    /* First time in: build the message. Later calls only finish sending it. */
     if (s->state == SSL2_ST_SEND_CLIENT_MASTER_KEY_A) {
+        /* Find the scrambling method and checksum method of the cipher both sides agreed on. */
         if (!ssl_cipher_get_evp(s->session->cipher, &c, &md)) {
             ssl2_return_error(s, SSL2_PE_NO_CIPHER);
 #line 543 /* the line number is part of the binary */
             SSLerr(SSL_F_CLIENT_MASTER_KEY, 206 /* RCOM */);
             return (-1);
         }
+        /* The message: a 10-byte head (type, cipher, three lengths), then the clear part of the key, the
+           scrambled part and the starting value. */
         sess = s->session;
         p = buf;
         d = p + 10;
@@ -436,22 +464,22 @@ SSL *s;
         i = ssl_put_cipher_by_char(s, sess->cipher, p);
         p += i;
 
-        /* make key_arg data */
+        /* Make the random starting value (key_arg) the cipher needs. */
         i = EVP_CIPHER_iv_length(c);
         sess->key_arg_length = i;
         if (i > 0) {
             R_rand_bytes(rng, sess->key_arg, i);
         }
 
-        /* make a master key */
+        /* Make the master key from random bytes. */
         i = EVP_CIPHER_key_length(c);
         sess->master_key_length = i;
         if (i > 0) {
             R_rand_bytes(rng, sess->master_key, i);
         }
 
-        /* SSL-C: the encrypted length is the low byte of
-         * algorithm2 (0 = the whole key) */
+        /* How much of the key is sent scrambled: the cipher table's low byte (0 = the whole key). Old export
+         * ciphers send part of it in the clear. */
         enc = (int)(sess->cipher->algorithm2 & 0xff);
         if (enc == 0) {
             enc = i;
@@ -464,11 +492,11 @@ SSL *s;
             SSLerr(SSL_F_CLIENT_MASTER_KEY, SSL_R_CIPHER_TABLE_SRC_ERROR);
             return (-1);
         }
+        /* Copy the clear part, then scramble the rest with the server's public key (RSA). */
         clear = i - enc;
         s2n(clear, p);
         memcpy(d, sess->master_key, (unsigned int)clear);
         d += clear;
-
         enc = ssl_rsa_public_encrypt(sess->cert, enc, &(sess->master_key[clear]), d,
                                      (s->s2->ssl2_rollback) ? RSA_SSLV23_PADDING : RSA_PKCS1_PADDING);
         if (enc <= 0) {
@@ -476,14 +504,15 @@ SSL *s;
             SSLerr(SSL_F_CLIENT_MASTER_KEY, 208 /* RCOM */);
             return (-1);
         }
-        /* SSL-C: the PKCS1_CHECK block of OpenSSL is compiled in
-         * (SSL_OP_PKCS1_CHECK_1 = 0x08000000, _2 = 0x10000000) */
+        /* Two test switches spoil the message on purpose (to test servers): option bit 0x08000000 changes the
+         * scrambled key's second byte, 0x10000000 the key itself. (OpenSSL's PKCS1_CHECK test, built in.) */
         if (s->options & 0x08000000L) {
             d[1]++;
         }
         if (s->options & 0x10000000L) {
             sess->master_key[clear]++;
         }
+        /* Add the scrambled part's length and the starting value, and mark the message as waiting to be sent. */
         s2n(enc, p);
         d += enc;
         karg = sess->key_arg_length;
@@ -496,7 +525,7 @@ SSL *s;
         s->init_off = 0;
     }
 
-    /* SSL2_ST_SEND_CLIENT_MASTER_KEY_B */
+    /* Send what is left of the message. */
     return (ssl2_do_write(s));
 }
 
@@ -528,8 +557,8 @@ SSL *s;
     buf = (unsigned char *)s->init_buf->data;
     cert_ch = &(buf[2]);
 
-    /* We have a cert associated with the SSL, so attach it to
-     * the session if it does not have one */
+    /* Step A: read the server's request: the kind of certificate it wants (1 byte) and its challenge (16 to 32
+     * bytes). Only "MD5 with RSA" is understood. */
 
     if (s->state == SSL2_ST_SEND_CLIENT_CERTIFICATE_A) {
         i = ssl2_read(s, (char *)&(buf[s->init_num]), SSL2_MAX_CERT_CHALLENGE_LENGTH + 1 - s->init_num);
@@ -547,6 +576,7 @@ SSL *s;
         }
         cert_ch_len = i - 1;
 
+        /* No certificate and private key set yet: ask the program's own function for one (next step). */
         if ((s->cert == NULL) || (s->cert->key->x509 == NULL) || (s->cert->key->privatekey == NULL)) {
             s->state = SSL2_ST_X509_GET_CLIENT_CERTIFICATE;
         } else {
@@ -558,11 +588,10 @@ SSL *s;
         X509 *x509 = NULL;
         EVP_PKEY *pkey = NULL;
 
-        /* If we get an error we need to
-         * ssl->rwstate=SSL_X509_LOOKUP;
-         * return(error);
-         * We should then be retried when things are ok and we
-         * can get a cert or not */
+        /* Ask the program's certificate function. Its answer:
+         * below 0: it is not ready yet, so mark the wait and return -1; the step runs again later;
+         * 1 with both a certificate and a key: use them;
+         * 0: there is no certificate to give. */
 
         i = 0;
         if (s->ctx->client_cert_cb != NULL) {
@@ -595,8 +624,8 @@ SSL *s;
         }
 
         if (i == 0) {
-            /* We have no client certificate to respond with
-             * so send the correct error message back */
+            /* No certificate to give: build the 3-byte "no certificate" error message instead
+             * (it is sent below). */
             s->state = SSL2_ST_SEND_CLIENT_CERTIFICATE_B;
             p = buf;
             *(p++) = SSL2_MT_ERROR;
@@ -608,6 +637,7 @@ SSL *s;
         }
     }
 
+    /* Step B: send the "no certificate" message and tell the alert watcher. */
     if (s->state == SSL2_ST_SEND_CLIENT_CERTIFICATE_B) {
         i = ssl2_do_write(s);
         /* SSL-C: the "no certificate" alert goes to the fork's callback */
@@ -629,8 +659,9 @@ SSL *s;
     if (s->state == SSL2_ST_SEND_CLIENT_CERTIFICATE_C) {
         /* SSL-C: the digest context is the fork's md_ctx, and
          * the certificates go through SSLCERT_to_binary */
-        /* ok, now we calculate the checksum
-         * do it first so we can reuse buf :-) */
+        /* Step C: sign a checksum of the key material, the server's challenge and the server's certificate
+         * with our private key, then build the message: type, certificate kind, our certificate, the signature.
+         * The checksum comes first so the message area can be reused. */
         if (!EVP_SignInit(s->md_ctx, s->ctx->rsa_md5)) {
             goto err;
         }
@@ -658,7 +689,7 @@ SSL *s;
         s->init_num = d - buf;
         s->init_off = 0;
     }
-    /* if (s->state == SSL2_ST_SEND_CLIENT_CERTIFICATE_D) */
+    /* Step D: send what is left of the message. */
     return (ssl2_do_write(s));
 err:
     return (-1);
@@ -682,12 +713,12 @@ SSL *s;
     int i;
 
     p = (unsigned char *)s->init_buf->data;
+    /* Read the 1-byte message type; it must be "server verify". An error message from the server stops here. */
     if (s->state == SSL2_ST_GET_SERVER_VERIFY_A) {
         i = ssl2_read(s, (char *)&(p[s->init_num]), 1 - s->init_num);
         if (i < (1 - s->init_num)) {
             return (ssl2_part_read(s, SSL_F_GET_SERVER_VERIFY, i));
         }
-
         s->state = SSL2_ST_GET_SERVER_VERIFY_B;
         s->init_num = 0;
         if (*p != SSL2_MT_SERVER_VERIFY) {
@@ -701,7 +732,7 @@ SSL *s;
             return (-1);
         }
     }
-
+    /* Read the returned challenge (16 bytes) and check it equals the one we sent. */
     i = ssl2_read(s, (char *)&(p[s->init_num]), (unsigned int)s->s2->challenge_length - s->init_num);
     if (i < ((int)s->s2->challenge_length - s->init_num)) {
         return (ssl2_part_read(s, SSL_F_GET_SERVER_VERIFY, i));

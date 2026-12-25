@@ -4,6 +4,11 @@
 
 **This folder:** SSL-C's cryptography: the extra data slots here, and a folder for each other part.
 
+## How it works
+
+- SSL-C's cryptography, a folder for each part: ciphers (DES, RC2, RC4), digests (MD5, SHA), keys and signatures (RSA, DSA, Diffie-Hellman), big numbers, certificates (X.509, ASN.1, PEM) and the helpers they share.
+- Most of it follows OpenSSL closely, which helps name and check it.
+
 Built into NETHTTP.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Folders here

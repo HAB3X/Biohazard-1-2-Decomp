@@ -4,6 +4,11 @@
 
 **This folder:** Code whose place nobody has worked out yet.
 
+## How it works
+
+- **In the game:** gameplay code from GAME.BIN whose proper folder nobody has worked out yet: room lights, grabs and break-free steps, sliding room objects, shots, door zones, collision tests and how computer-run characters move.
+- **How to help:** when a file's subject is clear, move it to its folder and run `python3 -I tools/signs.py`. [HELP_WANTED.md](../../../docs/HELP_WANTED.md) says how to take a piece.
+
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here
@@ -244,6 +249,8 @@ Drafts that do not match the game yet: `Char_FindEnemyInView`.
 | `Char_StepAlwaysOne` | Always answers yes (the entry of a step table that has nothing to check) |
 | `Char_Breathe` | Makes a character breathe: while it is alive and idle, moves its chest bones to the next point of the breathing curve at the breath timer, then advances the ... |
 | `Model_AdjustRootY` | While a character's head bone is higher above its feet than a limit, sets the model root's height offset from how far it is, scaled by the character's size and ... |
+| `Stride_MulF` | Multiplies two numbers, for Char_GetStrideFrame |
+| `Char_GetStrideFrame` | The frame a switch to motion (0x2003, 0x2005, 0x2010, 0x2013) starts on, keeping the stride's phase from the current one; else Char_MapFrameToMotion's |
 | `Task_HideTakenItem` | Each frame, keeps the item in the owner's hand hidden until the time is up or the owner stops taking it (motion 23), then shows it again and ends the task |
 | `Char_MoveCollSphere` | Moves a character's collision sphere with it, from where it was to where it is now, and pushes the character out of any wall it meets |
 | `register_hit_entry` | Adds a request (a, b) for a character to the queue of 32 that the game empties each frame |
@@ -257,7 +264,7 @@ Drafts that do not match the game yet: `Char_FindEnemyInView`.
 | `Coll_FindNearestTriHit` | Finds the nearest two-sided triangle hit along from..to in list, writing hit, normal, and kind |
 | `Char_StepDirectionalPose` | Evaluates all four directional pose track combinations and blends primary and secondary nodes |
 
-Drafts that do not match the game yet: `Char_GetStrideFrame`, `Zone_Trigger`.
+Drafts that do not match the game yet: `Zone_Trigger`.
 
 ### [collision_proxies_f2.c](collision_proxies_f2.c)
 
@@ -337,7 +344,7 @@ Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`.
 | `Effect_SpawnTintedAtSurface` | Starts a tinted effect 0x1E on the water below a point, when the character stands no higher than the water: it looks down from 200 game units above the point ... |
 | `Effect_StartScaledAndTinted` | Starts an effect as Effect_SpawnWithDelay does, then scales it when scale is not 1 (full size), and tints it when a tint is given |
 | `Effect_SpawnWithDelay` | Starts effect id at an offset from a place-and-turn (a matrix: the 16 numbers that hold a position and a turn; no offset when ofs is NULL, none) |
-| `Effect_StartPairAtPoint` | Starts effect 0x6D at a point and, with it, effect 0x75 (an effect of kind 0x35, moved each frame by Effect_UpdateFragmentShower, not turned into C yet), which ... |
+| `Effect_StartPairAtPoint` | Starts effect 0x6D at a point and, with it, effect 0x75 (an effect of kind 0x35, moved each frame by Effect_UpdateFragmentShower), which waits a random 0 to 9 ... |
 | `Effect_StartThreeAroundPoint` | Starts three effects at a point: 0x87 30 game units above it and two of 0x92 at it, the second held back for 3 frames (0.1 seconds at 30 a second) |
 
 ### [effect_starters_and_model_slot_raise_f2.c](effect_starters_and_model_slot_raise_f2.c)

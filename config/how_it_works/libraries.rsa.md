@@ -1,0 +1,3 @@
+- RSA Security's code for secure connections: SSL-C (the secure web, derived from SSLeay and OpenSSL) and RCOM (encryption and certificates).
+- The game uses it for the HTTPS login and account pages and the DNAS disc check (docs/NETWORK.md).
+- Built into NETHTTP, the secure web program.

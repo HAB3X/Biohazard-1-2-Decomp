@@ -1,0 +1,1 @@
+- CRI's shared helpers, used by its other libraries: timers (turning the timer's count into milliseconds or microseconds), multiplying and dividing without losing digits, and the data transfer records (DTR, DTX).

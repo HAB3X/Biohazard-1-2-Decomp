@@ -369,9 +369,6 @@ void Char_SteerWhileTurningInPlace(DrawObjFull *o) {
      2  play it to the end
      3  go on to step 0x90 or 0x91
 
-   Code note: not yet rebuilt exactly (NON_MATCHING): 7 of the compiled instructions differ, in the order the game
-   gathers what it hands to the animation call.
-
    Games: File 1 only.
    Versions: Japanese. */
 void align_states8e_8f(DrawObjFull *o) {

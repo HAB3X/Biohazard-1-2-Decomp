@@ -4,6 +4,10 @@
 
 **This folder:** Memory cards, the second library, with its file system.
 
+## How it works
+
+- The second memory card library: opening and closing its lines to the card, waiting for or checking a job, and its own file system code (the card's file table, FAT).
+
 Built into the main executable. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

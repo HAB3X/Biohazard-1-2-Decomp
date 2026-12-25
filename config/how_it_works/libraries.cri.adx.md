@@ -1,0 +1,3 @@
+- ADX, CRI's sound format and player: the game's music (BGM.AFS) and voices (PL00_VO.AFS) are read from disc and played as they go.
+- A player reads packed sound through a pipe, an unpacker turns it into plain sound values (samples), and the values go to the sound chip.
+- Built into SUBMAIN.BIN, the main program.

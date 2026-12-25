@@ -1,0 +1,4 @@
+- The title screen, the menus before a game, the demos, and a 3D viewer for models and motions.
+- title.c loads the character select pictures from select.tex; File 1's screen takes 27 pictures from it. The pack holds 35 TIM2 pictures, each packed with the game's own LZ scheme: from caprado's notes, not checked against our code (docs/FORMATS.md, Texture packs).
+- Left alone, the title plays a demo movie (engine/movies).
+- The viewer lights a model with three lights and black fog from 100 to 4300 game units, and plays its motion tracks on by a set number of frames.

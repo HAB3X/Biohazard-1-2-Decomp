@@ -4,6 +4,10 @@
 
 **This folder:** Sony's online game library.
 
+## How it works
+
+- Medius, Sony's online game library. Only one file of it is found in the games so far (built into NETHTTP).
+
 Built into NETHTTP.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Folders here

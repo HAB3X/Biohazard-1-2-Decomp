@@ -27,13 +27,15 @@
 #include "enums/actor_type.h"
 #include "world_state.h"
 
-/* Returns not 0 when flag n of the room's record is set: the enemy with that flag takes part.
+/* Returns not 0 when set flag n is set (gWorldState.setFlags: one yes/no mark per enemy set, kept by the story): the
+   row with that flag takes part. Placement_CreateRoomEnemies asks it for each row.
+   Name: worked out from what it does (an early name, still in lower case).
 
    Games: File 2 only.
    Versions: Japanese. */
 static inline u32 is_set_wanted(u32 n) {
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the word is read into a
-       local first. */
+    /* Code note: the number holding the flag is read first, as the original does, so the rebuilt code is the same
+       (match: the word is read into a local first). */
     u32 w = gWorldState.setFlags[n >> 5];
 
     return w & (1 << (n & 0x1F));
@@ -41,17 +43,22 @@ static inline u32 is_set_wanted(u32 n) {
 
 /* Creates the enemies of the room the players have just come into.
 
-   When the game runs it: when a room has loaded (not while a scripted scene is playing).
+   When the game runs it: when a room has loaded (Placement_SetUpRoomEnemies; not while a scripted scene is playing).
    Out: nothing; the enemies are in the list, set up and loaded.
+   Name: worked out from what it does (first given by a fan's label list for File 1's copy).
 
    The steps are those of File 1's copy in placement.c:
         1  the rows of the room's record that belong to this room: each row whose flag is set gets an enemy
         2  the rows of the types that follow the players from room to room: each gets an enemy, hidden when its row
            is for another room
-        3  the sounds for the enemy types that were created are loaded
+        3  the sounds for the enemy types that were created are loaded (load_enemy_type_sounds)
+   The tables a new enemy is given: its update function from D_006D7110 (the row D_006D7040 gives its type), a model
+   slot of D_0042A2C0. unk_CA0 and unk_CA1 start at "none" (-1, 0xFF; what they hold is not known yet). Zombies and the
+   two crowd types get a group number (unk554: 2 and up, or 0x21 and up when their variant's mark says so); others 0.
 
-   How the games differ: File 2 counts the dogs' looks and the leeches' apart when it picks the sound sets, and can
-   leave the alpha hunter out (feature 0x23).
+   How the games differ: File 2 keeps up to 8 different dog variants apart when it picks the sound sets (each gets its
+   own), makes types 0xB, 0xC and 0xE (11, 12 and 14; not named yet) share one variant, and can leave the alpha hunter
+   out (when disabled_feature_query_zero(0x23) answers not 0).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -212,6 +219,7 @@ void Placement_CreateRoomEnemies(void) {
         if (e->always == 0) {
             continue;
         }
+        /* Only the types now following the players (D_490C10: File 2's three, where File 1 has two in gWorldState). */
         if (e->type != D_490C10[0] && e->type != D_490C10[1] && e->type != D_490C10[2]) {
             continue;
         }
@@ -313,8 +321,9 @@ void Placement_CreateRoomEnemies(void) {
             t->motions[0] = NULL;
         }
     }
-    /* Which types' code to load: type 1 by the others with it (2 with 0x59, 3 with other types,
-       4 with only 2 or 3), type 2 by its variants. */
+    /* Step 3: which sound sets to load (load_enemy_type_sounds). The zombie (type 1) by the variants with it (set 2
+       with 0x59, 3 with any other, 4 with only 2 or 3); the dog (type 2) one set for each variant it has; any other
+       type, its variant. */
     has = 0;
     memset(types, 0, sizeof(types));
     for (j = 0; j < 256; j++) {

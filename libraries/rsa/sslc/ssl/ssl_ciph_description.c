@@ -138,12 +138,15 @@ int len;
     char encbuf[16];
     char kxbuf[32];
 
+    /* The cipher's two table words: `alg` holds its kind bits; `alg2` holds the export key limit in bits (its
+       0xFF00 part) and the scrambling key length in bytes (its low byte). */
     alg = cipher->algorithms;
     alg2 = cipher->algorithm2;
 
     export = (alg & SSL_EXP) ? 1 : 0;
     exp = (export) ? D_0071F4A0 /* " export" */ : D_0071F4A8 /* "" */;
 
+    /* Protocol version. */
     if (alg & SSL_SSLV2) {
         ver = D_0071F308 /* "SSLv2" */;
     } else if (alg & SSL_SSLV3) {
@@ -152,6 +155,7 @@ int len;
         ver = D_0071F4B0 /* "unknown" */;
     }
 
+    /* Key agreement; export kinds show their key limit, e.g. "RSA(512)". */
     switch (alg & SSL_MKEY_MASK) {
     case SSL_kRSA:
         if (export) {
@@ -182,6 +186,7 @@ int len;
         kx = D_0071F4B0 /* "unknown" */;
     }
 
+    /* Authentication: how the server proves who it is. */
     switch (alg & SSL_AUTH_MASK) {
     case SSL_aRSA:
         au = D_0071F330 /* "RSA" */;
@@ -201,6 +206,8 @@ int len;
         break;
     }
 
+    /* Scrambling method and its key size in bits: from the table, else the method's usual size (DES 56, 3DES 168,
+       RC4, RC2 and IDEA 128); -1 shows no size. */
     enckeybits = ((int)(alg2 & 0xff)) * 8;
     switch (alg & SSL_ENC_MASK) {
     case SSL_DES:
@@ -246,6 +253,7 @@ int len;
         enc = D_0071F4B0 /* "unknown" */;
         break;
     }
+    /* Checksum method. */
     switch (alg & SSL_MAC_MASK) {
     case SSL_MD5:
         mac = D_0071F350 /* "MD5" */;
@@ -258,6 +266,7 @@ int len;
         break;
     }
 
+    /* The text needs 128 bytes: make them when no space was given; a smaller space is an error. */
     if (buf == NULL) {
         buf = Malloc(128);
         if (buf == NULL) {
@@ -270,6 +279,7 @@ int len;
         return (NULL);
     }
 
+    /* Write the line, e.g. "RC4(128)" for the scrambling part, from the line's layout text. */
     if (enckeybits <= 0) {
         strcpy(encbuf, enc);
     } else {

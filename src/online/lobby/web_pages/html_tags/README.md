@@ -4,6 +4,12 @@
 
 **This folder:** What each HTML tag does, one file per kind of tag.
 
+## How it works
+
+- What the browser does with each HTML tag and its settings (attributes): a function per setting, such as ALT in an AREA tag or COLOR in a FONT tag.
+- Values are read as text or numbers (an AREA's four comma-separated numbers) and kept for the layout.
+- Many functions still have numbered names (tagAct_ and a number).
+
 Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

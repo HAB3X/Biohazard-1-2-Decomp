@@ -19,9 +19,9 @@ extern char D_007753B8[];                                                    /* 
 extern char D_007753C0[];                                                    /* ".%ld" */
 
 /* Writes a packed method name out as text: for a known name, its long or short name text (such as "sha1"); for any
-   other, its dotted numbers (such as "1.2.840.113549"). Out: the number of characters, or 0 on failure. Most likely
-   SSL-C's i2t_ASN1_OBJECT: it does what SSLeay's a_object.c function does (long name, else short name, else dotted
-   numbers).
+   other, its dotted numbers (such as "1.2.840.113549"). Out: the number of characters, or 0 on failure. SSL-C's
+   i2t_ASN1_OBJECT: the disc check's list of names it shares with the secure web program (netdnas.lib.txt) gives
+   i2t_ASN1_OBJECT this address. That list already holds the name, so the C keeps the address name.
    Runs during the DNAS check.
    Games: File 1 only.
    Versions: Japanese; the USA release also has it. */

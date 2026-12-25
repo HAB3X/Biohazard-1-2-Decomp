@@ -1,0 +1,4 @@
+- The menus and options of the online lobby, among them the online character screen.
+- The character screen turns eight pictures on a carousel and puts it back as the player last left it.
+- Arrows glow by brightening along a sine, staying 16 frames, then fading.
+- Each screen runs once a frame and can ask for jobs to be run every frame, which the lobby stops when it closes.

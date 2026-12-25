@@ -88,6 +88,7 @@ int send;
     EVP_CIPHER *enc;
     struct ssl_rw_st *rw;
 
+    /* Pick the writing or reading direction's record; `n` is its check fingerprint's size (unused here). */
     if (send) {
         rw = (struct ssl_rw_st *)&(s->write_hash_size);
         rec = &(s->s3->wrec);
@@ -106,6 +107,7 @@ int send;
         enc = EVP_CIPHER_CTX_cipher(rw->enc_ctx);
     }
 
+    /* No scrambling set yet: copy the record across unchanged. */
     if ((s->session == NULL) || (ds == NULL) || (enc == NULL)) {
         memcpy(rec->data, rec->input, rec->length);
         rec->input = rec->data;
@@ -116,9 +118,9 @@ int send;
         if ((bs != 1) && send) {
             i = bs - ((int)l % bs);
 
-            /* Add weird padding of upto 256 bytes */
-
-            /* we need to add 'i' padding bytes of value j */
+            /* Sending with a block cipher (bs bytes a block): fill to a whole number of blocks with `i` bytes,
+               each holding i - 1. With the old-server fix-up option set, and a server found to expect it, each
+               holds i instead. */
             j = i - 1;
             if (s->options & SSL_OP_TLS_BLOCK_PADDING_BUG) {
                 if (s->s3->flags & TLS1_FLAGS_TLS_PADDING_BUG) {
@@ -132,14 +134,16 @@ int send;
             rec->length += i;
         }
 
-        /* match: the result is unused and the length goes as an int */
+        /* Scramble or unscramble the record. match: (kept this way to rebuild the original exactly) the result is
+           unused and the length goes as an int. */
         ((void (*)())EVP_Cipher)(ds, rec->data, rec->input, (int)l);
 
+        /* Receiving with a block cipher: the last byte gives the filling's length. With the fix-up option, a first
+           record whose filling count is even marks the server as one with the old filling fault. */
         if ((bs != 1) && !send) {
             ii = i = rec->data[l - 1];
             i++;
             if (s->options & SSL_OP_TLS_BLOCK_PADDING_BUG) {
-                /* First packet is even in size, so check */
                 if ((memcmp(s->s3->read_sequence, "\0\0\0\0\0\0\0\0", 8) == 0) && !(ii & 1)) {
                     s->s3->flags |= TLS1_FLAGS_TLS_PADDING_BUG;
                 }
@@ -153,14 +157,14 @@ int send;
                 ssl3_send_alert(s, SSL3_AL_FATAL, SSL_AD_DECRYPTION_FAILED);
                 return (0);
             }
-            for (j = (int)(l - i); j < (int)l; j++) {
+            for (j = (int)(l - i); j < (int)l; j++) { /* every filling byte must hold the same count */
                 if (rec->data[j] != ii) {
                     SSLerr(211, 147); /* error note: tls1_enc, "decryption failed" */
                     ssl3_send_alert(s, SSL3_AL_FATAL, SSL_AD_DECRYPTION_FAILED);
                     return (0);
                 }
             }
-            rec->length -= i;
+            rec->length -= i; /* cut the filling off */
         }
     }
     return (1);

@@ -114,8 +114,9 @@ void Npcs_PoseSkeletons(void) {
    Name: worked out from what it does.
 
    How the games differ: File 2 also runs a GAME.BIN function not identified yet (Effect_FollowTargetBone) for its
-   kinds 15 (0x0F) and 42 (0x2A), File 2 enemies not identified yet, and reads the enemy's definition at File 2's place
-   in the thing.
+   kinds 15
+   (0x0F) and 42 (0x2A), File 2 enemies not identified yet, and reads the enemy's definition at File 2's place in the
+   thing.
 
    Games: Both games.
    Versions: Japanese. */

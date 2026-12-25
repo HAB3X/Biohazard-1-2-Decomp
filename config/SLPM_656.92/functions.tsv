@@ -429,7 +429,7 @@ game	00563A60	122	Effect_UpdateFragmentShower	C	626F40 6279E0 626970
 game	00563C50	13	Effect_ShowFromMask	C	
 game	00563C90	35	RoomData_CopyThreeTables	C	
 game	00563D20	291	Effect_StepKeyedChannel	C	5648E0
-game	005641B0	223	Effect_SampleTrackPose	left	5648E0
+game	005641B0	223	Effect_SampleTrackPose	C	5648E0
 game	00564530	11	Effect_FindDefinition	C	
 game	00564560	71	Eff_SamplePieceChannels	C	5648E0
 game	00564680	74	Effect_SamplePartChannel11	C	5648E0
@@ -1111,7 +1111,7 @@ game	005A7530	133	Char_StepDirectionalPose	C	545530 55F8F0 55F600 55EEA0
 game	005A7750	271	func_005A7750	left	5A4570 5A5000 5A46C0 55F660 55F600
 game	005A7B90	85	Char_AdvanceWithAimTrack	C	545530 55F8F0 55F600
 game	005A7CF0	113	Char_StartWeaponKindMotion	C	5A4570 5A5000
-game	005A7EC0	204	Char_GetStrideFrame	left	5A49D0 5A47E0
+game	005A7EC0	204	Char_GetStrideFrame	C	5A49D0 5A47E0
 game	005A81F0	75	Char_TakeStepMove	C	
 game	005A8320	326	func_005A8320	left	5A48C0 5A4570 5A5000 55EFB0
 game	005A8840	13	Room_ClearUnusedScratch	C	
@@ -2682,7 +2682,7 @@ game	0063CD50	106	start_action_one_for_request	C	5F2B60 63B140
 game	0063CF00	50	Npc_TakePartnerThroughDoor	C	63B140
 game	0063CFD0	40	Char_StartUseItem	C	5C57A0 63B140
 game	0063D070	105	Char_StartCombineItems	C	588720 5871E0 5C5D70 5C5B30 5C72C0 63B140
-game	0063D220	52	admit_item_action_24_and_put_away_hand	left	5C57A0 586060 63B140 65F360
+game	0063D220	52	admit_item_action_24_and_put_away_hand	C	5C57A0 586060 63B140 65F360
 game	0063D2F0	117	Char_StartPickUpItem	C	5C5680 63B140
 game	0063D4D0	85	Char_UseItemOnCharacter	C	5C57A0 63B140 5867A0 5C5D70 5C5F40
 game	0063D630	19	Char_StartRequestWithNearbyActor	C	625420 6252F0
@@ -6940,13 +6940,13 @@ main	0013EBA8	28	PS2RNA_ExecServer	C	13EED8 13E9E8 13EEF0 138698 140F28
 main	0013EC18	7	PS2RNA_SetStartSmpl	C	116508
 main	0013EC38	2	PS2RNA_SetNumChan	C	
 main	0013EC40	46	PS2RNA_SetSfreq	C	116508
-main	0013ECF8	7	set_PS2RNA_volume_clamped	C	
+main	0013ECF8	7	PS2RNA_SetOutVol	C	
 main	0013ED18	10	set_PS2RNA_channel_pan_clamped_minus_fifteen_to_fifteen_candidate	C	
 main	0013ED40	13	PS2RNA_SetBitPerSmpl	C	116508
 main	0013ED78	9	f2_func_0013ED78	C	116508
 main	0013EDA0	2	func_0013EDA0	C	
 main	0013EDA8	2	func_0013EDA8	C	
-main	0013EDB0	4	get_PS2RNA_channel_pan	C	
+main	0013EDB0	4	PS2RNA_GetOutPan	C	
 main	0013EDC0	2	PS2RNA_GetBitPerSmpl	C	
 main	0013EDC8	9	func_0013EDC8	C	116508
 main	0013EDF0	7	func_0013EDF0	C	116508
@@ -7277,24 +7277,24 @@ main	00150330	19	M2VERR_SetCode	C	150380
 main	00150380	13	m2verr_SetCodeSub	C	
 main	001503B8	46	m2v_SkipFrm	C	155AF8 150330 15AAA8 15ACD0
 main	00150470	2	m2v_DecodeFrm	C	
-main	00150478	74	copy_M2V_pic_attributes_checked	C	155AF8 150330
+main	00150478	74	m2v_GetPicAtr	C	155AF8 150330
 main	001505A0	23	m2v_GetBitRate	C	155AF8 150330
 main	00150600	36	m2v_GetVbvBufSiz	C	155AF8 150330
 main	00150690	30	m2v_GetLinkFlg	C	155AF8 150330
 main	00150708	11	M2VHDEC_Init	C	
 main	00150738	20	M2VHDEC_InitHn	C	107C70
-main	00150788	9	set_M2V_user_data_callback_unchecked	C	
-main	001507B0	5	set_M2V_user_data_buffer	C	
-main	001507C8	10	get_M2V_user_data_buffer	C	
+main	00150788	9	m2v_SetUsrSj	C	
+main	001507B0	5	m2v_SetPicUsrBuf	C	
+main	001507C8	10	m2v_GetPicUsr	C	
 main	001507F0	26	m2v_DecodePicAtr	C	155AF8 150330 150900 150858
 main	00150858	41	m2vhdec_SetPicAtr	C	
 main	00150900	111	m2vhdec_ParseSj	C	150DF8 151538 151630 151980 154938 154E68 1404A0 15AAA8
 main	00150AC0	2	resetQuantiserMatrix	C	
 main	00150AC8	50	calcHvSize	C	
-main	00150B90	104	derive_M2V_aspect_ratios	C	111F90 111998 111CE0 111A58
+main	00150B90	104	calcDarSar	C	111F90 111998 111CE0 111A58
 main	00150D30	20	calcNumberOfFrameCentreOffsets	C	
 main	00150D80	27	calcPictureCodingExt	C	
-main	00150DF0	2	calcDarSar	C	
+main	00150DF0	2	calcQuantMatrix	C	
 main	00150DF8	463	parseShc	C	150AC0 150AC8 150B90 150DF0
 main	00151538	61	parseSec	C	
 main	00151630	124	parseUdsc	C	151820
@@ -8086,7 +8086,7 @@ main	0016AB58	2	sfmps_CopyPadding	C
 main	0016AB60	73	sfmps_CopyDstBuft	C	166C90 155B20 166D88 173ED8
 main	0016AC88	30	sfmps_SetTermDst	C	1679A0 171858
 main	0016AD00	27	sfmps_GetTermDst	C	1679C0
-main	0016AD70	5	Sofdec_increment_picture_count	C	
+main	0016AD70	5	sfmps_Concat	C	
 main	0016AD88	84	sfmps_ChkSupply	C	1579E8 1671E8 16AED8 1679C0 16AC88
 main	0016AED8	20	sfmps_IsEffectiveEndcode	C	167A90 167AB0
 main	0016AF28	19	sfmps_ProcPrep	C	16B1F8 16AF78 16B2A8 16B130 16B340
@@ -8190,8 +8190,8 @@ main	0016E8E0	28	sfmpv_SetSkipTtu	C
 main	0016E950	161	sfmpv_DecodeFrm	C	16EBD8 16F318 16EEF0 17E530 13FCA8 1719D0 177130 16D308 16D288 170390 170240 16EFF8 16F0F8 1703B8 1703A0 15B2D0 173580
 main	0016EBD8	198	sfmpv_SetFrmPara	C	1702F0 1703F8
 main	0016EEF0	66	Sofdec_latch_first_picture_offset	left	16E428 16E5A0 176680
-main	0016EFF8	63	Sofdec_publish_picture_timestamp_and_track_latest_movie_position_candidate	C	1711F0 171B18 15B740
-main	0016F0F8	42	Sofdec_preserve_reference_userdata_and_select_B_picture_userdata_candidate	C	16F318 16F1A0 107AB8
+main	0016EFF8	63	sfmpv_SetFrmTime	C	1711F0 171B18 15B740
+main	0016F0F8	42	sfmpv_SetFrmPicUsr	C	16F318 16F1A0 107AB8
 main	0016F1A0	93	sfmpv_PeekPicUsr	C	158410 158278
 main	0016F318	17	sfmpv_CopyPicUsrInf	C	107AB8
 main	0016F360	54	sfmpv_GoDdelim	C	166CA8 16C958 16F438
@@ -8227,7 +8227,7 @@ main	00170220	4	SFMPVF_TermDec	C
 main	00170230	3	SFMPVF_IsTermDec	C	
 main	00170240	3	SFMPVF_SetGopStat	C	
 main	00170250	39	SFMPVF_GetNumFrm	C	169B88 169BA0
-main	001702F0	39	Sofdec_reserve_first_idle_unreferenced_picture_descriptor_candidate	C	169B88 169BA0
+main	001702F0	39	SFMPVF_AllocFrm	C	169B88 169BA0
 main	00170390	4	SFMPVF_FreeFrm	C	
 main	001703A0	5	SFMPVF_StbyFrm	C	
 main	001703B8	5	SFMPVF_RefStbyFrm	C	

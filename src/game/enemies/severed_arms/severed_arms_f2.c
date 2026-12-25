@@ -27,6 +27,7 @@ s16 Enemy_RandomWaitFrames();
    What the player sees: the arms take hold of a character, hold, and let go (see the pieces in step_tables_f2.c).
    When the game runs it: once a frame in action 2, step 1.
    In: a, the arms. Out: nothing.
+   Name: worked out from what it does.
 
    How the games differ: File 1's is SeveredArms_GrabStep; File 2 also keeps enemy flag 0x2000 set for as long as the
    grab lasts.
@@ -52,6 +53,8 @@ void SeveredArms_HoldStep(ActorF2 *a) {
 /* Piece 1 of the grab: wait for the victim to go into its "being held" state.
 
    In: a, the arms. Out: nothing.
+   When the game runs it: every frame of piece 1 of the grab (the grab step's table of pieces).
+   Name: worked out from what it does.
 
    How the games differ: File 1's is SeveredArms_WaitForHold.
 
@@ -82,6 +85,8 @@ void SeveredArms_WaitForHoldStep(ActorF2 *a) {
 }
 
 /* Does nothing in the game: it only reads the arms' piece number. It is left over from code the game no longer has.
+   When the game runs it: from SeveredArms_SetStepTimers, which reads its answer for nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -101,6 +106,7 @@ static void SeveredArms_UnusedStepRead(ActorF2 *a) {
    When the game runs it: each time the arms start an action or step.
    In: t, the arms. Out: nothing; timer1 is a random wait for action 1 step 0 and 90 frames for action 1 step 1; 0 for
    everything else.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -116,7 +122,7 @@ void SeveredArms_SetStepTimers(Thing *t) {
             a->timer1 = Enemy_RandomWaitFrames(1, a->act[0]);
             break;
         case 1:
-            a->timer1 = 0x5A; /* 90 frames */
+            a->timer1 = 0x5A; /* 90 frames: three seconds at 30 a second */
             break;
         }
         break;
@@ -130,6 +136,8 @@ void SeveredArms_SetStepTimers(Thing *t) {
 }
 
 /* After a hit: puts the arms in action 3 (hurt), step 0. Returns 1 always.
+   When the game runs it: from SeveredArms_TakeHit, when a hit hurts the arms but does not kill them.
+   Name: worked out from what it does.
 
    How the games differ: File 1's (severed_arms_start_action.c) looks at how strong the hit was; this one does not.
 

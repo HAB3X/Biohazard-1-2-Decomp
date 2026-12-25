@@ -100,8 +100,8 @@ void Licker_FallFromSurfaceStep(DrawObjFull *o) {
     }
 }
 
-/* Action 3, step 3. Is knocked off the wall or ceiling it holds on to: plays motion 0x24, is pushed away from the
-   surface, falls and lands.
+/* Action 3 (hurt), step 3: a hit knocks the licker off the wall or ceiling it holds on to. You see it jerk (motion
+   0x24), fly off the surface turning face down, then drop (motion 0x25) to the floor, where it is down.
    Runs every frame it is in action 3 (Licker_RunHurtAction), step 3.
    Name: worked out from what it does.
    Games: Both games.
@@ -118,6 +118,8 @@ void Licker_KnockedOffSurfaceStep(DrawObjFull *o) {
         Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         if (!(o->motionTracks[0].frame < 8.0f)) {
             o->act[2]++; /* on to the next piece */
+            /* For 16 60ths of a second (a quarter of a second) it flies straight out from the surface at 5 game units a
+               60th; gravity pulls gFrameStep units a frame more each frame. */
             o->timer0 = 16 / gFrameStep;
             Vec3_Scale(o->forward, v->refVec, 5.0f * gFrameStep);
             v->fallSpeed = 0.0f;
@@ -127,6 +129,8 @@ void Licker_KnockedOffSurfaceStep(DrawObjFull *o) {
     case 2: /* flies off, turning to face down, then starts falling to the floor (motion 0x25) */
         v->fallSpeed -= v->gravity;
         Vec3_Add(o->pos, o->pos, o->forward);
+        /* While the count runs: tip its up direction down a little each frame, turning it face down; when it ends: stop
+           flying sideways and face fully down. */
         if (--o->timer0 > 0) {
             v->refVec[1] -= 0.3f;
             flvecNormalize(v->refVec);
@@ -144,6 +148,7 @@ void Licker_KnockedOffSurfaceStep(DrawObjFull *o) {
             v->unkBA5 = 1; /* it is not put on the floor */
             Licker_SetMotion(o, 0x25, 0.0f);
             Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
+            /* The height to fall: down to a little above the floor; never 0. */
             height = o->pos[1] - (31.3f + v->surfaceOfs);
             v->dropHeight = height;
             if (height == 0.0f) {

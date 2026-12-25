@@ -12,6 +12,9 @@ One tree for both games. Folders are sorted by subject.
 
 A folder called `not_sorted_yet/` is code whose place nobody has worked out yet. Help is welcome.
 
+Every folder has its own page (its README). Many start with **How it works**: what that part does in the game, the
+data it reads, how it works in a few steps, its key numbers, what is not worked out yet, and where to read more.
+
 Other companies' code the games were built with is not here but in [libraries/](../libraries). You can ignore it to work on
 the games.
 
@@ -28,6 +31,24 @@ The file's name says it, and so does its first line.
 The files of the disc check installer have no ending, but only File 2 has that program, so they are File 2's.
 
 So to read one game's code, read the files with no ending and the files with that game's ending.
+
+## What a function's comment tells you
+
+Every finished function of the games has a comment above it in everyday words. It says what the function does, then a
+few labelled lines:
+
+| Line | What it says |
+|---|---|
+| `Name:` | where the function's name came from: worked out from what it does, or taken from another game's records, such as Monster Hunter 1's symbols |
+| `Games:` | File 1 only, File 2 only, or both games |
+| `Versions:` | which releases of the game the code is for ([docs/VERSIONS.md](../docs/VERSIONS.md)) |
+| `When it runs:` | when the game calls it, where that is known (for example every frame, or once when a room loads) |
+| `Code note:` | why a line is written oddly: only that spelling rebuilds the original program |
+
+Times are given in frames and in seconds. The game runs 30 frames a second, so 30 frames is one second. A bug that was
+already in the original game is marked `@bug:` and listed in [docs/ORIGINAL_BUGS.md](../docs/ORIGINAL_BUGS.md); the code
+keeps it, because it has to rebuild the original exactly. Words the comments use are in
+[docs/GLOSSARY.md](../docs/GLOSSARY.md), and the game's numbers are named in [docs/VALUES.md](../docs/VALUES.md).
 
 ## Things with no folder of their own
 
@@ -51,7 +72,8 @@ So to read one game's code, read the files with no ending and the files with tha
 - **One function:** `python tools/where.py Moth_LeaveWall` gives its file and what is next to it. Part of a name or an address
   works too.
 - **Clicking around:** `python -I tools/map.py`, then open `build/map.html`. Pick File 1 or File 2 and go on from there.
-- **Learning how the game works:** [follow one enemy](../docs/FOLLOW_ONE_ENEMY.md) from the room loading to it dying.
+- **Learning how the game works:** [follow one enemy](../docs/FOLLOW_ONE_ENEMY.md) from the room loading to it dying, then
+  the [page for each enemy](../docs/enemies/README.md).
 
 After moving or adding files, run `python -I tools/signs.py`. It rewrites every folder's page and the sign at the top of each
 file. A new file is built into the program its folder is listed with in `tools/folders.py`.

@@ -1,20 +1,25 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > rcom_extra_r8e_f2.c */
-/* insdnas: functions of the RSA RCOM library that the library list does not link. The bodies are the library's own;
-   the #defines below stand for this overlay's names.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+/* INSDNAS.BIN, File 2's DNAS installer: the game's own copies of RSA's CMP_realloc and CMP_reallocNoCopy (the bodies
+   are the library's own; the #define below stands for this program's address name): giving a big number more room.
+   The memory is always wiped before it is freed, because big numbers may hold parts of a private key. The DNAS check
+   (Sony's disc and network check, run before File 2 goes online) uses them inside the RSA sums; the player sees only
+   the check's progress. Words such as big number and piece are explained in libraries/README.md.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #define T_free func_006C8E58
 
 #include "rcom/bsafe.h"
 #include "rcom/cmp.h"
 
-// src: OPENBN ref/rcom-1.1.0 CMP_realloc
-/* Makes room in a big number for more pieces, keeping its value; the old memory is wiped before it is freed. Out: 0;
-   0x100 when memory runs out.
+/* Makes room in a big number for more pieces, keeping its value; the old memory is wiped before it is freed. When
+   memory runs out the value is lost: the old pieces are wiped and freed too, and the number is left empty. Out: 0,
+   or 0x100 (256) when memory runs out. Runs during the DNAS check, inside the RSA sums.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
+// src: OPENBN ref/rcom-1.1.0 CMP_realloc
 int CMP_realloc(int newAllocated, CMPInt *x)
 {
     unsigned long *p;
@@ -23,6 +28,7 @@ int CMP_realloc(int newAllocated, CMPInt *x)
 
     if (x->allocated >= newAllocated)
         return 0;
+    /* No memory yet: just take it. */
     if (x->value == 0) {
         x->allocated = newAllocated;
         p = T_malloc(size);
@@ -32,6 +38,8 @@ int CMP_realloc(int newAllocated, CMPInt *x)
         x->allocated = 0;
         return 0x100;
     }
+    /* Take the larger memory, copy the pieces in use across, wipe and free the old. Out of memory: wipe and free the
+       old pieces anyway and leave the number empty. */
     newBuf = T_malloc(size);
     if (newBuf != 0) {
         T_memcpy(newBuf, x->value, x->length * sizeof(unsigned long));
@@ -49,11 +57,14 @@ int CMP_realloc(int newAllocated, CMPInt *x)
     return 0x100;
 }
 
-// src: OPENBN ref/rcom-1.1.0 CMP_reallocNoCopy
-/* Makes room in a big number for more pieces without keeping its value; its length becomes 0. Out: 0; 0x100 when
-   memory runs out.
+/* Makes room in a big number for more pieces without keeping its value; its length becomes 0. The old memory is
+   wiped before it is freed, also when memory runs out (the number is then empty). Out: 0, or 0x100 (256) when memory
+   runs out.
+   Runs during the DNAS check, inside the RSA sums.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
+// src: OPENBN ref/rcom-1.1.0 CMP_reallocNoCopy
 int CMP_reallocNoCopy(int newAllocated, CMPInt *x)
 {
     unsigned long *p;

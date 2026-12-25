@@ -2,7 +2,13 @@
 
 **You are in:** [start](../../../README.md) > [src](../../..) > [game](../..) > [other characters](..) > **scripted jobs**
 
-**This folder:** Scripted jobs of computer-run characters.
+**This folder:** Jobs a room's script gives the computer-run characters.
+
+## How it works
+
+- **In the game:** jobs the room's script gives to computer-run characters: for example following a player.
+- **How:** the scripted NPCs are 0x1170-byte records from `gNpcPool`, placed from the 64 records of `gNpcRecords`; each frame their update runs their state, and `Npc_StepScriptedJob` runs the job's steps and tests (is the character at its goal, who is in the room).
+- **Files:** File 2 has one character's scripted job in rooms 0x3F and 0x41 (63 and 65).
 
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 

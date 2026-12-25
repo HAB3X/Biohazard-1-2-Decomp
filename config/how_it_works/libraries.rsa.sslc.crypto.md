@@ -1,0 +1,2 @@
+- SSL-C's cryptography, a folder for each part: ciphers (DES, RC2, RC4), digests (MD5, SHA), keys and signatures (RSA, DSA, Diffie-Hellman), big numbers, certificates (X.509, ASN.1, PEM) and the helpers they share.
+- Most of it follows OpenSSL closely, which helps name and check it.

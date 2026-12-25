@@ -95,8 +95,8 @@ int CMP_GetBitsAtIndex(CMPInt *x, int bitIndex, int maxBits, int *outUsed, int *
 int CMP_GetWindowSize(int bits);
 int CMP_ModCube(CMPInt *base, CMPInt *mod, CMPInt *out, void *ctx);
 int CMP_ModExp(CMPInt *base, CMPInt *e, CMPInt *mod, CMPInt *out, void *ctx);
-int CMP_ModExpCRT(CMPInt *out, CMPInt *p, CMPInt *q, CMPInt *dp, CMPInt *dq, CMPInt *coeff,
-                  CMPInt *base, void *ctx);
+int CMP_ModExpCRT(CMPInt *base, CMPInt *p, CMPInt *q, CMPInt *dp, CMPInt *dq, CMPInt *coeff,
+                  CMPInt *out, void *ctx);
 int CMP_ModExpMultiPrimeCRT(CMPInt *base, int nprimes, CMPInt *primes, CMPInt *exps, CMPInt *coeff,
                             CMPInt *out, void *ctx);
 int CMP_ModExpPrecomp1(CMPInt *base, unsigned long *table, int tableLen, int wbits, int maxWindow,

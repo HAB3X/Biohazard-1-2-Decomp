@@ -2,7 +2,13 @@
 
 **You are in:** [start](../../README.md) > [src](../..) > [game](..) > **effects**
 
-**This folder:** Smoke, sparks, blood and other effects.
+**This folder:** Smoke, sparks, blood and the other short-lived things drawn on top of a room.
+
+## How it works
+
+- **In the game:** smoke, sparks, blood, splashes in water, a poison cloud, light flashes: the short-lived things drawn on top of the room.
+- **How:** an effect is taken from the pool (`pool/`), set up from its definition (model, colour, parts), then moved each frame along its animation tracks until it ends or fades. Some follow a character or a bone; some show only in certain scenarios or rooms; some wait for an event flag before they fade.
+- **Not worked out yet:** many single effects have names made from what the code does, not from what you see.
 
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
@@ -10,7 +16,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Folder | What it is | Functions in C |
 |---|---|---|
-| [pool/](pool) | Creating, linking and updating effects | 35 |
+| [pool/](pool) | Smoke, sparks, blood and the like: making each effect, keeping it in the list, and moving it on each frame | 35 |
 
 ## Files here
 
@@ -86,13 +92,17 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 **File 1 only.**
 
-Drafts that do not match the game yet: `Effect_SampleTrackPose`.
+| Function | What it does |
+|---|---|
+| `Effect_SampleTrackPose` | Reads where an effect's part is at the effect's frame |
 
 ### [effect_part_track_readers_f2.c](effect_part_track_readers_f2.c)
 
 **File 2 only.**
 
-Drafts that do not match the game yet: `Effect_SampleTrackPose`.
+| Function | What it does |
+|---|---|
+| `Effect_SampleTrackPose` | Reads where an effect's part is at the effect's frame |
 
 ### [effect_parts_and_fragments_f2.c](effect_parts_and_fragments_f2.c)
 

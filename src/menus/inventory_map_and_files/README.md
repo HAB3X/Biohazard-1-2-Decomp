@@ -4,6 +4,14 @@
 
 **This folder:** The file, map, message and inventory screens.
 
+## How it works
+
+- The inventory screen, the item box, the map, the file reader and the item messages.
+- The item screen shows each player's items and, at the bottom right, the virus percentage ("12.34%"), drawn with digit pictures.
+- The file reader lists the files found; an open file shows its title, a page counter ("2/5") and its text with line breaks.
+- Every screen runs one frame at a time and adds its drawing commands to the frame's list.
+- The items are listed in docs/VALUES.md, Items.
+
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

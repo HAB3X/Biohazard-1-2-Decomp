@@ -1,0 +1,2 @@
+- newlib, the C library: the standard functions for copying and comparing text and memory, writing numbers as text, and maths.
+- Built into the main program and the disc check (NETDNAS).

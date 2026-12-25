@@ -103,11 +103,12 @@ SSL *s;
     int pub_len;
     DH *dh_srvr = NULL, *dh_clnt = NULL;
 
+    /* First time in: build the message (after room for the 4-byte head). Later calls only finish sending it. */
     if (s->state == SSL3_ST_CW_KEY_EXCH_A) {
         d = (unsigned char *)s->init_buf->data;
         max = s->init_buf->max;
         p = &(d[4]);
-
+        /* `l`: the agreed cipher's kind bits (which key exchange, export or not); `alg2`: its second word. */
         l = s->s3->tmp.new_cipher->algorithms;
         alg2 = s->s3->tmp.new_cipher->algorithm2;
 
@@ -116,7 +117,10 @@ SSL *s;
             RSA *rsa;
             unsigned char tmp_buf[48];
 
-            /* SSL-C: temporary key by export length */
+            /* RSA: pick the key to scramble with. Export ciphers (weak ones once allowed out of the USA) use a
+               temporary key the server sent: rsa_tmp_c when the cipher's key limit (second word, 0xFF00 part) is
+               1,024 bits (0x400, SSL-C's own), else rsa_tmp_b; other ciphers use rsa_tmp if set; else the key in
+               the server's certificate. */
             if ((l & SSL_EXP) && ((int)(alg2 & 0xff00) == 0x400) && (s->session->cert->rsa_tmp_c != NULL)) {
                 rsa = s->session->cert->rsa_tmp_c;
             } else if ((l & SSL_EXP) && (s->session->cert->rsa_tmp_b != NULL)) {
@@ -133,19 +137,20 @@ SSL *s;
                 rsa = pkey->pkey.rsa;
             }
 
+            /* The 48-byte secret: our version (2 bytes), then 46 random bytes. */
             tmp_buf[0] = s->client_version >> 8;
             tmp_buf[1] = s->client_version & 0xff;
             R_rand_bytes(R_rand_get_default(), &(tmp_buf[2]), SSL_MAX_MASTER_KEY_LENGTH - 2);
 
             s->session->master_key_length = SSL_MAX_MASTER_KEY_LENGTH;
 
+            /* Scramble it with the server's public key. TLS puts a 2-byte length in front (room kept here). */
             q = p;
-            /* Fix buf for TLS and beyond */
             if (s->version > SSL3_VERSION) {
                 p += 2;
             }
             n = RSA_public_encrypt(SSL_MAX_MASTER_KEY_LENGTH, tmp_buf, p, rsa, RSA_PKCS1_PADDING);
-            /* SSL-C: the PKCS1_CHECK block is compiled in */
+            /* Test switches that spoil the message on purpose: 0x08000000, 0x10000000 (OpenSSL's PKCS1_CHECK). */
             if (s->options & 0x08000000L) {
                 p[1]++;
             }
@@ -158,12 +163,13 @@ SSL *s;
                 goto err;
             }
 
-            /* Fix buf for TLS and beyond */
+            /* TLS: write the length in front. */
             if (s->version > SSL3_VERSION) {
                 s2n(n, q);
                 n += 2;
             }
 
+            /* Work the master secret out from the 48 bytes, then wipe them. */
             if ((s->session->master_key_length =
                      s->method->ssl3_enc->generate_master_secret(s, s->session->master_key, tmp_buf, 48)) == 0) {
                 goto err;
@@ -173,19 +179,21 @@ SSL *s;
 #endif
 #ifndef NO_DH
             if (l & (SSL_kEDH | SSL_kDHr | SSL_kDHd)) {
+            /* Diffie-Hellman (both sides make the same secret from each other's public numbers): take the
+               server's numbers it sent; with none the exchange fails. */
             if ((l & SSL_EXP) && (s->session->cert->dh_tmp_b != NULL)) {
                 dh_srvr = s->session->cert->dh_tmp_b;
             } else if (!(l & SSL_EXP) && (s->session->cert->dh_tmp != NULL)) {
                 dh_srvr = s->session->cert->dh_tmp;
             } else {
-                /* we get them from the cert */
+                /* (Reading them from the certificate is not supported.) */
                 ssl3_send_alert(s, SSL3_AL_FATAL, SSL_AD_HANDSHAKE_FAILURE);
 #line 1448 /* the line number is part of the binary */
                 SSLerr(153, 238); /* error note: ssl3_send_client_key_exchange, "unable to find dh parameters" */
                 goto err;
             }
 
-            /* generate a new random key */
+            /* Make our own random key on the server's numbers. */
             if ((dh_clnt = DH_params_dup(dh_srvr)) == NULL) {
                 SSLerr(153, 2053); /* error note: ssl3_send_client_key_exchange, reason 2053 (not in ssl.h) */
                 goto err;
@@ -195,8 +203,8 @@ SSL *s;
                 goto err;
             }
 
-            /* use the 'p' output buffer for the DH key, but
-             * make sure to clear it out afterwards */
+            /* Work the shared secret out from the server's public number and our key, into the message area
+             * (wiped afterwards). */
 
             DH_get(dh_srvr, 3, &pub, &pub_len);
             if (DH_compute_key(p, &n, max - (p - d), pub, pub_len, dh_clnt) <= 0) {
@@ -205,15 +213,14 @@ SSL *s;
                 goto err;
             }
 
-            /* generate master key from the result */
+            /* Work the master secret out from the shared secret. */
             if ((s->session->master_key_length =
                      s->method->ssl3_enc->generate_master_secret(s, s->session->master_key, p, n)) == 0) {
                 goto err;
             }
-            /* clean up */
             memset(p, 0, n);
 
-            /* send off the data */
+            /* The message carries our public number, 2-byte length first. */
             DH_get(dh_clnt, 3, &pub, &n);
             s2n(n, p);
             memcpy(p, pub, n);
@@ -223,13 +230,14 @@ SSL *s;
             dh_clnt = NULL;
         } else
 #endif
-        {
+        { /* any other kind of key exchange */
             ssl3_send_alert(s, SSL3_AL_FATAL, SSL_AD_HANDSHAKE_FAILURE);
 #line 1499 /* the line number is part of the binary */
             SSLerr(153, 157); /* error note: ssl3_send_client_key_exchange, "internal error" */
             goto err;
         }
 
+        /* Fill in the head: kind "client key exchange" and the length. Mark it as waiting to be sent. */
         *(d++) = SSL3_MT_CLIENT_KEY_EXCHANGE;
         l2n3(n, d);
 
@@ -239,7 +247,7 @@ SSL *s;
         s->init_off = 0;
     }
 
-    /* SSL3_ST_CW_KEY_EXCH_B */
+    /* Send what is left of the message. */
     return (ssl3_do_write(s, SSL3_RT_HANDSHAKE));
 err:
     if (dh_clnt != NULL) {

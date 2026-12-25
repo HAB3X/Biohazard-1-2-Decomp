@@ -146,7 +146,8 @@ void Enemy_PickRoutePoint(void *pos, s32 a, s32 c) {
    of its current action, moves, applies pushes and tells the other players what it did; a zombie whose enemy set is
    in another room goes to its out-of-room action.
     File 2 only counts water over floor kind 2, runs Zombie_PickHeadTurn (still in machine code) after the action (with
-    1 while moving) and uses its own tables.
+    1
+   while moving) and uses its own tables.
    Runs every frame for each zombie in the room; you see it walk, grab, fall or wait.
    Where it sits: row 2 of D_006D7110 in File 1, and row 2 of D_00719220 in File 2.
    Name: worked out from what it does.

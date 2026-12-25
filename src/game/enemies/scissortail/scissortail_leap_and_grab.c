@@ -35,8 +35,10 @@
 
    The pieces, by the number in act[2]:
         0  the crouch (animation 0x13); the wait is its timer plus the animation's length
-        1  wait; then spring off (animation 0x14) at 15.625 game units a frame of game time, straight ahead
-        2  the flight. For 22 frames it falls faster and faster and its body turns from the wall's slope to upright;
+        1  wait; then spring off (animation 0x14) at 15.625 game units a 60th of a second (times gFrameStep), straight
+           ahead
+        2  the flight. For 22 60ths of a second (about a third of a second) it falls faster and faster and its body
+           turns from the wall's slope to upright (its up direction rises by the stored constant D_00239D7C a frame);
            after that it counts as on the floor. High enough and early in the animation, its attack can hurt (and sound
            0x19 plays); late and low, it stops. If it caught someone it can take: grab (step 3)
         3  land at the floor height noted before the leap (animation 0x15)
@@ -84,7 +86,7 @@ void Scissortail_LeapDownAttack(Thing *t) {
         t->noFloor = 1; /* it is not put on the floor */
         Vec3_Add(t->pos, t->pos, v->leap);
         if (--t->timer0 > 0) {
-            Vec3 at = D_006DE6F0;
+            Vec3 at = D_006DE6F0; /* a point a little ahead of it, to keep turning toward */
 
             t->skipRootMotion = 1; /* its animation does not move it this frame */
             v->leap[1] -= w->fallAccel;
@@ -95,10 +97,14 @@ void Scissortail_LeapDownAttack(Thing *t) {
             t->rot[1] += S16_ClampAbs((s16)heading_to_target_aligned((HeadingView *)t, &at.x) - t->rot[1],
                 t->turnSpeed);
         } else if (t->timer0 == 0) {
+            /* Upright now: on the floor (posture 0). unkC40 keeps how far it still has to drop, over 174 (what the 174
+               stands for is not known yet). */
             v->leap[1] = 0.0f;
             t->posture = 0;
             t->unkC40 = (t->pos[1] - v->landY) / 174.0f;
         }
+        /* Higher above the floor than the stored height D_00239E20 and before animation frame 16: its attack can hurt
+           (mark 1 of its contact byte off) and its leap sound (0x19) plays; past frame 16 and lower: it stops. */
         floor = t->floorY;
         if (t->timer0 == 0 && t->layers[0].frame < 16.0f && t->pos[1] - floor > D_00239E20) {
             v->bits &= ~1;
@@ -149,7 +155,7 @@ void Scissortail_LeapDownAttack(Thing *t) {
             The character answers 4 or has left its "being held" state: shaken off (piece 3). The hold's animation
             has been played out: let go (piece 3)
         3   one second; then the dropping animation (0x1A)
-        4   100 frames; then the thrown-off animation (0x1B)
+        4   100 60ths of a second (about 1.7 seconds); then the thrown-off animation (0x1B)
         5   play that animation to its end
         10, 11  land (animation 0x15); then pick its response, or die (action 4) with no health
    Name: worked out from what it does.
@@ -167,7 +173,7 @@ void Scissortail_GrabTarget(Thing *t) {
     }
     t->moveFlags |= 0xC; /* for this frame: nothing can hit it, and it moves as far as its animation does */
 #ifdef VERSION_F2
-    if (t->act[2] < 10) { /* File 2 marks the grab until step 10 */
+    if (t->act[2] < 10) { /* File 2 marks the grab until piece 10 */
         t->enemyFlags |= 0x2000;
     }
 #endif
@@ -184,7 +190,7 @@ void Scissortail_GrabTarget(Thing *t) {
             Scissortail_StartMotion(t, 0x17);
         }
         t->skipRootMotion = 1; /* its animation does not move it this frame */
-        ofs = D_006DE700;
+        ofs = D_006DE700; /* where it holds on, beside the character */
         flvecRotY(&ofs, VER(kTwoPi, D_00239D30) * (s32)(u16)t->rot[1] / 65536.0f);
         Vec3_Add(t->pos, target->pos, &ofs.x);
         break;
@@ -209,13 +215,13 @@ void Scissortail_GrabTarget(Thing *t) {
         }
         if (target->hp == 1) {
             t->act[2] = 5;
-            t->unkC40 = 0.0f;
+            t->unkC40 = 0.0f; /* the dropping animation (0x1A) from its start (Scissortail_StartMotion reads unkC40) */
             Scissortail_StartMotion(t, 0x1A);
             break;
         }
         if (v->canGrab == 5) {
             t->act[2] = 4;
-            t->timer0 = 100 / gFrameStep;
+            t->timer0 = 100 / gFrameStep; /* 100 60ths: about 1.7 seconds */
             break;
         }
         if (v->canGrab == 4 || target->motionKind != 0xB0) {
@@ -234,7 +240,7 @@ void Scissortail_GrabTarget(Thing *t) {
     case 3:
         if (--t->timer0 < 0) {
             t->act[2] = 5;
-            t->unkC40 = 156.0f;
+            t->unkC40 = 156.0f; /* the dropping animation from its animation frame 156 */
             Scissortail_StartMotion(t, 0x1A);
         }
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */

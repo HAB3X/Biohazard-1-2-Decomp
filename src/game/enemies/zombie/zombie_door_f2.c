@@ -49,7 +49,8 @@ extern IdList3 D_249DF0;
 /* Type 45 at a door, first piece: for this frame walls do not stop it, it keeps its floor, nothing can hit it and its
    move is not scaled (move marks 0xF); nothing can hit it and the players' aim and partners skip it. It waits 90
    frames (3 seconds; this count is not divided by gFrameStep), starts its door motion (Enemy45_GoOnWithMotion) and
-   sets the door moving (Switch_SetUpFromZone).
+   sets the
+   door moving (Switch_SetUpFromZone).
    Runs every frame it is in that piece of its door step (type_45_steps_f2.c); you see it push the door open.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -117,7 +118,8 @@ void Zombie_StartDoorScript(Thing *t) {
 
 /* Type 45 walks to a door: its attack is switched on (mark 1 of parts[33] off), it starts motion 5
    (Enemy45_GoOnWithMotion), and it moves 5 game units toward its door spot (standPos, at 0xABC) plus the offset
-   D_0071CD50, unless it is within 5 game units of it already.
+   D_0071CD50,
+   unless it is within 5 game units of it already.
    Runs every frame it is in that piece (type_45_steps_f2.c).
    Name: worked out from what it does.
    Games: File 2 only.

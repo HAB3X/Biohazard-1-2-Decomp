@@ -1,0 +1,2 @@
+- **In the game:** a character starting an action, being refused one, or having it cancelled, and helping a hurt friend along.
+- **How:** reactions come from a table that `Char_StartReaction` runs by number; the room's other people (NPCs) take turns in the room's talk. `pair_steering.c` is what the carrying character does when the player moves the stick and presses buttons.

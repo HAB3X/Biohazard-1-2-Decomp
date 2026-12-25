@@ -71,12 +71,10 @@ int tls1_generate_key_block();
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_setup_key_block
 #line 332
 
-/* @bug: when the second allocation or the generation fails, the buffers already allocated are leaked. SSLeay does
-   the same.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
 /* TLS: finds the scrambling and fingerprint methods of the agreed cipher, works out how much key material they need,
    and makes it. Out: 1, or 0 with an error noted.
+   @bug: when the second allocation or the generation fails, the buffers already allocated are never freed (lost
+   until the program ends). SSLeay does the same.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
    table of functions.
@@ -91,10 +89,12 @@ SSL *s;
     EVP_MD *hash;
     int num, exp;
 
+    /* Already made: nothing to do. */
     if (s->s3->tmp.key_block_length != 0) {
         return (1);
     }
 
+    /* Find the agreed cipher's scrambling and checksum methods and keep them for the switch to the new keys. */
     if (!ssl_cipher_get_evp(s->session->cipher, &c, &hash)) {
         /* error note: tls1_setup_key_block, "cipher or hash unavailable" */
         SSLerr(212, SSL_R_CIPHER_OR_HASH_UNAVAILABLE);
@@ -106,12 +106,13 @@ SSL *s;
 
     exp = (s->session->cipher->algorithms & SSL_EXPORT) ? 1 : 0;
 
+    /* Bytes needed: scrambling key, check key and starting value, once per side, plus 1 spare byte. */
     num = EVP_CIPHER_key_length(c) + EVP_MD_size(hash) + EVP_CIPHER_iv_length(c);
     num *= 2;
     num++;
 
+    /* Free any old block; make the block (`p1`) and a working area of the same size (`p2`). */
     ssl3_cleanup_key_block(s);
-
     if ((p1 = (unsigned char *)Malloc(num)) == NULL) {
         goto err;
     }
@@ -121,7 +122,7 @@ SSL *s;
 
     s->s3->tmp.key_block_length = num;
     s->s3->tmp.key_block = p1;
-
+    /* The debug build prints both sides' random bytes and the secret. */
 #ifdef TLS_DEBUG
     printf("client random\n");
     {
@@ -145,6 +146,7 @@ SSL *s;
         }
     }
 #endif
+    /* Fill the block from the master secret; wipe and free the working area (debug builds print the block). */
     if (!tls1_generate_key_block(s, p1, p2, num)) {
         goto err2;
     }
@@ -159,10 +161,8 @@ SSL *s;
         }
     }
 #endif
-
     return (1);
 err:
-
     SSLerr(212, ERR_R_MALLOC_FAILURE); /* error note: tls1_setup_key_block, "out of memory" */
 err2:
     return (0);
@@ -189,6 +189,7 @@ int send;
     EVP_MD *m;
     unsigned char buf[5];
 
+    /* Pick the writing or reading direction's record, secret key, running number and keyed-fingerprint record. */
     if (send) {
         rec = &(ssl->s3->wrec);
         mac_sec = &(ssl->s3->write_mac_secret[0]);
@@ -204,13 +205,15 @@ int send;
     m = HMAC_digest(hash);
     md_size = EVP_MD_size(m);
 
+    /* The 5-byte record head: kind, version (3.1 for TLS 1.0) and 2-byte length. */
     buf[0] = rec->type;
     buf[1] = TLS1_VERSION_MAJOR;
     buf[2] = TLS1_VERSION_MINOR;
     buf[3] = rec->length >> 8;
     buf[4] = rec->length & 0xff;
 
-    /* I should fix this up TLS TLS TLS TLS TLS XXXXXXXX */
+    /* Keyed fingerprint (HMAC) with the secret key over the 8-byte running number, the head and the data. (The
+       original writers left a note to tidy this up.) The debug build prints the parts. */
     if (!HMAC_Init(hash, mac_sec, md_size, NULL)) {
         return (0);
     }
@@ -256,6 +259,7 @@ int send;
     }
 #endif
 
+    /* Add 1 to the 8-byte running number (from its last byte, carrying), ready for the next record. */
     for (i = 7; i >= 0; i--) {
         if (++seq[i]) {
             break;

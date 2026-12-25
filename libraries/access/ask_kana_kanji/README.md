@@ -4,6 +4,12 @@
 
 **This folder:** ACCESS's ASK: turning typed kana into kanji.
 
+## How it works
+
+- ASK turns kana (the Japanese sound letters) a player types into kanji.
+- The typed text is split into clauses, and for each clause ASK offers candidates; the player picks one and the clause is settled.
+- The lobby's keyboard (src/online/lobby/keyboard) shows three candidates at a time. Built into NETWK.
+
 Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

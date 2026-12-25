@@ -51,7 +51,8 @@
 
 /* Attack step 0 of the crow, the dive and peck: runs the piece it is in. The six pieces: set up the climb
    (Crow_AttackSetUp), climb toward the target (func_005B7A30), tip over and dive (Crow_StartDiveAtTarget and
-   Crow_CheckDiveEnd, still machine code), tumble after the dive (Crow_AttackSpinFall), and fly off to come round again
+   Crow_CheckDiveEnd,
+   still machine code), tumble after the dive (Crow_AttackSpinFall), and fly off to come round again
    (Crow_AttackTurnAway).
    Runs once a frame while File 2's crow is in this step; you see it rise, dive at someone and pull away.
    Where it sits: action 2, step 0 in File 2's crow tables (step_tables_f2.c).

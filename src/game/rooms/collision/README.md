@@ -4,6 +4,12 @@
 
 **This folder:** Floor heights, walls and triangles of the room.
 
+## How it works
+
+- **In the game:** what stops characters walking through walls and keeps their feet on the floor.
+- **How:** the room's walls are triangles; each frame a character's move is tested against them and its height set from the floor below.
+- **Data:** in the room's wall file each wall is a triangle with a direction and flags: bit 0 blocks players, bit 1 blocks attacks, bit 5 blocks enemies, plus an action code such as climbing steps or water (from caprado's notes, not checked against our code). A wall triangle can belong to a door, whose lock state the game reads (`collision_f2.c`).
+
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

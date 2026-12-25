@@ -37,8 +37,9 @@ u8 Enemy_IsHiddenFromPlayer(Actor *t, s8 p);
    dying, dead and down bits and others), one being shoved or knocked over (motion kind 0x90), dying (0xA0), held by an
    enemy (0xB0), in motion kind 0xD or 0x2B (not named yet), out of the game (Char_IsOutOfGame), or in motion kind 0x41
    (Char2_IsInMotion41), or a view angle of 0. Then p must be within reach; and once the view test
-   (Char_GetSideOfRange, not turned into C yet) passes, the monster notices p when p is within 300 game units and has
-   status bit 0x800 (not known yet in File 2), or when nothing stands between them (Enemy_IsHiddenFromPlayer).
+   (Char_GetSideOfRange, not
+   turned into C yet) passes, the monster notices p when p is within 300 game units and has status bit 0x800 (not
+   known yet in File 2), or when nothing stands between them (Enemy_IsHiddenFromPlayer).
    Name: worked out from what it does. The name says "Npc" and "interact", but a monster is deciding whether it
    notices a character; it is listed for a rename.
    How the games differ: File 1's is in not_sorted_yet/enemy_messages_knockback_and_motions.c and leaves the last tests

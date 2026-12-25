@@ -22,9 +22,9 @@ s32 CpInetTcpAbort(s32 sock) {
     return common_error((s16)Ave_TcpAbort((s16)sock));
 }
 
-/* CpInetTcpDelete: frees an internet connection's slot after it has been closed (CpInet: network layer). In: sock,
-   where the connection's number is kept; it is always set to -1 ("no connection") afterwards. Out: 0, or a failure
-   number (below 0).
+/* CpInetTcpDelete: hands a closed internet connection's place back to the network program, so a new connection can
+   use it (CpInet: network layer). In: sock, where the connection's number is kept; it is always set to -1 ("no
+   connection") afterwards. Out: 0, or a failure number (below 0).
    Name: from Monster Hunter 1's symbols.
    The game calls it after closing or cutting off a connection.
    Games: Both games.
@@ -44,17 +44,19 @@ s32 CpInetTcpDelete(s32 *sock) {
     return r;
 }
 
-/* http_wait_thread: the web page fetcher's short rest between two looks at the network (64 ticks of the alarm
-   clock), so the rest of the game can run.
+/* http_wait_thread: the web page fetcher's short rest between two looks at the network, so the rest of the game can
+   run. The rest is 64 (0x40) ticks of the alarm clock; one tick is one line the TV draws, about 15,700 a second, so
+   it lasts about 4 thousandths of a second.
    Name: from Monster Hunter 1's symbols.
+   The network's connect, look-up, send and receive steps (net_sockets_bsd.c) call it while they wait.
    Games: Both games.
    Versions: Japanese. */
 void http_wait_thread(void) {
     CpInetDelayThread(0x40);
 }
 
-/* CpInetHttpSignalThread: despite the name, it only waits: 64 ticks (lines the TV draws), so the web page fetcher's own
-   job gets a turn while this one sleeps (CpInet: network layer).
+/* CpInetHttpSignalThread: despite the name, it only waits: 64 ticks (lines the TV draws, about 4 thousandths of a
+   second), so the web page fetcher's own job gets a turn while this one sleeps (CpInet: network layer).
    Name: from Monster Hunter 1's symbols.
    The web page tests (http_test_04, http_test_05 in cp_http.c) call it while they wait.
    Games: Both games.

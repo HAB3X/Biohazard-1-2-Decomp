@@ -4,6 +4,13 @@
 
 **This folder:** The small web browser that shows the lobby's pages.
 
+## How it works
+
+- The lobby's small web browser, which shows the login and account pages the servers send as HTML.
+- It reads the page, lays it out, draws its text and pictures, and lets the player move between links and fields.
+- Each folder below is one stage: loading and cache, reading HTML, HTML tags, page layout, pictures, drawing, input and focus, dialogs and the browser's steps.
+- The login pages hide their answers in comments as lists in EUC-JP text (docs/NETWORK.md).
+
 Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Folders here

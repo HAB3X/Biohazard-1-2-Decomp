@@ -21,10 +21,9 @@
    How Shift JIS packs the grid: the first part (0x81 to 0x9F, or 0xE0 to 0xEF) names a pair of rows. The second part
    names the column and says which row of the pair: 0x40 to 0x9E is the first row, 0x9F to 0xFC the second.
 
-   lead and trail are second copies of the two parts, kept as extra-large whole numbers (MWCC_LONG); they change no
-   result.
-   match: the original compiler did part of the sum with 64-bit numbers; those copies make it do so again.
    Name: from Monster Hunter 2's decomp.
+   Code note: lead and trail are second copies of the two parts kept as large numbers (MWCC_LONG), as the original
+   works part of the sum; they change no result.
 
    Games: Both games.
    Versions: Japanese. */

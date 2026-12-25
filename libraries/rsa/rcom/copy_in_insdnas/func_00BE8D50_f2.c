@@ -1,14 +1,19 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > func_00BE8D50_f2.c */
-/* insdnas: DER-encodes a 32-bit value as an unsigned INTEGER; nothing is added without a value. File 2's insdnas
-   copy of netdnas's code.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+/* INSDNAS.BIN, File 2's DNAS installer: packing a 32-bit number as a packed whole number, in the strict form (DER:
+   the one exact way of packing that signatures need). The DNAS check (Sony's disc and network check, run before File
+   2 goes online) packs and reads its data in this layout; the player sees only the check's progress. File 2's copy
+   of netdnas's code; the matching C came from Pro Evolution Soccer 6's decomp (the // src: tag). Words such as
+   packed item are explained in libraries/README.md.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 
-/* likely: DEREncodeUint4 (high; the same C as netdnas's DEREncodeUint4 builds these bytes; that copy has the name) */
-/* Packs a 32-bit number as a whole number, highest byte first. Nothing is written when no value is given.
+/* Packs a 32-bit number as a whole number: its 4 bytes, highest first, go to DEREncodeUnsignedInt. Nothing is
+   written when no value is given. Out: 0, or the packing's error. Runs during the DNAS check, when it packs data to
+   send (ber_wrappers_f2.c calls it). Probably RSA's DEREncodeUint4: netdnas's copy has that name, and the same C
+   builds these bytes.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BE8D50.c func_00BE8D50

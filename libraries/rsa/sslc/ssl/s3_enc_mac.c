@@ -99,6 +99,7 @@ int num;
     int i, j, k;
     int md5_len, sha1_len;
 
+    /* Make an MD5 and a SHA-1 checksum record; MD5 gives 16 bytes, SHA-1 20. */
     m5 = EVP_MD_CTX_new();
     s1 = EVP_MD_CTX_new();
     EVP_DigestInit(m5, EVP_md5_digest());
@@ -106,6 +107,7 @@ int num;
     md5_len = EVP_MD_CTX_size(m5);
     sha1_len = EVP_MD_CTX_size(s1);
 
+    /* One round per 16 bytes wanted. Round k uses k copies of the k-th letter ("A", "BB", "CCC"...). */
     k = 0;
     for (i = 0; i < num; i += md5_len) {
         k++;
@@ -113,6 +115,7 @@ int num;
             buf[j] = c;
         }
         c++;
+        /* SHA-1 of the letters, the master secret and both sides' random bytes (the server's first), */
         EVP_DigestInit(s1, NULL);
         EVP_DigestUpdate(s1, buf, k);
         EVP_DigestUpdate(s1, s->session->master_key, s->session->master_key_length);
@@ -120,6 +123,7 @@ int num;
         EVP_DigestUpdate(s1, s->s3->client_random, SSL3_RANDOM_SIZE);
         EVP_DigestFinal(s1, smd, &n);
 
+        /* then MD5 of the master secret and that. The last round keeps only the bytes still needed. */
         EVP_DigestInit(m5, NULL);
         EVP_DigestUpdate(m5, s->session->master_key, s->session->master_key_length);
         EVP_DigestUpdate(m5, smd, sha1_len);
@@ -132,6 +136,7 @@ int num;
 
         km += md5_len;
     }
+    /* Wipe the working copy and free the records. */
     memset(smd, 0, sha1_len);
     EVP_MD_CTX_free(m5);
     EVP_MD_CTX_free(s1);
@@ -159,13 +164,16 @@ unsigned char *p;
     unsigned int i;
     unsigned char md_buf[EVP_MAX_MD_SIZE];
 
+    /* Work on a copy, so the running fingerprint goes on. */
     if (!EVP_MD_CTX_copy(s->md_ctx, in_ctx)) {
         return (0);
     }
 
+    /* Filling length: 48 bytes for MD5, 40 for SHA-1 (whole checksums' worth). */
     n = EVP_MD_CTX_size(s->md_ctx);
     npad = (48 / n) * n;
 
+    /* Inner round: add the sender's label (client or server), the master secret and the first filling (pad 1). */
     if (sender != NULL) {
         EVP_DigestUpdate(s->md_ctx, sender, len);
     }
@@ -173,6 +181,7 @@ unsigned char *p;
     EVP_DigestUpdate(s->md_ctx, ssl3_pad_1, npad);
     EVP_DigestFinal(s->md_ctx, md_buf, &i);
 
+    /* Outer round: a fresh checksum of the master secret, the second filling (pad 2) and the inner result. */
     EVP_DigestInit(s->md_ctx, EVP_MD_CTX_digest(s->md_ctx));
     EVP_DigestUpdate(s->md_ctx, s->session->master_key, s->session->master_key_length);
     EVP_DigestUpdate(s->md_ctx, ssl3_pad_2, npad);
@@ -202,6 +211,7 @@ int send;
     unsigned int md_size;
     int npad, i;
 
+    /* Pick the writing or reading direction's record, secret key, running number and checksum method. */
     if (send) {
         rec = &(ssl->s3->wrec);
         mac_sec = &(ssl->s3->write_mac_secret[0]);
@@ -216,10 +226,11 @@ int send;
         md_size = ssl->read_hash_size;
     }
 
+    /* Filling length: 48 bytes for MD5, 40 for SHA-1. */
     npad = (48 / md_size) * md_size;
 
-    /* Chop the digest off the end :-) */
-
+    /* Inner round: the secret key, filling 1, the 8-byte running number, the record's kind, its 2-byte length
+       and its data. */
     EVP_DigestInit(RCOM_HCTX(hash), NULL);
     EVP_DigestUpdate(RCOM_HCTX(hash), mac_sec, md_size);
     EVP_DigestUpdate(RCOM_HCTX(hash), ssl3_pad_1, npad);
@@ -232,12 +243,14 @@ int send;
     EVP_DigestUpdate(RCOM_HCTX(hash), rec->input, rec->length);
     EVP_DigestFinal(RCOM_HCTX(hash), md, NULL);
 
+    /* Outer round: the secret key, filling 2 and the inner result. */
     EVP_DigestInit(RCOM_HCTX(hash), NULL);
     EVP_DigestUpdate(RCOM_HCTX(hash), mac_sec, md_size);
     EVP_DigestUpdate(RCOM_HCTX(hash), ssl3_pad_2, npad);
     EVP_DigestUpdate(RCOM_HCTX(hash), md, md_size);
     EVP_DigestFinal(RCOM_HCTX(hash), md, &md_size);
 
+    /* Add 1 to the 8-byte running number (from its last byte, carrying), ready for the next record. */
     for (i = 7; i >= 0; i--) {
         if (++seq[i]) {
             break;

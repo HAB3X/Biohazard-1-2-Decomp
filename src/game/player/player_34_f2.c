@@ -1202,7 +1202,8 @@ void Enemy_SlideToSavedPos10(ActorF2 *a) {
 /* Action 2 of one File 2 monster family (its action table D_00720110, entry 2): runs the monster's current step of
    action 2 from the step table D_00720170, once a frame. On the step's first frame (piece 0) it shows the monster, runs
    Enemy_ChangeShape (not named yet; 1 when unkBBB is past unkBC4, else 0), sets its size from its type
-   (Enemy_GetScale), offline its push weight, and for variant 0 its shadow (D_00720940).
+   (Enemy_GetScale),
+   offline its push weight, and for variant 0 its shadow (D_00720940).
    In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 

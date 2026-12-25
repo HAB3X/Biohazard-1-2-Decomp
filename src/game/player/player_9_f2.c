@@ -464,7 +464,8 @@ void Enemy_HiddenWaitForRespawn(ActorF2 *a) {
    Walls do not stop it and nothing can hit it until it is clear of the point. Runs every frame while the step lasts.
    Pieces: 0 shows it with full health and tells the others it is back (message 8), sets its normal look
    (Enemy_ChangeShape), clears its set's dead mark and whom it was after, starts walking (animation 2) and notes where
-   it started. 1: once it has walked more than 200 game units it is back to normal: its hidden step is cleared (message
+   it
+   started. 1: once it has walked more than 200 game units it is back to normal: its hidden step is cleared (message
    0x32 to the others) and it picks its next action.
    Name: worked out from what it does.
 
@@ -783,9 +784,10 @@ void Enemy_PlayActionMotion(ActorF2 *a) {
 /* Step 0 of the same monster's door steps (step list D_0074FFB0): it finds the spot to stand at before going through
    door doorId (Char_FindPosePlace) and picks the next step: 1 when it is already within 40 game units of the spot
    (Enemy_IsWayToPointBlockedA checks), else 2 to walk there first; doors numbered 0x10 (16) and up use steps 4 and 5
-   instead. It starts its walking animation (5 of its set, blended in over 10 animation frames) unless it is already
-   playing animation 0x6E or 0x6F. Piece 0xFF first sets the online event code to send the others (tellOthers, the byte
-   unkC54) to 0x47 and runs on into piece 0 (no break). Runs every frame until the spot is found.
+   instead. It
+   starts its walking animation (5 of its set, blended in over 10 animation frames) unless it is already playing
+   animation 0x6E or 0x6F. Piece 0xFF first sets the online event code to send the others (tellOthers, the byte unkC54)
+   to 0x47 and runs on into piece 0 (no break). Runs every frame until the spot is found.
    Name: worked out from what it does.
 
    Games: File 2 only.

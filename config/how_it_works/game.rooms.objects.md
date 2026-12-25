@@ -1,0 +1,3 @@
+- **In the game:** the boxes, cabinets and shelves that players push from square to square or climb.
+- **How:** the room is laid out as a grid of squares; each object covers squares of it, and a push moves it from square to square. `grid_constrain_move_f1.c` stops a player walking through objects; File 2 also tracks who may start a push and who stands on an object.
+- **Data:** in File 2 the room's doors and objects start from a `.sto` file: a version, a count, then a 20-byte record for each with its kind, its number and starting values (from caprado's notes, not checked against our code; [FORMATS.md](../../../../docs/FORMATS.md)).

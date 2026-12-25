@@ -2,7 +2,14 @@
 
 **You are in:** [start](../../README.md) > [src](../..) > [game](..) > **combat**
 
-**This folder:** Hit shapes and damage.
+**This folder:** Fighting: whether an attack touches someone, and how much damage it does.
+
+## How it works
+
+- **In the game:** whether a swing, a bite or a shot touches someone, and how much it hurts.
+- **How:** an attack in progress is kept as a list entry with its attacker, its definition, a delay, a count of hits and the time between hits (`attacks_in_progress.c`). What a swing or a shot hits on its way is tested against the room's targets, each made of balls (`hit_sweeps_f1.c`).
+- **Data:** the contact tables give each hit code a base damage, and for each kind of attacker a multiplier and a reaction by distance: near, middle or far (`contact_tables_f1.c`, `_f2.c`). File 2 also keeps stun limits.
+- **Read more:** the hit-point and damage tables are in `game/weapons/`; the hit shapes are in `hit_shapes/`.
 
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
@@ -10,7 +17,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Folder | What it is | Functions in C |
 |---|---|---|
-| [hit_shapes/](hit_shapes) | Hit shapes: overlaps and pushing apart | 20 |
+| [hit_shapes/](hit_shapes) | The shapes used to test hits: whether two of them overlap, and pushing them apart | 20 |
 
 ## Files here
 

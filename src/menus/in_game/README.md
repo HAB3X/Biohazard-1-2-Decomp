@@ -4,6 +4,12 @@
 
 **This folder:** The map screen's code and File 2's code entry, from GAME.BIN, not yet sorted by screen.
 
+## How it works
+
+- Menus that open during play, from GAME.BIN, not yet sorted by screen: the map screen's code, the dial lock (three digits) and the code lock (four places) in File 2.
+- Each lock menu fills in its digits every frame it is open.
+- These will move to their own folders once their screens are clear.
+
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

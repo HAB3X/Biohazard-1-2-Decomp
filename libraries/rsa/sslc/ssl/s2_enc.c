@@ -77,13 +77,13 @@ int ssl2_enc_init(s, client)
 SSL *s;
 int client;
 {
-    /* Max number of bytes needed */
     EVP_CIPHER_CTX *rs, *ws;
     EVP_CIPHER *c;
     EVP_MD *md;
     struct ssl_rw_st *p[2];
     int num, i;
 
+    /* Find the scrambling method (`c`) and checksum method (`md`) of the agreed cipher. */
     if (!ssl_cipher_get_evp(s->session->cipher, &c, &md)) {
         ssl2_return_error(s, SSL2_PE_NO_CIPHER);
 #line 45 /* the line number is part of the binary */
@@ -91,6 +91,7 @@ int client;
         return (0);
     }
 
+    /* For both directions ([0] reading, [1] writing) make a checksum record and a scrambling record. */
     p[0] = (struct ssl_rw_st *)&(s->read_hash_size);
     p[1] = (struct ssl_rw_st *)&(s->write_hash_size);
 
@@ -110,15 +111,13 @@ int client;
         }
     }
     s->hash_free = EVP_MD_CTX_free;
-
     rs = s->enc_read_ctx;
     ws = s->enc_write_ctx;
-
+    /* Make the key material: two keys back to back (generated from the master key). */
     num = EVP_CIPHER_key_length(c);
     s->s2->key_material_length = num * 2;
-
     ssl2_generate_key_material(s);
-
+    /* The client writes with the second key and reads with the first; the server the other way round. */
     if (!EVP_EncryptInit(ws, c, &(s->s2->key_material[(client) ? num : 0]), s->session->key_arg)) {
         goto err;
     }
@@ -129,6 +128,7 @@ int client;
     s->s2->write_key = &(s->s2->key_material[(client) ? num : 0]);
     return (1);
 err:
+    /* Any failure above: a record could not be made. */
     SSLerr(124, 33); /* error note: ssl2_enc_init, "out of memory" */
     return (0);
 }

@@ -59,8 +59,9 @@ void remember_far_player_position(s32 p) {
 
 /* The item screen's confirm question, kind A (giving an item to the chosen player). Confirm hands the
    item over when it is still there (ItemNotice_SendOrShow, last argument 0), with the yes sound, and closes the item
-   screen; the other player's notice and this character's voice follow. Cancel (pad bit 0x10) closes only the question.
-   Runs every frame while the question is up; answers 0 on cancel, else 1.
+   screen;
+   the other player's notice and this character's voice follow. Cancel (pad bit 0x10) closes only the question. Runs
+   every frame while the question is up; answers 0 on cancel, else 1.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

@@ -16,7 +16,8 @@ s32 classify_font_char_span(char *s);
    screen; s, the text; max, 0 to write it all, or a number of letters to stop after (used to make text appear letter
    by letter). Out: how many letters were written when it stopped at max; otherwise 0. It works through the text
    piece by piece: a tag changes the colour; a run of plain text is written, whole when max is 0, or one letter at a
-   time (a Japanese letter is two bytes) while counting.
+   time (a Japanese letter is two bytes) while counting. File 2's network screens (MsgLine_Draw, MsgText_DrawLine,
+   Yn_PrintSlotLine) call it each frame they show a message.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -42,7 +43,7 @@ s32 draw_tagged_text_line(s32 x, s32 y, char *s, s32 max) {
                 draw_text_no_shadow(text);
             } else {
                 /* A limit: draw one letter at a time, counting, and stop at the limit. A letter takes 1 to 3
-                   bytes; classify_font_char_span says how many (its last two bits, & 3). */
+                   bytes; classify_font_char_span's answer says how many (the "& 3" keeps just that count). */
                 p = text;
                 q = one;
                 while ((u8)*p != 0) {

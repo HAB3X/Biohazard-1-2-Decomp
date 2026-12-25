@@ -1,0 +1,3 @@
+- Menus that open during play, from GAME.BIN, not yet sorted by screen: the map screen's code, the dial lock (three digits) and the code lock (four places) in File 2.
+- Each lock menu fills in its digits every frame it is open.
+- These will move to their own folders once their screens are clear.

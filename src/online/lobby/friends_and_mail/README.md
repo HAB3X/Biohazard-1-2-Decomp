@@ -4,6 +4,13 @@
 
 **This folder:** Friend lists and messages.
 
+## How it works
+
+- Friend lists, and the messages (mail) players send each other.
+- A friend list holds 50 rows; the member page keeps the up to 50 players met, each marked not a friend, marked, or a friend.
+- The screens are built from widgets: things drawn on the screen, each running its own small task every frame, such as a row's unread mark or a pulsing cursor.
+- What one count kept with each friend counts is not worked out yet.
+
 Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

@@ -16,8 +16,10 @@
 
 /* sjis2jis_nec: finds a Japanese letter's place in the font. The game's text stores each Japanese letter as a
    two-byte number in the Shift JIS scheme; the font is laid out in rows and columns by the JIS scheme. In: code, the
-   Shift JIS number. Out: the JIS number, row in the high byte and column in the low byte. (Font_SjisToJis in
+   Shift JIS number. Out: the JIS number, its row in the upper of its two bytes and its column in the lower. The NEC
+   arrangement is the JIS table as NEC's computers laid it out, which the font follows. (Font_SjisToJis in
    sjis_to_jis.c does the same job for another font; its comment explains the two schemes.)
+   map_char_pair_to_glyph_index calls it for every Japanese letter drawn in fonts that use this arrangement.
    Name: from Street Fighter III 3rd Strike's decomp.
    Games: Both games.
    Versions: Japanese. */
@@ -28,9 +30,12 @@ u32 sjis2jis_nec(u32 code) {
 
     u32 hibOffset;
 
+    // Split the code into its first part (hib) and second part (lob).
     hib = (code >> 8) & 0xFF;
     lob = code & 0xFF;
 
+    // The first part names a pair of rows; it comes in two ranges (0x81 to 0x9F and 0xE0 up), each moved to start at
+    // the right row pair. Doubling it gives the first row of the pair.
     if (hib < 0xA0) {
         hibOffset = 0x71;
     } else {
@@ -40,10 +45,13 @@ u32 sjis2jis_nec(u32 code) {
     hib -= hibOffset;
     hib = hib * 2 + 1;
 
+    // Shift JIS skips 0x7F in the second part: close that gap.
     if (lob > 0x7F) {
         lob -= 1;
     }
 
+    // A second part from 0x9E on is the second row of the pair; else the first. Either way, move it to start at the
+    // first column (0x21).
     if (lob >= 0x9E) {
         lob -= 0x7D;
         hib += 1;
@@ -62,7 +70,7 @@ u32 sjis2jis_nec(u32 code) {
    space give the wide space (0x8140), and so do 0x7F to 0xA0. English letters, digits and signs give their wide
    forms. The narrow katakana letters (0xA1 to 0xDF) are looked up in two tables; three of them (the long-vowel mark
    and the two voicing marks) have codes of their own. Out: the Shift JIS number (the Japanese text code) of the
-   wide form.
+   wide form. remap_single_byte_font_code calls it for every one-byte letter drawn in a Shift JIS font.
    Name: from Street Fighter III 3rd Strike's decomp.
    Games: Both games.
    Versions: Japanese. */

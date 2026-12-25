@@ -9,11 +9,14 @@
 
 #include "scissortail.h"
 
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: loads 20 and 7.0f in the
-   original register order before dividing by frame rate. */
+/* Code note: one compiler setting is switched off for the next function so the rebuilt code is the same (match: loads
+   20 and 7.0f in the original register order before dividing by frame rate). */
 #pragma opt_propagation off
-/* Launches off its wall normal in motion 0x22, tilts downward into motion 0x23, and falls vertically onto floorY
-   before entering action 4.
+/* Action 3 (hurt), step 3: a hit shoots the scissortail off its wall. You see it fly straight out from the wall
+   (motion 0x22) at 7 game units a 60th of a second, times gFrameStep, for 20 60ths (a third of a second), tipping
+   face down as it goes (its up direction drops by the stored constant D_00239D7C each frame); then it falls
+   (motion 0x23) straight down to the floor and is down (action 4, step 0). The fall's height is kept in unkC40, never
+   0 (then the tiny constant D_00239E14).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -77,8 +80,10 @@ void Scissortail_LaunchOffWall(Thing *t) {
 }
 #pragma opt_propagation reset
 
-/* Knocked away from t->partner in motion 0x24: steps horizontally at 10 game units per frame for 9 frames, then drops
-   straight to floorY and enters action 4.
+/* Action 3 (hurt), step 4: the scissortail is knocked back off its feet. You see it face whoever hit it (t->partner,
+   its attacker) and fly back (motion 0x24) away from them at 10 game units a frame for 9 frames (the count of 10 is
+   cut before it is tested), then drop straight to the floor and be down (action 4, step 0). The fall's height is kept
+   in unkC40, never 0 (then the tiny constant D_00239E14).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -132,9 +137,10 @@ void Scissortail_KnockbackAndFall(Thing *t) {
     }
 }
 
-/* Offsets the scissortail from t->partner along D_006DE710, travels 150 game units away over its fall duration in
-   motion
-   0x24, and enters action 4 on landing.
+/* Action 3 (hurt), step 5: the scissortail is thrown back and falls. You see it face whoever hit it (t->partner), be
+   lifted 60 game units and moved 12 back (D_006DE710, turned the way it faces; File 2 turns it with D_00239D30, its own
+   copy of two pi, where File 1 uses kTwoPi), then fly 150 game units away from the attacker (motion 0x24) over the
+   time its fall takes, and land down (action 4, step 0). Nothing can hit it meanwhile.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -191,7 +197,21 @@ void Scissortail_StepBackAndFall(Thing *t) {
     }
 }
 
-/* Plays surface-turn or flip motions and restores the queued step and alignment quaternion.
+/* Action 1 (moving about), step 15: the scissortail crawls from one surface onto another without stopping (from the
+   floor onto a wall, or round a wall's edge). Nothing can hit it meanwhile. The code that finds the new surface picks
+   the first piece (act[2]); the step it came from waits in act[3].
+   Pieces:
+     0, 1  a turn onto a surface ahead (motion 10 or 11); then piece 4
+     2     a turn between floor and wall (motion 10); then piece 5
+     10, 11, 20, 21  the same turns from its other poses (motions 13, 15, 12, 14); then piece 4
+     12, 22  a turn between floor and wall from those poses (motions 13, 12); then piece 5
+     4     when the motion ends: back to the step it came from (its walking or running motion again), lined up with
+           and stuck to the new surface (snap_actor_to_support)
+     5     the same, its posture swapped between floor (0) and wall (1)
+   Online, message 7 (its actions, timers, place and the wall it is on) tells the other players.
+   Scissortail_RunMoveAction runs it every frame it is in step 15.
+   Name: worked out from what it does (first given by a fan's label list; the "// src: BEHAVIOUR" line below is the tag
+   our naming check reads).
    Games: Both games.
    Versions: Japanese. */
 // src: BEHAVIOUR (surface alignment turn)

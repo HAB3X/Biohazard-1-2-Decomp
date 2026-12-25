@@ -27,10 +27,12 @@
 #include "game_not_sorted_yet_decls.h"
 #include "prompt_jobs_and_helpers_decls.h"
 
-/* Returns the number it is given. It is only here to make the compiler lay the code out as the original does.
+/* Returns the number it is given. Task_CopyTargetAnchor passes the model addresses through it.
 
-   Written this way so it rebuilds the original exactly; the game plays the same. match: IdU32 is an identity inline
-   around the model pointers (the pointer joins the slot address after the index, like the original).
+   Code note: passing them through it makes the compiler add the parts of each address in the original's order, so the
+   rebuilt code is the same (match: IdU32 is an identity inline around the model pointers; the pointer joins the slot
+   address after the index, like the original).
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -44,11 +46,17 @@ static inline u32 IdU32(u32 v) { return v; }
    caught someone.
    In: o, the task. Its owner is the licker; its target the victim. Out: nothing; the task ends itself.
 
-   Each frame of the licker's animations 0x15F and 0x160: the victim's anchor point (place and turn) is copied onto one
-   bone of the licker's tongue. The copy is scaled up and back down over frames 10 to 16 of the first animation and
-   frames 28 to 34 of the second. After a wait of 16 frames a second bone gets the same anchor, shifted by an offset
-   turned the way the victim faces. The task ends when the licker leaves those animations, at the edge frames, or when
-   the licker's "let go" byte is set. On ending it sets that byte and hides the tongue part.
+   Each frame of the licker's holding animations (0x15F and 0x160, numbers in the game's animation list): the victim's
+   anchor point (the turn and place of one bone of the victim's model, its list at 0x870) is copied onto one bone of the
+   licker's tongue (its model's list at 0x820). A bone is one moving part of a model's skeleton. The copy is scaled up
+   and back down over frames 10 to 16 of the first animation and frames 28 to 34 of the second. After a wait (8 frames
+   in normal play, a quarter of a second at 30 a second; 16 at 60 a second) a second bone (list at 0x81C) gets the
+   same anchor, shifted by an offset turned the way the victim faces. The task ends when the licker leaves those
+   animations, at the edge frames, or when the licker's "let go" byte is set. On ending it sets that byte and hides
+   the tongue part.
+   The task's owner (at 0x28) is the licker; its target (unk24) is the victim. The licker's unk1F2 is its animation
+   and unk1E4 that animation's frame.
+   Name: worked out from what it does (first given by a fan's label list).
 
    How the games differ: the "let go" byte is at 0xD32 in File 1 and 0xD4A in File 2.
 

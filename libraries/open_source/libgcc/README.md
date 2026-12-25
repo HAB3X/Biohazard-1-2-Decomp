@@ -4,6 +4,10 @@
 
 **This folder:** The compiler's own helpers (GNU).
 
+## How it works
+
+- The compiler's own helpers (GNU libgcc): sums the processor cannot do in one instruction, such as 64-bit division and the double-size floating point sums (add, subtract, multiply, divide, compare), done in software.
+
 Built into the main executable. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

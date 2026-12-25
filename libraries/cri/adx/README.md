@@ -4,6 +4,12 @@
 
 **This folder:** CRI ADX: music and sound streams.
 
+## How it works
+
+- ADX, CRI's sound format and player: the game's music (BGM.AFS) and voices (PL00_VO.AFS) are read from disc and played as they go.
+- A player reads packed sound through a pipe, an unpacker turns it into plain sound values (samples), and the values go to the sound chip.
+- Built into SUBMAIN.BIN, the main program.
+
 Built into the main executable. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

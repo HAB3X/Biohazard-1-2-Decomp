@@ -4,6 +4,14 @@
 
 **This folder:** Sound effects and music.
 
+## How it works
+
+- Plays sound effects and music by sending commands to the sound driver, a program on the console's second processor.
+- The game queues commands (up to 32) during a frame, packs them into bytes, and sends them all at once each frame.
+- Commands set the effects' loudness (0 silent to 256 full, from the options), stop or mute every sound, pick stereo or mono, and set the echo (reverb).
+- Sound banks (a room's set of effects) are loaded from ADXSND.AFS into numbered places; disc partition 3 lists 420 bank names.
+- Music (BGM.AFS) and voices (PL00_VO.AFS) are read from disc as they play; CRI's ADX sound library is in libraries/cri/adx. What some driver commands do (0x35, state value 0x10) is not known yet.
+
 Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

@@ -68,9 +68,11 @@ void flQuatMul(f32 *a, f32 *b, f32 *out);
 s16 S16_ClampAbs(s16 v, s16 limit);
 void Licker_PickIdleStep(Thing *t);
 void Licker_LeaveRestingPoseStep(Thing *t);
-/* Whether bit `bit` of a word is set (it only tests the bit). Written this way so it rebuilds the original exactly;
-   the game plays the same. match: passing the table word through a parameter keeps the compiler's operand order of
-   the bit test.
+/* Answers whether one yes/no mark (bit number `bit`, 0 to 31) of a number holding 32 such marks (word) is set. The
+   licker's goal steps use it on the story's event flags.
+   Code note: passing the number in as a parameter makes the compiler test it in the original's order, so the rebuilt
+   code is the same.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -78,16 +80,26 @@ static inline s32 IsBitSet(u32 word, s32 bit) {
     return word & (1 << bit);
 }
 
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original reads each
-   goal's depth through its own symbol, D_006DB674[i].z. */
+/* Code note: the original reads each goal's depth through its own name (D_006DB674[i].z), so this file does too; the
+   rebuilt code is the same. */
 s8 Nav_NextPoint(f32 *out, f32 *to, f32 *from);
 
 void Licker_SnapToSurface(Thing *t);
 void Licker_RestoreStepMotion(Thing *t, s8 kind);
 
-/* Action 1, step 15 (File 2: step 12). Moves to another surface: plays the transition motion (14 or 15 after motion
-   10 or 11, else 8; 16, 17 or 9 from step 1), then goes back to the step it came from, held to the new surface (step 4
-   snaps to it; step 5 swaps floor and wall; step 6 swaps wall and ceiling). It cannot be hit meanwhile.
+/* Action 1 (moving about), step 15 (File 2: step 12): the licker crawls from one surface onto another without
+   stopping, so you see it climb from floor to wall, wall to ceiling or round a corner. Nothing can hit it meanwhile.
+   The code that finds the new surface (Licker_FollowSurfaceEdge, Licker_StepOntoWallAhead) picks the first piece
+   (act[2]); the step it came from waits in act[3].
+   Pieces:
+     0  a wall straight ahead: the turning motion 8, or 14 or 15 when it was crawling sideways (motions 10 and 11);
+        then piece 4
+     1  round the edge of the surface it is on: motion 9, or 16 or 17 when sideways; then piece 4
+     2  between floor and wall: as piece 0, remembering the motion it had; then piece 5
+     3  between wall and ceiling: as piece 0; then piece 6
+     4  when the motion ends: back to the step it came from, lined up with and stuck to the new surface
+     5  the same, its posture swapped between floor (0) and wall (1)
+     6  the same, its posture swapped between wall (1) and ceiling (2)
    Runs every frame it is in action 1 (Licker_RunMovingAction), step 15.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -97,7 +109,7 @@ void Licker_ChangeSurfaceStep(Thing *t) {
     t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
-    case 0: /* start the change (motion 14 or 15 after a side-step 10 or 11, else 8); then piece 4 */
+    case 0: /* a wall ahead: motion 14 or 15 after a sideways crawl (10 or 11), else 8; then piece 4 */
         t->act[2] = 4;
         t->skipRootMotion = 1; /* its animation does not move it this frame */
         if (t->motion == 10) {
@@ -108,7 +120,7 @@ void Licker_ChangeSurfaceStep(Thing *t) {
             Licker_SetMotion(t, 8, 0.0f);
         }
         break;
-    case 1: /* the same, coming from a walk (motion 16, 17 or 9); then piece 4 */
+    case 1: /* round an edge: motion 16 or 17 after a sideways crawl (10 or 11), else 9; then piece 4 */
         t->act[2] = 4;
         t->skipRootMotion = 1; /* its animation does not move it this frame */
         if (t->motion == 10) {
@@ -122,7 +134,7 @@ void Licker_ChangeSurfaceStep(Thing *t) {
     case 2: /* start a change between floor and wall, keeping the motion it had; then piece 5 */
         t->act[2] = 5;
         t->skipRootMotion = 1; /* its animation does not move it this frame */
-        ((Licker *)t)->unkD30 = t->motion;
+        ((Licker *)t)->unkD30 = t->motion; /* remember the motion it had (at 0xD30) */
         if (t->motion == 10) {
             Licker_SetMotion(t, 0xE, 0.0f);
         } else if (t->motion == 11) {
@@ -154,7 +166,7 @@ void Licker_ChangeSurfaceStep(Thing *t) {
             Quat_AlignToAxis(((Licker *)t)->tilt, ((Licker *)t)->normal,
                                                                           (s8)t->posture);
             Licker_SnapToSurface(t);
-            t->tellOthers = 7;
+            t->tellOthers = 7; /* online: message 7 sends its actions, timers, place and the wall it is on */
         }
         break;
     case 5: /* the motion has ended: swap floor and wall, then back to the step it came from */
@@ -173,7 +185,7 @@ void Licker_ChangeSurfaceStep(Thing *t) {
             Licker_RestoreStepMotion(t, t->act[1]);
             Quat_AlignToAxis(((Licker *)t)->tilt, ((Licker *)t)->normal,
                                                                           (s8)t->posture);
-            t->tellOthers = 7;
+            t->tellOthers = 7; /* online: message 7 (as above) */
         }
         break;
     case 6: /* the motion has ended: swap wall and ceiling, then back to the step it came from */
@@ -192,7 +204,7 @@ void Licker_ChangeSurfaceStep(Thing *t) {
             Licker_RestoreStepMotion(t, t->act[1]);
             Quat_AlignToAxis(((Licker *)t)->tilt, ((Licker *)t)->normal,
                                                                           (s8)t->posture);
-            t->tellOthers = 7;
+            t->tellOthers = 7; /* online: message 7 (as above) */
         }
         break;
     }
@@ -202,9 +214,14 @@ void Licker_ChangeSurfaceStep(Thing *t) {
     t->mtx[14] = t->pos[2];
 }
 
-/* Action 1, step 18. Walks its route (motion 7) toward the goal point numbered by act[3], turning toward each node and
-   keeping to the goal point itself once the route runs out. Within 200 game units (300 after 120 frames) it turns to
-   face the goal and, once facing it, rests there (step 19). It picks an idle step when that event flag is down.
+/* Action 1 (moving about), step 18: in one Hellfire room the story's event flags 0x85 to 0x87 each send the licker
+   to a goal point (Licker_StartEventAction). It runs every frame of the walk; you see it crawl (motion 7) to that
+   spot. It follows a route: a chain of nodes (points on the paths enemies walk) toward the goal, turning toward each
+   node, and heads straight for the goal once the route runs out. Within 200 game units, or 300 once it has been off
+   the route for 120 frames (4 seconds at 30 a second), it turns to face the goal and, once facing it, rests there
+   (step 19). It gives up and idles when the flag goes down.
+   The goal's number is its event flag's number: 0x85 to 0x87 pick the three points in D_006DBCB0 (the goal list)
+   and the matching entry of D_006DB674 / D_006DB67C (the same points as the route code reads them).
    Runs every frame it is in action 1 (Licker_RunMovingAction), step 18.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -224,12 +241,13 @@ void Licker_WalkToGoalStep(Thing *t) {
         t->node = 0xFF;
         t->nextNode = Nav_NextPoint(t->goalPos, (f32 *)(D_006DBCB0 + (t->pickup - 0x85) * 12), t->pos);
         if (t->nextNode != 0xFF) {
-            Enemy_SendChangedMessage(t, 0x38);
+            Enemy_SendChangedMessage(t, 0x38); /* online: message 0x38 sends its next route node */
         }
-        t->timer1 = 0;
+        t->timer1 = 0; /* counts the frames it heads straight for the goal */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
+        /* Play the animation on at its walking speed (its row of gEnemySpeeds); the animation moves it. */
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
         dx = D_006DB674[t->pickup].x - t->pos[0];
         dz = D_006DB67C[t->pickup][0] - t->pos[2];
         dist = Math_SafeSqrt(dx * dx + dz * dz);
@@ -252,7 +270,7 @@ void Licker_WalkToGoalStep(Thing *t) {
                 t->node = t->nextNode;
                 t->nextNode = Nav_NextPoint(t->goalPos, (f32 *)(D_006DBCB0 + (t->pickup - 0x85) * 12), t->pos);
                 if (t->nextNode != 0xFF) {
-                    Enemy_SendChangedMessage(t, 0x38);
+                    Enemy_SendChangedMessage(t, 0x38); /* online: its next route node */
                 }
             }
         } else {
@@ -272,8 +290,10 @@ void Licker_WalkToGoalStep(Thing *t) {
     }
 }
 
-/* Action 1, step 19. Rests in its crouch (motion 4, or 5 on the ceiling) while the event flag it was given is up;
-   when its wait is over it goes to step 20 one time in 2.
+/* Action 1 (moving about), step 19: the licker rests in its crouch (motion 4, or 5 on the ceiling) at the goal the
+   story sent it to. Each time its wait (timer1) runs out it looks again: on the console that runs the room (the
+   room's owner), one time in 2 it reaches for the goal (step 20); otherwise it waits 3 more seconds. If the goal's
+   event flag has gone down by then, it idles instead.
    Runs every frame it is in action 1 (Licker_RunMovingAction), step 19.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -282,7 +302,7 @@ void Licker_RestWhileFlagStep(Thing *t) {
     f32 start;
 
     switch (t->act[2]) {
-    case 0: /* crouch (part-way into the motion when it comes back from reaching, step 20) */
+    case 0: /* crouch; coming back from reaching (step 20) it starts at the crouch's animation frame 22 */
         t->act[2]++; /* on to the next piece */
         if (t->prevAct[1] == 0x14) {
             start = 22.0f;
@@ -307,7 +327,7 @@ void Licker_RestWhileFlagStep(Thing *t) {
                 Licker_ChangeAction(t, 1, 0x14);
                 t->act[3] = t->pickup;
             } else {
-                t->timer1 = 180 / gFrameStep;
+                t->timer1 = 180 / gFrameStep; /* 180 60ths of a second: 3 seconds */
             }
             if (!IsBitSet(gWorldState.flagBanks[6][t->pickup >> 5], t->pickup & 0x1F)) {
                 Licker_PickIdleStep(t);
@@ -315,14 +335,14 @@ void Licker_RestWhileFlagStep(Thing *t) {
         }
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         return;
-    case 10:
+    case 10: /* piece 10 (asked for from the resting crouch): start the step again at piece 0 */
         t->act[2] = 0;
         break;
     }
 }
 
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: built as -O4,s; the lower
-   level keeps the Mat44 address in another place */
+/* Code note: the original was built with other compiler settings here (match: built as -O4,s; the lower level keeps
+   the Mat44 address in another place); the pragma lines below switch to them so the rebuilt code is the same. */
 #pragma push
 #pragma optimization_level 4
 #pragma optimize_for_size on
@@ -352,7 +372,9 @@ void Licker_ReturnFromHidingStep(Thing *t) {
         Enemy_StartReactionTimer(t);
         break;
     case 1: /* the timer has run out: come back at the room's place for it, or drop in from above */
-        if (gEnemySetTimer[t->set] == 0xFF) {
+        if (gEnemySetTimer[t->set] == 0xFF) { /* 0xFF: the set's timer has run out (stopped) */
+            /* Its respawn point from the room's .epp file (the room's list of enemy places), found by two keys its set
+               gave it (unkB99 and params[9]). */
             record = Epp_LookUpRespawnPoint(
                 t->room, licker->unkB99, t->params[9]);
             if (record != NULL) {
@@ -367,7 +389,7 @@ void Licker_ReturnFromHidingStep(Thing *t) {
             }
             /* Note the hidden step (+1) in its enemy set and tell the other players (message 0x32). */
             step = t->act[1] + 1;
-            t->unkC2B = step;
+            t->unkC2B = step; /* and in a byte of its own (0xC2B) */
             gEnemySets[t->set].hiddenStep = step;
             Enemy_SendChangedMessage(t, 0x32);
         }
@@ -375,8 +397,9 @@ void Licker_ReturnFromHidingStep(Thing *t) {
     }
 }
 
-/* Action 5, step 2. Drops in from the ceiling, its motion stretched to the length of the fall, lands and goes to
-   action 1.
+/* Action 5 (hidden), step 2: the licker comes back by dropping from the ceiling. You see it appear above, fall and
+   land, then it starts moving about (action 1). Its falling motion's 20 animation frames are stretched to last as long
+   as the fall.
    Runs every frame it is in action 5 (Licker_RunHiddenAction), step 2.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -392,6 +415,8 @@ void Licker_DropInStep(Thing *t) {
         t->visible = 1; /* drawn */
         t->posture = 2;
         Licker_SetMotion(t, 0x13, 0.0f);
+        /* The height to fall (unkC40), never 0 (then the tiny constant D_00239E14). timer1 gets the fall's frames,
+           times gFrameStep: 60ths of a second. */
         height = t->pos[1] - licker->floorY;
         t->unkC40 = height;
         if (height == 0.0f) {
@@ -402,7 +427,7 @@ void Licker_DropInStep(Thing *t) {
         break;
     case 1: /* fall; the motion plays its 20 frames over the fall's length; land on the floor (motion 0x14) */
         t->noFloor = 1; /* it is not put on the floor */
-        licker->fall[1] -= t->unkD0;
+        licker->fall[1] -= t->unkD0; /* gravity (unkD0): faster each frame */
         t->pos[1] += licker->fall[1];
         if (Actor_AdvanceMotionTracks(t, 20.0f / (f32)t->timer1) > 0) {
             t->act[2]++; /* on to the next piece */
@@ -426,9 +451,10 @@ void Licker_DropInStep(Thing *t) {
     }
 }
 
-/* Builds the licker's matrix from its rotation (and the tilt of the wall or ceiling it holds), moves it by its own
-   movement and the outside push stored for this frame, and clears both. In one room of scenario 2 it keeps a
-   ceiling licker below a set limit.
+/* Places and turns the licker for drawing each frame, so you see it where it is, turned the right way and flat on its
+   wall or ceiling. It builds its matrix (the table of 16 numbers the game draws a model with: its turn and its place)
+   from its rotation and the tilt of the surface it holds, moves it by its own movement and the outside push stored
+   for this frame, and clears both. In Hellfire's room 0x1B it keeps a ceiling licker from going past a set point.
    Called by Licker_AlignAndMove, Licker_ApplyTiltAndMove, Licker_FollowSurfaceEdge and Licker_StepOntoWallAhead.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -458,19 +484,27 @@ void Licker_BuildMatrixAndMove(Thing *t) {
     licker->push[2] = 0.0f;
     licker->push[1] = 0.0f;
     licker->push[0] = 0.0f;
-    /* Hellfire, room 0x1B: a licker on the ceiling may not go past z 0x2D78 (11,640). */
+    /* Hellfire, room 0x1B: a licker on the ceiling may not go further than 11,640 game units (0x2D78) along the
+       room's depth (z, the third of its three place numbers). */
     if (gOptions.scenario == SCENARIO_HELLFIRE && gOptions.room == 0x1B && t->posture == 2) {
         limit = (f32)0x2D78;
         if (!(t->pos[2] <= limit)) {
             t->pos[2] = limit;
         }
     }
+    /* Its place goes in the matrix's place slots (12 to 14). */
     mtx[12] = t->pos[0];
     mtx[13] = t->pos[1];
     mtx[14] = t->pos[2];
 }
 
-/* Goes back to the motion of the given step after the licker has changed to another surface.
+/* After the licker has crawled onto another surface, starts again the animation of the step it was in (kind, an
+   action 1 step), so you see it carry on as before:
+   - route walk and walking chase (steps 1 and 5): the walk (motion 6);
+   - running chase, back away and walk onto the ceiling (6, 11 and 17): the run (motion 7);
+   - the side-steps (7, 9 and 12): the sideways crawl that matches the turn it made (motion 10 after 14 or 16, 11 after
+     15 or 17);
+   - any other: the idle (motion 0; 1 on the ceiling).
    Called by Licker_ChangeSurfaceStep.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -512,8 +546,9 @@ void Licker_RestoreStepMotion(Thing *t, s8 kind) {
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
-/* Returns the heading from the licker to a point, as seen on the surface it holds on to.
-   Called by Licker_SteerOffSurface and Licker_Update (still assembly).
+/* Returns the direction (0x10000 a full turn) from the licker to a point, as the licker sees it on the surface it
+   holds on to, so it can turn toward where it is going on a wall or ceiling too.
+   Called by Licker_SteerOffSurface and Licker_Update (not decompiled yet).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -521,8 +556,8 @@ s16 Licker_GetHeadingToPoint(Thing *t, f32 *target) {
     Licker *licker = (Licker *)t;
     Vec3 rel;
     Vec3 origin = {0};
-    Vec3 b = D_006DBD80;
-    Vec3 a = D_006DBD90;
+    Vec3 b = D_006DBD80; /* straight up: 0, 1, 0 */
+    Vec3 a = D_006DBD90; /* straight down: 0, -1, 0 */
     f32 m[16];
     f32 q2[4];
     f32 q1[4];
@@ -553,8 +588,10 @@ s16 Licker_GetHeadingToPoint(Thing *t, f32 *target) {
     return r;
 }
 
-/* The licker picks its next action toward its target unless scenario 2 sends it elsewhere first, idling when the
-   target interests it too little and turning to face it first when it is well to the side.
+/* The licker picks its next move toward its target, unless the Hellfire event (Licker_StartEventAction) sends it to a
+   goal first. You see it start a chase, an attack or a turn. A target that interests it little (interest below 250;
+   interest is a score that builds while it senses you, 4000 is strong) sends it back to idling; a target well to
+   the side gets a turn to face it first.
    Called by Licker_IdleStep, Licker_LookAroundStep, Licker_WalkRouteStep and tick_spin_in_place.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -594,5 +631,5 @@ void Licker_ReactToTarget(Thing *t) {
         t->act[2] = 12;
     }
     Licker_SetStepTimers(t);
-    t->tellOthers = 7; /* tell the other players its new step */
+    t->tellOthers = 7; /* online: message 7 sends its actions, timers, place and the wall it is on */
 }

@@ -1,0 +1,4 @@
+- **In the game:** the cutscenes (the game calls them messages) that play when players change rooms or a script asks for one.
+- **How:** getting one ready clears its actors and loads its room, models, motions and textures (`message_load.c`); a state machine then plays it from its stream start to its end or a skip (`message_play.c`). Each frame it moves the camera, the characters and models, the effects and the lights, each when its time comes (`message_frame.c`).
+- **Data:** the room's messages are in `rSSS.bin`; a message's event file gives its captions, room changes and controller vibrations by time (see [FORMATS.md](../../../../docs/FORMATS.md)).
+- **Not worked out yet:** which character each of a message's sets gets is still a draft (`message_actors_f1.c`, `_f2.c`).

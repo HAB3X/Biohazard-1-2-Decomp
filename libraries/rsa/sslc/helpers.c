@@ -12,7 +12,8 @@ void ssl2_data_init(void);
 extern char D_0071F558[];       /* "./ssl/../ssl/ssl_sess.c" */
 extern char SSLv23_data[];
 extern char D_00718B60[];
-extern int D_00719270;          /* SSL-C feature flags */
+extern int D_00719270;          /* SSL-C's feature word (named by its address for now): 1 Diffie-Hellman, 2 DSA,
+                                   4 ciphers with no scrambling, 8 ciphers with no identity check */
 
 typedef struct {
     unsigned char unk0[0x14];
@@ -89,7 +90,7 @@ void *sslv23_base_method(void) {
 }
 
 /* Gives the table of functions (see libraries/README.md) for SSL 2 connections, filled in on first use. The table is
-   D_00718B60.
+   still named by its address (D_00718B60).
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSLv2_client_method.
    Games: Both games.
@@ -99,8 +100,8 @@ void *sslv2_base_method(void) {
     return D_00718B60;
 }
 
-/* Switches optional parts of the library on (such as DSA or Diffie-Hellman; see libraries/README.md), by their marks
-   in the feature word (D_00719270). Out: 1.
+/* Switches optional parts of the library on, by their marks in the feature word: 1 Diffie-Hellman key agreement, 2
+   DSA keys, 4 ciphers with no scrambling, 8 ciphers with no identity check (see libraries/README.md). Out: 1.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSL_library_evp_setup.
    Games: Both games.
@@ -110,7 +111,8 @@ int SSL_feature_set(long f) {
     return 1;
 }
 
-/* Switches optional parts of the library off, by their marks in the feature word (D_00719270). Out: 1.
+/* Switches optional parts of the library off, by their marks in the feature word (1 Diffie-Hellman, 2 DSA, 4 no
+   scrambling, 8 no identity check). Out: 1.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
    with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
    nothing in the game calls it.
@@ -121,8 +123,8 @@ int SSL_feature_clear(long f) {
     return 1;
 }
 
-/* Says whether optional parts of the library are on, from the feature word (D_00719270). Out: not 0 when any of the
-   asked marks is set.
+/* Says whether optional parts of the library are on, from the feature word (1 Diffie-Hellman, 2 DSA, 4 no
+   scrambling, 8 no identity check). Out: not 0 when any of the asked marks is set.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
    game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSL_CTX_new,
    SSL_EVP_PKEY_bits, SSL_EVP_PKEY_cmp_parameters and others.

@@ -44,7 +44,9 @@ int mcsls_get_error_code(void) {
 }
 
 /* mcsls_critical_error: records a serious error that ends the online game, such as a broken message (mcsls: keeping
-   online players in step). In: code, which error.
+   online players in step). In: code, which error. It puts the session in its error state with error kind 6, the kind
+   only this function sets (the others: 2 a failed send or receive, 4 a stall or failed link, 5 a bad message size),
+   and keeps code so File 1's error report can give it as code + 100.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    The message readers and writers call it when a message is broken or too big, and the session's poll when the
    link fails.

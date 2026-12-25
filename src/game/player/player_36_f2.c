@@ -990,9 +990,10 @@ void Npc_UpdateBrainA(ActorF2 *a) {
 }
 
 /* Action 6 of the same monster (D_00750110, steps D_00750160), once a frame: with no target it runs
-   Enemy_ResetShapesAndDecide (not named yet). When this machine runs the room, the monster is not in either of two
-   animations (D_0071A140, D_0071A146) and it notices its target within 100 game units, it attacks
-   (Thanatos_PickAttackSecondCopy); else it runs the current step.
+   Enemy_ResetShapesAndDecide (not
+   named yet). When this machine runs the room, the monster is not in either of two animations (D_0071A140, D_0071A146)
+   and it notices its target within 100 game units, it attacks (Thanatos_PickAttackSecondCopy); else it runs the current
+   step.
    In: a, the monster. Out: nothing.
    Name: worked out from what it does (the name says NPC; it is a monster's).
 

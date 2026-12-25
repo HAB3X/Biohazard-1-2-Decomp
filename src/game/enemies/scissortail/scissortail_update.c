@@ -7,9 +7,15 @@
 #include "scissortail_update_f2_names.h"
 #endif
 
-/* The scissortail's frame: keeps its old position and angles, looks at its target, answers a hit, runs the function of
-   its current action, moves it and keeps it above the floor. Outside scenario 6 a live one of variant 0 also has bones
-   41 and 42 scaled.
+/* The scissortail's frame: runs once a frame for each scissortail in the room. In order: it keeps its old position and
+   angles, measures its target, lets its knock-down count fade, answers a hit (and, online, tells the others, message
+   2), marks itself skipped by aim while dead or hidden, runs the function of its current action, moves by its
+   animation, hides its shadow while hidden, tilts to the floor's slope (Scissortail_PitchToSlope), keeps hidden ones
+   hidden (Scissortail_KeepHidden), shakes from blows, in its walking and chasing steps climbs onto a wall ahead from
+   the floor (Scissortail_StepOntoWall) or follows the edge of the wall it is on (Scissortail_FollowSurfaceEdge),
+   keeps itself at least 50 game units (times its size) above its floor while on a wall, places itself for drawing
+   and, online, sends what its steps asked. Outside End of the Road (scenario 6) a live one of its first look
+   (variant 0) has two bones (41 and 42, parts of its model) scaled by the stored constant D_00239E34.
    Where it sits: row 19 of D_006D7110.
    Name: worked out from what it does.
    Games: Both games.
@@ -20,7 +26,7 @@ void Scissortail_Update(Thing *t) {
     s32 step;
     f32 lowest;
 
-    *(f32 *)&t->unkD1C[0xC] = t->floorY;
+    *(f32 *)&t->unkD1C[0xC] = t->floorY; /* keep the floor's height (the byte place unkD1C + 0xC) for this frame */
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
     *(ScissortailAngles *)t->prevRot = *(ScissortailAngles *)t->rot;
     t->moveFlags = 0x10;
@@ -76,8 +82,8 @@ void Scissortail_Update(Thing *t) {
     if (t->posture != 0) {
         t->noFloor = 1; /* it is not put on the floor */
     }
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: steps 6 and 7, and 10
-       and 11, as ranges; plain tests compile another way. */
+    /* Code note: steps 6 and 7, and 10 and 11, are tested as ranges, as the original does (match: steps 6 and 7, and
+       10 and 11, as ranges; plain tests compile another way). */
     if (t->act[0] == SCISSORTAIL_ACT_RUN_MOVE_ACTION &&
         VER((t->act[1] == 2 || (u32)(t->act[1] - 6) <= 1 || (u32)(t->act[1] - 0xA) <= 1 || t->act[1] == 0x10),
             (t->act[1] == 2 || t->act[1] == 6 || t->act[1] == 7)) &&

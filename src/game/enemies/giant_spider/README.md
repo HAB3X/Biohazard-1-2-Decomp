@@ -2,7 +2,14 @@
 
 **You are in:** [start](../../../README.md) > [src](../../..) > [game](../..) > [enemies](..) > **giant spider**
 
-**This folder:** Giant spider (type 7).
+**This folder:** The giant spider (enemy type 7): it walks on floors, walls and ceilings, attacks, spits, leaps and drops down.
+
+## How it works
+
+- **In the game:** the giant spider walks on floors, walls and ceilings, spits, leaps and drops down on its target.
+- **How:** Like every enemy, it keeps its action in `act[0]` and the step of that action in `act[1]`; once a frame (30 frames a second in play) its update runs the step it is in, and the step decides when to move on. Its posture is 0 on the floor, 1 on a wall, 2 on the ceiling; `surface.c` keeps it on the surface it clings to.
+- **Data:** It comes into the room from a 96-byte record of the scenario's `.emd` file: its type, place, group, health row and how far it sees (from caprado's notes, not checked against our code; [FORMATS.md](../../../../docs/FORMATS.md)). Its hit points come from a table by type and difficulty (`game/weapons/damage_tables_f1.c`, `_f2.c`).
+- **Read more:** [docs/enemies/giant_spider.md](../../../../docs/enemies/giant_spider.md), [FOLLOW_ONE_ENEMY.md](../../../../docs/FOLLOW_ONE_ENEMY.md), the enemy types in [VALUES.md](../../../../docs/VALUES.md), the enemy record in [FIELDS.md](../../../../docs/FIELDS.md).
 
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 

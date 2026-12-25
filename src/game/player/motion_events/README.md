@@ -4,6 +4,11 @@
 
 **This folder:** Sounds, attacks and effects that go with each character motion.
 
+## How it works
+
+- **In the game:** the footsteps, sounds, hits and effects that go with each animation a character plays.
+- **How:** each motion set has lists of events tied to frames of each animation; as the animation passes a frame, its event runs (`motion_events.c`'s file top says how the lists work). File 1 and File 2 keep their own lists for some motion sets.
+
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

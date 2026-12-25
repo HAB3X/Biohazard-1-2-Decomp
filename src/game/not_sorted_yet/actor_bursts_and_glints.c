@@ -112,7 +112,7 @@ void create_periodic_effect_task(Zone *z) {
    Name: worked out from what it does.
    How the games differ: File 2 also stops on a file found (the 0x4000 mark; so its map level numbers use one mark
    fewer: 0x1FFF at most, against File 1's 0x3FFF) and makes such a zone's sparkle in a tint
-   (Effect_SpawnTintedGlintInTurn, not turned into C yet).
+   (Effect_SpawnTintedGlintInTurn).
    Games: Both games.
    Versions: Japanese. */
 void Zone_RunPeriodicEffect(ZoneTask *t) {

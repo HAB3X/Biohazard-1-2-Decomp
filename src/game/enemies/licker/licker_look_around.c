@@ -29,16 +29,19 @@ void Licker_SetMotion(DrawObjFull *t, s32 motion,
 void Licker_PickIdleStep(DrawObjFull *o, s32 a);
 s32 Enemy_PickTarget(DrawObjFull *t, s32 range);
 void Licker_LeaveRestingPoseStep(DrawObjFull *t);
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: empty parameter list accepts
-   DrawObjFull * while agreeing with Thing * in reactions.c. */
+/* Code note: declared here with no parameter list so this file may pass it a DrawObjFull while reactions.c defines it
+   with a Person; the original code is rebuilt the same. */
 void Licker_StepRandomHeadTrack();
 
 void Licker_ClearLookHistory(Actor *o);
 void Licker_ReactToTarget(DrawObjFull *o);
 void Licker_StepRandomHeadTrack(Person *o, s32 mode);
 
-/* Action 1, step 2. Idles for a number of motion cycles, starting a random look around every one to two seconds;
-   goes for a target when one comes near, else picks another idle when the cycles are over.
+/* Action 1 (moving about), step 2: the licker stands still and turns its head to look around. It runs every frame of
+   the step; you see it idle and glance about. It plays its idle motion (2; 3 on the ceiling) a number of times
+   (timer1, set when the step starts). Its first look comes after half a second to a second, then a new look every
+   one to two seconds. When someone interests it enough (250 interest) it goes for them; when the plays are used up it
+   picks another idle step. Pieces 10 and 11 first stand it up from its resting crouch (Licker_LeaveRestingPoseStep).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -59,7 +62,7 @@ void Licker_LookAroundStep(DrawObjFull *o) {
         }
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         Licker_ClearLookHistory(&o->actor);
-        o->timer0 = (random_number(1) % 30 + 0x1E) / gFrameStep;
+        o->timer0 = (random_number(1) % 30 + 0x1E) / gFrameStep; /* first look: 30 to 59 60ths of a second */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 2) {
@@ -68,15 +71,19 @@ void Licker_LookAroundStep(DrawObjFull *o) {
                 Licker_ClearLookHistory(&o->actor);
                 break;
             }
+            /* On the last play: turn the head back to the middle (head command 2) and start no more looks (timer0 at
+               its largest, 0x7FFF). */
             if (o->timer1 == 1) {
                 Licker_StepRandomHeadTrack(&o->person, 2);
                 o->timer0 = 0x7FFF;
             }
-        } else if (Enemy_PickTarget(o, 0xFA) != 0) {
+        } else if (Enemy_PickTarget(o, 0xFA) != 0) { /* someone holds at least 250 interest */
             Licker_ReactToTarget(o);
             Licker_StepRandomHeadTrack(&o->person, 2);
             break;
         }
+        /* Time for a new look (head command 1), then wait one to two seconds (60 to 119 60ths); else the head goes
+           on with what it was doing (command 0). */
         if (--o->timer0 < 0) {
             o->timer0 = (random_number(1) % 60 + 0x3C) / gFrameStep;
             Licker_StepRandomHeadTrack(&o->person, 1);
