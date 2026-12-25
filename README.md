@@ -77,8 +77,15 @@ through every function, about 20,000 of them, to:
 - mark the original game's own bugs where we find them
 
 Every change still rebuilds both games byte for byte. Reviewers who have not seen the change then read each function
-cold and score it; a function is done when they find nothing wrong. As of late December 2026, about half the
-functions have had their first pass, and most of the other companies' libraries are through it.
+cold and score it; a function is done when they find nothing wrong.
+
+As of 25 December 2026, every function has had its first pass, and every function in both games has been read by a
+reviewer who does not read code. Each reviewer scored the comments and listed every line that was not true to the
+code; a fixer then worked through each list. That pass corrected about 680 comments that said something the code
+does not do, gave times in seconds at the game's real speed of 30 frames a second, added where each name came from
+and when each function runs, and marked more of the original game's own bugs in
+[docs/ORIGINAL_BUGS.md](docs/ORIGINAL_BUGS.md). About 320 better names are listed for a later pass. Next, fresh
+reviewers will read the fixed code again to check it.
 
 ## What comes next
 
